@@ -8,6 +8,7 @@
 <title>Ikke-ligevægt og indgreb</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="css/modvirk.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -17,9 +18,10 @@
     <h1><span class="ikon">⇌</span> Ikke-ligevægt og indgreb</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-i" role="tab" aria-selected="true"><span class="nr">1</span>Indgreb</button>
-        <button class="faneknap" data-fane="fane-b" role="tab" aria-selected="false"><span class="nr">2</span>Dioxygen i blodet</button>
-        <button class="faneknap" data-fane="fane-r" role="tab" aria-selected="false"><span class="nr">3</span>Regn på Y</button>
+        <button class="faneknap aktiv" data-fane="fane-p" role="tab" aria-selected="true"><span class="nr">1</span>Modvirk indgrebet</button>
+        <button class="faneknap" data-fane="fane-i" role="tab" aria-selected="false"><span class="nr">2</span>Indgreb med Y og K</button>
+        <button class="faneknap" data-fane="fane-b" role="tab" aria-selected="false"><span class="nr">3</span>Dioxygen i blodet</button>
+        <button class="faneknap" data-fane="fane-r" role="tab" aria-selected="false"><span class="nr">4</span>Regn på Y</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
@@ -29,9 +31,36 @@
 <main>
 
 <!-- ================================================================= -->
-<!-- FANE 1: INDGREB                                                    -->
+<!-- FANE 1: MODVIRK INDGREBET (den lette fane, intet panel)            -->
 <!-- ================================================================= -->
-<section class="fane aktiv" id="fane-i" role="tabpanel" aria-label="Indgreb">
+<section class="fane aktiv" id="fane-p" role="tabpanel" aria-label="Modvirk indgrebet">
+    <div class="scene" id="p-scene">
+        <canvas id="p-laerred"></canvas>
+        <div class="opgaverad" id="p-rad">
+            <div class="or-opgaver" id="p-liste"></div>
+            <button class="or-knap or-stille" id="p-forfra" type="button">↺ Start opgaven forfra</button>
+        </div>
+        <div class="scenekort" id="p-skort">
+            <div class="sk-ind" id="p-ind"></div>
+            <div class="sk-bund" id="p-status">
+                <p class="st-tekst" id="p-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="p-knap" type="button">Giv et hint</button>
+                <button class="knap indsend ikke-klar" id="p-indsend" type="button" hidden>Indsend svar</button>
+            </div>
+        </div>
+        <!-- Forklaringen: indgreb, modvirke og forskydning (js/sim_modvirk.js) -->
+        <div id="p-tavle"></div>
+        <button class="p-pilknap ind" id="p-indknap" type="button" hidden></button>
+        <button class="p-pilknap mod" id="p-modknap" type="button" hidden></button>
+        <div class="p-boble" id="p-boble" hidden></div>
+        <div class="anker" id="p-anker-figur"></div>
+    </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: INDGREB MED Y OG K                                         -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-i" role="tabpanel" aria-label="Indgreb med Y og K">
     <div class="scene">
         <canvas id="i-laerred"></canvas>
         <!-- Scenekortet: al tekst staar oeverst midt i scenen (js/fane.js) -->
@@ -62,7 +91,7 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- FANE 2: DIOXYGEN I BLODET                                            -->
+<!-- FANE 3: DIOXYGEN I BLODET                                            -->
 <!-- ================================================================= -->
 <section class="fane" id="fane-b" role="tabpanel" aria-label="Dioxygen i blodet">
     <div class="scene">
@@ -95,7 +124,7 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- FANE 3: REGN PÅ Y                                                  -->
+<!-- FANE 4: REGN PÅ Y                                                  -->
 <!-- ================================================================= -->
 <section class="fane" id="fane-r" role="tabpanel" aria-label="Regn på Y">
     <div class="scene">
@@ -139,6 +168,17 @@
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
     <div class="overlay-boks">
+        <div class="teori-p">
+            <h2>Indgreb og modvirke</h2>
+            <p>Et <b>indgreb</b> er en ændring udefra, som bringer en blanding ud af ligevægt. Et stof kan fx blive tilsat eller fjernet.</p>
+            <p>Ligevægten <b>modvirker</b> indgrebet. Bliver et stof tilsat, bliver noget af det forbrugt. Bliver et stof fjernet, bliver noget af det dannet igen.</p>
+            <h3 class="teori-hoved">Le Chateliers princip</h3>
+            <p>Bliver en ligevægt udsat for et indgreb, forskydes den i den retning, der modvirker indgrebet. Forskydningen ophæver aldrig indgrebet helt.</p>
+            <h3 class="teori-hoved">Søjlerne</h3>
+            <p>Søjlerne viser molekylerne i beholderen, sorteret, så de kan tælles. Ved ligevægt forløber reaktionerne i begge retninger hele tiden, men søjlerne viser kun, hvordan antallene ændrer sig.</p>
+            <p>Læs mere i Kemibogen: B2.3 Ikke-ligevægt og indgreb.</p>
+        </div>
+        <div class="teori-resten">
         <h2>Ikke-ligevægt og indgreb</h2>
         <p>Reaktionsbrøken, <i>Y</i>, regnes ud med de koncentrationer, der er i blandingen lige nu. Ligevægtskonstanten, <i>K</i>, er den værdi, brøken har, når der er ligevægt. Produkterne står over brøkstregen og reaktanterne under.</p>
         <h3 class="teori-hoved">Sammenlign Y og K</h3>
@@ -154,8 +194,9 @@
         <h3 class="teori-hoved">Dioxygen i blodet</h3>
         <p>Hæmoglobin, Hb, binder dioxygen: Hb + O₂ ⇌ HbO₂. Et Hb-molekyle har fire steder, hvor O₂ kan sætte sig, men animationen ser på ét sted ad gangen, som Kemibogen gør. I lungerne er [O₂] høj, så <i>Y</i> bliver mindre end <i>K</i>, og Hb binder O₂. I musklen er [O₂] lav, så <i>Y</i> bliver større end <i>K</i>, og HbO₂ afgiver O₂.</p>
         <h3 class="teori-hoved">Beholderen og luppen</h3>
-        <p>Et molekyle i beholderen på fane 1 står for 0,025 M. Tallene i luppen på fane 2 er antal partikler i en lille portion blod. De er valgt, så blodet i lungerne har omkring 90 % HbO₂, og blodet i en muskel i hvile har omkring 70 %.</p>
-        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <p>Et molekyle i beholderen på fane 2 står for 0,025 M. Tallene i luppen på fane 3 er antal partikler i en lille portion blod. De er valgt, så blodet i lungerne har omkring 90 % HbO₂, og blodet i en muskel i hvile har omkring 70 %.</p>
+        </div>
+        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
         </div>
@@ -185,9 +226,11 @@
 <script src="js/kerne.js"></script>
 <script src="js/model.js"></script>
 <script src="js/data.js"></script>
+<script src="js/data_modvirk.js"></script>
 <script src="js/tegning.js"></script>
 <script src="../faelles/papirkort.js"></script>
 <script src="js/fane.js"></script>
+<script src="js/sim_modvirk.js"></script>
 <script src="js/sim_indgreb.js"></script>
 <script src="js/sim_blod.js"></script>
 <script src="js/sim_regn.js"></script>

@@ -1,11 +1,15 @@
 /* =====================================================================
-   scene.js - glasset, krystallerne, bundfaldet og effekterne
+   scene.js - glasset, kortene, bundfaldet og effekterne
 
    Glasset er sprites/baegerglas.svg (viewBox 1000 x 800) i fast forhold,
    nederst i midten af scenen. Maalene herunder er i glassets enheder.
-   Krystallerne er DOM-kort (skarp tekst i Lexend), bundfaldet og
-   effekterne tegnes paa to lag canvas: bag kortene (bundfaldet) og foran
-   dem (bobler, gnister, point og glasstaven).
+   Kortene er DOM (skarp tekst i Lexend), bundfaldet og effekterne tegnes
+   paa to lag canvas: bag kortene (uklarheden, bundfaldet, skyen, kornene og
+   guldregnen) og foran dem (bobler, gnister, ringe, konfetti og point).
+
+   Et rigtigt svar: kortet bliver groent, og i dets sted dannes en farvet
+   sky, der synker som korn. Hvert korn laegger sit bidrag i et baand af
+   bundfaldet, hvor det lander. Hver fjerde fagord skifter farven.
 
    var sc = new NK.Scene(elementer); sc.forbind(spil); sc.tegn(dt);
    ===================================================================== */
@@ -16,16 +20,22 @@
 
     var G = { B: 1000, H: 800, venstre: 78, hoejre: 922, overflade: 112, bund: 758, hjoerne: 40 };
     var KORT_MAKS = 330, KORT_MIN = 200;
+    var SOEJLER = 48;                      // bundfaldets overflade er delt i saa mange soejler
 
-    /* Bundfaldets farver, et pr. lag: soelvchlorid, kobber(II)hydroxid,
-       blyiodid, jern(III)hydroxid og nikkel(II)hydroxid. */
-    var LAGFARVER = [
-        { navn: "hvid", fyld: "#e9ecef", korn: "#a7b1bc" },
-        { navn: "blaa", fyld: "#7fb2e0", korn: "#4f86bb" },
-        { navn: "gul", fyld: "#f4d35e", korn: "#d4ac2b" },
-        { navn: "brun", fyld: "#c47a3f", korn: "#94532a" },
-        { navn: "groen", fyld: "#8fc79a", korn: "#5f9c6c" }
+    /* Bundfaldets farver, en ny for hver fire fagord: blyiodid, kobber(II)-
+       hydroxid, soelvchlorid, jern(III)hydroxid, nikkel(II)hydroxid,
+       antimon(III)sulfid, cobalt(II)carbonat og kobber(II)sulfid. */
+    var FARVER = [
+        { navn: "gul", fyld: "#f4cf4d", korn: "#d3a520" },
+        { navn: "blaa", fyld: "#74b2e4", korn: "#3f81bd" },
+        { navn: "hvid", fyld: "#f2f1ec", korn: "#b4bac1" },
+        { navn: "rødbrun", fyld: "#b96a41", korn: "#8a4525" },
+        { navn: "grøn", fyld: "#8fd09c", korn: "#559a66" },
+        { navn: "orange", fyld: "#f0994a", korn: "#c96c1d" },
+        { navn: "rosa", fyld: "#df97bd", korn: "#b5628f" },
+        { navn: "sort", fyld: "#4b5160", korn: "#2b303b" }
     ];
+    var UKLAR_FARVE = "#8d8168";
 
     function froe(n) {
         return function () {
@@ -39,17 +49,12 @@
         this.kort = {};                    // id -> { el, data }
         this.partikler = [];
         this.tekster = [];
-        this.visLag = 0;                   // det tegnede antal lag (glider efter spillet)
-        this.roer = 0;                     // glasstaven: sekunder tilbage
-        this.blink = 0;
+        this.baand = [];                   // bundfaldet nedefra: { farve, tyk: [], korn: [] }
+        this.visUklar = 0;                 // den tegnede uklarhed (glider efter spillet)
         this.tid = 0;
-        this.lagKorn = LAGFARVER.map(function (f, i) {
-            var r = froe(97 + i * 31), korn = [];
-            for (var k = 0; k < 140; k++) korn.push([r(), r(), 0.6 + r() * 1.2, r()]);
-            var kant = [];
-            for (var p = 0; p <= 24; p++) kant.push(r());
-            return { korn: korn, kant: kant };
-        });
+        var r = froe(1971);
+        this.slam = [];
+        for (var i = 0; i < 260; i++) this.slam.push([r(), r(), 0.7 + r() * 1.6, r()]);
         this.maal();
     }
 
@@ -91,12 +96,9 @@
         Object.keys(this.kort).forEach(function (id) { self.saetF0(self.kort[id]); });
     };
 
-    Scene.prototype.lagHoejde = function () { return NK.Spil.D.LAG_ANDEL * this.hoejde; };
-
     Scene.prototype.forbind = function (spil) {
         this.spil = spil;
         spil.baner = this.baner;
-        this.visLag = spil.lag;
         this.ryd();
     };
 
@@ -106,11 +108,11 @@
         this.kort = {};
         this.partikler = [];
         this.tekster = [];
-        this.roer = 0;
-        if (this.spil) this.visLag = this.spil.lag;
+        this.baand = [];
+        this.visUklar = this.spil ? this.spil.uklar : 0;
     };
 
-    /* ----- Krystallerne --------------------------------------------- */
+    /* ----- Kortene ---------------------------------------------------- */
     Scene.prototype.nytKort = function (k) {
         var o = this.spil.ord[k.i];
         var el = document.createElement("div");
@@ -144,7 +146,6 @@
         var v = { el: el, data: k, hoejde: 0 };
         this.kort[k.id] = v;
         this.saetF0(v);
-        k.f = k.f0;
         this.placer(v);
         window.setTimeout(function () { el.classList.remove("ind"); }, 30);
         this.plask(this.kortX(k), this.overflade);
@@ -153,12 +154,7 @@
 
     Scene.prototype.saetF0 = function (v) {
         v.hoejde = v.el.offsetHeight || 110;
-        var f0 = (v.hoejde + 12) / this.hoejde;
-        f0 = Math.max(0.08, Math.min(0.5, f0));
-        var k = v.data;
-        if (k.f === k.f0) k.f = f0;
-        else k.f = Math.max(k.f, f0);
-        k.f0 = f0;
+        v.data.f0 = Math.max(0.08, Math.min(0.5, (v.hoejde + 12) / this.hoejde));
     };
 
     Scene.prototype.kortX = function (k) {
@@ -169,14 +165,19 @@
     };
 
     Scene.prototype.placer = function (v) {
-        var k = v.data;
+        var k = v.data, D = NK.Spil.D;
         var x = this.kortX(k) - this.kortBredde / 2;
-        var y = this.overflade + k.f * this.hoejde - v.hoejde;
-        /* Et lille sving i vaesken (roligt, ingen flimren) */
-        var sving = Math.sin(k.alder * 0.9 + k.id * 1.7) * 5 * this.skala;
-        var drej = Math.sin(k.alder * 0.7 + k.id) * 1.2;
-        if (k.alder < 0.35) y -= (1 - k.alder / 0.35) * (1 - k.alder / 0.35) * 60;
+        var y = this.overflade + this.spil.f(k) * this.hoejde - v.hoejde;
+        /* Kortet glider ned i vaesken, staar stille og svinger saa roligt, mens det synker */
+        var r = Math.max(0, Math.min(1, (k.alder - D.GLID - D.STAAR) / 1.5));
+        var sving = r * Math.sin((k.alder - D.GLID - D.STAAR) * 0.9) * 5 * this.skala * (k.id % 2 ? 1 : -1);
+        var drej = r * Math.sin((k.alder - D.GLID - D.STAAR) * 0.7) * 1.2 * (k.id % 2 ? 1 : -1);
+        if (k.alder < D.GLID) y -= (1 - k.alder / D.GLID) * (1 - k.alder / D.GLID) * 60;
         v.el.style.transform = "translate(" + (x + sving).toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + drej.toFixed(2) + "deg)";
+    };
+
+    Scene.prototype.kortMidte = function (v) {
+        return { x: this.kortX(v.data), y: this.overflade + this.spil.f(v.data) * this.hoejde - v.hoejde / 2 };
     };
 
     Scene.prototype.hjaelp = function (k) {
@@ -184,47 +185,103 @@
         if (v) v.el.classList.add("hjaelp");
     };
 
-    Scene.prototype.loest = function (k, point, naesten) {
+    /* Kortet lyser op, naar svaret var taet paa. */
+    Scene.prototype.taet = function (k) {
+        var v = this.kort[k.id];
+        if (!v) return;
+        v.el.classList.remove("taet");
+        void v.el.offsetWidth;
+        v.el.classList.add("taet");
+    };
+
+    Scene.prototype.loest = function (k, point, stime) {
         var v = this.kort[k.id];
         if (!v) return;
         delete this.kort[k.id];
         v.el.classList.add("loest");
-        if (naesten) v.el.classList.add("naesten");
-        var self = this;
-        var cx = this.kortX(k), cy = this.overflade + k.f * this.hoejde - v.hoejde / 2;
-        this.tekster.push({ x: cx, y: cy - v.hoejde / 2 - 6, tekst: "+" + point, liv: 1.3, maks: 1.3, farve: "#1f7a4a" });
+        var self = this, m = this.kortMidte(v), spil = this.spil;
+        var nr = spil.antalLoest - 1;
+        this.tekster.push({ x: m.x, y: m.y - v.hoejde / 2 - 6, tekst: "+" + point, liv: 1.3, maks: 1.3, farve: "#1f7a4a" });
+        this.ringe(m.x, m.y);
         window.setTimeout(function () {
             v.el.classList.add("opl");
-            self.oploes(cx, cy, self.kortBredde, v.hoejde);
-        }, 520);
-        window.setTimeout(function () { v.el.remove(); }, 1300);
+            if (self.spil === spil) self.faeld(m.x, m.y, self.kortBredde, v.hoejde, nr, stime);
+        }, 620);
+        window.setTimeout(function () { v.el.remove(); }, 1400);
     };
 
     Scene.prototype.bund = function (k) {
         var v = this.kort[k.id];
         if (v) v.el.classList.add("bund");
-        this.blink = 0.5;
     };
 
-    /* Krystallen smuldrer og bliver til et lag bundfald. */
-    Scene.prototype.smuldr = function (k) {
+    /* Kortet smuldrer, og vaesken bliver mere uklar. */
+    Scene.prototype.sloer = function (k) {
         var v = this.kort[k.id];
         if (!v) return;
         delete this.kort[k.id];
-        var cx = this.kortX(k), cy = this.overflade + k.f * this.hoejde - v.hoejde / 2;
+        var m = this.kortMidte(v);
         v.el.classList.add("smuldrer");
-        var farve = LAGFARVER[Math.min(this.spil.lag - 1, LAGFARVER.length - 1)] || LAGFARVER[0];
-        for (var n = 0; n < 46; n++) {
+        for (var n = 0; n < 60; n++) {
             this.partikler.push({
-                type: "smul", x: cx + (Math.random() - 0.5) * this.kortBredde, y: cy + (Math.random() - 0.5) * v.hoejde,
-                vx: (Math.random() - 0.5) * 30, vy: 20 + Math.random() * 60, liv: 1.6, maks: 1.6,
-                r: 2 + Math.random() * 3, farve: farve.korn
+                type: "slam", x: m.x + (Math.random() - 0.5) * this.kortBredde, y: m.y + (Math.random() - 0.5) * v.hoejde,
+                vx: (Math.random() - 0.5) * 170, vy: -20 - Math.random() * 110, liv: 2.2, maks: 2.2,
+                r: 2 + Math.random() * 5
             });
         }
         window.setTimeout(function () { v.el.remove(); }, 700);
     };
 
-    Scene.prototype.omroer = function () { this.roer = 1.4; };
+    /* ----- Bundfaldet ------------------------------------------------- */
+    Scene.prototype.baandFor = function (nr) {
+        var gruppe = Math.floor(nr / NK.Spil.D.ORD_PR_NIVEAU);
+        for (var i = 0; i < this.baand.length; i++) if (this.baand[i].gruppe === gruppe) return this.baand[i];
+        var r = froe(97 + gruppe * 31), tyk = [], korn = [];
+        for (var c = 0; c <= SOEJLER; c++) tyk.push(0);
+        for (var k = 0; k < 150; k++) korn.push([r(), r(), 0.6 + r() * 1.2, r()]);
+        var b = { gruppe: gruppe, farve: FARVER[gruppe % FARVER.length], tyk: tyk, korn: korn };
+        this.baand.push(b);
+        this.baand.sort(function (x, y) { return x.gruppe - y.gruppe; });
+        return b;
+    };
+
+    /* Bundfaldets hoejde i en soejle, i andele af vaeskens hoejde */
+    Scene.prototype.hoejdeI = function (c) {
+        var h = 0;
+        for (var i = 0; i < this.baand.length; i++) h += this.baand[i].tyk[c];
+        return h;
+    };
+    Scene.prototype.soejle = function (x) {
+        var c = Math.round((x - this.venstre) / (this.hoejre - this.venstre) * SOEJLER);
+        return Math.max(0, Math.min(SOEJLER, c));
+    };
+    Scene.prototype.topY = function (x) { return this.bundY - this.hoejdeI(this.soejle(x)) * this.hoejde; };
+
+    Scene.prototype.laeg = function (p) {
+        var c = this.soejle(p.x), sum = 0, v = [], i;
+        for (i = -5; i <= 5; i++) {
+            if (c + i < 0 || c + i > SOEJLER) continue;
+            var w = Math.exp(-i * i / 8);
+            v.push([c + i, w]);
+            sum += w;
+        }
+        v.forEach(function (x) { p.baand.tyk[x[0]] += p.bidrag * x[1] / sum; });
+    };
+
+    /* Det oeverste baand falder til ro, saa overfladen bliver naesten plan. */
+    Scene.prototype.udjaevn = function (dt) {
+        if (!this.baand.length) return;
+        var top = this.baand[this.baand.length - 1], h = [], c, sum0 = 0, sum1 = 0;
+        for (c = 0; c <= SOEJLER; c++) { h.push(this.hoejdeI(c)); sum0 += top.tyk[c]; }
+        var f = Math.min(0.45, dt * 9), g = Math.min(0.3, dt * 0.9), snit = 0;
+        for (c = 0; c <= SOEJLER; c++) snit += h[c] / (SOEJLER + 1);
+        for (c = 0; c <= SOEJLER; c++) {
+            var v = h[Math.max(0, c - 1)], w = h[Math.min(SOEJLER, c + 1)];
+            top.tyk[c] = Math.max(0, top.tyk[c] + f * ((v + w) / 2 - h[c]) + g * (snit - h[c]));
+            sum1 += top.tyk[c];
+        }
+        if (sum1 > 0) for (c = 0; c <= SOEJLER; c++) top.tyk[c] *= sum0 / sum1;
+    };
 
     /* ----- Effekter ------------------------------------------------- */
     Scene.prototype.plask = function (x, y) {
@@ -236,19 +293,50 @@
         }
     };
 
-    Scene.prototype.oploes = function (cx, cy, b, h) {
-        for (var n = 0; n < 28; n++) {
+    Scene.prototype.ringe = function (x, y) {
+        for (var n = 0; n < 2; n++) {
+            this.partikler.push({ type: "ring", x: x, y: y, vx: 0, vy: 0, liv: 0.75 + n * 0.2, maks: 0.75 + n * 0.2,
+                r: this.kortBredde * (0.35 + n * 0.1) });
+        }
+    };
+
+    /* Fagordet faelder ud: en farvet sky, der synker som korn. */
+    Scene.prototype.faeld = function (cx, cy, b, h, nr, stime) {
+        var baand = this.baandFor(nr), farve = baand.farve, s = this.skala, n;
+        for (n = 0; n < 22; n++) {
             this.partikler.push({
-                type: "boble", x: cx + (Math.random() - 0.5) * b, y: cy + (Math.random() - 0.5) * h,
-                vx: (Math.random() - 0.5) * 12, vy: -30 - Math.random() * 50, liv: 1.2 + Math.random() * 0.6, maks: 1.8,
-                r: 2 + Math.random() * 4.5
+                type: "sky", x: cx + (Math.random() - 0.5) * b * 0.9, y: cy + (Math.random() - 0.5) * h * 0.8,
+                vx: (Math.random() - 0.5) * 26, vy: 8 + Math.random() * 46, liv: 1.5 + Math.random() * 0.7, maks: 2.2,
+                r: (26 + Math.random() * 34) * Math.max(0.6, s), farve: farve.fyld
             });
         }
-        for (var g = 0; g < 14; g++) {
-            var v = Math.random() * Math.PI * 2, fart = 40 + Math.random() * 90;
+        for (n = 0; n < 16; n++) {
+            var v = Math.random() * Math.PI * 2, fart = 60 + Math.random() * 130;
             this.partikler.push({
                 type: "gnist", x: cx, y: cy, vx: Math.cos(v) * fart, vy: Math.sin(v) * fart,
-                liv: 0.7, maks: 0.7, r: 3 + Math.random() * 3
+                liv: 0.8, maks: 0.8, r: 3 + Math.random() * 4
+            });
+        }
+        var antal = 110 + 14 * Math.min(6, stime - 1);
+        var bidrag = NK.Spil.D.BUNDFALD_MAKS / this.spil.n * (SOEJLER + 1) / antal;
+        for (n = 0; n < antal; n++) {
+            this.partikler.push({
+                type: "korn", x: cx + (Math.random() - 0.5) * b, y: cy + (Math.random() - 0.5) * h,
+                vx: (Math.random() - 0.5) * 150, vy: -15 + Math.random() * 30, fald: (150 + Math.random() * 190) * Math.max(0.6, s),
+                fase: Math.random() * 6, liv: 5, maks: 5, r: (1.8 + Math.random() * 2.6) * Math.max(0.75, s * 1.15),
+                farve: Math.random() < 0.6 ? farve.fyld : farve.korn, baand: baand, bidrag: bidrag
+            });
+        }
+    };
+
+    /* Guldregn: fem rigtige i traek. Gyldne flager falder gennem hele glasset. */
+    Scene.prototype.guldregn = function () {
+        for (var n = 0; n < 130; n++) {
+            this.partikler.push({
+                type: "flage", x: this.venstre + 8 + Math.random() * (this.hoejre - this.venstre - 16),
+                y: this.overflade + 4 - Math.random() * this.hoejde * 0.8,
+                vx: (Math.random() - 0.5) * 24, vy: 90 + Math.random() * 110, liv: 4.2, maks: 4.2,
+                r: 3 + Math.random() * 4, drej: Math.random() * 6, fart: 2 + Math.random() * 5
             });
         }
     };
@@ -269,13 +357,12 @@
         this.tid += dt;
         var self = this, spil = this.spil;
         if (spil) {
-            var maal = spil.lag;
-            this.visLag += (maal - this.visLag) * Math.min(1, dt * 3);
-            if (Math.abs(maal - this.visLag) < 0.002) this.visLag = maal;
+            this.visUklar += (spil.uklar - this.visUklar) * Math.min(1, dt * 1.8);
+            if (Math.abs(spil.uklar - this.visUklar) < 0.002) this.visUklar = spil.uklar;
             Object.keys(this.kort).forEach(function (id) { self.placer(self.kort[id]); });
         }
-        this.blink = Math.max(0, this.blink - dt);
-        this.roer = Math.max(0, this.roer - dt);
+        this.flyt(dt);
+        this.udjaevn(dt);
         this.tegnBag();
         this.tegnFor(dt);
     };
@@ -293,85 +380,153 @@
     };
 
     Scene.prototype.tegnBag = function () {
-        var c = this.el.bag.getContext("2d");
+        var c = this.el.bag.getContext("2d"), self = this, i, p;
         c.clearRect(0, 0, this.W, this.H);
-        var lh = this.lagHoejde();
-        var x0 = this.venstre, x1 = this.hoejre, b = x1 - x0;
-
+        var x0 = this.venstre, b = this.hoejre - x0, s = this.skala;
         c.save();
         this.indreSti(c);
         c.clip();
-        var antal = Math.ceil(this.visLag - 0.001);
-        for (var i = 0; i < antal; i++) {
-            var del = Math.min(1, this.visLag - i);
-            if (del <= 0) break;
-            var f = LAGFARVER[i % LAGFARVER.length], kk = this.lagKorn[i % LAGFARVER.length];
-            var bundL = this.bundY - i * lh, topL = bundL - lh * del;
-            c.fillStyle = f.fyld;
-            c.beginPath();
-            c.moveTo(x0, bundL + 2);
-            for (var p = 0; p <= 24; p++) {
-                var x = x0 + b * p / 24;
-                var bule = (i === antal - 1) ? (kk.kant[p] - 0.5) * lh * 0.28 : 0;
-                c.lineTo(x, topL + bule);
-            }
-            c.lineTo(x1, bundL + 2);
-            c.closePath();
-            c.fill();
-            c.fillStyle = f.korn;
-            for (var q = 0; q < kk.korn.length; q++) {
-                var kn = kk.korn[q];
-                var ky = bundL - kn[1] * lh * del;
-                if (ky < topL + 2) continue;
-                c.globalAlpha = 0.55 + kn[3] * 0.4;
+
+        /* Uklarheden */
+        if (this.visUklar > 0.01) {
+            c.fillStyle = UKLAR_FARVE;
+            c.globalAlpha = 0.1 * this.visUklar;
+            c.fillRect(x0, this.overflade, b, this.hoejde);
+            var antal = this.visUklar * this.slam.length / NK.Spil.D.UKLAR_MAKS;
+            for (i = 0; i < antal && i < this.slam.length; i++) {
+                var sl = this.slam[i];
+                c.globalAlpha = 0.35 * Math.min(1, antal - i);
                 c.beginPath();
-                c.arc(x0 + kn[0] * b, ky, kn[2] * this.skala * 2.2, 0, Math.PI * 2);
+                c.arc(x0 + sl[0] * b, this.overflade + 6 + sl[1] * (this.hoejde - 6), sl[2] * s * 2.4, 0, Math.PI * 2);
                 c.fill();
             }
             c.globalAlpha = 1;
-            c.strokeStyle = "rgba(29, 36, 51, 0.25)";
+        }
+
+        /* Bundfaldet, et baand ad gangen nedefra */
+        var nede = [], k;
+        for (p = 0; p <= SOEJLER; p++) nede.push(0);
+        for (i = 0; i < this.baand.length; i++) {
+            var bd = this.baand[i], oppe = [];
+            for (p = 0; p <= SOEJLER; p++) oppe.push(nede[p] + bd.tyk[p]);
+            c.beginPath();
+            c.moveTo(x0, this.bundY - nede[0] * this.hoejde + 2);
+            for (p = 0; p <= SOEJLER; p++) c.lineTo(x0 + b * p / SOEJLER, this.bundY - oppe[p] * this.hoejde);
+            for (p = SOEJLER; p >= 0; p--) c.lineTo(x0 + b * p / SOEJLER, this.bundY - nede[p] * this.hoejde + 2);
+            c.closePath();
+            c.fillStyle = bd.farve.fyld;
+            c.fill();
+            c.fillStyle = bd.farve.korn;
+            for (k = 0; k < bd.korn.length; k++) {
+                var kn = bd.korn[k], ci = Math.round(kn[0] * SOEJLER);
+                if (bd.tyk[ci] * this.hoejde < 3) continue;
+                c.globalAlpha = 0.5 + kn[3] * 0.4;
+                c.beginPath();
+                c.arc(x0 + kn[0] * b, this.bundY - (nede[ci] + kn[1] * bd.tyk[ci]) * this.hoejde, kn[2] * s * 2.2, 0, Math.PI * 2);
+                c.fill();
+            }
+            c.globalAlpha = 1;
+            nede = oppe;
+        }
+        if (this.baand.length) {
+            c.strokeStyle = "rgba(29, 36, 51, 0.22)";
             c.lineWidth = 1;
             c.beginPath();
-            c.moveTo(x0, topL);
-            c.lineTo(x1, topL);
+            for (p = 0; p <= SOEJLER; p++) c.lineTo(x0 + b * p / SOEJLER, this.bundY - nede[p] * this.hoejde);
             c.stroke();
         }
-        c.restore();
 
-        /* Maerket for et fyldt glas */
-        var fyldtY = this.bundY - NK.Spil.D.LAG_MAKS * lh;
-        var roed = this.blink > 0 ? 1 : 0.75;
-        c.save();
-        c.strokeStyle = "rgba(196, 73, 60, " + roed + ")";
-        c.lineWidth = 2.5;
-        c.setLineDash([10, 7]);
-        c.beginPath();
-        c.moveTo(x0 + 6, fyldtY);
-        c.lineTo(x1 - 6, fyldtY);
-        c.stroke();
-        c.setLineDash([]);
-        c.font = "600 " + Math.max(12, 15 * this.skala * 1.3).toFixed(0) + "px Lexend, Segoe UI, sans-serif";
-        c.fillStyle = "rgba(160, 50, 40, " + roed + ")";
-        c.textAlign = "right";
-        c.textBaseline = "bottom";
-        c.fillText("Fyldt", x1 - 12, fyldtY - 4);
+        /* Skyen, kornene, sloeret og guldregnen: bag kortene, saa teksten altid kan laeses */
+        this.partikler.forEach(function (p) {
+            var a = Math.max(0, Math.min(1, p.liv / p.maks * 1.4));
+            if (p.type === "sky") {
+                var g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+                g.addColorStop(0, p.farve);
+                g.addColorStop(1, p.farve + "00");
+                c.globalAlpha = 0.5 * a;
+                c.fillStyle = g;
+                c.beginPath();
+                c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                c.fill();
+            } else if (p.type === "korn") {
+                c.globalAlpha = 1;
+                c.fillStyle = p.farve;
+                c.beginPath();
+                c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                c.fill();
+                c.strokeStyle = "rgba(29, 36, 51, 0.16)";
+                c.lineWidth = 0.8;
+                c.stroke();
+            } else if (p.type === "slam") {
+                c.globalAlpha = 0.55 * a;
+                c.fillStyle = UKLAR_FARVE;
+                c.beginPath();
+                c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                c.fill();
+            } else if (p.type === "flage" && p.y > self.overflade) {
+                var bred = Math.abs(Math.cos(p.drej));
+                c.save();
+                c.translate(p.x, p.y);
+                c.rotate(p.drej * 0.35);
+                c.scale(0.25 + 0.75 * bred, 1);
+                c.globalAlpha = a;
+                c.fillStyle = bred > 0.8 ? "#fff2b0" : "#f0bc2c";
+                c.strokeStyle = "#b98a10";
+                c.lineWidth = 0.9;
+                c.beginPath();
+                for (var i = 0; i < 6; i++) c.lineTo(Math.cos(i * Math.PI / 3) * p.r, Math.sin(i * Math.PI / 3) * p.r);
+                c.closePath();
+                c.fill();
+                c.stroke();
+                c.restore();
+            }
+        });
         c.restore();
+    };
+
+    /* Flytter alt det, der bevaeger sig, og lader kornene lande. */
+    Scene.prototype.flyt = function (dt) {
+        var self = this;
+        this.partikler = this.partikler.filter(function (p) {
+            p.liv -= dt;
+            if (p.type === "korn") {
+                p.vx *= Math.pow(0.12, dt);
+                p.vy += (p.fald - p.vy) * Math.min(1, dt * 1.5);
+                p.x += (p.vx + Math.sin(self.tid * 2.4 + p.fase) * 12) * dt;
+                p.x = Math.max(self.venstre + 4, Math.min(self.hoejre - 4, p.x));
+                p.y = Math.max(self.overflade + 4, p.y + p.vy * dt);
+                if (p.liv <= 0 || p.y >= self.topY(p.x)) { self.laeg(p); return false; }
+                return true;
+            }
+            if (p.liv <= 0) return false;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.type === "boble") return p.y >= self.overflade + 4;
+            if (p.type === "gnist") { p.vx *= Math.pow(0.02, dt); p.vy *= Math.pow(0.02, dt); }
+            else if (p.type === "sky") { p.vx *= Math.pow(0.4, dt); p.r += 14 * dt; }
+            else if (p.type === "slam") {
+                p.vx *= Math.pow(0.25, dt); p.vy *= Math.pow(0.25, dt);
+                p.x = Math.max(self.venstre + 6, Math.min(self.hoejre - 6, p.x));
+                p.y = Math.max(self.overflade + 8, p.y);
+            } else if (p.type === "flage") {
+                p.drej += p.fart * dt;
+                p.x = Math.max(self.venstre + 6, Math.min(self.hoejre - 6, p.x));
+                if (p.y >= self.topY(p.x) - 2) { p.vy = 0; p.vx = 0; p.fart = 0; p.liv = Math.min(p.liv, 0.7); }
+            } else if (p.type === "konfetti") { p.drej += dt * 5; }
+            return true;
+        });
     };
 
     Scene.prototype.tegnFor = function (dt) {
         var c = this.el.for.getContext("2d");
         c.clearRect(0, 0, this.W, this.H);
         var self = this;
-        var sedTop = this.bundY - this.visLag * this.lagHoejde();
 
-        this.partikler = this.partikler.filter(function (p) {
-            p.liv -= dt;
-            if (p.liv <= 0) return false;
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
+        c.save();
+        this.partikler.forEach(function (p) {
             var a = Math.max(0, Math.min(1, p.liv / p.maks * 1.4));
+            c.globalAlpha = 1;
             if (p.type === "boble") {
-                if (p.y < self.overflade + 4) return false;
                 c.strokeStyle = "rgba(255, 255, 255, " + (0.9 * a) + ")";
                 c.fillStyle = "rgba(255, 255, 255, " + (0.25 * a) + ")";
                 c.lineWidth = 1.5;
@@ -379,21 +534,17 @@
                 c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                 c.fill();
                 c.stroke();
+            } else if (p.type === "ring") {
+                var t = 1 - p.liv / p.maks;
+                c.strokeStyle = "rgba(63, 174, 114, " + (0.75 * (1 - t)) + ")";
+                c.lineWidth = 5 * (1 - t) + 1;
+                c.beginPath();
+                c.ellipse(p.x, p.y, p.r * (0.9 + t * 0.9), p.r * (0.35 + t * 0.55), 0, 0, Math.PI * 2);
+                c.stroke();
             } else if (p.type === "gnist") {
-                p.vx *= 0.92; p.vy *= 0.92;
                 c.fillStyle = "rgba(242, 197, 61, " + a + ")";
                 stjerne(c, p.x, p.y, p.r * (0.6 + a * 0.6));
-            } else if (p.type === "smul") {
-                p.vy += 60 * dt;
-                if (p.y > sedTop - 2) { p.y = sedTop - 2; p.vy = 0; p.vx *= 0.8; }
-                c.globalAlpha = a;
-                c.fillStyle = p.farve;
-                c.beginPath();
-                c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                c.fill();
-                c.globalAlpha = 1;
             } else if (p.type === "konfetti") {
-                p.drej += dt * 5;
                 c.save();
                 c.translate(p.x, p.y);
                 c.rotate(p.drej);
@@ -402,8 +553,8 @@
                 c.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9);
                 c.restore();
             }
-            return true;
         });
+        c.restore();
 
         this.tekster = this.tekster.filter(function (t) {
             t.liv -= dt;
@@ -421,37 +572,6 @@
             c.restore();
             return true;
         });
-
-        /* Glasstaven roerer et lag bundfald op */
-        if (this.roer > 0) {
-            var t = 1.4 - this.roer;
-            var midt = (this.venstre + this.hoejre) / 2, bred = (this.hoejre - this.venstre) * 0.28;
-            var x = midt + Math.sin(t * 7) * bred;
-            var top = this.gy + 10 * this.skala, ned = sedTop - 16 * this.skala;
-            var a = Math.min(1, this.roer * 3, t * 4);
-            c.save();
-            c.globalAlpha = a;
-            c.strokeStyle = "rgba(44, 62, 80, 0.85)";
-            c.lineWidth = Math.max(5, 12 * this.skala);
-            c.lineCap = "round";
-            c.beginPath();
-            c.moveTo(midt + (x - midt) * 0.3, top);
-            c.lineTo(x, ned);
-            c.stroke();
-            c.strokeStyle = "rgba(255, 255, 255, 0.55)";
-            c.lineWidth = Math.max(2, 4 * this.skala);
-            c.beginPath();
-            c.moveTo(midt + (x - midt) * 0.3 - 2, top + 6);
-            c.lineTo(x - 2, ned - 6);
-            c.stroke();
-            c.restore();
-            if (Math.random() < 0.5) {
-                this.partikler.push({
-                    type: "boble", x: x + (Math.random() - 0.5) * 20, y: ned - Math.random() * 20,
-                    vx: (Math.random() - 0.5) * 20, vy: -40 - Math.random() * 40, liv: 1, maks: 1, r: 2 + Math.random() * 3
-                });
-            }
-        }
     };
 
     function stjerne(c, x, y, r) {
@@ -464,6 +584,7 @@
         c.fill();
     }
 
-    Scene.LAGFARVER = LAGFARVER;
+    Scene.FARVER = FARVER;
+    Scene.UKLAR_FARVE = UKLAR_FARVE;
     NK.Scene = Scene;
 }());

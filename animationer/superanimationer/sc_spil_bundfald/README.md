@@ -1,12 +1,18 @@
 # Bundfald (sc_spil_bundfald)
 
 Forklaringer på fagord synker ned gennem et bægerglas, og eleven skriver
-fagordet, før forklaringen når bunden. Et rigtigt svar opløser krystallen; en
-krystal, der når bunden, bliver til et lag bundfald. Kategorien Spil, ikke i
+fagordet, før forklaringen når bunden. Et rigtigt svar danner farvet bundfald;
+en forklaring, der når bunden, gør væsken mere uklar. Kategorien Spil, ikke i
 menuen. Bygget 27. nov. 2026 på Niels' bestilling: "et slags gravityspil med
 fagord til kemisiden", der kan spille sammen med Kemibogens fagordssider, hvor
 man selv vælger fagordene, "lidt ala Organisk sortering". Navnet, glasset og
 reglerne er Claudes valg.
+
+Niels' dom 30. nov. 2026: "rigtig godt", og designet er "nok fint" (papirkortene
+bliver). Rettet samme dag efter hans ønsker: kortet står stille i 2 sekunder (først 1), før
+det synker; bundfaldet er belønningen (før var det straffen, og rigtige svar
+blev opløst); ordbanken kan slås til og fra undervejs; spillet er mere
+tilgivende over for stavning, bøjninger og andre ord for det samme.
 
 ## Bestillingen
 
@@ -14,17 +20,17 @@ reglerne er Claudes valg.
    det. Det er det modsatte af Quiz: fem hurtige og Kort og godt, hvor fagordet
    står på skærmen og skal genkendes.
 2. **Afløser og hvad der er med:** afløser intet. Med fra Organisk sortering:
-   ting, der falder, niveauer med mere fart, liv (her lag bundfald), point,
+   ting, der falder, niveauer med mere fart, liv (her uklarheden), point,
    rekord og panelet med det sidste fagord. Fagordene og deres tekster er
    Kemibogens fagordslister, samme brik (højst 90 tegn) som Kort og godt.
 3. **Naboerne:** Kort og godt (`sc_spil9_kemikort`) ejer vendekort og parring,
    Syregalgen ejer gæt ét bogstav ad gangen, Kemi-Millionær og bogens quiz ejer
    at vælge blandt fire. Her skrives fagordet.
-4. **Loftet:** én side, ingen faner. Højst tre krystaller i glasset, fem lag
-   bundfald, otte niveauer, tre tempoer.
+4. **Loftet:** én side, ingen faner. Højst tre kort i glasset, fem trin
+   uklarhed, otte niveauer, tre tempoer.
 5. **Layoutet:** scene plus panel som Organisk sortering. Scenen er glasset med
-   svarfeltet på bordet nedenunder; panelet er point, bundfald, niveau, det
-   sidste fagord og listerne Opløst og Drillede.
+   svarfeltet på bordet nedenunder; panelet er point, uklarhed, niveau, det
+   sidste fagord og listerne Rigtige og Drillede.
 
 ## Fagordene
 
@@ -51,31 +57,59 @@ reglerne er Claudes valg.
 
 ## Reglerne
 
-- Krystallen falder i et fast antal sekunder fra overfladen til en tom bund
-  (`D.FALDTID` i `js/spil.js`), uanset hvor høj den er. Bundfaldet hæver bunden,
-  så den sidste del af glasset går hurtigere.
+- Kortet glider ned i væsken, står stille i 2 sekunder (`D.STAAR` i `js/spil.js`)
+  og synker så i et fast antal sekunder (`D.FALDTID`) fra startpladsen til
+  bunden, uanset hvor højt bundfaldet er.
 - Halvvejs nede kommer første bogstav og en streg pr. bogstav (ord på et eller
   to bogstaver får kun streger). Før det giver et fagord 100 point, bagefter 50,
   plus 10 pr. rigtigt svar i træk (højst 100 ekstra).
-- En krystal på bunden standser spillet. Kortet viser fagordet, eleven skriver
-  det af (i ordbanken: Fortsæt), og krystallen bliver til et lag. Fagordet kommer
-  igen efter tre andre. Fem rigtige i træk rører et lag op igen (glasstaven).
-  Fem lag, og glasset er fyldt.
-- Et forkert fagord får alle krystaller til at synke 5 % af vejen. Det gør
-  tilfældige klik i ordbanken dyre.
-- Stavning: store og små bogstaver, mellemrum, bindestreg og skråstreg er
-  ligegyldige, ae/oe/aa er æ/ø/å, sænkede og hævede tal er tal, græske bogstaver
-  kan skrives som navnet eller bogstavet. Én fejl godtages i ord på 5 til 9 tegn
-  og to fra 10 tegn (et ombyttet bogstavpar er én fejl), men aldrig, når svaret
-  er lige så tæt på et andet fagord i sættet (alken er ikke en stavefejl for
-  alkan). Spillet viser så, hvordan ordet staves.
-- Nyt niveau for hver 4 opløste fagord. Krystaller på én gang: 1 på niveau 1-2,
-  2 på 3-5 og 3 fra 6, men aldrig flere end banerne (en smal skærm har to).
-- Slut: alle fagord opløst. Tre stjerner uden bundfald, to med højst to lag,
-  ellers én. Slutkortet viser de fagord, der drillede, med forklaringen og
-  knappen "Øv dem, der drillede", som starter et nyt spil med kun dem.
-- Rekorden hører til sættet (de samme fagord), tempoet og ordbanken og ligger i
-  browseren (`nk-bundfald`). Ingen fælles top 10.
+- Et rigtigt svar: kortet bliver grønt med fagordet, og i dets sted dannes en
+  farvet sky, der synker som korn og lægger sig som bundfald. Alle sættets
+  fagord fylder 26 % af væskens højde. Hver fjerde fagord skifter farven: gul
+  (blyiodid), blå (kobber(II)hydroxid), hvid (sølvchlorid), rødbrun
+  (jern(III)hydroxid), grøn (nikkel(II)hydroxid), orange (antimon(III)sulfid),
+  rosa (cobalt(II)carbonat) og sort (kobber(II)sulfid).
+- Et kort på bunden standser spillet. Eleven skriver fagordet af (i ordbanken:
+  Fortsæt), og væsken bliver et trin mere uklar. Fagordet kommer igen efter tre
+  andre. Femte gang er væsken for uklar, og spillet slutter. Fem rigtige i træk
+  giver guldregn og gør væsken et trin klarere.
+- Ordbanken vælges på startkortet (trin 3) eller slås til og fra undervejs med
+  knappen ved svarfeltet, og kortet på bunden tilbyder den. Et kort, der har
+  været i glasset, mens ordbanken var åben, giver 50 point.
+- Et forkert fagord får alle kort til at synke 5 % af vejen. Det gør tilfældige
+  klik i ordbanken dyre. Et svar tæt på koster ikke noget: kortet lyser gult,
+  og spillet siger for eksempel "Tæt på. Tjek stavningen."
+- Nyt niveau for hver 4 rigtige fagord. Kort på én gang: 1 på niveau 1-2, 2 på
+  3-5 og 3 fra 6, men aldrig flere end banerne (en smal skærm har to).
+- Slut: alle fagord fældet ud. Tre stjerner med klar væske, to med højst to trin
+  uklarhed, ellers én. Slutkortet viser de fagord, der drillede, med
+  forklaringen og knappen "Øv dem, der drillede", som starter et nyt spil med
+  kun dem.
+- Rekorden hører til sættet (de samme fagord) og tempoet og ligger i browseren
+  (`nk-bundfald`). Ingen fælles top 10.
+
+## Hvad der godtages som svar
+
+`NK.Ord.find` prøver i rækkefølge, og alle giver fulde point:
+
+1. Fagordet selv. Store og små bogstaver, mellemrum, bindestreg, skråstreg og en,
+   et, den, det, de foran er ligegyldige, ae/oe/aa er æ/ø/å, sænkede og hævede
+   tal er tal, græske bogstaver kan skrives som navnet eller bogstavet.
+2. Et andet ord for det samme (`js/synonymer.js`, 975 ord til 382 fagord,
+   gennemgået 30. nov. 2026): E og trans for trans-form, kovalent binding for
+   elektronparbinding, kulilte for carbonmonoxid. Spillet svarer "Bogens ord er
+   ...". Et ord, der kan læses i forklaringen, er ikke med.
+3. En anden stavemåde, der lyder ens (klorid, etanol, fenolftalein, koeficient).
+4. En anden bøjning (isotop, isotopen, polære bindinger).
+5. Stavefejl: 1 i ord på 4 til 7 tegn, 2 fra 8, 3 fra 12 og 4 fra 17 (et
+   ombyttet bogstavpar er én). Spillet viser så, hvordan ordet staves.
+
+Trin 3 til 5 gælder aldrig, når svaret er et andet fagord i C eller B, et andet
+ord for et af dem eller et af ordene i `NK.ANDRE_ORD` (nitrit, carbondioxid),
+eller når det er lige så tæt på et af dem: alken er ikke en stavefejl for alkan,
+og upolær binding ikke for polær binding. `NK.Ord.taet` finder bagefter de svar,
+der var tæt på: lidt for mange stavefejl, en del af fagordet (syre for stærk
+syre) og vinkene i `NK.TAET` (trans for E: "Der spørges om bogstavet").
 
 | Niveau | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |--------|---|---|---|---|---|---|---|---|
@@ -91,22 +125,20 @@ gerne vil øve, 4. okt. 2026).
 | Fil | Indhold |
 |-----|---------|
 | `index.html` | siden: scene, svarlinje, panel og reglerne |
-| `css/stil.css` | mørk toplinje og panel som de andre spil, lys scene, krystallerne som papirkort i Lexend (`../faelles/lexend`) |
+| `css/stil.css` | mørk toplinje og panel som de andre spil, lys scene, kortene som papir i Lexend (`../faelles/lexend`) |
+| `js/synonymer.js` | andre svar, der også er rigtige, vink til svar tæt på, og ord, der ikke er stavefejl; skrevet i hånden |
 | `sprites/baegerglas.svg` | glasset (viewBox 1000 × 800; indersiden x 78 til 922, overfladen y 112, bunden y 758) |
 | `js/fagord.js` | bogens fagord, lavet af `_lav_fagord.py`; ret ikke i hånden |
-| `js/ord.js` | stavning, sammenligning, hjælpen, sæt som tekst og linket |
+| `js/ord.js` | stavning, bøjning, sammenligning, hjælpen, sæt som tekst og linket |
 | `js/spil.js` | reglerne uden tegning; alle tal i `NK.Spil.D` |
-| `js/scene.js` | glasset, krystallerne (DOM), bundfaldet og effekterne (to canvas) |
+| `js/scene.js` | glasset, kortene (DOM), bundfaldet, uklarheden og effekterne (to canvas) |
 | `js/lyd.js` | lydene, lavet med Web Audio |
 | `js/app.js` | startkortet, svarfeltet, panelet, pause og slut |
-| `_selvtest.html` | 64 tjek: bogens data, stavningen, sæt og link, reglerne og siden i en iframe; kør over en server |
-
-Bundfaldets farver er sølvchlorid (hvid), kobber(II)hydroxid (blå), blyiodid
-(gul), jern(III)hydroxid (brun) og nikkel(II)hydroxid (grøn), et pr. lag.
+| `_selvtest.html` | 82 tjek: bogens data, stavningen, alle fagord mod alle, sæt og link, reglerne og siden i en iframe; kør over en server |
 
 ## Ikke lavet
 
 - Ikke i menuen. Kommer det i menuen, får mappen et nummer
-  (`sc_spil10_bundfald`), linjen til `til_panelet.js` og en `data-emne`, og
+  (det næste ledige; 10 er Kemihammeren), linjen til `til_panelet.js` og en `data-emne`, og
   adressen `BUNDFALD` i bogens `stil/fagord.html` skal rettes med.
 - Ingen Kemichael, ingen rundvisning, ingen musik.

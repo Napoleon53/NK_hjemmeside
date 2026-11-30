@@ -14,6 +14,14 @@
     var NK = window.NK;
 
     var TURE = {
+        "fane-p": [
+            { sel: "#p-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
+            { sel: "#p-anker-figur", titel: "Figuren", tekst: "Molekylerne i beholderen er sorteret, så de kan tælles. Hvert stof har en søjle under sin formel i reaktionsskemaet. Orange viser indgrebet, og blåt viser, hvordan ligevægten modvirker det." },
+            { sel: "#p-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen: indgreb, modvirke og forskydning. I den sidste opgave laver du den selv." },
+            { sel: "#p-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
+            { sel: "#p-rad", titel: "Opgaverne", tekst: "Fire opgaver, én ad gangen. Du kan altid vælge en løst opgave igen." },
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 2 forklarer du indgreb med Y og K. På fane 3 ser du indgreb i blodet, og på fane 4 regner du Y ud." }
+        ],
         "fane-i": [
             { sel: "#i-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Et gæt og et spørgsmål har svarknapper på kortet. Vælg et svar på et spørgsmål, og tryk Indsend svar. Når svaret er rigtigt, står forklaringen på kortet. Blinker kortet, skal du først gøre det, kortet siger." },
             { sel: "#i-anker-beholder", titel: "Beholderen", tekst: "Beholderen er lukket og indeholder CO, H₂O, CO₂ og H₂. Hvert molekyle står for 0,025 M. Når reaktionen forløber, bliver et par molekyler omdannet ad gangen. Klik på et molekyle for at se, hvad det er." },
@@ -22,7 +30,7 @@
             { sel: "#i-konckort", titel: "Koncentrationerne", tekst: "Koncentrationerne og Y før indgrebet, lige efter det og nu." },
             { sel: "#i-status", titel: "Hjælpen", tekst: "Den gule knap på kortet giver ét hint ad gangen og til sidst svaret. Svarer du forkert, står forklaringen her på kortet." },
             { sel: "#i-opgaver", titel: "Opgaverne", tekst: "Fem opgaver, én ad gangen. En løst opgave bliver grøn på listen, og du kan altid vælge en opgave igen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 2 ser du den samme slags indgreb i blodet. På fane 3 regner du Y ud og sammenligner med K." }
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 3 ser du den samme slags indgreb i blodet. På fane 4 regner du Y ud og sammenligner med K." }
         ],
         "fane-b": [
             { sel: "#b-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu, og stiller spørgsmålene med svarknapper. Vælg et svar, og tryk Indsend svar. Det, opgaven handler om, har en gul ring." },

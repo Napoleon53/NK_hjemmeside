@@ -1,5 +1,5 @@
 /* =====================================================================
-   app.js - binder de tre faner sammen (fra sc7.5)
+   app.js - binder de fire faner sammen (fra sc7.5)
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
    fane opdateres og tegnes. Der er ingen laerer: hjaelpen staar paa
@@ -11,7 +11,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-i", "fane-b", "fane-r"];
+    var faner = ["fane-p", "fane-i", "fane-b", "fane-r"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -47,6 +47,7 @@
 
     function aabnTeori() {
         lukAlle();
+        NK.el("teori").classList.toggle("kun-p", aktivFane === "fane-p");
         NK.el("teori").classList.add("vis");
     }
 
@@ -80,7 +81,7 @@
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (/^[1-4]$/.test(e.key)) { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
@@ -94,6 +95,7 @@
     /* ----- Opstart --------------------------------------------------------- */
     function start() {
 
+        sims["fane-p"] = new NK.SimModvirk();
         sims["fane-i"] = new NK.SimIndgreb();
         sims["fane-b"] = new NK.SimBlod();
         sims["fane-r"] = new NK.SimRegn();
@@ -121,7 +123,8 @@
         /* Man kan linke direkte til en fane med  index.html#blod  */
         var oenske = "";
         try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
-        var HASH = { indgreb: "fane-i", beholder: "fane-i", gas: "fane-i",
+        var HASH = { modvirk: "fane-p", lechatelier: "fane-p", "le-chatelier": "fane-p",
+                     indgreb: "fane-i", beholder: "fane-i", gas: "fane-i",
                      blod: "fane-b", blodet: "fane-b", oxygen: "fane-b", dioxygen: "fane-b", haemoglobin: "fane-b",
                      regn: "fane-r", beregning: "fane-r", y: "fane-r" };
         visFane(HASH[oenske] || faner[0]);

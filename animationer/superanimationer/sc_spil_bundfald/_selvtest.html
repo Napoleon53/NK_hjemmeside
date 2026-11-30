@@ -15,6 +15,7 @@
 <pre id="ud"></pre>
 <iframe id="ramme" title="Spillet"></iframe>
 <script src="js/fagord.js"></script>
+<script src="js/synonymer.js"></script>
 <script src="js/ord.js"></script>
 <script src="js/spil.js"></script>
 <script>
@@ -72,14 +73,70 @@
     tjek(O.afstand("elektron", "elektorn") === 1, "to ombyttede bogstaver er én fejl");
 
     var saet = ["alkan", "alken", "alkyn", "elektron", "elektronegativitet", "ion", "proton", "det periodiske system", "R", "pH"];
-    var former = saet.map(O.former);
+    var former = saet.map(O.lav);
     function find(t, mulige) { return O.find(t, mulige.map(function (m) { return saet.indexOf(m); }), former); }
+    /* Et fagord alene i glasset: "ens", "ogsaa", "boejet", "stavet", "taet" eller "forkert" */
+    function alene(fagord, svar) {
+        var d = [O.lav(fagord)], x = O.find(svar, [0], d);
+        return x ? x.maade : (O.taet(svar, [0], d) ? "taet" : "forkert");
+    }
+    function prøv(ventet, par) {
+        var galt = par.filter(function (p) { return alene(p[0], p[1]) !== ventet; })
+            .map(function (p) { return p[1] + " for " + p[0] + " gav " + alene(p[0], p[1]); });
+        return galt.length ? ": " + galt.join("; ") : "";
+    }
     var r = find("elektron", ["elektron", "proton"]);
-    tjek(r && saet[r.i] === "elektron" && !r.naesten, "det rigtige fagord rammer");
+    tjek(r && saet[r.i] === "elektron" && r.maade === "ens", "det rigtige fagord rammer");
     r = find("Elektorn", ["elektron"]);
-    tjek(r && saet[r.i] === "elektron" && r.naesten, "en lille stavefejl godtages og meldes som næsten");
+    tjek(r && saet[r.i] === "elektron" && r.maade === "stavet", "en lille stavefejl godtages og meldes som stavet");
     r = find("elektronegativtet", ["elektronegativitet", "alkan"]);
-    tjek(r && r.naesten, "lange ord tåler en manglende bogstav");
+    tjek(r && r.maade === "stavet", "lange ord tåler en manglende bogstav");
+    var g = prøv("stavet", [["koefficient", "koeficient"], ["chlorid", "klorid"], ["fluorid", "flourid"], ["phenolphthalein", "fenolftalein"],
+        ["exoterm", "eksoterm"], ["ether", "eter"], ["disaccharid", "disakarid"], ["det periodiske system", "det periodisk sytem"],
+        ["isotoper", "isotober"], ["isotoper", "isotoberne"], ["Le Chateliers princip", "la chateliers prinsip"], ["syre", "syer"],
+        ["asymmetrisk carbonatom", "asymetrisk karbon atom"]]);
+    tjek(!g, "stavefejl og andre stavemåder godtages" + g);
+    g = prøv("boejet", [["isotoper", "isotop"], ["isotoper", "isotopen"], ["skal", "skaller"], ["polær binding", "polære bindinger"],
+        ["fossile brændstoffer", "fossilt brændstof"], ["funktionel gruppe", "funktionelle grupper"], ["det periodiske system", "periodisk system"],
+        ["sur", "surt"], ["mættet", "mættede"], ["bundfald", "bundfaldet"], ["drivhuseffekten", "drivhuseffekt"]]);
+    tjek(!g, "bøjninger godtages" + g);
+    g = prøv("ogsaa", [["trans-form", "E"], ["trans-form", "trans"], ["trans-form", "E-form"], ["cis-form", "z"], ["elektronparbinding", "kovalent binding"],
+        ["carbonmonoxid", "kulilte"], ["positiv ion", "kationer"], ["jern(II)ion", "jern 2 ion"], ["spejlbilledisomerer", "enantiomer"],
+        ["volumen", "rumfang"], ["oxoniumion", "oxonium"], ["polær gruppe", "hydrofile grupper"], ["neutralisation", "neutralisering"]]);
+    tjek(!g, "andre ord for det samme godtages" + g);
+    g = prøv("forkert", [["alkan", "alken"], ["nitrat", "nitrit"], ["sulfat", "sulfid"], ["polær binding", "upolær binding"],
+        ["upolær binding", "polær binding"], ["mættet", "umættet"], ["uædelt", "ædelt"], ["carbonmonoxid", "carbondioxid"],
+        ["jern(II)ion", "jern(III)ion"], ["α-glucose", "b-glucose"], ["Fehling I", "Fehling II"],
+        ["absorbere", "adsorbere"], ["ester", "ether"], ["ether", "ethen"], ["hydrofil", "hydrofob"], ["exoterm", "endoterm"],
+        ["pH", "pOH"], ["log P", "log D"], ["R-form", "S-form"], ["carboxylsyre", "carbonsyre"], ["halvmetal", "metal"],
+        ["stærk syre", "svag syre"], ["cis-form", "trans"]]);
+    tjek(!g, "et andet fagord er aldrig en stavefejl" + g);
+    g = prøv("taet", [["E", "trans"], ["Z", "cis"], ["stærk syre", "syre"], ["elektronparbinding", "elektronpar"], ["ion", "ian"],
+        ["tungtopløselig", "uopløselig"], ["hydron", "proton"], ["natriumion", "natrium"], ["jern(II)ion", "jernion"], ["oxidationsmiddel", "reduktion"], ["alken", "umættet"], ["syre", "stærk syre"]]);
+    tjek(!g, "tæt på er hverken rigtigt eller forkert" + g);
+
+    /* Andre svar (js/synonymer.js) mod alle fagord */
+    var navne = {}, brikker = [];
+    boeger.forEach(function (b) { b.kapitler.forEach(function (k) { k.afsnit.forEach(function (a) { a.ord.forEach(function (o) {
+        navne[O.norm(o[0])] = o[0]; brikker.push(o);
+    }); }); }); });
+    var ukendte = [];
+    ["SYNONYMER", "TAET"].forEach(function (t) { Object.keys(NK[t]).forEach(function (k) { if (!navne[O.norm(k)]) ukendte.push(k); }); });
+    tjek(!ukendte.length, "alle linjer i synonymer.js hører til et fagord" + (ukendte.length ? ": " + ukendte.join(", ") : ""));
+    function rent(t) { return " " + t.toLowerCase().replace(/[^\p{L}\p{N}+]+/gu, " ").trim() + " "; }
+    var afsloeret = [];
+    brikker.forEach(function (o) { O.lav(o[0]).ogsaaTekst.forEach(function (s) { if (rent(o[1]).indexOf(rent(s)) >= 0) afsloeret.push(o[0] + ": " + s); }); });
+    tjek(!afsloeret.length, "intet andet svar kan læses i forklaringen" + (afsloeret.length ? ": " + afsloeret.join(", ") : ""));
+    var alleNavne = Object.keys(navne).map(function (n) { return navne[n]; });
+    var alleData = alleNavne.map(O.lav), byttet = [];
+    alleData.forEach(function (d, i) {
+        alleNavne.forEach(function (m, j) {
+            if (i === j) return;
+            var x = O.find(m, [0], [d]);
+            if (x && x.maade !== "ogsaa" && x.maade !== "ens") byttet.push(m + " for " + d.ord);
+        });
+    });
+    tjek(!byttet.length, "intet fagord godtages som stavefejl eller bøjning af et andet (" + alleNavne.length + " × " + alleNavne.length + ")" + (byttet.length ? ": " + byttet.join(", ") : ""));
     tjek(find("alken", ["alkan"]) === null, "alken er ikke en stavefejl for alkan, når alken er i sættet");
     tjek(find("alkon", ["alkan", "alken"]) === null, "lige tæt på to fagord godtages ikke");
     tjek(find("ian", ["ion"]) === null, "korte ord skal staves rigtigt");
@@ -124,19 +181,41 @@
     sp.haendelse = function (type, d) { hv.push(type); };
     sp.start();
     koer(sp, 1.2);
-    tjek(sp.aktive.length === 1 && hv.indexOf("nyt") >= 0, "den første krystal kommer efter under et sekund");
-    var k = sp.aktive[0], f0 = k.f;
+    tjek(sp.aktive.length === 1 && hv.indexOf("nyt") >= 0, "det første kort kommer efter under et sekund");
+    var k = sp.aktive[0];
+    koer(sp, D.GLID + D.STAAR - k.alder - 0.02);
+    tjek(D.STAAR >= 2 && k.p === 0, "kortet står stille i " + D.STAAR + " sekunder, før det synker");
+    koer(sp, 0.02);
+    var p0 = k.p;
     koer(sp, 2);
-    tjek(Math.abs((k.f - f0) - 2 * (1 - k.f0) / D.FALDTID.normalt[0]) < 0.01, "farten følger faldtiden på niveau 1");
-    var fForkert = k.f;
+    tjek(Math.abs((k.p - p0) - 2 / D.FALDTID.normalt[0]) < 0.01, "farten følger faldtiden på niveau 1");
+    var pForkert = k.p;
     var res = sp.svar("noget helt andet");
-    tjek(!res.ok && Math.abs(k.f - fForkert - D.STRAF) < 1e-9, "et forkert fagord får krystallen til at synke " + D.STRAF);
+    tjek(!res.ok && Math.abs(k.p - pForkert - D.STRAF) < 1e-9, "et forkert fagord får kortet til at synke " + D.STRAF);
+    pForkert = k.p;
+    sp.stime = 3;
+    sp.data[k.i].taet.push({ former: ["proevesvar"], vink: "Tæt på." });
+    res = sp.svar("prøvesvar");
+    tjek(!res.ok && res.grund === "taet" && k.p === pForkert && sp.stime === 3, "et svar tæt på koster ikke noget");
+    sp.stime = 0;
     tjek(!k.hjaelp, "ingen hjælp før halvvejs");
     var tidTilHjaelp = koer(sp, 30, function (x) { if (k.hjaelp) x.status = "stop"; });
     sp.status = "koerer";
-    tjek(k.hjaelp && Math.abs(k.f - (k.f0 + D.HJAELP_VED * (sp.bund() - k.f0))) < 0.01, "hjælpen kommer halvvejs nede");
+    tjek(k.hjaelp && Math.abs(k.p - D.HJAELP_VED) < 0.01, "hjælpen kommer halvvejs nede");
     res = sp.svar(sp.ord[k.i].ord);
     tjek(res.ok && res.point === D.POINT_EFTER, "efter hjælpen giver et fagord " + D.POINT_EFTER + " point");
+
+    /* Ordbanken slaaet til og fra undervejs */
+    sp = new NK.Spil(ordliste(8), { tempo: "roligt" }, froe(21));
+    sp.start();
+    koer(sp, 1.2);
+    sp.saetOrdbank(true);
+    sp.saetOrdbank(false);
+    res = sp.svar(sp.ord[sp.aktive[0].i].ord);
+    tjek(res.ok && res.point === D.POINT_EFTER, "et kort, der var i glasset, mens ordbanken var åben, giver " + D.POINT_EFTER + " point");
+    koer(sp, 1.5);
+    res = sp.svar(sp.ord[sp.aktive[0].i].ord);
+    tjek(res.ok && res.point === D.POINT_FOER + D.POINT_STIME, "det næste giver fulde point igen");
 
     /* Et helt spil, hvor hver krystal faar svar med det samme */
     sp = new NK.Spil(ordliste(12), { tempo: "hurtigt" }, froe(11));
@@ -145,29 +224,33 @@
     sp.start();
     koer(sp, 300, function (x) { if (x.aktive.length && x.aktive[0].alder > 0.5) x.svar(x.ord[x.aktive[0].i].ord); });
     var st = sp.statistik();
-    tjek(sp.status === "slut" && st.loest === 12 && st.stjerner === 3, "alle fagord opløst giver et klart glas og tre stjerner");
+    tjek(sp.status === "slut" && st.loest === 12 && st.stjerner === 3, "alle fagord uden uklarhed giver tre stjerner");
+    koer(sp, 1);
+    for (var ro = 0; ro < 400; ro++) sp.opdater(1 / 60);
+    tjek(Math.abs(sp.bund() - (1 - D.BUNDFALD_MAKS)) < 0.01, "bundfaldet når sin fulde højde, når alle fagord er rigtige");
     var forventet = 0;
     for (var i = 1; i <= 12; i++) forventet += D.POINT_FOER + Math.min(i - 1, D.STIME_MAKS) * D.POINT_STIME;
     tjek(st.point === forventet, "pointene: " + st.point + " (ventet " + forventet + ")");
     tjek(niveauer.join(",") === "2,3", "nyt niveau for hver " + D.ORD_PR_NIVEAU + " fagord: " + niveauer.join(","));
 
-    /* Krystaller, der naar bunden */
+    /* Kort, der naar bunden */
     sp = new NK.Spil(ordliste(10), { tempo: "hurtigt" }, froe(3));
-    var lagH = [];
-    sp.haendelse = function (type, d) { if (type === "lag") lagH.push(d.retning); };
+    var stimer = [];
+    sp.haendelse = function (type, d) { if (type === "stime") stimer.push(d.klarere); };
     sp.start();
     var t1 = koer(sp, 60);
-    tjek(sp.status === "bund" && Math.abs(t1 - D.FOERSTE_EFTER - D.FALDTID.hurtigt[0]) < 0.1, "en krystal lander efter faldtiden (" + t1.toFixed(1) + " s)");
+    tjek(sp.status === "bund" && Math.abs(t1 - D.FOERSTE_EFTER - D.GLID - D.STAAR - D.FALDTID.hurtigt[0]) < 0.1, "et kort lander efter at have stået stille og faldtiden (" + t1.toFixed(1) + " s)");
     var landet = sp.bundKort.i;
     tjek(!sp.afskriv("forkert ord") && sp.status === "bund", "forkert afskrift holder spillet stille");
-    tjek(sp.afskriv(sp.ord[landet].ord) && sp.lag === 1 && sp.status === "koerer", "afskriften giver et lag bundfald");
+    tjek(sp.afskriv(sp.ord[landet].ord) && sp.uklar === 1 && sp.status === "koerer", "afskriften gør væsken mere uklar");
     tjek(sp.koe.indexOf(landet) === Math.min(D.IGEN_EFTER, sp.koe.length - 1), "fagordet kommer igen efter " + D.IGEN_EFTER + " andre");
-    tjek(Math.abs(sp.bund() - (1 - D.LAG_ANDEL)) < 1e-9, "bunden er hævet et lag");
+    tjek(sp.bund() === 1, "en forklaring på bunden giver intet bundfald");
     for (var n = 0; n < 5; n++) {
         koer(sp, 30, function (x) { if (x.aktive.length && x.aktive[0].alder > 0.3) x.svar(x.ord[x.aktive[0].i].ord); });
         if (sp.status === "slut") break;
     }
-    tjek(lagH.indexOf(-1) >= 0 && sp.lag === 0, "fem rigtige i træk rører et lag op");
+    tjek(stimer[0] === true && sp.uklar === 0, "fem rigtige i træk gør væsken klarere");
+    tjek(sp.bund() < 1, "rigtige svar danner bundfald");
 
     sp = new NK.Spil(ordliste(10), { tempo: "hurtigt" }, froe(5));
     sp.haendelse = function () {};
@@ -176,8 +259,8 @@
         koer(sp, 60);
         if (sp.status === "bund") sp.afskriv("", true);
     }
-    tjek(sp.status === "fyldt" && sp.lag === D.LAG_MAKS, "fem lag fylder glasset, og spillet slutter");
-    tjek(sp.statistik().drillere.length >= 1 && sp.statistik().stjerner === 0, "et fyldt glas har drillere og ingen stjerner");
+    tjek(sp.status === "tabt" && sp.uklar === D.UKLAR_MAKS, "femte forklaring på bunden slutter spillet");
+    tjek(sp.statistik().drillere.length >= 1 && sp.statistik().stjerner === 0, "et tabt spil har drillere og ingen stjerner");
 
     sp = new NK.Spil(ordliste(12), { tempo: "roligt" }, froe(9));
     sp.haendelse = function () {};
@@ -186,7 +269,7 @@
     sp.niveau = 6;
     koer(sp, 40, function (x) { if (x.aktive.length >= 3) x.status = "stop"; });
     var baner = sp.aktive.map(function (x) { return x.bane; }).sort().join(",");
-    tjek(sp.aktive.length === 3 && baner === "0,1,2", "på niveau 6 er der tre krystaller i hver sin bane");
+    tjek(sp.aktive.length === 3 && baner === "0,1,2", "på niveau 6 er der tre kort i hver sin bane");
     sp.status = "koerer";
     sp.baner = 2;
     tjek(sp.samtidig() === 2, "en smal scene tager højst to ad gangen");
@@ -220,28 +303,37 @@
             var sp2 = w.NK.app.spil();
             tjek(sp2 && sp2.status === "koerer" && d.getElementById("midterkort").hidden, "Start spil starter med de valgte fagord (" + (sp2 && sp2.n) + ")");
             await ventPaa(function () { return sp2.aktive.length; }, 4000);
-            tjek(d.querySelectorAll(".krystal").length === 1, "den første krystal står i glasset");
+            tjek(d.querySelectorAll(".krystal").length === 1, "det første kort står i glasset");
             var kr = d.querySelector(".krystal");
             var r1 = kr.getBoundingClientRect(), sc = d.getElementById("scene").getBoundingClientRect();
-            tjek(r1.top > sc.top && r1.bottom < sc.bottom && r1.left > sc.left && r1.right < sc.right, "krystallen er inde i scenen");
+            tjek(r1.top > sc.top && r1.bottom < sc.bottom && r1.left > sc.left && r1.right < sc.right, "kortet er inde i scenen");
+            tjek(d.getElementById("ordbank").hidden && !d.getElementById("bankknap").hidden, "ordbanken er skjult, og knappen er der");
+            d.getElementById("bankknap").click();
+            tjek(!d.getElementById("ordbank").hidden && d.querySelectorAll(".bankchip").length === sp2.n && sp2.ordbank, "Ordbank slår den til midt i spillet");
+            d.getElementById("bankknap").click();
+            tjek(d.getElementById("ordbank").hidden && !sp2.ordbank, "Skjul ordbank slår den fra igen");
             var ordet = sp2.ord[sp2.aktive[0].i].ord;
             w.NK.app.svar(ordet);
-            tjek(sp2.antalLoest === 1 && /Rigtigt/.test(d.getElementById("svarbesked").textContent), "et rigtigt svar opløser krystallen");
-            tjek(d.querySelectorAll("#loest-liste .chip").length === 1, "fagordet står under Opløst i panelet");
+            tjek(sp2.antalLoest === 1 && /Rigtigt/.test(d.getElementById("svarbesked").textContent), "et rigtigt svar giver Rigtigt");
+            tjek(d.querySelectorAll("#loest-liste .chip").length === 1, "fagordet står under Rigtige i panelet");
+            await ventPaa(function () { return w.NK.app.scene.baand.length && w.NK.app.scene.partikler.every(function (p) { return p.type !== "korn"; }); }, 9000);
+            var sum = w.NK.app.scene.baand.length ? w.NK.app.scene.baand[0].tyk.reduce(function (a, b) { return a + b; }, 0) / w.NK.app.scene.baand[0].tyk.length : 0;
+            tjek(Math.abs(sum - D.BUNDFALD_MAKS / sp2.n) < 1e-6, "kornene lægger sig som bundfald (" + (sum * 100).toFixed(2) + " % af højden)");
             await ventPaa(function () { return sp2.aktive.length; }, 4000);
             w.NK.app.pause();
             tjek(sp2.status === "pause" && !d.getElementById("midterkort").hidden, "pause viser pausekortet");
-            var fPause = sp2.aktive[0].f;
+            var pPause = sp2.aktive[0].p;
             await vent(400);
-            tjek(sp2.aktive[0].f === fPause, "intet synker under pausen");
+            tjek(sp2.aktive[0].p === pPause, "intet synker under pausen");
             w.NK.app.fortsaet();
             tjek(sp2.status === "koerer", "Fortsæt");
-            sp2.aktive[0].f = sp2.bund() - 0.001;
+            sp2.aktive[0].alder = 5;
+            sp2.aktive[0].p = 0.999;
             await ventPaa(function () { return sp2.status === "bund"; }, 2000);
-            tjek(!d.getElementById("bundkort").hidden && d.getElementById("bk-ord").textContent === sp2.ord[sp2.bundKort.i].ord, "en krystal på bunden viser fagordet");
+            tjek(!d.getElementById("bundkort").hidden && d.getElementById("bk-ord").textContent === sp2.ord[sp2.bundKort.i].ord, "et kort på bunden viser fagordet");
             d.getElementById("bk-felt").value = sp2.ord[sp2.bundKort.i].ord;
             d.getElementById("bk-knap").click();
-            tjek(sp2.lag === 1 && d.getElementById("bundkort").hidden && d.querySelectorAll("#drillede-liste .chip").length === 1, "afskriften giver et lag, og fagordet står under Drillede");
+            tjek(sp2.uklar === 1 && d.getElementById("bundkort").hidden && d.querySelectorAll("#drillede-liste .chip").length === 1, "afskriften gør væsken uklar, og fagordet står under Drillede");
             /* Linket fra bogen */
             ramme.onload = async function () {
                 try {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   sim_blod.js - fane 2: Dioxygen i blodet
+   sim_blod.js - fane 3: Dioxygen i blodet
 
    Lungerne til venstre og en muskel til hoejre, forbundet af to
    blodaarer: over luppen loeber blodet fra lungerne til musklen, under

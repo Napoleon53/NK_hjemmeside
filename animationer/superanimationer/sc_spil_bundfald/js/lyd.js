@@ -1,8 +1,8 @@
 /* =====================================================================
    lyd.js - Bundfalds lyde, lavet med Web Audio (ingen lydfiler)
 
-   NK.Lyd.spil("plop" | "opl" | "forkert" | "bund" | "lag" | "roer" |
-   "niveau" | "slut" | "fyldt"). NK.Lyd.til(true/false) slaar lyden til og
+   NK.Lyd.spil("plop" | "opl" | "forkert" | "taet" | "bund" | "uklar" |
+   "guld" | "niveau" | "slut" | "tabt"). NK.Lyd.til(true/false) slaar lyden til og
    fra. Lydsystemet startes foerst ved elevens foerste tryk.
    ===================================================================== */
 (function () {
@@ -70,19 +70,22 @@
             tone(c, grund, t, 0.14, { type: "triangle", styrke: 0.12 });
             tone(c, grund * 1.25, t + 0.07, 0.14, { type: "triangle", styrke: 0.11 });
             tone(c, grund * 1.5, t + 0.14, 0.22, { type: "triangle", styrke: 0.1 });
-            stoej(c, t + 0.05, 0.35, 3200, 0.05);
+            stoej(c, t + 0.6, 1.1, 4200, 0.035);       // kornene synker
         } else if (navn === "forkert") {
             tone(c, 196, t, 0.18, { type: "square", styrke: 0.05 });
             tone(c, 147, t + 0.12, 0.22, { type: "square", styrke: 0.05 });
+        } else if (navn === "taet") {
+            tone(c, 440, t, 0.12, { type: "triangle", styrke: 0.08 });
+            tone(c, 494, t + 0.1, 0.16, { type: "triangle", styrke: 0.07 });
         } else if (navn === "bund") {
             tone(c, 110, t, 0.35, { til: 60, styrke: 0.22 });
             stoej(c, t, 0.25, 400, 0.12);
-        } else if (navn === "lag") {
+        } else if (navn === "uklar") {
             stoej(c, t, 0.5, 900, 0.08);
-        } else if (navn === "roer") {
-            stoej(c, t, 0.9, 1500, 0.06);
-            tone(c, 392, t + 0.2, 0.2, { type: "triangle", styrke: 0.08 });
-            tone(c, 523, t + 0.4, 0.3, { type: "triangle", styrke: 0.08 });
+        } else if (navn === "guld") {
+            [1047, 1319, 1568, 2093, 1568, 2349].forEach(function (f, i) {
+                tone(c, f, t + 0.25 + i * 0.09, 0.35, { styrke: 0.045 });
+            });
         } else if (navn === "niveau") {
             tone(c, 659, t, 0.16, { type: "triangle", styrke: 0.1 });
             tone(c, 880, t + 0.14, 0.26, { type: "triangle", styrke: 0.1 });
@@ -91,7 +94,7 @@
                 tone(c, f, t + i * 0.13, 0.3, { type: "triangle", styrke: 0.11 });
             });
             tone(c, 1319, t + 0.55, 0.6, { type: "triangle", styrke: 0.09 });
-        } else if (navn === "fyldt") {
+        } else if (navn === "tabt") {
             [392, 330, 262].forEach(function (f, i) {
                 tone(c, f, t + i * 0.2, 0.35, { type: "triangle", styrke: 0.1 });
             });

@@ -30,7 +30,7 @@
 
             <div class="toast" id="toast" hidden></div>
 
-            <!-- En krystal har naaet bunden: fagordet og feltet, hvor det skrives af -->
+            <!-- Et kort har naaet bunden: fagordet og feltet, hvor det skrives af -->
             <div class="bundkort" id="bundkort" hidden role="dialog" aria-labelledby="bk-titel">
                 <p class="bk-titel" id="bk-titel">Forklaringen nåede bunden</p>
                 <p class="bk-tekst" id="bk-tekst"></p>
@@ -41,7 +41,8 @@
                            placeholder="Skriv fagordet af" aria-label="Skriv fagordet af">
                     <button class="knap blaa" id="bk-knap" type="submit">Fortsæt ↵</button>
                 </form>
-                <p class="bk-note" id="bk-note">Krystallen bliver til bundfald, og fagordet kommer igen senere.</p>
+                <p class="bk-note" id="bk-note">Væsken bliver mere uklar, og fagordet kommer igen senere.</p>
+                <button class="tekstknap" id="bk-bank" type="button">Slå ordbanken til</button>
             </div>
 
             <!-- Start, pause og slut. Indholdet bygges i js/app.js. -->
@@ -52,7 +53,8 @@
             <form class="svarform" id="svarform" autocomplete="off">
                 <input type="text" id="svarfelt" spellcheck="false" autocapitalize="off" autocorrect="off"
                        placeholder="Skriv fagordet" aria-label="Skriv fagordet til en forklaring i glasset">
-                <button class="knap blaa" type="submit">Opløs ↵</button>
+                <button class="knap blaa" type="submit">Svar ↵</button>
+                <button class="knap" id="bankknap" type="button" aria-pressed="false" title="Vis eller skjul fagordene som knapper" hidden>Ordbank</button>
             </form>
             <p class="svarbesked" id="svarbesked" aria-live="polite"></p>
             <div class="ordbank" id="ordbank" hidden></div>
@@ -64,7 +66,7 @@
             <h2>Spillet <span class="taeller">rekord <b id="rekord">0</b></span></h2>
             <div class="tal3">
                 <div><small>Point</small><b id="point">0</b></div>
-                <div><small>Bundfald</small><b id="lag" class="lagvisning" aria-label="0 af 5 lag"></b></div>
+                <div><small>Uklarhed</small><b id="uklar" class="lagvisning" aria-label="0 af 5"></b></div>
                 <div><small>Niveau</small><b id="niveau">1</b></div>
             </div>
             <div class="fremgang">
@@ -81,7 +83,7 @@
         </div>
 
         <div class="kort listekort">
-            <h2>Opløst <span class="taeller"><b id="antal-loest">0</b></span></h2>
+            <h2>Rigtige <span class="taeller"><b id="antal-loest">0</b></span></h2>
             <div class="chips" id="loest-liste"></div>
             <h2 class="drillede-hoved" id="drillede-hoved" hidden>Drillede <span class="taeller"><b id="antal-drillede">0</b></span></h2>
             <div class="chips" id="drillede-liste"></div>
@@ -97,15 +99,16 @@
         <h2>Bundfald</h2>
         <h3>Sådan spiller du</h3>
         <ol>
-            <li><b>Forklaringerne synker ned gennem glasset.</b> Skriv fagordet, der passer, og tryk Enter. Så opløses forklaringen.</li>
+            <li><b>Forklaringerne synker ned gennem glasset.</b> Skriv fagordet, der passer, og tryk Enter. Så dannes der bundfald.</li>
             <li><b>Halvvejs nede</b> kommer fagordets første bogstav og en streg for hvert af de andre. Før det giver et fagord 100 point, bagefter 50. Rigtige svar i træk giver bonus.</li>
-            <li><b>Når en forklaring når bunden,</b> bliver den til et lag bundfald. Skriv fagordet af, så kommer det igen senere.</li>
-            <li><b>Fem rigtige i træk</b> rører et lag bundfald op. Ved fem lag er glasset fyldt, og spillet slutter.</li>
-            <li><b>Et forkert fagord</b> får forklaringerne til at synke et stykke.</li>
-            <li>Alle fagord skal opløses, så glasset bliver klart. Der kommer flere forklaringer på én gang, og de synker hurtigere, jo længere du kommer.</li>
+            <li><b>Ordbanken</b> viser fagordene som knapper. Den kan slås til og fra undervejs, og så giver et fagord 50 point.</li>
+            <li><b>Når en forklaring når bunden,</b> bliver væsken mere uklar. Skriv fagordet af, så kommer det igen senere. Femte gang slutter spillet.</li>
+            <li><b>Fem rigtige i træk</b> giver guldregn, og en uklar væske bliver klarere.</li>
+            <li><b>Et forkert fagord</b> får forklaringerne til at synke et stykke. Er svaret tæt på, synker de ikke.</li>
+            <li>Der kommer flere forklaringer på én gang, og de synker hurtigere, jo længere du kommer.</li>
         </ol>
         <h3>Stavning</h3>
-        <p>Store og små bogstaver, mellemrum og bindestreger er ligegyldige, og ae, oe og aa er det samme som æ, ø og å. En lille stavefejl godtages, men så viser spillet, hvordan ordet staves.</p>
+        <p>Store og små bogstaver, mellemrum og bindestreger er ligegyldige, og ae, oe og aa er det samme som æ, ø og å. Alle bøjninger godtages (isotop og isotoper), og det samme gør andre ord for det samme (E og trans-form). En stavefejl godtages, men så viser spillet, hvordan ordet staves.</p>
         <h3>Genveje</h3>
         <p><kbd>Enter</kbd> svar og start &nbsp;·&nbsp; <kbd>Esc</kbd> pause</p>
         <div class="knapper">
@@ -115,6 +118,7 @@
 </div>
 
 <script src="js/fagord.js"></script>
+<script src="js/synonymer.js"></script>
 <script src="js/ord.js"></script>
 <script src="js/spil.js"></script>
 <script src="js/scene.js"></script>

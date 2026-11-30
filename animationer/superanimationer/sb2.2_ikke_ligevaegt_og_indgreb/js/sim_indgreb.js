@@ -1,5 +1,5 @@
 /* =====================================================================
-   sim_indgreb.js - fane 1: Indgreb
+   sim_indgreb.js - fane 2: Indgreb med Y og K
 
    En lukket beholder med CO(g) + H2O(g) <=> CO2(g) + H2(g), K = 4,0
    (NK.Model.gas). Et molekyle i beholderen staar for 0,025 M. Til

@@ -2,7 +2,7 @@
    Bundfald - stilark
    Toplinjen og panelet er de samme moerke som i de andre spil (Organiske
    grupper, Ion-Tetris). Scenen er lys: et bægerglas foran en lys væg, og
-   krystallerne er lyse papirkort med Lexend (faelles/lexend).
+   forklaringerne er lyse papirkort med Lexend (faelles/lexend).
    BEMAERK: decimaltal skrives med PUNKTUM i CSS.
    ===================================================================== */
 
@@ -144,7 +144,7 @@ main { flex: 1; min-height: 0; display: flex; }
 #bag, #for { position: absolute; left: 0; top: 0; pointer-events: none; }
 .kortlag { position: absolute; inset: 0; pointer-events: none; }
 
-/* ----- Krystallerne ---------------------------------------------------- */
+/* ----- Kortene med forklaringer ------------------------------------------ */
 .krystal {
     position: absolute;
     left: 0;
@@ -196,7 +196,8 @@ main { flex: 1; min-height: 0; display: flex; }
 .krystal.loest .kr-indre { background: linear-gradient(160deg, #ffffff, #e3f3ea); }
 .krystal.loest .kr-skelet { display: none; }
 .krystal.loest .kr-svar { display: block; }
-.krystal.naesten .kr-svar { color: #2b7d51; }
+.krystal.taet { animation: taetPaa 1.1s ease; }
+@keyframes taetPaa { 0%, 100% { background: #8fb9d6; } 25%, 60% { background: #e8b321; } }
 .krystal.opl { opacity: 0; filter: blur(6px); }
 .krystal.bund { background: #c4493c; }
 .krystal.smuldrer { opacity: 0; filter: blur(3px); transition: opacity 0.6s ease, filter 0.6s ease; }
@@ -254,6 +255,7 @@ main { flex: 1; min-height: 0; display: flex; }
 .bk-form { display: flex; gap: 10px; justify-content: center; }
 .bk-form input { flex: 1; min-width: 0; max-width: 300px; }
 .bk-note { margin: 10px 0 0; font-size: 14px; color: var(--blaek-mat); }
+#bk-bank { margin-top: 6px; }
 
 /* ----- Midterkortet: start, pause og slut ------------------------------- */
 .midterkort {
@@ -290,7 +292,8 @@ main { flex: 1; min-height: 0; display: flex; }
     0%, 100% { box-shadow: 0 0 0 0 rgba(242, 197, 61, 0); border-color: #e4dfd2; }
     50% { box-shadow: 0 0 0 4px rgba(242, 197, 61, 0.7); border-color: #d4a72c; }
 }
-.mk-trinhoved { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.mk-trinhoved { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 8px; }
+.mk-trinhoved .segment { margin: 0 0 0 8px; }
 .mk-trinnr {
     width: 26px; height: 26px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
@@ -375,8 +378,11 @@ main { flex: 1; min-height: 0; display: flex; }
 }
 .ordchip.valgt { background: #e7f1fa; border-color: #2a76ac; color: var(--blaek); }
 
-.mk-flueben { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--blaek-svag); cursor: pointer; }
-.mk-flueben input { width: 17px; height: 17px; accent-color: #2a76ac; }
+/* Tempoet og svarmaaden staar ved siden af hinanden */
+.mk-to { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; }
+.mk-to .segment { margin-bottom: 0; }
+.mk-to .mk-hjaelp { margin: 8px 0 0; }
+@media (max-width: 720px) { .mk-to { grid-template-columns: 1fr; gap: 0; } }
 
 .mk-hjaelp { margin: 0 0 8px; font-size: 14px; color: var(--blaek-svag); }
 .mk-egne {
@@ -395,12 +401,14 @@ main { flex: 1; min-height: 0; display: flex; }
 
 .mk-handling { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; }
 /* Paa startkortet staar Start spil altid synligt nederst, ogsaa naar listen er lang */
-.midterkort.start { padding-bottom: 0; }
+.midterkort.start { padding: 16px 26px 0; width: min(920px, calc(100% - 28px)); }
+.midterkort.start .mk-intro { margin-bottom: 10px; }
+.midterkort.start .mk-trin { padding: 10px 14px; margin-bottom: 10px; }
 .midterkort.start .mk-handling {
     position: sticky;
     bottom: 0;
     margin: 6px -26px 0;
-    padding: 10px 26px 14px;
+    padding: 8px 26px 10px;
     background: linear-gradient(180deg, rgba(251, 250, 246, 0.85), var(--papir) 30%);
     border-top: 1px solid #ece7da;
 }
@@ -458,7 +466,10 @@ main { flex: 1; min-height: 0; display: flex; }
     align-items: center;
     gap: 6px;
 }
-.svarform { display: flex; gap: 10px; width: min(560px, 100%); }
+.svarform { display: flex; gap: 10px; width: min(680px, 100%); }
+#bankknap { background: transparent; border-color: #a9b3bd; color: #ffffff; white-space: nowrap; }
+#bankknap:hover { border-color: #f2c53d; }
+#bankknap[aria-pressed="true"] { background: rgba(255, 255, 255, 0.16); }
 #svarfelt, .bk-form input {
     flex: 1;
     min-width: 0;
@@ -492,6 +503,7 @@ main { flex: 1; min-height: 0; display: flex; }
 }
 .svarbesked.ok { color: #9fe0b9; }
 .svarbesked.fejl { color: #ffc2b8; }
+.svarbesked.taet { color: #ffdf8a; }
 
 .ordbank {
     display: flex;
@@ -554,7 +566,8 @@ main { flex: 1; min-height: 0; display: flex; }
 .tal3 small { display: block; font-size: 0.75rem; color: var(--tekst-mat); margin-bottom: 3px; }
 .tal3 b { font-size: 1.3rem; }
 .lagvisning { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 34px; vertical-align: middle; }
-.lagvisning i { display: block; height: 5px; border-radius: 2px; background: #4a4a58; }
+.lagvisning i { display: block; height: 5px; border-radius: 2px; background: #4a4a58; transition: background-color 0.4s ease; }
+.lagvisning i.fuld { background: #c9b88f; }
 .fremgang { margin-bottom: 10px; }
 .fremgang-bar { height: 8px; border-radius: 4px; background: var(--panel-3); overflow: hidden; margin-bottom: 5px; }
 .fremgang-bar i { display: block; height: 100%; width: 0; background: var(--groen); transition: width 0.4s ease; }
@@ -589,7 +602,7 @@ main { flex: 1; min-height: 0; display: flex; }
     font-family: var(--lexend);
     border-radius: 14px;
     padding: 20px 26px;
-    width: min(640px, 100%);
+    width: min(860px, 100%);
     max-height: calc(100% - 32px);
     overflow-y: auto;
     box-shadow: var(--skygge);
@@ -608,6 +621,15 @@ kbd {
     border-bottom-width: 2px;
     border-radius: 4px;
     padding: 1px 6px;
+}
+
+/* ----- Telefon: svarfeltet paa sin egen linje ----------------------------- */
+@media (max-width: 560px) {
+    .svarform { flex-wrap: wrap; justify-content: center; }
+    #svarfelt { flex-basis: 100%; }
+    .top { gap: 8px; padding: 8px 10px; }
+    .teoriknap { padding: 7px 9px; font-size: 0.82rem; }
+    .mk-trinhoved .segment { margin-left: 0; }
 }
 
 /* ----- Smal skaerm: panelet under scenen ------------------------------- */

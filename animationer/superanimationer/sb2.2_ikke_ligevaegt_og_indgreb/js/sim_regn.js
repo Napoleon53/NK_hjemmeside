@@ -1,5 +1,5 @@
 /* =====================================================================
-   sim_regn.js - fane 3: Regn paa Y
+   sim_regn.js - fane 4: Regn paa Y
 
    En tavle i scenen (HTML, saa eleven kan skrive i felterne) med
    reaktionsskemaet, oplysningerne, reaktionsbroeken og regnestykket, og

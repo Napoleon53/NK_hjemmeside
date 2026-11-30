@@ -1,6 +1,11 @@
 /* =====================================================================
-   fane.js - det, de tre faner har til faelles (fra sc7.5, som byggede
+   fane.js - det, fanerne har til faelles (fra sc7.5, som byggede
    videre paa sc8.6 og sc1.4)
+
+   Nyt 30. nov. 2026 (fane 1, Modvirk indgrebet): et maal kan have en
+   liste af trin (o.trin, fra sb2.6), og en del af slagsen felter kan
+   bedoemmes med Indsend svar: fanen har da felterKlar() og
+   indsendFelter().
 
    Nyt i sb2.4: et maal kan have et spoergsmaal foer forsoeget (brok:
    eleven vaelger reaktionsbroeken paa fane 3), og et svar kan have HTML
@@ -96,7 +101,13 @@
 
     /* Maalets dele i den raekkefoelge, de kommer, og de dele, der er spoergsmaal */
     var FASER = ["gaet", "brok", "forsoeg", "felter", "spm", "spm2"];
-    function erSpm(fase) { return fase === "brok" || fase === "spm" || fase === "spm2"; }
+    /* Et maal kan i stedet have en liste af trin (o.trin), hvor hvert trin er
+       { del: "spm" | "gaet" | "forsoeg", ... }. Trinene faar navnene spm_0,
+       forsoeg_3 osv., og hvert loest trin kan faa noget frem i scenen (vis). */
+    function erSpm(fase) { return /^(brok|spm)/.test(fase || ""); }
+    function erGaet(fase) { return /^gaet/.test(fase || ""); }
+    function erForsoeg(fase) { return /^forsoeg/.test(fase || ""); }
+    function erFelter(fase) { return /^felter/.test(fase || ""); }
 
     function paa(P, valg) {
         var navn = valg.navn;
@@ -237,7 +248,11 @@
         /* Maalets dele i den raekkefoelge, de kommer */
         P.lavOpgave = function (i) {
             var o = this.opgaver[i], faser = [];
-            FASER.forEach(function (f) { if (o[f]) faser.push(f); });
+            if (o.trin) {
+                o.trin.forEach(function (t, k) { var navn = t.del + "_" + k; o[navn] = t; faser.push(navn); });
+            } else {
+                FASER.forEach(function (f) { if (o[f]) faser.push(f); });
+            }
             this.opg = { o: o, faser: faser, fi: 0, fase: faser[0], gaet: -1, forkert: {}, rigtig: undefined, valgt: null };
             if (this.nyOpgave) this.nyOpgave(o);
         };
@@ -259,7 +274,7 @@
         };
 
         P.gaetNu = function () {
-            return !this.faerdig && !!this.opg && this.opg.fase === "gaet";
+            return !this.faerdig && !!this.opg && erGaet(this.opg.fase);
         };
 
         /* De glas, den del af maalet, eleven staar i, handler om (om i js/data.js).
@@ -311,7 +326,7 @@
                paa kortet, og knappen paa kortet foerer videre (brugerens oenske 9. okt.
                2026: forklaringen blev overset nede i statuslinjen) */
             var slut = this.slutNu();
-            if (slut && NK.Papir && ((spm && g.rigtig !== undefined) || (g.fase === "felter" && this.venter))) return this.blivHTML(slut);
+            if (slut && NK.Papir && ((spm && g.rigtig !== undefined) || (erFelter(g.fase) && (this.venter || (this.faerdig && o.trin))))) return this.blivHTML(slut);
             if (slut) {
                 var maerke = slut.maade === "svar" ? "Svaret" : (slut.maerke || (spm ? "Rigtigt ✓" : (this.faerdig ? "Løst ✓" : "Godt ✓")));
                 var svaret = "";
@@ -323,10 +338,9 @@
                 return '<div class="sk-slut"><p class="sk-tekst"><span class="sk-chip">' + maerke + "</span>" + svaret + NK.html(slut.tekst || "") + "</p>" +
                     '<button type="button" class="sk-videre" data-videre="1">' + NK.html(this.videreTekst()) + "</button></div>";
             }
-            var chip = spm ? "Spørgsmål" : "Opgave " + (this.nr + 1);
-            html = '<p class="sk-tekst"><span class="sk-chip">' + chip + "</span>" + (NK.Papir ? NK.Papir.tekst(NK.html(del.tekst)) : NK.html(del.tekst)) + "</p>";
-            if (g.gaet >= 0 && g.fase === "forsoeg") {
-                html += '<p class="sk-gaet">Dit gæt: <b>' + NK.html(o.gaet.svar[g.gaet].t) + "</b></p>";
+            html = this.tekstHTML(del, spm);
+            if (g.gaet >= 0 && erForsoeg(g.fase)) {
+                html += '<p class="sk-gaet">Dit gæt: <b>' + NK.html(g.gaetDel.svar[g.gaet].t) + "</b></p>";
             }
             if (this.kortEkstra) html += this.kortEkstra();
             if (del.svar) {
@@ -345,6 +359,45 @@
             return html;
         };
 
+        /* Etiketten: Trin 2 af 6 i et stilladseret maal, ellers Opgave 1 eller Spoergsmaal */
+        P.chip = function (spm) {
+            var g = this.opg;
+            if (g.o.trin) return "Trin " + (g.fi + 1) + " af " + g.faser.length;
+            return spm ? "Spørgsmål" : "Opgave " + (this.nr + 1);
+        };
+
+        /* Kortets tekst. Har delen en indledning (intro), staar den i almindelig
+           skrift, og spoergsmaalet staar halvfedt paa sin egen linje, saa det ikke
+           begynder midt i en linje (brugeren 20. nov. 2026: "en bedre linjedeling
+           i spoergsmaalet"). Spoergsmaalet skal kunne laeses alene. */
+        P.tekstHTML = function (del, spm) {
+            var chip = '<span class="sk-chip">' + this.chip(spm) + "</span>";
+            if (del.intro && !erGaet(this.opg.fase)) {
+                return '<p class="sk-tekst">' + chip + NK.html(del.intro) + "</p>" +
+                    '<p class="sk-tekst sk-spm-linje"><span class="sk-spm">' + NK.html(del.tekst) + "</span></p>";
+            }
+            return '<p class="sk-tekst">' + chip + (NK.Papir ? NK.Papir.tekst(NK.html(del.tekst)) : NK.html(del.tekst)) + "</p>";
+        };
+
+        /* Det, der staar fremme i scenen: maalets vis0 og det, de loeste trin har
+           faaet frem (vis). Et maal uden trin har det hele fremme. */
+        P.synlig = function (navn) {
+            var g = this.opg;
+            if (!g) return false;
+            var o = g.o;
+            if (!o.trin) return true;
+            if ((o.vis0 || []).indexOf(navn) >= 0) return true;
+            for (var k = 0; k < g.faser.length; k++) {
+                var loest = this.faerdig || k < g.fi || (k === g.fi && this.venter);
+                if (!loest) break;
+                if ((o[g.faser[k]].vis || []).indexOf(navn) >= 0) return true;
+            }
+            return false;
+        };
+
+        /* Den del af maalet, eleven staar i lige nu */
+        P.del = function () { return this.opg.o[this.opg.fase]; };
+
         /* Papirkortet (brugerens valg 3. nov. 2026): et rigtigt svar laegger ikke
            kortet om. Spoergsmaalet og svarene bliver staaende, det rigtige svar er
            groent dér, hvor eleven klikkede, forklaringen staar under svarene, og
@@ -353,8 +406,7 @@
            Naeste spoergsmaal kommer foerst, naar eleven trykker. */
         P.blivHTML = function (slut) {
             var g = this.opg, del = g.o[g.fase], vist = slut.maade === "svar", spm = erSpm(g.fase);
-            var html = '<p class="sk-tekst"><span class="sk-chip">' + (spm ? "Spørgsmål" : "Opgave " + (this.nr + 1)) + "</span>" +
-                NK.Papir.tekst(NK.html(del.tekst)) + "</p>";
+            var html = this.tekstHTML(del, spm);
             if (spm && this.kortEkstra) html += this.kortEkstra();
             if (spm && del.svar) {
                 html += '<div class="sk-svar n' + del.svar.length + '">';
@@ -387,7 +439,7 @@
            Fanen kalder spaer() foerst i alt, der saetter noget i gang:
            if (this.spaer()) return; */
         P.iForsoeg = function () {
-            return !this.faerdig && !this.venter && !!this.opg && this.opg.fase === "forsoeg";
+            return !this.faerdig && !this.venter && !!this.opg && erForsoeg(this.opg.fase);
         };
 
         P.spaer = function () {
@@ -418,15 +470,16 @@
         P.gaetDom = function () {
             var g = this.opg;
             if (g.gaet < 0) return "";
-            return g.o.gaet.svar[g.gaet].ok ? "Dit gæt holdt. " : "Dit gæt holdt ikke. ";
+            return g.gaetDel.svar[g.gaet].ok ? "Dit gæt holdt. " : "Dit gæt holdt ikke. ";
         };
 
         /* ----- Svarknapperne i opgavekortet -------------------------------------------- */
         P.svarValg = function (j) {
             var g = this.opg, o = g.o;
             if (this.faerdig) return;
-            if (g.fase === "gaet") {
+            if (erGaet(g.fase)) {
                 g.gaet = j;
+                g.gaetDel = o[g.fase];
                 this.naesteFase();
                 this.naesteLinje("", "");
                 if (this.efterGaet) this.efterGaet();
@@ -445,6 +498,7 @@
         P.indsendKlik = function () {
             var g = this.opg;
             if (this.faerdig || this.venter) { this.kortBlink(); return; }
+            if (g && erFelter(g.fase) && this.indsendFelter) { this.indsendFelter(); return; }
             if (!g || !erSpm(g.fase)) return;
             if (g.valgt === null || g.valgt === undefined) {
                 this.kortBlink();
@@ -468,9 +522,10 @@
         P.visIndsend = function () {
             var e = this.el.indsend;
             if (!e) return;
-            var g = this.opg, spm = !!g && erSpm(g.fase) && !this.venter && !this.faerdig;
-            e.hidden = !spm;
-            var klar = spm && g.valgt !== null && g.valgt !== undefined;
+            var g = this.opg, frit = !!g && !this.venter && !this.faerdig;
+            var spm = frit && erSpm(g.fase), felter = frit && erFelter(g.fase) && !!this.indsendFelter;
+            e.hidden = !spm && !felter;
+            var klar = (spm && g.valgt !== null && g.valgt !== undefined) || (felter && this.felterKlar());
             e.classList.toggle("klar", klar);
             e.classList.toggle("ikke-klar", !klar);
             e.setAttribute("aria-disabled", klar ? "false" : "true");
@@ -492,13 +547,13 @@
         /* Fanen melder, at eleven har gjort det, forsoeget beder om */
         P.forsoegKlaret = function (set, slutTekst) {
             var g = this.opg;
-            if (this.faerdig || this.venter || g.fase !== "forsoeg") return;
+            if (this.faerdig || this.venter || !erForsoeg(g.fase)) return;
             if (g.fi >= g.faser.length - 1) { this.loest("selv", this.gaetDom() + (slutTekst || g.o.loest)); return; }
             /* Er der noget at sige (gaettets dom eller det, eleven lige saa), staar det
                alene paa det groenne kort, og eleven gaar selv videre til spoergsmaalet.
                Ellers kommer spoergsmaalet med det samme. */
             var tekst = (this.gaetDom() + (set || "")).trim();
-            var forkertGaet = g.gaet >= 0 && !g.o.gaet.svar[g.gaet].ok;
+            var forkertGaet = g.gaet >= 0 && !g.gaetDel.svar[g.gaet].ok;
             if (tekst) { this.mellemsvar("selv", tekst, forkertGaet ? "Forsøget ✓" : "Godt ✓"); return; }
             this.naesteFase();
             this.naesteLinje("", "");
@@ -507,7 +562,7 @@
         /* Hinttrappen for den del af maalet, eleven staar i lige nu */
         P.hintTrin = function () {
             var g = this.opg;
-            return g.fase === "gaet" ? [] : g.o[g.fase].hint;
+            return erGaet(g.fase) ? [] : g.o[g.fase].hint;
         };
 
         P.hintNu = function () {
@@ -517,7 +572,7 @@
 
         P.visSvar = function () {
             var g = this.opg, o = g.o;
-            if (g.fase === "gaet") {
+            if (erGaet(g.fase)) {
                 this.naesteFase();
                 this.naesteLinje("", "");
                 return;
@@ -529,10 +584,10 @@
                 this.loest("svar", o.loest);
                 return;
             }
-            if (g.fase === "felter") { this.felterSvar(o); return; }
+            if (erFelter(g.fase)) { this.felterSvar(o); return; }
             var slutTekst = this.forsoegSvar(o);
             if (g.fi >= g.faser.length - 1) { this.loest("svar", slutTekst || o.loest); return; }
-            if (o.forsoeg.set) { this.mellemsvar("svar", o.forsoeg.set); return; }
+            if (o[g.fase].set) { this.mellemsvar("svar", o[g.fase].set); return; }
             this.naesteFase();
             this.naesteLinje("", "");
         };
@@ -542,7 +597,7 @@
             if (this.faerdig || this.venter) {
                 /* Kortets groenne knap foerer videre; hjaelpeknappen er vaek imens */
                 tekst = this.videreTekst();
-            } else if (this.opg.fase === "gaet") {
+            } else if (erGaet(this.opg.fase)) {
                 /* Under et gaet er der ingen hjaelpeknap: gaettet er gratis */
                 tekst = "Giv et hint";
             } else {
@@ -597,7 +652,7 @@
                 this.fokus();
                 return;
             }
-            var h = this.opg.fase === "gaet" ? [] : this.hintNu();
+            var h = erGaet(this.opg.fase) ? [] : this.hintNu();
             this.pegKnap = false;
             if (this.hjaelp < h.length) {
                 this.hjaelp++;
@@ -607,7 +662,7 @@
                 this.fokus();
                 return;
             }
-            if (this.opg.fase !== "gaet") this.brugtSvar = true;
+            if (!erGaet(this.opg.fase)) this.brugtSvar = true;
             this.visSvar();
             this.visKnap();
             this.fokus();
@@ -670,7 +725,7 @@
            at tilfoeje (sceneLinje giver "", naar opgaveteksten er nok) */
         P.trinLinje = function () {
             var g = this.opg;
-            if (g.fase === "gaet") return "";
+            if (erGaet(g.fase)) return "";
             if (erSpm(g.fase)) return (this.spmLinje && this.spmLinje()) || "";
             return (this.sceneLinje && this.sceneLinje()) || "";
         };

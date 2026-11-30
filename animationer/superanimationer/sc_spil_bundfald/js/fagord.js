@@ -1,7 +1,7 @@
 /* =====================================================================
    fagord.js - Kemibogens fagordslister (C og B) til Bundfald
 
-   Lavet af _lav_fagord.py 2026-11-27 ud fra fagord/*.qmd og
+   Lavet af _lav_fagord.py 2026-11-30 ud fra fagord/*.qmd og
    b/fagord/*.qmd i NK_Undervisning/Kemibogen. Ret ikke i haanden: ret i
    bogens fagordsliste, og koer scriptet igen.
 
@@ -11,7 +11,7 @@
    ===================================================================== */
 window.NK = window.NK || {};
 NK.FAGORD = {
- "dato": "2026-11-27",
+ "dato": "2026-11-30",
  "boeger": [
   {"id": "c", "navn": "Kemi C", "kapitler": [
    {"id": "c-kapitel-1", "nr": "1", "navn": "Atomer", "afsnit": [
@@ -430,9 +430,9 @@ NK.FAGORD = {
     {"titel": "B1.3 Aktiveringsenergi og temperatur", "ord": [
      ["energiprofil", "Graf over stoffernes energi som funktion af, hvor langt reaktionen er nået.", "Graf over stoffernes energi som funktion af, hvor langt reaktionen er nået. Vejen fra reaktanter til produkter går over en bakke."],
      ["det aktiverede kompleks", "Tilstanden på toppen af bakken i en energiprofil.", "Tilstanden på toppen af bakken i en energiprofil. De gamle bindinger er ved at blive brudt, og de nye er ved at blive dannet."],
-     ["aktiveringsenergi", "Den mindste energi, molekylerne skal støde sammen med for at kunne reagere.", "Den mindste energi, molekylerne skal støde sammen med for at kunne reagere. Symbolet er Eₐ, og enheden er kJ/mol."],
-     ["exoterm", "Siges om en reaktion, hvor produkterne har mindre energi end reaktanterne.", "Siges om en reaktion, hvor produkterne har mindre energi end reaktanterne. Forskellen bliver afgivet til omgivelserne, som regel som varme."],
-     ["endoterm", "Siges om en reaktion, hvor produkterne har mere energi end reaktanterne.", "Siges om en reaktion, hvor produkterne har mere energi end reaktanterne. Reaktionen optager energi fra omgivelserne, for eksempel ved fotosyntesen."],
+     ["aktiveringsenergi", "Energiforskellen mellem reaktanterne og toppen af energiprofilen.", "Energiforskellen mellem reaktanterne og toppen af energiprofilen. Molekylerne skal støde sammen med mindst denne energi for at reagere. Symbolet er Eₐ, og enheden er kJ/mol."],
+     ["exoterm", "Siges om en reaktion, der afgiver energi til omgivelserne, som regel som varme.", "Siges om en reaktion, der afgiver energi til omgivelserne, som regel som varme. Produkterne ligger lavere end reaktanterne på energiprofilen."],
+     ["endoterm", "Siges om en reaktion, der optager energi fra omgivelserne, for eksempel fotosyntesen.", "Siges om en reaktion, der optager energi fra omgivelserne, for eksempel fotosyntesen. Produkterne ligger højere end reaktanterne på energiprofilen."],
      ["temperatur", "Mål for, hvor meget bevægelsesenergi molekylerne har i gennemsnit.", "Mål for, hvor meget bevægelsesenergi molekylerne har i gennemsnit. Jo højere den er, jo hurtigere bevæger molekylerne sig i gennemsnit."]
     ]},
     {"titel": "B1.4 Katalysatorer og enzymer", "ord": [

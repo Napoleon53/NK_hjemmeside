@@ -151,7 +151,7 @@
 
     function rekordNoegle(ord) {
         var t = ord.map(function (o) { return O.norm(o.ord); }).sort().join("|");
-        return O.aftryk(t) + "|" + V.tempo + "|" + (V.ordbank ? "bank" : "skriv");
+        return O.aftryk(t) + "|" + V.tempo;
     }
     function rekord(ord) { return (gemt.rekorder || {})[rekordNoegle(ord)] || 0; }
 
@@ -176,9 +176,8 @@
         mk.innerHTML = "";
         mk.className = "midterkort start";
         mk.hidden = false;
-        mk.appendChild(el("h2", "mk-titel", "Bundfald"));
         mk.appendChild(el("p", "mk-intro",
-            "Forklaringer på fagord synker ned gennem bægerglasset. Skriv fagordet, før forklaringen når bunden, så opløses den."));
+            "Forklaringer på fagord synker ned gennem bægerglasset. Skriv fagordet, før forklaringen når bunden, så dannes der bundfald."));
 
         var trin1 = el("section", "mk-trin");
         trin1.id = "mk-trin1";
@@ -186,15 +185,15 @@
         var hoved = el("div", "mk-trinhoved");
         hoved.appendChild(el("span", "mk-trinnr" + (ord.length >= O.MINDST ? " ok" : ""), ord.length >= O.MINDST ? "✓" : "1"));
         hoved.appendChild(el("span", "mk-trintitel", "Vælg fagord"));
-        hoved.appendChild(el("span", "mk-antal", ord.length ? ord.length + " fagord" : "Ingen valgt endnu"));
-        trin1.appendChild(hoved);
 
         var faner = el("div", "segment");
         if (V.link) faner.appendChild(knap("Fra linket", "seg" + (V.fane === "link" ? " valgt" : ""), "fane", "link"));
         faner.appendChild(knap("Kemi C", "seg" + (V.fane === "c" ? " valgt" : ""), "fane", "c"));
         faner.appendChild(knap("Kemi B", "seg" + (V.fane === "b" ? " valgt" : ""), "fane", "b"));
         faner.appendChild(knap("Egne fagord", "seg" + (V.fane === "egne" ? " valgt" : ""), "fane", "egne"));
-        trin1.appendChild(faner);
+        hoved.appendChild(faner);
+        hoved.appendChild(el("span", "mk-antal", ord.length ? ord.length + " fagord" : "Ingen valgt endnu"));
+        trin1.appendChild(hoved);
 
         if (V.fane === "link") trin1.appendChild(linkDel());
         else if (V.fane === "egne") trin1.appendChild(egneDel());
@@ -211,15 +210,24 @@
             tempo.appendChild(knap(t[1], "seg" + (V.tempo === t[0] ? " valgt" : ""), "tempo", t[0]));
         });
         trin2.appendChild(tempo);
-        var bank = el("label", "mk-flueben");
-        var bankFelt = el("input");
-        bankFelt.type = "checkbox";
-        bankFelt.checked = V.ordbank;
-        bankFelt.id = "ordbankvalg";
-        bank.appendChild(bankFelt);
-        bank.appendChild(el("span", null, "Ordbank: fagordene står som knapper under glasset (lettere)"));
-        trin2.appendChild(bank);
-        mk.appendChild(trin2);
+
+        var trin3 = el("section", "mk-trin");
+        var h3 = el("div", "mk-trinhoved");
+        h3.appendChild(el("span", "mk-trinnr ok", "3"));
+        h3.appendChild(el("span", "mk-trintitel", "Vælg, hvordan du svarer"));
+        trin3.appendChild(h3);
+        var maade = el("div", "segment");
+        maade.appendChild(knap("Skriv selv", "seg" + (V.ordbank ? "" : " valgt"), "svarmaade", "skriv"));
+        maade.appendChild(knap("Med ordbank", "seg" + (V.ordbank ? " valgt" : ""), "svarmaade", "bank"));
+        trin3.appendChild(maade);
+        trin3.appendChild(el("p", "mk-hjaelp", V.ordbank ?
+            "Fagordene står som knapper under glasset. Et fagord giver " + D.POINT_EFTER + " point." :
+            "Et fagord giver " + D.POINT_FOER + " point. Ordbanken kan slås til undervejs."));
+
+        var to = el("div", "mk-to");
+        to.appendChild(trin2);
+        to.appendChild(trin3);
+        mk.appendChild(to);
 
         var handling = el("div", "mk-handling");
         var start = knap("Start spil", "knap stor blaa" + (ord.length >= O.MINDST ? "" : " mat"), "start");
@@ -347,6 +355,7 @@
         NK.Lyd.spil("ingen");
         if (h === "fane") { V.fane = v; gemValg(); visStart(); }
         else if (h === "tempo") { V.tempo = v; gemValg(); visStart(); }
+        else if (h === "svarmaade") { V.ordbank = v === "bank"; gemValg(); visStart(); }
         else if (h === "kapitel") {
             var f = findKapitel(v), a = antalValgt(f.b, f.k);
             f.k.afsnit.forEach(function (af) {
@@ -377,9 +386,6 @@
         else if (h === "vaelg") { visStart(); }
     });
 
-    mk.addEventListener("change", function (e) {
-        if (e.target.id === "ordbankvalg") { V.ordbank = e.target.checked; gemValg(); visStart(); }
-    });
     mk.addEventListener("input", function (e) {
         if (e.target.id !== "egnefelt") return;
         V.egne = e.target.value;
@@ -422,6 +428,7 @@
         $("sidste-tekst").textContent = "";
         $("sidste-maerke").textContent = "";
         bygOrdbank();
+        visOrdbank();
         opdaterPanel();
         opdaterTop();
         fokus();
@@ -458,9 +465,10 @@
         } else if (type === "hjaelp") {
             scene.hjaelp(d.kort);
         } else if (type === "loest") {
-            scene.loest(d.kort, d.point, d.naesten);
+            scene.loest(d.kort, d.point, d.stime);
             NK.Lyd.spil("opl", d.stime);
-            var t = d.naesten ? "Rigtigt. Det staves " + o.ord + "." : "Rigtigt: " + o.ord + ".";
+            var t = d.maade === "stavet" ? "Rigtigt. Det staves " + o.ord + "." :
+                (d.maade === "ogsaa" ? "Rigtigt. Bogens ord er " + o.ord + "." : "Rigtigt: " + o.ord + ".");
             if (d.stime >= 3) t += " " + d.stime + " rigtige i træk.";
             visBesked(t, "ok");
             sidste(o, true);
@@ -472,36 +480,38 @@
             NK.Lyd.spil("forkert");
             visBesked("»" + d.tekst.trim() + "« passer ikke til forklaringerne i glasset.", "fejl");
             ryst(svarfelt);
+        } else if (type === "taet") {
+            NK.Lyd.spil("taet");
+            spil.aktive.forEach(function (k) { if (k.i === d.i) scene.taet(k); });
+            visBesked(d.vink, "taet");
         } else if (type === "bund") {
             scene.bund(d.kort);
             NK.Lyd.spil("bund");
             svarfelt.value = "";
             visBundkort(o);
-        } else if (type === "lag") {
-            if (d.retning > 0) {
-                scene.smuldr(d.kort);
-                NK.Lyd.spil("lag");
-                sidste(spil.ord[d.kort.i], false);
-                if (!$("drillede-liste").querySelector('[data-i="' + d.kort.i + '"]')) {
-                    var dc = el("span", "chip orange", spil.ord[d.kort.i].ord);
-                    dc.setAttribute("data-i", d.kort.i);
-                    $("drillede-liste").appendChild(dc);
-                }
-            } else {
-                scene.omroer();
-                NK.Lyd.spil("roer");
-                toast(D.OMROER + " rigtige i træk: et lag bundfald er rørt op.");
+        } else if (type === "uklar") {
+            scene.sloer(d.kort);
+            NK.Lyd.spil("uklar");
+            sidste(spil.ord[d.kort.i], false);
+            if (!$("drillede-liste").querySelector('[data-i="' + d.kort.i + '"]')) {
+                var dc = el("span", "chip orange", spil.ord[d.kort.i].ord);
+                dc.setAttribute("data-i", d.kort.i);
+                $("drillede-liste").appendChild(dc);
             }
+        } else if (type === "stime") {
+            scene.guldregn();
+            NK.Lyd.spil("guld");
+            toast(d.stime + " rigtige i træk: guldregn" + (d.klarere ? ", og væsken bliver klarere" : ""));
         } else if (type === "niveau") {
             NK.Lyd.spil("niveau");
             toast("Niveau " + d.niveau + (d.flere ? ": " + ["", "én", "to", "tre"][d.samtidig] + " forklaringer i glasset på én gang" : ""));
         } else if (type === "slut") {
             NK.Lyd.spil("slut");
             scene.konfetti();
-            window.setTimeout(function () { visSlut(d, true); }, 1500);
-        } else if (type === "fyldt") {
-            NK.Lyd.spil("fyldt");
-            window.setTimeout(function () { visSlut(d, false); }, 900);
+            window.setTimeout(function () { if (spil.status === "slut") visSlut(d, true); }, 3200);
+        } else if (type === "tabt") {
+            NK.Lyd.spil("tabt");
+            window.setTimeout(function () { if (spil.status === "tabt") visSlut(d, false); }, 1600);
         }
         opdaterPanel();
     }
@@ -516,20 +526,20 @@
         $("sidste-ord").textContent = o.ord;
         $("sidste-tekst").textContent = o.lang || o.tekst;
         var m = $("sidste-maerke");
-        m.textContent = loest ? "✓ opløst" : "nåede bunden";
+        m.textContent = loest ? "✓ rigtigt" : "nåede bunden";
         m.className = "taeller " + (loest ? "groen" : "orange");
     }
 
-    /* ----- En krystal paa bunden ----------------------------------------- */
+    /* ----- Et kort paa bunden --------------------------------------------- */
     function visBundkort(o) {
         $("bk-tekst").textContent = o.tekst;
         $("bk-ord").textContent = o.ord;
         var felt = $("bk-felt");
         felt.value = "";
         felt.hidden = V.ordbank;
-        $("bk-note").textContent = V.ordbank ?
-            "Krystallen bliver til bundfald, og fagordet kommer igen senere." :
-            "Skriv fagordet af. Så bliver krystallen til bundfald, og fagordet kommer igen senere.";
+        $("bk-note").textContent = (V.ordbank ? "" : "Skriv fagordet af. ") +
+            "Væsken bliver mere uklar, og fagordet kommer igen senere.";
+        $("bk-bank").hidden = V.ordbank;
         $("bundkort").hidden = false;
         svarfelt.disabled = true;
         window.setTimeout(function () {
@@ -557,6 +567,34 @@
     });
 
     /* ----- Svarfeltet og ordbanken --------------------------------------- */
+    /* Ordbanken kan slaas til og fra undervejs, baade ved svarfeltet og paa
+       kortet, naar en forklaring har naaet bunden. */
+    function saetOrdbank(til) {
+        V.ordbank = til;
+        gemValg();
+        if (spil) spil.saetOrdbank(til);
+        visOrdbank();
+    }
+    function visOrdbank() {
+        var b = $("ordbank"), k = $("bankknap");
+        b.hidden = !V.ordbank || !spil;
+        k.setAttribute("aria-pressed", V.ordbank ? "true" : "false");
+        k.textContent = V.ordbank ? "Skjul ordbank" : "Ordbank";
+        k.hidden = !spil || spil.status === "slut" || spil.status === "tabt";
+    }
+    $("bankknap").addEventListener("click", function () {
+        saetOrdbank(!V.ordbank);
+        if (V.ordbank) visBesked("Med ordbanken giver et fagord " + D.POINT_EFTER + " point.", "info");
+        fokus();
+    });
+    $("bk-bank").addEventListener("click", function () {
+        saetOrdbank(true);
+        $("bk-bank").hidden = true;
+        $("bk-felt").hidden = true;
+        $("bk-note").textContent = "Ordbanken er slået til. Væsken bliver mere uklar, og fagordet kommer igen senere.";
+        $("bk-knap").focus();
+    });
+
     $("svarform").addEventListener("submit", function (e) {
         e.preventDefault();
         svar(svarfelt.value);
@@ -566,15 +604,13 @@
         if (!spil || spil.status !== "koerer") return;
         var r = spil.svar(tekst);
         if (r.ok) svarfelt.value = "";
-        else if (r.grund === "forkert") svarfelt.select();
         fokus();
+        if (r.grund === "forkert") svarfelt.select();
     }
 
     function bygOrdbank() {
         var b = $("ordbank");
         b.innerHTML = "";
-        b.hidden = !V.ordbank;
-        if (!V.ordbank) return;
         spil.ord.map(function (o, i) { return { o: o, i: i }; })
             .sort(function (a, c) { return a.o.ord.localeCompare(c.o.ord, "da"); })
             .forEach(function (x) {
@@ -595,7 +631,7 @@
     });
 
     /* ----- Pause og slut -------------------------------------------------- */
-    /* Pause virker ogsaa, mens en krystal ligger paa bunden: spillet staar
+    /* Pause virker ogsaa, mens et kort ligger paa bunden: spillet staar
        allerede stille, og kortet med afskriften kommer igen bagefter. */
     function pause() {
         if (!spil || (spil.status !== "koerer" && spil.status !== "bund")) return;
@@ -605,7 +641,7 @@
         mk.className = "midterkort pause";
         mk.hidden = false;
         mk.appendChild(el("h2", "mk-titel", "Pause"));
-        mk.appendChild(el("p", "mk-intro", "Krystallerne venter, til du fortsætter."));
+        mk.appendChild(el("p", "mk-intro", "Forklaringerne venter, til du fortsætter."));
         var h = el("div", "mk-handling");
         var k = knap("Fortsæt", "knap stor blaa", "fortsaet");
         k.id = "mk-start";
@@ -640,7 +676,7 @@
         mk.className = "midterkort slut " + (vundet ? "vundet" : "tabt");
         mk.hidden = false;
         mk.appendChild(el("h2", "mk-titel", vundet ?
-            (stat.lag ? "Alle fagord er opløst" : "Glasset er klart") : "Glasset er fyldt med bundfald"));
+            (stat.uklar ? "Alle fagord er fældet ud" : "Alle fagord er fældet ud, og væsken er klar") : "Væsken er blevet for uklar"));
         if (vundet) {
             var st = el("p", "mk-stjerner");
             st.setAttribute("aria-label", stat.stjerner + " af 3 stjerner");
@@ -654,10 +690,9 @@
         mk.appendChild(p);
         var linjer = [];
         if (vundet) {
-            linjer.push(stat.foersteGang + " af " + stat.ialt + " fagord opløst i første forsøg.");
-            if (stat.lag) linjer.push("Der ligger " + (stat.lag === 1 ? "ét lag" : stat.lag + " lag") + " bundfald i glasset.");
+            linjer.push(stat.foersteGang + " af " + stat.ialt + " fagord i første forsøg.");
         } else {
-            linjer.push("Du nåede at opløse " + stat.loest + " af " + stat.ialt + " fagord.");
+            linjer.push("Du nåede " + stat.loest + " af " + stat.ialt + " fagord.");
         }
         if (stat.bedsteStime >= 3) linjer.push("Flest rigtige i træk: " + stat.bedsteStime + ".");
         mk.appendChild(el("p", "mk-intro", linjer.join(" ")));
@@ -685,6 +720,7 @@
         mk.appendChild(h);
         mk.appendChild(knap("Vælg andre fagord", "tekstknap mk-tilbage", "vaelg"));
         mk.scrollTop = 0;
+        visOrdbank();
         opdaterPanel();
         window.setTimeout(function () { igen.focus(); }, 30);
     }
@@ -705,33 +741,29 @@
     }
 
     function opdaterPanel() {
-        var lagEl = $("lag");
-        var lag = spil ? spil.lag : 0;
-        if (lagEl.childNodes.length !== D.LAG_MAKS) {
-            lagEl.innerHTML = "";
-            for (var i = 0; i < D.LAG_MAKS; i++) lagEl.appendChild(el("i"));
+        var uklarEl = $("uklar");
+        var uklar = spil ? spil.uklar : 0;
+        if (uklarEl.childNodes.length !== D.UKLAR_MAKS) {
+            uklarEl.innerHTML = "";
+            for (var i = 0; i < D.UKLAR_MAKS; i++) uklarEl.appendChild(el("i"));
         }
-        for (var j = 0; j < D.LAG_MAKS; j++) {
-            var c = lagEl.childNodes[j];
-            c.className = j < lag ? "fuld" : "";
-            c.style.backgroundColor = j < lag ? NK.Scene.LAGFARVER[j].fyld : "";
-        }
-        lagEl.setAttribute("aria-label", lag + " af " + D.LAG_MAKS + " lag");
+        for (var j = 0; j < D.UKLAR_MAKS; j++) uklarEl.childNodes[j].className = j < uklar ? "fuld" : "";
+        uklarEl.setAttribute("aria-label", uklar + " af " + D.UKLAR_MAKS);
         $("point").textContent = spil ? tal(spil.point) : "0";
         $("niveau").textContent = spil ? spil.niveau : "1";
         var n = spil ? spil.n : 0, l = spil ? spil.antalLoest : 0;
         $("fremgang-bar").style.width = n ? (100 * l / n) + "%" : "0";
-        $("fremgang-tekst").textContent = n ? l + " af " + n + " fagord opløst" : "Ingen fagord endnu";
+        $("fremgang-tekst").textContent = n ? l + " af " + n + " fagord" : "Ingen fagord endnu";
         $("antal-loest").textContent = l;
         var dr = $("drillede-liste").childNodes.length;
         $("drillede-hoved").hidden = !dr;
         $("antal-drillede").textContent = dr;
-        $("rekord").textContent = saet ? tal(Math.max(rekord(saet.ord), spil && (spil.status === "slut" || spil.status === "fyldt") ? spil.point : 0)) : "0";
+        $("rekord").textContent = saet ? tal(Math.max(rekord(saet.ord), spil && (spil.status === "slut" || spil.status === "tabt") ? spil.point : 0)) : "0";
 
         var k = $("spilknap"), st = spil ? spil.status : "ingen";
         var staarStille = st === "pause" || (st === "bund" && !mk.hidden);
         k.textContent = staarStille ? "Fortsæt" : (st === "koerer" || st === "bund" ? "Pause" :
-            (st === "slut" || st === "fyldt" ? "Spil igen" : "Start spil"));
+            (st === "slut" || st === "tabt" ? "Spil igen" : "Start spil"));
         $("forfraknap").hidden = !(st === "koerer" || st === "pause" || st === "bund");
         svarfelt.disabled = st !== "koerer";
         $("ordbank").classList.toggle("mat", st !== "koerer");
@@ -742,7 +774,7 @@
         var staarStille = st === "pause" || (st === "bund" && !mk.hidden);
         if (staarStille) fortsaet();
         else if (st === "koerer" || st === "bund") pause();
-        else if (st === "slut" || st === "fyldt") startSpil(V.sidste.ord, V.sidste.navn);
+        else if (st === "slut" || st === "tabt") startSpil(V.sidste.ord, V.sidste.navn);
         else startFraValg();
     });
     $("forfraknap").addEventListener("click", function () { if (saet) startSpil(saet.ord, saet.navn); });
@@ -758,7 +790,7 @@
     function visRegler(vis) {
         if (vis && spil && spil.status === "koerer") pause();
         regler.hidden = !vis;
-        if (vis) $("regler-luk").focus();
+        if (vis) { $("regler-luk").focus({ preventScroll: true }); regler.firstElementChild.scrollTop = 0; }
     }
     $("regelknap").addEventListener("click", function () { visRegler(true); });
     $("regler-luk").addEventListener("click", function () { visRegler(false); });
@@ -826,4 +858,5 @@
     NK.app.pause = pause;
     NK.app.fortsaet = fortsaet;
     NK.app.svar = svar;
+    NK.app.saetOrdbank = saetOrdbank;
 }());

@@ -207,3 +207,41 @@ partikler siger dioxygen. Hashen `#dioxygen` virker ved siden af `#oxygen`.
 
 Brugerens regel 21. nov. 2026: Listen viser kun titlen på de løste opgaver og den, eleven er ved. De kommende står som et nummer med en grå streg og kan ikke klikkes, før alle opgaver før dem er løst (Vis svaret tæller som løst).
 Koden er `aabenOpgave`, `bygListe` og `visListe` i `js/fane.js` og `.hl-streg` i `css/stil.css`. Selvtesten prøver det og gav ALT OK (133 påstande).
+
+## Den lette fane: Modvirk indgrebet (30. nov. 2026)
+
+Brugeren: "Jeg savner faktisk en lidt lettere animation til indgreb i ligevægte. Kan man
+lave en simpel animation, som stiladserer det med LeChatelier.. Gerne med ordenene
+"indgreb" og "modvirke" og der skal være pile og så videre og det skal gå langsomt. Gerne
+til en lidt svagere elev. De nuværende animationer er til dygtigere elever. Måske kan det
+komme ind i de nuværende animationer?"
+
+Formen er Claudes udformning; brugeren har ikke set den endnu. Den er nu **fane 1**, og
+animationen åbner på den. De tre gamle faner er uændrede, men hedder nu fane 2 (Indgreb med
+Y og K, før Indgreb), fane 3 (Dioxygen i blodet) og fane 4 (Regn på Y). Afsnittene ovenfor
+bruger de gamle numre. Adresserne `#indgreb`, `#blod` og `#regn` virker som før; den nye har
+`#modvirk` og `#lechatelier`.
+
+* **Figuren:** CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g) (samme reaktion som fane 2 og bogens B2.3).
+  Molekylerne står sorteret i fire søjler under deres formler, så de kan tælles. Orange er
+  indgrebet, blåt er det, ligevægten gør. Den orange pil går fra niveauet før til niveauet
+  lige efter indgrebet, og den blå pil ved siden af går den modsatte vej og er altid kortere.
+  Hverken *Y* eller *K* er nævnt.
+* **Forklaringen** til højre vokser med én linje ad gangen: Indgreb, Modvirke, Forskydning
+  ("Der bliver tilsat CO. Derfor bliver der forbrugt CO. Derfor forløber reaktionen mod
+  højre."). Ordene indgreb og modvirke har pilenes farver i al tekst, men aldrig på
+  svarknapperne.
+* **Opgaverne** (trin som i `sb2.6`, opgaverække uden panel som i `sc5.7`): 1 Tilsæt CO (alt
+  ét skridt ad gangen, pilene ved de andre stoffer til sidst, hvor tallene kan ses), 2 Tilsæt
+  H₂ (pilene forudsiges; "modvirker, men ophæver ikke"), 3 Fjern H₂, 4 Fjern CO (eleven
+  vælger selv ordene i forklaringen), og til sidst bliver forklaringen til et overblik over
+  de fire indgreb, og Le Chateliers princip bliver nævnt.
+* **Langsomt:** indgrebet er ét molekyle ad gangen (ca. 4 s i alt), og ligevægten modvirker
+  med ét par molekyler ad gangen (4,6 s pr. par), hvor man kan se O-atomet skifte plads.
+* **Tallene** passer præcist: *K* = 1,0 (omkring 830 °C) før og efter hvert indgreb, fx 1, 8,
+  2, 4 › +5 CO › 4, 6, 4, 6. Fane 2 bruger bogens *K* = 4,0.
+* **Teorien** er kort og uden *Y* og *K*, når den åbnes fra fane 1.
+
+Filer: `js/data_modvirk.js` (tal og tekster), `js/sim_modvirk.js`, `css/modvirk.css`.
+`js/fane.js` har fået trinene fra `sb2.6`, og en del af slagsen felter kan bedømmes med
+Indsend svar (`felterKlar`, `indsendFelter`). Selvtest ALT OK (203 påstande) på Windows.

@@ -46,7 +46,7 @@ function vis() {
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
 
-var NOEGLER = ["nk-sb2.4-i", "nk-sb2.4-b", "nk-sb2.4-r"];
+var NOEGLER = ["nk-sb2.4-p", "nk-sb2.4-i", "nk-sb2.4-b", "nk-sb2.4-r"];
 var ASCII_ORD = /\b(foer|faerdig|naeste|gaa|staa|paa|foerst|hoejre|oeverst|loest|proev\w*|maal|gaet\w*|spoerg\w*|faa|saa|naar|laengde|broek\w*|aendr\w*)\b/i;
 var gemt = {};
 var ramme = document.getElementById("ramme");
@@ -489,6 +489,217 @@ function koerTest(W) {
         });
         paastand("fane " + f[0] + ": kortet, opgaverne og tallinjen kan vises", !mangler.length, mangler.join(", "));
     });
+
+    /* ------------------------------------------------------------------ */
+    overskrift("10. Fane 1, Modvirk indgrebet: modellen (30. nov. 2026)");
+    var PP = NK.sims["fane-p"], ST = D.P_STOFFER;
+    function K1(n) { return n.CO2 * n.H2 - n.CO * n.H2O; }
+    D.P_MAAL.forEach(function (o, i) {
+        PP.vaelg(i);
+        var e = PP.efterInd(), s = PP.slutN();
+        paastand("opgave " + (i + 1) + " " + o.navn + ": K = 1 præcist før og efter, og ikke lige efter indgrebet",
+            K1(o.n) === 0 && K1(s) === 0 && K1(e) !== 0, JSON.stringify([o.n, e, s]));
+        paastand("opgave " + (i + 1) + ": stoffet går tilbage mod før, men ikke hele vejen (modvirker, ophæver ikke)",
+            Math.abs(s[o.stof] - o.n[o.stof]) < Math.abs(e[o.stof] - o.n[o.stof]) && (s[o.stof] - o.n[o.stof]) * o.ind > 0);
+        paastand("opgave " + (i + 1) + ": reaktionens retning passer (Y < K mod højre, Y > K mod venstre), og atomerne er bevaret",
+            (K1(e) < 0) === (o.x > 0) && ["C", "O", "H"].every(function (a) {
+                var A = { C: { CO: 1, H2O: 0, CO2: 1, H2: 0 }, O: { CO: 1, H2O: 1, CO2: 2, H2: 0 }, H: { CO: 0, H2O: 2, CO2: 0, H2: 2 } }[a];
+                return ST.reduce(function (t, x) { return t + A[x] * (s[x] - e[x]); }, 0) === 0;
+            }));
+        paastand("opgave " + (i + 1) + ": ingen søjle er højere end 8 eller negativ", ST.every(function (x) {
+            return [o.n, e, s].every(function (n) { return n[x] >= 0 && n[x] <= 8; });
+        }));
+        paastand("opgave " + (i + 1) + ": linjerne siger det samme som tallene",
+            (o.ind > 0 ? /tilsat/ : /fjernet/).test(o.linjer[0]) && (o.ind > 0 ? /forbrugt/ : /dannet/).test(o.linjer[1]) && (o.x > 0 ? /mod højre/ : /mod venstre/).test(o.linjer[2]) &&
+            o.linjer[0].indexOf(D.P_FORMEL[o.stof]) > 0 && o.linjer[1].indexOf(D.P_FORMEL[o.stof]) > 0);
+        paastand("opgave " + (i + 1) + ": overblikkets linje passer", D.P_OVERBLIK[i].ind === o.navn && D.P_OVERBLIK[i].op === o.ind > 0 && D.P_OVERBLIK[i].vej === (o.x > 0 ? 1 : -1));
+        if (o.valg) paastand("opgave " + (i + 1) + ": ordene i forklaringen giver linjerne",
+            o.valg.every(function (v, j) { return (v.foer + " " + v.ord[v.ok] + (v.efter === "." ? "" : " ") + v.efter) === o.linjer[j]; }));
+    });
+
+    overskrift("11. Fane 1: kan løses, og kun det, kortet beder om, virker");
+    NK.visFane("fane-p");
+    function pKlik(id) { NK.el(id).click(); }
+    /* Loes det trin, eleven staar i. maade: "ret", "forkert" eller "svar" */
+    function pTrin(forkertFoerst, log) {
+        var g = PP.opg, sl = PP.slags(), del = PP.del();
+        if (PP.venter) { PP.knap(); return; }
+        if (sl === "ind") { pKlik("p-indknap"); koerF(PP, 9); log.push("indgreb"); return; }
+        if (sl === "mod") { pKlik("p-modknap"); koerF(PP, 14); log.push("modvirk"); return; }
+        if (sl === "pile") {
+            var a = PP.andre();
+            if (forkertFoerst) {
+                a.forEach(function (s) { PP.dom.pile[s].querySelector('[data-v="' + (-PP.rigtigPil(s)) + '"]').click(); });
+                pKlik("p-indsend");
+                log.push(roed(PP) && PP.pegKnap && PP.opg === g && !PP.venter && !PP.faerdig ? "pile-rød" : "pile-IKKE-rød");
+            }
+            a.forEach(function (s) { PP.dom.pile[s].querySelector('[data-v="' + PP.rigtigPil(s) + '"]').click(); });
+            pKlik("p-indsend"); log.push("pile"); return;
+        }
+        if (sl === "linjer") {
+            if (forkertFoerst) {
+                g.o.valg.forEach(function (v, i) { d.querySelector('#p-tavle [data-linje="' + i + '"][data-ord="' + (1 - v.ok) + '"]').click(); });
+                pKlik("p-indsend");
+                log.push(roed(PP) && PP.pegKnap && !PP.venter ? "linjer-rød" : "linjer-IKKE-rød");
+            }
+            g.o.valg.forEach(function (v, i) { d.querySelector('#p-tavle [data-linje="' + i + '"][data-ord="' + v.ok + '"]').click(); });
+            pKlik("p-indsend"); log.push("linjer"); return;
+        }
+        if (forkertFoerst) {
+            del.svar.forEach(function (sv, j) { if (!sv.ok) { PP.svarValg(j); PP.indsendKlik(); log.push(roed(PP) && PP.pegKnap ? "fejl-rød" : "fejl-IKKE-rød"); } });
+        }
+        PP.svarValg(rigtigt(PP)); PP.indsendKlik(); log.push("svar");
+    }
+    function pLoes(i, forkertFoerst) {
+        PP.vaelg(i);
+        var log = [];
+        for (var n = 0; n < 40 && !PP.faerdig; n++) pTrin(forkertFoerst, log);
+        return log;
+    }
+    D.P_MAAL.forEach(function (o, i) {
+        PP.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
+        var l1 = pLoes(i, false);
+        paastand("opgave " + (i + 1) + " " + o.navn + ": løst selv (" + l1.join(" › ") + ")", PP.faerdig && PP.status[i].stjerne);
+        paastand("opgave " + (i + 1) + ": søjlerne ender i den nye ligevægt", JSON.stringify(PP.n) === JSON.stringify(PP.slutN()));
+        var l2 = pLoes(i, true);
+        paastand("opgave " + (i + 1) + ": alle forkerte svar giver rød linje og lysende hint", PP.faerdig && l2.join(" ").indexOf("IKKE") < 0, l2.join(" › "));
+        PP.vaelg(i);
+        for (var n = 0; n < 60 && !PP.faerdig; n++) { PP.knap(); koerF(PP, 0.1); }
+        paastand("opgave " + (i + 1) + ": Vis svaret løser den", PP.faerdig && PP.brugtSvar);
+    });
+
+    PP.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
+    PP.naaetOpg = {};
+    PP.vaelg(0);
+    var ch1 = [].slice.call(d.querySelectorAll("#p-liste .or-knap"));
+    paastand("fra start har kun opgave 1 en titel; de andre er låste numre",
+        ch1.length === 4 && /Tilsæt CO/.test(ch1[0].textContent) && ch1.slice(1).every(function (b) { return b.disabled && /^\d$/.test(b.textContent.trim()); }));
+    function ses(id) { var e = NK.el(id); return !e.hidden && e.getClientRects().length > 0; }
+    function pileSes() { return ST.filter(function (s) { return !PP.dom.pile[s].hidden; }).join(","); }
+    PP.tegn();
+    paastand("trin 1 viser kun den orange pil: ingen blå pil, ingen pile at sætte og ingen linjer i forklaringen",
+        ses("p-indknap") && !ses("p-modknap") && pileSes() === "" && d.querySelectorAll("#p-tavle .pt-linje.vist").length === 0 && NK.el("p-indsend").hidden);
+    nulstilBlink(PP);
+    PP.klikMod();
+    paastand("den blå pil gør intet i trin 1, og kortet blinker", PP.modDel === 0 && !PP.anim && blinker(PP));
+    pKlik("p-indknap");
+    koerF(PP, 1.2);
+    var nMidt = PP.n.CO;
+    paastand("molekylerne kommer ét ad gangen (langsomt)", nMidt > 1 && nMidt < 6, nMidt);
+    PP.klikInd();
+    koerF(PP, 9);
+    paastand("flere klik giver ikke mere CO: 1 › 6", PP.n.CO === 6 && PP.venter);
+    paastand("indgrebet tager mindst 2,5 sekunder, og én omdannelse mindst 4 sekunder", (function () {
+        PP.vaelg(0); pKlik("p-indknap"); koerF(PP, 2.4); var midt = !!PP.anim; koerF(PP, 8);
+        while (PP.slags() !== "mod" || PP.venter) pTrin(false, []);
+        pKlik("p-modknap"); koerF(PP, 3.9); var n1 = PP.n.CO2; koerF(PP, 12);
+        return midt && n1 === 2 && PP.n.CO2 === 4;
+    })());
+    PP.vaelg(0);
+    pTrin(false, []); PP.tegn();
+    paastand("efter indgrebet: linjen Indgreb står i forklaringen, og kortet siger indgreb i orange",
+        d.querySelectorAll("#p-tavle .pt-linje.ind.vist").length === 1 && !!PP.el.skort.querySelector(".ord-ind"));
+    PP.knap(); PP.tegn();
+    paastand("spørgsmålet om at modvirke: intet at klikke på i figuren, og linjen Modvirke har et spørgsmålstegn",
+        !ses("p-indknap") && !ses("p-modknap") && pileSes() === "" && /Modvirke\s*\?/.test(NK.el("p-tavle").textContent) && !!PP.el.skort.querySelector(".sk-spm .ord-mod"));
+    paastand("svarknapperne har ingen farvede ord", !PP.el.skort.querySelector("button .ord-ind, button .ord-mod"));
+    paastand("svaret står ikke i forklaringen eller figuren før tid", !/forbrugt/.test(NK.el("p-tavle").textContent) && !PP.synlig("modpil"));
+    PP.vaelg(1);
+    while (PP.slags() !== "pile") pTrin(false, []);
+    PP.tegn();
+    paastand("pilene står ved de tre andre stoffer, og Indsend svar er grå, til alle tre er sat", pileSes() === "CO,H2O,CO2" && NK.el("p-indsend").classList.contains("ikke-klar"));
+    pKlik("p-indsend");
+    paastand("Indsend svar uden alle pile siger, hvad der mangler", /Klik på en pil ved hvert/.test(besked(PP)) && !roed(PP), besked(PP));
+    PP.vaelg(3);
+    pTrin(false, []); PP.knap(); PP.tegn();
+    paastand("opgave 4: eleven vælger selv ordene, og forklaringen er ikke vist på forhånd",
+        d.querySelectorAll("#p-tavle .pt-valg button").length === 6 && !PP.synlig("retning") && !PP.synlig("modpil"));
+    pLoes(3, false); PP.tegn();
+    paastand("til sidst viser forklaringen overblikket over de fire indgreb, og kortet siger Le Chateliers princip",
+        d.querySelectorAll("#p-tavle .pt-overblik tr").length === 5 && /Le Chateliers princip/.test(kortT(PP)));
+
+    overskrift("12. Fane 1: teksterne og pladsen");
+    var pl = [], pas = [], pst = [], pin = [];
+    D.P_MAAL.forEach(function (o, i) {
+        var hv = "p" + (i + 1);
+        o.trin.forEach(function (t, k) {
+            var h2 = hv + " trin " + (k + 1);
+            if (t.tekst.length > (t.del === "spm" ? GR.spm : GR.forsoeg)) pl.push(h2 + " tekst " + t.tekst.length);
+            if (t.del === "spm" && !/\?$/.test(t.tekst)) pl.push(h2 + " er ikke et spørgsmål");
+            if (t.hint.length !== 3) pl.push(h2 + " har ikke tre hint");
+            t.hint.forEach(function (x) { if (x.length > GR.hint) pl.push(h2 + " hint " + x.length); });
+            (t.svar || []).forEach(function (s) { if (s.t.length > GR.svar) pl.push(h2 + " svar " + s.t); if (s.f && s.f.length > GR.f) pl.push(h2 + " f " + s.f.length); });
+            if (t.svar && t.svar.filter(function (s) { return s.ok; }).length !== 1) pl.push(h2 + " har ikke ét rigtigt svar");
+            if (t.set && t.set.length > GR.loest) pl.push(h2 + " set " + t.set.length);
+            if (t.godt && t.godt.length > GR.loest) pl.push(h2 + " godt " + t.godt.length);
+            [t.intro || "", t.tekst, t.set || "", t.godt || ""].concat(t.hint, (t.svar || []).map(function (s) { return s.t + " " + (s.f || ""); })).forEach(function (x) {
+                if (ASCII_ORD.test(x)) pas.push(h2 + ": " + x);
+                if (/[–—]/.test(x)) pst.push(h2);
+                if (/^(Her|Også her)\b/.test(x)) pin.push(h2);
+            });
+        });
+        if (o.loest.length > GR.loest) pl.push(hv + " løst " + o.loest.length);
+    });
+    paastand("ingen tekst er for lang, og hvert trin har tre hint", !pl.length, pl.join("; "));
+    paastand("ingen ord uden æ, ø og å, ingen tankestreger og intet indforstået", !pas.length && !pst.length && !pin.length, pas.concat(pst, pin).join("; "));
+    var ret1 = [].concat.apply([], D.P_MAAL.map(function (o) { return o.trin.filter(function (t) { return t.svar; }).map(function (t) { return t.svar.map(function (s) { return !!s.ok; }).indexOf(true); }); }));
+    paastand("det rigtige svar står ikke altid samme sted", [0, 1, 2].every(function (j) { return ret1.indexOf(j) >= 0; }), ret1.join(","));
+
+    [[1100, 620], [1300, 760], [1536, 690], [1536, 790], [1920, 1023]].forEach(function (s) {
+        ramme.style.width = s[0] + "px";
+        ramme.style.height = s[1] + "px";
+        NK.visFane("fane-p");
+        PP.tilpas(); PP.layout();
+        var prob = [], plads = null;
+        D.P_MAAL.forEach(function (o, i) {
+            PP.vaelg(i);
+            for (var n = 0; n < 40 && !PP.faerdig; n++) {
+                PP.tilpas(); PP.tegn();
+                var cv = PP.L.canvas.getBoundingClientRect();
+                function kort(hvad) {
+                    var b = PP.el.skort.getBoundingClientRect().bottom - cv.top;
+                    if (b > PP.kortZone() + 4) prob.push(hvad + " opg " + (i + 1) + " trin " + (PP.opg.fi + 1) + " " + Math.round(b) + ">" + PP.kortZone());
+                }
+                kort("kort");
+                if (!PP.venter && !PP.faerdig) {
+                    for (var h = 0; h < 3; h++) { PP.knap(); kort("hint" + (h + 1)); }
+                    PP.hjaelp = 0; PP.besked("", ""); PP.visKnap();
+                    (PP.del().svar || []).forEach(function (sv) { if (sv.f) { PP.fejlLinje(sv.f); kort("fejl"); } });
+                    if (PP.slags() === "linjer") o.valg.forEach(function (v) { PP.fejlLinje(v.f); kort("fejl"); });
+                    if (PP.slags() === "pile") { PP.fejlLinje("CO₂ står til højre for ⇌. Mod venstre bliver der forbrugt CO₂."); kort("fejl"); }
+                    PP.besked("", ""); PP.pegKnap = false; PP.visKnap();
+                }
+                var l = PP.lay, p2 = [l.F.x, l.F.y, l.F.b, l.F.h, l.rh].join(",");
+                if (plads && plads !== p2) prob.push("figuren flytter sig i opg " + (i + 1));
+                plads = p2;
+                var tv = NK.el("p-tavle");
+                if (tv.scrollHeight > tv.clientHeight + 1 || tv.scrollWidth > tv.clientWidth + 1) prob.push("forklaringen er for stor i opg " + (i + 1) + " trin " + (PP.opg.fi + 1) + " (" + tv.scrollWidth + "/" + tv.clientWidth + ", " + tv.scrollHeight + "/" + tv.clientHeight + ")");
+                ["p-indknap", "p-modknap", "p-boble"].forEach(function (id) {
+                    if (!ses(id)) return;
+                    var r = NK.el(id).getBoundingClientRect();
+                    if (r.left < cv.left || r.right > cv.right || r.top - cv.top < l.F.y || r.bottom - cv.top > l.F.y + l.F.h) prob.push(id + " uden for figuren i opg " + (i + 1));
+                });
+                if (l.F.y + l.F.h > PP.L.h || l.F.x < 0 || l.T.x + l.T.b > PP.L.b) prob.push("figuren uden for scenen");
+                pTrin(false, []);
+            }
+        });
+        paastand(s[0] + " × " + s[1] + ": kortet (også med hint og fejl) holder sin plads, figuren står stille, og alt er inde i scenen", !prob.length, prob.slice(0, 6).join("; "));
+        paastand(s[0] + " × " + s[1] + ": hvert molekyle er mindst 20 px højt", PP.lay.rh >= 20, PP.lay.rh);
+    });
+    ramme.style.width = "1300px";
+    ramme.style.height = "760px";
+    paastand("animationen åbner på den lette fane, og #indgreb åbner stadig Indgreb med Y og K",
+        d.querySelector(".faneknap").getAttribute("data-fane") === "fane-p" && d.querySelectorAll(".faneknap").length === 4);
+    pKlik("teoriknap");
+    paastand("teorien på fane 1 er kort og uden Y og K, og på de andre faner er den som før", (function () {
+        var v = function (sel) { return d.querySelector(sel).getClientRects().length > 0; };
+        var a = v(".teori-p") && !v(".teori-resten") && !/Y|K/.test(d.querySelector(".teori-p").textContent);
+        d.querySelector("#teori [data-luk]").click();
+        NK.visFane("fane-i"); pKlik("teoriknap");
+        var b = !v(".teori-p") && v(".teori-resten");
+        d.querySelector("#teori [data-luk]").click();
+        return a && b;
+    })());
 }
 </script>
 </body>
