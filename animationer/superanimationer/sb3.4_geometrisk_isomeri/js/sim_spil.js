@@ -5,6 +5,13 @@
    for et rigtigt svar og en bonus for et hurtigt svar, en stime og de
    samme rang-graenser (700, 1000, 1150, 1350).
 
+   Fra start er spillet uden tid (brugeren 30. nov. 2026): der taelles
+   rigtige svar, og der er intet ur. Paa tid er et tilvalg i panelet med
+   point, ur og top 10 (js/topliste.js). Paa tid er der tre store felter
+   paa kortet, ét klik (eller C, T, I) svarer uden Indsend svar, og efter
+   et rigtigt svar kommer naeste molekyle af sig selv; efter en fejl
+   venter spillet med forklaringen. Hver udgave har sin egen rekord.
+
    Spillet handler om cis og trans (brugeren 10. okt. 2026). E og Z er
    et tilvalg i panelet, og de to emner har hver sin rekord. Emnet er
    data (EMNER): svarknapperne, teksterne og modellen (NK.CT eller NK.EZ
@@ -12,11 +19,11 @@
 
    Al tekst staar paa det lyse papirkort oeverst i scenen (6. nov. 2026):
    spoergsmaalet og svarknapperne. Et svar vaelges og sendes med Indsend
-   svar (Enter); uret stopper ved Indsend svar. Efter svaret bliver kortet
+   svar (Enter). Efter svaret bliver kortet
    paa molekylet: svaret er groent (eller roedt, og det rigtige groent),
    forklaringen staar under svarene, og Naeste molekyle staar, hvor
-   Indsend svar stod. Spillet venter altid paa Naeste. Spil igen ligger i
-   panelet, aldrig paa kortet.
+   Indsend svar stod. Uden tid venter spillet altid paa Naeste. Spil igen
+   ligger i panelet, aldrig paa kortet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -27,7 +34,7 @@
 
     var EMNER = {
         ct: {
-            titel: "Cis eller trans?", skilt: "cis, trans eller ingen?", rekord: "nk-sb4.6-rekord-ct", model: NK.CT,
+            titel: "Cis eller trans?", skilt: "cis, trans eller ingen?", rekord: "nk-sb4.6-rekord-ct", liste: "sb3.4-ct", model: NK.CT,
             typer: ["cis", "trans"],
             svar: [["cis", "cis", "c", "cis: de to ens grupper på samme side (tast C)"],
                    ["trans", "trans", "t", "trans: de to ens grupper på hver sin side (tast T)"],
@@ -36,7 +43,7 @@
             spm: "Er molekylet cis, trans eller uden cis-trans-isomeri?"
         },
         ez: {
-            titel: "E eller Z?", skilt: "E, Z eller ingen?", rekord: "nk-sb4.6-rekord", model: NK.EZ,
+            titel: "E eller Z?", skilt: "E, Z eller ingen?", rekord: "nk-sb4.6-rekord", liste: "sb3.4-ez", model: NK.EZ,
             typer: ["E", "Z"],
             svar: [["E", "E", "e", "E: på hver sin side (tast E)"],
                    ["Z", "Z", "z", "Z: på samme side (tast Z)"],
@@ -68,6 +75,19 @@
             }(eb[i]));
         }
         this.emneKnapper = eb;
+        this.paaTid = false;
+        this.lister = {};              /* top 10 pr. emne, naar scriptet har svaret */
+        this.spurgt = {};
+        this.tidKnapper = document.querySelectorAll("#sp-emnekort [data-tid]");
+        Array.prototype.forEach.call(this.tidKnapper, function (b) {
+            b.addEventListener("click", function () { mig.saetTid(b.getAttribute("data-tid") === "ja"); });
+        });
+        var felt = NK.el("sp-navn");
+        felt.value = NK.Topliste.navn();
+        felt.addEventListener("input", function () { NK.Topliste.navn(felt.value); });
+        felt.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); felt.blur(); mig.knap(); }
+        });
         this.saetEmne("ct");
         window.addEventListener("resize", function () { mig.layout(); });
     }
@@ -79,7 +99,7 @@
         var mig = this;
         this.emne = id;
         this.e = EMNER[id];
-        this.rekord = NK.hent(this.e.rekord, 0) || 0;
+        this.rekord = NK.hent(this.rekordNoegle(), 0) || 0;
         for (var i = 0; i < this.emneKnapper.length; i++) {
             var b = this.emneKnapper[i], valgt = b.getAttribute("data-emne") === id;
             b.classList.toggle("aktiv", valgt);
@@ -100,6 +120,72 @@
         });
         this.pos = ["CH3", "H", "CH3", "H"];
         this.nulstil();
+        this.hentListe();
+    };
+
+    /* ----- Uden tid (fra start) eller paa tid (tilvalg) -------------------------------- */
+    P.saetTid = function (ja) {
+        this.paaTid = !!ja;
+        Array.prototype.forEach.call(this.tidKnapper, function (b) {
+            var valgt = (b.getAttribute("data-tid") === "ja") === !!ja;
+            b.classList.toggle("aktiv", valgt);
+            b.setAttribute("aria-pressed", valgt ? "true" : "false");
+        });
+        this.el.kort.classList.toggle("paatid", this.paaTid);
+        this.rekord = NK.hent(this.rekordNoegle(), 0) || 0;
+        this.nulstil();
+        this.hentListe();
+    };
+
+    P.rekordNoegle = function () { return this.e.rekord + (this.paaTid ? "" : "-uden-tid"); };
+    P.rangListe = function () { return this.paaTid ? D.SPIL.rang : D.SPIL.rangUdenTid; };
+    P.resultat = function () { return this.paaTid ? this.score : this.rigtige; };
+    P.resultatTekst = function (n) { return this.paaTid ? n + " point" : n + " af " + D.SPIL.runder + " rigtige"; };
+
+    /* ----- Top 10 (kun paa tid) -------------------------------------------------------- */
+    P.hentListe = function () {
+        var mig = this, id = this.emne;
+        if (!this.paaTid || this.spurgt[id]) return;
+        this.spurgt[id] = true;
+        NK.Topliste.hent(this.e.liste).then(function (l) {
+            if (!l) { mig.spurgt[id] = false; return; }
+            mig.saetListe(id, l);
+        });
+    };
+
+    P.saetListe = function (id, l) {
+        this.lister[id] = l;
+        this.visTop();
+    };
+
+    P.sendResultat = function () {
+        var mig = this, id = this.emne;
+        if (!this.paaTid || !this.lister[id]) return;
+        NK.Topliste.send(this.e.liste, { point: this.score, niveau: this.rigtige, sekunder: this.tid - this.spilStart })
+            .then(function (l) { if (l) mig.saetListe(id, l); });
+    };
+
+    /* Listen staar paa tavlen ved start og slut */
+    P.topVist = function () {
+        return this.paaTid && !!this.lister[this.emne] && (this.tilstand === "start" || this.tilstand === "slut");
+    };
+
+    P.visTop = function () {
+        var e = NK.el("sp-top"), vis = this.topVist();
+        e.hidden = !vis;
+        if (!vis) return;
+        function ol(rk) {
+            if (!rk.length) return '<li class="tom">Ingen endnu</li>';
+            return rk.map(function (r) {
+                return "<li><span>" + NK.html(String(r.navn)) + "</span><b>" + (Math.floor(Number(r.point)) || 0) + "</b></li>";
+            }).join("");
+        }
+        var l = this.lister[this.emne];
+        NK.saetHTML("sp-topuge", ol(l.uge));
+        NK.saetHTML("sp-topalle", ol(l.alle));
+        NK.saetTekst("sp-tophoved", this.tilstand === "slut" ? this.score + " point · " + this.rang[1] : this.e.titel);
+        /* Navnet skrives foer spillet: resultatet sendes, naar det er slut */
+        document.querySelector("#sp-top .spiltop-navn").hidden = this.tilstand === "slut";
     };
 
     /* ----- Spillets gang ----------------------------------------------------------- */
@@ -113,6 +199,7 @@
         this.stime = 0;
         this.rigtige = 0;
         this.runde = 0;
+        this.spilStart = this.tid;
         this.naeste();
     };
 
@@ -122,6 +209,7 @@
         this.runde++;
         this.r = this.e.model.analyser(this.pos);
         this.tilstand = "spil";
+        this.autoNaeste = 0;
         this.svaret = null;
         this.startTid = this.tid;
         this.stempel = null;
@@ -134,6 +222,7 @@
     /* Et svar vaelges (klik eller tast); Indsend svar sender det */
     P.vaelgSvar = function (s) {
         if (this.tilstand !== "spil" || !this.knapper[s]) return;
+        if (this.paaTid) { this.svar(s); return; }      /* paa tid: ét klik svarer */
         this.valgt = s;
         for (var k in this.knapper) this.knapper[k].classList.toggle("valgt", k === s);
         this.visKnap();
@@ -153,18 +242,19 @@
         this.tilstand = "svar";
         for (var v in this.knapper) this.knapper[v].classList.remove("valgt");
         if (s === r.type) {
-            var bonus = 0, ord = "";
-            D.SPIL.bonus.some(function (b) {
-                if (sek < b[0]) { bonus = b[1]; ord = b[2]; return true; }
+            var bonus = Math.round(D.SPIL.bonusMaks * NK.klamp(1 - sek / D.SPIL.bonusTid, 0, 1)), ord = "";
+            D.SPIL.ros.some(function (b) {
+                if (sek < b[0]) { ord = b[1]; return true; }
                 return false;
             });
             var p = D.SPIL.point + bonus;
             this.score += p;
             this.stime++;
             this.rigtige++;
-            this.stempel = { tekst: "+" + p, farve: T.GROEN, t: 0.001 };
+            if (this.paaTid) this.autoNaeste = 0.8;
+            this.stempel = { tekst: this.paaTid ? "+" + p : "Rigtigt", farve: T.GROEN, t: 0.001 };
             this.knapper[s].classList.add("rigtig");
-            this.forklaring = { maerke: "Rigtigt +" + p, tekst: (ord ? NK.html(ord) + ". " : "") + NK.html(model.dom(r)), god: true };
+            this.forklaring = { maerke: this.paaTid ? "Rigtigt +" + p : "Rigtigt", tekst: (this.paaTid && ord ? NK.html(ord) + ". " : "") + NK.html(model.dom(r)), god: true };
         } else {
             this.stime = 0;
             this.stempel = { tekst: "Forkert", farve: T.ROED, t: 0.001 };
@@ -182,12 +272,13 @@
         this.tilstand = "slut";
         for (var k in this.knapper) this.knapper[k].classList.remove("rigtig", "forkert");
         var mig = this;
-        this.rang = D.SPIL.rang[0];
-        D.SPIL.rang.forEach(function (r) { if (mig.score >= r[0]) mig.rang = r; });
-        this.nyRekord = this.score > this.rekord;
-        if (this.nyRekord) { this.rekord = this.score; NK.gem(this.e.rekord, this.rekord); }
-        this.forklaring = { maerke: this.rang[1], tekst: this.rigtige + " af " + D.SPIL.runder + " rigtige og " +
-            this.score + " point. " + NK.html(this.rang[2]) + (this.nyRekord ? " Ny rekord." : "") + " Spil igen med knappen i panelet.",
+        this.rang = this.rangListe()[0];
+        this.rangListe().forEach(function (r) { if (mig.resultat() >= r[0]) mig.rang = r; });
+        this.nyRekord = this.resultat() > this.rekord;
+        if (this.nyRekord) { this.rekord = this.resultat(); NK.gem(this.rekordNoegle(), this.rekord); }
+        this.sendResultat();
+        this.forklaring = { maerke: this.rang[1], tekst: this.rigtige + " af " + D.SPIL.runder + " rigtige" +
+            (this.paaTid ? " og " + this.score + " point. " : ". ") + NK.html(this.rang[2]) + (this.nyRekord ? " Ny rekord." : "") + " Spil igen med knappen i panelet.",
             god: this.rigtige >= 12 };
         this.visPanel();
         this.visStatus();
@@ -224,7 +315,9 @@
         this.tilstand = "start";
         this.score = 0;
         this.stime = 0;
+        this.rigtige = 0;
         this.runde = 0;
+        this.autoNaeste = 0;
         this.stempel = null;
         this.valgt = null;
         for (var k in this.knapper) this.knapper[k].classList.remove("rigtig", "forkert", "valgt");
@@ -260,12 +353,17 @@
         NK.saetHTML("sp-prompt", '<span class="sk-chip">' + NK.html(etiket) + "</span>" + NK.Papir.tekst(NK.html(prompt)));
         this.el.valg.hidden = t === "start" || t === "slut";
         if (t === "spil") this.besked("", "");
-        var blivNu = t !== "spil";
+        /* Paa tid efter et rigtigt svar: kortet holder sin hoejde, og naeste molekyle kommer af sig selv */
+        var hurtig = this.paaTid && t === "svar" && this.forklaring.god;
+        if (hurtig) this.besked('<span class="b-maerke">' + NK.html(this.forklaring.maerke) + "</span> " + this.forklaring.tekst, "god");
+        var blivNu = t !== "spil" && !hurtig;
         this.el.status.hidden = blivNu;
         this.el.bliv.hidden = !blivNu;
         var html = "";
         if (t === "start") {
-            html = '<div class="sk-bund bliv start"><p class="st-tekst">Rekord: ' + this.rekord + " point. Svar så hurtigt, du kan.</p>" +
+            html = '<div class="sk-bund bliv start"><p class="st-tekst">' +
+                (this.rekord ? "Rekord: " + this.resultatTekst(this.rekord) + ". " : "") +
+                (this.paaTid ? "Svar så hurtigt, du kan. Ét klik på et felt er dit svar." : "Spillet er ikke på tid.") + "</p>" +
                 '<button type="button" class="sk-videre" data-videre="1">Start spillet</button></div>';
         } else if (t === "svar") {
             var f = this.forklaring;
@@ -287,7 +385,15 @@
     };
 
     P.visPanel = function () {
-        NK.saetTekst("sp-score", String(this.score));
+        NK.saetTekst("sp-pointhoved", this.paaTid ? "Point" : "Resultat");
+        NK.saetTekst("sp-scorenavn", this.paaTid ? "Point" : "Rigtige");
+        NK.el("sp-bonusnote").hidden = !this.paaTid;
+        var enhed = this.paaTid ? "" : " rigtige";
+        NK.saetHTML("sp-rangliste", this.rangListe().slice(1).map(function (r) {
+            return "<div><span>" + NK.html(r[1]) + "</span><b>" + r[0] + enhed + "</b></div>";
+        }).join(""));
+        this.visTop();
+        NK.saetTekst("sp-score", String(this.resultat()));
         NK.saetTekst("sp-stime", String(this.stime));
         NK.saetTekst("sp-runde", this.runde + "/" + D.SPIL.runder);
         NK.saetTekst("sp-rekord", String(this.rekord));
@@ -313,6 +419,8 @@
         a.style.top = tavle.y + "px";
         a.style.width = tavle.b + "px";
         a.style.height = tavle.h + "px";
+        var top10 = NK.el("sp-top");
+        ["left", "top", "width", "height"].forEach(function (x) { top10.style[x] = a.style[x]; });
     };
 
     P.fokus = function () { };
@@ -320,7 +428,11 @@
     P.opdater = function (dt) {
         this.tid += dt;
         if (this.stempel && this.stempel.t < 1) this.stempel.t = Math.min(1, this.stempel.t + dt);
-        /* Spillet venter altid paa Naeste molekyle (papirkortet, 6. nov. 2026) */
+        /* Uden tid, og efter en fejl, venter spillet paa Naeste molekyle */
+        if (this.autoNaeste > 0 && this.tilstand === "svar") {
+            this.autoNaeste -= dt;
+            if (this.autoNaeste <= 0) this.naeste();
+        }
     };
 
     P.tegn = function () {
@@ -329,7 +441,7 @@
         T.tavle(ctx, lay.tavle, null);
         var tv = lay.tavle;
         if (this.tilstand === "start" || this.tilstand === "slut") {
-            this.tegnSkilt(ctx);
+            if (!this.topVist()) this.tegnSkilt(ctx);
             return;
         }
         var opt = { ring: {}, zTal: {}, naeste: {} };
@@ -355,7 +467,7 @@
             }
         }
         T.formel(ctx, lay, this.pos, opt);
-        if (this.tilstand === "spil") {
+        if (this.tilstand === "spil" && this.paaTid) {
             /* Uret: en tynd streg, der bliver kortere, mens bonussen falder */
             var sek = this.tid - this.startTid, andel = NK.klamp(1 - sek / 10, 0, 1);
             ctx.save();
@@ -372,11 +484,11 @@
         var lay = this.lay, cx = lay.cx, cy = lay.cy;
         if (this.tilstand === "start") {
             NK.tekst(ctx, this.e.skilt, cx, cy - 14, { font: "800 40px 'Segoe UI', sans-serif", farve: "#e9eee9", justering: "center" });
-            NK.tekst(ctx, "Rekord: " + this.rekord + " point", cx, cy + 30,
+            if (this.rekord) NK.tekst(ctx, "Rekord: " + this.resultatTekst(this.rekord), cx, cy + 30,
                 { font: "600 16px 'Segoe UI', sans-serif", farve: "#9fb1a9", justering: "center" });
             return;
         }
-        NK.tekst(ctx, this.score + " point", cx, cy - 22, { font: "800 54px 'Segoe UI', sans-serif", farve: "#f2c53d", justering: "center" });
+        NK.tekst(ctx, this.resultatTekst(this.resultat()), cx, cy - 22, { font: "800 54px 'Segoe UI', sans-serif", farve: "#f2c53d", justering: "center" });
         NK.tekst(ctx, this.rang[1], cx, cy + 30, { font: "800 30px 'Segoe UI', sans-serif", farve: "#7fc4ef", justering: "center" });
     };
 

@@ -26,7 +26,7 @@ Brugeren: "lav sb.4.7 om til en superanimation". sb3.5 er knap 7 i B4.
    at tegne molekylerne på fane 2. Optisk aktivitet og polarimetri er ikke med.
 4. **Loftet:** tre faner. Fane 1 har seks molekyler, fane 2 tretten, fane 3
    syv (hvert som R eller S). Tolv grupper: H, F, Cl, Br, I, OH, NH₂, CH₃,
-   CH₂CH₃, CH₂OH, CHO og COOH.
+   CH₂CH₃, CH₂OH, CHO og COOH. (Fane 1 har fire molekyler fra 30. nov. 2026.)
 5. **Layoutet:** scene plus panel som sc1.4, svarknapperne i scenen over
    statuslinjen.
 
@@ -46,43 +46,44 @@ svar**. Den mørke statuslinje nederst, opgavekortet i panelet og knapperne unde
   svarene, og Næste opgave (eller Videre til næste fane) står, hvor Indsend svar stod. Efter
   sidste opgave på sidste fane er der ingen knap. Et klik i scenen får kortet til at blinke.
 - Samme opgave forfra ligger nederst i panelet.
-- Spejlbilledet: når alle fire grupper passer, løses opgaven ikke længere af sig selv;
-  kortet siger "Alle fire grupper passer. Tryk Indsend svar." Det kan ikke lade sig gøre
-  er et svar, der vælges.
-- Find C-atomet: Tjek er blevet til Indsend svar. Intet asymmetrisk C-atom vælges og fjerner
-  stjernerne; en stjerne fjerner valget.
+- Find C-atomet: Tjek er blevet til Indsend svar. En stjerne fjerner valget af "ingen", og omvendt.
 - R eller S: R og S står først på kortet i sidste trin. Drejningen klikker stadig selv på
   plads, når gruppe 4 peger væk; det er et mellemtrin, ikke svaret.
 
 Molekylenavnene (dioxygen osv.) er tjekket: kun grundstofnavne (atomnumre, prioritet) og
 navneled (dichlorethen, bromchlormethan), så intet er rettet.
 
+## Nemmere fane 1 og ringe på fane 2 (30. nov. 2026)
+
+Niels: opgaverne, hvor man bytter rundt på atomer, er træls; regn med, at ingen læser
+opgaveteksten; fane 1 skal være nemmere og venligere, så eleverne kommer videre til fane 2.
+På fane 2: en grafik med ring om de fire grupper, og det skal være tydeligere, hvor man
+trykker, når der ingen asymmetriske C-atomer er.
+
 ## Fane 1: Spejlbilledet
 
-Til venstre molekylet, til højre spejlbilledet og et spejl imellem. Eleven
-drejer molekylet med musen (som en kugle). Slipper eleven inden for 40° af en
-stilling, hvor kuglerne ligger oven i spejlbilledets, klikker det på plads, og
-grønne og røde ringe viser, hvilke grupper der passer ("2 af 4 grupper
-passer"). Fire passer kun, når to grupper er ens.
+Til venstre molekylet, til højre spejlbilledet og et spejl imellem. Spørgsmålet er ét og
+det samme: kan molekylet drejes, så det bliver magen til spejlbilledet? Svaret er **Ja** eller
+**Nej**. Eleven kan dreje med musen (det klikker på plads inden for 70°) eller trykke på den
+gule knap under molekylet (Drej for mig, derefter Prøv en anden drejning). Grønne og røde
+ringe viser, hvilke grupper der passer. Efter et svar drejer molekylet selv hen, hvor flest
+grupper passer, så grunden kan ses, også efter et forkert svar.
 
-* Bromchlormethan og propan-2-ol kan drejes på plads.
-* Bromchlorfluormethan, butan-2-ol og alanin kan ikke: eleven trykker Det kan
-  ikke lade sig gøre (et forkert tryk ved de andre giver en forklaring).
-* Opgave 3: eleven klikker på to grupper, de bytter plads, og så kan
-  molekylet drejes på plads. At bytte to grupper giver spejlbilledet.
+* Fire opgaver: bromchlormethan og propan-2-ol (ja), bromchlorfluormethan og butan-2-ol
+  (nej). Byt to grupper og alanin er taget ud.
 
-Startstillingen ligger 60° fra den nærmeste stilling, der passer, så det
-kræver en rigtig drejning. Påskeæg: et klik på spejlet fortæller om carvon,
-der dufter af mynte eller kommen.
+Påskeæg: et klik på spejlet fortæller om carvon, der dufter af mynte eller kommen.
 
 ## Fane 2: Find C-atomet
 
-Molekylet på en tavle som zigzagformel, tegnet af molekylemotoren. Eleven
-klikker på de asymmetriske C-atomer (de får en stjerne som i bogen) og trykker
-Tjek, eller trykker Intet asymmetrisk C-atom. Vis alle H tegner
-strukturformlen med alle atomer. 13 molekyler: butan-2-ol, propan-2-ol,
-2-chlorbutan, 2-methylbutan, mælkesyre, alanin, butanon, 3-methylhexan,
-3-methylpentan, glyceraldehyd, vinsyre (to), citronsyre (ingen) og ibuprofen.
+Molekylet på en tavle som zigzagformel, tegnet af molekylemotoren. Svage pletter viser, hvor
+der kan klikkes. Et klik på et C-atom giver en stjerne og sætter ring om dets grupper, alle i
+samme lyse farve, med gruppens formel ved siden af (H tegnes med). Efter svaret, og ved hint
+3, får fire forskellige grupper hver sin farve, og ens grupper bliver røde. Et C i en ring får
+ingen ringe. Svaret **Der er ingen asymmetriske C-atomer** er en stor hvid knap nederst på
+tavlen, og Vis alle H står øverst til højre på tavlen. 13 molekyler: butan-2-ol, propan-2-ol,
+2-chlorbutan, 2-methylbutan, mælkesyre, alanin, butanon, 3-methylhexan, 3-methylpentan,
+glyceraldehyd, vinsyre (to), citronsyre (ingen) og ibuprofen (lagt ned, så det fylder tavlen).
 
 De asymmetriske C-atomer regnes af `js/kiral.js` ud fra grafen: et C med fire
 grupper, der alle er forskellige som træer (ringe lukkes, så de to veje rundt i
@@ -155,7 +156,7 @@ startstillingen, de asymmetriske C-atomer og grundene på fane 2, at alle
 opgaver kan løses selv og med Vis svaret, sproget, papirkortet (Indsend svar,
 valg bedømmer ikke, bliv på spørgsmålet med Næste, forfra i panelet, blink,
 kortZone med alle hint) og layoutet fra 1100 × 650 til 1600 × 950.
-Sidst kørt: ALT OK (136 påstande), 6. november 2026.
+Sidst kørt: ALT OK (172 påstande), 30. november 2026.
 
 ## I menuen
 

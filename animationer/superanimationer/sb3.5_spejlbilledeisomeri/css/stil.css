@@ -1386,3 +1386,55 @@ html body.papirkort.papirkort .scenekort .sk-bund.bliv.start .st-tekst { backgro
 
 /* Forfra og Spil igen nederst i panelet, aldrig paa kortet */
 .panel-forfra { align-self: flex-start; margin-top: auto; }
+
+/* ----- Knapper i scenen (30. nov. 2026): Drej for mig under molekylet paa
+   fane 1, og paa tavlen i fane 2 svaret "ingen" og Vis alle H --------------- */
+.scene-knap, .tavle-h .sk-knap, .tavle-valg .sk-knap {
+    font-family: "Lexend", "Segoe UI", Tahoma, sans-serif;
+    cursor: pointer;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+.scene-knap {
+    position: absolute;
+    transform: translateX(-50%);
+    padding: 9px 20px;
+    border: 0;
+    background-color: #f2c53d;
+    color: #1d2433;
+    font-size: 1.02rem;
+    font-weight: 600;
+}
+.scene-knap:hover { background-color: #ffd65a; }
+.scene-knap[hidden] { display: none; }
+.scenekort .sk-knap.stort-svar { min-width: 120px; font-size: 1.1rem; justify-content: center; text-align: center; }
+
+.tavle-valg { position: absolute; transform: translateX(-50%); display: flex; }
+.tavle-h { position: absolute; transform: translateX(-100%); display: flex; }
+.tavle-valg .sk-knap {
+    padding: 12px 26px;
+    border: 2px solid #ffffff;
+    background-color: #fbfaf6;
+    color: #1d2433;
+    font-size: 1.08rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.tavle-valg .sk-knap:hover:not(:disabled) { background-color: #fff3c9; border-color: #f2c53d; }
+.tavle-valg .sk-knap.valgt { background-color: #2a76ac; border-color: #9fd0f5; color: #ffffff; }
+.tavle-valg .sk-knap.rigtig { background-color: #2b7d51; border-color: #7ee0a8; color: #ffffff; }
+.tavle-valg .sk-knap.rigtig::before, .tavle-valg .sk-knap.valgt::before { content: "✓ "; }
+.tavle-valg .sk-knap.forkert { background-color: #f6d9d5; border-color: #c4493c; color: #7a2a21; }
+.tavle-valg .sk-knap.svar-vist { background-color: #fdf5dc; border-color: #e0b22e; color: #5a4510; }
+.tavle-valg .sk-knap:disabled { cursor: default; }
+.tavle-valg .sk-knap:disabled:not(.rigtig):not(.forkert):not(.svar-vist) { display: none; }
+.tavle-h .sk-knap {
+    padding: 8px 16px;
+    border: 1.5px solid #7fb2d9;
+    background-color: #eef5fb;
+    color: #1f4f75;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+.tavle-h .sk-knap:hover:not(:disabled) { background-color: #ffffff; }
+.tavle-h .sk-knap:disabled { display: none; }

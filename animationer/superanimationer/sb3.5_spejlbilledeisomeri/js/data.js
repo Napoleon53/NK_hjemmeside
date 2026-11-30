@@ -51,19 +51,16 @@
     D.navn = function (m) { return m.navn + (m.triv ? " (" + m.triv + ")" : ""); };
 
     /* ----- Fane 1: Spejlbilledet --------------------------------------------------------
-       kan: kan molekylet drejes, saa det passer med spejlbilledet?
-       byt: eleven skal bytte to grupper foerst */
+       kan: kan molekylet drejes, saa det passer med spejlbilledet? */
     D.SPEJL = [
         { id: "s1", mol: "ch2brcl", kan: true, gruppe: "spejl" },
         { id: "s2", mol: "chbrclf", kan: false, gruppe: "spejl" },
-        { id: "s3", mol: "chbrclf", kan: true, byt: true, gruppe: "spejl" },
         { id: "s4", mol: "prop2ol", kan: true, gruppe: "rigtige" },
-        { id: "s5", mol: "but2ol", kan: false, gruppe: "rigtige" },
-        { id: "s6", mol: "alanin", kan: false, gruppe: "rigtige" }
+        { id: "s5", mol: "but2ol", kan: false, gruppe: "rigtige" }
     ];
     D.SPEJL_GRUPPER = [
         { id: "spejl", titel: "Halogenerne" },
-        { id: "rigtige", titel: "Rigtige stoffer" }
+        { id: "rigtige", titel: "Alkoholer" }
     ];
     D.SPEJL.forEach(function (o) { o.navn = D.MOL[o.mol].navn.charAt(0).toUpperCase() + D.MOL[o.mol].navn.slice(1); });
 
@@ -110,7 +107,7 @@
     D.RS.forEach(function (o) { var m = D.MOL[o.mol]; o.navn = m.triv ? m.triv.charAt(0).toUpperCase() + m.triv.slice(1) : m.navn.charAt(0).toUpperCase() + m.navn.slice(1); });
 
     D.FAERDIG = {
-        sb: "Alle seks opgaver er løst. Et C-atom med fire forskellige grupper giver to molekyler, der er hinandens spejlbilleder.",
+        sb: "Et C-atom med fire forskellige grupper kaldes asymmetrisk.",
         fi: "Alle 13 opgaver er løst. Du kan finde de asymmetriske C-atomer.",
         rs: "Alle syv opgaver er løst. Du kan bestemme R og S."
     };

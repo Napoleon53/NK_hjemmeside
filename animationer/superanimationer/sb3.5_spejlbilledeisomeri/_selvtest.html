@@ -124,37 +124,42 @@ function koerTest(W) {
         SB.vaelg(i);
         var j = SB.justeringer();
         var maks = Math.max.apply(null, j.map(function (x) { return SB.antalMatch(x.perm); }));
-        var forvent = o.byt ? 2 : (o.kan ? 4 : 2);
-        paastand(o.navn + (o.byt ? " (før byttet)" : "") + ": højst " + forvent + " grupper kan passe", maks === forvent, maks);
+        var forvent = o.kan ? 4 : 2;
+        paastand(o.navn + ": højst " + forvent + " grupper kan passe", maks === forvent, maks);
         var start = SB.bedsteJustering(false);
         paastand(o.navn + ": passer ikke fra start", start.v > 0.5 && SB.antalMatch(start.perm) < 4, start.v.toFixed(2));
     });
     SB.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
-    SB.vaelg(0);
-    SB.umuligt();
-    paastand("bromchlormethan: Det kan ikke lade sig gøre er forkert", !SB.faerdig && SB.el.status.classList.contains("skidt"));
-    var bj = SB.bedsteJustering(true);
-    SB.q = bj.q;
-    SB.vurder(bj);
-    paastand("bromchlormethan: drejet på plads løser ikke opgaven af sig selv", !SB.faerdig && /Tryk Indsend svar/.test(SB.el.kort.textContent));
-    SB.indsendKlik();
-    paastand("bromchlormethan: drejet på plads og Indsend svar løser opgaven med stjerne", SB.faerdig && SB.status[0].stjerne);
-    SB.vaelg(1);
-    var j2 = SB.bedsteJustering(false);
-    SB.q = j2.q; SB.vurder(j2);
-    paastand("bromchlorfluormethan: 2 af 4 og en gul linje", SB.antalMatch() === 2 && SB.el.status.classList.contains("gul") && !SB.faerdig);
-    SB.umuligt();
-    paastand("bromchlorfluormethan: Det kan ikke lade sig gøre løser opgaven", SB.faerdig && /spejlbilledisomerer/.test(SB.beskedTekst()));
-    SB.vaelg(2);
-    SB.umuligt();
-    paastand("opgave 3 før byttet: kan godt lade sig gøre", !SB.faerdig && /Byt først/.test(SB.beskedTekst()));
-    SB.klikPaa = SB.klikPaa;  /* klik paa to grupper bytter dem */
-    SB.byt(1, 2);
-    var j3 = SB.bedsteJustering(true);
-    paastand("opgave 3 efter byttet: alle fire kan passe", !!j3);
-    SB.q = j3.q; SB.vurder(j3);
-    SB.enter();
-    paastand("opgave 3: drejet på plads og Enter løser opgaven", SB.faerdig);
+    function fremad() { for (var k = 0; k < 900 && SB.maalQ; k++) SB.opdater(1 / 60); }
+    paastand("fanen har fire opgaver, og ingen af dem bytter rundt på grupper", D.SPEJL.length === 4 && !D.SPEJL.some(function (o) { return o.byt; }) && !SB.byt);
+    D.SPEJL.forEach(function (o, i) {
+        SB.vaelg(i);
+        SB.drejForMig();
+        fremad();
+        var sat = SB.antalMatch();
+        paastand(o.navn + ": Drej for mig viser " + (o.kan ? 4 : 2) + " af 4 og løser ikke opgaven", sat === (o.kan ? 4 : 2) && !SB.faerdig, sat);
+        paastand(o.navn + ": knappen under molekylet " + (o.kan ? "forsvinder" : "viser en anden drejning"), d.getElementById("sb-drej").hidden === o.kan);
+        if (!o.kan) {
+            var f1 = SB.match.perm.join("");
+            SB.drejForMig();
+            fremad();
+            paastand(o.navn + ": en anden drejning giver en ny stilling med 2 af 4", SB.match && SB.match.perm.join("") !== f1 && SB.antalMatch() === 2);
+        }
+        SB.vaelg(i);
+        SB.vaelgSvar(o.kan ? "nej" : "ja");
+        SB.indsendKlik();
+        fremad();
+        paastand(o.navn + ": et forkert svar drejer molekylet, så grunden ses, og beskeden bliver", !SB.faerdig && SB.antalMatch() === (o.kan ? 4 : 2) && SB.el.status.classList.contains("skidt"));
+        SB.vaelgSvar(o.kan ? "ja" : "nej");
+        SB.indsendKlik();
+        fremad();
+        paastand(o.navn + ": det rigtige svar løser opgaven med stjerne", SB.faerdig && SB.status[i].stjerne && !!SB.beskedTekst());
+        SB.vaelg(i);
+        SB.vaelgSvar(o.kan ? "ja" : "nej");
+        SB.indsendKlik();
+        fremad();
+        paastand(o.navn + ": svares der uden at dreje, drejer molekylet bagefter og viser hvorfor", SB.faerdig && SB.antalMatch() === (o.kan ? 4 : 2));
+    });
     SB.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
     var sbSvar = true, sbTre = true;
     D.SPEJL.forEach(function (o, i) {
@@ -165,7 +170,7 @@ function koerTest(W) {
         if (!SB.faerdig || SB.status[i].stjerne) sbSvar = false;
     });
     paastand("hinttrapperne har tre trin", sbTre);
-    paastand("Vis svaret løser alle seks uden stjerne", sbSvar);
+    paastand("Vis svaret løser alle fire uden stjerne", sbSvar);
 
     /* ----------------------------------------------------------------- */
     overskrift("Find C-atomet");
@@ -211,7 +216,7 @@ function koerTest(W) {
     paastand("vinsyre med én stjerne: der er et mere", !FI.faerdig && /mere/.test(FI.beskedTekst()));
     FI.vaelg(1);
     FI.intet();
-    paastand("propan-2-ol: Intet asymmetrisk C-atom løser opgaven", FI.faerdig);
+    paastand("propan-2-ol: Der er ingen asymmetriske C-atomer løser opgaven", FI.faerdig);
     FI.vaelg(0);
     FI.intet();
     paastand("butan-2-ol: Intet er forkert", !FI.faerdig && FI.el.status.classList.contains("skidt"));
@@ -225,6 +230,33 @@ function koerTest(W) {
         if (!FI.faerdig || FI.status[i].stjerne) fiSvar = false;
     });
     paastand("Vis svaret løser alle 13 uden stjerne", fiSvar);
+
+    /* Ringene om grupperne */
+    D.FIND.forEach(function (o, i) {
+        FI.vaelg(i);
+        FI.mm.asym.forEach(function (id) {
+            var r = FI.ringeOm(id, true), farver = {};
+            (r || []).forEach(function (x) { farver[x.farve] = true; });
+            paastand(o.visNavn + ": fire ringe i fire farver om det asymmetriske C-atom", !!r && r.length === 4 && Object.keys(farver).length === 4);
+            FI.placerNavne(r);
+            var tv = FI.lay.tavle;
+            paastand(o.visNavn + ": gruppernes navne står på tavlen og ikke oven i hinanden", r.every(function (x, n) {
+                var a = x.navn;
+                if (!a) return true;
+                if (a.x - a.b / 2 < tv.x + 10 || a.x + a.b / 2 > tv.x + tv.b - 10 || a.y < tv.y + 40 || a.y > tv.y + tv.h - 80) return false;
+                return r.every(function (y, n2) { return n2 <= n || !y.navn || Math.abs(y.navn.x - a.x) > (y.navn.b + a.b) / 2 || Math.abs(y.navn.y - a.y) > 18; });
+            }));
+        });
+        if (!FI.mm.asym.length) {
+            var rf = FI.ringeOm(FI.fristende(), true);
+            paastand(o.visNavn + ": de ens grupper (eller dobbeltbindingen) kan ses i ringene", !!rf && (rf.length < 4 || rf.filter(function (x) { return x.farve === NK.T.ROED; }).length >= 2));
+        }
+    });
+    FI.vaelg(0);
+    var neu = {};
+    FI.ringeOm(FI.mm.asym[0], false).forEach(function (x) { neu[x.farve] = true; });
+    paastand("før svaret har alle ringe samme farve", Object.keys(neu).length === 1);
+    paastand("knappen Der er ingen asymmetriske C-atomer står på tavlen og ikke på kortet", !FI.knapper.intet.closest(".scenekort") && !!FI.knapper.intet.closest(".scene") && FI.knapper.intet.offsetHeight >= 44);
 
     /* ----------------------------------------------------------------- */
     overskrift("R eller S");
@@ -287,14 +319,14 @@ function koerTest(W) {
     SB.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
     SB.vaelg(1);
     var sbInd = d.getElementById("sb-indsend"), sbKort = d.getElementById("sb-skort");
-    paastand("Spejlbilledet: Indsend svar er grå, før der er valgt eller drejet", !sbInd.hidden && sbInd.classList.contains("ikke-klar"));
+    paastand("Spejlbilledet: Indsend svar er grå, før der er valgt", !sbInd.hidden && sbInd.classList.contains("ikke-klar"));
     SB.indsendKlik();
     paastand("Spejlbilledet: Indsend svar uden valg bedømmer ikke", !SB.faerdig && !SB.el.status.classList.contains("skidt"));
-    SB.umuligKnap.click();
-    paastand("Spejlbilledet: et klik på Det kan ikke lade sig gøre vælger det kun", !SB.faerdig && SB.umuligKnap.classList.contains("valgt") && !sbInd.classList.contains("ikke-klar"));
+    SB.knapper.nej.click();
+    paastand("Spejlbilledet: et klik på Nej vælger det kun", !SB.faerdig && SB.knapper.nej.classList.contains("valgt") && !sbInd.classList.contains("ikke-klar"));
     sbInd.click();
     var sbBliv = d.getElementById("sb-bliv");
-    paastand("Spejlbilledet: Indsend svar løser opgaven, og kortet bliver på spørgsmålet med Næste, hvor Indsend svar stod", SB.faerdig && SB.umuligKnap.classList.contains("rigtig") &&
+    paastand("Spejlbilledet: Indsend svar løser opgaven, og kortet bliver på spørgsmålet med Næste, hvor Indsend svar stod", SB.faerdig && SB.knapper.nej.classList.contains("rigtig") &&
         /spejlbilledet\?/.test(d.getElementById("sb-prompt").textContent) && !sbBliv.hidden && d.getElementById("sb-status").hidden && !!sbBliv.querySelector(".sk-videre"));
     sbKort.classList.remove("blink");
     SB.L.canvas.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 300, clientY: 450 }));
@@ -302,9 +334,9 @@ function koerTest(W) {
     sbBliv.querySelector(".sk-videre").click();
     paastand("Spejlbilledet: Næste viser den næste opgave, og rosen står ikke under den", SB.nr !== 1 && !SB.faerdig && sbBliv.hidden && !/Rigtigt/.test(sbKort.textContent));
     SB.vaelg(0);
-    SB.vaelgSvar("umulig");
+    SB.vaelgSvar("nej");
     SB.indsendKlik();
-    paastand("Spejlbilledet: et forkert svar bliver rødt og kan ikke vælges igen", !SB.faerdig && SB.umuligKnap.classList.contains("forkert") && SB.umuligKnap.disabled);
+    paastand("Spejlbilledet: et forkert svar bliver rødt og kan ikke vælges igen", !SB.faerdig && SB.knapper.nej.classList.contains("forkert") && SB.knapper.nej.disabled);
     SB.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
     SB.gem();
 
@@ -316,7 +348,7 @@ function koerTest(W) {
     FI.naesteLinje("", "");
     paastand("Find C-atomet: en stjerne bedømmes ikke af sig selv", !FI.faerdig && !fiInd.classList.contains("ikke-klar"));
     FI.vaelgSvar("intet");
-    paastand("Find C-atomet: Intet asymmetrisk C-atom fjerner stjernerne og vælger kun", !FI.faerdig && FI.antalMarker() === 0 && FI.knapper.intet.classList.contains("valgt"));
+    paastand("Find C-atomet: Der er ingen asymmetriske C-atomer fjerner stjernerne og vælger kun", !FI.faerdig && FI.antalMarker() === 0 && FI.knapper.intet.classList.contains("valgt"));
     FI.rydValg();
     FI.marker[FI.mm.asym[0]] = true;
     FI.enter();
@@ -357,7 +389,7 @@ function koerTest(W) {
     })(D);
     alle.forEach(function (a) { alle.forEach(function (b) { tekster.push(K.hvorfor(a, b)); }); });
     [SB, FI, RS].forEach(function (S) {
-        S.opgaver.forEach(function (o, i) { S.vaelg(i); tekster.push(S.promptHTML(), S.trinLinje()); S.hintTrin().forEach(function (t) { tekster.push(t); }); });
+        S.opgaver.forEach(function (o, i) { S.vaelg(i); tekster.push(S.promptHTML()); S.hintTrin().forEach(function (t) { tekster.push(t); }); });
     });
     FI.molekyler.forEach(function (mm) { mm.mol.atomer.forEach(function (a) { var gr = K.grund(mm.mol, a.id); if (gr) tekster.push(gr); }); });
     tekster.push(d.body.innerText);

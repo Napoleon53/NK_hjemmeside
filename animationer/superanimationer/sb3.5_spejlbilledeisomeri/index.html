@@ -48,11 +48,12 @@
         <canvas id="sb-laerred"></canvas>
         <div class="anker" id="sb-anker-molekyle"></div>
         <div class="anker" id="sb-anker-spejl"></div>
+        <button class="scene-knap" id="sb-drej" type="button">Drej for mig ↻</button>
     </div>
 
     <aside class="panel">
         <div class="kort" id="sb-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="sb-loest">0</b>/6</span></h2>
+            <h2>Opgaverne <span class="taeller">løst <b id="sb-loest">0</b>/4</span></h2>
             <div class="opg-liste" id="sb-liste"></div>
         </div>
 
@@ -71,7 +72,6 @@
              Loest: forklaringen og knappen videre i fi-bliv -->
         <div class="scenekort" id="fi-skort">
             <p class="sk-tekst" id="fi-prompt"></p>
-            <div class="sk-svar" id="fi-valg"></div>
             <div class="sk-bund" id="fi-status">
                 <p class="st-tekst" id="fi-besked" aria-live="polite"></p>
                 <button class="knap hjaelp" id="fi-knap" type="button">Giv et hint</button>
@@ -81,6 +81,9 @@
         </div>
         <canvas id="fi-laerred"></canvas>
         <div class="anker" id="fi-anker-tavle"></div>
+        <!-- Paa tavlen: Vis alle H oeverst til hoejre, og svaret "ingen" midt for neden -->
+        <div class="tavle-h" id="fi-tavleh"></div>
+        <div class="tavle-valg" id="fi-valg"></div>
     </div>
 
     <aside class="panel">

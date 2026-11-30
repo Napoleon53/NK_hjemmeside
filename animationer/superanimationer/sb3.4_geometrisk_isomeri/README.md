@@ -37,6 +37,35 @@ Det blev til (udformningen er Claudes; brugeren har ikke set den endnu):
 
 Afsnittene nedenfor er rettet til, så de beskriver animationen, som den er nu.
 
+## Rettelserne 30. november 2026
+
+Brugeren: "Kan du ikke gøre det sådan at fane 2 i default mode ikke er på tid.
+i den første fane skal man bytte rundt på 2 bindinger... husk at de færreste
+elever læser teksten.. så det må gerne være tydeligt, at det ikke er noget der
+sker af sig selv. Kan du [nudge] det på denne måde?" Om fane 1: "så kommer den
+nogle gange røde cirkler selvom man svarer rigtigt.. det giver en skør
+fornemmelse." Om fane 2: "Lav forresten også fane 2 med en highscore" og "så
+skal man bare have 3 store felter... hvor man ikke skal lave
+bekræftigelsesklik". Udformningen er Claudes; brugeren har ikke set den endnu.
+
+* **Byt (fane 1, opgave 4 til 6):** en stor gul knap, Byt, står ved B med en pil
+  til hver af de to grupper, som har gule ringe. A er nedtonet, til byttet er
+  gjort. Et klik ved siden af får knappen til at ryste. Grupperne kan også
+  klikkes eller trækkes: de følger trækket og glider tilbage, hvis der slippes
+  for tidligt. Vend B om lyser på kortet, når det er næste skridt.
+* **Ringene** efter svaret er grønne (sidder som i A) og gule (gør ikke), aldrig røde.
+* **Spillet er uden tid fra start.** Der tælles rigtige, og rangen følger antal
+  rigtige (8, 11, 13 og 15). Svaret sendes med Indsend svar som før.
+* **På tid** vælges i panelet: tre store felter, ét klik (eller C, T, I) svarer,
+  og næste molekyle kommer af sig selv efter et rigtigt svar. Efter en fejl
+  venter spillet med forklaringen. Bonussen falder jævnt fra 50 til 0 point på
+  10 s (før i trin), fordi alle ellers let når loftet på 1500 med ét klik.
+  Ranggrænserne er de gamle. Hver udgave har sin egen rekord.
+* **Top 10 (kun på tid)** står på tavlen ved start og slut, én liste pr. emne
+  (`js/topliste.js`). Den vises først, når det fælles script kender spillet;
+  linjerne til scriptet står i `.claude/highscore/NAESTE.md`.
+  `index.html?ingenNet` slår forbindelsen fra (selvtesten).
+
 ## Papirkortet (6. nov. 2026)
 
 Al tekst står på ét lyst papirkort øverst i midten af scenen (`faelles/papirkort.css` og
@@ -101,7 +130,7 @@ Kuglemodellen af to C-atomer set lidt fra siden. Seks opgaver:
 * **1,2-dichlorethen:** A (cis) og B (trans) side om side. Er de det samme
   stof? Svaret viser kogepunkterne, 60 °C og 48 °C.
 * **Propen, but-2-en og 2-methylbut-2-en:** A og B side om side. Eleven
-  bytter CH₃ og H til venstre i B (klik, eller træk den ene ned på den anden),
+  bytter CH₃ og H til venstre i B (knappen Byt, klik eller træk),
   vender B om og svarer, om B er det samme stof som A. For but-2-en får A og B
   navnene cis-but-2-en og trans-but-2-en, når opgaven er løst.
 
@@ -182,7 +211,8 @@ js/fane.js          kortet øverst i scenen, knappen, listen og musen
                     (Dobbeltbindingen og E og Z)
 js/sim_drej.js      Dobbeltbindingen
 js/sim_prioritet.js E og Z (ekstra)
-js/sim_spil.js      spillet, cis og trans eller E og Z
+js/topliste.js      top 10 i spillet på tid
+js/sim_spil.js      spillet, cis og trans eller E og Z, uden tid eller på tid
 js/rundvisning.js   rundvisningen bag ?
 js/app.js           faneskift, tastatur og tegneløkken
 _selvtest.html      udviklerværktøj, se nedenfor
@@ -206,7 +236,7 @@ for alle molekyler, spillets point og fælder i begge emner, sproget, at
 kortet øverst holder sig inden for kortZone, papirkortet (Indsend svar, valg
 bedømmer ikke, bliv på spørgsmålet med Næste, forfra i panelet, blink) og
 layoutet fra 1100 × 650 til 1600 × 950.
-Sidst kørt: ALT OK (196 påstande), 6. november 2026.
+Sidst kørt: ALT OK (225 påstande), 30. november 2026.
 
 ## I menuen
 

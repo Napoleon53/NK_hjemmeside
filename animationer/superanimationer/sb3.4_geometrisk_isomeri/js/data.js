@@ -116,14 +116,26 @@
     D.SPIL = {
         runder: 15,
         point: 50,
-        /* Bonus efter, hvor hurtigt der svares (sekunder) */
-        bonus: [[2, 50, "Lynhurtigt"], [3, 30, "Hurtigt"], [4, 20, "Flot tempo"], [10, 10, "Godt"]],
+        /* Paa tid: bonussen falder jaevnt fra 50 til 0 point paa 10 sekunder, saa
+           to elever sjaeldent faar samme resultat paa top 10-listen */
+        bonusMaks: 50,
+        bonusTid: 10,
+        /* Rosen efter, hvor hurtigt der svares (sekunder) */
+        ros: [[2, "Lynhurtigt"], [3, "Hurtigt"], [4, "Flot tempo"]],
         rang: [
             [0, "Kemi-novice", "Øvelse gør mester. Prøv igen."],
             [700, "Laborant", "Du har styr på det grundlæggende."],
             [1000, "Kemiker", "Du kender dine prioriteter."],
             [1150, "Professor", "Hurtigt og sikkert."],
             [1350, "Nobelpris-kandidat", "Næsten fejlfrit og lynhurtigt."]
+        ],
+        /* Uden tid (fra start): rangen efter antal rigtige */
+        rangUdenTid: [
+            [0, "Kemi-novice", "Øvelse gør mester. Prøv igen."],
+            [8, "Laborant", "Du har styr på det grundlæggende."],
+            [11, "Kemiker", "Du kan skelne de fleste former."],
+            [13, "Professor", "Næsten fejlfrit."],
+            [15, "Nobelpris-kandidat", "Helt uden fejl."]
         ]
     };
 

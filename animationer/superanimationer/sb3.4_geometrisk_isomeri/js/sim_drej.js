@@ -14,7 +14,12 @@
            svarer saa, om B er det samme stof som A. Ét skridt ad gangen,
            og kun de knapper, der hoerer til skridtet, er fremme (brugeren
            10. okt. 2026: omridset, molekylet blev vendt ind i, og de tre
-           knapper paa én gang forvirrede eleverne).
+           knapper paa én gang forvirrede eleverne). Byttet goer eleven selv:
+           en stor gul knap (Byt) staar ved de to grupper i B, der er gule
+           ringe om dem, og A er nedtonet, til byttet er gjort (brugeren
+           30. nov. 2026: de faerreste laeser teksten, saa det skal kunne ses,
+           at det ikke sker af sig selv). Et klik paa en af grupperne eller et
+           traek ned over den anden goer det samme.
 
    Rummet: x mod hoejre langs bindingen, y nedad, z ind i skaermen.
    En gruppe sidder i vinklen phi rundt om bindingen: 0 er oppe, 180
@@ -34,6 +39,8 @@
     function SimDrej() {
         var mig = this;
         this.valg = NK.el("dr-valg");
+        this.bytKnap = NK.el("dr-byt");
+        this.bytKnap.addEventListener("click", function () { mig.startByt(); mig.fokus(); });
         this.startFane(D.DREJ, D.DREJ_GRUPPER);
         this.vaelg(0);
         window.addEventListener("resize", function () { mig.layout(); });
@@ -56,7 +63,7 @@
         this.roert = false;
         this.venstre = o.v ? o.v.slice() : null;
         this.byttet = false;
-        this.byt = null;                     /* { t } mens grupperne bytter plads */
+        this.byt = null;                     /* { t, hold, retur } mens grupperne bytter plads */
         this.psi = 0;                        /* hele molekylet vendt om bindingen */
         this.psiMaal = 0;
         this.vendt = false;
@@ -144,7 +151,7 @@
         if (!t) return NK.html(o.maal);
         var a = D.tekst(o.v[0]), b = D.tekst(o.v[1]);
         var tekst = {
-            byt: "B er en kopi af A (" + o.navn.toLowerCase() + "). Klik på " + a + " til venstre i B, så " + a + " og " + b + " bytter plads.",
+            byt: "B er en kopi af A (" + o.navn.toLowerCase() + "). Byt " + a + " og " + b + " til venstre i B.",
             vend: "Vend B om, så B ses fra den anden side.",
             svar: "Er B det samme stof som A, eller er B et nyt stof?"
         }[t];
@@ -173,8 +180,8 @@
         var a = D.tekst(o.v[0]), b = D.tekst(o.v[1]);
         if (t === "byt") return [
             "A skal stå, som det er. Du ændrer kun på kopien B.",
-            "Den gule pil i B viser, hvad der skal bytte plads: " + a + " og " + b + ".",
-            "Klik på " + a + " yderst til venstre i B."
+            "De gule ringe i B viser, hvad der skal bytte plads: " + a + " og " + b + ".",
+            "Tryk på den gule knap Byt ved siden af B."
         ];
         if (t === "vend") return [
             "Tryk på knappen Vend B om på kortet.",
@@ -324,7 +331,10 @@
         var k = this.ramt(pt);
         if (!k || !this.kanTages(k.a)) return false;
         if (this.o.slags === "drej") this.hold = { type: "drej", y: pt.y, phi: k.a.side === "h" ? k.a.k : 0, start: pt };
-        else this.hold = { type: "byt", k: k.a.k, start: pt, pt: pt };
+        else {
+            var par = this.bytPar();
+            this.hold = { type: "byt", k: k.a.k, start: pt, fra: par[k.a.k], til: par[1 - k.a.k] };
+        }
         this.roert = true;
         return true;
     };
@@ -347,7 +357,10 @@
                 this.besked('<span class="b-maerke">Fast</span> Dobbeltbindingen i but-2-en kan ikke drejes. Slip musen.', "gul");
             }
         } else if (g.type === "byt") {
-            g.pt = pt;
+            /* Grupperne foelger musen: hvor langt er der trukket mod den anden plads? */
+            var vx = g.til.x - g.fra.x, vy = g.til.y - g.fra.y;
+            var t = ((pt.x - g.start.x) * vx + (pt.y - g.start.y) * vy) / Math.max(1, vx * vx + vy * vy);
+            this.byt = { t: NK.klamp(t, 0, 1), hold: true };
         }
     };
 
@@ -364,19 +377,64 @@
             return;
         }
         /* Et klik paa en af de to grupper, eller den ene sluppet paa den anden */
-        var andet = this.ramt(pt);
-        if (flyttet < 6 || (andet && andet.a.side === "v" && andet.a.k !== g.k)) this.startByt();
+        var b = this.byt;
+        if (flyttet < 6 || !b) { this.byt = null; this.startByt(); return; }
+        b.hold = false;
+        b.retur = b.t < 0.45;     /* sluppet for tidligt: grupperne glider tilbage */
     };
 
     P.klikScene = function (pt) {
+        if (this.venterByt()) { this.rystByt(); return; }
         var k = this.ramt(pt);
         if (!k || this.faerdig) return;
         if (this.o.slags === "drej" && k.a.side === "v") this.kortBesked("Den venstre halvdel står fast. Tag fat i den højre.", 4);
     };
 
+    /* ----- Nudgen i trin 1 af en byt-opgave -------------------------------------------- */
+    /* Skal eleven selv bytte lige nu? */
+    P.venterByt = function () {
+        return this.trinNu() === "byt" && !this.byt && !this.faerdig;
+    };
+
+    /* De to grupper, der skal bytte plads, paa skaermen (k = 0 er oppe) */
+    P.bytPar = function () {
+        var kam = this.kamNu();
+        return byg(this.cfg({ byt: null })).atomer.filter(function (a) { return a.side === "v" && a.k < 2; })
+            .map(function (a) {
+                var p = T.projekter(a.p, kam);
+                return { x: p.x, y: p.y, r: D.G[a.id].kugle.r * p.k * kam.s / ENHED };
+            });
+    };
+
+    /* Knappen Byt staar til venstre for de to grupper, midt imellem dem */
+    P.bytPlads = function () {
+        var p = this.bytPar();
+        var x = Math.min(p[0].x - p[0].r, p[1].x - p[1].r) - 70;
+        return { x: Math.max(x, this.L.b * 0.5 + 48), y: (p[0].y + p[1].y) / 2 };
+    };
+
+    P.placerByt = function () {
+        var k = this.bytKnap, vis = this.venterByt();
+        if (k.hidden === vis) k.hidden = !vis;
+        if (!vis) return;
+        var q = this.bytPlads();
+        k.style.left = Math.round(q.x) + "px";
+        k.style.top = Math.round(q.y) + "px";
+    };
+
+    /* Et klik ved siden af: knappen ryster, saa den ses */
+    P.rystByt = function () {
+        var k = this.bytKnap;
+        k.classList.remove("ryst");
+        void k.offsetWidth;
+        k.classList.add("ryst");
+        setTimeout(function () { k.classList.remove("ryst"); }, 520);
+    };
+
     /* ----- Handlingerne ---------------------------------------------------------------- */
     P.startByt = function () {
-        if (this.byt || this.byttet || this.faerdig || this.o.slags !== "byt") return;
+        if (this.byttet || this.faerdig || this.o.slags !== "byt") return;
+        if (this.byt) { if (this.byt.retur) this.byt.retur = false; return; }
         this.byt = { t: 0 };
         this.roert = true;
         this.nulstilHjaelp();
@@ -417,7 +475,7 @@
         } else {
             this.markerValg(svar, false);
             if (o.svar === "samme") this.fejlLinje("Sammenlign A og B igen. De grønne ringe i B viser de grupper, der sidder som i A.");
-            else this.fejlLinje("Se på de to CH₃. I A sidder de på samme side af dobbeltbindingen. De røde ringe i B viser, hvad der ikke sidder som i A.");
+            else this.fejlLinje("Se på de to CH₃. I A sidder de på samme side af dobbeltbindingen. De gule ringe i B viser, hvad der ikke sidder som i A.");
         }
     };
 
@@ -465,8 +523,11 @@
                 }
             }
         }
-        if (this.byt) {
-            this.byt.t += dt * 1.4;
+        if (this.byt && this.byt.retur) {
+            this.byt.t -= dt * 2.2;
+            if (this.byt.t <= 0) this.byt = null;
+        } else if (this.byt && !this.byt.hold) {
+            this.byt.t += dt * 1.1;
             if (this.byt.t >= 1) {
                 this.byt = null;
                 this.venstre = [this.venstre[1], this.venstre[0]];
@@ -474,6 +535,7 @@
                 this.naesteLinje("", "");
             }
         }
+        this.placerByt();
         this.psi = NK.mod(this.psi, this.psiMaal, 5, dt);
         if (Math.abs(this.psi - this.psiMaal) < 0.002) this.psi = this.psiMaal;
     };
@@ -501,8 +563,10 @@
     };
 
     /* Byt-opgaven: A til venstre staar fast, B til hoejre er kopien, eleven
-       bytter om i og vender. Ringene (groen: sidder som i A, roed: goer ikke)
-       kommer foerst, naar eleven har svaret, saa de ikke er svaret paa forhaand */
+       bytter om i og vender. Ringene (groen: sidder som i A, gul: goer ikke)
+       kommer foerst, naar eleven har svaret, saa de ikke er svaret paa forhaand.
+       Aldrig roede: de siger ikke, om svaret er rigtigt (brugeren 30. nov. 2026:
+       roede ringe efter et rigtigt svar "giver en skoer fornemmelse") */
     P.tegnByt = function (ctx) {
         var o = this.o, lay = this.lay, L = this.L;
         var cy = lay.cy - lay.h * 0.04;
@@ -512,18 +576,26 @@
         var B = byg(this.cfg());
         var ro = this.byttet && Math.abs(this.psi - this.psiMaal) < 0.01;
         this.tegnMolekyle(ctx, B, kamB, { sammenlign: this.svar !== null && ro ? A : null, over: this.over });
-        if (!this.faerdig && !this.roert && !this.hold) this.tegnPil(ctx, B, kamB);
 
         var t = this.trinNu();
+        if (t === "byt") {
+            /* A er ikke i spil endnu: nedtonet, til eleven har byttet i B */
+            ctx.save();
+            ctx.fillStyle = "rgba(20,20,26,0.6)";
+            ctx.fillRect(0, lay.top, L.b / 2 - 1, lay.bund - lay.top - 34);
+            ctx.restore();
+        }
+        if (this.venterByt()) this.tegnBytNudge(ctx);
         var a = D.tekst(o.v[0]), b = D.tekst(o.v[1]);
         var under = [
             this.faerdig ? (o.foer || o.navn.toLowerCase()) : o.navn.toLowerCase(),
             this.faerdig ? (o.efter || o.navn.toLowerCase()) :
-                (t === "byt" ? "kopi af A" : (t === "vend" ? a + " og " + b + " har byttet plads" : "byttet og vendt om"))
+                (t === "byt" ? "byt " + a + " og " + b : (t === "vend" ? a + " og " + b + " har byttet plads" : "byttet og vendt om"))
         ];
+        var gul = t === "byt" && !this.faerdig;
         [["A", 0.28], ["B", 0.72]].forEach(function (x, i) {
             NK.tekst(ctx, x[0], L.b * x[1], lay.top + 28, { font: "800 26px 'Segoe UI', sans-serif", farve: "#f2c53d", justering: "center" });
-            NK.tekst(ctx, under[i], L.b * x[1], lay.bund - 10, { font: "700 17px 'Segoe UI', sans-serif", farve: "#cfd6de", justering: "center" });
+            NK.tekst(ctx, under[i], L.b * x[1], lay.bund - 10, { font: "700 17px 'Segoe UI', sans-serif", farve: i === 1 && gul ? T.GUL : "#cfd6de", justering: "center" });
         });
         ctx.save();
         ctx.strokeStyle = "rgba(255,255,255,0.08)";
@@ -531,6 +603,41 @@
         ctx.moveTo(L.b / 2, lay.top + 10);
         ctx.lineTo(L.b / 2, lay.bund - 10);
         ctx.stroke();
+        ctx.restore();
+    };
+
+    /* Trin 1: gule ringe om de to grupper og en pil fra knappen til hver af dem */
+    P.tegnBytNudge = function (ctx) {
+        var par = this.bytPar(), q = this.bytPlads();
+        var puls = 0.5 + 0.5 * Math.sin(this.tid * 4);
+        ctx.save();
+        ctx.strokeStyle = T.GUL;
+        ctx.fillStyle = T.GUL;
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        par.forEach(function (p, i) {
+            var op = i === 0 ? -1 : 1;
+            ctx.globalAlpha = 0.65 + 0.35 * puls;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r + 6 + 3 * puls, 0, 2 * Math.PI);
+            ctx.stroke();
+            /* Buen fra knappen ud til gruppen */
+            ctx.globalAlpha = 1;
+            var sx = q.x, sy = q.y + op * 50;
+            var ex = p.x - p.r - 16, ey = p.y;
+            var kx = sx, ky = op < 0 ? Math.min(ey, sy - 12) : Math.max(ey, sy + 12);
+            var v = Math.atan2(ey - ky, ex - kx);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo(kx, ky, ex - 8 * Math.cos(v), ey - 8 * Math.sin(v));
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(ex, ey);
+            ctx.lineTo(ex - 16 * Math.cos(v - 0.5), ey - 16 * Math.sin(v - 0.5));
+            ctx.lineTo(ex - 16 * Math.cos(v + 0.5), ey - 16 * Math.sin(v + 0.5));
+            ctx.closePath();
+            ctx.fill();
+        });
         ctx.restore();
     };
 
@@ -546,10 +653,6 @@
             var maal = byg({ binding: o.binding, v: o.v, h: o.h, theta: -phis[k] * GRAD, psi: 0, byt: null });
             var b = maal.atomer.filter(function (x) { return x.side === "h" && x.k === k; })[0];
             fra = skaerm(a.p); til = skaerm(b.p);
-        } else if (o.slags === "byt") {
-            var v0 = m.atomer.filter(function (x) { return x.side === "v" && x.k === 0; })[0];
-            var v1 = m.atomer.filter(function (x) { return x.side === "v" && x.k === 1; })[0];
-            fra = skaerm(v0.p); til = skaerm(v1.p); ud = -1;
         }
         if (!fra) return;
         var puls = 0.55 + 0.45 * Math.sin(this.tid * 3.2);
@@ -580,7 +683,7 @@
     };
 
     /* opt: sammenlign (molekyle at sammenligne med: groen ring, hvor gruppen
-       passer, roed, hvor den ikke goer), spaending (0-1), fast (molekylet
+       passer, gul, hvor den ikke goer), spaending (0-1), fast (molekylet
        foelger ikke elevens drejning, og intet kan tages i det)
 
        Pindene starter og slutter ved kuglernes overflade (i rummet), og hver
@@ -654,7 +757,7 @@
                     var dd = Math.hypot(s.p[0] - a.p[0], s.p[1] - a.p[1], s.p[2] - a.p[2]);
                     if (dd < 0.3) match = s;
                 });
-                if (match) ring = match.id === a.id ? T.GROEN : T.ROED;
+                if (match) ring = match.id === a.id ? T.GROEN : T.GUL;
             } else if (!opt.fast && opt.over === a && mig.kanTages(a)) {
                 ring = "rgba(242,197,61,0.8)";
             }
@@ -670,13 +773,6 @@
                 if (daekket) return;
                 T.kugleTekst(ctx, p.x, p.y, p.r, p.a.id === "C" ? "C" : D.tekst(p.a.id), p.kug.tekst);
             });
-        }
-
-        /* Den gruppe, der holdes under et byt, foelger musen som en lille brik */
-        if (!opt.fast && this.hold && this.hold.type === "byt" && this.hold.pt) {
-            var id = this.venstre[this.hold.k];
-            var kg = D.G[id].kugle;
-            T.kugle(ctx, this.hold.pt.x, this.hold.pt.y, kg.r * kam.s / ENHED * 0.9, kg.farve, D.tekst(id), { tekstFarve: kg.tekst, alfa: 0.75 });
         }
     };
 

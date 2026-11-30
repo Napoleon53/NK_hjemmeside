@@ -14,7 +14,7 @@
 </head>
 <body>
 <pre id="ud">Kører …</pre>
-<iframe id="ramme" src="index.html"></iframe>
+<iframe id="ramme" src="index.html?ingenNet"></iframe>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
@@ -50,7 +50,7 @@ function vis() {
 
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
-var NOEGLER = ["nk-sb4.6-dr", "nk-sb4.6-pr", "nk-sb4.6-rekord", "nk-sb4.6-rekord-ct"];
+var NOEGLER = ["nk-sb4.6-dr", "nk-sb4.6-pr", "nk-sb4.6-rekord", "nk-sb4.6-rekord-ct", "nk-sb4.6-rekord-uden-tid", "nk-sb4.6-rekord-ct-uden-tid", "nk-spil-navn"];
 var ASCII_ORD = /\b(foer|faerdig|naeste|Naeste|gaa|staa|paa|foerst|hoejre|laerer\w*|traek\w*|aendr\w*|vaelg|loest|saet)\b/;
 
 function koer() {
@@ -248,8 +248,22 @@ function koerTest(W) {
         DR.vend();
         DR.svarByt(o.svar);
         paastand(o.navn + ": vend og svar før byttet gør ingenting", !DR.faerdig && !DR.vendt && DR.psiMaal === 0);
-        DR.startByt();
-        for (var k = 0; k < 120; k++) DR.opdater(1 / 60);
+        for (var k = 0; k < 600; k++) DR.opdater(1 / 60);
+        paastand(o.navn + ": byttet sker ikke af sig selv, og knappen Byt står i scenen ved B", !DR.byttet && !DR.byt && !DR.bytKnap.hidden &&
+            parseFloat(DR.bytKnap.style.left) > DR.L.b * 0.5);
+        DR.klikScene({ x: 5, y: 5 });
+        paastand(o.navn + ": et klik ved siden af får knappen Byt til at ryste", DR.bytKnap.classList.contains("ryst") && !DR.byt);
+        var par = DR.bytPar(), kort3 = { x: par[0].x + (par[1].x - par[0].x) * 0.3, y: par[0].y + (par[1].y - par[0].y) * 0.3 };
+        DR.nedScene(par[0]);
+        DR.flytScene(kort3);
+        DR.placerByt();
+        paastand(o.navn + ": grupperne følger trækket, og knappen er væk imens", !!DR.byt && Math.abs(DR.byt.t - 0.3) < 0.05 && DR.bytKnap.hidden);
+        DR.opScene(kort3);
+        for (k = 0; k < 120; k++) DR.opdater(1 / 60);
+        paastand(o.navn + ": slippes der for tidligt, glider de tilbage", !DR.byt && !DR.byttet && !DR.bytKnap.hidden);
+        if (i === 4) { DR.nedScene(par[0]); DR.flytScene(par[1]); DR.opScene(par[1]); } else DR.bytKnap.click();
+        for (k = 0; k < 120; k++) DR.opdater(1 / 60);
+        paastand(o.navn + ": knappen Byt er væk efter byttet", DR.bytKnap.hidden);
         paastand(o.navn + ": grupperne har byttet plads i B", DR.byttet && DR.venstre[0] === o.v[1]);
         paastand(o.navn + ": trin 2 har kun knappen Vend B om", /^Vend B om/.test(synlige()) && synlige().indexOf("|") < 0 && /trin 2 af 3/i.test(promptDR()), synlige());
         DR.svarByt(o.svar);
@@ -316,10 +330,56 @@ function koerTest(W) {
     SP.start();
     var ctIngen = SP.molekyler.filter(function (m) { return CT.analyser(m).type === "ingen"; }).length;
     var ctCis = SP.molekyler.filter(function (m) { return CT.analyser(m).type === "cis"; }).length;
+    paastand("spillet er uden tid fra start: panelet tæller rigtige og har ingen bonus", !SP.paaTid && d.getElementById("sp-bonusnote").hidden &&
+        d.getElementById("sp-scorenavn").textContent === "Rigtige" && !d.getElementById("sp-skort").classList.contains("paatid"));
     paastand("15 molekyler: 6 cis, 6 trans og 3 uden cis/trans-isomeri", SP.molekyler.length === 15 && ctIngen === 3 && ctCis === 6, ctCis + " cis, " + ctIngen + " ingen");
     paastand("under et molekyle står Indsend svar på kortet, og kortet har spørgsmålet", SP.el.bliv.hidden && !SP.el.indsend.hidden && /cis, trans/.test(d.getElementById("sp-prompt").textContent));
-    for (var n7 = 0; n7 < 15; n7++) { SP.svar(SP.r.type); SP.naeste(); }
-    paastand("15 rigtige og lynhurtige giver 1500 point", SP.score === 1500 && SP.tilstand === "slut");
+    for (var n7 = 0; n7 < 15; n7++) {
+        SP.tid += 60;
+        SP.svar(SP.r.type);
+        if (n7 === 0) paastand("uden tid giver et svar efter 60 s Rigtigt uden point", SP.stempel.tekst === "Rigtigt" && d.getElementById("sp-score").textContent === "1" &&
+            !/point|tempo/i.test(SP.el.bliv.textContent), SP.el.bliv.textContent);
+        SP.naeste();
+    }
+    paastand("uden tid giver 15 langsomme rigtige den højeste rang og rekorden 15", SP.tilstand === "slut" && SP.rang[1] === "Nobelpris-kandidat" && SP.rekord === 15 && !/point/.test(SP.beskedTekst()));
+
+    overskrift("Fane 2: på tid og top 10 (tilvalget)");
+    d.querySelector('#sp-emnekort [data-tid="ja"]').click();
+    paastand("På tid begynder forfra med sin egen rekord og viser bonussen", SP.paaTid && SP.tilstand === "start" && SP.rekord === 0 && !d.getElementById("sp-bonusnote").hidden &&
+        /700/.test(d.getElementById("sp-rangliste").textContent));
+    paastand("uden svar fra scriptet er der ingen top 10", d.getElementById("sp-top").hidden);
+    SP.saetListe("ct", { uge: [{ navn: "<b>Ada", point: 1200 }], alle: [] });
+    paastand("top 10 står på tavlen ved start med navnefeltet, og navne vises som tekst", !d.getElementById("sp-top").hidden && /<b>Ada/.test(d.getElementById("sp-topuge").textContent) &&
+        /Ingen endnu/.test(d.getElementById("sp-topalle").textContent) && !d.querySelector("#sp-top .spiltop-navn").hidden);
+    var sendt = null, gammelSend = NK.Topliste.send;
+    NK.Topliste.send = function (spil, r) { sendt = { spil: spil, r: r }; return W.Promise.resolve(null); };
+    SP.start();
+    paastand("under spillet er top 10 væk", d.getElementById("sp-top").hidden);
+    var store = Array.prototype.map.call(SP.el.valg.querySelectorAll("button"), function (b) { return b.getBoundingClientRect(); });
+    paastand("på tid er der tre lige store, store felter og ingen Indsend svar", store.length === 3 && store.every(function (r) { return r.height >= 70 && r.width >= 180 && Math.abs(r.width - store[0].width) < 2 && Math.abs(r.top - store[0].top) < 2; }) &&
+        SP.el.indsend.offsetWidth === 0, store.map(function (r) { return Math.round(r.width) + "x" + Math.round(r.height); }).join(" "));
+    var hFoer = SP.el.kort.offsetHeight;
+    SP.knapper[SP.r.type].click();
+    paastand("ét klik svarer, og kortet holder sin højde", SP.tilstand === "svar" && SP.score === 100 && SP.el.bliv.hidden && Math.abs(SP.el.kort.offsetHeight - hFoer) <= 1, hFoer + " og " + SP.el.kort.offsetHeight);
+    for (n7 = 0; n7 < 80; n7++) SP.opdater(1 / 60);
+    paastand("efter et rigtigt svar kommer næste molekyle af sig selv", SP.tilstand === "spil" && SP.runde === 2);
+    SP.tast({ cis: "t", trans: "c", ingen: "c" }[SP.r.type]);
+    for (n7 = 0; n7 < 300; n7++) SP.opdater(1 / 60);
+    paastand("efter en fejl (tasten svarer også straks) venter spillet med forklaringen", SP.tilstand === "svar" && SP.runde === 2 && !SP.el.bliv.hidden && /Næste molekyle/.test(SP.el.bliv.textContent));
+    SP.start();
+    for (n7 = 0; n7 < 15; n7++) { SP.svar(SP.r.type); SP.naeste(); }
+    paastand("15 rigtige og lynhurtige på tid giver 1500 point", SP.score === 1500 && SP.tilstand === "slut");
+    paastand("resultatet sendes til listen sb3.4-ct, og listen står på tavlen", !!sendt && sendt.spil === "sb3.4-ct" && sendt.r.point === 1500 && sendt.r.niveau === 15 && sendt.r.sekunder >= 0 &&
+        !d.getElementById("sp-top").hidden && /1500 point/.test(d.getElementById("sp-tophoved").textContent) && d.querySelector("#sp-top .spiltop-navn").hidden);
+    sendt = null;
+    SP.saetTid(false);
+    paastand("uden tid er der ingen top 10", d.getElementById("sp-top").hidden);
+    SP.start();
+    for (n7 = 0; n7 < 15; n7++) { SP.svar(SP.r.type); SP.naeste(); }
+    paastand("og uden tid sendes intet", sendt === null);
+    NK.Topliste.send = gammelSend;
+    SP.lister = {};
+    SP.saetTid(true);
     SP.start();
     while (SP.r.type === "ingen") SP.naeste();
     SP.svar(SP.r.type === "cis" ? "trans" : "cis");
@@ -354,7 +414,7 @@ function koerTest(W) {
     SP.start();
     SP.tid += 5;
     SP.svar(SP.r.type);
-    paastand("et svar efter 5 s giver 60 point", SP.score === 60);
+    paastand("et svar efter 5 s giver 75 point", SP.score === 75);
     SP.naeste();
     SP.svar(SP.r.type === "E" ? "Z" : "E");
     paastand("et forkert svar nulstiller stimen og venter på Næste", SP.stime === 0 && SP.tilstand === "svar");
@@ -368,6 +428,7 @@ function koerTest(W) {
     paastand("efter alle tolv på E og Z-fanen fører knappen til spillet med E og Z", SP.emne === "ez" && d.getElementById("fane-sp").classList.contains("aktiv"));
     PR.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
     SP.saetEmne("ct");
+    SP.saetTid(false);
 
     /* ----------------------------------------------------------------- */
     overskrift("Papirkortet (6. nov. 2026)");
