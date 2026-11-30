@@ -1,5 +1,5 @@
 /* =====================================================================
-   app.js - binder de tre faner sammen (som sc1.4)
+   app.js - binder de fire faner sammen (som sc1.4)
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
    fane opdateres og tegnes. Der er ingen laerer: hjaelpen staar i
@@ -11,7 +11,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-sb", "fane-fi", "fane-rs"];
+    var faner = ["fane-sb", "fane-fi", "fane-rs", "fane-sp"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -80,7 +80,9 @@
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        /* I spillet er R, S, I, E og T svar, ikke genveje */
+        if (aktivFane === "fane-sp" && e.key.length === 1 && sim.tast(e.key)) { e.preventDefault(); return; }
+        if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
@@ -97,6 +99,7 @@
         sims["fane-sb"] = new NK.SimSpejl();
         sims["fane-fi"] = new NK.SimFind();
         sims["fane-rs"] = new NK.SimRS();
+        sims["fane-sp"] = new NK.SimSpil();
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
@@ -121,7 +124,7 @@
         /* Man kan linke direkte til en fane med  index.html#rs  */
         var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
         var HASH = { spejl: "fane-sb", spejlbilledet: "fane-sb", find: "fane-fi", asymmetrisk: "fane-fi",
-                     rs: "fane-rs", r: "fane-rs", s: "fane-rs" };
+                     rs: "fane-rs", r: "fane-rs", s: "fane-rs", spil: "fane-sp", spillet: "fane-sp" };
         visFane(HASH[oenske] || faner[0]);
 
         window.requestAnimationFrame(function (ts) {

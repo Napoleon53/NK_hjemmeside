@@ -19,6 +19,7 @@
         <button class="faneknap aktiv" data-fane="fane-sb" role="tab" aria-selected="true"><span class="nr">1</span>Spejlbilledet</button>
         <button class="faneknap" data-fane="fane-fi" role="tab" aria-selected="false"><span class="nr">2</span>Find C-atomet</button>
         <button class="faneknap" data-fane="fane-rs" role="tab" aria-selected="false"><span class="nr">3</span>R eller S</button>
+        <button class="faneknap" data-fane="fane-sp" role="tab" aria-selected="false"><span class="nr">4</span>Spillet</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
@@ -138,6 +139,76 @@
     </aside>
 </section>
 
+<!-- ================================================================= -->
+<!-- FANE 4: SPILLET (to emner, uden tid eller paa tid med top 10)      -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-sp" role="tabpanel" aria-label="Spillet">
+    <div class="scene">
+        <div class="scenekort" id="sp-skort">
+            <p class="sk-tekst" id="sp-prompt"></p>
+            <div class="sk-svar" id="sp-valg"></div>
+            <div class="sk-bund" id="sp-status">
+                <p class="st-tekst" id="sp-besked" aria-live="polite"></p>
+                <button class="knap indsend" id="sp-indsend" type="button">Indsend svar</button>
+            </div>
+            <div class="sk-blivramme" id="sp-bliv" hidden></div>
+        </div>
+        <canvas id="sp-laerred"></canvas>
+        <div class="anker" id="sp-anker-tavle"></div>
+        <!-- Top 10 paa tavlen ved start og slut, naar der spilles paa tid og
+             scriptet kender spillet (js/topliste.js, visTop i js/sim_spil.js) -->
+        <div class="spiltop" id="sp-top" hidden>
+            <p class="spiltop-hoved" id="sp-tophoved"></p>
+            <div class="spiltop-navn"><label for="sp-navn">Dit navn på listen</label><input type="text" id="sp-navn" maxlength="20" placeholder="Anonym" autocomplete="off" spellcheck="false"></div>
+            <div class="spiltop-kolonner">
+                <div><h3>Top 10 denne uge</h3><ol id="sp-topuge"></ol></div>
+                <div><h3>Top 10 alle tider</h3><ol id="sp-topalle"></ol></div>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort" id="sp-emnekort">
+            <h2>Spillet handler om</h2>
+            <div class="emnevalg">
+                <button class="emneknap aktiv" type="button" data-emne="c" aria-pressed="true">C-atomer</button>
+                <button class="emneknap" type="button" data-emne="rs" aria-pressed="false">R og S</button>
+            </div>
+            <div class="emnevalg tidsvalg">
+                <button class="emneknap aktiv" type="button" data-tid="nej" aria-pressed="true">Uden tid</button>
+                <button class="emneknap" type="button" data-tid="ja" aria-pressed="false">På tid <span>highscore</span></button>
+            </div>
+        </div>
+
+        <div class="kort maaling" id="sp-pointkort">
+            <h2 id="sp-pointhoved">Resultat</h2>
+            <div class="pointgitter">
+                <div><span class="pg-etiket" id="sp-scorenavn">Rigtige</span><span class="pg-tal" id="sp-score">0</span></div>
+                <div><span class="pg-etiket">Stime</span><span class="pg-tal" id="sp-stime">0</span></div>
+                <div><span class="pg-etiket">Molekyle</span><span class="pg-tal" id="sp-runde">0/15</span></div>
+                <div><span class="pg-etiket">Rekord</span><span class="pg-tal" id="sp-rekord">0</span></div>
+            </div>
+            <p class="note-tekst" id="sp-bonusnote" style="margin-top:10px;" hidden></p>
+        </div>
+
+        <div class="kort" id="sp-zkort" hidden>
+            <h2>Atomnumre</h2>
+            <div class="zliste">
+                <span><b>H</b>1</span><span><b>C</b>6</span><span><b>N</b>7</span><span><b>O</b>8</span>
+                <span><b>F</b>9</span><span><b>Cl</b>17</span><span><b>Br</b>35</span><span><b>I</b>53</span>
+            </div>
+        </div>
+
+        <div class="kort" id="sp-rangkort">
+            <h2>Rang</h2>
+            <div class="rangliste" id="sp-rangliste"></div>
+        </div>
+
+        <!-- Spil igen ligger i panelet, aldrig paa kortet -->
+        <button class="forfraknap panel-forfra" id="sp-forfra" type="button" title="Start spillet forfra">Spil igen ↺</button>
+    </aside>
+</section>
+
 </main>
 
 <!-- ================================================================= -->
@@ -163,7 +234,7 @@
             <span class="eksempel-hoved">Eksempel: mælkesyre</span>
             Grupperne er OH (1), COOH (2), CH₃ (3) og H (4). Med H vendt væk fra dig går OH → COOH → CH₃ med uret i (R)-mælkesyre og mod uret i (S)-mælkesyre. Musklerne danner (S)-mælkesyre.
         </div>
-        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar eller næste &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar eller næste &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
         </div>
@@ -205,6 +276,8 @@
 <script src="js/sim_spejl.js"></script>
 <script src="js/sim_find.js"></script>
 <script src="js/sim_rs.js"></script>
+<script src="js/topliste.js"></script>
+<script src="js/sim_spil.js"></script>
 <script src="js/rundvisning.js"></script>
 <script src="js/app.js"></script>
 </body>

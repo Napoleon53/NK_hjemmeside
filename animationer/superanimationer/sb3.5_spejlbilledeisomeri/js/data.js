@@ -106,6 +106,28 @@
     ];
     D.RS.forEach(function (o) { var m = D.MOL[o.mol]; o.navn = m.triv ? m.triv.charAt(0).toUpperCase() + m.triv.slice(1) : m.navn.charAt(0).toUpperCase() + m.navn.slice(1); });
 
+    /* ----- Fane 4: Spillet (samme tal som spillet i sb3.4) ------------------------------ */
+    D.SPIL = {
+        runder: 15,
+        point: 50,
+        bonusMaks: 50,      /* falder jaevnt til 0; tiden staar ved emnet i js/sim_spil.js */
+        ros: [[2, "Lynhurtigt"], [3, "Hurtigt"], [5, "Flot tempo"]],
+        rang: [
+            [0, "Kemi-novice", "Øvelse gør mester. Prøv igen."],
+            [700, "Laborant", "Du har styr på det grundlæggende."],
+            [1000, "Kemiker", "Du kan se forskel på de fleste."],
+            [1150, "Professor", "Hurtigt og sikkert."],
+            [1350, "Nobelpris-kandidat", "Næsten fejlfrit og lynhurtigt."]
+        ],
+        rangUdenTid: [
+            [0, "Kemi-novice", "Øvelse gør mester. Prøv igen."],
+            [8, "Laborant", "Du har styr på det grundlæggende."],
+            [11, "Kemiker", "Du kan se forskel på de fleste."],
+            [13, "Professor", "Næsten fejlfrit."],
+            [15, "Nobelpris-kandidat", "Helt uden fejl."]
+        ]
+    };
+
     D.FAERDIG = {
         sb: "Et C-atom med fire forskellige grupper kaldes asymmetrisk.",
         fi: "Alle 13 opgaver er løst. Du kan finde de asymmetriske C-atomer.",

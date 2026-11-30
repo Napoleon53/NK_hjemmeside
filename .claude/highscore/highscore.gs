@@ -1,6 +1,7 @@
 /* =====================================================================
    Highscorelister til spillene på kemiformler.dk (22. nov. 2026,
-   Organiske grupper C og Millionær på tid tilføjet 27. nov. 2026)
+   Organiske grupper C og Millionær på tid tilføjet 27. nov. 2026;
+   sb3.4, sb3.5, Syntesemester og Kemihammeren 30. nov. 2026)
 
    Ét regneark med ét faneblad pr. spil. Første spil er samlebåndet i
    sc2.3 Kemikalielageret. Skal et nyt spil have en liste, skrives det i
@@ -39,7 +40,31 @@ const SPIL = {
   /* Betydende cifre, fanen Blandet (sc5.11): ti opgaver på tid, 10 s pr.
      forkert første svar, hint eller vist svar. Kun hele runder (niveau 10).
      point = rigtige i første forsøg. Mindst 1 s pr. opgave. */
-  'sc5.11': { navn: 'Betydende cifre, Blandet (sc5.11)', tid: true, niveau: 10, minSekunder: 10, maksSekunder: 3600 }
+  'sc5.11': { navn: 'Betydende cifre, Blandet (sc5.11)', tid: true, niveau: 10, minSekunder: 10, maksSekunder: 3600 },
+  /* Geometrisk isomeri, spillet på tid (sb3.4): 15 molekyler, højst 100
+     point hver. niveau = antal rigtige. */
+  'sb3.4-ct': { navn: 'Cis eller trans (sb3.4)', maks: 1500, pointPrSekund: 150 },
+  'sb3.4-ez': { navn: 'E eller Z (sb3.4)', maks: 1500, pointPrSekund: 150 },
+  /* Spejlbilledeisomeri, spillet på tid (sb3.5): de samme tal som sb3.4 */
+  'sb3.5-c':  { navn: 'Asymmetriske C-atomer (sb3.5)', maks: 1500, pointPrSekund: 150 },
+  'sb3.5-rs': { navn: 'R eller S (sb3.5)', maks: 1500, pointPrSekund: 150 },
+  /* Syntesemester (sb4.7): fane 1 kun rekordudgaven (højst 500 point pr.
+     slag og godt et slag pr. sekund), fane 2 kun 1 minut, fane 3 ti
+     synteser (højst ca. 13 000 point). Med elimination sendes intet. */
+  'syntese1': { navn: 'Syntesemester 1 Grupperne (sb4.7)', maks: 300000, pointPrSekund: 1500 },
+  'syntese2': { navn: 'Syntesemester 2 Reaktionerne (sb4.7)', maks: 100, pointPrSekund: 2 },
+  'syntese3': { navn: 'Syntesemester 3 Syntesen (sb4.7)', maks: 20000, pointPrSekund: 600 },
+  /* Kemihammeren (spil10), rekordudgaven: ét faneblad pr. kapitel og ét
+     for alle. Samme spil og tal som Syntesemester 1. */
+  'spil10-k1':   { navn: 'Kemihammeren C1 Atomer (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-k2':   { navn: 'Kemihammeren C2 Ioner (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-k3':   { navn: 'Kemihammeren C3 Molekyler (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-k4':   { navn: 'Kemihammeren C4 Organisk (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-k5':   { navn: 'Kemihammeren C5 Mængder (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-k6':   { navn: 'Kemihammeren C6 Koncentration (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-k7':   { navn: 'Kemihammeren C7 Syre-base (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-k8':   { navn: 'Kemihammeren C8 Redox (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-alle': { navn: 'Kemihammeren alle kapitler (spil10)', maks: 300000, pointPrSekund: 1500 }
 };
 
 const TIDSZONE = 'Europe/Copenhagen';

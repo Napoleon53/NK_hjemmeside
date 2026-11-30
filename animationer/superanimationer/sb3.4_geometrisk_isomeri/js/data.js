@@ -60,25 +60,29 @@
         { id: "d2", navn: "But-2-en", slags: "drej", binding: 2,
           v: ["CH3", "H"], h: ["H", "CH3"], drej: 0,
           maal: "Træk i den højre CH₃-gruppe i but-2-en. Kan den højre CH₃-gruppe i but-2-en drejes op på samme side som den venstre?" },
-        { id: "d3", navn: "1,2-dichlorethen", slags: "to", binding: 2,
+        /* to: A og B side om side, og det samme spoergsmaal hver gang. svar: "to"
+           (to stoffer) eller "samme" (B er A vendt om). navne: A og B, naar der er svaret */
+        { id: "d3", navn: "1,2-dichlorethen", slags: "to", binding: 2, svar: "to",
           a: { v: ["Cl", "H"], h: ["Cl", "H"] }, b: { v: ["Cl", "H"], h: ["H", "Cl"] },
-          kog: [60, 48], smelt: [-81, -49],
-          maal: "A og B har begge molekylformlen C₂H₂Cl₂. Er A og B det samme stof?" },
-        /* byt: A er molekylet, B er en kopi, hvor eleven bytter de to grupper til
-           venstre og vender molekylet. foer og efter: navnene, naar B er et nyt stof */
-        { id: "d4", navn: "Propen", slags: "byt", binding: 2,
-          v: ["CH3", "H"], h: ["H", "H"], svar: "samme" },
-        { id: "d5", navn: "But-2-en", slags: "byt", binding: 2,
-          v: ["CH3", "H"], h: ["CH3", "H"], svar: "nyt", foer: "cis-but-2-en", efter: "trans-but-2-en" },
-        { id: "d6", navn: "2-methylbut-2-en", slags: "byt", binding: 2,
-          v: ["CH3", "H"], h: ["CH3", "CH3"], svar: "samme" }
+          kog: [60, 48], smelt: [-81, -49], navne: ["cis-1,2-dichlorethen", "trans-1,2-dichlorethen"] },
+        { id: "d4", navn: "Propen", slags: "to", binding: 2, svar: "samme",
+          a: { v: ["CH3", "H"], h: ["H", "H"] }, b: { v: ["H", "CH3"], h: ["H", "H"] },
+          navne: ["propen", "propen"] },
+        { id: "d5", navn: "But-2-en", slags: "to", binding: 2, svar: "to",
+          a: { v: ["CH3", "H"], h: ["CH3", "H"] }, b: { v: ["H", "CH3"], h: ["CH3", "H"] },
+          kog: [4, 1], navne: ["cis-but-2-en", "trans-but-2-en"] },
+        { id: "d6", navn: "2-methylbut-2-en", slags: "to", binding: 2, svar: "samme",
+          a: { v: ["CH3", "H"], h: ["CH3", "CH3"] }, b: { v: ["H", "CH3"], h: ["CH3", "CH3"] },
+          navne: ["2-methylbut-2-en", "2-methylbut-2-en"] }
     ];
     D.DREJ_GRUPPER = [
         { id: "drej", titel: "Drej" },
-        { id: "byt", titel: "Byt og sammenlign" }
+        { id: "to", titel: "Sammenlign A og B" }
     ];
-    D.DREJ[0].gruppe = D.DREJ[1].gruppe = D.DREJ[2].gruppe = "drej";
-    D.DREJ[3].gruppe = D.DREJ[4].gruppe = D.DREJ[5].gruppe = "byt";
+    D.DREJ.forEach(function (o) {
+        o.gruppe = o.slags;
+        if (o.slags === "to") o.maal = "Er A og B det samme stof?";
+    });
 
     /* ----- Fane 2: Prioriteten -------------------------------------------------------
        pos: venstre oppe, venstre nede, hoejre oppe, hoejre nede. */

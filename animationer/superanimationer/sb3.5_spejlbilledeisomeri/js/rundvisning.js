@@ -34,6 +34,11 @@
             { sel: "#rs-indsend", titel: "Indsend svar", tekst: "Indsend svar sender det, du har valgt. I sidste trin vælger du R eller S på kortet. Med uret er R, mod uret er S." },
             { sel: "#rs-zkort", titel: "Atomnumrene", tekst: "Det første atom i gruppen afgør prioriteten. Det højeste atomnummer vinder." },
             { sel: "#rs-opgaver", titel: "Opgaverne", tekst: "Under listen kan du tage samme opgave forfra." }
+        ],
+        "fane-sp": [
+            { sel: "#sp-skort", titel: "Kortet", tekst: "Start spillet, og vælg svaret på kortet." },
+            { sel: "#sp-emnekort", titel: "Emnet og tiden", tekst: "Vælg mellem C-atomer og R og S. På tid giver point og en highscore." },
+            { sel: "#sp-pointkort", titel: "Resultatet", tekst: "Spillet har 15 molekyler. Hvert emne har sin egen rekord, med og uden tid." }
         ]
     };
     var trin = [];

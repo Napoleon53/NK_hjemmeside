@@ -24,7 +24,7 @@ Brugeren: "lav sb.4.7 om til en superanimation". sb3.5 er knap 7 i B4.
 3. **Naboerne:** `sb4.6` ejer E og Z og prioriteten ved en dobbeltbinding.
    `sc4.2` og molekylemotoren ejer navngivningen. Her bruges motoren kun til
    at tegne molekylerne på fane 2. Optisk aktivitet og polarimetri er ikke med.
-4. **Loftet:** tre faner. Fane 1 har seks molekyler, fane 2 tretten, fane 3
+4. **Loftet:** tre faner (fire fra 30. nov. 2026, hvor Spillet kom til). Fane 1 har seks molekyler, fane 2 tretten, fane 3
    syv (hvert som R eller S). Tolv grupper: H, F, Cl, Br, I, OH, NH₂, CH₃,
    CH₂CH₃, CH₂OH, CHO og COOH. (Fane 1 har fire molekyler fra 30. nov. 2026.)
 5. **Layoutet:** scene plus panel som sc1.4, svarknapperne i scenen over
@@ -108,6 +108,25 @@ svar får en besked efter, hvor eleven er (ikke nummereret, ikke drejet, eller
 gruppe 4 peger mod en). Molekylet er tilfældigt R eller S og tilfældigt drejet,
 hver gang opgaven begynder.
 
+## Fane 4: Spillet (30. nov. 2026)
+
+Niels: b3.4 og b3.5 "skal have en fane, hvor man kan sætte highscores". Bygget efter spillet i
+sb3.4 med de samme tal: 15 molekyler, 50 point for et rigtigt svar og op til 50 for fart, en
+stime og rangerne fra Kemi-novice til Nobelpris-kandidat. To emner, hver med sin rekord:
+
+* **C-atomer:** Hvor mange asymmetriske C-atomer har molekylet? Ingen, ét eller to (fem af
+  hver pr. spil, 48 molekyler i puljerne i `js/sim_spil.js`; antallet regnes af `kiral.js`).
+  Bonussen falder på 10 s. Efter svaret får de asymmetriske C-atomer en ring.
+* **R og S:** kuglemodellen står, så gruppen med lavest prioritet peger væk. R, S eller hverken
+  (to ens grupper); seks R, seks S og tre uden. Bonussen falder på 15 s. Efter svaret kommer
+  numrene og buen 1 → 2 → 3. Intet skal byttes eller trækkes.
+
+Uden tid fra start (svaret sendes med Indsend svar). **På tid** vælges i panelet: tre store
+felter, ét klik eller tasterne (I, E, T og R, S, I) svarer, og næste molekyle kommer af sig selv
+efter et rigtigt svar. Top 10 (kun på tid, `js/topliste.js`, listerne `sb3.5-c` og `sb3.5-rs`)
+står på tavlen ved start og slut, når det fælles script kender spillet. `index.html?ingenNet`
+slår forbindelsen fra. Direkte link: `#spil`.
+
 ## Forenklinger
 
 * Prioriteten er den korte udgave af Cahn-Ingold-Prelog som i sb4.6. En C=O
@@ -132,6 +151,8 @@ js/fane.js         papirkortet, Indsend svar, hintknappen, listen og musen (som 
 js/sim_spejl.js    fane 1
 js/sim_find.js     fane 2
 js/sim_rs.js       fane 3
+js/topliste.js     top 10 i spillet på tid
+js/sim_spil.js     fane 4
 js/rundvisning.js  rundvisningen bag ?
 js/app.js          faneskift, tastatur og tegneløkken
 _selvtest.html     udviklerværktøj, se nedenfor
@@ -142,9 +163,9 @@ Fra molekylemotoren: `molekyle.js`, `navngivning.js`, `smiles.js`,
 
 ## Genveje
 
-<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane · <kbd>R</kbd> forfra ·
+<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> fane · <kbd>R</kbd> forfra ·
 <kbd>H</kbd> rundvisning · <kbd>T</kbd> teori · <kbd>Enter</kbd> indsend svar eller næste ·
-<kbd>Esc</kbd> luk. Direkte links: `#spejl`, `#find` og `#rs`.
+<kbd>Esc</kbd> luk. Direkte links: `#spejl`, `#find`, `#rs` og `#spil`.
 
 ## Selvtest
 
@@ -156,7 +177,7 @@ startstillingen, de asymmetriske C-atomer og grundene på fane 2, at alle
 opgaver kan løses selv og med Vis svaret, sproget, papirkortet (Indsend svar,
 valg bedømmer ikke, bliv på spørgsmålet med Næste, forfra i panelet, blink,
 kortZone med alle hint) og layoutet fra 1100 × 650 til 1600 × 950.
-Sidst kørt: ALT OK (172 påstande), 30. november 2026.
+Sidst kørt: ALT OK (214 påstande), 30. november 2026.
 
 ## I menuen
 

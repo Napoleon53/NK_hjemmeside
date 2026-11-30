@@ -78,6 +78,8 @@
                 if (e.target.closest && e.target.closest("[data-videre]")) { mig.knap(); mig.fokus(); }
             });
             if (this.el.forfra) this.el.forfra.addEventListener("click", function () { mig.nulstil(); mig.fokus(); });
+            this.el.helt = el("helt");
+            if (this.el.helt) this.el.helt.addEventListener("click", function () { mig.heltKlik(); mig.fokus(); });
             this.bygListe();
             this.koblMus();
         };
@@ -90,6 +92,38 @@
                 if (s.loest) ud[o.id] = { l: 1, s: s.stjerne ? 1 : 0 };
             });
             NK.gem(NOEGLE, ud);
+        };
+
+        /* Start helt forfra (brugeren 30. nov. 2026): foerste klik spoerger,
+           andet klik sletter alle loeste opgaver paa fanen */
+        P.heltKlik = function () {
+            var mig = this;
+            if (!this.heltSikker) {
+                this.heltSikker = true;
+                this.visHelt();
+                clearTimeout(this.heltUr);
+                this.heltUr = setTimeout(function () { mig.heltSikker = false; mig.visHelt(); }, 5000);
+                return;
+            }
+            this.heltForfra();
+        };
+
+        P.heltForfra = function () {
+            clearTimeout(this.heltUr);
+            this.heltSikker = false;
+            this.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
+            this.gem();
+            this.vaelg(0);
+        };
+
+        /* Knappen er kun fremme, naar der er noget at slette */
+        P.visHelt = function () {
+            var k = this.el.helt;
+            if (!k) return;
+            k.hidden = this.antalLoest() === 0;
+            if (k.hidden) this.heltSikker = false;
+            k.classList.toggle("sikker", !!this.heltSikker);
+            k.textContent = this.heltSikker ? "Slet alt på fanen? Tryk igen" : "Start helt forfra";
         };
 
         P.antalLoest = function () {
@@ -146,6 +180,7 @@
                 NK.saetTekst(navn + "-gt-" + g.id, loest + "/" + ialt);
             });
             NK.saetTekst(navn + "-loest", String(this.antalLoest()));
+            this.visHelt();
         };
 
         /* ----- Opgaven --------------------------------------------------------- */

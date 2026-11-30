@@ -16,8 +16,8 @@
     var TURE = {
         "fane-dr": [
             { sel: "#dr-skort", titel: "Kortet", tekst: "Her står opgaven og svarene. Vælg et svar, og tryk Indsend svar. Knappen med gul kant giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#dr-anker-model", titel: "Molekylet", tekst: "Molekylet er tegnet med to C-atomer og deres grupper som kugler. Tag fat i en kugle med musen, og træk." },
-            { sel: "#dr-opgaver", titel: "Opgaverne", tekst: "Fanen har seks opgaver. En opgave, du løser uden at se svaret, får en stjerne. Under listen kan du tage samme opgave forfra." },
+            { sel: "#dr-anker-model", titel: "Molekylet", tekst: "Molekylet er tegnet med to C-atomer og deres grupper som kugler. I opgave 1 og 2 tager du fat i en kugle med musen og trækker. I opgave 3 til 6 kan du vende B om." },
+            { sel: "#dr-opgaver", titel: "Opgaverne", tekst: "Fanen har seks opgaver. En opgave, du løser uden at se svaret, får en stjerne. Nederst kan du tage samme opgave forfra eller starte hele fanen forfra." },
             { sel: ".faneknapper", titel: "De andre faner", tekst: "Fanen Cis eller trans? er et spil med 15 molekyler. Fanen E og Z er ekstra." }
         ],
         "fane-pr": [

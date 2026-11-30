@@ -14,7 +14,7 @@
 </head>
 <body>
 <pre id="ud">Kører …</pre>
-<iframe id="ramme" src="index.html"></iframe>
+<iframe id="ramme" src="index.html?ingenNet"></iframe>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
@@ -68,7 +68,7 @@ function koer() {
 function koerTest(W) {
     var d = W.document;
     var NK = W.NK, D = NK.Data, K = NK.Kiral, R = NK.Rum, Q = R.Q;
-    var SB = NK.sims["fane-sb"], FI = NK.sims["fane-fi"], RS = NK.sims["fane-rs"];
+    var SB = NK.sims["fane-sb"], FI = NK.sims["fane-fi"], RS = NK.sims["fane-rs"], SP = NK.sims["fane-sp"];
 
     /* ----------------------------------------------------------------- */
     overskrift("Prioriteten");
@@ -404,7 +404,7 @@ function koerTest(W) {
     [[1100, 650], [1300, 820], [1400, 860], [1600, 950]].forEach(function (mm) {
         ramme.style.width = mm[0] + "px";
         ramme.style.height = mm[1] + "px";
-        ["fane-sb", "fane-fi", "fane-rs"].forEach(function (f) {
+        ["fane-sb", "fane-fi", "fane-rs", "fane-sp"].forEach(function (f) {
             NK.visFane(f);
             var sim = NK.sims[f];
             sim.tilpas();
@@ -414,7 +414,7 @@ function koerTest(W) {
             var anker = d.querySelector("#" + f + " .anker").getBoundingClientRect();
             var rs = status.getBoundingClientRect();
             paastand(mm[0] + " × " + mm[1] + " " + f + ": kortet står øverst i midten af scenen, over figuren (i kortZone)", rs.top - scene.top < 20 && rs.bottom <= anker.top + 1 &&
-                rs.bottom - scene.top <= sim.kortZone() + 0.5 && Math.abs((rs.left + rs.right) / 2 - (scene.left + scene.right) / 2) < 2, Math.round(rs.bottom) + " mod " + Math.round(anker.top));
+                (!sim.kortZone || rs.bottom - scene.top <= sim.kortZone() + 0.5) && Math.abs((rs.left + rs.right) / 2 - (scene.left + scene.right) / 2) < 2, Math.round(rs.bottom) + " mod " + Math.round(anker.top));
             paastand(mm[0] + " × " + mm[1] + " " + f + ": figuren er mindst 250 px høj", anker.height >= 250, Math.round(anker.height));
             var panel = d.querySelector("#" + f + " .panel");
             if (mm[1] >= 700) paastand(mm[0] + " × " + mm[1] + " " + f + ": panelet har plads uden at rulle", panel.scrollHeight <= panel.clientHeight + 2);
@@ -457,6 +457,90 @@ function koerTest(W) {
         if (egen && parseFloat(W.getComputedStyle(e).fontSize) < 11.5) smaa.push(e.textContent.trim().slice(0, 30));
     });
     paastand("ingen tekst under 12 px", !smaa.length, smaa.join(" | "));
+    /* ----- Fane 4: Spillet ----------------------------------------------------------- */
+    var F = NK.SimSpil, tabt = 0;
+    Object.keys(F.PULJE).forEach(function (n) {
+        var fejl = F.PULJE[n].filter(function (s) { return F.molekyle(s).asym.length !== F.ANTAL[n]; });
+        paastand("spillet: alle " + F.PULJE[n].length + " molekyler i puljen " + n + " har " + F.ANTAL[n] + " asymmetriske C-atomer", !fejl.length, fejl.join(" "));
+    });
+    paastand("spillet: hver pulje har mindst 12 molekyler", Object.keys(F.PULJE).every(function (n) { return F.PULJE[n].length >= 12; }));
+    var rsFejl = [], daekket = 0;
+    ["R", "S", "ingen"].forEach(function (type) {
+        for (var n = 0; n < 60; n++) {
+            var m = F.rumMolekyle(type), ret = NK.Rum.retninger(m.q), f = NK.Kiral.rs(m.g, ret);
+            if ((type === "ingen") !== (f === null) || (f && f !== type)) rsFejl.push(type + ": " + m.g.join(","));
+            if (ret[m.orden[3]][2] < 0.7) rsFejl.push("gruppe 4 peger ikke væk");
+            /* Det, eleven ser: 1 > 2 > 3 paa skaermen */
+            if (f) {
+                var ku = NK.Rum.kugler({ g: m.g, q: m.q }, { cx: 0, cy: 0, s: 60, f: 8 });
+                var p = [0, 1, 2].map(function (x) { return ku.filter(function (u) { return u.i === m.orden[x]; })[0]; });
+                var areal = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[2].x - p[0].x) * (p[1].y - p[0].y);
+                if ((areal > 0) !== (type === "R")) rsFejl.push("omløbet på skærmen passer ikke med " + type);
+                if (ku.some(function (u) { return ku.some(function (v) { return v !== u && v.z < u.z - 0.05 && Math.hypot(v.x - u.x, v.y - u.y) < v.r * 0.85; }); })) daekket++;
+            }
+        }
+    });
+    paastand("spillet: R, S og ingen passer med modellen og med det, man ser på skærmen", !rsFejl.length, rsFejl.slice(0, 3).join(" ; "));
+    paastand("spillet: ingen kugler dækker hinandens bogstaver", daekket === 0, daekket);
+    NK.visFane("fane-sp");
+    ["c", "rs"].forEach(function (emne) {
+        SP.saetEmne(emne);
+        SP.saetTid(false);
+        paastand(emne + ": spillet er uden tid fra start", !SP.paaTid && /ikke på tid/.test(d.getElementById("sp-bliv").textContent));
+        SP.start();
+        var typer = {}, tekster = [];
+        for (var n = 0; n < 15; n++) {
+            typer[SP.type] = (typer[SP.type] || 0) + 1;
+            SP.tegn();
+            SP.vaelgSvar(SP.type);
+            if (n === 0) paastand(emne + ": et valg bedømmes først ved Indsend svar", SP.tilstand === "spil" && SP.valgt === SP.type);
+            SP.indsendKlik();
+            SP.opdater(1);
+            SP.tegn();
+            tekster.push(SP.beskedTekst());
+            SP.knap();
+        }
+        paastand(emne + ": 15 molekyler, " + Object.keys(typer).map(function (k) { return typer[k] + " " + k; }).join(", "), SP.tilstand === "slut" && SP.rigtige === 15 && Object.keys(typer).length === 3);
+        paastand(emne + ": uden tid får 15 rigtige den højeste rang", SP.rang[1] === "Nobelpris-kandidat");
+        paastand(emne + ": hvert svar får en forklaring uden tankestreger", tekster.every(function (x) { return x && x.length > 10 && !/[–—]/.test(x); }), tekster[0]);
+        /* Forkerte svar */
+        SP.start();
+        var f2 = [];
+        for (n = 0; n < 15; n++) {
+            var forkert = SP.e.svar.map(function (x) { return x[0]; }).filter(function (x) { return x !== SP.type; })[n % 2];
+            SP.svar(forkert);
+            f2.push(SP.beskedTekst());
+            SP.knap();
+        }
+        paastand(emne + ": en fejl får grunden, og spillet venter på Næste", SP.rigtige === 0 && f2.every(function (x) { return x.length > 25; }), f2[0]);
+        /* Paa tid */
+        SP.saetTid(true);
+        paastand(emne + ": på tid har tre store felter og ingen Indsend svar", d.getElementById("sp-skort").classList.contains("paatid") && W.getComputedStyle(d.getElementById("sp-indsend")).display === "none");
+        SP.start();
+        for (n = 0; n < 15; n++) {
+            SP.vaelgSvar(SP.type);
+            if (n === 0) paastand(emne + ": ét klik svarer, og næste molekyle kommer af sig selv", SP.tilstand === "svar" && SP.autoNaeste > 0);
+            SP.opdater(1);
+        }
+        paastand(emne + ": højst 1500 point på tid", SP.tilstand === "slut" && SP.score > 1300 && SP.score <= 1500, SP.score);
+        var foer = SP.rekord;
+        SP.saetTid(false);
+        paastand(emne + ": rekorden på tid er sin egen", foer >= 1300 && SP.rekord === 15);
+        /* Top 10 vises foerst, naar scriptet svarer */
+        SP.saetTid(true);
+        paastand(emne + ": top 10 er skjult, før scriptet kender spillet", d.getElementById("sp-top").hidden);
+        SP.saetListe(emne, { uge: [{ navn: "Test", point: 900 }], alle: [] });
+        paastand(emne + ": top 10 står på tavlen ved start", !d.getElementById("sp-top").hidden && /Test/.test(d.getElementById("sp-topuge").textContent));
+        delete SP.lister[emne];
+        SP.saetTid(false);
+        ["", "-uden-tid"].forEach(function (x) { W.localStorage.removeItem(SP.e.rekord + x); });
+    });
+    /* Tasterne i spillet er svar, ikke genveje */
+    SP.saetEmne("rs");
+    SP.start();
+    d.dispatchEvent(new W.KeyboardEvent("keydown", { key: "r", bubbles: true }));
+    paastand("R vælger svaret R og starter ikke spillet forfra", SP.tilstand === "spil" && SP.valgt === "R" && SP.runde === 1);
+    SP.saetEmne("c");
     NK.visFane("fane-sb");
 }
 </script>

@@ -47,8 +47,8 @@
         </div>
         <canvas id="dr-laerred"></canvas>
         <div class="anker" id="dr-anker-model"></div>
-        <!-- Byt-opgaverne: knappen staar ved de to grupper i B (sim_drej.js, placerByt) -->
-        <button class="bytknap" id="dr-byt" type="button" hidden><span class="bytknap-pil">⇅</span><span class="bytknap-ord">Byt</span></button>
+        <!-- A og B: knappen staar under B (sim_drej.js, placerVend) -->
+        <button class="vendknap" id="dr-vend" type="button" hidden>↻ Vend B om</button>
     </div>
 
     <aside class="panel">
@@ -58,7 +58,10 @@
         </div>
 
         <!-- Forfra ligger i panelet, aldrig paa kortet (brugeren 3. nov. 2026) -->
-        <button class="forfraknap panel-forfra" id="dr-forfra" type="button" title="Samme opgave forfra (R)">Samme opgave forfra ↺</button>
+        <div class="forfra-raekke">
+            <button class="forfraknap" id="dr-forfra" type="button" title="Samme opgave forfra (R)">Samme opgave forfra ↺</button>
+            <button class="forfraknap" id="dr-helt" type="button" title="Slet alle løste opgaver på fanen" hidden>Start helt forfra</button>
+        </div>
     </aside>
 </section>
 
@@ -99,7 +102,10 @@
             <div class="opg-liste" id="pr-liste"></div>
         </div>
 
-        <button class="forfraknap panel-forfra" id="pr-forfra" type="button" title="Samme opgave forfra (R)">Samme opgave forfra ↺</button>
+        <div class="forfra-raekke">
+            <button class="forfraknap" id="pr-forfra" type="button" title="Samme opgave forfra (R)">Samme opgave forfra ↺</button>
+            <button class="forfraknap" id="pr-helt" type="button" title="Slet alle løste opgaver på fanen" hidden>Start helt forfra</button>
+        </div>
     </aside>
 </section>
 

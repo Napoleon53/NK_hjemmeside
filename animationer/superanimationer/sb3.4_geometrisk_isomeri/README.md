@@ -28,11 +28,8 @@ Det blev til (udformningen er Claudes; brugeren har ikke set den endnu):
   forklaring, med den gule knap til højre. Statuslinjen nederst og
   opgavekortet i panelet er væk. Pladsen til kortet er sat af fra start, så
   figuren står stille.
-* **Bytteopgaverne (fane 1, opgave 4 til 6)** har to molekyler side om side:
-  A står fast, B er en kopi. Tre skridt, ét ad gangen: klik på CH₃ i B, tryk
-  Vend B om, svar Samme stof eller Nyt stof. Kun skridtets knapper er fremme.
-  Det grå omrids, molekylet blev vendt ind i, er væk. Ringene (grøn: sidder
-  som i A, rød: gør ikke) kommer først, når eleven har svaret.
+* **Bytteopgaverne (fane 1, opgave 4 til 6)** fik A og B side om side. De er
+  siden taget helt ud (30. nov. 2026, se nedenfor).
 * Færre beskeder ved klik i scenen.
 
 Afsnittene nedenfor er rettet til, så de beskriver animationen, som den er nu.
@@ -48,11 +45,15 @@ fornemmelse." Om fane 2: "Lav forresten også fane 2 med en highscore" og "så
 skal man bare have 3 store felter... hvor man ikke skal lave
 bekræftigelsesklik". Udformningen er Claudes; brugeren har ikke set den endnu.
 
-* **Byt (fane 1, opgave 4 til 6):** en stor gul knap, Byt, står ved B med en pil
-  til hver af de to grupper, som har gule ringe. A er nedtonet, til byttet er
-  gjort. Et klik ved siden af får knappen til at ryste. Grupperne kan også
-  klikkes eller trækkes: de følger trækket og glider tilbage, hvis der slippes
-  for tidligt. Vend B om lyser på kortet, når det er næste skridt.
+* **Ingen ombytning (fane 1, opgave 3 til 6):** brugeren samme dag: "Ja jeg
+  synes faktisk det skal laves om.. så man ikke bare tror at man kan få lov til
+  at bytte rundt på dem". Eleven bytter ikke længere grupper. A og B står
+  færdige side om side, spørgsmålet er det samme i alle fire ("Er A og B det
+  samme stof?"), og knappen Vend B om under B vender hele B. Er de det samme
+  stof, vender B sig selv efter svaret, så det ses, at B ligner A.
+* **Start helt forfra** (fane 1 og 3, nederst i panelet) sletter alle løste
+  opgaver på fanen og går til opgave 1. Knappen kommer, når noget er løst, og
+  spørger én gang: et klik mere inden for fem sekunder sletter.
 * **Ringene** efter svaret er grønne (sidder som i A) og gule (gør ikke), aldrig røde.
 * **Spillet er uden tid fra start.** Der tælles rigtige, og rangen følger antal
   rigtige (8, 11, 13 og 15). Svaret sendes med Indsend svar som før.
@@ -129,10 +130,9 @@ Kuglemodellen af to C-atomer set lidt fra siden. Seks opgaver:
   bliver røde, og den fjedrer tilbage. Et hårdt forsøg løser opgaven.
 * **1,2-dichlorethen:** A (cis) og B (trans) side om side. Er de det samme
   stof? Svaret viser kogepunkterne, 60 °C og 48 °C.
-* **Propen, but-2-en og 2-methylbut-2-en:** A og B side om side. Eleven
-  bytter CH₃ og H til venstre i B (knappen Byt, klik eller træk),
-  vender B om og svarer, om B er det samme stof som A. For but-2-en får A og B
-  navnene cis-but-2-en og trans-but-2-en, når opgaven er løst.
+* **Propen, but-2-en og 2-methylbut-2-en:** samme spørgsmål. I propen og
+  2-methylbut-2-en er B bare A vendt om; i but-2-en er A cis og B trans (4 °C
+  og 1 °C). Knappen Vend B om (eller et klik på B) vender hele molekylet.
 
 En pulserende pil viser, hvad der kan trækkes, til eleven har rørt molekylet.
 
@@ -191,8 +191,6 @@ Påskeæg: fire H i Byg selv er ethen, der får bananer til at modne.
   efter andet trin. En C=O tæller som to O.
 * Kuglemodellen har faste bindingslængder og vinkler (120° og 109,5°), og
   CH₃ og de andre grupper er én kugle.
-* På fane 1 er byttet et tankeeksperiment: grupperne flyver ud og bytter
-  plads, så det ikke ligner en drejning.
 * Spillet med cis og trans har kun molekyler, hvor de to C-atomer har en
   gruppe, der er ens, eller hvor et C-atom har to ens grupper.
 
@@ -231,7 +229,7 @@ Direkte links: `#drej`, `#spil` og `#ez`.
 for alle par, E og Z for alle 10 000 molekyler mod en uafhængig udregning,
 opgavernes facit og byg-kravene, beskederne til fælderne, at alle opgaver
 kan løses selv (med stjerne) og med Vis svaret (uden), hinttrapperne,
-drejningen, fjederen og bytteopgavernes tre skridt på fane 1, cis og trans
+drejningen, fjederen og sammenligningen af A og B på fane 1, cis og trans
 for alle molekyler, spillets point og fælder i begge emner, sproget, at
 kortet øverst holder sig inden for kortZone, papirkortet (Indsend svar, valg
 bedømmer ikke, bliv på spørgsmålet med Næste, forfra i panelet, blink) og

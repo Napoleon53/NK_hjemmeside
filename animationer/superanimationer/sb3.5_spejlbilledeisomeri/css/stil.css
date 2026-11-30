@@ -1438,3 +1438,67 @@ html body.papirkort.papirkort .scenekort .sk-bund.bliv.start .st-tekst { backgro
 }
 .tavle-h .sk-knap:hover:not(:disabled) { background-color: #ffffff; }
 .tavle-h .sk-knap:disabled { display: none; }
+
+/* ----- Fane 4: Spillet (som spillet i sb3.4) ----- */
+.emnevalg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.emneknap {
+    padding: 10px 8px;
+    border: 2px solid #4a4a58;
+    border-radius: var(--radius-lil);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--tekst-svag);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.emneknap span { display: block; font-size: 0.76rem; font-weight: 600; color: var(--tekst-mat); }
+.emneknap:hover { border-color: #6e6e80; color: var(--tekst); }
+.emneknap.aktiv { border-color: var(--gul); background-color: rgba(242, 197, 61, 0.14); color: #fff2cc; }
+
+.tidsvalg { margin-top: 8px; }
+
+/* Spillet paa tid: tre store felter, ét klik svarer, ingen Indsend svar */
+html body.papirkort.papirkort #sp-skort.paatid .sk-svar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html body.papirkort.papirkort #sp-skort.paatid .sk-svar[hidden] { display: none; }
+html body.papirkort.papirkort #sp-skort.paatid .sk-knap { min-width: 0; width: 100%; min-height: 70px; margin: 0; font-size: 1.35rem; font-weight: 600; touch-action: manipulation; }
+#sp-skort.paatid #sp-indsend { display: none; }
+#sp-skort.paatid #sp-status { min-height: 44px; }
+
+/* Top 10 paa tavlen (spillet paa tid, ved start og slut) */
+.spiltop {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    padding: 20px 34px;
+    overflow: auto;
+    color: #e9eee9;
+}
+
+.spiltop[hidden] { display: none; }
+.spiltop-hoved { margin: 0 0 8px; text-align: center; font-size: 1.5rem; font-weight: 800; color: #f2c53d; }
+.spiltop-navn { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 10px; font-size: 0.95rem; }
+.spiltop-navn[hidden] { display: none; }
+.spiltop-navn input { width: 200px; padding: 6px 10px; border: 2px solid #5b6b64; border-radius: 8px; background-color: rgba(255, 255, 255, 0.08); color: #ffffff; font: inherit; }
+.spiltop-navn input:focus { outline: none; border-color: var(--gul); }
+.spiltop-kolonner { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; max-width: 720px; margin: 0 auto; }
+.spiltop h3 { margin: 0 0 4px; font-size: 0.95rem; color: #9fb1a9; }
+.spiltop ol { margin: 0; padding-left: 28px; font-size: 0.98rem; line-height: 1.4; }
+.spiltop li span { display: inline-block; max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.spiltop li b { float: right; color: #f2c53d; font-variant-numeric: tabular-nums; }
+.spiltop li.tom { list-style: none; margin-left: -28px; color: #9fb1a9; }
+
+/* Lav skaerm: panelet skal kunne vaere der uden at rulle */
+@media (max-height: 760px) {
+    .emneknap { padding: 6px 8px; }
+    .emneknap span { display: inline; margin-left: 5px; }
+    .rangliste > div { padding-top: 3px; padding-bottom: 3px; }
+    .pointgitter > div { padding-top: 4px; padding-bottom: 4px; }
+}
+#fane-sp .panel .zliste span { padding-top: 3px; padding-bottom: 3px; }
+/* R og S paa en lav skaerm: atomnumrene er vigtigere end rangen */
+@media (max-height: 760px) {
+    #sp-zkort:not([hidden]) ~ #sp-rangkort { display: none; }
+}

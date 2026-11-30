@@ -25,7 +25,7 @@
    at byg-opgavernes facit opfylder kravene, at beskederne passer til de
    typiske fejl (cis-fælden og størrelsesfælden), at alle opgaver kan
    løses selv og med Vis svaret, at hinttrapperne har tre trin, fane 1
-   (drejningen og bytteopgavernes tre skridt med A og B), cis og trans
+   (drejningen og sammenligningen af A og B), cis og trans
    for alle molekyler, spillets point og fælder i begge emner, sproget,
    at al tekst står på kortet øverst i scenen, og layoutet fra 1100 × 700
    til 1600 × 950.
@@ -226,12 +226,12 @@ function koerTest(W) {
     DR.svarTo("to");
     paastand("to forskellige stoffer løser opgaven og nævner kogepunkterne", DR.faerdig && /60 °C/.test(DR.beskedTekst()));
 
-    function sammenligning(o, vendt) {
-        var nu = DR.molekyle({ binding: 2, v: [o.v[1], o.v[0]], h: o.h, theta: 0, psi: vendt ? Math.PI : 0, byt: null });
-        var foer = DR.molekyle({ binding: 2, v: o.v, h: o.h, theta: 0, psi: 0, byt: null });
-        return nu.atomer.every(function (a) {
-            if (a.id === "C") return true;
-            return foer.atomer.some(function (s) { return s.id === a.id && Math.hypot(s.p[0] - a.p[0], s.p[1] - a.p[1], s.p[2] - a.p[2]) < 0.3; });
+    function ligner(o, vendt) {
+        var b = DR.molekyle({ binding: 2, v: o.b.v, h: o.b.h, theta: 0, psi: vendt ? Math.PI : 0 });
+        var a = DR.molekyle({ binding: 2, v: o.a.v, h: o.a.h, theta: 0, psi: 0 });
+        return b.atomer.every(function (x) {
+            if (x.id === "C") return true;
+            return a.atomer.some(function (s) { return s.id === x.id && Math.hypot(s.p[0] - x.p[0], s.p[1] - x.p[1], s.p[2] - x.p[2]) < 0.3; });
         });
     }
     function synlige() {
@@ -239,44 +239,30 @@ function koerTest(W) {
             .map(function (b) { return b.textContent; }).join("|");
     }
     function promptDR() { return d.getElementById("dr-prompt").textContent; }
-    [3, 4, 5].forEach(function (i) {
-        var o = D.DREJ[i];
-        paastand(o.navn + ": B byttet uden at vende ligner ikke A", !sammenligning(o, false));
-        paastand(o.navn + ": B vendt om ligner " + (o.svar === "samme" ? "" : "ikke ") + "A", sammenligning(o, true) === (o.svar === "samme"));
+    [2, 3, 4, 5].forEach(function (i) {
+        var o = D.DREJ[i], k, ens = o.svar === "samme";
+        paastand(o.navn + ": B ligner ikke A fra start", !ligner(o, false));
+        paastand(o.navn + ": B vendt om ligner " + (ens ? "" : "ikke ") + "A", ligner(o, true) === ens);
+        paastand(o.navn + ": A og B har de samme grupper", o.a.v.concat(o.a.h).sort().join() === o.b.v.concat(o.b.h).sort().join());
         DR.vaelg(i);
-        paastand(o.navn + ": trin 1 har ingen knapper under molekylerne", synlige() === "" && /trin 1 af 3/i.test(promptDR()), synlige());
-        DR.vend();
-        DR.svarByt(o.svar);
-        paastand(o.navn + ": vend og svar før byttet gør ingenting", !DR.faerdig && !DR.vendt && DR.psiMaal === 0);
-        for (var k = 0; k < 600; k++) DR.opdater(1 / 60);
-        paastand(o.navn + ": byttet sker ikke af sig selv, og knappen Byt står i scenen ved B", !DR.byttet && !DR.byt && !DR.bytKnap.hidden &&
-            parseFloat(DR.bytKnap.style.left) > DR.L.b * 0.5);
-        DR.klikScene({ x: 5, y: 5 });
-        paastand(o.navn + ": et klik ved siden af får knappen Byt til at ryste", DR.bytKnap.classList.contains("ryst") && !DR.byt);
-        var par = DR.bytPar(), kort3 = { x: par[0].x + (par[1].x - par[0].x) * 0.3, y: par[0].y + (par[1].y - par[0].y) * 0.3 };
-        DR.nedScene(par[0]);
-        DR.flytScene(kort3);
-        DR.placerByt();
-        paastand(o.navn + ": grupperne følger trækket, og knappen er væk imens", !!DR.byt && Math.abs(DR.byt.t - 0.3) < 0.05 && DR.bytKnap.hidden);
-        DR.opScene(kort3);
-        for (k = 0; k < 120; k++) DR.opdater(1 / 60);
-        paastand(o.navn + ": slippes der for tidligt, glider de tilbage", !DR.byt && !DR.byttet && !DR.bytKnap.hidden);
-        if (i === 4) { DR.nedScene(par[0]); DR.flytScene(par[1]); DR.opScene(par[1]); } else DR.bytKnap.click();
-        for (k = 0; k < 120; k++) DR.opdater(1 / 60);
-        paastand(o.navn + ": knappen Byt er væk efter byttet", DR.bytKnap.hidden);
-        paastand(o.navn + ": grupperne har byttet plads i B", DR.byttet && DR.venstre[0] === o.v[1]);
-        paastand(o.navn + ": trin 2 har kun knappen Vend B om", /^Vend B om/.test(synlige()) && synlige().indexOf("|") < 0 && /trin 2 af 3/i.test(promptDR()), synlige());
-        DR.svarByt(o.svar);
-        paastand(o.navn + ": svar før B er vendt gør ingenting", !DR.faerdig);
-        DR.vend();
+        for (k = 0; k < 60; k++) DR.opdater(1 / 60);
+        paastand(o.navn + ": samme korte spørgsmål, de to svar og ingen byt", /Er A og B det samme stof\?/.test(promptDR()) && synlige() === "Det samme stof|To forskellige stoffer" && !/byt/i.test(promptDR()), synlige());
+        paastand(o.navn + ": knappen Vend B om står under B i scenen", !DR.vendKnap.hidden && parseFloat(DR.vendKnap.style.left) > DR.L.b * 0.5 && parseFloat(DR.vendKnap.style.top) < DR.L.h);
+        DR.nedScene({ x: DR.L.b * 0.72, y: DR.lay.cy });
+        paastand(o.navn + ": der kan ikke trækkes i grupperne", !DR.hold);
+        DR.vendKnap.click();
         for (k = 0; k < 200; k++) DR.opdater(1 / 60);
-        paastand(o.navn + ": B er vendt om", DR.vendt && Math.abs(DR.psi - Math.PI) < 0.01);
-        paastand(o.navn + ": trin 3 har kun de to svar", synlige() === "Samme stof|Nyt stof" && /trin 3 af 3/i.test(promptDR()), synlige());
-        DR.svarByt(o.svar === "samme" ? "nyt" : "samme");
-        paastand(o.navn + ": det forkerte svar giver et rødt kort", !DR.faerdig && DR.el.status.classList.contains("skidt"));
-        DR.svarByt(o.svar);
+        paastand(o.navn + ": Vend B om vender hele B", DR.erVendt() && Math.abs(DR.psi - Math.PI) < 0.01 && !DR.faerdig);
+        DR.vendKnap.click();
+        paastand(o.navn + ": og vender den tilbage igen", !DR.erVendt());
+        DR.svarTo(ens ? "to" : "samme");
+        paastand(o.navn + ": det forkerte svar giver et rødt kort" + (ens ? " og får Vend B om til at ryste" : ""), !DR.faerdig && DR.el.status.classList.contains("skidt") &&
+            DR.vendKnap.classList.contains("ryst") === ens);
+        DR.svarTo(o.svar);
+        for (k = 0; k < 200; k++) DR.opdater(1 / 60);
         paastand(o.navn + ": det rigtige svar løser den, og kortet bliver på spørgsmålet med Næste", DR.faerdig && DR.el.status.classList.contains("god") &&
-            /samme stof som A/.test(promptDR()) && !d.getElementById("dr-bliv").hidden && /Næste opgave|Videre til/.test(d.getElementById("dr-bliv").textContent));
+            /samme stof/.test(promptDR()) && !d.getElementById("dr-bliv").hidden && /Næste opgave|Videre til/.test(d.getElementById("dr-bliv").textContent));
+        paastand(o.navn + ": B er vendt efter svaret, kun hvis det er det samme stof, og knappen er væk", DR.erVendt() === ens && DR.vendKnap.hidden);
     });
     DR.vaelg(0);
     paastand("en drej-opgave har ingen knapper under molekylet", synlige() === "");
@@ -293,6 +279,13 @@ function koerTest(W) {
     });
     paastand("hinttrapperne på fane 1 har mindst to trin", drTre);
     paastand("Vis svaret løser alle seks uden stjerne", drSvar);
+    var helt = d.getElementById("dr-helt"), prFoer = PR.antalLoest();
+    paastand("Start helt forfra er fremme, når noget er løst", !helt.hidden && DR.antalLoest() === 6);
+    helt.click();
+    paastand("første klik spørger og sletter intet", DR.antalLoest() === 6 && /Tryk igen/.test(helt.textContent));
+    helt.click();
+    paastand("andet klik sletter alt på fanen og går til opgave 1", DR.antalLoest() === 0 && DR.nr === 0 && !DR.faerdig && helt.hidden && d.getElementById("dr-loest").textContent === "0");
+    paastand("de andre faner beholder deres opgaver", PR.antalLoest() === prFoer);
 
     /* ----------------------------------------------------------------- */
     overskrift("Cis og trans");
@@ -568,7 +561,7 @@ function koerTest(W) {
             for (var k8 = 0; k8 < 200 && !DR.faerdig; k8++) DR.opdater(1 / 60);
             maal(DR, o.navn);
         }
-        if (o.slags === "byt") { DR.vaelg(i); DR.startByt(); for (var k9 = 0; k9 < 120; k9++) DR.opdater(1 / 60); DR.vend(); DR.svarByt(o.svar === "samme" ? "nyt" : "samme"); maal(DR, o.navn + " forkert"); }
+        if (o.slags === "to") { DR.vaelg(i); DR.svarTo(o.svar === "samme" ? "to" : "samme"); maal(DR, o.navn + " forkert"); }
     });
     paastand("fane 1: kortet bliver højst én linje højere end pladsen, der er sat af", hoejest <= H0 + 24, hoejest + " px ved " + hvor);
     paastand("fane 1: kortet står altid inden for kortZone", !over.length, over.join(", "));
