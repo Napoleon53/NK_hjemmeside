@@ -104,20 +104,69 @@
         ["amid", "N-ethylpropanamid", "CCC(=O)NCC"], ["amid", "N,N-dimethylethanamid", "CC(=O)N(C)C"]
     ];
 
-    /* ----- Testene (lag 1 fra niveau 9) ----------------------------------
-       Tabellen "Test for stofklasser" i B4.7. klasser er dem, der giver
-       udslag i spillet. */
+    /* ----- Egenskaberne (lag 1) ------------------------------------------
+       Testene fra tabellen i B4.7 og egenskaberne fra B3.2 og B4.2-B4.6.
+       "Slå alle stoffer, der " + tekst. Hvem der passer, afgoeres af enten
+         klasser   stofklasserne, der giver udslag, eller
+         regel     en regel paa molekylet (NK.Kemi.passer i kemi.js).
+       udelad er stofklasser og stoffer, hvor svaret ikke er entydigt: de
+       kommer ikke paa bordet, mens egenskaben er maalet. ligner er
+       stofklasser, der er gode at blande i. hvem staar paa niveaukortet. */
     D.TEST = {
-        bromvand: { tekst: "affarver bromvand", klasser: ["alken", "alkyn"],
+        bromvand: { tekst: "affarver bromvand", klasser: ["alken", "alkyn"], ligner: ["alkan"], udelad: [],
+                    hvem: "stoffer med C=C eller C≡C",
                     hvorfor: "Bromvand affarves af en dobbeltbinding eller en tripelbinding mellem to carbonatomer." },
-        tollens:  { tekst: "giver sølvspejl med Tollens' reagens", klasser: ["aldehyd"],
+        tollens:  { tekst: "giver sølvspejl med Tollens' reagens", klasser: ["aldehyd"], ligner: ["keton", "syre"], udelad: ["methansyre"],
+                    hvem: "aldehyder",
                     hvorfor: "Kun et aldehyd giver sølvspejl. En keton reagerer ikke med Tollens' reagens." },
-        dnph:     { tekst: "giver gult bundfald med DNPH", klasser: ["aldehyd", "keton"],
+        dnph:     { tekst: "giver gult bundfald med DNPH", klasser: ["aldehyd", "keton"], ligner: ["syre", "ester"], udelad: [],
+                    hvem: "aldehyder og ketoner",
                     hvorfor: "DNPH giver bundfald med en carbonylgruppe i et aldehyd eller en keton." },
-        surt:     { tekst: "giver pH under 7 i vand", klasser: ["syre"],
+        surt:     { tekst: "giver pH under 7 i vand", klasser: ["syre"], ligner: ["alkohol", "ester"], udelad: [],
+                    hvem: "carboxylsyrer",
                     hvorfor: "En carboxylsyre afgiver H⁺ til vandet, så pH bliver under 7." },
-        basisk:   { tekst: "giver pH over 7 i vand", klasser: ["amin"],
-                    hvorfor: "En amin er en svag base og optager H⁺ fra vandet, så pH bliver over 7." }
+        basisk:   { tekst: "giver pH over 7 i vand", klasser: ["amin"], ligner: ["alkohol", "amid"], udelad: [],
+                    hvem: "aminer",
+                    hvorfor: "En amin er en svag base og optager H⁺ fra vandet, så pH bliver over 7." },
+        london:   { tekst: "kun har londonbindinger mellem sine molekyler", klasser: ["alkan", "alken", "alkyn"], ligner: ["halogen", "keton", "ester"], udelad: [],
+                    hvem: "stoffer med kun C og H",
+                    hvorfor: "Et stof med kun C og H er upolært, så der er kun londonbindinger mellem molekylerne." },
+        hbind:    { tekst: "har hydrogenbindinger mellem sine molekyler", regel: "hbind", ligner: ["aldehyd", "keton", "ester", "amin"], udelad: [],
+                    hvem: "stoffer med O−H eller N−H",
+                    hvorfor: "Molekylerne skal have O−H eller N−H. Et H-atom på et C-atom tæller ikke." },
+        hbvand:   { tekst: "kan danne hydrogenbindinger til vand", regel: "hbvand", ligner: ["alkan", "alken"], udelad: ["halogen"],
+                    hvem: "stoffer med O eller N",
+                    hvorfor: "O og N har frie elektronpar, som kan tage imod en hydrogenbinding fra vand, også uden O−H eller N−H." },
+        vand:     { tekst: "blandes med vand i alle forhold", regel: "vand", ligner: ["alkohol", "syre", "ester", "keton"], udelad: [],
+                    hvem: "stoffer med en polær gruppe og en kort kæde, fx alkoholer med 1-3 C og carboxylsyrer med 1-4 C",
+                    hvorfor: "Stoffet skal have en polær gruppe og en kort kæde. En alkohol må højst have 3 C og en carboxylsyre højst 4 C." },
+        uopl:     { tekst: "næsten ikke kan opløses i vand", regel: "uopl", ligner: ["alkohol", "syre", "keton"], udelad: [],
+                    hvem: "stoffer uden en polær gruppe, fx alkaner og alkener",
+                    hvorfor: "Uden O eller N kan molekylet ikke danne hydrogenbindinger til vand." },
+        esterd:   { tekst: "kan reagere til en ester", klasser: ["alkohol", "syre"], ligner: ["aldehyd", "keton", "ester"], udelad: ["amin"],
+                    hvem: "alkoholer og carboxylsyrer (kondensation)",
+                    hvorfor: "En ester dannes ved en kondensation af en carboxylsyre og en alkohol." },
+        hydro:    { tekst: "spaltes ved en hydrolyse til syre og alkohol", klasser: ["ester"], ligner: ["syre", "alkohol", "keton"], udelad: ["amid", "halogen"],
+                    hvem: "estere",
+                    hvorfor: "En hydrolyse spalter en ester til den carboxylsyre og den alkohol, den er dannet af." },
+        oxid:     { tekst: "kan oxideres", regel: "oxid", ligner: ["keton", "syre", "alkohol"], udelad: ["alken", "alkyn", "amin", "amid", "methansyre"],
+                    hvem: "primære og sekundære alkoholer og aldehyder",
+                    hvorfor: "Primære og sekundære alkoholer og aldehyder kan oxideres. Ketoner og tertiære alkoholer kan ikke." },
+        oxket:    { tekst: "kan oxideres til en keton", regel: "oxket", ligner: ["alkohol", "alkohol", "keton", "aldehyd"], udelad: ["alken", "alkyn", "amin"],
+                    hvem: "sekundære alkoholer",
+                    hvorfor: "Kun en sekundær alkohol oxideres til en keton. Dens OH-gruppe sidder inde i kæden på et C bundet til to andre C." }
+    };
+
+    /* Blandbarhed med vand ved 20 °C (reglen "vand"). Kun stoffer, hvor
+       svaret er klart: de andre kommer ikke paa bordet i det maal. Alkaner,
+       alkener, alkyner og halogenalkaner blandes ikke med vand. */
+    D.VAND = {
+        ja: ["methanol", "ethanol", "propan-1-ol", "propan-2-ol", "ethanal", "propanon", "methansyre", "ethansyre", "propansyre",
+             "butansyre", "propylamin", "propan-2-amin", "butylamin", "methanamid", "N,N-dimethylethanamid"],
+        nej: ["butan-1-ol", "2-methylpropan-1-ol", "pentan-1-ol", "pentan-2-ol", "pentan-3-ol", "3-methylbutan-1-ol", "hexan-1-ol",
+              "butanal", "pentanal", "hexanal", "3-methylbutanal", "pentan-2-on", "pentan-3-on", "hexan-2-on", "hexan-3-on",
+              "3-methylbutan-2-on", "pentansyre", "3-methylbutansyre", "hexansyre", "ethylethanoat", "methylpropanoat",
+              "propylethanoat", "ethylpropanoat", "butylethanoat", "propylmethanoat", "propylpropanoat", "ethylbutanoat", "methylbutanoat"]
     };
 
     /* ----- Reagenskortene (lag 2 og 3) ------------------------------------
@@ -134,6 +183,17 @@
         { id: "kraftig",over: "KMnO₄",        under: "overskud",         titel: "Kraftig oxidation" },
         { id: "kond",   over: "+ partner",    under: "H₂SO₄, varme",     titel: "Kondensation" }
     ];
+
+    /* Elimination er ekstra (Niels 30. nov. 2026: "eliminationen skal undgaaes
+       lidt.. en del af en ekstra-toggle"): kortene, reaktionstypen og synteserne
+       med elimination er kun med, naar eleven slaar den til i panelet. */
+    var N_ELIM = "nk-syntese-elimination";
+    D.ELIM_KORT = ["h2so4", "base"];
+    NK.elimination = NK.hent(N_ELIM, false) === true;
+    D.saetElimination = function (til) { NK.elimination = !!til; NK.gem(N_ELIM, NK.elimination); };
+    D.kortMed = function (id) { return NK.elimination || D.ELIM_KORT.indexOf(id) < 0; };
+    D.korteneMed = function () { return D.KORT.filter(function (k) { return D.kortMed(k.id); }); };
+    D.typerneMed = function () { return D.TYPE_ORDEN.filter(function (t) { return NK.elimination || t !== "elimination"; }); };
 
     /* Reaktionstyperne med bogens farver (B4_TYPEFARVE i bogens figurkode) */
     D.TYPER = {
@@ -157,49 +217,69 @@
     };
 
     /* ----- Lag 1: Grupperne -----------------------------------------------
-       Molekylerne dukker op i hullerne, og eleven slaar dem, der hoerer
-       til gruppen paa skiltet oeverst. Gruppen skifter efter prMaal
-       rigtige (standard PR_MAAL). oppe er ms, et molekyle er fremme, nyt
-       ms mellem molekylerne, maks hoejst paa én gang.
+       Molekylerne dukker op i hullerne, og eleven slaar dem, der hoerer til
+       det, der staar paa det groenne baand. To udgaver (Niels 30. nov. 2026):
 
-       Eleven vaelger niveauet paa startkortet (Niels 27. nov. 2026: "det
-       maa gerne vaere muligt at saette niveauet op.. det skal foerst vaere
-       i niveau 10 at man kan begynde at saette en rekord"). Niveau 1-9 er
-       oevelse og fortsaetter op gennem niveauerne; kun et spil, der
-       begynder paa niveau 10 (REKORD_NIVEAU), giver rekord og top 10.
-       Paa niveau 10 skifter gruppen tilfaeldigt blandt ALLE_MAAL, og for
-       hver TEMPO_PR rigtige bliver det HURTIGERE gange hurtigere og giver
-       TID_PR_NIVEAU sekunder mere. */
+         standard  "guider en igennem de 10 levels.. uden at det er bundet
+                   til rekorden": intet ur, ingen liv og ingen point. Hvert
+                   niveau er 8-9 rigtige slag, fordelt paa maal som
+                   [noegle, antal]. Fire hastigheder, klik mellem
+                   niveauerne (eller af sig selv), og en stjerne, naar alle
+                   ti er klaret.
+         rekord    begynder i den hurtigste hastighed, 5-10 slag pr. gruppe,
+                   skifter uden klik, tre liv og ur.
+
+       oppe er ms, et molekyle er fremme, nyt ms mellem molekylerne, maks
+       hoejst paa én gang. "t:" er en egenskab fra D.TEST. */
     D.LAG1 = {
-        TID: 90,              /* s ved start */
-        TID_PR_NIVEAU: 10,    /* s mere for hvert nyt niveau (og hvert tempo paa niveau 10) */
-        LIV: 3,
-        PR_MAAL: 4,           /* rigtige slag, foer gruppen skifter */
-        ANDEL_MAAL: 0.45,     /* andel af molekylerne, der hoerer til gruppen */
-        POINT: 100,
-        POINT_PR_NIVEAU: 10,
-        SERIE: 5,             /* rigtige i traek pr. trin i gangefaktoren */
-        MAKS_FAKTOR: 5,
-        REKORD_NIVEAU: 10,
-        TEMPO_PR: 8,
-        HURTIGERE: 0.95,
-        SKIFT_MS: 1400,       /* saa laenge staar den nye gruppe midt i scenen */
-        NIVEAUER: [
-            { navn: "Alkan, alken, alkohol", typer: ["alkan", "alken", "alkohol"], maal: ["alkohol", "alken", "alkan"], ny: ["alkan", "alken", "alkohol"], oppe: 2700, nyt: 1150, maks: 2 },
-            { navn: "+ carboxylsyre", typer: ["alkan", "alken", "alkohol", "syre"], maal: ["syre", "alkohol"], ny: ["syre"], oppe: 2500, nyt: 1050, maks: 3 },
-            { navn: "+ aldehyd", typer: ["alkan", "alkohol", "syre", "aldehyd"], maal: ["aldehyd", "syre"], ny: ["aldehyd"], oppe: 2400, nyt: 1000, maks: 3 },
-            { navn: "+ keton", typer: ["alkohol", "syre", "aldehyd", "keton"], maal: ["keton", "aldehyd"], ny: ["keton"], oppe: 2300, nyt: 950, maks: 3 },
-            { navn: "+ ester", typer: ["alkohol", "syre", "aldehyd", "keton", "ester"], maal: ["ester", "syre"], ny: ["ester"], oppe: 2200, nyt: 900, maks: 4 },
-            { navn: "+ amin", typer: ["alkohol", "syre", "keton", "ester", "amin"], maal: ["amin", "ester"], ny: ["amin"], oppe: 2100, nyt: 860, maks: 4 },
-            { navn: "+ halogenalkan, alkyn", typer: ["alkan", "alken", "alkyn", "halogen", "alkohol"], maal: ["halogen", "alkyn"], ny: ["halogen", "alkyn"], oppe: 2000, nyt: 820, maks: 4 },
-            { navn: "+ amid", typer: ["syre", "ester", "amin", "amid", "keton"], maal: ["amid", "amin"], ny: ["amid"], oppe: 1900, nyt: 780, maks: 4 },
-            { navn: "Testene", typer: ["alkan", "alken", "alkyn", "alkohol", "aldehyd", "keton", "syre", "ester", "amin"],
-              maal: ["t:bromvand", "t:dnph", "t:tollens", "t:surt", "t:basisk"], prMaal: 3, test: true, oppe: 1850, nyt: 750, maks: 5 },
-            { navn: "Det hele", typer: ["alkan", "alken", "alkyn", "halogen", "alkohol", "aldehyd", "keton", "syre", "ester", "amin", "amid"],
-              maal: null, alle: true, oppe: 1800, nyt: 720, maks: 5 }
+        ANDEL_MAAL: 0.5,      /* andel af molekylerne, der hoerer til gruppen */
+        FARTER: [
+            { navn: "Langsom",    oppe: 7000, nyt: 2000, maks: 4 },
+            { navn: "Rolig",      oppe: 4500, nyt: 1400, maks: 4 },
+            { navn: "Hurtig",     oppe: 2700, nyt: 950,  maks: 4 },
+            { navn: "Lynhurtig",  oppe: 1700, nyt: 650,  maks: 5 }
         ],
-        ALLE_MAAL: ["alken", "alkyn", "halogen", "alkohol", "aldehyd", "keton", "syre", "ester", "amin", "amid",
-                    "t:bromvand", "t:tollens", "t:dnph", "t:surt", "t:basisk"]
+        SKIFT_MS: 1400,       /* rekord: saa laenge staar den nye gruppe midt i scenen */
+        AUTO: [0, 3, 6, 10],  /* standard: automatisk skift efter s (0: klik), vaelges i panelet */
+        NIVEAUER: [
+            { navn: "Alkan, alken, alkohol", typer: ["alkan", "alken", "alkohol"], ny: ["alkan", "alken", "alkohol"],
+              maal: [["alkohol", 3], ["alken", 3], ["alkan", 3]] },
+            { navn: "Carboxylsyre", typer: ["alkan", "alken", "alkohol", "syre"], ny: ["syre"],
+              maal: [["syre", 4], ["alkohol", 4]] },
+            { navn: "Aldehyd og keton", typer: ["alkohol", "syre", "aldehyd", "keton"], ny: ["aldehyd", "keton"],
+              maal: [["aldehyd", 4], ["keton", 4]] },
+            { navn: "Ester", typer: ["alkohol", "syre", "aldehyd", "keton", "ester"], ny: ["ester"],
+              maal: [["ester", 4], ["syre", 4]] },
+            { navn: "Amin og pH", typer: ["alkohol", "syre", "keton", "ester", "amin"], ny: ["amin"],
+              maal: [["amin", 3], ["t:surt", 3], ["t:basisk", 3]] },
+            { navn: "Test for stofklasser", typer: ["alkan", "alken", "alkohol", "aldehyd", "keton", "syre", "ester"], ny: [],
+              maal: [["t:bromvand", 3], ["t:dnph", 3], ["t:tollens", 3]] },
+            { navn: "Amid", typer: ["syre", "ester", "amin", "amid", "keton"], ny: ["amid"],
+              maal: [["amid", 4], ["amin", 4]] },
+            { navn: "Bindinger mellem molekyler", typer: ["alkan", "alken", "alkohol", "aldehyd", "keton", "syre", "ester", "amin"], ny: [],
+              maal: [["t:london", 3], ["t:hbind", 3], ["t:hbvand", 3]] },
+            { navn: "Blandbar med vand?", typer: ["alkan", "alken", "alkohol", "aldehyd", "keton", "syre", "ester", "amin"], ny: [],
+              maal: [["t:vand", 5], ["t:uopl", 4]] },
+            { navn: "Hvad kan stoffet reagere til?", typer: ["alkan", "alkohol", "aldehyd", "keton", "syre", "ester"], ny: [],
+              maal: [["t:esterd", 3], ["t:oxid", 3], ["t:oxket", 3]] }
+        ],
+        REKORD: {
+            TID: 90,             /* s ved start */
+            TID_PR_GRUPPE: 5,    /* s mere for hver ny gruppe */
+            LIV: 3,
+            PR_MAAL: [5, 10],    /* rigtige slag, foer gruppen skifter */
+            FART: 3,             /* begynder i denne hastighed (FARTER) */
+            HURTIGERE: 0.95,     /* gange oppe og nyt for hver gruppe */
+            MIN_OPPE: 1000,
+            MIN_NYT: 420,
+            POINT: 100,
+            SERIE: 5,            /* rigtige i traek pr. trin i gangefaktoren */
+            MAKS_FAKTOR: 5,
+            TYPER: ["alkan", "alken", "alkyn", "halogen", "alkohol", "aldehyd", "keton", "syre", "ester", "amin", "amid"],
+            MAAL: ["alken", "alkohol", "aldehyd", "keton", "syre", "ester", "amin", "amid",
+                   "t:bromvand", "t:tollens", "t:dnph", "t:surt", "t:basisk", "t:london", "t:hbind", "t:hbvand",
+                   "t:vand", "t:uopl", "t:esterd", "t:hydro", "t:oxid", "t:oxket"]
+        }
     };
 
     /* Hvilke klasser ligner hinanden? Lag 1 laegger gerne en af dem ind
@@ -233,7 +313,8 @@
         NIVEAUER: [
             { spm: ["produkt"], kort: ["h2", "vand", "hbr"], titel: "Addition" },
             { spm: ["produkt", "produkt", "type"], kort: ["mild", "kraftig"], titel: "Oxidation" },
-            { spm: ["produkt", "type"], kort: ["h2so4", "base", "br2"], titel: "Elimination og substitution" },
+            { spm: ["produkt", "type"], kort: ["h2so4", "base", "br2"], titel: "Elimination og substitution",
+              uden: { kort: ["br2", "hbr", "h2"], titel: "Substitution og addition" } },
             { spm: ["produkt", "type"], kort: ["kond", "vand"], titel: "Kondensation og hydrolyse" },
             { spm: ["reagens", "produkt", "type"], kort: ALLE_KORT, titel: "Over pilen" },
             { spm: ["udgangsstof", "reagens", "produkt"], kort: ALLE_KORT, titel: "Baglæns" },
@@ -268,7 +349,7 @@
     D.LAG2_PARTNERE = ["methanol", "ethanol", "propan-1-ol", "butan-1-ol", "ethylamin", "methylamin", "propylamin"];
 
     /* ----- Lag 3: Syntesen ------------------------------------------------
-       Seks synteser pr. runde, én fra hver raekke. start er det, eleven
+       Ti synteser pr. runde, én fra hver raekke. start er det, eleven
        har paa hylden fra begyndelsen; maal er stoffet, der skal laves. Den
        korteste rute (par) regnes af js/rute.js, og selvtesten tjekker, at
        den passer med par her. */
@@ -280,43 +361,145 @@
         PERFEKT: 0.5,           /* bonus for den korteste rute uden fejl og hint */
         TIDSBONUS: 0.1,         /* hoejst, efter tiden (fuld ved 0 s, ingen ved TID_GRAENSE) */
         TID_GRAENSE: 120,
+        /* Uden elimination (standard): den korteste rute uden kortene i ELIM_KORT */
         RUNDE: [
-            [ /* 1: to trin */
+            [ /* to trin, fra en alken eller alkyn */
+                { start: ["ethen"], maal: "ethanal", par: 2 },
+                { start: ["but-2-en"], maal: "butanon", par: 2 },
+                { start: ["propen"], maal: "propansyre", par: 2 },
+                { start: ["propyn"], maal: "propan", par: 2 },
+                { start: ["pent-1-en"], maal: "pentan-2-on", par: 2 }
+            ],
+            [ /* to trin, den rigtige isomer */
+                { start: ["ethen"], maal: "ethansyre", par: 2 },
+                { start: ["propen"], maal: "propanon", par: 2 },
+                { start: ["2-methylpropen"], maal: "2-methylpropansyre", par: 2 },
+                { start: ["ethyn"], maal: "bromethan", par: 2 },
+                { start: ["but-1-en"], maal: "butanal", par: 2 }
+            ],
+            [ /* to trin, en ester */
+                { start: ["ethanol"], maal: "ethylethanoat", par: 2 },
+                { start: ["propan-1-ol"], maal: "propylpropanoat", par: 2 },
+                { start: ["propanal", "methanol"], maal: "methylpropanoat", par: 2 },
+                { start: ["ethanal", "propan-1-ol"], maal: "propylethanoat", par: 2 },
+                { start: ["butan-1-ol", "methanol"], maal: "methylbutanoat", par: 2 }
+            ],
+            [ /* to trin, to stoffer */
+                { start: ["ethen", "propansyre"], maal: "ethylpropanoat", par: 2 },
+                { start: ["propen", "ethansyre"], maal: "propylethanoat", par: 2 },
+                { start: ["ethanol", "ethylamin"], maal: "N-ethylethanamid", par: 2 },
+                { start: ["propan-1-ol", "methylamin"], maal: "N-methylpropanamid", par: 2 },
+                { start: ["ethen", "methansyre"], maal: "ethylmethanoat", par: 2 }
+            ],
+            [ /* to trin, esteren spaltes først */
+                { start: ["ethylethanoat"], maal: "ethanal", par: 2 },
+                { start: ["propylmethanoat"], maal: "propansyre", par: 2 },
+                { start: ["ethylpropanoat", "methanol"], maal: "methylpropanoat", par: 2 },
+                { start: ["butylethanoat"], maal: "butanal", par: 2 },
+                { start: ["propylethanoat", "methanol"], maal: "methylethanoat", par: 2 }
+            ],
+            [ /* tre trin, fra en alkyn */
+                { start: ["ethyn"], maal: "ethanal", par: 3 },
+                { start: ["propyn"], maal: "propanon", par: 3 },
+                { start: ["but-1-yn"], maal: "butansyre", par: 3 },
+                { start: ["but-2-yn"], maal: "butanon", par: 3 },
+                { start: ["ethyn"], maal: "ethansyre", par: 3 }
+            ],
+            [ /* tre trin, en ester eller et amid */
+                { start: ["ethen"], maal: "ethylethanoat", par: 3 },
+                { start: ["propen"], maal: "propylpropanoat", par: 3 },
+                { start: ["propen", "methanol"], maal: "methylpropanoat", par: 3 },
+                { start: ["ethen", "methylamin"], maal: "N-methylethanamid", par: 3 },
+                { start: ["but-1-en", "methanol"], maal: "methylbutanoat", par: 3 }
+            ],
+            [ /* tre trin, fra én ester til en anden */
+                { start: ["propylmethanoat"], maal: "propylpropanoat", par: 3 },
+                { start: ["propylethanoat", "methanol"], maal: "methylpropanoat", par: 3 },
+                { start: ["butylethanoat", "ethanol"], maal: "ethylbutanoat", par: 3 },
+                { start: ["ethylmethanoat"], maal: "ethylethanoat", par: 3 },
+                { start: ["propylmethanoat", "methylamin"], maal: "N-methylpropanamid", par: 3 }
+            ],
+            [ /* fire trin */
+                { start: ["ethyn"], maal: "ethylethanoat", par: 4 },
+                { start: ["propyn"], maal: "propylpropanoat", par: 4 },
+                { start: ["propyn", "methanol"], maal: "methylpropanoat", par: 4 },
+                { start: ["ethyn", "methylamin"], maal: "N-methylethanamid", par: 4 },
+                { start: ["but-1-yn", "methanol"], maal: "methylbutanoat", par: 4 }
+            ],
+            [ /* fire trin, to stoffer */
+                { start: ["propyn", "ethanol"], maal: "ethylpropanoat", par: 4 },
+                { start: ["propyn", "ethylamin"], maal: "N-ethylpropanamid", par: 4 },
+                { start: ["ethyn", "propan-1-ol"], maal: "propylethanoat", par: 4 },
+                { start: ["but-1-yn", "ethanol"], maal: "ethylbutanoat", par: 4 },
+                { start: ["ethyn", "ethylamin"], maal: "N-ethylethanamid", par: 4 }
+            ]
+        ],
+        /* Med elimination (kortet Ekstra i panelet) */
+        RUNDE_ELIM: [
+            [ /* to trin */
                 { start: ["but-2-en"], maal: "butanon", par: 2 },
                 { start: ["propan-1-ol"], maal: "propan", par: 2 },
                 { start: ["bromethan"], maal: "ethanol", par: 2 },
                 { start: ["ethen"], maal: "ethanal", par: 2 },
                 { start: ["propan-2-ol"], maal: "2-brompropan", par: 2 }
             ],
-            [ /* 2: to trin, med en faelde */
+            [ /* to trin, med en faelde */
                 { start: ["propen"], maal: "propansyre", par: 2 },
                 { start: ["propan-1-ol"], maal: "propan-2-ol", par: 2 },
                 { start: ["ethanol"], maal: "ethylethanoat", par: 2 },
                 { start: ["ethanol", "ethylamin"], maal: "N-ethylethanamid", par: 2 },
                 { start: ["ethylethanoat"], maal: "ethanal", par: 2 }
             ],
-            [ /* 3: tre trin */
+            [ /* to trin, esteren spaltes først */
+                { start: ["ethylethanoat"], maal: "ethanal", par: 2 },
+                { start: ["propylmethanoat"], maal: "propansyre", par: 2 },
+                { start: ["ethylpropanoat", "methanol"], maal: "methylpropanoat", par: 2 },
+                { start: ["butylethanoat"], maal: "butanal", par: 2 },
+                { start: ["propylethanoat", "methanol"], maal: "methylethanoat", par: 2 }
+            ],
+            [ /* tre trin */
                 { start: ["ethen"], maal: "ethylethanoat", par: 3 },
                 { start: ["1-brompropan"], maal: "propanon", par: 3 },
                 { start: ["propan-2-ol"], maal: "propanal", par: 3 },
                 { start: ["butan-1-ol"], maal: "butanon", par: 3 },
                 { start: ["2-methylpropan-2-ol"], maal: "2-methylpropanal", par: 3 }
             ],
-            [ /* 4: tre trin, to stoffer */
+            [ /* tre trin, to stoffer */
                 { start: ["propen", "methanol"], maal: "methylpropanoat", par: 3 },
                 { start: ["ethan"], maal: "ethanol", par: 3 },
                 { start: ["propen"], maal: "propylpropanoat", par: 3 },
                 { start: ["ethen", "methylamin"], maal: "N-methylethanamid", par: 3 },
                 { start: ["2-brombutan"], maal: "butanal", par: 3 }
             ],
-            [ /* 5: fire trin */
+            [ /* tre trin, fra én ester til en anden */
+                { start: ["propylmethanoat"], maal: "propylpropanoat", par: 3 },
+                { start: ["propylethanoat", "methanol"], maal: "methylpropanoat", par: 3 },
+                { start: ["butylethanoat", "ethanol"], maal: "ethylbutanoat", par: 3 },
+                { start: ["ethylmethanoat"], maal: "ethylethanoat", par: 3 },
+                { start: ["propylmethanoat", "methylamin"], maal: "N-methylpropanamid", par: 3 }
+            ],
+            [ /* fire trin */
                 { start: ["propan"], maal: "propanon", par: 4 },
                 { start: ["ethan"], maal: "ethansyre", par: 4 },
                 { start: ["butan-2-ol", "ethanol"], maal: "ethylbutanoat", par: 4 },
                 { start: ["1-brompropan", "methanol"], maal: "methylpropanoat", par: 4 },
                 { start: ["butan"], maal: "butanon", par: 4 }
             ],
-            [ /* 6: fem trin */
+            [ /* fire trin, flyt gruppen */
+                { start: ["propan-2-ol", "methanol"], maal: "methylpropanoat", par: 4 },
+                { start: ["propan-2-ol"], maal: "propylpropanoat", par: 4 },
+                { start: ["butan-2-ol", "methylamin"], maal: "N-methylbutanamid", par: 4 },
+                { start: ["2-brompropan"], maal: "propylpropanoat", par: 4 },
+                { start: ["2-brombutan", "ethanol"], maal: "ethylbutanoat", par: 4 }
+            ],
+            [ /* fire trin */
+                { start: ["ethyn"], maal: "ethylethanoat", par: 4 },
+                { start: ["propyn"], maal: "propylpropanoat", par: 4 },
+                { start: ["propyn", "methanol"], maal: "methylpropanoat", par: 4 },
+                { start: ["ethyn", "methylamin"], maal: "N-methylethanamid", par: 4 },
+                { start: ["but-1-yn", "methanol"], maal: "methylbutanoat", par: 4 }
+            ],
+            [ /* fem trin */
                 { start: ["ethan"], maal: "ethylethanoat", par: 5 },
                 { start: ["propan"], maal: "propylpropanoat", par: 5 },
                 { start: ["propan", "ethylamin"], maal: "N-ethylpropanamid", par: 5 },
@@ -339,7 +522,7 @@
     };
 
     D.LAG = {
-        1: { navn: "Grupperne", kort: "Slå molekylerne med den rigtige gruppe. Rekord på niveau 10." },
+        1: { navn: "Grupperne", kort: "Slå molekylerne med den rigtige gruppe eller egenskab." },
         2: { navn: "Reaktionerne", kort: "Så mange rigtige som muligt på 1 minut." },
         3: { navn: "Syntesen", kort: "Find den korteste vej fra udgangsstof til produkt." }
     };

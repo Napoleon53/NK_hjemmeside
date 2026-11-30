@@ -14,6 +14,7 @@
    NK.Kemi.fraMol(mol)         stoffet, et molekyle er (navngives)
    NK.Kemi.alle(klasse)        stofferne i en klasse (fra MOLEKYLER)
    NK.Kemi.alkoholType(stof)   "primær", "sekundær", "tertiær" eller ""
+   NK.Kemi.passer(stof, noegle) true, false eller null (gruppe eller egenskab)
    NK.Kemi.gruppe(mol, klasse) { atomer: {id: true}, bindinger: [...] }
    NK.Kemi.svg(stof, valg)     tegningen som SVG-tekst
    NK.Kemi.navn(stof)          navnet med trivialnavnet i parentes
@@ -210,6 +211,42 @@
         return D.KLASSER[k] ? D.KLASSER[k].navn : "stof";
     }
 
+    /* ----- Passer stoffet til en gruppe eller en egenskab? ------------------
+       noegle er en stofklasse eller "t:" + en noegle i D.TEST. Giver true,
+       false eller null (svaret er ikke entydigt; stoffet bruges ikke). */
+    function harOellerN(mol) {
+        return mol.atomer.some(function (a) { return a.el === "O" || a.el === "N"; });
+    }
+
+    var REGLER = {
+        hbind: function (s) {
+            return s.mol.atomer.some(function (a) { return (a.el === "O" || a.el === "N") && s.mol.implicitH(a.id) > 0; });
+        },
+        hbvand: function (s) { return harOellerN(s.mol); },
+        vand: function (s) {
+            if (D.VAND.ja.indexOf(s.navn) >= 0) return true;
+            if (D.VAND.nej.indexOf(s.navn) >= 0 || !harOellerN(s.mol)) return false;
+            return null;
+        },
+        uopl: function (s) {
+            if (!harOellerN(s.mol)) return true;
+            return D.VAND.ja.indexOf(s.navn) >= 0 ? false : null;
+        },
+        oxid: function (s) {
+            if (s.klasse === "aldehyd") return true;
+            if (s.klasse === "alkohol") return alkoholType(s) !== "tertiær";
+            return false;
+        },
+        oxket: function (s) { return alkoholType(s) === "sekundær"; }
+    };
+
+    function passer(s, noegle) {
+        if (noegle.indexOf("t:") !== 0) return s.klasse === noegle;
+        var t = D.TEST[noegle.slice(2)];
+        if (t.udelad.indexOf(s.klasse) >= 0 || t.udelad.indexOf(s.navn) >= 0) return null;
+        return t.regel ? REGLER[t.regel](s) : t.klasser.indexOf(s.klasse) >= 0;
+    }
+
     /* ----- Farver ---------------------------------------------------------------- */
     function lys(hex, t) {
         var n = parseInt(hex.slice(1), 16);
@@ -290,6 +327,7 @@
         fraMol: fraMol,
         alle: alle,
         alkoholType: alkoholType,
+        passer: passer,
         ohC: ohC,
         gruppe: gruppe,
         carbonyler: carbonyler,

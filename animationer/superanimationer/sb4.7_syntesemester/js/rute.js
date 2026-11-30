@@ -10,6 +10,8 @@
    Reaktionerne gemmes (NK.Reaktion.anvend har sin egen hukommelse), saa
    soegningen er hurtig, selv om mange tilstande proeves.
 
+   Er elimination slaaet fra (NK.elimination), bruges de kort ikke.
+
    NK.Rute.korteste(hylde, maal)  { par, rute: [trin] } eller null
    NK.Rute.trin(hylde)            alle trin fra hylden
    Et trin er { kort, fra, partner, valg, nye: [navne], produkt }.
@@ -32,7 +34,7 @@
         hylde.forEach(function (n) {
             var s = K.stof(n);
             if (!s) return;
-            ENKELT.forEach(function (k) {
+            ENKELT.filter(NK.Data.kortMed).forEach(function (k) {
                 var r = R.anvend(s, k);
                 if (r.ingen) return;
                 r.valg.forEach(function (v, i) {
@@ -102,7 +104,7 @@
         var s = K.stof(nu);
         if (!s) return ud;
         var nyHar = har.indexOf(nu) >= 0 ? har : har.concat([nu]);
-        ENKELT.forEach(function (k) {
+        ENKELT.filter(NK.Data.kortMed).forEach(function (k) {
             var r = R.anvend(s, k);
             if (r.ingen) return;
             r.valg.forEach(function (v, i) {

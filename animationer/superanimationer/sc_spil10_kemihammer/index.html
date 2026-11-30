@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="spil.kemihammer"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kemihammeren</title>
+<link rel="stylesheet" href="css/stil.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body data-lag="1">
+
+<header class="top">
+    <h1><span class="ikon" aria-hidden="true">🔨</span> Kemihammeren</h1>
+    <nav class="faner kapitler" id="faner" aria-label="Kapitlerne"></nav>
+    <span class="fyld"></span>
+    <button class="teoriknap" id="regelknap" type="button" title="Reglerne (R)">Regler</button>
+    <button class="ikonknap" id="lydknap" type="button" title="Lyd til og fra (M)" aria-label="Lyd">🔊</button>
+</header>
+
+<main>
+<section class="spilflade" aria-label="Spillet">
+    <div class="scene" id="scene">
+        <!-- Det, der skal slaas, paa det groenne baand over bordet -->
+        <div class="opgavekort" id="opgavekort" hidden aria-live="polite"></div>
+        <div class="lag lag1">
+            <div class="bord" id="bord" aria-label="Ni huller, hvor kortene dukker op"></div>
+            <div class="maalskift" id="skift" hidden aria-live="assertive"></div>
+        </div>
+        <div class="valgkort" id="valgkort" hidden role="dialog"></div>
+        <!-- Start og slut. Indholdet bygges i js/spil.js. -->
+        <div class="midterkort" id="midterkort"></div>
+        <div class="toast" id="toast" hidden></div>
+        <div class="popper" id="popper" aria-hidden="true"></div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort spilkort">
+            <h2 id="spil-titel"></h2>
+            <div class="tal3">
+                <div><small id="tal1-navn">Rigtige</small><b id="tal1">0</b></div>
+                <div><small id="tal2-navn">Forkerte</small><b id="tal2">0</b></div>
+                <div><small id="tal3-navn">Niveau</small><b id="tal3">1</b></div>
+            </div>
+            <div class="fremgang" id="fremgang">
+                <div class="fremgang-bar"><i id="fremgang-bar"></i></div>
+                <span id="fremgang-tekst"></span>
+            </div>
+            <button class="knap stor blaa" id="spilknap" type="button">Start spil</button>
+        </div>
+        <div class="kort fartkort" id="fartkort" hidden></div>
+        <div class="kort lagkort">
+            <h2>Det sidste kort</h2>
+            <div id="sidste"><p class="mat">Intet endnu.</p></div>
+        </div>
+        <div class="kort" id="stjernekort">
+            <h2>Dine stjerner</h2>
+            <ul class="stjerneliste" id="stjerneliste"></ul>
+        </div>
+        <button class="tekstknap forfra" id="forfraknap" type="button" hidden>Start forfra</button>
+    </aside>
+</section>
+</main>
+
+<div class="overlay" id="regler" hidden>
+    <div class="overlay-boks">
+        <h2>Kemihammeren</h2>
+        <ul>
+            <li><b>Slå de kort, der passer til teksten på det grønne bånd</b>, før de forsvinder ned i hullet igen. Tasterne 1 til 9 virker også.</li>
+            <li><b>Standard</b> har seks eller syv niveauer i hvert kapitel, uden ur og uden liv. Vælg hastigheden, og slå 8 eller 9 rigtige på hvert niveau. Når alle kapitlets niveauer er klaret, får du en stjerne.</li>
+            <li><b>Rekord</b> begynder i den hurtigste hastighed. Det, der skal slås, skifter af sig selv efter 5 til 10 rigtige, og hvert skift giver 5 sekunder mere. Vælg ét kapitel eller alle.</li>
+            <li>I rekordudgaven giver rigtige slag i træk ×2, ×3 og op til ×5. Efter tre forkerte slag er spillet slut. Det er det også, når tiden er gået.</li>
+        </ul>
+        <p><kbd>Enter</kbd> start og videre &nbsp;·&nbsp; <kbd>1</kbd>-<kbd>9</kbd> slå &nbsp;·&nbsp; <kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>R</kbd> reglerne &nbsp;·&nbsp; <kbd>M</kbd> lyd &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper"><button class="knap blaa" id="regler-luk" type="button">Luk</button></div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="../../molekylemotor/js/molekyle.js"></script>
+<script src="../../molekylemotor/js/navngivning.js"></script>
+<script src="../../molekylemotor/js/smiles.js"></script>
+<script src="../../molekylemotor/js/layout.js"></script>
+<script src="../../molekylemotor/js/struktur.js"></script>
+<script src="js/data.js"></script>
+<script src="js/lyd.js"></script>
+<script src="js/topliste.js"></script>
+<script src="js/spil.js"></script>
+</body>
+</html>

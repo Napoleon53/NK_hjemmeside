@@ -121,39 +121,75 @@
 
     /* ----- 3. Synteserne i lag 3 --------------------------------------------- */
     skriv("\n3. Synteserne");
-    D.LAG3.RUNDE.forEach(function (raekke, i) {
+    var antalRaekker = [D.LAG3.RUNDE, D.LAG3.RUNDE_ELIM].map(function (r) { return r.length + " × " + r[0].length; }).join(" og ");
+    tjek(antalRaekker === "10 × 5 og 10 × 5", "ti synteser pr. runde med fem at vælge mellem, uden og med elimination: " + antalRaekker);
+    [D.LAG3.RUNDE, D.LAG3.RUNDE_ELIM].forEach(function (runde, e) {
+      NK.elimination = e === 1;
+      runde.forEach(function (raekke, i) {
         raekke.forEach(function (o) {
             var t0 = performance.now();
             var k = NK.Rute.kaede(o.start, o.maal);
             var ms = performance.now() - t0;
-            tjek(k && k.par === o.par && ms < 1500, "række " + (i + 1) + ": " + o.start.join(" + ") + " → " + o.maal + " på " + (k ? k.par : "-") +
+            if (!e && k && k.rute.some(function (t) { return D.ELIM_KORT.indexOf(t.kort) >= 0; })) tjek(false, "elimination brugt uden at være slået til: " + o.maal);
+            tjek(k && k.par === o.par && ms < 1500, (e ? "med elimination, række " : "række ") + (i + 1) + ": " + o.start.join(" + ") + " → " + o.maal + " på " + (k ? k.par : "-") +
                 " trin som en rute (data " + o.par + ", " + Math.round(ms) + " ms)");
         });
+      });
+      var stiger = runde.map(function (r) { return Math.min.apply(null, r.map(function (o) { return o.par; })); });
+      tjek(stiger.every(function (p, i) { return !i || p >= stiger[i - 1]; }), "synteserne bliver længere gennem runden: " + stiger.join(", "));
     });
+    NK.elimination = false;
     var maalFindes = D.LAG3.RUNDE.every(function (r) { return r.every(function (o) { return K.stof(o.maal) && o.start.every(function (n) { return K.stof(n); }); }); });
     tjek(maalFindes, "alle udgangsstoffer og mål findes");
-    var stiger = D.LAG3.RUNDE.map(function (r) { return Math.min.apply(null, r.map(function (o) { return o.par; })); });
-    tjek(stiger.every(function (p, i) { return !i || p >= stiger[i - 1]; }), "synteserne bliver længere gennem runden: " + stiger.join(", "));
 
     /* ----- 4. Lag 1's niveauer ------------------------------------------------ */
     skriv("\n4. Lag 1");
-    var nivOk = D.LAG1.NIVEAUER.every(function (n) {
-        return (n.maal || D.LAG1.ALLE_MAAL).every(function (m) {
-            var kl = m.indexOf("t:") === 0 ? D.TEST[m.slice(2)].klasser : [m];
-            return kl.every(function (k) { return K.alle(k).length >= 4; });
-        }) && n.oppe > n.nyt;
+    var L1D = D.LAG1;
+    /* Hvert maal skal have stoffer nok, der passer, og nok, der ikke goer */
+    function antalFor(noegle, typer) {
+        var ud = { ja: 0, nej: 0, tom: 0 };
+        typer.forEach(function (k) {
+            K.alle(k).forEach(function (x) {
+                var v = K.passer(x, noegle);
+                ud[v === null ? "tom" : (v ? "ja" : "nej")]++;
+            });
+        });
+        return ud;
+    }
+    var forFaa = [];
+    L1D.NIVEAUER.forEach(function (n, i) {
+        n.maal.forEach(function (m) { var a = antalFor(m[0], n.typer); if (a.ja < 4 || a.nej < 8) forFaa.push((i + 1) + ":" + m[0] + " " + a.ja + "/" + a.nej); });
     });
-    tjek(nivOk, "alle grupper i alle niveauer har molekyler, og et molekyle er fremme længere end tiden mellem dem");
-    tjek(D.LAG1.NIVEAUER.length === 10 && D.LAG1.NIVEAUER[9].alle && D.LAG1.REKORD_NIVEAU === 10, "ti niveauer, og niveau 10 er det hele med rekord");
+    L1D.REKORD.MAAL.forEach(function (m) { var a = antalFor(m, L1D.REKORD.TYPER); if (a.ja < 4 || a.nej < 8) forFaa.push("rekord:" + m + " " + a.ja + "/" + a.nej); });
+    tjek(!forFaa.length, "alle grupper og egenskaber har mindst 4 stoffer, der passer, og 8, der ikke gør" + (forFaa.length ? ": " + forFaa.join(", ") : ""));
+    tjek(L1D.NIVEAUER.length === 10, "ti niveauer");
+    var slagPrNiveau = L1D.NIVEAUER.map(function (n) { return n.maal.reduce(function (a, m) { return a + m[1]; }, 0); });
+    tjek(slagPrNiveau.every(function (a) { return a >= 8 && a <= 10; }), "hvert niveau kræver 8-10 rigtige: " + slagPrNiveau.join(", "));
     var nye = [];
-    D.LAG1.NIVEAUER.forEach(function (n) { (n.ny || []).forEach(function (k) { nye.push(k); }); });
-    tjek(nye.length === Object.keys(D.KLASSER).length, "alle " + nye.length + " stofklasser bliver præsenteret som nye én gang");
-    var foerBrug = D.LAG1.NIVEAUER.every(function (n, i) {
+    L1D.NIVEAUER.forEach(function (n) { n.ny.forEach(function (k) { nye.push(k); }); });
+    tjek(nye.length === 9 && nye.indexOf("halogen") < 0 && nye.indexOf("alkyn") < 0, "ni stofklasser præsenteres én gang (halogenalkan og alkyn er kun i rekordudgaven)");
+    var foerBrug = L1D.NIVEAUER.every(function (n, i) {
         var kendt = {};
-        D.LAG1.NIVEAUER.slice(0, i + 1).forEach(function (m) { (m.ny || []).forEach(function (k) { kendt[k] = true; }); });
+        L1D.NIVEAUER.slice(0, i + 1).forEach(function (m) { m.ny.forEach(function (k) { kendt[k] = true; }); });
         return n.typer.every(function (k) { return kendt[k]; });
     });
     tjek(foerBrug, "en stofklasse kommer først på bordet, når den er præsenteret");
+    tjek(L1D.FARTER.length === 4 && L1D.FARTER.every(function (f, i) { return !i || (f.oppe < L1D.FARTER[i - 1].oppe && f.nyt < L1D.FARTER[i - 1].nyt); }) &&
+        L1D.FARTER[0].oppe / L1D.FARTER[3].oppe >= 4, "fire hastigheder, og langsom er mindst fire gange så langsom som den hurtigste");
+    tjek(Object.keys(D.TEST).every(function (k) { var t = D.TEST[k]; return t.tekst && t.hvem && t.hvorfor && (t.klasser || t.regel) && !/[–—]/.test(t.hvem + t.hvorfor); }),
+        "alle egenskaber har tekst, hvem og hvorfor uden tankestreger");
+    tjek(D.VAND.ja.concat(D.VAND.nej).every(function (n) { return K.stof(n); }), "alle stoffer på listen over blandbarhed findes");
+    [["trimethylamin", "t:hbind", false], ["trimethylamin", "t:hbvand", true], ["dimethylamin", "t:hbind", true], ["propanon", "t:hbind", false],
+     ["propanon", "t:hbvand", true], ["ethansyre", "t:hbind", true], ["N,N-dimethylethanamid", "t:hbind", false], ["butan", "t:london", true],
+     ["ethanol", "t:vand", true], ["hexan-1-ol", "t:vand", false], ["butan-2-ol", "t:vand", null], ["butansyre", "t:vand", true],
+     ["ethylethanoat", "t:vand", false], ["hexan", "t:uopl", true], ["ethanol", "t:uopl", false], ["hexan-1-ol", "t:uopl", null],
+     ["propan-2-ol", "t:oxket", true], ["propan-1-ol", "t:oxket", false], ["2-methylpropan-2-ol", "t:oxid", false], ["methanol", "t:oxid", true],
+     ["propanal", "t:oxid", true], ["propanon", "t:oxid", false], ["methansyre", "t:tollens", null], ["methansyre", "t:oxid", null],
+     ["ethansyre", "t:esterd", true], ["propanon", "t:esterd", false],
+     ["methylethanoat", "t:hydro", true], ["ethanamid", "t:hydro", null]].forEach(function (f) {
+        var v = K.passer(K.stof(f[0]), f[1]);
+        tjek(v === f[2], f[0] + " · " + D.TEST[f[1].slice(2)].tekst + ": " + (v === null ? "bruges ikke" : (v ? "ja" : "nej")));
+    });
     var svg = K.svg(K.stof("propan-1-ol"), {});
     tjek(svg.indexOf("#c0262d") < 0 && !/fill="(?!#1d2433)#[0-9a-f]{6}"/i.test(svg), "molekylerne er sorte (ingen farve på O og N)");
     var groen = K.svg(K.stof("propan-1-ol"), { fremhaev: "alkohol" });
@@ -185,90 +221,161 @@
                 });
                 return { min: min, hvor: hvor };
             }
-            function spilFrem(L1, s1, maxTrin, stop) {
-                var slag = 0;
-                for (var n = 0; n < maxTrin && !stop(); n++) {
-                    L1._trin(50);
-                    if (s1.venter && s1.videre) s1.videre();
-                    if (s1.skiftVent) L1._lukSkift();
-                    var h = L1._huller();
-                    for (var i = 0; i < 9; i++) if (h[i].aktiv && h[i].aktiv.maal && !h[i].aktiv.slaaet) { L1._slag(i, null); slag++; }
-                }
-                return slag;
-            }
 
             /* --- Lag 1 --- */
             skriv("\n5. Lag 1 i spillet");
             var L1 = w.NK.Lag[1];
-            tjek(d.querySelectorAll(".niveauknap").length === 10 && d.querySelector(".niveauknap.rekord"), "startkortet har ti niveauer, og niveau 10 er mærket rekord");
-            d.querySelector('.niveauknap[data-niv="2"]').click();
-            tjek(d.querySelector(".niveauknap.valgt").getAttribute("data-niv") === "2", "et klik vælger niveauet");
-            d.querySelector('.niveauknap[data-niv="0"]').click();
+            L1._nulstil();
+            d.querySelector('[data-tilstand="rekord"]').click();
+            tjek(/Din rekord/.test(d.getElementById("midterkort").textContent) && !d.querySelector(".niveauknap"), "rekordudgaven på startkortet viser rekorden og ingen niveauer");
+            d.querySelector('[data-tilstand="standard"]').click();
+            tjek(!/Din rekord/.test(d.getElementById("midterkort").textContent) && d.querySelectorAll(".niveauknap").length === 10 &&
+                d.querySelectorAll("#midterkort .fartknap").length === 4, "standardudgaven har ti niveauer, fire hastigheder og ingen rekord");
+            var mkR = d.getElementById("midterkort");
+            tjek(mkR.scrollHeight <= mkR.clientHeight + 1, "startkortet kan ses uden at rulle på 1280 × 650 (" + mkR.scrollHeight + " af " + mkR.clientHeight + ")");
+            d.querySelector('#midterkort [data-fart="1"]').click();
+            tjek(!d.querySelector("#midterkort [data-auto]") && !d.querySelector(".mk-lagknap"), "startkortet har hverken faner eller automatisk skift");
+            w.localStorage.removeItem("nk-syntese-1-auto");
             w.NK.App.startSpil();
             var s1 = L1._s();
-            tjek(!s1.rekord && /Niveau 1/.test(d.getElementById("valgkort").textContent), "niveau 1 er øvelse og begynder med kortet over de tre stofklasser");
-            var tid0 = s1.tid;
-            L1._trin(1000);
-            tjek(s1.tid === tid0, "tiden står stille, mens kortet står fremme");
+            tjek(!s1.rekord && s1.nivNr === 0 && /Niveau 1 af 10/.test(d.getElementById("valgkort").textContent) && /Først: slå alle alkoholer/.test(d.getElementById("valgkort").textContent),
+                "niveau 1 begynder med kortet over de tre stofklasser og det første, der skal slås");
+            var tid0 = s1.spilletid;
+            L1._trin(9000);
+            tjek(s1.spilletid === tid0 && s1.venter, "kortet venter på et klik");
             d.getElementById("vk-videre").click();
-            tjek(!d.getElementById("l1-skift").hidden && /Første gruppe/.test(d.getElementById("l1-skift").textContent) &&
-                /alkoholer/.test(d.getElementById("l1-skift").textContent), "boksen med den første gruppe står midt i scenen");
+            tjek(d.getElementById("l1-skift").hidden && !s1.venter, "Start går direkte i gang, uden en boks mere");
             var fs = parseFloat(w.getComputedStyle(d.querySelector(".ms-maal")).fontSize);
             tjek(fs >= 30, "gruppen står med " + fs + " px på båndet over bordet");
             var baand = d.getElementById("opgavekort").getBoundingClientRect(), bordR = d.getElementById("l1-bord").getBoundingClientRect();
             tjek(Math.abs(baand.bottom - bordR.top) <= 1 && /47, 143, 85|34, 112, 74/.test(w.getComputedStyle(d.getElementById("opgavekort")).backgroundImage),
                 "båndet med gruppen er grønt og sidder lige oven over bordet");
-            L1._trin(3000);
-            tjek(s1.tid === tid0 && s1.skiftVent && !d.getElementById("l1-skift").hidden, "på niveau 1-9 venter boksen, og tiden står stille");
+            tjek(!d.getElementById("l1-tid") && !/Tid|Liv/.test(d.querySelector(".tal3").textContent), "standardudgaven har intet ur og ingen liv");
+            /* Boksen mellem to grupper venter paa et klik */
+            function slaaTil(stop) {
+                for (var n = 0; n < 6000 && !stop(); n++) {
+                    L1._trin(50);
+                    for (var i = 0; i < 9 && !stop(); i++) { var h = L1._huller()[i]; if (h.aktiv && h.aktiv.maal && !h.aktiv.slaaet && !s1.venter && !s1.skift && !s1.skiftVent) L1._slag(i, null); }
+                }
+            }
+            slaaTil(function () { return s1.skiftVent; });
+            L1._trin(5000);
+            tjek(s1.skiftVent && s1.maalNr === 1 && !d.getElementById("l1-skift").hidden && /Næste gruppe/.test(d.getElementById("l1-skift").textContent),
+                "efter 3 alkoholer venter boksen med den næste gruppe på et klik");
             d.getElementById("sk-videre").click();
             tjek(d.getElementById("l1-skift").hidden && !s1.skiftVent, "Start lukker boksen");
-            var slag = spilFrem(L1, s1, 4000, function () { return s1.nivNr >= 2; });
-            tjek(s1.nivNr >= 2 && s1.point > 0 && s1.liv === 3, "rigtige slag giver point og nye niveauer (niveau " + (s1.nivNr + 1) + ", " + s1.point + " point, " + slag + " slag)");
-            tjek(s1.faktor > 1, "en serie giver en gangefaktor (×" + s1.faktor + ")");
-            if (s1.videre) s1.videre();
+            /* Et forkert slag */
             var forkert = -1;
-            for (var m = 0; m < 600 && forkert < 0; m++) {
+            for (var m = 0; m < 900 && forkert < 0; m++) {
                 L1._trin(50);
-                if (s1.venter && s1.videre) s1.videre();
-                if (s1.skiftVent) L1._lukSkift();
                 L1._huller().forEach(function (hh, j) { if (forkert < 0 && hh.aktiv && !hh.aktiv.maal && !hh.aktiv.slaaet && !s1.skift) forkert = j; });
             }
-            var liv0 = s1.liv;
-            var forkertKlasse = L1._huller()[forkert].aktiv.stof.klasse;
+            var forkertKlasse = L1._huller()[forkert].aktiv.stof.klasse, rig0 = s1.rigtige;
             L1._slag(forkert, null);
-            tjek(s1.liv === liv0 - 1 && s1.faktor === 1 && d.getElementById("valgkort").classList.contains("fejl"),
-                "et forkert slag koster et liv, nulstiller serien og viser forklaringen");
+            tjek(s1.forkerte === 1 && s1.rigtige === rig0 && s1.koerer && d.getElementById("valgkort").classList.contains("fejl"),
+                "et forkert slag viser forklaringen, men stopper ikke spillet");
             tjek(/er (en|et) /.test(d.querySelector(".vk-titel").textContent) &&
                 (forkertKlasse === "alkan" || d.querySelector("#valgkort svg").innerHTML.indexOf(K.GROEN) > 0),
                 "forklaringen siger, hvad molekylet er, og gruppen er grøn: " + d.querySelector(".vk-titel").textContent);
             var ms1 = mindsteSkrift();
             tjek(ms1.min >= 12, "mindste skrift i lag 1 er " + ms1.min + " px (" + ms1.hvor + ")");
             s1.videre();
-            s1.tid = 0.05;
-            L1._trin(100);
+            /* Niveauet er klaret: kortet venter paa et klik */
+            function videreTil(stop) {
+                for (var n = 0; n < 30000 && !stop(); n++) {
+                    if (s1.skiftVent) L1._lukSkift();
+                    L1._trin(50);
+                    for (var i = 0; i < 9 && !stop(); i++) { var h = L1._huller()[i]; if (h.aktiv && h.aktiv.maal && !h.aktiv.slaaet && !s1.venter && !s1.skift && !s1.skiftVent) L1._slag(i, null); }
+                }
+            }
+            videreTil(function () { return s1.nivNr === 1; });
+            tjek(s1.venter && /Niveau 1 er klaret/.test(d.getElementById("valgkort").textContent) && L1._klaret()[0] === 1 && L1._klaret()[1] === -1,
+                "efter niveau 1 står det, at niveauet er klaret, og det næste venter på et klik");
+            L1._trin(20000);
+            tjek(s1.venter, "niveaukortet bliver stående uden et klik");
+            /* Hastigheden skiftes undervejs */
+            tjek(!d.getElementById("fartkort").hidden && d.querySelectorAll("#fartkort [data-fart]").length === 4, "hastigheden kan skiftes i panelet undervejs");
+            d.querySelector('#fartkort [data-fart="3"]').click();
+            tjek(L1._tempo().oppe === L1D.FARTER[3].oppe && s1.nivFart === 3, "et klik skifter til lynhurtig");
+            d.getElementById("vk-videre").click();
+            videreTil(function () { return s1.iNiveau >= 1; });
+            d.querySelector('#fartkort [data-fart="0"]').click();
+            tjek(s1.nivFart === 0, "sættes hastigheden ned midt i et niveau, tæller den langsomme");
+            /* Skift af sig selv */
+            tjek(/Automatisk skift efter/.test(d.getElementById("fartkort").textContent) && d.querySelectorAll("#fartkort [data-auto]").length === 4, "automatisk skift står i panelet: fra, 3, 6 og 10 s");
+            d.querySelector('#fartkort [data-auto="3"]').click();
+            for (var t9 = 0; t9 < 6000 && s1.maalNr < 1; t9++) {
+                L1._trin(50);
+                for (var t8 = 0; t8 < 9; t8++) { var h8 = L1._huller()[t8]; if (s1.maalNr < 1 && h8.aktiv && h8.aktiv.maal && !h8.aktiv.slaaet) L1._slag(t8, null); }
+            }
+            tjek(s1.skiftVent && d.querySelector("#l1-skift .vk-auto") && d.getElementById("sk-videre"), "boksen viser nedtællingen og kan stadig lukkes med Start");
+            L1._trin(2900);
+            tjek(s1.skiftVent, "boksen står i 3 s");
+            L1._trin(200);
+            tjek(!s1.skiftVent && d.getElementById("l1-skift").hidden, "og lukker så selv");
+            videreTil(function () { return s1.nivNr === 2; });
+            tjek(s1.venter && d.querySelector("#valgkort .vk-auto"), "niveaukortet viser, at det lukker af sig selv");
+            d.querySelector('#fartkort [data-auto="0"]').click();
+            L1._trin(20000);
+            tjek(s1.venter && !d.querySelector(".vk-auto"), "Fra slår nedtællingen fra med det samme");
+            d.querySelector('#fartkort [data-auto="6"]').click();
+            L1._trin(6100);
+            tjek(!s1.venter, "niveaukortet lukker af sig selv efter de valgte sekunder");
+            /* Alle ti niveauer */
+            videreTil(function () { return s1.nivNr === 9; });
+            tjek(s1.nivNr === 9 && L1._stjerne() === -1, "ingen stjerne, før niveau 10 er klaret");
+            videreTil(function () { return !s1.koerer; });
             await ventPaa(function () { return !L1.koerer() && d.querySelector(".midterkort.slut"); }, 2000);
-            tjek(/Øvelse/.test(d.querySelector(".mk-point").textContent) && T.personlig(1).alle === 0, "en øvelse giver ingen rekord");
-            /* Niveau 10: rekord */
-            L1._start(9);
-            d.getElementById("midterkort").hidden = true;
+            tjek(d.querySelector(".midterkort.slut .mk-stjerne") && L1._stjerne() === 0 && /Langsom/.test(d.querySelector(".midterkort.slut").textContent),
+                "når alle ti er klaret, kommer stjernen i den langsomste hastighed, der er brugt");
+            tjek(T.personlig(1).alle === 0 && !d.querySelector(".mk-point"), "standardudgaven giver ingen point og ingen rekord");
+            d.querySelector('.midterkort.slut [data-knap="0"]').click();
+            tjek(L1._s().fart === 1 && L1._s().nivNr === 1 && L1.koerer(), "slutkortet fører videre i den næste hastighed fra det første niveau, der mangler");
+            L1.stop();
+            w.NK.App.visKort(null);
+            tjek(d.querySelector(".tilstandknap .stjerne") && d.querySelectorAll(".niveauknap.klaret").length === 10, "startkortet viser stjernen og de klarede niveauer");
+            /* Rekordudgaven */
+            d.querySelector('[data-tilstand="rekord"]').click();
+            w.NK.App.startSpil();
             var s10 = L1._s();
-            tjek(s10.rekord && d.getElementById("valgkort").hidden && !d.getElementById("l1-skift").hidden && !s10.skiftVent,
-                "niveau 10 begynder direkte med gruppen i midten, og boksen lukker af sig selv");
-            spilFrem(L1, s10, 6000, function () { return s10.tempo >= 1; });
-            tjek(s10.tempo >= 1 && s10.niv.oppe < D.LAG1.NIVEAUER[9].oppe, "på niveau 10 bliver det hurtigere for hver " + D.LAG1.TEMPO_PR + " rigtige");
+            tjek(s10.rekord && d.getElementById("valgkort").hidden && !d.getElementById("l1-skift").hidden && !s10.skiftVent && d.getElementById("fartkort").hidden,
+                "rekordudgaven begynder direkte med gruppen i midten, og boksen lukker af sig selv");
+            tjek(L1._tempo().oppe === L1D.FARTER[3].oppe && L1._tempo().nyt === L1D.FARTER[3].nyt, "den begynder i den hurtigste hastighed");
+            var antalSet = [], gr = -1, tidFoer = 0, tidOk = true;
+            for (var q = 0; q < 12000 && s10.grupper < 10; q++) {
+                if (s10.grupper !== gr) { gr = s10.grupper; antalSet.push(s10.maal.antal); }
+                L1._trin(50);
+                for (var i9 = 0; i9 < 9; i9++) { var h9 = L1._huller()[i9]; if (h9.aktiv && h9.aktiv.maal && !h9.aktiv.slaaet && !s10.skift) L1._slag(i9, null); }
+            }
+            tjek(s10.grupper === 10 && antalSet.every(function (a) { return a >= 5 && a <= 10; }) && L1._tempo().oppe < L1D.FARTER[3].oppe,
+                "gruppen skifter uden klik efter 5-10 rigtige, og det går hurtigere: " + antalSet.join(", "));
+            tjek(s10.faktor === 5 && s10.point > 0 && s10.tid < 90, "point med serie (×" + s10.faktor + "), og tiden går ned også uden fejl (" + Math.round(s10.tid) + " s tilbage efter 10 grupper)");
+            var f10 = -1;
+            for (var z = 0; z < 600 && f10 < 0; z++) { L1._trin(50); L1._huller().forEach(function (hh, j) { if (f10 < 0 && hh.aktiv && !hh.aktiv.maal && !s10.skift) f10 = j; }); }
+            L1._slag(f10, null);
+            tjek(s10.liv === 2 && s10.faktor === 1, "et forkert slag koster et liv og nulstiller serien");
+            s10.videre();
             var p10 = s10.point;
             s10.tid = 0.05;
             L1._trin(100);
             await ventPaa(function () { return !L1.koerer() && d.querySelector(".midterkort.slut"); }, 2000);
-            tjek(T.personlig(1).alle === p10 && /rekord/i.test(d.querySelector(".mk-point").textContent), "niveau 10 giver rekord (" + p10 + " point)");
+            tjek(T.personlig(1).alle === p10 && /rekord/i.test(d.querySelector(".mk-point").textContent), "rekordudgaven giver rekord (" + p10 + " point)");
+            d.querySelector('.midterkort.slut [data-tilstand="standard"]').click();
+            L1._nulstil();
 
             /* --- Lag 2 --- */
             skriv("\n6. Lag 2");
             var L2 = w.NK.Lag[2], WR = w.NK.Reaktion, WD = w.NK.Data;
             var problemer = [], antalSpm = 0, arter = {};
-            var nivListe = WD.LAG2.NIVEAUER.concat([WD.LAG2.MINUT]);
+            var nivListe = [], udenElim = [];
+            w.NK.elimination = false;
+            WD.LAG2.NIVEAUER.concat([WD.LAG2.MINUT]).forEach(function (x) { var y = L2._med(x); y.elim = false; nivListe.push(y); udenElim.push(y); });
+            tjek(udenElim.every(function (x) { return x.kort.length && x.kort.indexOf("h2so4") < 0 && x.kort.indexOf("base") < 0 && !/limination/.test(x.titel); }),
+                "uden elimination er der ingen eliminationskort i niveauerne: " + udenElim.map(function (x) { return x.titel; }).join(", "));
+            WD.LAG2.NIVEAUER.concat([WD.LAG2.MINUT]).forEach(function (x) { nivListe.push({ spm: x.spm, kort: x.kort, titel: x.titel, elim: true }); });
             for (var nv = 0; nv < nivListe.length; nv++) {
                 var niv = nivListe[nv];
+                w.NK.elimination = niv.elim;
                 for (var g = 0; g < 25; g++) {
                     niv.spm.forEach(function (art) {
                         var q = L2._byg[art](niv);
@@ -280,7 +387,9 @@
                         var unikke = noegler.filter(function (x, i) { return noegler.indexOf(x) === i; });
                         if (unikke.length !== noegler.length) problemer.push(art + ": to ens svar (" + noegler.join(", ") + ")");
                         if (noegler.filter(function (x) { return x === rk; }).length !== 1) problemer.push(art + ": ikke præcis ét rigtigt svar");
-                        if (q.svar.length !== (art === "type" ? 6 : 4)) problemer.push(art + ": " + q.svar.length + " svar");
+                        if (q.svar.length !== (art === "type" ? (niv.elim ? 6 : 5) : 4)) problemer.push(art + ": " + q.svar.length + " svar");
+                        if (!niv.elim && (q.r.type === "elimination" || q.svar.some(function (x) { return x.type === "elimination" || x.kort === "h2so4" || x.kort === "base"; })))
+                            problemer.push(art + ": elimination uden at være slået til");
                         q.svar.forEach(function (x) {
                             if (L2._noegle(x) === rk) return;
                             if (!x.grund) problemer.push(art + ": et forkert svar uden forklaring");
@@ -298,6 +407,7 @@
                     });
                 }
             }
+            w.NK.elimination = false;
             tjek(!problemer.length, antalSpm + " spørgsmål bygget (" + Object.keys(arter).map(function (a) { return a + " " + arter[a]; }).join(", ") +
                 "): ét rigtigt svar, ingen dubletter, og hvert forkert svar har en forklaring" + (problemer.length ? ": " + problemer.slice(0, 4).join(" ; ") : ""));
             tjek(Object.keys(arter).length === 4, "alle fire slags spørgsmål kan bygges");
@@ -306,10 +416,16 @@
             await ventPaa(function () { return d.getElementById("mk-start"); });
             tjek(!d.getElementById("tidskort").hidden && d.getElementById("tk-start") && /1 minut/.test(d.getElementById("tidskort").textContent),
                 "1 minut på tid står i panelet med rekorden og en startknap");
+            var elim = d.getElementById("elimknap");
+            tjek(!d.getElementById("ekstrakort").hidden && elim.getAttribute("aria-checked") === "false", "elimination er slået fra og står som ekstra i panelet");
+            elim.click();
+            tjek(w.NK.elimination && d.getElementById("elimknap").getAttribute("aria-checked") === "true", "et klik slår elimination til");
+            d.getElementById("elimknap").click();
             /* Oev uden tid er standard */
             w.NK.App.startSpil();
             var s2 = L2._s();
             tjek(!s2.minut && d.querySelectorAll("#l2-svar .svar").length >= 4, "øv uden tid viser et spørgsmål med svar");
+            tjek(d.getElementById("elimknap").disabled, "elimination kan ikke skiftes midt i et spil");
             var hoejde0 = d.getElementById("opgavekort").offsetHeight;
             var top0 = d.getElementById("l2-svar").getBoundingClientRect().top;
             var ri = s2.q.svar.findIndex(function (x) { return L2._noegle(x) === L2._noegle(s2.q.rigtig); });
@@ -438,11 +554,15 @@
                 }
                 L3._naeste();
             }
-            tjek(ruterOk && valgOk, "alle seks synteser kan laves i det korteste antal trin gennem spillets knapper");
+            tjek(ruterOk && valgOk, "alle ti synteser kan laves i det korteste antal trin gennem spillets knapper");
             tjek(alleUdenGroen, "grupperne er ikke markeret i ruten");
             await ventPaa(function () { return d.querySelector(".midterkort.slut"); }, 2000);
-            tjek(s3.perfekte === 5, "fem perfekte ruter (den første havde en fejl): " + s3.perfekte);
-            tjek(d.querySelectorAll(".mk-synteser li").length === 6, "slutkortet viser de seks synteser");
+            tjek(s3.perfekte === 9, "ni perfekte ruter (den første havde en fejl): " + s3.perfekte);
+            tjek(d.querySelectorAll(".mk-synteser li").length === 10, "slutkortet viser de ti synteser");
+            tjek(d.querySelectorAll("#l3-kort .reagenskort").length === 7, "syv reagenskort uden elimination");
+            d.getElementById("elimknap").click();
+            tjek(d.querySelectorAll("#l3-kort .reagenskort").length === 9, "ni reagenskort med elimination");
+            d.getElementById("elimknap").click();
             tjek(sendt === 0, "spillet har ikke sendt noget til toplisten");
         } catch (e) {
             tjek(false, "undtagelse: " + (e && e.stack || e));

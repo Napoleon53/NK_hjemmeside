@@ -13,7 +13,8 @@
    lageret. Kondensationen tager en partner fra ruten eller lageret (de
    andre udgangsstoffer). Fortryd tager det sidste trin vaek.
 
-   Seks synteser pr. runde, én fra hver raekke i D.LAG3.RUNDE. Den
+   Ti synteser pr. runde, én fra hver raekke i D.LAG3.RUNDE (RUNDE_ELIM,
+   naar elimination er slaaet til). Den
    korteste vej regnes af NK.Rute.kaede. Point:
      vaerdi   = 300 pr. trin i den korteste vej
      minus    100 pr. trin ud over, 50 pr. kort uden reaktion og pr.
@@ -35,21 +36,27 @@
     function App() { return NK.App; }
 
     var s = null;
+    function runder() { return s && s.runde ? s.runde : (NK.elimination ? D.LAG3.RUNDE_ELIM : D.LAG3.RUNDE); }
 
     function kortAf(id) { return D.KORT.filter(function (k) { return k.id === id; })[0]; }
     function stort(t) { return NK.stortForbogstav(t); }
     function nu() { return s.kaede[s.kaede.length - 1].navn; }
 
     /* ----- Reagenskortene -------------------------------------------------- */
-    function init() {
+    function reagenskort() {
         var rk = $("l3-kort");
-        rk.innerHTML = D.KORT.map(function (k) {
+        rk.setAttribute("data-antal", String(D.korteneMed().length));
+        rk.innerHTML = D.korteneMed().map(function (k) {
             return '<button class="reagenskort" type="button" data-kort="' + k.id + '"><span class="rk-over">' + k.over + '</span>' +
                 '<span class="rk-pil"></span><span class="rk-under">' + (k.under || "&nbsp;") + '</span><span class="rk-titel">' + k.titel + "</span></button>";
         }).join("");
         Array.prototype.forEach.call(rk.querySelectorAll(".reagenskort"), function (b) {
             b.addEventListener("click", function () { brugKort(b.getAttribute("data-kort"), b); });
         });
+    }
+
+    function init() {
+        reagenskort();
         $("l3-fortryd").addEventListener("click", fortryd);
     }
 
@@ -64,7 +71,7 @@
     function hoved() {
         var o = s.opg;
         var liste = "<b>" + o.start[0] + "</b>" + (o.start.length > 1 ? " og <b>" + o.start.slice(1).join("</b> og <b>") + "</b>" : "");
-        $("l3-hoved").innerHTML = '<span class="l3-etiket">Syntese ' + (s.nr + 1) + " af " + C.RUNDE.length + "</span>" +
+        $("l3-hoved").innerHTML = '<span class="l3-etiket">Syntese ' + (s.nr + 1) + " af " + runder().length + "</span>" +
             '<span class="l3-opgave">Lav <b>' + o.maal + "</b> ud fra " + liste + ".</span>" +
             '<span class="l3-trin">Korteste vej: <b>' + o.par + "</b> trin · din rute: <b>" + (s.kaede.length - 1) + "</b></span>" +
             (s.loest ? "" : (s.hint < 2 ? '<button class="knap hintknap" type="button" id="l3-hint">Giv et hint</button>' :
@@ -142,7 +149,7 @@
         if (s.loest) {
             h = '<div class="l3-resultat ' + (s.loest.point > 0 ? "ok" : "nej") + '"><div><p><b>' + s.loest.tekst + "</b></p>" +
                 (s.loest.dele ? '<p class="l3-dele">' + s.loest.dele + "</p>" : "") + "</div>" +
-                '<button class="knap blaa" type="button" id="l3-naeste">' + (s.nr + 1 < C.RUNDE.length ? "Næste syntese" : "Se resultatet") + " ↵</button></div>";
+                '<button class="knap blaa" type="button" id="l3-naeste">' + (s.nr + 1 < runder().length ? "Næste syntese" : "Se resultatet") + " ↵</button></div>";
         } else {
             if (s.besked) h += '<p class="bs ' + (s.besked.klasse || "") + '"' + (s.besked.farve ? ' style="--typefarve:' + s.besked.farve + '"' : "") + ">" + s.besked.html + "</p>";
             if (s.hintTekst) h += '<p class="bs hint">' + s.hintTekst + "</p>";
@@ -166,8 +173,8 @@
         App().panel({
             point: s.point,
             tal2: { navn: "Trin", vaerdi: t + " / " + s.opg.par, klasse: t > s.opg.par ? "over" : "" },
-            tal3: { navn: "Syntese", vaerdi: (s.nr + 1) + " af " + C.RUNDE.length },
-            fremgang: { andel: s.nr / C.RUNDE.length, tekst: s.perfekte + (s.perfekte === 1 ? " perfekt rute" : " perfekte ruter") + " (korteste vej uden fejl)" }
+            tal3: { navn: "Syntese", vaerdi: (s.nr + 1) + " af " + runder().length },
+            fremgang: { andel: s.nr / runder().length, tekst: s.perfekte + (s.perfekte === 1 ? " perfekt rute" : " perfekte ruter") + " (korteste vej uden fejl)" }
         });
     }
 
@@ -395,7 +402,7 @@
 
     /* ----- Forloebet ---------------------------------------------------------- */
     function nyOpgave() {
-        var raekke = C.RUNDE[s.nr];
+        var raekke = runder()[s.nr];
         var valgt = s.valgte[s.nr] || NK.tilfaeldig(raekke);
         var k = NK.Rute.kaede(valgt.start, valgt.maal);
         s.opg = { start: valgt.start.slice(), maal: valgt.maal, par: k ? k.par : valgt.par };
@@ -413,12 +420,13 @@
     function naeste() {
         if (!s || !s.koerer || !s.loest) return;
         s.nr++;
-        if (s.nr >= C.RUNDE.length) { slut(); return; }
+        if (s.nr >= runder().length) { slut(); return; }
         nyOpgave();
     }
 
     function start(valgte) {
-        s = { koerer: true, nr: 0, point: 0, perfekte: 0, resultater: [], tidIalt: 0, valgte: valgte || [], valg: null };
+        reagenskort();
+        s = { koerer: true, elim: NK.elimination, runde: NK.elimination ? C.RUNDE_ELIM : C.RUNDE, nr: 0, point: 0, perfekte: 0, resultater: [], tidIalt: 0, valgte: valgte || [], valg: null };
         nyOpgave();
     }
 
@@ -441,12 +449,13 @@
     function slut() {
         s.koerer = false;
         L.spil("slut");
-        var linjer = ["<p><b>" + s.perfekte + "</b> af " + C.RUNDE.length + " synteser med den korteste vej uden fejl</p>",
+        var linjer = ["<p><b>" + s.perfekte + "</b> af " + runder().length + " synteser med den korteste vej uden fejl</p>",
             '<ol class="mk-synteser">' + s.resultater.map(function (r) {
                 return '<li class="' + (r.perfekt ? "perfekt" : "") + '"><span>' + NK.html(r.opg.start.join(" + ")) + " → " + NK.html(r.opg.maal) + "</span>" +
                     "<span>" + (r.vist ? "vist" : r.trin + " / " + r.opg.par + " trin") + "</span><b>" + r.point + "</b></li>";
             }).join("") + "</ol>"];
-        App().slut({ titel: "Runden er slut", point: s.point, niveau: C.RUNDE.length, sekunder: s.tidIalt, linjer: linjer, rekord: true });
+        App().slut({ titel: "Runden er slut", point: s.point, niveau: runder().length, sekunder: s.tidIalt, linjer: linjer, rekord: !s.elim,
+            oevelse: "Med elimination tæller runden ikke til rekorden." });
         ryd();
     }
 
@@ -467,12 +476,14 @@
         titel: "Syntesen",
         startTekst: "<p><b>Skriv ruten fra udgangsstoffet til målet.</b> Hvert reagenskort reagerer med det sidste stof i ruten, " +
             "og produktet kommer på som næste led, som i et reaktionsskema.</p>" +
-            "<p>Seks synteser, der bliver længere. Flest point giver den korteste vej uden kort, der ikke reagerer, og uden hint. " +
+            "<p>Ti synteser, der bliver længere. Flest point giver den korteste vej uden kort, der ikke reagerer, og uden hint. " +
             "Tiden giver kun en lille bonus.</p>",
         init: init,
         vis: function () {
+            s = null;
+            reagenskort();
             $("lag3").hidden = false;
-            App().panel({ point: 0, tal2: { navn: "Trin", vaerdi: "0", klasse: "" }, tal3: { navn: "Syntese", vaerdi: "1 af " + C.RUNDE.length }, fremgang: null });
+            App().panel({ point: 0, tal2: { navn: "Trin", vaerdi: "0", klasse: "" }, tal3: { navn: "Syntese", vaerdi: "1 af " + runder().length }, fremgang: null });
             App().lagkort("Synteserne", '<p class="mat">Ingen synteser endnu.</p>');
         },
         skjul: function () { stop(); $("lag3").hidden = true; },

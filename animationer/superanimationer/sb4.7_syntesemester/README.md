@@ -1,11 +1,11 @@
-# Syntesemester (sc_spil_syntesemester)
+# Syntesemester (sb4.7_syntesemester)
 
 Et konkurrencespil i tre lag om organisk kemi på B-niveau, kapitel B4. Kategorien
 Spil. Ikke i menuen og intet nummer endnu.
 
 | Lag | Link | Eleven | Konkurrerer på |
 |-----|------|--------|----------------|
-| 1 Grupperne | `index.html#lag1` | slår molekylerne med den rigtige gruppe (muldvarpespil, 9 huller) | niveau 10: hurtighed og præcision |
+| 1 Grupperne | `index.html#lag1` | slår molekylerne med den rigtige gruppe (muldvarpespil, 9 huller) | rekordudgaven: hurtighed og præcision |
 | 2 Reaktionerne | `index.html#lag2` | finder produktet, reagenset over pilen, reaktionstypen eller udgangsstoffet | 1 minut: rigtige minus forkerte |
 | 3 Syntesen | `index.html#lag3` | skriver ruten fra udgangsstoffet til målet som et reaktionsskema | planen: den korteste vej; tiden giver kun lidt |
 
@@ -29,36 +29,40 @@ direkte; navnet, lagene og reglerne er Claudes valg.
    undtagen på svarene i lag 2, hvor endelsen ellers ville afsløre svaret.
 4. **Loftet:** tre lag, ingen faner ud over lagene. Lag 1: 9 huller, 11 stofklasser og 5
    test, højst 5 molekyler fremme. Lag 2: 6 reaktionstyper, 4 svar (6 ved typen). Lag 3:
-   9 reagenskort, 6 synteser pr. runde (fra 2 til 5 trin).
+   9 reagenskort, 10 synteser pr. runde (fra 2 til 5 trin).
 5. **Layoutet:** scene plus panel. Opgaven står på et papirkort øverst i midten i alle
    tre lag; panelet har point, liv/tid/trin, det sidste molekyle eller svar eller ruten,
    og rekorderne i de tre lag. Start- og slutkortet har top 10.
 
 ## Lag 1: Grupperne
 
-* Molekylerne dukker op på papirkort i ni huller i et laboratoriebord. Skiltet øverst
-  siger gruppen med stor skrift ("Slå alle **alkoholer**", hydroxygruppe · R−OH). Når
-  gruppen skifter, står den nye gruppe midt i scenen i 1,4 s, mens bordet er tomt og
-  tiden står stille. På niveau 1-9 er det en boks ("Første gruppe", "Næste gruppe"),
-  der venter på Start (Enter); på niveau 10 lukker den af sig selv efter 1,4 s.
-  Gruppen står hele tiden med hvidt på et grønt bånd lige oven over bordet (Niels:
-  "selv når boksen er lukket står det med grønt over feltet"). Klik eller tasterne 1-9
-  (som et numerisk tastatur). Musen er en hammer.
-* Eleven vælger niveauet på startkortet (og slutkortet). Niveau 1-8 lægger én eller to
-  stofklasser til ad gangen, niveau 9 er testene fra B4.7, og niveau 10 er det hele.
-  Niveau 1-9 er øvelse uden rekord og fortsætter op gennem niveauerne. Kun et spil, der
-  begynder på niveau 10, giver rekord og top 10. På niveau 10 skifter gruppen tilfældigt,
-  og for hver 8 rigtige bliver det 5 % hurtigere og giver 10 s mere.
-* Et rigtigt slag: 100 point + 10 pr. niveau, gange serien (×1 til ×5, ét trin pr. 5
-  rigtige i træk). Kortet bliver grønt, og navnet kommer frem.
-* Et forkert slag: et liv, serien nulstilles, og et kort viser molekylet med gruppen
-  grøn og hvad stofklassen og gruppen på skiltet kendes på. Tiden står stille, til eleven
-  trykker Fortsæt. Et molekyle fra gruppen, der smutter, bryder serien.
-* 90 sekunder fra start, 10 mere pr. nyt niveau. Nye stofklasser kommer med et kort med
-  et eksempel (gruppen grøn), og tiden står stille imens.
-* Slutkortet viser det, der drillede (fx "Keton slået, da gruppen var aldehyder").
-* Tallene står i `D.LAG1` i `js/data.js`; molekylerne er kun kæder op til 6 C (ingen
-  ringe), så det er gruppen, der skiller.
+Delt i to udgaver 30. nov. 2026 (Niels: "en standardudgave, som guider en igennem de 10
+levels.. uden at det er bundet til rekorden" og "en rekordudgave (øvet)").
+
+* Molekylerne dukker op på papirkort i ni huller i et laboratoriebord. Det, der skal slås,
+  står med hvidt på et grønt bånd lige over bordet ("Slå alle **alkoholer**", "Slå alle
+  stoffer, der **kan oxideres**"). Klik eller tasterne 1-9 (numerisk tastatur). Et forkert
+  slag giver et kort med, hvad molekylet er, og hvad der skal slås.
+* **Standard:** ti niveauer på 8-9 rigtige slag, intet ur, ingen liv og ingen point. Fire
+  hastigheder (Langsom, Rolig, Hurtig, Lynhurtig), som kan skiftes på startkortet og i
+  panelet undervejs. Boksen mellem to grupper og kortet mellem to niveauer venter på et
+  klik, medmindre automatisk skift er slået til i panelet. Det nåede gemmes
+  (`nk-syntese-1-klaret`: den hurtigste hastighed pr. niveau; et niveau tæller med den
+  langsomste, det er spillet med). Er alle ti klaret, kommer stjernen, med den hastighed,
+  alle ti mindst er klaret i.
+* **Rekord:** begynder i Lynhurtig, 23 grupper og egenskaber i tilfældig rækkefølge, 5-10
+  slag pr. gruppe, boksen med den næste gruppe lukker selv efter 1,4 s. Hver ny gruppe er
+  5 % hurtigere og giver 5 s mere; tre liv, 90 s, serie ×1 til ×5. Kun den giver rekord og
+  top 10.
+* Niveauerne: 1 alkan, alken, alkohol; 2 carboxylsyre; 3 aldehyd og keton; 4 ester; 5 amin
+  og pH; 6 test for stofklasser; 7 amid; 8 bindinger mellem molekyler; 9 blandbar med
+  vand?; 10 hvad kan stoffet reagere til? (Niels: 3+4 slået sammen, 6+9 slået sammen, 7
+  udgået, flere i stil med testene. Claudes valg: 6+9 blev til to niveauer, 5 og 6, fordi
+  testene ellers fik under to slag hver.)
+* Egenskaberne står i `D.TEST` (klasser eller en regel i `NK.Kemi.passer`). `udelad` og
+  listen `D.VAND` holder stoffer uden et klart svar væk fra bordet, fx butan-2-ol i
+  "blandes med vand i alle forhold" og methansyre i Tollens' prøve.
+* Halogenalkaner og alkyner er kun på bordet i rekordudgaven, aldrig som gruppe.
 
 ## Lag 2: Reaktionerne
 
@@ -110,7 +114,7 @@ helt", og kortet fyldte for meget).
   (intet efter 120 s). "Vis en rute" giver 0 point.
 * Hint 1 er ruten gennem stofklasserne ("alken → alkohol → carboxylsyre"); hint 2 er
   næste kort med en gul ring. Grupperne er ikke markeret.
-* Seks synteser pr. runde, én fra hver række i `D.LAG3.RUNDE` (5 i hver række).
+* Ti synteser pr. runde, én fra hver række i `D.LAG3.RUNDE` (5 i hver række).
 
 ## Kemien
 
@@ -150,17 +154,10 @@ grupper C). Listerne vises først, når scriptet kender spillet; indtil da har s
 den personlige rekord (`nk-syntese-<lag>-rekord`, uge og alle tider). Navnet deles med
 Organiske grupper. `index.html?ingenNet` slår forbindelsen fra (selvtesten).
 
-Linjerne til `SPIL` i scriptet, når listerne skal tændes (lag 1 sender kun spil fra
-niveau 10, lag 2 kun 1 minut):
-
-```js
-  /* Syntesemester (sc_spil_syntesemester), ét faneblad pr. lag */
-  'syntese1': { navn: 'Syntesemester 1 Grupperne (niveau 10)', maks: 2000000, pointPrSekund: 3000 },
-  'syntese2': { navn: 'Syntesemester 2 Reaktionerne (1 minut)', maks: 100, pointPrSekund: 2 },
-  'syntese3': { navn: 'Syntesemester 3 Syntesen', maks: 10000, pointPrSekund: 600 }
-```
-
-Lag 3 kan højst give ca. 9 100 point (19 trin i den korteste vej × 300 × 1,6).
+Linjerne til `SPIL` (`syntese1` til `syntese3`) er skrevet ind i `.claude/highscore/highscore.gs`
+30. nov. 2026; listerne vises, når Niels har udrullet den nye version. Lag 1 sender kun
+rekordudgaven, lag 2 kun 1 minut, og med elimination sendes intet. Lag 3 kan højst give ca.
+13 000 point (27 trin i den korteste vej × 300 × 1,6).
 
 ## Filerne
 
@@ -187,15 +184,27 @@ _selvtest.html      selvtesten
 `_selvtest.html` over en server (iframe 1280 × 650): alle stoffers navn og klasse i
 motoren, 22 reaktioner med kendt facit, alle kort på alle stoffer uden undtagelser og
 med forklaring, alle 30 synteser som rute med den korteste vej fra data, sorte molekyler
-og grøn gruppe, lag 1 fra niveau 1 (skiftet midt i scenen, tiden står stille, øvelse
-uden rekord) og fra niveau 10 (tempo og rekord), næsten 600 spørgsmål i lag 2 med præcis
+og grøn gruppe, lag 1 standard (alle ti niveauer, hastighederne, skift af sig selv, stjernen) og
+rekord (5-10 slag, tempo og rekord), 30 egenskaber med kendt facit, næsten 600 spørgsmål i lag 2 med præcis
 ét rigtigt svar og forklaring på hvert forkert, at svarene ikke flytter sig og ikke
 stikker ud, øv uden tid og 1 minut, og en hel runde i lag 3 gennem spillets knapper med
 Fortryd, boksen med næste gruppe, båndet over bordet, fejlene i panelet og opfølgningen.
-Testen kontakter aldrig toplisten. 27. nov. 2026: ALT OK, 128 påstande.
+Testen kontakter aldrig toplisten. 30. nov. 2026: ALT OK, 257 påstande.
 
 ## Menuen
 
-Ikke i menuen. Kommer det i menuen, så omdøb mappen efter pladsen
-(`sc_spil<nr>_syntesemester`) og læg en knap i `kemi-b-filer/samling_b4,5,6.html`
-(og eventuelt `samling_c_spil.html`, men indholdet er B).
+I menuen som B4 nr. 7 med koden `b4.8` fra 30. nov. 2026 (brugeren: "Bare sæt det i
+menuen"). Mappen hed `sc_spil_syntesemester` indtil da. Organiske grupper er rykket til
+nr. 8 og beholder koden `b4.7`.
+
+## Rettet 30. nov. 2026 (anden runde)
+
+* Fanerne stod både i toplinjen og på startkortet; nu kun i toplinjen ("det fremprovokerer
+  nogle fejlklik.. folk må vænne sig til fanerne der oppe").
+* "Skift af sig selv" er væk fra startkortet. I panelet står "Automatisk skift efter" med
+  Fra, 3, 6 og 10 s under et standardspil; en streg tæller ned, og knappen virker stadig.
+* Elimination er ekstra i fane 2 og 3 (kortet Ekstra i panelet, slået fra). Fra: kortene
+  svovlsyre og stærk base, reaktionstypen og synteserne med elimination er ikke med. Til:
+  spillet tæller ikke til rekorden. I fane 1 er "kan fraspalte vand" ikke med i rekorden.
+* Fane 3 har ti synteser (fem at vælge mellem på hver plads): `RUNDE` uden elimination
+  (2 til 4 trin, ofte fra en alkyn eller fra en ester) og `RUNDE_ELIM` (2 til 5 trin).

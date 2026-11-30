@@ -66,6 +66,7 @@
     /* ----- Panelet ------------------------------------------------------- */
     function panel(v) {
         if (v.point !== undefined) NK.saetTekst("point", String(v.point));
+        NK.saetTekst("point-navn", v.pointNavn || "Point");
         if (v.tal2) {
             NK.saetTekst("tal2-navn", v.tal2.navn);
             var e2 = $("tal2");
@@ -99,6 +100,7 @@
         else if (m.pause) { k.textContent = m.pauset() ? "Fortsæt" : "Pause"; k.hidden = false; }
         else k.hidden = true;
         $("forfraknap").hidden = !m.koerer();
+        ekstrakort();
     }
 
     function rekorder() {
@@ -143,23 +145,18 @@
     }
 
     /* ----- Start- og slutkortet ---------------------------------------- */
-    function lagvaelger() {
-        return '<div class="mk-lag" role="group" aria-label="Vælg lag">' + [1, 2, 3].map(function (n) {
-            return '<button type="button" class="mk-lagknap' + (n === lag ? " valgt" : "") + '" data-lag="' + n + '"><span class="fane-nr">' + n +
-                "</span>" + D.LAG[n].navn + "<small>" + D.LAG[n].kort + "</small></button>";
-        }).join("") + "</div>";
-    }
-
     function visKort(res) {
         var mk = $("midterkort"), m = modul(), p = T.personlig(lag), html;
+        /* Lag 1 i standardudgaven har ingen rekord og ingen top 10 */
+        var medRekord = !m.medRekord || m.medRekord();
         if (!res) {
             mk.className = "midterkort start";
-            html = '<h2 class="mk-titel">Lag ' + lag + ": " + m.titel + "</h2>" + lagvaelger() +
-                '<div class="mk-intro">' + m.startTekst + "</div>" + (m.valgHTML ? m.valgHTML() : "") +
-                '<p class="mk-rekord">Din rekord' + (m.rekordTekst ? " " + m.rekordTekst : "") + ": <b>" + p.alle + "</b> point" +
+            html = '<h2 class="mk-titel">' + m.titel + "</h2>" +
+                '<div class="mk-intro">' + (typeof m.startTekst === "function" ? m.startTekst() : m.startTekst) + "</div>" + (m.valgHTML ? m.valgHTML() : "") +
+                (!medRekord ? "" : '<p class="mk-rekord">Din rekord' + (m.rekordTekst ? " " + m.rekordTekst : "") + ": <b>" + p.alle + "</b> point" +
                 (p.uge && p.uge !== p.alle ? " · denne uge <b>" + p.uge + "</b>" : "") + "</p>" +
-                listeHTML(lag) + navnHTML(lag) +
-                '<div class="mk-handling"><button class="knap stor blaa" id="mk-start" type="button">Start lag ' + lag + " ↵</button></div>";
+                listeHTML(lag) + navnHTML(lag)) +
+                '<div class="mk-handling"><button class="knap stor blaa" id="mk-start" type="button">' + (m.startKnap ? m.startKnap() : "Start") + " ↵</button></div>";
         } else {
             mk.className = "midterkort slut";
             html = '<h2 class="mk-titel">' + res.titel + "</h2>" +
@@ -168,13 +165,13 @@
                     (res.ny && res.ny.uge ? '<span class="mk-ny">Ugens rekord</span>' : ""))) + "</p>") +
                 (res.rekord === false && res.oevelse ? '<p class="mk-oevtekst">' + res.oevelse + "</p>" : "") +
                 (res.linjer && res.linjer.length ? '<div class="mk-resultat">' + res.linjer.join("") + "</div>" : "") +
-                (m.valgHTML ? '<div class="mk-igen">' + m.valgHTML() + "</div>" : "") +
-                listeHTML(lag) + navnHTML(lag) +
+                (m.valgHTML && !res.knapper ? '<div class="mk-igen">' + m.valgHTML() + "</div>" : "") +
+                (medRekord ? listeHTML(lag) + navnHTML(lag) : "") +
                 '<div class="mk-handling raekke">' + (res.knapper ? res.knapper.map(function (k, i) {
                     return '<button class="knap stor' + (k.hoved ? " blaa" : "") + '" type="button" ' + (k.hoved ? 'id="mk-start"' : "") + ' data-knap="' + i + '">' +
                         k.tekst + (k.hoved ? " ↵" : "") + "</button>";
-                }).join("") : '<button class="knap stor blaa" id="mk-start" type="button">Spil lag ' + lag + " igen ↵</button>" +
-                (lag < 3 ? '<button class="knap stor" id="mk-videre" type="button">Prøv lag ' + (lag + 1) + "</button>" : "")) + "</div>";
+                }).join("") : '<button class="knap stor blaa" id="mk-start" type="button">Spil igen ↵</button>' +
+                (lag < 3 ? '<button class="knap stor" id="mk-videre" type="button">Prøv ' + D.LAG[lag + 1].navn + "</button>" : "")) + "</div>";
         }
         mk.innerHTML = html;
         mk.hidden = false;
@@ -190,18 +187,34 @@
         }
         var v = $("mk-videre");
         if (v) v.addEventListener("click", function () { skiftLag(lag + 1); });
-        Array.prototype.forEach.call(mk.querySelectorAll(".mk-lagknap"), function (b) {
-            b.addEventListener("click", function () { skiftLag(Number(b.getAttribute("data-lag"))); });
-        });
-        /* Lagets eget valg (niveau i lag 1, 1 minut eller oev i lag 2) */
-        Array.prototype.forEach.call(mk.querySelectorAll("[data-niv], [data-tilstand]"), function (b) {
+        /* Lagets eget valg (udgave, hastighed og niveau i lag 1) */
+        Array.prototype.forEach.call(mk.querySelectorAll("[data-niv], [data-tilstand], [data-fart], [data-auto]"), function (b) {
             b.addEventListener("click", function () {
                 if (m.valgKlik && m.valgKlik(b)) { var top = mk.scrollTop; visKort(res); $("midterkort").scrollTop = top; }
             });
-            b.addEventListener("dblclick", startSpil);
+            if (b.hasAttribute("data-niv")) b.addEventListener("dblclick", function () { startSpil(); });
         });
         var felt = $("navnefelt");
         if (felt) felt.addEventListener("change", function () { T.navn(felt.value); });
+    }
+
+    /* ----- Ekstra i panelet (lag 2 og 3): elimination --------------------
+       Valget skiftes mellem spillene, ikke under et spil. */
+    function ekstrakort() {
+        var k = $("ekstrakort");
+        k.hidden = lag === 1;
+        if (k.hidden) return;
+        var laast = koerer();
+        k.innerHTML = '<h2>Ekstra</h2><button type="button" class="autoknap' + (NK.elimination ? " til" : "") + '" id="elimknap" role="switch" aria-checked="' +
+            NK.elimination + '"' + (laast ? " disabled" : "") + '><span class="autospor"><i></i></span>Med elimination</button>' +
+            '<p class="ek-tekst">' + (laast ? "Kan ændres, når spillet er slut." : "Så tæller spillet ikke til rekorden.") + "</p>";
+        $("elimknap").addEventListener("click", function () {
+            D.saetElimination(!NK.elimination);
+            modul().vis();
+            ekstrakort();
+            sidsteRes = null;
+            visKort(null);
+        });
     }
 
     /* ----- Spillet ------------------------------------------------------- */
@@ -217,7 +230,7 @@
     }
 
     /* Laget er faerdigt: res = { titel, point, niveau, sekunder, linjer, rekord }.
-       rekord: false er oevelse (lag 1 under niveau 10, lag 2 uden tid): saa
+       rekord: false er oevelse (lag 1 standard, lag 2 uden tid): saa
        gemmes og sendes intet. */
     function slut(res) {
         res.ny = res.rekord === false ? { alle: false, uge: false } : T.gem(lag, res.point);

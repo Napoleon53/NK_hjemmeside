@@ -38,7 +38,13 @@
     var glippede = [];        /* spoergsmaalene fra sidste minut, eleven svarede forkert paa */
     var raf = 0, sidst = 0;
 
-    function niv(n) { return C.NIVEAUER[Math.min(n, C.NIVEAUER.length - 1)]; }
+    /* Uden elimination er kortene (og eventuelt titlen) nogle andre */
+    function med(b) {
+        if (NK.elimination) return b;
+        var u = b.uden || {};
+        return { spm: b.spm, kort: (u.kort || b.kort).filter(D.kortMed), titel: u.titel || b.titel };
+    }
+    function niv(n) { return med(C.NIVEAUER[Math.min(n, C.NIVEAUER.length - 1)]); }
     function kortAf(id) { return D.KORT.filter(function (k) { return k.id === id; })[0]; }
     function stort(t) { return NK.stortForbogstav(t); }
 
@@ -167,7 +173,7 @@
             return {
                 art: "type", tekst: "Hvilken reaktionstype er det?", kort: kort, stof: st, partner: partner, r: r, v: v,
                 rigtig: { type: r.type },
-                svar: D.TYPE_ORDEN.map(function (t) { return { type: t, grund: "Ved en " + t + ": " + D.KENDETEGN[t].charAt(0).toLowerCase() + D.KENDETEGN[t].slice(1) }; }),
+                svar: D.typerneMed().map(function (t) { return { type: t, grund: "Ved en " + t + ": " + D.KENDETEGN[t].charAt(0).toLowerCase() + D.KENDETEGN[t].slice(1) }; }),
                 om: D.KENDETEGN[r.type] + " " + r.om
             };
         },
@@ -180,12 +186,12 @@
             var v = NK.tilfaeldig(r.valg);
             var maal = noegle(valgSvar(v));
             var gyldige = {};
-            D.KORT.forEach(function (k) {
+            D.korteneMed().forEach(function (k) {
                 if (k.id === "kond") return;
                 var r2 = R.anvend(st, k.id);
                 if (!r2.ingen && r2.valg.some(function (x) { return noegle(valgSvar(x)) === maal; })) gyldige[k.id] = true;
             });
-            var andre = NK.bland(D.KORT.filter(function (k) { return k.id !== "kond" && !gyldige[k.id]; })).slice(0, 3);
+            var andre = NK.bland(D.korteneMed().filter(function (k) { return k.id !== "kond" && !gyldige[k.id]; })).slice(0, 3);
             if (andre.length < 3) return null;
             var forkerte = andre.map(function (k) {
                 var r3 = R.anvend(st, k.id);
@@ -243,7 +249,7 @@
             q0.svar = NK.bland(q0.svar);
             return q0;
         }
-        var n = s.minut ? C.MINUT : niv(s.nivNr);
+        var n = s.minut ? med(C.MINUT) : niv(s.nivNr);
         for (var forsoeg = 0; forsoeg < 40; forsoeg++) {
             var art = NK.tilfaeldig(n.spm);
             var q = BYG[art](n);
@@ -616,7 +622,7 @@
     function start(t) {
         stop();
         var minut = t === "minut", igen = t === "igen" && glippede.length > 0;
-        s = { koerer: true, minut: minut, igen: igen, point: 0, liv: C.LIV, nr: 0, nivNr: minut ? 6 : 0, serie: 0, bedsteSerie: 0,
+        s = { koerer: true, elim: NK.elimination, minut: minut, igen: igen, point: 0, liv: C.LIV, nr: 0, nivNr: minut ? 6 : 0, serie: 0, bedsteSerie: 0,
               rigtige: 0, forkerte: 0, besvaret: false, fejl: [], t0: Date.now(), sidsteNoegle: "",
               tid: C.MINUT.tid, visteSek: -1, videreOm: 0,
               koe: igen ? NK.bland(glippede) : [], antalIgen: igen ? glippede.length : 0 };
@@ -683,8 +689,8 @@
         if (s.fejl.length) linjer.push('<div class="mk-drillere"><p class="mk-drilletitel">' + (s.minut ? "Dem, du glippede" : "Det drillede") + "</p><ul>" +
             s.fejl.slice(0, 6).map(beskrivFejl).join("") + (s.fejl.length > 6 ? "<li>og " + (s.fejl.length - 6) + " til</li>" : "") + "</ul></div>");
         App().slut({ titel: s.minut ? "Tiden er gået" : "Tre forkerte svar", point: Math.max(0, s.point), niveau: s.minut ? s.rigtige : s.nivNr + 1,
-            sekunder: s.minut ? C.MINUT.tid : (Date.now() - s.t0) / 1000, linjer: linjer, rekord: s.minut,
-            oevelse: "Øvelse uden tid. Highscoren er 1 minut på tid i panelet.", knapper: knapper });
+            sekunder: s.minut ? C.MINUT.tid : (Date.now() - s.t0) / 1000, linjer: linjer, rekord: s.minut && !s.elim,
+            oevelse: s.minut ? "Med elimination tæller spillet ikke til rekorden." : "Øvelse uden tid. Highscoren er 1 minut på tid i panelet.", knapper: knapper });
         tidskort();
     }
 
@@ -702,9 +708,8 @@
     NK.Lag = NK.Lag || {};
     NK.Lag[2] = {
         titel: "Reaktionerne",
-        startTekst: "<p>Hvert spørgsmål handler om én reaktion fra syntesekortet. <b>Find produktet, det der står over pilen, " +
-            "reaktionstypen eller udgangsstoffet.</b></p><p>Her øver du uden tid og med tre liv. Hvert femte spørgsmål kommer nye reaktioner. " +
-            "Highscoren er <b>1 minut på tid</b>: knappen står i panelet til højre.</p>",
+        startTekst: "<p><b>Find produktet, det der står over pilen, reaktionstypen eller udgangsstoffet.</b></p>" +
+            "<p>Her øver du uden tid og med tre liv. Highscoren er <b>1 minut på tid</b>: knappen står i panelet til højre.</p>",
         rekordTekst: "på 1 minut",
         init: function () {},
         vis: function () {
@@ -721,6 +726,7 @@
         koerer: function () { return !!(s && s.koerer); },
         tast: tast,
         /* Til selvtesten */
+        _med: med,
         _s: function () { return s; },
         _start: start,
         _byg: BYG,
