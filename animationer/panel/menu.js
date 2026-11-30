@@ -215,7 +215,7 @@ window.PANEL_MENU = {
       { emne: 'b2.1', navn: 'Ligevægtsloven', sti: 'superanimationer/sb2.1_ligevaegtsloven/index.html',
         beskrivelse: 'Byg reaktionsbrøken for en ligevægt: produkter i tælleren, koefficienter som eksponenter, og faste stoffer og opløsningsmiddel udeladt. Find derefter fejlen i andres brøker.' },
       { emne: 'b2.2', navn: 'Ikke-ligevægt og indgreb', sti: 'superanimationer/sb2.2_ikke_ligevaegt_og_indgreb/index.html',
-        beskrivelse: 'Pump et stof ind i en beholder eller fjern det, send blodet mellem lungerne og en muskel, og regn reaktionsbrøken ud. Se Y springe væk fra K ved et indgreb og vende tilbage.' },
+        beskrivelse: 'Lav et indgreb, og se ligevægten modvirke det, ét trin ad gangen. Følg dioxygen i blodet, se Y springe væk fra K og vende tilbage, og regn reaktionsbrøken ud.' },
       { emne: 'b2.3', navn: 'Indgreb i ligevægte', sti: 'kemi-b-filer/b2.2_indgreb_i_ligevaegte.html',
         beskrivelse: 'Seks rigtige demonstrationsforsøg med kobolt, kulsyre, krystalvand, chromat, NO₂ og ammoniak. Gæt først, hvad et indgreb gør ved ligevægten, og se det derefter ske ved siden af et urørt referenceglas.' },
       { emne: 'b2.4', navn: 'Ligevægtsberegninger', sti: 'superanimationer/sb2.4_ligevaegtsberegninger/index.html',

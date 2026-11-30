@@ -76,9 +76,10 @@
             absorberer: "violet og blåt lys fra 420 til 500 nm",
             forklaring: "β-caroten absorberer violet og blåt lys fra 420 til 500 nm. Grønt, gult og rødt lys slipper igennem og blander sig til gul.",
             nej: {
-                "Orange": "Næsten. Toppen er bred, men den slutter ved 500 nm, så grønt lys slipper også igennem. Opløsningen er gul. I gulerødder sidder β-caroten som små krystaller, og krystallerne ser orange ud.",
                 "Blå": "Blåt lys bliver absorberet. Vi ser det lys, der slipper igennem."
-            }
+            },
+            /* Niels 30. nov. 2026: orange er ogsaa et rigtigt svar */
+            ogsaa: { "Orange": "β-caroten absorberer violet og blåt lys fra 420 til 500 nm. En svag opløsning er gul, og en stærk opløsning er orange. I gulerødder sidder β-caroten som små krystaller, der ser orange ud." }
         },
         {
             id: "kmno4", gruppe: "stof", type: "stof", kort: "kaliumpermanganat", navn: "Kaliumpermanganat", formel: "KMnO₄",
@@ -213,7 +214,7 @@
             toppe: [{ c: 425, w: 13, h: 0.95 }, { c: 451, w: 14, h: 1.3 }, { c: 478, w: 13, h: 1.12 }, { c: 275, w: 12, h: 0.15 }],
             lmax: 451, farve: "Gul",
             fakta: "β-caroten har 11 konjugerede dobbeltbindinger, heraf 2 i ringene. Toppen ligger ved 451 nm, og opløsningen er gul. Ringene er drejet lidt ud af planet, så toppen ligger under lycopens 470 nm.",
-            nej: { "Orange": "Næsten. Opløsningen absorberer lys op til 500 nm, så grønt lys slipper igennem, og opløsningen er gul. I gulerødder sidder β-caroten som krystaller, og krystallerne ser orange ud." }
+            ogsaa: { "Orange": "β-caroten har 11 konjugerede dobbeltbindinger, heraf 2 i ringene. Toppen ligger ved 451 nm. En svag opløsning er gul, og en stærk opløsning er orange." }
         },
         {
             id: "indigo", gruppe: "svaer", navn: "Indigo", mol: "indigo",
@@ -265,8 +266,8 @@
         },
         {
             q: "Hvad sker der med λmax, når et molekyle får flere konjugerede dobbeltbindinger?",
-            svar: ["λmax bliver længere.", "λmax bliver kortere.", "λmax er den samme, men toppen bliver højere.", "Toppen forsvinder."],
-            nej: ["", "Det er omvendt. Jo længere chromoforen er, jo mindre energi skal der til at excitere en elektron, og jo længere er bølgelængden af det absorberede lys.", "Toppen bliver også højere, men den flytter sig mod længere bølgelængde.", "Toppen flytter sig. Den forsvinder ikke."],
+            svar: ["λmax bliver længere.", "λmax bliver kortere.", "λmax er den samme, men toppen bliver lavere.", "Toppen forsvinder."],
+            nej: ["", "Det er omvendt. Jo længere chromoforen er, jo mindre energi skal der til at excitere en elektron, og jo længere er bølgelængden af det absorberede lys.", "Toppen bliver højere, og den flytter sig mod længere bølgelængde.", "Toppen flytter sig. Den forsvinder ikke."],
             hvorfor: "Elektronerne i et langt konjugeret system kan exciteres med mindre energi. Mindre energi svarer til længere bølgelængde. Ved omkring 8 konjugerede dobbeltbindinger når toppen ind i det synlige lys."
         },
         {
@@ -277,8 +278,8 @@
         },
         {
             q: "Hvad er en chromofor gruppe?",
-            svar: ["Den del af molekylet, der absorberer lyset, fx et system af konjugerede dobbeltbindinger.", "En gruppe, der gør stoffet opløseligt i vand.", "Et metalatom, der udsender lys.", "Den del af molekylet, der kaster farven tilbage."],
-            nej: ["", "Grupper som SO₃⁻ og OH gør stoffet opløseligt i vand, men de absorberer ikke selv lyset.", "Et farvet stof udsender ikke lys. Det absorberer noget af lyset.", "Vi ser det lys, der ikke bliver absorberet. Chromoforen er den del af molekylet, der absorberer lyset."],
+            svar: ["Den del af molekylet, der absorberer lyset, fx et system af konjugerede dobbeltbindinger.", "En gruppe, der gør stoffet opløseligt i vand.", "Et metalatom, der udsender lys.", "Den del af molekylet, der går i stykker i lyset."],
+            nej: ["", "Grupper som SO₃⁻ og OH gør stoffet opløseligt i vand, men de absorberer ikke selv lyset.", "Et farvet stof udsender ikke lys. Det absorberer noget af lyset.", "Molekylet går ikke i stykker. Chromoforen er den del af molekylet, der absorberer lyset."],
             hvorfor: "Chromoforen er den del af molekylet, der absorberer lyset. I organiske farvestoffer er det et system af konjugerede dobbeltbindinger, ofte med C=O, N=N eller benzenringe."
         }
     ];

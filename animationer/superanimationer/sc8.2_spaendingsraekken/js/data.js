@@ -84,11 +84,11 @@
             tekst: "Sæt sølvstangen i glasset med Cu²⁺.",
             hint: "Tag fat i stangen med Ag, og slip den over det blå glas.",
             spm: "Der sker intet i glasset med Cu²⁺. Hvad gør kobber(II)ionerne, når de rammer sølvstangen?",
-            valg: ["De støder ind i sølvet og svømmer videre", "De sætter sig på sølvet", "De tager elektroner fra sølvet"],
+            valg: ["De svømmer videre i vandet", "De sætter sig på sølvet", "De bliver til sølv(I)ioner"],
             rigtig: 0,
             forkert: [null,
                 "Se efter i luppen. Der kommer intet kobber på stangen.",
-                "Kobber(II)ionerne ville blive til kobber, hvis de tog elektroner. Se efter i luppen."],
+                "En ion kan ikke blive til et andet grundstof. Se efter i luppen."],
             spmHint: "Følg en af de blå ioner i luppen, når den rammer stangen.",
             efter: "Kobber(II)ionerne optager elektroner fra zink, men ikke fra sølv."
         },

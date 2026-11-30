@@ -11,7 +11,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-p", "fane-i", "fane-b", "fane-r"];
+    var faner = ["fane-p", "fane-b", "fane-i", "fane-r"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -47,7 +47,10 @@
 
     function aabnTeori() {
         lukAlle();
-        NK.el("teori").classList.toggle("kun-p", aktivFane === "fane-p");
+        /* Kun den teori, der hoerer til fanen */
+        [].forEach.call(document.querySelectorAll(".teori-del"), function (e) {
+            e.hidden = e.getAttribute("data-fane").split(" ").indexOf(aktivFane) < 0;
+        });
         NK.el("teori").classList.add("vis");
     }
 
@@ -95,10 +98,10 @@
     /* ----- Opstart --------------------------------------------------------- */
     function start() {
 
-        sims["fane-p"] = new NK.SimModvirk();
-        sims["fane-i"] = new NK.SimIndgreb();
-        sims["fane-b"] = new NK.SimBlod();
-        sims["fane-r"] = new NK.SimRegn();
+        [["p", NK.lavSoejler], ["b", NK.lavSoejler], ["i", NK.lavBrok], ["r", NK.lavBrok]].forEach(function (f) {
+            var Sim = f[1](NK.Data[f[0].toUpperCase() + "_FANE"]);
+            sims["fane-" + f[0]] = new Sim();
+        });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");

@@ -4,7 +4,7 @@
    En klump ståluld ligger paa en varmefast plade paa vaegten, og vaegten
    er nulstillet med pladen. Maaling 1 starter med et gratis gaet paa
    papirkortet oeverst i scenen: en kort indledning, spoergsmaalet og tre
-   knapper med billeder (Lettere, Det samme, Tungere). Gaettet virker med
+   knapper med billeder (Lettere, Lige tung, Tungere). Gaettet virker med
    det samme. Intet sker i scenen, mens eleven svarer, og et klik i scenen
    faar kortet til at blinke. Saa aflaeser eleven m(før),
    taender stålulden med bunsenbraenderen (et klik, eller traek den hen,

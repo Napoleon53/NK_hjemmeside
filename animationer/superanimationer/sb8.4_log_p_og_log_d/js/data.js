@@ -279,9 +279,9 @@
         {
             id: "hvorfor", slags: "spm", navn: "Basen bliver uladet",
             tekst: "Se på strukturformlerne under luppen. Hvorfor stiger log D for amfetamin, når pH stiger?",
-            svar: ["BH⁺ afgiver H⁺ og bliver uladet", "B optager H⁺ og bliver ladet", "Octan-1-ol bliver polært"], rigtig: 0,
+            svar: ["BH⁺ afgiver H⁺ og bliver uladet", "Amfetamin spaltes ved høj pH", "Octan-1-ol bliver polært"], rigtig: 0,
             hint: ["Stil skyderen på pH 12, og se på luppen.", "Ved høj pH er der kun grå kugler, B, og de er i octanollaget."],
-            fejl: [null, "B optager en hydron ved lav pH. Så bliver amfetamin ladet, og log D falder.",
+            fejl: [null, "Amfetamin spaltes ikke. Stil skyderen på høj pH, og se på luppen.",
                    "Octan-1-ol er det samme stof ved alle pH. Se, hvilken form amfetamin har ved høj pH."],
             forkl: "Ved høj pH afgiver BH⁺ en hydron og bliver til den uladede base B. B går over i octan-1-ol, og log D stiger."
         },

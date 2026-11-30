@@ -267,8 +267,8 @@ function koerTest(W) {
     var n2 = l3.antal();
     paastand("med Fehlings væske har alle 100 reageret til sidst", n2.brugt === 100, JSON.stringify(n2));
     paastand("og spørgsmålet om, hvorfor ringene også nåede at reagere, kommer", l3.trin.id === "aabner" && l3.fase === "spm");
-    paastand("svaret er, at ringene i vand hele tiden åbner sig kortvarigt, og Le Chatelier nævnes ikke",
-        /hele tiden kortvarigt/.test(l3.trin.svar[l3.trin.rigtig]) && !/Chatelier|forskyd/.test(JSON.stringify(D.LIGE)) && !/Chatelier/.test(d.body.innerHTML));
+    paastand("svaret er, at ringene i vand åbner sig hele tiden, og Le Chatelier nævnes ikke",
+        /åbner sig hele tiden/.test(l3.trin.svar[l3.trin.rigtig]) && !/Chatelier|forskyd/.test(JSON.stringify(D.LIGE)) && !/Chatelier/.test(d.body.innerHTML));
     l3.valgt = 0; l3.indsendKlik();
     paastand("forløbet er gennemført, men uden stjerne (én fejl)", l3.status.loest && !l3.status.stjerne && l3.groen.knap === "Se teorien →");
 

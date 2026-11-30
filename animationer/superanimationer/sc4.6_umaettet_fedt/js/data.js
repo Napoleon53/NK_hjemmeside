@@ -92,7 +92,7 @@
                 tekst: "Hvorfor blev farven i glas 2 ved efter dråbe " + ep("raps") + "?",
                 svar: [
                     { t: "Alle dobbeltbindinger var brugt", ok: true },
-                    { t: "Heptanen kunne ikke tage mere",
+                    { t: "Heptan opløser ikke mere dibrom",
                       f: "Heptan kan opløse meget mere dibrom. Se i luppen. Hvor sidder bromatomerne fra de første dråber?" },
                     { t: "Dibrom reagerede med heptan",
                       f: "Så ville farven også forsvinde i et glas med kun heptan. I luppen sidder bromatomerne på fedtsyrerne." }
@@ -118,10 +118,10 @@
                 tekst: "Hvorfor affarvede kokosfedtet i glas 3 ingen dråber bromvand?",
                 svar: [
                     { t: "Fedtsyrerne er mættede", ok: true },
-                    { t: "Kokosfedt er et fast fedtstof",
-                      f: "Kokosfedtet er opløst i heptanen i glas 3. Det, der tæller, er dobbeltbindingerne i fedtsyrerne." },
-                    { t: "Fedtsyrerne er for korte",
-                      f: "Kæderne i kokosfedt er korte, men dibrom adderer kun til dobbeltbindinger, og luppen viser ingen." }
+                    { t: "Fedtsyrerne er umættede",
+                      f: "Umættede fedtsyrer har dobbeltbindinger. Luppen viser ingen dobbeltbindinger i glas 3." },
+                    { t: "Glas 3 har ingen heptan",
+                      f: "Kokosfedtet er opløst i heptan ligesom olierne i glas 1 og 2." }
                 ],
                 hint: [
                     "Se på kæderne i luppen. Er der to streger mellem to carbonatomer nogen steder?",
@@ -146,8 +146,8 @@
                     { t: "Flest dobbeltbindinger", ok: true },
                     { t: "De længste fedtsyrer",
                       f: "Fedtsyrerne i de tre olier har alle 18 carbonatomer. Tæl i stedet dobbeltbindingerne i luppen." },
-                    { t: "Mest flydende",
-                      f: "Dibrom adderer kun til dobbeltbindinger. At olien er flydende, giver ikke dibrom flere steder at addere." }
+                    { t: "Flest OH-grupper",
+                      f: "Fedtstofferne har ingen OH-grupper. Dibrom adderer kun til dobbeltbindinger." }
                 ],
                 hint: [
                     "Tæl bromatomerne i luppen. Der sidder to for hver dobbeltbinding, som dibrom har adderet til.",
@@ -291,8 +291,8 @@
                 svar: [
                     { t: "Tran har flere fedtsyrer",
                       f: "Alle fedtstoffer har tre fedtsyrer på glycerol. Tæl dobbeltbindingerne i hver kæde." },
-                    { t: "Tran har længere fedtsyrer",
-                      f: "Kædens længde betyder ikke noget for dibrom. Dibrom adderer kun til dobbeltbindingerne." },
+                    { t: "Tran har mange OH-grupper",
+                      f: "Fedtstofferne har ingen OH-grupper. Tæl dobbeltbindingerne i hver kæde." },
                     { t: "Tran har flere dobbeltbindinger", ok: true }
                 ],
                 hint: [

@@ -251,9 +251,9 @@
             spm: {
                 tekst: "Hvorfor ruster skroget mest ved propellen?",
                 svar: [
-                    { t: "Vandet fra propellen slider på jernet",
-                      f: "Skroget ruster også, når skibet ligger stille i havnen. Tænk på rørene på fane 1: to metaller, der rører hinanden i vand." },
-                    { t: "Jern rører kobber og er det mindst ædle", ok: true },
+                    { t: "Propellen giver elektroner til jernet",
+                      f: "Følg de gule elektroner i skroget, og tænk på rørene på fane 1: to metaller, der rører hinanden i vand." },
+                    { t: "Jern er mindre ædelt end propellens kobber", ok: true },
                     { t: "Havvandet er mest salt ved propellen",
                       f: "Havvandet er lige salt langs hele skroget. Tænk på rørene på fane 1: to metaller, der rører hinanden i vand." }
                 ],

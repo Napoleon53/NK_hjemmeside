@@ -81,8 +81,8 @@
                     { t: "Den er der stadig",
                       f: "Tæl stregerne mellem de to carbonatomer i 1,2-dibromethan." },
                     { t: "Den blev til en enkeltbinding", ok: true },
-                    { t: "Den forsvandt helt",
-                      f: "Der er stadig én streg mellem de to carbonatomer i 1,2-dibromethan. De hænger sammen." }
+                    { t: "Den sidder nu ved brom",
+                      f: "Hvert bromatom har kun én streg. Se på stregen mellem de to carbonatomer." }
                 ],
                 godt: "Den ene af de to bindinger i dobbeltbindingen åbnede sig. Den anden holder stadig carbonatomerne sammen.",
                 hint: [
@@ -293,7 +293,7 @@
                 om: [1],
                 tekst: "I glas B er farven flyttet op i det øverste lag. Har dibrom reageret med stoffet i glas B?",
                 svar: [
-                    { t: "Ja, nederste lag er farveløst",
+                    { t: "Ja, farven er væk fra glasset",
                       f: "Farven er der stadig. Den er flyttet op i carbonhydridet i glas B, så dibrommet er ikke brugt." },
                     { t: "Ja, men kun halvdelen",
                       f: "Det øverste lag i glas B er lige så orange, som bromvandet var. Dibrommet er ikke brugt." },
@@ -518,9 +518,9 @@
                 intro: "Kæden i scenen er et stykke polyethen fra en frysepose. Ethen affarver bromvand.",
                 tekst: "Kan dibrom sætte sig på kæden i polyethen?",
                 svar: [
-                    { t: "Ja, kæden er lavet af ethen" },
+                    { t: "Ja, kæden har dobbeltbindinger" },
                     { t: "Nej, ingen dobbeltbindinger", ok: true },
-                    { t: "Ja, men kun langsomt" }
+                    { t: "Ja, kæden er positivt ladet" }
                 ]
             },
             forsoeg: {

@@ -241,10 +241,10 @@
                           forklaring: "Hver reaktion fjerner en A og en B. Antallet af sammenstød pr. sekund falder, og kurven for C flader ud." },
                         { tekst: "Partiklerne bliver langsommere", rigtig: false,
                           forklaring: "Partiklernes fart er den samme hele tiden. Det er antallet af A og B, der falder." },
-                        { tekst: "Produktet står i vejen", rigtig: false,
-                          forklaring: "Produktet fylder lidt, men det er ikke grunden. Tæl A og B." },
-                        { tekst: "Reaktionen løber tør for energi", rigtig: false,
-                          forklaring: "Temperaturen er den samme hele tiden. Det er A og B, der forbruges." }
+                        { tekst: "Kassen bliver større", rigtig: false,
+                          forklaring: "Kassen er lige stor hele tiden. Tæl A og B." },
+                        { tekst: "A og B støder oftere sammen", rigtig: false,
+                          forklaring: "Antallet af sammenstød pr. sekund falder. Se kortet Måling." }
                     ],
                     hint: "Start forfra, og følg antallet af sammenstød pr. sekund i kortet Måling, mens A og B forbruges.",
                     opsaet: { opstilling: "opl", nA: 12, nB: 12 }

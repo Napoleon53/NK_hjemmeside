@@ -424,7 +424,7 @@ function koerTest(W) {
     paastand("mål 2: eddikesyre er svag og skrives med dobbeltpil", roedB && S.faerdig && S.skemaNu() === "⇌" && kortT(S).indexOf(K.skema("eddike")) >= 0, kortT(S));
     videre(S).click();
     klik(S, gp[2].x, gp[2].y); koerF(S, 1.5);
-    paastand("mål 3 har tre svar, og Midt imellem er forkert", S.opg.o.spm.svar.length === 3 && S.lup.antal().delte >= 8 && S.lup.antal().delte <= 9);
+    paastand("mål 3 har tre svar, og Kan ikke afgøres er forkert", S.opg.o.spm.svar.length === 3 && S.lup.antal().delte >= 8 && S.lup.antal().delte <= 9);
     svar(S, 2);
     var roedC = roed(S) && /kun stærk, når alle/.test(statuslinje(S));
     svar(S, rigtigt(S)); videre(S).click(); svar(S, rigtigt(S));

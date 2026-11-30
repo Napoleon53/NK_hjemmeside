@@ -104,8 +104,8 @@
                           forklaring: "SO₂ er farveløs. Den kan lugtes, men ikke ses." },
                         { tekst: "Syren opløser krydset", rigtig: false,
                           forklaring: "Krydset sidder på papiret under glasset. Det er væsken, der bliver uklar." },
-                        { tekst: "Thiosulfatet bliver brugt op", rigtig: false,
-                          forklaring: "Thiosulfat er farveløst og skjuler ikke noget. Det er svovlet, der skjuler krydset." }
+                        { tekst: "Vandet i glasset fordamper", rigtig: false,
+                          forklaring: "Der er 50 mL i glasset hele tiden. Det er svovlet, der skjuler krydset." }
                     ],
                     hint: "Se på reaktionsskemaet. Hvilket stof er et fast stof (s)?",
                     opsaet: null
@@ -219,14 +219,14 @@
                 return {
                     tekst: "Hvorfor fyldes der op med vand, så der altid er 50 mL i glasset?",
                     valg: [
-                        { tekst: "Så kun én koncentration ændres, og lyset går gennem lige meget væske", rigtig: true,
+                        { tekst: "Så kun én koncentration ændres ad gangen", rigtig: true,
                           forklaring: "Med samme samlede rumfang ændres kun koncentrationen af ét stof ad gangen. Krydset ses også gennem den samme højde væske." },
                         { tekst: "Vandet får reaktionen til at gå hurtigere", rigtig: false,
                           forklaring: "Vand fortynder blandingen, og lavere koncentrationer gør reaktionen langsommere." },
                         { tekst: "For at glasset ikke løber over", rigtig: false,
                           forklaring: "Bægerglasset kan rumme 100 mL. Vandet tilsættes af hensyn til koncentrationerne." },
-                        { tekst: "Det er ligegyldigt", rigtig: false,
-                          forklaring: "Uden vand ændres begge koncentrationer, og væsken i bægerglasset bliver lavere." }
+                        { tekst: "Vand er en reaktant", rigtig: false,
+                          forklaring: "Vand står efter pilen i reaktionsskemaet og er et produkt." }
                     ],
                     hint: "Hvad sker der med [H₃O⁺], hvis du bruger mindre Na₂S₂O₃ og ikke fylder op?",
                     opsaet: null
@@ -429,8 +429,8 @@
                     valg: [
                         { tekst: "Partiklerne bevæger sig hurtigere, så flere sammenstød har energi nok", rigtig: true,
                           forklaring: "Der sker flere sammenstød pr. sekund, og en større del af sammenstødene har en energi over aktiveringsenergien. Se animationen 1.2 Energiprofilen." },
-                        { tekst: "Der dannes mere svovl", rigtig: false,
-                          forklaring: "Krydset forsvinder ved den samme mængde svovl, men svovlet dannes hurtigere." },
+                        { tekst: "Aktiveringsenergien falder", rigtig: false,
+                          forklaring: "Aktiveringsenergien er den samme. Kun temperaturen er ændret." },
                         { tekst: "Koncentrationen af thiosulfat stiger", rigtig: false,
                           forklaring: "Blandingen er den samme. Kun temperaturen er ændret." },
                         { tekst: "Svovl ses bedre i varmt vand", rigtig: false,

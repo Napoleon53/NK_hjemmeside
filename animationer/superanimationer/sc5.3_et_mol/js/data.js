@@ -177,9 +177,9 @@
             spm: "Hvor meget vand er 1 mol vanddråber?",
             svar: [
                 { t: "Østersøen", v: 2.17e13 },
-                { t: "Middelhavet 8 gange", v: 3.01e16 },
+                { t: "8 gange Middelhavet", v: 3.01e16 },
                 { t: "Alle verdenshave", v: 1.335e18 },
-                { t: "Alle verdenshave 100 gange", v: 1.335e20 }
+                { t: "100 gange alle verdenshave", v: 1.335e20 }
             ],
             ret: 1,
             hint: "1 m³ vand er 20 millioner dråber. Middelhavet rummer 3,8 · 10¹⁵ m³.",

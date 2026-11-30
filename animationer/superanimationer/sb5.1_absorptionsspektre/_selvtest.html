@@ -231,7 +231,7 @@ async function koerTest(W) {
     FA.vurderTop(451);
     FA.videreKlik();
     FA.svarFarve("Orange");
-    paastand("β-caroten: Orange får forklaringen om krystallerne", /krystaller/.test(FA.beskedTekst()));
+    paastand("β-caroten: Orange er også rigtigt", FA.faerdig && d.querySelector("#fa-ind .sk-knap.rigtig") && /krystaller/.test(d.getElementById("fa-ind").textContent));
 
     /* Fotonerne: det absorberede lys stopper i kuvetten */
     FA.vaelg(iK);

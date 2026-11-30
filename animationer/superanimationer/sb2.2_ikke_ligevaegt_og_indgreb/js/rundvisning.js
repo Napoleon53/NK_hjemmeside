@@ -17,38 +17,36 @@
         "fane-p": [
             { sel: "#p-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
             { sel: "#p-anker-figur", titel: "Figuren", tekst: "Molekylerne i beholderen er sorteret, så de kan tælles. Hvert stof har en søjle under sin formel i reaktionsskemaet. Orange viser indgrebet, og blåt viser, hvordan ligevægten modvirker det." },
-            { sel: "#p-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen: indgreb, modvirke og forskydning. I den sidste opgave laver du den selv." },
+            { sel: "#p-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen. I de sidste opgaver vælger du selv ordene." },
             { sel: "#p-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#p-rad", titel: "Opgaverne", tekst: "Fire opgaver, én ad gangen. Du kan altid vælge en løst opgave igen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 2 forklarer du indgreb med Y og K. På fane 3 ser du indgreb i blodet, og på fane 4 regner du Y ud." }
-        ],
-        "fane-i": [
-            { sel: "#i-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Et gæt og et spørgsmål har svarknapper på kortet. Vælg et svar på et spørgsmål, og tryk Indsend svar. Når svaret er rigtigt, står forklaringen på kortet. Blinker kortet, skal du først gøre det, kortet siger." },
-            { sel: "#i-anker-beholder", titel: "Beholderen", tekst: "Beholderen er lukket og indeholder CO, H₂O, CO₂ og H₂. Hvert molekyle står for 0,025 M. Når reaktionen forløber, bliver et par molekyler omdannet ad gangen. Klik på et molekyle for at se, hvad det er." },
-            { sel: "#i-anker-knapper", titel: "Indgrebene", tekst: "Når opgaven beder om det, kan du pumpe et stof ind (+) eller fjerne det (−). Hvert klik ændrer koncentrationen med 0,10 M." },
-            { sel: "#i-anker-tallinje", titel: "Tallinjen", tekst: "Reaktionsbrøken Y og ligevægtskonstanten K. Står Y til venstre for K, går reaktionen mod højre. Står Y til højre for K, går den mod venstre. Den tomme, stiplede ring viser Y før indgrebet." },
-            { sel: "#i-konckort", titel: "Koncentrationerne", tekst: "Koncentrationerne og Y før indgrebet, lige efter det og nu." },
-            { sel: "#i-status", titel: "Hjælpen", tekst: "Den gule knap på kortet giver ét hint ad gangen og til sidst svaret. Svarer du forkert, står forklaringen her på kortet." },
-            { sel: "#i-opgaver", titel: "Opgaverne", tekst: "Fem opgaver, én ad gangen. En løst opgave bliver grøn på listen, og du kan altid vælge en opgave igen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 3 ser du den samme slags indgreb i blodet. På fane 4 regner du Y ud og sammenligner med K." }
+            { sel: "#p-rad", titel: "Opgaverne", tekst: "Én opgave ad gangen. Du kan altid vælge en løst opgave igen." },
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 2 ser du det samme i blodet. På fane 3 og 4 forklarer du det med Y og K." }
         ],
         "fane-b": [
-            { sel: "#b-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu, og stiller spørgsmålene med svarknapper. Vælg et svar, og tryk Indsend svar. Det, opgaven handler om, har en gul ring." },
-            { sel: "#b-anker-lunge", titel: "Lungerne", tekst: "I lungerne kommer der dioxygen ind i blodet fra luften. Når opgaven beder om det, sender et klik på lungerne blodet derhen." },
-            { sel: "#b-anker-muskel", titel: "Musklen", tekst: "Musklen bruger dioxygen. Når opgaven beder om det, sender et klik på musklen blodet derhen." },
-            { sel: "#b-anker-lup", titel: "Luppen", tekst: "En lille portion af blodet: 12 Hb og de frie O₂. En Hb med O₂ på er lysere rød og hedder HbO₂. For at gøre det enkelt har hver Hb kun ét sted, hvor et O₂ kan sætte sig." },
-            { sel: "#b-anker-tallinje", titel: "Tallinjen", tekst: "Tallinjen viser reaktionsbrøken Y = [HbO₂] / ([Hb] · [O₂]) og ligevægtskonstanten K. Når [O₂] ændrer sig brat, flytter Y sig væk fra K, og reaktionen forløber, til Y igen er lig med K." },
-            { sel: "#b-status", titel: "Hjælpen", tekst: "Den gule knap på kortet giver ét hint ad gangen og til sidst svaret. Svarer du forkert, står forklaringen her på kortet." },
-            { sel: "#b-luppenkort", titel: "Tallene i luppen", tekst: "Hvor mange Hb der har O₂ på, og hvor mange frie O₂ der er i luppen." },
-            { sel: "#b-opgaver", titel: "Opgaverne", tekst: "Fem opgaver om lungerne, musklen og bjergene." }
+            { sel: "#b-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
+            { sel: "#b-anker-figur", titel: "Figuren", tekst: "Hæmoglobin (Hb) og dioxygen (O₂) i en lille portion blod, sorteret, så de kan tælles. Orange viser indgrebet, og blåt viser, hvordan ligevægten modvirker det." },
+            { sel: "#b-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen. I de sidste opgaver vælger du selv ordene." },
+            { sel: "#b-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
+            { sel: "#b-rad", titel: "Opgaverne", tekst: "Én opgave ad gangen. Du kan altid vælge en løst opgave igen." },
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 3 og 4 forklarer du indgreb med Y og K." }
+        ],
+        "fane-i": [
+            { sel: "#i-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
+            { sel: "#i-anker-figur", titel: "Arket", tekst: "Reaktionsskemaet og reaktionsbrøken Y. Orange viser indgrebet, og blåt viser, hvad reaktionen gør." },
+            { sel: "#i-anker-tallinje", titel: "Tallinjen", tekst: "Y er brøkens værdi lige nu. K er brøkens værdi ved ligevægt. Reaktionen forløber, til Y står ved K." },
+            { sel: "#i-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen. I de sidste opgaver vælger du selv ordene." },
+            { sel: "#i-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
+            { sel: "#i-rad", titel: "Opgaverne", tekst: "Én opgave ad gangen. Du kan altid vælge en løst opgave igen." },
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 4 regner du Y ud." }
         ],
         "fane-r": [
-            { sel: "#r-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu, og stiller spørgsmålene med svarknapper. Vælg et svar, og tryk Indsend svar." },
-            { sel: "#r-anker-tavle", titel: "Tavlen", tekst: "Reaktionsskemaet, K og koncentrationerne. Når du har valgt reaktionsbrøken, sætter du tallene ind i felterne og regner Y ud. Enheden M står allerede efter hvert felt. Tryk på Tjek eller Enter." },
-            { sel: "#r-anker-tallinje", titel: "Tallinjen", tekst: "Når Y er regnet ud, står Y på tallinjen ved siden af K. Når opgaven er løst, ser du Y gå hen til K." },
-            { sel: "#r-status", titel: "Hjælpen", tekst: "Den gule knap på kortet giver ét hint ad gangen og til sidst svaret. Svarer du forkert, står forklaringen her på kortet." },
-            { sel: "#r-trinkort", titel: "Trinene", tekst: "Trinene i opgaven. Det trin, du er ved, er fremhævet." },
-            { sel: "#r-opgaver", titel: "Opgaverne", tekst: "Fem regneopgaver. To af dem har et indgreb, før du regner." }
+            { sel: "#r-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
+            { sel: "#r-anker-figur", titel: "Arket", tekst: "Koncentrationerne og reaktionsbrøken Y. Når kortet beder om det, klikker du tallene ind i brøken ét ad gangen." },
+            { sel: "#r-anker-tallinje", titel: "Tallinjen", tekst: "Når du har regnet Y ud, står Y på tallinjen ved siden af K." },
+            { sel: "#r-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen." },
+            { sel: "#r-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
+            { sel: "#r-rad", titel: "Opgaverne", tekst: "Én opgave ad gangen. Du kan altid vælge en løst opgave igen." },
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 1 og 2 kan du øve indgreb uden Y og K." }
         ]
     };
     var trin = [];

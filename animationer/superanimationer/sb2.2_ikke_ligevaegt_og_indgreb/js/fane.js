@@ -300,6 +300,7 @@
                 return erSpm(naeste) ? "Næste spørgsmål →" : "Videre →";
             }
             if (this.naesteUloeste() >= 0) return "Næste opgave →";
+            if (valg.naesteTekst) return valg.naesteTekst;
             return valg.naesteFane ? "Videre til " + valg.naesteNavn + " →" : "Start forfra ↺";
         };
 
@@ -523,7 +524,7 @@
             var e = this.el.indsend;
             if (!e) return;
             var g = this.opg, frit = !!g && !this.venter && !this.faerdig;
-            var spm = frit && erSpm(g.fase), felter = frit && erFelter(g.fase) && !!this.indsendFelter;
+            var spm = frit && erSpm(g.fase), felter = frit && erFelter(g.fase) && !!this.indsendFelter && !(this.udenIndsend && this.udenIndsend());
             e.hidden = !spm && !felter;
             var klar = (spm && g.valgt !== null && g.valgt !== undefined) || (felter && this.felterKlar());
             e.classList.toggle("klar", klar);

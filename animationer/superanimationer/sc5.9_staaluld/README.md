@@ -293,8 +293,8 @@ nu gælder dette:
   overskrift, opgaven, linjen med næste skridt, fejl, hint og ros, den gule
   knap (Giv hint, Vis svaret) og Indsend svar. Statuslinjen nederst og
   startskærmen er væk, og panelet har intet opgavekort.
-* Gættet før måling 1 står på kortet med de tre billeder (Lettere, Det
-  samme, Tungere). Det er gratis og virker med det samme. Imens står scenen
+* Gættet før måling 1 står på kortet med de tre billeder (Lettere, Lige
+  tung, Tungere). Det er gratis og virker med det samme. Imens står scenen
   stille, panelet er dæmpet, og et klik i scenen får kortet til at blinke.
 * Fane 1: feltet til m(før) og m(efter) står på kortet ved siden af
   opgaven. Indsend svar (eller Enter) sender tallet; knappen er grå, til der

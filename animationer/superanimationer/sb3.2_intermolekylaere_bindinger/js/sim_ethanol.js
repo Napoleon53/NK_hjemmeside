@@ -15,7 +15,8 @@
      1. kog: find kogepunktet og send det ind (Indsend svar: 78 °C)
      2. brydes: hvilke bindinger brydes, vaelg alle, der passer
      3. hvilket: klik paa det H, der kan danne hydrogenbindinger, og send
-        det ind
+        det ind. Molekylerne staar stille (P.staarStille), og termometeret
+        er laast
      4. uden: gaet foerst, slaa saa hydrogenbindingerne fra og find det
         nye kogepunkt (−42 °C)
    ===================================================================== */
@@ -73,8 +74,14 @@
             this.P.nulstil(this.cfg.start);
             this.termo.saet(this.cfg.start);
         }
+        this.termo.laast = this.staarStille();
         this.visKontakt();
     };
+
+    /* I Find H'et staar molekylerne stille, saa eleven kan ramme et lille H
+       (Niels 30. nov. 2026). Ogsaa paa det groenne kort, saa ringen om H'et
+       bliver dér, hvor eleven klikkede. */
+    P.staarStille = function () { return !!this.opg && this.opg.o.id === "hvilket"; };
 
     P.delNu = function () {
         var g = this.opg, o = g.o;
@@ -277,11 +284,8 @@
     P.opdaterScene = function (dt) {
         var P0 = this.P;
         this.termo.opdater(dt);
-        P0.opdater(dt, this.termo.T);
+        if (!this.staarStille()) P0.opdater(dt, this.termo.T);
         if (this.valgtT > 0) { this.valgtT -= dt; if (this.valgtT <= 0) this.valgt = null; }
-        /* Det valgte atom foelger sit molekyle; flyver det op i dampen, er valget vaek */
-        var g = this.opg;
-        if (g && g.atom && g.atom.m.gas) { g.atom = null; this.visKort(); }
     };
 
     P.efterOpgave = function () {
@@ -304,7 +308,7 @@
             lysH: g && g.lysH && g.o.id === "hvilket" ? g.lysH : null
         });
         Tg.skilt(ctx, lay.lup, this.P, this.tid);
-        NK.tekst(ctx, "ETHANOLMOLEKYLERNE I GLASSET", lay.lup.x, lay.lup.y - lay.lup.r - 12, {
+        NK.tekst(ctx, this.staarStille() ? "STILLBILLEDE AF ETHANOLMOLEKYLERNE" : "ETHANOLMOLEKYLERNE I GLASSET", lay.lup.x, lay.lup.y - lay.lup.r - 12, {
             font: Tg.font("700", 13), justering: "center", farve: "#9aa3ae"
         });
         var maerker = [];
@@ -342,6 +346,10 @@
 
     P.overScene = function (pt) {
         var t = this.termoOver(pt);
+        if (this.termo.laast) {
+            this.haandtagLys = false;
+            if (t && this.paaTermo(pt)) return null;
+        }
         if (t) return t;
         return pt && this.atomVed(pt) ? "pointer" : null;
     };

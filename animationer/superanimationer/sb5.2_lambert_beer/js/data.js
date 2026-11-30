@@ -69,7 +69,7 @@
                     svar: [
                         { t: "Det bliver absorberet", ok: true },
                         { t: "Det bliver farvet lilla", hvorfor: "Lyset skifter ikke farve i kuvetten. Permanganat ser lilla ud, fordi det absorberer grønt lys, og resten af lyset slipper igennem." },
-                        { t: "Det går uændret igennem", hvorfor: "Så ville opløsningen være farveløs som vand. Se på de grønne prikker: Nogle af dem forsvinder inde i kuvetten." }
+                        { t: "Det bliver kraftigere", hvorfor: "Lyset bliver svagere. Se på de grønne prikker: Nogle af dem forsvinder inde i kuvetten." }
                     ],
                     hint: [
                         "Se på de grønne prikker. Kommer de alle sammen ud på den anden side af kuvetten?",
@@ -171,9 +171,9 @@
             start: { stof: "mno4", c: 0.40, l: 1.00 },
             spm: "Hvad sker der med A = 0,980, når koncentrationen halveres fra 0,40 mM til 0,20 mM, og kuvetten bliver 2,00 cm bred?",
             valg: [
-                { t: "Det samme", n: "A = 0,980", ok: true },
-                { t: "Det dobbelte", n: "A = 1,96" },
-                { t: "Det halve", n: "A = 0,490" }
+                { t: "A er uændret", n: "A = 0,980", ok: true },
+                { t: "A fordobles", n: "A = 1,96" },
+                { t: "A halveres", n: "A = 0,490" }
             ],
             facit: { A: 0.980 },
             handling: "Prøv det: Gør koncentrationen 0,20 mM og kuvetten 2,00 cm bred.",
@@ -261,7 +261,7 @@
     D.TRIN = {
         A:    { maal: "A",   navn: "Absorbansen",   form: "***", top: ["eps", "l", "c"], bund: [],
                 valg: [{ f: "A = ε · l · c", ok: true },
-                       { f: "A = ε · c", hvorfor: "l mangler. Lyset går gennem hele kuvetten, så A afhænger også af lysvejen l." },
+                       { f: "A = ε + l + c", hvorfor: "Der skal ganges. A bliver dobbelt så stor, når c eller l bliver dobbelt så stor." },
                        { f: "A = c / (ε · l)", hvorfor: "Der skal ganges. A bliver større, når c, l eller ε bliver større." }] },
         c:    { maal: "c",   navn: "Koncentrationen", form: "/**", top: ["A"], bund: ["eps", "l"],
                 valg: [{ f: "c = A · ε · l", hvorfor: "Du har ganget. c står alene, når A divideres med ε · l." },

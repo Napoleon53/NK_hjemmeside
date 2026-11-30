@@ -388,10 +388,10 @@
                     tekst: "Hvorfor blev opløsningen i måleglasset violet og ikke bare lyseblå?",
                     svar: [
                         { t: "Ligevægten forskydes mod venstre", ok: true },
-                        { t: "Vandet reagerer med CoCl₄²⁻",
-                          f: "Vand står ikke i reaktionsskemaet og er ikke med i Y. Det var fortyndingen, der gjorde Y større end K." },
-                        { t: "De blå ioner blev fortyndet",
-                          f: "En fortynding alene gør farven lysere blå. Se ionerne: Én CoCl₄²⁻ blev til Co²⁺ og fire Cl⁻." }
+                        { t: "Der blev dannet mere CoCl₄²⁻",
+                          f: "CoCl₄²⁻ er blå, og opløsningen blev violet. Se ionerne: Der blev færre CoCl₄²⁻." },
+                        { t: "K blev større",
+                          f: "K ændrer sig kun med temperaturen, og temperaturen er den samme." }
                     ],
                     hint: [
                         "Se ionerne i måleglasset: Hvilke ioner blev der flere af?",
@@ -466,8 +466,8 @@
                     { t: "Ligevægten var ikke forskudt endnu", ok: true },
                     { t: "Y var lig med K",
                       f: "Lige efter fortyndingen var Y = 16 · K. Se tallinjen." },
-                    { t: "Vandet var ikke blandet",
-                      f: "Vandet blandes med det samme. Det var ionerne, der endnu ikke havde reageret." }
+                    { t: "Vandet var blåt",
+                      f: "Vand er farveløst. Det var ionerne, der endnu ikke havde reageret." }
                 ],
                 hint: [
                     "Lige efter fortyndingen var der de samme ioner som før, bare i dobbelt rumfang.",

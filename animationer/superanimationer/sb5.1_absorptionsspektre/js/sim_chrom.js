@@ -202,8 +202,9 @@
         var o = this.o;
         if (this.faerdig || this.trin !== "farve") return;
         if (j === undefined) j = this.svarIndeks(this.kortData(), navn);
-        if (navn === o.farve) {
-            this.loest(o.fakta, undefined, j);
+        var ogsaa = o.ogsaa && o.ogsaa[navn];
+        if (navn === o.farve || ogsaa) {
+            this.loest(ogsaa || o.fakta, undefined, j);
             this.trin = "faerdig";
             return;
         }

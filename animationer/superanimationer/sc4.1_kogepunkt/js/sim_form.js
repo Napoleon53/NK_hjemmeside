@@ -9,8 +9,8 @@
    27,9 °C og pentan ved 36,1 °C.
 
    Naar alle tre har kogt, spoerges der hvorfor. De forkerte svar er de
-   typiske fejl: faerre atomer, lettere, og at bindingerne inde i
-   molekylet brydes. Den valgfrie boks bag knappen under kogepunkterne
+   typiske fejl: faerre atomer, lettere, og at stoffet bestaar af
+   ioner. Den valgfrie boks bag knappen under kogepunkterne
    viser parrene: to molekyler af hvert stof, der ligger saa taet, de
    kan, med prikker, hvor de roerer hinanden (NK.Form.bedstePar).
 

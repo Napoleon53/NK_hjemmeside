@@ -87,7 +87,7 @@
                 intro: "Ethylendiamin er en farveløs væske. Om lidt drypper du den ned i den varme opløsning af salicylaldehyd.",
                 tekst: "Hvad forventer du at se, når ethylendiamin kommer i kolben?",
                 svar: [
-                    { t: "Ingenting. Alle stofferne er farveløse.", ok: false },
+                    { t: "Opløsningen er stadig farveløs.", ok: false },
                     { t: "Opløsningen bliver gul.", ok: true },
                     { t: "Det bruser af en gas.", ok: false }
                 ]
@@ -236,12 +236,12 @@
         svar: [
             { t: "Ja: P har ingen plet ud for R." },
             { t: "Nej: P har stadig en plet ud for R." },
-            { t: "Ja: P har fået en ny plet." }
+            { t: "Ja: Pladen har ingen pletter." }
         ],
         /* Forklaringer til et forkert svar: [rigtigt svar][valgt svar] */
         fejl: {
             ikkeFaerdigMenJa: "Se en gang til. Prøven P har en plet i samme højde som referencen R. Det er salicylaldehyd.",
-            nyPlet: "Prøven P har fået en ny plet: Salenvir. Reaktionen er først færdig, når salicylaldehyden er brugt op.",
+            nyPlet: "Se en gang til. Referencen R har en plet af salicylaldehyd på pladen.",
             faerdigMenNej: "Se en gang til. Prøven P har ingen plet i højde med R. Salicylaldehyden er brugt op."
         },
         hint: ["Referencen R er salicylaldehyd. Har prøven P en plet i samme højde som R?"],

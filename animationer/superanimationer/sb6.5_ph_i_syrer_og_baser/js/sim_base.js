@@ -54,15 +54,15 @@
         },
         vejb: {
             navn: "Vejen", slags: "valg",
-            tekst: function (b, r) { return "Ammoniak har pK_b = " + D.d2(r.pkb) + ". Hvilken fremgangsmåde giver pOH i " + b.ct + " M " + b.navn + "?"; },
-            svar: function () { return ["Stærk base: pOH = −log c_b", "Middelstærk base: løs ligningen", "Svag base: genvejen"]; },
+            tekst: function (b, r) { return "Ammoniak har pK_b = " + D.d2(r.pkb) + ". Hvor stærk en base er " + b.navn + ", og hvordan beregnes pOH?"; },
+            svar: function () { return ["Stærk base: pOH = −log c_b", "Middelstærk base: løs ligningen", "Svag base: pOH = ½ · (pK_b − log c_b)"]; },
             rigtig: function () { return 2; },
             fejlValg: function (b, r, j) {
-                return j === 0 ? "Ammoniak er ikke en stærk base. Kun en lille del af molekylerne optager en hydron fra vand." :
-                    "Ligningen med x gælder altid, men for en svag base med pK_b over 4 er genvejen en god tilnærmelse.";
+                return j === 0 ? "Ammoniak er ikke en stærk base, for pK_b er over 0." :
+                    "Ammoniak er ikke en middelstærk base, for pK_b er over 4.";
             },
             hint: function () { return ["Baser inddeles som syrer: stærk under 0, middelstærk fra 0 til 4, svag over 4.", "pK_b = 4,75 er over 4."]; },
-            forkl: function () { return "Ammoniak er en svag base. Kun lidt af ammoniakken har optaget en hydron, så genvejen kan bruges."; }
+            forkl: function () { return "Ammoniak er en svag base. Kun lidt af ammoniakken har optaget en hydron, så formlen for en svag base kan bruges."; }
         },
         ion: {
             navn: "Basen", slags: "valg",

@@ -196,9 +196,9 @@
         {
             id: "dynamisk", slags: "spm", navn: "Dynamisk ligevægt",
             tekst: "Tallene ved siden af vinduet ændrer sig ikke mere. Hvad sker der med glucosemolekylerne i vinduet, når fordelingen står stille?",
-            svar: ["Ringe åbner sig og lukker sig igen", "Intet, for reaktionen er stoppet", "α-glucose bliver kun til β-glucose"], rigtig: 0,
+            svar: ["Ringe åbner sig og lukker sig igen", "Intet, for reaktionen er stoppet", "Glucosen bliver til krystaller igen"], rigtig: 0,
             fejl: { 1: "Se på vinduet. Ringe åbner sig stadig og lukker sig igen.",
-                    2: "β-glucose bliver også til α-glucose, og derfor ændrer fordelingen sig ikke." },
+                    2: "Glucosen er stadig opløst i vandet. Se på molekylerne i vinduet." },
             hint: ["Hold øje med vinduet et øjeblik.",
                    "Ringene åbner sig og lukker sig hele tiden, og α-glucose bliver til β-glucose lige så hurtigt som omvendt."],
             forkl: "Ringene åbner og lukker sig hele tiden, og α-glucose bliver til β-glucose lige så hurtigt som omvendt. Opløsningen er i dynamisk ligevægt med 36 % α-glucose og 64 % β-glucose."
@@ -226,8 +226,8 @@
         {
             id: "aabner", slags: "spm", navn: "Ringene åbner sig",
             tekst: "Kun den åbne kæde kan reagere med Fehlings væske. Hvordan kunne glucosen i ringene nå at reagere med Fehlings væske?",
-            svar: ["Ringene i vand åbner sig hele tiden kortvarigt", "Fehlings væske åbner selv ringene", "Ringene har også en aldehydgruppe"], rigtig: 0,
-            fejl: { 1: "Ringene åbner sig af sig selv, også uden Fehlings væske. Fehlings væske reagerer kun med kæderne.",
+            svar: ["Ringene i vand åbner sig hele tiden", "Fehlings væske deler ringene i to", "Ringene har også en aldehydgruppe"], rigtig: 0,
+            fejl: { 1: "Ringene deles ikke. Alle molekylerne har stadig seks carbonatomer.",
                     2: "I ringen er aldehydgruppen blevet til en OH-gruppe. Kun kæden kan reagere." },
             hint: ["Tænk på, hvad ringene gjorde i vinduet, før Fehlings væske blev tilsat.",
                    "Ringene i vand åbner sig hele tiden kortvarigt. Hver gang en ring åbner sig, er der en kæde, som kan reagere."],

@@ -244,10 +244,11 @@
         var o = this.o;
         if (this.faerdig || this.trin !== "farve") return;
         if (j === undefined) j = this.svarIndeks(this.kortData(), navn);
-        if (navn === o.farve) {
+        var ogsaa = o.ogsaa && o.ogsaa[navn];
+        if (navn === o.farve || ogsaa) {
             this.lampe = true;
             this.fotoner = [];
-            this.loest(o.forklaring, undefined, j);
+            this.loest(ogsaa || o.forklaring, undefined, j);
             return;
         }
         var absorberetSvar = LYS_TIL_SVAR[F.lysNavn(o.lmax)];

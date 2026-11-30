@@ -108,8 +108,8 @@ og farven skifter mod violet og ved 100 mL mod lyserød.
 1. **Hæld vand i** (syv trin): reaktionsbrøken, koncentrationerne bliver halvt
    så store, ½ fem gange under brøkstregen, Y bliver 16 gange så stor, mod
    venstre, hæld vand i, hvorfor opløsningen blev violet. Det forkerte svar
-   "Vandet reagerer med CoCl₄²⁻" er netop den misforståelse, brugeren ville
-   undgå i bogen.
+   "Der blev dannet mere CoCl₄²⁻" afløste 30. nov. 2026 "Vandet reagerer
+   med CoCl₄²⁻", som var halvrigtigt.
 2. **Mere vand:** fra 50 til 100 mL; *Y* = 16 · *K* igen.
 3. **Lige efter og bagefter:** hvorfor var den ikke violet med det samme?
 

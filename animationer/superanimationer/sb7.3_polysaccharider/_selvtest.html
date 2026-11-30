@@ -234,7 +234,7 @@ function koerTest(W) {
     paastand("amylose tager under 8 sekunder", faerdigTid.amylose < 8, faerdigTid.amylose);
     paastand("efter kapløbet kommer spørgsmålet, og gættet får ✗ (amylose)", g2.trinNr === 3 && g2.fase === "spm");
     g2.valgt = 1; g2.indsendKlik();
-    paastand("'flere glucoseenheder': de tre har lige mange", /lige mange/.test(besked(g2)), besked(g2));
+    paastand("'bygget af β-glucose': de tre er bygget af α-glucose", /bygget af α-glucose/.test(besked(g2)), besked(g2));
     g2.valgt = 0; g2.indsendKlik();
     paastand("forløbet er gennemført uden stjerne, og knappen fører til Spyt og iod", g2.status.loest && !g2.status.stjerne && g2.groen.knap === "Videre til Spyt og iod →");
 

@@ -168,7 +168,7 @@
               { tekst: "Hvilket glas har den største koncentration?", hvem: true,
                 svar: [{ t: "Glas A", glas: 0, ok: true },
                        { t: "Glas B", glas: 1, forkl: "B har dobbelt så meget vand. Den samme stofmængde fordeler sig i mere vand, så koncentrationen er mindre." },
-                       { t: "De har lige meget", forkl: "Stofmængden er den samme, men rumfanget er forskelligt. c = n / V." }],
+                       { t: "Den er ens i A og B", forkl: "Stofmængden er den samme, men rumfanget er forskelligt. c = n / V." }],
                 hint: "Koncentrationen er stofmængde pr. liter. Lupperne viser lige meget væske fra hvert glas.",
                 efter: "A: c = 0,20 mol / 0,40 L = 0,50 M. B: c = 0,20 mol / 0,80 L = 0,25 M. Luppen over A har flest ioner.",
                 vis: { c: [0, 1] } }
@@ -255,7 +255,7 @@
                 svar: [{ t: "Glas A", glas: 0, forkl: "A har n = 0,50 M · 0,20 L = 0,10 mol." },
                        { t: "Glas B", glas: 1, ok: true },
                        { t: "Glas C", glas: 2, forkl: "C har den største koncentration, men kun 0,10 L: n = 1,00 M · 0,10 L = 0,10 mol." },
-                       { t: "De har lige meget", forkl: "A og C har lige meget. Regn stofmængden i B ud med n = c · V." }],
+                       { t: "Alle har lige meget", forkl: "A og C har lige meget. Regn stofmængden i B ud med n = c · V." }],
                 hint: "n = c · V. Regn stofmængden ud for hvert glas.",
                 efter: "A: 0,10 mol. B: 0,20 M · 0,80 L = 0,16 mol. C: 0,10 mol. Den største koncentration er ikke det samme som den største stofmængde.",
                 vis: { prikker: [0, 1, 2], tael: [0, 1, 2], n: [0, 1, 2] } }
@@ -292,7 +292,7 @@
                 svar: [{ t: "mol", ok: true },
                        { t: "M", forkl: "M er koncentrationens enhed. M betyder mol/L, og ganges det med L, går L ud: mol/L · L = mol." },
                        { t: "L", forkl: "L er rumfangets enhed. mol/L · L = mol." },
-                       { t: "mol/L", forkl: "mol/L er det samme som M, koncentrationens enhed. mol/L · L = mol." }],
+                       { t: "g", forkl: "g er massens enhed. mol/L · L = mol." }],
                 hint: "Skriv M som mol/L. Hvad går ud, når der ganges med L?",
                 efter: "M betyder mol/L. Ganges mol/L med L, går L ud. Stofmængden har enheden mol.",
                 vis: { enhed: "n", n: [0] } },

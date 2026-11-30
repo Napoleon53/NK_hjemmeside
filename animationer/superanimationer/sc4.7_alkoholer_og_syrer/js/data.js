@@ -214,8 +214,8 @@
                     type: "spm", om: ["kaede"],
                     tekst: "Hvorfor hedder syren propansyre, når kæden før COOH har 2 carbonatomer?",
                     svar: [
-                        { t: "-syre tæller ét carbonatom ekstra",
-                          f: "Endelsen -syre viser kun gruppen. Tæl alle carbonatomer i molekylet, også det i COOH." },
+                        { t: "Prop betyder syre",
+                          f: "Endelsen -syre viser gruppen. Prop viser antallet af carbonatomer i molekylet." },
                         { t: "Oxygenatomerne tæller med",
                           f: "Første del af navnet tæller kun carbonatomer. Se efter carbonatomet i COOH-gruppen." },
                         { t: "Carbonatomet i COOH tæller med", ok: true }
@@ -275,8 +275,8 @@
                     type: "spm", om: ["kaede"],
                     tekst: "Hvad viser tallet 1 i navnet propan-1-ol?",
                     svar: [
-                        { t: "Molekylet har én OH-gruppe",
-                          f: "Tallet viser ikke antallet af OH-grupper. Det viser, hvilket carbonatom OH-gruppen sidder på." },
+                        { t: "Molekylet har én dobbeltbinding",
+                          f: "Propan-1-ol har kun enkeltbindinger. Tallet viser, hvor OH-gruppen sidder." },
                         { t: "Kæden har ét carbonatom",
                           f: "Kæden har 3 carbonatomer, som prop viser. Tallet viser, hvor OH-gruppen sidder." },
                         { t: "OH sidder på carbonatom 1", ok: true }
@@ -335,11 +335,11 @@
                     type: "spm", om: ["lup"],
                     tekst: "Ethanol koger ved 78 °C og ethan ved −89 °C. Hvad holder ethanolmolekylerne sammen i luppen?",
                     svar: [
-                        { t: "Kæderne er længere end i ethan",
-                          f: "Begge molekyler har 2 carbonatomer. Se på de stiplede linjer mellem OH-grupperne i luppen." },
+                        { t: "Dobbeltbindinger mellem kæderne",
+                          f: "Ethanol har ingen dobbeltbindinger. Se på de stiplede linjer mellem OH-grupperne." },
                         { t: "H i én OH tiltrækker O i en anden", ok: true },
-                        { t: "Bindinger inde i et molekyle",
-                          f: "Bindingerne inde i et molekyle ses ikke i kuglemodellen. De stiplede linjer går mellem to molekyler." }
+                        { t: "Ionbindinger mellem molekylerne",
+                          f: "Ethanol har ingen ioner. Se på de stiplede linjer mellem OH-grupperne i luppen." }
                     ],
                     hint: [
                         "Se, hvilke to atomer hver stiplet linje i luppen går imellem.",

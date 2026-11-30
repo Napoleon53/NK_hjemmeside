@@ -131,7 +131,7 @@
                 { slags: "spm", om: ["lup"],
                   tekst: "Luppen viser caroten og lutein på pladen. Hvorfor løber lutein kortere end caroten?",
                   svar: [{ t: "Hydrogenbindinger til pladen", ok: true },
-                         { t: "Lutein er et tungere molekyle", f: "Lutein og caroten har næsten samme molare masse. Se i luppen, hvad luteins OH-grupper gør." },
+                         { t: "Lutein er mindre polær end caroten", f: "Lutein har to OH-grupper, og caroten har ingen. Lutein er mere polær end caroten." },
                          { t: "Lutein opløses bedst i løbevæsken", f: "Et stof, der opløses godt i løbevæsken, følger med og løber langt. Det gør caroten." }],
                   hint: ["Se i luppen, hvilke molekyler der sidder fast på pladen, og hvilke der følger med væsken.", "Lutein har en OH-gruppe i hver ende. Caroten har ingen."] }
             ],
@@ -168,7 +168,7 @@
                   set: "Alle fire farvestoffer løb næsten op til væskefronten og blev ikke skilt ad." },
                 { slags: "spm", om: ["lup"],
                   tekst: "Luppen viser pladen med propanon. Hvorfor løber lutein langt, når løbevæsken er propanon?",
-                  svar: [{ t: "Propanon sidder på OH-grupperne", ok: true },
+                  svar: [{ t: "Propanon sætter sig på pladen", ok: true },
                          { t: "Propanon gør lutein upolær", f: "Lutein er det samme molekyle med de samme OH-grupper. Se i luppen, hvor propanon sidder." },
                          { t: "Propanon fjerner OH-grupperne", f: "Molekylerne ændrer sig ikke. Se i luppen, hvor propanonmolekylerne sidder." }],
                   hint: ["Se i luppen, hvad der sidder på pladens OH-grupper.", "Propanon har et O-atom, som danner hydrogenbinding til pladens OH-grupper."] }
@@ -438,7 +438,7 @@
                   hint: ["Klik på TLC-pladen over karret. Når pladen er løbet, klikker du på UV-lampen."] },
                 { slags: "spm", om: ["bane:2"],
                   tekst: "Er dit produkt i bane 3 rent paracetamol?",
-                  svar: [{ t: "Ja, en plet er ud for paracetamol", f: "Bane 3 har to pletter. Et rent stof giver kun én plet." },
+                  svar: [{ t: "Ja, bane 3 har kun én plet", f: "Bane 3 har to pletter. Et rent stof giver kun én plet." },
                          { t: "Nej, der er også 4-aminophenol", ok: true },
                          { t: "Nej, det er slet ikke paracetamol", f: "Den øverste plet i bane 3 er i samme højde som paracetamol i bane 2." }],
                   hint: ["Et rent stof giver én plet. Sammenlign pletterne i bane 3 med bane 1 og 2."],
@@ -499,7 +499,7 @@
                 { slags: "spm", om: ["bane:2"],
                   tekst: "Pletten fra cola er svag. Kan TLC-pladen vise, hvor mange mg koffein der er i cola?",
                   svar: [{ t: "Nej, kun hvilke stoffer der er", ok: true },
-                         { t: "Ja, ud fra plettens størrelse", f: "En svag plet tyder på mindre koffein, men TLC viser ikke, hvor meget der er." },
+                         { t: "Ja, ud fra løbevæsken", f: "Løbevæsken er den samme for alle prøverne på pladen." },
                          { t: "Ja, ud fra Rf-værdien", f: "Rf-værdien siger, hvilket stof det er, ikke hvor meget der er af det." }],
                   hint: ["TLC er en kvalitativ metode."] }
             ],

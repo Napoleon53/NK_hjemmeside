@@ -136,7 +136,7 @@
         { id: "hcooh", c: 0.00100, ct: "0,00100" }
     ];
     D.VEJ_FAERDIG = "Alle seks syrer er regnet.";
-    D.VEJE = ["Stærk syre: pH = −log cₛ", "Middelstærk syre: løs ligningen", "Svag syre: genvejen"];
+    D.VEJE = ["Stærk syre: pH = −log cₛ", "Middelstærk syre: løs ligningen", "Svag syre: pH = ½ · (pKₛ − log cₛ)"];
     D.VEJ_TITEL = ["Stærk syre: [H_3O^+] = c_s", "Middelstærk syre: løs ligningen", "Svag syre: genvejen"];
 
     /* =====================================================================

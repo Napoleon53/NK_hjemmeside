@@ -230,7 +230,7 @@
                 muligheder: function (niv) {
                     if (niv.s.fase !== "b") return null;
                     var o = niv.o, r = ["0", "1", "begge", "ingen"].indexOf(rigtigtUdfald(o));
-                    return [o.nye[0].salt.formel + " falder ud", o.nye[1].salt.formel + " falder ud", "Begge falder ud", "Intet bundfald"]
+                    return ["Kun " + o.nye[0].salt.formel, "Kun " + o.nye[1].salt.formel, "Begge falder ud", "Intet bundfald"]
                         .map(function (t, i) { return { tekst: t, rigtig: i === r }; });
                 },
                 bedoem: function (niv, i) {

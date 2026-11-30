@@ -103,7 +103,7 @@ Fire opgaver i fast rækkefølge. Hver begynder med en frisk prøve:
 3. **Find H'et.** Eleven klikker på et atom (gul ring, ingen δ, så svaret
    ikke afsløres) og sender det ind. Et H på C giver forklaringen. Bagefter
    har H på O en rød kant (δ+) på alle tre faner.
-4. **Uden hydrogenbindinger.** Gæt først (højere, lidt lavere, meget
+4. **Uden hydrogenbindinger.** Gæt først (højere, det samme, meget
    lavere), så kommer kontakten frem og pulserer. Uden hydrogenbindinger er
    ethanol damp ved stuetemperatur, og eleven finder det nye kogepunkt,
    −42 °C, ved at køle ned og sende det ind. Kontakten er der kun i denne
@@ -324,3 +324,11 @@ Selvtesten: ALT OK (91 påstande).
 ## Opgavelisten låser titlerne op i takt (21. nov. 2026)
 
 Listen på Ethanol og Sammenlign viser kun titlen på de løste opgaver og den, eleven er ved; de kommende står som et nummer med en grå streg og kan ikke klikkes, før de er nået (`aabenOpgave` i `js/fane.js`). Rangér har kun numre under niveauerne og er uændret. Selvtesten: ALT OK (98 påstande).
+
+## Molekylerne står stille i Find H'et (30. nov. 2026)
+
+Niels: eleven skal klikke på et molekyle, der bevæger sig, og det ville være smart, at de stod stille. I opgave 3 på Ethanol er luppen nu et stillbillede (`staarStille` i `js/sim_ethanol.js`): overskriften over luppen siger det, og termometeret er låst, så billedet passer til temperaturen. Molekylerne bevæger sig igen i opgave 4.
+
+## Ingen halvrigtige svar (30. nov. 2026)
+
+Niels: svarmulighederne skal være væsentligt forskellige, og der skal helst ikke være halvrigtige svar ("O og H binder stærkere end C og H" sammen med hydrogenbindinger). Svarene på Sammenlign og gættet i opgave 4 er rettet: de forkerte svar er nu forkerte i sig selv og ikke sande udsagn, der kun er en del af forklaringen.

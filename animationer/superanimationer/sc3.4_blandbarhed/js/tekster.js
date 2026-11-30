@@ -79,7 +79,7 @@
             valg: [
                 { tekst: "To lag med olien øverst", fejl: "Olie ligger øverst på vand, men ethanol har en lavere densitet end olie, 0,79 mod 0,92 g/mL." },
                 { tekst: "To lag med olien nederst", rigtig: true },
-                { tekst: "Ét lag, ethanol har en upolær del", fejl: "Ethanolmolekylets upolære del er kort. OH-gruppen gør ethanol så polær, at den ikke blandes med olie." }
+                { tekst: "Ét lag", fejl: "Ethanolmolekylets upolære del er kort. OH-gruppen gør ethanol så polær, at den ikke blandes med olie." }
             ],
             handling: { haeld: "olie" },
             hint: "Ethanol har densiteten 0,79 g/mL og olie 0,92 g/mL.",
@@ -112,9 +112,9 @@
             start: { fyld: [["vand", 2], ["ethanol", 2]], blandet: true },
             tekst: "Vand og ethanol er blandet til ét lag. Hvad sker der, når blandingen af vand og ethanol varmes op til 90 °C?",
             valg: [
-                { tekst: "Det koger, dampen er mest ethanol", rigtig: true },
-                { tekst: "Begge stoffer koger lige meget", fejl: "De er blandet, men stadig to stoffer med hvert sit kogepunkt. Se, hvilke molekyler der stiger op." },
-                { tekst: "Intet, før blandingen når 100 °C", fejl: "Ethanol koger ved 78 °C. Blandingen koger allerede ved ca. 83 °C, for ethanol fordamper let." }
+                { tekst: "Der fordamper mest ethanol", rigtig: true },
+                { tekst: "Der fordamper mest vand", fejl: "Ethanol har det laveste kogepunkt og fordamper lettest. Se, hvilke molekyler der stiger op." },
+                { tekst: "Blandingen koger først ved 100 °C", fejl: "Ethanol koger ved 78 °C. Blandingen koger allerede ved ca. 83 °C, for ethanol fordamper let." }
             ],
             handling: { T: 90 },
             hint: "Kogepunkterne står ved temperaturskyderen.",
@@ -138,8 +138,8 @@
             spm: "Olie hældes i vand. Hvorfor ligger olien øverst?",
             svar: [
                 { tekst: "Olien har en lavere densitet end vand", rigtig: true },
-                { tekst: "Olien er upolær", fejl: "Polariteten forklarer, at der bliver to lag. Hvilket lag der ligger øverst, afgør densiteten." },
-                { tekst: "Olien er mere tyktflydende", fejl: "Tyktflydende væsker kan godt ligge nederst. Det er densiteten, der tæller." }
+                { tekst: "Olien er polær", fejl: "Olie er upolær. Hvilket lag der ligger øverst, afgør densiteten." },
+                { tekst: "Olien opløses i vandet", fejl: "Så var der kun ét lag. Olie er upolær og opløses ikke i vand." }
             ],
             forklaring: "Olie har densiteten 0,92 g/mL og vand 1,00 g/mL. Laget med den laveste densitet ligger øverst."
         },
@@ -147,7 +147,7 @@
             spm: "Hvorfor kan ethanol blandes med vand?",
             svar: [
                 { tekst: "Ethanols OH-gruppe danner hydrogenbindinger til vandet", rigtig: true },
-                { tekst: "Ethanol har en lavere densitet end vand", fejl: "Densiteten afgør ikke, om to væsker kan blandes. Olie har også en lavere densitet end vand." },
+                { tekst: "Ethanol har samme densitet som vand", fejl: "Ethanol har en lavere densitet end vand, og densiteten afgør ikke, om væsker kan blandes." },
                 { tekst: "Ethanol er upolær", fejl: "Ethanol har en polær OH-gruppe, og den gør ethanol til et polært stof." }
             ],
             forklaring: "Vand og ethanol er begge polære, og molekylerne holder lige så godt fast i hinanden som i molekyler af samme slags."

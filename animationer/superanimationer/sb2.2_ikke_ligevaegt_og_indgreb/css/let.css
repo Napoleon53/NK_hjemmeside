@@ -1,0 +1,297 @@
+/* =====================================================================
+   let.css - den lette ramme paa alle fire faner (30. nov. 2026)
+
+   Orange er indgrebet, blaat er det, ligevaegten goer (modvirker).
+   Opgaveraekken er fra sc5.7 (REGELSAET 3): intet panel.
+   Indlaeses efter ../faelles/papirkort.css.
+   Decimaltal skrives med PUNKTUM i CSS.
+   ===================================================================== */
+.let {
+    --ind: #d9730d;
+    --ind-m: #a85405;
+    --ind-lys: #fdeedd;
+    --mod: #1f6fb5;
+    --mod-m: #15508a;
+    --mod-lys: #e4eff9;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ----- Opgaveraekken oeverst i scenen ------------------------------------ */
+.let .opgaverad {
+    position: absolute;
+    z-index: 5;
+    top: 8px;
+    left: 12px;
+    right: 12px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.let .or-opgaver { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.let .or-knap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 9px 0 4px;
+    border: 1px solid #343440;
+    border-radius: 7px;
+    background-color: rgba(255, 255, 255, 0.03);
+    color: #aeb5bf;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.let .or-knap:hover:not(:disabled) { border-color: #4d4d5c; color: #e9eef4; }
+.let .or-nr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background-color: #2a2a34;
+    color: #c8ced6;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+.let .or-knap.valgt { border-color: rgba(61, 158, 224, 0.75); background-color: rgba(61, 158, 224, 0.14); color: #ffffff; }
+.let .or-knap.valgt .or-nr { background-color: var(--blaa); color: #ffffff; }
+.let .or-knap.laast { padding: 0 4px; border-style: dashed; background: none; color: #6a707b; cursor: default; }
+.let .or-knap.laast .or-nr { background: none; color: #6a707b; }
+.let .or-stille { margin-left: auto; padding: 0 9px; border-color: transparent; background: none; color: #8f97a3; }
+.let .or-stille:hover:not(:disabled) { border-color: #343440; }
+
+/* ----- Kortet: spoergsmaalet er stort (REGELSAET 65) ---------------------- */
+html body.papirkort.papirkort .let .scenekort { top: 46px; width: min(860px, calc(100% - 24px)); }
+html body.papirkort.papirkort .let .scenekort .sk-tekst.sk-spm-linje { margin-top: 2px; font-size: 1.22rem; line-height: 1.32; }
+html body.papirkort.papirkort .let .scenekort .sk-spm { display: block; }
+html body.papirkort.papirkort .let .scenekort .sk-knap { font-size: 1.04rem; }
+.let .scenekort .ord-ind, .lt-tavle .ord-ind { color: #a85405; font-weight: 600; }
+.let .scenekort .ord-mod, .lt-tavle .ord-mod { color: #15508a; font-weight: 600; }
+
+/* ----- Den orange og den blaa pil er knapper i scenen --------------------- */
+.lt-pil {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    color: #ffffff;
+    font-family: "Lexend", "Segoe UI", sans-serif;
+    font-size: 16.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.lt-pil.ind { background-color: var(--ind); }
+.lt-pil.ind:hover { background-color: #c46507; }
+.lt-pil.ind.ned { padding-bottom: 14px; clip-path: polygon(0 0, 100% 0, 100% 66%, 64% 66%, 50% 100%, 36% 66%, 0 66%); }
+.lt-pil.ind.op { padding-top: 14px; clip-path: polygon(0 34%, 36% 34%, 50% 0, 64% 34%, 100% 34%, 100% 100%, 0 100%); }
+.lt-pil.mod { background-color: var(--mod); font-size: 15.5px; cursor: default; }
+.lt-pil.mod.klar { cursor: pointer; }
+.lt-pil.mod.klar:hover { background-color: #195f9d; }
+.lt-pil.mod.hoejre { padding-right: 16px; clip-path: polygon(0 20%, 78% 20%, 78% 0, 100% 50%, 78% 100%, 78% 80%, 0 80%); }
+.lt-pil.mod.venstre { padding-left: 16px; clip-path: polygon(100% 20%, 22% 20%, 22% 0, 0 50%, 22% 100%, 22% 80%, 100% 80%); }
+
+/* Boblen, der siger, at der skal klikkes */
+.lt-boble {
+    position: absolute;
+    z-index: 4;
+    padding: 5px 13px;
+    border: 2px solid #d4a72c;
+    border-radius: 9px;
+    background-color: #ffdf6b;
+    color: #33290a;
+    font-family: "Lexend", "Segoe UI", sans-serif;
+    font-size: 15.5px;
+    font-weight: 600;
+    pointer-events: none;
+    animation: lt-boble 1.8s ease-in-out infinite;
+}
+.lt-boble::after { content: ""; position: absolute; width: 10px; height: 10px; background-color: #ffdf6b; border: solid #d4a72c; border-width: 0 0 2px 2px; }
+.lt-boble.ved { transform: translateY(-50%); }
+.lt-boble.ved::after { left: -7px; top: 50%; transform: translateY(-50%) rotate(45deg); }
+.lt-boble.ved.vend { transform: translate(-100%, -50%); }
+.lt-boble.ved.vend::after { left: auto; right: -7px; transform: translateY(-50%) rotate(225deg); }
+.lt-boble.under { transform: translateX(-50%); }
+.lt-boble.under::after { left: 50%; top: -7px; transform: translateX(-50%) rotate(135deg); }
+@keyframes lt-boble { 0%, 100% { box-shadow: 0 0 0 0 rgba(242, 197, 61, 0.5); } 50% { box-shadow: 0 0 0 7px rgba(242, 197, 61, 0.18); } }
+
+/* ----- Pilene op og ned ved de andre stoffer ------------------------------- */
+.pilvalg { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.pilvalg button {
+    width: var(--ph, 42px);
+    height: var(--ph, 42px);
+    padding: 0;
+    border: 2px solid #9fb9d2;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #15508a;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(242, 197, 61, 0.55);
+}
+.pilvalg button:hover { background-color: #e4eff9; }
+.pilvalg button.valgt { border-color: #1f6fb5; background-color: #1f6fb5; color: #ffffff; box-shadow: none; }
+.pilvalg:has(button.valgt) button { box-shadow: none; }
+.pilvalg.fejl button.valgt { border-color: #c4493c; background-color: #c4493c; }
+
+/* ----- Forklaringen til hoejre ---------------------------------------------- */
+.lt-tavle {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7em;
+    padding: 0.9em 1em;
+    border: 1px solid #d9d4c6;
+    border-radius: 12px;
+    background-color: #fbfaf6;
+    color: #1d2433;
+    font-family: "Lexend", "Segoe UI", sans-serif;
+    overflow: hidden;
+}
+.lt-tavle.om { box-shadow: 0 0 0 3px #f2c53d, 0 0 0 8px rgba(242, 197, 61, 0.25); }
+.lt-tavle h2 { margin: 0; font-size: 1.08em; font-weight: 600; color: #3a4150; }
+.lt-linje {
+    position: relative;
+    min-height: 5.1em;
+    padding: 0.5em 0.8em 0.55em;
+    border-left: 5px solid transparent;
+    border-radius: 4px 10px 10px 4px;
+}
+.lt-linje.ind.vist, .lt-linje.ind.vaelg { border-left-color: var(--ind); background-color: var(--ind-lys); }
+.lt-linje.mod.vist, .lt-linje.mod.vaelg { border-left-color: var(--mod); background-color: var(--mod-lys); }
+.lt-linje.aktiv { border-left-color: #e0b22e; background-color: #fdf5dc; box-shadow: inset 0 0 0 2px #e0b22e; }
+.lt-linje.fejl { box-shadow: inset 0 0 0 2px #c4493c; }
+.lt-navn { display: block; font-size: 1em; font-weight: 600; }
+.lt-linje.ind .lt-navn { color: var(--ind-m); }
+.lt-linje.mod .lt-navn { color: var(--mod-m); }
+.lt-linje p { margin: 0.15em 0 0; font-size: 1em; line-height: 1.34; }
+.lt-linje.vist p { padding-right: 4.6em; }
+.lt-tegn { position: absolute; right: 0.6em; top: 50%; transform: translateY(-50%); font-size: 1.35em; font-weight: 600; white-space: nowrap; }
+.lt-linje.ind .lt-tegn { color: var(--ind-m); }
+.lt-linje.mod .lt-tegn { color: var(--mod-m); }
+.lt-svg { width: 1em; height: 1em; vertical-align: -0.14em; }
+.pilvalg .lt-svg { width: 24px; height: 24px; vertical-align: middle; }
+.lt-valg { display: inline-flex; gap: 4px; vertical-align: middle; }
+.lt-valg button {
+    padding: 0.22em 0.6em;
+    border: 2px solid #c9c3b3;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1d2433;
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: 500;
+    cursor: pointer;
+}
+.lt-valg button:hover { border-color: #8f8873; }
+.lt-valg button.mangler { box-shadow: 0 0 0 3px rgba(242, 197, 61, 0.55); }
+.lt-valg button.valgt { border-color: #1f6fb5; background-color: #1f6fb5; color: #ffffff; }
+.lt-linje.fejl .lt-valg button.valgt { border-color: #c4493c; background-color: #c4493c; }
+
+.lt-overblik { width: 100%; border-collapse: collapse; font-size: 0.92em; }
+.lt-overblik th { padding: 0.35em 0.2em; font-size: 0.92em; font-weight: 600; text-align: left; }
+.lt-overblik td:nth-child(2), .lt-overblik td:nth-child(3) { text-align: center; }
+.lt-overblik td { padding: 0.62em 0.2em; border-top: 1px solid #e0dac9; white-space: nowrap; }
+.lt-overblik b { font-size: 1.15em; }
+
+@media (max-height: 720px) {
+    .let .opgaverad { top: 6px; }
+    html body.papirkort.papirkort .let .scenekort { top: 40px; }
+    html body.papirkort.papirkort .let .scenekort .sk-tekst.sk-spm-linje { font-size: 1.12rem; line-height: 1.25; }
+    html body.papirkort.papirkort .let .scenekort .sk-knap { font-size: 0.98rem; }
+    .lt-tavle { gap: 0.45em; padding: 0.6em 0.8em; }
+    .lt-linje { min-height: 4.4em; padding: 0.35em 0.7em; }
+}
+
+/* ----- Linjen om Y og K -------------------------------------------------------- */
+.lt-linje.yk.vist, .lt-linje.yk.vaelg { border-left-color: #0f766e; background-color: #e2f2ef; }
+.lt-linje.yk .lt-navn, .lt-linje.yk .lt-tegn { color: #0b5750; }
+.lt-linje.vist p:last-child { padding-right: 0; }
+
+/* ----- Arket paa fane 3 og 4 ---------------------------------------------------- */
+.ba-ark {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    padding: 0.35em 0.8em 0;
+    color: #1d2433;
+    font-family: "Lexend", "Segoe UI", sans-serif;
+    pointer-events: none;
+}
+.ba-ark button { pointer-events: auto; font-family: inherit; }
+.ba-skema { font-size: 1.22em; font-weight: 600; }
+.ba-retning { display: flex; align-items: center; justify-content: center; gap: 0.7em; height: 2.6em; }
+.ba-ark .lt-pil { position: relative; width: 8.4em; height: 2.6em; font-size: 0.82em; }
+.ba-plads { padding: 0.3em 1.2em; border: 2px dashed #1f6fb5; border-radius: 10px; color: #15508a; font-weight: 600; box-shadow: 0 0 0 5px rgba(242, 197, 61, 0.5); }
+.lt-boble.inde { position: relative; }
+.lt-boble.inde::after { left: -7px; top: 50%; transform: translateY(-50%) rotate(45deg); }
+.ba-midt { display: flex; align-items: center; justify-content: center; gap: 0.5em; font-size: 1.12em; width: 100%; min-height: 3.6em; }
+.ba-midt.stor { font-size: 1.42em; }
+.lt-brok.om { box-shadow: 0 0 0 3px #f2c53d, 0 0 0 8px rgba(242, 197, 61, 0.25); border-radius: 10px; }
+.ba-side { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 0.6em; font-size: 0.62em; }
+.ba-y { white-space: nowrap; font-weight: 500; }
+.ba-y b { font-weight: 600; color: #0b5750; }
+.ba-g { padding: 0 0.28em; }
+.lt-brok { display: inline-flex; flex-direction: column; align-items: stretch; padding: 0.12em 0.2em; }
+.lt-brok > span { display: flex; align-items: center; justify-content: center; padding: 0.2em 0.35em; white-space: nowrap; }
+.lb-t { border-bottom: 2.5px solid #1d2433; }
+.ba-konc { display: inline-flex; align-items: center; gap: 0.12em; padding: 0.02em 0.16em; border-radius: 7px; }
+.ba-konc sup { font-size: 0.66em; align-self: flex-start; }
+.ba-konc.ind { background-color: #fdeedd; box-shadow: inset 0 0 0 2px #d9730d; }
+.ba-p { font-style: normal; font-size: 0.78em; line-height: 1; }
+.ba-p.ind { color: #d9730d; }
+.ba-p.mod { color: #1f6fb5; }
+.ba-indknap {
+    padding: 0.55em 2em 0.55em 1.1em;
+    border: 0;
+    background-color: #d9730d;
+    color: #ffffff;
+    font-size: 1em;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    clip-path: polygon(0 0, 84% 0, 100% 50%, 84% 100%, 0 100%);
+}
+.ba-indknap:hover { background-color: #c46507; }
+.ba-side .ba-indknap { order: 2; font-size: 1.05em; }
+.ba-side .lt-boble.inde { order: 1; }
+.ba-side .lt-boble.inde::after { left: auto; right: -7px; transform: translateY(-50%) rotate(225deg); }
+.ba-chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5em; font-size: 0.92em; }
+.ba-chip {
+    padding: 0.32em 0.7em;
+    border: 2px solid #d9d4c6;
+    border-radius: 9px;
+    background-color: #ffffff;
+    color: #1d2433;
+    font-size: 1em;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.ba-chip.kan { border-color: #9fb9d2; cursor: pointer; box-shadow: 0 0 0 3px rgba(242, 197, 61, 0.5); }
+.ba-chip.kan:hover { background-color: #e4eff9; }
+.ba-chip.ind { border-color: #d9730d; background-color: #fdeedd; }
+.ba-chip.fejl { border-color: #c4493c; }
+.ba-chips .ba-indknap { font-size: 0.9em; }
+.ba-felt { display: inline-block; min-width: 3.4em; padding: 0.08em 0.3em; border: 2px dashed #b9b29e; border-radius: 8px; color: #8a8372; text-align: center; font-size: 0.92em; }
+.ba-felt.aktiv { border: 2px solid #e0b22e; background-color: #fdf5dc; color: #5a4510; }
+.ba-felt.fyldt { min-width: 0; border-color: transparent; color: #1d2433; }
+.ba-felt sup { font-size: 0.66em; }
+html body.papirkort.papirkort .let .scenekort .ba-talrad { display: flex; align-items: center; gap: 9px; margin-top: 8px; font-size: 1.15rem; font-weight: 600; }
+.ba-talrad input { width: 130px; padding: 5px 10px; border: 2px solid #9fb9d2; border-radius: 9px; background-color: #ffffff; color: #1d2433; font-family: inherit; font-size: 1.1rem; font-weight: 600; }
+.ba-talrad input:focus { outline: 3px solid rgba(242, 197, 61, 0.6); border-color: #1f6fb5; }
+

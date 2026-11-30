@@ -1,0 +1,1274 @@
+[
+ {
+  "nr": "svar-g1-sb1.1-1",
+  "fil": "sb1.1_reaktionshastighed/js/data.js",
+  "gammel": "Produktet står i vejen",
+  "ny": "Kassen bliver større",
+  "type": "A",
+  "hvor": "Hvorfor bliver kurven for C fladere? Det gamle svar var delvist sandt (forklaringen sagde selv, at produktet fylder lidt)."
+ },
+ {
+  "nr": "svar-g1-sb1.1-1",
+  "fil": "sb1.1_reaktionshastighed/js/data.js",
+  "gammel": "Produktet fylder lidt, men det er ikke grunden. Tæl A og B.",
+  "ny": "Kassen er lige stor hele tiden. Tæl A og B.",
+  "type": "A",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g1-sb1.1-2",
+  "fil": "sb1.1_reaktionshastighed/js/data.js",
+  "gammel": "Reaktionen løber tør for energi",
+  "ny": "A og B støder oftere sammen",
+  "type": "C",
+  "hvor": "Hvorfor bliver kurven for C fladere? Talesprog og uklart, hvilken energi der menes."
+ },
+ {
+  "nr": "svar-g1-sb1.1-2",
+  "fil": "sb1.1_reaktionshastighed/js/data.js",
+  "gammel": "Temperaturen er den samme hele tiden. Det er A og B, der forbruges.",
+  "ny": "Antallet af sammenstød pr. sekund falder. Se kortet Måling.",
+  "type": "C",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g1-sb1.4-1",
+  "fil": "sb1.4_thiosulfat/js/data.js",
+  "gammel": "Thiosulfatet bliver brugt op",
+  "ny": "Vandet i glasset fordamper",
+  "type": "A",
+  "hvor": "Hvorfor forsvinder krydset? Det er sandt, at thiosulfat bliver forbrugt i reaktionen."
+ },
+ {
+  "nr": "svar-g1-sb1.4-1",
+  "fil": "sb1.4_thiosulfat/js/data.js",
+  "gammel": "Thiosulfat er farveløst og skjuler ikke noget. Det er svovlet, der skjuler krydset.",
+  "ny": "Der er 50 mL i glasset hele tiden. Det er svovlet, der skjuler krydset.",
+  "type": "A",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g1-sb1.4-2",
+  "fil": "sb1.4_thiosulfat/js/data.js",
+  "gammel": "Så kun én koncentration ændres, og lyset går gennem lige meget væske",
+  "ny": "Så kun én koncentration ændres ad gangen",
+  "type": "C",
+  "hvor": "Hvorfor fyldes op med vand til 50 mL? Det rigtige svar var langt og knudret. Højden af væsken står i forklaringen."
+ },
+ {
+  "nr": "svar-g1-sb1.4-3",
+  "fil": "sb1.4_thiosulfat/js/data.js",
+  "gammel": "Det er ligegyldigt",
+  "ny": "Vand er en reaktant",
+  "type": "C",
+  "hvor": "Hvorfor fyldes op med vand til 50 mL? Det gamle svar svarede ikke på hvorfor."
+ },
+ {
+  "nr": "svar-g1-sb1.4-3",
+  "fil": "sb1.4_thiosulfat/js/data.js",
+  "gammel": "Uden vand ændres begge koncentrationer, og væsken i bægerglasset bliver lavere.",
+  "ny": "Vand står efter pilen i reaktionsskemaet og er et produkt.",
+  "type": "C",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g1-sb1.4-4",
+  "fil": "sb1.4_thiosulfat/js/data.js",
+  "gammel": "{ tekst: \"Der dannes mere svovl\", rigtig: false,",
+  "ny": "{ tekst: \"Aktiveringsenergien falder\", rigtig: false,",
+  "type": "A",
+  "hvor": "Hvorfor går reaktionen hurtigere ved højere temperatur? Det er sandt, at der dannes mere svovl pr. sekund."
+ },
+ {
+  "nr": "svar-g1-sb1.4-4",
+  "fil": "sb1.4_thiosulfat/js/data.js",
+  "gammel": "Krydset forsvinder ved den samme mængde svovl, men svovlet dannes hurtigere.",
+  "ny": "Aktiveringsenergien er den samme. Kun temperaturen er ændret.",
+  "type": "A",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g1-sb2.2-1",
+  "fil": "sb2.2_ikke_ligevaegt_og_indgreb/js/data_modvirk.js",
+  "gammel": "Den forskydes mod højre",
+  "ny": "Den forstærker indgrebet",
+  "type": "A",
+  "hvor": "Hvad gør ligevægten ved alle fire indgreb? Det gamle svar var sandt for to af de fire."
+ },
+ {
+  "nr": "svar-g1-sb2.2-1",
+  "fil": "sb2.2_ikke_ligevaegt_og_indgreb/js/data_modvirk.js",
+  "gammel": "Ved to af de fire indgreb blev ligevægten forskudt mod venstre.",
+  "ny": "Den blå pil peger modsat den orange i alle fire linjer.",
+  "type": "A",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g1-sb2.2-2",
+  "fil": "sb2.2_ikke_ligevaegt_og_indgreb/js/data.js",
+  "gammel": "Hb er en reaktant, der blev tilsat",
+  "ny": "Mere Hb giver mere HbO₂",
+  "type": "C",
+  "hvor": "Hvorfor bærer blodet mere dioxygen efter nogle uger i bjergene? Det rigtige svar var indforstået og sagde intet om dioxygen."
+ },
+ {
+  "nr": "svar-g1-sb2.6-1",
+  "fil": "sb2.6_rumfang_og_fortynding/js/data.js",
+  "gammel": "De blå ioner blev fortyndet",
+  "ny": "K blev større",
+  "type": "A",
+  "hvor": "Hvorfor blev opløsningen violet og ikke bare lyseblå? Det er sandt, at de blå ioner blev fortyndet."
+ },
+ {
+  "nr": "svar-g1-sb2.6-1",
+  "fil": "sb2.6_rumfang_og_fortynding/js/data.js",
+  "gammel": "En fortynding alene gør farven lysere blå. Se ionerne: Én CoCl₄²⁻ blev til Co²⁺ og fire Cl⁻.",
+  "ny": "K ændrer sig kun med temperaturen, og temperaturen er den samme.",
+  "type": "A",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g1-sb2.6-2",
+  "fil": "sb2.6_rumfang_og_fortynding/js/data.js",
+  "gammel": "Vandet reagerer med CoCl₄²⁻",
+  "ny": "Der blev dannet mere CoCl₄²⁻",
+  "type": "A",
+  "hvor": "Hvorfor blev opløsningen violet? I virkeligheden bytter vandmolekyler plads med Cl⁻, så en dygtig elev kan med rette vælge det."
+ },
+ {
+  "nr": "svar-g1-sb2.6-2",
+  "fil": "sb2.6_rumfang_og_fortynding/js/data.js",
+  "gammel": "Vand står ikke i reaktionsskemaet og er ikke med i Y. Det var fortyndingen, der gjorde Y større end K.",
+  "ny": "CoCl₄²⁻ er blå, og opløsningen blev violet. Se ionerne: Der blev færre CoCl₄²⁻.",
+  "type": "A",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g1-sb2.6-2",
+  "fil": "sb2.6_rumfang_og_fortynding/README.md",
+  "gammel": "\"Vandet reagerer med CoCl₄²⁻\" er netop den misforståelse, brugeren ville",
+  "ny": "\"Der blev dannet mere CoCl₄²⁻\" afløste 30. nov. 2026 \"Vandet reagerer",
+  "type": "A",
+  "hvor": "README citerer det gamle svar."
+ },
+ {
+  "nr": "svar-g1-sb2.6-2",
+  "fil": "sb2.6_rumfang_og_fortynding/README.md",
+  "gammel": "   undgå i bogen.",
+  "ny": "   med CoCl₄²⁻\", som var halvrigtigt.",
+  "type": "A",
+  "hvor": "README, næste linje."
+ },
+ {
+  "nr": "svar-g1-sb2.6-3",
+  "fil": "sb2.6_rumfang_og_fortynding/js/data.js",
+  "gammel": "Vandet var ikke blandet",
+  "ny": "Vandet var blåt",
+  "type": "A",
+  "hvor": "Hvorfor blev opløsningen ikke violet med det samme? I et rigtigt glas tager blandingen tid, så svaret kan vælges med rette."
+ },
+ {
+  "nr": "svar-g1-sb2.6-3",
+  "fil": "sb2.6_rumfang_og_fortynding/js/data.js",
+  "gammel": "Vandet blandes med det samme. Det var ionerne, der endnu ikke havde reageret.",
+  "ny": "Vand er farveløst. Det var ionerne, der endnu ikke havde reageret.",
+  "type": "A",
+  "hvor": "Forklaringen til samme svar."
+ },
+ {
+  "nr": "svar-g2-1",
+  "fil": "sb4.4_oxidation_af_alkoholer/js/sim_forsoeg.js",
+  "gammel": "\"Brunsten · pH stiger kun lidt\"",
+  "ny": "\"Brunsten · pH falder tydeligt\"",
+  "type": "A",
+  "hvor": "Hvad ses i glasset med propan-2-ol? \"Stiger kun lidt\" stod ved siden af \"stiger tydeligt\", og eleven kan ikke vide, hvor grænsen går."
+ },
+ {
+  "nr": "svar-g2-1",
+  "fil": "sb4.4_oxidation_af_alkoholer/js/sim_forsoeg.js",
+  "gammel": "Der dannes 2 OH⁻, og der er ingen syre til at tage dem. Derfor stiger pH tydeligt.",
+  "ny": "Der dannes 2 OH⁻, og OH⁻ er en base. Derfor stiger pH tydeligt.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-2",
+  "fil": "sb4.9_salenvir/js/data.js",
+  "gammel": "Ingenting. Alle stofferne er farveløse.",
+  "ny": "Opløsningen er stadig farveløs.",
+  "type": "A",
+  "hvor": "Hvad ses, når ethylendiamin kommer i kolben? Det er sandt, at stofferne er farveløse, så svaret var halvt rigtigt."
+ },
+ {
+  "nr": "svar-g2-3",
+  "fil": "sb4.9_salenvir/js/data.js",
+  "gammel": "Ja: P har fået en ny plet.",
+  "ny": "Ja: Pladen har ingen pletter.",
+  "type": "A",
+  "hvor": "Er reaktionen færdig ifølge TLC-pladen? P har en ny plet (Salenvir), og når reaktionen er færdig, er Ja også rigtigt. R giver altid en plet, så det nye svar er altid forkert."
+ },
+ {
+  "nr": "svar-g2-3",
+  "fil": "sb4.9_salenvir/js/data.js",
+  "gammel": "Prøven P har fået en ny plet: Salenvir. Reaktionen er først færdig, når salicylaldehyden er brugt op.",
+  "ny": "Se en gang til. Referencen R har en plet af salicylaldehyd på pladen.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar (feltet hedder stadig nyPlet, fordi koden og selvtesten bruger navnet)."
+ },
+ {
+  "nr": "svar-g2-4",
+  "fil": "sb5.1_absorptionsspektre/js/data.js",
+  "gammel": "λmax er den samme, men toppen bliver højere.",
+  "ny": "λmax er den samme, men toppen bliver lavere.",
+  "type": "A",
+  "hvor": "Hvad sker der med λmax med flere konjugerede dobbeltbindinger? Toppen bliver faktisk højere, så svaret var halvt rigtigt."
+ },
+ {
+  "nr": "svar-g2-4",
+  "fil": "sb5.1_absorptionsspektre/js/data.js",
+  "gammel": "Toppen bliver også højere, men den flytter sig mod længere bølgelængde.",
+  "ny": "Toppen bliver højere, og den flytter sig mod længere bølgelængde.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-5",
+  "fil": "sb5.1_absorptionsspektre/js/data.js",
+  "gammel": "Den del af molekylet, der kaster farven tilbage.",
+  "ny": "Den del af molekylet, der går i stykker i lyset.",
+  "type": "C",
+  "hvor": "Hvad er en chromofor gruppe? \"Kaster farven tilbage\" er talesprog og kan forstås som det lys, der ikke absorberes."
+ },
+ {
+  "nr": "svar-g2-5",
+  "fil": "sb5.1_absorptionsspektre/js/data.js",
+  "gammel": "Vi ser det lys, der ikke bliver absorberet. Chromoforen er den del af molekylet, der absorberer lyset.",
+  "ny": "Molekylet går ikke i stykker. Chromoforen er den del af molekylet, der absorberer lyset.",
+  "type": "C",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-6",
+  "fil": "sb5.2_lambert_beer/js/data.js",
+  "gammel": "Det går uændret igennem",
+  "ny": "Det bliver kraftigere",
+  "type": "A",
+  "hvor": "Hvad sker der med noget af det grønne lys i kuvetten? 32 % af lyset går faktisk uændret igennem, så svaret var sandt for noget af lyset."
+ },
+ {
+  "nr": "svar-g2-6",
+  "fil": "sb5.2_lambert_beer/js/data.js",
+  "gammel": "Så ville opløsningen være farveløs som vand. Se på de grønne prikker: Nogle af dem forsvinder inde i kuvetten.",
+  "ny": "Lyset bliver svagere. Se på de grønne prikker: Nogle af dem forsvinder inde i kuvetten.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-7",
+  "fil": "sb5.2_lambert_beer/js/data.js",
+  "gammel": "t: \"Det samme\", n: \"A = 0,980\"",
+  "ny": "t: \"A er uændret\", n: \"A = 0,980\"",
+  "type": "C",
+  "hvor": "Hvad sker der med A = 0,980 ved halv koncentration og dobbelt kuvettebredde? \"Det samme\" passer ikke til \"Hvad sker der med\"."
+ },
+ {
+  "nr": "svar-g2-7",
+  "fil": "sb5.2_lambert_beer/js/data.js",
+  "gammel": "t: \"Det dobbelte\", n: \"A = 1,96\"",
+  "ny": "t: \"A fordobles\", n: \"A = 1,96\"",
+  "type": "C",
+  "hvor": "Samme spørgsmål, samme form."
+ },
+ {
+  "nr": "svar-g2-7",
+  "fil": "sb5.2_lambert_beer/js/data.js",
+  "gammel": "t: \"Det halve\", n: \"A = 0,490\"",
+  "ny": "t: \"A halveres\", n: \"A = 0,490\"",
+  "type": "C",
+  "hvor": "Samme spørgsmål, samme form."
+ },
+ {
+  "nr": "svar-g2-8",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Så instrumentet trækker kuvettens og opløsningsmidlets absorbans fra",
+  "ny": "For at nulstille spektrofotometeret",
+  "type": "C",
+  "hvor": "Hvorfor måler man først en blindprøve? Det rigtige svar var knudret og langt længere end de andre. Begrundelsen står i forklaringen bagefter."
+ },
+ {
+  "nr": "svar-g2-8",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "\"For at finde farvestoffets koncentration\"",
+  "ny": "\"For at skylle farvestof ud af kuvetten\"",
+  "type": "A",
+  "hvor": "Samme spørgsmål. Blindprøven er med til at finde koncentrationen, så svaret var halvt rigtigt."
+ },
+ {
+  "nr": "svar-g2-8",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Blindprøven indeholder intet farvestof. Den giver nulpunktet.",
+  "ny": "Blindprøven renser ikke kuvetten. Den giver nulpunktet.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-8",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Så der kommer et ekstra punkt på grafen",
+  "ny": "Så farven i prøven bliver kraftigere",
+  "type": "A",
+  "hvor": "Samme spørgsmål. Blindprøven giver faktisk punktet (0, 0) på grafen."
+ },
+ {
+  "nr": "svar-g2-8",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Punktet (0, 0) kommer med, men formålet er at nulstille instrumentet.",
+  "ny": "Blindprøven ændrer ikke farven i prøven. Den giver nulpunktet.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-9",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Den stiger med 0,3",
+  "ny": "Den firedobles",
+  "type": "A",
+  "hvor": "Hvad sker der med absorbansen, når koncentrationen fordobles? \"Stiger med 0,3\" er sandt, når A er 0,3 før."
+ },
+ {
+  "nr": "svar-g2-9",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "En fast stigning på 0,3 gælder ikke generelt. A er ligefrem proportional med c.",
+  "ny": "A er ligefrem proportional med c. Dobbelt c giver dobbelt A.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-10",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Hældningen måles under de samme forhold som prøven, og så kan A regnes om til c",
+  "ny": "For at kunne regne prøvens absorbans om til c",
+  "type": "C",
+  "hvor": "Hvorfor laver man en standardrække? Det rigtige svar var knudret, langt og passede ikke til \"Hvorfor\"."
+ },
+ {
+  "nr": "svar-g2-11",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Reagenserne fortynder prøverne, så A bliver mindre",
+  "ny": "Reagenserne fælder nitrit ud som et bundfald",
+  "type": "A",
+  "hvor": "Hvorfor tilsættes sulfanilamid og koblingsreagens? Reagenserne fortynder faktisk lidt (50 til 54 mL), så svaret var sandt."
+ },
+ {
+  "nr": "svar-g2-11",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Reagenserne fortynder lidt, men lige meget i alle kuvetter. Formålet er at danne et farvet stof.",
+  "ny": "Der kommer intet bundfald. Reagenserne danner et farvet stof med nitrit.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-11",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Nitrit er farveløs, så den skal omdannes til et farvet stof, der kan måles",
+  "ny": "Reagenserne omdanner nitrit til et farvet stof",
+  "type": "C",
+  "hvor": "Samme spørgsmål. Det rigtige svar var det eneste lange og havde en anden form end de andre."
+ },
+ {
+  "nr": "svar-g2-12",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Reaktionen, der danner farvestoffet, skal nå at forløbe fuldstændig",
+  "ny": "Alt nitrit skal nå at blive til farvestof",
+  "type": "C",
+  "hvor": "Hvorfor venter man 10 minutter? Det rigtige svar var knudret og dobbelt så langt som de andre."
+ },
+ {
+  "nr": "svar-g2-12",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Spektrofotometeret skal varme op",
+  "ny": "Farven skal nå at blive svagere",
+  "type": "A",
+  "hvor": "Samme spørgsmål. Et spektrofotometer skal faktisk varme op, så svaret kunne vælges med rette."
+ },
+ {
+  "nr": "svar-g2-12",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Det er farven i kuvetterne, man venter på, ikke instrumentet.",
+  "ny": "Farven bliver kraftigere, mens farvestoffet dannes.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-12",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Luftbobler skal nå at stige op",
+  "ny": "Nitrit skal nå at fordampe",
+  "type": "A",
+  "hvor": "Samme spørgsmål. Bobler forstyrrer faktisk målingen, som den gamle forklaring selv sagde."
+ },
+ {
+  "nr": "svar-g2-12",
+  "fil": "sb5.3_spektrofotometri/js/data.js",
+  "gammel": "Bobler kan forstyrre, men det er ikke grunden til de 10 minutter.",
+  "ny": "Nitrit er en ion og fordamper ikke. Nitrit bliver til farvestof.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-13",
+  "fil": "sb5.4_spektroskopiopgaver/js/data.js",
+  "gammel": "Aflæser c på kurven",
+  "ny": "Tilsætter mere prilocain",
+  "type": "A",
+  "hvor": "Hvordan findes koncentrationen i prøven med A = 1,520? Der er målt punkter op til A = 1,588, så c kan godt aflæses på kurven, kun mindre præcist."
+ },
+ {
+  "nr": "svar-g2-13",
+  "fil": "sb5.4_spektroskopiopgaver/js/data.js",
+  "gammel": "Over 250 µM bøjer kurven af, så en lille fejl i A giver en stor fejl i c. Standardkurven gælder kun i det lineære område.",
+  "ny": "Mere prilocain giver højere absorbans. A = 1,520 ligger allerede over det lineære område.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g2-13",
+  "fil": "sb5.4_spektroskopiopgaver/js/data.js",
+  "gammel": "Måler i en ny kuvette",
+  "ny": "Måler prøven to gange",
+  "type": "A",
+  "hvor": "Samme spørgsmål. \"En ny kuvette\" er tvetydigt: En smallere kuvette ville give lavere absorbans og virke."
+ },
+ {
+  "nr": "svar-g2-13",
+  "fil": "sb5.4_spektroskopiopgaver/js/data.js",
+  "gammel": "En ny kuvette giver samme absorbans.",
+  "ny": "To målinger giver samme absorbans.",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g3-1",
+  "fil": "sb7.2_ringslutning/js/data.js",
+  "gammel": "\"α-glucose bliver kun til β-glucose\"",
+  "ny": "\"Glucosen bliver til krystaller igen\"",
+  "type": "A",
+  "hvor": "Hvad sker der med glucosemolekylerne, når fordelingen står stille? α-glucose bliver faktisk til β-glucose, så svaret er halvt sandt."
+ },
+ {
+  "nr": "svar-g3-1",
+  "fil": "sb7.2_ringslutning/js/data.js",
+  "gammel": "2: \"β-glucose bliver også til α-glucose, og derfor ændrer fordelingen sig ikke.\"",
+  "ny": "2: \"Glucosen er stadig opløst i vandet. Se på molekylerne i vinduet.\"",
+  "type": "A",
+  "hvor": "Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g3-2",
+  "fil": "sb7.2_ringslutning/js/data.js",
+  "gammel": "svar: [\"Ringene i vand åbner sig hele tiden kortvarigt\", \"Fehlings væske åbner selv ringene\"",
+  "ny": "svar: [\"Ringene i vand åbner sig hele tiden\", \"Fehlings væske deler ringene i to\"",
+  "type": "A",
+  "hvor": "Hvordan kunne glucosen i ringene nå at reagere med Fehlings væske? To svar sagde, at ringene åbner sig, og basen i Fehlings væske gør faktisk åbningen hurtigere. Det rigtige svar var knudret og klart længst."
+ },
+ {
+  "nr": "svar-g3-2",
+  "fil": "sb7.2_ringslutning/js/data.js",
+  "gammel": "1: \"Ringene åbner sig af sig selv, også uden Fehlings væske. Fehlings væske reagerer kun med kæderne.\"",
+  "ny": "1: \"Ringene deles ikke. Alle molekylerne har stadig seks carbonatomer.\"",
+  "type": "A",
+  "hvor": "Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g3-3",
+  "fil": "sb7.3_polysaccharider/js/data.js",
+  "gammel": "\"Glykogen har flere glucoseenheder\"",
+  "ny": "\"Glykogen er bygget af β-glucose\"",
+  "type": "A",
+  "hvor": "Hvorfor frigiver glykogen glucose hurtigst? Glykogen har ofte flere glucoseenheder end amylose, så svaret er sandt uden for opgaven, og det ligner \"mange ender\"."
+ },
+ {
+  "nr": "svar-g3-3",
+  "fil": "sb7.3_polysaccharider/js/data.js",
+  "gammel": "1: \"De tre molekyler har lige mange glucoseenheder. Tæl i stedet enderne på hvert molekyle.\"",
+  "ny": "1: \"De tre molekyler er bygget af α-glucose. Tæl enderne på hvert molekyle.\"",
+  "type": "A",
+  "hvor": "Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g3-3",
+  "fil": "sb7.3_polysaccharider/_selvtest.html",
+  "gammel": "paastand(\"'flere glucoseenheder': de tre har lige mange\", /lige mange/.test(besked(g2)), besked(g2));",
+  "ny": "paastand(\"'bygget af β-glucose': de tre er bygget af α-glucose\", /bygget af α-glucose/.test(besked(g2)), besked(g2));",
+  "type": "A",
+  "hvor": "Selvtesten tjekker forklaringen til det gamle svar."
+ },
+ {
+  "nr": "svar-g3-4",
+  "fil": "sb7.3_polysaccharider/js/data.js",
+  "gammel": "\"I₃⁻ reagerer med α-bindingerne\"",
+  "ny": "\"I₃⁻ spalter amylose til glucose\"",
+  "type": "A",
+  "hvor": "Hvorfor bliver kun kartoflen blåsort? Stivelse har α-bindinger, og det er dem, der giver spiralen, så svaret ligger for tæt på det rigtige."
+ },
+ {
+  "nr": "svar-g3-4",
+  "fil": "sb7.3_polysaccharider/js/data.js",
+  "gammel": "2: \"Der dannes ingen nye bindinger. Se, hvor triiodidionerne lægger sig i luppen ved kartoflen.\"",
+  "ny": "2: \"Amylosen er ikke spaltet. Se, hvor triiodidionerne lægger sig i luppen ved kartoflen.\"",
+  "type": "A",
+  "hvor": "Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g3-5",
+  "fil": "sb7.8_proteiner/js/data.js",
+  "gammel": "\"Bindinger mellem sidekæderne\"",
+  "ny": "\"Ionbindinger mellem sidekæderne\"",
+  "type": "A",
+  "hvor": "Hvad holder α-helixen sammen? \"Bindinger\" dækker også hydrogenbindinger, som er det rigtige svar. Forklaringen passer stadig."
+ },
+ {
+  "nr": "svar-g3-6",
+  "fil": "sb8.4_log_p_og_log_d/js/data.js",
+  "gammel": "\"B optager H⁺ og bliver ladet\"",
+  "ny": "\"Amfetamin spaltes ved høj pH\"",
+  "type": "A",
+  "hvor": "Hvorfor stiger log D for amfetamin, når pH stiger? Det gamle svar er et sandt udsagn om amfetamin ved lav pH og spejler det rigtige."
+ },
+ {
+  "nr": "svar-g3-6",
+  "fil": "sb8.4_log_p_og_log_d/js/data.js",
+  "gammel": "\"B optager en hydron ved lav pH. Så bliver amfetamin ladet, og log D falder.\"",
+  "ny": "\"Amfetamin spaltes ikke. Stil skyderen på høj pH, og se på luppen.\"",
+  "type": "A",
+  "hvor": "Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g3-6",
+  "fil": "sb8.4_log_p_og_log_d/_selvtest.html",
+  "gammel": "paastand(\"B optager H⁺: forklaringen om lav pH\", /lav pH/.test(besked(b3)) && !b3.groen, besked(b3));",
+  "ny": "paastand(\"amfetamin spaltes: forklaringen om, at det ikke sker\", /spaltes ikke/.test(besked(b3)) && !b3.groen, besked(b3));",
+  "type": "A",
+  "hvor": "Selvtesten tjekker forklaringen til det gamle svar."
+ },
+ {
+  "nr": "svar-g3-7",
+  "fil": "sb8.6_tlc/js/data.js",
+  "gammel": "{ t: \"Lutein er et tungere molekyle\", f: \"Lutein og caroten har næsten samme molare masse. Se i luppen, hvad luteins OH-grupper gør.\" }",
+  "ny": "{ t: \"Lutein er mindre polær end caroten\", f: \"Lutein har to OH-grupper, og caroten har ingen. Lutein er mere polær end caroten.\" }",
+  "type": "A",
+  "hvor": "Hvorfor løber lutein kortere end caroten? Lutein (569 g/mol) er faktisk tungere end caroten (537 g/mol), så det forkerte svar er sandt."
+ },
+ {
+  "nr": "svar-g3-8",
+  "fil": "sb8.6_tlc/js/data.js",
+  "gammel": "{ t: \"Propanon sidder på OH-grupperne\", ok: true }",
+  "ny": "{ t: \"Propanon sætter sig på pladen\", ok: true }",
+  "type": "C",
+  "hvor": "Hvorfor løber lutein langt i propanon? Både pladen og lutein har OH-grupper, så det er uklart hvilke, og \"OH-grupperne\" står også i et forkert svar."
+ },
+ {
+  "nr": "svar-g3-9",
+  "fil": "sb8.6_tlc/js/data.js",
+  "gammel": "{ t: \"Ja, en plet er ud for paracetamol\", f:",
+  "ny": "{ t: \"Ja, bane 3 har kun én plet\", f:",
+  "type": "A",
+  "hvor": "Er dit produkt i bane 3 rent paracetamol? Begrundelsen i det gamle svar er sand. Den nye er forkert og passer til forklaringen \"Bane 3 har to pletter\"."
+ },
+ {
+  "nr": "svar-g3-10",
+  "fil": "sb8.6_tlc/js/data.js",
+  "gammel": "{ t: \"Ja, ud fra plettens størrelse\", f: \"En svag plet tyder på mindre koffein, men TLC viser ikke, hvor meget der er.\" }",
+  "ny": "{ t: \"Ja, ud fra løbevæsken\", f: \"Løbevæsken er den samme for alle prøverne på pladen.\" }",
+  "type": "A",
+  "hvor": "Kan TLC-pladen vise, hvor mange mg koffein der er i cola? Plettens størrelse siger faktisk noget om mængden, og det skrev forklaringen selv."
+ },
+ {
+  "nr": "svar-g3-11",
+  "fil": "sb6.5_ph_i_syrer_og_baser/js/sim_vej.js",
+  "gammel": "\". Hvilken fremgangsmåde giver pH i \" + e.ct + \" M \" + S(e).navn + \"?\";",
+  "ny": "\". Hvor stærk er \" + S(e).navn + \", og hvordan beregnes pH?\";",
+  "type": "A",
+  "hvor": "Hvilken fremgangsmåde giver pH? \"Løs ligningen\" giver også den rigtige pH for en svag syre, så svaret var rigtigt ifølge spørgsmålet. Nu afgør ordene stærk, middelstærk og svag. Etiketten på kolben viser cₛ."
+ },
+ {
+  "nr": "svar-g3-11",
+  "fil": "sb6.5_ph_i_syrer_og_baser/js/sim_vej.js",
+  "gammel": "\"Ligningen med x gælder altid, men for en svag syre med pKₛ over 4 er genvejen en god tilnærmelse.\"",
+  "ny": "D.Navn(e.id) + \" er ikke en middelstærk syre, for pKₛ er over 4.\"",
+  "type": "A",
+  "hvor": "Forklaringen sagde selv, at det forkerte svar gælder."
+ },
+ {
+  "nr": "svar-g3-11",
+  "fil": "sb6.5_ph_i_syrer_og_baser/js/sim_base.js",
+  "gammel": "Hvilken fremgangsmåde giver pOH i \" + b.ct + \" M \" + b.navn + \"?\"; }",
+  "ny": "Hvor stærk en base er \" + b.navn + \", og hvordan beregnes pOH?\"; }",
+  "type": "A",
+  "hvor": "Samme spørgsmål for ammoniak i fane 3."
+ },
+ {
+  "nr": "svar-g3-11",
+  "fil": "sb6.5_ph_i_syrer_og_baser/js/sim_base.js",
+  "gammel": "\"Ligningen med x gælder altid, men for en svag base med pK_b over 4 er genvejen en god tilnærmelse.\"",
+  "ny": "\"Ammoniak er ikke en middelstærk base, for pK_b er over 4.\"",
+  "type": "A",
+  "hvor": "Forklaringen sagde selv, at det forkerte svar gælder."
+ },
+ {
+  "nr": "svar-g4-1",
+  "fil": "sc2.1_salt_i_vand/js/data.js",
+  "gammel": "\"Det kan slet ikke opløses i vand\"",
+  "ny": "\"Det opløses bedre i vand end NaCl\"",
+  "type": "A",
+  "hvor": "Hvad kendetegner et tungtopløseligt salt som AgCl? Slet ikke ligger for tæt på meget lidt."
+ },
+ {
+  "nr": "svar-g4-1",
+  "fil": "sc2.1_salt_i_vand/js/data.js",
+  "gammel": "\"Det er tungere end vand og synker til bunds\"",
+  "ny": "\"Det er lettere end vand og flyder ovenpå\"",
+  "type": "A",
+  "hvor": "Hvad kendetegner et tungtopløseligt salt som AgCl? Det er sandt, at AgCl synker til bunds."
+ },
+ {
+  "nr": "svar-g4-2",
+  "fil": "sc2.1_salt_i_vand/js/data.js",
+  "gammel": "\"Saltet opløses hurtigere, men grænsen er den samme\"",
+  "ny": "\"Saltet opløses hurtigere, men der opløses ikke mere\"",
+  "type": "C",
+  "hvor": "Du rører rundt i et glas med salt og vand. Grænsen er indforstået (det rigtige svar)."
+ },
+ {
+  "nr": "svar-g4-3",
+  "fil": "sc2.4_faeldningsreaktioner/js/niveauer.js",
+  "gammel": "return [o.nye[0].salt.formel + \" falder ud\", o.nye[1].salt.formel + \" falder ud\", \"Begge falder ud\"",
+  "ny": "return [\"Kun \" + o.nye[0].salt.formel, \"Kun \" + o.nye[1].salt.formel, \"Begge falder ud\"",
+  "type": "A",
+  "hvor": "Hvilket af de to nye par falder ud? Når begge falder ud, er 'X falder ud' også sandt. Beskeden til det forkerte svar passer stadig."
+ },
+ {
+  "nr": "svar-g4-4",
+  "fil": "sc3.3_polaere_molekyler/js/sim_en.js",
+  "gammel": "{ t: \"Det ligger tættest på Cl\", nej: \"Sådan er det i en polær binding, hvor ΔEN er under 2,0.\" }",
+  "ny": "{ t: \"Na tager det helt\", nej: \"Na har den mindste elektronegativitet, 0,9. Cl har 3,0.\" }",
+  "type": "A",
+  "hvor": "Hvad sker der med elektronparret i Na−Cl? Når Cl tager det helt, ligger det også tættest på Cl."
+ },
+ {
+  "nr": "svar-g4-5",
+  "fil": "sc3.3_polaere_molekyler/js/sim_polaritet.js",
+  "gammel": "\"Bindingerne er for korte\"",
+  "ny": "\"Bindingerne er ionbindinger\"",
+  "type": "C",
+  "hvor": "Hvorfor er CO₂/CCl₄ upolært, selvom bindingerne er polære? For korte til hvad?"
+ },
+ {
+  "nr": "svar-g4-5",
+  "fil": "sc3.3_polaere_molekyler/js/sim_polaritet.js",
+  "gammel": "\"Der er ingen frie elektronpar\"",
+  "ny": "\"Molekylet er positivt ladet\"",
+  "type": "A",
+  "hvor": "Hvorfor er CO₂/CCl₄ upolært, selvom bindingerne er polære? Sandt om C-atomet i midten, som eleven har lært at tælle omkring."
+ },
+ {
+  "nr": "svar-g4-6",
+  "fil": "sc3.3_polaere_molekyler/js/sim_vandstraale.js",
+  "gammel": "\"Heptan er tungere end vand\"",
+  "ny": "\"Heptan er mere polært end vand\"",
+  "type": "A",
+  "hvor": "Hvorfor bøjer strålen af heptan ikke? Et heptanmolekyle er tungere end et vandmolekyle, så svaret er tvetydigt."
+ },
+ {
+  "nr": "svar-g4-7",
+  "fil": "sc3.3_polaere_molekyler/js/sim_vandstraale.js",
+  "gammel": "\"Ethanol er helt upolært\", \"Ethanol har ingen O-H-binding\", \"Ethanol er tungere end vand\"",
+  "ny": "\"Ethanol er negativt ladet\", \"Ethanol har ingen O-H-binding\", \"Ethanol er mere polært end vand\"",
+  "type": "A",
+  "hvor": "Hvorfor bøjer strålen af ethanol mindre? Helt upolært ligner det rigtige (upolær carbonkæde), og et ethanolmolekyle er tungere end et vandmolekyle."
+ },
+ {
+  "nr": "svar-g4-8",
+  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "gammel": "\"Ét lag, ethanol har en upolær del\"",
+  "ny": "\"Ét lag\"",
+  "type": "A",
+  "hvor": "Olie hældes i ethanol. Begrundelsen i svaret er sand (ethanol har en upolær del). Samme svar som i opgave 1 og 2; forklaringen passer stadig."
+ },
+ {
+  "nr": "svar-g4-9",
+  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "gammel": "\"Det koger, dampen er mest ethanol\"",
+  "ny": "\"Der fordamper mest ethanol\"",
+  "type": "C",
+  "hvor": "Hvad sker der, når vand og ethanol varmes op til 90 °C? Knudret, og 'Det' er uklart (det rigtige svar)."
+ },
+ {
+  "nr": "svar-g4-9",
+  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "gammel": "{ tekst: \"Begge stoffer koger lige meget\", fejl: \"De er blandet, men stadig to stoffer med hvert sit kogepunkt. Se, hvilke molekyler der stiger op.\" }",
+  "ny": "{ tekst: \"Der fordamper mest vand\", fejl: \"Ethanol har det laveste kogepunkt og fordamper lettest. Se, hvilke molekyler der stiger op.\" }",
+  "type": "A",
+  "hvor": "Hvad sker der, når vand og ethanol varmes op til 90 °C? Begge stoffer fordamper faktisk, og 'koger lige meget' er uklart."
+ },
+ {
+  "nr": "svar-g4-9",
+  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "gammel": "\"Intet, før blandingen når 100 °C\"",
+  "ny": "\"Blandingen koger først ved 100 °C\"",
+  "type": "C",
+  "hvor": "Hvad sker der, når vand og ethanol varmes op til 90 °C? Knudret. Forklaringen passer stadig."
+ },
+ {
+  "nr": "svar-g4-10",
+  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "gammel": "{ tekst: \"Olien er upolær\", fejl: \"Polariteten forklarer, at der bliver to lag. Hvilket lag der ligger øverst, afgør densiteten.\" }",
+  "ny": "{ tekst: \"Olien er polær\", fejl: \"Olie er upolær. Hvilket lag der ligger øverst, afgør densiteten.\" }",
+  "type": "A",
+  "hvor": "Quiz: Hvorfor ligger olien øverst på vand? Sandt udsagn og en del af forklaringen på lagene."
+ },
+ {
+  "nr": "svar-g4-10",
+  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "gammel": "{ tekst: \"Olien er mere tyktflydende\", fejl: \"Tyktflydende væsker kan godt ligge nederst. Det er densiteten, der tæller.\" }",
+  "ny": "{ tekst: \"Olien opløses i vandet\", fejl: \"Så var der kun ét lag. Olie er upolær og opløses ikke i vand.\" }",
+  "type": "A",
+  "hvor": "Quiz: Hvorfor ligger olien øverst på vand? Det er sandt, at olie er mere tyktflydende end vand."
+ },
+ {
+  "nr": "svar-g4-11",
+  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "gammel": "{ tekst: \"Ethanol har en lavere densitet end vand\", fejl: \"Densiteten afgør ikke, om to væsker kan blandes. Olie har også en lavere densitet end vand.\" }",
+  "ny": "{ tekst: \"Ethanol har samme densitet som vand\", fejl: \"Ethanol har en lavere densitet end vand, og densiteten afgør ikke, om væsker kan blandes.\" }",
+  "type": "A",
+  "hvor": "Quiz: Hvorfor kan ethanol blandes med vand? Det er sandt, at ethanol har en lavere densitet end vand."
+ },
+ {
+  "nr": "svar-g4-12",
+  "fil": "sc4.1_kogepunkt/js/data.js",
+  "gammel": "{ t: \"Bindingerne i molekylet skal brydes\", nej: \"Når et stof koger, slipper molekylerne hinanden. Molekylerne selv er hele, også i gassen.\" }",
+  "ny": "{ t: \"Icosan består af ioner\", nej: \"Icosan består af molekyler med C og H. Der er ingen ioner.\" }",
+  "type": "B",
+  "hvor": "Hvorfor koger icosan ved en meget højere temperatur end pentan? Bindinger i molekylet over for kræfter mellem molekyler er ordkløveri for en svag elev (som Niels' rettelse i sb3.2)."
+ },
+ {
+  "nr": "svar-g4-12",
+  "fil": "sc4.1_kogepunkt/js/data.js",
+  "gammel": "{ t: \"Icosan er fast ved 20 °C\", nej: \"Icosan smelter allerede ved 36,7 °C. Det er væsken, der koger, og den koger først ved 343 °C.\" }",
+  "ny": "{ t: \"Icosan har færre C-atomer\", nej: \"Icosan har 20 C-atomer, og pentan har 5 C-atomer.\" }",
+  "type": "A",
+  "hvor": "Hvorfor koger icosan ved en meget højere temperatur end pentan? Det er sandt, at icosan er fast ved 20 °C."
+ },
+ {
+  "nr": "svar-g4-13",
+  "fil": "sc4.1_kogepunkt/js/data.js",
+  "gammel": "{ t: \"Bindingerne i molekylet er svagest\",",
+  "ny": "{ t: \"Stoffet består af ioner\",",
+  "type": "B",
+  "hvor": "Hvorfor koger 2,2-dimethylpropan først? Svage bindinger i molekylet ligner svag tiltrækning mellem molekylerne, som er den rigtige forklaring."
+ },
+ {
+  "nr": "svar-g4-13",
+  "fil": "sc4.1_kogepunkt/js/data.js",
+  "gammel": "svar: \"Når et stof koger, går molekylerne fra hinanden. Molekylerne selv er hele.\" }",
+  "ny": "svar: \"Alle tre stoffer består af molekyler med C og H. Der er ingen ioner.\" }",
+  "type": "B",
+  "hvor": "Hvorfor koger 2,2-dimethylpropan først? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-13",
+  "fil": "sc4.1_kogepunkt/_selvtest.html",
+  "gammel": "F.trin === \"hvorfor\" && !/Molekylerne selv er hele/.test(kt(\"form\")) && klar(\"form\")",
+  "ny": "F.trin === \"hvorfor\" && !/Der er ingen ioner/.test(kt(\"form\")) && klar(\"form\")",
+  "type": "B",
+  "hvor": "Selvtest af forklaringen."
+ },
+ {
+  "nr": "svar-g4-13",
+  "fil": "sc4.1_kogepunkt/_selvtest.html",
+  "gammel": "paastand(\"svaret om bindingerne inde i molekylet forklarer fejlen\", /Ikke endnu/.test(kt(\"form\")) && /Molekylerne selv er hele/.test(kt(\"form\"))",
+  "ny": "paastand(\"svaret om ioner forklarer fejlen\", /Ikke endnu/.test(kt(\"form\")) && /Der er ingen ioner/.test(kt(\"form\"))",
+  "type": "B",
+  "hvor": "Selvtest af forklaringen."
+ },
+ {
+  "nr": "svar-g4-13",
+  "fil": "sc4.1_kogepunkt/js/sim_form.js",
+  "gammel": "typiske fejl: faerre atomer, lettere, og at bindingerne inde i",
+  "ny": "typiske fejl: faerre atomer, lettere, og at stoffet bestaar af",
+  "type": "B",
+  "hvor": "Kommentar."
+ },
+ {
+  "nr": "svar-g4-13",
+  "fil": "sc4.1_kogepunkt/js/sim_form.js",
+  "gammel": "molekylet brydes. Den valgfrie boks",
+  "ny": "ioner. Den valgfrie boks",
+  "type": "B",
+  "hvor": "Kommentar."
+ },
+ {
+  "nr": "svar-g4-13",
+  "fil": "sc4.1_kogepunkt/README.md",
+  "gammel": "lettere og \"bindingerne inde i molekylet er svagest\".",
+  "ny": "lettere og \"stoffet består af ioner\".",
+  "type": "B",
+  "hvor": "README."
+ },
+ {
+  "nr": "svar-g4-14",
+  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "gammel": "{ t: \"Den forsvandt helt\",",
+  "ny": "{ t: \"Den sidder nu ved brom\",",
+  "type": "A",
+  "hvor": "Hvad skete der med dobbeltbindingen i ethen? Der er ingen dobbeltbinding tilbage, så en elev kan med rette sige, at dobbeltbindingen forsvandt."
+ },
+ {
+  "nr": "svar-g4-14",
+  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "gammel": "f: \"Der er stadig én streg mellem de to carbonatomer i 1,2-dibromethan. De hænger sammen.\" }",
+  "ny": "f: \"Hvert bromatom har kun én streg. Se på stregen mellem de to carbonatomer.\" }",
+  "type": "A",
+  "hvor": "Hvad skete der med dobbeltbindingen i ethen? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-15",
+  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "gammel": "\"Ja, nederste lag er farveløst\"",
+  "ny": "\"Ja, farven er væk fra glasset\"",
+  "type": "A",
+  "hvor": "Glas B: Har dibrom reageret? Det er sandt, at nederste lag er farveløst. Forklaringen passer stadig."
+ },
+ {
+  "nr": "svar-g4-16",
+  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "gammel": "\"Ja, kæden er lavet af ethen\"",
+  "ny": "\"Ja, kæden har dobbeltbindinger\"",
+  "type": "A",
+  "hvor": "Gæt: Kan dibrom sætte sig på kæden i polyethen? Begrundelsen er sand."
+ },
+ {
+  "nr": "svar-g4-16",
+  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "gammel": "\"Ja, men kun langsomt\"",
+  "ny": "\"Ja, kæden er positivt ladet\"",
+  "type": "A",
+  "hvor": "Gæt: Kan dibrom sætte sig på kæden i polyethen? 'Kun langsomt' ligger for tæt på nej."
+ },
+ {
+  "nr": "svar-g4-17",
+  "fil": "sc4.5_fedtstoffer/js/data.js",
+  "gammel": "{ t: \"Molekylerne er større\", nej: \"Molekylerne i solsikkeolie er næsten lige så store som i smør. Det er formen på kæderne, der er anderledes.\" }",
+  "ny": "{ t: \"Olien indeholder vand\", nej: \"Solsikkeolie er rent fedtstof. Alle molekylerne i vinduet er fedtstof.\" }",
+  "type": "A",
+  "hvor": "Hvorfor ligger molekylerne i solsikkeolie ikke i rækker? Molekylerne er faktisk lidt større end i smør, som har kortere fedtsyrer."
+ },
+ {
+  "nr": "svar-g4-18",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "\"Heptanen kunne ikke tage mere\"",
+  "ny": "\"Heptan opløser ikke mere dibrom\"",
+  "type": "C",
+  "hvor": "Hvorfor blev farven i glas 2 ved? 'Tage mere' er uklart talesprog. Forklaringen passer stadig."
+ },
+ {
+  "nr": "svar-g4-19",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "\"Kokosfedt er et fast fedtstof\"",
+  "ny": "\"Fedtsyrerne er umættede\"",
+  "type": "A",
+  "hvor": "Hvorfor affarvede kokosfedtet ingen dråber? Det er sandt, at kokosfedt er fast."
+ },
+ {
+  "nr": "svar-g4-19",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "f: \"Kokosfedtet er opløst i heptanen i glas 3. Det, der tæller, er dobbeltbindingerne i fedtsyrerne.\" }",
+  "ny": "f: \"Umættede fedtsyrer har dobbeltbindinger. Luppen viser ingen dobbeltbindinger i glas 3.\" }",
+  "type": "A",
+  "hvor": "Hvorfor affarvede kokosfedtet ingen dråber? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-19",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "\"Fedtsyrerne er for korte\"",
+  "ny": "\"Glas 3 har ingen heptan\"",
+  "type": "A",
+  "hvor": "Hvorfor affarvede kokosfedtet ingen dråber? Det er sandt, at fedtsyrerne i kokosfedt er korte."
+ },
+ {
+  "nr": "svar-g4-19",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "f: \"Kæderne i kokosfedt er korte, men dibrom adderer kun til dobbeltbindinger, og luppen viser ingen.\" }",
+  "ny": "f: \"Kokosfedtet er opløst i heptan ligesom olierne i glas 1 og 2.\" }",
+  "type": "A",
+  "hvor": "Hvorfor affarvede kokosfedtet ingen dråber? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-20",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "\"Mest flydende\"",
+  "ny": "\"Flest OH-grupper\"",
+  "type": "A",
+  "hvor": "Hvorfor affarvede solsikkeolien flest dråber? Det er sandt, at solsikkeolie er mest flydende."
+ },
+ {
+  "nr": "svar-g4-20",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "f: \"Dibrom adderer kun til dobbeltbindinger. At olien er flydende, giver ikke dibrom flere steder at addere.\" }",
+  "ny": "f: \"Fedtstofferne har ingen OH-grupper. Dibrom adderer kun til dobbeltbindinger.\" }",
+  "type": "A",
+  "hvor": "Hvorfor affarvede solsikkeolien flest dråber? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-21",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "\"Tran har længere fedtsyrer\"",
+  "ny": "\"Tran har mange OH-grupper\"",
+  "type": "A",
+  "hvor": "Hvorfor adderede tran flere dibrommolekyler end olivenolie? Det er sandt, at EPA i tran er længere (20 C) end oliesyre."
+ },
+ {
+  "nr": "svar-g4-21",
+  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "gammel": "f: \"Kædens længde betyder ikke noget for dibrom. Dibrom adderer kun til dobbeltbindingerne.\" }",
+  "ny": "f: \"Fedtstofferne har ingen OH-grupper. Tæl dobbeltbindingerne i hver kæde.\" }",
+  "type": "A",
+  "hvor": "Hvorfor adderede tran flere dibrommolekyler end olivenolie? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-22",
+  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "gammel": "\"-syre tæller ét carbonatom ekstra\"",
+  "ny": "\"Prop betyder syre\"",
+  "type": "A",
+  "hvor": "Hvorfor hedder syren propansyre, når kæden før COOH har 2 C? Siger næsten det samme som det rigtige svar (carbonatomet i COOH tæller med)."
+ },
+ {
+  "nr": "svar-g4-22",
+  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "gammel": "f: \"Endelsen -syre viser kun gruppen. Tæl alle carbonatomer i molekylet, også det i COOH.\" }",
+  "ny": "f: \"Endelsen -syre viser gruppen. Prop viser antallet af carbonatomer i molekylet.\" }",
+  "type": "A",
+  "hvor": "Hvorfor hedder syren propansyre, når kæden før COOH har 2 C? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-23",
+  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "gammel": "\"Molekylet har én OH-gruppe\"",
+  "ny": "\"Molekylet har én dobbeltbinding\"",
+  "type": "A",
+  "hvor": "Hvad viser tallet 1 i propan-1-ol? Det er sandt, at molekylet har én OH-gruppe."
+ },
+ {
+  "nr": "svar-g4-23",
+  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "gammel": "f: \"Tallet viser ikke antallet af OH-grupper. Det viser, hvilket carbonatom OH-gruppen sidder på.\" }",
+  "ny": "f: \"Propan-1-ol har kun enkeltbindinger. Tallet viser, hvor OH-gruppen sidder.\" }",
+  "type": "A",
+  "hvor": "Hvad viser tallet 1 i propan-1-ol? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-24",
+  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "gammel": "\"Kæderne er længere end i ethan\"",
+  "ny": "\"Dobbeltbindinger mellem kæderne\"",
+  "type": "C",
+  "hvor": "Hvad holder ethanolmolekylerne sammen i luppen? Svaret passer ikke til spørgsmålet 'Hvad holder ... sammen'."
+ },
+ {
+  "nr": "svar-g4-24",
+  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "gammel": "f: \"Begge molekyler har 2 carbonatomer. Se på de stiplede linjer mellem OH-grupperne i luppen.\" }",
+  "ny": "f: \"Ethanol har ingen dobbeltbindinger. Se på de stiplede linjer mellem OH-grupperne.\" }",
+  "type": "C",
+  "hvor": "Hvad holder ethanolmolekylerne sammen i luppen? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-24",
+  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "gammel": "\"Bindinger inde i et molekyle\"",
+  "ny": "\"Ionbindinger mellem molekylerne\"",
+  "type": "B",
+  "hvor": "Hvad holder ethanolmolekylerne sammen i luppen? Bindinger i O-H over for hydrogenbindinger er netop den blanding, Niels ikke vil have."
+ },
+ {
+  "nr": "svar-g4-24",
+  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "gammel": "f: \"Bindingerne inde i et molekyle ses ikke i kuglemodellen. De stiplede linjer går mellem to molekyler.\" }",
+  "ny": "f: \"Ethanol har ingen ioner. Se på de stiplede linjer mellem OH-grupperne i luppen.\" }",
+  "type": "B",
+  "hvor": "Hvad holder ethanolmolekylerne sammen i luppen? Forklaringen til det nye svar."
+ },
+ {
+  "nr": "svar-g4-24",
+  "fil": "sc4.7_alkoholer_og_syrer/_selvtest.html",
+  "gammel": "svarMed(K, \"Kæderne er længere end i ethan\")",
+  "ny": "svarMed(K, \"Dobbeltbindinger mellem kæderne\")",
+  "type": "C",
+  "hvor": "Selvtest af svaret."
+ },
+ {
+  "nr": "svar-g4-24",
+  "fil": "sc4.7_alkoholer_og_syrer/_selvtest.html",
+  "gammel": "paastand(\"længere kæder er forkert\", roed(K) && /2 carbonatomer/.test(K.beskedTekst()));",
+  "ny": "paastand(\"dobbeltbindinger er forkert\", roed(K) && /ingen dobbeltbindinger/.test(K.beskedTekst()));",
+  "type": "C",
+  "hvor": "Selvtest af forklaringen."
+ },
+ {
+  "nr": "svar-g5-1",
+  "fil": "sc5.7_idealgasligningen/js/data.js",
+  "gammel": "{ t: \"Det falder, men kun lidt\" },",
+  "ny": "{ t: \"Det bliver 0 L\" },",
+  "type": "A",
+  "hvor": "Hvad sker der med volumenet, når trykket udefra bliver næsten dobbelt så stort? Volumenet falder faktisk, så 'Det falder, men kun lidt' er halvrigtigt ved siden af 'næsten halvt så stort'. 0 L er klart forkert (gassen presses helt væk)."
+ },
+ {
+  "nr": "svar-g5-2",
+  "fil": "sc5.9_staaluld/js/data.js",
+  "gammel": "tekst: \"Den bliver sort, men det er det samme jern.\",",
+  "ny": "tekst: \"Den bliver kun sort af flammen.\",",
+  "type": "A",
+  "hvor": "Gæt: Bliver stålulden lettere eller tungere, når den brænder? Den gamle forklaring til det forkerte svar sagde selv 'Jernet er det samme', så teksten var sand."
+ },
+ {
+  "nr": "svar-g5-2",
+  "fil": "sc5.9_staaluld/js/data.js",
+  "gammel": "forkl: \"Jernet er det samme, men dioxygen fra luften binder sig til jernet, og dioxygenet vejer med.\" },",
+  "ny": "forkl: \"Stålulden bliver ikke kun sort. Dioxygen binder sig til jernet, og dioxygenet vejer med.\" },",
+  "type": "A",
+  "hvor": "Forklaringen til gættet i g5-2."
+ },
+ {
+  "nr": "svar-g5-3",
+  "fil": "sc5.9_staaluld/js/data.js",
+  "gammel": "{ id: \"samme\", t: \"Det samme\", pil",
+  "ny": "{ id: \"samme\", t: \"Lige tung\", pil",
+  "type": "C",
+  "hvor": "Gæt: Bliver stålulden lettere eller tungere, når den brænder? 'Det samme' passer ikke til spørgsmålet (bliver det samme hvad?). Svaret er nu samme slags ord som Lettere og Tungere."
+ },
+ {
+  "nr": "svar-g5-3",
+  "fil": "sc5.9_staaluld/js/sim_forsoeg.js",
+  "gammel": "(Lettere, Det samme, Tungere)",
+  "ny": "(Lettere, Lige tung, Tungere)",
+  "type": "C",
+  "hvor": "Kommentar, der citerer svaret i g5-3."
+ },
+ {
+  "nr": "svar-g5-4",
+  "fil": "sc6.1_koncentration/js/data.js",
+  "gammel": "{ t: \"De har lige meget\", forkl: \"Stofmængden er den samme, men rumfanget er forskelligt.",
+  "ny": "{ t: \"Den er ens i A og B\", forkl: \"Stofmængden er den samme, men rumfanget er forskelligt.",
+  "type": "A",
+  "hvor": "Hvilket glas har den største koncentration? 'De har lige meget' er sandt om stofmængden (det er svaret på spørgsmålet lige før) og uklart om en koncentration."
+ },
+ {
+  "nr": "svar-g5-5",
+  "fil": "sc6.1_koncentration/js/data.js",
+  "gammel": "{ t: \"De har lige meget\", forkl: \"A og C har lige meget.",
+  "ny": "{ t: \"Alle har lige meget\", forkl: \"A og C har lige meget.",
+  "type": "A",
+  "hvor": "Hvilket af glassene A, B og C har den største stofmængde? A og C har lige meget, så 'De har lige meget' er sandt om to af glassene. Nu gælder svaret alle."
+ },
+ {
+  "nr": "svar-g5-6",
+  "fil": "sc6.1_koncentration/js/data.js",
+  "gammel": "{ t: \"mol/L\", forkl: \"mol/L er det samme som M, koncentrationens enhed. mol/L · L = mol.\" }",
+  "ny": "{ t: \"g\", forkl: \"g er massens enhed. mol/L · L = mol.\" }",
+  "type": "B",
+  "hvor": "Hvilken enhed får stofmængden i glas A? M og mol/L stod begge som forkerte svar og er den samme enhed."
+ },
+ {
+  "nr": "svar-g5-7",
+  "fil": "sc5.3_et_mol/js/data.js",
+  "gammel": "{ t: \"Middelhavet 8 gange\", v: 3.01e16 }",
+  "ny": "{ t: \"8 gange Middelhavet\", v: 3.01e16 }",
+  "type": "C",
+  "hvor": "Hvor meget vand er 1 mol vanddråber? Rigtigt svar, knudret ordstilling."
+ },
+ {
+  "nr": "svar-g5-7",
+  "fil": "sc5.3_et_mol/js/data.js",
+  "gammel": "{ t: \"Alle verdenshave 100 gange\", v: 1.335e20 }",
+  "ny": "{ t: \"100 gange alle verdenshave\", v: 1.335e20 }",
+  "type": "C",
+  "hvor": "Samme spørgsmål som g5-7, knudret ordstilling."
+ },
+ {
+  "nr": "svar-g5-3",
+  "fil": "sc5.9_staaluld/README.md",
+  "gammel": "(Lettere, Det",
+  "ny": "(Lettere, Lige",
+  "type": "C",
+  "hvor": "README citerer svaret i g5-3 (delt over to linjer)."
+ },
+ {
+  "nr": "svar-g5-3",
+  "fil": "sc5.9_staaluld/README.md",
+  "gammel": "samme, Tungere)",
+  "ny": "tung, Tungere)",
+  "type": "C",
+  "hvor": "README citerer svaret i g5-3 (delt over to linjer)."
+ },
+ {
+  "nr": "svar-g6-1",
+  "fil": "sc7.5_staerke_og_svage_syrer/js/data.js",
+  "gammel": "{ t: \"Den går begge veje lige ofte\", ok: true }",
+  "ny": "{ t: \"Begge reaktioner sker lige ofte\", ok: true }",
+  "type": "C",
+  "hvor": "Fane 1, Hydroner frem og tilbage: Hvorfor er der altid omkring 1 oxoniumion? 'Den' er indforstået (spørgsmålet nævner ingen reaktion)."
+ },
+ {
+  "nr": "svar-g6-2",
+  "fil": "sc7.5_staerke_og_svage_syrer/js/data.js",
+  "gammel": "{ t: \"Midt imellem\", f: \"En syre er kun stærk, når alle molekyler har afgivet en hydron. Ellers er syren svag.\" }",
+  "ny": "{ t: \"Kan ikke afgøres\", f: \"Se i luppen. En syre er kun stærk, når alle 100 molekyler har afgivet en hydron.\" }",
+  "type": "A",
+  "hvor": "Fane 2, glas C: Er citronsyren stærk eller svag? Citronsyre (pKs 3,1) kaldes middelstærk i flere bøger, så 'Midt imellem' kan vælges med rette."
+ },
+ {
+  "nr": "svar-g6-2",
+  "fil": "sc7.5_staerke_og_svage_syrer/_selvtest.html",
+  "gammel": "mål 3 har tre svar, og Midt imellem er forkert",
+  "ny": "mål 3 har tre svar, og Kan ikke afgøres er forkert",
+  "type": "A",
+  "hvor": "Selvtestens tekst citerer det gamle svar."
+ },
+ {
+  "nr": "svar-g6-2",
+  "fil": "sc7.5_staerke_og_svage_syrer/README.md",
+  "gammel": "svaret \"Midt imellem\" som fælde",
+  "ny": "svaret \"Kan ikke afgøres\" som fælde",
+  "type": "A",
+  "hvor": "README citerer det gamle svar."
+ },
+ {
+  "nr": "svar-g6-3",
+  "fil": "sc7.5_staerke_og_svage_syrer/js/data.js",
+  "gammel": "{ t: \"Ja, lige så svag som eddikesyre\",",
+  "ny": "{ t: \"Ja, nu er HCl-molekylerne hele\",",
+  "type": "B",
+  "hvor": "Fane 3: Er saltsyren blevet en svag syre? De to ja-svar sagde det samme (fortynding gør svag). Nu står det ene på en anden idé, som luppen modsiger. Forklaringen passer uændret."
+ },
+ {
+  "nr": "svar-g6-4",
+  "fil": "sc8.1_redoxreaktioner/js/data.js",
+  "gammel": "{ t: \"Fra magnesium ud i luften\",",
+  "ny": "{ t: \"Fra magnesium ned i skålen\",",
+  "type": "A",
+  "hvor": "Fane 1: Hvor blev elektronerne overført fra og til? Dioxygen kommer fra luften, så 'ud i luften' er halvrigtigt. Forklaringen passer uændret."
+ },
+ {
+  "nr": "svar-g6-5",
+  "fil": "sc8.1_redoxreaktioner/js/data.js",
+  "gammel": "{ t: \"Ja, elektronerne går op i røg\",",
+  "ny": "{ t: \"Ja, elektronerne forsvinder\",",
+  "type": "C",
+  "hvor": "Fane 1: Kan magnesium oxideres, uden at et andet stof reduceres? 'Går op i røg' er talesprog. Forklaringen passer uændret."
+ },
+ {
+  "nr": "svar-g6-6",
+  "fil": "sc8.2_spaendingsraekken/js/data.js",
+  "gammel": "valg: [\"De støder ind i sølvet og svømmer videre\", \"De sætter sig på sølvet\", \"De tager elektroner fra sølvet\"],",
+  "ny": "valg: [\"De svømmer videre i vandet\", \"De sætter sig på sølvet\", \"De bliver til sølv(I)ioner\"],",
+  "type": "B",
+  "hvor": "Fane 1, Ag i Cu²⁺: Hvad gør kobber(II)ionerne, når de rammer sølvstangen? At sætte sig og at tage elektroner er samme reaktion. Det rigtige svar er gjort kort, så det ikke er det eneste lange."
+ },
+ {
+  "nr": "svar-g6-6",
+  "fil": "sc8.2_spaendingsraekken/js/data.js",
+  "gammel": "\"Kobber(II)ionerne ville blive til kobber, hvis de tog elektroner. Se efter i luppen.\"",
+  "ny": "\"En ion kan ikke blive til et andet grundstof. Se efter i luppen.\"",
+  "type": "B",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g6-7",
+  "fil": "sc8.7_korrosion/js/data.js",
+  "gammel": "{ t: \"Vandet fra propellen slider på jernet\",",
+  "ny": "{ t: \"Propellen giver elektroner til jernet\",",
+  "type": "A",
+  "hvor": "Fane 2: Hvorfor ruster skroget mest ved propellen? Strømmende vand slider faktisk på skroget ved en propel (kavitation), så svaret er delvist sandt."
+ },
+ {
+  "nr": "svar-g6-7",
+  "fil": "sc8.7_korrosion/js/data.js",
+  "gammel": "f: \"Skroget ruster også, når skibet ligger stille i havnen. Tænk på rørene på fane 1: to metaller, der rører hinanden i vand.\" },",
+  "ny": "f: \"Følg de gule elektroner i skroget, og tænk på rørene på fane 1: to metaller, der rører hinanden i vand.\" },",
+  "type": "A",
+  "hvor": "Forklaringen til det nye forkerte svar."
+ },
+ {
+  "nr": "svar-g6-8",
+  "fil": "sc8.7_korrosion/js/data.js",
+  "gammel": "{ t: \"Jern rører kobber og er det mindst ædle\", ok: true }",
+  "ny": "{ t: \"Jern er mindre ædelt end propellens kobber\", ok: true }",
+  "type": "C",
+  "hvor": "Samme spørgsmål: det rigtige svar var knudret. Propellens kobber er det, skiltet i scenen siger (bronze, mest kobber)."
+ },
+ {
+  "nr": "svar-g6-9",
+  "fil": "sc_spil2_million/js/data.js",
+  "gammel": "[\"Dobbeltbinding\", \"Enkeltbinding\", \"Kovalent binding\", \"Ionbinding\"], [\"Double bond\", \"Single bond\", \"Covalent bond\", \"Ionic bond\"]",
+  "ny": "[\"Dobbeltbinding\", \"Enkeltbinding\", \"Tripelbinding\", \"Ionbinding\"], [\"Double bond\", \"Single bond\", \"Triple bond\", \"Ionic bond\"]",
+  "type": "A",
+  "hvor": "c3_8: En binding, hvor to atomer deler 2 elektronpar. En dobbeltbinding er en kovalent binding, så begge svar var rigtige."
+ },
+ {
+  "nr": "svar-g6-10",
+  "fil": "sc_spil2_million/js/data.js",
+  "gammel": "[\"Målekolbe\", \"Pipette\", \"Burette\", \"Bægerglas\"], [\"Volumetric flask\", \"Pipette\", \"Burette\", \"Beaker\"]",
+  "ny": "[\"Målekolbe\", \"Reagensglas\", \"Burette\", \"Bægerglas\"], [\"Volumetric flask\", \"Test tube\", \"Burette\", \"Beaker\"]",
+  "type": "A",
+  "hvor": "c6_2: Glasudstyret til at fremstille og fortynde opløsninger med stor nøjagtighed. En pipette bruges også til en nøjagtig fortynding."
+ },
+ {
+  "nr": "svar-g6-11",
+  "fil": "sc_spil2_million/js/data.js",
+  "gammel": "[\"Pipette\", \"Målekolbe\", \"Burette\", \"Bægerglas\"], [\"Pipette\", \"Volumetric flask\", \"Burette\", \"Beaker\"]",
+  "ny": "[\"Pipette\", \"Målekolbe\", \"Urglas\", \"Bægerglas\"], [\"Pipette\", \"Volumetric flask\", \"Watch glass\", \"Beaker\"]",
+  "type": "A",
+  "hvor": "c6_3: Glasudstyret til at afmåle og overføre en bestemt mængde opløsning. Det gør en burette også."
+ },
+ {
+  "nr": "svar-g6-12",
+  "fil": "sc_spil2_million/js/data.js",
+  "gammel": "\"Omslagspunkt\", \"Startpunkt\", \"Slutpunkt\"], [\"Equivalence point\", \"Endpoint\", \"Starting point\", \"Final point\"]",
+  "ny": "\"Omslagspunkt\", \"Startpunkt\", \"Smeltepunkt\"], [\"Equivalence point\", \"Endpoint\", \"Starting point\", \"Melting point\"]",
+  "type": "B",
+  "hvor": "c6_10: Punktet, hvor der netop er tilsat ækvivalente mængder. Omslagspunkt og Slutpunkt (Endpoint og Final point) er det samme."
+ },
+ {
+  "nr": "svar-g6-13",
+  "fil": "sc_spil2_million/js/data.js",
+  "gammel": "\"Gravimetrisk\", \"Volumetrisk\", \"Potentiometrisk\"], [\"Colorimetric\", \"Gravimetric\", \"Volumetric\", \"Potentiometric\"]",
+  "ny": "\"Gravimetrisk\", \"Konduktometrisk\", \"Potentiometrisk\"], [\"Colorimetric\", \"Gravimetric\", \"Conductometric\", \"Potentiometric\"]",
+  "type": "A",
+  "hvor": "c7_10: Et fint ord for en titrering, hvor farveskiftet viser ækvivalenspunktet. Enhver titrering er volumetrisk."
+ },
+ {
+  "nr": "svar-g6-14",
+  "fil": "sc_spil2_million/js/data.js",
+  "gammel": "[\"Reduktion\", \"Oxidation\", \"Ionisering\", \"Hydronoverførsel\"], [\"Reduction\", \"Oxidation\", \"Ionization\", \"Protolysis\"]",
+  "ny": "[\"Reduktion\", \"Oxidation\", \"Fældning\", \"Hydronoverførsel\"], [\"Reduction\", \"Oxidation\", \"Precipitation\", \"Protolysis\"]",
+  "type": "A",
+  "hvor": "c8_2: Optagelse af elektroner. Et atom, der optager elektroner, bliver til en ion, så Ionisering er delvist rigtigt."
+ },
+ {
+  "nr": "svar-g6-15",
+  "fil": "sc_spil2_million/js/data.js",
+  "gammel": "[\"Oxidationstal\", \"Atomnummer\", \"Ladningstal\", \"Koefficient\"], [\"Oxidation number\", \"Atomic number\", \"Charge number\", \"Coefficient\"]",
+  "ny": "[\"Oxidationstal\", \"Atomnummer\", \"Nukleontal\", \"Koefficient\"], [\"Oxidation number\", \"Atomic number\", \"Mass number\", \"Coefficient\"]",
+  "type": "A",
+  "hvor": "c8_4: Et mål for, hvor mange elektroner et atom har afgivet eller optaget. Det er ladningstallet også for en ion af ét atom."
+ },
+ {
+  "nr": "svar-g6-16",
+  "fil": "sc_spil2_million/js/data.js",
+  "gammel": "\"Ædelgasreglen\", \"Elektronegativitetsskalaen\"], [\"Activity series\", \"The periodic table\", \"Octet rule\", \"Electronegativity scale\"]",
+  "ny": "\"Ædelgasreglen\", \"pH-skalaen\"], [\"Activity series\", \"The periodic table\", \"Octet rule\", \"The pH scale\"]",
+  "type": "A",
+  "hvor": "c8_5: Rækkefølge af grundstoffer efter villigheden til at afgive elektroner. Elektronegativitetsskalaen ordner også grundstoffer efter, hvor godt de holder på elektroner."
+ }
+]

@@ -423,9 +423,9 @@ function koerTest(W) {
     tik(F, 2);
     paastand("så kommer spørgsmålet hvorfor, med fire svar på kortet", F.trin === "hvorfor" && d.querySelectorAll("#form-skort [data-valg]").length === 4 && graa("form"));
     klik('#form-skort [data-valg="3"]');
-    paastand("et svar vælger kun", F.trin === "hvorfor" && !/Molekylerne selv er hele/.test(kt("form")) && klar("form"));
+    paastand("et svar vælger kun", F.trin === "hvorfor" && !/Der er ingen ioner/.test(kt("form")) && klar("form"));
     klik("#form-indsend");
-    paastand("svaret om bindingerne inde i molekylet forklarer fejlen", /Ikke endnu/.test(kt("form")) && /Molekylerne selv er hele/.test(kt("form")) && F.trin === "hvorfor");
+    paastand("svaret om ioner forklarer fejlen", /Ikke endnu/.test(kt("form")) && /Der er ingen ioner/.test(kt("form")) && F.trin === "hvorfor");
     klik('#form-skort [data-valg="0"]');
     klik("#form-indsend");
     tik(F, 2);

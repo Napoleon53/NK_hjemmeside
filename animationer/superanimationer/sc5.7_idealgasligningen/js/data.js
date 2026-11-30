@@ -115,7 +115,7 @@
           valg: [
               { t: "Det bliver næsten halvt så stort", ok: true },
               { t: "Det bliver næsten dobbelt så stort" },
-              { t: "Det falder, men kun lidt" },
+              { t: "Det bliver 0 L" },
               { t: "Det er det samme" }
           ],
           handling: "lod", maal: "V", forventet: { forhold: 0.5 }, krav: { laast: false },

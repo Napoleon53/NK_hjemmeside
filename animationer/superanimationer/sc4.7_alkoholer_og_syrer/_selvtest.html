@@ -423,8 +423,8 @@ async function koerTest(W) {
     paastand("ethanol: spørgsmålet kommer med det samme (intet kort, der kun siger Godt)", K.erSpm() && !K.venter && /holder ethanolmolekylerne sammen/.test(K.el.skort.innerText));
     nulBlink(K); klikR(K, K.plade.r.tiles.COOH);
     paastand("låsen: grupperne virker ikke under spørgsmålet", K.g === "OH" && blinker(K));
-    svarMed(K, "Kæderne er længere end i ethan"); klikKnap(K.el.indsend);
-    paastand("længere kæder er forkert", roed(K) && /2 carbonatomer/.test(K.beskedTekst()));
+    svarMed(K, "Dobbeltbindinger mellem kæderne"); klikKnap(K.el.indsend);
+    paastand("dobbeltbindinger er forkert", roed(K) && /ingen dobbeltbindinger/.test(K.beskedTekst()));
     svarRigtigt(K);
     paastand("opgave 1 er løst, og forklaringen nævner hydrogenbinding", K.faerdig && /hydrogenbinding/.test(K.el.skort.innerText));
     paastand("luppen over ethanol har én hydrogenbinding pr. par", NK.Lup.parBindinger(K.stofNu()) === 1);

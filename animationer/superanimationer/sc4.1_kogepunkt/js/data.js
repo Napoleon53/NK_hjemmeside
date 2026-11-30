@@ -335,8 +335,8 @@
                     spm: "Hvorfor koger icosan ved en meget højere temperatur end pentan?",
                     svar: [
                         { t: "Molekylerne rører hinanden på en stor flade", ok: true },
-                        { t: "Bindingerne i molekylet skal brydes", nej: "Når et stof koger, slipper molekylerne hinanden. Molekylerne selv er hele, også i gassen." },
-                        { t: "Icosan er fast ved 20 °C", nej: "Icosan smelter allerede ved 36,7 °C. Det er væsken, der koger, og den koger først ved 343 °C." }
+                        { t: "Icosan består af ioner", nej: "Icosan består af molekyler med C og H. Der er ingen ioner." },
+                        { t: "Icosan har færre C-atomer", nej: "Icosan har 20 C-atomer, og pentan har 5 C-atomer." }
                     ],
                     hint: ["Et icosanmolekyle har 20 C-atomer. Et pentanmolekyle har 5.",
                         "Molekylerne holder fast i hinanden, hvor de rører hinanden.",
@@ -365,8 +365,8 @@
               svar: "Alle tre stoffer har formlen C₅H₁₂, så molekylerne har præcis de samme atomer." },
             { t: "Molekylet er lettest",
               svar: "Samme formel giver samme masse, så alle tre stoffer har M = 72,15 g/mol." },
-            { t: "Bindingerne i molekylet er svagest",
-              svar: "Når et stof koger, går molekylerne fra hinanden. Molekylerne selv er hele." }
+            { t: "Stoffet består af ioner",
+              svar: "Alle tre stoffer består af molekyler med C og H. Der er ingen ioner." }
         ]
     };
 

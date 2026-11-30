@@ -276,6 +276,14 @@ function koerTest(W) {
     E.knap();
     koerF(E, 4);
     paastand("opgave 3, Find H'et, begynder med væske ved 20 °C", E.opg.o.id === "hvilket" && E.termo.T === 20 && E.P.antalGas() <= 3);
+    var stilFoer = E.P.mol.map(function (m) { return [m.x, m.y, m.a].join(); }).join(";");
+    var tFoer = E.termo.T;
+    koerF(E, 3);
+    E.termoNed(termoPt(E, 90));
+    E.tast({ key: "ArrowUp", shiftKey: true });
+    paastand("opgave 3: molekylerne står stille, og termometeret er låst", E.staarStille() && E.termo.T === tFoer && !E.roertTermo &&
+        E.P.mol.map(function (m) { return [m.x, m.y, m.a].join(); }).join(";") === stilFoer);
+    paastand("opgave 3: stillbilledet har mange hydrogenbindinger og ingen damp", E.P.hbListe.length >= 8 && E.P.antalGas() === 0, E.P.hbListe.length);
     var L = E.lay.lup, s1 = L.r / E.P.Rm, A = E.P.F.atomer;
     var mL = E.findMolekyle(false);
     E.P.verden(mL);
@@ -291,6 +299,7 @@ function koerTest(W) {
     E.indsendKlik();
     paastand("H på O sendt ind løser opgaven, og H på O får δ+-kanten", E.faerdig && E.donorKant);
     E.knap();
+    paastand("i opgave 4 bevæger molekylerne sig igen, og termometeret er ikke låst fra opgave 3", !E.staarStille() && !E.termo.laast);
     paastand("opgave 4 begynder med et gæt; kontakten og Indsend svar er skjult",
         E.opg.o.id === "uden" && /gaet/.test(skortKl(E)) && E.kontakt.hidden && E.el.indsend.hidden);
     nulBlink(E);

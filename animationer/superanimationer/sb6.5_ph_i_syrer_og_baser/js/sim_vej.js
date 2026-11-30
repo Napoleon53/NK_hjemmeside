@@ -34,21 +34,21 @@
             navn: "Vejen", slags: "valg",
             tekst: function (e) {
                 return D.Navn(e.id) + (e.kilde ? " fra " + e.kilde : "") + " har pKₛ = " + D.tal2(S(e).pks) +
-                    ". Hvilken fremgangsmåde giver pH i " + e.ct + " M " + S(e).navn + "?";
+                    ". Hvor stærk er " + S(e).navn + ", og hvordan beregnes pH?";
             },
             svar: function () { return D.VEJE.slice(); },
             rigtig: function (e, r) { return r.vej; },
             fejlValg: function (e, r, j) {
                 if (j === 0) return D.Navn(e.id) + " er ikke en stærk syre. Kun en del af " + partikler(e) + "ne afgiver hydronen, så [H₃O⁺] er mindre end cₛ.";
                 if (j === 1) return r.vej === 0 ? "En stærk syre reagerer fuldstændigt med vand. Der er ingen ligevægt, så [H₃O⁺] = cₛ." :
-                    "Ligningen med x gælder altid, men for en svag syre med pKₛ over 4 er genvejen en god tilnærmelse.";
-                return r.vej === 0 ? "Genvejen gælder kun, når en lille del af syren har reageret. En stærk syre har reageret fuldstændigt." :
-                    "Genvejen bygger på, at x er meget mindre end cₛ. Det gælder først for syrer med pKₛ over 4.";
+                    D.Navn(e.id) + " er ikke en middelstærk syre, for pKₛ er over 4.";
+                return r.vej === 0 ? "Formlen gælder kun, når en lille del af syren har reageret. En stærk syre har reageret fuldstændigt." :
+                    "Formlen bygger på, at x er meget mindre end cₛ. Det gælder først for syrer med pKₛ over 4.";
             },
             hint: function (e) { return ["Find " + S(e).navn + " på skalaen øverst på tavlen. Hvilken gruppe hører syren til?", "Stærk: pKₛ under 0. Middelstærk: fra 0 til 4. Svag: over 4."]; },
             forkl: function (e, r) {
                 if (r.vej === 0) return D.Navn(e.id) + " er en stærk syre. Luppen viser, at alle 100 molekyler har afgivet hydronen, så [H₃O⁺] = cₛ.";
-                if (r.vej === 1) return D.Navn(e.id) + " er en middelstærk syre. I luppen har " + r.iLup + " af 100 molekyler afgivet en hydron. Omdannelsesgraden er for stor til, at genvejen kan bruges.";
+                if (r.vej === 1) return D.Navn(e.id) + " er en middelstærk syre. I luppen har " + r.iLup + " af 100 molekyler afgivet en hydron. Omdannelsesgraden er for stor til formlen for en svag syre.";
                 if (!r.iLup) return D.Navn(e.id) + " er en svag syre. Under 1 af 100 " + partikler(e) + " har afgivet en hydron, så luppen viser ingen. x er meget mindre end cₛ.";
                 return D.Navn(e.id) + " er en svag syre. I luppen har kun " + r.iLup + " af 100 " + partikler(e) + " afgivet en hydron, så x er meget mindre end cₛ.";
             }

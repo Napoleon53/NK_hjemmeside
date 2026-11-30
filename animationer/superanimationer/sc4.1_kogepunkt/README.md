@@ -65,7 +65,7 @@ sin farve. Varmt vand får små varmebølger over sig. Eleven gætter først (p�
 papirkortet eller ved at klikke på et glas, og så Indsend svar) og varmer så vandbadet fra 0 til 50 °C
 med termometeret. Ballonerne fyldes i rækkefølgen 9,5, 27,9 og 36,1 °C. Så
 kommer spørgsmålet hvorfor. De forkerte svar er de typiske fejl: færre atomer,
-lettere og "bindingerne inde i molekylet er svagest". Til sidst går knappen på
+lettere og "stoffet består af ioner". Til sidst går knappen på
 kortet videre til fane 3; Forsøget forfra i panelet og <kbd>R</kbd> starter
 forfra.
 

@@ -233,7 +233,7 @@
                     svar: [
                         { t: "Det deles ligeligt", nej: "Sådan er det kun, når ΔEN er under 0,5." },
                         { t: "Cl tager det helt", ok: true },
-                        { t: "Det ligger tættest på Cl", nej: "Sådan er det i en polær binding, hvor ΔEN er under 2,0." }
+                        { t: "Na tager det helt", nej: "Na har den mindste elektronegativitet, 0,9. Cl har 3,0." }
                     ],
                     hint: ["Se på ΔEN-skalaen under kortet.",
                         "Ved en ΔEN på 2,0 eller mere er bindingen en ionbinding.",

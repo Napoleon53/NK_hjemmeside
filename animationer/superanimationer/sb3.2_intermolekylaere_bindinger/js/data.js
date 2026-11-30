@@ -171,7 +171,7 @@
                 tekst: "Ved hvilken temperatur koger ethanol uden hydrogenbindinger?",
                 svar: [
                     { t: "Højere end 78 °C" },
-                    { t: "Lidt lavere, omkring 60 °C" },
+                    { t: "Stadig ved 78 °C" },
                     { t: "Meget lavere, under 0 °C", ok: true }
                 ]
             },
@@ -235,11 +235,11 @@
             intro: "Propan og ethanol har næsten samme molarmasse, 44 og 46 g/mol.",
             spm: "Hvorfor koger ethanol 120 °C højere end propan?",
             svar: [
-                { t: "Ethanol har lidt større molarmasse.",
-                  f: "2 g/mol gør næsten ingen forskel. Butan har 14 g/mol større molarmasse end propan og koger kun 42 °C højere." },
+                { t: "Ethanol har flere C-atomer end propan.",
+                  f: "Ethanol har to C-atomer, og propan har tre." },
                 { t: "Ethanol har en OH-gruppe, der danner hydrogenbindinger.", ok: true },
-                { t: "O og H binder stærkere end C og H.",
-                  f: "Bindingerne inde i molekylerne brydes ikke, når et stof koger. Kun bindingerne mellem molekylerne brydes." }
+                { t: "Ethanol består af ioner.",
+                  f: "Ethanol består af molekyler uden ladning. Der er ingen ioner i luppen." }
             ],
             hint: ["Se i lupperne. Hvilke streger har ethanol, som propan ikke har?",
                    "De røde streger er hydrogenbindinger. De går fra H på O til O i et andet molekyle.",
@@ -251,8 +251,8 @@
             intro: "Ethanol og butan-1-ol har begge én OH-gruppe. Butan-1-ol har to C-atomer mere.",
             spm: "Hvorfor koger butan-1-ol 40 °C højere end ethanol?",
             svar: [
-                { t: "Flere H-atomer giver flere hydrogenbindinger.",
-                  f: "Kun H på O danner hydrogenbindinger. Ethanol og butan-1-ol har begge ét H på O." },
+                { t: "H-atomerne i kæden danner hydrogenbindinger.",
+                  f: "Kun H på O danner hydrogenbindinger. H-atomerne i kæden sidder på C." },
                 { t: "Butan-1-ol har flere OH-grupper.", f: "Tæl efter. Ethanol og butan-1-ol har begge én OH-gruppe." },
                 { t: "Butan-1-ols lange kæde giver flere londonbindinger.", ok: true }
             ],
@@ -266,8 +266,8 @@
             intro: "Ethanol har én OH-gruppe. Ethan-1,2-diol har en OH-gruppe i hver ende.",
             spm: "Hvorfor koger ethan-1,2-diol 119 °C højere end ethanol?",
             svar: [
-                { t: "Ethan-1,2-diol har større molarmasse.",
-                  f: "Propan-1-ol har næsten samme molarmasse, 60 g/mol, men koger ved 97 °C. Molarmassen forklarer ikke 197 °C." },
+                { t: "Ethan-1,2-diol har mindre molarmasse end ethanol.",
+                  f: "Ethan-1,2-diol har molarmassen 62 g/mol, og ethanol har 46 g/mol." },
                 { t: "Kæden i ethan-1,2-diol er længere.", f: "Ethanol og ethan-1,2-diol har begge to C-atomer." },
                 { t: "To OH-grupper giver flere hydrogenbindinger.", ok: true }
             ],

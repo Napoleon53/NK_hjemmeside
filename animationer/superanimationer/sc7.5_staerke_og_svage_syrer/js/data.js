@@ -149,7 +149,7 @@
                 svar: [
                     { t: "Reaktionen er gået i stå",
                       f: "Skiltene i luppen over eddikesyren viser, at hydronerne stadig overføres." },
-                    { t: "Den går begge veje lige ofte", ok: true },
+                    { t: "Begge reaktioner sker lige ofte", ok: true },
                     { t: "Der er ikke vand nok",
                       f: "Der er rigeligt vand: omkring 55.000 vandmolekyler, som ikke er tegnet." }
                 ],
@@ -281,7 +281,7 @@
                 svar: [
                     { t: "En stærk syre", f: "I en stærk syre har alle 100 molekyler afgivet en hydron. Tæl de røde oxoniumioner i luppen for glas C." },
                     { t: "En svag syre", ok: true },
-                    { t: "Midt imellem", f: "En syre er kun stærk, når alle molekyler har afgivet en hydron. Ellers er syren svag." }
+                    { t: "Kan ikke afgøres", f: "Se i luppen. En syre er kun stærk, når alle 100 molekyler har afgivet en hydron." }
                 ],
                 godt: "Kun omkring 8 ud af 100 molekyler har afgivet en hydron. Glas C er citronsyre, C₆H₈O₇.",
                 hint: STYRKE_HINT.concat(["I luppen for glas C er der omkring 8 oxoniumioner og 92 hele molekyler."])
@@ -417,7 +417,7 @@
                 om: [1],
                 tekst: "Kalken bruser nu lige lidt i saltsyren og i eddikesyren. Er saltsyren blevet en svag syre?",
                 svar: [
-                    { t: "Ja, lige så svag som eddikesyre",
+                    { t: "Ja, nu er HCl-molekylerne hele",
                       f: "Se i luppen over saltsyren. Er der nogen hele HCl-molekyler?" },
                     { t: "Nej, alle har afgivet en hydron", ok: true },
                     { t: "Ja, vand gør en stærk syre svag",

@@ -263,7 +263,7 @@ uden syrens navn (`D.GLAS`). Et klik på et glas viser det i den ene lup.
 * **Glas A, B og C** (salpetersyre, eddikesyre, citronsyre): eleven afgør
   ud fra luppen, om syren er stærk eller svag. Så får glasset sit navn, og
   eleven vælger pilen i reaktionsskemaet på kortet (→ eller ⇌).
-  Citronsyre har 8 delte ud af 100 og svaret "Midt imellem" som fælde.
+  Citronsyre har 8 delte ud af 100 og svaret "Kan ikke afgøres" som fælde.
 * **Glas D og E** (saltsyre og myresyre) har fået deres etiket, og eleven
   gætter først på, hvad luppen viser. Glas E slutter med, at svage syrer
   ikke er lige svage: myresyre bruser mere end eddikesyre.

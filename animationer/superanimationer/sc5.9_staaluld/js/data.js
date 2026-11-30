@@ -79,9 +79,9 @@
             { id: "lettere", t: "Lettere", pil: "↓", billede: "gaet_lettere.svg",
               tekst: "Den går op i røg som brændet på et bål.",
               forkl: "Brænde bliver lettere, fordi gasserne fra det forsvinder op i luften. Her binder dioxygen fra luften sig til jernet, og dioxygenet vejer med." },
-            { id: "samme", t: "Det samme", pil: "=", billede: "gaet_samme.svg",
-              tekst: "Den bliver sort, men det er det samme jern.",
-              forkl: "Jernet er det samme, men dioxygen fra luften binder sig til jernet, og dioxygenet vejer med." },
+            { id: "samme", t: "Lige tung", pil: "=", billede: "gaet_samme.svg",
+              tekst: "Den bliver kun sort af flammen.",
+              forkl: "Stålulden bliver ikke kun sort. Dioxygen binder sig til jernet, og dioxygenet vejer med." },
             { id: "tungere", t: "Tungere", pil: "↑", billede: "gaet_tungere.svg", ok: true,
               tekst: "Den tager noget til sig som et søm, der ruster." }
         ]

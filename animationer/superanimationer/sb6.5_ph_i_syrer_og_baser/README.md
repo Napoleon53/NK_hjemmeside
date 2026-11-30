@@ -110,9 +110,10 @@ Teori har bogens skala med fremgangsmåden under hver gruppe.
 * Luppen regner omdannelsesgraden med den uafrundede Kₛ og viser det
   afrundede antal af 100. Ammonium viser 0 af 100 (modellen siger 0,0075).
 * Fremgangsmåden følger bogens figur: stærk under pKₛ 0, ligningen fra 0 til
-  4, genvejen over 4 (også for de meget svage). At vælge ligningen for en
-  svag syre er ikke forkert kemi, men kortet siger, at genvejen er nok, og
-  det koster stjernen. Claudes valg.
+  4, genvejen over 4 (også for de meget svage). Fra 30. nov. 2026 spørger
+  kortet "Hvor stærk er ..., og hvordan beregnes pH?", for ligningen med x giver
+  også den rigtige pH for en svag syre (halvrigtigt svar). Svaret for en svag
+  syre viser formlen i stedet for ordet genvejen.
 * Phosphorsyre regnes som en monohydron syre (kun første trin), som i bogens
   tabel.
 * Fane 3 har ingen lup: bogen viser baserne med regnevejen, og en lup med

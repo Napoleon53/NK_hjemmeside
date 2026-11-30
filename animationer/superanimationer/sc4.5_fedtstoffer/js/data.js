@@ -246,7 +246,7 @@
                     svar: [
                         { t: "Kæderne har knæk", ok: true },
                         { t: "Det er for varmt", nej: "Smørret står i samme køleskab ved 5 °C og er fast." },
-                        { t: "Molekylerne er større", nej: "Molekylerne i solsikkeolie er næsten lige så store som i smør. Det er formen på kæderne, der er anderledes." }
+                        { t: "Olien indeholder vand", nej: "Solsikkeolie er rent fedtstof. Alle molekylerne i vinduet er fedtstof." }
                     ],
                     hint: ["Sammenlign kæderne i solsikkeolie med kæderne i smør.",
                         "Se på de turkise kugler. Hvad sker der med kæden dér?",

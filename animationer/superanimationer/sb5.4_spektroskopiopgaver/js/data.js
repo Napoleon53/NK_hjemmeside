@@ -396,13 +396,13 @@
             tekst: function (o) {
                 return "En anden blodprøve med prilocain er målt ved " + o.lambda + " nm. Hvordan finder du koncentrationen i en blodprøve med A = " + D.abs(o.hoejA) + "?";
             },
-            svar: ["Fortynder og måler igen", "Aflæser c på kurven", "Regner c = (A − b) / a", "Måler i en ny kuvette"],
+            svar: ["Fortynder og måler igen", "Tilsætter mere prilocain", "Regner c = (A − b) / a", "Måler prøven to gange"],
             rigtig: 0,
             fejl: [
                 null,
-                "Over 250 µM bøjer kurven af, så en lille fejl i A giver en stor fejl i c. Standardkurven gælder kun i det lineære område.",
+                "Mere prilocain giver højere absorbans. A = 1,520 ligger allerede over det lineære område.",
                 "Standardkurven gælder kun i det lineære område, og A = 1,520 ligger over den højeste standard i området, 1,056.",
-                "En ny kuvette giver samme absorbans. A = 1,520 ligger stadig over det lineære område."
+                "To målinger giver samme absorbans. A = 1,520 ligger stadig over det lineære område."
             ],
             hint: function () {
                 return ["Sammenlign 1,520 med absorbansen af den højeste standard i det lineære område.",

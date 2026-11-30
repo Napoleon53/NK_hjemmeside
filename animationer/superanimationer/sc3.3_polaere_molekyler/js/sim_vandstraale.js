@@ -109,7 +109,7 @@
             "Tænk på δ+ og δ− i vandmolekylet.",
             "Vandmolekylet er polært. Det drejer, så δ− vender mod en positiv stav og δ+ mod en negativ, og trækkes hen mod staven."),
         valgopgave("Hvorfor bøjer strålen af heptan ikke?",
-            ["Heptan er upolært", "Heptan er tungere end vand", "Heptan er positivt ladet", "Heptanstrålen er for tyk"],
+            ["Heptan er upolært", "Heptan er mere polært end vand", "Heptan er positivt ladet", "Heptanstrålen er for tyk"],
             "Heptan består kun af C og H. Hvor stor er forskellen i elektronegativitet?",
             "C og H har næsten samme elektronegativitet, så heptan er upolært. Molekylerne drejer sig ikke mod staven."),
         valgopgave("Du har holdt begge stave tæt på vandstrålen. Hvorfor bøjer vandstrålen mod både den positive og den negative stav?",
@@ -117,7 +117,7 @@
             "Et ladet stof ville blive frastødt af den ene stav.",
             "Var vandet ladet, ville den ene stav frastøde det. Vandmolekylerne er neutrale, men polære."),
         valgopgave("Hvorfor bøjer strålen af ethanol mindre end vandstrålen?",
-            ["Ethanol har en upolær carbonkæde", "Ethanol er helt upolært", "Ethanol har ingen O-H-binding", "Ethanol er tungere end vand"],
+            ["Ethanol har en upolær carbonkæde", "Ethanol er negativt ladet", "Ethanol har ingen O-H-binding", "Ethanol er mere polært end vand"],
             "Se på, hvilken del af ethanolmolekylet der er polær.",
             "Ethanol har en polær OH-gruppe, men resten af molekylet er upolært. Derfor bøjer strålen mindre end vandstrålen.")
     ];

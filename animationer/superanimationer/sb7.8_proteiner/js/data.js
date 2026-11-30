@@ -127,7 +127,7 @@
                         "Hold musen nede, og træk ringen helt hen til den stiplede streg til venstre."],
             tilbage: "Kæden retter sig ud igen. Skub den helt sammen, så hydrogenbindingerne kan dannes.",
             tekst: "Kæden er snoet til en α-helix. Hvad holder α-helixen sammen?",
-            svar: ["Hydrogenbindinger mellem C=O og N−H", "Peptidbindinger mellem vindingerne", "Bindinger mellem sidekæderne"], rigtig: 0,
+            svar: ["Hydrogenbindinger mellem C=O og N−H", "Peptidbindinger mellem vindingerne", "Ionbindinger mellem sidekæderne"], rigtig: 0,
             fejl: { 1: "Peptidbindingerne holder aminosyrerne sammen i kæden. Mellem vindingerne er der kun de røde prikker.",
                     2: "Sidekæderne peger ud fra spiralen. Bindingerne mellem vindingerne går mellem grupperne i selve kæden." },
             hint: ["De røde prikker mellem vindingerne er samme slags binding som i β-foldebladet.",

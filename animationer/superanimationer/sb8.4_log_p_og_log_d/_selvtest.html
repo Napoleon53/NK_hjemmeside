@@ -306,7 +306,7 @@ function koerTest(W) {
     paastand("kurven er tegnet, og kortet bliver stående", !!b3.groen && /spejlvendt/.test(bliv(b3)));
     b3.videreKlik();
     b3.svarValg(1); b3.indsendKlik();
-    paastand("B optager H⁺: forklaringen om lav pH", /lav pH/.test(besked(b3)) && !b3.groen, besked(b3));
+    paastand("amfetamin spaltes: forklaringen om, at det ikke sker", /spaltes ikke/.test(besked(b3)) && !b3.groen, besked(b3));
     b3.svarValg(0); b3.indsendKlik();
     paastand("BH⁺ afgiver H⁺ er rigtigt", !!b3.groen);
     b3.videreKlik();

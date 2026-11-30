@@ -72,8 +72,8 @@
             var svar = [
                 "Bindingernes træk ophæver hinanden",
                 "C og " + andet + " har samme elektronegativitet",
-                "Bindingerne er for korte",
-                "Der er ingen frie elektronpar"
+                "Bindingerne er ionbindinger",
+                "Molekylet er positivt ladet"
             ];
             var orden = NK.bland([0, 1, 2, 3]);
             return {

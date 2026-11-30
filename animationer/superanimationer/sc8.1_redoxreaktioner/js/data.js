@@ -45,7 +45,7 @@
                     { t: "Fra magnesium til oxygen", ok: true },
                     { t: "Fra oxygen til magnesium",
                       f: "Se i luppen igen. De blå elektroner forlader magnesiumatomerne og ender ved oxygenatomerne." },
-                    { t: "Fra magnesium ud i luften",
+                    { t: "Fra magnesium ned i skålen",
                       f: "Elektroner kan ikke forsvinde. I luppen ender hver elektron ved et oxygenatom." }
                 ],
                 hint: [
@@ -137,7 +137,7 @@
                 tekst: "Kan magnesium oxideres, uden at et andet stof samtidig bliver reduceret?",
                 svar: [
                     { t: "Nej, elektronerne skal optages", ok: true },
-                    { t: "Ja, elektronerne går op i røg",
+                    { t: "Ja, elektronerne forsvinder",
                       f: "Elektroner kan ikke forsvinde. De elektroner, magnesium afgiver, skal optages af et andet stof." },
                     { t: "Ja, når der ingen luft er",
                       f: "Uden dioxygen er der intet stof til at optage elektronerne, og så brænder magnesium ikke." }
