@@ -22,7 +22,7 @@
 
     var A = [{ x: 25, y: 30, b: 440, h: 100 }, { x: 25, y: 160, b: 440, h: 100 }, { x: 25, y: 290, b: 440, h: 208 }];
     var ST = { x: 500, y: 30, b: 475, h: 394 };             /* opstillingen */
-    var BX = 640, BTOP = 50, BBUND = 290;                   /* buretten */
+    var BX = 620, BTOP = 52, BBUND = 226, TK = 0.278;                   /* buretten */
     var KX = 640, KBUND = 382, KH = 72;                     /* kolben */
     var DF = { x: 706, y: 326, b: 28, h: 64 };              /* draabeflasken */
     var SLOTX = 862;
@@ -44,10 +44,10 @@
         var x = PX[i];
         if (!kunLup) {
             SV.tekst(g, x, PT, titel, { "font-size": 15, "font-weight": 700, fill: F.tekst });
-            var k = LAB.erlenmeyer(g, x, PBUND, PH, { fyld: fyld, niveau: 0.42, magnet: true });
-            if (i === 1) [[-12, -10], [4, -6], [14, -14], [-4, -16], [-18, -6], [10, -4]].forEach(function (p) {
-                SV.el("circle", { cx: x + p[0], cy: PBUND + p[1], r: 1.8, fill: "#ffffff", stroke: "#c3ccd4", "stroke-width": 0.5 }, g);
-            });
+            /* Bogens nye kolber fra Mohrtitreringen (30. nov. 2026) */
+            var kg = SV.g(g), k = { g: kg };
+            var mb = 56;
+            NK.BIL(kg, "mohr-" + (i + 1), x - mb / 2, PBUND + 3 - NK.BIL_H("mohr-" + (i + 1), mb), mb);
             if (kunKolbe) return k;
         }
         var s = { stroke: "#9fb0c4", "stroke-width": 1.2, "stroke-dasharray": "5 4" };
@@ -83,8 +83,8 @@
             skilt("titrering", ST, ["st"], {
                 Mohrtitrering: "<b>Mohrtitrering</b> er én bestemt titrering, der måler salt. Kortet viser opstillingen til alle titreringer.",
                 burette: "<b>burette</b> er kun glasrøret med hanen. Skiltet gælder hele opstillingen." }),
-            { id: "burette", ord: ["burette"], x: SLOTX, y: 129, maal: [BX + 17, 129], dele: ["bur"],
-              omr: [{ r: [BX - 13, BTOP - 4, 26, BBUND + 40 - BTOP, 8] }],
+            { id: "burette", ord: ["burette"], x: SLOTX, y: 140, maal: [BX + 26, 140], dele: ["bur"],
+              omr: [{ r: [BX - 12, BTOP - 6, 36, BBUND + 24 - BTOP, 8] }],
               fejl: { indikator: "<b>indikator</b> er et stof, der skifter farve. Pladsen peger på det lange glasrør med inddeling og hane.",
                       titrering: "<b>titrering</b> er hele metoden. Pladsen peger kun på det lange glasrør med inddeling og hane." } },
             { id: "indikator", ord: ["indikator"], x: SLOTX, y: DF.y + 22, maal: [DF.x + DF.b + 8, DF.y + 22], dele: ["ind"],
@@ -178,15 +178,8 @@
                 lag: 1,
                 fuld: function (g) {
                     LAB.kort(g, ST.x, ST.y, ST.b, ST.h);
-                    /* Stativet: fod, stang og klemme */
-                    SV.el("rect", { x: 520, y: 392, width: 222, height: 10, rx: 3, fill: "#3f474e" }, g);
-                    SV.el("rect", { x: 544, y: 48, width: 8, height: 346, rx: 3, fill: "#aab4be", stroke: "#7d8892", "stroke-width": 1 }, g);
-                    SV.el("rect", { x: 548, y: 96, width: BX - 548 - 10, height: 7, rx: 2, fill: "#aab4be", stroke: "#7d8892", "stroke-width": 1 }, g);
-                    SV.el("rect", { x: 538, y: 90, width: 20, height: 19, rx: 3, fill: "#3f474e" }, g);
-                    /* Magnetomroereren og kolben med proeven */
-                    SV.el("rect", { x: KX - 50, y: KBUND, width: 100, height: 11, rx: 3, fill: "#e3e8ec", stroke: "#8a949e", "stroke-width": 1.1 }, g);
-                    SV.el("circle", { cx: KX + 34, cy: KBUND + 5.5, r: 3.5, fill: "#3f474e" }, g);
-                    LAB.erlenmeyer(g, KX, KBUND, KH, { fyld: "#eef3e2", niveau: 0.4, magnet: true });
+                    /* Bogens nye opstilling med en 25 mL-burette (30. nov. 2026): 508 x 1316 med TK enheder pr. punkt */
+                    NK.BIL(g, "titrering", BX - 307 * TK, BTOP - 10, 508 * TK);
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 500); }
             });
@@ -195,18 +188,14 @@
                 lag: 1,
                 fuld: function (g) {
                     var gg = SV.g(g);
-                    SV.el("rect", { x: BX - 9, y: BTOP + 16, width: 18, height: BBUND - BTOP - 16, fill: "#e9eef3" }, gg);
-                    SV.el("rect", { x: BX - 10, y: BTOP, width: 20, height: BBUND - BTOP, rx: 3, fill: "url(#glas)", "fill-opacity": 0.5, stroke: LAB.KANT, "stroke-width": 1.6 }, gg);
-                    for (var i = 0; i <= 20; i++) {
-                        var y = BTOP + 16 + i * 10.5, lang = i % 4 === 0;
-                        SV.el("line", { x1: BX - 10, y1: y, x2: BX - (lang ? 1 : 5), y2: y, stroke: "#6b7782", "stroke-width": 0.9 }, gg);
-                        if (lang) SV.tekst(gg, BX + 4, y + 3, String(i / 4 * 10), { "font-size": 7.5, fill: "#3b4650", "text-anchor": "start", "font-weight": 700 });
+                    /* Skalaen: 0 ved 91 og 25 ved 577 i billedet */
+                    for (var i = 0; i <= 25; i++) {
+                        var y = BTOP - 10 + (91 + 486 * i / 25) * TK, lang = i % 5 === 0;
+                        if (y > BTOP - 10 + 285 * TK && y < BTOP - 10 + 372 * TK) continue;
+                        SV.el("line", { x1: BX - 5, y1: y, x2: BX - (lang ? 0 : 2), y2: y, stroke: "#33424b", "stroke-width": 0.9 }, gg);
+                        if (lang) SV.tekst(gg, BX + 9, y + 3.5, String(i), { "font-size": 10, fill: "#3b4650", "text-anchor": "start", "font-weight": 700 });
                     }
-                    /* Klemmen, hanen og spidsen */
-                    SV.el("rect", { x: BX - 13, y: 90, width: 26, height: 19, rx: 3, fill: "#3f474e" }, gg);
-                    SV.el("rect", { x: BX - 7, y: BBUND, width: 14, height: 18, rx: 2, fill: "#e3e8ec", stroke: LAB.KANT, "stroke-width": 1.2 }, gg);
-                    SV.el("rect", { x: BX + 7, y: BBUND + 6, width: 20, height: 6, rx: 3, fill: "#4a8fd6", stroke: "#2f5f94", "stroke-width": 1 }, gg);
-                    SV.el("path", { d: "M" + (BX - 4) + "," + (BBUND + 18) + " L" + (BX - 1.5) + "," + (BBUND + 36) + " L" + (BX + 1.5) + "," + (BBUND + 36) + " L" + (BX + 4) + "," + (BBUND + 18) + " Z", fill: "#e9eef3", stroke: LAB.KANT, "stroke-width": 1 }, gg);
+                    SV.el("rect", { x: BX - 6, y: BTOP - 6, width: 12, height: 590 * TK, rx: 3, fill: "#8fc3ea", "fill-opacity": 0.35 }, gg);
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.fade(r.g, 0, 500); }
@@ -251,9 +240,6 @@
                 lag: 2,
                 fuld: function (g) {
                     var k = trin(g, 2, "Til sidst", LAB.LYSEROED, null, true);
-                    [[-12, -10], [4, -6], [14, -14], [-4, -16], [-18, -6], [10, -4]].forEach(function (p) {
-                        SV.el("circle", { cx: PX[2] + p[0], cy: PBUND + p[1], r: 1.8, fill: "#f8d8e4", stroke: "#e39ab6", "stroke-width": 0.5 }, g);
-                    });
                     return { k: k.g };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 500); }

@@ -77,19 +77,20 @@
 
             /* Et vindue med ionerne og nogle få vandmolekyler bagved */
             function vindue(g, k, fyld, oxo, hyd, blegOxo, blegHyd, fro) {
-                var x0 = k.x + 14, y0 = k.y + VY, b = k.b - 28;
-                SV.el("rect", { x: x0, y: y0, width: b, height: VH, rx: 10, fill: fyld, stroke: "#8fa6b8", "stroke-width": 1.2 }, g);
-                var vand = [[0.12, 0.2], [0.42, 0.12], [0.86, 0.3], [0.3, 0.55], [0.62, 0.48], [0.1, 0.85], [0.52, 0.86], [0.9, 0.78], [0.72, 0.16]];
-                vand.forEach(function (p, i) { LAB.vand(g, x0 + p[0] * b, y0 + p[1] * VH, 0.9, (i * 47 + fro * 13) % 360); });
-                var pladser = [[0.15, 0.3], [0.4, 0.27], [0.66, 0.3], [0.88, 0.5], [0.22, 0.72], [0.5, 0.68], [0.78, 0.78]];
-                var ioner = [];
-                for (var i = 0; i < oxo; i++) ioner.push("o");
-                for (var j = 0; j < hyd; j++) ioner.push("h");
-                if (oxo === hyd) pladser = [[0.3, 0.38], [0.7, 0.66]];
-                ioner.forEach(function (sl, n) {
-                    var p = pladser[(n * 3 + fro) % pladser.length], x = x0 + p[0] * b, y = y0 + p[1] * VH;
-                    if (sl === "o") LAB.oxonium(g, x, y, 1.05, blegOxo);
-                    else LAB.hydroxid(g, x, y, 1.05, blegHyd);
+                
+                /* Bogens nye glas (30. nov. 2026): citronsaft, rent vand og sæbevand */
+                var navn = ["sur", "neutral", "basisk"][fro], gb = 196, gh = NK.BIL_H(navn, gb);
+                var gx = k.x + k.b / 2, gy = k.y + 12;
+                NK.BIL(g, navn, gx - gb / 2 + (fro === 1 ? 0 : 0), gy, gb, { height: 196, preserveAspectRatio: "xMidYMid meet" });
+                var vandP = [[-52, -34], [-20, -42], [40, -38], [-34, 6], [14, -8], [52, 22], [-54, 40], [0, 46], [24, 34], [58, -10]];
+                vandP.forEach(function (p, i) { NK.BO.gruppe(g, gx + p[0] * 0.92, gy + 106 + p[1], (i * 47 + fro * 13) % 360, NK.BO.VAND, 0.62, 0.4); });
+                var pl = oxo === hyd ? [[-24, -14], [26, 22]] : [[-48, -20], [-8, -26], [34, -22], [-28, 20], [12, 10], [46, 14], [-46, 48]];
+                var liste = [];
+                for (var i = 0; i < Math.max(oxo, hyd); i++) liste.push(oxo > hyd ? "o" : "h");
+                for (var j = 0; j < Math.min(oxo, hyd); j++) liste.push(oxo > hyd ? "h" : "o");
+                liste.forEach(function (sl, n) {
+                    var p = pl[n % pl.length], x = gx + p[0], y = gy + 106 + p[1];
+                    if (sl === "o") LAB.oxonium(g, x, y, 0.95, blegOxo); else LAB.hydroxid(g, x, y, 0.95, blegHyd);
                 });
             }
 
@@ -100,13 +101,13 @@
                         var k = K[i];
                         LAB.kort(g, k.x, k.y, k.b, k.h);
                         vindue(g, k, fyld, oxo, hyd, blegOxo, blegHyd, i);
-                        SV.tekst(g, midt(k), k.y + VY + VH + 34, tekst, { "font-size": 16, "font-weight": 700, fill: F.tekst });
+                        SV.tekst(g, midt(k), k.y + 224, tekst, { "font-size": 16, "font-weight": 700, fill: F.tekst });
                     },
                     byg: function (g, r, an) { an.fade(g, 0, 450); }
                 });
             }
             kort("sur", 0, "url(#k7-sur)", 6, 1, false, true, "flest oxoniumioner");
-            kort("neutral", 1, "url(#k7-vindue)", 1, 1, true, true, "lige mange af hver");
+            kort("neutral", 1, "url(#k7-vindue)", 1, 1, true, true, "lige få af hver");
             kort("basisk", 2, "url(#k7-basisk)", 1, 6, true, false, "flest hydroxidioner");
 
             /* Forklaringen: en model og formlen for hver ion */
@@ -131,10 +132,12 @@
                         SV.tekst(celler, x + SK.c / 2, SK.y + SK.h / 2 + 5, p < 0 ? "−1" : String(p), { "font-size": 12.5, "font-weight": 700, fill: lys ? "#1f2a33" : "#ffffff" });
                     }
                     /* Tre stoffer fra hverdagen over skalaen */
-                    [[2.3, "citronsaft"], [7.0, "rent vand"], [14.0, "afløbsrens"]].forEach(function (s) {
+                    [[2.3, "citronsaft", "ph-citron"], [7.0, "rent vand", "ph-vand"], [14.0, "afløbsrens", "ph-afloeb"]].forEach(function (s) {
                         var x = skalaX(s[0] - 0.5) + SK.c / 2;
                         SV.el("polygon", { points: (x - 6) + "," + (SK.y - 12) + " " + (x + 6) + "," + (SK.y - 12) + " " + x + "," + (SK.y - 3), fill: "#59636e" }, g);
                         SV.tekst(g, x, SK.y - 18, s[1], { "font-size": 14, "font-weight": 700, fill: F.svag });
+                        var bn = s[2], bh = 42, bw = bh * NK.BIL_MAAL[bn][0] / NK.BIL_MAAL[bn][1];
+                        NK.BIL(g, bn, x - bw / 2, SK.y - 36 - bh, bw);
                     });
                     return { c: celler };
                 },

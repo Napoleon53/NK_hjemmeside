@@ -79,3 +79,9 @@ igennem.
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
 udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var prøven.
+
+## Bogens nye figurer (30. nov. 2026)
+
+Kuglerne i 8.1 har fået dybde. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
+`Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
+(`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.

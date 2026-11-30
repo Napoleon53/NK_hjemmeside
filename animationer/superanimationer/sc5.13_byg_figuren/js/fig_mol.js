@@ -89,9 +89,9 @@
     function vandmolekyle(g, x, y, v) {
         var a = 52 * Math.PI / 180;
         [-a, a].forEach(function (d) {
-            SV.kugle(g, x + 10 * Math.cos(v + d), y + 10 * Math.sin(v + d), 5.2, "H");
+            NK.BO.kugle(g, x + 10 * Math.cos(v + d), y + 10 * Math.sin(v + d), 5.2, "H");
         });
-        SV.kugle(g, x, y, 8.5, "O");
+        NK.BO.kugle(g, x, y, 8.5, "O");
     }
 
     var klipNr = 0;
@@ -196,10 +196,10 @@
                     ["carbon", "vand", "køkkensalt", "sukker"].forEach(function (navn, i) {
                         var cx = PX[i], gr = LAB.skaleret(g, cx, VTOP, S);
                         LAB.vaegtBog(gr, cx, VTOP, "", VB[i]);
-                        if (i === 0) LAB.urglas(gr, cx, VTOP, 62, function (gg, yb) { LAB.bunkeBog(gg, cx, yb, 46, 19, "kul", 5); });
+                        if (i === 0) LAB.urglas(gr, cx, VTOP, 62, function (gg, yb) { NK.BIL(gg, "mol-kul", cx - 25, yb - NK.BIL_H("mol-kul", 50) + 1, 50); });
                         if (i === 1) LAB.maaleglasBog(gr, cx, VTOP, { h: 72, ml: 18.02 });
-                        if (i === 2) LAB.skaal(gr, cx, VTOP, 88, 11, function (gg, yb) { LAB.bunkeBog(gg, cx, yb, 72, 30, "salt", 462); });
-                        if (i === 3) LAB.skaal(gr, cx, VTOP, 148, 11, function (gg, yb) { LAB.bunkeBog(gg, cx, yb, 132, 58, "sukker", 644); });
+                        if (i === 2) LAB.skaal(gr, cx, VTOP, 88, 11, function (gg, yb) { NK.BIL(gg, "mol-salt", cx - 38, yb - NK.BIL_H("mol-salt", 76) + 1, 76); });
+                        if (i === 3) LAB.skaal(gr, cx, VTOP, 148, 11, function (gg, yb) { NK.BIL(gg, "mol-sukker", cx - 68, yb - NK.BIL_H("mol-sukker", 136) + 8, 136); });
                         SV.tekst(g, cx, VTOP + 82, navn, { "font-size": 17, "font-weight": 700, fill: "#2b3640" });
                     });
                     [RM, RN].forEach(function (y) {

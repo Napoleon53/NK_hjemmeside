@@ -14,10 +14,12 @@
     var SV = NK.SV;
     var F = SV.F;
 
-    var RAMME = { x: 20, y: 40, b: 630, h: 290 };
-    var A = { x: 50, b: 100 }, B = { x: 220, b: 100 }, C = { x: 460, b: 140 };
-    var TOP = 132, BUND = 300, VAND = 172;
-    var BF = { y: 268 };                              /* bundfaldets top i glas C */
+    var RAMME = { x: 20, y: 40, b: 630, h: 298 };
+    /* Bogens nye tegning (30. nov. 2026): 0.245 enheder pr. punkt i billedet */
+    var SK_B = 0.245, TOPB = 56;
+    var A = { x: 62, b: 181 }, C = { x: 439, b: 139 };
+    var BUND = 302;
+    var BF = { y: 252 };                              /* bundfaldets top i glas C */
     var LUP = { x: 822, y: 210, r: 116 };
     var TAB = { x: 30, y: 410, b: 370, h: 200 };      /* kortet med tabellen */
     var KOL = [50, 150, 260, 370];                    /* tabellens kolonner (kanter) */
@@ -34,23 +36,6 @@
         var defs = document.querySelector("#faelles-defs defs");
         var lg = SV.el("linearGradient", { id: id, x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
         stops.forEach(function (s, i) { SV.el("stop", { offset: (i / (stops.length - 1) * 100) + "%", "stop-color": s[0], "stop-opacity": s[1] }, lg); });
-    }
-
-    function glas(g, G, vaeske) {
-        var x = G.x, b = G.b, y = TOP, bund = BUND;
-        var krop = "M" + x + "," + y + " L" + x + "," + (bund - 12) + " Q" + x + "," + bund + " " + (x + 12) + "," + bund +
-            " L" + (x + b - 12) + "," + bund + " Q" + (x + b) + "," + bund + " " + (x + b) + "," + (bund - 12) + " L" + (x + b) + "," + y;
-        SV.el("path", { d: "M" + (x + 2) + "," + VAND + " L" + (x + 2) + "," + (bund - 12) + " Q" + (x + 2) + "," + (bund - 2) + " " + (x + 13) + "," + (bund - 2) +
-            " L" + (x + b - 13) + "," + (bund - 2) + " Q" + (x + b - 2) + "," + (bund - 2) + " " + (x + b - 2) + "," + (bund - 12) + " L" + (x + b - 2) + "," + VAND + " Z", fill: vaeske }, g);
-        SV.el("ellipse", { cx: x + b / 2, cy: VAND, rx: b / 2 - 2, ry: 6, fill: "#ffffff", "fill-opacity": 0.45, stroke: "#9cc3df", "stroke-width": 1 }, g);
-        SV.el("path", { d: krop, fill: "url(#glas)", stroke: "#7f93a6", "stroke-width": 1.8 }, g);
-        SV.el("ellipse", { cx: x + b / 2, cy: y, rx: b / 2, ry: 7, fill: "none", stroke: "#7f93a6", "stroke-width": 1.8 }, g);
-        SV.el("line", { x1: x + 12, y1: y + 18, x2: x + 12, y2: bund - 20, stroke: "#ffffff", "stroke-width": 5, "stroke-opacity": 0.55, "stroke-linecap": "round" }, g);
-    }
-
-    function titel(g, G, navn, formel) {
-        SV.tekst(g, G.x + G.b / 2, 84, navn, { "font-size": 15, "font-weight": 700 });
-        SV.tekst(g, G.x + G.b / 2, 104, formel, { "font-size": 13.5, fill: F.svag });
     }
 
     function celle(k, r) { return { x: KOL[k], y: RK[r], b: KOL[k + 1] - KOL[k], h: RK[r + 1] - RK[r] }; }
@@ -102,11 +87,10 @@
             api.del("glassene", {
                 lag: 0, auto: true,
                 fuld: function (g) {
-                    glas(g, A, "url(#klar)");
-                    glas(g, B, "url(#klar)");
-                    titel(g, A, "bly(II)nitrat", "Pb(NO_3)_2(aq)");
-                    titel(g, B, "kaliumiodid", "KI(aq)");
-                    SV.tekst(g, 185, 228, "+", { "font-size": 28, fill: F.svag });
+                    NK.BIL(g, "faeld-foer", A.x, TOPB, A.b);
+                    SV.tekst(g, A.x + 80, 330, "bly(II)nitrat, Pb(NO_3)_2(aq)", { "font-size": 14, "font-weight": 700 });
+                    SV.tekst(g, A.x + 124, 92, "kaliumiodid", { "font-size": 15, "font-weight": 700, "text-anchor": "start" });
+                    SV.tekst(g, A.x + 124, 111, "KI(aq)", { "font-size": 13.5, fill: F.svag, "text-anchor": "start" });
                 }
             });
 
@@ -114,14 +98,15 @@
                 lag: 0,
                 fuld: function (g) {
                     var r = SV.el("rect", { x: RAMME.x, y: RAMME.y, width: RAMME.b, height: RAMME.h, rx: 18, fill: "none", stroke: "#8fc7bb", "stroke-width": 2 }, g);
-                    var y = 220, x1 = 346, x2 = 438;
+                    var y = 232, x1 = 292, x2 = 404;
                     var pil = SV.g(g);
                     SV.el("line", { x1: x1, y1: y, x2: x2 - 12, y2: y, stroke: "#4b5560", "stroke-width": 2.8, "stroke-linecap": "round" }, pil);
                     SV.el("polygon", { points: x2 + "," + y + " " + (x2 - 15) + "," + (y - 8) + " " + (x2 - 15) + "," + (y + 8), fill: "#4b5560" }, pil);
                     SV.tekst(g, (x1 + x2) / 2, y + 26, "hældes sammen", { "font-size": 13.5, fill: F.svag });
                     var c = SV.g(g);
-                    glas(c, C, "url(#gulklar)");
-                    titel(c, C, "blandingen", "PbI_2(s) og KNO_3(aq)");
+                    NK.BIL(c, "faeld-glas", C.x - 9, TOPB, 650 * SK_B);
+                    SV.tekst(c, C.x + C.b / 2, 92, "blandingen", { "font-size": 15, "font-weight": 700 });
+                    SV.tekst(c, C.x + C.b / 2, 111, "PbI_2(s) og KNO_3(aq)", { "font-size": 13.5, fill: F.svag });
                     return { r: r, pil: pil, c: c };
                 },
                 byg: function (g, r, an) { an.streg(r.r, 0, 800); an.glid(r.pil, -20, 0, 200, 400); an.fade(r.c, 400, 500); }
@@ -130,16 +115,8 @@
             api.del("bf", {
                 lag: 0,
                 fuld: function (g) {
-                    var x = C.x + 3, b = C.b - 6;
                     var lagG = SV.g(g);
-                    SV.el("path", { d: "M" + x + "," + BF.y + " L" + x + "," + (BUND - 12) + " Q" + x + "," + (BUND - 3) + " " + (x + 11) + "," + (BUND - 3) +
-                        " L" + (x + b - 11) + "," + (BUND - 3) + " Q" + (x + b) + "," + (BUND - 3) + " " + (x + b) + "," + (BUND - 12) + " L" + (x + b) + "," + BF.y + " Z", fill: "url(#gulfast)" }, lagG);
-                    for (var i = 0; i < 26; i++) {
-                        var px = x + 8 + (i * 37) % (b - 16), py = BF.y + 6 + (i * 13) % 20;
-                        SV.el("circle", { cx: px, cy: py, r: 1.6 + (i % 3) * 0.5, fill: "#c99a12", "fill-opacity": 0.6 }, lagG);
-                    }
-                    /* Lidt gult svaever stadig i vaesken */
-                    for (var j = 0; j < 10; j++) SV.el("circle", { cx: x + 12 + (j * 29) % (b - 24), cy: VAND + 24 + (j * 17) % 60, r: 1.8, fill: "#e6b422", "fill-opacity": 0.7 }, lagG);
+                    NK.BIL(lagG, "faeld-bund", C.x - 9, TOPB + 700 * SK_B, 650 * SK_B);
                     return { lag: lagG };
                 },
                 byg: function (g, r, an) { an.glid(r.lag, 0, -30, 0, 800); }
@@ -160,10 +137,10 @@
                     SV.el("circle", { cx: LUP.x, cy: LUP.y, r: LUP.r, fill: "url(#lup)", stroke: "#b8c4d2", "stroke-width": 1 }, g);
                     /* Gitteret paa bunden: I⁻ store og lilla, Pb²⁺ smaa og roede */
                     var git = SV.g(g);
-                    for (var i = 0; i < 5; i++) SV.kugle(git, LUP.x - 64 + i * 32, LUP.y + 84, 14, "iod", "I^−");
-                    for (var j = 0; j < 4; j++) SV.kugle(git, LUP.x - 48 + j * 32, LUP.y + 62, 10, "bly", "Pb");
+                    for (var i = 0; i < 5; i++) NK.BO.ion(git, LUP.x - 64 + i * 32, LUP.y + 84, 15, "I^−", "jod");
+                    for (var j = 0; j < 4; j++) NK.BO.ion(git, LUP.x - 48 + j * 32, LUP.y + 61, 13, "Pb^2+", "pos", 9.5);
                     var frie = FRIE.map(function (f) {
-                        return f[0] === "kalium" ? SV.kugle(g, f[1], f[2], 13, "kalium", f[3]) : SV.kugle(g, f[1], f[2], 15, "N", f[3]);
+                        return f[0] === "kalium" ? NK.BO.ion(g, f[1], f[2], 13.5, f[3], "kal") : NK.BO.ion(g, f[1], f[2], 16.5, f[3], "neg", 12);
                     });
                     return { git: git, frie: frie };
                 },

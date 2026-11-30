@@ -116,10 +116,13 @@
 
             /* ----- Lag 2: kolberne og dråbeflasken ------------------------------- */
             function kolbe(g, i, titel, fyld, under) {
-                SV.tekst(g, KX[i], KB - KH - 22, titel, { "font-size": 16, "font-weight": 700 });
+                SV.tekst(g, KX[i], KB - KH - 24, titel, { "font-size": 16, "font-weight": 700 });
                 SV.tekst(g, KX[i], KB + 28, under, { "font-size": 13, fill: F.svag });
-                SV.el("ellipse", { cx: KX[i], cy: KB + 3, rx: 54, ry: 5, fill: "rgba(60,70,80,0.15)" }, g);
-                return LAB.erlenmeyer(g, KX[i], KB, KH, { fyld: fyld, niveau: 0.4, magnet: true });
+                /* Bogens nye kolber (30. nov. 2026) */
+                var kg = SV.g(g);
+                var kb = 100;
+                NK.BIL(kg, "kolbe-" + (i + 1), KX[i] - kb / 2, KB + 5 - NK.BIL_H("kolbe-" + (i + 1), kb), kb);
+                return { g: kg };
             }
 
             api.del("kolber", {
@@ -127,9 +130,6 @@
                 fuld: function (g) {
                     kolbe(g, 0, "Før", "#eef4f8", "eddikesyre og indikator");
                     kolbe(g, 1, "Under", "#eef4f8", "farven forsvinder igen");
-                    /* En lyserød sky, hvor dråben rammer, og som forsvinder igen */
-                    SV.el("ellipse", { cx: KX[1] + 4, cy: KB - KH * 0.4 + 8, rx: 16, ry: 6, fill: "#f6b3cf", opacity: 0.8 }, g);
-                    SV.el("path", { d: "M" + KX[1] + "," + (KB - KH - 8) + " q -3,5 0,8 q 3,-3 0,-8 Z", fill: "#e2eaf0", stroke: "#7d8a91", "stroke-width": 0.9 }, g);
                 }
             });
 

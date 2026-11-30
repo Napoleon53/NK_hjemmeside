@@ -191,8 +191,8 @@
         s = s || 1;
         var gg = SV.g(g, bleg ? { opacity: 0.38 } : null);
         SV.el("circle", { cx: x, cy: y, r: 24 * s, fill: "url(#k7-glod-pos)" }, gg);
-        [[-11, -7], [11, -7], [0, 11]].forEach(function (d) { SV.kugle(gg, x + d[0] * s, y + d[1] * s, 6 * s, "H"); });
-        SV.kugle(gg, x, y, 9.5 * s, "O");
+        [[-11, -7], [11, -7], [0, 11]].forEach(function (d) { NK.BO.kugle(gg, x + d[0] * s, y + d[1] * s, 6 * s, "H"); });
+        NK.BO.kugle(gg, x, y, 9.5 * s, "O");
         SV.tekst(gg, x + 15 * s, y - 10 * s, "+", { "font-size": 15 * s, "font-weight": 800, fill: LAB.POS.kant });
         return gg;
     };
@@ -202,8 +202,8 @@
         s = s || 1;
         var gg = SV.g(g, bleg ? { opacity: 0.38 } : null);
         SV.el("circle", { cx: x, cy: y, r: 24 * s, fill: "url(#k7-glod-neg)" }, gg);
-        SV.kugle(gg, x + 9 * s, y - 7 * s, 6 * s, "H");
-        SV.kugle(gg, x - 1 * s, y + 1 * s, 10.5 * s, "O");
+        NK.BO.kugle(gg, x + 9 * s, y - 7 * s, 6 * s, "H");
+        NK.BO.kugle(gg, x - 1 * s, y + 1 * s, 10.5 * s, "O");
         SV.tekst(gg, x + 15 * s, y - 9 * s, "−", { "font-size": 16 * s, "font-weight": 800, fill: LAB.NEG.kant });
         return gg;
     };
@@ -212,9 +212,9 @@
     LAB.vand = function (g, x, y, s, v) {
         s = s || 1;
         var gg = SV.g(g, { opacity: 0.32, transform: "rotate(" + (v || 0) + " " + x + " " + y + ")" });
-        SV.kugle(gg, x - 7 * s, y + 5 * s, 4.5 * s, "H");
-        SV.kugle(gg, x + 7 * s, y + 5 * s, 4.5 * s, "H");
-        SV.kugle(gg, x, y, 7 * s, "O");
+        NK.BO.kugle(gg, x - 7 * s, y + 5 * s, 4.5 * s, "H");
+        NK.BO.kugle(gg, x + 7 * s, y + 5 * s, 4.5 * s, "H");
+        NK.BO.kugle(gg, x, y, 7 * s, "O");
         return gg;
     };
 

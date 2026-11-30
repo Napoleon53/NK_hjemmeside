@@ -155,7 +155,7 @@
                     SV.el("circle", { cx: LUP.x, cy: LUP.y, r: LUP.r, fill: "url(#lup)", stroke: "#b7c3cf", "stroke-width": 4, filter: "url(#skygge)" }, g);
                     var inde = SV.g(g, { "clip-path": "url(#sc87-lup)" });
                     /* Metallets overflade: flere atomer ude til siden og under */
-                    [[1129, 600], [1021, 662], [949, 662], [1093, 662]].forEach(function (p) { SV.kugle(inde, p[0], p[1], MG_R, "neutron"); });
+                    [[1129, 600], [1021, 662], [949, 662], [1093, 662]].forEach(function (p) { NK.BO.kugle(inde, p[0], p[1], MG_R, "neutron"); });
                     /* Elektronerne i buer fra hvert magnesiumatom op til et oxygenatom */
                     [[-1, MG[0], O[0]], [1, MG[1], O[1]]].forEach(function (b) {
                         var s = b[0], m = b[1], o = b[2];
@@ -163,8 +163,8 @@
                         SV.el("path", { d: "M" + x1 + "," + y1 + " Q" + cx + "," + ((y1 + y2) / 2 + 10) + " " + x2 + "," + (y2 + 10), fill: "none", stroke: "#1d4aa0", "stroke-width": 2.4 }, inde);
                         SV.el("polygon", { points: x2 + "," + (y2 + 1) + " " + (x2 - 6) + "," + (y2 + 13) + " " + (x2 + 6) + "," + (y2 + 13), fill: "#1d4aa0" }, inde);
                         var ex = m[0] + s * 44;
-                        SV.kugle(inde, ex, (y1 + y2) / 2 - 2, 8, "elektron", "−");
-                        SV.kugle(inde, ex - s * 2, (y1 + y2) / 2 + 17, 8, "elektron", "−");
+                        NK.BO.kugle(inde, ex, (y1 + y2) / 2 - 2, 8, "elektron", "−");
+                        NK.BO.kugle(inde, ex - s * 2, (y1 + y2) / 2 + 17, 8, "elektron", "−");
                         SV.tekst(inde, m[0] + s * 4, (y1 + y2) / 2 + 12, "2 e^−", { "font-size": 19, "font-weight": 700, fill: "#1d4aa0" });
                     });
                     return {};
@@ -175,7 +175,7 @@
                 lag: 1,
                 fuld: function (g) {
                     var inde = SV.g(g, { "clip-path": "url(#sc87-lup)" });
-                    return { a: SV.kugle(inde, MG[0][0], MG[0][1], MG_R, "neutron", "Mg"), b: SV.kugle(inde, MG[1][0], MG[1][1], MG_R, "neutron", "Mg") };
+                    return { a: NK.BO.kugle(inde, MG[0][0], MG[0][1], MG_R, "neutron", "Mg"), b: NK.BO.kugle(inde, MG[1][0], MG[1][1], MG_R, "neutron", "Mg") };
                 },
                 byg: function (g, r, an) { an.blink(r.a, 0); an.blink(r.b, 150); }
             });
@@ -183,7 +183,7 @@
             api.del("o", {
                 lag: 1,
                 fuld: function (g) {
-                    return { a: SV.kugle(g, O[0][0], O[0][1], O_R, "O", "O"), b: SV.kugle(g, O[1][0], O[1][1], O_R, "O", "O") };
+                    return { a: NK.BO.kugle(g, O[0][0], O[0][1], O_R, "O", "O"), b: NK.BO.kugle(g, O[1][0], O[1][1], O_R, "O", "O") };
                 },
                 byg: function (g, r, an) { an.pop(r.a, 0, 450); an.pop(r.b, 150, 450); }
             });

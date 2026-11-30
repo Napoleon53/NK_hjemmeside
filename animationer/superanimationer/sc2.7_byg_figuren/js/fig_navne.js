@@ -58,13 +58,13 @@
     function rundt(m, cx, cy, midt, rM, ydre, rY, n, d, start) {
         for (var i = 0; i < n; i++) {
             var v = (start + i * 360 / n) * Math.PI / 180;
-            SV.kugle(m, cx + d * Math.cos(v), cy + d * Math.sin(v), rY, ydre, ydre === "H" ? "H" : "O");
+            NK.BO.kugle(m, cx + d * Math.cos(v), cy + d * Math.sin(v), rY, ydre, ydre === "H" ? "H" : "O");
         }
-        SV.kugle(m, cx, cy, rM, midt, midt === "N" ? "N" : (midt === "C" ? "C" : (midt === "S" ? "S" : "P")));
+        NK.BO.kugle(m, cx, cy, rM, midt, midt === "N" ? "N" : (midt === "C" ? "C" : (midt === "S" ? "S" : "P")));
     }
 
     var MODEL = {
-        OH: function (m, cx, cy) { SV.kugle(m, cx + 14, cy, 10, "H", "H"); SV.kugle(m, cx - 6, cy, 16, "O", "O"); },
+        OH: function (m, cx, cy) { NK.BO.kugle(m, cx + 14, cy, 10, "H", "H"); NK.BO.kugle(m, cx - 6, cy, 16, "O", "O"); },
         NO3: function (m, cx, cy) { rundt(m, cx, cy, "N", 13, "O", 12, 3, 22, -90); },
         CO3: function (m, cx, cy) { rundt(m, cx, cy, "C", 13, "O", 12, 3, 22, -90); },
         SO4: function (m, cx, cy) { rundt(m, cx, cy, "S", 14, "O", 11.5, 4, 23, -45); },

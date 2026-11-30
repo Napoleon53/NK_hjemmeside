@@ -22,10 +22,12 @@
     var CXS = [450, 510, 570], OX = 632, HX = 684;       /* atomerne i propan-1-ol */
     var OH = { x: OX - 20, y: PY - 20, b: HX + 18 - (OX - 20), h: 40 };
 
-    var RA = { x: 30, y: 318, b: 940, h: 272 };          /* rammen om glassene */
+    var RA = { x: 30, y: 318, b: 940, h: 304 };          /* rammen om glassene */
     var GA = 250, GB = 520;                              /* glassenes midte */
-    var GT = 360, GL = 432, GS = 482, GBUND = 552;       /* top, vaeskens top, skillelinje, bund */
-    var GR = 30;
+    /* Bogens nye glas (30. nov. 2026): billedet er 250 x 814 og staar med 0.33 enheder pr. punkt */
+    var GK = 0.33, GT = 336;
+    var GL = GT + 352 * GK, GS = GT + 488 * GK, GBUND = GT + 717 * GK;
+    var GR = 22;
 
     function sym(g, x, y, s, f) { return SV.tekst(g, x, y + 8, s, { "font-size": 22, "font-weight": 700, fill: f || F.tekst }); }
     function streg(g, x1, y1, x2, y2) {
@@ -42,13 +44,6 @@
         else d = "M" + (x - GR + 2) + "," + fra + " L" + (x - GR + 2) + "," + til + " L" + (x + GR - 2) + "," + til + " L" + (x + GR - 2) + "," + fra + " Z";
         return SV.el("path", { d: d, fill: fyld }, g);
     }
-    function glas(g, x) {
-        SV.el("path", { d: glasSti(x, GT) + " Z", fill: "url(#glas)", stroke: "none" }, g);
-        SV.el("path", { d: glasSti(x, GT), fill: "none", stroke: "#8fa3b5", "stroke-width": 2.2 }, g);
-        SV.el("ellipse", { cx: x, cy: GT, rx: GR + 3, ry: 5, fill: "#eef3f7", stroke: "#8fa3b5", "stroke-width": 2 }, g);
-        SV.el("line", { x1: x - GR + 9, y1: GT + 14, x2: x - GR + 9, y2: GBUND - GR - 6, stroke: "#ffffff", "stroke-width": 4, "stroke-opacity": 0.7, "stroke-linecap": "round" }, g);
-    }
-
     function pil(g, x1, y1, x2, y2) {
         var v = Math.atan2(y2 - y1, x2 - x1), l = 11;
         var gg = SV.g(g);
@@ -59,7 +54,7 @@
     }
 
     NK.FIGURER.polaer = {
-        vb: [1000, 610],
+        vb: [1000, 644],
         lag: [
             { navn: "Molekylerne", pladser: ["polært molekyle", "polær gruppe"],
               ros: "Vandmolekylet har en positiv og en negativ ende. I et større molekyle er det −OH-gruppen, der er polær." },
@@ -101,9 +96,9 @@
                     [h1, h2].forEach(function (h) {
                         SV.el("line", { x1: x, y1: y, x2: h[0], y2: h[1], stroke: "#9aa3ad", "stroke-width": 6, "stroke-linecap": "round" }, g);
                     });
-                    SV.kugle(g, x, y, 30, "O", "O");
-                    SV.kugle(g, h1[0], h1[1], 18, "H", "H");
-                    SV.kugle(g, h2[0], h2[1], 18, "H", "H");
+                    NK.BO.kugle(g, x, y, 30, "O", "O");
+                    NK.BO.kugle(g, h1[0], h1[1], 18, "H", "H");
+                    NK.BO.kugle(g, h2[0], h2[1], 18, "H", "H");
                     var t = SV.g(g);
                     SV.tekst(t, x, y - 42, "δ−", { "font-size": 20, "font-weight": 700, fill: F.blaa });
                     SV.tekst(t, h1[0] - 22, h1[1] + 34, "δ+", { "font-size": 20, "font-weight": 700, fill: F.roed });
@@ -159,15 +154,14 @@
                 fuld: function (g) {
                     var ramme = SV.el("rect", { x: RA.x, y: RA.y, width: RA.b, height: RA.h, rx: 16, fill: "#f7f9fb", stroke: "#c5d1dc", "stroke-width": 1.6 }, g);
                     /* Glas A: vand og ethanol er blevet til én vaeske */
-                    glas(g, GA);
-                    vaeske(g, GA, GL, GBUND, "#b9d8f0");
-                    SV.tekst(g, GA - GR - 14, (GL + GBUND) / 2 + 5, "vand og ethanol", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
-                    SV.tekst(g, GA, GBUND + 26, "ét lag", { "font-size": 16, "font-weight": 700 });
+                    NK.BIL(g, "glas-et-lag", GA - 125 * GK, GT, 250 * GK);
+                    SV.tekst(g, GA - GR - 30, (GL + GBUND) / 2 + 5, "vand og ethanol", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
+                    SV.tekst(g, GA, GBUND + 41, "ét lag", { "font-size": 16, "font-weight": 700 });
                     /* Glas B: kun glasset; lagene er hver sin del */
-                    glas(g, GB);
-                    SV.tekst(g, GB - GR - 14, (GL + GS) / 2 + 5, "heptan", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
-                    SV.tekst(g, GB - GR - 14, (GS + GBUND) / 2 + 1, "vand", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
-                    SV.tekst(g, GB, GBUND + 26, "to lag", { "font-size": 16, "font-weight": 700 });
+                    NK.BIL(g, "glas-to-lag", GB - 125 * GK, GT, 250 * GK);
+                    SV.tekst(g, GB - GR - 30, (GL + GS) / 2 + 5, "heptan", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
+                    SV.tekst(g, GB - GR - 30, (GS + GBUND) / 2 + 1, "vand", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
+                    SV.tekst(g, GB, GBUND + 41, "to lag", { "font-size": 16, "font-weight": 700 });
                     return { ramme: ramme };
                 },
                 byg: function (g, r, an) { an.streg(r.ramme, 0, 800); }
@@ -176,7 +170,7 @@
             api.del("heptan", {
                 lag: 1,
                 fuld: function (g) {
-                    var v = vaeske(g, GB, GL, GS, "#f6edc4");
+                    var v = vaeske(g, GB, GL, GS, "rgba(246, 223, 140, 0.55)");
                     return { v: v };
                 },
                 byg: function (g, r, an) { an.fade(r.v, 0, 500); }
@@ -185,7 +179,7 @@
             api.del("vandlag", {
                 lag: 1,
                 fuld: function (g) {
-                    var v = vaeske(g, GB, GS, GBUND, "#b9d8f0");
+                    var v = vaeske(g, GB, GS, GBUND, "rgba(120, 178, 226, 0.5)");
                     SV.el("line", { x1: GB - GR + 2, y1: GS, x2: GB + GR - 2, y2: GS, stroke: "#8fb2cf", "stroke-width": 1.6 }, g);
                     return { v: v };
                 },

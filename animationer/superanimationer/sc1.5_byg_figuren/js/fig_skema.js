@@ -84,16 +84,16 @@
     /* Et vandmolekyle med O foroven og de to H skraat nedenunder */
     function vand(g, x, y, s) {
         var gg = SV.g(g);
-        SV.kugle(gg, x - 16 * s, y + 13 * s, 9 * s, "H", "H");
-        SV.kugle(gg, x + 16 * s, y + 13 * s, 9 * s, "H", "H");
-        SV.kugle(gg, x, y, 14 * s, "O", "O");
+        NK.BO.kugle(gg, x - 16 * s, y + 13 * s, 9 * s, "H", "H");
+        NK.BO.kugle(gg, x + 16 * s, y + 13 * s, 9 * s, "H", "H");
+        NK.BO.kugle(gg, x, y, 14 * s, "O", "O");
         return gg;
     }
 
     function to(g, x, y, slags, r) {
         var gg = SV.g(g);
-        SV.kugle(gg, x - r * 0.8, y, r, slags, slags);
-        SV.kugle(gg, x + r * 0.8, y, r, slags, slags);
+        NK.BO.kugle(gg, x - r * 0.8, y, r, slags, slags);
+        NK.BO.kugle(gg, x + r * 0.8, y, r, slags, slags);
         return gg;
     }
 
@@ -256,9 +256,9 @@
                 SV.el("rect", { x: FK.x, y: FK.y, width: FK.b, height: FK.h, rx: 14, fill: "#f6f9fb", stroke: "#d4dbe2", "stroke-width": 1.5 }, g);
                 var formel = SV.tekst(g, FK.x + 82, FK.y + 128, "H_2O", { "font-size": 60, "font-weight": 700, fill: F.tekst });
                 var model = SV.g(g), h = [];
-                h.push(SV.kugle(model, FK.x + 170, FK.y + 118, 14, "H", "H"));
-                h.push(SV.kugle(model, FK.x + 214, FK.y + 118, 14, "H", "H"));
-                SV.kugle(model, FK.x + 192, FK.y + 92, 22, "O", "O");
+                h.push(NK.BO.kugle(model, FK.x + 170, FK.y + 118, 14, "H", "H"));
+                h.push(NK.BO.kugle(model, FK.x + 214, FK.y + 118, 14, "H", "H"));
+                NK.BO.kugle(model, FK.x + 192, FK.y + 92, 22, "O", "O");
                 var to = SV.tekst(g, FK.x + FK.b / 2, FK.y + 178, "2 hydrogenatomer og 1 oxygenatom", { "font-size": 12.5, fill: F.teal });
                 SV.tekst(g, FK.x + 192, FK.y + 150, "vand", { "font-size": 15, fill: F.svag, "font-style": "italic" });
                 return { formel: formel, model: model, to: to, h: h };

@@ -26,8 +26,8 @@
 
     /* De to kort med syrerne */
     var K = [{ x: 30, y: 34, b: 450, h: 290 }, { x: 520, y: 34, b: 450, h: 290 }];
-    function w1(k) { return { x: k.x + 14, y: k.y + 74, b: 140, h: 150 }; }      /* det, der hældes i */
-    function w2(k) { return { x: k.x + 216, y: k.y + 74, b: 220, h: 150 }; }     /* det, der er i opløsningen */
+    function w1(k) { return { x: k.x + 6, y: k.y + 80, b: 192, h: 147 }; }      /* det, der hældes i */
+    function w2(k) { return { x: k.x + 252, y: k.y + 80, b: 192, h: 147 }; }     /* det, der er i opløsningen */
 
     /* Rammen med neutralisationerne */
     var NR = { x: 30, y: 376, b: 940, h: 258 };
@@ -81,7 +81,7 @@
 
             /* ----- Små tegnehjælpere ------------------------------------------- */
             function vindue(g, w) {
-                SV.el("rect", { x: w.x, y: w.y, width: w.b, height: w.h, rx: 10, fill: "url(#k7-vindue)", stroke: "#8fa6b8", "stroke-width": 1.3 }, g);
+                NK.BIL(g, "baeger", w.x, w.y, w.b);          /* bogens nye bægerglas (30. nov. 2026) */
             }
             /* Et helt molekyle som grå kugle (bogens HCl-kugle) */
             function molKugle(g, x, y, r, tekst) {
@@ -103,16 +103,16 @@
                 var a = w1(k), b = w2(k);
                 LAB.kort(g, k.x, k.y, k.b, k.h);
                 SV.tekst(g, midt(k), k.y + 34, reaktion, { "font-size": fs, "font-weight": 700 });
-                var ov = { "font-size": 13, "font-weight": 700, fill: F.teal };
-                SV.tekst(g, a.x + a.b / 2, a.y - 10, "Det, der hældes i", ov);
-                SV.tekst(g, b.x + b.b / 2, b.y - 10, "Det, der er i opløsningen", ov);
+                var ov = { "font-size": 12.5, "font-weight": 700, fill: F.teal };
+                SV.tekst(g, a.x + a.b / 2, a.y - 8, "Det, der hældes i", ov);
+                SV.tekst(g, b.x + b.b / 2, b.y - 8, "Det, der er i opløsningen", ov);
                 vindue(g, a);
                 vindue(g, b);
                 var py = a.y + a.h / 2 + 10, px1 = a.x + a.b + 7, px2 = b.x - 7;
                 LAB.pil(g, px1, px2, py, { farve: "#4f6b66" });
                 SV.tekst(g, (px1 + px2) / 2, py - 26, "reagerer", { "font-size": 11, fill: F.svag });
                 SV.tekst(g, (px1 + px2) / 2, py - 12, "med vand", { "font-size": 11, fill: F.svag });
-                var u = { "font-size": 13, fill: "#33414d" }, uy = a.y + a.h + 20;
+                var u = { "font-size": 13, fill: "#33414d" }, uy = a.y + a.h + 14;
                 SV.tekst(g, a.x + a.b / 2, uy, under1, u);
                 SV.tekst(g, b.x + b.b / 2, uy, under2[0], u);
                 SV.tekst(g, b.x + b.b / 2, uy + 16, under2[1], u);
@@ -125,14 +125,19 @@
                     var k = K[0], a = w1(k), b = w2(k);
                     kortRamme(g, k, "HCl + H_2O → H_3O^+ + Cl^−", 18, "10 molekyler HCl", ["10 oxoniumioner og", "10 chloridioner"]);
                     var foer = SV.g(g), efter = SV.g(g);
-                    /* 10 HCl-molekyler i rækker med 3, 2, 3 og 2 */
-                    [[30, 70, 110], [50, 90], [30, 70, 110], [50, 90]].forEach(function (raekke, r) {
-                        raekke.forEach(function (x) { molKugle(foer, a.x + x, a.y + 22 + r * 35, 15, "HCl"); });
+                    /* 10 HCl-molekyler i rækker med 3, 4 og 3 */
+                    [[-40, 0, 40], [-60, -20, 20, 60], [-40, 0, 40]].forEach(function (raekke, r) {
+                        raekke.forEach(function (x) {
+                            var cx = a.x + a.b / 2 + x, cy = a.y + 54 + r * 33;
+                            NK.BO.ion(foer, cx + 5, cy, 10.5, "Cl", "sand", 10);
+                            NK.BO.ion(foer, cx - 10, cy, 7.5, "H", "hydron", 9);
+                        });
                     });
                     /* 10 oxoniumioner og 10 chloridioner */
                     for (var r = 0; r < 4; r++) for (var c = 0; c < 5; c++) {
-                        var x = b.x + 24 + c * 43.5 + (r % 2 ? 4 : -2), y = b.y + 21 + r * 36;
-                        LAB.ion(efter, x, y, 15, (r + c) % 2 ? "Cl^−" : "H_3O^+", (r + c) % 2 === 0);
+                        var x = b.x + b.b / 2 + (c - 2) * 32 + (r % 2 ? 3 : -3), y = b.y + 44 + r * 25.5;
+                        if ((r + c) % 2) NK.BO.ion(efter, x, y, 11, "Cl^−", "neg", 10);
+                        else NK.BO.ion(efter, x, y, 12.8, "H_3O^+", "pos", 9.3);
                     }
                     return { foer: foer, efter: efter };
                 },
@@ -145,15 +150,17 @@
                     var k = K[1], a = w1(k), b = w2(k);
                     kortRamme(g, k, "CH_3COOH + H_2O ⇌ H_3O^+ + CH_3COO^−", 16, "10 molekyler CH_3COOH", ["9 hele molekyler,", "1 oxoniumion og 1 acetation"]);
                     var foer = SV.g(g), efter = SV.g(g);
-                    /* 10 CH₃COOH-molekyler i to søjler */
-                    for (var r = 0; r < 5; r++) [35, 105].forEach(function (x) { pille(foer, a.x + x, a.y + 19 + r * 28, "CH_3COOH", 64, false); });
-                    /* 9 hele molekyler, 1 oxoniumion og 1 acetation */
-                    for (var rr = 0; rr < 4; rr++) for (var c = 0; c < 3; c++) {
-                        var x = b.x + 37 + c * 73, y = b.y + 22 + rr * 35;
-                        if (rr === 1 && c === 1) LAB.ion(efter, x, y, 15, "H_3O^+", true);
-                        else if (rr === 3 && c === 0) pille(efter, x, y, "CH_3COO^−", 66, true);
-                        else if (!(rr === 3 && c === 2)) pille(efter, x, y, "CH_3COOH", 66, false);
+                    /* 10 CH₃COOH-molekyler, 5 rækker med 2. I opløsningen er ionerne i hver sin side */
+                    var pl = [[-42, 41], [38, 39], [-30, 62], [50, 60], [-44, 84], [34, 82], [-28, 105], [50, 106], [-42, 126], [36, 127]];
+                    function syre(gr, x, y) {
+                        NK.BO.pille(gr, x - 5, y, 48, 17, "CH_3COO", "sand", 9.4, -2);
+                        NK.BO.ion(gr, x + 22, y, 7.2, "H", "hydron", 8.6);
                     }
+                    pl.forEach(function (p) { syre(foer, a.x + a.b / 2 + p[0], a.y + p[1]); });
+                    pl.forEach(function (p, n) { if (n !== 4 && n !== 5) syre(efter, b.x + b.b / 2 + p[0], b.y + p[1]); });
+                    NK.BO.pille(efter, b.x + b.b / 2 - 50, b.y + 84, 56, 17, "CH_3COO^−", "neg", 9.4);
+                    NK.BO.ion(efter, b.x + b.b / 2 + 60, b.y + 83, 12, "H_3O^+", "pos", 8.8);
+                    syre(efter, b.x + b.b / 2 + 14, b.y + 85);
                     return { foer: foer, efter: efter };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 400); an.pop(r.foer, 150, 450); an.pop(r.efter, 550, 500); }

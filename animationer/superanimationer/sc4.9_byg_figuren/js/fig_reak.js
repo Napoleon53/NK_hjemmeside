@@ -21,33 +21,21 @@
     var L = { x: 40, y: 72, b: 450, h: 250 };             /* fuldstaendig */
     var R = { x: 510, y: 72, b: 450, h: 250 };            /* ufuldstaendig */
     var BUND = L.y + 226, ZY = L.y + 140, ZR = 70;        /* braenderens fod og luppen */
-    var LB = L.x + 82, LZ = L.x + 300, RB = R.x + 82, RZ = R.x + 300;
+    var LB = L.x + 98, LZ = L.x + 300, RB = R.x + 98, RZ = R.x + 300;
     var CO = { x: RZ + 26, y: ZY - 30 };                  /* carbonmonoxid i luppen */
     var TB = { x: 596, y: 354, b: 182, h: 98 };           /* optaellingen */
     var S = { x: 20, y: 496, b: 960, h: 144 };            /* substitutionen */
 
+    /* Bogens nye braendere (30. nov. 2026). Lufthullet er aabent ved den blaa flamme */
     function braender(g, x, bund, gul) {
-        var y0 = bund - 86;
-        /* Slangen */
-        SV.el("path", { d: "M" + (x - 30) + "," + (bund - 6) + " C" + (x - 60) + "," + (bund - 4) + " " + (x - 70) + "," + (bund - 18) + " " + (x - 76) + "," + (bund - 18), fill: "none", stroke: "#c0612b", "stroke-width": 5, "stroke-linecap": "round" }, g);
-        SV.el("path", { d: "M" + (x - 34) + "," + bund + " L" + (x - 22) + "," + (bund - 14) + " L" + (x + 22) + "," + (bund - 14) + " L" + (x + 34) + "," + bund + " Z", fill: "#5d6670" }, g);
-        SV.el("rect", { x: x - 8, y: y0, width: 16, height: bund - 14 - y0, fill: "#aab4be", stroke: "#7d8892", "stroke-width": 1 }, g);
-        SV.el("rect", { x: x - 4, y: y0 + 2, width: 3, height: bund - 18 - y0, fill: "#d9dfe5" }, g);
-        SV.el("rect", { x: x - 12, y: bund - 40, width: 24, height: 11, rx: 2, fill: "#8a949e" }, g);
-        SV.el("rect", { x: x - 4, y: bund - 38, width: 8, height: 7, fill: gul ? "#8a949e" : "#2b3238" }, g);
-        var fl = SV.g(g);
-        if (!gul) {
-            SV.el("path", { d: "M" + (x - 12) + "," + y0 + " C" + (x - 16) + "," + (y0 - 30) + " " + (x - 6) + "," + (y0 - 58) + " " + x + "," + (y0 - 88) + " C" + (x + 6) + "," + (y0 - 58) + " " + (x + 16) + "," + (y0 - 30) + " " + (x + 12) + "," + y0 + " Z", fill: "#9fc0ff", "fill-opacity": 0.8 }, fl);
-            SV.el("path", { d: "M" + (x - 8) + "," + y0 + " Q" + x + "," + (y0 - 70) + " " + (x + 8) + "," + y0 + " Z", fill: "#2f5fd8" }, fl);
-            /* Luften suges ind ved bunden */
-            ORG.pil(g, x - 46, x - 13, bund - 34, { farve: "#4a78dc", bredde: 2 });
-            SV.tekst(g, x - 50, bund - 30, "luft", { "font-size": 13.5, fill: "#4a78dc", "text-anchor": "end" });
-        } else {
-            SV.el("path", { d: "M" + (x - 16) + "," + y0 + " C" + (x - 26) + "," + (y0 - 40) + " " + (x - 4) + "," + (y0 - 70) + " " + (x + 2) + "," + (y0 - 112) + " C" + (x + 10) + "," + (y0 - 70) + " " + (x + 26) + "," + (y0 - 40) + " " + (x + 16) + "," + y0 + " Z", fill: "#ffcd4a" }, fl);
-            SV.el("path", { d: "M" + (x - 10) + "," + y0 + " C" + (x - 14) + "," + (y0 - 30) + " " + (x - 2) + "," + (y0 - 52) + " " + (x + 1) + "," + (y0 - 74) + " C" + (x + 6) + "," + (y0 - 50) + " " + (x + 14) + "," + (y0 - 30) + " " + (x + 10) + "," + y0 + " Z", fill: "#ffa81f", "fill-opacity": 0.85 }, fl);
-            SV.el("path", { d: "M" + (x - 5) + "," + y0 + " Q" + x + "," + (y0 - 30) + " " + (x + 5) + "," + y0 + " Z", fill: "#fff3c2" }, fl);
-        }
-        return { fl: fl, top: [x, y0 - (gul ? 112 : 88)] };
+        var navn = gul ? "braender-gul" : "braender-blaa", k = 0.25;
+        var bredde = 470 * k, hoejde = NK.BIL_H(navn, bredde), rx = (gul ? 306 : 300) * k;
+        var fl = SV.g(g), y0 = bund + 6 - hoejde;
+        NK.BIL(fl, navn, x - rx, y0, bredde);
+        SV.tekst(g, x + 52, bund - 40, "lufthullet", { "font-size": 13.5, fill: F.svag, "text-anchor": "start" });
+        SV.tekst(g, x + 52, bund - 23, gul ? "er lukket" : "er åbent", { "font-size": 13.5, fill: F.svag, "text-anchor": "start" });
+        SV.el("line", { x1: x + 6, y1: bund - 44, x2: x + 48, y2: bund - 40, stroke: "#59636e", "stroke-width": 1.2 }, g);
+        return { fl: fl, top: gul ? [x + 2, y0 + 26] : [x, y0 - 2] };
     }
 
     function lup(g, zx, zy, fra) {
@@ -58,11 +46,11 @@
         SV.el("circle", { cx: zx, cy: zy, r: ZR, fill: "url(#lup)", stroke: "#b7c3cf", "stroke-width": 3, filter: "url(#skygge)" }, g);
     }
 
-    function co2(g, x, y) { SV.kugle(g, x - 15, y, 8, "O", "O"); SV.kugle(g, x + 15, y, 8, "O", "O"); SV.kugle(g, x, y, 9, "C", "C"); }
-    function vand(g, x, y) { SV.kugle(g, x - 10, y + 8, 5.5, "H"); SV.kugle(g, x + 10, y + 8, 5.5, "H"); SV.kugle(g, x, y, 9, "O", "O"); }
-    function co(g, x, y) { var gg = SV.g(g); SV.kugle(gg, x + 8, y, 8, "O", "O"); SV.kugle(gg, x - 8, y, 9, "C", "C"); return gg; }
+    function co2(g, x, y) { NK.BO.kugle(g, x - 15, y, 8, "O", "O"); NK.BO.kugle(g, x + 15, y, 8, "O", "O"); NK.BO.kugle(g, x, y, 9, "C", "C"); }
+    function vand(g, x, y) { NK.BO.kugle(g, x - 10, y + 8, 5.5, "H"); NK.BO.kugle(g, x + 10, y + 8, 5.5, "H"); NK.BO.kugle(g, x, y, 9, "O", "O"); }
+    function co(g, x, y) { var gg = SV.g(g); NK.BO.kugle(gg, x + 8, y, 8, "O", "O"); NK.BO.kugle(gg, x - 8, y, 9, "C", "C"); return gg; }
     function sod(g, x, y) {
-        [[0, 0], [-12, -6], [12, -6], [-12, 8], [12, 8], [0, -14], [0, 14]].forEach(function (p) { SV.kugle(g, x + p[0], y + p[1], 7, "C"); });
+        [[0, 0], [-12, -6], [12, -6], [-12, 8], [12, 8], [0, -14], [0, 14]].forEach(function (p) { NK.BO.kugle(g, x + p[0], y + p[1], 7, "C"); });
     }
 
     function skilt(id, k, dele, fejl) {

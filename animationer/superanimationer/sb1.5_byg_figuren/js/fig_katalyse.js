@@ -150,9 +150,9 @@
                         KV.linje(g, TX(t), T.yb, TX(t), T.yb + 5, F.daempet, 1.2);
                         KV.tekst(g, TX(t), T.yb + 21, String(t), { fs: 13, farve: F.daempet });
                     }
-                    KV.tekst(g, (T.xa + T.xb) / 2, T.yb + 44, "temperatur i °C", { fs: 13.5, farve: F.daempet });
+                    KV.tekst(g, (T.xa + T.xb) / 2, T.yb + 44, "Temperatur / °C", { fs: 13.5, fed: true });
                     var ym = (T.ya + T.yb) / 2;
-                    KV.tekst(g, T.xa - 16, ym, "aktivitet", { fs: 13.5, farve: F.daempet, transform: "rotate(-90 " + (T.xa - 16) + " " + ym + ")" });
+                    KV.tekst(g, T.xa - 16, ym, "Enzymets aktivitet", { fs: 13.5, fed: true, transform: "rotate(-90 " + (T.xa - 16) + " " + ym + ")" });
                     KV.linje(g, TX(TOPT), TY(AMAX), TX(TOPT), T.yb, F.daempet, 1.2, "4 4");
                     var pk = [];
                     for (var k = 0; k <= 160; k++) pk.push([TX(k / 2), TY(akt(k / 2))]);
@@ -174,7 +174,8 @@
                     SV.el("circle", { cx: UD.x - 42, cy: UD.y, r: 15, fill: "url(#kv-enzym)", stroke: F.accent, "stroke-width": 1.6 }, gg);
                     SV.el("path", { d: "M" + (UD.x - 50) + "," + (UD.y + 4) + " q 5,-12 9,-2 q 4,9 8,-4", fill: "none", stroke: "#3f9488", "stroke-width": 1.3, opacity: 0.6 }, gg);
                     KV.pil(gg, UD.x - 22, UD.y, UD.x - 6, UD.y, F.daempet, 1.6, 8);
-                    var u = KV.udfoldet(gg, UD.x + 27, UD.y, 56);
+                    /* Bogens denaturerede enzym (30. nov. 2026) */
+                    var u = NK.BIL(gg, "enzym-denatureret", UD.x - 4, UD.y - 34, 66);
                     return { g: gg, u: u };
                 },
                 byg: function (g, r, an) { an.pop(r.g, 0, 500); }

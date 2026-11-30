@@ -24,7 +24,7 @@
     var KE = { x: 530, y: 116, b: 445, h: 514 };            /* efter */
     var LUPY = 236, LUPR = 74;                              /* lupperne */
     var UX = KF.x + 120;                                    /* formelenhederne */
-    var UY = [LUPY - 16, LUPY + 16];
+    var UY = [LUPY + 12, LUPY + 42];
     var DIV = 336;                                          /* skillelinjen */
     var BUND = 572, PRM = 400;                              /* soejlernes bund og pixel pr. M */
     var MY = 376;                                           /* bogstavet M over aksen */
@@ -58,7 +58,8 @@
         LAB.kort(g, k.x, k.y, k.b, k.h);
         SV.tekst(g, mid(k), k.y + 28, titel, { "font-size": 16, "font-weight": 700, fill: F.teal });
         SV.el("line", { x1: k.x + 20, y1: DIV, x2: k.x + k.b - 20, y2: DIV, stroke: "#dde3e8", "stroke-width": 1.4 }, g);
-        SV.el("circle", { cx: k === KF ? UX : mid(k) - 70, cy: LUPY, r: LUPR, fill: "url(#lup)", stroke: "#b7c3cf", "stroke-width": 3, filter: "url(#skygge)" }, g);
+        /* Bogens nye baegerglas i stedet for lupperne (30. nov. 2026) */
+        NK.BIL(g, "baeger", (k === KF ? UX : mid(k) - 70) - 92, LUPY - 70, 184);
     }
 
     function skilt(id, k, dele, fejl) {
@@ -119,9 +120,9 @@
                     SV.tekst(g, ex, LUPY + 18, "4 chloridioner", { "font-size": 15, fill: F.svag });
                     /* Ionerne efter opløsningen */
                     var lx = mid(KE) - 70;
-                    [[-36, -28, "Ca"], [6, -46, "Cl"], [36, -12, "Cl"], [-42, 18, "Cl"], [-6, 40, "Cl"], [34, 28, "Ca"]].forEach(function (p) {
-                        if (p[2] === "Ca") SV.kugle(g, lx + p[0], LUPY + p[1], 14, "proton", "Ca^2+");
-                        else SV.kugle(g, lx + p[0], LUPY + p[1], 14, "elektron", "Cl^−");
+                    [[-44, 4, "Ca"], [-6, -14, "Cl"], [48, -8, "Cl"], [-58, 34, "Cl"], [-10, 42, "Cl"], [32, 32, "Ca"]].forEach(function (p) {
+                        if (p[2] === "Ca") NK.BO.ion(g, lx + p[0], LUPY + p[1], 13.5, "Ca^2+", "pos", 10);
+                        else NK.BO.ion(g, lx + p[0], LUPY + p[1], 14.5, "Cl^−", "neg");
                     });
                 }
             });
@@ -138,9 +139,9 @@
                 fuld: function (g) {
                     var gg = SV.g(g);
                     UY.forEach(function (y) {
-                        SV.kugle(gg, UX - 27, y, 14, "elektron", "Cl^−");
-                        SV.kugle(gg, UX + 27, y, 14, "elektron", "Cl^−");
-                        SV.kugle(gg, UX, y, 14, "proton", "Ca^2+");
+                        NK.BO.ion(gg, UX - 27, y, 14.5, "Cl^−", "neg");
+                        NK.BO.ion(gg, UX + 27, y, 14.5, "Cl^−", "neg");
+                        NK.BO.ion(gg, UX, y, 13, "Ca^2+", "pos", 10);
                     });
                     return { g: gg };
                 },

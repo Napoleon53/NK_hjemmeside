@@ -51,12 +51,19 @@
     function fortynding(g, k, efter) {
         LAB.kort(g, k.x, k.y, k.b, k.h);
         SV.tekst(g, k.x + 16, k.y + 24, efter ? "Efter" : "Før", { "font-size": 15, "font-weight": 700, fill: F.teal, "text-anchor": "start" });
-        var cx = k.x + 60, ml = efter ? 300 : 100;
-        LAB.baeger(g, cx, FBUND, 86, 96, { top: FBUND - 2 - ml / 5, skala: [[FBUND - 22, "100"], [FBUND - 42, "200"], [FBUND - 62, "300"]] });
+        /* Bogens nye glas (30. nov. 2026); i billedet er bunden ved y = 695 og 100 mL 165 punkter høj */
+        var cx = k.x + 60, kk = 0.17, navn = efter ? "fort-efter" : "fort-foer";
+        var topp = FBUND - 695 * kk;
+        NK.BIL(g, navn, cx - (efter ? 230 : 224) * kk, topp, (efter ? 465 : 460) * kk);
+        [100, 200, 300].forEach(function (ml) {
+            var y = FBUND - 165 * kk * ml / 100;
+            SV.el("line", { x1: cx + 20, y1: y, x2: cx + 27, y2: y, stroke: "#33424b", "stroke-width": 1 }, g);
+            SV.tekst(g, cx + 17, y + 3.5, String(ml), { "font-size": 10, "text-anchor": "end", fill: "#33424b" });
+        });
         var P = efter
-            ? [[-28, -52], [-12, -56], [-2, -46], [-30, -34], [-14, -38], [2, -30], [-24, -16], [-6, -20], [8, -12], [-18, -6], [0, -4], [-32, -10]]
-            : [[-36, -15], [-28, -15], [-20, -15], [-12, -15], [-4, -15], [4, -15], [-36, -7], [-28, -7], [-20, -7], [-12, -7], [-4, -7], [4, -7]];
-        P.forEach(function (p) { SV.kugle(g, cx + p[0], FBUND + p[1] - 1, 3.8, "elektron"); });
+            ? [[-24, -78], [-8, -70], [-26, -62], [-12, -58], [-22, -46], [-6, -50], [-26, -36], [-10, -34], [-20, -20], [-4, -24], [-26, -10], [4, -10]]
+            : [[-27, -20], [-18, -18], [-9, -21], [0, -19], [9, -21], [-27, -8], [-18, -9], [-9, -7], [0, -9], [9, -8], [18, -20], [18, -8]];
+        P.forEach(function (p) { SV.kugle(g, cx + p[0], FBUND + p[1], 3.8, "elektron"); });
         var tx = k.x + 118, t = { "font-size": 13.5, "text-anchor": "start" };
         SV.kugle(g, tx + 4, k.y + 62, 4.5, "elektron");
         SV.tekst(g, tx + 14, k.y + 67, "12 partikler", t);
@@ -207,8 +214,11 @@
                 fuld: function (g) {
                     LAB.kort(g, MK.x, MK.y, MK.b, MK.h);
                     var cx = mid(MK) - 20;
-                    var k = LAB.maalekolbe(g, cx, MK.y + 168, { fyld: LAB.VAND, tekst: "500 mL", hoejde: 140 });
-                    SV.el("line", { x1: cx + 12, y1: k.maerke, x2: cx + 52, y2: k.maerke - 10, stroke: "#6b7782", "stroke-width": 1.1 }, g);
+                    /* Bogens nye maalekolbe (30. nov. 2026): 345 x 755, maerket ved y = 209 */
+                    var kb = 70, kh = NK.BIL_H("maalekolbe", kb), ky = MK.y + 171 - kh, k = { maerke: ky + 209 * kb / 345 };
+                    NK.BIL(g, "maalekolbe", cx - 172 * kb / 345, ky, kb);
+                    SV.tekst(g, cx, ky + 530 * kb / 345, "500 mL", { "font-size": 11, "font-weight": 700 });
+                    SV.el("line", { x1: cx + 5, y1: k.maerke, x2: cx + 52, y2: k.maerke - 10, stroke: "#6b7782", "stroke-width": 1.1 }, g);
                     SV.tekst(g, cx + 56, k.maerke - 6, "mærket", { "font-size": 13, fill: F.svag, "text-anchor": "start" });
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 500); }
