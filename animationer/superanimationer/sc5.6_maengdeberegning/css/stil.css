@@ -478,7 +478,7 @@ select:focus-visible {
     .faneknap .nr { width: 17px; height: 17px; font-size: 0.65rem; }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 699px) {
     body { overflow: auto; }
     .top { flex-wrap: wrap; gap: 10px; }
     .faneknapper { order: 3; width: 100%; flex: none; }
@@ -884,7 +884,7 @@ select:focus-visible {
 .or-opgaver.kompakt .or-knap:not(.valgt) { padding: 0 6px 0 4px; }
 
 /* Kortet staar under raekken; pladsen maales i js/sim_vej.js (REGELSAET 4) */
-#fane-vej .scenekort { top: 46px; width: min(860px, calc(100% - 24px)); }
+#fane-vej .scenekort { top: 46px; width: min(980px, calc(100% - 24px)); }
 .scenekort[hidden] { display: none; }
 .sk-chip { white-space: nowrap; }
 #fane-vej .sk-svar.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
@@ -1002,3 +1002,67 @@ html body.papirkort.papirkort .scenekort .sk-tekst.sk-start { padding-right: 28p
 .va-regn b { font-weight: 600; color: #1d7a48; }
 .va-linje.svar .va-regn b { color: #8a6510; }
 .vej-ark .broek { font-size: 0.84em; }
+
+/* ---------------------------------------------------------------------
+   Runde T12b (1. dec. 2026, REGELSAET 66 og 72): mens svaret flyver ned i
+   skemaet og poserne flytter sig, siger kortet kun "✓ Rigtigt"
+   --------------------------------------------------------------------- */
+html body.papirkort.papirkort #fane-vej .scenekort .sk-bund.vrigtig {
+    justify-content: center;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background-color: var(--pk-groen-lys);
+}
+html body.papirkort.papirkort #fane-vej .scenekort .sk-bund.vrigtig .b-maerke { font-size: 1.35rem; line-height: 1.25; color: var(--pk-groen); }
+html body.papirkort.papirkort #fane-vej .scenekort .sk-bund.vrigtig .b-maerke::after { content: ""; }
+html body.papirkort.papirkort #fane-vej .scenekort .sk-bund.vrigtig.svar { background-color: #fdf3d6; }
+html body.papirkort.papirkort #fane-vej .scenekort .sk-bund.vrigtig.svar .b-maerke { color: #8a6510; }
+.vej-flyver {
+    position: absolute;
+    z-index: 9;
+    left: 0;
+    top: 0;
+    padding: 5px 14px;
+    border: 2px solid #3fae72;
+    border-radius: 8px;
+    background-color: #e7f6ee;
+    color: #1f6e45;
+    font-family: "Lexend", "Segoe UI", Tahoma, sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.vej-flyver.svar { border-color: #e0b43a; background-color: #fbf3da; color: #8a6510; }
+.vej-flyver[hidden] { display: none; }
+@media (max-height: 800px) {
+    .vej-ark { padding: 7px 14px; line-height: 1.25; }
+    .va-linje { margin-bottom: 5px; }
+    .va-navn { margin-bottom: 0; }
+}
+.skema-felter.venter .skemafelt.aktiv { border: 2px dashed #b3bac5; background-color: rgba(255, 255, 255, 0.35); box-shadow: none; pointer-events: none; }
+.skema-felter.venter .skemafelt.aktiv > * { visibility: hidden; }
+
+/* Scenen kan ikke scrolles, heller ikke naar et felt faar fokus */
+.scene { overflow: clip; }
+
+/* Se igen: staar paa bordets forkant, under det, der skete (REGELSAET 72) */
+.se-igen {
+    position: absolute;
+    z-index: 5;
+    transform: translateX(-50%);
+    height: 28px;
+    padding: 0 14px;
+    border: 1.5px solid #8f97a3;
+    border-radius: 14px;
+    background-color: #23242d;
+    color: #e6eaef;
+    font-family: "Lexend", "Segoe UI", Tahoma, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.se-igen:hover { border-color: #f2c53d; color: #ffffff; }

@@ -89,6 +89,8 @@ function koerTest(W) {
         if (!c || !c.input) return false;
         c.input.value = tekst;
         enter(c.input);
+        /* Poserne er paa vej ned paa hylden (fane 3): spring til slutningen */
+        if (sim.film && sim.slutFilm) sim.slutFilm();
         return true;
     }
     function rigtigTekst(sim, id) {
@@ -100,12 +102,18 @@ function koerTest(W) {
         k.forEach(function (e, j) { e.input.value = String(sim.opg.r.led[j].k); });
         enter(k[k.length - 1].input);
     }
+    /* Fane 3: fyld bakken, til et stof slipper op; giver antallet af klik */
+    function reager(sim) {
+        var n = 0;
+        while (sim.a.fase === 1 && n < 12) { sim.klikSaet(); n++; tik(sim, 5); }
+        return n;
+    }
     /* Løs resten af opgaven ved at skrive de rigtige tal */
     function loesAlt(sim, valgJ) {
         var n = 0, t;
         while ((t = sim.skema.naeste()) && n++ < 40) {
             if (t === "afstem") afstem(sim);
-            else if (t === "valg") { sim.vaelgBegr(valgJ === undefined ? sim.opg.kilde : valgJ, "gaet"); tik(sim, sim.reaktionTid() + 0.3); }
+            else if (t === "valg") { sim.vaelgBegr(valgJ === undefined ? sim.opg.kilde : valgJ, "gaet"); reager(sim); }
             else if (!skrivI(sim, t, rigtigTekst(sim, t))) return "intet felt til " + t;
         }
         return sim.skema.naeste();
@@ -296,7 +304,7 @@ function koerTest(W) {
     function blivT(sim) { var b = sim.el.ind.querySelector(".sk-bund.bliv"); return b ? b.textContent.replace(/\u00a0/g, " ") : ""; }
     function videreT(sim) { var b = sim.el.ind.querySelector(".sk-bund.bliv .sk-videre"); return b ? b.textContent : ""; }
     function erHint(sim) { var m = sim.el.besked.querySelector(".b-maerke"); return !!m && m.textContent === "Hint"; }
-    overskrift("6. Fra gram til gram (runde T12): svar i kortet, ét felt ad gangen");
+    overskrift("6. Mængdeberegningsskemaet (runde T12): svar i kortet, ét felt ad gangen");
     klik('[data-fane="fane-vej"]');
     var O = V.opgaver, rammeV = document.getElementById("ramme");
     function vKort() { return O.el.kort.textContent.replace(/ /g, " "); }
@@ -304,7 +312,8 @@ function koerTest(W) {
     function vKnapper() { return [].slice.call(O.el.ind.querySelectorAll(".sk-svar .sk-knap")); }
     function vInput() { return O.el.ind.querySelector(".kt-felt input"); }
     function vSkriv(t) { var i = vInput(); if (!i) return false; i.value = t; i.dispatchEvent(new W.Event("input", { bubbles: true })); return true; }
-    function vIndsend() { O.el.indsend.click(); }
+    function vFilm() { if (O.tilstand === "film") tik(V, 12); }
+    function vIndsend() { O.el.indsend.click(); vFilm(); }
     function vVidere() { var b = O.el.ind.querySelector("[data-videre]"); if (b) b.click(); return !!b; }
     function vFacit() { return komma(V.vaerdi(O.trin().felt), 2); }
     function vLoesTrin() {
@@ -331,11 +340,11 @@ function koerTest(W) {
         V.tilpas();
         var k = O.el.kort, r = k.getBoundingClientRect(), sc = k.parentNode.getBoundingClientRect();
         if (k.hidden) return;
-        if (r.bottom - sc.top > V.lay.tavle.y + 1) kortPlads.push(navn + ": " + Math.round(r.bottom - sc.top) + " > " + V.lay.tavle.y);
+        if ((r.bottom - sc.top) / (W.NK_SKALA || 1) > V.lay.tavle.y + 1) kortPlads.push(navn + ": " + Math.round(r.bottom - sc.top) + " > " + V.lay.tavle.y);
         if (Math.abs((r.left + r.right) / 2 - (sc.left + sc.right) / 2) > 2 || r.top - sc.top > 50) kortPlads.push(navn + ": ikke øverst i midten");
     }
 
-    paastand("fane 1 hedder Fra gram til gram", /Fra gram til gram/.test(d.querySelector('[data-fane="fane-vej"]').textContent));
+    paastand("fane 1 hedder Mængdeberegningsskemaet", /Mængdeberegningsskemaet/.test(d.querySelector('[data-fane="fane-vej"]').textContent));
     paastand("fane 1 har intet panel; opgaverne står i rækken øverst med Start forfra og Fri leg",
         !d.querySelector("#fane-vej .panel") && d.querySelectorAll("#vej-liste .or-knap").length === 3 && !!d.getElementById("vej-forfra") &&
         d.getElementById("vej-frileg").textContent === "Fri leg");
@@ -359,10 +368,23 @@ function koerTest(W) {
     paastand("et forkert svar: Ikke rigtigt med sin egen forklaring, svaret låses, og hintknappen lyser op",
         /Ikke rigtigt/.test(vKort()) && /massen af jern i gram/.test(vKort()) && vKnapper()[0].disabled && O.el.knap.classList.contains("peg"), vKort());
     sagt.push(vKort());
-    vKnapper()[1].click(); vIndsend();
+    vKnapper()[1].click(); O.el.indsend.click();
+    paastand("filmen: kortet siger kun ✓ Rigtigt, og tallet er ikke i skemaet, før det er fløjet derned (regel 72)",
+        O.tilstand === "film" && /✓ Rigtigt/.test(vKort()) && !/Næste/.test(vKort()) && celleStatus("nK") === "ukendt" && !d.getElementById("vej-flyver").hidden);
+    tik(V, 1.1);
+    paastand("så står tallet i skemaet, men arket og forklaringen venter, til poserne står stille", celleStatus("nK") === "ok" && V.film && V.e.ark.classList.contains("tom") && Math.abs(V.visVenstre - 111.7) < 0.01);
+    tik(V, 0.75);
+    paastand("poserne fyldes én ad gangen: vægten er nået ned på 55,85 g efter den første", Math.abs(V.visVenstre - 55.85) < 0.6, V.visVenstre);
+    tik(V, 6);
     paastand("rigtigt svar: kortet bliver på spørgsmålet med forklaringen og Næste spørgsmål, og tallet kommer ind i skemaet",
         O.tilstand === "bliv" && /Rigtigt/.test(vKort()) && /2,00 mol/.test(vKort()) && /Næste spørgsmål/.test(vKort()) && celleStatus("nK") === "ok", vKort());
     sagt.push(vKort());
+    tik(V, 0.1);
+    paastand("Se igen står under pilen, når scenen står stille", !d.getElementById("vej-igen").hidden);
+    d.getElementById("vej-igen").click(); tik(V, 0.2);
+    paastand("Se igen: vægten er fuld igen, og poserne kommer én gang til", V.film && V.visVenstre > 100 && O.tilstand === "bliv");
+    tik(V, 8);
+    paastand("gensynet ender som før, og der er stadig én linje på arket", !V.film && V.visVenstre === 0 && O.tilstand === "bliv" && V.e.ark.querySelectorAll(".va-linje").length === 1);
     paastand("beregningen står på arket med navnet i ord og vandret brøkstreg",
         /Stofmængden af jern/.test(arkTekst()) && /n\(Fe\) =/.test(arkTekst()) && !!V.e.ark.querySelector(".broek") && !skraastreg(arkTekst()), arkTekst());
     paastand("reaktionspilen kommer frem, når stofmængden af jern er fundet; vægten til højre er stadig en plads", V.synlig("pil") && !V.synlig("hoejre"));
@@ -400,7 +422,7 @@ function koerTest(W) {
     paastand("massen ganget med molarmassen: Du har ganget, med brøken m over M", /ganget/.test(vKort()) && !!O.el.bund.querySelector(".broek") &&
         vInput().classList.contains("forkert"), vKort());
     sagt.push(vKort());
-    vSkriv("3"); enter(vInput());
+    vSkriv("3"); enter(vInput()); vFilm();
     paastand("Enter i feltet sender ind; 3 godkendes for 3,00 mol", O.tilstand === "bliv" && /n\(Fe\) = 3,00 mol/.test(vKort()), vKort());
     sagt.push(vKort());
     vVidere();
@@ -410,7 +432,7 @@ function koerTest(W) {
     O.hjaelpKlik(); O.hjaelpKlik();
     var h3 = /Hint 3 af 3/.test(vKort()) && O.el.knap.textContent === "Vis svaret";
     sagt.push(vKort());
-    O.hjaelpKlik();
+    O.hjaelpKlik(); vFilm();
     paastand("hinttrappen: tre hint, skemaet lyser op, og så Vis svaret", h1 && h3);
     paastand("Vis svaret: svaret står gult i kortet og i skemaet, og eleven trykker selv videre",
         O.tilstand === "bliv" && O.trinVist && /Svaret/.test(vKort()) && celleStatus("nS") === "svar" && !!O.el.ind.querySelector(".kt-felt.svar"));
@@ -454,7 +476,7 @@ function koerTest(W) {
     /* Kortet holder sig i sin plads over tavlen i alle trin, med hint og fejl (REGELSAET 4) */
     [[1400, 860], [1100, 760], [1000, 640]].forEach(function (m) {
         rammeV.style.width = m[0] + "px";
-        rammeV.style.height = m[1] + "px";
+        rammeV.style.height = m[1] + "px"; W.dispatchEvent(new W.Event("resize"));
         V.tilpas();
         O.opg.forEach(function (o, i) {
             O.aabn(i, true);
@@ -472,7 +494,7 @@ function koerTest(W) {
         d.getElementById("vej-frileg").click();
     });
     rammeV.style.width = "";
-    rammeV.style.height = "";
+    rammeV.style.height = ""; W.dispatchEvent(new W.Event("resize"));
     paastand("kortet holder sig øverst i midten over tavlen i alle trin, med hint og fejl (1400 × 860, 1100 × 760, 1000 × 640)",
         kortPlads.length === 0, kortPlads.slice(0, 4).join("; "));
     O.status = {};
@@ -522,7 +544,7 @@ function koerTest(W) {
         if (B.skema.naeste() !== "valg" || B.el.ind.querySelectorAll(".sk-svar .sk-knap").length !== 2) alleBegr = false;
         var sagtFoer = sagt.length;
         B.vaelgBegr(B.opg.kilde, "gaet");
-        tik(B, B.reaktionTid() + 0.3);
+        reager(B);
         if (B.a.fase !== 2 || sagt.length === sagtFoer) alleBegr = false;
         if (B.pTid !== null) ingenFacit = false;
         var jE = D.plads(B.opg.r, B.x.E), kE = B.opg.r.led[jE].k;
@@ -542,7 +564,7 @@ function koerTest(W) {
     while (B.skema.naeste() !== "valg" && skridt++ < 5) skrivI(B, B.skema.naeste(), rigtigTekst(B, B.skema.naeste()));
     var forkertJ = B.opg.kilde === B.jA ? B.jB : B.jA;
     B.vaelgBegr(forkertJ, "gaet");
-    tik(B, B.reaktionTid() + 0.3);
+    reager(B);
     var linje = blivT(B);
     var forkertKnap = B.el.ind.querySelector('.sk-knap[data-valg="' + forkertJ + '"]'), rigtigKnap = B.el.ind.querySelector('.sk-knap[data-valg="' + B.opg.kilde + '"]');
     paastand("et forkert valg: kortet bliver på spørgsmålet, valget er rødt, det rigtige gult, og forklaringen står under med Næste skridt",
@@ -615,14 +637,30 @@ function koerTest(W) {
     B.el.ind.querySelector('.sk-knap[data-valg="' + forkertB + '"]').click();
     paastand("et klik på et svar vælger det uden at bedømme det", B.skema.naeste() === "valg" && B.a.fase === 0 &&
         B.el.ind.querySelector('.sk-knap[data-valg="' + forkertB + '"]').classList.contains("valgt") && indsendKlar(B));
-    var pt = { x: B.lay.xA, y: B.lay.poseBund - B.lay.pose * 0.5 };
+    var pt = { x: B.lay.x0 + 5, y: B.lay.yA - B.lay.pose * 0.5 };
     B.klikScene(pt);
     paastand("et klik på poserne vælger også kun", B.skema.naeste() === "valg" && B.valgtSvar === B.jA && B.a.fase === 0);
     B.vaelgKortSvar(B.opg.kilde);
     B.indsendKlik();
+    paastand("efter valget sker der intet af sig selv: eleven fylder selv bakken (regel 72)", (tik(B, 4), B.a.fase === 1 && B.a.nr === 0 && !B.film) && !/slipper op først\./.test(NK.el("begr-linjer").textContent));
+    B.klikScene({ x: B.lay.x0 + 5, y: B.lay.yB - 5 });
+    paastand("et klik på en række sække starter ingenting, mens bakken venter", !B.film && B.a.nr === 0);
+    B.klikScene({ x: B.lay.bakke.x + 10, y: B.lay.bakke.y + 10 });
+    tik(B, 0.3);
+    B.klikScene({ x: B.lay.bakke.x + 10, y: B.lay.bakke.y + 10 });
+    paastand("et dobbeltklik springer ikke sættet over", B.film && B.film.slags === "saet" && B.film.t < 1);
+    paastand("et klik på bakken fylder ét sæt", B.film && B.film.slags === "saet" && (tik(B, 3), B.a.nr === 1));
     paastand("Indsend svar sender valget ind; mens poserne reagerer, er svarene låst og knapperne væk",
         B.reagerer() && B.el.ind.querySelector(".sk-knap:disabled") && B.el.indsend.hidden && B.el.knap.hidden);
-    tik(B, B.reaktionTid() + 0.3);
+    var klikB = reager(B);
+    tik(B, 0.1);
+    paastand("Se igen kommer frem, når forsøget er slut", !B.igenKnap.hidden && B.venter);
+    B.igenKnap.click();
+    tik(B, 1);
+    paastand("Se igen viser sættene én gang til, uden at kortet ændrer sig", B.a.fase === 3 && B.film && B.a.nr === 0 && B.venter && B.igenKnap.hidden);
+    tik(B, 30);
+    paastand("gensynet ender, hvor det begyndte, og kan ses igen", B.a.fase === 2 && !B.film && !B.igenKnap.hidden && B.venter);
+    paastand("et klik mere end de hele sæt viser, hvad der mangler", klikB === B.saet, klikB + " klik efter det første, " + B.saet + " sæt");
     var rk = B.el.ind.querySelector('.sk-knap[data-valg="' + B.opg.kilde + '"]');
     paastand("rigtigt valg: kortet bliver på spørgsmålet, svaret er grønt, forklaringen under og Næste skridt, hvor Indsend svar stod",
         B.venter && rk && rk.classList.contains("rigtig") && /Rigtigt/.test(blivT(B)) && /slap op/.test(blivT(B)) && /Næste skridt/.test(videreT(B)) &&
@@ -645,7 +683,7 @@ function koerTest(W) {
     [[1400, 860], [1100, 640]].forEach(function (m) {
         var n = m.join("×");
         ramme.style.width = m[0] + "px";
-        ramme.style.height = m[1] + "px";
+        ramme.style.height = m[1] + "px"; W.dispatchEvent(new W.Event("resize"));
         [S, B].forEach(function (sim) {
             klik('[data-fane="fane-' + sim.navn + '"]');
             sim.vaelg(sim === S ? 3 : 2, true);
@@ -662,27 +700,27 @@ function koerTest(W) {
         skrivI(B, B.skema.naeste(), rigtigTekst(B, B.skema.naeste()));
         zoneOK(B, n, "valget");
         B.vaelgBegr(B.opg.kilde === B.jA ? B.jB : B.jA, "gaet");
-        tik(B, B.reaktionTid() + 0.3);
+        reager(B);
         zoneOK(B, n, "valget forkert");
         hoej.push(n + ": " + [S, B].map(function (sim) { return sim.navn + " " + sim.el.skort.offsetHeight; }).join(", "));
     });
     paastand("kortet holder sig i sin plads øverst i midten, og tavlen står under det (1400 × 860 og 1100 × 640)", zFejl.length === 0, zFejl.slice(0, 4).join("; "));
     skriv("  note  kortets højde: " + hoej.join(" | "), "note");
     ramme.style.width = "";
-    ramme.style.height = "";
+    ramme.style.height = ""; W.dispatchEvent(new W.Event("resize"));
 
     overskrift("12. Layoutet");
-    var stoerrelser = [[1500, 900], [1400, 860], [1300, 820], [1100, 700], [1000, 640], [860, 700], [700, 600], [520, 380]];
+    var stoerrelser = [[1500, 900], [1536, 690], [1229, 552], [1024, 460], [768, 384], [1400, 860], [1300, 820], [1100, 700], [1000, 640], [860, 700], [700, 600], [520, 380]];
     stoerrelser.forEach(function (st) {
         ramme.style.width = st[0] + "px";
-        ramme.style.height = st[1] + "px";
+        ramme.style.height = st[1] + "px"; W.dispatchEvent(new W.Event("resize"));
         var problemer = [];
         ["fane-vej", "fane-skema", "fane-begr"].forEach(function (id) {
             klik('[data-fane="' + id + '"]');
             var sim = NK.sims[id];
             if (id === "fane-skema") sim.vaelg(3, false);
-            /* Fane 1 testes fra 1000 × 640 (REGELSAET 47: 1100 × 760 er det mindste) */
-            if (id === "fane-vej") { if (st[0] < 1000) return; sim.opgaver.aabn(2, true); }
+            /* Fane 1 testes ned til 700 px; zoomet ind skalerer siden (faelles/skala.js) */
+            if (id === "fane-vej") { if (st[0] < 700) return; V.opgaver.status.jern = "loest"; sim.opgaver.aabn(0); }
             if (id === "fane-begr") sim.vaelg(1, false);
             sim.tilpas();
             sim.layout();
@@ -701,7 +739,9 @@ function koerTest(W) {
             if (sl.feltH < 26) problemer.push(id + ": felterne er for lave");
             /* Bordet står nederst i scenen, og hintknappen kan ses i panelet */
             if (lay.bordY > Hc - 12 || lay.bordY < lay.tavle.y + lay.tavle.h) problemer.push(id + ": bordet står forkert");
-            var kn = (id === "fane-vej" ? d.getElementById("vej-hjknap") : sim.el.knap).getBoundingClientRect();
+            if (id === "fane-vej") sim.opgaver.aabn(2, true);
+            var ke = id === "fane-vej" ? d.getElementById("vej-hjknap") : sim.el.knap, kn = { width: ke.offsetWidth, height: ke.offsetHeight };
+            if (id === "fane-vej") { sim.opgaver.aabn(0); lay = sim.lay; }
             if (kn.width < 70 || kn.height < 28) problemer.push(id + ": hintknappen er for lille " + Math.round(kn.width) + "×" + Math.round(kn.height));
             if (id === "fane-vej") {
                 var vV = { x: lay.vaegtV.x - lay.vb / 2, y: lay.bordY - lay.vh, b: lay.vb, h: lay.vh };
@@ -709,11 +749,13 @@ function koerTest(W) {
                 inde(vV, "vægten til venstre"); inde(vH, "vægten til højre");
                 over(vV, vH, "vægtene over hinanden");
                 if (lay.pilX1 - lay.pilX0 < 40) problemer.push(id + ": ingen plads til pilen");
-                if (lay.skaalY - 1.8 * lay.pose < lay.tavle.y + lay.tavle.h) problemer.push(id + ": poserne når op i tavlen");
+                if (lay.skiltY - 16 < lay.tavle.y + lay.tavle.h + 4) problemer.push(id + ": skiltet over poserne når op i tavlen");
+                if (st[0] >= 1300 && lay.pose < 70) problemer.push(id + ": poserne er for små " + Math.round(lay.pose));
+                if (V.e.ark.scrollHeight > V.e.ark.clientHeight + 1) problemer.push(id + ": arket er for lavt");
                 if (lay.ark) { inde(lay.ark, "arket"); over(lay.ark, lay.tavle, "arket over tavlen"); }
-                if (lay.pilY - 24 < lay.tavle.y + lay.tavle.h) problemer.push(id + ": pilens tekst når op i tavlen");
+                if (lay.pilY - 40 < lay.tavle.y + lay.tavle.h) problemer.push(id + ": pilens tekst når op i tavlen");
                 var kr = d.getElementById("vej-skort").getBoundingClientRect(), scr = d.querySelector("#fane-vej .scene").getBoundingClientRect();
-                if (kr.bottom - scr.top > lay.tavle.y + 1) problemer.push(id + ": kortet dækker tavlen");
+                if ((kr.bottom - scr.top) / (W.NK_SKALA || 1) > lay.tavle.y + 1) problemer.push(id + ": kortet dækker tavlen");
             }
             if (id === "fane-skema" && lay.vaegt) {
                 var v = lay.v;
@@ -722,17 +764,17 @@ function koerTest(W) {
                 over(skaal, lay.tavle, "skålvægten over tavlen");
             }
             if (id === "fane-begr") {
-                var bred = 3 * 0.96 * lay.pose;
-                if (lay.xB - lay.xA < bred) problemer.push(id + ": poserne af de to stoffer overlapper");
-                if (lay.pilX0 - lay.xB < bred / 2) problemer.push(id + ": poserne når ind i pilen");
-                if (lay.xP + bred / 2 > Wc) problemer.push(id + ": produktets poser uden for");
-                if (lay.poseBund - 2 * lay.pose < lay.tavle.y + lay.tavle.h) problemer.push(id + ": poserne når op i tavlen");
+                var P3 = lay.prod, B3 = lay.bakke;
+                if (lay.yA - lay.pose < lay.tavle.y + lay.tavle.h + 4) problemer.push(id + ": øverste hylde når op i tavlen");
+                if (lay.yB - lay.pose < lay.yA) problemer.push(id + ": hylderne overlapper");
+                if (lay.x1 > B3.x || B3.x + B3.b > lay.pilX0 || lay.pilX1 > P3.x || P3.x + P3.b > Wc) problemer.push(id + ": hylder, bakke, pil og produkt overlapper");
+                if (st[0] >= 1300 && lay.pose < 55) problemer.push(id + ": poserne er for små " + Math.round(lay.pose));
             }
         });
         paastand("layoutet holder ved " + st[0] + " × " + st[1], problemer.length === 0, problemer.slice(0, 3).join("; "));
     });
     ramme.style.width = "";
-    ramme.style.height = "";
+    ramme.style.height = ""; W.dispatchEvent(new W.Event("resize"));
     klik('[data-fane="fane-vej"]');
 
     /* ================================================================ */
@@ -752,6 +794,7 @@ function koerTest(W) {
         paastand("et klik på en låst opgave gør intet", O.nr === 0, O.nr);
         for (var n = 0; n < 30 && O.nr === 0; n++) {
             if (O.tilstand === "trin") O.hjaelpKlik();
+            else if (O.tilstand === "film") V.slutFilm();
             else { var b = O.el.ind.querySelector("[data-videre]"); if (b) b.click(); }
         }
         ch = knapper();

@@ -24,7 +24,7 @@
   "nr": "T12-4",
   "fil": "sc5.6_maengdeberegning/index.html",
   "gammel": "<span class=\"nr\">1</span>Vejen</button>",
-  "ny": "<span class=\"nr\">1</span>Fra gram til gram</button>",
+  "ny": "<span class=\"nr\">1</span>Mængdeberegningsskemaet</button>",
   "hvor": "fanens navn (REGELSAET 46; #vej virker stadig)"
  },
  {
@@ -33,5 +33,12 @@
   "gammel": "return \"n = m / M. Massen og molarmassen af \" + F + \" står i skemaet.\";",
   "ny": "return \"n = \" + broek(\"m\", \"M\") + \". Massen og molarmassen af \" + F + \" står i skemaet.\";",
   "hvor": "fane 2 og 3, hintet til stofmængden: vandret brøkstreg (Niels 24. nov. 2026: aldrig / som division)"
+ },
+ {
+  "nr": "T12-6",
+  "fil": "sc5.6_maengdeberegning/index.html",
+  "gammel": "<span class=\"nr\">2</span>Skemaet</button>",
+  "ny": "<span class=\"nr\">2</span>Hele skemaet</button>",
+  "hvor": "fane 2's navn, så det kan skelnes fra fane 1 (Mængdeberegningsskemaet)"
  }
 ]

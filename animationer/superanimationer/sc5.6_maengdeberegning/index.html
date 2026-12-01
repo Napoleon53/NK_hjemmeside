@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
 <link rel="stylesheet" href="../faelles/teori.css">
+<script src="../faelles/skala.js"></script>
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -17,8 +18,8 @@
     <h1><span class="ikon">⇄</span> Mængdeberegning</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-vej" role="tab" aria-selected="true"><span class="nr">1</span>Fra gram til gram</button>
-        <button class="faneknap" data-fane="fane-skema" role="tab" aria-selected="false"><span class="nr">2</span>Skemaet</button>
+        <button class="faneknap aktiv" data-fane="fane-vej" role="tab" aria-selected="true"><span class="nr">1</span>Mængdeberegningsskemaet</button>
+        <button class="faneknap" data-fane="fane-skema" role="tab" aria-selected="false"><span class="nr">2</span>Hele skemaet</button>
         <button class="faneknap" data-fane="fane-begr" role="tab" aria-selected="false"><span class="nr">3</span>Begrænsende mængde</button>
     </div>
 
@@ -29,17 +30,19 @@
 <main>
 
 <!-- ================================================================= -->
-<!-- FANE 1: FRA GRAM TIL GRAM (runde T12, 27. nov. 2026, REGELSAET)   -->
+<!-- FANE 1: MAENGDEBEREGNINGSSKEMAET (runde T12, REGELSAET)             -->
 <!-- Intet panel: opgaverne i raekken oeverst, kortet under raekken,    -->
 <!-- skemaet paa tavlen og beregningen paa det lyse ark til hoejre.     -->
 <!-- ================================================================= -->
-<section class="fane aktiv uden-panel" id="fane-vej" role="tabpanel" aria-label="Fra gram til gram">
+<section class="fane aktiv uden-panel" id="fane-vej" role="tabpanel" aria-label="Mængdeberegningsskemaet">
     <div class="scene">
         <canvas id="vej-laerred" aria-label="Mængdeberegningsskemaet på en tavle, beregningen på et ark og to vægte med reaktionspilen imellem"></canvas>
         <div class="anker" id="vej-anker-skema"></div>
         <div class="anker" id="vej-anker-vaegte"></div>
         <div class="skema-felter" id="vej-felter"></div>
         <div class="vej-ark" id="vej-ark" aria-live="polite"></div>
+        <div class="vej-flyver" id="vej-flyver" aria-hidden="true" hidden></div>
+        <button class="se-igen" id="vej-igen" type="button" hidden><span>↻</span> Se igen</button>
 
         <!-- Opgaverne i en raekke oeverst i scenen (REGELSAET 3, 17, 57) -->
         <nav class="opgaverad" id="vej-raekke" aria-label="Opgaverne">
@@ -64,7 +67,7 @@
 <!-- ================================================================= -->
 <!-- FANE 2: SKEMAET                                                    -->
 <!-- ================================================================= -->
-<section class="fane" id="fane-skema" role="tabpanel" aria-label="Skemaet">
+<section class="fane" id="fane-skema" role="tabpanel" aria-label="Hele skemaet">
     <div class="scene">
         <canvas id="skema-laerred"></canvas>
         <!-- Kortet oeverst midt i scenen: opgaven, valget, hint, fejl,
@@ -119,6 +122,7 @@
         <div class="anker" id="begr-anker-skema"></div>
         <div class="anker" id="begr-anker-bord"></div>
         <div class="skema-felter" id="begr-felter"></div>
+        <button class="se-igen" id="begr-igen" type="button" hidden><span>↻</span> Se igen</button>
     </div>
 
     <aside class="panel">

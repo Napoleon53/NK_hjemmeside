@@ -43,10 +43,11 @@
 
     /* Kortets indhold ud fra kortData() */
     function kortHTML(k) {
-        var html = '<p class="sk-tekst"><span class="sk-chip">' + NK.html(k.chip) + "</span>" + (k.valg ? k.tekst : papir(k.tekst)) + "</p>";
         var v = k.valg;
+        /* Under valget staar spoergsmaalet alene paa kortet (runde T12b) */
+        var html = '<p class="sk-tekst' + (v ? " sk-valgspm" : "") + '"><span class="sk-chip">' + NK.html(k.chip) + "</span>" +
+            (v ? '<span class="sk-spm">' + NK.html(v.spm) + "</span>" : papir(k.tekst)) + "</p>";
         if (v) {
-            html += '<p class="sk-tekst sk-valgspm"><span class="sk-spm">' + NK.html(v.spm) + "</span></p>";
             html += '<div class="sk-svar n' + v.svar.length + '">';
             v.svar.forEach(function (x) {
                 var kl = (x.valgt ? " valgt" : "") + (x.rigtig ? " rigtig" : "") + (x.forkert ? " forkert" : "") +

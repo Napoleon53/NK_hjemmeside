@@ -281,6 +281,29 @@
         ctx.translate(x, y);
         if (v.skaev) ctx.rotate(v.skaev);
         var gas = st.slags === "gas";
+        /* Kun omridset: pladsen, hvor en pose stod eller mangler (v.omrids: farven) */
+        if (v.omrids) {
+            ctx.strokeStyle = v.omrids;
+            ctx.lineWidth = Math.max(1.6, h * 0.026);
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.moveTo(-b * 0.2, -h * 0.8);
+            ctx.bezierCurveTo(-b * 0.62, -h * 0.68, -b * 0.56, -h * 0.05, -b * 0.4, 0);
+            ctx.lineTo(b * 0.4, 0);
+            ctx.bezierCurveTo(b * 0.56, -h * 0.05, b * 0.62, -h * 0.68, b * 0.2, -h * 0.8);
+            ctx.lineTo(b * 0.1, -h);
+            ctx.lineTo(-b * 0.1, -h);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = v.omrids;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            NK.passendeSkrift(ctx, st.formel, b * 0.8, NK.klamp(h * 0.26, 10, 20), 8, "600");
+            ctx.fillText(st.formel, 0, -h * 0.4);
+            ctx.restore();
+            return { x: x - b / 2, y: y - h, b: b, h: h };
+        }
         var kant = gas ? "#8193a8" : nuance(st.farve, -0.45);
         /* Skyggen paa bordet */
         ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
@@ -327,12 +350,18 @@
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         var fpx = NK.passendeSkrift(ctx, st.formel, b * 0.8, NK.klamp(h * 0.3, 10, 20), 8, "800");
-        ctx.fillText(st.formel, 0, -h * 0.46);
+        /* Er posen stor nok, staar massen ogsaa paa den (v.masse, fx "55,85 g") */
+        var tre = !!v.masse && h >= 62;
+        ctx.fillText(st.formel, 0, tre ? -h * 0.57 : -h * 0.46);
         var mt = v.etiket !== undefined ? v.etiket : (andel >= 1 ? "1 mol" : NK.betydende(andel, 2).replace(/,?0+$/, "") + " mol");
         if (h >= 34 && mt) {
             NK.passendeSkrift(ctx, mt, b * 0.9, NK.klamp(fpx * 0.78, 11, 14), 9, "700");
             ctx.fillStyle = moerk ? "#3a4150" : "rgba(255, 255, 255, 0.85)";
-            ctx.fillText(mt, 0, -h * 0.2);
+            ctx.fillText(mt, 0, tre ? -h * 0.34 : -h * 0.2);
+            if (tre) {
+                NK.passendeSkrift(ctx, v.masse, b * 0.86, NK.klamp(fpx * 0.72, 11, 14), 9, "600");
+                ctx.fillText(v.masse, 0, -h * 0.15);
+            }
         }
         /* Ringene */
         if (v.rest || v.lys) {

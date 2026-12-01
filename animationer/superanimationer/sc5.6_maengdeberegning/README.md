@@ -35,8 +35,8 @@ eleven altid kan finde hjælpen selv.
 
 | # | Fane | Hvad man gør | Pointe |
 |---|------|--------------|--------|
-| 1 | Fra gram til gram (før Vejen; `#vej` virker stadig) | svarer i kortet på tre opgaver, ét felt i skemaet ad gangen (se "Runde T12" nederst) | pulver bliver til poser med 1 mol, poserne går gennem pilen i forholdet, og det nye stof vejes |
-| 2 | Skemaet | afstemmer, regner molarmasserne og udfylder hele skemaet, trinvis eller frit | skemaet som i en rapport; massen er bevaret |
+| 1 | Mængdeberegningsskemaet (`#vej` virker stadig) | svarer i kortet på tre opgaver, ét felt i skemaet ad gangen (se "Runde T12" nederst) | pulver bliver til poser med 1 mol, poserne går gennem pilen i forholdet, og det nye stof vejes |
+| 2 | Hele skemaet | afstemmer, regner molarmasserne og udfylder hele skemaet, trinvis eller frit | skemaet som i en rapport; massen er bevaret |
 | 3 | Begrænsende mængde | regner to stofmængder, vælger hvem der slipper op først, og regner produktet | poserne reagerer i hele sæt, og resten ligger tilbage |
 
 **Vejen.** Fire reaktioner med faste stoffer, så begge sider kan vejes: jern
@@ -254,5 +254,44 @@ opgavelisten stod i panelet.
   låste titler, fri leg, Start forfra og kortets plads i alle trin i 1400 ×
   860, 1100 × 760 og 1000 × 640). Fane 1's layout testes fra 1000 × 640
   (regel 47). ALT OK (146 påstande) 27. nov. 2026.
+
+## Runde T12b: grafikken fortæller det (1. dec. 2026)
+
+Niels: "Undgå gram til gram.. bare kald det mængdeberegningsskemaet. Pas på med at ændre for meget, for det er
+grundlæggende allerede rigtig godt ... de små sække er meget små.. og det er ikke helt tydeligt at det er 2 mol ...
+få skemaet til at spille lidt mere sammen med grafikken. I fanen med begrænsende mængde.. så bliver grafikken lidt
+hurtigt og vupti nede i bunden.. man når ikke at forstå den logik der ligger bag". To nye regler i REGELSAET: 71
+(gennemføres uden at læse teksten) og 72 (ingen animation, mens eleven kigger et andet sted).
+
+* **Navne:** fane 1 hedder Mængdeberegningsskemaet. Fane 2 hed Skemaet og hedder nu Hele skemaet, så de to kan
+  skelnes (Claudes valg). `#vej` og `#skema` virker stadig.
+* **Fane 1, poserne** er fire gange så høje som før (120 px mod 29 px på Niels' skærm, 1536 × 690), står på bordet mellem vægten og
+  pilen og har massen på ("1 mol, 55,85 g"). Over dem er der et skilt som feltet i skemaet: "? mol" med gul ramme under
+  spørgsmålet og "2,00 mol" med grøn ramme bagefter. Før svaret står én pose og "× ?". Vægten til venstre tømmes 55,85 g
+  ad gangen, og til højre fyldes den 87,91 g ad gangen. Stiplede omrids viser, hvor poserne stod.
+* **Fane 1, filmen** (regel 72): svaret flyver fra kortet ned i skemaet (`vej-flyver`), derfra flytter poserne sig, og til
+  sidst kommer linjen på arket og forklaringen med Næste. Imens siger kortet kun "✓ Rigtigt" (tilstanden `film` i
+  `js/vej_opgaver.js`, `startFilm` og `slutFilm` i `js/sim_vej.js`). Et klik eller Enter springer til slutningen.
+* **Fane 3:** hvert stof har sin hylde, og poserne kommer ud af feltet i skemaet, hvor eleven lige har skrevet. Efter
+  valget sker der intet af sig selv: eleven klikker på bakken og fylder ét sæt ad gangen. Klikket efter det sidste hele sæt
+  viser den plads, der mangler (orange), og det andet stof går tilbage som "til overs". Begrundelsen i panelet kommer
+  først bagefter. Under valget står kun spørgsmålet på kortet, så tavlen ikke hopper. Hintet har brøkstreg.
+* Rækkernes ord (Masse, Molarmasse, Stofmængde) står også i skemaet på en lav skærm, og arkets skrift bliver mindre, hvis
+  linjerne ellers ikke kan være der.
+* Selvtesten: ALT OK (153 påstande), også i 1536 × 690.
+
+## Runde T12c: se igen, og tåler zoom (1. dec. 2026)
+
+Niels: "Jeg synes stadig at animationen sker så snart man trykker på svovl.. og man kan ikke få lov til at se den igen.
+Desuden er animationen ret sårbar overfor scrolling."
+
+* **Se igen** (`.se-igen` på bordets forkant, fane 1 og 3): på fane 3 kører alle sæt én gang til af sig selv med en pause
+  før hvert (`a.fase` 3), og på fane 1 vises den sidste film igen. Kortet er urørt imens.
+* **Fane 3:** kun et klik på bakken starter et sæt. Et klik på sækkene gør ingenting, mens bakken venter, og et klik
+  for meget springer ikke et sæt over.
+* **Zoom og scroll:** `../faelles/skala.js` lægger siden ud i mindst 1100 × 640 punkter og skalerer den ned, så intet
+  overlapper, når man zoomer ind (Ctrl og scroll), eller vinduet er lille. Siden og scenen kan ikke scrolles. Under 700 px
+  (telefon) er alt som før. Selvtesten kører også
+  1229 × 552, 1024 × 460 og 768 × 384. ALT OK (164 påstande).
 
 Venter på Niels' feedback.

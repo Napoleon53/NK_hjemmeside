@@ -14,14 +14,20 @@
 
     var NK = window.NK;
 
+    /* Siden kan vaere skaleret (../faelles/skala.js) */
+    function rekt(e) {
+        var r = e.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
+    }
+
     var TURE = {
         "fane-vej": [
             { sel: "#vej-raekke", titel: "Opgaverne", tekst: "Tre opgaver. Den næste låses op, når du har løst den, du er ved. Fri leg giver alle fire reaktioner med nye tal." },
             { sel: "#vej-skort", titel: "Kortet", tekst: "Kortet stiller ét spørgsmål ad gangen. Du svarer i kortet og trykker Indsend svar eller Enter. Den gule knap giver et hint og til sidst svaret." },
             { sel: "#vej-anker-skema", titel: "Skemaet", tekst: "Under hver formel står massen m, molarmassen M og stofmængden n. Den grønne boks er den kendte masse, og spørgsmålstegnet er det tal, kortet spørger om." },
             { sel: "#vej-ark", titel: "Beregningen", tekst: "Når et tal er rigtigt, står beregningen her, som den skal skrives." },
-            { sel: "#vej-anker-vaegte", titel: "Vægtene", tekst: "Hvert rigtigt tal vises også her. Pulveret bliver til poser med 1 mol, poserne går gennem pilen, og det nye stof vejes." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "Skemaet: hele skemaet med afstemning og molarmasser. Begrænsende mængde: to kendte masser." }
+            { sel: "#vej-anker-vaegte", titel: "Vægtene", tekst: "Hvert rigtigt tal vises også her. Pulveret bliver til poser med 1 mol, poserne går gennem pilen, og det nye stof vejes. Et klik i scenen springer frem til slutningen." },
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "Hele skemaet: med afstemning og molarmasser. Begrænsende mængde: to kendte masser." }
         ],
         "fane-skema": [
             { sel: "#skema-anker-skema", titel: "Skemaet", tekst: "Afstem skemaet først, og skriv derefter molarmasserne, stofmængderne og masserne. Felter med en grå streg skal ikke bruges." },
@@ -57,10 +63,10 @@
     function samletRect(sel) {
         var liste = synligeElementer(sel);
         if (!liste.length) return null;
-        var r = liste[0].getBoundingClientRect();
+        var r = rekt(liste[0]);
         var top = r.top, left = r.left, right = r.right, bottom = r.bottom;
         for (var i = 1; i < liste.length; i++) {
-            var r2 = liste[i].getBoundingClientRect();
+            var r2 = rekt(liste[i]);
             top = Math.min(top, r2.top);
             left = Math.min(left, r2.left);
             right = Math.max(right, r2.right);
@@ -75,7 +81,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var z = window.NK_SKALA || 1, vb = window.innerWidth / z, vh = window.innerHeight / z;
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 

@@ -200,7 +200,7 @@
                 svar: [{ t: "111,70 mol", nej: "Det er massen af jern i gram. Gram og mol er ikke det samme. Del massen med molarmassen." },
                        { t: "2,00 mol", ok: true },
                        { t: "6238 mol", nej: "Du har ganget massen med molarmassen. Stofmængden er massen delt med molarmassen." }],
-                slut: "111,70 g jern er 2,00 mol. På vægten ligger nu to poser med 1 mol jern." },
+                slut: "111,70 g jern er 2,00 mol. Det er to poser med 1 mol jern." },
               { felt: "nS", type: "valg",
                 svar: [{ t: "3,15 mol", nej: "Molarmasserne skal ikke bruges her. Det er koefficienterne foran Fe og FeS i reaktionsskemaet, der siger, hvor mange mol der dannes." },
                        { t: "1,27 mol", nej: "Du har delt massen af jern med molarmassen af jern(II)sulfid. Gå i stedet fra mol jern til mol jern(II)sulfid med koefficienterne." },
@@ -275,7 +275,7 @@
     /* Den fri leg: alle fire reaktioner fra D.VEJ med nye tal */
     D.VEJ_FRI = {
         pause: "Vælg en reaktion i rækken foroven, og regn selv. Nye tal giver en ny masse.",
-        alle: "Du har klaret alle tre opgaver. Vælg en reaktion i rækken foroven, og regn selv, eller gå videre til fanen Skemaet.",
+        alle: "Du har klaret alle tre opgaver. Vælg en reaktion i rækken foroven, og regn selv, eller gå videre til fanen Hele skemaet.",
         nye: "Nye tal →"
     };
 

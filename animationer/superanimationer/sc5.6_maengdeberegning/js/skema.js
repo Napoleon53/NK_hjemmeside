@@ -536,9 +536,11 @@
                 ctx.fillText(ORD[rk], lay.x0 + 2, y - lay.rh * 0.17);
                 y += lay.rh * 0.17;
             }
-            NK.passendeSkrift(ctx, ETIKET[rk], navnB, NK.klamp(lay.rh * (toLinjer ? 0.29 : 0.34), 12, 18), 10, "700");
+            /* Paa en lav skaerm staar ordet og symbolet paa samme linje */
+            var et = toLinjer || navnB < 100 ? ETIKET[rk] : ORD[rk] + " " + ETIKET[rk];
+            NK.passendeSkrift(ctx, et, navnB, NK.klamp(lay.rh * (toLinjer ? 0.29 : 0.4), 12, 18), 10, "700");
             ctx.fillStyle = "#2a5d9c";
-            ctx.fillText(ETIKET[rk], lay.x0 + 2, y);
+            ctx.fillText(et, lay.x0 + 2, y);
         });
         /* Cellerne, der tegnes: de kendte tal og stregerne */
         Object.keys(o.celler).forEach(function (id) {

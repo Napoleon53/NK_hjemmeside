@@ -82,8 +82,7 @@
             if (e.key !== "Enter" || !e.target || e.target.tagName !== "INPUT") return;
             e.preventDefault();
             e.stopPropagation();
-            if (mig.tilstand === "bliv") mig.videre();
-            else mig.indsendKlik();
+            mig.enter();
         });
         this.el.ind.addEventListener("input", function (e) {
             if (!e.target || e.target.tagName !== "INPUT") return;
@@ -296,11 +295,21 @@
     P.trinLoest = function () {
         var o = this.opgave(), t = this.trin();
         if (!t) return;
-        if (t.felt !== "reaktion") this.sim.loes(t.felt, this.trinVist ? "svar" : "ok");
-        this.sim.spoerg(null);
-        this.tilstand = "bliv";
+        /* Foerst filmen (REGELSAET 72): kortet siger kun "✓ Rigtigt", mens svaret
+           flyver ned i skemaet og poserne flytter sig. Forklaringen og Næste
+           kommer, naar scenen staar stille. Et klik springer til slutningen. */
+        this.tilstand = "film";
         this.besked = { html: "", klasse: "" };
         if (this.trinNr >= o.trin.length - 1 && !this.fri) this.opgaveLoest();
+        this.visKort();
+        this.sim.startFilm(t.felt, this.trinVist ? "svar" : "ok");
+    };
+
+    /* Scenen staar stille igen */
+    P.filmSlut = function () {
+        if (this.tilstand !== "film") return;
+        this.sim.spoerg(null);
+        this.tilstand = "bliv";
         this.visRaekke();
         this.visKort();
     };
@@ -474,7 +483,10 @@
     };
 
     /* Et klik i scenen, der ikke er bedt om: kortet blinker (REGELSAET 15) */
-    P.spaer = function () { this.blink(); };
+    P.spaer = function () {
+        if (this.tilstand === "film") this.sim.slutFilm();
+        else this.blink();
+    };
 
     /* ----- Kortet ----------------------------------------------------------------------- */
     P.chip = function () {
@@ -486,7 +498,7 @@
     P.kortHTML = function () {
         var t = this.trin(), s = this.sim;
         if (!t) return "";
-        var tk = s.tekster(t), bliv = this.tilstand === "bliv", h = "";
+        var tk = s.tekster(t), film = this.tilstand === "film", bliv = film || this.tilstand === "bliv", h = "";
         if (this.fri) h += '<button type="button" class="sk-luk" data-luk="1" title="Luk kortet" aria-label="Luk kortet">✕</button>';
         var indl = tk.tekst || "";
         if (this.formelFase()) indl = D.FORMLER[t.formler].tekst;
@@ -495,7 +507,9 @@
         var liste = t.type === "valg" ? t.svar : (this.formelFase() ? D.FORMLER[t.formler].svar : null);
         if (liste) h += this.svarHTML(liste, t.type === "valg" && bliv);
         else h += this.feltHTML(t, bliv);
-        if (bliv) {
+        if (film) {
+            h += '<div class="sk-bund vrigtig' + (this.trinVist ? " svar" : "") + '"><span class="b-maerke">' + (this.trinVist ? "Svaret" : "✓ Rigtigt") + "</span></div>";
+        } else if (bliv) {
             var o = this.opgave(), sidste = this.trinNr >= o.trin.length - 1;
             var knap = !sidste ? "Næste spørgsmål →" : (this.fri ? D.VEJ_FRI.nye : (this.nr < this.opg.length - 1 ? "Næste opgave →" : "Videre til fri leg →"));
             h += NK.Papir.bliv(html(tk.slut || ""), this.trinVist ? "Svaret" : "Rigtigt", knap, !!this.trinVist);
@@ -542,7 +556,7 @@
     };
 
     P.visKort = function () {
-        var t = this.trin(), bliv = this.tilstand === "bliv";
+        var t = this.trin(), bliv = this.tilstand === "bliv" || this.tilstand === "film";
         var kl = "scenekort " + (bliv ? "loest bliv" + (this.trinVist ? " svar" : "") : (this.svarListe() ? "spm" : "opgave"));
         if (this.el.kort.className.replace(" blink", "") !== kl) this.el.kort.className = kl;
         var h = this.kortHTML();
@@ -597,7 +611,8 @@
 
     /* Enter: Indsend svar, eller videre, naar kortet er groent */
     P.enter = function () {
-        if (this.tilstand === "bliv") this.videre();
+        if (this.tilstand === "film") this.sim.slutFilm();
+        else if (this.tilstand === "bliv") this.videre();
         else if (this.tilstand === "trin") this.indsendKlik();
     };
 
