@@ -260,7 +260,7 @@ window.NK = NK;
     NK.tekst = function (ctx, tekst, x, y, opt) {
         opt = opt || {};
         ctx.save();
-        ctx.font = opt.font || "600 13px 'Segoe UI', sans-serif";
+        ctx.font = opt.font || "600 13px Lexend, 'Segoe UI', sans-serif";
         ctx.textAlign = opt.justering || "left";
         ctx.textBaseline = opt.linje || "alphabetic";
         if (opt.kant) {
@@ -280,11 +280,11 @@ window.NK = NK;
         var s = stoerst;
         vaegt = vaegt || "600";
         while (s > mindst) {
-            ctx.font = vaegt + " " + s + "px 'Segoe UI', sans-serif";
+            ctx.font = vaegt + " " + s + "px Lexend, 'Segoe UI', sans-serif";
             if (ctx.measureText(tekst).width <= b) break;
             s -= 0.5;
         }
-        ctx.font = vaegt + " " + s + "px 'Segoe UI', sans-serif";
+        ctx.font = vaegt + " " + s + "px Lexend, 'Segoe UI', sans-serif";
         return s;
     };
 

@@ -50,7 +50,7 @@
     /* ----- Navnene ----------------------------------------------------------- */
     K.alkyl = function (alkohol) { return alkohol.replace(/an-1-ol$|anol$/, "yl"); };
     K.oat = function (syre) { return syre.replace(/ansyre$/, "anoat"); };
-    K.navn = function (syre, alkohol) { return K.alkyl(alkohol) + K.oat(syre); };
+    K.navn = function (syre, alkohol) { return K.alkyl(alkohol) + "(" + K.oat(syre) + ")"; };
 
     /* Lige kaeder ud fra antallet af carbonatomer */
     K.syreN = function (n) { return D.STAMMER[n - 1] + "ansyre"; };
@@ -213,7 +213,7 @@
 
     /* ----- Navnet: tre svar ------------------------------------------------------------
        Typerne er de fejl, elever laver: syredelen og alkoholdelen byttet om,
-       syrens navn uaendret (ethylethansyre) og syredelen foerst (ethanoatethyl,
+       syrens navn uaendret (ethyl(ethansyre)) og syredelen foerst (ethanoat(ethyl),
        kun naar byttet om giver det samme navn). Raekkefoelgen er fast for
        hver ester, men ikke altid med det rigtige foerst. */
     function bland(liste, noegle) {
@@ -237,9 +237,9 @@
         } else {
             var nS = K.antalC(opg.syre), nA = K.antalC(opg.alkohol);
             liste = [{ t: rigtig, type: "rigtig" }];
-            if (nS !== nA) liste.push({ t: K.alkylN(nS) + K.oatN(nA), type: "byttet" });
-            else liste.push({ t: K.oat(opg.syre) + K.alkyl(opg.alkohol), type: "foerst" });
-            liste.push({ t: K.alkyl(opg.alkohol) + opg.syre, type: "syre" });
+            if (nS !== nA) liste.push({ t: K.alkylN(nS) + "(" + K.oatN(nA) + ")", type: "byttet" });
+            else liste.push({ t: K.oat(opg.syre) + "(" + K.alkyl(opg.alkohol) + ")", type: "foerst" });
+            liste.push({ t: K.alkyl(opg.alkohol) + "(" + opg.syre + ")", type: "syre" });
         }
         return bland(liste, rigtig);
     };
@@ -247,7 +247,7 @@
     K.navnFejl = function (opg, valg) {
         var a = K.alkyl(opg.alkohol), o = K.oat(opg.syre);
         if (valg.type === "byttet") return "Navnet begynder med alkoholdelen. Alkoholen er " + opg.alkohol + ", så navnet begynder med " + a + ".";
-        if (valg.type === "foerst") return "Alkoholdelen står først i navnet med endelsen -yl, og syredelen står sidst med -oat.";
+        if (valg.type === "foerst") return "Alkoholdelen står først i navnet med endelsen -yl, og syredelen står sidst i parentes med -oat.";
         if (valg.type === "syre") return "Syren har mistet sin OH-gruppe. Syredelen får endelsen -oat: " + o + ".";
         if (valg.type === "kaede") return "Alkoholdelen er forgrenet. Den længste kæde fra oxygenatomet har fire carbonatomer og en methylgruppe.";
         return "Prøv et andet navn.";
@@ -259,7 +259,7 @@
     };
 
     K.navnHints = function (opg) {
-        return ["Alkoholdelen står først med endelsen -yl. Syredelen står sidst med endelsen -oat.",
+        return ["Alkoholdelen står først med endelsen -yl. Syredelen står sidst i parentes med endelsen -oat.",
             "Alkoholen er " + opg.alkohol + ", og syren er " + opg.syre + "."];
     };
 

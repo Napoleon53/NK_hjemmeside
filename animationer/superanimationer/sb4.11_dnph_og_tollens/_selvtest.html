@@ -102,7 +102,7 @@ function koerTest(W) {
     var FORVENT = {
         "ethanal": ["aldehyd", true, true, "gul"], "propanon": ["keton", true, false, "gul"], "ethanol": ["alkohol", false, false, null],
         "propanal": ["aldehyd", true, true, "gul"], "butanon": ["keton", true, false, "gul"], "ethansyre": ["carboxylsyre", false, false, null],
-        "benzaldehyd": ["aldehyd", true, true, "orange"], "ethylethanoat": ["ester", false, false, null], "pentan-3-on": ["keton", true, false, "gul"],
+        "benzaldehyd": ["aldehyd", true, true, "orange"], "ethyl(ethanoat)": ["ester", false, false, null], "pentan-3-on": ["keton", true, false, "gul"],
         "4-hydroxy-3-methoxybenzaldehyd": ["aldehyd", true, true, "orange"]
     };
     D.STOFFER.forEach(function (s) {
@@ -114,7 +114,7 @@ function koerTest(W) {
     /* Modellen og motorens stofklasse er enige: DNPH ved aldehyd og keton, Tollens kun ved aldehyd */
     var uenig = [];
     ["methanal", "butanal", "hexanal", "2-methylpropanal", "pentan-2-on", "3-methylbutan-2-on", "cyclohexanon", "propan-1-ol", "propan-2-ol",
-        "propansyre", "benzoesyre", "methylpropanoat", "1-phenylethanon"].forEach(function (n) {
+        "propansyre", "benzoesyre", "methyl(propanoat)", "1-phenylethanon"].forEach(function (n) {
         var r = K.resultat(n), k = r.klasse;
         if (r.dnph !== (k === "aldehyd" || k === "keton")) uenig.push(n + " DNPH");
         if (r.tollens !== (k === "aldehyd")) uenig.push(n + " Tollens");

@@ -519,7 +519,7 @@
 
     /* Navnet med alkoholdelen i orange og syredelen i groen, som i bogens figur */
     P.tegnNavn = function (ctx, x, y) {
-        var a = K.alkyl(this.opg.alkohol), o = K.oat(this.opg.syre), font = "800 19px " + FONT;
+        var a = K.alkyl(this.opg.alkohol), o = "(" + K.oat(this.opg.syre) + ")", font = "800 19px " + FONT;
         ctx.save();
         ctx.font = font;
         var wa = ctx.measureText(a).width, wo = ctx.measureText(o).width, x0 = x - (wa + wo) / 2;

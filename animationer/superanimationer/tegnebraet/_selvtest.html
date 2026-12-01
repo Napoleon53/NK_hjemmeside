@@ -125,9 +125,9 @@ var FUNKTIONELLE = [
     ["OC(=O)c1ccc(cc1)C(=O)O", "benzen-1,4-dicarboxylsyre"], ["O=C(O)C1CCCCC1", "cyclohexancarboxylsyre"],
     ["NCC(=O)O", "aminoethansyre", "aminosyre"], ["CC(N)C(=O)O", "2-aminopropansyre", "aminosyre"],
     ["CC(C)Cc1ccc(cc1)C(C)C(=O)O", "2-[4-(2-methylpropyl)phenyl]propansyre"],
-    ["CCOC(C)=O", "ethylethanoat", "ester"], ["COC(=O)CC", "methylpropanoat"], ["CC(C)CCOC(C)=O", "3-methylbutylethanoat"],
-    ["CC(=O)OCc1ccccc1", "(phenylmethyl)ethanoat"], ["COC(=O)c1ccccc1", "methylbenzoat"], ["COC(=O)c1ccccc1O", "methyl-2-hydroxybenzoat"],
-    ["CCOC(=O)C(=O)OCC", "diethylethandioat"], ["COC(=O)CCC(=O)OCC", "ethylmethylbutandioat"],
+    ["CCOC(C)=O", "ethyl(ethanoat)", "ester"], ["COC(=O)CC", "methyl(propanoat)"], ["CC(C)CCOC(C)=O", "3-methylbutyl(ethanoat)"],
+    ["CC(=O)OCc1ccccc1", "phenylmethyl(ethanoat)"], ["COC(=O)c1ccccc1", "methyl(benzoat)"], ["COC(=O)c1ccccc1O", "methyl(2-hydroxybenzoat)"],
+    ["CCOC(=O)C(=O)OCC", "diethyl(ethandioat)"], ["COC(=O)CCC(=O)OCC", "ethylmethyl(butandioat)"],
     ["CC(N)=O", "ethanamid", "amid"], ["CNC(C)=O", "N-methylethanamid"], ["CN(C)C=O", "N,N-dimethylmethanamid"], ["NC(N)=O", "urinstof", "amid"],
     ["CC(=O)Nc1ccc(O)cc1", "N-(4-hydroxyphenyl)ethanamid", "amid og phenol"], ["O=C(N)c1ccccc1", "benzamid"],
     ["CN", "methylamin", "amin"], ["CCN", "ethylamin"], ["CNC", "dimethylamin"], ["CN(C)C", "trimethylamin"], ["CCNC", "ethylmethylamin"],
@@ -374,7 +374,7 @@ function koerTest(W) {
     overskrift("6. Navn til tegning");
     var NL = NK.NavnLaeser;
     var rund = CARBONHYDRIDER.map(function (r) { return r[1]; }).concat(FUNKTIONELLE.map(function (r) { return r[1]; }),
-        ["cis-but-2-en", "trans-but-2-en", "cis-1,2-dichlorethen", "trans-4-methylpent-2-en", "cis-octadec-9-ensyre", "methyl-cis-but-2-enoat"]);
+        ["cis-but-2-en", "trans-but-2-en", "cis-1,2-dichlorethen", "trans-4-methylpent-2-en", "cis-octadec-9-ensyre", "methyl(cis-but-2-enoat)"]);
     var rundFejl = rund.filter(function (nv) { var x = NL.laes(nv); return x.fejl || (x.navn !== nv && x.res.navnUdenStereo !== nv) || (x.note && x.note.indexOf("Tegnet som") < 0); });
     paastand(rund.length + " navne tegnes og får samme navn tilbage", rundFejl.length === 0,
         rundFejl.map(function (nv) { var x = NL.laes(nv); return nv + " -> " + (x.fejl || x.navn + " " + x.note); }).join("; "));
@@ -387,9 +387,11 @@ function koerTest(W) {
         ["propan-3-ol", "propan-1-ol", "Det rigtige navn er propan-1-ol"],
         ["2-propanol", "propan-2-ol", "nyere"], ["1,2-ethandiol", "ethan-1,2-diol", "nyere"], ["2-butanon", "butanon", "nyere"],
         ["butan-2-on", "butanon", "Kaldes også"], ["ethanamin", "ethylamin", "Kaldes også"], ["methoxymethan", "dimethylether", "Kaldes også"],
-        ["propanone", "propanon", "På dansk"], ["ethanoic acid", "ethansyre", "På dansk"], ["ethyl ethanoate", "ethylethanoat", "På dansk"],
-        ["ethansyreethylester", "ethylethanoat", "nyere"], ["2-acetyloxybenzoesyre", "2-(acetyloxy)benzoesyre", "parenteser"],
-        ["N-methylethanamid", "N-methylethanamid", ""], ["benzylethanoat", "(phenylmethyl)ethanoat", ""],
+        ["propanone", "propanon", "På dansk"], ["ethanoic acid", "ethansyre", "På dansk"], ["ethyl ethanoate", "ethyl(ethanoat)", "På dansk"],
+        ["ethansyreethylester", "ethyl(ethanoat)", "nyere"], ["2-acetyloxybenzoesyre", "2-(acetyloxy)benzoesyre", "parenteser"],
+        ["N-methylethanamid", "N-methylethanamid", ""], ["benzyl(ethanoat)", "phenylmethyl(ethanoat)", ""], ["benzylethanoat", "phenylmethyl(ethanoat)", "På dansk"],
+        ["ethyl(ethanoat)", "ethyl(ethanoat)", ""], ["ethylethanoat", "ethyl(ethanoat)", "Kaldes også"], ["methyl-2-hydroxybenzoat", "methyl(2-hydroxybenzoat)", "Kaldes også"],
+        ["methyl(2-hydroxybenzoat)", "methyl(2-hydroxybenzoat)", ""],
         ["vand", "vand", ""], ["Br2", "brom", ""], ["HCl", "hydrogenchlorid", ""], ["CO2", "carbondioxid", ""]
     ];
     var varFejl = VAR.filter(function (v) { var x = NL.laes(v[0]); return x.fejl || x.navn !== v[1] || (v[2] && x.note.indexOf(v[2]) < 0); });
@@ -397,12 +399,12 @@ function koerTest(W) {
         varFejl.map(function (v) { var x = NL.laes(v[0]); return v[0] + " -> " + (x.fejl || x.navn + " | " + x.note); }).join("; "));
     var FEJLNAVNE = [["buten", "dobbeltbindingen"], ["5-methylbutan", "Nummeret 5"], ["2,3-methylpentan", "Antallet af numre"],
         ["dimethylpentan", "numrene"], ["2,2,2-trimethylpropan", "fire bindinger"], ["propanol", "OH-gruppen"], ["pentanon", "C=O"],
-        ["propanamin", "NH₂"], ["ethylbutandioat", "alkylgruppe"], ["methylphenol", "numrene"],
+        ["propanamin", "NH₂"], ["ethyl(butandioat)", "alkylgruppe"], ["methylphenol", "numrene"],
         ["pentan-6-ol", "Nummeret 6"], ["xyzol", "kan tegnebrættet ikke læse"]];
     var fnFejl = FEJLNAVNE.filter(function (v) { var x = NL.laes(v[0]); return !x.fejl || x.fejl.indexOf(v[1]) < 0; });
     paastand("navne, der ikke kan tegnes, giver en besked om hvorfor", fnFejl.length === 0, fnFejl.map(function (v) { return v[0] + " -> " + (NL.laes(v[0]).fejl || NL.laes(v[0]).navn); }).join("; "));
-    var sk = NL.skema("ethanol + ethansyre -> ethylethanoat + vand");
-    paastand("et skema: estersyntesen med plus, pil og fire navne", sk.dele && sk.dele.map(function (x) { return x.type === "mol" ? x.navn : x.type; }).join() === "ethanol,plus,ethansyre,pil,ethylethanoat,plus,vand");
+    var sk = NL.skema("ethanol + ethansyre -> ethyl(ethanoat) + vand");
+    paastand("et skema: estersyntesen med plus, pil og fire navne", sk.dele && sk.dele.map(function (x) { return x.type === "mol" ? x.navn : x.type; }).join() === "ethanol,plus,ethansyre,pil,ethyl(ethanoat),plus,vand");
     paastand("ligevægtspilen ⇌ og <=> læses", NL.skema("but-1-en ⇌ but-2-en").dele[1].type === "lig" && NL.skema("but-1-en <=> but-2-en").dele[1].type === "lig");
 
     overskrift("7. Trivialnavne");
@@ -509,7 +511,7 @@ function koerTest(W) {
     paastand("eddikesyre skrevet: ethansyre (eddikesyre) i panelet og under molekylet, og linjen siger Tegnet: ethansyre",
         /ethansyre \(eddikesyre\)/.test(afl) && under.length === 1 && under[0].t === "ethansyre (eddikesyre)" && /^Tegnet: ethansyre.$/.test(d.getElementById("tb-navn-besked").textContent), afl);
     T.braet.nulstil(true, true);
-    d.getElementById("tb-navn").value = "ethanol + ethansyre -> ethylethanoat + vand";
+    d.getElementById("tb-navn").value = "ethanol + ethansyre -> ethyl(ethanoat) + vand";
     d.getElementById("tb-navn-ok").click();
     var typer = T.braet.objekter.map(function (o) { return o.type; }).join();
     paastand("estersyntesen skrevet som skema: fire molekyler, plus, pil og plus", T.molekyler().length === 4 && typer === "plus,pil,plus" && !T.braet.mol.atomer.some(function (a) { return a.start; }),
@@ -526,7 +528,7 @@ function koerTest(W) {
     ov.dispatchEvent(new W.Event("input"));
     var svg2 = NK.Struktur.svg(T.rapportMol(), T.billedValg(), { undertekst: T.undertekst(), baggrund: "#ffffff" });
     paastand("billedet har pilen, H₂SO₄ over den og navnene under stofferne", />H₂SO₄</.test(svg2) && />ethanol</.test(svg2) && />ethansyre \(eddikesyre\)</.test(svg2) &&
-        />ethylethanoat \(ethylacetat\)</.test(svg2) && />vand</.test(svg2));
+        />ethyl\(ethanoat\) \(ethyl\(acetat\)\)</.test(svg2) && />vand</.test(svg2));
     var y1 = T.braet.mol.atomer.reduce(function (mm, a) { return Math.max(mm, a.y); }, -99);
     d.getElementById("tb-navn").value = "propan-2-ol";
     d.getElementById("tb-navn-ok").click();
@@ -574,7 +576,7 @@ function koerTest(W) {
     T.tilpas();
     B.nulstil(true, true);
     T.visPanel();
-    d.getElementById("tb-navn").value = "ethanol + ethansyre -> ethylethanoat + vand";
+    d.getElementById("tb-navn").value = "ethanol + ethansyre -> ethyl(ethanoat) + vand";
     d.getElementById("tb-navn-ok").click();
     paastand("et skema, der er bredere end tavlen, vises helt: tavlen zoomer selv ud", B.zoom < 1 && B.synlig(T.indholdKasse()), "zoom " + B.zoom.toFixed(2));
     var z0 = B.zoom;
@@ -709,7 +711,7 @@ function koerTest(W) {
     paastand("andre ioner får intet navn: ethanolat, methylammonium, hydrogenbutandioat", ["CC[O-]", "C[NH3+]", "OC(=O)CCC(=O)[O-]"].every(function (s) { return ion(s).r.grund === "ion"; }));
     var laest = ["ethanoat", "ethanoat-ion", "acetat", "acetation", "ethanoate"].map(function (t) { var x = NL2.laes(t); return x.navn + "|" + (x.mol ? x.mol.formel() : x.fejl); });
     paastand("ethanoat, ethanoat-ion, acetat og ethanoate tegner CH₃COO⁻", laest.every(function (x) { return x === "ethanoat|CH₃COO⁻"; }), laest.join(", "));
-    paastand("ethylethanoat er stadig esteren", NL2.laes("ethylethanoat").navn === "ethylethanoat" && NL2.laes("ethylethanoat").mol.ladning() === 0);
+    paastand("ethyl(ethanoat) er stadig esteren", NL2.laes("ethyl(ethanoat)").navn === "ethyl(ethanoat)" && NL2.laes("ethyl(ethanoat)").mol.ladning() === 0);
     var skI = NL2.skema("ethansyre + OH- -> ethanoat + vand"), skI2 = NL2.skema("H3O+ + OH- -> vand + vand");
     var skTekst = skI.fejl || skI.dele.map(function (x) { return x.navn || x.type; }).join(" ");
     paastand("skemaer med ioner: ethansyre + OH- -> ethanoat + vand og H3O+ + OH-", skTekst === "ethansyre plus hydroxid pil ethanoat plus vand" &&

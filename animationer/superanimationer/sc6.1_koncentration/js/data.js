@@ -1,12 +1,12 @@
 /* =====================================================================
-   data.js - stofferne, opgaverne og replikkerne
+   data.js - stofferne og opgaverne paa de fire faner
 
-   Alt, en laerer kan have lyst til at rette i, staar her: atommasserne,
-   stofferne, de fire fanes opgaver med tallene og linjerne i opgavekortet.
-   Kemien og tallene regnes i kemi.js; tegningen kender kun resultatet.
+   Runde T14 (1. dec. 2026): hele animationen bygget om efter REGELSAET
+   R1-R25. Alt, en laerer kan have lyst til at rette i, staar her. Felterne
+   i et trin er forklaret oeverst i ../faelles/opgavemotor.js.
 
-   Stoerrelser med et ord i saenket skrift skrives "V_før", "c_efter"
-   og "V_vand" (NK.sub og Tg.rig tegner ordet saenket).
+   Tekst: *c* er kursiv, {n|V} en broek, V_før saenket skrift.
+   Ordet er volumen som i Kemibogen C 6.1 (foer: rumfang).
    ===================================================================== */
 (function () {
     "use strict";
@@ -17,7 +17,6 @@
     /* ----- Atommasserne i hundrededele (som sc5.1 og sc5.5) ------------------ */
     D.ATOMMASSE = { H: 101, C: 1201, N: 1401, O: 1600, Na: 2299, S: 3206, Cl: 3545, K: 3910, Ca: 4008, Mn: 5494, Cu: 6355 };
 
-    /* Formlen skilt ad: "Na2CO3" -> { Na: 2, C: 1, O: 3 } */
     D.atomer = function (f) {
         var ud = {}, m, re = /([A-Z][a-z]?)(\d*)/g;
         while ((m = re.exec(f)) !== null) {
@@ -27,17 +26,12 @@
         return ud;
     };
 
-    /* ----- Stofferne ---------------------------------------------------------------
-       pulver: farven paa krukken og i vejebaaden. opl: opløsningens farve,
-       null er farveløs. cFuld: koncentrationen, hvor farven er fuld.
-       ioner: det, luppen viser, én prik pr. D.PRIK mol/L af hver. */
+    /* pulver: farven paa krukken. opl: opløsningens farve (null er farveløs).
+       cFuld: koncentrationen, hvor farven er fuld. */
     var S = {
-        CuSO4: { navn: "kobber(II)sulfat", pulver: "#3f8fd8", opl: "#1f76c9", cFuld: 1.0,
-                 ioner: [{ t: "Cu²⁺", farve: "#2f86d6", r: 7 }, { t: "SO₄²⁻", farve: "#e9e3b8", r: 10, kort: "SO₄" }] },
+        CuSO4: { navn: "kobber(II)sulfat", pulver: "#3f8fd8", opl: "#1f76c9", cFuld: 1.0 },
         NaCl: { navn: "natriumchlorid", pulver: "#f4f5f7", opl: null, cFuld: 1 },
-        KCl: { navn: "kaliumchlorid", pulver: "#eef0f3", opl: null, cFuld: 1 },
-        KMnO4: { navn: "kaliumpermanganat", pulver: "#4a2150", opl: "#8e1f8e", cFuld: 0.04 },
-        Na2CO3: { navn: "natriumcarbonat", pulver: "#fbfbfb", opl: null, cFuld: 1 }
+        KMnO4: { navn: "kaliumpermanganat", pulver: "#4a2150", opl: "#8e1f8e", cFuld: 0.04 }
     };
     Object.keys(S).forEach(function (id) {
         var st = S[id];
@@ -51,432 +45,608 @@
     D.STOFFER = S;
     D.stof = function (id) { return S[id]; };
 
-    /* Molarmassen som paen beregning: "(22,99 + 35,45) g/mol" */
-    D.molarLed = function (st) {
-        var led = Object.keys(st.antal).map(function (g) {
-            var a = st.antal[g], m = NK.komma(D.ATOMMASSE[g]);
-            return a > 1 ? a + " · " + m : m;
-        });
-        if (led.length === 1 && st.antal[Object.keys(st.antal)[0]] === 1) return led[0] + " g/mol";
-        return "(" + led.join(" + ") + ") g/mol";
-    };
+    /* Tal som tekst */
+    function bet(v, n) { return NK.betydende(v, n || 3); }
+    function to(v) { return NK.tal2(v); }
+    D.bet = bet;
+    D.to = to;
 
-    /* Én prik i luppen er 0,05 mol/L af hver ion */
-    D.PRIK = 0.05;
+    /* Luppen: ét Cu²⁺ og ét SO₄²⁻ for hver 0,10 M */
+    D.PRIK = 0.10;
+    /* Glassene paa fane 2: én kugle er 0,05 mol */
+    D.KUGLE = 0.05;
+    D.SKEFULD = 0.10;                   /* mol pr. skefuld */
+    D.TRYK = 100;                       /* mL pr. klik paa en hane */
 
-    /* Opløseligheden af CuSO₄ ved 20 °C, regnet pr. liter opløsning
-       (ca. 20 g pr. 100 g vand). Over den bliver resten liggende. */
-    D.C_MAKS = 1.2;
-
-    /* ----- Fane 1: karret ------------------------------------------------------------
-       start: n i mol og V i mL, naar opgaven begynder.
-       tekst: opgaven, som den staar paa kortet oeverst i scenen. linje: det
-       foerste skridt; i en opgave med et gaet er det kortets tekst, naar der
-       er gaettet.
-       valg: et gaet, der kommer foer eleven proever (det rigtige har ok).
-       den: det, svarenes "Den" staar for, naar gaettet staar alene paa kortet.
-       maal: det, karret skal vise (c i M og/eller V i mL).
-       svar: det, linjen i kortet siger ved Vis svaret, og handlingerne, karret
-       saa goer fra start: ["stof", skefulde] eller ["vand", mL]. */
-    D.SKEFULD = 0.10;         /* mol pr. skefuld */
-    D.TRYK = 50;              /* mL pr. tryk paa en hane */
+    /* =====================================================================
+       FANE 1: STOF OG VAND (forsøg og begreb)
+       ark: de raekker, arket har. start: n i mol og V i mL.
+       ===================================================================== */
+    function stofKlik(antal) {
+        return function (s) { s.auto("krukke", antal); };
+    }
 
     D.KAR = [
-        { id: "stof", titel: "Mere stof", tekst: "Gør opløsningen 0,40 M.",
-          start: { n: 0, V: 500 }, maal: { c: 0.40 },
-          linje: "Klik på krukken, eller træk en skefuld kobber(II)sulfat ned i karret.",
-          hint: "Hver skefuld er 0,10 mol, og karret har 0,50 L. Hvor mange mol giver 0,40 M?",
-          svar: "n = c · V = 0,40 M · 0,50 L = 0,20 mol. Det er to skefulde.",
-          goer: [["stof", 1], ["stof", 1]],
-          efter: "c = 0,20 mol / 0,50 L = 0,40 M. Mere stof giver en højere koncentration." },
-        { id: "vand", titel: "Mere vand", tekst: "Karret har 0,20 mol kobber(II)sulfat i 0,40 L.",
-          start: { n: 0.20, V: 400 }, maal: { V: 800, c: 0.25 },
-          valg: { spm: "Hvad sker der med koncentrationen, når der hældes vand i karret til dobbelt rumfang?", den: "koncentrationen",
-                  hint: "c = n / V. Stofmængden er den samme. Hvad sker der med en brøk, når nævneren bliver dobbelt så stor?",
-                  svar: [{ t: "Den bliver halvt så stor", ok: true },
-                         { t: "Den bliver dobbelt så stor", forkl: "Der kom kun vand i. Den samme stofmængde fordeler sig i dobbelt så meget vand." },
-                         { t: "Den er den samme", forkl: "Stofmængden er den samme, men den fordeler sig i dobbelt så meget vand." }] },
-          linje: "Hold vandhanens blå knap nede, til karret viser 0,80 L.",
-          hint: "Hold musen nede på den blå knap på hanen. Hvert tryk giver 0,05 L.",
-          svar: "Hanen giver vand, til karret viser 0,80 L.",
-          goer: [["vand", 400]],
-          efter: "c = 0,20 mol / 0,80 L = 0,25 M. Dobbelt så meget vand halverer koncentrationen." },
-        { id: "tap", titel: "Tap ud", tekst: "Karret har 0,30 mol kobber(II)sulfat i 0,60 L.",
-          start: { n: 0.30, V: 600 }, maal: { V: 300, c: 0.50 },
-          valg: { spm: "Hvad sker der med koncentrationen i karret, når halvdelen af opløsningen tappes ud?", den: "koncentrationen i karret",
-                  hint: "Det, der løber ud, er den samme opløsning, som bliver tilbage. Der forsvinder både stof og vand.",
-                  svar: [{ t: "Den er den samme", ok: true },
-                         { t: "Den bliver halvt så stor", forkl: "Halvdelen af stoffet forsvinder, men halvdelen af vandet forsvinder også." },
-                         { t: "Den bliver dobbelt så stor", forkl: "Der kommer hverken stof eller vand til. Det, der er tilbage, er den samme opløsning." }] },
-          linje: "Hold den røde hane nede, til karret viser 0,30 L.",
-          hint: "Hold musen nede på den røde hane. Hvert tryk tapper 0,05 L.",
-          svar: "Hanen tapper ud, til karret viser 0,30 L.",
-          goer: [["tap", 300]],
-          efter: "c = 0,15 mol / 0,30 L = 0,50 M. Både n og V er halveret, så c er den samme." },
-        { id: "mere", titel: "Mere af det samme", tekst: "Lav 0,80 L af den samme opløsning, som er i karret. Koncentrationen skal stadig være 0,25 M.",
-          start: { n: 0.10, V: 400 }, maal: { V: 800, c: 0.25 },
-          linje: "Der skal både vand og stof i.",
-          hint: "Dobbelt så meget opløsning med den samme koncentration kræver dobbelt så meget stof.",
-          svar: "n = c · V = 0,25 M · 0,80 L = 0,20 mol. Der mangler 0,40 L vand og én skefuld.",
-          goer: [["vand", 400], ["stof", 1]],
-          efter: "c = 0,20 mol / 0,80 L = 0,25 M. Dobbelt så meget stof i dobbelt så meget vand giver den samme koncentration." },
-        { id: "ny", titel: "Lav en opløsning", tekst: "Lav 0,60 L af en 0,50 M opløsning.",
-          start: { n: 0, V: 0 }, maal: { V: 600, c: 0.50 },
-          linje: "Karret er tomt. Hæld vand i, og kom stof i. Rækkefølgen er lige meget.",
-          hint: "Regn først stofmængden ud: n = c · V.",
-          svar: "n = c · V = 0,50 M · 0,60 L = 0,30 mol. Det er tre skefulde i 0,60 L.",
-          goer: [["vand", 600], ["stof", 1], ["stof", 1], ["stof", 1]],
-          efter: "c = 0,30 mol / 0,60 L = 0,50 M. Sådan laves en opløsning: n = c · V i det rigtige rumfang." }
+        { id: "foerste", navn: "0,10 mol i 0,50 L", start: { n: 0, V: 500 },
+          trin: [
+              { type: "handling", spm: "Kom en skefuld kobber(II)sulfat i karret.",
+                el: "krukke", boble: "Klik",
+                start: function (s) { s.saetArk(["n"], "n"); },
+                maal: function (s) { return s.n >= 0.0999; },
+                goer: stofKlik(1),
+                hint: ["Kobber(II)sulfat er det blå stof i krukken.", "Klik på krukken, eller træk skefulden hen over karret.", "Klik på krukken."],
+                svarTekst: "Krukken giver en skefuld.",
+                efter: function (s) { s.saetArk(["n"], null); },
+                slut: "Der er 0,10 mol kobber(II)sulfat i karret. Stofmængden er *n* = 0,10 mol." },
+              { type: "valg", spm: "Hvor stort er volumenet af opløsningen i karret?", til: "V",
+                start: function (s) { s.saetArk(["n", "V"], "V"); },
+                svar: [{ t: "0,50 L", ok: true },
+                       { t: "0,40 L", forkl: "Aflæs skalaen ved væskens overflade. Overfladen står højere end 0,4." },
+                       { t: "0,10 L", forkl: "0,10 er stofmængden i mol. Volumenet aflæses på karrets skala." }],
+                hint: ["Volumenet aflæses på skalaen på karret.", "Se, hvor væskens overflade står.", "Overfladen står midt mellem 0,4 og 0,6."],
+                efter: function (s) { s.saetArk(["n", "V"], null); },
+                slut: "Væskens overflade står ved 0,50 L. Volumenet er *V* = 0,50 L." },
+              { type: "valg", spm: "Hvad er koncentrationen, når der er 0,10 mol i 0,50 L?", til: "c",
+                start: function (s) { s.saetArk(["n", "V", "c"], "c"); },
+                svar: [{ t: "0,20 M", ok: true },
+                       { t: "0,050 M", forkl: "0,050 er 0,10 ganget med 0,50. Koncentrationen er stofmængden divideret med volumenet." },
+                       { t: "0,10 M", forkl: "0,10 er stofmængden i mol. Der er kun en halv liter, så der er mere stof pr. liter." }],
+                hint: ["Koncentrationen er stofmængden pr. liter.", "Der er 0,10 mol i en halv liter. Hvor meget ville der være i en hel liter?", "*c* = {0,10 mol|0,50 L}"],
+                efter: function (s) { s.visC = true; s.saetArk(["n", "V", "c"], null); },
+                slut: "Der er 0,10 mol i en halv liter. Det svarer til 0,20 mol i en hel liter, altså 0,20 M." }
+          ],
+          faerdig: function (s) { s.n = 0.10; s.visC = true; s.saetArk(["n", "V", "c"], null); } },
+
+        { id: "stof", navn: "Mere stof", start: { n: 0.10, V: 500 }, husk: "0,20 M",
+          trin: [
+              { type: "handling", spm: "Kom en skefuld mere i karret.",
+                el: "krukke", boble: "Klik",
+                start: function (s) { s.visC = false; s.saetArk(["n", "V", "c"], "c"); },
+                maal: function (s) { return s.n >= 0.1999; },
+                goer: stofKlik(1),
+                hint: ["Stoffet er i krukken.", "Klik på krukken, eller træk skefulden hen over karret.", "Klik på krukken."],
+                svarTekst: "Krukken giver en skefuld.",
+                slut: "Der kom flere ioner i luppen. Stofmængden er nu dobbelt så stor." },
+              { type: "valg", spm: "Hvad er koncentrationen, når der er 0,20 mol i 0,50 L?", til: "c",
+                svar: [{ t: "0,40 M", ok: true },
+                       { t: "0,20 M", forkl: "Det var koncentrationen med én skefuld. Nu er stofmængden dobbelt så stor." },
+                       { t: "0,10 M", forkl: "0,10 er 0,20 ganget med 0,50. Koncentrationen er stofmængden divideret med volumenet." }],
+                hint: ["Stofmængden er dobbelt så stor, og volumenet er det samme.", "Luppen har nu dobbelt så mange ioner.", "*c* = {0,20 mol|0,50 L}"],
+                efter: function (s) { s.visC = true; s.saetArk(["n", "V", "c"], null); },
+                slut: "Dobbelt så meget stof i den samme mængde vand giver en dobbelt så stor koncentration." }
+          ],
+          faerdig: function (s) { s.n = 0.20; s.visC = true; s.saetArk(["n", "V", "c"], null); } },
+
+        { id: "vand", navn: "Mere vand", start: { n: 0.30, V: 500 }, husk: "0,60 M", maalV: 1000,
+          trin: [
+              { type: "handling", spm: "Hæld vand i karret, til der er 1,00 L.",
+                el: "hane", boble: "Klik",
+                start: function (s) { s.visC = false; s.saetArk(["n", "V", "c"], "c"); },
+                maal: function (s) { return s.V >= 1000; },
+                goer: function (s) { s.auto("hane", 5); },
+                hint: ["Vandet kommer fra hanen over karret.", "Klik på hanen. Hvert klik giver 0,10 L.", "Klik på hanen, til vandet når den gule linje."],
+                svarTekst: "Hanen fylder op til 1,00 L.",
+                slut: "Volumenet er dobbelt så stort, og der er færre ioner i luppen." },
+              { type: "valg", spm: "Hvad er koncentrationen, når der er 0,30 mol i 1,00 L?", til: "c",
+                svar: [{ t: "0,30 M", ok: true },
+                       { t: "0,60 M", forkl: "Det var koncentrationen før. Nu er stoffet fordelt i dobbelt så meget vand." },
+                       { t: "1,20 M", forkl: "Vand gør ikke koncentrationen større. Stoffet er fordelt i mere vand." }],
+                hint: ["Stofmængden er den samme, og volumenet er dobbelt så stort.", "Luppen har nu halvt så mange ioner.", "*c* = {0,30 mol|1,00 L}"],
+                efter: function (s) { s.visC = true; s.saetArk(["n", "V", "c"], null); },
+                slut: "Den samme stofmængde i dobbelt så meget vand giver en halvt så stor koncentration." }
+          ],
+          faerdig: function (s) { s.V = 1000; s.visC = true; s.saetArk(["n", "V", "c"], null); } },
+
+        { id: "tap", navn: "Tap ud", start: { n: 0.30, V: 600 }, husk: "0,50 M", maalV: 300,
+          trin: [
+              { type: "handling", spm: "Tap opløsning ud, til der er 0,30 L i karret.",
+                el: "tap", boble: "Klik",
+                start: function (s) { s.visC = false; s.saetArk(["n", "V", "c"], "c"); },
+                maal: function (s) { return s.V <= 300; },
+                goer: function (s) { s.auto("tap", 3); },
+                hint: ["Opløsningen løber ud af den røde hane.", "Klik på den røde hane. Hvert klik tapper 0,10 L.", "Klik på den røde hane, til overfladen når den gule linje."],
+                svarTekst: "Hanen tapper ned til 0,30 L.",
+                slut: "Halvdelen af opløsningen er væk. Luppen har lige så mange ioner som før." },
+              { type: "valg", spm: "Hvad er koncentrationen i karret, når der er 0,15 mol i 0,30 L?", til: "c",
+                svar: [{ t: "0,50 M", ok: true },
+                       { t: "0,25 M", forkl: "Halvdelen af stoffet er væk, men halvdelen af vandet er også væk." },
+                       { t: "1,00 M", forkl: "Der er ikke kommet mere stof i hver liter. Det er den samme opløsning som før." }],
+                hint: ["Det, der løb ud, var den samme opløsning som den, der er tilbage.", "Luppen har lige så mange ioner som før.", "*c* = {0,15 mol|0,30 L}"],
+                efter: function (s) { s.visC = true; s.saetArk(["n", "V", "c"], null); },
+                slut: "Både stofmængden og volumenet er halveret, så koncentrationen er den samme." }
+          ],
+          faerdig: function (s) { s.n = 0.15; s.V = 300; s.visC = true; s.saetArk(["n", "V", "c"], null); } },
+
+        { id: "lav", navn: "Lav 0,60 L 0,50 M", start: { n: 0, V: 300 }, bestil: ["0,60 L", "0,50 M"], maalV: 600,
+          trin: [
+              { type: "felt", spm: "Hvor stor en stofmængde er der i 0,60 L 0,50 M opløsning?", til: "n",
+                pre: "*n* =", enhed: "mol", facit: 0.30, facitTekst: "0,30",
+                start: function (s) { s.visC = false; s.saetArk(["nm"], "n"); },
+                fejl: function (v) {
+                    if (Math.abs(v - 0.833) < 0.01) return "Du har divideret 0,50 med 0,60. Stofmængden er koncentration gange volumen.";
+                    if (Math.abs(v - 1.2) < 0.01) return "Du har divideret 0,60 med 0,50. Stofmængden er koncentration gange volumen.";
+                    return "";
+                },
+                forkert: "Stofmængden er koncentration gange volumen.",
+                hint: ["0,50 M betyder 0,50 mol i hver liter.", "I en hel liter er der 0,50 mol. Her er der kun 0,60 L.", "*n* = 0,50 M · 0,60 L"],
+                efter: function (s) { s.saetArk(["nm"], null); },
+                slut: "Der skal 0,30 mol kobber(II)sulfat i karret." },
+              { type: "valg", spm: "Hvor mange skefulde er 0,30 mol, når en skefuld er 0,10 mol?", til: "krukke", fastOrden: true,
+                svar: [{ t: "2 skefulde", forkl: "To skefulde er 0,20 mol. Det er for lidt." },
+                       { t: "3 skefulde", ok: true },
+                       { t: "5 skefulde", forkl: "Fem skefulde er 0,50 mol. 0,50 er koncentrationen." }],
+                hint: ["En skefuld er 0,10 mol.", "To skefulde er 0,20 mol.", "0,10 mol + 0,10 mol + 0,10 mol = 0,30 mol"],
+                slut: "Tre skefulde er 0,30 mol." },
+              { type: "handling", spm: "Kom de tre skefulde i karret.", el: "krukke", boble: "Klik",
+                maal: function (s) { return s.n >= 0.2999; },
+                goer: function (s) { s.auto("krukke", 3 - Math.round(s.n / 0.1)); },
+                hint: ["Stoffet er i krukken.", "Klik på krukken tre gange.", "Klik, til tælleren ved krukken viser 3 skefulde."],
+                svarTekst: "Krukken giver skefuldene.",
+                slut: "Stoffet opløses først. Derefter fyldes der op med vand." },
+              { type: "handling", spm: "Fyld op med vand, til der er 0,60 L.", el: "hane", boble: "Klik",
+                maal: function (s) { return s.V >= 600; },
+                goer: function (s) { s.auto("hane", 3); },
+                hint: ["Vandet kommer fra hanen.", "Hvert klik giver 0,10 L.", "Klik på hanen, til vandet når den gule linje."],
+                svarTekst: "Hanen fylder op til 0,60 L.",
+                efter: function (s) { s.visC = true; s.saetArk(["n", "V", "c"], null); },
+                slut: "0,30 mol i 0,60 L giver 0,50 M." }
+          ],
+          faerdig: function (s) { s.n = 0.30; s.V = 600; s.visC = true; s.saetArk(["n", "V", "c"], null); } }
     ];
 
-    /* ----- Fane 2: c eller n? -----------------------------------------------------------
-       Baegerglas paa 1 L med kobber(II)sulfat. Prikkerne i et glas er
-       stoffet: én prik er D.PRIK_GLAS mol, saa antallet er stofmaengden.
-       Lupperne viser altid lige meget vaeske, saa ionerne i dem foelger
-       koncentrationen (brugerens valg 29. sept. 2026: glas og lupper).
+    D.KAR_FRI = {
+        pause: "Brug krukken og de to haner. Arket viser stofmængden, volumenet og koncentrationen.",
+        alle: "Du har klaret alle 5 opgaver. Nu kan du bruge krukken og de to haner, som du vil."
+    };
 
-       glas: navn, V i mL og enten n (mol) eller c (M). kendt: det, tabellen
-       i panelet viser fra start (n, V, c). etiket: koncentrationen staar
-       paa glasset. prikker: prikkerne ses fra start (ellers foerst, naar
-       et svar viser dem).
-       spm: spoergsmaalene i raekkefoelge. hvem: svarene er glassene, og
-       man kan ogsaa klikke paa et glas. svar: det rigtige har ok, de
-       forkerte en forklaring. efter: linjen, naar svaret er rigtigt. vis:
-       det, scenen viser bagefter (tael: prikkerne taelles, n og c: tallene
-       i tabellen, etiket, prikker, enhed: enhederne, der gaar ud).
-       foer: en handling, eleven goer, foer spoergsmaalet (haeld: hael V mL
-       fra et glas til et andet, saml: haeld flere glas i ét, vand: vand
-       fra sproejteflasken op til mL). regn: regnestykket over spoergsmaalet.
-       Alt det staar paa kortet oeverst i scenen: linje (og efter en
-       handling foer.efter) som indledning, tekst som spoergsmaalet, svarene
-       side om side og efter som forklaringen paa det groenne kort. */
-    D.PRIK_GLAS = 0.01;
+    /* =====================================================================
+       FANE 2: STOFMÆNGDE ELLER KONCENTRATION? (forsøg og begreb)
+       glas: V i mL, n i mol. etiket: koncentrationen staar paa glasset.
+       kugler: kuglerne ses. lup: luppen ses.
+       ===================================================================== */
+    function glasSvar(liste) { return liste; }
 
     D.GLAS = [
-        { id: "samme", titel: "Samme stofmængde",
-          glas: [{ navn: "A", V: 400, n: 0.20, kendt: "nV" }, { navn: "B", V: 800, n: 0.20, kendt: "nV" }],
-          prikker: true,
-          linje: "Begge glas har fået 0,20 mol kobber(II)sulfat. Hver prik i glassene er 0,01 mol.",
-          spm: [
-              { tekst: "Hvilket glas har den største stofmængde?", hvem: true,
-                svar: [{ t: "Glas A", glas: 0, forkl: "A har mindre vand, men ikke mere stof. Tæl prikkerne. Der er 20 i hvert glas." },
-                       { t: "Glas B", glas: 1, forkl: "B har mere vand, men ikke mere stof. Tæl prikkerne. Der er 20 i hvert glas." },
-                       { t: "De har lige meget", ok: true }],
-                hint: "Stofmængden er alt stoffet i glasset. Tæl prikkerne i hvert glas.",
-                efter: "Begge har 0,20 mol. Stofmængden er alt stoffet i glasset, uanset hvor meget vand der er.",
-                vis: { tael: [0, 1] } },
-              { tekst: "Hvilket glas har den største koncentration?", hvem: true,
-                svar: [{ t: "Glas A", glas: 0, ok: true },
-                       { t: "Glas B", glas: 1, forkl: "B har dobbelt så meget vand. Den samme stofmængde fordeler sig i mere vand, så koncentrationen er mindre." },
-                       { t: "Den er ens i A og B", forkl: "Stofmængden er den samme, men rumfanget er forskelligt. c = n / V." }],
-                hint: "Koncentrationen er stofmængde pr. liter. Lupperne viser lige meget væske fra hvert glas.",
-                efter: "A: c = 0,20 mol / 0,40 L = 0,50 M. B: c = 0,20 mol / 0,80 L = 0,25 M. Luppen over A har flest ioner.",
-                vis: { c: [0, 1] } }
-          ] },
-        { id: "etiket", titel: "Etiketten",
-          glas: [{ navn: "A", V: 600, n: 0.30, kendt: "nV" }],
-          prikker: true,
-          linje: "Glas A har 0,30 mol kobber(II)sulfat i 0,60 L.",
-          spm: [
-              { tekst: "Hvilken koncentration skal der stå på etiketten på glas A?",
+        { id: "tal", navn: "Tre tal", glas: [{ navn: "A", V: 600, n: 0.30 }], kugler: true,
+          skilte: true,
+          trin: [
+              { type: "handling", spm: "Træk enhederne hen til de tre tal.",
+                el: "enheder", tillad: ["e-mol", "e-L", "e-M"], boble: "Træk",
+                maal: function (s) { return s.enhederFaerdig(); },
+                goer: function (s) { s.visEnheder(); },
+                hint: ["Stofmængden måles i mol.", "Volumenet måles i liter (L).", "M betyder mol/L. Den enhed hører til koncentrationen."],
+                svarTekst: "Enhederne flyver selv på plads.",
+                slut: "Stofmængden måles i mol, volumenet i L og koncentrationen i M." },
+              { type: "valg", spm: "Hvad skal der stå på etiketten, når den viser koncentrationen?", til: "etiket0", fastOrden: true,
+                start: function (s) { s.etiketSpm = 0; },
+                svar: [{ t: "0,30 mol", forkl: "0,30 mol er stofmængden i glasset. Koncentrationen har enheden M." },
+                       { t: "0,60 L", forkl: "0,60 L er volumenet af opløsningen. Koncentrationen har enheden M." },
+                       { t: "0,50 M", ok: true }],
+                hint: ["Koncentrationen har enheden M.", "Se på de tre skilte ved glasset.", "Skiltet med koncentrationen viser 0,50 M."],
+                efter: function (s) { s.etiketSpm = -1; s.glas[0].etiket = true; },
+                slut: "Etiketten på en flaske viser koncentrationen, så man ved, hvor meget stof der er pr. liter." },
+              { type: "valg", spm: "Hvad betyder 0,50 M på etiketten?",
+                svar: [{ t: "0,50 mol pr. liter", ok: true },
+                       { t: "0,50 mol i glasset", forkl: "Der er 0,30 mol i glasset, for glasset har kun 0,60 L." },
+                       { t: "0,50 liter", forkl: "M er ikke en enhed for volumen. M betyder mol/L." }],
+                hint: ["M er en forkortelse.", "M betyder mol/L.", "mol/L læses mol pr. liter."],
+                slut: "I en hel liter ville der være 0,50 mol. Glasset har 0,60 L og derfor 0,30 mol." }
+          ],
+          faerdig: function (s) { s.visEnheder(true); s.glas[0].etiket = true; } },
+
+        { id: "samme", navn: "Samme stofmængde", glas: [{ navn: "A", V: 500, n: 0.30 }, { navn: "B", V: 1000, n: 0.30 }], kugler: true,
+          trin: [
+              { type: "valg", spm: "Hvilket glas har den største stofmængde kobber(II)sulfat?", fastOrden: true,
+                svar: [{ t: "Glas A", forkl: "Tæl kuglerne. Der er lige mange i A og B." },
+                       { t: "Glas B", forkl: "B har mest vand, men ikke flest kugler. Tæl kuglerne." },
+                       { t: "Lige meget", ok: true }],
+                hint: ["Hver kugle er 0,05 mol.", "Tæl kuglerne i hvert glas.", "Der er seks kugler i begge glas."],
+                film: function (s) { s.tael([0, 1]); },
+                efter: function (s) { s.visN([0, 1]); },
+                slut: "Der er seks kugler i begge glas. Stofmængden er 0,30 mol i A og i B." },
+              { type: "valg", spm: "Hvilket glas har den største koncentration?", fastOrden: true,
+                start: function (s) { s.visLup([0, 1]); },
+                svar: [{ t: "Glas A", ok: true },
+                       { t: "Glas B", forkl: "B har dobbelt så meget vand. Den samme stofmængde er fordelt i mere vand." },
+                       { t: "Lige stor", forkl: "Stofmængden er ens, men volumenet er forskelligt. Se, hvor tæt ionerne ligger i lupperne." }],
+                hint: ["Koncentrationen er stofmængden pr. liter.", "Lupperne viser lige meget væske fra hvert glas.", "Luppen fra A har flest ioner."],
+                efter: function (s) { s.visC([0, 1]); },
+                slut: "A har 0,60 M, og B har 0,30 M. Den samme stofmængde fylder mindre i A." }
+          ],
+          faerdig: function (s) { s.visN([0, 1]); s.visLup([0, 1]); s.visC([0, 1]); } },
+
+        { id: "haeld", navn: "Hæld halvdelen over", glas: [{ navn: "A", V: 800, n: 0.40, etiket: true, vn: true }, { navn: "B", V: 0, n: 0 }], kugler: true,
+          trin: [
+              { type: "handling", spm: "Hæld halvdelen af glas A over i glas B.", el: "glas0", boble: "Klik",
+                maal: function (s) { return s.glas[1].V >= 400; },
+                goer: function (s) { s.haeld(0, 1, 400); },
+                klik: function (s) { s.haeld(0, 1, 400); },
+                seIgen: function (s) { s.igen(0, 1, 400); },
+                hint: ["Glas A står til venstre.", "Klik på glas A. Det hælder selv.", "Klik på glas A."],
+                svarTekst: "Glas A hælder selv.",
+                slut: "Halvdelen af kuglerne og halvdelen af vandet er nu i glas B." },
+              { type: "valg", spm: "Hvad er koncentrationen i glas B?", til: "etiket1",
+                start: function (s) { s.visLup([0, 1]); s.etiketSpm = 1; },
                 svar: [{ t: "0,50 M", ok: true },
-                       { t: "0,50 mol", forkl: "Tallet er rigtigt, men 0,50 er en koncentration. Den har enheden M, som betyder mol/L." },
-                       { t: "0,30 M", forkl: "0,30 er stofmængden, og den har enheden mol. Koncentrationen er c = n / V." },
-                       { t: "0,18 M", forkl: "0,18 er n · V. Koncentrationen er n / V = 0,30 mol / 0,60 L." }],
-                hint: "Etiketten på en opløsning viser koncentrationen: c = n / V.",
-                efter: "c = 0,30 mol / 0,60 L = 0,50 M. Etiketten viser koncentrationen, ikke stofmængden.",
-                vis: { c: [0], etiket: [0] } },
-              { tekst: "Hvad betyder 0,50 M?",
-                svar: [{ t: "0,50 mol pr. liter opløsning", ok: true },
-                       { t: "0,50 mol i glasset", forkl: "I glasset er der 0,30 mol. 0,50 M betyder 0,50 mol pr. liter, og glasset har kun 0,60 L." },
-                       { t: "0,50 L opløsning", forkl: "M er ikke en enhed for rumfang. M betyder mol/L, som er mol pr. liter." }],
-                hint: "M er en forkortelse. Den står for mol/L.",
-                efter: "M betyder mol/L. En hel liter af opløsningen ville have 0,50 mol. Glasset har 0,60 L og derfor 0,30 mol." }
-          ] },
-        { id: "haeld", titel: "Hæld halvdelen over",
-          glas: [{ navn: "A", V: 800, n: 0.40, kendt: "nVc", etiket: true }, { navn: "B", V: 0, n: 0, kendt: "" }],
-          prikker: true,
-          spm: [
-              { foer: { slags: "haeld", fra: 0, til: 1, V: 400, linje: "Klik på glas A for at hælde halvdelen over i glas B.",
-                        hint: "Klik på glas A. Glasset hælder selv.", efter: "Halvdelen af opløsningen fra glas A er hældt over i glas B.",
-                        kendt: [{ glas: 0, n: false }, { glas: 1, V: true }] },
-                tekst: "Hvad er koncentrationen i glas B?",
-                svar: [{ t: "0,50 M", ok: true },
-                       { t: "0,25 M", forkl: "Der kom både stof og vand over i B. Glas B har den samme opløsning som glas A, så koncentrationen er den samme." },
-                       { t: "1,00 M", forkl: "Der er ikke kommet mere stof i hver liter. Glas B har den samme opløsning som glas A, så koncentrationen er den samme." }],
-                hint: "Det, der løber over i B, er den samme opløsning som i A. Sammenlign lupperne.",
-                efter: "Glas B har den samme opløsning som glas A. c = 0,50 M i begge glas.",
-                vis: { c: [1], etiket: [1] } },
-              { tekst: "Hvad er stofmængden i glas B?",
+                       { t: "0,25 M", forkl: "Der kom både stof og vand over i B. Det er den samme opløsning som i A." },
+                       { t: "1,00 M", forkl: "Der er ikke kommet mere stof i hver liter. Det er den samme opløsning som i A." }],
+                hint: ["Det, der løb over, var den samme opløsning som i A.", "Sammenlign lupperne.", "Der er lige mange ioner i de to lupper."],
+                efter: function (s) { s.etiketSpm = -1; s.glas[1].etiket = true; },
+                slut: "Det er den samme opløsning i begge glas, så koncentrationen er den samme." },
+              { type: "valg", spm: "Hvad er stofmængden i glas B?", til: "n1",
+                start: function (s) { s.nSpm = 1; },
                 svar: [{ t: "0,20 mol", ok: true },
                        { t: "0,40 mol", forkl: "Der var 0,40 mol i A, før du hældte. Kun halvdelen kom over i B." },
-                       { t: "0,50 mol", forkl: "0,50 er koncentrationen. Stofmængden er n = c · V = 0,50 M · 0,40 L." },
-                       { t: "0,20 M", forkl: "Tallet er rigtigt, men stofmængden har enheden mol. M er koncentrationens enhed." }],
-                hint: "n = c · V. Glas B har 0,40 L af en 0,50 M opløsning.",
-                efter: "n = c · V = 0,50 M · 0,40 L = 0,20 mol. Stofmængden er halveret. Koncentrationen er den samme.",
-                vis: { tael: [1], n: [0, 1] } }
-          ] },
-        { id: "saml", titel: "To glas i ét",
-          glas: [{ navn: "A", V: 200, n: 0.10, kendt: "nVc", etiket: true }, { navn: "B", V: 200, n: 0.10, kendt: "nVc", etiket: true },
-                 { navn: "C", V: 0, n: 0, kendt: "" }],
-          prikker: true,
-          spm: [
-              { foer: { slags: "saml", fra: [0, 1], til: 2, linje: "Klik på glas A og glas B for at hælde dem over i glas C.",
-                        hint: "Klik på glas A, og klik så på glas B.", efter: "Begge glas er hældt over i glas C.",
-                        kendt: [{ glas: 2, V: true }] },
-                tekst: "Hvad er koncentrationen i glas C?",
+                       { t: "0,50 mol", forkl: "0,50 er koncentrationen. Tæl kuglerne i B." }],
+                hint: ["Hver kugle er 0,05 mol.", "Tæl kuglerne i glas B.", "Der er fire kugler i glas B."],
+                efter: function (s) { s.nSpm = -1; s.visN([0, 1]); },
+                slut: "Stofmængden er halveret, men koncentrationen er den samme." }
+          ],
+          faerdig: function (s) { s.straks(0, 1, 400); s.visLup([0, 1]); s.glas[1].etiket = true; s.visN([0, 1]); } },
+
+        { id: "saml", navn: "To glas i ét", glas: [{ navn: "A", V: 200, n: 0.10, etiket: true, vn: true }, { navn: "B", V: 200, n: 0.10, etiket: true, vn: true }, { navn: "C", V: 0, n: 0 }], kugler: true,
+          trin: [
+              { type: "handling", spm: "Hæld glas A og glas B over i glas C.",
+                el: function (s) { return s.glas[0].V > 0 ? ["glas0", "glas1"] : ["glas1"]; }, boble: "Klik",
+                maal: function (s) { return s.glas[2].V >= 400; },
+                goer: function (s) { s.haeldAlt(2); },
+                klik: function (s, id) { s.haeld(id === "glas0" ? 0 : 1, 2, 200); },
+                hint: ["Glas A og B står til venstre.", "Klik på glas A og derefter på glas B.", "Klik på det glas, der har gul ramme."],
+                svarTekst: "Glassene hælder selv.",
+                slut: "Al opløsningen fra A og B er nu i glas C." },
+              { type: "valg", spm: "Hvad er koncentrationen i glas C?", til: "etiket2",
+                start: function (s) { s.visLup([2]); s.etiketSpm = 2; },
                 svar: [{ t: "0,50 M", ok: true },
-                       { t: "1,00 M", forkl: "Koncentrationer lægges ikke sammen. Både stoffet og vandet er fordoblet, så koncentrationen er den samme." },
-                       { t: "0,25 M", forkl: "Der er kommet mere vand i C, men også mere stof. Begge er fordoblet." }],
-                hint: "Begge glas havde den samme opløsning. Sammenlign lupperne.",
-                efter: "c = 0,20 mol / 0,40 L = 0,50 M. Blander man to glas med den samme opløsning, er koncentrationen den samme.",
-                vis: { c: [2], etiket: [2] } },
-              { tekst: "Hvad er stofmængden i glas C?",
+                       { t: "1,00 M", forkl: "Koncentrationer lægges ikke sammen. Både stoffet og vandet er fordoblet." },
+                       { t: "0,25 M", forkl: "Der er mere vand i C, men også mere stof. Begge dele er fordoblet." }],
+                hint: ["Begge glas havde den samme opløsning.", "Der er dobbelt så meget stof og dobbelt så meget vand i C.", "Koncentrationen er den samme som på etiketterne på A og B."],
+                efter: function (s) { s.etiketSpm = -1; s.glas[2].etiket = true; },
+                slut: "Den samme opløsning fra to glas har stadig den samme koncentration." },
+              { type: "valg", spm: "Hvad er stofmængden i glas C?", til: "n2",
+                start: function (s) { s.nSpm = 2; },
                 svar: [{ t: "0,20 mol", ok: true },
-                       { t: "0,10 mol", forkl: "Det er stofmængden fra ét glas. C har fået stoffet fra begge." },
-                       { t: "0,50 mol", forkl: "0,50 er koncentrationen. Stofmængden er n = c · V = 0,50 M · 0,40 L." }],
-                hint: "Stofmængder kan lægges sammen: alt stoffet fra A og alt stoffet fra B.",
-                efter: "n = 0,10 mol + 0,10 mol = 0,20 mol. Stofmængder lægges sammen, men koncentrationer lægges ikke sammen.",
-                vis: { tael: [2], n: [2] } }
-          ] },
-        { id: "tre", titel: "Tre glas",
-          glas: [{ navn: "A", V: 200, c: 0.50, kendt: "Vc", etiket: true }, { navn: "B", V: 800, c: 0.20, kendt: "Vc", etiket: true },
-                 { navn: "C", V: 100, c: 1.00, kendt: "Vc", etiket: true }],
-          prikker: false,
-          linje: "Etiketterne viser koncentrationen. Rumfanget kan aflæses på glasset.",
-          spm: [
-              { tekst: "Hvilket glas har den største koncentration?", hvem: true,
-                svar: [{ t: "Glas A", glas: 0, forkl: "A har 0,50 M. Se efter på etiketterne." },
-                       { t: "Glas B", glas: 1, forkl: "B har mest væske, men den laveste koncentration: 0,20 M." },
-                       { t: "Glas C", glas: 2, ok: true }],
-                hint: "Koncentrationen står på etiketten.",
-                efter: "C har den største koncentration: 1,00 M. Luppen over C har flest ioner." },
-              { tekst: "Hvilket glas har den største stofmængde?", hvem: true,
-                svar: [{ t: "Glas A", glas: 0, forkl: "A har n = 0,50 M · 0,20 L = 0,10 mol." },
-                       { t: "Glas B", glas: 1, ok: true },
-                       { t: "Glas C", glas: 2, forkl: "C har den største koncentration, men kun 0,10 L: n = 1,00 M · 0,10 L = 0,10 mol." },
-                       { t: "Alle har lige meget", forkl: "A og C har lige meget. Regn stofmængden i B ud med n = c · V." }],
-                hint: "n = c · V. Regn stofmængden ud for hvert glas.",
-                efter: "A: 0,10 mol. B: 0,20 M · 0,80 L = 0,16 mol. C: 0,10 mol. Den største koncentration er ikke det samme som den største stofmængde.",
-                vis: { prikker: [0, 1, 2], tael: [0, 1, 2], n: [0, 1, 2] } }
-          ] },
-        { id: "vand", titel: "Vand i glasset",
-          glas: [{ navn: "A", V: 200, n: 0.10, kendt: "nVc" }],
-          prikker: true, sproejte: true,
-          spm: [
-              { foer: { slags: "vand", glas: 0, til: 400, linje: "Klik på sprøjteflasken for at hælde vand i glas A op til 0,40 L.",
-                        hint: "Klik på sprøjteflasken til højre på bordet.", efter: "Der er hældt vand i glas A. Nu er der 0,40 L.",
-                        kendt: [{ glas: 0, n: false, c: false }] },
-                tekst: "Hvad er stofmængden i glasset nu?",
-                svar: [{ t: "0,10 mol", ok: true },
-                       { t: "0,05 mol", forkl: "Der er kun kommet vand i. Stoffet er det samme, så stofmængden er den samme." },
-                       { t: "0,20 mol", forkl: "Vand er ikke kobber(II)sulfat. Stofmængden er den samme." }],
-                hint: "Der er kommet vand i, men ikke kobber(II)sulfat. Tæl prikkerne.",
-                efter: "n = 0,10 mol, som før. Der er kun kommet vand til.",
-                vis: { tael: [0], n: [0] } },
-              { tekst: "Hvad er koncentrationen i glas A, efter at der er hældt vand i?",
-                svar: [{ t: "0,25 M", ok: true },
-                       { t: "0,50 M", forkl: "Det var koncentrationen før. Nu fordeler stoffet sig i dobbelt så meget vand." },
-                       { t: "0,25 mol", forkl: "Tallet er rigtigt, men koncentrationen har enheden M (mol/L). mol er stofmængdens enhed." },
-                       { t: "1,00 M", forkl: "Mere vand giver ikke en højere koncentration. Stoffet fordeler sig i mere vand." }],
-                hint: "c = n / V = 0,10 mol / 0,40 L.",
-                efter: "c = 0,10 mol / 0,40 L = 0,25 M. Mere vand giver den samme stofmængde og en mindre koncentration.",
-                vis: { c: [0] } }
-          ] },
-        { id: "enhed", titel: "Enhederne",
-          glas: [{ navn: "A", V: 200, c: 0.50, kendt: "Vc", etiket: true }, { navn: "B", V: 400, n: 0.10, kendt: "nV" }],
-          prikker: true,
-          linje: "Enheden viser, om et tal er en stofmængde, en koncentration eller et rumfang.",
-          spm: [
-              { regn: "n = c · V = 0,50 M · 0,20 L = 0,10 ?", tekst: "Hvilken enhed får stofmængden i glas A?",
-                svar: [{ t: "mol", ok: true },
-                       { t: "M", forkl: "M er koncentrationens enhed. M betyder mol/L, og ganges det med L, går L ud: mol/L · L = mol." },
-                       { t: "L", forkl: "L er rumfangets enhed. mol/L · L = mol." },
-                       { t: "g", forkl: "g er massens enhed. mol/L · L = mol." }],
-                hint: "Skriv M som mol/L. Hvad går ud, når der ganges med L?",
-                efter: "M betyder mol/L. Ganges mol/L med L, går L ud. Stofmængden har enheden mol.",
-                vis: { enhed: "n", n: [0] } },
-              { regn: "c = n / V = 0,10 mol / 0,40 L = 0,25 ?", tekst: "Hvilken enhed får koncentrationen i glas B?",
-                svar: [{ t: "M", ok: true },
-                       { t: "mol", forkl: "mol er stofmængdens enhed. Divideres mol med L, bliver det mol/L, og det er M." },
-                       { t: "L", forkl: "L er rumfangets enhed. mol / L = mol/L = M." },
-                       { t: "mol · L", forkl: "Der er divideret med L, ikke ganget. mol / L = mol/L = M." }],
-                hint: "Der divideres mol med L. Hvilken enhed giver det?",
-                efter: "mol divideret med L er mol/L, og mol/L skrives M. Koncentrationen har enheden M.",
-                vis: { enhed: "c", c: [1] } },
-              { regn: "V = n / c = 0,10 mol / 0,50 M = 0,20 ?", tekst: "Hvilken enhed får rumfanget i glas A?",
-                svar: [{ t: "L", ok: true },
-                       { t: "mol", forkl: "mol går ud, når mol divideres med mol/L: mol / (mol/L) = L." },
-                       { t: "M", forkl: "M er koncentrationens enhed. mol / (mol/L) = L." },
-                       { t: "mol²/L", forkl: "Der er divideret med M, ikke ganget. mol / (mol/L) = L." }],
-                hint: "Skriv M som mol/L. mol går ud, når mol divideres med mol/L.",
-                efter: "M betyder mol/L. Divideres mol med mol/L, går mol ud. Rumfanget har enheden L.",
-                vis: { enhed: "V" } }
-          ] },
-        { id: "blandet", titel: "To forskellige glas",
-          glas: [{ navn: "A", V: 400, c: 0.20, kendt: "Vc", etiket: true }, { navn: "B", V: 100, c: 0.40, kendt: "Vc", etiket: true }],
-          prikker: false,
-          linje: "Etiketterne viser koncentrationen.",
-          spm: [
-              { tekst: "Glas B har den største koncentration. Hvilket glas har den største stofmængde?",
-                svar: [{ t: "Glas B", forkl: "B har 0,40 M, men kun 0,10 L: n = 0,40 M · 0,10 L = 0,04 mol. A har 0,20 M · 0,40 L = 0,08 mol." },
-                       { t: "Glas A", ok: true },
-                       { t: "De har lige meget", forkl: "A: n = 0,20 M · 0,40 L = 0,08 mol. B: n = 0,40 M · 0,10 L = 0,04 mol." }],
-                hint: "n = c · V. Regn stofmængden ud for begge glas.",
-                efter: "A: n = 0,20 M · 0,40 L = 0,08 mol. B: n = 0,40 M · 0,10 L = 0,04 mol.",
-                vis: { prikker: [0, 1], tael: [0, 1], n: [0, 1] } },
-              { foer: { slags: "haeld", fra: 1, til: 0, V: 100, linje: "Klik på glas B for at hælde det over i glas A.",
-                        hint: "Klik på glas B. Glasset hælder selv.", efter: "Glas B er hældt over i glas A. Nu er der 0,50 L i A.",
-                        kendt: [{ glas: 0, n: false, c: false, etiket: false }] },
-                tekst: "Hvad er koncentrationen i glas A nu?",
-                svar: [{ t: "0,24 M", ok: true },
-                       { t: "0,60 M", forkl: "Koncentrationer lægges ikke sammen. Læg stofmængderne sammen, og divider med det samlede rumfang." },
-                       { t: "0,30 M", forkl: "Det er gennemsnittet af 0,20 M og 0,40 M. Men der er fire gange så meget af A som af B." },
-                       { t: "0,12 mol", forkl: "0,12 mol er stofmængden. Koncentrationen er c = n / V = 0,12 mol / 0,50 L." }],
-                hint: "Læg stofmængderne sammen: 0,08 mol + 0,04 mol. Divider med det samlede rumfang, 0,50 L.",
-                efter: "n = 0,08 mol + 0,04 mol = 0,12 mol, og c = 0,12 mol / 0,50 L = 0,24 M. Koncentrationen ligger mellem 0,20 M og 0,40 M.",
-                vis: { c: [0], n: [0], etiket: [0] } }
-          ] }
+                       { t: "0,10 mol", forkl: "Det er stofmængden fra ét glas. C har fået stoffet fra begge glas." },
+                       { t: "0,50 mol", forkl: "0,50 er koncentrationen. Tæl kuglerne i C." }],
+                hint: ["Hver kugle er 0,05 mol.", "Tæl kuglerne i glas C.", "Der er fire kugler i glas C."],
+                efter: function (s) { s.nSpm = -1; s.visN([2]); },
+                slut: "Stofmængderne lægges sammen. Koncentrationerne lægges ikke sammen." }
+          ],
+          faerdig: function (s) { s.straks(0, 2, 200); s.straks(1, 2, 200); s.visLup([2]); s.glas[2].etiket = true; s.visN([2]); } },
+
+        { id: "tre", navn: "Tre glas", glas: [{ navn: "A", V: 200, n: 0.10, etiket: true }, { navn: "B", V: 1000, n: 0.20, etiket: true }, { navn: "C", V: 100, n: 0.10, etiket: true }], kugler: false,
+          trin: [
+              { type: "valg", spm: "Hvilket glas har den største koncentration?", fastOrden: true,
+                svar: [{ t: "Glas A", forkl: "A har 0,50 M. Sammenlign etiketterne." },
+                       { t: "Glas B", forkl: "B har mest væske, men den mindste koncentration. Sammenlign etiketterne." },
+                       { t: "Glas C", ok: true }],
+                hint: ["Koncentrationen står på etiketten.", "Den største koncentration har flest mol pr. liter.", "Etiketten på C viser 1,00 M."],
+                efter: function (s) { s.visLup([0, 1, 2]); },
+                slut: "C har 1,00 M. Ionerne ligger tættest i luppen fra C." },
+              { type: "valg", spm: "Hvilket glas har den største stofmængde?", fastOrden: true,
+                svar: [{ t: "Glas A", forkl: "A har 0,50 M · 0,20 L = 0,10 mol." },
+                       { t: "Glas B", ok: true },
+                       { t: "Glas C", forkl: "C har kun 0,10 L, så stofmængden er 1,00 M · 0,10 L = 0,10 mol." }],
+                hint: ["Stofmængden er koncentration gange volumen.", "Regn stofmængden ud i hvert glas med tallene på glasset.", "*n*(B) = 0,20 M · 1,00 L"],
+                efter: function (s) { s.visKugler = 1; s.visN([0, 1, 2]); },
+                film: function (s) { s.tael([0, 1, 2]); },
+                slut: "B har 0,20 mol, og A og C har 0,10 mol. Den største koncentration er ikke det samme som den største stofmængde." }
+          ],
+          faerdig: function (s) { s.visLup([0, 1, 2]); s.visKugler = 1; s.visN([0, 1, 2]); } }
     ];
+    void glasSvar;
 
-    /* Enhedslinjerne i opgaven Enhederne. s: streges ud. fed: resultatet. */
-    D.ENHEDSLINJE = {
-        n: [{ t: "M · L = mol/" }, { t: "L", s: 1 }, { t: " · " }, { t: "L", s: 1 }, { t: " = " }, { t: "mol", fed: 1 }],
-        c: [{ t: "mol / L = mol/L = " }, { t: "M", fed: 1 }],
-        V: [{ t: "mol / (mol/L) = " }, { t: "mol", s: 1 }, { t: " · L/" }, { t: "mol", s: 1 }, { t: " = " }, { t: "L", fed: 1 }]
-    };
+    /* =====================================================================
+       FANE 3: REGN PÅ OPLØSNINGER (regning)
+       tal: varianter ("Nye tal"). V i mL. s.t er de tal, opgaven har nu.
+       linjer: arkets linjer; hver linje er { id, navn, regn(s) } i sim_kolbe.
+       ===================================================================== */
+    function L(V) { return bet(V / 1000); }
+    function mLTekst(V) { return String(V); }
+    function fejl1000(v, f) {
+        if (Math.abs(v - f * 1000) < f * 15) return "Tallet er 1000 gange for stort. Volumenet skal stå i liter.";
+        if (Math.abs(v - f / 1000) < f / 1000 * 0.015) return "Tallet er 1000 gange for lille. Volumenet skal stå i liter.";
+        return "";
+    }
+    function literFejl(v, f) {
+        if (Math.abs(v - f * 10) < f * 0.1 || Math.abs(v - f / 10) < f * 0.001) return "Kommaet står forkert. 1000 mL er 1 L.";
+        return fejlIgen();
+    }
+    function fejlIgen() { return "1000 mL er 1 L. Divider med 1000."; }
 
-    /* ----- Fane 3: maalekolben ----------------------------------------------------------
-       trin: de regnetrin, eleven udfylder, i raekkefoelge.
-         c    c = n / V          n_cV  n = c · V        V  V = n / c
-         M    molarmassen        n_mM  n = m / M        m  m = n · M
-       tal: de tal, opgaven starter med (foerste gang), og varianter,
-       som "Nye tal" traekker blandt. En variant kan skifte stoffet.
-       V staar altid i mL i tallene; enhed er, hvordan opgaven skriver det. */
+    /* Trin, der gaar igen: formlen blandt tre og volumenet i liter */
+    function formelTrin(spm, til, svar, hint, slut, efter, start) {
+        return { type: "valg", spm: spm, til: til, svar: svar, hint: hint, slut: slut, efter: efter, start: start };
+    }
+
+    var F_c = [{ t: "*c* = {*n*|*V*}", ok: true },
+               { t: "*c* = *n* · *V*", forkl: "Koncentrationen er stofmængden pr. liter. Pr. betyder divideret med." },
+               { t: "*c* = {*V*|*n*}", forkl: "Brøken er vendt om. Enheden for koncentration er mol/L, så mol står øverst." }];
+    var F_n = [{ t: "*n* = *c* · *V*", ok: true },
+               { t: "*n* = {*c*|*V*}", forkl: "Koncentrationen siger, hvor mange mol der er i hver liter. Der skal ganges med antallet af liter." },
+               { t: "*n* = {*V*|*c*}", forkl: "Koncentrationen siger, hvor mange mol der er i hver liter. Der skal ganges med antallet af liter." }];
+    var F_nm = [{ t: "*n* = {*m*|*M*}", ok: true },
+                { t: "*n* = *m* · *M*", forkl: "Molarmassen er massen af 1 mol. Stofmængden er massen divideret med molarmassen." },
+                { t: "*n* = {*M*|*m*}", forkl: "Brøken er vendt om. Massen står øverst." }];
+    var F_m = [{ t: "*m* = *n* · *M*", ok: true },
+               { t: "*m* = {*n*|*M*}", forkl: "Molarmassen er massen af 1 mol. Massen er stofmængden ganget med molarmassen." },
+               { t: "*m* = {*M*|*n*}", forkl: "Molarmassen er massen af 1 mol. Massen er stofmængden ganget med molarmassen." }];
+
     D.KOLBE = [
-        { id: "c", titel: "Find koncentrationen", stof: "NaCl", trin: ["c"], enhed: "L",
-          tekst: "{n} mol {stof} er opløst i lidt vand i en målekolbe. Der fyldes op til {V}. Find koncentrationen.",
-          tal: [{ n: 0.150, V: 500 }, { n: 0.200, V: 250 }, { n: 0.0500, V: 100 }, { n: 0.600, V: 1000 }] },
-        { id: "n", titel: "Find stofmængden", stof: "CuSO4", trin: ["n_cV"], enhed: "L",
-          tekst: "Du skal lave {V} {c} M {stof}. Hvor mange mol skal i kolben?",
-          tal: [{ c: 0.400, V: 250 }, { c: 0.200, V: 500 }, { c: 0.500, V: 100 }, { c: 0.100, V: 1000 }] },
-        { id: "V", titel: "Find rumfanget", stof: "KCl", trin: ["V"], enhed: "L",
-          tekst: "Du har {n} mol {stof} og skal lave en {c} M opløsning. Hvor stor skal målekolben være?",
-          tal: [{ n: 0.600, c: 0.300 }, { n: 0.150, c: 0.600 }, { n: 0.300, c: 0.300 }, { n: 0.0500, c: 0.100 }] },
-        { id: "mc", titel: "Fra masse til koncentration", stof: "NaCl", trin: ["M", "n_mM", "c"], enhed: "mL",
-          tekst: "{m} g {stof} opløses i vand i en målekolbe, og der fyldes op til {V}. Find koncentrationen.",
-          tal: [{ m: 14.61, V: 250 }, { m: 29.22, V: 500 }, { m: 5.84, V: 100 }, { stof: "CuSO4", m: 7.98, V: 250 }] },
-        { id: "mk", titel: "Hvor meget skal afvejes?", stof: "KMnO4", trin: ["n_cV", "M", "m"], enhed: "mL",
-          tekst: "Du skal lave {V} {c} M {stof}. Hvor mange gram skal du afveje?",
-          tal: [{ c: 0.0200, V: 250 }, { c: 0.0100, V: 500 }, { c: 0.0500, V: 100 }] },
-        { id: "mn", titel: "Fra koncentration til masse", stof: "Na2CO3", trin: ["n_cV", "M", "m"], enhed: "mL",
-          tekst: "Du skal lave {V} {c} M {stof}. Hvor mange gram skal du afveje?",
-          tal: [{ c: 0.200, V: 500 }, { c: 0.100, V: 250 }, { c: 0.500, V: 100 }, { stof: "CuSO4", c: 0.250, V: 250 }] }
+        { id: "c", navn: "Find koncentrationen", stof: "NaCl", ting: ["kolbe"],
+          tal: [{ n: 0.150, V: 500 }, { n: 0.200, V: 250 }, { n: 0.0500, V: 100 }, { n: 0.600, V: 1000 }],
+          trin: [
+              { type: "valg", spm: function (s) { return "Målekolben er på " + mLTekst(s.t.V) + " mL. Hvor mange liter er det?"; }, til: "V",
+                start: function (s) { s.etiket = "spm"; s.saetArk(["nGivet", "V"], "V"); },
+                svar: [{ t: function (s) { return L(s.t.V) + " L"; }, ok: true },
+                       { t: function (s) { return bet(s.t.V / 100) + " L"; }, forkl: "1000 mL er 1 L. Divider med 1000 og ikke med 100." },
+                       { t: function (s) { return bet(s.t.V / 10000) + " L"; }, forkl: "1000 mL er 1 L. Divider med 1000 og ikke med 10 000." }],
+                hint: ["1000 mL er 1 L.", "Divider antallet af mL med 1000.", function (s) { return "{" + mLTekst(s.t.V) + "|1000} L"; }],
+                efter: function (s) { s.saetArk(["nGivet", "V"], null); },
+                slut: "Volumenet skal stå i liter, fordi M betyder mol pr. liter." },
+              formelTrin("Hvilken formel giver koncentrationen (*c*) af NaCl?", "c", F_c,
+                  ["Koncentrationen er stofmængden pr. liter.", "Enheden er mol/L.", "mol divideres med L."],
+                  "Koncentrationen er stofmængden divideret med volumenet.",
+                  function (s) { s.saetArk(["nGivet", "V", "c?"], "c"); }, function (s) { s.saetArk(["nGivet", "V", "cF"], "c"); }),
+              { type: "valg", spm: "Hvad er koncentrationen af NaCl?", til: "c",
+                svar: [{ t: function (s) { return bet(s.f.c) + " M"; }, ok: true },
+                       { t: function (s) { return bet(s.t.n * s.t.V / 1000) + " M"; }, forkl: "Du har ganget. Stofmængden skal divideres med volumenet." },
+                       { t: function (s) { return bet(s.t.V / 1000 / s.t.n) + " M"; }, forkl: "Brøken er vendt om. Stofmængden står øverst." }],
+                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "*c* = {" + bet(s.t.n) + " mol|" + L(s.t.V) + " L}"; }],
+                efter: function (s) { s.etiket = "c"; s.saetArk(["nGivet", "V", "c"], null); },
+                slut: "Etiketten på målekolben viser koncentrationen." }
+          ],
+          faerdig: function (s) { s.etiket = "c"; s.saetArk(["nGivet", "V", "c"], null); } },
+
+        { id: "n", navn: "Find stofmængden", stof: "NaCl", ting: ["kolbe"],
+          tal: [{ c: 0.400, V: 250 }, { c: 0.200, V: 500 }, { c: 0.500, V: 100 }, { c: 0.100, V: 1000 }],
+          trin: [
+              { type: "felt", spm: function (s) { return "Målekolben er på " + mLTekst(s.t.V) + " mL. Hvor mange liter er det?"; }, til: "V",
+                start: function (s) { s.etiket = "c"; s.saetArk(["cGivet", "V"], "V"); },
+                pre: "*V* =", enhed: "L", facit: function (s) { return s.t.V / 1000; }, facitTekst: function (s) { return L(s.t.V); },
+                fejl: function (v, s) { return literFejl(v, s.t.V / 1000); },
+                hint: ["1000 mL er 1 L.", "Divider antallet af mL med 1000.", function (s) { return "{" + mLTekst(s.t.V) + "|1000} L"; }],
+                efter: function (s) { s.saetArk(["cGivet", "V"], null); },
+                slut: "Volumenet skal stå i liter, fordi M betyder mol pr. liter." },
+              formelTrin("Hvilken formel giver stofmængden (*n*) af NaCl i kolben?", "n", F_n,
+                  ["Koncentrationen er antallet af mol i hver liter.", "Kolben har kun en del af en liter.", "mol/L ganget med L giver mol."],
+                  "Stofmængden er koncentrationen ganget med volumenet.",
+                  function (s) { s.saetArk(["cGivet", "V", "n?"], "n"); }, function (s) { s.saetArk(["cGivet", "V", "nF"], "n"); }),
+              { type: "felt", spm: "Hvor stor er stofmængden af NaCl i kolben?", til: "n",
+                pre: "*n* =", enhed: "mol", facit: function (s) { return s.f.n; }, facitTekst: function (s) { return bet(s.f.n); },
+                fejl: function (v, s) { return fejl1000(v, s.f.n); }, forkert: "Gang koncentrationen med volumenet i liter.",
+                hint: ["Tallene står på arket.", "Gang koncentrationen med volumenet i liter.", function (s) { return "*n* = " + bet(s.t.c) + " M · " + L(s.t.V) + " L"; }],
+                efter: function (s) { s.saetArk(["cGivet", "V", "n"], null); },
+                slut: function (s) { return "Der er " + bet(s.f.n) + " mol NaCl i kolben."; } }
+          ],
+          faerdig: function (s) { s.etiket = "c"; s.saetArk(["cGivet", "V", "n"], null); } },
+
+        { id: "mc", navn: "Fra masse til koncentration", stof: "NaCl", ting: ["krukke", "vaegt", "kolbe"],
+          tal: [{ m: 14.61, V: 250 }, { m: 29.22, V: 500 }, { m: 5.84, V: 100 }],
+          trin: [
+              formelTrin("Hvilken formel giver stofmængden (*n*) ud fra massen på vægten?", "n", F_nm,
+                  ["Massen står på vægten, og molarmassen står på krukken.", "Molarmassen er massen af 1 mol.", "g divideret med g/mol giver mol."],
+                  "Stofmængden er massen divideret med molarmassen.",
+                  function (s) { s.saetArk(["nm?"], "n"); }, function (s) { s.etiket = "spm"; s.vaegtM = s.t.m; s.saetArk(["nmF"], "n"); }),
+              { type: "felt", spm: "Hvor stor er stofmængden af NaCl på vægten?", til: "n",
+                pre: "*n* =", enhed: "mol", facit: function (s) { return s.f.n; }, facitTekst: function (s) { return bet(s.f.n); },
+                forkert: "Divider massen med molarmassen.",
+                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "*n* = {" + to(s.t.m) + " g|" + to(s.st().Mv) + " g/mol}"; }],
+                efter: function (s) { s.saetArk(["nm"], null); },
+                film: function (s) { s.heldIKolben(); },
+                seIgen: function (s) { s.igen(); },
+                slut: "Stoffet er hældt i målekolben og opløst, og der er fyldt op til mærket." },
+              formelTrin("Hvilken formel giver koncentrationen (*c*) af NaCl i kolben?", "c", F_c,
+                  ["Koncentrationen er stofmængden pr. liter.", "Enheden er mol/L.", "mol divideres med L."],
+                  "Koncentrationen er stofmængden divideret med volumenet.",
+                  function (s) { s.saetArk(["nm", "c?"], "c"); }, function (s) { s.saetArk(["nm", "cF"], "c"); }),
+              { type: "felt", spm: "Hvad er koncentrationen af NaCl i kolben?", til: "c",
+                pre: "*c* =", enhed: "M", facit: function (s) { return s.f.c; }, facitTekst: function (s) { return bet(s.f.c); },
+                fejl: function (v, s) { return fejl1000(v, s.f.c); }, forkert: "Divider stofmængden med volumenet i liter.",
+                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "*c* = {" + bet(s.f.n) + " mol|" + L(s.t.V) + " L}"; }],
+                efter: function (s) { s.etiket = "c"; s.saetArk(["nm", "c"], null); },
+                slut: "Etiketten på målekolben viser koncentrationen." }
+          ],
+          faerdig: function (s) { s.straks(); s.etiket = "c"; s.saetArk(["nm", "c"], null); } },
+
+        { id: "m", navn: "Hvor meget skal afvejes?", stof: "KMnO4", ting: ["krukke", "vaegt", "kolbe"],
+          tal: [{ c: 0.0200, V: 250 }, { c: 0.0100, V: 500 }, { c: 0.0500, V: 100 }],
+          trin: [
+              formelTrin("Hvilken formel giver stofmængden (*n*) af KMnO₄ i kolben?", "n", F_n,
+                  ["Etiketten på kolben viser koncentrationen.", "Koncentrationen er antallet af mol i hver liter.", "mol/L ganget med L giver mol."],
+                  "Stofmængden er koncentrationen ganget med volumenet.",
+                  function (s) { s.saetArk(["n?"], "n"); }, function (s) { s.etiket = "c"; s.tomKolbe = true; s.saetArk(["nF"], "n"); }),
+              { type: "felt", spm: "Hvor stor skal stofmængden af KMnO₄ i kolben være?", til: "n",
+                pre: "*n* =", enhed: "mol", facit: function (s) { return s.f.n; }, facitTekst: function (s) { return bet(s.f.n); },
+                fejl: function (v, s) { return fejl1000(v, s.f.n); }, forkert: "Gang koncentrationen med volumenet i liter.",
+                hint: ["Tallene står på arket.", "Gang koncentrationen med volumenet i liter.", function (s) { return "*n* = " + bet(s.t.c) + " M · " + L(s.t.V) + " L"; }],
+                efter: function (s) { s.saetArk(["n"], null); },
+                slut: function (s) { return "Der skal " + bet(s.f.n) + " mol KMnO₄ i kolben."; } },
+              formelTrin("Hvilken formel giver massen (*m*) af KMnO₄, der skal vejes af?", "m", F_m,
+                  ["Molarmassen står på krukken.", "Molarmassen er massen af 1 mol.", "mol ganget med g/mol giver g."],
+                  "Massen er stofmængden ganget med molarmassen.",
+                  function (s) { s.saetArk(["n", "m?"], "m"); }, function (s) { s.saetArk(["n", "mF"], "m"); }),
+              { type: "felt", spm: "Hvor mange gram KMnO₄ skal vejes af?", til: "vaegt",
+                pre: "*m* =", enhed: "g", facit: function (s) { return s.f.m; }, tol: 0.012, facitTekst: function (s) { return to(s.f.m); },
+                forkert: "Gang stofmængden med molarmassen.",
+                hint: ["Tallene står på arket.", "Gang stofmængden med molarmassen.", function (s) { return "*m* = " + bet(s.f.n) + " mol · " + to(s.st().Mv) + " g/mol"; }],
+                efter: function (s) { s.saetArk(["n", "m"], null); },
+                film: function (s) { s.vejAf(); },
+                slut: function (s) { return "Vægten viser " + to(s.f.m) + " g KMnO₄."; } }
+          ],
+          faerdig: function (s) { s.tomKolbe = true; s.etiket = "c"; s.vaegtM = s.f.m; s.saetArk(["n", "m"], null); } },
+
+        { id: "lav", navn: "Lav opløsningen", stof: "KMnO4", ting: ["vaegt", "kolbe", "sproejte"],
+          tal: [{ c: 0.0200, V: 250 }],
+          trin: [
+              { type: "handling", spm: "Hæld stoffet fra vægten ned i målekolben.", el: "vaegt", boble: "Klik",
+                start: function (s) { s.tomKolbe = true; s.etiket = null; s.vaegtM = s.f.m; s.saetArk([], null); },
+                klik: function (s) { s.haeldPulver(); },
+                maal: function (s) { return s.pulver > 0; },
+                goer: function (s) { s.haeldPulver(); },
+                hint: ["Stoffet ligger på vægten.", "Klik på vægten.", "Klik på vægten. Stoffet hældes i målekolben."],
+                svarTekst: "Stoffet hældes i målekolben.",
+                slut: "Stoffet ligger på bunden af målekolben." },
+              { type: "valg", spm: "Hvad skal der ske, før kolben fyldes op til mærket?",
+                svar: [{ t: "Stoffet opløses", ok: true },
+                       { t: "Kolben varmes op", forkl: "Varme får væsken til at udvide sig, så mærket ikke passer. Tænk på stoffet på bunden." },
+                       { t: "Stoffet vejes igen", forkl: "Stoffet er vejet af og kan ikke vejes i kolben. Tænk på stoffet på bunden." }],
+                hint: ["Stoffet ligger på bunden af kolben.", "Mærket gælder opløsningens volumen.", "Stoffet skal være i opløsning, før volumenet passer."],
+                slut: "Mærket gælder opløsningens volumen. Derfor opløses stoffet i lidt vand først." },
+              { type: "handling", spm: "Opløs stoffet i lidt vand.", el: "sproejte", boble: "Klik",
+                klik: function (s) { s.vand(0.4); },
+                maal: function (s) { return s.fyld >= 0.39; },
+                goer: function (s) { s.vand(0.4); },
+                hint: ["Vandet er i sprøjteflasken.", "Klik på sprøjteflasken.", "Klik på sprøjteflasken. Den giver lidt vand."],
+                svarTekst: "Sprøjteflasken giver lidt vand.",
+                slut: "Stoffet er opløst, og opløsningen er lilla. Den fylder endnu ikke op til mærket." },
+              { type: "handling", spm: "Fyld op med vand til mærket på halsen.", el: "sproejte", boble: "Klik",
+                klik: function (s) { s.vand(1); },
+                maal: function (s) { return s.fyld >= 0.999; },
+                goer: function (s) { s.vand(1); },
+                seIgen: function (s) { s.igenVand(); },
+                hint: ["Vandet er i sprøjteflasken.", "Klik på sprøjteflasken.", "Klik på sprøjteflasken. Den fylder op til mærket."],
+                svarTekst: "Sprøjteflasken fylder op til mærket.",
+                slut: "Den laveste del af overfladen står på mærket. Nu er volumenet 250 mL." },
+              { type: "valg", spm: "Hvad skal der stå på etiketten på målekolben?", til: "etiket", fastOrden: true,
+                start: function (s) { s.etiket = "spm"; },
+                svar: [{ t: "0,79 g", forkl: "Massen siger ikke, hvor meget stof der er pr. liter." },
+                       { t: "0,0200 M", ok: true },
+                       { t: "250 mL", forkl: "Volumenet står allerede på kolben. Etiketten viser koncentrationen." }],
+                hint: ["Etiketten viser koncentrationen.", "Koncentrationen har enheden M.", "Opløsningen blev regnet ud til 0,0200 M."],
+                efter: function (s) { s.etiket = "c"; },
+                slut: "Etiketten viser formlen og koncentrationen. Opløsningen er færdig." }
+          ],
+          faerdig: function (s) { s.straks(); s.etiket = "c"; s.saetArk([], null); } }
     ];
 
-    /* ----- Fane 4: fortynding --------------------------------------------------------------
-       Flasken har altid 1,00 M kobber(II)sulfat. Foerste opgave er at goere
-       det selv med en pipette og en maalekolbe; resten regnes. Foer og
-       efter skrives som saenket skrift (V_før), ikke med 1 og 2.
-         n1   n = c_før · V_før          c2   c_efter = n / V_efter
-         n2   n = c_efter · V_efter      V1   V_før = n / c_før
-         V2   V_efter = n / c_efter      vand  V_vand = V_efter − V_før
-         c2f  c_efter = c_før · V_før / V_efter (fortyndingsformlen i ét trin)
-       Rumfangene staar i mL; i tallene hedder de stadig V1 og V2. */
+    /* =====================================================================
+       FANE 4: FORTYNDING (forsøg og begreb i opgave 1, ellers regning)
+       ===================================================================== */
     D.STAM = 1.00;
-    D.PIPETTER = [10, 25, 50];
-    D.KOLBER = [100, 250, 500];
+    var F_ce = [{ t: "*c*_e = {*c*_f · *V*_f|*V*_e}", ok: true },
+                { t: "*c*_e = {*c*_f · *V*_e|*V*_f}", forkl: "Volumenet efter er størst og skal stå under brøkstregen, så koncentrationen bliver mindre." },
+                { t: "*c*_e = *c*_f · *V*_f · *V*_e", forkl: "Stofmængden *c* · *V* er den samme før og efter. Der skal divideres med volumenet efter." }];
+    var F_vf = [{ t: "*V*_f = {*c*_e · *V*_e|*c*_f}", ok: true },
+                { t: "*V*_f = {*c*_f · *V*_e|*c*_e}", forkl: "Det giver et større volumen end kolben kan rumme. Koncentrationen i flasken skal stå under brøkstregen." },
+                { t: "*V*_f = *c*_e · *V*_e · *c*_f", forkl: "*c*_e · *V*_e er stofmængden. Den skal divideres med koncentrationen i flasken." }];
+    var F_ve = [{ t: "*V*_e = {*c*_f · *V*_f|*c*_e}", ok: true },
+                { t: "*V*_e = {*c*_e · *V*_f|*c*_f}", forkl: "Det giver et mindre volumen end før. Koncentrationen efter skal stå under brøkstregen." },
+                { t: "*V*_e = *c*_f · *V*_f · *c*_e", forkl: "*c*_f · *V*_f er stofmængden. Den skal divideres med koncentrationen efter." }];
+    [F_ce, F_vf, F_ve].forEach(function (f) {
+        f.forEach(function (s) {
+            ["t", "forkl"].forEach(function (k) {
+                if (s[k]) s[k] = s[k].replace(/\*([cV])\*_e/g, "$1_efter").replace(/\*([cV])\*_f/g, "$1_før");
+            });
+        });
+    });
 
     D.FORTYND = [
-        { id: "ti", titel: "Ti gange tyndere", slags: "goer",
-          tekst: "Lav en opløsning, der er ti gange tyndere end den i flasken.",
-          maal: 0.100 },
-        { id: "c2", titel: "Koncentrationen efter", trin: ["n1", "c2"],
-          tekst: "Du tager {V1} af flaskens 1,00 M kobber(II)sulfat og fylder op med vand til {V2}. Hvad bliver koncentrationen?",
-          tal: [{ V1: 25, V2: 100 }, { V1: 10, V2: 250 }, { V1: 50, V2: 250 }, { V1: 10, V2: 100 }] },
-        { id: "V1", titel: "Hvor meget skal pipetteres?", trin: ["n2", "V1"],
-          tekst: "Du skal lave {V2} {c2} M kobber(II)sulfat ud fra flaskens 1,00 M opløsning. Hvor meget skal du tage ud med pipetten?",
-          tal: [{ V2: 250, c2: 0.200 }, { V2: 100, c2: 0.100 }, { V2: 500, c2: 0.0500 }, { V2: 250, c2: 0.100 }] },
-        { id: "vand", titel: "Hvor meget vand?", trin: ["n1", "V2", "vand"], glas: true,
-          tekst: "Et bægerglas har {V1} {c1} M kobber(II)sulfat. Opløsningen skal være {c2} M. Hvor meget vand skal der i?",
-          tal: [{ V1: 100, c1: 0.500, c2: 0.200 }, { V1: 100, c1: 0.400, c2: 0.100 }, { V1: 50, c1: 0.600, c2: 0.100 }, { V1: 150, c1: 0.400, c2: 0.200 }] },
-        { id: "formel", titel: "Fortyndingsformlen", trin: ["c2f"],
-          tekst: "Du tager {V1} af flaskens 1,00 M kobber(II)sulfat og fylder op med vand til {V2}. Regn koncentrationen i ét trin.",
-          tal: [{ V1: 10, V2: 250 }, { V1: 25, V2: 500 }, { V1: 50, V2: 100 }, { V1: 10, V2: 500 }] }
+        { id: "ti", navn: "Ti gange tyndere", V1: 10, V2: 100,
+          trin: [
+              { type: "valg", spm: "Hvilken koncentration er ti gange mindre end 1,00 M?", til: "maal", fastOrden: true,
+                start: function (s) { s.vis = { flaske: 1, maal: "spm" }; s.saetArk([], null); },
+                svar: [{ t: "10,0 M", forkl: "10,0 M er ti gange større end 1,00 M." },
+                       { t: "0,900 M", forkl: "0,900 M er kun lidt mindre. Ti gange mindre betyder divideret med ti." },
+                       { t: "0,100 M", ok: true }],
+                hint: ["Ti gange mindre betyder divideret med ti.", "{1,00 M|10}", "0,100 M"],
+                efter: function (s) { s.vis.maal = "ok"; },
+                slut: "Opløsningen i målekolben skal være 0,100 M." },
+              { type: "valg", spm: "Pipetten tager 10 mL. Hvor stor skal målekolben være, når opløsningen skal være ti gange tyndere?", til: "kolbe", fastOrden: true,
+                start: function (s) { s.vis = { flaske: 1, maal: "ok", pipette: 1, kolbe: "spm" }; },
+                svar: [{ t: "20 mL", forkl: "20 mL er kun dobbelt så meget som 10 mL." },
+                       { t: "100 mL", ok: true },
+                       { t: "90 mL", forkl: "90 mL er det vand, der skal i. Målekolben skal rumme både de 10 mL og vandet." }],
+                hint: ["Volumenet skal være ti gange så stort.", "Ti gange 10 mL", "10 mL · 10 = 100 mL"],
+                efter: function (s) { s.vis.kolbe = 1; },
+                slut: "Volumenet skal være ti gange så stort, fra 10 mL til 100 mL." },
+              { type: "handling",
+                spm: function (s) {
+                    return s.fase === 0 ? "Sug 10 mL op af flasken med pipetten." : (s.fase === 1 ? "Tøm pipetten i målekolben." : "Fyld op med vand til mærket på halsen.");
+                },
+                el: function (s) { return s.fase === 0 ? "pipette" : (s.fase === 1 ? "kolbe" : "sproejte"); }, boble: "Klik",
+                start: function (s) { s.vis = { flaske: 1, maal: "ok", pipette: 1, kolbe: 1, sproejte: 1 }; },
+                klik: function (s) { s.naeste(); },
+                maal: function (s) { return s.fase >= 3; },
+                goer: function (s) { s.alt(); },
+                seIgen: function (s) { s.igen(); },
+                hint: ["Det, der skal bruges nu, har en gul ramme.", "Først pipetten, så målekolben og til sidst sprøjteflasken.", "Klik på den ting, der har en gul ramme."],
+                svarTekst: "Fortyndingen laves i scenen.",
+                slut: "De 10 mL fra pipetten er blevet til 100 mL i målekolben." },
+              { type: "valg", spm: "Hvad er det samme i pipetten før og i målekolben efter?",
+                start: function (s) { s.vis = { flaske: 1, maal: "ok", pipette: 1, kolbe: 1, sproejte: 1, genfaerd: 1 }; },
+                svar: [{ t: "Stofmængden", ok: true },
+                       { t: "Koncentrationen", forkl: "Koncentrationen er blevet ti gange mindre, fra 1,00 M til 0,100 M." },
+                       { t: "Volumenet", forkl: "Volumenet er blevet ti gange større, fra 10 mL til 100 mL." }],
+                hint: ["Der kom kun vand i målekolben.", "Tæl kuglerne i pipetten og i målekolben.", "Der er lige mange kugler før og efter."],
+                efter: function (s) { s.saetArk(["lov"], null); },
+                slut: "Der er lige mange kugler før og efter. Stofmængden er den samme." }
+          ],
+          faerdig: function (s) { s.vis = { flaske: 1, maal: "ok", pipette: 1, kolbe: 1, sproejte: 1 }; s.straks(); s.saetArk(["lov"], null); } },
+
+        { id: "c2", navn: "Koncentrationen efter",
+          tal: [{ V1: 25, V2: 100 }, { V1: 10, V2: 250 }, { V1: 50, V2: 250 }],
+          trin: [
+              formelTrin("Hvilken formel giver koncentrationen efter fortyndingen (c_efter)?", "c", F_ce,
+                  ["Stofmængden er den samme før og efter.", "c_før · V_før = c_efter · V_efter", "Divider begge sider med V_efter."],
+                  "Koncentrationen efter er stofmængden divideret med volumenet efter.",
+                  function (s) { s.saetArk(["lov", "c?"], "c"); },
+                  function (s) { s.vis = { flaske: 1, maal: "spm", pipette: 1, kolbe: 1, sproejte: 1, skilte: 1 }; s.saetArk(["lov", "cF"], "c"); }),
+              { type: "felt", spm: "Hvad er koncentrationen i målekolben efter fortyndingen?", til: "maal",
+                pre: "c_efter =", enhed: "M", facit: function (s) { return s.f.c2; }, facitTekst: function (s) { return bet(s.f.c2); },
+                fejl: function (v, s) { return Math.abs(v - s.t.V2 / s.t.V1) < 0.02 ? "Brøken er vendt om. Koncentrationen skal blive mindre." : ""; },
+                forkert: "Tast brøken på arket ind på lommeregneren.",
+                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "c_efter = {1,00 M · " + s.t.V1 + " mL|" + s.t.V2 + " mL}"; }],
+                efter: function (s) { s.vis.maal = "ok"; s.saetArk(["lov", "c"], null); },
+                film: function (s) { s.alt(); }, seIgen: function (s) { s.igen(); },
+                slut: function (s) { return "Volumenet blev " + bet(s.t.V2 / s.t.V1, 2) + " gange så stort, og koncentrationen blev " + bet(s.t.V2 / s.t.V1, 2) + " gange så lille."; } }
+          ],
+          faerdig: function (s) { s.vis = { flaske: 1, maal: "ok", pipette: 1, kolbe: 1, sproejte: 1, skilte: 1 }; s.straks(); s.saetArk(["lov", "c"], null); } },
+
+        { id: "V1", navn: "Hvor meget fra flasken?",
+          tal: [{ V2: 250, c2: 0.200 }, { V2: 100, c2: 0.100 }, { V2: 500, c2: 0.0500 }],
+          trin: [
+              formelTrin("Hvilken formel giver volumenet, der skal tages fra flasken (V_før)?", "c", F_vf,
+                  ["Stofmængden er den samme før og efter.", "c_før · V_før = c_efter · V_efter", "Divider begge sider med c_før."],
+                  "Volumenet før er stofmængden divideret med koncentrationen i flasken.",
+                  function (s) { s.saetArk(["lov", "c?"], "c"); },
+                  function (s) { s.vis = { flaske: 1, maal: "ok", pipette: "spm", kolbe: 1, sproejte: 1, skilte: 1 }; s.saetArk(["lov", "cF"], "c"); }),
+              { type: "felt", spm: "Hvor mange mL skal pipetten tage fra flasken?", til: "pipette",
+                pre: "V_før =", enhed: "mL", facit: function (s) { return s.f.V1; }, facitTekst: function (s) { return bet(s.f.V1); },
+                fejl: function (v, s) { return Math.abs(v - s.f.V1 / 1000) < s.f.V1 / 1e5 ? "Det er svaret i liter. Skriv det i mL." : ""; },
+                forkert: "Tast brøken på arket ind på lommeregneren.",
+                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "V_før = {" + bet(s.t.c2) + " M · " + s.t.V2 + " mL|1,00 M}"; }],
+                efter: function (s) { s.vis.pipette = 1; s.saetArk(["lov", "c"], null); },
+                film: function (s) { s.alt(); }, seIgen: function (s) { s.igen(); },
+                slut: function (s) { return "Pipetten tager " + bet(s.f.V1) + " mL fra flasken, og kolben fyldes op til " + s.t.V2 + " mL."; } }
+          ],
+          faerdig: function (s) { s.vis = { flaske: 1, maal: "ok", pipette: 1, kolbe: 1, sproejte: 1, skilte: 1 }; s.straks(); s.saetArk(["lov", "c"], null); } },
+
+        { id: "vand", navn: "Hvor meget vand?", glas: true,
+          tal: [{ V1: 100, c1: 0.500, c2: 0.200 }, { V1: 100, c1: 0.400, c2: 0.100 }, { V1: 50, c1: 0.600, c2: 0.100 }],
+          trin: [
+              formelTrin("Hvilken formel giver volumenet efter fortyndingen (V_efter)?", "c", F_ve,
+                  ["Stofmængden er den samme før og efter.", "c_før · V_før = c_efter · V_efter", "Divider begge sider med c_efter."],
+                  "Volumenet efter er stofmængden divideret med koncentrationen efter.",
+                  function (s) { s.saetArk(["lov", "c?"], "c"); },
+                  function (s) { s.vis = { glas: 1, sproejte: 1, maal: "ok", skilte: 1 }; s.saetArk(["lov", "cF"], "c"); }),
+              { type: "felt", spm: "Hvor stort skal volumenet i bægerglasset være efter fortyndingen?", til: "c",
+                pre: "V_efter =", enhed: "mL", facit: function (s) { return s.f.V2; }, facitTekst: function (s) { return bet(s.f.V2); },
+                forkert: "Tast brøken på arket ind på lommeregneren.",
+                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "V_efter = {" + bet(s.t.c1) + " M · " + s.t.V1 + " mL|" + bet(s.t.c2) + " M}"; }],
+                efter: function (s) { s.vis.linje = 1; s.saetArk(["lov", "c"], null); },
+                slut: function (s) { return "Den gule linje på glasset viser " + bet(s.f.V2) + " mL."; } },
+              { type: "felt", spm: "Hvor mange mL vand skal der hældes i bægerglasset?", til: "vand",
+                pre: "V_vand =", enhed: "mL", facit: function (s) { return s.f.vand; }, facitTekst: function (s) { return bet(s.f.vand); },
+                start: function (s) { s.saetArk(["lov", "c", "vand?"], "vand"); },
+                fejl: function (v, s) { return Math.abs(v - s.f.V2) < 1 ? "Det er volumenet efter. Der er allerede " + s.t.V1 + " mL i glasset." : ""; },
+                forkert: "Vandet er forskellen mellem volumenet efter og volumenet før.",
+                hint: ["Der er allerede opløsning i glasset.", "Vandet er det, der mangler op til den gule linje.", function (s) { return "V_vand = " + bet(s.f.V2) + " mL − " + s.t.V1 + " mL"; }],
+                efter: function (s) { s.saetArk(["lov", "c", "vand"], null); },
+                film: function (s) { s.alt(); }, seIgen: function (s) { s.igen(); },
+                slut: function (s) { return "Der kom " + bet(s.f.vand) + " mL vand i, og koncentrationen er nu " + bet(s.t.c2) + " M."; } }
+          ],
+          faerdig: function (s) { s.vis = { glas: 1, sproejte: 1, maal: "ok", skilte: 1, linje: 1 }; s.straks(); s.saetArk(["lov", "c", "vand"], null); } }
     ];
-
-    /* ----- Regnetrinene -------------------------------------------------------------------
-       Hvert trin er et regnestykke i tre linjer: formlen (eleven vaelger
-       formens skabelon og skriver bogstaverne), tallene med enheder sat ind
-       og resultatet med enhed (brugerens oenske 29. sept. 2026).
-       op: skabelonen. "/" en broek, "*" et produkt, "-" en forskel, og
-       stjerne-skraastreg et produkt over en broekstreg. led: bogstaverne i formlen i den
-       raekkefoelge, de staar. Molarmassen (op null) har kun resultatet.
-       rumfang: "L" (rumfanget skal saettes ind i liter) eller "ens" (mL
-       eller L, bare begge rumfang har samme enhed).
-       formelHint giver formlens begyndelse, ikke hele formlen. */
-    D.TRIN = {
-        c: { navn: "Koncentrationen", venstre: "c", enhed: "M", op: "/", led: ["n", "V"], rumfang: "L",
-             formelHint: "Du kender stofmængden og rumfanget. Koncentrationen er stofmængde pr. liter, så formlen er en brøk: c = n / …" },
-        n_cV: { navn: "Stofmængden", venstre: "n", enhed: "mol", op: "*", led: ["c", "V"], rumfang: "L",
-                formelHint: "Du kender koncentrationen og rumfanget. Stofmængden er koncentration gange rumfang: n = c · …" },
-        V: { navn: "Rumfanget", venstre: "V", enhed: "L", op: "/", led: ["n", "c"],
-             formelHint: "Du kender stofmængden og koncentrationen. Formlen er en brøk: V = n / …" },
-        M: { navn: "Molarmassen", venstre: "M", enhed: "g/mol", op: null, led: [],
-             formelHint: "" },
-        n_mM: { navn: "Stofmængden", venstre: "n", enhed: "mol", op: "/", led: ["m", "M"],
-                formelHint: "Du kender massen og molarmassen. Formlen er en brøk: n = m / …" },
-        m: { navn: "Massen", venstre: "m", enhed: "g", op: "*", led: ["n", "M"],
-             formelHint: "Du kender stofmængden og molarmassen. Massen er stofmængde gange molarmasse: m = n · …" },
-        n1: { navn: "Stofmængden", venstre: "n", enhed: "mol", op: "*", led: ["c_før", "V_før"], rumfang: "L",
-              formelHint: "Stoffet kommer fra opløsningen før fortyndingen: n = c_før · …" },
-        c2: { navn: "Koncentrationen efter", venstre: "c_efter", enhed: "M", op: "/", led: ["n", "V_efter"], rumfang: "L",
-              formelHint: "Stofmængden er den samme efter fortyndingen. Den fordeler sig nu i V_efter: c_efter = n / …" },
-        n2: { navn: "Stofmængden", venstre: "n", enhed: "mol", op: "*", led: ["c_efter", "V_efter"], rumfang: "L",
-              formelHint: "Du kender den koncentration og det rumfang, du skal ende med: n = c_efter · …" },
-        V1: { navn: "Rumfanget i pipetten", venstre: "V_før", enhed: "mL", op: "/", led: ["n", "c_før"],
-              formelHint: "Stofmængden skal komme fra flasken, der har c_før. Formlen er en brøk: V_før = n / …" },
-        V2: { navn: "Rumfanget efter", venstre: "V_efter", enhed: "L", op: "/", led: ["n", "c_efter"],
-              formelHint: "Stofmængden er den samme efter fortyndingen. Formlen er en brøk: V_efter = n / …" },
-        vand: { navn: "Rumfanget af vandet", venstre: "V_vand", enhed: "mL", op: "-", led: ["V_efter", "V_før"], rumfang: "ens",
-                formelHint: "Der er allerede V_før i glasset. Vandet er det, der mangler op til V_efter: V_vand = V_efter − …" },
-        c2f: { navn: "Koncentrationen efter", venstre: "c_efter", enhed: "M", op: "*/", led: ["c_før", "V_før", "V_efter"], rumfang: "ens",
-               formelHint: "Stofmængden er den samme før og efter: c_før · V_før = c_efter · V_efter. Isolér c_efter: c_efter = c_før · V_før / …" }
-    };
-
-    /* Navnene paa stoerrelserne, som de staar i en saetning */
-    D.NAVN = { n: "stofmængden", c: "koncentrationen", V: "rumfanget", m: "massen", M: "molarmassen",
-               c_før: "koncentrationen før", V_før: "rumfanget før", c_efter: "koncentrationen efter",
-               V_efter: "rumfanget efter", V_vand: "vandet" };
-
-    /* De tre skridt i linjen over et regnestykke (som sc5.3) */
-    D.TRINBAR = ["Formlen", "Tallene ind", "Resultatet"];
-
-    /* De skabeloner, eleven kan vaelge formlen i */
-    D.SKABELONER = { 3: ["/", "*"], 4: ["/", "*", "-", "*/"] };
-
-    /* ----- Replikkerne ------------------------------------------------------------------
-       Linjen i opgavekortet siger, hvor man er (INTRO), naeste skridt,
-       fejl og ros, og hintet eller svaret, naar eleven beder om det. */
-    /* Fane 1: de gule skilte ved det, der skal bruges, og linjen, naar eleven
-       klikker paa forsoeget, foer der er gaettet */
-    D.SKILT = { krukke: "Klik: en skefuld", vand: "Hold nede: vand", tap: "Hold nede: tap ud" };
-    D.GAET_LINJE = "Gæt først. Vælg et af de tre svar på kortet.";
-
-    D.INTRO = {
-        kar: "Koncentrationen er stofmængde pr. liter.",
-        glas: "Stofmængden er alt stoffet i glasset. Koncentrationen er stof pr. liter.",
-        kolbe: "En opløsning laves i en målekolbe.",
-        fortynd: "Ved fortynding kommer der vand til, men ikke stof."
-    };
-    D.FAERDIG = {
-        kar: "Alle fem. Mere stof, mere vand, samme c.",
-        glas: "Alle otte. Stofmængden er alt stoffet, koncentrationen er stof pr. liter.",
-        kolbe: "Alle seks. Formlen, tallene og resultatet med enhed.",
-        fortynd: "Alle fem. Stoffet er det samme, kun rumfanget skifter."
-    };
-    D.ROS = ["Rigtigt.", "Den sidder.", "Godt regnet.", "Præcis.", "Ja.", "Fint."];
-    D.ROS_OPGAVE = ["Opgaven er løst.", "Færdig.", "Den er i hus.", "Løst."];
 
     NK.Data = D;
 }());

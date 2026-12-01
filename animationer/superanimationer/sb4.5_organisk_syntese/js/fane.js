@@ -69,7 +69,7 @@
         }
         var dele = maal ? K.navneDele(maal, r.syre) : null;
         var alkDel = dele && dele[0] ? dele[0].t.replace(/-$/, "") : "";
-        var syreDel = dele && dele[1] ? dele[1].t : "";
+        var syreDel = dele && dele[1] ? dele[1].t.replace(/^\(|\)$/g, "") : "";
         var syreMangler = !r.syre.hylde && !harStof(r.syre.id);
         if (syreMangler && r.syreFra) {
             return {

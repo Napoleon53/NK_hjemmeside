@@ -119,16 +119,16 @@ function koerTest(W) {
     paastand("9 : 1 skiller dem ikke ad", !spinat("hp91").skiltAd(1));
     paastand("rækkefølgen i 7 : 3 er som bogens figur: caroten, klorofyl a, klorofyl b, lutein",
         rf("caroten", "hp73") > rf("klorofylA", "hp73") && rf("klorofylA", "hp73") > rf("klorofylB", "hp73") && rf("klorofylB", "hp73") > rf("lutein", "hp73"));
-    /* Pillen: lige langt i ethylethanoat, skilt ad med 1 : 1 */
+    /* Pillen: lige langt i ethyl(ethanoat), skilt ad med 1 : 1 */
     function to(a, b, loeb) {
         var p = new M.Plade({ baner: [{ pletter: [{ stof: a }, { stof: b }] }], loeb: D.LOEB[loeb] });
         p.faerdiggoer();
         return p;
     }
-    paastand("naproxen og ibuprofen løber lige langt i ethylethanoat", naer(rf("naproxen", "eta"), rf("ibuprofen", "eta"), 0.005));
-    paastand("naproxen og ibuprofen skilles ad i heptan og ethylethanoat (1 : 1)", to("naproxen", "ibuprofen", "he11").skiltAd(0));
-    paastand("salicylsyre og acetylsalicylsyre skilles ad i ethylethanoat", to("salicylsyre", "acetylsalicylsyre", "eta").skiltAd(0));
-    paastand("4-aminofenol og paracetamol skilles ad i ethylethanoat", to("aminofenol", "paracetamol", "eta").skiltAd(0));
+    paastand("naproxen og ibuprofen løber lige langt i ethyl(ethanoat)", naer(rf("naproxen", "eta"), rf("ibuprofen", "eta"), 0.005));
+    paastand("naproxen og ibuprofen skilles ad i heptan og ethyl(ethanoat) (1 : 1)", to("naproxen", "ibuprofen", "he11").skiltAd(0));
+    paastand("salicylsyre og acetylsalicylsyre skilles ad i ethyl(ethanoat)", to("salicylsyre", "acetylsalicylsyre", "eta").skiltAd(0));
+    paastand("4-aminofenol og paracetamol skilles ad i ethyl(ethanoat)", to("aminofenol", "paracetamol", "eta").skiltAd(0));
     paastand("koffein skilles fra de andre stoffer i kaffe og energidrik",
         to("kaffeA", "koffein", "ee91").skiltAd(0) && to("kaffeB", "koffein", "ee91").skiltAd(0) && to("energi", "koffein", "ee91").skiltAd(0));
     var pl = new M.Plade({ baner: [{ pletter: [{ stof: "paracetamol" }] }], loeb: D.LOEB.eta });

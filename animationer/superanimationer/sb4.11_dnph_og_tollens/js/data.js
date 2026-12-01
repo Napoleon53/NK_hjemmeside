@@ -45,7 +45,7 @@
         { navn: "butanon", niv: 2 },
         { navn: "ethansyre", niv: 2 },
         { navn: "benzaldehyd", niv: 2 },
-        { navn: "ethylethanoat", niv: 3 },
+        { navn: "ethyl(ethanoat)", niv: 3 },
         { navn: "pentan-3-on", niv: 3 },
         { navn: "4-hydroxy-3-methoxybenzaldehyd", vist: "vanillin", niv: 3 }
     ];

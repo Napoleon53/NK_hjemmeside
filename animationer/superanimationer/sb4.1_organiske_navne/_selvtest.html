@@ -128,7 +128,8 @@ function koerTest(W) {
     D.STOFFER.forEach(function (o) {
         var s = K.stof(o);
         if (s.motorNavn !== o.navn) f1.push(o.navn + " → " + s.motorNavn);
-        if (o.dele.join("") !== o.navn) f2.push(o.navn + " ≠ " + o.dele.join(""));
+        var saml = o.k === "ester" ? o.dele[0] + "(" + o.dele[1] + ")" : o.dele.join("");
+        if (saml !== o.navn) f2.push(o.navn + " ≠ " + saml);
         if (s.grupper.length !== 1 || s.gruppe.klasse !== o.k) f3.push(o.navn + ": " + s.grupper.map(function (g) { return g.klasse; }).join(","));
         if (ALLE.indexOf(o.k) < 0 || [1, 2, 3].indexOf(o.niv) < 0 || ["n", "t"].indexOf(o.fane) < 0) f4.push(o.navn);
         /* Trinene bruges kun paa fane 1, tegnehintene kun paa fane 2 */
@@ -353,7 +354,7 @@ function koerTest(W) {
     paastand("knappen på kortet går til en opgave, der ikke er løst", !N.faerdig && !N.status[N.nr].loest);
 
     /* En ester og en amin */
-    N.vaelg(N.idx("ethylmethanoat"));
+    N.vaelg(N.idx("ethyl(methanoat)"));
     paastand("en ester har tre trin: klik på C=O, alkoholens del og syrens del", N.trin.length === 3 && N.trin[0].slags === "klik" && N.trin[1].del === "alkohol" && N.trin[2].del === "syre");
     klikAtom(N, N.stof.gruppe.atomer[1]);
     paastand("et klik på oxygenatomet: forklaringen siger, at det er et oxygenatom", /oxygenatom/.test(N.beskedTekst()));
@@ -365,14 +366,14 @@ function koerTest(W) {
     paastand("spørgsmålet om alkoholens del: kun dens to carbonatomer er gule", !!fkA && Object.keys(fkA).length === 2 &&
         Object.keys(fkA).every(function (id) { return N.stof.alkAtomer[id] && N.stof.mol.atom(Number(id)).el === "C"; }));
     svar("n", "methyl");
-    paastand("methyl er forkert i ethylmethanoat: det er syrens del, der har ét carbonatom", /syrens del/.test(N.beskedTekst()), N.beskedTekst());
+    paastand("methyl er forkert i ethyl(methanoat): det er syrens del, der har ét carbonatom", /syrens del/.test(N.beskedTekst()), N.beskedTekst());
     svar("n", "ethyl");
     paastand("ethyl er rigtigt: kortet bliver på spørgsmålet om alkoholens del", N.bliv && N.ti === 1 && rigtigBrik("n") === "ethyl" && /orange del har to carbonatomer/.test(blivT("n")), blivT("n"));
     videre("n").click();
     var fkS = N.fokusNu();
     paastand("spørgsmålet om syrens del: nu er kun syrens ene carbonatom gult", !!fkS && Object.keys(fkS).length === 1 && fkS[N.stof.gruppe.c] === true);
     svar("n", "methanoat");
-    paastand("ethylmethanoat er løst", N.faerdig && /ethylmethanoat\./.test(kortTekst("n")));
+    paastand("ethyl(methanoat) er løst", N.faerdig && /ethyl\(methanoat\)\./.test(kortTekst("n")));
     N.vaelg(N.idx("dimethylamin"));
     paastand("en amin har ét trin, og kortet siger Opgave, ikke Trin 1 af 1", N.trin.length === 1 && /Opgave/.test(kortTekst("n")) && !/Trin 1 af 1/i.test(kortTekst("n")));
     svar("n", "ethyl");
@@ -445,16 +446,16 @@ function koerTest(W) {
     paastand("=O og −OH på samme carbonatom giver propansyre", T.faerdig);
 
     /* En ester: syren foerst, og saa vokser alkoholens del frem fra oxygenatomet */
-    T.vaelg(T.idx("ethylethanoat"));
+    T.vaelg(T.idx("ethyl(ethanoat)"));
     a0 = b.mol.atomer[0].id; a1 = b.nytFra(a0, "C");
     b.vaerktoej = "gruppe:O"; b.klik({ slags: "atom", atom: b.mol.atom(a1.id) }, { x: 0, y: 0 });
     b.vaerktoej = "gruppe:OH"; b.klik({ slags: "atom", atom: b.mol.atom(a1.id) }, { x: 0, y: 0 });
     var ilt = b.mol.atomer.filter(function (a) { return a.el === "O" && b.mol.binding(a.id, a1.id).orden === 1; })[0];
     paastand("ethansyre er tegnet, og værktøjet er Kæde", NK.Navn.analyser(b.mol).navn === "ethansyre" && b.vaerktoej === "tegn");
     b.klik({ slags: "atom", atom: ilt }, { x: 0, y: 0 });
-    paastand("et klik på oxygenatomet med Kæde sætter et carbonatom på (oxygenatomet bliver ikke til carbon)", ilt.el === "O" && b.antal() === 5 && NK.Navn.analyser(b.mol).navn === "methylethanoat");
+    paastand("et klik på oxygenatomet med Kæde sætter et carbonatom på (oxygenatomet bliver ikke til carbon)", ilt.el === "O" && b.antal() === 5 && NK.Navn.analyser(b.mol).navn === "methyl(ethanoat)");
     b.klik({ slags: "atom", atom: b.mol.atomer[b.mol.atomer.length - 1] }, { x: 0, y: 0 });
-    paastand("endnu et carbonatom giver ethylethanoat", T.faerdig && /ethylethanoat\./.test(kortTekst("t")));
+    paastand("endnu et carbonatom giver ethyl(ethanoat)", T.faerdig && /ethyl\(ethanoat\)\./.test(kortTekst("t")));
 
     /* En amin med to kaeder */
     T.vaelg(T.idx("diethylamin"));
@@ -641,7 +642,7 @@ function koerTest(W) {
         paastand(navn + ": fane 1, formlen ligger inde på whiteboardet", g.x0 >= N.lay.tavle.x && g.x1 <= N.lay.tavle.x + N.lay.tavle.b && g.y0 >= N.lay.tavle.y && g.y1 <= N.lay.tavle.y + N.lay.tavle.h);
 
         visFane("fane-t");
-        T.vaelg(T.idx("propylpropanoat"));
+        T.vaelg(T.idx("propyl(propanoat)"));
         el("t-knap").click();
         var th = kortH("t");
         el("t-knap").click();

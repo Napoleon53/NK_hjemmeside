@@ -2,9 +2,9 @@
    fig_estere.js - figuren til B4.5 Estere
 
    Øverst til venstre bogens b4-esterdannelse: ethansyre og ethanol giver
-   ethylethanoat og vand. Syredelen er grøn og alkoholdelen orange som i
+   ethyl(ethanoat) og vand. Syredelen er grøn og alkoholdelen orange som i
    bogen. Kortets titel er kondensation; esteren og estergruppen har
-   pladser ved produktet, hvor bogen skriver "ethylethanoat, en ester".
+   pladser ved produktet, hvor bogen skriver "ethyl(ethanoat), en ester".
    Til højre en ramme med titlen hydrolyse om bogens b4-hydrolyse: sur
    hydrolyse og forsæbning i hvert sit kort. Hydrolyse er overskrift for
    begge, så ordet ikke står på samme ting som de to andre.
@@ -168,7 +168,7 @@
                     syreTegn(g, syre([KFS.x + 340, FY], LS), "O^−");
                     ORG.plus(g, KFS.x + 418, FY);
                     ethTegn(g, ethanol([KFS.x + 470, FY + 8], LS));
-                    [[KSH, ["ethylethanoat", "ethansyre", "ethanol"]], [KFS, ["ethylethanoat", "ethanoat-ion", "ethanol"]]].forEach(function (n) {
+                    [[KSH, ["ethyl(ethanoat)", "ethansyre", "ethanol"]], [KFS, ["ethyl(ethanoat)", "ethanoat-ion", "ethanol"]]].forEach(function (n) {
                         var k = n[0];
                         ORG.t(g, k.x + 76, k.y + 150, n[1][0], { fs: 14, fed: true });
                         ORG.t(g, k.x + 346, k.y + 150, n[1][1], { fs: 14, fed: true });
@@ -197,7 +197,7 @@
                 lag: 2, auto: true,
                 fuld: function (g) {
                     ORG.kortB(g, KU.x, KU.y, KU.b, KU.h);
-                    ORG.t(g, KU.x + 24, KU.y + 30, "En gruppe fremstillede 8,71 g propylpropanoat ved en estersyntese.", { fs: 15, anker: "start", farve: F.daempet });
+                    ORG.t(g, KU.x + 24, KU.y + 30, "En gruppe fremstillede 8,71 g propyl(propanoat) ved en estersyntese.", { fs: 15, anker: "start", farve: F.daempet });
                     var A = { "font-size": 21, "font-weight": 700, fill: F.blaek };
                     SV.tekst(g, EQX, BY1 + 7, "=", A);
                     SV.tekst(g, BRX, BY1 - 12, "det udbytte, man fik", { "font-size": 19, "font-weight": 700, fill: F.blaek });

@@ -3,7 +3,7 @@
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
    kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
-   som i sc1.1, sc5.1, sc5.2, sc5.4 og sc5.5; kun TURE er ny.
+   som i sc1.1, sc5.1, sc5.2 og sc5.4; kun TURE er ny.
 
    Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
@@ -14,38 +14,36 @@
 
     var NK = window.NK;
 
+    /* Siden kan vaere skaleret (../faelles/skala.js) */
+    function rekt(e) {
+        var r = e.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
+    }
+
     var TURE = {
         "fane-kar": [
-            { sel: "#kar-skort", titel: "Opgaven", tekst: "Opgaven står på kortet øverst. Linjen under den siger, hvor langt karret er fra målet. To opgaver starter med et gæt på kortet." },
-            { sel: "#kar-anker-krukke", titel: "Krukken", tekst: "Træk en skefuld kobber(II)sulfat ned i karret, eller klik på krukken. En skefuld er 0,10 mol." },
-            { sel: "#kar-anker-haner", titel: "Hanerne", tekst: "Hold musen nede på den blå knap for at hælde vand i, og på den røde hane for at tappe ud. Hvert tryk er 0,05 L. Et gult skilt viser, hvad der mangler." },
-            { sel: "#kar-anker-zoom", titel: "Luppen", tekst: "Luppen viser altid lige meget væske. Antallet af ioner i den følger koncentrationen." },
-            { sel: "#kar-data", titel: "Tallene", tekst: "Panelet viser stofmængden, rumfanget og c = n / V, mens du arbejder i karret." },
-            { sel: "#kar-knap", titel: "Giv hint", tekst: "Sidder du fast, så tryk på den gule knap på kortet. Først får du et hint, og et tryk mere viser svaret." },
-            { sel: "#kar-forfra", titel: "Start forfra", tekst: "Knappen stiller karret tilbage til opgavens start." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "c eller n?: forskellen på stofmængde og koncentration. Målekolben: Regn en opløsning ud, før den laves. Fortynding: Der kommer vand til, men ikke stof." }
+            { sel: "#kar-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#kar-laerred", titel: "Forsøget", tekst: "Det, du skal bruge nu, har en gul ramme. Arket til højre viser stofmængden, volumenet og koncentrationen." },
+            { sel: "#fane-kar .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#kar-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
         ],
         "fane-glas": [
-            { sel: "#glas-skort", titel: "Spørgsmålet", tekst: "Spørgsmålet står på kortet øverst. Vælg et svar, og tryk på Indsend svar. Handler spørgsmålet om et glas, kan du også klikke på glasset. Et forkert svar bliver forklaret." },
-            { sel: "#glas-anker-glassene", titel: "Glassene", tekst: "Hver prik i et glas er 0,01 mol kobber(II)sulfat. Tæl prikkerne, så har du stofmængden n." },
-            { sel: "#glas-anker-lupper", titel: "Lupperne", tekst: "En lup viser altid lige meget væske. Flere ioner i luppen betyder en højere koncentration c." },
-            { sel: "#glas-knap", titel: "Giv hint", tekst: "Sidder du fast, så tryk på den gule knap på kortet. Først får du et hint, og et tryk mere viser svaret." },
-            { sel: "#glas-data", titel: "Tabellen", tekst: "Tabellen viser det, du ved om glassene. Et spørgsmålstegn er noget, du skal finde." },
-            { sel: "#glas-opgaver", titel: "Opgaverne", tekst: "Otte opgaver. En opgave, du løser uden forkerte svar og uden at se svaret, får en stjerne." }
+            { sel: "#glas-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#glas-laerred", titel: "Forsøget", tekst: "Kuglerne i et glas viser stofmængden. Luppen viser lige meget væske fra hvert glas, så ionerne i den viser koncentrationen." },
+            { sel: "#fane-glas .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#glas-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
         ],
         "fane-kolbe": [
-            { sel: "#kolbe-anker-tavle", titel: "Tavlen", tekst: "Tavlen viser opgavens tal og beregningen, efterhånden som du skriver den." },
-            { sel: "#kolbe-raekker", titel: "Regnestykket", tekst: "Tre trin: vælg formlens form og skriv bogstaverne, sæt tallene ind med enheder, og skriv resultatet med enhed." },
-            { sel: "#kolbe-anker-bord", titel: "Bordet", tekst: "Her sker det, du har regnet. Stoffet vejes af og hældes i kolben, og kolben fyldes op til mærket." },
-            { sel: "#kolbe-kort", titel: "Opgaven", tekst: "Linjen i kortet siger, hvad du skal gøre nu, og hvad der gik galt. Den gule knap giver et hint og derefter svaret." },
-            { sel: "#kolbe-opgaver", titel: "Opgaverne", tekst: "Seks opgaver. En opgave, du løser uden at se svaret, får en stjerne. Nye tal giver samme opgave med andre tal." }
+            { sel: "#kolbe-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#kolbe-laerred", titel: "Forsøget", tekst: "Arket til højre viser beregningen linje for linje. Feltet med spørgsmålstegn er det, du skal finde." },
+            { sel: "#fane-kolbe .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#kolbe-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
         ],
         "fane-fortynd": [
-            { sel: "#fortynd-anker-lupper", titel: "Lupperne", tekst: "Lupperne viser flasken og kolben. Ionerne fra pipetten fordeler sig i mere vand, så der er færre i kolbens lup." },
-            { sel: "#fortynd-anker-bord", titel: "Bordet", tekst: "I første opgave klikker du på en pipette, så på en målekolbe og til sidst på sprøjteflasken." },
-            { sel: "#fortynd-anker-tavle", titel: "Tavlen", tekst: "Tavlen viser opgavens tal og beregningerne." },
-            { sel: "#fortynd-kort", titel: "Opgaven", tekst: "Fra opgave 2 regner du i tre trin: formlen, tallene med enheder og resultatet. Før og efter står som lille skrift under V, så V før er rumfanget før fortyndingen, og V efter er rumfanget efter. Scenen gør det, du har regnet." },
-            { sel: "#fortynd-opgaver", titel: "Opgaverne", tekst: "Fem opgaver. Nye tal giver samme opgave med andre tal." }
+            { sel: "#fortynd-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#fortynd-laerred", titel: "Forsøget", tekst: "Kuglerne er det opløste stof. Der er lige mange før og efter fortyndingen." },
+            { sel: "#fane-fortynd .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#fortynd-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
         ]
     };
     var trin = [];
@@ -66,10 +64,10 @@
     function samletRect(sel) {
         var liste = synligeElementer(sel);
         if (!liste.length) return null;
-        var r = liste[0].getBoundingClientRect();
+        var r = rekt(liste[0]);
         var top = r.top, left = r.left, right = r.right, bottom = r.bottom;
         for (var i = 1; i < liste.length; i++) {
-            var r2 = liste[i].getBoundingClientRect();
+            var r2 = rekt(liste[i]);
             top = Math.min(top, r2.top);
             left = Math.min(left, r2.left);
             right = Math.max(right, r2.right);
@@ -84,7 +82,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var z = window.NK_SKALA || 1, vb = window.innerWidth / z, vh = window.innerHeight / z;
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 
@@ -165,7 +163,8 @@
     NK.Rundvisning = {
         start: start,
         luk: luk,
-        aktiv: function () { return erAktiv; }
+        aktiv: function () { return erAktiv; },
+        ture: TURE
     };
 
     function init() {

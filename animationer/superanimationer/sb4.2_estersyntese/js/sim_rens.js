@@ -1,7 +1,7 @@
 /* =====================================================================
    sim_rens.js - fane 3: Rens esteren
 
-   Blandingen fra kolben (propylbutanoat, propan-1-ol i overskud, rester
+   Blandingen fra kolben (propyl(butanoat), propan-1-ol i overskud, rester
    af butansyre og lidt svovlsyre) er haeldt i en skilletragt. Til venstre
    paa tavlen staar skilletragten med lagene, til hoejre luppen med
    molekylerne i hvert lag, i bogens farver: syren groen, alkoholen orange
@@ -183,7 +183,7 @@
         var mig = this, t = this.trin();
         if (this.fase === "anim") return { slags: "opgave", chip: "Skilletragten", tekst: this.anim.tekst };
         if (this.fase === "slut")
-            return { slags: "opgave", chip: "Esteren er ren", tekst: "Propylbutanoat er renset for svovlsyre, propan-1-ol og butansyre. Begynd forfra i panelet, hvis du vil prøve igen." };
+            return { slags: "opgave", chip: "Esteren er ren", tekst: "Propyl(butanoat) er renset for svovlsyre, propan-1-ol og butansyre. Begynd forfra i panelet, hvis du vil prøve igen." };
         return {
             slags: "spm", chip: "Spørgsmål " + (this.trinNr + 1) + " af " + this.trinListe.length, tekst: t.spm,
             svar: t.svar.map(function (s, j) { return { t: s, valgt: !!mig.valgt[j], forkert: !!mig.forkert[j] }; })
@@ -696,7 +696,7 @@
         return ikonCache[noegle];
     }
 
-    var NAVN = { ester: "propylbutanoat", alkohol: "propan-1-ol", syre: "butansyre", base: "butanoat", svovlsyre: "svovlsyre", ioner: "svovlsyre som ioner" };
+    var NAVN = { ester: "propyl(butanoat)", alkohol: "propan-1-ol", syre: "butansyre", base: "butanoat", svovlsyre: "svovlsyre", ioner: "svovlsyre som ioner" };
 
     P.tegnIkon = function (ctx, ik, x, y, h, ring) {
         var s = NK.klamp(h * 0.27, 12, 24), navn = NAVN[ik.form];

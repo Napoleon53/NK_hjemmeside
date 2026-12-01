@@ -122,8 +122,8 @@ function koerTest(W) {
     /* Methanoat: =O lodret op og H paa den frie plads, som i bogens figur */
     var mf = K.medH(K.byg("methansyre", "ethanol").mol), dm = K.esterDele(mf);
     var hM = mf.naboer(dm.c).filter(function (x) { return mf.atom(x).el === "H"; });
-    paastand("ethylmethanoat: =O lodret op, og H er tegnet på carbonatomet", Math.abs(mf.atom(dm.oD).x - mf.atom(dm.c).x) < 1e-6 && hM.length === 1);
-    paastand("ethylmethanoat: H står skråt ned til venstre", hM.length === 1 && mf.atom(hM[0]).x < mf.atom(dm.c).x && mf.atom(hM[0]).y > mf.atom(dm.c).y);
+    paastand("ethyl(methanoat): =O lodret op, og H er tegnet på carbonatomet", Math.abs(mf.atom(dm.oD).x - mf.atom(dm.c).x) < 1e-6 && hM.length === 1);
+    paastand("ethyl(methanoat): H står skråt ned til venstre", hM.length === 1 && mf.atom(hM[0]).x < mf.atom(dm.c).x && mf.atom(hM[0]).y > mf.atom(dm.c).y);
 
     /* Svarene: tre forskellige navne med præcis ét rigtigt */
     var navneFejl = [];
@@ -137,7 +137,7 @@ function koerTest(W) {
     });
     samlet("navnene: tre forskellige svar med ét rigtigt (" + alle.length + " estere)", navneFejl);
     var byttet = K.navnValg(D.OPGAVER[3]).filter(function (x) { return x.type === "byttet"; })[0];
-    paastand("propylethanoat: det ombyttede navn er ethylpropanoat", byttet && byttet.t === "ethylpropanoat", byttet && byttet.t);
+    paastand("propyl(ethanoat): det ombyttede navn er ethyl(propanoat)", byttet && byttet.t === "ethyl(propanoat)", byttet && byttet.t);
 
     var baglFejl = [];
     D.OPGAVER.filter(function (o) { return o.baglaens; }).forEach(function (o) {
@@ -187,24 +187,24 @@ function koerTest(W) {
 
     /* ================================================================= */
     overskrift("3. Modellen: forklaringen til en forkert tegning");
-    var o4 = D.OPGAVER[3];      /* ethansyre og propan-1-ol: propylethanoat */
+    var o4 = D.OPGAVER[3];      /* ethansyre og propan-1-ol: propyl(ethanoat) */
     function laes(n) { return NK.NavnLaeser.laes(n).mol; }
     paastand("den rigtige ester godkendes", K.tegneFejl(o4, K.byg(o4.syre, o4.alkohol).mol.kopi()) === null);
     var tegnFejl = [
-        ["ethylpropanoat", /C=O skal sidde i syredelen/],
+        ["ethyl(propanoat)", /C=O skal sidde i syredelen/],
         ["pentansyre", /carboxylsyre/],
         ["pentan-1-ol", /alkohol/],
-        ["butylmethanoat", /Syredelen skal have to carbonatomer/],
-        ["methylethanoat", /tilsammen fem carbonatomer/],
+        ["butyl(methanoat)", /Syredelen skal have to carbonatomer/],
+        ["methyl(ethanoat)", /tilsammen fem carbonatomer/],
         ["1-methoxybutan-2-on", /samme carbonatom/],
-        ["propylpropanoat", /tilsammen fem carbonatomer/]
+        ["propyl(propanoat)", /tilsammen fem carbonatomer/]
     ];
     tegnFejl.forEach(function (x) {
         var t = K.tegneFejl(o4, laes(x[0]));
         husk("forkert tegning", t);
         paastand("tegnet " + x[0] + ": " + (t || "null").slice(0, 70) + " …", !!t && x[1].test(t), t);
     });
-    var to = laes("methylethanoat");
+    var to = laes("methyl(ethanoat)");
     var vand = to.tilfoej("O", 6, 0);
     paastand("ester og vand tegnet: alt skal hænge sammen", /hænge sammen/.test(K.tegneFejl(D.OPGAVER[0], to) || ""));
     var gEnkel = new NK.Molekyle(); gEnkel.tilfoej("C", 0, 0); gEnkel.bind(gEnkel.tilfoej("C", 1, 0).id, 1, 1);
@@ -285,7 +285,7 @@ function koerTest(W) {
     var b = t2.braet;
     paastand("opgave 1 (Let): tegn esteren, værktøjslinjen er fremme", t2.trin() === "tegn" && !el("t-vaerktoej").hidden);
     paastand("kun startatomet: Indsend svar kan ikke sendes", !t2.kanSendes());
-    /* Tegn methylethanoat med vaerktoejerne: en kaede af fire C, O midt i, =O paa det andet */
+    /* Tegn methyl(ethanoat) med vaerktoejerne: en kaede af fire C, O midt i, =O paa det andet */
     var start = b.mol.atomer[0];
     t2.vaelgVaerktoej("C");
     b.klik({ slags: "atom", atom: start });
@@ -319,7 +319,7 @@ function koerTest(W) {
     paastand("=O trukket fra carbonatomet: dobbeltbundet O, og værktøjet går tilbage til C", K.antal(b.mol, "O") === 2 && oDbl &&
         b.mol.binding(a2.id, oDbl.id).orden === 2 && b.vaerktoej === "tegn" && b.grundstof === "C");
     var res = NK.Navn.analyser(b.mol);
-    paastand("tegningen er methylethanoat", res.navn === "methylethanoat", res.navn);
+    paastand("tegningen er methyl(ethanoat)", res.navn === "methyl(ethanoat)", res.navn);
     paastand("Indsend svar viser molekylformlen", /C₃H₆O₂/.test(t2.indsendTekst()), t2.indsendTekst());
     var a4 = b.mol.atomer.filter(function (x) { return x.el === "C" && x.id !== start.id && x.id !== a2.id; })[0];
     t2.vaelgVaerktoej("O");
@@ -340,7 +340,7 @@ function koerTest(W) {
     paastand("næste opgave er opgave 2", t2.nr === 1);
     t2.saetter = true; b.saet(K.byg("ethansyre", "propan-1-ol").mol.kopi(), true); t2.saetter = false;
     t2.indsendKlik();
-    paastand("byttet om (propylethanoat i stedet for ethylpropanoat): forklaring", /C=O skal sidde i syredelen/.test(besked(t2)) && !t2.groen, besked(t2));
+    paastand("byttet om (propyl(ethanoat) i stedet for ethyl(propanoat)): forklaring", /C=O skal sidde i syredelen/.test(besked(t2)) && !t2.groen, besked(t2));
     t2.saetter = true; b.saet(K.byg("propansyre", "ethanol").mol.kopi(), true); t2.saetter = false;
     t2.indsendKlik(); t2.videreKlik();
     t2.svarValg(forkertNr(t2.navne)); t2.indsendKlik();
@@ -398,7 +398,7 @@ function koerTest(W) {
     s3.indsendKlik();
     paastand("Indsend svar uden valg gør intet", s3.trinNr === 0 && !s3.groen);
     s3.svarValg(0); s3.svarValg(3); s3.indsendKlik();
-    paastand("esteren valgt: forklaringen om esteren, og der mangler et svar", /Propylbutanoat har intet H/.test(besked(s3)) && /mangler/.test(besked(s3)), besked(s3));
+    paastand("esteren valgt: forklaringen om esteren, og der mangler et svar", /Propyl\(butanoat\) har intet H/.test(besked(s3)) && /mangler/.test(besked(s3)), besked(s3));
     s3.svarValg(1); s3.svarValg(2); s3.indsendKlik();
     paastand("propan-1-ol, butansyre og svovlsyre: rigtigt", !!s3.groen && s3.fejl);
     paastand("  de tre rigtige svar er grønne", el("s-ind").querySelectorAll(".sk-knap.rigtig, .sk-knap.svar-vist").length === 3);

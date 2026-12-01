@@ -208,7 +208,7 @@
         return EFTER_NAVN[navn] || null;
     }
 
-    /* Navnet til teksterne: methyl-2-hydroxybenzoat (methylsalicylat) */
+    /* Navnet til teksterne: methyl(2-hydroxybenzoat) (methyl(salicylat)) */
     function fuldtNavn(s) {
         if (!s) return "";
         return s.navn + (s.trivial ? " (" + s.trivial + ")" : "");
@@ -406,15 +406,16 @@
 
     /* Esterens navn delt i alkoholens del og syrens del, som en liste af
        { t: tekst, k: "alk" eller "syre" }:
-       pentylethanoat -> pentyl | ethanoat; methyl-2-hydroxybenzoat ->
+       pentyl(ethanoat) -> pentyl | ethanoat; methyl(2-hydroxybenzoat) ->
        methyl- | 2-hydroxybenzoat. Ved ringens OH (aspirin) staar syrens
        del i parentesen: 2- | (acetyloxy) | benzoesyre. */
     function navneDele(produkt, syre) {
         var n = produkt.navn;
         /* ethansyre -> ethanoat, men benzoesyre -> benzoat */
         var oat = /oesyre$/.test(syre.motornavn) ? syre.motornavn.replace(/esyre$/, "at") : syre.motornavn.replace(/syre$/, "oat");
-        if (n.slice(-oat.length) === oat && n.length > oat.length) {
-            return [{ t: n.slice(0, n.length - oat.length), k: "alk" }, { t: oat, k: "syre" }];
+        var iParentes = "(" + oat + ")";
+        if (n.slice(-iParentes.length) === iParentes && n.length > iParentes.length) {
+            return [{ t: n.slice(0, n.length - iParentes.length), k: "alk" }, { t: iParentes, k: "syre" }];
         }
         var m = /^(.*?)(\([a-z]+oxy\))(.*)$/.exec(n);
         if (m) return [{ t: m[1], k: "alk" }, { t: m[2], k: "syre" }, { t: m[3], k: "alk" }];

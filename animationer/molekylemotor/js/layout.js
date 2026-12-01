@@ -57,7 +57,7 @@
        mol faar nye koordinater. res er NK.Navn.analyser(mol). stereo: "cis"
        spejler halen efter kaedens foerste dobbeltbinding (zigzag er trans).
        Kaeden er res.tegnekaede, naar den findes: stamkaeden forlaenget ud
-       gennem O og N (C-C-O i ethanol, C-C(=O)-O-C-C i ethylethanoat). En
+       gennem O og N (C-C-O i ethanol, C-C(=O)-O-C-C i ethyl(ethanoat)). En
        ring, der sidder paa kaeden (phenyl), tegnes som en regulaer ring.
        stereo kan ogsaa vaere en liste af par [a, b] med de cis-dobbeltbindinger. */
     function zigzag(mol, res, stereo) {

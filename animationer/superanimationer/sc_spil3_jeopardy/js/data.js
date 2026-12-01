@@ -141,7 +141,7 @@
                     { ledetraad: "Navnene på de to isomerer med molekylformlen C₃H₆",
                       svar: "Hvad er cyclopropan og propen?" },
                     { ledetraad: "Navnet på esteren af methanol og propansyre",
-                      svar: "Hvad er methylpropanoat?" }
+                      svar: "Hvad er methyl(propanoat)?" }
                 ] },
                 { navn: "Ligevægte", felter: [
                     { ledetraad: "Enheden for ligevægtskonstanten til reaktionen N₂ + 3 H₂ ⇌ 2 NH₃",

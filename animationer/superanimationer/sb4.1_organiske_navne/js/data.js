@@ -117,14 +117,14 @@
         { navn: "2-methylbutansyre", k: "carboxylsyre", dele: ["2-methyl", "butan", "syre"], niv: 3, fane: "t" },
 
         /* ----- Estere ---------------------------------------------------------- */
-        { navn: "methylethanoat", k: "ester", dele: ["methyl", "ethanoat"], niv: 1, fane: "n" },
-        { navn: "ethylmethanoat", k: "ester", dele: ["ethyl", "methanoat"], niv: 1, fane: "n", vend: true },
-        { navn: "propylethanoat", k: "ester", dele: ["propyl", "ethanoat"], niv: 2, fane: "n", vend: true },
-        { navn: "ethylbutanoat", k: "ester", dele: ["ethyl", "butanoat"], niv: 3, fane: "n" },
-        { navn: "ethylethanoat", k: "ester", dele: ["ethyl", "ethanoat"], niv: 1, fane: "t" },
-        { navn: "methylpropanoat", k: "ester", dele: ["methyl", "propanoat"], niv: 2, fane: "t" },
-        { navn: "methylbutanoat", k: "ester", dele: ["methyl", "butanoat"], niv: 2, fane: "t" },
-        { navn: "propylpropanoat", k: "ester", dele: ["propyl", "propanoat"], niv: 3, fane: "t" },
+        { navn: "methyl(ethanoat)", k: "ester", dele: ["methyl", "ethanoat"], niv: 1, fane: "n" },
+        { navn: "ethyl(methanoat)", k: "ester", dele: ["ethyl", "methanoat"], niv: 1, fane: "n", vend: true },
+        { navn: "propyl(ethanoat)", k: "ester", dele: ["propyl", "ethanoat"], niv: 2, fane: "n", vend: true },
+        { navn: "ethyl(butanoat)", k: "ester", dele: ["ethyl", "butanoat"], niv: 3, fane: "n" },
+        { navn: "ethyl(ethanoat)", k: "ester", dele: ["ethyl", "ethanoat"], niv: 1, fane: "t" },
+        { navn: "methyl(propanoat)", k: "ester", dele: ["methyl", "propanoat"], niv: 2, fane: "t" },
+        { navn: "methyl(butanoat)", k: "ester", dele: ["methyl", "butanoat"], niv: 2, fane: "t" },
+        { navn: "propyl(propanoat)", k: "ester", dele: ["propyl", "propanoat"], niv: 3, fane: "t" },
 
         /* ----- Aminer ------------------------------------------------------------ */
         { navn: "methylamin", k: "amin", dele: ["methyl", "amin"], niv: 1, fane: "n", valg: ["methyl", "ethyl", "propyl", "dimethyl"] },
@@ -154,7 +154,7 @@
         { navn: "pyrodruesyre", sys: "2-oxopropansyre", niv: 2, info: "Pyrodruesyre dannes, når kroppen nedbryder glucose." },
         { navn: "dihydroxyacetone", sys: "1,3-dihydroxypropan-2-on", niv: 2, info: "Dihydroxyacetone er det aktive stof i selvbruner." },
         { navn: "alanin", sys: "2-aminopropansyre", niv: 2, info: "Alanin er en aminosyre i proteiner." },
-        { navn: "ethyl-2-hydroxypropanoat", sys: "ethyl-2-hydroxypropanoat", niv: 2, info: "Ethyl-2-hydroxypropanoat er lavet af mælkesyre og ethanol." },
+        { navn: "ethyl(2-hydroxypropanoat)", sys: "ethyl(2-hydroxypropanoat)", niv: 2, info: "Ethyl(2-hydroxypropanoat) er lavet af mælkesyre og ethanol." },
         { navn: "4-aminobutansyre", sys: "4-aminobutansyre", niv: 2, info: "4-aminobutansyre er et signalstof i hjernen." },
 
         { navn: "æblesyre", sys: "2-hydroxybutandisyre", niv: 3, info: "Æblesyre findes i æbler." },

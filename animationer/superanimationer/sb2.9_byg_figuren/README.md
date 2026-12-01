@@ -160,3 +160,8 @@ ved 1500 × 950 og 1280 × 720 er set igennem; kortet med ordene dækker ingen p
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
 udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var prøven.
+
+## Nye molekyler (1. dec. 2026)
+
+N₂O₄ (hvid) og NO₂ (brun) og de andre molekyler i vinduerne er kuglerne fra bogens nye figur B2.1 (`js/billeder.js`, kopieret fra
+sc7.6 uden billeder og med farverne N2O4 og NO2; `B2.molekyle` i `js/b2.js`). Pladser og tekster er de samme. Selvtest ALT OK (645).

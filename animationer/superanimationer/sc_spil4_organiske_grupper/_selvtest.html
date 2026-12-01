@@ -64,8 +64,8 @@ var GAMMEL = {
         molekyler: ["propan", "butan", "pentan", "heptan", "decan", "ethanol", "propan-1-ol", "butan-2-ol", "hexan-1-ol", "decan-1-ol",
             "ethansyre", "propansyre", "butansyre", "heptansyre", "decansyre", "benzen", "methylbenzen", "ethylbenzen", "propylbenzen",
             "butylbenzen", "ethylamin", "propylamin", "butylamin", "hexylamin", "decylamin", "propanon", "butanon", "hexan-2-on",
-            "decan-2-on", "ethanal", "propanal", "pentanal", "octanal", "decanal", "methylethanoat", "ethylethanoat", "propylethanoat",
-            "butylpropanoat", "pentylpentanoat"] }
+            "decan-2-on", "ethanal", "propanal", "pentanal", "octanal", "decanal", "methyl(ethanoat)", "ethyl(ethanoat)", "propyl(ethanoat)",
+            "butyl(propanoat)", "pentyl(pentanoat)"] }
 };
 var NYT_NAVN = { aren: "aromat", aromater: "aromat" };
 
@@ -139,8 +139,8 @@ function tests() {
     });
     function find(u, n) { return Kemi.molekyler(u).filter(function (m) { return m.navn === n; })[0]; }
     function grundstoffer(m) { return Object.keys(m.gruppe.atomer).map(function (id) { return m.mol.atom(+id).el; }).sort().join(""); }
-    var m = find("b", "ethylethanoat");
-    paastand("ethylethanoat: gruppen er C(=O)–O–C (to C, to O, tre bindinger)", grundstoffer(m) === "CCOO" && m.gruppe.bindinger.length === 3);
+    var m = find("b", "ethyl(ethanoat)");
+    paastand("ethyl(ethanoat): gruppen er C(=O)–O–C (to C, to O, tre bindinger)", grundstoffer(m) === "CCOO" && m.gruppe.bindinger.length === 3);
     m = find("b", "ethansyre");
     paastand("ethansyre: gruppen er COOH", grundstoffer(m) === "COO" && m.gruppe.bindinger.length === 2);
     m = find("b", "propanal");
@@ -437,7 +437,7 @@ function tests() {
     /* Ester og carboxylsyre har aldrig spand paa samme tid i B; ester og keton har */
     B.liv = 1;
     B.niveau = 4; B.lavSpande();
-    bt = B.nytMolekyle(B.alle.filter(function (x) { return x.navn === "ethylethanoat"; })[0]);
+    bt = B.nytMolekyle(B.alle.filter(function (x) { return x.navn === "ethyl(ethanoat)"; })[0]);
     bt.x = B.spande.filter(function (s) { return s.klasse === "keton"; })[0].x + 30; bt.y = B.H - D.SPAND_HOEJDE + 0.5;
     B.point = 1234;
     B.opdater(0.02);

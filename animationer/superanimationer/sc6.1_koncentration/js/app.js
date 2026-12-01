@@ -2,8 +2,7 @@
    app.js - binder de fire faner sammen
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
-   fane opdateres og tegnes. Ingen praesentation: linjen i opgavekortet
-   siger, hvor man er, og hvad man goer.
+   fane opdateres og tegnes. Hver fane er en Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
@@ -98,10 +97,15 @@
     function start() {
         NK.Sprites.start();
 
-        sims["fane-kar"] = new NK.SimKar();
-        sims["fane-glas"] = new NK.SimGlas();
-        sims["fane-kolbe"] = new NK.SimKolbe();
-        sims["fane-fortynd"] = new NK.SimFortynd();
+        var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-kar"] = new M({ fane: "kar", sim: new NK.SimKar(), opgaver: D.KAR, gem: "nk-sc6.1-kar2", fri: D.KAR_FRI,
+            naeste: { id: "fane-glas", navn: "næste fane" }, beskriv: "Et kar med kobber(II)sulfat, en krukke, to haner og en lup med ionerne" });
+        sims["fane-glas"] = new M({ fane: "glas", sim: new NK.SimGlas(), opgaver: D.GLAS, gem: "nk-sc6.1-glas2",
+            naeste: { id: "fane-kolbe", navn: "næste fane" }, beskriv: "Bægerglas med kobber(II)sulfat, kugler, der viser stofmængden, og lupper med ionerne" });
+        sims["fane-kolbe"] = new M({ fane: "kolbe", sim: new NK.SimKolbe(), opgaver: D.KOLBE, gem: "nk-sc6.1-kolbe2",
+            naeste: { id: "fane-fortynd", navn: "næste fane" }, beskriv: "Krukken, vægten og målekolben" });
+        sims["fane-fortynd"] = new M({ fane: "fortynd", sim: new NK.SimFortynd(), opgaver: D.FORTYND, gem: "nk-sc6.1-fortynd2",
+            beskriv: "Flasken, pipetten, målekolben og sprøjteflasken" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");

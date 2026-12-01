@@ -9,7 +9,7 @@
        farvestoffer 0,30, 0,55 og 0,75 (B8.6.mad.1) og koffein 0,45 i
        en mere polær løbevæske (B8.6.mad.3).
      * eps er Snyders eluentstyrke paa kiselgel: heptan 0,00,
-       ethylethanoat 0,48, propanon 0,53. Blandingerne er regnet med
+       ethyl(ethanoat) 0,48, propanon 0,53. Blandingerne er regnet med
        Snyders formel for to vaesker (alfa = 0,6) og rumfangsforholdet.
      * Den anden Rf-vaerdi for hvert stof (fx i ren heptan) er valgt, saa
        stoffet opfoerer sig, som det goer i et skoleforsoeg. Se README.
@@ -31,9 +31,9 @@
         hp91:     { navn: "heptan og propanon (9 : 1)", kort: "9 : 1", eps: 0.27, propanon: 0.18 },
         hp73:     { navn: "heptan og propanon (7 : 3)", kort: "7 : 3", eps: 0.41, propanon: 0.46 },
         propanon: { navn: "propanon", kort: "propanon", eps: 0.53, propanon: 1 },
-        eta:      { navn: "ethylethanoat", kort: "ethylethanoat", eps: 0.48 },
-        he11:     { navn: "heptan og ethylethanoat (1 : 1)", kort: "1 : 1", eps: 0.41 },
-        ee91:     { navn: "ethylethanoat og ethanol (9 : 1)", kort: "9 : 1", eps: 0.55 },
+        eta:      { navn: "ethyl(ethanoat)", kort: "ethyl(ethanoat)", eps: 0.48 },
+        he11:     { navn: "heptan og ethyl(ethanoat) (1 : 1)", kort: "1 : 1", eps: 0.41 },
+        ee91:     { navn: "ethyl(ethanoat) og ethanol (9 : 1)", kort: "9 : 1", eps: 0.55 },
         farve:    { navn: "ethanol og vand (1 : 1)", kort: "ethanol og vand", eps: 0.80 }
     };
     Object.keys(LOEB).forEach(function (id) { LOEB[id].id = id; });
@@ -457,7 +457,7 @@
             baner: [b("ibuprofen fra apoteket", [p("ibuprofen")], "ibuprofen"), b("pillen fra nettet", [p("naproxen")], "pillen")],
             dele: [
                 { slags: "forsoeg", trin: ["koer", "uv"], om: ["plade", "lampe"],
-                  tekst: "En pille fra nettet skulle være ibuprofen. Kør pladen med ethylethanoat, og tænd UV-lampen.",
+                  tekst: "En pille fra nettet skulle være ibuprofen. Kør pladen med ethyl(ethanoat), og tænd UV-lampen.",
                   hint: ["Klik på TLC-pladen over karret. Når pladen er løbet, klikker du på UV-lampen."] },
                 { slags: "spm", om: ["visning"],
                   tekst: "Pletten fra pillen og pletten fra ibuprofen er løbet lige langt. Er pillen ibuprofen?",
@@ -467,10 +467,10 @@
                   hint: ["Kan to forskellige stoffer løbe lige langt?"],
                   godt: "To stoffer kan løbe lige langt i én løbevæske. Løber de også lige langt i en anden, er det meget sandsynligt det samme stof." },
                 { slags: "forsoeg", trin: ["koer"], ny: true, om: ["plade"],
-                  tekst: "Karret har nu heptan og ethylethanoat (1 : 1). Klik på den nye TLC-plade for at stille den i karret.",
+                  tekst: "Karret har nu heptan og ethyl(ethanoat) (1 : 1). Klik på den nye TLC-plade for at stille den i karret.",
                   hint: ["Klik på den nye TLC-plade over karret. UV-lampen er stadig tændt."] },
                 { slags: "spm", om: ["visning"],
-                  tekst: "Hvad viser den nye TLC-plade med heptan og ethylethanoat (1 : 1)?",
+                  tekst: "Hvad viser den nye TLC-plade med heptan og ethyl(ethanoat) (1 : 1)?",
                   svar: [{ t: "Pillen er ikke ibuprofen", ok: true },
                          { t: "Pillen er ibuprofen", f: "På den nye plade er pletten fra pillen løbet kortere end ibuprofen." },
                          { t: "Pillen er ikke ren", f: "Pillen giver kun én plet på begge plader." }],

@@ -90,9 +90,9 @@
         ["butan-2-ol", "h2so4", null, "but-1-en / but-2-en", "elimination giver begge alkener, uden cis og trans i navnet"],
         ["methanol", "h2so4", null, "ingen", "methanol kan ikke eliminere"],
         ["2-brompropan", "base", null, "propen", "elimination af HBr"],
-        ["ethylethanoat", "vand", null, "ethanol+ethansyre", "hydrolyse giver syren og alkoholen"],
-        ["ethansyre", "kond", "ethanol", "ethylethanoat", "kondensation giver esteren"],
-        ["propan-1-ol", "kond", "ethansyre", "propylethanoat", "kondensation virker også fra alkoholen"],
+        ["ethyl(ethanoat)", "vand", null, "ethanol+ethansyre", "hydrolyse giver syren og alkoholen"],
+        ["ethansyre", "kond", "ethanol", "ethyl(ethanoat)", "kondensation giver esteren"],
+        ["propan-1-ol", "kond", "ethansyre", "propyl(ethanoat)", "kondensation virker også fra alkoholen"],
         ["ethansyre", "kond", "methylamin", "N-methylethanamid", "en amin giver et amid"],
         ["ethansyre", "kond", "propansyre", "ingen", "to syrer kondenserer ikke"],
         ["ethylamin", "vand", null, "ingen", "en amin reagerer ikke med vand og syre i spillet"]
@@ -182,11 +182,11 @@
     [["trimethylamin", "t:hbind", false], ["trimethylamin", "t:hbvand", true], ["dimethylamin", "t:hbind", true], ["propanon", "t:hbind", false],
      ["propanon", "t:hbvand", true], ["ethansyre", "t:hbind", true], ["N,N-dimethylethanamid", "t:hbind", false], ["butan", "t:london", true],
      ["ethanol", "t:vand", true], ["hexan-1-ol", "t:vand", false], ["butan-2-ol", "t:vand", null], ["butansyre", "t:vand", true],
-     ["ethylethanoat", "t:vand", false], ["hexan", "t:uopl", true], ["ethanol", "t:uopl", false], ["hexan-1-ol", "t:uopl", null],
+     ["ethyl(ethanoat)", "t:vand", false], ["hexan", "t:uopl", true], ["ethanol", "t:uopl", false], ["hexan-1-ol", "t:uopl", null],
      ["propan-2-ol", "t:oxket", true], ["propan-1-ol", "t:oxket", false], ["2-methylpropan-2-ol", "t:oxid", false], ["methanol", "t:oxid", true],
      ["propanal", "t:oxid", true], ["propanon", "t:oxid", false], ["methansyre", "t:tollens", null], ["methansyre", "t:oxid", null],
      ["ethansyre", "t:esterd", true], ["propanon", "t:esterd", false],
-     ["methylethanoat", "t:hydro", true], ["ethanamid", "t:hydro", null]].forEach(function (f) {
+     ["methyl(ethanoat)", "t:hydro", true], ["ethanamid", "t:hydro", null]].forEach(function (f) {
         var v = K.passer(K.stof(f[0]), f[1]);
         tjek(v === f[2], f[0] + " · " + D.TEST[f[1].slice(2)].tekst + ": " + (v === null ? "bruges ikke" : (v ? "ja" : "nej")));
     });

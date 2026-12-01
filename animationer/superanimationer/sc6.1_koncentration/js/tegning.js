@@ -14,7 +14,7 @@
     var NK = window.NK;
     var T = {};
     var MAAL = NK.Sprites.MAAL;
-    var SKRIFT = "'Segoe UI', sans-serif";
+    var SKRIFT = "Lexend, 'Segoe UI', sans-serif";
     var DISPLAY = "Consolas, 'Courier New', monospace";
 
     var MATTE = "Cambria, 'Cambria Math', 'Times New Roman', serif";

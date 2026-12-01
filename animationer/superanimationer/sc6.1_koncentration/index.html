@@ -4,10 +4,13 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="c6.1"></script>
 <script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Koncentration</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -17,9 +20,9 @@
     <h1><span class="ikon">⚗</span> Koncentration</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-kar" role="tab" aria-selected="true"><span class="nr">1</span>Karret</button>
-        <button class="faneknap" data-fane="fane-glas" role="tab" aria-selected="false"><span class="nr">2</span>c eller n?</button>
-        <button class="faneknap" data-fane="fane-kolbe" role="tab" aria-selected="false"><span class="nr">3</span>Målekolben</button>
+        <button class="faneknap aktiv" data-fane="fane-kar" role="tab" aria-selected="true"><span class="nr">1</span>Stof og vand</button>
+        <button class="faneknap" data-fane="fane-glas" role="tab" aria-selected="false"><span class="nr">2</span>Stofmængde eller koncentration?</button>
+        <button class="faneknap" data-fane="fane-kolbe" role="tab" aria-selected="false"><span class="nr">3</span>Regn på opløsninger</button>
         <button class="faneknap" data-fane="fane-fortynd" role="tab" aria-selected="false"><span class="nr">4</span>Fortynding</button>
     </div>
 
@@ -29,138 +32,14 @@
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: KARRET                                                     -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-kar" role="tabpanel" aria-label="Karret">
-    <div class="scene">
-        <canvas id="kar-laerred"></canvas>
-        <div class="anker" id="kar-anker-kar"></div>
-        <div class="anker" id="kar-anker-krukke"></div>
-        <div class="anker" id="kar-anker-haner"></div>
-        <div class="anker" id="kar-anker-zoom"></div>
-        <!-- Hele opgaven staar paa ét kort oeverst i scenen (eleverne klikker, foer de
-             laeser, og de kigger ikke ud i siden): gaettet, det, der skal goeres, linjen
-             med hint og fejl, forklaringen og knappen Naeste opgave -->
-        <div class="scenekort opgave" id="kar-skort">
-            <div id="kar-ind" aria-live="polite"></div>
-            <div class="kt-bund sk-bund tom" id="kar-status">
-                <p class="kt-besked st-tekst" id="kar-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="kar-knap" type="button">Giv hint</button>
-            </div>
-        </div>
-        <button class="forfraknap" id="kar-forfra" type="button" title="Karret som ved opgavens start (R)">Start forfra ↺</button>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="kar-data">
-            <h2>Karret</h2>
-            <div class="talraekke"><span>Stofmængde, n</span><span class="tal" id="kar-n"></span></div>
-            <div class="talraekke"><span>Rumfang, V</span><span class="tal" id="kar-V"></span></div>
-            <div class="talraekke"><span>Koncentration, c</span><span class="tal gul" id="kar-c"></span></div>
-            <div class="regn-linje" id="kar-regn"></div>
-            <p class="note" id="kar-note"></p>
-        </div>
-
-        <div class="kort" id="kar-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="kar-loest">0</b>/5</span></h2>
-            <div class="hyldeliste" id="kar-liste"></div>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: C ELLER N?                                                 -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-glas" role="tabpanel" aria-label="c eller n?">
-    <div class="scene">
-        <canvas id="glas-laerred"></canvas>
-        <div class="anker" id="glas-anker-glassene"></div>
-        <div class="anker" id="glas-anker-lupper"></div>
-        <div class="anker" id="glas-anker-glas0"></div>
-        <div class="anker" id="glas-anker-glas1"></div>
-        <div class="anker" id="glas-anker-glas2"></div>
-        <!-- Spoergsmaalet med svarene staar paa kortet oeverst i scenen, ikke i panelet -->
-        <div class="scenekort spm" id="glas-skort">
-            <div id="glas-ind" aria-live="polite"></div>
-            <div class="kt-bund sk-bund tom" id="glas-status">
-                <p class="kt-besked st-tekst" id="glas-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="glas-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="glas-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-        </div>
-        <button class="forfraknap" id="glas-forfra" type="button" title="Opgaven forfra (R)">Start forfra ↺</button>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="glas-data">
-            <h2>Glassene</h2>
-            <div id="glas-tabel"></div>
-            <p class="note">Hver prik i et glas er 0,01 mol. Lupperne viser lige meget væske fra hvert glas.</p>
-        </div>
-
-        <div class="kort" id="glas-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="glas-loest">0</b>/8</span></h2>
-            <div class="hyldeliste" id="glas-liste"></div>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: MAALEKOLBEN                                                -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-kolbe" role="tabpanel" aria-label="Målekolben">
-    <div class="scene">
-        <canvas id="kolbe-laerred"></canvas>
-        <div class="anker" id="kolbe-anker-tavle"></div>
-        <div class="anker" id="kolbe-anker-bord"></div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort opgavekort" id="kolbe-kort">
-            <h2><span id="kolbe-titel">Opgave</span><span class="taeller">opgave <b id="kolbe-nr">1</b>/<span id="kolbe-antal">6</span></span></h2>
-            <div id="kolbe-prompt"></div>
-            <div class="raekker" id="kolbe-raekker"></div>
-            <p class="besked" id="kolbe-besked" aria-live="polite"></p>
-            <div class="knaprad"><button class="knap hjaelp" id="kolbe-knap" type="button">Giv hint</button></div>
-        </div>
-
-        <div class="kort" id="kolbe-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="kolbe-loest">0</b>/6</span></h2>
-            <div class="hyldeliste" id="kolbe-liste"></div>
-            <button class="knap nye" id="kolbe-nye" type="button"><span>Nye tal</span><span class="tegn">⟳</span></button>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 4: FORTYNDING                                                 -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-fortynd" role="tabpanel" aria-label="Fortynding">
-    <div class="scene">
-        <canvas id="fortynd-laerred"></canvas>
-        <div class="anker" id="fortynd-anker-tavle"></div>
-        <div class="anker" id="fortynd-anker-lupper"></div>
-        <div class="anker" id="fortynd-anker-bord"></div>
-        <button class="forfraknap" id="fortynd-forfra" type="button" title="Tøm kolberne (R)">Start forfra ↺</button>
-    </div>
-
-    <aside class="panel">
-        <div class="kort opgavekort" id="fortynd-kort">
-            <h2><span id="fortynd-titel">Opgave</span><span class="taeller">opgave <b id="fortynd-nr">1</b>/<span id="fortynd-antal">5</span></span></h2>
-            <div id="fortynd-prompt"></div>
-            <div class="raekker" id="fortynd-raekker"></div>
-            <p class="besked" id="fortynd-besked" aria-live="polite"></p>
-            <div class="knaprad"><button class="knap hjaelp" id="fortynd-knap" type="button">Giv hint</button></div>
-        </div>
-
-        <div class="kort" id="fortynd-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="fortynd-loest">0</b>/5</span></h2>
-            <div class="hyldeliste" id="fortynd-liste"></div>
-            <button class="knap nye" id="fortynd-nye" type="button"><span>Nye tal</span><span class="tegn">⟳</span></button>
-        </div>
-    </aside>
-</section>
+<!-- Runde T14 (1. dec. 2026): ingen paneler. Opgaveraekken, kortet, laerredet og
+     laget til arket bygges af ../faelles/opgavemotor.js i hver .scene. Scenerne
+     staar i js/sim_kar.js, sim_glas.js, sim_kolbe.js og sim_fortynd.js, og
+     opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-kar" role="tabpanel" aria-label="Stof og vand"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-glas" role="tabpanel" aria-label="Stofmængde eller koncentration?"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-kolbe" role="tabpanel" aria-label="Regn på opløsninger"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-fortynd" role="tabpanel" aria-label="Fortynding"><div class="scene"></div></section>
 
 </main>
 
@@ -168,34 +47,19 @@
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks">
+    <div class="overlay-boks teori-ark">
         <h2>Koncentration</h2>
-        <p>Koncentrationen er stofmængden pr. liter opløsning. Enheden er mol/L, som skrives M.</p>
-        <div class="eksempel">
-            <span class="eksempel-hoved">n eller c?</span>
-            Stofmængden n er alt stoffet i glasset. Enheden er mol.<br>
-            Koncentrationen c er stof pr. liter. Enheden er M = mol/L.<br>
-            Hælder man halvdelen ud, halveres n, men c er den samme.
-        </div>
+        <p>Koncentrationen fortæller, hvor stor en stofmængde der er i én liter opløsning. Enheden er mol/L, som også skrives M. Volumenet skal stå i liter.</p>
         <div class="eksempel">
             <span class="eksempel-hoved">Formlen</span>
-            c = <span class="broek"><span>n</span><span>V</span></span>&nbsp;&nbsp;&nbsp;&nbsp;n = c · V&nbsp;&nbsp;&nbsp;&nbsp;V = <span class="broek"><span>n</span><span>c</span></span>
+            <i>c</i> = <span class="broek"><span><i>n</i></span><span><i>V</i></span></span>&nbsp;&nbsp;&nbsp;&nbsp;<i>n</i> = <i>c</i> · <i>V</i>&nbsp;&nbsp;&nbsp;&nbsp;<i>V</i> = <span class="broek"><span><i>n</i></span><span><i>c</i></span></span>
         </div>
-        <p>Rumfanget skal være i liter: 250 mL = 0,250 L. Kender man massen, findes stofmængden først: n = m / M.</p>
-        <div class="eksempel">
-            <span class="eksempel-hoved">Eksempel</span>
-            14,61 g NaCl opløses til 250 mL<br>
-            n = <span class="broek"><span>14,61 g</span><span>58,44 g/mol</span></span> = 0,250 mol<br>
-            c = <span class="broek"><span>0,250 mol</span><span>0,250 L</span></span> = 1,00 M
-        </div>
-        <p>Tapper man noget ud, er resten den samme opløsning, så c er den samme.</p>
-        <div class="eksempel">
-            <span class="eksempel-hoved">Fortynding</span>
-            Der kommer vand til, men ikke stof. Stofmængden er den samme før og efter:<br>
-            c<sub>før</sub> · V<sub>før</sub> = c<sub>efter</sub> · V<sub>efter</sub>
-        </div>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <h3 class="teori-hoved">Fortynding</h3>
+        <p>Når der hældes vand i, er stofmængden den samme før og efter. Derfor er <i>c</i><sub>før</sub> · <i>V</i><sub>før</sub> = <i>c</i><sub>efter</sub> · <i>V</i><sub>efter</sub>.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/6-1-koncentration.html" target="_blank" rel="noopener">6.1 Koncentration</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
@@ -222,13 +86,11 @@
 
 <script src="js/kerne.js"></script>
 <script src="js/data.js"></script>
-<script src="js/kemi.js"></script>
-<script src="js/tjek.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/tegning.js"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/fane.js"></script>
-<script src="js/regning.js"></script>
+<script src="../faelles/opgavemotor.js"></script>
+<script src="js/hj.js"></script>
 <script src="js/sim_kar.js"></script>
 <script src="js/sim_glas.js"></script>
 <script src="js/sim_kolbe.js"></script>

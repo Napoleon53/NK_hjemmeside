@@ -89,11 +89,11 @@
         ["syre", "2-methylpropansyre", "CC(C)C(=O)O"], ["syre", "pentansyre", "CCCCC(=O)O"],
         ["syre", "3-methylbutansyre", "CC(C)CC(=O)O"], ["syre", "hexansyre", "CCCCCC(=O)O"],
 
-        ["ester", "methylethanoat", "CC(=O)OC"], ["ester", "ethylethanoat", "CC(=O)OCC"],
-        ["ester", "methylpropanoat", "CCC(=O)OC"], ["ester", "ethylmethanoat", "O=COCC"],
-        ["ester", "propylethanoat", "CC(=O)OCCC"], ["ester", "ethylpropanoat", "CCC(=O)OCC"],
-        ["ester", "butylethanoat", "CC(=O)OCCCC"], ["ester", "methylmethanoat", "O=COC"], ["ester", "propylmethanoat", "O=COCCC"],
-        ["ester", "propylpropanoat", "CCC(=O)OCCC"], ["ester", "ethylbutanoat", "CCCC(=O)OCC"], ["ester", "methylbutanoat", "CCCC(=O)OC"],
+        ["ester", "methyl(ethanoat)", "CC(=O)OC"], ["ester", "ethyl(ethanoat)", "CC(=O)OCC"],
+        ["ester", "methyl(propanoat)", "CCC(=O)OC"], ["ester", "ethyl(methanoat)", "O=COCC"],
+        ["ester", "propyl(ethanoat)", "CC(=O)OCCC"], ["ester", "ethyl(propanoat)", "CCC(=O)OCC"],
+        ["ester", "butyl(ethanoat)", "CC(=O)OCCCC"], ["ester", "methyl(methanoat)", "O=COC"], ["ester", "propyl(methanoat)", "O=COCCC"],
+        ["ester", "propyl(propanoat)", "CCC(=O)OCCC"], ["ester", "ethyl(butanoat)", "CCCC(=O)OCC"], ["ester", "methyl(butanoat)", "CCCC(=O)OC"],
 
         ["amin", "methylamin", "CN"], ["amin", "ethylamin", "CCN"], ["amin", "propylamin", "CCCN"],
         ["amin", "dimethylamin", "CNC"], ["amin", "butylamin", "CCCCN"], ["amin", "propan-2-amin", "CC(N)C"],
@@ -165,8 +165,8 @@
              "butansyre", "propylamin", "propan-2-amin", "butylamin", "methanamid", "N,N-dimethylethanamid"],
         nej: ["butan-1-ol", "2-methylpropan-1-ol", "pentan-1-ol", "pentan-2-ol", "pentan-3-ol", "3-methylbutan-1-ol", "hexan-1-ol",
               "butanal", "pentanal", "hexanal", "3-methylbutanal", "pentan-2-on", "pentan-3-on", "hexan-2-on", "hexan-3-on",
-              "3-methylbutan-2-on", "pentansyre", "3-methylbutansyre", "hexansyre", "ethylethanoat", "methylpropanoat",
-              "propylethanoat", "ethylpropanoat", "butylethanoat", "propylmethanoat", "propylpropanoat", "ethylbutanoat", "methylbutanoat"]
+              "3-methylbutan-2-on", "pentansyre", "3-methylbutansyre", "hexansyre", "ethyl(ethanoat)", "methyl(propanoat)",
+              "propyl(ethanoat)", "ethyl(propanoat)", "butyl(ethanoat)", "propyl(methanoat)", "propyl(propanoat)", "ethyl(butanoat)", "methyl(butanoat)"]
     };
 
     /* ----- Reagenskortene (lag 2 og 3) ------------------------------------
@@ -329,8 +329,8 @@
         h2: ["ethen", "propen", "but-1-en", "but-2-en", "2-methylpropen", "pent-2-en", "hex-1-en", "2-methylbut-2-en",
              "3-methylbut-1-en"],
         vand: ["ethen", "propen", "but-1-en", "but-2-en", "2-methylpropen", "pent-1-en", "hex-3-en", "2-methylbut-2-en",
-               "methylethanoat", "ethylethanoat", "methylpropanoat", "propylethanoat", "ethylpropanoat", "methylbutanoat",
-               "ethylbutanoat", "propylmethanoat"],
+               "methyl(ethanoat)", "ethyl(ethanoat)", "methyl(propanoat)", "propyl(ethanoat)", "ethyl(propanoat)", "methyl(butanoat)",
+               "ethyl(butanoat)", "propyl(methanoat)"],
         hbr: ["ethen", "propen", "but-1-en", "but-2-en", "2-methylpropen", "pent-2-en", "hex-3-en", "3-methylbut-1-en"],
         h2so4: ["ethanol", "propan-1-ol", "propan-2-ol", "butan-1-ol", "butan-2-ol", "2-methylpropan-2-ol", "pentan-3-ol",
                 "pentan-1-ol", "3-methylbutan-1-ol", "2-methylbutan-2-ol"],
@@ -378,25 +378,25 @@
                 { start: ["but-1-en"], maal: "butanal", par: 2 }
             ],
             [ /* to trin, en ester */
-                { start: ["ethanol"], maal: "ethylethanoat", par: 2 },
-                { start: ["propan-1-ol"], maal: "propylpropanoat", par: 2 },
-                { start: ["propanal", "methanol"], maal: "methylpropanoat", par: 2 },
-                { start: ["ethanal", "propan-1-ol"], maal: "propylethanoat", par: 2 },
-                { start: ["butan-1-ol", "methanol"], maal: "methylbutanoat", par: 2 }
+                { start: ["ethanol"], maal: "ethyl(ethanoat)", par: 2 },
+                { start: ["propan-1-ol"], maal: "propyl(propanoat)", par: 2 },
+                { start: ["propanal", "methanol"], maal: "methyl(propanoat)", par: 2 },
+                { start: ["ethanal", "propan-1-ol"], maal: "propyl(ethanoat)", par: 2 },
+                { start: ["butan-1-ol", "methanol"], maal: "methyl(butanoat)", par: 2 }
             ],
             [ /* to trin, to stoffer */
-                { start: ["ethen", "propansyre"], maal: "ethylpropanoat", par: 2 },
-                { start: ["propen", "ethansyre"], maal: "propylethanoat", par: 2 },
+                { start: ["ethen", "propansyre"], maal: "ethyl(propanoat)", par: 2 },
+                { start: ["propen", "ethansyre"], maal: "propyl(ethanoat)", par: 2 },
                 { start: ["ethanol", "ethylamin"], maal: "N-ethylethanamid", par: 2 },
                 { start: ["propan-1-ol", "methylamin"], maal: "N-methylpropanamid", par: 2 },
-                { start: ["ethen", "methansyre"], maal: "ethylmethanoat", par: 2 }
+                { start: ["ethen", "methansyre"], maal: "ethyl(methanoat)", par: 2 }
             ],
             [ /* to trin, esteren spaltes først */
-                { start: ["ethylethanoat"], maal: "ethanal", par: 2 },
-                { start: ["propylmethanoat"], maal: "propansyre", par: 2 },
-                { start: ["ethylpropanoat", "methanol"], maal: "methylpropanoat", par: 2 },
-                { start: ["butylethanoat"], maal: "butanal", par: 2 },
-                { start: ["propylethanoat", "methanol"], maal: "methylethanoat", par: 2 }
+                { start: ["ethyl(ethanoat)"], maal: "ethanal", par: 2 },
+                { start: ["propyl(methanoat)"], maal: "propansyre", par: 2 },
+                { start: ["ethyl(propanoat)", "methanol"], maal: "methyl(propanoat)", par: 2 },
+                { start: ["butyl(ethanoat)"], maal: "butanal", par: 2 },
+                { start: ["propyl(ethanoat)", "methanol"], maal: "methyl(ethanoat)", par: 2 }
             ],
             [ /* tre trin, fra en alkyn */
                 { start: ["ethyn"], maal: "ethanal", par: 3 },
@@ -406,31 +406,31 @@
                 { start: ["ethyn"], maal: "ethansyre", par: 3 }
             ],
             [ /* tre trin, en ester eller et amid */
-                { start: ["ethen"], maal: "ethylethanoat", par: 3 },
-                { start: ["propen"], maal: "propylpropanoat", par: 3 },
-                { start: ["propen", "methanol"], maal: "methylpropanoat", par: 3 },
+                { start: ["ethen"], maal: "ethyl(ethanoat)", par: 3 },
+                { start: ["propen"], maal: "propyl(propanoat)", par: 3 },
+                { start: ["propen", "methanol"], maal: "methyl(propanoat)", par: 3 },
                 { start: ["ethen", "methylamin"], maal: "N-methylethanamid", par: 3 },
-                { start: ["but-1-en", "methanol"], maal: "methylbutanoat", par: 3 }
+                { start: ["but-1-en", "methanol"], maal: "methyl(butanoat)", par: 3 }
             ],
             [ /* tre trin, fra én ester til en anden */
-                { start: ["propylmethanoat"], maal: "propylpropanoat", par: 3 },
-                { start: ["propylethanoat", "methanol"], maal: "methylpropanoat", par: 3 },
-                { start: ["butylethanoat", "ethanol"], maal: "ethylbutanoat", par: 3 },
-                { start: ["ethylmethanoat"], maal: "ethylethanoat", par: 3 },
-                { start: ["propylmethanoat", "methylamin"], maal: "N-methylpropanamid", par: 3 }
+                { start: ["propyl(methanoat)"], maal: "propyl(propanoat)", par: 3 },
+                { start: ["propyl(ethanoat)", "methanol"], maal: "methyl(propanoat)", par: 3 },
+                { start: ["butyl(ethanoat)", "ethanol"], maal: "ethyl(butanoat)", par: 3 },
+                { start: ["ethyl(methanoat)"], maal: "ethyl(ethanoat)", par: 3 },
+                { start: ["propyl(methanoat)", "methylamin"], maal: "N-methylpropanamid", par: 3 }
             ],
             [ /* fire trin */
-                { start: ["ethyn"], maal: "ethylethanoat", par: 4 },
-                { start: ["propyn"], maal: "propylpropanoat", par: 4 },
-                { start: ["propyn", "methanol"], maal: "methylpropanoat", par: 4 },
+                { start: ["ethyn"], maal: "ethyl(ethanoat)", par: 4 },
+                { start: ["propyn"], maal: "propyl(propanoat)", par: 4 },
+                { start: ["propyn", "methanol"], maal: "methyl(propanoat)", par: 4 },
                 { start: ["ethyn", "methylamin"], maal: "N-methylethanamid", par: 4 },
-                { start: ["but-1-yn", "methanol"], maal: "methylbutanoat", par: 4 }
+                { start: ["but-1-yn", "methanol"], maal: "methyl(butanoat)", par: 4 }
             ],
             [ /* fire trin, to stoffer */
-                { start: ["propyn", "ethanol"], maal: "ethylpropanoat", par: 4 },
+                { start: ["propyn", "ethanol"], maal: "ethyl(propanoat)", par: 4 },
                 { start: ["propyn", "ethylamin"], maal: "N-ethylpropanamid", par: 4 },
-                { start: ["ethyn", "propan-1-ol"], maal: "propylethanoat", par: 4 },
-                { start: ["but-1-yn", "ethanol"], maal: "ethylbutanoat", par: 4 },
+                { start: ["ethyn", "propan-1-ol"], maal: "propyl(ethanoat)", par: 4 },
+                { start: ["but-1-yn", "ethanol"], maal: "ethyl(butanoat)", par: 4 },
                 { start: ["ethyn", "ethylamin"], maal: "N-ethylethanamid", par: 4 }
             ]
         ],
@@ -446,65 +446,65 @@
             [ /* to trin, med en faelde */
                 { start: ["propen"], maal: "propansyre", par: 2 },
                 { start: ["propan-1-ol"], maal: "propan-2-ol", par: 2 },
-                { start: ["ethanol"], maal: "ethylethanoat", par: 2 },
+                { start: ["ethanol"], maal: "ethyl(ethanoat)", par: 2 },
                 { start: ["ethanol", "ethylamin"], maal: "N-ethylethanamid", par: 2 },
-                { start: ["ethylethanoat"], maal: "ethanal", par: 2 }
+                { start: ["ethyl(ethanoat)"], maal: "ethanal", par: 2 }
             ],
             [ /* to trin, esteren spaltes først */
-                { start: ["ethylethanoat"], maal: "ethanal", par: 2 },
-                { start: ["propylmethanoat"], maal: "propansyre", par: 2 },
-                { start: ["ethylpropanoat", "methanol"], maal: "methylpropanoat", par: 2 },
-                { start: ["butylethanoat"], maal: "butanal", par: 2 },
-                { start: ["propylethanoat", "methanol"], maal: "methylethanoat", par: 2 }
+                { start: ["ethyl(ethanoat)"], maal: "ethanal", par: 2 },
+                { start: ["propyl(methanoat)"], maal: "propansyre", par: 2 },
+                { start: ["ethyl(propanoat)", "methanol"], maal: "methyl(propanoat)", par: 2 },
+                { start: ["butyl(ethanoat)"], maal: "butanal", par: 2 },
+                { start: ["propyl(ethanoat)", "methanol"], maal: "methyl(ethanoat)", par: 2 }
             ],
             [ /* tre trin */
-                { start: ["ethen"], maal: "ethylethanoat", par: 3 },
+                { start: ["ethen"], maal: "ethyl(ethanoat)", par: 3 },
                 { start: ["1-brompropan"], maal: "propanon", par: 3 },
                 { start: ["propan-2-ol"], maal: "propanal", par: 3 },
                 { start: ["butan-1-ol"], maal: "butanon", par: 3 },
                 { start: ["2-methylpropan-2-ol"], maal: "2-methylpropanal", par: 3 }
             ],
             [ /* tre trin, to stoffer */
-                { start: ["propen", "methanol"], maal: "methylpropanoat", par: 3 },
+                { start: ["propen", "methanol"], maal: "methyl(propanoat)", par: 3 },
                 { start: ["ethan"], maal: "ethanol", par: 3 },
-                { start: ["propen"], maal: "propylpropanoat", par: 3 },
+                { start: ["propen"], maal: "propyl(propanoat)", par: 3 },
                 { start: ["ethen", "methylamin"], maal: "N-methylethanamid", par: 3 },
                 { start: ["2-brombutan"], maal: "butanal", par: 3 }
             ],
             [ /* tre trin, fra én ester til en anden */
-                { start: ["propylmethanoat"], maal: "propylpropanoat", par: 3 },
-                { start: ["propylethanoat", "methanol"], maal: "methylpropanoat", par: 3 },
-                { start: ["butylethanoat", "ethanol"], maal: "ethylbutanoat", par: 3 },
-                { start: ["ethylmethanoat"], maal: "ethylethanoat", par: 3 },
-                { start: ["propylmethanoat", "methylamin"], maal: "N-methylpropanamid", par: 3 }
+                { start: ["propyl(methanoat)"], maal: "propyl(propanoat)", par: 3 },
+                { start: ["propyl(ethanoat)", "methanol"], maal: "methyl(propanoat)", par: 3 },
+                { start: ["butyl(ethanoat)", "ethanol"], maal: "ethyl(butanoat)", par: 3 },
+                { start: ["ethyl(methanoat)"], maal: "ethyl(ethanoat)", par: 3 },
+                { start: ["propyl(methanoat)", "methylamin"], maal: "N-methylpropanamid", par: 3 }
             ],
             [ /* fire trin */
                 { start: ["propan"], maal: "propanon", par: 4 },
                 { start: ["ethan"], maal: "ethansyre", par: 4 },
-                { start: ["butan-2-ol", "ethanol"], maal: "ethylbutanoat", par: 4 },
-                { start: ["1-brompropan", "methanol"], maal: "methylpropanoat", par: 4 },
+                { start: ["butan-2-ol", "ethanol"], maal: "ethyl(butanoat)", par: 4 },
+                { start: ["1-brompropan", "methanol"], maal: "methyl(propanoat)", par: 4 },
                 { start: ["butan"], maal: "butanon", par: 4 }
             ],
             [ /* fire trin, flyt gruppen */
-                { start: ["propan-2-ol", "methanol"], maal: "methylpropanoat", par: 4 },
-                { start: ["propan-2-ol"], maal: "propylpropanoat", par: 4 },
+                { start: ["propan-2-ol", "methanol"], maal: "methyl(propanoat)", par: 4 },
+                { start: ["propan-2-ol"], maal: "propyl(propanoat)", par: 4 },
                 { start: ["butan-2-ol", "methylamin"], maal: "N-methylbutanamid", par: 4 },
-                { start: ["2-brompropan"], maal: "propylpropanoat", par: 4 },
-                { start: ["2-brombutan", "ethanol"], maal: "ethylbutanoat", par: 4 }
+                { start: ["2-brompropan"], maal: "propyl(propanoat)", par: 4 },
+                { start: ["2-brombutan", "ethanol"], maal: "ethyl(butanoat)", par: 4 }
             ],
             [ /* fire trin */
-                { start: ["ethyn"], maal: "ethylethanoat", par: 4 },
-                { start: ["propyn"], maal: "propylpropanoat", par: 4 },
-                { start: ["propyn", "methanol"], maal: "methylpropanoat", par: 4 },
+                { start: ["ethyn"], maal: "ethyl(ethanoat)", par: 4 },
+                { start: ["propyn"], maal: "propyl(propanoat)", par: 4 },
+                { start: ["propyn", "methanol"], maal: "methyl(propanoat)", par: 4 },
                 { start: ["ethyn", "methylamin"], maal: "N-methylethanamid", par: 4 },
-                { start: ["but-1-yn", "methanol"], maal: "methylbutanoat", par: 4 }
+                { start: ["but-1-yn", "methanol"], maal: "methyl(butanoat)", par: 4 }
             ],
             [ /* fem trin */
-                { start: ["ethan"], maal: "ethylethanoat", par: 5 },
-                { start: ["propan"], maal: "propylpropanoat", par: 5 },
+                { start: ["ethan"], maal: "ethyl(ethanoat)", par: 5 },
+                { start: ["propan"], maal: "propyl(propanoat)", par: 5 },
                 { start: ["propan", "ethylamin"], maal: "N-ethylpropanamid", par: 5 },
-                { start: ["propan", "methanol"], maal: "methylpropanoat", par: 5 },
-                { start: ["butan", "methanol"], maal: "methylbutanoat", par: 5 }
+                { start: ["propan", "methanol"], maal: "methyl(propanoat)", par: 5 },
+                { start: ["butan", "methanol"], maal: "methyl(butanoat)", par: 5 }
             ]
         ]
     };

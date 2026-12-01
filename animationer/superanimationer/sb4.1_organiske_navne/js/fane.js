@@ -678,8 +678,11 @@
         dele.forEach(function (d) {
             var info = D.DELE[d.type];
             var kl = "nl-del" + (d.fyldt ? " fyldt" : " tom") + (d.aktiv ? " aktiv" : "") + (d.vist ? " vist" : "");
+            /* Esterens syredel står i parentes i navnet: ethyl(ethanoat) (1. dec. 2026) */
+            var delTekst = d.fyldt ? NK.html(d.tekst) : "?";
+            if (d.type === "syre") delTekst = "(" + delTekst + ")";
             html += '<span class="' + kl + '" style="--delfarve:' + info.farve + ";--delblaek:" + info.blaek + '">' +
-                '<span class="nl-tekst">' + (d.fyldt ? NK.html(d.tekst) : "?") + "</span>" +
+                '<span class="nl-tekst">' + delTekst + "</span>" +
                 '<span class="nl-etiket">' + NK.html(info.navn) + "</span></span>";
         });
         return html + "</div>";

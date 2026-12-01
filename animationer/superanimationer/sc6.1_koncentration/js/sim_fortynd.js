@@ -1,548 +1,271 @@
 /* =====================================================================
-   sim_fortynd.js - fane 4: fortynding
+   sim_fortynd.js - fane 4: Fortynding
 
-   Flasken har 1,00 M kobber(II)sulfat. Foerste opgave goer eleven selv:
-   klik paa en pipette (den tager sit rumfang op fra flasken), klik paa
-   en maalekolbe (pipetten toemmes i den) og klik paa sproejteflasken
-   (kolben fyldes op til maerket). Maalet er en opløsning, der er ti
-   gange tyndere. De andre fire opgaver regnes som regnestykker (formlen
-   i felter, tallene med enheder og resultatet), og scenen goer det,
-   eleven har regnet. Luppen over flasken og luppen over kolben viser de
-   samme ioner fordelt i mere vand. Foer og efter skrives med saenket
-   skrift: c_før, V_før, c_efter og V_efter (brugerens oenske 29. sept.
-   2026).
+   Flasken, pipetten, maalekolben og sproejteflasken til venstre og arket
+   til hoejre. Kuglerne er det opløste stof: der er lige mange i pipetten
+   foer og i kolben efter. I opgave 1 laver eleven selv fortyndingen;
+   bagefter regnes der, og scenen goer det, der er regnet (med Se igen).
    ===================================================================== */
 (function () {
     "use strict";
 
-    var NK = window.NK;
-    var D = NK.Data;
-    var K = NK.Kemi;
-    var Tg = NK.Tegn;
-    var ST = D.stof("CuSO4");
+    var NK = window.NK, D = NK.Data, H = NK.Hj, Tg = NK.Tegn, ST = D.stof("CuSO4");
+    var BORD = 372;
 
     function SimFortynd() {
-        this.sidstTal = {};
-        this.over = null;
-        this.part1 = new NK.Partikler(21);
-        this.part2 = new NK.Partikler(33);
-        this.startFane(D.FORTYND);
-        this.regning = new NK.Regning({ vaert: NK.el("fortynd-raekker"), fane: this });
-        this.introNu = true;
-        this.vaelg(0, false);
+        this.bordY = BORD;
+        this.koe = new H.Koe();
+        this.vis = {};
+        this.arkR = [];
+        this.arkSpm = null;
     }
 
     var P = SimFortynd.prototype;
-    NK.Fane.paa(P, { navn: "fortynd" });
-    NK.Regning.paa(P);
 
-    /* Regnetrinene gaelder ikke den foerste opgave, som eleven goer selv */
-    var regnInfo = P.trinInfo, regnLinje = P.trinLinje, regnFaerdig = P.opgaveFaerdig;
+    P.byg = function (lag) { this.ark = new H.Ark(lag, 742, 14, 450); };
 
-    P.erGoer = function () { return this.opg && this.opg.slags === "goer"; };
-
-    /* ----- Opgaven -------------------------------------------------------------------- */
-    P.lavOpgave = function (i, nyeTal) {
-        var spec = D.FORTYND[i];
-        var o = { id: spec.id, fane: 4, titel: spec.titel, slags: spec.slags, tekst: spec.tekst, trin: spec.trin || [], glas: !!spec.glas };
-        if (spec.tal) {
-            var tal = nyeTal ? this.traek(spec.tal, this.sidstTal[spec.id]) : (this.sidstTal[spec.id] || spec.tal[0]);
-            this.sidstTal[spec.id] = tal;
-            o.tal = tal;
-            o.facit = K.facitFortynd(o);
-        } else {
-            o.tal = {};
-            o.facit = {};
-            o.maal = spec.maal;
-        }
+    P.nulstil = function (nr, tal, o) {
+        this.koe.tom();
         this.opg = o;
-        this.regning.saet(o);
-        this.goerFaerdig = false;
-        this.maade = "ok";
-        this.forklaring = "";
-        this.nyScene();
-    };
-
-    P.harNyeTal = function () { return !this.erGoer(); };
-    P.harForfra = function () { return this.erGoer(); };
-
-    P.forfra = function () {
-        if (this.auto || this.s.koe.length || this.s.aktiv) return;
-        this.nyScene();
-        if (!this.faerdig) this.besked("Kolberne er tømt. " + this.trinLinje(), "");
-    };
-
-    P.promptHTML = function () {
-        var t = this.opg.tal;
-        var s = this.opg.tekst
-            .replace("{V1}", t.V1 !== undefined ? K.mL(t.V1) + " mL" : "").replace("{V2}", t.V2 !== undefined ? K.mL(t.V2) + " mL" : "")
-            .replace("{c1}", t.c1 !== undefined ? K.c(t.c1) : "").replace("{c2}", t.c2 !== undefined ? K.c(t.c2) : "");
-        return '<p class="maal-tekst">' + NK.html(s) + "</p>";
-    };
-
-    P.data = function () {
-        var o = this.opg, t = o.tal;
-        switch (o.id) {
-        case "c2":
-        case "formel": return ["c_før = 1,00 M", "V_før = " + K.mL(t.V1) + " mL", "V_efter = " + K.mL(t.V2) + " mL"];
-        case "V1": return ["c_før = 1,00 M", "c_efter = " + K.c(t.c2) + " M", "V_efter = " + K.mL(t.V2) + " mL"];
-        case "vand": return ["V_før = " + K.mL(t.V1) + " mL", "c_før = " + K.c(t.c1) + " M", "c_efter = " + K.c(t.c2) + " M"];
-        }
-        return ["c_før = 1,00 M"];
-    };
-
-    /* ----- Hint, svar og linjen ------------------------------------------------------------ */
-    P.trinInfo = function () {
-        if (!this.erGoer()) return regnInfo.call(this);
-        if (this.faerdig) return null;
-        var mig = this;
-        return { hint: "Målekolbens rumfang skal være ti gange så stort som pipettens rumfang.",
-                 svar: function () { mig.visGoer(); } };
-    };
-
-    P.opgaveFaerdig = function () {
-        return this.erGoer() ? this.goerFaerdig : regnFaerdig.call(this);
-    };
-
-    P.trinLinje = function () {
-        if (!this.erGoer()) return regnLinje.call(this);
-        var s = this.s;
-        if (this.faerdig) return "";
-        if (s.iHaand !== null) return "Klik på den målekolbe, pipetten skal tømmes i.";
-        var k = this.kolbeMedVaeske();
-        if (k) return "Klik på sprøjteflasken for at fylde kolben op til mærket, eller tag mere opløsning med en pipette.";
-        return "Klik på en pipette. Den tager opløsning op fra flasken.";
-    };
-
-    P.slutLinje = function () { return this.forklaring; };
-
-    /* ----- Scenen --------------------------------------------------------------------------- */
-    P.nyScene = function () {
-        var o = this.opg, t = o.tal;
-        var s = { pip: [], kolber: [], iHaand: null, sidst: null, koe: [], aktiv: null, forsoeg: false,
-                  sproejte: { dx: 0, dy: 0, v: 0, straale: 0, maal: null }, glasV: 0, glasN: 0, glasMaerke: 0 };
-        var pipetter, kolber;
-        if (this.erGoer()) { pipetter = D.PIPETTER; kolber = D.KOLBER; }
-        else if (o.glas) { pipetter = []; kolber = []; s.glasV = t.V1; s.glasN = o.facit.n1; }
-        else { pipetter = [o.id === "V1" ? o.facit.V1 : t.V1]; kolber = [t.V2]; }
-        pipetter.forEach(function (V) { s.pip.push({ V: V, fyld: 0, synlig: o.id === "V1" ? 0 : 1, x: 0, top: 0, hjemme: true }); });
-        kolber.forEach(function (V) { s.kolber.push({ V: V, mL: 0, n: 0, op: false, etiket: null }); });
-        this.s = s;
-        this.part1 = new NK.Partikler(21);
-        this.part2 = new NK.Partikler(33);
-        var n1 = Tg.prikker(o.glas ? t.c1 : D.STAM);
-        this.part1.saet([n1, n1]);
-        if (o.glas) this.part2.saet([n1, n1]);
-        this.part1.p.concat(this.part2.p).forEach(function (q) { q.a = 1; });
-        if (this.lay) this.placer();
-    };
-
-    P.kolbeMedVaeske = function () {
-        var s = this.s;
-        if (s.sidst !== null && s.kolber[s.sidst] && s.kolber[s.sidst].mL > 0 && !s.kolber[s.sidst].op) return s.kolber[s.sidst];
-        for (var i = 0; i < s.kolber.length; i++) if (s.kolber[i].mL > 0 && !s.kolber[i].op) return s.kolber[i];
-        return null;
-    };
-
-    /* Koncentrationen i en kolbe lige nu */
-    function cKolbe(k) { return k.mL > 0 ? k.n / (k.mL / 1000) : 0; }
-
-    /* ----- Koeen: trin, der koeres efter hinanden --------------------------------------------
-       Et trin er { dur, start(), fn(u), slut() }. */
-    P.trin = function (dur, fn, slut, start) {
-        this.s.koe.push({ dur: dur, fn: fn, slut: slut, start: start, t: 0 });
-    };
-
-    P.travl = function () { return !!(this.s.aktiv || this.s.koe.length); };
-
-    /* Pipetten fra stativet til flasken, op til maerket og op igen */
-    P.fyldPipette = function (i) {
-        var s = this.s, p = s.pip[i], lay = this.lay, mig = this;
-        var fl = lay.flaske;
-        var tipY = fl.y0 + 112 * fl.k, over = fl.hals.y - 24;
-        var h = lay.pipH;
-        var x0, t0;
-        this.trin(0.35, function (u) { p.top = t0 - 40 * u; }, null, function () { x0 = p.x; t0 = p.top; p.hjemme = false; s.iHaand = i; });
-        this.trin(0.6, function (u) { p.x = NK.lerp(x0, fl.cx, u); p.top = NK.lerp(t0 - 40, over - h, u); });
-        this.trin(0.4, function (u) { p.top = NK.lerp(over - h, tipY - h * 0.98, u); });
-        /* Pipetten bliver staaende i flasken, til eleven vaelger en kolbe */
-        this.trin(0.8, function (u) { p.fyld = u; }, function () {
-            if (mig.erGoer()) mig.besked(mig.trinLinje(), "");
-        });
-    };
-
-    /* Pipetten op af flasken, over kolben, toemmes og tilbage i stativet */
-    P.toemPipette = function (i, j) {
-        var s = this.s, p = s.pip[i], k = s.kolber[j], lay = this.lay, mig = this;
-        var kg = lay.kolber[j], fl = lay.flaske;
-        var h = lay.pipH;
-        var x0, t0, nPr = D.STAM * p.V / 1000;
-        var tipY = kg.hals.y + 26;
-        var hoejt = Math.min(fl.hals.y, kg.hals.y) - 24 - h;
-        this.trin(0.4, function (u) { p.top = NK.lerp(t0, hoejt, u); }, null, function () { t0 = p.top; s.sidst = j; });
-        this.trin(0.6, function (u) { p.x = NK.lerp(x0, kg.cx, u); p.top = NK.lerp(hoejt, tipY - h * 0.98 - 20, u); }, null,
-            function () { x0 = p.x; });
-        this.trin(0.25, function (u) { p.top = NK.lerp(tipY - h * 0.98 - 20, tipY - h * 0.98, u); });
-        var mL0, n0;
-        this.trin(0.8, function (u) { p.fyld = 1 - u; k.mL = mL0 + p.V * u; k.n = n0 + nPr * u; }, null,
-            function () { mL0 = k.mL; n0 = k.n; });
-        this.trin(0.8, function (u) { p.x = NK.lerp(kg.cx, p.hx, u); p.top = NK.lerp(tipY - h * 0.98, p.hy, u); }, function () {
-            p.hjemme = true; p.fyld = 0; s.iHaand = null;
-            if (mig.erGoer()) mig.besked(mig.trinLinje(), "");
-        });
-    };
-
-    /* Sproejteflasken fylder kolben op til maerket */
-    P.fyldOp = function (j, efter) {
-        var s = this.s, k = s.kolber[j], lay = this.lay, sp = s.sproejte;
-        var kg = lay.kolber[j], sg = lay.sproejte;
-        var dx = kg.cx + 18 - sg.tud.x, dy = kg.hals.y - 30 - sg.tud.y;
-        var mL0;
-        this.trin(0.6, function (u) { sp.dx = dx * u; sp.dy = dy * u; sp.v = -0.5 * u; });
-        this.trin(1.3, function (u) { sp.straale = 1; k.mL = NK.lerp(mL0, k.V, u); }, function () { sp.straale = 0; k.op = true; },
-            function () { mL0 = k.mL; });
-        this.trin(0.6, function (u) { sp.dx = dx * (1 - u); sp.dy = dy * (1 - u); sp.v = -0.5 * (1 - u); }, function () {
-            k.etiket = [ST.formel, K.c(cKolbe(k)) + " M"];
-            if (efter) efter();
-        });
-    };
-
-    /* Sproejteflasken haelder vand i baegerglasset op til V₂ (opgave 4) */
-    P.fyldGlas = function (V2) {
-        var s = this.s, lay = this.lay, sp = s.sproejte, gg = lay.glas, sg = lay.sproejte;
-        var dx = gg.ind.x1 - 20 * gg.k - sg.tud.x, dy = gg.ind.top - 26 - sg.tud.y;
-        var V0;
-        this.trin(0.6, function (u) { sp.dx = dx * u; sp.dy = dy * u; sp.v = -0.5 * u; });
-        this.trin(1.6, function (u) { sp.straale = 1; s.glasV = NK.lerp(V0, V2, u); }, function () { sp.straale = 0; }, function () { V0 = s.glasV; });
-        this.trin(0.6, function (u) { sp.dx = dx * (1 - u); sp.dy = dy * (1 - u); sp.v = -0.5 * (1 - u); });
-    };
-
-    P.opdaterScene = function (dt) {
-        var s = this.s;
-        if (!s) return;
-        if (!s.aktiv && s.koe.length) {
-            s.aktiv = s.koe.shift();
-            if (s.aktiv.start) s.aktiv.start();
-        }
-        var a = s.aktiv;
-        if (a) {
-            a.t += dt / a.dur;
-            a.fn(NK.blod(Math.min(1, a.t)));
-            if (a.t >= 1) {
-                s.aktiv = null;
-                if (a.slut) a.slut();
-                if (!s.koe.length) { this.auto = false; this.visKnap(); }
+        var t = this.t = tal || { V1: o.V1, V2: o.V2 };
+        var f = this.f = {}, c1 = t.c1 !== undefined ? t.c1 : D.STAM;
+        f.c1 = c1;
+        if (o.id === "V1") { f.c2 = t.c2; f.V2 = t.V2; f.V1 = t.c2 * t.V2 / c1; }
+        else if (o.glas) { f.c2 = t.c2; f.V1 = t.V1; f.V2 = c1 * t.V1 / t.c2; f.vand = f.V2 - t.V1; }
+        else { f.V1 = t.V1; f.V2 = t.V2; f.c2 = c1 * t.V1 / t.V2; }
+        this.vis = {};
+        this.fase = 0;
+        this.p = { x: 250, top: 34, fyld: 0 };
+        this.kmL = 0;
+        this.kn = 0;
+        this.gmL = o.glas ? t.V1 : 0;
+        this.sp = { dx: 0, dy: 0, v: 0, straale: 0 };
+        this.fl = Tg.flaskeGeo(96, BORD, 196);
+        this.kg = Tg.kolbeGeo(432, BORD, 310 * NK.klamp(Math.pow(f.V2 / 250, 1 / 3), 0.78, 1.12));
+        this.sg = Tg.sproejteGeo(572, BORD, 148);
+        this.gg = o.glas ? Tg.glasGeo(190, BORD, 318) : null;
+        /* Antallet af kugler: én for hver 0,0025 mol */
+        this.antal = Math.max(2, Math.round(c1 * f.V1 / 1000 / 0.0025));
+        var r = Tg.froe(nr + 4), ku = this.ku = [];
+        for (var i = 0; i < this.antal; i++) {
+            var bedst = null;
+            for (var k = 0; k < 24; k++) {
+                var q = { u: r() * 2 - 1, v: r() * 2 - 1, m: 9 };
+                if (Math.hypot(q.u, q.v) > 0.95) continue;
+                ku.forEach(function (z) { q.m = Math.min(q.m, Math.hypot(z.u - q.u, z.v - q.v)); });
+                if (!bedst || q.m > bedst.m) bedst = q;
             }
+            ku.push(bedst || { u: 0, v: 0, m: 0 });
         }
-        /* Luppen over kolben: den kolbe, der sidst fik noget */
-        var o = this.opg, c2 = 0;
-        if (o.glas) c2 = s.glasV > 0 ? s.glasN / (s.glasV / 1000) : 0;
-        else if (s.sidst !== null) c2 = cKolbe(s.kolber[s.sidst]);
-        var n2 = Tg.prikker(c2);
-        this.part2.saet([n2, n2]);
-        this.part1.opdater(dt);
-        this.part2.opdater(dt);
+        this.saetArk([], null);
     };
 
-    /* ----- Foerste opgave: eleven goer det selv ---------------------------------------------- */
-    P.klikPipette = function (i) {
-        var s = this.s;
-        if (this.faerdig) { this.kortBesked("Opgaven er løst. Tryk på Næste opgave."); return; }
-        if (s.iHaand !== null) { this.kortBesked("Tøm først pipetten i en målekolbe."); return; }
-        if (s.forsoeg) { this.tomKolber(); }
-        this.fyldPipette(i);
+    P.iGang = function () { return this.koe.gang(); };
+    P.saetArk = function (r, spm) { this.arkR = r; this.arkSpm = spm; };
+
+    /* ----- Arket ----------------------------------------------------------------------- */
+    P.arkHTML = function () {
+        var t = this.t, f = this.f, o = this.opg, h = "", spm = this.arkSpm, rig = H.rig, br = H.broek, tal = H.tal;
+        if (!t) return "";
+        var c1 = D.bet(f.c1) + " M", c2 = D.bet(f.c2) + " M", V1 = D.bet(f.V1) + " mL", V2 = D.bet(f.V2) + " mL";
+        this.arkR.forEach(function (r) {
+            var k = r.replace(/[?F]$/, ""), sl = r.slice(-1), hel = sl !== "?" && sl !== "F";
+            if (r === "lov") h += H.linje("Stofmængden er den samme før og efter", rig("c_før · V_før = c_efter · V_efter"));
+            else if (k === "c" && o.id === "c2") {
+                h += H.linje("Koncentrationen efter", rig("c_efter = ") + (sl === "F" ? tal("c", "", true, "c") :
+                    br(rig("c_før · V_før"), rig("V_efter")) + " = " + br(c1 + " · " + t.V1 + " mL", t.V2 + " mL") + " = " + tal("c", c2, !hel, "c")));
+            } else if (k === "c" && o.id === "V1") {
+                h += H.linje("Volumenet fra flasken", rig("V_før = ") + (sl === "F" ? tal("V", "", true, "c") :
+                    br(rig("c_efter · V_efter"), rig("c_før")) + " = " + br(c2 + " · " + t.V2 + " mL", c1) + " = " + tal("V", V1, !hel, "c")));
+            } else if (k === "c") {
+                h += H.linje("Volumenet efter", rig("V_efter = ") + (sl === "F" ? tal("V", "", true, "c") :
+                    br(rig("c_før · V_før"), rig("c_efter")) + " = " + br(c1 + " · " + t.V1 + " mL", c2) + " = " + tal("V", V2, !hel, "c")));
+            } else if (k === "vand") {
+                h += H.linje("Vandet, der skal hældes i", rig("V_vand = ") + (hel ? V2 + " − " + t.V1 + " mL = " : "") + tal("V", D.bet(f.vand || 0) + " mL", !hel, "vand"));
+            }
+        });
+        void spm;
+        return h;
     };
 
-    P.tomKolber = function () {
-        var s = this.s;
-        s.kolber.forEach(function (k) { k.mL = 0; k.n = 0; k.op = false; k.etiket = null; });
-        s.sidst = null;
-        s.forsoeg = false;
-    };
-
-    P.klikKolbe = function (j) {
-        var s = this.s, k = s.kolber[j];
-        if (this.faerdig) { this.kortBesked("Opgaven er løst. Tryk på Næste opgave."); return; }
-        if (s.iHaand === null) { this.kortBesked("Tag først opløsning op med en pipette. Klik på en af pipetterne."); return; }
-        if (k.op) { this.kortBesked("Den kolbe er fyldt op. Vælg en anden, eller tryk på Start forfra."); return; }
-        this.toemPipette(s.iHaand, j);
-    };
-
-    P.klikSproejte = function () {
-        var s = this.s, mig = this;
-        if (this.faerdig) { this.kortBesked("Opgaven er løst. Tryk på Næste opgave."); return; }
-        if (s.iHaand !== null) { this.kortBesked("Tøm først pipetten i en målekolbe."); return; }
-        var k = this.kolbeMedVaeske();
-        if (!k) { this.kortBesked("Kom først opløsning i en kolbe med pipetten."); return; }
-        var j = s.kolber.indexOf(k);
-        this.fyldOp(j, function () { mig.vurder(j); });
-    };
-
-    /* Kolben er fyldt op: er den ti gange tyndere? */
-    P.vurder = function (j) {
-        var s = this.s, k = s.kolber[j], c = cKolbe(k), o = this.opg;
-        var n = k.n, V2 = k.V;
-        var regn = "n = " + K.mol(n) + " mol, og c_efter = " + K.mol(n) + " mol / " + K.L(V2) + " L = " + K.c(c) + " M.";
-        if (Math.abs(c - o.maal) < 0.0005) {
-            this.goerFaerdig = true;
-            this.forklaring = NK.sub(regn + " Stoffet fra pipetten fordeler sig i ti gange så meget væske.");
-            this.trinLoest(this.maade, this.maade === "svar" ?
-                NK.html("25 mL i en 250 mL kolbe giver en ti gange tyndere opløsning. Det gør 10 mL i 100 mL og 50 mL i 500 mL også.") : null);
-            this.visKort();
-            return;
-        }
-        s.forsoeg = true;
-        var gange = D.STAM / c;
-        var g = Math.abs(gange - Math.round(gange)) < 0.01 ? String(Math.round(gange)) : NK.betydende(gange, 2);
-        this.besked(NK.html("Opløsningen i kolben er " + K.c(c) + " M. Den er " + g + " gange tyndere, ikke ti gange tyndere. Klik på en pipette for at prøve igen."), "skidt");
-    };
-
-    /* Vis svaret: 25 mL i 250 mL, fra start */
-    P.visGoer = function () {
-        if (this.travl()) return;
-        var mig = this;
-        this.nyScene();
-        this.maade = "svar";
-        this.brugtSvar = true;
-        this.auto = true;
-        this.svarVis(NK.html("25 mL i en 250 mL kolbe giver en ti gange tyndere opløsning. Det gør 10 mL i 100 mL og 50 mL i 500 mL også."));
-        this.fyldPipette(1);
-        this.toemPipette(1, 1);
-        this.fyldOp(1, function () { mig.vurder(1); });
-        this.visKnap();
-    };
-
-    /* ----- Regneopgaverne: scenen goer det, eleven har regnet --------------------------------- */
-    P.efterTrin = function (id) {
-        var o = this.opg, s = this.s, mig = this;
-        if (o.id === "c2" && id === "n1") this.fyldPipette(0);
-        if (o.id === "c2" && id === "c2") { this.toemPipette(0, 0); this.fyldOp(0); }
-        if (o.id === "V1" && id === "V1") {
-            this.trin(0.5, function (u) { s.pip[0].synlig = u; });
-            this.fyldPipette(0);
-            this.toemPipette(0, 0);
-            this.fyldOp(0);
-        }
-        if (o.id === "formel") { this.fyldPipette(0); this.toemPipette(0, 0); this.fyldOp(0); }
-        if (o.id === "vand" && id === "V2") s.glasMaerke = o.facit.V2;
-        if (o.id === "vand" && id === "vand") this.fyldGlas(o.facit.V2);
-        void mig;
-    };
-
-    /* ----- Musen --------------------------------------------------------------------------------- */
+    /* ----- Steder ---------------------------------------------------------------------------- */
     P.hvad = function (pt) {
-        var lay = this.lay, s = this.s;
-        if (!lay || !pt || !s) return null;
-        var i;
-        for (i = 0; i < s.pip.length; i++) {
-            var p = s.pip[i], pg = lay.pipG[i];
-            if (!pg || p.synlig < 0.5) continue;
-            var b = Math.max(pg.b, 26);
-            if (pt.x >= p.x - b / 2 && pt.x <= p.x + b / 2 && pt.y >= p.top && pt.y <= p.top + lay.pipH) return { slags: "pipette", i: i };
+        var v = this.vis;
+        if (v.pipette && H.inden(pt, this.sted("pipette"), 6)) return "pipette";
+        if (v.sproejte && H.inden(pt, this.sted("sproejte"), 4)) return "sproejte";
+        if (v.kolbe && H.inden(pt, this.sted("kolbe"), 2)) return "kolbe";
+        if (v.flaske && H.inden(pt, { x: this.fl.x0, y: this.fl.y0, b: this.fl.b, h: this.fl.h })) return "flaske";
+        return null;
+    };
+    P.klik = function () { };
+    P.sted = function (id) {
+        var g = this.kg;
+        if (id === "c" || id === "vand") return this.motor.domSted(this.ark.find(id));
+        if (id === "pipette") return { x: this.p.x - 24, y: this.p.top, b: 48, h: 284, side: "hoejre" };
+        if (id === "kolbe") return { x: g.cx - g.boble.r - 4, y: g.y0 + 4, b: 2 * g.boble.r + 8, h: BORD - g.y0 - 8, side: "venstre" };
+        if (id === "sproejte") return { x: this.sg.x0 + 14, y: this.sg.y0 + 2, b: this.sg.b - 8, h: this.sg.h - 6 };
+        if (id === "maal") {
+            if (this.gg) return { x: this.gg.cx - 62, y: 280, b: 124, h: 48 };
+            return this.vis.kolbe ? { x: g.cx - 62, y: g.boble.y - g.boble.r * 0.5 - 24, b: 124, h: 48 } : { x: 370, y: 250, b: 124, h: 48 };
         }
-        for (i = 0; i < lay.kolber.length; i++) {
-            var kg = lay.kolber[i];
-            if (pt.x >= kg.x0 && pt.x <= kg.x0 + kg.b && pt.y >= kg.y0 && pt.y <= kg.bund) return { slags: "kolbe", i: i };
-        }
-        var sg = lay.sproejte;
-        if (sg && pt.x >= sg.x0 + 20 * sg.k && pt.x <= sg.x0 + sg.b && pt.y >= sg.y0 && pt.y <= sg.y0 + sg.h) return { slags: "sproejte" };
-        var fl = lay.flaske;
-        if (fl && pt.x >= fl.x0 && pt.x <= fl.x0 + fl.b && pt.y >= fl.y0 && pt.y <= fl.y0 + fl.h) return { slags: "flaske" };
-        var gg = lay.glas;
-        if (gg && pt.x >= gg.x0 && pt.x <= gg.x0 + gg.b && pt.y >= gg.y0 && pt.y <= gg.y0 + gg.h) return { slags: "glas" };
         return null;
     };
 
-    P.overScene = function (pt) {
-        var u = this.hvad(pt);
-        this.over = u;
-        return u && this.erGoer() ? u.slags : null;
+    /* ----- Fortyndingen: pipetten op af flasken, over i kolben, vand til maerket --------------- */
+    P.sug = function () {
+        var mig = this, p = this.p, x1 = this.fl.hals.x, t1 = this.fl.hals.y - 150;
+        this.koe.paa(0.9, function (u) { p.x = NK.lerp(250, x1, u); p.top = NK.lerp(34, t1, u) - Math.sin(u * Math.PI) * 10; });
+        this.koe.paa(0.9, function (u) { p.fyld = u; });
+        this.koe.paa(0.9, function (u) { p.x = NK.lerp(x1, 250, u); p.top = NK.lerp(t1, 34, u); }, function () { mig.fase = 1; });
+    };
+    P.toem = function () {
+        var mig = this, p = this.p, g = this.kg, t1 = g.hals.y - 262;
+        this.koe.paa(0.9, function (u) { p.x = NK.lerp(250, g.cx, u); p.top = NK.lerp(34, t1, u); });
+        this.koe.paa(1.0, function (u) { p.fyld = 1 - u; mig.kmL = mig.f.V1 * u; mig.kn = u; });
+        this.koe.paa(0.9, function (u) { p.x = NK.lerp(g.cx, 250, u); p.top = NK.lerp(t1, 34, u); }, function () { mig.fase = 2; });
+    };
+    P.vand = function () {
+        var mig = this, sg = this.sg, maal, x, y;
+        if (this.gg) { x = this.gg.ind.x1 - 20; y = this.gg.ind.top - 24; } else { x = this.kg.cx + 6; y = this.kg.hals.y - 18; }
+        var dx = x - sg.tud.x, dy = y - sg.tud.y, v0 = this.gg ? this.gmL : this.kmL;
+        maal = this.f.V2;
+        this.koe.paa(0.8, function (u) { mig.sp.dx = dx * u; mig.sp.dy = dy * u; mig.sp.v = -0.35 * u; });
+        this.koe.paa(1.8, function (u) { mig.sp.straale = 1; var V = NK.lerp(v0, maal, u); if (mig.gg) mig.gmL = V; else mig.kmL = V; }, function () { mig.sp.straale = 0; });
+        this.koe.paa(0.8, function (u) { mig.sp.dx = dx * (1 - u); mig.sp.dy = dy * (1 - u); mig.sp.v = -0.35 * (1 - u); }, function () { mig.fase = 3; });
+    };
+    P.naeste = function () { if (this.fase === 0) this.sug(); else if (this.fase === 1) this.toem(); else if (this.fase === 2) this.vandNu(); };
+    P.vandNu = function () { this.vand(); };
+    P.alt = function () {
+        var mig = this;
+        if (this.gg) { this.vand(); return; }
+        if (this.fase === 0) this.sug();
+        if (this.fase <= 1) this.toem();
+        /* Vandet foerst, naar pipetten er toemt (kmL er kendt) */
+        this.koe.paa(0.05, null, function () { mig.vand(); });
+    };
+    P.igen = function () {
+        this.fase = 0; this.kmL = 0; this.kn = 0; this.p.fyld = 0;
+        if (this.gg) this.gmL = this.t.V1;
+        this.alt();
+    };
+    P.straks = function () { this.fase = 3; this.kmL = this.f.V2; this.kn = 1; if (this.gg) this.gmL = this.f.V2; };
+
+    P.opdater = function (dt) {
+        this.koe.opdater(dt);
+        this.ark.saet(this.arkHTML());
     };
 
-    P.nedScene = function (pt) {
-        var u = this.hvad(pt);
-        if (!u) return false;
-        if (!this.erGoer()) {
-            this.kortBesked(u.slags === "glas" ? "Der kommer vand i, når du har regnet, hvor meget." :
-                "Scenen viser fortyndingen, når du har regnet rigtigt.");
-            return false;
-        }
-        if (this.travl()) { this.kortBesked("Vent lidt."); return false; }
-        if (u.slags === "pipette") this.klikPipette(u.i);
-        else if (u.slags === "kolbe") this.klikKolbe(u.i);
-        else if (u.slags === "sproejte") this.klikSproejte();
-        else if (u.slags === "flaske") this.kortBesked("Klik på en pipette. Den tager opløsning op fra flasken.");
-        return false;
-    };
-
-    /* ----- Layout ------------------------------------------------------------------------------------ */
-    P.layout = function () {
-        var W = this.L.b, H = this.L.h;
-        var Hs = H;
-        var lay = { W: W, H: H, Hs: Hs };
-        lay.bordY = Math.round(Hs - NK.klamp(Hs * 0.06, 14, 40));
-        var zr = Math.round(NK.klamp(Math.min(Hs * 0.11, W * 0.075), 44, 88));
-        lay.zr = zr;
-        var zy = 16 + 24 + zr;
-        lay.z1 = { x: 16 + zr + 8, y: zy };
-        lay.z2 = { x: lay.z1.x + 2 * zr + NK.klamp(W * 0.04, 26, 60), y: zy };
-        var tx = lay.z2.x + zr + NK.klamp(W * 0.04, 24, 50);
-        lay.tavle = { x: tx, y: 16, b: W - tx - 18, h: Math.round(NK.klamp(Hs * 0.36, 150, 300)) };
-        var topBund = Math.max(zy + zr + 60, lay.tavle.y + lay.tavle.h + 16);
-        var plads = lay.bordY - topBund;
-        lay.pipH = Math.round(NK.klamp(plads * 0.9, 140, 270));
-        lay.kolbeH = Math.round(NK.klamp(plads * 0.92, 130, 300));
-        var flH = NK.klamp(plads * 0.62, 90, 200);
-        lay.flaske = Tg.flaskeGeo(W * 0.075 + flH * 0.32, lay.bordY, flH);
-        var spH = NK.klamp(plads * 0.5, 70, 150);
-        lay.sproejte = Tg.sproejteGeo(W - spH * 0.85 - 16, lay.bordY, spH);
-        this.lay = lay;
-        this.placer();
-        this.saetAnker("tavle", lay.tavle.x, lay.tavle.y, lay.tavle.b, lay.tavle.h);
-        this.saetAnker("lupper", lay.z1.x - zr, lay.z1.y - zr - 24, lay.z2.x + zr - lay.z1.x + zr, 2 * zr + 90);
-        this.saetAnker("bord", 8, topBund - 10, W - 16, lay.bordY - topBund + 20);
-    };
-
-    /* Pipetterne, kolberne og glasset paa bordet */
-    P.placer = function () {
-        var lay = this.lay, s = this.s, o = this.opg;
-        if (!lay || !s) return;
-        var W = lay.W;
-        var x0 = lay.flaske.x0 + lay.flaske.b + 30, x1 = lay.sproejte.x0 - 16;
-        lay.pipG = [];
-        lay.kolber = [];
-        lay.glas = null;
-        var fak = function (V, ref) { return NK.klamp(Math.pow(V / ref, 1 / 3), 0.7, 1.25); };
-        if (o.glas) {
-            var gh = NK.klamp(lay.kolbeH * 0.85, 120, 250);
-            lay.glas = Tg.glasGeo((x0 + x1) / 2 - gh * 0.4, lay.bordY, gh);
-            return;
-        }
-        var nP = s.pip.length, nK = s.kolber.length;
-        var pipB = NK.klamp((x1 - x0) * 0.1, 48, 66);
-        var pipX0 = x0 + 10;
-        var kolX0 = pipX0 + nP * pipB + 40;
-        var slotB = (x1 - kolX0) / Math.max(1, nK);
-        s.pip.forEach(function (p, i) {
-            var w = NK.klamp(Math.sqrt(p.V / 25), 0.75, 1.35);
-            p.hx = pipX0 + pipB * (i + 0.5);
-            p.hy = lay.bordY - 6 - lay.pipH;
-            if (p.hjemme) { p.x = p.hx; p.top = p.hy; }
-            lay.pipG[i] = Tg.pipetteGeo(p.x, p.top, lay.pipH, w);
-        });
-        s.kolber.forEach(function (k, j) {
-            var h = lay.kolbeH * fak(k.V, 500);
-            lay.kolber[j] = Tg.kolbeGeo(kolX0 + slotB * (j + 0.5), lay.bordY, h);
-        });
-        void W;
-    };
-
-    /* ----- Tegn ---------------------------------------------------------------------------------------- */
-    P.tegnTavleGoer = function (ctx, r) {
-        Tg.tavle(ctx, r);
-        var s = this.s, f = NK.klamp(Math.min(r.h / 9, r.b / 26), 13, 20);
-        var x = r.x + f * 1.1, y = r.y + f * 1.4, lh = f * 1.6;
-        var moerk = "#1f2530", lille = Tg.font("700", NK.klamp(f * 0.72, 12, 14));
-        NK.tekst(ctx, "FORTYNDINGEN", x, y, { font: lille, linje: "middle", farve: "#6a7280" });
-        y += lh * 0.9;
-        var t0 = "c_før = 1,00 M i flasken. Målet: c_efter = 0,100 M.", px0 = f;
-        while (px0 > 12 && Tg.rigBredde(ctx, t0, Tg.font("600", px0), px0) > r.b - f * 2.2) px0 -= 0.5;
-        Tg.rig(ctx, t0, x, y, { font: Tg.font("600", px0), px: px0, farve: moerk });
-        y += lh;
-        var brugt = s.kolber.filter(function (k) { return k.mL > 0; });
-        brugt.forEach(function (k) {
-            var t = "V_efter = " + K.mL(k.V) + " mL: n = " + K.mol(k.n) + " mol";
-            if (k.op) t += ", c_efter = " + K.c(cKolbe(k)) + " M";
-            var px = f;
-            while (px > 12 && Tg.rigBredde(ctx, t, Tg.font("600", px), px) > r.b - f * 2.2) px -= 0.5;
-            Tg.rig(ctx, t, x, y, { font: Tg.font("600", px), px: px, farve: k.op && Math.abs(cKolbe(k) - 0.1) < 0.0005 ? "#1d7a48" : moerk });
-            y += lh;
-        });
-    };
-
-    P.tegn = function () {
-        var ctx = this.L.ctx, lay = this.lay, s = this.s, o = this.opg, mig = this;
-        if (!lay || !s) return;
-        this.placer();
-        this.L.ryd();
-        Tg.rum(ctx, lay.W, lay.Hs, lay.bordY + 12);
-        if (this.erGoer()) this.tegnTavleGoer(ctx, lay.tavle);
-        else this.regning.tegnTavle(ctx, lay.tavle, this.data(), this.tid);
-        Tg.bord(ctx, 0, lay.W, lay.bordY, lay.Hs);
-        var over = this.over;
-        var lysT = function (slags, i) { return over && over.slags === slags && (i === undefined || over.i === i) ? 1 : 0; };
-
-        /* Flasken eller baegerglasset */
-        var c1 = o.glas ? o.tal.c1 : D.STAM;
-        if (!o.glas) Tg.flaske(ctx, lay.flaske, Tg.vaeske(ST, D.STAM), [ST.formel, "1,00 M"], lysT("flaske"));
-        if (lay.glas) {
-            var cg = s.glasV > 0 ? s.glasN / (s.glasV / 1000) : 0;
-            Tg.glas(ctx, lay.glas, s.glasV, Tg.vaeske(ST, cg), s.glasMaerke || 0);
-        }
-
-        /* Pipettestativet */
-        if (s.pip.length) {
-            var sx0 = s.pip[0].hx - 20, sx1 = s.pip[s.pip.length - 1].hx + 20;
-            ctx.save();
-            ctx.fillStyle = "#4a3a2a";
-            NK.rundtRekt(ctx, sx0, lay.bordY - 12, sx1 - sx0, 12, 3);
-            ctx.fill();
-            ctx.fillStyle = "#6b5236";
-            ctx.fillRect(sx0 + 4, lay.bordY - lay.pipH * 0.62, 6, lay.pipH * 0.62 - 10);
-            NK.rundtRekt(ctx, sx0, lay.bordY - lay.pipH * 0.62 - 8, sx1 - sx0, 9, 3);
-            ctx.fill();
-            ctx.restore();
-        }
-
-        /* Kolberne */
-        s.kolber.forEach(function (k, j) {
-            var kg = lay.kolber[j];
-            Tg.kolbe(ctx, kg, { fyld: k.mL / k.V, farve: Tg.vaeske(ST, cKolbe(k)), tekst: K.mL(k.V) + " mL", etiket: k.etiket,
-                lys: mig.erGoer() ? lysT("kolbe", j) : 0 });
-        });
-
-        /* Sproejteflasken, evt. paa vej og med straale */
-        var sg = lay.sproejte, sp = s.sproejte;
+    /* ----- Tegn ------------------------------------------------------------------------------- */
+    function seddel(ctx, x, y, l1, l2, spm) {
+        var b = 124, h = 48;
         ctx.save();
-        ctx.translate(sp.dx, sp.dy);
-        Tg.sproejte(ctx, sg, this.erGoer() ? lysT("sproejte") : 0, sp.v);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+        ctx.fillRect(x - b / 2 + 3, y - h / 2 + 4, b, h);
+        ctx.fillStyle = spm ? "#fff8e1" : "#fbfaf5";
+        ctx.fillRect(x - b / 2, y - h / 2, b, h);
+        ctx.strokeStyle = spm ? "#e0a91a" : "#b9b4a2";
+        ctx.lineWidth = spm ? 3.5 : 1;
+        ctx.strokeRect(x - b / 2, y - h / 2, b, h);
+        H.tekst(ctx, l1, x, y - 11, 16, "#1c1f26", "center", "600");
+        H.tekst(ctx, l2, x, y + 11, 19, spm ? "#8a6510" : "#9a4f0c", "center", "600");
         ctx.restore();
-        if (sp.straale) {
-            var tx = sg.tud.x + sp.dx - 4, ty = sg.tud.y + sp.dy + 10;
-            var bundY = lay.glas ? lay.glas.ymL(s.glasV) : (s.sidst !== null ? lay.kolber[s.sidst].hals.y + 30 : ty + 40);
-            Tg.straale(ctx, tx, ty, bundY, 4, null, this.tid);
+    }
+
+    P.tegn = function (ctx, tid, over) {
+        if (!this.f) return;
+        var v = this.vis, f = this.f, t = this.t, g = this.kg, mig = this, tillad = this.motor.tillad.bind(this.motor);
+
+        if (v.flaske) {
+            Tg.flaske(ctx, this.fl, Tg.vaeske(ST, D.STAM), [ST.formel, D.bet(D.STAM) + " M"], 0);
+            H.tekst(ctx, "Flasken", this.fl.cx, BORD + 22, 16, "#b9c2cd");
+        }
+        /* Kolben (eller pladsen til den) */
+        if (v.kolbe === "spm") H.plads(ctx, 372, 150, 120, 214);
+        else if (v.kolbe) {
+            var c = this.kmL > 0 ? f.c1 * f.V1 * this.kn / this.kmL : 0;
+            Tg.kolbe(ctx, g, { fyld: this.kmL / f.V2, farve: Tg.vaeske(ST, c), tekst: f.V2 + " mL", lys: over === "kolbe" && tillad("kolbe") ? 1 : 0 });
+            if (this.kn > 0) {
+                var top = this.kmL / f.V2;
+                this.ku.forEach(function (q, i) {
+                    if (i >= Math.round(mig.antal * mig.kn)) return;
+                    /* Foer vandet ligger kuglerne lavt, bagefter er de fordelt i hele kolben */
+                    var x = g.boble.x + q.u * g.boble.r * 0.8 * NK.klamp(0.45 + top, 0, 1);
+                    var y = NK.lerp(g.bund - 9 - (q.v + 1) * 4, g.boble.y + q.v * g.boble.r * 0.76, NK.klamp((top - 0.1) / 0.75, 0, 1));
+                    H.kugle(ctx, x, y, 6.5, 0);
+                });
+            }
+        }
+        if (v.maal && !this.gg) {
+            var s = this.sted("maal");
+            seddel(ctx, s.x + 62, s.y + 24, v.kolbe && v.kolbe !== "spm" ? ST.formel : "Målet", v.maal === "spm" ? "? M" : D.bet(f.c2) + " M", v.maal === "spm");
         }
 
-        /* Pipetterne (den, der er i brug, tegnes til sidst) */
-        s.pip.forEach(function (p, i) {
-            if (p.synlig <= 0.01) {
-                var pg0 = lay.pipG[i];
-                ctx.save();
-                ctx.strokeStyle = "rgba(220, 236, 248, 0.35)";
-                ctx.setLineDash([5, 5]);
-                ctx.strokeRect(pg0.x0, pg0.y0, pg0.b, pg0.h);
-                ctx.setLineDash([]);
-                ctx.restore();
-                NK.tekst(ctx, "? mL", p.x, p.top + lay.pipH * 0.45, { font: Tg.font("700", 15), justering: "center", farve: "rgba(238,246,252,0.7)" });
-                return;
-            }
+        /* Foer kolben kommer frem: pilen fra flasken til maalet */
+        if (v.maal && !v.kolbe && !this.gg) {
             ctx.save();
-            ctx.globalAlpha = p.synlig;
-            Tg.pipette(ctx, lay.pipG[i], { fyld: p.fyld, farve: Tg.vaeske(ST, D.STAM), tekst: Math.round(p.V) + " mL", tekstOver: p.hjemme,
-                lys: mig.erGoer() && p.hjemme ? lysT("pipette", i) : 0 });
+            ctx.strokeStyle = "#f2c53d";
+            ctx.fillStyle = "#f2c53d";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(176, 274);
+            ctx.lineTo(340, 274);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(356, 274);
+            ctx.lineTo(336, 263);
+            ctx.lineTo(336, 285);
+            ctx.closePath();
+            ctx.fill();
             ctx.restore();
-        });
+            H.tekst(ctx, "ti gange tyndere", 262, 250, 18, "#f5dd8a", "center", "600");
+        }
 
-        /* Lupperne */
-        var zr = lay.zr;
-        var titel1 = o.glas ? "Glasset før" : "Flasken", titel2 = o.glas ? "Glasset nu" : "Kolben";
-        var c2 = 0;
-        if (o.glas) c2 = s.glasV > 0 ? s.glasN / (s.glasV / 1000) : 0;
-        else if (s.sidst !== null) c2 = cKolbe(s.kolber[s.sidst]);
-        Tg.zoom(ctx, lay.z1.x, lay.z1.y, zr, { part: this.part1, st: ST, farve: Tg.vaeske(ST, c1), titel: titel1,
-            tekst: K.c(c1) + " M", forklar: false });
-        Tg.zoom(ctx, lay.z2.x, lay.z2.y, zr, { part: this.part2, st: ST, farve: Tg.vaeske(ST, c2), titel: titel2,
-            tekst: c2 > 0 ? K.c(c2) + " M" : "tom", forklar: false });
+        /* Baegerglasset i opgave 4 */
+        if (this.gg) {
+            var cg = f.c1 * t.V1 / this.gmL;
+            Tg.glas(ctx, this.gg, this.gmL, Tg.vaeske(ST, cg), v.linje ? f.V2 : 0);
+            this.ku.forEach(function (q) {
+                var gg = mig.gg, y0 = gg.ymL(mig.gmL) + 10, y1 = gg.ind.bund - 10;
+                H.kugle(ctx, NK.lerp(gg.ind.x0 + 14, gg.ind.x1 - 14, (q.u + 1) / 2), NK.lerp(y0, y1, (q.v + 1) / 2), 7, 0);
+            });
+            H.skilt(ctx, this.fase === 3 ? D.bet(f.c2) + " M" : D.bet(f.c1) + " M", this.gg.cx - 70, BORD + 21, "c", 17);
+            H.skilt(ctx, (this.fase === 3 ? D.bet(f.V2) : t.V1) + " mL", this.gg.cx + 70, BORD + 21, "V", 17);
+            if (this.fase < 3) seddel(ctx, 470, 120, "Målet", D.bet(f.c2) + " M", false);
+        }
+
+        /* Sproejteflasken */
+        if (v.sproejte) {
+            ctx.save();
+            ctx.translate(this.sp.dx, this.sp.dy);
+            Tg.sproejte(ctx, this.sg, over === "sproejte" && tillad("sproejte") ? 1 : 0, this.sp.v);
+            ctx.restore();
+            if (this.sp.straale) {
+                if (this.gg) Tg.straale(ctx, this.gg.ind.x1 - 22, this.gg.ind.top - 16, this.gg.ymL(this.gmL), 5, null, tid);
+                else Tg.straale(ctx, g.cx, g.hals.y - 10, g.hals.y + 60, 4, null, tid);
+            }
+        }
+
+        /* Pipetten */
+        if (v.pipette) {
+            var w = NK.klamp(Math.sqrt(f.V1 / 14), 0.85, 1.7), pg = Tg.pipetteGeo(this.p.x, this.p.top, 284, w);
+            var spm = v.pipette === "spm";
+            Tg.pipette(ctx, pg, { fyld: this.p.fyld, farve: Tg.vaeske(ST, f.c1), tekst: null, lys: over === "pipette" && tillad("pipette") ? 1 : 0 });
+            if (this.p.fyld > 0.1) {
+                var M = NK.Sprites.MAAL.pipette;
+                this.ku.forEach(function (q, i) {
+                    if (i >= Math.round(mig.antal * mig.p.fyld)) return;
+                    H.kugle(ctx, pg.cx + q.u * M.bobleRx * pg.kx * 0.62, pg.y0 + M.bobleY * pg.k + q.v * M.bobleRy * pg.k * 0.8, mig.antal > 10 ? 4 : 5.5, 0);
+                });
+            }
+            H.skilt(ctx, spm ? "? mL" : D.bet(f.V1, 2) + " mL", this.p.x, BORD + 21 - (this.p.x !== 250 || this.koe.gang() ? 0 : 0), spm ? "spm" : "V", 17);
+        }
+        /* Det, pipetten havde foer (opgave 1, sidste trin) */
+        if (v.genfaerd) {
+            this.ku.forEach(function (q) { H.kugle(ctx, 250 + q.u * 12, 34 + 124 * 284 / 260 + q.v * 28, 5.5, 0); });
+            H.tekst(ctx, "før", 285, 150, 16, "#b9c2cd", "left");
+        }
+        if (v.skilte && !this.gg) { /* tallene staar paa flasken, pipetten, kolben og etiketten */ }
+        void t;
     };
 
     NK.SimFortynd = SimFortynd;

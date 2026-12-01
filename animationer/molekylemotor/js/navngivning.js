@@ -17,7 +17,7 @@
      de funktionelle grupper (25. sept. 2026):
        carboxylsyre  -syre          ethansyre, butandisyre, benzoesyre,
                                     2-hydroxypropan-1,2,3-tricarboxylsyre
-       ester         alkyl + -oat   ethylethanoat, methylbenzoat
+       ester         alkyl + (-oat) ethyl(ethanoat), methyl(benzoat)
        amid          -amid          ethanamid, N-methylethanamid, urinstof
        aldehyd       -al            ethanal, benzaldehyd
        keton         -on            propanon, pentan-2-on, cyclohexanon
@@ -51,7 +51,7 @@
    er én mulighed: propen, ethanol, propanon, butanon, chlorethansyre.
 
    Danske skrivemaader efter brugerens eget materiale (sept. 2026):
-   ethylethanoat i ét ord, propanon og butanon uden tal, propan-2-ol,
+   ethyl(ethanoat) med syredelen i parentes, propanon og butanon uden tal, propan-2-ol,
    dimethylether og diethylether, ethylamin og phenylamin. Aminer og
    ethere med simple alkylgrupper faar det navn (alkylamin, dialkylether);
    ellers det systematiske (propan-2-amin, methoxybenzen).
@@ -771,7 +771,7 @@
     }
 
     /* ----- Tegnekaeden: stamkaeden forlaenget ud gennem O og N ------------------------
-       Til tegningen (layout.js): ethanol tegnes C-C-O, ethylethanoat
+       Til tegningen (layout.js): ethanol tegnes C-C-O, ethyl(ethanoat)
        C-C(=O)-O-C-C og diethylether C-C-O-C-C, som i bogen. */
     function tegneKaede(G, kaede) {
         var i = {};
@@ -902,13 +902,18 @@
         if (hoved === "ester") {
             var alkyl = v.ester.map(function (g) { return navnSub(G, g.r, g.oB); });
             if (alkyl.some(function (a) { return !a; })) return { navn: null, grund: "kompleks" };
-            /* En sammensat alkylgruppe uden tal i parentes, ellers kan navnet
-               laeses paa to maader: (phenylmethyl)ethanoat, 3-methylbutylethanoat */
+            /* Syredelen staar i parentes, som Kemisk Forenings Nomenklaturudvalg anbefaler
+               (1. dec. 2026): ethyl(ethanoat), methyl(2-hydroxybenzoat). Den gamle form uden
+               parentes staar i alternativer, saa navnelaeseren kender den. I den er en
+               sammensat alkylgruppe uden tal i parentes: (phenylmethyl)ethanoat */
             var a0 = alkyl[0];
-            var foran = alkyl.length === 1 ? (a0.kompleks && !/^\d/.test(a0.navn) ? parentes(a0.navn) : a0.navn) : gruppeListe(alkyl);
-            var bind = function (del) { return foran + (/^([\d(\[{]|cis-|trans-)/.test(del) ? "-" : "") + del; };
+            var foran = alkyl.length === 1 ? a0.navn : gruppeListe(alkyl);
+            var foranGl = alkyl.length === 1 && a0.kompleks && !/^\d/.test(a0.navn) ? parentes(a0.navn) : foran;
+            var bind = function (del) { return foran + parentes(del); };
+            var bindGl = function (del) { return foranGl + (/^([\d(\[{]|cis-|trans-)/.test(del) ? "-" : "") + del; };
             var udenSt = bind(navn);
-            alt = alt.map(bind);
+            var gamle = alt.concat([navn, syreDel]).map(bindGl);
+            alt = alt.map(bind).concat(gamle);
             navn = bind(syreDel);
             syreDel = navn;
             alt.push(udenSt);

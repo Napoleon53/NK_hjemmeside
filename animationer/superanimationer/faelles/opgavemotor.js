@@ -35,7 +35,7 @@
      valg:     svar [{ t, ok, forkl }]
      felt:     pre, enhed, facit, tol (relativ, 0.01), fejl(v, sim) -> tekst
      handling: el (det, der har gul ramme), boble, tillad (ellers [el]),
-               maal(sim), goer(sim) (Vis svaret)
+               klik(sim, id) (ellers sim.klik), maal(sim), goer(sim) (Vis svaret)
    Tekst: *x* er kursiv, {a|b} en broek, V_før saenket skrift.
    ===================================================================== */
 (function () {
@@ -630,7 +630,7 @@
         if (!id) return false;
         if (this.erFri()) return true;
         var t = this.trin();
-        if (this.tilstand !== "trin" || !t || t.type !== "handling" || this.vistTrin) return false;
+        if (this.tilstand !== "trin" || !t || t.type !== "handling" || this.vistTrin || t.maal(this.sim)) return false;
         var el = af(t.el, this.sim), liste = af(t.tillad, this.sim) || (Array.isArray(el) ? el : [el]);
         return liste.indexOf(id) >= 0;
     };
@@ -676,7 +676,11 @@
                 mig.greb = id;
                 mig.sim.grib(id, pt);
                 try { c.setPointerCapture(e.pointerId); } catch (x) { /* ingen capture */ }
-            } else mig.sim.klik(id, pt);
+            } else {
+                var tr = mig.trin();
+                if (tr && tr.klik) tr.klik(mig.sim, id);
+                else mig.sim.klik(id, pt);
+            }
             e.preventDefault();
         });
         function slip(e) {
@@ -687,6 +691,13 @@
         }
         c.addEventListener("pointerup", slip);
         c.addEventListener("pointercancel", slip);
+    };
+
+    /* Hvor et HTML-element i laget staar, i scenens faste maal */
+    P.domSted = function (e) {
+        if (!e) return null;
+        var z = (window.NK_SKALA || 1) * this.k, l = this.lag.getBoundingClientRect(), r = e.getBoundingClientRect();
+        return { x: (r.left - l.left) / z, y: (r.top - l.top) / z, b: r.width / z, h: r.height / z };
     };
 
     /* Et svar, scenen selv bedoemmer (R9: traek bedoemmes, naar det slippes) */

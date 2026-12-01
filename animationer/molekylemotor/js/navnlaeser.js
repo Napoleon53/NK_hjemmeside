@@ -10,14 +10,14 @@
    Det, der kan laeses, er det samme, som navngivningen kan give:
      carbonhydrider (ogsaa ringe og benzen) og halogenforbindelser
      alkoholer, aldehyder, ketoner, carboxylsyrer, estre, amider, aminer
-       og ethere: propan-2-ol, butanal, propanon, ethansyre, ethylethanoat,
+       og ethere: propan-2-ol, butanal, propanon, ethansyre, ethyl(ethanoat),
        N-methylethanamid, ethylamin og ethanamin, diethylether og
        methoxyethan, benzoesyre, phenol, 2-(acetyloxy)benzoesyre
      de andre grupper foran: hydroxy, oxo, amino, methoxy, carboxy,
        formyl, acetyl, (acetyloxy), (methoxycarbonyl), phenyl, N-methyl
    Desuden:
      den gamle danske skrivemaade      2-buten, 2-propanol, 1,2-ethandiol,
-                                       ethansyreethylester
+                                       ethansyreethylester, ethylethanoat
      de engelske endelser              2-methylbutane, propan-2-one,
                                        ethanoic acid, ethyl ethanoate
      (Z) og (E) for cis og trans       (Z)-but-2-ene
@@ -32,7 +32,7 @@
                                        ethanoat-ion, hydroxid, oxonium,
                                        ammonium, chlorid, OH⁻, H₃O⁺
 
-   NK.NavnLaeser.skema("ethanol + ethansyre -> ethylethanoat + vand")
+   NK.NavnLaeser.skema("ethanol + ethansyre -> ethyl(ethanoat) + vand")
    deler teksten ved +, ->, → og <=>, ⇌ og giver en liste af molekyler,
    plus og pile.
    ===================================================================== */
@@ -425,7 +425,38 @@
     }
 
     /* ----- Estre, aminer og ethere, hvor grupperne staar foran ----------------------- */
+    /* Syredelen i parentes, ethyl(ethanoat): navnet deles ved parentesen. Er der
+       kun én estergruppe, er alt foran parentesen én gruppe: phenylmethyl(ethanoat) */
+    function medParentes(s) {
+        if (!/(oat|carboxylat)[)\]}]$/.test(s)) return null;
+        for (var i = 1; i < s.length; i++) {
+            if ("([{".indexOf(s[i]) < 0) continue;
+            var slut = lukkende(s.slice(i));
+            if (slut < 0) return null;
+            if (i + slut === s.length - 1) return { foran: s.slice(0, i).replace(/-$/, ""), inde: s.slice(i + 1, -1) };
+            i += slut;
+        }
+        return null;
+    }
+
+    function laesEsterMedParentes(d) {
+        var stereo = null, mm = /^(cis|trans)-/.exec(d.inde), inde = d.inde;
+        if (mm) { stereo = mm[1]; inde = inde.slice(mm[0].length); }
+        var syre = laesKaede(inde, "oat");
+        if (syre.fejl) return { fejl: syre.fejl };
+        var antal = syre.suffix.antal, grp = laesGruppeListe(d.foran);
+        if ((!grp || grp.length !== antal) && antal === 1) {
+            grp = laesGruppeListe(d.foran.indexOf("[") >= 0 ? "{" + d.foran + "}" : d.foran.indexOf("(") >= 0 ? "[" + d.foran + "]" : "(" + d.foran + ")");
+        }
+        if (!grp || grp.length !== antal) {
+            return { fejl: "Der skal være en alkylgruppe for hver estergruppe, fx diethyl(butandioat)." };
+        }
+        return { ester: true, syre: syre, alkyl: grp, stereo: stereo, gammel: syre.gammel };
+    }
+
     function laesEster(s) {
+        var delt = medParentes(s);
+        if (delt) return laesEsterMedParentes(delt);
         if (!/(oat|carboxylat)$/.test(s)) return null;
         var fejl = null;
         for (var j = 1; j < s.length - 3; j++) {
@@ -439,7 +470,7 @@
             var syre = laesKaede(hoejre, "oat");
             if (syre.fejl) { fejl = fejl || syre.fejl; continue; }
             if (grp.length !== syre.suffix.antal) {
-                fejl = "Der skal være en alkylgruppe for hver estergruppe, fx diethylbutandioat.";
+                fejl = "Der skal være en alkylgruppe for hver estergruppe, fx diethyl(butandioat).";
                 continue;
             }
             return { ester: true, syre: syre, alkyl: grp, stereo: stereo, gammel: syre.gammel };

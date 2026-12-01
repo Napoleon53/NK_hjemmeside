@@ -3,9 +3,9 @@
 
    Øverst propan-2-ol og propanon med en pil hver vej som i bogens boks
    "Addition eller reduktion?": oxidation den ene vej og reduktion den
-   anden. Nederst bogens syntese af ethylethanoat (b4-syntese-
+   anden. Nederst bogens syntese af ethyl(ethanoat) (b4-syntese-
    ethylethanoat-1 til -3) som én rute: ethen, ethanol, ethansyre og
-   ethylethanoat. Pilene er mærket med trin 1 til 3 i stedet for
+   ethyl(ethanoat). Pilene er mærket med trin 1 til 3 i stedet for
    reaktionstyperne, så trin 2 ikke siger oxidation. En stiplet pil under
    ruten viser, at planen laves baglæns fra produktet.
    Tre fagord i ét lag.
@@ -42,7 +42,7 @@
                       syntese: "<b>syntese</b> er en fremstilling i flere trin. Pladsen peger på én reaktion, hvor C=O bliver til OH." } },
             { id: "syntese", ord: ["syntese"], x: KS.x + KS.b / 2, y: KS.y, maal: [KS.x + KS.b / 2, KS.y], titel: true, dele: ["rute"],
               omr: [{ r: [KS.x - 5, KS.y - 5, KS.b + 10, KS.h + 10, 18], tom: true }],
-              fejl: { oxidation: "<b>oxidation</b> er kun ét af trinnene. Kortets titel gælder hele ruten fra ethen til ethylethanoat.",
+              fejl: { oxidation: "<b>oxidation</b> er kun ét af trinnene. Kortets titel gælder hele ruten fra ethen til ethyl(ethanoat).",
                       reduktion: "<b>reduktion</b> er én reaktion. Kortets titel gælder hele ruten i flere trin." } }
         ],
 
@@ -77,7 +77,7 @@
                     ORG.navn(g, x0, KS.y + 172, "ethen");
                     ORG.navn(g, KS.x + 380, KS.y + 172, "ethanol");
                     ORG.navn(g, KS.x + 620, KS.y + 172, "ethansyre");
-                    ORG.navn(g, KS.x + 910, KS.y + 172, "ethylethanoat");
+                    ORG.navn(g, KS.x + 910, KS.y + 172, "ethyl(ethanoat)");
                 }
             });
             api.del("pilO", {

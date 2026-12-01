@@ -127,21 +127,21 @@ function koerTest(W) {
     paastand("alle " + antalE + " par af syre og alkohol giver en ester", eFejl.length === 0, eFejl.slice(0, 4).join(", "));
     paastand("hver ester er syre + alkohol minus ét H₂O, atom for atom", vandFejl.length === 0, vandFejl.slice(0, 4).join(", "));
     var ekst = function (a, b) { var u = K.reaktion(a, b, BET); return u.produkt ? u.produkt.navn : u.slags; };
-    paastand("ethansyre + ethanol giver ethylethanoat", ekst("ethansyre", "ethanol") === "ethylethanoat");
-    paastand("ethansyre + pentan-1-ol giver pentylethanoat", ekst("pentan1ol", "ethansyre") === "pentylethanoat");
-    paastand("butansyre + ethanol giver ethylbutanoat", ekst("butansyre", "ethanol") === "ethylbutanoat");
-    paastand("methansyre + ethanol giver ethylmethanoat", ekst("methansyre", "ethanol") === "ethylmethanoat");
-    paastand("salicylsyre + methanol giver methyl-2-hydroxybenzoat (COOH reagerer)", ekst("salicylsyre", "methanol") === "methyl-2-hydroxybenzoat");
+    paastand("ethansyre + ethanol giver ethyl(ethanoat)", ekst("ethansyre", "ethanol") === "ethyl(ethanoat)");
+    paastand("ethansyre + pentan-1-ol giver pentyl(ethanoat)", ekst("pentan1ol", "ethansyre") === "pentyl(ethanoat)");
+    paastand("butansyre + ethanol giver ethyl(butanoat)", ekst("butansyre", "ethanol") === "ethyl(butanoat)");
+    paastand("methansyre + ethanol giver ethyl(methanoat)", ekst("methansyre", "ethanol") === "ethyl(methanoat)");
+    paastand("salicylsyre + methanol giver methyl(2-hydroxybenzoat) (COOH reagerer)", ekst("salicylsyre", "methanol") === "methyl(2-hydroxybenzoat)");
     paastand("ethansyre + salicylsyre giver acetylsalicylsyre (ringens OH reagerer)", ekst("salicylsyre", "ethansyre") === "2-(acetyloxy)benzoesyre");
     paastand("salicylsyre reagerer ikke med sig selv", K.reaktion("salicylsyre", "salicylsyre", BET).slags === "ingen");
     var u0 = K.reaktion("ethansyre", "ethanol", {}), uh = K.reaktion("ethansyre", "ethanol", { varme: true }), uv = K.reaktion("ethansyre", "ethanol", { hplus: true });
     paastand("uden svovlsyre og varme sker der intet (blandingen bliver)", u0.mulig && u0.mangler.join() === "hplus,varme");
     paastand("uden svovlsyre mangler H⁺, uden varme mangler varme", uh.mangler.join() === "hplus" && uv.mangler.join() === "varme");
     tekster.push(u0.tekst, uh.tekst, uv.tekst);
-    var dele = K.navneDele(K.stofEfterNavn("pentylethanoat"), K.stof("ethansyre"));
-    paastand("navnet deles i alkoholens og syrens del: pentyl | ethanoat", dele[0].t === "pentyl" && dele[1].t === "ethanoat");
-    var dele2 = K.navneDele(K.stofEfterNavn("methyl-2-hydroxybenzoat"), K.stof("salicylsyre"));
-    paastand("og methyl- | 2-hydroxybenzoat (benzoesyre bliver benzoat)", dele2.length === 2 && dele2[1].t === "2-hydroxybenzoat");
+    var dele = K.navneDele(K.stofEfterNavn("pentyl(ethanoat)"), K.stof("ethansyre"));
+    paastand("navnet deles i alkoholens og syrens del: pentyl | (ethanoat)", dele[0].t === "pentyl" && dele[1].t === "(ethanoat)");
+    var dele2 = K.navneDele(K.stofEfterNavn("methyl(2-hydroxybenzoat)"), K.stof("salicylsyre"));
+    paastand("og methyl | (2-hydroxybenzoat) (benzoesyre bliver benzoat)", dele2.length === 2 && dele2[1].t === "(2-hydroxybenzoat)");
 
     /* ------------------------------------------------------------------ */
     overskrift("3. Oxidationen og de forkerte par");
@@ -208,8 +208,8 @@ function koerTest(W) {
     function tekst(id) { return d.getElementById(id).textContent; }
     forfra();
     paastand("fabrikken starter med 300 kr., tre ordrer og et tomt lager", S.penge === 300 && S.ordrer.length === 3 && !!d.querySelector("#fb-hylde .hylde-tom"));
-    paastand("de tre første ordrer er ethylethanoat, propylethanoat og pentylethanoat",
-        S.ordrer.map(function (o) { return o.maal; }).join() === "ethylethanoat,propylethanoat,pentylethanoat");
+    paastand("de tre første ordrer er ethyl(ethanoat), propyl(ethanoat) og pentyl(ethanoat)",
+        S.ordrer.map(function (o) { return o.maal; }).join() === "ethyl(ethanoat),propyl(ethanoat),pentyl(ethanoat)");
     var linje0 = S.beskedTekst();
     S.opdater(0.016);
     paastand("med tomt lager peger linjen og døren på butikken", /butikken/.test(linje0) && d.getElementById("fb-butikknap").classList.contains("peg"), linje0);
@@ -250,9 +250,9 @@ function koerTest(W) {
     var skort = d.getElementById("fb-skort");
     var bliv = skort.querySelector(".sk-bund.bliv.god");
     paastand("kortet bliver på den leverede ordre med en grøn forklaring og Næste ordre, dér hvor hintknappen stod",
-        /ethylethanoat til neglelakfjerner/.test(tekst("fb-opgave")) && !!bliv && /Leveret/.test(bliv.textContent) &&
+        /ethyl\(ethanoat\) til neglelakfjerner/.test(tekst("fb-opgave")) && !!bliv && /Leveret/.test(bliv.textContent) &&
         !!bliv.querySelector(".sk-videre") && /Næste ordre/.test(bliv.querySelector(".sk-videre").textContent) &&
-        d.getElementById("fb-status").hidden && S.ordrer[0].maal === "ethylmethanoat" && !/ethylmethanoat/.test(skort.textContent), skort.textContent);
+        d.getElementById("fb-status").hidden && S.ordrer[0].maal === "ethyl(methanoat)" && !/ethyl\(methanoat\)/.test(skort.textContent), skort.textContent);
     var pladsFoer = JSON.stringify(R.plads), betFoer = JSON.stringify(R.bet);
     skort.classList.remove("blink");
     d.getElementById("fb-start").click();
@@ -267,14 +267,14 @@ function koerTest(W) {
         blinkStart + " " + blinkVarme + " " + JSON.stringify(R.plads));
     S.lager.ethanol = 0; R.bygHylde();
     bliv.querySelector(".sk-videre").click();
-    paastand("Næste ordre viser den nye ordre, og rosen står ikke under den", /ethylmethanoat/.test(tekst("fb-opgave")) && !/Leveret/.test(skort.textContent) &&
+    paastand("Næste ordre viser den nye ordre, og rosen står ikke under den", /ethyl\(methanoat\)/.test(tekst("fb-opgave")) && !/Leveret/.test(skort.textContent) &&
         !d.getElementById("fb-status").hidden && d.getElementById("fb-bliv").hidden && !!skort.querySelector("#fb-knap") && !S.bliv, skort.textContent);
-    paastand("serien står på 1, og esteren er på esterkortet", S.serie === 1 && S.kendt.ethylethanoat === 1 && tekst("fb-korttal") === "1" && tekst("fb-seriebonus") === "+10 %");
+    paastand("serien står på 1, og esteren er på esterkortet", S.serie === 1 && S.kendt["ethyl(ethanoat)"] === 1 && tekst("fb-korttal") === "1" && tekst("fb-seriebonus") === "+10 %");
     S.lager.butansyre = 1; R.bygHylde();
     paastand("det, eleven selv har lavet, står forrest på lageret", d.querySelector("#fb-hylde .flaske").getAttribute("data-id") === "butansyre");
     S.lager.butansyre = 0; R.bygHylde();
-    paastand("den leverede ester står ikke på lageret, og en ny kunde er kommet", !d.querySelector("#fb-hylde [data-id='p:ethylethanoat']") &&
-        S.ordrer.length === 3 && S.ordrer[0].maal === "ethylmethanoat");
+    paastand("den leverede ester står ikke på lageret, og en ny kunde er kommet", !d.querySelector("#fb-hylde [data-id='p:ethyl(ethanoat)']") &&
+        S.ordrer.length === 3 && S.ordrer[0].maal === "ethyl(methanoat)");
     /* Et forkert par haeldes ud og bryder serien */
     koeb("ethansyre"); koeb("methansyre");
     R.laeg("ethansyre", 0); R.laeg("methansyre", 1); R.start(); R.spring();
@@ -352,8 +352,8 @@ function koerTest(W) {
     paastand("børsen giver 50 % mere på sin duft", S.pris(o0) === 270, S.pris(o0));
     S.boers = { maal: "intet", pct: 0, t: 0 };
     S.udstyr.vandudskiller = 1;
-    paastand("vandudskilleren giver 25 % mere for estere, men ikke for propanon", S.pris({ maal: "ethylethanoat" }) === 230 && S.pris({ maal: "propanon" }) === 90,
-        S.pris({ maal: "ethylethanoat" }));
+    paastand("vandudskilleren giver 25 % mere for estere, men ikke for propanon", S.pris({ maal: "ethyl(ethanoat)" }) === 230 && S.pris({ maal: "propanon" }) === 90,
+        S.pris({ maal: "ethyl(ethanoat)" }));
     S.udstyr = {};
     S.tilbud = { id: "ethanol", t: 0 };
     var pTilbud = S.stofPris("ethanol");
@@ -420,8 +420,8 @@ function koerTest(W) {
     var celler = d.querySelectorAll("#ek-gitter td");
     var kendte = d.querySelectorAll("#ek-gitter td.kendt");
     paastand("det store kort viser kun det, eleven har lavet: 1 navn og 48 spørgsmålstegn", d.getElementById("esterkort").classList.contains("vis") &&
-        celler.length === 49 && kendte.length === 1 && /pentylethanoat/.test(kendte[0].textContent) && d.querySelectorAll("#ek-gitter td.ukendt").length === 48);
-    paastand("navnet står i alkoholens og syrens farve", !!kendte[0].querySelector(".t-alk") && kendte[0].querySelector(".t-syre").textContent === "ethanoat");
+        celler.length === 49 && kendte.length === 1 && /pentyl\(ethanoat\)/.test(kendte[0].textContent) && d.querySelectorAll("#ek-gitter td.ukendt").length === 48);
+    paastand("navnet står i alkoholens og syrens farve", !!kendte[0].querySelector(".t-alk") && kendte[0].querySelector(".t-syre").textContent === "(ethanoat)");
 
     /* ------------------------------------------------------------------ */
     overskrift("7. Tavlen og layoutet");
@@ -545,7 +545,7 @@ function koerTest(W) {
     var sidst = d.querySelector(".scene").lastElementChild;
     paastand("arbejdsfladen er det nederste i scenen", sidst.classList.contains("arbejde"), sidst.className);
     paastand("kortet viser ordren med etiketten Ordre og næste skridt", kortEl.querySelector(".sk-chip").textContent === "Ordre" &&
-        /Neglesalonen vil have ethylethanoat/.test(tekst("fb-opgave")) && /butikken/.test(tekst("fb-opgave")), tekst("fb-opgave"));
+        /Neglesalonen vil have ethyl\(ethanoat\)/.test(tekst("fb-opgave")) && /butikken/.test(tekst("fb-opgave")), tekst("fb-opgave"));
 
     /* Ryd op */
     d.getElementById("butik").classList.remove("vis");

@@ -38,12 +38,12 @@
        Tre reaktioner. Den sidste er den samme som i den gamle animation og
        paa fane 3. om: en linje til forklaringen, naar navnet er fundet */
     D.KONDENSATION = [
-        { syre: "ethansyre", alkohol: "ethanol", ester: "ethylethanoat",
-          om: "Ethylethanoat bruges i neglelakfjerner og lim." },
-        { syre: "butansyre", alkohol: "ethanol", ester: "ethylbutanoat",
-          om: "Butansyre lugter af harsk smør, men ethylbutanoat dufter af ananas." },
-        { syre: "butansyre", alkohol: "propan-1-ol", ester: "propylbutanoat",
-          om: "Propylbutanoat renses på fanen Rens esteren." }
+        { syre: "ethansyre", alkohol: "ethanol", ester: "ethyl(ethanoat)",
+          om: "Ethyl(ethanoat) bruges i neglelakfjerner og lim." },
+        { syre: "butansyre", alkohol: "ethanol", ester: "ethyl(butanoat)",
+          om: "Butansyre lugter af harsk smør, men ethyl(butanoat) dufter af ananas." },
+        { syre: "butansyre", alkohol: "propan-1-ol", ester: "propyl(butanoat)",
+          om: "Propyl(butanoat) renses på fanen Rens esteren." }
     ];
 
     /* ----- Fane 2: Forudsig esteren ---------------------------------------------
@@ -53,19 +53,19 @@
        syreValg, alkoholValg og navnValg: de tre svar, naar de ikke skal
        laves af modellen (den forgrenede alkohol) */
     D.OPGAVER = [
-        { syre: "ethansyre", alkohol: "methanol", ester: "methylethanoat", niv: 1 },
-        { syre: "propansyre", alkohol: "ethanol", ester: "ethylpropanoat", niv: 1 },
-        { syre: "butansyre", alkohol: "methanol", ester: "methylbutanoat", niv: 1 },
-        { syre: "ethansyre", alkohol: "propan-1-ol", ester: "propylethanoat", niv: 2 },
-        { syre: "methansyre", alkohol: "ethanol", ester: "ethylmethanoat", niv: 2 },
-        { syre: "ethansyre", alkohol: "pentan-1-ol", ester: "pentylethanoat", niv: 2,
-          om: "Pentylethanoat dufter af pære." },
-        { baglaens: true, syre: "propansyre", alkohol: "methanol", ester: "methylpropanoat", niv: 3 },
-        { baglaens: true, syre: "methansyre", alkohol: "butan-1-ol", ester: "butylmethanoat", niv: 3 },
-        { baglaens: true, syre: "ethansyre", alkohol: "3-methylbutan-1-ol", ester: "3-methylbutylethanoat", niv: 3,
-          om: "3-Methylbutylethanoat dufter af banan.",
+        { syre: "ethansyre", alkohol: "methanol", ester: "methyl(ethanoat)", niv: 1 },
+        { syre: "propansyre", alkohol: "ethanol", ester: "ethyl(propanoat)", niv: 1 },
+        { syre: "butansyre", alkohol: "methanol", ester: "methyl(butanoat)", niv: 1 },
+        { syre: "ethansyre", alkohol: "propan-1-ol", ester: "propyl(ethanoat)", niv: 2 },
+        { syre: "methansyre", alkohol: "ethanol", ester: "ethyl(methanoat)", niv: 2 },
+        { syre: "ethansyre", alkohol: "pentan-1-ol", ester: "pentyl(ethanoat)", niv: 2,
+          om: "Pentyl(ethanoat) dufter af pære." },
+        { baglaens: true, syre: "propansyre", alkohol: "methanol", ester: "methyl(propanoat)", niv: 3 },
+        { baglaens: true, syre: "methansyre", alkohol: "butan-1-ol", ester: "butyl(methanoat)", niv: 3 },
+        { baglaens: true, syre: "ethansyre", alkohol: "3-methylbutan-1-ol", ester: "3-methylbutyl(ethanoat)", niv: 3,
+          om: "3-Methylbutyl(ethanoat) dufter af banan.",
           alkoholValg: ["3-methylbutan-1-ol", "pentan-1-ol", "ethanol"],
-          navnValg: ["3-methylbutylethanoat", "pentylethanoat", "ethyl-3-methylbutanoat"] }
+          navnValg: ["3-methylbutyl(ethanoat)", "pentyl(ethanoat)", "ethyl(3-methylbutanoat)"] }
     ];
 
     /* Vaerktoejerne oeverst paa tavlen (som paa tegnebraettet og i sb3.3) */
@@ -87,9 +87,9 @@
        koncentreret svovlsyre. antal: ikoner i luppen (et billede af
        forholdet, ikke stofmaengder). lag: hvor stoffet ender efter hver vask */
     D.RENS = {
-        syre: "butansyre", alkohol: "propan-1-ol", ester: "propylbutanoat",
+        syre: "butansyre", alkohol: "propan-1-ol", ester: "propyl(butanoat)",
         stoffer: [
-            { id: "ester", navn: "propylbutanoat", antal: 3 },
+            { id: "ester", navn: "propyl(butanoat)", antal: 3 },
             { id: "alkohol", navn: "propan-1-ol", antal: 2 },
             { id: "syre", navn: "butansyre", antal: 2 },
             { id: "svovlsyre", navn: "svovlsyre", formel: "H₂SO₄", antal: 1 }
@@ -102,10 +102,10 @@
     D.RENS_TRIN = [
         { id: "vand", navn: "Vask med vand",
           spm: "Der tilsættes vand, og skilletragten rystes. Hvilke stoffer går over i vandfasen? Vælg alle, der passer.",
-          svar: ["propylbutanoat", "propan-1-ol", "butansyre", "svovlsyre"], stof: ["ester", "alkohol", "syre", "svovlsyre"],
+          svar: ["propyl(butanoat)", "propan-1-ol", "butansyre", "svovlsyre"], stof: ["ester", "alkohol", "syre", "svovlsyre"],
           rigtig: [1, 2, 3],
           fejl: {
-              0: "Propylbutanoat har intet H på oxygen og kan ikke afgive hydrogenbindinger til vand.",
+              0: "Propyl(butanoat) har intet H på oxygen og kan ikke afgive hydrogenbindinger til vand.",
               mangler2: "Butansyre har en polær COOH-gruppe og en kort carbonkæde, så en del af butansyren går over i vandet.",
               mangler1: "Propan-1-ol har en OH-gruppe og en kort kæde og kan derfor blandes med vand.",
               mangler3: "Svovlsyre er en stærk syre, som danner ioner i vand."
@@ -136,7 +136,7 @@
           rigtigTekst: "CO₃²⁻ + 2 H⁺ → CO₂ + H₂O. Gassen øger trykket, så skilletragten skal udluftes undervejs.",
           knap: "Tap vandfasen af →" },
         { id: "ester", navn: "Esteren",
-          spm: "Nu er kun esteren tilbage i det øverste lag. Hvorfor danner propylbutanoat et lag oven på vandet? Vælg alle, der passer.",
+          spm: "Nu er kun esteren tilbage i det øverste lag. Hvorfor danner propyl(butanoat) et lag oven på vandet? Vælg alle, der passer.",
           svar: ["Den har intet H på oxygen", "Den har lavere densitet end vand", "Den har en ladning", "Den har en OH-gruppe"],
           rigtig: [0, 1],
           fejl: {

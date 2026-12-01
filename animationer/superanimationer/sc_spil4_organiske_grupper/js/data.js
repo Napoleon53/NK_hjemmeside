@@ -122,8 +122,8 @@
         ["keton", "hexan-2-on", "CCCCC(=O)C"], ["keton", "decan-2-on", "CCCCCCCCC(=O)C"],
         ["aldehyd", "ethanal", "CC=O", "acetaldehyd"], ["aldehyd", "propanal", "CCC=O"], ["aldehyd", "pentanal", "CCCCC=O"],
         ["aldehyd", "octanal", "CCCCCCCC=O"], ["aldehyd", "decanal", "CCCCCCCCCC=O"],
-        ["ester", "methylethanoat", "CC(=O)OC"], ["ester", "ethylethanoat", "CC(=O)OCC", "ethylacetat"], ["ester", "propylethanoat", "CC(=O)OCCC"],
-        ["ester", "butylpropanoat", "CCC(=O)OCCCC"], ["ester", "pentylpentanoat", "CCCCC(=O)OCCCCC"]
+        ["ester", "methyl(ethanoat)", "CC(=O)OC"], ["ester", "ethyl(ethanoat)", "CC(=O)OCC", "ethyl(acetat)"], ["ester", "propyl(ethanoat)", "CC(=O)OCCC"],
+        ["ester", "butyl(propanoat)", "CCC(=O)OCCCC"], ["ester", "pentyl(pentanoat)", "CCCCC(=O)OCCCCC"]
     ];
 
     /* ----- De to udgaver ------------------------------------------------------
