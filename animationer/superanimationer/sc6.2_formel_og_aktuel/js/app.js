@@ -2,8 +2,7 @@
    app.js - binder de tre faner sammen
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
-   fane opdateres og tegnes. Ingen praesentation: linjen i opgavekortet
-   siger, hvor man er, og hvad man goer.
+   fane opdateres og tegnes. Hver fane er en Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
@@ -98,9 +97,13 @@
     function start() {
         NK.Sprites.start();
 
-        sims["fane-opl"] = new NK.SimOpl();
-        sims["fane-ioner"] = new NK.SimIoner();
-        sims["fane-bland"] = new NK.SimBland();
+        var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-opl"] = new M({ fane: "opl", sim: new NK.SimOpl(), opgaver: D.OPL, gem: "nk-sc6.2-opl2", fri: D.OPL_FRI,
+            naeste: { id: "fane-ioner", navn: "fane 2" }, beskriv: "En krukke, et literglas med vand, en lup med ionerne og et ark med søjler" });
+        sims["fane-ioner"] = new M({ fane: "ioner", sim: new NK.SimRegn(), opgaver: D.REGN, gem: "nk-sc6.2-ioner2",
+            naeste: { id: "fane-bland", navn: "fane 3" }, beskriv: "En flaske med en saltopløsning, en lup med ionerne og et ark med beregningen" });
+        sims["fane-bland"] = new M({ fane: "bland", sim: new NK.SimBland(), opgaver: D.BLAND, gem: "nk-sc6.2-bland2",
+            beskriv: "To glas med saltopløsninger, der hældes sammen, og et ark med beregningen" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");

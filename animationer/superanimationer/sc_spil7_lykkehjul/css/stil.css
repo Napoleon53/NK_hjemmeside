@@ -1506,3 +1506,8 @@ body.alene .podie { flex-basis: 380px; }
 .gaaderesultat li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gaaderesultat li b { white-space: nowrap; font-family: var(--tal-skrift); font-weight: 400; color: var(--beloeb); }
 .gaaderesultat li.tabt b { color: rgba(255, 255, 255, 0.5); font-family: inherit; font-weight: 600; }
+
+/* Niels 1. dec. 2026: teksten blev markeret ved et uheld og var svaer at afmarkere (klik paa tegningen
+   ophaever ikke markeringen). Intet kan markeres undtagen felterne, teorien og det, en animation selv slaar til. */
+body { -webkit-user-select: none; user-select: none; }
+body input, body textarea, body select, body [contenteditable="true"], body #teori p, body #teori li, body #teori td { -webkit-user-select: text; user-select: text; }

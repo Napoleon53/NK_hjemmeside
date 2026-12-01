@@ -472,7 +472,8 @@
     /* ----- Musen ------------------------------------------------------------------- */
     P.tilScene = function (e) {
         var r = this.laerred.canvas.getBoundingClientRect();
-        return { x: (e.clientX - r.left - this.ox) / this.s, y: (e.clientY - r.top - this.oy) / this.s };
+        var z = window.NK_SKALA || 1;
+        return { x: ((e.clientX - r.left) / z - this.ox) / this.s, y: ((e.clientY - r.top) / z - this.oy) / this.s };
     };
 
     P.genstandVed = function (x, y) {

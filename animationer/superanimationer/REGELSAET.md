@@ -2,7 +2,7 @@
 
 Gælder, når en superanimation bygges, bygges om eller gennemgås. Samlet 1. dec. 2026 efter Niels' ja: 75 regler blev til 25, modstrid er afgjort, og tjeklisten står til sidst. Niels' ord, datoerne og eksemplerne står i `REGELSAET_BILAG.md` under de gamle numre.
 
-**Numrene.** De nye regler hedder R1 til R25 og er faste. README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
+**Numrene.** De nye regler hedder R1 til R26 og er faste (R26 kom til 1. dec. 2026). README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
 
 Målgruppen er den svage elev på 16-18 år, der klikker, før den læser.
 
@@ -30,11 +30,11 @@ Slagsen skrives i animationens README for hver fane.
 
 ## Spørgsmålet og svaret
 
-**R6. Stort, kort og kan stå alene.** Spørgsmålet (eller handlingen) står halvfedt på sin egen linje i tydeligt større skrift og fylder **højst to linjer**, også i 1229 x 552. Kan eleven svare på det alene? Betingelsen (hvilket glas, før eller efter) står i det. Indledning og spørgsmål slås sammen, når det kan lade sig gøre. Tal, der står på etiketter i scenen, gentages ikke. Ingen beskeder om skærmen ("Glasset er skjult"). (5, 5a, 6, 65)
+**R6. Stort, kort og kan stå alene.** Spørgsmålet (eller handlingen) står halvfedt på sin egen linje i tydeligt større skrift og fylder **højst to linjer**, også i 1229 x 552. Kan eleven svare på det alene? Skal eleven tælle på tegningen, siger kortet det ("Tæl de hele CaCl₂ i luppen"), og det, der skal tælles i, har gul kant. Betingelsen (hvilket glas, før eller efter) står i det. Indledning og spørgsmål slås sammen, når det kan lade sig gøre. Tal, der står på etiketter i scenen, gentages ikke. Ingen beskeder om skærmen ("Glasset er skjult"). (5, 5a, 6, 65)
 
-**R7. Konkret sprog og rigtig kemi.** Ordet kommer før symbolet: "absorbansen (A)". Aldrig "c" alene, men "koncentrationen af NOCl". Kemibogens sprog: ingen tankestreger, ingen indskudte sætninger, intet påhængt ", og ...", stort efter kolon, og helst intet kolon (heller ikke i boblerne: "Klik her", "Hæld"). Intet, der lærer eleven noget forkert som bivirkning. (7, 9, 10, 34, 43)
+**R7. Konkret sprog og rigtig kemi.** Ordet kommer før symbolet: "absorbansen (A)". Aldrig "c" alene, men "koncentrationen af NOCl". Kemibogens sprog: ingen tankestreger, ingen indskudte sætninger, intet påhængt ", og ...", stort efter kolon, og helst intet kolon (heller ikke i boblerne: "Klik her", "Hæld"). Intet, der lærer eleven noget forkert som bivirkning. Sammenhængen mellem salt og ion (eller reaktant og produkt) forklares med **antalsforholdet** ("Hver CaCl₂ giver to Cl⁻"). Koefficienter er fine i et reaktionsskema, men der står aldrig, at man skal gange med koefficienten for at finde en stofmængde eller koncentration. (7, 9, 10, 34, 43)
 
-**R8. Svarmulighederne.** Tre, korte (to-fire ord) og samme slags ting som spørgsmålet. De forkerte er fejl, elever faktisk laver, og hver har sin egen korte forklaring. Intet forkert svar må være halvrigtigt, den svage elevs måde at sige det rigtige på eller noget, andre lærebøger regner for rigtigt. I første opgave vælger eleven; senere skriver eleven tallet i et felt i kortet. Formler vælges altid blandt tre. (8, 14, 54, 70)
+**R8. Svarmulighederne.** Tre, korte (to-fire ord) og samme slags ting som spørgsmålet. De forkerte er fejl, elever faktisk laver, og hver har sin egen korte forklaring. Intet forkert svar må være halvrigtigt, den svage elevs måde at sige det rigtige på eller noget, andre lærebøger regner for rigtigt. På fane 1 og i første opgave på de andre faner vælger eleven; senere skriver eleven tallet i et felt i kortet. Formler vælges altid blandt tre. (8, 14, 54, 70)
 
 **R9. Hvornår der skal trykkes Indsend svar.**
 
@@ -48,13 +48,13 @@ Slagsen skrives i animationens README for hver fane.
 
 En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække tilfældigt. Er det let at ramme tilfældigt, skal eleven først svare på, hvad målet er. Stjerne kun i første forsøg. (33, 39, 67; `CLAUDE.md` 24. okt.)
 
-**R10. Rigtigt kan ikke overses.** Kortet bliver grønt med et stort "✓ Rigtigt". Bevæger noget sig, kommer kun "✓ Rigtigt" straks; forklaringen (én sætning om det, scenen viser) og **Næste** kommer, når scenen står stille. Eleven trykker altid selv Næste, før der kommer noget nyt. Start forfra står aldrig, hvor Næste står. Rødt bruges kun om noget forkert. (66, 33, 39)
+**R10. Rigtigt kan ikke overses, og det gives kun for et svar.** Har eleven svaret (valgt, skrevet et tal, trukket noget hen på sin plads eller bygget noget), bliver kortet grønt med et stort "✓ Rigtigt". **En handling, der kun er en besked ("Hæld vand i karret", "Klik på glasset"), giver aldrig "✓ Rigtigt".** Når scenen står stille, går kortet selv videre til spørgsmålet om det, eleven har gjort, og blinker én gang, så øjnene følger med. Det, handlingen har ændret, står som "?" til eleven har svaret, og **Se igen** kan bruges imens. Ingen opgave slutter med en handling. Bevæger noget sig, kommer kun "✓ Rigtigt" straks; forklaringen (én sætning om det, scenen viser) og **Næste** kommer, når scenen står stille. Efter et svar trykker eleven altid selv Næste, før der kommer noget nyt. Start forfra står aldrig, hvor Næste står. Rødt bruges kun om noget forkert. (66, 33, 39)
 
 **R11. Svar med hænderne.** Hellere træk, byg og hæld end et "hvorfor"-spørgsmål med lange svar. Træk kun, når trækket viser noget i scenen; er svaret bare tekst, er det knapper. Et forkert træk glider roligt tilbage med en kort forklaring. (67)
 
 ## Stilladseringen
 
-**R12. Én ting ad gangen.** Første opgave er trinvis ("Trin 2 af 5") og begynder med én konkret handling. Er trinene mest vejledning, hedder de en gennemgang og kan springes over. Er opgaven løst før, er alt fremme fra start. (11, 12, 16, 52)
+**R12. Fane 1 er fuldt stilladseret.** Hver opgave på fane 1, også den sidste, går i små trin ("Trin 2 af 5"), og hvert svar er et valg mellem tre. Et trin må aldrig kræve to tanker på én gang: Skal 0,60 L 0,50 M laves, spørges der først om 1,00 L, så om 0,60 L, så om skefuldene, og hvert svar får noget frem i scenen og på arket, *før* det næste spørgsmål. På de andre faner er den første opgave trinvis og begynder med én konkret handling, og der må eleven skrive tal. Er trinene mest vejledning, hedder de en gennemgang og kan springes over. Er opgaven løst før, er alt fremme fra start. (11, 12, 16, 52)
 
 **R13. Delene dukker op, når de bruges.** Det, der ikke bruges endnu, er væk. Kun **den næste** plads vises, som et stiplet omrids **uden navn** med "?". Den må ikke fylde mere end det, der er i brug. Svaret står aldrig i scenen, før eleven har svaret ("Y = ?"). (13, 38, 17)
 
@@ -70,6 +70,8 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **R18. Mission først, fri leg ved siden af.** Fanen begynder i opgave 1 uden indledning. Det, der ikke kan vælges, er skjult. Knappen **Fri leg** ved Start forfra giver adgang til alt, hvor der er noget at lege med, og "Tilbage til opgaverne" fører tilbage. (57)
 
+**R26. En af de senere opgaver har en highscore.** Et kort spil på tid (ca. ti runder) som sidste opgave på en af de senere faner, aldrig på fane 1. Eleven bruger det, animationen har lært, med klik i scenen, og klikket er svaret (R9). Point for rigtigt og for fart, en rekord og en top 10. Spillet er frivilligt: Resten af animationen kan gennemføres uden. Fælles kode: `faelles/highscore.js` (trintypen "spil"). Mønster: `sc6.1` fane 4 "Ram koncentrationen". En ny liste skrives i `.claude/highscore/NAESTE.md`, til Niels lægger en ny version af scriptet op; indtil da vises kun elevens egen rekord.
+
 **R19. Titler låses op i takt.** Kommende opgaver er et nummer. Titler og fanenavne er sigende; et fagord er fint ("Mængdeberegningsskemaet"). Gamle #-adresser virker stadig. Undtagelse: ting på en reol må tages frit. (17, 18, 46)
 
 **R20. Klik-opfordringer kun ved en handling.** Under et spørgsmål er der intet i scenen, der ligner en knap. Beder kortet om en handling, har præcis den ting gul ramme og en boble med pil, tæt på det, der sker. Boblen dækker aldrig tekst og forsvinder ved første klik. Kan en skyder ikke rammes på 10 sekunder, viser en gul markering målet. (19, 19a, 20, 21, 44)
@@ -78,7 +80,7 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **R21. Glassene.** Tykt glas, synlig væske, store skalastreger. Glas i forsøget har en etiket **på** glasset med store sorte bogstaver. Små glas på en hylde er skarpe, har prop og navnet **under** sig. Et niveau, eleven skal bruge senere, står som en stiplet linje. (22, 23, 59)
 
-**R22. Mikrofiguren.** Stor, med kegle fra glasset, højst ca. 20 partikler og ingen forklaring af farverne ved siden af. Tegningen vælges sådan:
+**R22. Mikrofiguren.** Hældes glas sammen, eller skal glas sammenlignes, tegnes partiklerne direkte i store glas som i bogens figurer (`sc6.2` fane 3) og ikke i lupper over små glas. Ellers en lup: stor, med kegle fra glasset, højst ca. 20 partikler og ingen forklaring af farverne ved siden af. Tegningen vælges sådan:
 
 | Partiklerne | Tegnes |
 |---|---|
@@ -116,7 +118,7 @@ Hvert trin, på skærmbilledet:
 - [ ] Er spørgsmålet stort, højst to linjer og til at forstå alene? (R6)
 - [ ] Står svaret ingen steder, før der er svaret? (R13)
 - [ ] Kan intet klikkes under et spørgsmål, og er der kun én opfordring under en handling? (R20)
-- [ ] Er der et stort "✓ Rigtigt", før noget nyt begynder? (R10)
+- [ ] Er der et stort "✓ Rigtigt" efter hvert svar og aldrig efter en handling? (R10)
 - [ ] Sker der kun noget dér, hvor jeg lige har klikket eller skrevet? (R5)
 - [ ] Er figuren det største på skærmen, uden tomme kasser og huller? (R3, R13)
 
@@ -124,5 +126,7 @@ Hver fane:
 
 - [ ] Intet panel, højst 5 opgaver og 6 trin (R1, R2, R14)
 - [ ] Ingen fejl i 1229 x 552, 1536 x 690 og 1920 x 1080 (R3)
+- [ ] Fane 1: hver opgave i små trin, kun valg, også den sidste (R12)
+- [ ] En af de senere faner slutter med en highscore (R26)
 - [ ] Opgaven kan ikke løses ved at klikke, til tallet passer (R9)
 - [ ] Teori-ark, Rolig fart og ingen præsentation (R23, R25)

@@ -23,7 +23,7 @@ window.NK = NK;
        basestyrke). Fire af dem har fagord: B6.1, B6.2, B6.5 og B6.6. De seks
        figurer er blevet: to i B6.1 og to i B6.2, som i B2 og B8. */
     NK.KAPITEL = "B6";
-    NK.ANTAL_FAGORD = 31;
+    NK.ANTAL_FAGORD = 32;
 
     NK.FORKLARING = {
         /* B6.1 Syrer, baser og pH: syre-basereaktioner */
@@ -56,6 +56,7 @@ window.NK = NK;
         /* B6.5 Puffersystemer */
         "puffersystem": "Opløsning med en svag syre og dens korresponderende base i omtrent lige store stofmængder. pH ændrer sig næsten ikke, når der tilsættes lidt syre eller base.",
         "pufferligningen": "Formel til at beregne pH, når der både er en svag syre og dens korresponderende base. pH er pKs plus logaritmen til forholdet mellem stofmængderne af base og syre.",
+        "fordelingsdiagram": "Graf, der viser andelen på syreform og på baseform som funktion af pH. Kurverne skærer hinanden, hvor pH er lig med pKs.",
         /* B6.6 Titrering af en svag syre */
         "titrering": "Metode, hvor en opløsning med kendt koncentration tilsættes fra en burette. Tilsætningen stoppes, når stoffet i kolben netop har reageret fuldstændigt.",
         "ækvivalenspunkt": "Stedet på titrerkurven, hvor tilsat base og syren i kolben har samme stofmængde. Det ligger midt på det lodrette spring.",
@@ -68,8 +69,9 @@ window.NK = NK;
     /* Afsnittenes numre: B6.3 og B6.4 har ingen fagord */
     NK.AFSNIT = ["B6.1", "B6.1", "B6.2", "B6.2", "B6.5", "B6.6"];
 
-    /* Alle fagord fra listen sidder paa en figur */
-    NK.UDELADT = [];
+    /* Fordelingsdiagram blev fagord i B6.5 1. dec. 2026 (før B7.7). Det sidder
+       stadig paa grafen i Byg figuren til B7 (sb7.4, fanen Aminosyrer). */
+    NK.UDELADT = ["fordelingsdiagram"];
 
     /* Ingen ord fra andre kapitler */
     NK.TIDLIGERE = {};

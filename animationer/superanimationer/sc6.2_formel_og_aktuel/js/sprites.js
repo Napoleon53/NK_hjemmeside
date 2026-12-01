@@ -3,8 +3,7 @@
 
    Sprites hentes med <img>, ikke med fetch, saa de ogsaa virker, naar
    siden aabnes direkte fra harddisken (file://). Er en fil ikke klar
-   endnu, springes den bare over i det billede. Indlaesningen startes
-   fra app.js.
+   endnu, springes den bare over i det billede.
 
    MAAL er de koordinater, der staar i kommentaren oeverst i hver
    SVG-fil. Aendres en fil, skal tallene her foelge med. _sprites.html
@@ -19,21 +18,20 @@
     var MAPPE = "sprites/";
 
     var MAAL = {
-        /* Literglasset paa fane 1 */
-        glas1l: { b: 240, h: 300, indV: 22, indH: 218, indTop: 20, indBund: 280, indR: 10, prL: 220, bund: 286 },
-        /* Baegerglasset paa fane 3 (400 mL, som sc6.1) */
-        baegerglas: { b: 160, h: 200, indV: 18, indH: 142, indTop: 16, indBund: 186, indR: 8, prmL: 0.35, bund: 190 },
-        /* Flasken med opløsningen paa fane 2 (som sc7.2) */
+        /* Baegerglasset paa 1 L paa fane 1: det indre, skalaen og tuden */
+        glas1l: { b: 180, h: 240, indV: 22, indH: 158, indTop: 18, indBund: 222, indR: 10, prL: 180, tudX: 14, tudY: 12, bund: 227 },
+        /* Maalekolben paa fane 2: halsen, boblen og maerket */
+        maalekolbe: { b: 120, h: 260, halsV: 54, halsH: 66, halsTop: 10, halsBund: 150, bobleX: 60, bobleY: 202,
+                      bobleR: 48, bundY: 248, maerke: 60, tekstY: 214, bund: 256 },
+        /* Flasken paa fane 2 */
         flaske: { b: 90, h: 140, indV: 12, indH: 78, indTop: 40, indBund: 134, etiketV: 16, etiketH: 74, etiketTop: 70,
                   etiketBund: 110, bund: 138 },
-        /* Krukken (som sc5.5), spatlen og luppen (som sc2.1) */
+        /* Krukken, vaegten, vejebaaden og spatlen */
         pulverglas: { b: 100, h: 130, indV: 10, indH: 90, indTop: 34, indBund: 126, indR: 9,
                       etiketV: 12, etiketH: 88, etiketTop: 54, etiketBund: 108 },
-        /* Vaegten og vejebaaden paa fane 3 (som sc6.1) */
         vaegt: { b: 240, h: 130, skaalX: 120, skaalY: 13, skaalB: 156, dispV: 72, dispH: 168, dispTop: 68, dispBund: 94, bund: 128 },
         vejebaad: { b: 120, h: 36, indV: 16, indH: 104, indBund: 14, bund: 34 },
-        spatel: { b: 160, h: 40, bladX: 22, bladY: 20, spidsX: 3, endeX: 157 },
-        lup: { b: 140, h: 140, midtX: 52, midtY: 52, r: 38 }
+        spatel: { b: 160, h: 40, bladX: 22, bladY: 20, spidsX: 3, endeX: 157 }
     };
 
     var FILER = {};

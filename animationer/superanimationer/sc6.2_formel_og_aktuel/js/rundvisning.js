@@ -3,7 +3,7 @@
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
    kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
-   som i sc1.1, sc5.1, sc5.2, sc5.4 og sc5.5; kun TURE er ny.
+   som i sc1.1, sc5.1, sc5.2 og sc5.4; kun TURE er ny.
 
    Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
@@ -14,30 +14,30 @@
 
     var NK = window.NK;
 
+    /* Siden kan vaere skaleret (../faelles/skala.js) */
+    function rekt(e) {
+        var r = e.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
+    }
+
     var TURE = {
         "fane-opl": [
-            { sel: "#opl-anker-krukke", titel: "Krukken", tekst: "Træk en portion salt ned i glasset, eller klik på krukken. En portion er 0,10 mol." },
-            { sel: "#opl-anker-glas", titel: "Glasset", tekst: "Rumfanget står fast i hver opgave. Saltet deler sig i ioner, når det opløses." },
-            { sel: "#opl-anker-zoom", titel: "Luppen", tekst: "Luppen viser altid lige meget væske. Én prik er 0,05 M af ionen." },
-            { sel: "#opl-anker-soejler", titel: "Søjlerne", tekst: "Den grå søjle er saltets koncentration. De farvede søjler er ionernes koncentrationer. Den stiplede linje er målet." },
-            { sel: "#opl-skort", titel: "Opgaven", tekst: "Opgaven står på kortet øverst. Nogle opgaver starter med et gæt, og nogle har spørgsmål, når saltet er opløst. Vælg et svar, og tryk på Indsend svar." },
-            { sel: "#opl-knap", titel: "Giv hint", tekst: "Sidder du fast, så tryk på Giv hint. Først får du et hint, og et tryk mere viser svaret." },
-            { sel: "#opl-anker-tavle", titel: "Beregningen", tekst: "Når opgaven er løst, står beregningen på tavlen her." },
-            { sel: "#opl-forfra", titel: "Start forfra", tekst: "Start forfra tømmer glasset." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "Ionerne: Regn ionernes koncentrationer ud. Blandinger: en ion, der kommer fra to salte." }
+            { sel: "#opl-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg eller skriv et svar, og tryk på Indsend svar." },
+            { sel: "#opl-laerred", titel: "Forsøget", tekst: "Det, du skal bruge nu, har en gul ramme. Luppen viser formelenhederne eller ionerne, og arket til højre viser koncentrationerne." },
+            { sel: "#fane-opl .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#opl-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
         ],
         "fane-ioner": [
-            { sel: "#ioner-anker-tavle", titel: "Tavlen", tekst: "Tavlen viser opgavens tal, opløsningsskemaet og beregningerne." },
-            { sel: "#ioner-skort", titel: "Opgaven", tekst: "Spørgsmålet til trinnet står på kortet øverst. Skriv svaret i feltet på kortet, eller vælg et af svarene, og tryk på Indsend svar. Giv hint giver et hint og derefter svaret." },
-            { sel: "#ioner-anker-soejler", titel: "Søjlerne", tekst: "En søjle kommer frem, når du har fundet koncentrationen. Luppen fyldes til sidst." },
-            { sel: "#ioner-opgaver", titel: "Niveauerne", tekst: "Let, Middel og Svær. I Middel kender du af og til en ions koncentration og regner baglæns. Svær starter fra saltets masse. Ny opgave giver et nyt salt." }
+            { sel: "#ioner-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg eller skriv et svar, og tryk på Indsend svar." },
+            { sel: "#ioner-laerred", titel: "Forsøget", tekst: "Arket til højre viser beregningen linje for linje. Feltet med spørgsmålstegn er det, du skal finde." },
+            { sel: "#fane-ioner .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#ioner-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
         ],
         "fane-bland": [
-            { sel: "#bland-anker-glas", titel: "Glassene", tekst: "I første opgave hælder du selv glas A og B sammen. Ellers hældes de sammen, når du har fundet stofmængderne. Det samlede rumfang aflæses på blandingsglasset. I den sidste opgave kommer saltet fra vægten i vandet, når du har regnet dets koncentration." },
-            { sel: "#bland-anker-tavle", titel: "Tavlen", tekst: "Tavlen viser opgavens tal og regnestykket. Linjen med den gule ramme er den, kortet spørger om." },
-            { sel: "#bland-skort", titel: "Opgaven", tekst: "Spørgsmålet til trinnet står på kortet øverst. Vælg formlen blandt svarene, og skriv tallet i feltet på kortet. Tryk på Indsend svar." },
-            { sel: "#bland-anker-zoom", titel: "Luppen", tekst: "Ionerne i blandingen kommer, når koncentrationen er fundet." },
-            { sel: "#bland-opgaver", titel: "Opgaverne", tekst: "Fire opgaver. Nye tal giver samme opgave med andre salte og tal." }
+            { sel: "#bland-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg eller skriv et svar, og tryk på Indsend svar." },
+            { sel: "#bland-laerred", titel: "Forsøget", tekst: "Glas A og glas B hældes sammen. Arket til højre viser beregningen. Feltet med spørgsmålstegn er det, du skal finde." },
+            { sel: "#fane-bland .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#bland-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
         ]
     };
     var trin = [];
@@ -58,10 +58,10 @@
     function samletRect(sel) {
         var liste = synligeElementer(sel);
         if (!liste.length) return null;
-        var r = liste[0].getBoundingClientRect();
+        var r = rekt(liste[0]);
         var top = r.top, left = r.left, right = r.right, bottom = r.bottom;
         for (var i = 1; i < liste.length; i++) {
-            var r2 = liste[i].getBoundingClientRect();
+            var r2 = rekt(liste[i]);
             top = Math.min(top, r2.top);
             left = Math.min(left, r2.left);
             right = Math.max(right, r2.right);
@@ -76,7 +76,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var z = window.NK_SKALA || 1, vb = window.innerWidth / z, vh = window.innerHeight / z;
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 
@@ -157,7 +157,8 @@
     NK.Rundvisning = {
         start: start,
         luk: luk,
-        aktiv: function () { return erAktiv; }
+        aktiv: function () { return erAktiv; },
+        ture: TURE
     };
 
     function init() {

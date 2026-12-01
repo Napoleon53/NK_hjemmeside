@@ -33,11 +33,11 @@
     D.AMINOSYRER = {
         val: { id: "val", navn: "valin", kort: "Val", side: "val", om: "upolær sidekæde",
                grupper: { carboxyl: 2.32, amino: 9.62 } },
-        asp: { id: "asp", navn: "asparaginsyre", kort: "Asp", side: "asp", om: "sur sidekæde",
+        asp: { id: "asp", navn: "asparaginsyre", kort: "Asp", side: "asp", om: "syreegenskaber",
                grupper: { carboxyl: 1.88, amino: 9.60, side: 3.65 }, sideSlags: "carboxyl" },
-        lys: { id: "lys", navn: "lysin", kort: "Lys", side: "lys", om: "basisk sidekæde",
+        lys: { id: "lys", navn: "lysin", kort: "Lys", side: "lys", om: "baseegenskaber",
                grupper: { carboxyl: 2.18, amino: 8.95, side: 10.53 }, sideSlags: "amino" },
-        glu: { id: "glu", navn: "glutaminsyre", kort: "Glu", side: "ukendt", n: 2, ende: "carboxyl", om: "sur sidekæde",
+        glu: { id: "glu", navn: "glutaminsyre", kort: "Glu", side: "ukendt", n: 2, ende: "carboxyl", om: "syreegenskaber",
                grupper: { carboxyl: 2.19, amino: 9.67, side: 4.25 }, sideSlags: "carboxyl" }
     };
 

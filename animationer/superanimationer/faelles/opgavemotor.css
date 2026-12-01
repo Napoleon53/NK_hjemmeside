@@ -32,22 +32,22 @@
 .om-scene .or-opgaver.kompakt .or-knap:not(.valgt) { padding: 0 6px 0 4px; }
 
 /* Kortet */
-html body.papirkort.papirkort .om-scene .scenekort.om-kort { position: absolute; z-index: 8; top: 44px; left: 50%; width: min(860px, calc(100% - 24px)); margin: 0; padding: 10px 16px 11px; transform: translateX(-50%); max-height: none; }
+html body.papirkort.papirkort .om-scene .scenekort.om-kort { position: absolute; z-index: 8; top: 44px; left: 50%; width: min(860px, calc(100% - 24px)); margin: 0; padding: 8px 16px 9px; transform: translateX(-50%); transform-origin: 50% 0; max-height: none; }
 html body.papirkort.papirkort .om-scene .scenekort.om-kort[hidden] { display: none; }
-html body.papirkort.papirkort .om-kort .sk-tekst { max-width: none; margin: 0; font-size: 1.02rem; line-height: 1.35; }
+html body.papirkort.papirkort .om-scene .scenekort.om-kort .sk-tekst { max-width: none; margin: 0; font-size: 1.02rem; line-height: 1.35; }
 html body.papirkort.papirkort .om-kort .sk-spm { font-size: 1.28rem; line-height: 1.28; font-weight: 600; text-wrap: balance; }
 html body.papirkort.papirkort .om-kort .sk-spm.sk-linje { display: block; margin-top: 1px; }
 html body.papirkort.papirkort .om-kort .sk-chip { white-space: nowrap; }
 html body.papirkort.papirkort .om-kort.loest .om-indl { display: none; }
 html body.papirkort.papirkort .om-kort.loest .sk-spm.sk-linje { display: inline; }
-.om-raekke { display: flex; align-items: center; gap: 12px; margin-top: 9px; min-height: 40px; }
+.om-raekke { display: flex; align-items: center; gap: 12px; margin-top: 7px; min-height: 40px; }
 .om-raekke .om-svarplads { flex: 1; min-width: 0; }
 .om-raekke .om-knapper { flex: 0 0 auto; display: flex; gap: 9px; align-items: center; }
 .om-knapper[hidden], .om-knapper [hidden] { display: none !important; }
 html body.papirkort.papirkort .om-kort .om-svar { display: grid; gap: 8px; margin: 0; }
 html body.papirkort.papirkort .om-kort .om-svar.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html body.papirkort.papirkort .om-kort .om-svar.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-html body.papirkort.papirkort .om-kort .sk-knap { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 4px 8px; font-size: 1.02rem; line-height: 1.2; text-align: center; cursor: pointer; }
+html body.papirkort.papirkort .om-scene .scenekort.om-kort .om-svar .sk-knap { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 4px 8px; font-size: 1.02rem; line-height: 1.2; text-align: center; cursor: pointer; }
 html body.papirkort.papirkort .om-kort .sk-knap:disabled { cursor: default; }
 html body.papirkort.papirkort .om-kort .knap { width: auto; margin: 0; font-family: inherit; font-size: 0.97rem; cursor: pointer; white-space: nowrap; }
 html body.papirkort.papirkort .om-kort .knap.indsend { min-width: 128px; }
@@ -68,13 +68,23 @@ html body.papirkort.papirkort .om-kort .sk-videre.venter { opacity: 0.35; pointe
 .om-broek > span:last-child { padding: 1px 0.25em 0; }
 .om-scene sub { font-size: 0.68em; font-style: normal; line-height: 0; }
 
+/* En handling: knappen staar paa linje med teksten, saa kortet er lavt */
+html body.papirkort.papirkort .om-kort.handling .om-ind { min-height: 42px; display: flex; align-items: center; padding-right: 170px; }
+html body.papirkort.papirkort .om-kort.handling .om-raekke { position: absolute; top: 8px; right: 16px; margin: 0; }
+html body.papirkort.papirkort .om-kort.handling .om-svarplads { display: none; }
+
+/* Kortet blinker ét blødt blink; er det groent, blinker Næste i stedet. (Næste-knappen
+   ligger altid i kortet her, saa papirkort.css' regel om :has(.sk-videre) gaelder ikke) */
+html body.papirkort.papirkort .om-scene .scenekort.om-kort.blink:not(.loest) { animation: pk-blink 0.9s ease-out 1; }
+html body.papirkort.papirkort .om-scene .scenekort.om-kort.blink:not(.loest) .sk-videre { animation: none; }
+
 /* Hint, fejl og det store groenne ✓ Rigtigt */
-.om-besked { margin-top: 8px; padding: 6px 12px; border-left: 4px solid #a8a293; border-radius: 3px 8px 8px 3px; background-color: #f0eee8; color: #3a4150; font-size: 0.97rem; line-height: 1.34; }
+.om-besked { margin-top: 6px; padding: 6px 12px; border-left: 4px solid #a8a293; border-radius: 3px 8px 8px 3px; background-color: #f0eee8; color: #3a4150; font-size: 0.97rem; line-height: 1.34; }
 .om-besked[hidden] { display: none; }
 .om-besked.skidt { border-color: #c4493c; background-color: #fbeceb; color: #7a2a21; }
 .om-besked.hint, .om-besked.gul { border-color: #d4a72c; background-color: #fdf5dc; color: #5a4510; }
 .om-besked.god { border-color: #2b7d51; background-color: #e3f3ea; color: #1f4d35; }
-.om-besked.stor { display: flex; align-items: center; gap: 16px; min-height: 42px; font-size: 1.04rem; }
+.om-besked.stor { display: flex; align-items: center; gap: 16px; min-height: 40px; padding-top: 4px; padding-bottom: 4px; font-size: 1.04rem; }
 .om-besked .om-rigtigt { flex: 0 0 auto; font-size: 1.45rem; font-weight: 700; color: #2b7d51; white-space: nowrap; }
 .om-besked.gul .om-rigtigt { color: #8a6d12; }
 .om-besked.ryst { animation: om-ryst 0.3s ease 1; }
@@ -102,6 +112,7 @@ html body.papirkort.papirkort .om-kort .sk-luk:hover { background-color: rgba(19
 .om-linje:last-child { margin-bottom: 0; }
 .om-linje .om-navn { display: block; color: #5b6270; font-size: 16px; }
 .om-linje .om-regn { display: block; white-space: nowrap; }
+.om-linje .om-regn + .om-regn { margin-top: 5px; }
 .om-linje[hidden] { display: none; }
 .om-tal { display: inline-block; min-width: 3em; padding: 1px 9px; border: 2px solid transparent; border-radius: 7px; text-align: center; font-weight: 600; white-space: nowrap; }
 .om-tal.n { background-color: #e1eefb; color: #1a5a94; }
@@ -109,3 +120,20 @@ html body.papirkort.papirkort .om-kort .sk-luk:hover { background-color: rgba(19
 .om-tal.c { background-color: #fdeedd; color: #9a4f0c; }
 .om-tal.spm { border: 2.5px solid #e0a91a; background-color: #fff8e1; color: #8a6510; box-shadow: 0 0 0 3px rgba(242, 197, 61, 0.3); }
 .om-foer { color: #8a8578; font-size: 15px; font-weight: 400; white-space: nowrap; }
+
+/* ----- Spillet (faelles/highscore.js, R26) --------------------------------- */
+.om-spilfelt { display: flex; align-items: center; gap: 20px; font-size: 1.05rem; color: #3a4150; }
+.om-spilfelt label { display: inline-flex; align-items: center; gap: 8px; }
+.om-spilfelt input { width: 11em; padding: 7px 10px; border: 1.5px solid #c9c3b3; border-radius: 8px; background-color: #ffffff; font: inherit; color: #1d2433; }
+.om-spilfelt .om-point { font-size: 1.25rem; font-weight: 600; color: #1a5a94; }
+.om-besked.bar { padding: 0; border: 0; background: none; }
+.om-bar { height: 14px; margin: 6px 0 2px; border-radius: 7px; background-color: #ece8de; overflow: hidden; }
+.om-bar > span { display: block; width: 100%; height: 100%; border-radius: 7px; background-color: #e0b22e; }
+.om-besked.peger.stor .om-rigtigt { color: #3a4150; font-size: 1.15rem; font-weight: 600; }
+.om-toplag { left: 846px; top: 6px; width: 350px; padding: 12px 14px; font-size: 15px; }
+.om-top { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.om-top h4 { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: #5b6270; }
+.om-top ol { margin: 0; padding-left: 1.5em; }
+.om-top li { padding: 1px 0; }
+.om-top li span { display: inline-block; max-width: 6.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.om-top li b { float: right; font-weight: 600; color: #1a5a94; }

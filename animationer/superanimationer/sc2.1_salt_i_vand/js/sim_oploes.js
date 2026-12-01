@@ -164,7 +164,8 @@
 
         function pos(e) {
             var r = c.getBoundingClientRect();
-            return { x: e.clientX - r.left, y: e.clientY - r.top };
+            var z = window.NK_SKALA || 1;
+            return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z };
         }
 
         c.addEventListener("pointerdown", function (e) {

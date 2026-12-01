@@ -23,6 +23,12 @@
 (function () {
     "use strict";
 
+    /* Siden kan vaere skaleret (../faelles/skala.js) */
+    function rekt(e) {
+        var r = e.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
+    }
+
     var NK = window.NK;
     var D = NK.Data;
     var T = NK.Tegn;
@@ -371,14 +377,14 @@
 
         function temperaturVed(e) {
             var r = c.getBoundingClientRect();
-            var x = e.clientX - r.left;
+            var x = (e.clientX - r.left) / (window.NK_SKALA || 1);
             var g = mig.graf;
             return Math.round(NK.klamp(((x - g.x) / g.b) * 100, 0, 100));
         }
 
         function iGrafen(e) {
             var r = c.getBoundingClientRect();
-            var x = e.clientX - r.left, y = e.clientY - r.top;
+            var z = window.NK_SKALA || 1, x = (e.clientX - r.left) / z, y = (e.clientY - r.top) / z;
             var g = mig.graf;
             return x >= g.x - 14 && x <= g.x + g.b + 14 && y >= g.y - 14 && y <= g.y + g.h + 14;
         }
@@ -389,7 +395,7 @@
 
         c.addEventListener("pointerdown", function (e) {
             var rk = c.getBoundingClientRect();
-            if (mig.laererKlik && mig.laererKlik(e.clientX - rk.left, e.clientY - rk.top)) return;
+            if (mig.laererKlik && mig.laererKlik((e.clientX - rk.left) / (window.NK_SKALA || 1), (e.clientY - rk.top) / (window.NK_SKALA || 1))) return;
             if (!iGrafen(e) || !kanTraekke()) {
                 /* Scenen er laast, mens kortet spoerger: kortet blinker (REGELSAET 15) */
                 if (mig.opgaver.spoerger()) mig.opgaver.blink();
@@ -595,8 +601,8 @@
         var boble = NK.el("maet-boble");
         if (o && KNAP[o]) {
             var knap = NK.el(KNAP[o]);
-            var sc = knap.closest(".scene").getBoundingClientRect();
-            var r = knap.getBoundingClientRect();
+            var sc = rekt(knap.closest(".scene"));
+            var r = rekt(knap);
             NK.saetTekst("maet-boble", TEKST[o]);
             /* Ved varmepladen staar boblen ved siden af knappen, ellers over den */
             var side = o === "plus" ? "hoejre" : (o === "minus" ? "venstre" : "over");

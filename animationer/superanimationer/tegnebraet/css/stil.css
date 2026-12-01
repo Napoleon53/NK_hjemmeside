@@ -1103,3 +1103,8 @@ a.knap { text-decoration: none; box-sizing: border-box; }
 .foldknap:hover { color: #ffe08a; }
 .fold-pil { display: inline-block; transition: transform 0.15s ease; }
 .foldknap[aria-expanded="false"] .fold-pil { transform: rotate(-90deg); }
+
+/* Niels 1. dec. 2026: teksten blev markeret ved et uheld og var svaer at afmarkere (klik paa tegningen
+   ophaever ikke markeringen). Intet kan markeres undtagen felterne, teorien og det, en animation selv slaar til. */
+body { -webkit-user-select: none; user-select: none; }
+body input, body textarea, body select, body [contenteditable="true"], body #teori p, body #teori li, body #teori td { -webkit-user-select: text; user-select: text; }

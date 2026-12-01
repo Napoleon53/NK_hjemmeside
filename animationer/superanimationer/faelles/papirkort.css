@@ -441,3 +441,17 @@ html body.papirkort.papirkort .scenekort.mester .sk-chip { color: #8a6d12; }
     html body.papirkort.papirkort .scenekort .sk-bund.bliv .st-tekst { padding: 2px 8px; font-size: 0.85rem; line-height: 1.22; }
     html body.papirkort.papirkort .scenekort .sk-bund.bliv .sk-videre { min-width: 0; padding: 7px 12px; }
 }
+
+/* ----- Det faelles loeft (1. dec. 2026, REGELSAET R6 og R10) --------------------
+   <body class="papirkort stort">: spoergsmaalet staar stort, og "Rigtigt" er et
+   stort groent "✓ Rigtigt". Slaas til i én animation ad gangen, naar dens
+   selvtest viser, at kortet stadig er paa sin plads. */
+html body.papirkort.papirkort.stort .scenekort .sk-spm { font-size: 1.2rem; line-height: 1.28; }
+html body.papirkort.papirkort.stort .scenekort .sk-bund.bliv:not(.svar) .b-maerke { color: var(--pk-groen); font-size: 1.3rem; line-height: 1.1; }
+html body.papirkort.papirkort.stort .scenekort .sk-bund.bliv:not(.svar) .b-maerke::before { content: "✓ "; }
+html body.papirkort.papirkort.stort .scenekort .sk-bund.bliv:not(.svar) .b-maerke::after { content: " "; }
+
+/* Niels 1. dec. 2026: teksten blev markeret ved et uheld og var svaer at afmarkere (klik paa tegningen
+   ophaever ikke markeringen). Intet kan markeres undtagen felterne, teorien og det, en animation selv slaar til. */
+body.papirkort { -webkit-user-select: none; user-select: none; }
+body.papirkort input, body.papirkort textarea, body.papirkort select, body.papirkort [contenteditable="true"], body.papirkort #teori p, body.papirkort #teori li, body.papirkort #teori td { -webkit-user-select: text; user-select: text; }

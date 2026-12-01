@@ -211,8 +211,9 @@ window.NK = NK;
     };
 
     NK.Laerred.prototype.tilpas = function () {
-        var r = this.canvas.getBoundingClientRect();
-        var dpr = window.devicePixelRatio || 1;
+        var r = this.canvas.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        r = { width: r.width / z, height: r.height / z };
+        var dpr = (window.devicePixelRatio || 1) * z;
         var b = Math.max(1, Math.round(r.width));
         var h = Math.max(1, Math.round(r.height));
         if (b === this.b && h === this.h && dpr === this._dpr) return false;

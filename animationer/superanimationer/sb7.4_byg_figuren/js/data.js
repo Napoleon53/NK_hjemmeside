@@ -3,7 +3,9 @@
 
    Forklaringerne er kopieret ordret fra B-bogens fagordliste til
    kapitel B7 (NK_Undervisning/Kemibogen/b/fagord/kapitel-b7.qmd) den
-   10. nov. 2026 med et lille script; sænkede tal er skrevet som tegn
+   10. nov. 2026 med et lille script, og igen 1. dec. 2026, da B7 blev
+   skrevet om (sidekæde med syreegenskaber og med baseegenskaber, syretal
+   er ikke fagord mere); sænkede tal er skrevet som tegn
    (CH₂OH, I₂, pKₛ), og kursiv er taget af. Galactose er ikke fagord
    længere (brugeren 10. nov. 2026).
    Rettes en forklaring i bogen, skal den rettes her med. Selvtesten
@@ -18,12 +20,12 @@ window.NK = NK;
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det) */
     NK.KAPITEL = "B7";
-    NK.ANTAL_FAGORD = 64;
+    NK.ANTAL_FAGORD = 62;
 
     NK.FORKLARING = {
         /* B7.1 Monosaccharider */
         "næringsstof": "Stof i maden, der giver kroppen energi. Kulhydrater, fedt og proteiner er de tre slags.",
-        "monosaccharid": "Sukkerstof af én enhed, som ikke kan spaltes til mindre sukkerstoffer. Glucose er et eksempel.",
+        "monosaccharid": "Sukkerstof af én enhed, som ikke kan spaltes til mindre sukkerstoffer. Et eksempel er glucose.",
         "disaccharid": "Sukkerstof af to enheder, der er bundet sammen, for eksempel maltose og lactose.",
         "fischerprojektion": "Hurtig måde at tegne et sukkerstof som åben kæde. Kæden står lodret med carbonatom 1 øverst, og OH-grupperne peger til højre eller venstre.",
         "glucose": "Druesukker. Det monosaccharid, blodet fører rundt til kroppens celler.",
@@ -41,7 +43,7 @@ window.NK = NK;
         "glykosidbinding": "Gruppen C−O−C, der forbinder to sukkerenheder. Den dannes ved en kondensation, hvor to OH-grupper reagerer, og der fraspaltes vand.",
         "maltose": "Disaccharid af to glucoseenheder. Det dannes, når stivelse spaltes, for eksempel i korn, der spirer.",
         "lactose": "Sukkeret i mælk. Disaccharid af glucose og galactose, bundet sammen med en β-1,4-glykosidbinding.",
-        "saccharose": "Det sukker, man køber i en pose. Består af glucose og fructose, og ingen af de to ringe kan åbne sig.",
+        "saccharose": "Det sukker, man køber i en pose. Består af glucose og fructose.",
         "polysaccharid": "Kæde af hundreder eller tusinder af sukkerenheder. Stivelse og cellulose er eksempler.",
         "stivelse": "Planternes lager af energi i korn, kartofler og ris. Blanding af to polysaccharider, som farves blåsort af diiod.",
         "amylose": "Den del af stivelse, der er en lang kæde uden forgreninger. Kæden snor sig som en spiral.",
@@ -53,11 +55,11 @@ window.NK = NK;
         "Fehlings væske": "Dybblå, basisk blanding med kobber(II)ioner, som tartrat holder opløst. Giver rødt bundfald med stoffer, der har en aldehydgruppe.",
         "Fehling I": "Blå opløsning af kobber(II)sulfat. Den ene af de to opløsninger, der blandes lige før testen for aldehydgrupper.",
         "Fehling II": "Opløsning af natriumhydroxid og saltet kaliumnatriumtartrat. Den gør blandingen basisk, og tartrat holder kobber(II)ionerne opløst.",
-        "reducerende sukker": "Kulhydrat, der omdanner kobber(II)ioner til rødt kobber(I)oxid. Mindst én ring kan åbne sig, så der opstår en aldehydgruppe, som i glucose og maltose.",
+        "reducerende sukker": "Kulhydrat, der omdanner kobber(II)ioner til rødt kobber(I)oxid. Mindst én ring kan åbne sig, som i glucose og maltose.",
         /* B7.5 Fedtstoffer */
         "glycerol": "Alkohol med tre OH-grupper, propan-1,2,3-triol. I et fedtstof er den bundet til tre fedtsyrer.",
         "fedtsyre": "Carboxylsyre med en lang carbonkæde uden forgreninger. De fleste har 16 eller 18 carbonatomer.",
-        "triglycerid": "Et andet ord for et fedtstof. Ester med tre estergrupper, dannet af en alkohol med tre OH-grupper og tre fedtsyrer.",
+        "triglycerid": "Ester med tre estergrupper, dannet af en alkohol med tre OH-grupper og tre fedtsyrer. Fedtstoffer består af disse molekyler.",
         "mættet fedtsyre": "Carboxylsyre med en lang carbonkæde uden dobbeltbindinger mellem carbonatomer. Kæden er lige, så molekylerne kan pakkes tæt, og smeltepunktet bliver højt.",
         "umættet fedtsyre": "Carboxylsyre med en lang carbonkæde og én eller flere C=C-dobbeltbindinger. Cis-dobbeltbindinger giver et knæk i kæden og et lavt smeltepunkt.",
         "hærdning": "Addition af dihydrogen til dobbeltbindingerne i en olie, så den bliver et fast fedtstof. Sådan kan margarine fremstilles af planteolie.",
@@ -68,17 +70,15 @@ window.NK = NK;
         "forsæbning": "Spaltning af en ester med en stærk base. Koges et fedtstof med kaliumhydroxid, dannes glycerol og saltene af de tre fedtsyrer.",
         "sæbe": "Saltene af fedtsyrer. Ionen har en upolær hale og et ladet hoved og kan derfor fordele fedt som små dråber i vand.",
         "forsæbningstal": "Milligram kaliumhydroxid, der forbruges ved spaltning af estergrupperne i 1 g fedtstof. Tallet er højt, når fedtsyrekæderne er korte.",
-        "syretal": "Milligram kaliumhydroxid, der neutraliserer de frie fedtsyrer i 1 g fedtstof. Tallet stiger, når olien bliver harsk.",
         /* B7.7 Aminosyrer */
-        "aminosyre": "Proteinernes byggesten. Molekyle med en −NH₂-gruppe og en carboxylgruppe på det samme carbonatom.",
+        "aminosyre": "Proteinernes byggesten. Molekyle med en NH₂-gruppe og en carboxylgruppe på det samme carbonatom.",
         "sidekæde": "Den fjerde gruppe på det midterste carbonatom i en aminosyre. Den skrives R og gør de 20 aminosyrer forskellige.",
-        "upolær sidekæde": "Gruppen R i en aminosyre, når den kun består af carbon og hydrogen. Den er hydrofob.",
+        "upolær sidekæde": "Gruppen R i en aminosyre, når den næsten kun består af carbon og hydrogen. Den er hydrofob.",
         "polær sidekæde": "Gruppen R i en aminosyre, når den kan danne hydrogenbindinger. Den har for eksempel en OH-gruppe.",
-        "sur sidekæde": "Gruppen R i en aminosyre, når den har en ekstra carboxylgruppe, som kan afgive en hydron.",
-        "basisk sidekæde": "Gruppen R i en aminosyre, når den har en ekstra −NH₂-gruppe, som kan optage en hydron.",
+        "sidekæde med syreegenskaber": "Gruppen R i en aminosyre, når den har en carboxylgruppe, som kan afgive en hydron.",
+        "sidekæde med baseegenskaber": "Gruppen R i en aminosyre, når den kan optage en hydron, for eksempel på en aminogruppe.",
         "essentiel aminosyre": "Byggesten til proteiner, som kroppen ikke selv kan danne, men skal tilføres med maden. Et voksent menneske skal have ni forskellige.",
-        "amfoion": "Partikel med en positiv ladning i den ene ende og en negativ i den anden. Den samlede ladning er 0, og sådan findes en aminosyre i vand.",
-        "fordelingsdiagram": "Graf, der viser andelen af molekylerne på hver form som funktion af pH. Hvor to kurver skærer hinanden, er pH lig med pKₛ.",
+        "amfoion": "Partikel med en positiv ladning i den ene ende og en negativ i den anden. Den samlede ladning er 0, og sådan findes en aminosyre i neutral opløsning.",
         "isoelektrisk punkt": "Den pH, hvor næsten alle molekyler af en aminosyre er amfoioner med samlet ladning 0. Ligger midt mellem de to pKₛ-værdier.",
         /* B7.8 Proteiner */
         "peptidbinding": "Forbinder to aminosyrer i en kæde. Carbon fra den enes carboxylgruppe er bundet til nitrogen fra den andens aminogruppe.",
@@ -92,7 +92,7 @@ window.NK = NK;
         "hydrofob vekselvirkning": "Biokemiens navn for, at upolære sidekæder samler sig inde i proteinet, væk fra vandet. De holdes sammen af londonbindinger.",
         "disulfidbro": "Elektronparbinding mellem to svovlatomer, −S−S−, fra to sidekæder af cystein. Den stærkeste af bindingerne mellem sidekæder.",
         "kvaternær struktur": "Måden, flere peptidkæder er samlet på i ét protein. Hæmoglobin består af fire kæder.",
-        "denaturering": "Proteinet folder sig ud og mister sin form, fordi de svage bindinger brydes. Peptidbindingerne brydes ikke. Et kogt æg er et eksempel."
+        "denaturering": "Proteinet folder sig ud og mister sin form, fordi de svage bindinger brydes. Peptidbindingerne brydes ikke. Et eksempel er et kogt æg."
     };
 
     /* Alle fagord fra listen sidder paa en figur */
@@ -100,9 +100,11 @@ window.NK = NK;
 
     /* Kondensation fra kapitel B4 (afsnit B4.5) staar igen i B7.3 over for
        hydrolyse (gentagelse er godt, brugeren 1. nov. 2026). Forklaringen er
-       fra B4's fagordliste. */
+       fra B4's fagordliste. Fordelingsdiagram er fagord i B6.5 fra 1. dec.
+       2026 og staar stadig i B7.7. */
     NK.TIDLIGERE = {
-        "kondensation": "Reaktion, hvor to molekyler bindes sammen, og der fraspaltes et lille molekyle. Det er næsten altid vand."
+        "kondensation": "Reaktion, hvor to molekyler bindes sammen, og der fraspaltes et lille molekyle. Det er næsten altid vand.",
+        "fordelingsdiagram": "Graf, der viser andelen på syreform og på baseform som funktion af pH. Kurverne skærer hinanden, hvor pH er lig med pKₛ."
     };
     Object.keys(NK.TIDLIGERE).forEach(function (o) { NK.FORKLARING[o] = NK.TIDLIGERE[o]; });
 

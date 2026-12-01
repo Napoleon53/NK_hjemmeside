@@ -32,8 +32,8 @@
         return '<span class="om-tal ' + kl + (spm ? " spm" : "") + '"' + (id ? ' data-id="' + id + '"' : "") + ">" + (spm ? "?" : H.rig(tekst)) + "</span>";
     };
     H.linje = function (navn, regn, foer) {
-        return '<div class="om-linje"><span class="om-navn">' + H.rig(navn) + '</span><span class="om-regn">' + regn +
-            (foer ? ' <span class="om-foer">' + H.rig(foer) + "</span>" : "") + "</span></div>";
+        return '<div class="om-linje"><span class="om-navn">' + H.rig(navn) + (foer ? ' <span class="om-foer">' + H.rig(foer) + "</span>" : "") + "</span>" +
+            [].concat(regn).map(function (r) { return '<span class="om-regn">' + r + "</span>"; }).join("") + "</div>";
     };
     H.broek = function (a, b) { return '<span class="om-broek"><span>' + a + "</span><span>" + b + "</span></span>"; };
     H.i = function (s) { return "<i>" + s + "</i>"; };

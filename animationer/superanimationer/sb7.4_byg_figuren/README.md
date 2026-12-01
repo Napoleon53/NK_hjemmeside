@@ -186,3 +186,13 @@ udgave) ved 1400 × 860 og 1280 × 720 er set igennem. Ikke prøvet med en rigti
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`.
+
+## Rettet efter omskrivningen af B7 (1. dec. 2026)
+
+Niels: "Byg figuren til B7 har de gamle fagord". Alle forklaringer er hentet igen fra bogens fagordsliste (62 fagord, før 64).
+
+- `sidekæde med syreegenskaber` og `sidekæde med baseegenskaber` (før sur og basisk sidekæde). Ordene er lange, så pladserne i B7.7's lag 2
+  sidder skiftevis på kortenes øverste og nederste kant, kortene er 252 høje (før 232), og figuren er 750 høj (før 706).
+- Syretal er ikke fagord mere. Kortet er taget ud af B7.6, og forsæbningstal har fået hele højden. Fanen har fem fagord.
+- Fordelingsdiagram er fagord i B6.5 og står her som ord fra et tidligere kapitel (`NK.TIDLIGERE`); i sb6.3 er det i `NK.UDELADT`.
+- `_selvtest.html`: ALT OK (2024).

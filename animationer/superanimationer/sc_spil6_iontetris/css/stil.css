@@ -727,3 +727,8 @@ main { flex: 1; position: relative; min-height: 0; }
 
 /* Mens Kemichael taler, rykker kortet ned, saa det ikke daekker boblen */
 .midterkort.laerer-taler { top: 74%; }
+
+/* Niels 1. dec. 2026: teksten blev markeret ved et uheld og var svaer at afmarkere (klik paa tegningen
+   ophaever ikke markeringen). Intet kan markeres undtagen felterne, teorien og det, en animation selv slaar til. */
+body { -webkit-user-select: none; user-select: none; }
+body input, body textarea, body select, body [contenteditable="true"], body #teori p, body #teori li, body #teori td { -webkit-user-select: text; user-select: text; }

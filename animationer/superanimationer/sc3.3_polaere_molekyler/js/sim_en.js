@@ -480,8 +480,8 @@
         var tekst = peg === "tabel" ? "Klik: et atom" : "Klik: " + peg;
         if (b.textContent !== tekst) b.textContent = tekst;
         var rs = this.scene.getBoundingClientRect(), r = maal.getBoundingClientRect();
-        b.style.left = Math.round(Math.max(60, r.left - rs.left + r.width / 2)) + "px";
-        b.style.top = Math.round(r.top - rs.top - 12) + "px";
+        b.style.left = Math.round(Math.max(60, (r.left - rs.left + r.width / 2) / (window.NK_SKALA || 1))) + "px";
+        b.style.top = Math.round((r.top - rs.top) / (window.NK_SKALA || 1) - 12) + "px";
         b.hidden = false;
     };
 
@@ -520,7 +520,8 @@
     /* ----- Musen: klik paa et atom i scenen ------------------------------------ */
     P._punkt = function (e) {
         var r = this.laerred.canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
+        var z = window.NK_SKALA || 1;
+        return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z };
     };
 
     P.atomVed = function (x, y) {

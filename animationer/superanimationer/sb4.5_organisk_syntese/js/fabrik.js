@@ -77,10 +77,24 @@
         this.nyTilbud();
     };
 
+    /* Et spil gemt før 1. dec. 2026 har esternavne uden parentes:
+       ethylethanoat -> ethyl(ethanoat), p:methyl-2-hydroxybenzoat -> p:methyl(2-hydroxybenzoat) */
+    function nytNavn(t) {
+        var m = /^(.*yl)-?((?:2-hydroxy)?[a-z]+oat)$/.exec(String(t));
+        return m ? m[1] + "(" + m[2] + ")" : t;
+    }
+
+    function nyeNoegler(o) {
+        var ud = {};
+        Object.keys(o || {}).forEach(function (k) { ud[nytNavn(k)] = o[k]; });
+        return ud;
+    }
+
     P.tilstand = function (g) {
+        (g.ordrer || []).forEach(function (o) { if (o && o.maal) o.maal = nytNavn(o.maal); });
         this.penge = g.penge;
         this.tjent = g.tjent || 0;
-        this.lager = g.lager || {};
+        this.lager = nyeNoegler(g.lager);
         this.fasteNr = g.fasteNr || 0;
         this.ordrer = (g.ordrer || []).filter(function (o) { return o && o.maal && D.KUNDER[o.kunde] && K.stofEfterNavn(o.maal); });
         this.aktiv = 0;
@@ -88,7 +102,7 @@
         this.leveret = g.leveret || 0;
         this.titelNr = g.titelNr || 0;
         this.serie = g.serie || 0;
-        this.kendt = g.kendt || {};
+        this.kendt = nyeNoegler(g.kendt);
         this.udstyr = g.udstyr || {};
         /* Et lavet stof paa lageret skal kendes af reglerne igen */
         var mig = this;

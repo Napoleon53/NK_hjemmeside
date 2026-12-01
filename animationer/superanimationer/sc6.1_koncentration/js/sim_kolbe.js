@@ -22,7 +22,7 @@
 
     var P = SimKolbe.prototype;
 
-    P.byg = function (lag) { this.ark = new H.Ark(lag, 770, 14, 422); };
+    P.byg = function (lag) { this.ark = new H.Ark(lag, 766, 14, 430); };
     P.st = function () { return D.stof(this.opg.stof); };
 
     P.nulstil = function (nr, tal, o) {
@@ -49,9 +49,11 @@
         this.krX = 92;
         this.vX = har("krukke") ? 330 : 170;
         this.kX = har("vaegt") ? (har("sproejte") ? 420 : 590) : 400;
-        var fak = NK.klamp(Math.pow(tal.V / 500, 1 / 3), 0.72, 1.12);
+        var lav = har("sproejte");
+        if (lav) { this.vX = 330; this.kX = 620; }
+        var fak = lav ? 1.1 : NK.klamp(Math.pow(tal.V / 500, 1 / 3), 0.92, 1.12);
         this.kg = Tg.kolbeGeo(this.kX, BORD, 318 * fak);
-        this.sg = Tg.sproejteGeo(550, BORD, 150);
+        this.sg = Tg.sproejteGeo(780, BORD, 168);
         this.saetArk([], null);
         void x;
     };
@@ -76,17 +78,17 @@
             else if (r === "cGivet") h += H.linje("Koncentrationen af " + st.formel, I("c") + " = " + tal("c", cT));
             else if (r === "V") h += H.linje("Volumenet i liter", I("V") + " = " + t.V + " mL = " + tal("V", VL, spm === "V", "V"));
             else if (k === "c") {
-                h += H.linje("Koncentrationen af " + st.formel, I("c") + " = " + (slags === "F" ? tal("c", "", true, "c") :
-                    br(I("n"), I("V")) + " = " + br('<span class="om-n">' + nT + "</span>", '<span class="om-v">' + VL + "</span>") + " = " + tal("c", cT, !hel, "c")));
+                h += H.linje("Koncentrationen af " + st.formel, slags === "F" ? I("c") + " = " + tal("c", "", true, "c") :
+                    [I("c") + " = " + br(I("n"), I("V")) + " = " + br(nT, VL), I("c") + " = " + tal("c", cT, !hel, "c")]);
             } else if (k === "n") {
-                h += H.linje("Stofmængden af " + st.formel, I("n") + " = " + (slags === "F" ? tal("n", "", true, "n") :
-                    I("c") + " · " + I("V") + " = " + '<span class="om-c">' + cT + '</span> · <span class="om-v">' + VL + "</span> = " + tal("n", nT, !hel, "n")));
+                h += H.linje("Stofmængden af " + st.formel, slags === "F" ? I("n") + " = " + tal("n", "", true, "n") :
+                    [I("n") + " = " + I("c") + " · " + I("V") + " = " + cT + " · " + VL, I("n") + " = " + tal("n", nT, !hel, "n")]);
             } else if (k === "nm") {
-                h += H.linje("Stofmængden af " + st.formel, I("n") + " = " + (slags === "F" ? tal("n", "", true, "n") :
-                    br(I("m"), I("M")) + " = " + br(mT, MT) + " = " + tal("n", nT, !hel, "n")));
+                h += H.linje("Stofmængden af " + st.formel, slags === "F" ? I("n") + " = " + tal("n", "", true, "n") :
+                    [I("n") + " = " + br(I("m"), I("M")) + " = " + br(mT, MT), I("n") + " = " + tal("n", nT, !hel, "n")]);
             } else if (k === "m") {
-                h += H.linje("Massen af " + st.formel, I("m") + " = " + (slags === "F" ? tal("n", "", true, "m") :
-                    I("n") + " · " + I("M") + " = " + '<span class="om-n">' + nT + "</span> · " + MT + " = " + tal("V", mT, !hel, "m")));
+                h += H.linje("Massen af " + st.formel, slags === "F" ? I("m") + " = " + tal("n", "", true, "m") :
+                    [I("m") + " = " + I("n") + " · " + I("M") + " = " + nT + " · " + MT, I("m") + " = " + tal("V", mT, !hel, "m")]);
             }
         });
         void s; void fo;
@@ -107,7 +109,7 @@
         if (id === "n" || id === "c" || id === "V" || id === "m") return this.motor.domSted(this.ark.find(id));
         if (id === "vaegt") return { x: this.vX - 108, y: BORD - 146, b: 216, h: 144 };
         if (id === "sproejte") return { x: this.sg.x0 + 14, y: this.sg.y0 + 2, b: this.sg.b - 8, h: this.sg.h - 6 };
-        if (id === "etiket") return { x: g.cx - 62, y: g.boble.y - g.boble.r * 0.5 - 24, b: 124, h: 48 };
+        if (id === "etiket") return { x: g.cx - 54, y: g.boble.y - g.boble.r * 0.3 - 23, b: 108, h: 46 };
         return null;
     };
 
@@ -166,10 +168,10 @@
         }
         /* Kolben */
         var et = null, spm = this.etiket === "spm";
-        Tg.kolbe(ctx, g, { fyld: this.fyld, farve: Tg.vaeske(st, this.fyld > 0.02 ? this.f.c * this.oploest / Math.max(0.4, this.fyld) : 0), tekst: this.t.V + " mL",
+        Tg.kolbe(ctx, g, { fyld: this.fyld, farve: Tg.vaeske(st, this.fyld > 0.02 ? this.f.c * this.oploest / Math.max(0.4, this.fyld) : 0), tekst: null,
             etiket: et, pulver: this.pulver, st: st, lys: 0 });
         if (this.etiket) {
-            var b = 124, h = 48, x = g.cx, y = g.boble.y - g.boble.r * 0.5;
+            var b = 108, h = 46, x = g.cx, y = g.boble.y - g.boble.r * 0.3;
             ctx.save();
             ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
             ctx.fillRect(x - b / 2 + 3, y - h / 2 + 4, b, h);
@@ -182,6 +184,7 @@
             H.tekst(ctx, spm ? "? M" : D.bet(this.f.c) + " M", x, y + 11, 19, spm ? "#8a6510" : "#9a4f0c", "center", "600");
             ctx.restore();
         }
+        H.tekst(ctx, this.t.V + " mL", g.cx, g.boble.y + g.boble.r * 0.52, 19, "#ffffff", "center", "600");
         if (o.id === "c") H.skilt(ctx, D.bet(this.f.n) + " mol " + st.formel, g.cx, BORD + 20, "n", 16);
         if (this.flyv) Tg.pulver(ctx, this.flyv.x, this.flyv.y, 30, 13, st, 6);
         if (this.har("sproejte")) {

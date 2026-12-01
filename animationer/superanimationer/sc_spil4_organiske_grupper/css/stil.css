@@ -773,3 +773,8 @@ code { font-family: Consolas, monospace; font-size: 0.85em; color: var(--tekst-s
     .spilomraade { height: 78vh; min-height: 460px; flex: none; }
     .panel { border-left: none; border-top: 1px solid #1f1f27; }
 }
+
+/* Niels 1. dec. 2026: teksten blev markeret ved et uheld og var svaer at afmarkere (klik paa tegningen
+   ophaever ikke markeringen). Intet kan markeres undtagen felterne, teorien og det, en animation selv slaar til. */
+body { -webkit-user-select: none; user-select: none; }
+body input, body textarea, body select, body [contenteditable="true"], body #teori p, body #teori li, body #teori td { -webkit-user-select: text; user-select: text; }

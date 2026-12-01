@@ -6,37 +6,32 @@
 <style>
     body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
     pre { margin:0; line-height:1.4; white-space:pre-wrap; }
-    .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; } .note { color:#9fb3c8; }
-    iframe { position:fixed; right:0; bottom:0; width:1300px; height:820px; opacity:0.001; pointer-events:none; border:0; }
+    .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; }
+    iframe { position:fixed; left:0; top:0; width:1536px; height:690px; opacity:0.001; pointer-events:none; border:0; }
 </style>
-<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
-<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <pre id="ud">Kører …</pre>
-<iframe id="ramme" src="index.html"></iframe>
+<iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
 
-   Siden åbner index.html i en iframe og kontrollerer det, man ikke kan
-   se på et skærmbillede: at saltenes formler, molarmasser og ladninger
-   passer, at glasset regner ionernes koncentrationer rigtigt, at facit
-   i alle opgaver (også 60 tilfældige på fane 2) kan skrives som svar,
-   at skemaet, formlerne og tallene genkendes med de typiske fejl, at
-   alle tre faner kan gennemføres med musen og ved at skrive, at
-   hint og svar står i opgavekortet ved den gule knap, at sproget
-   holder reglerne, og at layoutet holder fra 520 × 380 til 1500 × 900.
-
-   Kræver en lokal server eller Chrome med --allow-file-access-from-files.
-   Testen gemmer elevens fremskridt og lægger det tilbage bagefter.
+   Ny 1. dec. 2026 (runde T17): hele animationen kører på
+   ../faelles/opgavemotor.js. Testen tjekker saltene, tallene, sproget, loftet
+   (R14), at kuglerne i luppen og i glassene passer med koncentrationerne,
+   at alle opgaver på alle tre faner kan løses ved at svare rigtigt, ved
+   forkerte svar og ved Vis svaret, at svaret ikke står i scenen før,
+   at scenen er låst under et spørgsmål, at "✓ Rigtigt" og Næste kommer i
+   den rigtige rækkefølge, at kortet altid er på sin plads med højst to
+   linjer spørgsmål, og at arket er inde i scenen, i tre skærme.
+   Testen lægger elevens gemte fremskridt tilbage bagefter.
    ===================================================================== */
-var linjer = [];
-var fejl = 0, antal = 0;
+var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
 function paastand(navn, sand, note) {
     antal++;
-    if (sand) { skriv("  ok    " + navn, "ok"); }
+    if (sand) skriv("  ok    " + navn, "ok");
     else { fejl++; skriv("  FEJL  " + navn + (note !== undefined ? "   (" + note + ")" : ""), "fejl"); }
 }
 function overskrift(t) { skriv("\n" + t, "h"); }
@@ -45,1065 +40,426 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-
+var NOEGLER = ["nk-sc6.2-opl2", "nk-sc6.2-ioner2", "nk-sc6.2-bland2", "nk-rekord-sc6.2"];
+var FANER = ["opl", "ioner", "bland"];
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
-var NOEGLER = ["nk-sc6.2-opl", "nk-sc6.2-ioner", "nk-sc6.2-bland"];
-
 function koer() {
-    var W = document.getElementById("ramme").contentWindow;
-    var gemt = {};
-    try { NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); W.localStorage.removeItem(n); }); } catch (e) { /* ingen hukommelse */ }
-    try { koerTest(W); }
-    catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
-    try {
-        NOEGLER.forEach(function (n) {
-            if (gemt[n] === null || gemt[n] === undefined) W.localStorage.removeItem(n); else W.localStorage.setItem(n, gemt[n]);
-        });
-    } catch (e) { /* ingen hukommelse */ }
+    var W = document.getElementById("ramme").contentWindow, gemt = {};
+    NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); W.localStorage.removeItem(n); });
+    try { test(W); } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
+    NOEGLER.forEach(function (n) { if (gemt[n] === null) W.localStorage.removeItem(n); else W.localStorage.setItem(n, gemt[n]); });
     vis();
 }
 
-/* Molarmasserne regnet i hånden med atommasserne i sc5.1 (to decimaler) */
-var MOLAR = { NaCl: "58,44", CaCl2: "110,98", Na2SO4: "142,04", FeCl3: "162,20", K3PO4: "212,27", "Al2(SO4)3": "342,14",
-              "Pb(NO3)2": "331,22", Na3PO4: "163,94", KI: "166,00", BaCl2: "208,23", MgCl2: "95,21" };
+/* Ord uden æ, ø og å, der ikke må nå eleven */
+var ASCII_ORD = /\b(maengde\w*|stofmaengde\w*|foer|faerdig|naeste|haeld\w*|gaa|staa|paa|foerst|hoejre|maale\w*|proev\w*|vaegt\w*|loes\w*|oploes\w*)\b/i;
+var MOLAR = { NaCl: 58.44, KCl: 74.55, CaCl2: 110.98, MgCl2: 95.21, AlCl3: 133.33, Na2SO4: 142.04, K2SO4: 174.26, "Al2(SO4)3": 342.14, KNO3: 101.11, C12H22O11: 342.34 };
 
-var ASCII_ORD = /\b(maengde\w*|Maengde\w*|stofmaengde\w*|foer|faerdig|naeste|Naeste|haeld\w*|gaa|staa|paa|aaben|foerst|hoejre|maale\w*|Maale\w*|proev\w*|vaegt\w*|laerer\w*|oploes\w*|Oploes\w*)\b/;
+function test(W) {
+    var NK = W.NK, D = NK.Data, d = W.document, M = {};
+    FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
+    var lister = { opl: D.OPL, ioner: D.REGN, bland: D.BLAND };
 
-function koerTest(W) {
-    var d = W.document;
-    var NK = W.NK;
-
-    function tik(sim, sek) { for (var k = 0; k < Math.round(sek * 60); k++) sim.opdater(1 / 60); }
-    function enter(inp) { inp.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }
-    function mus(sim, type, x, y) {
-        var r = sim.L.canvas.getBoundingClientRect();
-        sim.L.canvas.dispatchEvent(new W.PointerEvent(type, { clientX: r.left + x, clientY: r.top + y, bubbles: true, pointerId: 1, button: 0, isPrimary: true }));
-    }
-    function tryk(sim, x, y) { mus(sim, "pointerdown", x, y); tik(sim, 0.05); mus(sim, "pointerup", x, y); }
-    function traek(sim, x0, y0, x1, y1) {
-        mus(sim, "pointerdown", x0, y0);
-        for (var i = 1; i <= 8; i++) { mus(sim, "pointermove", x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8); tik(sim, 0.02); }
-        mus(sim, "pointerup", x1, y1);
-    }
-    function skrivI(sim, tekst, tekst2) {
-        var f = sim.regning.aktivt();
-        if (!f || !f.input) return false;
-        f.input.value = tekst;
-        if (f.input2) f.input2.value = tekst2 === undefined ? "" : tekst2;
-        enter(tekst2 !== undefined ? f.input2 : f.input);
-        return true;
-    }
-    function besked(sim) { return sim.beskedTekst(); }
-    /* Runde 2 (21. nov. 2026): svarene staar paa kortet. Et formeltrin har tre
-       svar; et tal skrives i feltet paa kortet; efter et rigtigt svar venter
-       kortet paa Naeste. */
-    function rigtigJ(sim) {
-        var r = sim.regning, f = r.aktivt();
-        return r.valg(f, f.fase).liste.map(function (x) { return !!x.ok; }).indexOf(true);
-    }
-    function vaelgRigtigt(sim) { sim.kortValg(rigtigJ(sim)); sim.indsendKlik(); }
-    function naeste(sim) { if (sim.venter) sim.knap(); }
-    /* Haeldningen i den trinvise opgave paa fane 3: klik paa glas A og B */
-    /* Runde 4: glas A og glas B haeldes over hver for sig (kun det aktive glas kan klikkes) */
-    function haeldBegge(sim) {
-        ["A", "B"].forEach(function (h) { var g = sim.lay["glas" + h]; tryk(sim, g.cx, g.y0 + g.h / 2); tik(sim, 4); });
-    }
-    function forbiStart(sim) {
-        if (!sim.trinNu || !sim.trinNu()) return;
-        if (sim.trinvis.trin < 2) haeldBegge(sim);
-        if (sim.trinNu() && sim.trinvis.trin === 2 && !sim.venter) {
-            var j = sim.ionData().svar.map(function (x) { return !!x.ok; }).indexOf(true);
-            sim.kortValg(j); sim.indsendKlik();
-        }
-        naeste(sim);
-    }
-    /* Loes resten af opgaven med de rigtige svar */
-    function loesAlt(sim) {
-        forbiStart(sim);
-        var n = 0, f, o = sim.opg, r = sim.regning;
-        while (!sim.faerdig && n++ < 40) {
-            if (sim.venter) { sim.knap(); continue; }
-            f = r.aktivt();
-            if (!f) break;
-            if (r.erValg(f)) vaelgRigtigt(sim);
-            else if (f.fase === "koef") { var st = D.salt(o.salt); skrivI(sim, String(st.kk), String(st.ka)); }
-            else skrivI(sim, T.facitTekst(f.id, o).replace(/ (M|mol|mL|L|g\/mol)$/, ""));
-            tik(sim, 0.1);
-        }
-        tik(sim, 6);
-        return sim.faerdig;
-    }
-
-    overskrift("1. Indlæsning");
-    paastand("NK findes", !!NK);
-    if (!NK) return;
-    var D = NK.Data, K = NK.Kemi, T = NK.Tjek;
-    paastand("data.js, kemi.js, tjek.js og regning.js er kørt", !!(D && D.OPL && K && K.Glas && T && T.afstem && NK.Regning));
-    paastand("alle tre faner er bygget", !!(NK.sims && NK.sims["fane-opl"] && NK.sims["fane-ioner"] && NK.sims["fane-bland"]));
-    var sprites = ["glas1l", "baegerglas", "flaske", "pulverglas", "vaegt", "vejebaad", "spatel", "lup"];
-    var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
-    paastand("alle " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
-    var A = NK.sims["fane-opl"], B = NK.sims["fane-ioner"], C = NK.sims["fane-bland"];
-    paastand("Kemichael er ikke med (brugerens valg 9. okt. 2026)", !NK.RoligLaerer && !NK.Kemichael && !A.k && !d.querySelector(".kboble, .kknap"));
-    paastand("der er ingen tilbudsknapper", !d.querySelector(".tilbud") && !d.querySelector(".spring-over"));
-    paastand("hver fane har den gule hintknap", [A, B, C].every(function (s) {
-        return s.el.knap.textContent === "Giv hint" && s.el.knap.classList.contains("hjaelp") && !s.el.knap.classList.contains("svar");
-    }));
-
-    overskrift("2. Kemien");
-    var forkertM = Object.keys(MOLAR).filter(function (id) { return NK.komma(D.salt(id).M) !== MOLAR[id]; });
-    paastand("de " + Object.keys(MOLAR).length + " molarmasser passer med tabellen", forkertM.length === 0,
-        forkertM.map(function (id) { return id + " " + NK.komma(D.salt(id).M); }).join(", "));
-    var at = D.atomer("Al2(SO4)3");
-    paastand("Al₂(SO₄)₃ tælles som 2 Al, 3 S og 12 O", at.Al === 2 && at.S === 3 && at.O === 12, JSON.stringify(at));
-    var ubalance = Object.keys(D.SALTE).filter(function (id) {
+    overskrift("1. Stofferne");
+    Object.keys(MOLAR).forEach(function (s) { paastand("M(" + s + ") = " + MOLAR[s], Math.abs(D.stof(s).Mv - MOLAR[s]) < 1e-9, D.stof(s).Mv); });
+    Object.keys(D.STOFFER).forEach(function (id) {
         var st = D.salt(id);
-        return st.kk * D.ion(st.kat).q + st.ka * D.ion(st.an).q !== 0;
+        if (st.hel) return;
+        paastand(id + ": ladningerne går lige op, og ionerne har en farve", st.kk * D.ion(st.kat).q + st.ka * D.ion(st.an).q === 0 && !!NK.Hj.ION[st.kat] && !!NK.Hj.ION[st.an]);
     });
-    paastand("ladningerne går lige op i alle " + Object.keys(D.SALTE).length + " salte", ubalance.length === 0, ubalance.join(", "));
-    var ikkeFormel = Object.keys(D.SALTE).filter(function (id) {
-        var st = D.salt(id), a = D.atomer(id), e = st.kat;
-        return (a[e] || 0) !== st.kk;
-    });
-    paastand("tallet foran kationen er tallet i formlen", ikkeFormel.length === 0, ikkeFormel.join(", "));
-    paastand("skemaet: Al₂(SO₄)₃(s) ⟶ 2 Al³⁺(aq) + 3 SO₄²⁻(aq)", K.skema(D.salt("Al2(SO4)3")) === "Al₂(SO₄)₃(s) ⟶ 2 Al³⁺(aq) + 3 SO₄²⁻(aq)", K.skema(D.salt("Al2(SO4)3")));
-    var g = new K.Glas(1000, ["NaCl", "Na2SO4"]);
-    g.tilsaet("NaCl", 0.3); g.tilsaet("Na2SO4", 0.1);
-    paastand("0,30 mol NaCl og 0,10 mol Na₂SO₄ i 1 L: [Na⁺] = 0,50 M, [Cl⁻] = 0,30 M, [SO₄²⁻] = 0,10 M",
-        Math.abs(g.ion("Na") - 0.5) < 1e-9 && Math.abs(g.ion("Cl") - 0.3) < 1e-9 && Math.abs(g.ion("SO4") - 0.1) < 1e-9);
-    /* Fane 1: opgaverne kan nås med hele portioner */
-    var ikkeNaa = D.OPL.filter(function (o) {
-        var gl = new K.Glas(o.V, o.salte);
-        o.goer.forEach(function (x) { gl.tilsaet(x[0], x[1] * D.PORTION); });
-        if (o.maal.portioner) return !o.salte.every(function (s) { return gl.portioner(s) === o.maal.portioner; });
-        return Math.abs(gl.ion(o.maal.ion) - o.maal.c) > 0.005;
-    });
-    paastand("svaret i alle seks opgaver på fane 1 rammer målet", ikkeNaa.length === 0, ikkeNaa.map(function (o) { return o.id; }).join(", "));
-    /* Fane 2: 60 tilfældige opgaver og standardopgaverne */
-    var ikkeOk = [];
-    for (var niv = 0; niv < 3; niv++) {
-        B.gang[niv] = -1;
-        for (var gang = 0; gang < 20; gang++) {
-            B.lavOpgave(niv, true);
-            var o = B.opg, st = D.salt(o.salt);
-            if (!T.afstem(o, String(st.kk), String(st.ka)).ok) ikkeOk.push(o.salt + " skema");
-            o.trin.forEach(function (id) {
-                if (id === "afstem") return;
-                var ft = T.facitTekst(id, o).replace(/ (M|mol|g\/mol)$/, "");
-                if (!T.trin(id, ft, o).ok) ikkeOk.push(o.niv + "/" + o.salt + "/" + id + " " + ft);
-                var r = T.regning(id, o).join(" ");
-                if (/NaN|undefined|Infinity/.test(r) || (r.match(/=/g) || []).length < 2) ikkeOk.push(o.salt + "/" + id + " beregning " + r);
-            });
-        }
-    }
-    paastand("60 tilfældige opgaver på fane 2: skema, facit og beregninger", ikkeOk.length === 0, ikkeOk.slice(0, 6).join("; "));
-    /* Fane 3: alle tal */
-    var bland = [], paene = [];
-    function tal(t) { return parseFloat(t.replace(",", ".")); }
-    D.BLAND.forEach(function (s) {
-        s.tal.forEach(function (t) {
-            var ob = { fane: 3, id: s.id, tal: t, ion: t.ion || s.ion, ion2: t.ion2 };
-            ob.facit = K.facitBland(ob);
-            var tr = s.id === "samme" ? ["nSA", "nSB", "cSA", "cSB", "bidragA", "bidragB", "total"] :
-                ["nA", "nB", "Vsum", "ionBland"].concat(ob.ion2 ? ["ion2"] : []);
-            tr.forEach(function (id) {
-                var ft = T.facitTekst(id, ob).replace(/ (M|mol|mL|L)$/, "");
-                if (!T.trin(id, ft, ob).ok) bland.push(s.id + "/" + id + " " + ft);
-                var r = T.regning(id, ob).join(" ");
-                if (/NaN|undefined|Infinity/.test(r)) bland.push(s.id + "/" + id + " beregning " + r);
-            });
-            if (t.VA && (t.VA + t.VB > 400 || t.VA > 400)) bland.push(s.id + " rumfang " + (t.VA + t.VB));
-            if (t.V && t.V > 400) bland.push(s.id + " rumfang " + t.V);
-            if (K.k(D.salt(t.A), ob.ion) < 1 || K.k(D.salt(t.B), ob.ion) < 1) bland.push(s.id + ": ionen er ikke i begge glas");
-            /* I første opgave: n / V med de viste tal giver den viste c, og c er et pænt tal */
-            if (s.id === "samme") {
-                ["A", "B"].forEach(function (h) {
-                    var n = ob.facit["nS" + h], c = ob.facit["cS" + h];
-                    if (K.c(tal(K.mol(n)) / tal(K.L(t.V))) !== K.c(c) || Math.abs(c * 20 - Math.round(c * 20)) > 0.01) {
-                        paene.push(t[h] + ": " + K.mol(n) + " mol / " + K.L(t.V) + " L = " + K.c(c) + " M");
-                    }
-                });
-            }
-        });
-    });
-    paastand("alle tal på fane 3 godkendes, ionen er i begge glas, og blandingen kan være i glasset", bland.length === 0, bland.join("; "));
-    paastand("første opgave på fane 3: masserne giver pæne tal, og n / V passer med c", paene.length === 0, paene.join("; "));
-    /* Fane 3's opgaver findes ved navn (raekkefoelgen er byttet 21. nov. 2026) */
-    function iB(id) { return D.BLAND.map(function (s) { return s.id; }).indexOf(id); }
-    var o0 = { fane: 3, id: "samme", tal: D.BLAND[iB("samme")].tal[0], ion: "Cl" };
-    o0.facit = K.facitBland(o0);
-    paastand("5,55 g CaCl₂ og 4,00 g AlCl₃ i 200 mL: [Cl⁻] = 0,950 M", T.facitTekst("total", o0) === "0,950 M", T.facitTekst("total", o0));
-    paastand("beregningen: c(CaCl₂) = n / V = 0,0500 mol / 0,200 L = 0,250 M",
-        T.regning("cSA", o0).join(" ") === "c(CaCl₂) = n / V = 0,0500 mol / 0,200 L = 0,250 M", T.regning("cSA", o0).join(" "));
-    paastand("trinnet hedder Stofmængden af CaCl₂", T.navn("nSA", o0) === "Stofmængden af CaCl₂", T.navn("nSA", o0));
-    var o1 = { fane: 3, id: "forskellig", tal: D.BLAND[iB("forskellig")].tal[0], ion: "Cl" };
-    o1.facit = K.facitBland(o1);
-    paastand("100 mL 0,300 M CaCl₂ + 200 mL 0,150 M NaCl: [Cl⁻] = 0,300 M", T.facitTekst("ionBland", o1) === "0,300 M", T.facitTekst("ionBland", o1));
-    paastand("beregningen: [Cl⁻] = n / V = (0,0600 mol + 0,0300 mol) / 0,300 L = 0,300 M",
-        T.regning("ionBland", o1).join(" ") === "[Cl⁻] = n / V = (0,0600 mol + 0,0300 mol) / 0,300 L = 0,300 M", T.regning("ionBland", o1).join(" "));
+    paastand("phosphat, carbonat og jern(III) er ikke med (de reagerer med vandet)", !/PO4|CO3|Fe/.test(Object.keys(D.STOFFER).join()));
 
-    overskrift("3. Skemaet, formlerne og tallene");
-    var oN = { salt: "Na2SO4", c: 0.2 }; oN.facit = K.facitIoner(oN);
-    var oA = { salt: "Al2(SO4)3", c: 0.12 }; oA.facit = K.facitIoner(oA);
-    var oC = { salt: "CaCl2", c: 0.24 }; oC.facit = K.facitIoner(oC);
-    paastand("Na₂SO₄ med 4 foran SO₄²⁻: tallene hører til ionen selv", /hører til ionen/.test(T.afstem(oN, "2", "4").besked || ""));
-    paastand("Al₂(SO₄)₃ med 3 foran Al³⁺: 3+ er ladningen", /3\+ er ladningen/.test(T.afstem(oA, "3", "3").besked || ""));
-    paastand("Al₂(SO₄)₃ med 1 foran SO₄²⁻: parentesen", /Parentesen/.test(T.afstem(oA, "2", "1").besked || ""));
-    paastand("CaCl₂ med 1 foran Cl⁻: tallet efter Cl", /efter Cl/.test(T.afstem(oC, "1", "1").besked || ""));
-    paastand("et tomt felt i skemaet tæller ikke", T.afstem(oC, "1", "").tom);
-    paastand("[SO₄²⁻] = 0,12 M i Al₂(SO₄)₃: hver giver 3", /giver 3/.test(T.trin("an", "0,12", oA).besked || ""));
-    paastand("[SO₄²⁻] = 0,24 M: det er [Al³⁺]", /Det er \[Al/.test(T.trin("an", "0,24", oA).besked || ""));
-    var oF = { salt: "FeCl3", bag: "an", ionC: 0.6 }; oF.facit = K.facitIoner(oF);
-    paastand("baglæns: c(FeCl₃) = 1,80 M er omvendt", /Du har ganget/.test(T.trin("cSalt", "1,8", oF).besked || ""));
-    paastand("n = 2 · c · V, n(Cl⁻) = 2 · c(CaCl₂) · V(A) og 2cV er rigtige",
-        T.formel("nA", "n = 2 · c · V", o1).ok && T.formel("nA", "n(Cl⁻) = 2 · c(CaCl₂) · V(A)", o1).ok && T.formel("nA", "2cV", o1).ok);
-    paastand("c · V for CaCl₂: gang også med 2", /Gang også med 2/.test(T.formel("nA", "c · V", o1).besked || ""));
-    paastand("[Cl⁻] = n / V og n / V(samlet) er rigtige", T.formel("ionBland", "[Cl⁻] = n / V", o1).ok && T.formel("ionBland", "n / Vsamlet", o1).ok);
-    paastand("cA + cB: koncentrationer lægges ikke sammen", /ikke lægges sammen/.test(T.formel("ionBland", "cA + cB", o1).besked || ""));
-    paastand("0,75 M (koncentrationerne lagt sammen): samme besked", /ikke lægges sammen/.test(T.trin("ionBland", "0,75", o1).besked || ""));
-    /* Rumfanget aflaeses i mL paa blandingsglasset (runde 5) */
-    paastand("V = 300 (aflæst i mL) er rigtigt; 0,300 giver beskeden om mL; 100 er rumfanget i glas A",
-        T.trin("Vsum", "300", o1).ok && /i mL/.test(T.trin("Vsum", "0,300", o1).besked || "") && /glas A før hældningen/.test(T.trin("Vsum", "100", o1).besked || ""));
-    var oS = { salt: "Pb(NO3)2", m: 4.14, V: 250 }; oS.facit = K.facitIoner(oS);
-    paastand("n(Pb(NO₃)₂) = m / M er rigtig", T.formel("n_mM", "n(Pb(NO3)2) = m/M", oS).ok);
-    paastand("M(Pb(NO₃)₂) uden parentesens 2: tæl atomerne", /Tæl atomerne/.test(T.trin("M", "269,21", oS).besked || ""));
-    paastand("fane 3, første opgave: n(CaCl₂) = m / M og c(AlCl₃) = n / V er rigtige",
-        T.formel("nSA", "n(CaCl2) = m/M", o0).ok && T.formel("cSB", "c(AlCl₃) = n / V", o0).ok);
-    paastand("c = m / V: brug stofmængden, ikke massen", /stofmængden n/.test(T.formel("cSA", "c = m / V", o0).besked || ""));
-    paastand("c(CaCl₂) = 0,0500 (stofmængden skrevet som koncentration): det er stofmængden n",
-        /Det er stofmængden n/.test(T.trin("cSA", "0,0500", o0).besked || ""), T.trin("cSA", "0,0500", o0).besked);
-    paastand("c(CaCl₂) = 0,000250 (rumfanget i mL): liter", /liter/.test(T.trin("cSA", "0,000250", o0).besked || ""));
-    paastand("[Cl⁻] fra CaCl₂ = 0,100 (2 · n): brug koncentrationen", /Brug koncentrationen/.test(T.trin("bidragA", "0,100", o0).besked || ""),
-        T.trin("bidragA", "0,100", o0).besked);
-
-    overskrift("4. Sproget");
+    overskrift("2. Loftet, svarmulighederne og sproget (R6-R8, R14)");
     var tekster = [];
-    D.OPL.forEach(function (o) {
-        tekster.push(o.titel, o.tekst, o.linje, o.hint, o.svar, o.konklusion);
-        if (o.valg) { tekster.push(o.valg.spm, o.valg.hint); o.valg.svar.forEach(function (s) { tekster.push(s.t, s.forkl || ""); }); }
-        (o.spm || []).forEach(function (q) {
-            tekster.push(q.spm, q.hint, q.note || "", q.efter || "");
-            q.svar.forEach(function (s) { tekster.push(s.t, s.forkl || ""); });
-        });
-    });
-    D.BLAND.concat(D.NIV, D.OPL).forEach(function (o) { tekster.push(o.titel, o.tekst || "", o.under || ""); });
-    /* Teksterne i den trinvise opgave paa fane 3 og formlerne paa kortet, med
-       alle opgavernes tal sat ind (runde 2, 21. nov. 2026) */
-    var startT = { spm: [], svar: [], hint: [], f: [], godt: [], intro: [] };
-    var gemtOpg = C.opg, gemtNr = C.nr;
-    D.BLAND.forEach(function (sp, i) {
-        sp.tal.forEach(function (t) {
-            var ob = { fane: 3, id: sp.id, tal: t, ion: t.ion || sp.ion, ion2: t.ion2 };
-            ob.facit = K.facitBland(ob);
-            C.opg = ob; C.nr = i;
-            ["nSA", "nSB", "cSA", "cSB", "nA", "nB", "ionBland"].concat(ob.ion2 ? ["ion2"] : []).forEach(function (id) {
-                if ((sp.id === "samme") !== /S/.test(id)) return;
-                var fv = T.formelValg(id, ob);
-                startT.godt.push(fv.godt);
-                fv.svar.forEach(function (x) { startT.svar.push(x.t); if (x.f) startT.f.push(x.f); });
-            });
-            if (!sp.start) return;
-            /* Haeldningen (trin 1 og 2) og spoergsmaalet om ionerne (trin 3) */
-            sp.start.haeld.forEach(function (h) {
-                startT.intro.push(C.fyld(h.intro)); startT.spm.push(C.fyld(h.tekst));
-                h.hint.forEach(function (x) { startT.hint.push(C.fyld(x)); });
-            });
-            var qi = sp.start.ioner;
-            startT.intro.push(C.fyld(qi.intro)); startT.spm.push(C.fyld(qi.tekst)); startT.godt.push(C.fyld(qi.godt));
-            qi.hint.forEach(function (x) { startT.hint.push(C.fyld(x)); });
-            qi.svar.forEach(function (x) { startT.svar.push(C.fyld(x.t)); if (x.f) startT.f.push(C.fyld(x.f)); });
-            sp.start.trin.forEach(function (q) {
-                startT.intro.push(C.fyld(q.intro || ""));
-                startT.spm.push(C.fyld(q.tekst));
-                [].concat(q.godt).forEach(function (x) { startT.godt.push(C.fyld(x)); });
-                q.hint.forEach(function (x) { startT.hint.push(C.fyld(x)); });
-                if (!q.fase) C.talValg(q.id).forEach(function (x) { startT.svar.push(x.t); if (x.f) startT.f.push(x.f); });
-            });
-        });
-    });
-    C.opg = gemtOpg; C.nr = gemtNr;
-    Object.keys(startT).forEach(function (k) { tekster = tekster.concat(startT[k]); });
-    Object.keys(D.TRIN).forEach(function (id) { tekster.push(D.TRIN[id].navn, D.TRIN[id].formelHint || ""); });
-    Object.keys(D.SALTE).forEach(function (id) { tekster.push(D.salt(id).navn); });
-    ["INTRO", "FAERDIG"].forEach(function (n) { Object.keys(D[n]).forEach(function (k) { tekster.push(D[n][k]); }); });
-    tekster = tekster.concat(D.ROS, D.ROS_OPGAVE, [T.afstemHint()]);
-    tekster.push(d.body.innerText);
-    var alt = tekster.join("\n");
-    paastand("ingen tankestreger", !/[–—]/.test(alt), (alt.match(/.{0,30}[–—].{0,30}/) || [""])[0]);
-    paastand("ingen 1+ eller 1−", !/(^|[^0-9,])1[+−-](\s|$)/.test(alt) && !/¹[⁺⁻]/.test(alt));
-    paastand("ingen ord uden æ, ø og å", !ASCII_ORD.test(alt), (alt.match(ASCII_ORD) || [""])[0]);
-    paastand("opgaverne på fane 1 siger Lav en opløsning, ikke Gør", D.OPL.every(function (o) { return !/Gør /.test(o.tekst); }) &&
-        /^Lav en opløsning, hvor \[Cl⁻\] = 0,30 M\.$/.test(D.OPL[0].tekst), D.OPL[0].tekst);
-    /* Graenserne fra sc7.5 (spoergsmaal 105, svar 34, hint 100, forklaringen til et forkert svar 110, til det rigtige 160) */
-    function lang(liste, max) { return liste.filter(function (t) { return t.length > max; }); }
-    var forLange = lang(startT.spm, 105).concat(lang(startT.svar, 34), lang(startT.hint, 100), lang(startT.f, 110), lang(startT.godt, 160));
-    paastand("fane 3, den trinvise opgave og formlerne på kortet: spørgsmål, svar, hint og forklaringer holder tegngrænserne", forLange.length === 0, forLange.join(" | "));
-    paastand("fane 3, den trinvise opgave og formlerne på kortet: ingen tekst har et {navn}, der ikke er sat ind", !/[{}]/.test(Object.keys(startT).map(function (k) { return startT[k].join(" "); }).join(" ")));
-    paastand("hver opgave på fane 1 har en konklusion i ord", D.OPL.every(function (o) { return /aktuelle koncentration/.test(o.konklusion || ""); }));
-
-    overskrift("5. Fane 1: opløsningen med musen");
-    NK.visFane("fane-opl");
-    A.tilpas(); A.layout();
-    function vaelgA(i) { A.vaelg(i, false); A.layout(); }
-    function krukkePt(j) { var kr = A.lay.krukker[j || 0]; return { x: kr.cx, y: kr.y + kr.h / 2 }; }
-    function portion(j) { var p = krukkePt(j); tryk(A, p.x, p.y); tik(A, 2); }
-    function prompt() { return d.getElementById("opl-ind").textContent.replace(/\u00a0/g, " "); }
-    /* Beregningen i kortet: teksten, med ét mellemrum mellem delene */
-    function beregning() {
-        var e = d.querySelector("#opl-beregning .superberegning");
-        if (!e) return "";
-        return [].map.call(e.querySelectorAll(".sb-v, .sb-led, .sb-skema, .sb-konklusion"), function (x) { return x.textContent; }).join(" ");
-    }
-    vaelgA(0);
-    paastand("panelet har kun opgavelisten og Start forfra; beregningen står på en tavle i scenen (21. nov. 2026)",
-        !d.getElementById("opl-data") && d.querySelectorAll("#fane-opl .panel > .kort").length === 1 && !!d.querySelector("#fane-opl .panel #opl-forfra") &&
-        !!d.querySelector("#fane-opl .scene #opl-skort") && !!d.querySelector("#fane-opl .scene #opl-beregning") && d.getElementById("opl-kort").hidden);
-    portion(0);
-    paastand("et klik på krukken giver en portion: [Cl⁻] = 0,10 M", Math.abs(A.glas.ion("Cl") - 0.1) < 1e-9 && /målet er 0,30 M/.test(besked(A)), besked(A));
-    paastand("før opgaven er løst, står der ingen beregning i kortet", beregning() === "", beregning());
-    portion(0); portion(0);
-    var ins = A.el.indsend;
-    paastand("tre portioner NaCl: glasset løser ikke opgaven af sig selv, men Indsend svar er klar",
-        !A.faerdig && !ins.hidden && ins.classList.contains("klar"), besked(A));
-    A.indsendKlik();
-    paastand("Indsend svar: opgave 1 er løst med stjerne, og kortet bliver med Næste opgave, hvor Indsend svar stod",
-        A.faerdig && A.status[0].stjerne && ins.hidden && !!d.querySelector("#opl-skort.bliv [data-videre]") && /Næste opgave/.test(prompt()), besked(A));
-    paastand("beregningen står i kortet: formlen først, så tallene med enheder",
-        /c\(NaCl\) = n\s*V c\(NaCl\) = 0,30 mol\s*1,00 L = 0,30 M/.test(beregning()) && d.querySelectorAll("#opl-beregning .superberegning .broek").length === 2,
-        beregning());
-    /* Konklusionen i ord staar paa kortet, ikke paa tavlen i scenen (21. nov. 2026) */
-    paastand("så skemaet og [Cl⁻] = c(NaCl); konklusionen i ord står på kortet",
-        /NaCl\(s\) ⟶ Na⁺\(aq\) \+ Cl⁻\(aq\) \[Cl⁻\] = c\(NaCl\) \[Cl⁻\] = 0,30 M$/.test(beregning()) && /Den aktuelle koncentration af Cl⁻ er 0,30 M\./.test(prompt()), beregning());
-    paastand("kortet viser konklusionen under opgaven, og linjen nederst er væk", /Den aktuelle koncentration af Cl⁻ er 0,30 M/.test(prompt()) && besked(A) === "", besked(A));
-    function valgKnap(t) {
-        return [].filter.call(d.querySelectorAll("#opl-ind [data-valg]"), function (b) { return b.textContent.replace(/\u00a0/g, " ") === t; })[0];
-    }
-    /* Et svar paa et spoergsmaal: klik paa svaret (vaelger kun) og Indsend svar */
-    function svarA(t) { valgKnap(t).click(); A.indsendKlik(); }
-    vaelgA(1);
-    paastand("opgave 2 starter uden spørgsmål: først skal saltet i", !d.querySelector("#opl-ind [data-valg]") && !/\?/.test(prompt()), prompt());
-    portion(0);
-    tik(A, 2);
-    paastand("en portion Na₂SO₄: første spørgsmål er c(Na₂SO₄), og Start forfra er væk",
-        A.fase === "spm" && /Hvad er c\(Na₂SO₄\)\?/.test(prompt()) && d.getElementById("opl-forfra").hidden, prompt());
-    paastand("glasset venter: ingen søjler, tom lup og ingen beregning i kortet",
-        (A.vis.sNa2SO4 || 0) < 1e-3 && (A.vis.iNa || 0) < 1e-3 && A.part.antal(0) === 0 && beregning() === "", beregning());
-    portion(0);
-    paastand("mere salt kan ikke komme i, mens spørgsmålene står", Math.abs(A.glas.n.Na2SO4 - 0.1) < 1e-9 && /Svar på spørgsmålet/.test(besked(A)), besked(A));
-    paastand("Indsend svar er gråt, før et svar er valgt", !ins.hidden && ins.classList.contains("ikke-klar"));
-    valgKnap("0,10 M").click();
-    paastand("et klik på et svar vælger kun", A.spmFejl.length === 0 && ins.classList.contains("klar") && !!d.querySelector("#opl-ind .sk-knap.valgt"));
-    A.indsendKlik();
-    paastand("0,10 M: det er stofmængden n, og knappen er slået fra", /stofmængden n/.test(besked(A)) && valgKnap("0,10 M").disabled && A.spmNr === 0,
-        besked(A));
-    svarA("0,20 M");
-    tik(A, 2);
-    paastand("0,20 M: kortet bliver på spørgsmålet, svaret er grønt, forklaringen står under, og Næste står, hvor Indsend svar stod",
-        A.venter && !!d.querySelector("#opl-ind .sk-knap.rigtig") && /0,20 M/.test(prompt()) && ins.hidden && /Næste spørgsmål/.test(prompt()), prompt());
-    d.querySelector("#opl-skort [data-videre]").click();
-    paastand("Næste: den grå søjle står, og næste spørgsmål er antallet af Na⁺, uden rosen",
-        Math.abs(A.vis.sNa2SO4 - 0.2) < 0.01 && (A.vis.iNa || 0) < 1e-3 && /Hvor mange Na⁺/.test(prompt()) && !/0,10 mol \/ 0,50 L/.test(prompt()), prompt());
-    paastand("beregningen har c(Na₂SO₄) = n / V med tallene, men endnu ikke skemaet og [Na⁺]",
-        /c\(Na₂SO₄\) = 0,10 mol\s*0,50 L = 0,20 M/.test(beregning()) && !/⟶|\[Na⁺\]|aktuelle/.test(beregning()), beregning());
-    A.knap();
-    paastand("Giv hint på spørgsmålet: tallet efter Na", /^Hint\b.*tallet efter Na/.test(besked(A)), besked(A));
-    svarA("4");
-    paastand("4: det hører til O i sulfationen", /sulfationen/.test(besked(A)), besked(A));
-    svarA("2");
-    A.knap();
-    tik(A, 2);
-    paastand("2: luppen viser ionerne, beregningen får skemaet, og sidste spørgsmål er [Na⁺]",
-        A.part.antal(0) === 8 && A.part.antal(1) === 4 && /Na₂SO₄\(s\) ⟶ 2 Na⁺\(aq\) \+ SO₄²⁻\(aq\)$/.test(beregning()) &&
-        /Hvad bliver \[Na⁺\]\?/.test(prompt()), A.part.antal(0) + " " + beregning());
-    svarA("0,40 M");
-    tik(A, 2);
-    paastand("0,40 M: opgave 2 er løst uden stjerne (to forkerte svar først), og ionernes søjler står", A.faerdig && A.status[1].loest && !A.status[1].stjerne && Math.abs(A.vis.iNa - 0.4) < 0.01, besked(A));
-    paastand("beregningen slutter med [Na⁺] = 2 · c(Na₂SO₄) og tallene; konklusionen står på kortet",
-        /\[Na⁺\] = 2 · c\(Na₂SO₄\) \[Na⁺\] = 2 · 0,20 M = 0,40 M$/.test(beregning()) && /Den aktuelle koncentration af Na⁺ er 0,40 M\./.test(prompt()), beregning());
-    vaelgA(1);
-    A.knap(); A.knap();
-    tik(A, 4);
-    paastand("Vis svaret i opgave 2: glasset får saltet, og første spørgsmål står", A.fase === "spm" && Math.abs(A.glas.n.Na2SO4 - 0.1) < 1e-9, A.fase);
-    for (i = 0; i < 3; i++) { A.knap(); A.knap(); tik(A, 1); if (A.venter) A.knap(); }
-    paastand("Vis svaret på alle tre spørgsmål: opgaven er løst", A.faerdig && A.fase === "faerdig", A.fase);
-    vaelgA(2);
-    portion(0);
-    paastand("én portion FeCl₃: [Cl⁻] = 0,30 M, tre gange c(FeCl₃)", Math.abs(A.glas.ion("Cl") - 0.3) < 1e-9 && Math.abs(A.glas.ion("Fe") - 0.1) < 1e-9);
-    d.getElementById("opl-forfra").click();
-    paastand("Start forfra: kun vand i glasset", A.glas.n.FeCl3 === 0);
-    var i, gl = A.lay.glas, kp = krukkePt(0);
-    traek(A, kp.x, kp.y, gl.cx, gl.ind.top - 20); tik(A, 2);
-    traek(A, kp.x, kp.y, gl.cx, gl.ind.top - 20); tik(A, 2);
-    A.indsendKlik();
-    paastand("to portioner trukket ned og Indsend svar: [Cl⁻] = 0,60 M, opgave 3 er løst", A.faerdig && Math.abs(A.glas.ion("Cl") - 0.6) < 1e-9, besked(A));
-    vaelgA(3);
-    portion(0);
-    A.indsendKlik();
-    paastand("én portion K₃PO₄ i 0,50 L: [K⁺] = 0,60 M", A.faerdig, besked(A));
-    vaelgA(4);
-    portion(0);
-    paastand("før gættet kan der ikke komme salt i", A.glas.n["Al2(SO4)3"] === 0 && /Gæt først/.test(besked(A)) && d.getElementById("opl-skort").classList.contains("blink"), besked(A));
-    valgKnap("SO₄²⁻").click();
-    paastand("gættet virker med det samme og står på kortet", A.fase === "goer" && /Dit gæt: SO₄²⁻/.test(prompt()), prompt());
-    portion(0);
-    paastand("Al₂(SO₄)₃: gættet holdt, [SO₄²⁻] = 0,30 M", A.faerdig && /Dit gæt holdt/.test(prompt()) && Math.abs(A.glas.ion("SO4") - 0.3) < 1e-9, besked(A));
-    paastand("beregningen har begge ioner, og svarknapperne er væk",
-        /\[Al³⁺\] = 2 · 0,10 M = 0,20 M \[SO₄²⁻\] = 3 · c\(Al₂\(SO₄\)₃\) \[SO₄²⁻\] = 3 · 0,10 M = 0,30 M$/.test(beregning()) && /Der er flest SO₄²⁻\./.test(prompt()) &&
-        !d.querySelector("#opl-ind [data-valg]"), beregning());
-    vaelgA(5);
-    for (i = 0; i < 5; i++) portion(0);
-    A.indsendKlik();
-    paastand("kun NaCl til 0,50 M: brug begge salte", !A.faerdig && /Brug begge salte/.test(besked(A)), besked(A));
-    d.getElementById("opl-forfra").click();
-    for (i = 0; i < 4; i++) portion(0);
-    portion(1);
-    A.indsendKlik();
-    paastand("fire NaCl og én Na₂SO₄: for meget, hver Na₂SO₄ giver 2 Na⁺", !A.faerdig && /giver 2 Na⁺/.test(besked(A)) && /Start forfra/.test(besked(A)), besked(A));
-    d.getElementById("opl-forfra").click();
-    portion(0); portion(0); portion(0); portion(1);
-    A.indsendKlik();
-    paastand("tre NaCl og én Na₂SO₄: [Na⁺] = 0,50 M, opgave 6 er løst", A.faerdig, besked(A));
-    paastand("to salte: c = n / V én gang, begge salte med tal, og bidragene lagt sammen",
-        /^c = n\s*V c\(NaCl\) = 0,30 mol\s*1,00 L = 0,30 M c\(Na₂SO₄\) = 0,10 mol\s*1,00 L = 0,10 M \[Na⁺\] = c\(NaCl\) \+ 2 · c\(Na₂SO₄\) \[Na⁺\] = 0,30 M \+ 2 · 0,10 M = 0,50 M$/.test(beregning()) &&
-        /lægges sammen\./.test(prompt()), beregning());
-    paastand("alle seks er løst, og knappen går videre til Ionerne", A.antalLoest() === 6 && /Ionerne/.test(d.querySelector("#opl-skort [data-videre]").textContent), prompt());
-    vaelgA(0);
-    A.knap();
-    paastand("Giv hint: hintet står i kortet, og knappen bliver til Vis svaret", /^Hint\b/.test(besked(A)) && A.el.status.className.indexOf("gul") >= 0 &&
-        A.el.knap.textContent === "Vis svaret" && A.el.knap.classList.contains("svar"), besked(A));
-    A.knap();
-    tik(A, 8);
-    paastand("Vis svaret: glasset gør det selv", A.faerdig && Math.abs(A.glas.ion("Cl") - 0.3) < 1e-9, besked(A));
-
-    overskrift("6. Fane 2: ionerne");
-    NK.visFane("fane-ioner");
-    B.tilpas(); B.layout();
-    function promptB() { return d.getElementById("ioner-ind").textContent.replace(/\u00a0/g, " "); }
-    B.gang = [0, 1, 0];
-    B.vaelg(0, false);
-    paastand("Let: opgaven siger, at skemaet skal afstemmes, før ionernes koncentrationer kan findes",
-        /c\(CaCl₂\) = 0,240 M\./.test(promptB()) && /Før ionernes aktuelle koncentrationer kan findes, skal opløsningsskemaet afstemmes\./.test(promptB()) &&
-        !/Find /.test(promptB()), promptB());
-    B.vaelg(1, false);
-    paastand("Middel baglæns: før c(Na₃PO₄) og [Na⁺] kan findes, skal skemaet afstemmes",
-        /Før c\(Na₃PO₄\) og \[Na⁺\] kan findes, skal opløsningsskemaet afstemmes\./.test(promptB()), promptB());
-    B.vaelg(2, false);
-    paastand("Svær: først c(Pb(NO₃)₂), så skemaet",
-        /skal c\(Pb\(NO₃\)₂\) beregnes og opløsningsskemaet afstemmes\./.test(promptB()), promptB());
-    B.gang = [0, 0, 0];
-    var loeste = [];
-    [0, 1, 2].forEach(function (niv) {
-        B.vaelg(niv, false);
-        loeste.push(loesAlt(B));
-        B.knap();
-        loeste.push(loesAlt(B));
-    });
-    paastand("to opgaver på hvert niveau kan løses (også baglæns og fra massen)", loeste.every(Boolean), loeste.join(","));
-    paastand("knappen hedder Ny opgave, og tallet i listen tæller", /Ny opgave/.test(promptB()) && B.status[2].antal >= 2, B.el.knap.textContent);
-    B.vaelg(0, false);
-    var saltFoer = B.opg.salt;
-    B.knap();
-    B.vaelg(0, true);
-    paastand("Ny opgave giver et andet salt", B.opg.salt !== saltFoer, saltFoer + " " + B.opg.salt);
-    var st0 = D.salt(B.opg.salt);
-    skrivI(B, String(st0.kk + 1), String(st0.ka));
-    paastand("forkert tal i skemaet: linjen siger hvorfor, og feltet ryster", /formlen|ladningen/.test(besked(B)), besked(B));
-    B.knap();
-    paastand("Giv hint i skemaet", /Tallet efter et grundstof/.test(besked(B)) && /Hvilke tal står foran \S+ og \S+ i opløsningsskemaet for \S+\?/.test(promptB()), besked(B));
-    B.knap();
-    paastand("Vis svaret skriver skemaet", B.regning.loest("afstem"));
-    paastand("luppen er tom, til ionerne er fundet", B.part.p.filter(function (q) { return !q.doer; }).length === 0);
-    loesAlt(B);
-    paastand("til sidst viser luppen ionerne", B.part.p.length > 0);
-
-    overskrift("7. Fane 3: blandinger");
-    NK.visFane("fane-bland");
-    C.tilpas(); C.layout();
-    var bl = D.BLAND.map(function (s, i) { C.vaelg(i, false); return loesAlt(C); });
-    paastand("alle fire opgaver kan løses ved at skrive formlen og tallet", bl.every(Boolean), bl.join(","));
-    C.vaelg(iB("samme"), false);
-    paastand("opgaven To salte i ét glas: syv trin, stofmængderne først, så koncentrationerne",
-        C.opg.trin.join(",") === "nSA,nSB,cSA,cSB,bidragA,bidragB,total" && /Find \[Cl⁻\], når du opløser 5,55 g CaCl₂ og 4,00 g AlCl₃ i 200 mL vand\. Første trin er stofmængden af CaCl₂\./.test(d.getElementById("bland-ind").textContent.replace(/\u00a0/g, " ")), d.getElementById("bland-ind").textContent);
-    /* Formlen vaelges paa kortet, tallet skrives i feltet paa kortet, og Naeste */
-    function formelC() { vaelgRigtigt(C); naeste(C); }
-    function talC(x) { skrivI(C, x); naeste(C); }
-    paastand("formlen vælges blandt tre svar på kortet, og der er intet felt", C.regning.erValg() && d.querySelectorAll("#bland-ind [data-valg]").length === 3 &&
-        !d.querySelector("#bland-skort input"));
-    formelC();
-    paastand("tallet skrives i et felt på kortet: n(CaCl₂) = [ tallet ] mol", !!d.querySelector("#bland-skort .kt-felt input") &&
-        /n\(CaCl₂\) =\s*mol/.test(d.querySelector("#bland-skort .kt-felt").textContent));
-    talC("0,0500"); formelC(); talC("0,0300");
-    tik(C, 2);
-    paastand("saltene ligger på vægtene, til koncentrationen er regnet", C.s.bunke.A === 1 && C.s.bunke.B === 1 && !C.s.iGlas.CaCl2);
-    formelC(); skrivI(C, "0,0500");
-    paastand("c(CaCl₂) = 0,0500: det er stofmængden", /Det er stofmængden n/.test(besked(C)) && !C.s.iGlas.CaCl2, besked(C));
-    skrivI(C, "0,250");
-    paastand("rigtigt tal: kortet bliver på spørgsmålet med svaret grønt i feltet, forklaringen og Næste",
-        C.venter && !!d.querySelector("#bland-skort .kt-felt.ok") && /0,250 M/.test(d.querySelector("#bland-skort .kt-felt").textContent) &&
-        !!d.querySelector("#bland-skort [data-videre]") && C.el.indsend.hidden);
-    naeste(C);
-    tik(C, 2);
-    paastand("c(CaCl₂) fundet: CaCl₂ er i vandet, AlCl₃ ligger stadig på vægten",
-        C.s.iGlas.CaCl2 && C.s.bunke.A === 0 && C.s.bunke.B === 1 && !C.s.iGlas.AlCl3);
-    formelC(); talC("0,150");
-    tik(C, 2);
-    paastand("c(AlCl₃) fundet: begge salte er i vandet, luppen venter", C.s.iGlas.AlCl3 && !C.s.vist);
-    talC("0,500"); talC("0,450"); skrivI(C, "0,950");
-    tik(C, 2);
-    paastand("[Cl⁻] = 0,950 M: opgaven er løst, og luppen viser ionerne", C.faerdig && C.s.vist && C.part.antal(2) > 0, besked(C));
-    C.vaelg(iB("forskellig"), false);
-    var fv = C.regning.valg(C.regning.aktivt(), "formel").liste;
-    C.kortValg(fv.map(function (x) { return x.t; }).indexOf("n = c · V")); C.indsendKlik();
-    paastand("n = c · V for CaCl₂ (tallet foran ionen glemt): gang også med 2", /Gang også med 2/.test(besked(C)) && !C.venter, besked(C));
-    formelC(); talC("0,06");
-    paastand("glassene står, til begge stofmængder er fundet", C.s.Vmix === 0);
-    formelC(); skrivI(C, "0,03");
-    tik(C, 8);
-    paastand("stofmængderne fundet: A og B er hældt i blandingen (300 mL), så rumfanget kan aflæses", Math.abs(C.s.Vmix - 300) < 0.5 && C.s.VA < 0.5 && C.s.VB < 0.5, C.s.Vmix);
-    naeste(C);
-    paastand("rumfanget: kortet spørger om det samlede rumfang i blandingsglasset, og feltet er i mL",
-        spmLinje() === "Hvor stort er det samlede rumfang i blandingsglasset?" && /V =\s*mL/.test(d.querySelector("#bland-skort .kt-felt").textContent), promptC());
-    skrivI(C, "0,3");
-    paastand("0,3: skriv rumfanget i mL, som det står på glasset", /i mL/.test(besked(C)) && !C.venter, besked(C));
-    talC("300");
-    paastand("luppen venter på koncentrationen", !C.s.vist);
-    fv = C.regning.valg(C.regning.aktivt(), "formel").liste;
-    C.kortValg(fv.map(function (x) { return x.t; }).indexOf("[Cl⁻] = c(A) + c(B)")); C.indsendKlik();
-    paastand("[Cl⁻] = c(A) + c(B) giver beskeden om koncentrationer", /ikke lægges sammen/.test(besked(C)), besked(C));
-    formelC(); skrivI(C, "0,75");
-    paastand("0,75 M (koncentrationerne lagt sammen) i feltet på kortet: samme besked", /ikke lægges sammen/.test(besked(C)) && !C.faerdig, besked(C));
-    skrivI(C, "0,3");
-    tik(C, 2);
-    paastand("koncentrationen fundet: luppen viser blandingen", C.s.vist && C.faerdig);
-    var tFoer = C.opg.tal;
-    d.getElementById("bland-nye").click();
-    paastand("Nye tal giver andre salte eller tal", C.opg.tal !== tFoer);
-
-    overskrift("7b. Fane 3: den trinvise første opgave (21. nov. 2026, runde 2 og 4)");
-    function promptC() { return d.getElementById("bland-ind").textContent.replace(/ /g, " "); }
-    function spmLinje() { var e = d.querySelector("#bland-ind .sk-spm.sk-linje, #bland-ind .sk-spm"); return e ? e.textContent.replace(/ /g, " ") : ""; }
-    function valgC(t) {
-        return [].filter.call(d.querySelectorAll("#bland-ind [data-valg]"), function (b) { return b.textContent.replace(/ /g, " ").replace(/^✓\s*/, "") === t; })[0];
-    }
-    function svarC(t) { var b = valgC(t); if (!b) return false; b.click(); C.indsendKlik(); return true; }
-    function knapper() { return d.querySelectorAll("#bland-ind [data-valg]").length; }
-    function videre() { var b = d.querySelector("#bland-skort [data-videre]"); if (b) b.click(); return !!b; }
-    var iL = iB("lige");
-    paastand("rækkefølgen: Samme rumfang først og To salte i ét glas sidst, og kun den første opgave er trinvis",
-        iL === 0 && iB("samme") === D.BLAND.length - 1 && D.BLAND.filter(function (s) { return s.start; }).length === 1 && !!D.BLAND[0].start);
-    C.status[iL] = { loest: false, stjerne: false, antal: 0 };
-    C.vaelg(iL, false); C.tilpas(); C.layout(); tik(C, 0.5);
-    var tavleY = C.lay.tavle.y, zoneFejl = [];
-    function zoneTjek(navn) {
-        C.tilpas();
-        var e = C.el.skort;
-        if (C.lay.tavle.y !== tavleY) zoneFejl.push(navn + ": tavlen " + C.lay.tavle.y + " ≠ " + tavleY);
-        if (e.offsetTop + e.offsetHeight > C.lay.tavle.y + 1) zoneFejl.push(navn + ": kortet " + (e.offsetTop + e.offsetHeight) + " > " + C.lay.tavle.y);
-    }
-    /* Rammen og boblen ved glassene optages, mens fanen tegner */
-    function rammer(sim) {
-        var Tg = NK.Tegn, r0 = Tg.ramme, b0 = Tg.boble, ud = { ramme: [], boble: [] };
-        Tg.ramme = function (ctx, x, y, b, h) { ud.ramme.push({ x: x, y: y, b: b, h: h }); return r0.apply(Tg, arguments); };
-        Tg.boble = function (ctx, tekst, x, y) { ud.boble.push({ t: tekst, x: x, y: y }); return b0.apply(Tg, arguments); };
-        try { sim.tegn(); } finally { Tg.ramme = r0; Tg.boble = b0; }
-        return ud;
-    }
-    function omGlas(r, g) { return r.x <= g.x0 && r.x + r.b >= g.x0 + g.b - 2 && r.y <= g.y0 + 2; }
-    var gA = C.lay.glasA, gB = C.lay.glasB, mx = C.lay.mix;
-    var rm = rammer(C);
-    paastand("trin 1 af 8: kortet begynder med det konkrete og beder kun om glas A, uden målet og uden svarknapper",
-        C.trinNu() && /^Trin 1 af 8 ?Glas A og glas B har to forskellige saltopløsninger\./.test(promptC()) &&
-        spmLinje() === "Klik på glas A for at hælde det over i det tomme glas." && !/Find/.test(promptC()) &&
-        knapper() === 0 && !d.querySelector("#bland-skort input") && C.el.indsend.hidden && !C.el.knap.hidden, promptC());
-    paastand("trin 1: kun glas A har den gule ramme og boblen Klik: hæld",
-        rm.ramme.length === 1 && omGlas(rm.ramme[0], gA) && rm.boble.length === 1 && rm.boble[0].t === "Klik: hæld" && Math.abs(rm.boble[0].x - gA.cx) < 2,
-        JSON.stringify(rm));
-    paastand("trin 1: kortet er kort, og Giv hint står ved teksten", C.el.skort.classList.contains("kompakt") && C.el.skort.offsetHeight < 120, C.el.skort.offsetHeight);
-    paastand("fra start: luppen har en stiplet plads, og tavlen er ikke tegnet endnu",
-        !C.lupVist() && C.regning.laast && C.regning.vistTil === -1 && !C.regning.tavleR);
-    zoneTjek("trin 1");
-    tik(C, 5);
-    var tv0 = C.lay.tavle;
-    tryk(C, tv0.x + tv0.b / 2, tv0.y + tv0.h / 2);
-    tryk(C, mx.cx, mx.y0 + mx.h / 2);
-    tik(C, 3);
-    paastand("hældningen sker kun ved elevens klik: tiden, et klik på tavlen og på det tomme glas hælder intet",
-        C.s.Vmix === 0 && !C.trinvis.haeldt.A && !C.trinvis.haeldt.B && C.s.VA === 100, besked(C));
-    tryk(C, gB.cx, gB.y0 + gB.h / 2);
-    tik(C, 3);
-    paastand("trin 1: et klik på glas B hælder intet, og kortet siger, at det er glas A", C.s.Vmix === 0 && !C.trinvis.haeldt.B &&
-        /Klik på glas A/.test(besked(C)) && C.trinvis.trin === 0, besked(C));
-    tik(C, 4);
-    tryk(C, gA.cx, gA.y0 + gA.h / 2);
-    tik(C, 3.5);
-    zoneTjek("trin 2");
-    rm = rammer(C);
-    paastand("et klik på glas A hælder det over, og kortet går selv videre til trin 2 af 8 om glas B",
-        Math.abs(C.s.Vmix - 100) < 0.5 && C.s.VA < 0.5 && C.trinvis.trin === 1 && /^Trin 2 af 8/.test(promptC()) &&
-        spmLinje() === "Klik på glas B for at hælde det over i det samme glas." && !C.lupVist() && !C.venter, promptC());
-    paastand("trin 2: nu har kun glas B rammen og boblen", rm.ramme.length === 1 && omGlas(rm.ramme[0], gB) && rm.boble.length === 1 &&
-        Math.abs(rm.boble[0].x - gB.cx) < 2, JSON.stringify(rm));
-    tryk(C, gA.cx, gA.y0 + gA.h / 2);
-    tik(C, 2);
-    paastand("trin 2: et klik på det tomme glas A gør intet", Math.abs(C.s.Vmix - 100) < 0.5 && C.trinvis.trin === 1);
-    tik(C, 4);
-    traek(C, gB.cx, gB.y0 + gB.h / 2, mx.cx, mx.y0 + 10);
-    tik(C, 4);
-    zoneTjek("trin 3");
-    paastand("glas B trukket over: blandingen har 200 mL, luppen kommer frem med ionerne, og trin 3 af 8 spørger om ionerne",
-        Math.abs(C.s.Vmix - 200) < 0.5 && C.lupVist() && C.part.antal(0) + C.part.antal(1) + C.part.antal(2) > 0 &&
-        /^Trin 3 af 8 ?Luppen viser blandingen\./.test(promptC()) && spmLinje() === "Hvilke ioner er der i blandingen?" && knapper() === 3 &&
-        rammer(C).ramme.length === 0, promptC());
-    svarC("NaCl og KCl");
-    paastand("NaCl og KCl: saltene findes som ioner i vandet", /findes de som ioner/.test(besked(C)) && valgC("NaCl og KCl").disabled, besked(C));
-    svarC("Kun Cl⁻");
-    paastand("Kun Cl⁻: der er også Na⁺ og K⁺", /også Na⁺ og K⁺/.test(besked(C)), besked(C));
-    svarC("Na⁺, K⁺ og Cl⁻");
-    paastand("Na⁺, K⁺ og Cl⁻: rigtigt, og kortet venter på Næste", C.venter && /Blandingen har Na⁺, K⁺ og Cl⁻/.test(promptC()), promptC());
-    videre();
-    zoneTjek("trin 4");
-    paastand("trin 4 af 8: først nu kommer målet, [Cl⁻], og spørgsmålet om rumfanget",
-        /^Trin 4 af 8 ?Nu skal du finde koncentrationen af Cl⁻ i blandingen, \[Cl⁻\]\./.test(promptC()) &&
-        spmLinje() === "Hvor stort er det samlede rumfang i blandingsglasset?", promptC());
-    C.tegn();
-    paastand("trin 4 af 8: spørgsmålet om rumfanget med tre svar, og tavlen dukker op med kun linjen V = ? med gul ramme",
-        /^Trin 4 af 8/.test(promptC()) && spmLinje() === "Hvor stort er det samlede rumfang i blandingsglasset?" && knapper() === 3 &&
-        C.regning.vistTil === 0 && !C.regning.laast && C.regning.aktivt().id === "Vsum" && !!C.regning.tavleR &&
-        !C.el.indsend.hidden && C.el.indsend.classList.contains("ikke-klar"), promptC());
-    tryk(C, mx.cx, mx.y0 + mx.h / 2);
-    paastand("scenen er låst under spørgsmålet: et klik i scenen får kortet til at blinke", d.getElementById("bland-skort").classList.contains("blink") && !C.venter);
-    tik(C, 4);
-    svarC("100 mL");
-    zoneTjek("trin 2 forkert");
-    paastand("100 mL: forklaringen siger, at det er rumfanget i glas A før hældningen, og svaret slås fra", /glas A før hældningen/.test(besked(C)) && valgC("100 mL").disabled && C.brugtSvar, besked(C));
-    var hintOk = [];
-    C.knap(); hintOk.push(/^Hint\b.*skalaen/.test(besked(C)) && C.el.knap.textContent === "Næste hint");
-    C.knap(); hintOk.push(/^Hint\b.*hvor væsken står/.test(besked(C)) && C.el.knap.textContent === "Næste hint");
-    C.knap(); hintOk.push(/^Hint\b.*Væsken står ved 200 mL/.test(besked(C)) && C.el.knap.textContent === "Vis svaret");
-    zoneTjek("trin 2 hint");
-    paastand("hinttrappen: Giv hint, Næste hint, Næste hint og så Vis svaret", hintOk.every(Boolean), hintOk.join(","));
-    svarC("200 mL");
-    paastand("200 mL: kortet bliver på spørgsmålet med svaret grønt, forklaringen og Næste, og tavlen har linjen for V",
-        C.venter && !!d.querySelector("#bland-ind .sk-knap.rigtig") && /V = 200 mL = 0,200 L/.test(promptC()) && !/mL \+/.test(promptC()) &&
-        C.regning.loest("Vsum") && C.el.indsend.hidden, promptC());
-    videre();
-    zoneTjek("trin 3");
-    paastand("trin 5 af 8: formlen for stofmængden fra glas A vælges blandt n = c · V, n = c / V og n = V / c",
-        /^Trin 5 af 8/.test(promptC()) && spmLinje() === "Hvilken formel giver stofmængden af Cl⁻ fra glas A?" &&
-        !!valgC("n = c · V") && !!valgC("n = c / V") && !!valgC("n = V / c"), promptC());
-    svarC("n = c / V");
-    paastand("n = c / V: forklaringen", /gange rumfanget/.test(besked(C)), besked(C));
-    C.knap(); C.knap(); C.knap(); C.knap();
-    zoneTjek("trin 3 vist");
-    paastand("Vis svaret på formlen: svaret er gult, og tavlen viser n(Cl⁻) fra A = c · V",
-        C.venter && d.getElementById("bland-skort").classList.contains("svar") && C.regning.felter[1].fase === "tal" && !!d.querySelector("#bland-ind .sk-knap.svar-vist"));
-    videre();
-    paastand("trin 6 af 8: hvor mange mol Cl⁻ fra glas A", /^Trin 6 af 8/.test(promptC()) && spmLinje() === "Hvor mange mol Cl⁻ kommer der fra glas A?", promptC());
-    svarC("20,0 mol");
-    paastand("20,0 mol: rumfanget skal være i liter", /liter: 100 mL = 0,100 L/.test(besked(C)), besked(C));
-    svarC("0,200 mol");
-    paastand("0,200 mol: det er koncentrationen", /koncentrationen af Cl⁻ i glas A/.test(besked(C)), besked(C));
-    svarC("0,0200 mol");
-    paastand("0,0200 mol: rigtigt, og regningen står i forklaringen", C.venter && /0,200 M · 0,100 L = 0,0200 mol/.test(promptC()), promptC());
-    videre();
-    paastand("trin 7 af 8: hvor mange mol Cl⁻ fra glas B", /^Trin 7 af 8/.test(promptC()) && spmLinje() === "Hvor mange mol Cl⁻ kommer der fra glas B?", promptC());
-    svarC("0,0200 mol"); videre();
-    zoneTjek("trin 6");
-    paastand("trin 8 af 8: [Cl⁻] i blandingen, og tavlen har nu tre løste linjer og den aktive",
-        /^Trin 8 af 8/.test(promptC()) && spmLinje() === "Hvad er [Cl⁻] i blandingen?" && C.regning.vistTil === 3, promptC());
-    svarC("0,400 M");
-    paastand("0,400 M: koncentrationer kan ikke lægges sammen", /kan ikke lægges sammen/.test(besked(C)), besked(C));
-    svarC("0,100 M");
-    paastand("0,100 M: det er kun Cl⁻ fra glas A", /kun Cl⁻ fra glas A/.test(besked(C)), besked(C));
-    svarC("0,200 M");
-    tik(C, 2);
-    zoneTjek("løst");
-    paastand("0,200 M: opgaven er løst, rosen siger hvorfor, og den grønne knap går videre",
-        C.faerdig && C.status[iL].loest && !C.status[iL].stjerne && /den samme som i hvert glas/.test(promptC()) &&
-        /Næste opgave|Forfra med nye tal/.test(d.querySelector("#bland-skort [data-videre]").textContent) && C.regning.faerdig() && C.s.vist, promptC());
-    paastand("kortet har den samme plads under hele opgaven, så scenen ikke hopper", zoneFejl.length === 0, zoneFejl.join("; "));
-    paastand("intet svarfelt, ingen regnetrin og ingen stiplet plads i panelet",
-        !d.querySelector(".panel input, .panel .raekke, .panel .plads, .panel .kt-felt, .panel [data-valg]"));
-    C.vaelg(iL, false);
-    paastand("løst før: alt er fremme fra start, og opgaven regnes som de andre (formlen vælges, tallet skrives)",
-        !C.trinvis && !C.regning.laast && C.lupVist() && /^Trin 1 af 7/.test(promptC()) && knapper() === 3, promptC());
-    C.status[iL] = { loest: false, stjerne: false, antal: 0 };
-    d.getElementById("bland-nye").click();
-    paastand("Nye tal på den uløste første opgave giver trinene igen fra trin 1",
-        C.trinNu() && /^Trin 1 af 8/.test(promptC()) && C.s.Vmix === 0 && !C.lupVist(), promptC());
-    loesAlt(C);
-    paastand("trinene kan også klares med de rigtige svar i ét stræk", C.faerdig && C.status[iL].loest);
-    C.status[iB("forskellig")].loest = false;
-    C.vaelg(iB("forskellig"), false);
-    paastand("en senere opgave er som før: luppen og tavlen er fremme fra start, formlen vælges", !C.trinvis && C.lupVist() && C.regning.erValg(), promptC());
-    C.vaelg(iB("samme"), false);
-    paastand("To salte i ét glas: trin 1 af 11, og tavlen har kun den første linje", /^Trin 1 af 11/.test(promptC()) && C.regning.vistTil === 0, promptC());
-
-    overskrift("8. Hjælpen");
-    B.vaelg(1, false);
-    paastand("der står intet hint, når opgaven vælges", !/^Hint\b/.test(besked(B)) && !B.el.knap.classList.contains("peg"));
-    skrivI(B, "9", "9");
-    paastand("en fejl giver intet hint af sig selv, men den gule knap lyser op", !/^Hint\b/.test(besked(B)) && B.el.knap.classList.contains("peg"), besked(B));
-    B.knap();
-    paastand("hintet står i kortet, og knappen lyser ikke mere", /^Hint\b/.test(besked(B)) && !B.el.knap.classList.contains("peg"), besked(B));
-    B.knap();
-    paastand("Vis svaret: skemaet står gult i feltet på kortet, og kortet venter på Næste",
-        B.regning.loest("afstem") && B.venter && !!d.querySelector("#ioner-skort .kt-felt.svar") && d.getElementById("ioner-skort").classList.contains("svar") &&
-        !!d.querySelector("#ioner-skort [data-videre]"), promptB());
-    B.knap();
-    paastand("Næste: kortet spørger om næste trin uden svaret under det", !B.venter && !/^Hint\b|^Svaret\b/.test(besked(B)) &&
-        B.el.knap.textContent === "Giv hint" && /Trin 2 af/.test(promptB()), besked(B));
-    paastand("siden nævner ikke Kemichael", !/Kemichael|kateder|lærerværelse/i.test(d.body.innerText));
-    window.document.getElementById("ramme").contentDocument.dispatchEvent(new W.KeyboardEvent("keydown", { key: "k", bubbles: true }));
-    paastand("tasten K gør ikke noget mere", !/^Hint\b/.test(besked(B)));
-
-    overskrift("8b. Papirkortet (6. nov. 2026)");
-    paastand("body er papirkort, og hver fane har kortet i scenen og ikke i panelet", d.body.classList.contains("papirkort") && !!NK.Papir &&
-        ["opl", "ioner", "bland"].every(function (px) { var e = d.getElementById(px + "-skort"); return e && !!e.closest(".scene") && !e.closest(".panel"); }));
-    paastand("ingen statuslinje nederst og intet opgavekort, hint eller besked i panelet",
-        !d.querySelector(".statuslinje, .panel .opgavekort, .panel .besked, .panel .knap.hjaelp, .felt-ok"));
-    paastand("Start forfra står i panelet og aldrig på kortet", !!d.querySelector("#fane-opl .panel #opl-forfra") &&
-        !/forfra/i.test(d.getElementById("opl-skort").textContent + d.getElementById("ioner-skort").textContent + d.getElementById("bland-skort").textContent));
-    NK.visFane("fane-ioner");
-    B.tilpas(); B.vaelg(0, false);
-    var insB = B.el.indsend;
-    paastand("regnefanen: Indsend svar er gråt, før der står noget i feltet", !insB.hidden && insB.classList.contains("ikke-klar"));
-    B.indsendKlik();
-    paastand("Indsend svar uden svar bedømmer intet, og kortet blinker", !B.regning.loest("afstem") && d.getElementById("ioner-skort").classList.contains("blink"));
-    var fB = B.regning.aktivt(), stB = D.salt(B.opg.salt);
-    paastand("Ionerne: skemaets to felter står i kortet under spørgsmålet, ikke i panelet",
-        !!fB.input && !!fB.input2 && !!fB.input.closest("#ioner-skort") && !!fB.input2.closest("#ioner-skort") && !d.querySelector("#fane-ioner .panel input"));
-    fB.input.value = String(stB.kk); fB.input2.value = String(stB.ka);
-    fB.input.dispatchEvent(new W.Event("input", { bubbles: true }));
-    paastand("tal i felterne gør Indsend svar klar uden at bedømme", insB.classList.contains("klar") && !B.regning.loest("afstem"));
-    B.indsendKlik();
-    paastand("Indsend svar bedømmer: skemaet er løst, og kortet bliver på spørgsmålet med skemaet grønt og Næste",
-        B.regning.loest("afstem") && B.venter && !!d.querySelector("#ioner-skort .kt-felt.ok") && /Trin 1 af/.test(d.getElementById("ioner-ind").textContent), promptB());
-    B.knap();
-    var fB2 = B.regning.aktivt();
-    paastand("Næste: næste trin har feltet [ion] = [ tallet ] M på kortet, og rosen står ikke under det",
-        /Trin 2 af/.test(d.getElementById("ioner-ind").textContent) && !!fB2.input && !!fB2.input.closest("#ioner-skort") &&
-        /M$/.test(d.querySelector("#ioner-skort .kt-felt").textContent.trim()) && besked(B) === "", besked(B));
-    B.vaelg(2, false);
-    paastand("Ionerne, Svær: formlen n = m / M vælges med tre svarknapper på kortet", (function () {
-        var r = B.regning;
-        skrivI(B, T.facitTekst("M", B.opg).replace(/ g\/mol$/, "")); naeste(B);
-        return r.aktivt().id === "n_mM" && r.erValg() && d.querySelectorAll("#ioner-ind [data-valg]").length === 3 && !d.querySelector("#ioner-skort input");
-    })(), promptB());
-    B.vaelg(0, false);
-    loesAlt(B);
-    paastand("sidste trin: kortet bliver med resultatet og Ny opgave, hvor Indsend svar stod",
-        B.faerdig && d.getElementById("ioner-skort").classList.contains("bliv") && insB.hidden && /Ny opgave/.test(d.querySelector("#ioner-skort [data-videre]").textContent));
-    /* Kortet holder sig over det, eleven skal se paa (almindelig og lav skaerm) */
-    var ramme0 = window.document.getElementById("ramme"), zf = [];
-    function maalK(sim, navn, top) {
-        var e = sim.el.skort, bund = e.offsetTop + e.offsetHeight;
-        if (bund > top + 1) zf.push(ramme0.style.width + "×" + ramme0.style.height + " " + navn + " " + bund + ">" + Math.round(top));
-    }
-    [[1400, 860], [1280, 700], [1100, 640]].forEach(function (st) {
-        ramme0.style.width = st[0] + "px"; ramme0.style.height = st[1] + "px";
-        NK.visFane("fane-opl"); A.tilpas();
-        D.OPL.forEach(function (o, k) {
-            A.vaelg(k, false); A.tilpas();
-            var topA = function () { return Math.min(A.lay.zoom.y - A.lay.zoom.r - 24, A.lay.glas.y0, A.lay.tavle.y); };
-            if (A.fase === "valg") { A.knap(); A.kortValg(0); }
-            A.knap(); maalK(A, "opl " + (k + 1) + " hint", topA());
-            A.knap(); tik(A, 8);
-            for (var q = 0; q < 4 && A.fase === "spm"; q++) {
-                A.knap(); maalK(A, "opl " + (k + 1) + " spm-hint", topA());
-                A.knap(); tik(A, 1); maalK(A, "opl " + (k + 1) + " spm-svar", topA());
-                if (A.venter) A.knap();
-            }
-            maalK(A, "opl " + (k + 1) + " løst", topA());
-        });
-        [[B, "fane-ioner", [0, 1, 2]], [C, "fane-bland", [0, 1, 2, 3]]].forEach(function (x) {
-            var sim = x[0];
-            NK.visFane(x[1]); sim.tilpas();
-            x[2].forEach(function (k) {
-                /* Fane 3's foerste maal maales ogsaa med den trinvise start */
-                if (sim === C && D.BLAND[k].start) sim.status[k].loest = false;
-                sim.vaelg(k, false); sim.tilpas();
-                for (var t = 0; t < 60 && !sim.faerdig; t++) {
-                    sim.knap(); maalK(sim, x[1] + " " + (k + 1) + " trin " + t, sim.lay.tavle.y);
-                    if (sim.trinNu && sim.trinNu()) tik(sim, 7);
+    FANER.forEach(function (f) {
+        paastand(f + ": højst 5 opgaver", lister[f].length <= 5);
+        lister[f].forEach(function (o) {
+            paastand(f + "/" + o.id + ": højst 6 trin, og den kan åbnes færdig", o.trin.length <= 6 && typeof o.faerdig === "function");
+            M[f].variant = {};
+            M[f].aabn(lister[f].indexOf(o), true);
+            o.trin.forEach(function (t, i) {
+                var s = M[f].sim, af = function (v) { return typeof v === "function" ? v(s) : v; };
+                if (t.type === "spil") { tekster.push(t.spil.titel, t.spil.regel); return; }
+                var h = af(t.hint) || [];
+                if (h.length !== 3) paastand(f + "/" + o.id + " trin " + (i + 1) + ": tre hint", false, h.length);
+                if (t.type === "valg") {
+                    var ok = t.svar.filter(function (x) { return x.ok; }).length;
+                    var fo = t.svar.every(function (x) { return x.ok || !!af(x.forkl); });
+                    var korte = t.svar.every(function (x) { return af(x.t).replace(/[*{}]/g, "").length <= 34; });
+                    var ens = {}; t.svar.forEach(function (x) { ens[af(x.t)] = 1; });
+                    if (t.svar.length !== 3 || ok !== 1 || !fo || !korte || Object.keys(ens).length !== 3) paastand(f + "/" + o.id + " trin " + (i + 1) + ": tre korte, forskellige svar, ét rigtigt, forklaringer", false, JSON.stringify(t.svar.map(function (x) { return af(x.t); })));
                 }
-                maalK(sim, x[1] + " " + (k + 1) + " løst", sim.lay.tavle.y);
+                if (!af(t.slut) && (t.type !== "handling" || t.erSvar)) paastand(f + "/" + o.id + " trin " + (i + 1) + ": en forklaring på det grønne kort", false);
+                [t.indl, t.spm, t.slut, t.forkert, t.svarTekst].concat(h.map(af), (t.svar || []).map(function (x) { return x.t; }), (t.svar || []).map(function (x) { return x.forkl; })).forEach(function (x) {
+                    x = af(x); if (x) tekster.push(x);
+                });
             });
         });
     });
-    paastand("kortet holder sig over glasset, luppen og tavlen (1400 × 860, 1280 × 700 og 1100 × 640)", zf.length === 0, zf.slice(0, 4).join("; "));
-    ramme0.style.width = "1300px"; ramme0.style.height = "820px";
+    paastand(tekster.length + " tekster er læst", tekster.length > 220, tekster.length);
+    [["ingen tankestreger", /[–—]/], ["volumen og ikke rumfang", /rumfang/i], ["ingen V₁ og V₂", /V[₁₂]/], ["volumener lægges ikke sammen", /volumener|V\(A\)|\d mL \+ \d/i], ["formelenhed og reaktionsskema som i Kemibogen", /opløsningsskema|tallet foran/i], ["ingen ord uden æ, ø og å", ASCII_ORD],
+     ["ingen skråstreg som brøkstreg mellem tal", /\d (mol|g|M) \/ \d/], ["ingen dobbelte mellemrum", / {2}/], ["intet 'ikke endnu' eller 'desværre'", /desværre|ikke endnu/i]].forEach(function (r) {
+        var ramt = tekster.filter(function (x) { return r[1].test(x); });
+        paastand(r[0], !ramt.length, ramt[0]);
+    });
+    var spm = tekster.filter(function (x) { return /\?$/.test(x); });
+    paastand("intet spørgsmål er over 105 tegn", spm.every(function (x) { return x.length <= 105; }), spm.filter(function (x) { return x.length > 105; })[0]);
 
-    overskrift("9. Layout");
-    var ramme = window.document.getElementById("ramme");
-    var str = [[520, 380], [800, 600], [1100, 700], [1300, 820], [1500, 900]];
-    var problemer = [];
-    str.forEach(function (s) {
-        ramme.style.width = s[0] + "px";
-        ramme.style.height = s[1] + "px";
-        ["fane-opl", "fane-ioner", "fane-bland"].forEach(function (id) {
-            NK.visFane(id);
-            var sim = NK.sims[id];
-            sim.tilpas(); sim.layout();
-            var L = sim.lay, Wc = sim.L.b;
-            var navn = s[0] + "×" + s[1] + " " + id;
-            if (id === "fane-opl") {
-                if (L.glas.x + L.glas.b > L.soejler.x + 4) problemer.push(navn + " glasset rammer søjlerne");
-                if (L.soejler.x + L.soejler.b > Wc + 1) problemer.push(navn + " søjlerne");
-                if (L.glas.y0 < 0) problemer.push(navn + " glasset");
-            } else {
-                if (L.tavle.b < 150 || L.tavle.x + L.tavle.b > Wc + 1) problemer.push(navn + " tavlen");
-                if (id === "fane-bland" && L.glasB && L.glasB.x0 + L.glasB.b > Wc + 1) problemer.push(navn + " glas B");
+    overskrift("3. Facit i alle varianter");
+    function facit(f, o, i) {
+        var m = M[f];
+        m.variant[lister[f][o].id] = i;
+        m.aabn(o, true);
+        return m.sim;
+    }
+    D.REGN.forEach(function (o, n) {
+        (o.tal || []).forEach(function (t, i) {
+            var s = facit("ioner", n, i), x = s.f, st = D.salt(t.salt);
+            var ok = Math.abs(x.kat - st.kk * x.c) < 1e-9 && Math.abs(x.an - st.ka * x.c) < 1e-9 && x.c > 0;
+            if (o.bag) ok = ok && Math.abs(x[t.ion] - t.ionC) < 1e-9 && x.k > 1;
+            if (t.m) ok = ok && Math.abs(x.n - t.m / st.Mv) < 0.003 * x.n && Math.abs(x.c - x.n / (t.V / 1000)) < 1e-9 && x.k > 1;
+            paastand("ioner/" + o.id + " " + JSON.stringify(t), ok);
+        });
+    });
+    D.BLAND.forEach(function (o, n) {
+        o.tal.forEach(function (t, i) {
+            var s = facit("bland", n, i), x = s.f, hel = function (v) { return Math.abs(v / D.KUGLE - Math.round(v / D.KUGLE)) < 0.02; };
+            paastand("bland/" + o.id + " " + JSON.stringify(t), Math.abs(x.c - (x.nA + x.nB) / (x.V / 1000)) < 1e-9 && x.V <= 300 && hel(x.nA) && hel(x.nB), [x.nA, x.nB, x.c].join());
+        });
+    });
+    M.ioner.variant = {}; M.bland.variant = {};
+    /* Det, modellen viser, er det samme, som tallene siger */
+    D.OPL.forEach(function (o, n) {
+        var m = M.opl, s = m.sim;
+        m.aabn(n, true); o.faerdig(s);
+        paastand("opl/" + o.id + ": kuglerne i luppen gange 0,10 M er søjlerne", s.soejler().every(function (id) {
+            if (id === "c") return s.s.c.antal === o.skefulde;
+            if (id === "hel") return s.s.hel.antal === 0;
+            return s.s[id].antal === s.part.p.filter(function (q) { return q.id === id; }).length && s.s[id].antal === D.k(D.salt(o.salt), id) * o.skefulde && s.s[id].antal <= 6;
+        }));
+    });
+    /* Fane 3: ionerne er tegnet direkte i glassene, og hver er 0,010 mol */
+    var tael = function (g, id) { return g.ioner.filter(function (q) { return q.id === id; }).length; };
+    D.BLAND.forEach(function (o, n) {
+        o.tal.forEach(function (t, i) {
+            var s = facit("bland", n, i), x = s.f, A = D.salt(t.A), B = D.salt(t.B), nA = Math.round(x.nAs / D.KUGLE), nB = Math.round(x.nBs / D.KUGLE);
+            var foer = o.vaegte || (tael(s.glas[0], A.kat) === nA * A.kk && tael(s.glas[0], A.an) === nA * A.ka && tael(s.glas[1], B.kat) === nB * B.kk && tael(s.glas[1], B.an) === nB * B.ka);
+            o.faerdig(s);
+            var efter = tael(s.glas[2], "Cl") === nA * x.kA + nB * x.kB && s.glas[2].ioner.length === nA * (A.kk + A.ka) + nB * (B.kk + B.ka);
+            paastand("bland/" + o.id + " " + t.A + " + " + t.B + ": ionerne på tegningen passer med stofmængderne", foer && efter && tael(s.glas[2], "Cl") === Math.round(x.n / D.KUGLE));
+        });
+    });
+    M.bland.variant = {};
+
+    /* ----- Løs et trin, og kør tiden frem ------------------------------------------- */
+    function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
+    function til(m, hvad, maks) { for (var t = 0; t < (maks || 40); t += 0.05) { m.opdater(0.05); if (m.tilstand === hvad) return true; } return false; }
+    function svar(m, rigtigt) {
+        var t = m.trin(), i;
+        if (t.type === "valg") {
+            for (i = 0; i < t.svar.length; i++) if (!!t.svar[i].ok === rigtigt && !m.forkerte[i]) break;
+            m.vaelg(i); m.indsend();
+        } else if (t.type === "felt") {
+            m.udkast = rigtigt ? m.facitTekst(t) : "987654"; m.indsend();
+        } else {
+            for (var k = 0; k < 14 && m.tilstand === "trin" && m.trin() === t; k++) {
+                var o = m.opfordring();
+                if (!o) { frem(m, 0.3); continue; }
+                if (t.klik) t.klik(m.sim, o.id); else m.sim.klik(o.id);
+                for (var w = 0; w < 400 && m.sim.iGang(); w++) m.opdater(0.05);
             }
-            try { sim.tegn(); } catch (e) { problemer.push(navn + " tegn: " + e.message); }
-        });
-    });
-    ramme.style.width = "1300px";
-    ramme.style.height = "820px";
-    paastand("layoutet holder fra 520 × 380 til 1500 × 900", problemer.length === 0, problemer.join("; "));
-
-    /* Runde 2 (21. nov. 2026): det smalle panel og scenen, der faar pladsen.
-       Intet overlapper, intet gaar uden for scenen, og kortet staar over det hele. */
-    var lag = [];
-    function R(x, y, b, h, navn) { return { x: x, y: y, b: b, h: h, navn: navn }; }
-    function over(a, b) { return a.x < b.x + b.b - 1 && b.x < a.x + a.b - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1; }
-    function tjekDele(navn, sim, dele) {
-        var W = sim.L.b, H = sim.L.h, e = sim.el.skort, bund = e.offsetTop + e.offsetHeight;
-        dele.forEach(function (x, i) {
-            if (x.x < -1 || x.y < -1 || x.x + x.b > W + 1 || x.y + x.h > H + 1) lag.push(navn + ": " + x.navn + " går uden for scenen");
-            if (x.y < bund - 1) lag.push(navn + ": kortet dækker " + x.navn + " (" + Math.round(bund) + " > " + Math.round(x.y) + ")");
-            dele.slice(i + 1).forEach(function (z) { if (over(x, z)) lag.push(navn + ": " + x.navn + " og " + z.navn + " overlapper"); });
-        });
-    }
-    /* Luppen med titlen over sig; der er ingen legende under den (runde 3) */
-    function lupR(L, ekstra) { var z = L.zoom; return R(z.x - z.r - 3, z.y - z.r - 24, 2 * z.r + 6, 2 * z.r + 27 + ekstra, "luppen"); }
-    [[1100, 620], [1280, 720], [1400, 860], [1600, 950]].forEach(function (st) {
-        ramme.style.width = st[0] + "px"; ramme.style.height = st[1] + "px";
-        var str2 = st[0] + "×" + st[1];
-        var panel = d.querySelector("#fane-bland .panel");
-        NK.visFane("fane-opl"); A.tilpas();
-        [0, 5].forEach(function (k) {
-            A.vaelg(k, false); A.tilpas(); A.layout();
-            var L = A.lay, g = L.glas, dele = [R(L.tavle.x, L.tavle.y, L.tavle.b, L.tavle.h, "tavlen"), lupR(L, 0),
-                R(L.soejler.x, L.soejler.y, L.soejler.b, L.soejler.h, "søjlerne"), R(g.x, g.y0, g.b, g.h, "glasset")];
-            L.krukker.forEach(function (kr, i) { dele.push(R(kr.x, kr.y, kr.b, kr.h, "krukke " + (i + 1))); });
-            tjekDele(str2 + " Opløsningen " + (k + 1), A, dele);
-        });
-        NK.visFane("fane-ioner"); B.tilpas();
-        [0, 2].forEach(function (k) {
-            B.vaelg(k, false); B.tilpas(); B.layout();
-            var L = B.lay, fl = L.flaske;
-            tjekDele(str2 + " Ionerne " + (k + 1), B, [R(L.tavle.x, L.tavle.y, L.tavle.b, L.tavle.h, "tavlen"), lupR(L, 0),
-                R(L.soejler.x, L.soejler.y, L.soejler.b, L.soejler.h, "søjlerne"), R(fl.x0, fl.y0, fl.b, fl.h, "flasken")]);
-        });
-        NK.visFane("fane-bland"); C.tilpas();
-        D.BLAND.forEach(function (sp, k) {
-            C.vaelg(k, false); C.tilpas(); C.layout();
-            var L = C.lay, dele = [R(L.tavle.x, L.tavle.y, L.tavle.b, L.tavle.h, "tavlen"), lupR(L, 0)];
-            ["mix", "glasA", "glasB", "vaegtA", "vaegtB"].forEach(function (n) { var g = L[n]; if (g) dele.push(R(g.x0, g.y0, g.b, g.h, n)); });
-            tjekDele(str2 + " Blandinger " + (k + 1), C, dele);
-        });
-        if (panel.offsetWidth > 310) lag.push(str2 + ": panelet er " + panel.offsetWidth + " px bredt");
-        /* Knapperne staar paa én linje; i listen staar titlen og underteksten hver paa én linje */
-        [].forEach.call(d.querySelectorAll(".panel .knap"), function (b) {
-            if (!b.offsetHeight) return;
-            if (b.scrollWidth > b.clientWidth + 1 || b.offsetHeight > 46) lag.push(str2 + ": " + b.textContent.trim().replace(/\s+/g, " ") + " står ikke på én linje");
-        });
-        [].forEach.call(d.querySelectorAll(".panel .hyldelinje"), function (b) {
-            if (!b.offsetHeight) return;
-            var nv = b.querySelector(".hl-navn"), em = nv.querySelector("em");
-            function lh(e) { var cs = getComputedStyle(e); return parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3; }
-            var hoej = nv.offsetHeight - (em ? em.offsetHeight : 0);
-            if (b.scrollWidth > b.clientWidth + 1 || hoej > lh(nv) * 1.5 || (em && em.offsetHeight > lh(em) * 1.5))
-                lag.push(str2 + ": " + b.textContent.trim().replace(/\s+/g, " ") + " står ikke på én linje");
-        });
-    });
-    ramme.style.width = "1300px"; ramme.style.height = "820px";
-    paastand("panelet er højst 310 px, og hver linje i det står på én linje (1100 × 620 til 1600 × 950)",
-        lag.filter(function (x) { return /panelet|én linje/.test(x); }).length === 0, lag.filter(function (x) { return /panelet|én linje/.test(x); }).slice(0, 4).join("; "));
-    paastand("intet overlapper i scenen, intet går uden for den, og kortet dækker intet (1100 × 620 til 1600 × 950)",
-        lag.filter(function (x) { return !/panelet|én linje/.test(x); }).length === 0, lag.filter(function (x) { return !/panelet|én linje/.test(x); }).slice(0, 5).join("; "));
-    /* Tavlen med beregningen paa fane 1 kan vaere der med mindst 0,72 af skriften (to salte er den laengste) */
-    var tavleFejl = [];
-    [[1100, 620], [1280, 720], [1400, 860], [1600, 950]].forEach(function (st) {
-        ramme.style.width = st[0] + "px"; ramme.style.height = st[1] + "px";
-        NK.visFane("fane-opl"); A.tilpas(); A.vaelg(5, false); A.tilpas(); A.knap(); A.knap(); tik(A, 8); A.visKort();
-        var e = d.getElementById("opl-kort");
-        if (e.hidden || e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) tavleFejl.push(st.join("×") + " " + e.scrollHeight + ">" + e.clientHeight);
-    });
-    ramme.style.width = "1300px"; ramme.style.height = "820px";
-    paastand("fane 1: hele beregningen kan stå på tavlen i scenen (1100 × 620 til 1600 × 950)", tavleFejl.length === 0, tavleFejl.join("; "));
-    paastand("intet svarfelt og ingen svarknapper i panelet på nogen fane", !d.querySelector(".panel input, .panel [data-valg], .panel .kt-felt, .panel .raekke"));
-
-    overskrift("10. Scenen (runde 3, 21. nov. 2026): luppen, glassene og tavlen");
-    /* Tegningen optages: al tekst og alle cirkler, som fanen tegner i én omgang */
-    function optag(sim) {
-        var ctx = sim.L.ctx, tekster = [], buer = [], ft = ctx.fillText, ar = ctx.arc;
-        ctx.fillText = function (t, x, y) {
-            var m = ctx.getTransform(), px = parseFloat((/(\d+(\.\d+)?)px/.exec(ctx.font) || [0, 0])[1]);
-            tekster.push({ t: String(t), x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, px: px, b: ctx.measureText(t).width });
-            return ft.apply(ctx, arguments);
-        };
-        ctx.arc = function (x, y, r) {
-            var m = ctx.getTransform();
-            buer.push({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, r: r });
-            return ar.apply(ctx, arguments);
-        };
-        try { sim.tegn(); } finally { delete ctx.fillText; delete ctx.arc; }
-        return { tekster: tekster, buer: buer };
-    }
-    var IONTEKST = Object.keys(D.IONER).map(function (k) { return D.IONER[k].t; });
-    /* Hver ion i luppen: formlen midt i en kugle, der er stor nok, mindst 13,5 px,
-       og ingen formel uden for luppen (ingen legende) */
-    function tjekLup(navn, sim, fejlListe) {
-        var o = optag(sim), z = sim.lay.zoom, kugler = 0;
-        o.tekster.forEach(function (t) {
-            if (IONTEKST.indexOf(t.t) < 0) return;
-            if (Math.hypot(t.x - z.x, t.y - z.y) > z.r + 1) { fejlListe.push(navn + ": " + t.t + " står uden for luppen (en legende?)"); return; }
-            kugler++;
-            var bue = o.buer.filter(function (b) { return Math.hypot(b.x - t.x, b.y - t.y + 1) < 2 && b.r >= t.b / 2 + 2; })[0];
-            if (!bue) fejlListe.push(navn + ": " + t.t + " står ikke inde i en kugle");
-            if (t.px < 13.5) fejlListe.push(navn + ": " + t.t + " er skrevet med " + t.px + " px");
-        });
-        if (!kugler) fejlListe.push(navn + ": ingen kugler i luppen");
-        return o;
-    }
-    var lupFejl = [];
-    NK.visFane("fane-opl"); A.tilpas(); A.vaelg(5, false); A.tilpas(); A.knap(); A.knap(); tik(A, 8);
-    tjekLup("Opløsningen, to salte", A, lupFejl);
-    NK.visFane("fane-ioner"); B.tilpas(); B.vaelg(1, false); loesAlt(B); tik(B, 2);
-    tjekLup("Ionerne, Middel", B, lupFejl);
-    NK.visFane("fane-bland"); C.tilpas();
-    C.status[iL] = { loest: false, stjerne: false, antal: 0 };
-    C.vaelg(iL, false); C.tilpas(); haeldBegge(C); tik(C, 2);
-    var oB = tjekLup("Blandinger, efter hældningen", C, lupFejl);
-    paastand("luppen: hver ion er en kugle med formlen inde i (mindst 13,5 px), og der er ingen legende under luppen", lupFejl.length === 0, lupFejl.slice(0, 4).join("; "));
-    var zC = C.lay.zoom, mxC = C.lay.mix;
-    paastand("luppen er stor (radius mindst 90 px ved 1300 × 820) og står over blandingsglasset", zC.r >= 90 && zC.y + zC.r < mxC.y0 && zC.x - zC.r < mxC.cx && mxC.cx < zC.x + zC.r, zC.r);
-    paastand("højst ca. 20 kugler i luppen", C.part.p.filter(function (q) { return !q.doer; }).length <= 20 && A.part.p.filter(function (q) { return !q.doer; }).length <= 20);
-    /* Glassene har etiketter: A, B og Blandingen paa glasset, og ingen tekst under glassene */
-    function inde(t, g) { return t.x >= g.x0 && t.x <= g.x0 + g.b && t.y >= g.y0 && t.y <= g.y0 + g.h; }
-    var et = { A: false, B: false, Bl: false, under: [] };
-    oB.tekster.forEach(function (t) {
-        if (t.t === "A" && inde(t, C.lay.glasA)) et.A = true;
-        if (t.t === "B" && inde(t, C.lay.glasB)) et.B = true;
-        if (t.t === "Blandingen" && inde(t, C.lay.mix)) et.Bl = true;
-        if (t.y > C.lay.bordY + 4) et.under.push(t.t);
-    });
-    var tA = C.opg.tal;
-    paastand("glassene har etiketter: A og B med saltet og koncentrationen, og blandingsglasset hedder Blandingen",
-        et.A && et.B && et.Bl && oB.tekster.some(function (t) { return t.t === D.salt(tA.A).formel && inde(t, C.lay.glasA); }) &&
-        oB.tekster.some(function (t) { return t.t === K.c(tA.cA) + " M" && inde(t, C.lay.glasA); }), JSON.stringify(et));
-    paastand("ingen små tekster under glassene", et.under.length === 0, et.under.join(", "));
-    /* Tavlen: i hoejre side, ingen "OPGAVENS TAL", ingen overskrift i versaler og ingen "trin mere" */
-    loesAlt(C);
-    var tavleTekst = [], tavleFejl2 = [];
-    [[C, "Blandinger"], [B, "Ionerne"]].forEach(function (x) {
-        var sim = x[0];
-        NK.visFane(sim === C ? "fane-bland" : "fane-ioner"); sim.tilpas();
-        var o = optag(sim), L = sim.lay;
-        if (L.tavle.x < sim.L.b / 2) tavleFejl2.push(x[1] + ": tavlen står ikke i højre side");
-        o.tekster.forEach(function (t) {
-            if (/OPGAVENS TAL|BEREGNINGEN|trin mere/i.test(t.t)) tavleFejl2.push(x[1] + ": " + t.t);
-            if (t.x >= L.tavle.x - 1) tavleTekst.push(t.t);
-        });
-    });
-    paastand("tavlen står i højre side og har ingen \"OPGAVENS TAL\", ingen overskrift og ingen \"trin mere\" (Blandinger og Ionerne)", tavleFejl2.length === 0, tavleFejl2.join("; "));
-    paastand("hver linje på tavlen har et navn i ord: Rumfanget af blandingen, Cl⁻ fra glas A og B og Cl⁻ i blandingen",
-        ["Rumfanget af blandingen", "Cl⁻ fra glas A", "Cl⁻ fra glas B", "Cl⁻ i blandingen"].every(function (n) { return tavleTekst.indexOf(n) >= 0; }) &&
-        tavleTekst.some(function (t) { return /^V = [0-9,]+ mL$/.test(t); }) && tavleTekst.some(function (t) { return /^n = c · V/.test(t); }), tavleTekst.slice(0, 8).join(" | "));
-    paastand("fane 1: tavlen har ingen overskrift, og hver del har et navn i ord",
-        !d.querySelector("#opl-kort .sb-etiket") && d.querySelectorAll("#opl-kort .sb-navn").length >= 2 && /Na⁺ i glasset/.test(d.getElementById("opl-kort").textContent));
-
-    overskrift("11. Opgavelisten og krukken (runde 4, 21. nov. 2026)");
-    /* Opgavelisten paa fane 1: kun de loeste og den, eleven er ved, har titel */
-    NK.visFane("fane-opl"); A.tilpas();
-    A.status.forEach(function (s) { s.loest = false; s.stjerne = false; s.antal = 0; });
-    A.naaet = {};
-    A.vaelg(0, false);
-    var linjerA = function () { return [].slice.call(d.querySelectorAll("#opl-liste .hyldelinje")); };
-    var la = linjerA();
-    paastand("fra start har kun opgave 1 en titel og en undertekst; de fem andre er et nummer med en grå streg",
-        la.length === 6 && /Natriumchlorid/.test(la[0].textContent) && !!la[0].querySelector("em") &&
-        la.slice(1).every(function (b) { return b.disabled && b.classList.contains("laast") && !!b.querySelector(".hl-streg") && /^\d$/.test(b.textContent.trim()); }),
-        la.map(function (b) { return b.textContent.trim(); }).join(" | "));
-    la[3].click();
-    paastand("en låst opgave kan ikke klikkes", A.nr === 0);
-    A.knap(); A.knap(); tik(A, 8);
-    d.querySelector("#opl-skort [data-videre]").click();
-    la = linjerA();
-    paastand("Vis svaret tæller som løst: opgave 2 er nået og har sin titel, opgave 3 til 6 er stadig låst",
-        A.nr === 1 && /Natriumsulfat/.test(la[1].textContent) && !la[1].disabled && la.slice(2).every(function (b) { return b.disabled; }));
-    A.status[3].loest = true; A.visListe();
-    paastand("en opgave, der er løst før (gemt i browseren), har sin titel", /Kaliumphosphat/.test(linjerA()[3].textContent) && !linjerA()[3].disabled);
-    NK.visFane("fane-ioner");
-    paastand("Ionerne: Let, Middel og Svær vælges frit og er alle synlige med en undertekst",
-        [].every.call(d.querySelectorAll("#ioner-liste .hyldelinje"), function (b) { return !b.disabled && !!b.querySelector("em"); }));
-    /* Krukken staar lige ved glasset med den gule ramme og boblen */
-    NK.visFane("fane-opl"); A.tilpas();
-    var krFejl = [];
-    [0, 5].forEach(function (k) {
-        A.vaelg(k, false); A.tilpas(); A.layout();
-        var L = A.lay, kl = L.krukker[L.krukker.length - 1], afst = L.glas.x - (kl.x + kl.b);
-        if (afst > 40 || afst < 0) krFejl.push("opgave " + (k + 1) + ": krukken står " + Math.round(afst) + " px fra glasset");
-        if (L.krukker[0].h < 100) krFejl.push("opgave " + (k + 1) + ": krukken er kun " + Math.round(L.krukker[0].h) + " px høj");
-        var Tg2 = NK.Tegn, k0 = Tg2.krukke, b0 = Tg2.boble, lys = [], bobler = [];
-        Tg2.krukke = function (ctx, x, y, h, st, v) { lys.push(v && v.lys); return k0.apply(Tg2, arguments); };
-        Tg2.boble = function (ctx, t) { bobler.push(t); return b0.apply(Tg2, arguments); };
-        try { A.tegn(); } finally { Tg2.krukke = k0; Tg2.boble = b0; }
-        if (!A.venterPaaSalt() || lys.length !== L.krukker.length || !lys.every(function (x) { return x > 0; }) || bobler[0] !== "Klik: en portion")
-            krFejl.push("opgave " + (k + 1) + ": ramme " + JSON.stringify(lys) + ", boble " + bobler.join(","));
-    });
-    A.vaelg(0, false); A.tilpas();
-    var kr0 = A.lay.krukker[0];
-    for (var pk = 0; pk < 3; pk++) { tryk(A, kr0.cx, kr0.y + kr0.h / 2); tik(A, 2); }
-    if (A.venterPaaSalt()) krFejl.push("efter tre portioner venter opgaven stadig på salt");
-    paastand("krukken står lige ved glasset og er stor nok; den har den gule ramme og boblen Klik: en portion, så længe der skal salt i (begge krukker i opgave 6)",
-        krFejl.length === 0, krFejl.join("; "));
-
-
-    overskrift("12. Rumfanget og det gamle niveau (runde 5, 21. nov. 2026)");
-    /* Det gamle niveau: en stiplet linje i de tomme glas efter haeldningen */
-    NK.visFane("fane-bland"); C.tilpas();
-    function glasKald() {
-        var Tg3 = NK.Tegn, g0 = Tg3.glasTydelig, kald = [];
-        Tg3.glasTydelig = function (ctx, g, V, farve, et, gammel) { kald.push({ g: g, gammel: gammel || 0 }); return g0.apply(Tg3, arguments); };
-        try { C.tegn(); } finally { Tg3.glasTydelig = g0; }
-        return function (g) { return (kald.filter(function (k) { return k.g === g; })[0] || {}).gammel; };
-    }
-    C.status[iL] = { loest: false, stjerne: false, antal: 0 };
-    C.vaelg(iL, false); C.tilpas();
-    var gk = glasKald();
-    var foer = !gk(C.lay.glasA) && !gk(C.lay.glasB);
-    haeldBegge(C); tik(C, 2);
-    gk = glasKald();
-    var tal5 = C.opg.tal, oL = optag(C);
-    paastand("efter hældningen har glas A og glas B en stiplet linje ved det gamle niveau med rumfanget skrevet ved (før hældningen ingen)",
-        foer && gk(C.lay.glasA) === tal5.VA && gk(C.lay.glasB) === tal5.VB && !gk(C.lay.mix) &&
-        oL.tekster.some(function (t) { return t.t === K.mL(tal5.VA) + " mL" && t.x > C.lay.glasA.x0 && t.x < C.lay.glasA.x0 + C.lay.glasA.b; }));
-    C.vaelg(iB("forskellig"), false); C.tilpas();
-    loesAlt(C);
-    gk = glasKald();
-    paastand("også i de andre opgaver har de tomme glas linjen ved det gamle niveau", gk(C.lay.glasA) === C.opg.tal.VA && gk(C.lay.glasB) === C.opg.tal.VB);
-    /* Ingen sum af rumfang: ingen "V(A) + V(B)" eller "mL + " paa tavlen, paa kortet,
-       i hint og forklaringer, paa alle fire opgaver */
-    var sumFejl = [], SUM = /V\(A\) \+ V\(B\)|mL \+ /;
-    D.BLAND.forEach(function (sp, k) {
-        if (sp.start) C.status[k] = { loest: false, stjerne: false, antal: 0 };
-        C.vaelg(k, false); C.tilpas();
-        for (var n = 0; n < 70 && !C.faerdig; n++) {
-            var tekst = promptC() + " | " + besked(C) + " | " + optag(C).tekster.map(function (t) { return t.t; }).join(" ");
-            if (SUM.test(tekst)) sumFejl.push(sp.titel + ": " + (tekst.match(/.{0,40}(V\(A\) \+ V\(B\)|mL \+ ).{0,20}/) || [""])[0]);
-            C.knap();
-            if (C.trinNu && C.trinNu()) tik(C, 7); else tik(C, 0.2);
         }
-        var slut = promptC() + " " + optag(C).tekster.map(function (t) { return t.t; }).join(" ");
-        if (SUM.test(slut)) sumFejl.push(sp.titel + " (løst): " + (slut.match(/.{0,40}(V\(A\) \+ V\(B\)|mL \+ ).{0,20}/) || [""])[0]);
-    });
-    if (SUM.test(d.getElementById("teori").textContent)) sumFejl.push("Teori");
-    paastand("ingen \"V(A) + V(B)\" eller \"mL + \" på tavlen, på kortet, i hint og forklaringer og i Teori (alle fire opgaver)", sumFejl.length === 0, sumFejl.slice(0, 4).join("; "));
+    }
+    /* En runde af spillet: klik paa den rigtige eller en forkert flaske */
+    function spilRunde(m, ok) {
+        var sp = m.sim.spil;
+        m.sim.klik("f" + (ok ? sp.ret : (sp.ret + 1) % 5));
+        for (var w = 0; w < 100 && m.sim.iGang(); w++) m.opdater(0.05);
+    }
+    function spilHelt(m, fejlI) {
+        m.videre();
+        for (var n = 0; n < 10; n++) {
+            spilRunde(m, n !== fejlI);
+            if (n === fejlI) m.videre(); else for (var w = 0; w < 40 && m.spil.fase === "dom"; w++) m.opdater(0.05);
+        }
+    }
 
+    overskrift("4. Alle opgaver løses rigtigt (✓ Rigtigt, forklaring, Næste)");
+    FANER.forEach(function (f) {
+        var m = M[f], fejlHer = [];
+        NK.visFane("fane-" + f);
+        m.status = {};
+        m.aabn(0, true);
+        lister[f].forEach(function (o, i) {
+            o.trin.forEach(function (t, j) {
+                if (t.type === "spil") { spilHelt(m, -1); return; }
+                if (m.nr !== i || m.trinNr !== j || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " er ikke åben");
+                if (t.type !== "handling") {
+                    if (m.tillad("krukke") || m.tillad("stav") || m.tillad("glas0") || m.tillad("glas1") || m.tillad("f0")) fejlHer.push(o.id + "/" + (j + 1) + " scenen er ikke låst");
+                    if (m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " opfordring under et spørgsmål");
+                    if (!m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " Næste før svaret");
+                } else if (!m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " ingen opfordring");
+                svar(m, true);
+                if (t.type === "handling" && !t.erSvar) {
+                    /* En handling giver aldrig ✓ Rigtigt: kortet gaar selv videre */
+                    if (m.trinNr !== j + 1 || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " går ikke selv videre");
+                    if (/Rigtigt/.test(m.kort.textContent)) fejlHer.push(o.id + "/" + (j + 1) + " siger Rigtigt efter en handling");
+                    if (t.seIgen) {
+                        m.visIgen();
+                        if (!m.sim.iGang()) fejlHer.push(o.id + "/" + (j + 1) + " Se igen gør ikke noget");
+                        for (var w0 = 0; w0 < 800 && m.sim.iGang(); w0++) m.opdater(0.05);
+                        m.opdater(0.05);
+                    }
+                    return;
+                }
+                if (m.tilstand === "film") {
+                    if (m.eBesked.textContent !== "✓ Rigtigt") fejlHer.push(o.id + "/" + (j + 1) + " kortet siger mere end ✓ Rigtigt under filmen: " + m.eBesked.textContent);
+                    if (!m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " Næste under filmen");
+                }
+                if (m.tilstand !== "bliv" && !til(m, "bliv")) { fejlHer.push(o.id + "/" + (j + 1) + " bliver ikke grøn"); return; }
+                if (m.eBesked.textContent.indexOf("✓ Rigtigt") !== 0 || m.eBesked.textContent.length < 25) fejlHer.push(o.id + "/" + (j + 1) + " mangler ✓ Rigtigt og forklaring");
+                if (m.kVidere.hidden && !(f === "bland" && i === lister[f].length - 1 && j === o.trin.length - 1)) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
+                if (t.seIgen) {
+                    m.visIgen();
+                    if (!m.sim.iGang()) fejlHer.push(o.id + "/" + (j + 1) + " Se igen gør ikke noget");
+                    for (var w = 0; w < 800 && m.sim.iGang(); w++) m.opdater(0.05);
+                }
+                if (i < lister[f].length - 1 || j < o.trin.length - 1) m.videre();
+            });
+        });
+        paastand(f + ": alle trin i alle opgaver", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
+        paastand(f + ": alle opgaver har en stjerne", lister[f].every(function (o) { return m.status[o.id] === "stjerne"; }), JSON.stringify(m.status));
+        /* Åbnet igen: alt er fremme, og kortet er grønt */
+        lister[f].forEach(function (o, i) {
+            m.aabn(i);
+            if (o.id === "spil") { paastand("spillet åbner med startkortet", m.spil && m.spil.fase === "start" && m.kVidere.textContent === "Start spillet"); return; }
+            if (m.tilstand !== "bliv") paastand(f + "/" + o.id + ": en løst opgave åbner grøn", false, m.tilstand);
+        });
+    });
+
+    overskrift("5. Forkerte svar, hint og Vis svaret");
+    FANER.forEach(function (f) {
+        var m = M[f], fejlHer = [];
+        m.status = {};
+        m.aabn(0, true);
+        lister[f].forEach(function (o, i) {
+            o.trin.forEach(function (t, j) {
+                if (t.type === "spil") { spilHelt(m, 2); m.status[o.id] = "loest"; return; }
+                if (t.type !== "handling") {
+                    svar(m, false);
+                    if (m.tilstand !== "trin" || m.besked.kl !== "skidt") fejlHer.push(o.id + "/" + (j + 1) + " et forkert svar bliver ikke afvist");
+                }
+                for (var k = 0; k < 4; k++) m.hjaelpKlik();
+                if (t.type === "handling" && !t.erSvar) {
+                    for (var w = 0; w < 1200 && m.trin() === t; w++) m.opdater(0.05);
+                    if (m.trinNr !== j + 1) fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret gør ikke handlingen");
+                    return;
+                }
+                if (m.tilstand !== "bliv" && !til(m, "bliv", 60)) { fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret virker ikke (" + m.tilstand + ")"); return; }
+                if (m.eBesked.textContent.indexOf("Svaret") !== 0) fejlHer.push(o.id + "/" + (j + 1) + " siger ikke Svaret: " + m.eBesked.textContent.slice(0, 20));
+                if (i < lister[f].length - 1 || j < o.trin.length - 1) m.videre();
+            });
+        });
+        paastand(f + ": alle trin med fejl, tre hint og Vis svaret", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
+        paastand(f + ": ingen stjerner, når svaret er vist", lister[f].every(function (o) { return m.status[o.id] === "loest"; }), JSON.stringify(m.status));
+    });
+
+    overskrift("6. Svaret står ikke i scenen før (R13)");
+    var m = M.opl, sim = m.sim, k, w; m.status = {}; NK.visFane("fane-opl");
+    m.aabn(0, true); m.opdater(0.05);
+    paastand("fane 1: intet skema og ingen søjler fra start", !sim.skema && !sim.s.c);
+    svar(m, true);
+    paastand("fane 1: to skefulde er to formelenheder i luppen, og c(NaCl) er ?", sim.part.p.length === 4 && sim.part.p.every(function (q) { return !q.fri; }) && sim.s.c.spm === true && sim.s.c.antal === 0);
+    svar(m, true); til(m, "bliv");
+    paastand("fane 1: de to formelenheder er to stykker i søjlen", sim.s.c.antal === 2 && !sim.s.c.spm);
+    m.videre(); svar(m, true);
+    paastand("fane 1: efter omrøringen er ionerne hver for sig, og skemaets højre side er ?", sim.opl && sim.part.p.every(function (q) { return q.fri; }) && sim.skema === "hoejre");
+    var par = 0; sim.part.p.forEach(function (a) { sim.part.p.forEach(function (b) { if (a !== b && Math.hypot(a.x - b.x, a.y - b.y) < (sim.part.r(a) + sim.part.r(b)) * 0.95) par++; }); });
+    paastand("fane 1: ingen ioner sidder oven i hinanden", par === 0, par);
+    svar(m, true); til(m, "bliv"); m.videre(); m.opdater(0.05);
+    paastand("fane 1: [Cl⁻] er ?, og [Na⁺] er der ikke endnu", sim.s.Cl.spm && !sim.s.Na);
+    m.aabn(1, true); svar(m, true);
+    paastand("fane 1: koefficienten foran Cl⁻ er ?", sim.skema === "an");
+    paastand("fane 1 er fuldt stilladseret: ingen felter, hver opgave mindst fire trin, og ingen opgave slutter med en handling",
+        D.OPL.every(function (o) { return o.trin.length >= 4 && o.trin[o.trin.length - 1].type === "valg" && o.trin.every(function (t) { return t.type !== "felt"; }); }));
+    paastand("ingen opgave på nogen fane slutter med en handling", FANER.every(function (f) { return lister[f].every(function (o) { return o.trin[o.trin.length - 1].type !== "handling"; }); }));
+    paastand("første opgave på hver fane har kun valg og handlinger (R8)", FANER.every(function (f) { return lister[f][0].trin.every(function (t) { return t.type === "valg" || t.type === "handling"; }); }));
+    var ark = function (f) { M[f].opdater(0.05); return M[f].sim.ark.e.textContent.replace(/\u00a0/g, " "); };
+    M.ioner.aabn(0, true);
+    paastand("fane 2: arket viser kun saltet og ?", /CaCl₂\(s\) → \?$/.test(ark("ioner")) && !M.ioner.sim.visLup, ark("ioner"));
+    M.ioner.aabn(2, true);
+    paastand("fane 2: den formelle koncentration er ? på flasken, til den er fundet", !M.ioner.sim.etiketC && !/0,150/.test(ark("ioner")), ark("ioner"));
+    M.bland.aabn(1, true);
+    paastand("fane 3: stofmængden står ikke på arket, før den er fundet", !/0,0300/.test(ark("bland")));
+    paastand("fane 3: ingen lupper (Niels 1. dec. 2026)", D.BLAND.every(function (o) { return o.trin.every(function (t) { return !/lup/i.test(JSON.stringify([t.hint, t.svar]) + t.spm); }); }) && !M.bland.sim.lup);
+    m.aabn(0, true); m.trinNr = 5; m.nytTrin();
+    paastand("fane 1: skiltet viser en hel NaCl, luppen har gul kant, og [NaCl] står der ikke endnu", sim.hel === "spm" && sim.lupLys && !sim.s.hel);
+    var alleTekster = tekster.join(" ") + " " + d.querySelector("#teori").textContent;
+    paastand("intet koefficient (Niels 1. dec. 2026: antalsforhold)", !/koefficient/i.test(alleTekster) && /antalsforhold/i.test(alleTekster));
+    M.ioner.aabn(0, true); D.REGN[0].faerdig(M.ioner.sim);
+    paastand("fane 2: antalsforholdet 1 : 1 : 2 står under reaktionsskemaet", /1:1:2/.test(ark("ioner").replace(/ /g, "")), ark("ioner"));
+
+    overskrift("7. Handlinger kan ikke overskydes");
+    m.aabn(0, true);
+    paastand("glasspatelen kan ikke bruges, når kortet beder om skefulde", !m.tillad("stav") && m.tillad("krukke"));
+    for (k = 0; k < 8; k++) { if (m.tillad("krukke")) sim.klik("krukke"); for (w = 0; w < 80 && sim.iGang(); w++) sim.opdater(0.05); }
+    paastand("krukken stopper ved to skefulde", sim.skef === 2, sim.skef);
+    var mb = M.bland;
+    mb.aabn(0, true);
+    mb.trin().klik(mb.sim, "glas1"); for (w = 0; w < 200 && mb.sim.iGang(); w++) mb.sim.opdater(0.05);
+    mb.trin().klik(mb.sim, "glas1"); for (w = 0; w < 200 && mb.sim.iGang(); w++) mb.sim.opdater(0.05);
+    paastand("et tomt glas kan ikke hældes igen", mb.sim.glas[2].V === 100 && mb.sim.glas[1].gammel === 100, mb.sim.glas[2].V);
+    mb.trin().klik(mb.sim, "glas0"); for (w = 0; w < 200 && mb.sim.iGang(); w++) mb.sim.opdater(0.05);
+    paastand("blandingen er 200 mL, når begge glas er hældt over", mb.sim.glas[2].V === 200 && mb.sim.haeldt());
+    mb.aabn(1, true); mb.sim.haeldAlt(); for (w = 0; w < 400 && mb.sim.iGang(); w++) mb.sim.opdater(0.05);
+    paastand("der er lige mange Cl⁻ før og efter (3 + 1 = 4)", tael(mb.sim.glas[2], "Cl") === 4 && !mb.sim.glas[0].ioner.length && mb.sim.glas[0].spor.length === 6);
+    var ude = 0, hvorUde = "";
+    function maalIoner(i, V, navn) {
+        var g = mb.sim.lay[i], l = mb.sim.glas[i].ioner;
+        l.forEach(function (q, a) {
+            var r = NK.Hj.ION[q.id].r * mb.sim.SK;
+            if (q.x - r < g.x0 - 1 || q.x + r > g.x1 + 1 || q.y + r > g.bund + 1 || q.y - r < g.y(V) - 1) { ude++; hvorUde = navn; }
+            l.forEach(function (z, b) { if (b > a && Math.hypot(q.x - z.x, q.y - z.y) < (r + NK.Hj.ION[z.id].r * mb.sim.SK) * 0.93) { ude++; hvorUde = navn + " " + Math.hypot(q.x - z.x, q.y - z.y).toFixed(0); } });
+        });
+    }
+    D.BLAND.forEach(function (o, n) { o.tal.forEach(function (t, i) {
+        mb.variant[o.id] = i; mb.aabn(n, true);
+        if (!o.vaegte) { maalIoner(0, t.VA, o.id + i + " A"); maalIoner(1, t.VB, o.id + i + " B"); }
+        o.faerdig(mb.sim); maalIoner(2, mb.sim.f.V, o.id + i + " C");
+    }); });
+    mb.variant = {};
+    paastand("ionerne er inde i væsken og ikke oven i hinanden", ude === 0, ude + " " + hvorUde);
+
+    overskrift("7b. Spillet (R26)");
+    var fo = M.ioner, SPILNR = 4;
+    NK.visFane("fane-ioner");
+    fo.status = {}; fo.aabn(SPILNR, true);
+    paastand("spillet er sidste opgave på fane 2", fo.trin().type === "spil" && !!fo.spil);
+    paastand("intet kan klikkes, før spillet er startet", !fo.tillad("f0") && !fo.tillad("f4"));
+    fo.videre();
+    paastand("efter Start spillet kan flaskerne klikkes", fo.tillad("f0") && fo.tillad("f4"));
+    var fejlSpil = [], ioner = {};
+    for (k = 0; k < 60; k++) {
+        fo.sim.spilKlar();
+        for (w = 0; w < 10; w++) {
+            fo.sim.spilNy(w);
+            var sp = fo.sim.spil, c = sp.flasker.map(function (q) { return D.k(D.salt(q.salt), sp.ion) * q.c; });
+            var ret = c.filter(function (x) { return Math.abs(x - sp.maal) < 0.004; }).length;
+            var navne = {}; sp.flasker.forEach(function (q) { navne[q.salt + q.c] = 1; });
+            if (sp.flasker.length !== 5 || ret !== 1 || Math.abs(c[sp.ret] - sp.maal) > 0.004 || Object.keys(navne).length !== 5) fejlSpil.push(sp.ion + " " + sp.maal + " " + JSON.stringify(sp.flasker));
+            ioner[sp.ion] = 1;
+        }
+    }
+    paastand("600 runder: fem forskellige flasker, og præcis én er rigtig", !fejlSpil.length, fejlSpil.length + " " + fejlSpil[0]);
+    paastand("spillet spørger om både kationer og anioner", !!(ioner.Cl && ioner.Na && ioner.K && ioner.SO4 && ioner.NO3 && ioner.Al), Object.keys(ioner).join());
+    fo.aabn(SPILNR, true); spilHelt(fo, -1);
+    paastand("ti rigtige giver 500 til 1000 point og en rekord", fo.spil.fase === "slut" && fo.spil.rigtige === 10 && fo.spil.score >= 500 && fo.spil.score <= 1000 && fo.spil.rekord >= fo.spil.score, fo.spil.score);
+    paastand("opgaven er løst med stjerne", fo.status.spil === "stjerne");
+    fo.aabn(SPILNR, true); spilHelt(fo, 3);
+    paastand("en fejl giver ingen point og venter på Næste", fo.spil.rigtige === 9 && fo.spil.score <= 900);
+    fo.aabn(SPILNR, true); fo.spil.saetListe({ uge: [{ navn: "Test <b>", point: 640 }], alle: [{ navn: "Test", point: 640 }] }); fo.vis();
+    paastand("top 10 vises, når scriptet kender spillet, og navnet er rent", /640/.test(fo.eTop.textContent) && !fo.eTop.querySelector("li span b") && !!fo.kort.querySelector(".om-navnefelt"));
+    fo.aabn(0, true);
+
+    overskrift("8. Tal, eleven skriver");
+    [["0,25", 0.25], ["0.25", 0.25], [" 0,250 M", 0.25], ["50 mL", 50], ["abc", null], ["", null], ["1,2,3", null]].forEach(function (x) {
+        paastand("'" + x[0] + "' læses som " + x[1], NK.Opgavemotor.laesTal(x[0]) === x[1]);
+    });
+
+    overskrift("9. Kortet og arket i tre skærme (R3, R6)");
+    var ramme = document.getElementById("ramme");
+    [[1229, 552], [1536, 690], [1920, 1080], [1024, 460]].forEach(function (g) {
+        ramme.style.width = g[0] + "px";
+        ramme.style.height = g[1] + "px";
+        void ramme.offsetHeight;
+        W.dispatchEvent(new W.Event("resize"));
+        var hoejst = 0, hvor = "", hvor3 = "", linjerMaks = 0, arkUde = [], rulle = 0;
+        FANER.forEach(function (f) {
+            NK.visFane("fane-" + f);
+            var m2 = M[f];
+            m2.status = {};
+            m2.tilpas(); m2.layout();
+            function maal(navn) {
+                var h = m2.kort.offsetHeight, s = m2.kort.querySelector(".sk-spm");
+                if (h > hoejst) { hoejst = h; hvor = f + "/" + navn; }
+                if (s) {
+                    var lin = Math.round(s.offsetHeight / 26);
+                    if (lin > linjerMaks) { linjerMaks = lin; hvor3 = f + "/" + navn; }
+                }
+                var a = m2.sim.ark && m2.sim.ark.e;
+                if (a && !a.hidden) {
+                    if (a.offsetTop + a.offsetHeight > 400 || a.offsetLeft + a.offsetWidth > 1200) arkUde.push(f + "/" + navn + " høj " + a.offsetHeight);
+                    Array.prototype.forEach.call(a.querySelectorAll(".om-regn"), function (e) {
+                        e.style.display = "inline-block";
+                        if (e.offsetWidth > a.clientWidth - 30) arkUde.push(f + "/" + navn + " bred " + e.offsetWidth);
+                        e.style.display = "";
+                    });
+                }
+            }
+            lister[f].forEach(function (o, i) {
+                m2.aabn(i, true);
+                o.trin.forEach(function (t, j) {
+                    if (t.type === "spil") {
+                        m2.trinNr = j; m2.nytTrin(); maal("spil start");
+                        m2.videre(); m2.opdater(0.05); maal("spil runde");
+                        spilRunde(m2, false); maal("spil fejl"); m2.videre(); spilRunde(m2, true); maal("spil rigtig");
+                        return;
+                    }
+                    var navn = o.id + "-" + (j + 1), af = function (v) { return typeof v === "function" ? v(m2.sim) : v; };
+                    m2.trinNr = j; m2.nytTrin(); m2.opdater(0.05); maal(navn);
+                    (af(t.hint) || []).forEach(function (h, q) { m2.hjaelp = q + 1; m2.sig("<b>Hint 3 af 3.</b> " + NK.Opgavemotor.rig(af(h)), "hint"); maal(navn + " hint"); });
+                    (t.svar || []).forEach(function (x) { if (!x.ok) { m2.fejl(af(x.forkl)); maal(navn + " fejl"); } });
+                    if (t.type === "felt" && af(t.forkert)) { m2.fejl(af(t.forkert)); maal(navn + " fejl"); }
+                    if (t.type === "valg") m2.valgt = t.svar.map(function (x) { return !!x.ok; }).indexOf(true);
+                    if (t.type === "felt") m2.rettet = m2.facitTekst(t);
+                    m2.besked = { h: "", kl: "" };
+                    if (t.efter) t.efter(m2.sim);
+                    m2.tilstand = "bliv"; m2.vis(); m2.sim.ark && m2.sim.opdater(0.01); maal(navn + " rigtigt");
+                });
+                if (o.tal) o.tal.forEach(function (tal, v) {
+                    m2.variant[o.id] = v; m2.aabn(i, true); if (o.faerdig) o.faerdig(m2.sim); m2.sim.opdater(0.01); maal(o.id + " tal " + v);
+                });
+                m2.variant = {};
+            });
+            m2.aabn(0, true);
+            rulle = Math.max(rulle, d.documentElement.scrollHeight - W.innerHeight, d.documentElement.scrollWidth - W.innerWidth);
+        });
+        var navn = g[0] + " x " + g[1] + ": ";
+        paastand(navn + "kortet er aldrig højere end sin plads (" + NK.Opgavemotor.KORT + ")", hoejst <= NK.Opgavemotor.KORT, hoejst + " i " + hvor);
+        paastand(navn + "spørgsmålet fylder højst to linjer", linjerMaks <= 2, linjerMaks + " " + hvor3);
+        paastand(navn + "arket er inde i scenen", !arkUde.length, arkUde.slice(0, 5).join("; "));
+        paastand(navn + "siden kan ikke scrolles", rulle <= 0, rulle);
+        var m3 = M.opl;
+        paastand(navn + "scenen er inde i lærredet", m3.x0 >= 0 && m3.x0 + 1200 * m3.k <= m3.b + 1 && m3.y0 + 400 * m3.k <= m3.h + 1 && m3.y0 >= 44 + NK.Opgavemotor.KORT, [m3.x0, m3.y0, m3.k].join());
+    });
+    ramme.style.width = "1536px"; ramme.style.height = "690px";
+    W.dispatchEvent(new W.Event("resize"));
+
+    overskrift("10. Fri leg, links og rammen");
+    NK.visFane("fane-opl");
+    m.status = {}; m.aabn(1, true);
+    m.friLeg();
+    paastand("fri leg: krukken og glasspatelen kan bruges, og stoffet kan skiftes", m.erFri() && m.tillad("krukke") && m.tillad("stav") && !sim.eVaelg.hidden);
+    var friFejl = [];
+    D.OPL_FRI_STOFFER.forEach(function (id, i) {
+        sim.friNr = i; sim.friStart();
+        for (k = 0; k < 4; k++) { sim.klik("krukke"); for (w = 0; w < 80 && sim.iGang(); w++) sim.opdater(0.05); }
+        sim.klik("stav"); for (w = 0; w < 120 && sim.iGang(); w++) sim.opdater(0.05);
+        var st = D.salt(id);
+        if (sim.skef !== 3 || !sim.akt.every(function (x) { return sim.s[x].antal === D.k(st, x) * 3; })) friFejl.push(id);
+        sim.hjem.forEach(function (e) { e.forEach(function (q) { if (Math.hypot(q.x, q.y) + (q.id === "sukker" ? 30 : NK.Hj.ION[q.id].r * sim.part.skala * 0.6) > sim.lup.r) friFejl.push(id + " uden for luppen"); }); });
+    });
+    paastand("fri leg: alle " + D.OPL_FRI_STOFFER.length + " stoffer giver de rigtige søjler", !friFejl.length, friFejl.join());
+    m.tilbage();
+    paastand("tilbage til samme opgave", !m.erFri() && m.nr === 1 && m.tilstand === "trin" && sim.eVaelg.hidden);
+    paastand("intet panel", !d.querySelector(".panel"));
+    paastand("ingen Kemichael og ingen præsentation", !/kemichael|præsentation/i.test(d.documentElement.innerHTML.replace(/Teori/g, "")));
+    paastand("teorien er et ark med link til Kemibogen 6.2", !!d.querySelector('.teori-ark a[href*="6-2-formel-og-aktuel"]'));
+    paastand("Rolig fart og skalering er slået til", !!W.NK_SKALA && !!d.querySelector('script[src*="rolig.js"]'));
+    ["opl", "ioner", "bland"].forEach(function (f) { paastand("#" + f + " findes", !!NK.sims["fane-" + f]); });
+    M.opl.status = {}; M.opl.aabn(0, true);
+    paastand("kommende opgaver er låst og uden navn", M.opl.knapper.slice(1).every(function (b) { return b.disabled && b.querySelector(".or-navn").textContent === ""; }));
 }
 </script>
 </body>

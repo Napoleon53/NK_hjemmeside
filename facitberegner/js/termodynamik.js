@@ -29,6 +29,9 @@
             n = (n || "").toLowerCase().replace(/\s+/g, "");
             if (!n) return;
             (NAVNE[n] = NAVNE[n] || []).push(stof);
+            /* Esternavne har syredelen i parentes, ethyl(ethanoat) (1. dec. 2026). Den gamle form kendes stadig */
+            var m = /^(.*yl)\(([a-z]*oat)\)$/.exec(n);
+            if (m) [m[1] + m[2], "(" + m[1] + ")" + m[2]].forEach(function (g) { (NAVNE[g] = NAVNE[g] || []).push(stof); });
         });
     });
 

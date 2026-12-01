@@ -41,7 +41,7 @@
     function placerBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var z = window.NK_SKALA || 1, vb = window.innerWidth / z, vh = window.innerHeight / z;
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 
@@ -71,7 +71,8 @@
         if (!t) { luk(); return; }
         var e = document.querySelector(t.sel);
         if (!e) { luk(); return; }
-        var rect = e.getBoundingClientRect();
+        var rect = e.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        rect = { left: rect.left / z, top: rect.top / z, right: rect.right / z, bottom: rect.bottom / z, width: rect.width / z, height: rect.height / z };
 
         var pad = 6;
         var spot = NK.el("rv-spot");

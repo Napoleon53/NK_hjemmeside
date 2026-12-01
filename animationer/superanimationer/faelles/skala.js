@@ -16,7 +16,8 @@
    ===================================================================== */
 (function () {
     "use strict";
-    var MIN_B = 1100, MIN_H = 640, TELEFON = 700;
+    /* En animation, der er bygget til en hoejere scene, skriver data-h="720" paa script-maerket */
+    var egen = document.currentScript, MIN_B = 1100, MIN_H = (egen && parseInt(egen.getAttribute("data-h"), 10)) || 640, TELEFON = 700;
     window.NK_SKALA = 1;
 
     function saet() {

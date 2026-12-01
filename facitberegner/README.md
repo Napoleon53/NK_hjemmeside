@@ -23,6 +23,8 @@ adressen åbner en direkte):
   Kopiér til Word (brøker bliver til (a)/(b), hævet og sænket skrift bliver stående).
 - `js/termodata.js`: databogen fra arket Termodynamik (1245 stoffer med tilstandsform). Tilstande som `I`, `ap` og
   `s2` er rettet til `l`, `aq` og `s`; flere stoffer med samme formel og tilstand (grafit og diamant) vælges i en liste.
+  Esternavnene har fra 1. dec. 2026 syredelen i parentes som i Kemibogen, ethyl(ethanoat); Excel-arket har den gamle form, og
+  `termodynamik.js` kender begge, når et navn slås op. Hentes databogen igen, skal parenteserne sættes ind igen (17 rækker).
 - `js/grundstoffer.js`: atommasserne fra Kemibogens bilag `bilag/grundstoffer.qmd` (C 12,01, H 1,008, O 16,00).
 - `js/side.js`: fliserne. `css/facit.css`: udseendet oven på `../assets/style.css`.
 

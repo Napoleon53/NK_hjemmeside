@@ -20,15 +20,15 @@
         this.arkR = []; this.arkSpm = null; this.visC = false;
         this.spatel = null; this.fald = null; this.straale = 0; this.tapper = 0; this.skyer = [];
         this.skefulde = 0;
-        this.g = Tg.karGeo(212, BORD, 318);
+        this.g = Tg.karGeo(216, BORD, 298);
         var ind = this.g.ind;
-        this.hane = Tg.vandhaneGeo(ind.x0 + 62, 40, 150);
-        this.krukke = { x: 60, b: Tg.krukkeBredde(134), h: 134 };
-        this.lup = { x: 660, y: 172, r: 132 };
+        this.hane = Tg.vandhaneGeo(ind.x0 + 62, ind.top - 12, 112);
+        this.krukke = { x: 42, b: Tg.krukkeBredde(172), h: 172 };
+        this.lup = { x: 660, y: 182, r: 136 };
         this.S = {
-            krukke: { x: 60, y: BORD - 134, b: this.krukke.b, h: 132 },
+            krukke: { x: 42, y: BORD - 172, b: this.krukke.b, h: 170 },
             tap: { x: this.g.x + 232 * this.g.k, y: this.g.y0 + 222 * this.g.k, b: 64 * this.g.k, h: 92 * this.g.k, side: "hoejre" },
-            hane: { x: this.hane.x0 + 8, y: 0, b: this.hane.b - 4, h: 46, side: "hoejre" }
+            hane: { x: this.hane.x0 + 2, y: 6, b: this.hane.b - 6, h: ind.top - 14, side: "hoejre" }
         };
     }
 
@@ -47,6 +47,9 @@
         this.skefulde = 0;
         this.visC = false;
         this.husk = o.husk || "";
+        this.roert = false;
+        this.hel = null; this.linje = null; this.skefuldSpm = false; this.skefuldMaal = 0;
+        if (this.husk) this.visC = true;
         this.fald = this.spatel = null;
         this.straale = this.tapper = 0;
         this.skyer = [];
@@ -69,20 +72,22 @@
         var r = this.arkR, spm = this.arkSpm, h = "";
         var nT = D.to(this.n) + " mol", vT = D.to(this.V / 1000) + " L";
         var nSpm = spm === "n";
-        if (r.indexOf("nm") >= 0) h += H.linje("Stofmængden, der skal i karret", H.i("n") + " = " + H.tal("n", "0,30 mol", nSpm, "n"));
+        if (r.indexOf("pr1") >= 0) h += H.linje("Stofmængden i 1,00 L", H.tal("n", "0,50 mol", spm === "pr1", "pr1"));
+        if (r.indexOf("pr2") >= 0) h += H.linje("Stofmængden i 0,60 L", H.i("n") + " = " + H.i("c") + " · " + H.i("V") + " = " + H.tal("n", "0,30 mol", spm === "pr2", "pr2"));
         if (r.indexOf("n") >= 0) h += H.linje("Stofmængden af kobber(II)sulfat", H.i("n") + " = " + H.tal("n", nT, nSpm, "n"));
         if (r.indexOf("V") >= 0) h += H.linje("Volumenet af opløsningen", H.i("V") + " = " + H.tal("V", vT, spm === "V", "V"));
+        if (r.indexOf("pr") >= 0) h += H.linje("Stofmængden i en hel liter", H.tal("n", "0,20 mol", spm === "pr", "pr"));
         if (r.indexOf("c") >= 0) {
             h += H.linje("Koncentrationen", H.i("c") + " = " + H.broek(H.i("n"), H.i("V")) + " = " +
                 H.broek('<span class="om-n">' + nT + "</span>", '<span class="om-v">' + vT + "</span>") + " = " +
                 H.tal("c", this.V > 0 ? D.to(this.c()) + " M" : "", !this.visC && !this.motor.erFri(), "c"),
-                this.husk && !this.visC ? "før " + this.husk : "");
+                this.husk && !this.visC ? "(før " + this.husk + ")" : "");
         }
         return h;
     };
 
     P.sted = function (id) {
-        if (id === "n" || id === "V" || id === "c") return this.motor.domSted(this.ark.find(id));
+        if (id === "n" || id === "V" || id === "c" || id.slice(0, 2) === "pr") return this.motor.domSted(this.ark.find(id));
         return this.S[id] || null;
     };
 
@@ -90,7 +95,7 @@
     P.hvad = function (pt) {
         var S = this.S;
         if (H.inden(pt, S.krukke, 8)) return "krukke";
-        if (H.inden(pt, { x: S.hane.x, y: 0, b: S.hane.b, h: 56 }, 4)) return "hane";
+        if (H.inden(pt, S.hane, 4)) return "hane";
         if (H.inden(pt, S.tap, 6)) return "tap";
         return null;
     };
@@ -133,7 +138,10 @@
     };
 
     /* Niveauet, foer eleven begyndte, staar som en stiplet linje */
-    P.foer = function () { if (this.foerV === null && !this.motor.erFri()) this.foerV = this.V; };
+    P.foer = function () {
+        if (this.husk && !this.roert && !this.motor.erFri()) { this.roert = true; this.visC = false; this.saetArk(["n", "V"], "n"); }
+        if (this.foerV === null && this.V > 0 && (this.opg.id === "vand" || this.opg.id === "tap") && !this.motor.erFri()) this.foerV = this.V;
+    };
 
     /* Vis svaret: scenen goer det selv, ét klik ad gangen */
     P.auto = function (id, antal) {
@@ -152,6 +160,7 @@
         var mig = this, ind = this.g.ind;
         this.koe.paa(0.4, function (u) { mig.fald = { x: x, y: NK.lerp(y, mig.V > 0 ? mig.g.yV(mig.visV) : ind.bund - 6, u * u) }; }, function () {
             mig.fald = null;
+            mig.foer();
             mig.n = Math.round((mig.n + D.SKEFULD) * 1000) / 1000;
             mig.skefulde++;
             mig.skyer.push({ x: x, y: mig.g.yV(mig.visV) + 18, r: 8, a: 1 });
@@ -183,11 +192,17 @@
         Tg.kar(ctx, g, { V: this.visV, farve: farve, fast: 0, st: ST, skyer: this.skyer, lysHan: over === "tap" ? 1 : 0 });
 
         /* Maalet og niveauet foer */
+        if (this.linje && !fri) H.stiplet(ctx, ind.x0 + 2, ind.x1 - 2, g.yV(this.linje / 1000), "#f2c53d");
+        if (this.hel && !fri) {
+            /* En hel liter: feltet op til 1,0 L er stiplet, og skiltet spoerger */
+            H.stiplet(ctx, ind.x0 + 2, ind.x1 - 2, g.yV(1), "#f2c53d");
+            H.skilt(ctx, this.hel === "spm" ? "? mol i 1,00 L" : (o.id === "lav" ? "0,50" : "0,20") + " mol i 1,00 L", (ind.x0 + ind.x1) / 2 + 4, g.yV(1) - 24, this.hel === "spm" ? "spm" : "n", 17);
+        }
         if (o.maalV && trin && (trin.el === "hane" || trin.el === "tap") && !fri) H.stiplet(ctx, ind.x0 + 2, ind.x1 - 2, g.yV(o.maalV / 1000), "#f2c53d");
         if (this.foerV !== null) H.stiplet(ctx, ind.x0 + 2, ind.x1 - 2, g.yV(this.foerV / 1000), "rgba(235, 242, 250, 0.75)", "før", "venstre");
 
         /* Vandhanen: kun den, der skal bruges, og i fri leg */
-        var visHane = fri || o.id === "vand" || o.id === "lav";
+        var visHane = fri || o.id === "vand" || (o.id === "lav" && trin && trin.el === "hane") || this.straale;
         if (visHane) {
             if (this.straale) Tg.straale(ctx, this.hane.tud.x, this.hane.tud.y, this.V > 0 ? g.yV(this.visV) : ind.bund, 7, null, tid);
             ctx.save();
@@ -197,14 +212,14 @@
 
         /* Krukken med skefulden */
         if (fri || o.id === "foerste" || o.id === "stof" || o.id === "lav") {
-            Tg.krukke(ctx, this.krukke.x + this.krukke.b / 2, BORD, this.krukke.h, ST, { linje3: "", lys: over === "krukke" ? 1 : 0 });
-            H.skilt(ctx, "1 skefuld = 0,10 mol", this.krukke.x + this.krukke.b / 2 + 6, BORD + 22, "n", 15);
-            if (o.id === "lav" && this.skefulde > 0) H.skilt(ctx, this.skefulde + (this.skefulde === 1 ? " skefuld" : " skefulde"), this.krukke.x + this.krukke.b / 2, BORD - 168, "n", 17);
+            Tg.krukke(ctx, this.krukke.x + this.krukke.b / 2, BORD, this.krukke.h, ST, { linje3: "" });
+            H.skilt(ctx, this.skefuldMaal && trin && trin.type === "handling" ? this.skefulde + " af 3 skefulde" : "1 skefuld = 0,10 mol", this.krukke.x + this.krukke.b / 2 + 6, BORD + 22, "n", 15);
+            if (this.skefuldSpm) H.skilt(ctx, "? skefulde", this.krukke.x + this.krukke.b / 2, BORD - 206, "spm", 17);
         }
         /* Bestillingen i opgave 5 staar paa en seddel */
         if (o.bestil && !fri) {
             ctx.save();
-            ctx.translate(96, 88);
+            ctx.translate(106, 80);
             ctx.rotate(-0.03);
             ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
             ctx.fillRect(-72, -54, 150, 112);
@@ -223,7 +238,7 @@
         if (this.V > 0) {
             H.kegle(ctx, (ind.x0 + ind.x1) / 2 + 30, ind.bund - 34, L.x, L.y, L.r);
             H.lup(ctx, L.x, L.y, L.r, this.ioner, farve, 21, this.arkSpm === "c" && !this.visC);
-            H.tekst(ctx, "Lige meget væske hver gang", L.x, L.y + L.r + 24, 16, "#b9c2cd");
+            H.tekst(ctx, "Luppen viser altid lige meget væske", L.x, L.y + L.r + 24, 16, "#b9c2cd");
         }
         H.tekst(ctx, "Kobber(II)sulfat i vand", (ind.x0 + ind.x1) / 2, BORD + 22, 15, "#b9c2cd");
     };

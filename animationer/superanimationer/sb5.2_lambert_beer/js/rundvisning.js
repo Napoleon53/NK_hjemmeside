@@ -12,6 +12,12 @@
 
     var NK = window.NK;
 
+    /* Siden kan vaere skaleret (../faelles/skala.js) */
+    function rekt(e) {
+        var r = e.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
+    }
+
     var TURE = {
         "fane-lys": [
             { sel: "#lys-skort", titel: "Kortet", tekst: "Spørgsmålet står på kortet øverst. Gæt først ved at klikke på det svar, du tror på. Derefter prøver du det selv og trykker Indsend svar." },
@@ -49,10 +55,10 @@
     function samletRect(sel) {
         var liste = synligeElementer(sel);
         if (!liste.length) return null;
-        var r = liste[0].getBoundingClientRect();
+        var r = rekt(liste[0]);
         var top = r.top, left = r.left, right = r.right, bottom = r.bottom;
         for (var i = 1; i < liste.length; i++) {
-            var r2 = liste[i].getBoundingClientRect();
+            var r2 = rekt(liste[i]);
             top = Math.min(top, r2.top);
             left = Math.min(left, r2.left);
             right = Math.max(right, r2.right);
@@ -67,7 +73,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var z = window.NK_SKALA || 1, vb = window.innerWidth / z, vh = window.innerHeight / z;
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 

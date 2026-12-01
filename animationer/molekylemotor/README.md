@@ -168,7 +168,7 @@ Gymnasiebøgernes regler (IUPAC 1979/1993), dansk stavning:
 
 Skrivemåderne følger brugerens eget materiale (sept. 2026):
 
-* **Estre** i ét ord: ethylethanoat, methylbenzoat, 3-methylbutylethanoat,
+* **Estre** med syredelen i parentes (fra 1. dec. 2026; den gamle form uden parentes læses stadig): ethyl(ethanoat), methyl(benzoat), 3-methylbutyl(ethanoat),
   methyl-2-hydroxybenzoat. En sammensat alkylgruppe uden tal står i parentes, så
   navnet ikke kan læses på to måder: (phenylmethyl)ethanoat.
 * **Aminer** med simple grupper: methylamin, dimethylamin, ethylmethylamin,
@@ -220,7 +220,7 @@ også:
   chlorid. "ethanoat" uden alkylgruppe foran er ionen, ikke en ufærdig ester
 
 Et navn uden cis/trans tegnes som trans, og noten siger det. Et reaktionsskema
-deles ved +, ->, → og <=>, ⇌: `ethanol + ethansyre -> ethylethanoat + vand`. Et +
+deles ved +, ->, → og <=>, ⇌: `ethanol + ethansyre -> ethyl(ethanoat) + vand`. Et +
 lige efter H3O og NH4 er ladningen: `H3O+ + OH- -> vand + vand`.
 
 ## Trivialnavnene

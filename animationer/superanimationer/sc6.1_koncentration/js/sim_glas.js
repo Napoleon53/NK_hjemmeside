@@ -38,10 +38,10 @@
         this.lupA = 0;
         var bredde = 1200 / n;
         if (n === 1) bredde = 1200;
-        this.GH = n === 3 ? 270 : 316;
+        this.GH = n === 1 ? 316 : (n === 2 ? 290 : 264);
         var GH = this.GH;
         this.lay = o.glas.map(function (g, i) {
-            var cx = n === 1 ? 380 : (n === 2 ? [300, 840][i] : bredde * (i + 0.5) - 84);
+            var cx = n === 1 ? 380 : (n === 2 ? [300, 840][i] : bredde * (i + 0.5) - 92);
             return Tg.glas1Geo(cx - GH * 180 / 240 / 2, BORD, GH);
         });
         this.glas = o.glas.map(function (g, i) {
@@ -211,7 +211,7 @@
         var i = parseInt(id.slice(-1), 10), g = this.lay[i];
         if (id === "enheder") return { x: 628, y: 278, b: 324, h: 60, luft: 4, side: "hoejre" };
         if (id.indexOf("glas") === 0) return { x: g.x0 + 6, y: g.y0, b: g.b - 10, h: BORD - g.y0, luft: 5 };
-        if (id.indexOf("etiket") === 0) return { x: g.x0 + 152 * g.k - 84 * g.k, y: g.y0 + 20 * g.k, b: 84 * g.k, h: 50 * g.k };
+        if (id.indexOf("etiket") === 0) return { x: g.x0 + 85 * g.k, y: g.y0 + 20 * g.k, b: 70 * g.k, h: 42 * g.k };
         if (id[0] === "n") return { x: g.cx - 60, y: BORD + 8, b: 120, h: 34 };
         return null;
     };
@@ -228,7 +228,7 @@
 
     /* ----- Tegn ---------------------------------------------------------------------------- */
     P.tegnGlas = function (ctx, i, over) {
-        var g = this.glas[i], gg = this.lay[i], c = g.V > 0 ? g.n / (g.V / 1000) : (g.visV > 0 ? 0.5 : 0), k = gg.k;
+        var mig = this, g = this.glas[i], gg = this.lay[i], c = g.V > 0 ? g.n / (g.V / 1000) : (g.visV > 0 ? 0.5 : 0), k = gg.k;
         /* Etiketten tegnes her (stoerre end spritens), saa glas1 faar ingen */
         var F = Tg.glas1(ctx, gg, { V: g.visV, farve: Tg.vaeske(ST, g.flytter || g.V <= 0 ? 0.5 : c), prikker: null, vinkel: g.pose.vinkel, spejl: g.pose.spejl,
             dx: g.pose.dx, dy: g.pose.dy, tekst: g.pose.tekst, lys: over === "glas" + i && this.motor.tillad("glas" + i) ? 1 : 0, etiket: null });
@@ -236,9 +236,11 @@
             ctx.save();
             ctx.globalAlpha = this.kuglerA;
             g.kugler.forEach(function (q) {
-                var p = Tg.glas1Prik(gg, g.visV, q.u, q.v), r = 9;
-                p.x = NK.klamp(p.x, 34 * k, 146 * k);
-                p.y = Math.min(p.y, 212 * k);
+                var p = Tg.glas1Prik(gg, g.visV, q.u, q.v), r = 11;
+                p.x = NK.klamp(NK.lerp(70, 147, q.u) * k, 70 * k, 147 * k);
+                p.y = Math.min(p.y, 211 * k);
+                /* Aldrig under etiketten */
+                if ((g.etiket || mig.etiketSpm === i) && p.x > 78 * k && p.y < 74 * k) p.x = NK.lerp(40, 74, q.u) * k;
                 var w = F.verden(p.x, p.y);
                 if (q.fra && q.ny < 1) {
                     if (q.ny < 0) return;
@@ -251,7 +253,7 @@
         }
         var es = this.etiketSpm === i;
         if ((g.etiket || es) && g.pose.tekst > 0.05) {
-            var b = 84 * k, h = 50 * k, x = gg.x0 + 152 * k - b, y = gg.y0 + 20 * k;
+            var b = 70 * k, h = 42 * k, x = gg.x0 + 155 * k - b, y = gg.y0 + 20 * k;
             ctx.save();
             ctx.globalAlpha = g.pose.tekst;
             ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
@@ -272,8 +274,8 @@
         /* Lupperne ved siden af glassene (over glassene er der ikke plads) */
         this.glas.forEach(function (g, i) {
             if (!g.lup || g.V <= 0) return;
-            var gg = mig.lay[i], r = n === 3 ? 86 : 108;
-            var x = gg.x0 + gg.b + r + (n === 3 ? -4 : 22), y = n === 3 ? 100 : 130, pY = NK.lerp(gg.yV(Math.min(1, g.visV)), gg.ind.bund, 0.5);
+            var gg = mig.lay[i], r = n === 3 ? 96 : 108;
+            var x = gg.x0 + gg.b + r + (n === 3 ? -8 : 22), y = n === 3 ? 104 : 130, pY = NK.lerp(gg.yV(Math.min(1, g.visV)), gg.ind.bund, 0.5);
             H.kegle(ctx, gg.cx + 30, pY, x, y, r);
             H.lup(ctx, x, y, r, g.ioner, Tg.vaeske(ST, g.n / (g.V / 1000)), n === 3 ? 17 : 20, false);
         });
@@ -291,7 +293,7 @@
 
         /* De tre tal og enhederne (opgave 1) */
         if (this.skilte) this.tegnSkilte(ctx, tid);
-        else if (this.kuglerA > 0.5) { ctx.save(); H.kugle(ctx, 1068, BORD + 24, 8, 0); H.tekst(ctx, "= 0,05 mol", 1082, BORD + 24, 15, "#b9c2cd", "left"); ctx.restore(); }
+        else if (this.kuglerA > 0.5) { ctx.save(); H.kugle(ctx, 1072, BORD + 24, 10, 0); H.tekst(ctx, "= 0,05 mol", 1090, BORD + 24, 18, "#dfe6ee", "left"); ctx.restore(); }
     };
 
     P.tegnSkilte = function (ctx) {

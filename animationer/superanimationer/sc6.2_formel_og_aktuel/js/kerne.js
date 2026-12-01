@@ -188,6 +188,19 @@ window.NK = NK;
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     };
 
+    /* Stoerrelser med et ord i saenket skrift: "V_før" bliver V<sub>før</sub>
+       (brugerens oenske 29. sept. 2026: V(før) med saenket før, ikke V₁).
+       NK.sub escaper teksten foerst; NK.subTekst skriver "V(før)" til
+       steder uden HTML (aria-label). */
+    var SUB = /([A-Za-z])_(før|efter|vand)/g;
+    NK.SUB = SUB;
+    NK.sub = function (s) {
+        return NK.html(s).replace(SUB, "$1<sub>$2</sub>");
+    };
+    NK.subTekst = function (s) {
+        return String(s).replace(SUB, "$1($2)");
+    };
+
     /* ----- Laerred: canvas med korrekt skarphed paa alle skaerme ------ */
     NK.Laerred = function (canvas) {
         this.canvas = canvas;
@@ -247,7 +260,7 @@ window.NK = NK;
     NK.tekst = function (ctx, tekst, x, y, opt) {
         opt = opt || {};
         ctx.save();
-        ctx.font = opt.font || "600 13px 'Segoe UI', sans-serif";
+        ctx.font = opt.font || "600 13px Lexend, 'Segoe UI', sans-serif";
         ctx.textAlign = opt.justering || "left";
         ctx.textBaseline = opt.linje || "alphabetic";
         if (opt.kant) {
@@ -267,11 +280,11 @@ window.NK = NK;
         var s = stoerst;
         vaegt = vaegt || "600";
         while (s > mindst) {
-            ctx.font = vaegt + " " + s + "px 'Segoe UI', sans-serif";
+            ctx.font = vaegt + " " + s + "px Lexend, 'Segoe UI', sans-serif";
             if (ctx.measureText(tekst).width <= b) break;
             s -= 0.5;
         }
-        ctx.font = vaegt + " " + s + "px 'Segoe UI', sans-serif";
+        ctx.font = vaegt + " " + s + "px Lexend, 'Segoe UI', sans-serif";
         return s;
     };
 

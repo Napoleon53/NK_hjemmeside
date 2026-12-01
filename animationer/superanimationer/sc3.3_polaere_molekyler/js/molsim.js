@@ -102,7 +102,8 @@
     /* ----- Musen: traek drejer, klik vaelger et atom ---------------------- */
     B._punkt = function (e) {
         var r = this.laerred.canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
+        var z = window.NK_SKALA || 1;
+        return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z };
     };
 
     B._klikbar = function () {

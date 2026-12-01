@@ -25,6 +25,18 @@ Niels om listen over modstrid og forslagene: "Det er fint. Lav disse regelændri
 | nyt | Hele animationen tages ad gangen | arbejdsgangen |
 | 58 | "Start præsentation" fjernes, når fanen gennemgås | R25 |
 
+## Niels' ord siden da
+
+* **1. dec. 2026 om sc6.1 (første udkast): "Det er gennemgående rigtig godt. Men der er også nogle rettelser."**
+  * R10: "Man skal ikke få en RIGTIGT bare fordi man putter vand i." Ændrer regel 66, som gav "✓ Rigtigt" også efter en handling. De ældre animationer (T11 sc4.7, T12 sc5.6, T13 sc5.8) rettes, når de er på bordet.
+  * R12: "den sidste opgave i fane 1 er pludselig slet ikke stilladseret (først når man har indtastet det rigtige svar)." og "Husk følgende: Jeg vil som udgangspunkt gerne have at fane 1 er fuldt stiladseret".
+  * R26: "Husk følgende: ... at der er en af de senere opgaver, der indeholder mulighed for Highscore."
+
+* **1. dec. 2026 om sc6.2 (første udkast), tre rettelser:**
+  * "Måske skal det være tydligere ved [NaCl] .. at man lige nu skal kigge på tegningen og tæller hvor mange sammensatte NaCl der er tilbage efter de er opløste." (R6)
+  * "Koefficienten foran Cl⁻ er 2, så [Cl⁻] = 2 · c(CaCl₂). Hm jeg er ikke helt vild med denne formulering.. for det handler jo ikke om koefficienter men antalsforhold." Præciseret samme aften: "du behøver ikke forklare koefficienterne.. men det er bare underligt, hvis du siger at man skal gange med koefficienten for at finde stofmængden/ koncentrationen" (R7)
+  * "i fane 3.. så foretrækker jeg næsten at glassene er større og udelukkende er mikrotegninger.. så er det ikke så abstrakt som de loops gør dem til." (R22)
+
 ---
 
 # De gamle regler (ordret, til og med 1. dec. 2026)

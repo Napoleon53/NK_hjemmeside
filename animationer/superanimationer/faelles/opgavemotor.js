@@ -23,7 +23,7 @@
    En opgave: { id, navn, tal: [..] (varianter, kan mangles),
                 trin: [...], faerdig: function (sim) {} (alt fremme) }
    Et trin (felterne kan vaere funktioner af sim):
-     type     "valg" | "felt" | "handling"
+     type     "valg" | "felt" | "handling" | "spil" (faelles/highscore.js)
      indl     kort indledning (helst ingen), spm spoergsmaalet/handlingen
      hint     tre hint
      slut     én saetning om det, scenen viser (det groenne kort)
@@ -36,6 +36,11 @@
      felt:     pre, enhed, facit, tol (relativ, 0.01), fejl(v, sim) -> tekst
      handling: el (det, der har gul ramme), boble, tillad (ellers [el]),
                klik(sim, id) (ellers sim.klik), maal(sim), goer(sim) (Vis svaret)
+               En handling er en besked ("Hæld vand i") og giver aldrig
+               "✓ Rigtigt" (Niels 1. dec. 2026): naar scenen staar stille,
+               gaar kortet selv videre til spoergsmaalet om den og blinker,
+               og Se igen kan bruges imens. Er handlingen et svar (eleven
+               traekker noget hen paa sin plads), saet erSvar: true.
    Tekst: *x* er kursiv, {a|b} en broek, V_før saenket skrift.
    ===================================================================== */
 (function () {
@@ -186,6 +191,7 @@
         });
         this.eSvar.addEventListener("input", function (e) {
             if (e.target.tagName !== "INPUT") return;
+            if (e.target.classList.contains("om-navnefelt")) { NK.Highscore.navn(e.target.value); return; }
             mig.udkast = e.target.value;
             e.target.classList.remove("forkert");
             if (mig.besked.kl === "skidt") mig.sig("", "");
@@ -195,6 +201,7 @@
             if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
             e.preventDefault();
             e.stopPropagation();
+            e.target.blur();
             mig.enter();
         });
         this.knapper = this.opg.map(function (o, i) {
@@ -203,6 +210,7 @@
             mig.liste.appendChild(b);
             return b;
         });
+        this.kort.addEventListener("animationend", function (e) { if (/^pk-/.test(e.animationName)) mig.kort.classList.remove("blink"); });
         this.kobl();
     };
 
@@ -262,6 +270,8 @@
     };
 
     P.aabn = function (nr, forfra) {
+        this.spil = null;
+        this.foerTrin = null;
         this.nr = Math.max(0, Math.min(this.opg.length - 1, nr));
         this.pause = null;
         this.vist = this.fejlet = false;
@@ -270,7 +280,7 @@
         this.trinNr = 0;
         this.sim.nulstil(this.nr, this.tal(), o);
         this.nulTrin();
-        if (fremme) {
+        if (fremme && o.trin[o.trin.length - 1].type !== "spil") {
             /* Loest foer: alt er fremme, og kortet staar groent (R12) */
             this.trinNr = o.trin.length - 1;
             if (o.faerdig) o.faerdig(this.sim);
@@ -290,9 +300,20 @@
         var t = this.trin();
         if (t.type === "valg") this.orden = af(t.fastOrden, this.sim) ? t.svar.map(function (s, i) { return i; }) : bland(t.svar.length);
         if (t.start) t.start(this.sim);
+        this.spil = t.type === "spil" ? new NK.Highscore.Spil(this, t.spil) : null;
         this.visAlt();
         this.fokus();
     };
+
+    /* ----- Spillet (R26): scenen melder svaret, og spillet melder, naar det er slut ---- */
+    P.spilSvar = function (ok, tekst) { if (this.spil) this.spil.svar(ok, tekst); };
+    P.spilFaerdig = function (godt) {
+        var o = this.opgave();
+        if (this.status[o.id] !== "stjerne") this.status[o.id] = godt ? "stjerne" : "loest";
+        this.gem();
+        this.visAlt();
+    };
+    P.iSpil = function () { return !!this.spil && this.tilstand === "trin"; };
 
     P.forfra = function () {
         if (this.tilstand === "fri") {
@@ -341,6 +362,7 @@
     P.klar = function () {
         var t = this.trin();
         if (this.tilstand !== "trin" || !t) return false;
+        if (this.sim.iGang() || t.type === "spil") return false;
         if (t.type === "valg") return this.valgt >= 0;
         if (t.type === "felt") return !!String(this.udkast).trim();
         return !!t.maal(this.sim) && !this.sim.iGang();
@@ -348,7 +370,7 @@
 
     P.indsend = function () {
         var t = this.trin();
-        if (this.tilstand !== "trin" || !t) return;
+        if (this.tilstand !== "trin" || !t || t.type === "spil") return;
         if (!this.klar()) {
             this.blink();
             if (t.type === "felt") { this.sig(rig("Skriv tallet i feltet først."), "peger"); this.fokus(); }
@@ -427,6 +449,7 @@
 
     P.videre = function () {
         var mig = this;
+        if (this.iSpil()) { this.spil.knap(); this.vis(); return; }
         if (this.tilstand === "fri") {
             if (this.friAlle && this.opt.naeste && NK.visFane) NK.visFane(this.opt.naeste.id);
             return;
@@ -441,17 +464,37 @@
         void mig;
     };
 
-    P.visIgen = function () {
+    /* Se igen: efter et svar med en film, og under spoergsmaalet efter en handling */
+    P.igenTrin = function () {
         var t = this.trin();
-        if (this.tilstand !== "bliv" || !t || !t.seIgen || this.sim.iGang()) return;
+        if (this.tilstand === "bliv" && t && t.seIgen) return t;
+        if (this.tilstand === "trin" && this.foerTrin && this.foerTrin.seIgen) return this.foerTrin;
+        return null;
+    };
+    P.visIgen = function () {
+        var t = this.igenTrin();
+        if (!t || this.sim.iGang()) return;
         t.seIgen(this.sim);
+        this.igenNu = this.tilstand === "trin";
         this.vis();
+    };
+
+    /* En handling er gjort: scenen staar stille, og kortet gaar videre (R10) */
+    P.handlingGjort = function () {
+        var o = this.opgave(), t = this.trin();
+        if (t.efter) t.efter(this.sim);
+        if (this.trinNr >= o.trin.length - 1) { this.bliv(); return; }
+        this.trinNr++;
+        this.nytTrin();
+        this.foerTrin = t;
+        this.vis();
+        this.blink();
     };
 
     /* ----- Hint ----------------------------------------------------------------- */
     P.hjaelpKlik = function () {
         var t = this.trin();
-        if (this.tilstand !== "trin" || !t) return;
+        if (this.tilstand !== "trin" || !t || t.type === "spil") return;
         var h = af(t.hint, this.sim) || [];
         this.peger = false;
         if (this.hjaelp < h.length) {
@@ -511,12 +554,14 @@
     P.vis = function () {
         var t = this.trin(), fri = this.erFri(), bliv = this.tilstand === "bliv", film = this.tilstand === "film";
         var loest = bliv || film;
-        this.kort.className = "scenekort om-kort " + (fri ? "fri" : (loest ? "loest" + (this.vistTrin ? " svar" : "") : (t.type === "handling" ? "opgave" : "spm"))) +
+        this.kort.className = "scenekort om-kort " + (fri ? "fri" : (loest ? "loest" + (this.vistTrin ? " svar" : "") : (t.type === "handling" ? "opgave" : "spm")) + (t && t.type === "handling" ? " handling" : "") + (t && t.type === "spil" ? " spil" : "")) +
             (this.kort.classList.contains("blink") ? " blink" : "");
         this.kort.hidden = fri && this.lukket;
         this.kLuk.hidden = !fri;
-        var ind;
-        if (fri) {
+        var ind, spil = this.iSpil() ? this.spil : null;
+        if (spil) {
+            ind = '<p class="sk-tekst"><span class="sk-chip">' + spil.chip() + '</span><span class="sk-spm">' + rig(spil.spm()) + "</span></p>";
+        } else if (fri) {
             ind = '<p class="sk-tekst"><span class="sk-chip">Fri leg</span>' + rig(this.friAlle ? this.opt.fri.alle : this.opt.fri.pause) + "</p>";
         } else {
             var indl = af(t.indl, this.sim), spm = af(t.spm, this.sim);
@@ -525,21 +570,23 @@
                 '<span class="sk-spm' + (indl ? " sk-linje" : "") + '">' + rig(spm) + "</span></p>";
         }
         if (this._ind !== ind) { this.eInd.innerHTML = ind; this._ind = ind; }
-        var sv = fri ? "" : this.svarHTML(t, loest);
+        var sv = fri ? "" : (spil ? spil.midt() : this.svarHTML(t, loest));
         if (this._sv !== sv) {
             var fokus = this.eSvar.contains(document.activeElement);
             this.eSvar.innerHTML = sv;
             this._sv = sv;
             var inp = this.eSvar.querySelector("input");
-            if (inp) { inp.value = this.udkast || ""; if (fokus) this.fokus(); }
+            if (inp && !spil) { inp.value = this.udkast || ""; if (fokus) this.fokus(); }
         }
         var inp2 = this.eSvar.querySelector("input");
-        if (inp2) inp2.classList.toggle("forkert", this.fejlIFelt && this.besked.kl === "skidt");
+        if (inp2 && !spil) inp2.classList.toggle("forkert", this.fejlIFelt && this.besked.kl === "skidt");
         /* Beskeden: hint, fejl eller det store groenne ✓ Rigtigt */
-        var b = this.besked, h = b.h, kl = b.kl;
+        var b = spil ? spil.besked() : this.besked, h = b.h, kl = b.kl;
+        this.visTop(spil ? spil.topHTML() : "");
         if (loest) {
             kl = this.vistTrin ? "gul stor" : "god stor";
-            h = '<span class="om-rigtigt">' + (this.vistTrin ? "Svaret" : "✓ Rigtigt") + "</span>";
+            if (t.type === "handling" && !t.erSvar) kl = "peger stor";
+            h = '<span class="om-rigtigt">' + (t.type === "handling" && !t.erSvar ? "Opgaven er løst" : (this.vistTrin ? "Svaret" : "✓ Rigtigt")) + "</span>";
             if (bliv) {
                 var o = this.opgave(), slut = af(t.slut, this.sim);
                 var sidst = this.trinNr >= o.trin.length - 1 && this.nr === this.opg.length - 1 && this.alle();
@@ -576,8 +623,28 @@
         return "";
     };
 
+    P.visTop = function (h) {
+        if (h && !this.eTop) { this.eTop = document.createElement("div"); this.eTop.className = "om-ark om-toplag"; this.lag.appendChild(this.eTop); }
+        if (!this.eTop || this._top === h) return;
+        this._top = h;
+        this.eTop.innerHTML = h;
+        this.eTop.hidden = !h;
+    };
+
     P.visKnapper = function () {
         var t = this.trin(), trin = this.tilstand === "trin", bliv = this.tilstand === "bliv";
+        var igen = this.igenTrin();
+        this.seIgen.hidden = !igen;
+        this.seIgen.disabled = this.sim.iGang();
+        if (this.iSpil()) {
+            var st = this.spil.knapTekst();
+            this.kHjaelp.hidden = this.kIndsend.hidden = true;
+            this.kVidere.hidden = !st;
+            this.kVidere.classList.remove("venter");
+            if (this.kVidere.textContent !== st) this.kVidere.textContent = st;
+            this.eKnapper.hidden = !st;
+            return;
+        }
         this.kHjaelp.hidden = !trin;
         this.kIndsend.hidden = !trin || (t && t.type === "handling");
         var sidst = false, tekst = "Næste →";
@@ -596,8 +663,6 @@
         if (this.kVidere.textContent !== tekst) this.kVidere.textContent = tekst;
         var iGang = bliv && this.sim.iGang();
         this.kVidere.classList.toggle("venter", iGang);
-        this.seIgen.hidden = !(bliv && t && t.seIgen);
-        this.seIgen.disabled = iGang;
         if (trin) {
             var n = (af(t.hint, this.sim) || []).length;
             var kt = this.hjaelp === 0 ? "Giv et hint" : (this.hjaelp < n ? "Næste hint (" + (this.hjaelp + 1) + " af " + n + ")" : "Vis svaret");
@@ -615,13 +680,13 @@
     P.fokus = function () {
         if (this.tilstand !== "trin" || !this.fane.classList.contains("aktiv") || document.querySelector(".overlay.vis") ||
             (NK.Rundvisning && NK.Rundvisning.aktiv && NK.Rundvisning.aktiv())) return;
-        var inp = this.eSvar.querySelector("input");
+        var inp = this.eSvar.querySelector("input:not(.om-navnefelt)");
         if (inp) try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
     };
 
     P.enter = function () {
-        if (this.tilstand === "bliv") this.videre();
-        else if (this.tilstand === "trin" && this.trin().type !== "handling") this.indsend();
+        if (this.tilstand === "bliv" || (this.iSpil() && this.spil.knapTekst())) this.videre();
+        else if (this.tilstand === "trin" && this.trin().type !== "handling" && this.trin().type !== "spil") this.indsend();
     };
     P.nulstil = function () { this.forfra(); };
 
@@ -630,6 +695,7 @@
         if (!id) return false;
         if (this.erFri()) return true;
         var t = this.trin();
+        if (this.iSpil()) return this.spil.fase === "spil" && this.spil.s.tillad.indexOf(id) >= 0;
         if (this.tilstand !== "trin" || !t || t.type !== "handling" || this.vistTrin || t.maal(this.sim)) return false;
         var el = af(t.el, this.sim), liste = af(t.tillad, this.sim) || (Array.isArray(el) ? el : [el]);
         return liste.indexOf(id) >= 0;
@@ -667,7 +733,7 @@
             var pt = mig.punkt(e), id = mig.sim.hvad(pt);
             if (mig.sim.iGang() || mig.tilstand === "film") return;
             if (!mig.tillad(id)) {
-                if (mig.tilstand === "trin" || mig.tilstand === "bliv") mig.blink();
+                if ((mig.tilstand === "trin" && !mig.iSpil()) || mig.tilstand === "bliv") mig.blink();
                 return;
             }
             mig.brugt[id] = true;
@@ -745,7 +811,10 @@
 
     P.layout = function () {
         var smal = this.b < 760;
-        var zone = RAEKKE + (smal ? Math.max(KORT, this.kort.offsetHeight) : KORT) + 6;
+        /* Paa en stor skaerm foelger kortet med op i stoerrelse */
+        var s = Math.max(1, Math.min(1.35, this.b / 1400, this.h / 740));
+        this.kort.style.transform = s > 1 ? "translateX(-50%) scale(" + s.toFixed(3) + ")" : "";
+        var zone = RAEKKE + (smal ? Math.max(KORT, this.kort.offsetHeight) : KORT * s) + 6;
         var fri = Math.max(120, this.h - zone - 6);
         this.k = Math.min((this.b - 16) / VB, fri / VH);
         this.x0 = (this.b - VB * this.k) / 2;
@@ -770,11 +839,22 @@
             return;
         }
         var t = this.trin();
-        if (this.tilstand === "trin" && t) {
+        if (this.igenNu && !this.sim.iGang()) {
+            /* Filmen er vist igen: scenen staar, som spoergsmaalet bruger den */
+            this.igenNu = false;
+            if (this.tilstand === "trin" && t && t.start) t.start(this.sim);
+        }
+        if (this.iSpil()) { this.spil.opdater(dt); this.visKnapper(); }
+        else if (this.tilstand === "trin" && t) {
+            this.visKnapper();
             if (t.type === "handling") {
                 if (t.maal(this.sim) && !this.sim.iGang()) {
                     this.ur += dt;
-                    if (this.ur >= RO) this.loest(this.vistTrin ? "svar" : "ok");
+                    if (this.ur >= RO) {
+                        if (t.erSvar) this.loest(this.vistTrin ? "svar" : "ok");
+                        else this.handlingGjort();
+                        return;
+                    }
                 } else this.ur = 0;
                 this.vis();
             }
@@ -801,7 +881,7 @@
         ctx.save();
         ctx.translate(this.x0, this.y0);
         ctx.scale(this.k, this.k);
-        this.sim.tegn(ctx, this.tid, this.over);
+        this.sim.tegn(ctx, this.tid, this.over && this.tillad(this.over) && !this.sim.iGang() ? this.over : null);
         this.tegnOpfordring(ctx);
         ctx.restore();
     };

@@ -99,11 +99,11 @@
 
         var M = NK.Opgavemotor, D = NK.Data;
         sims["fane-kar"] = new M({ fane: "kar", sim: new NK.SimKar(), opgaver: D.KAR, gem: "nk-sc6.1-kar2", fri: D.KAR_FRI,
-            naeste: { id: "fane-glas", navn: "næste fane" }, beskriv: "Et kar med kobber(II)sulfat, en krukke, to haner og en lup med ionerne" });
+            naeste: { id: "fane-glas", navn: "fane 2" }, beskriv: "Et kar med kobber(II)sulfat, en krukke, to haner og en lup med ionerne" });
         sims["fane-glas"] = new M({ fane: "glas", sim: new NK.SimGlas(), opgaver: D.GLAS, gem: "nk-sc6.1-glas2",
-            naeste: { id: "fane-kolbe", navn: "næste fane" }, beskriv: "Bægerglas med kobber(II)sulfat, kugler, der viser stofmængden, og lupper med ionerne" });
+            naeste: { id: "fane-kolbe", navn: "fane 3" }, beskriv: "Bægerglas med kobber(II)sulfat, kugler, der viser stofmængden, og lupper med ionerne" });
         sims["fane-kolbe"] = new M({ fane: "kolbe", sim: new NK.SimKolbe(), opgaver: D.KOLBE, gem: "nk-sc6.1-kolbe2",
-            naeste: { id: "fane-fortynd", navn: "næste fane" }, beskriv: "Krukken, vægten og målekolben" });
+            naeste: { id: "fane-fortynd", navn: "fane 4" }, beskriv: "Krukken, vægten og målekolben" });
         sims["fane-fortynd"] = new M({ fane: "fortynd", sim: new NK.SimFortynd(), opgaver: D.FORTYND, gem: "nk-sc6.1-fortynd2",
             beskriv: "Flasken, pipetten, målekolben og sprøjteflasken" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */

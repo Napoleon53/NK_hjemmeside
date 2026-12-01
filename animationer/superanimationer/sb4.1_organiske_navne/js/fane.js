@@ -111,7 +111,7 @@
             this.opgaver = this.lavOpgaver(this.aktive);
             var gemt = NK.hent(NOEGLE, {}) || {};
             this.status = this.opgaver.map(function (o) {
-                var s = gemt[o.id];
+                var s = gemt[o.id] || gemt[String(o.id).replace(/[()]/g, "")];   /* navnet uden parentes er fra før 1. dec. 2026 */
                 return { loest: !!(s && s.l), stjerne: !!(s && s.s) };
             });
             this.bygListe();

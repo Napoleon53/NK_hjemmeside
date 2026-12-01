@@ -11,4 +11,7 @@ Spillene viser selv listerne, når scriptet kender dem.
 
 ## Venter
 
-Ingen.
+- sc6.1 fane 4, opgave 5 "Ram koncentrationen" (1. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+  `'sc6.1': { navn: 'Ram koncentrationen (sc6.1)', maks: 1000, pointPrSekund: 150 },`
+- sc6.2 fane 2, opgave 5 "Find flasken" (1. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+  `'sc6.2': { navn: 'Find flasken (sc6.2)', maks: 1000, pointPrSekund: 150 },`

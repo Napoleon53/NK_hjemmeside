@@ -7,7 +7,8 @@
    Øverst til højre de ni aminosyrer, kroppen ikke selv kan danne (fra
    afsnittets tekst). Kortets titel er essentiel aminosyre.
    I midten bogens b7-aminosyrer-syv med fem af de syv: alanin og valin,
-   serin, asparaginsyre og lysin. Bogens kortitler er afløst af pladserne.
+   serin, asparaginsyre og lysin. Bogens kortitler er afløst af pladserne; de
+   sidder skiftevis øverst og nederst (1. dec. 2026, lange ord).
    Glycin og cystein er taget ud, så figuren bliver mindre.
    Nederst til venstre glycin, der reagerer med sig selv og bliver til
    en amfoion (afsnittets reaktionsskema). Nederst til højre bogens
@@ -39,15 +40,15 @@
     var ESS = ["histidin", "isoleucin", "leucin", "lysin", "methionin", "phenylalanin", "threonin", "tryptophan", "valin"];
 
     /* ----- Lag 2: sidekaederne ----------------------------------------------- */
-    var RY = 228, RH = 232;
+    var RY = 228, RH = 252;
     var KU = { x: 14, y: RY, b: 380, h: RH }, KP = { x: 408, y: RY, b: 236, h: RH },
         KS = { x: 658, y: RY, b: 236, h: RH }, KB = { x: 908, y: RY, b: 238, h: RH };
-    var LY = RY + 64, NAVN = RY + RH - 16, DY = 26;
+    var LY = RY + 64, NAVN = RY + RH - 34, DY = 26;
 
     /* ----- Lag 3 ------------------------------------------------------------- */
-    var KA = { x: 14, y: 482, b: 398, h: 210 };
+    var KA = { x: 14, y: 526, b: 398, h: 210 };
     var AY = KA.y + 72, AY2 = KA.y + 136;
-    var KD = { x: 426, y: 482, b: 720, h: 210 };
+    var KD = { x: 426, y: 526, b: 720, h: 210 };
     var DG = { xa: KD.x + 74, xb: KD.x + KD.b - 54, ya: KD.y + 74, yb: KD.y + 168, xmax: 14, ymax: 100 };
     function DX(v) { return DG.xa + (DG.xb - DG.xa) * v / DG.xmax; }
     function DYv(v) { return DG.yb - (DG.yb - DG.ya) * v / DG.ymax; }
@@ -66,59 +67,63 @@
     var BG = linjeBredde(GLY, AFS), BA = linjeBredde(AMF, AFS);
     var AMID = KA.x + KA.b / 2, GX0 = AMID - BG / 2, AX0 = AMID - BA / 2;
 
-    function titel(id, k, dele, fejl, x) {
+    /* bund: pladsen staar paa kortets nederste kant (1. dec. 2026: de lange ord
+       sidekæde med syre- og baseegenskaber kan ikke staa side om side, saa
+       pladserne i lag 2 sidder skiftevis øverst og nederst) */
+    function titel(id, k, dele, fejl, x, bund) {
         x = x === undefined ? k.x + k.b / 2 : x;
-        return { id: id, ord: [id], x: x, y: k.y, maal: [x, k.y], titel: true, dele: dele,
+        var y = bund ? k.y + k.h : k.y;
+        return { id: id, ord: [id], x: x, y: y, maal: [x, y], titel: true, dele: dele,
             omr: [{ r: [k.x - 5, k.y - 5, k.b + 10, k.h + 10, 18], tom: true }], fejl: fejl };
     }
     var SIDE_FEJL = {
-        u: "<b>upolær sidekæde</b> består kun af carbon og hydrogen. ",
+        u: "<b>upolær sidekæde</b> består næsten kun af carbon og hydrogen. ",
         p: "<b>polær sidekæde</b> kan danne hydrogenbindinger, for eksempel med OH. ",
-        s: "<b>sur sidekæde</b> har en ekstra carboxylgruppe. ",
-        b: "<b>basisk sidekæde</b> har en ekstra −NH₂-gruppe. "
+        s: "<b>sidekæde med syreegenskaber</b> har en carboxylgruppe. ",
+        b: "<b>sidekæde med baseegenskaber</b> har for eksempel en NH₂-gruppe. "
     };
 
     NK.FIGURER.amino = {
-        vb: [1160, 706],
+        vb: [1160, 750],
         lag: [
             { navn: "Opbygningen", pladser: ["aminosyre", "sidekæde", "essentiel aminosyre"],
-              ros: "En aminosyre har −NH₂ og −COOH på samme carbonatom. Sidekæden R gør de 20 aminosyrer forskellige, og ni af dem er essentielle." },
-            { navn: "Sidekæderne", pladser: ["upolær sidekæde", "polær sidekæde", "sur sidekæde", "basisk sidekæde"],
-              ros: "Sidekæden kan være upolær, polær, sur eller basisk. Sidekædernes egenskaber afgør, hvordan proteinet senere folder sig." },
+              ros: "En aminosyre har NH₂ og COOH på samme carbonatom. Sidekæden R gør de 20 aminosyrer forskellige, og ni af dem er essentielle." },
+            { navn: "Sidekæderne", pladser: ["upolær sidekæde", "polær sidekæde", "sidekæde med syreegenskaber", "sidekæde med baseegenskaber"],
+              ros: "Sidekæden kan være upolær eller polær eller have syre- eller baseegenskaber. Det afgør, hvordan proteinet folder sig." },
             { navn: "Amfoionen", pladser: ["amfoion", "fordelingsdiagram", "isoelektrisk punkt"],
-              ros: "I vand er aminosyrer amfoioner. Fordelingsdiagrammet viser de tre former, og ved det isoelektriske punkt er næsten alle amfoioner." }
+              ros: "I neutral opløsning er aminosyrer amfoioner. Ved det isoelektriske punkt er næsten alle molekyler amfoioner." }
         ],
         pladser: [
             titel("aminosyre", KG, ["skabelon"], {
                 "sidekæde": "<b>sidekæde</b> er kun gruppen R. Kortets titel er navnet på hele molekylet med −NH₂ og −COOH.",
                 "essentiel aminosyre": "<b>essentiel aminosyre</b> er en af de ni, kroppen ikke selv kan danne. Kortets titel gælder alle 20.",
                 amfoion: "<b>amfoion</b> har ladninger i begge ender. Molekylet på kortet har −NH₂ og −COOH uden ladning." }),
-            { id: "sidekæde", ord: ["sidekæde"], x: RB[0] + RB[2] + 26 + 115, y: RB[1] + RB[3] / 2, maal: [RB[0] + RB[2] + 2, RB[1] + RB[3] / 2], dele: ["R"],
+            { id: "sidekæde", ord: ["sidekæde"], x: RB[0] + RB[2] + 14 + 166, y: RB[1] + RB[3] / 2, maal: [RB[0] + RB[2] + 2, RB[1] + RB[3] / 2], dele: ["R"],
               omr: [{ r: [RB[0] - 4, RB[1] - 4, RB[2] + 8, RB[3] + 8, 10] }],
               fejl: { aminosyre: "<b>aminosyre</b> er hele molekylet. Pladsen peger kun på den fjerde gruppe, R.",
                       "upolær sidekæde": "<b>upolær sidekæde</b> er én slags R. Her står R for alle slags, så pladsen spørger efter det generelle ord.",
                       "essentiel aminosyre": "<b>essentiel aminosyre</b> er en hel aminosyre. Pladsen peger kun på gruppen R." } },
             titel("essentiel aminosyre", KE, ["liste"], {
                 aminosyre: "<b>aminosyre</b> passer på alle 20. Kortets titel gælder kun de ni, kroppen ikke selv kan danne.",
-                "basisk sidekæde": "<b>basisk sidekæde</b> er en slags R. Kortet viser de ni aminosyrer, vi skal have fra maden.",
+                "sidekæde med baseegenskaber": "<b>sidekæde med baseegenskaber</b> er en slags R. Kortet viser de ni aminosyrer, vi skal have fra maden.",
                 "upolær sidekæde": "<b>upolær sidekæde</b> er en slags R. Kortet viser de ni aminosyrer, vi skal have fra maden." }),
 
             titel("upolær sidekæde", KU, ["upol"], {
                 "polær sidekæde": SIDE_FEJL.p + "Sidekæderne i alanin og valin har ingen OH-gruppe.",
-                "sur sidekæde": SIDE_FEJL.s + "Se på R i alanin og valin.",
-                "basisk sidekæde": SIDE_FEJL.b + "Se på R i alanin og valin." }),
+                "sidekæde med syreegenskaber": SIDE_FEJL.s + "Se på R i alanin og valin.",
+                "sidekæde med baseegenskaber": SIDE_FEJL.b + "Se på R i alanin og valin." }),
             titel("polær sidekæde", KP, ["pol"], {
                 "upolær sidekæde": SIDE_FEJL.u + "Serins R har en OH-gruppe.",
-                "sur sidekæde": SIDE_FEJL.s + "Serins R har en OH-gruppe.",
-                "basisk sidekæde": SIDE_FEJL.b + "Serins R har en OH-gruppe." }),
-            titel("sur sidekæde", KS, ["sur"], {
+                "sidekæde med syreegenskaber": SIDE_FEJL.s + "Serins R har en OH-gruppe.",
+                "sidekæde med baseegenskaber": SIDE_FEJL.b + "Serins R har en OH-gruppe." }, undefined, true),
+            titel("sidekæde med syreegenskaber", KS, ["sur"], {
                 "upolær sidekæde": SIDE_FEJL.u + "R i asparaginsyre har en COOH-gruppe.",
-                "polær sidekæde": SIDE_FEJL.p + "R i asparaginsyre har en ekstra COOH-gruppe.",
-                "basisk sidekæde": SIDE_FEJL.b + "R i asparaginsyre har en COOH-gruppe." }),
-            titel("basisk sidekæde", KB, ["bas"], {
+                "polær sidekæde": SIDE_FEJL.p + "R i asparaginsyre har en COOH-gruppe.",
+                "sidekæde med baseegenskaber": SIDE_FEJL.b + "R i asparaginsyre har en COOH-gruppe." }),
+            titel("sidekæde med baseegenskaber", KB, ["bas"], {
                 "upolær sidekæde": SIDE_FEJL.u + "Lysins R ender med en NH₂-gruppe.",
-                "polær sidekæde": SIDE_FEJL.p + "Lysins R ender med en ekstra NH₂-gruppe.",
-                "sur sidekæde": SIDE_FEJL.s + "Lysins R ender med en NH₂-gruppe." }),
+                "polær sidekæde": SIDE_FEJL.p + "Lysins R ender med en NH₂-gruppe.",
+                "sidekæde med syreegenskaber": SIDE_FEJL.s + "Lysins R ender med en NH₂-gruppe." }, KB.x + KB.b - 172, true),
 
             { id: "amfoion", ord: ["amfoion"], x: AMID, y: KA.y + KA.h - 28, maal: [AMID, AY2 + 20], dele: ["amfo"],
               omr: [{ r: [AX0 - 8, AY2 - 22, BA + 16, 40, 10] }],
@@ -127,7 +132,7 @@
                       aminosyre: "<b>aminosyre</b> passer på begge sider af pilen. Pladsen spørger, hvad formen med ⁺H₃N og COO⁻ hedder." } },
             titel("fordelingsdiagram", KD, ["kurver"], {
                 "isoelektrisk punkt": "<b>isoelektrisk punkt</b> er én pH-værdi på grafen. Kortets titel er navnet på hele grafen med kurverne.",
-                amfoion: "<b>amfoion</b> er én af formerne. Kortets titel er navnet på hele grafen med de tre kurver." }, KD.x + KD.b - 135),
+                amfoion: "<b>amfoion</b> er én af formerne. Kortets titel er navnet på hele grafen med de tre kurver." }, KD.x + KD.b - 172),
             { id: "isoelektrisk punkt", ord: ["isoelektrisk punkt"], x: DX(PI), y: KD.y + 40, maal: [DX(PI), DG.ya - 6], dele: ["iso"],
               omr: [{ r: [DX(PI) - 10, DG.ya - 12, 20, DG.yb - DG.ya + 12, 8] }],
               fejl: { amfoion: "<b>amfoion</b> er en partikel. Pladsen peger på den pH, hvor næsten alle molekyler er amfoioner med samlet ladning 0.",

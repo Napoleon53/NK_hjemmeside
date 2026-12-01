@@ -118,7 +118,7 @@
     P.hentStatus = function () {
         var gemt = NK.hent(NOEGLE, {}) || {};
         this.status = this.opgaver.map(function (o) {
-            var g = gemt[o.id] || {};
+            var g = gemt[o.id] || gemt[String(o.id).replace(/[()]/g, "")] || {};
             return { loest: !!g.l, stjerne: !!g.s };
         });
     };

@@ -4,10 +4,13 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="c6.2"></script>
 <script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Formel og aktuel koncentration</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -17,8 +20,8 @@
     <h1><span class="ikon">⚗</span> Formel og aktuel koncentration</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-opl" role="tab" aria-selected="true"><span class="nr">1</span>Opløsningen</button>
-        <button class="faneknap" data-fane="fane-ioner" role="tab" aria-selected="false"><span class="nr">2</span>Ionerne</button>
+        <button class="faneknap aktiv" data-fane="fane-opl" role="tab" aria-selected="true"><span class="nr">1</span>Fra salt til ioner</button>
+        <button class="faneknap" data-fane="fane-ioner" role="tab" aria-selected="false"><span class="nr">2</span>Regn på ioner</button>
         <button class="faneknap" data-fane="fane-bland" role="tab" aria-selected="false"><span class="nr">3</span>Blandinger</button>
     </div>
 
@@ -28,101 +31,12 @@
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: OPLOESNINGEN                                               -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-opl" role="tabpanel" aria-label="Opløsningen">
-    <div class="scene">
-        <canvas id="opl-laerred"></canvas>
-        <div class="anker" id="opl-anker-glas"></div>
-        <div class="anker" id="opl-anker-krukke"></div>
-        <div class="anker" id="opl-anker-zoom"></div>
-        <div class="anker" id="opl-anker-soejler"></div>
-        <div class="anker" id="opl-anker-tavle"></div>
-        <!-- Beregningen staar paa en lille tavle i scenen, naar der er noget at vise
-             (21. nov. 2026: intet i panelet, mens eleven regner) -->
-        <div class="scenetavle" id="opl-kort" hidden>
-            <div id="opl-beregning"></div>
-        </div>
-        <!-- Opgaven staar paa ét papirkort oeverst midt i scenen (6. nov. 2026):
-             teksten, svarene, beskeden, hint og Indsend svar -->
-        <div class="scenekort opgave" id="opl-skort">
-            <div id="opl-ind" aria-live="polite"></div>
-            <div class="kt-bund sk-bund tom" id="opl-status">
-                <p class="kt-besked st-tekst" id="opl-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="opl-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="opl-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort" id="opl-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="opl-loest">0</b>/6</span></h2>
-            <div class="hyldeliste" id="opl-liste"></div>
-            <button class="knap nulstil" id="opl-forfra" type="button" title="Tøm glasset (R)"><span>Start forfra</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: IONERNE                                                    -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-ioner" role="tabpanel" aria-label="Ionerne">
-    <div class="scene">
-        <canvas id="ioner-laerred"></canvas>
-        <div class="anker" id="ioner-anker-tavle"></div>
-        <div class="anker" id="ioner-anker-soejler"></div>
-        <div class="anker" id="ioner-anker-zoom"></div>
-        <!-- Opgaven staar paa ét papirkort oeverst midt i scenen (6. nov. 2026):
-             teksten, svarene, beskeden, hint og Indsend svar -->
-        <div class="scenekort opgave" id="ioner-skort">
-            <div id="ioner-ind" aria-live="polite"></div>
-            <div class="kt-bund sk-bund tom" id="ioner-status">
-                <p class="kt-besked st-tekst" id="ioner-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="ioner-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="ioner-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort" id="ioner-opgaver">
-            <h2>Niveauerne <span class="taeller">løst <b id="ioner-loest">0</b>/3</span></h2>
-            <div class="hyldeliste" id="ioner-liste"></div>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: BLANDINGER                                                 -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-bland" role="tabpanel" aria-label="Blandinger">
-    <div class="scene">
-        <canvas id="bland-laerred"></canvas>
-        <div class="anker" id="bland-anker-tavle"></div>
-        <div class="anker" id="bland-anker-glas"></div>
-        <div class="anker" id="bland-anker-zoom"></div>
-        <!-- Opgaven staar paa ét papirkort oeverst midt i scenen (6. nov. 2026):
-             teksten, svarene, beskeden, hint og Indsend svar -->
-        <div class="scenekort opgave" id="bland-skort">
-            <div id="bland-ind" aria-live="polite"></div>
-            <div class="kt-bund sk-bund tom" id="bland-status">
-                <p class="kt-besked st-tekst" id="bland-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="bland-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="bland-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort" id="bland-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="bland-loest">0</b>/4</span></h2>
-            <div class="hyldeliste" id="bland-liste"></div>
-            <button class="knap nye" id="bland-nye" type="button"><span>Nye tal</span><span class="tegn">⟳</span></button>
-        </div>
-    </aside>
-</section>
+<!-- Runde T17 (1. dec. 2026): ingen paneler. Opgaveraekken, kortet, laerredet og
+     laget til arket bygges af ../faelles/opgavemotor.js i hver .scene. Scenerne
+     staar i js/sim_opl.js, sim_regn.js og sim_bland.js, og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-opl" role="tabpanel" aria-label="Fra salt til ioner"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-ioner" role="tabpanel" aria-label="Regn på ioner"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-bland" role="tabpanel" aria-label="Blandinger"><div class="scene"></div></section>
 
 </main>
 
@@ -130,24 +44,20 @@
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks">
+    <div class="overlay-boks teori-ark">
         <h2>Formel og aktuel koncentration</h2>
-        <p>Den formelle koncentration c(salt) er stofmængden af saltet pr. liter. Når saltet opløses, deler det sig i ioner. Den aktuelle koncentration af en ion skrives med kantet parentes, fx [Na⁺].</p>
+        <p>Den formelle koncentration <i>c</i>(CaCl₂) er koncentrationen af det salt, der er hældt i. Den aktuelle koncentration [Cl⁻] er koncentrationen af de ioner, der findes i opløsningen.</p>
         <div class="eksempel">
-            <span class="eksempel-hoved">Opløsningsskemaet</span>
-            Na₂SO₄(s) ⟶ 2 Na⁺(aq) + SO₄²⁻(aq)<br>
-            c(Na₂SO₄) = 0,20 M<br>
-            [Na⁺] = 2 · 0,20 M = 0,40 M&nbsp;&nbsp;&nbsp;&nbsp;[SO₄²⁻] = 0,20 M
+            <span class="eksempel-hoved">Eksempel</span>
+            CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq)<br>
+            Antalsforholdet er 1 : 1 : 2<br>
+            [Ca²⁺] = 1 · <i>c</i>(CaCl₂)&nbsp;&nbsp;&nbsp;&nbsp;[Cl⁻] = 2 · <i>c</i>(CaCl₂)
         </div>
-        <p>Tallet foran ionen er tallet efter grundstoffet eller efter parentesen i formlen. Ladningerne går altid lige op.</p>
-        <div class="eksempel">
-            <span class="eksempel-hoved">Blandinger</span>
-            To salte i det samme glas: bidragene til [ion] lægges sammen.<br>
-            To glas, der hældes sammen: stofmængderne lægges sammen, og rumfanget aflæses på blandingen.<br>
-            [Cl⁻] = <span class="broek"><span>n(Cl⁻) fra A + n(Cl⁻) fra B</span><span>V(blandingen)</span></span>
-        </div>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <p>Antalsforholdet mellem saltet og ionen findes i reaktionsskemaet. Hver CaCl₂ giver to Cl⁻, så [Cl⁻] er dobbelt så stor som <i>c</i>(CaCl₂).</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/6-2-formel-og-aktuel.html" target="_blank" rel="noopener">6.2 Formel og aktuel koncentration</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
@@ -174,15 +84,14 @@
 
 <script src="js/kerne.js"></script>
 <script src="js/data.js"></script>
-<script src="js/kemi.js"></script>
-<script src="js/tjek.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/tegning.js"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/fane.js"></script>
-<script src="js/regning.js"></script>
+<script src="../faelles/opgavemotor.js"></script>
+<script src="../faelles/highscore.js"></script>
+<script src="js/hj.js"></script>
 <script src="js/sim_opl.js"></script>
-<script src="js/sim_ioner.js"></script>
+<script src="js/sim_regn.js"></script>
 <script src="js/sim_bland.js"></script>
 <script src="js/rundvisning.js"></script>
 <script src="js/app.js"></script>

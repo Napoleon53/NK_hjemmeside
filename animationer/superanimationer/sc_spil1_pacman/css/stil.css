@@ -778,3 +778,8 @@ button:focus-visible { outline: 2px solid var(--gul); outline-offset: 2px; }
     .start { justify-content: flex-start; }
     .start-logo { max-height: 16vh; }
 }
+
+/* Niels 1. dec. 2026: teksten blev markeret ved et uheld og var svaer at afmarkere (klik paa tegningen
+   ophaever ikke markeringen). Intet kan markeres undtagen felterne, teorien og det, en animation selv slaar til. */
+body { -webkit-user-select: none; user-select: none; }
+body input, body textarea, body select, body [contenteditable="true"], body #teori p, body #teori li, body #teori td { -webkit-user-select: text; user-select: text; }
