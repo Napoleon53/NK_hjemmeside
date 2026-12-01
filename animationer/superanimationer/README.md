@@ -264,6 +264,8 @@ links til delte quizzer og kortsæt videre til de nye mapper.
 
 ## Fælles krav
 
+`REGELSAET.md` (R1-R25 og tjeklisten, 1. dec. 2026) vinder, hvor det siger noget andet end dette afsnit.
+
 **Papirkortet (brugerens valg 3. nov. 2026).** Scenekortet er et lyst ark med
 mørk tekst og skriften Lexend, som tavlen nedenunder. Kun det valgte svar har
 farve, der er ingen versaler og intet, der pulserer, Indsend svar er
@@ -419,7 +421,8 @@ svovlbrinte, bromvand, Klorin).
 
 **3. Overskuelig.** Én idé pr. mappe.
 
-* Samme ramme hver gang: en toplinje med titel og knapper, en scene og et panel.
+* Samme ramme hver gang: en toplinje med titel og knapper og en scene med kortet øverst. Et panel
+  er der kun, når fanen har flere end 10 opgaver (`REGELSAET.md` R2).
 * Hver fane og hvert trin har én pointe, og det hele handler om det samme spørgsmål.
 
 **4. Skarp.** Pointen kan siges i én sætning.

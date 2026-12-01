@@ -88,7 +88,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   titel og låses op i takt med, at eleven kommer videre. Eleven må gerne kunne
   se, hvor mange opgaver der kommer, men ser ikke alle overskrifter på én gang.
   Titlerne er sigende, gerne med en kort undertekst i mindre skrift.
-- Klik-opfordringer ("Klik: hæld", gul ramme og boble) står kun, når eleven
+- Klik-opfordringer ("Hæld", gul ramme og boble) står kun, når eleven
   skal klikke dér (brugeren 21. nov. 2026, "husk det"). Mens kortet stiller et
   spørgsmål, er de væk eller højst et svagt pejlemærke. Når de står, er de
   tydelige: gul ramme om tingen og en boble med pil, som krukken i
@@ -98,10 +98,10 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   knapper (brugeren 24. okt. 2026, "husk dette"). Som minimum er der en knap
   **Indsend svar**: en skyder, et termometer eller en kontakt løser aldrig
   en opgave af sig selv, og svarknapper vælger kun. Stjerne kun for første
-  forsøg; gerne "vælg alle, der passer". Et gæt er gratis. Undtagelse (brugeren
-  21. nov. 2026, REGELSAET 33 og 39): Når eleven har gættet og skal prøve det,
-  eller skal trække til et mål (fx Y = K), går det selv videre ½-1 sekund efter,
-  at scenen står på målet; Indsend svar bliver som reserve. Mønster:
+  forsøg; gerne "vælg alle, der passer". Et gæt er gratis. Præciseret 1. dec.
+  2026 (REGELSAET R9 og R10): Træk bedømmes, når det slippes, et mål i scenen
+  bliver selv grønt efter ½-1 sekund, når eleven først har svaret på, hvad målet
+  er, og i et spil er klikket svaret. Eleven trykker altid selv Næste. Mønster:
   `animationer/superanimationer/sb3.2_intermolekylaere_bindinger/js/fane.js`.
 - "Start forfra" står aldrig samme sted som "Næste opgave" (brugeren 3. nov.
   2026, "husk det"). Det grønne korts knap går altid fremad (næste opgave,
@@ -129,11 +129,10 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   `animationer/superanimationer/README.md` først. Afsnittet "Bestillingen, før
   der skrives kode" er bindende.
 - Skal en superanimation bygges, bygges om eller gennemgås, så læs også
-  `animationer/superanimationer/REGELSAET.md` (brugerens feedback 20.-21. nov.
-  2026 samlet: to steder at kigge, intet i panelet, stilladsering, låste
-  opgavetitler, klik-opfordringer, makro og mikro, tavlen, rolig skrift og kort
-  teori med henvisning til Kemibogen i `faelles/teori.css`). Hvor det siger
-  noget andet end README'en, vinder regelsættet.
+  `animationer/superanimationer/REGELSAET.md` (25 regler, R1-R25, og en tjekliste;
+  samlet 1. dec. 2026 efter brugerens ja). Brugerens ord og de gamle numre står i
+  `REGELSAET_BILAG.md`. Hvor regelsættet siger noget andet end README'en eller
+  denne fil, vinder regelsættet. Hele animationen tages ad gangen.
 - Kemichael præsenterer ikke fanerne i en superanimation (brugerens valg 27.
   sept. 2026: præsentationerne blev ofte indforståede), og han sidder ikke
   længere ved et kateder i bunden (brugerens valg 9. okt. 2026: Kemichael

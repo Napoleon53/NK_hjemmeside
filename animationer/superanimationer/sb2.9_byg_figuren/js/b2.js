@@ -111,7 +111,9 @@
     }
     B2.molekyle = function (g, slags, x, y, v, s) {
         var gg = SV.g(g);
-        atomer(slags, x, y, v, s).forEach(function (a) { SV.kugle(gg, a[0], a[1], a[2], a[3]); });
+        /* N₂O₄ hvide og NO₂ brune som i bogens figur B2.1 (1. dec. 2026); de andre molekyler har atomernes farver */
+        var stof = slags === "N2O4" || slags === "NO2" ? slags : null;
+        atomer(slags, x, y, v, s).forEach(function (a) { NK.BO.kugle(gg, a[0], a[1], a[2], stof || a[3]); });
         return gg;
     };
 

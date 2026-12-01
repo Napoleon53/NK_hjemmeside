@@ -1,0 +1,854 @@
+/* =====================================================================
+   faelles/opgavemotor.js - opgaverne paa en fane uden panel
+
+   Bygget 1. dec. 2026 til sc6.1 efter REGELSAET R1-R25, saa de naeste
+   animationer i gennemgangen kan bruge den samme motor. Den gamle
+   motor ligger som kopier i sc3.3, sc4.1, sc4.5, sc4.7, sc5.6 og sc5.8.
+
+   Motoren ejer alt det, fanerne har til faelles:
+     * opgaveraekken oeverst, laast op i takt, Start forfra, Fri leg, Nye tal
+     * papirkortet: stort spoergsmaal, svarene, feltet, hint, Indsend svar,
+       det groenne "✓ Rigtigt", forklaringen og Næste
+     * scenen: et laerred og et lag HTML i det samme faste maal
+       (VB x VH = 1200 x 400), der skaleres som én helhed under kortet
+     * det, der maa klikkes paa nu (gul ramme og boble), og laasen ellers
+     * flyveren: svaret flyver fra kortet ned paa sin plads i scenen
+
+   Brug:
+     new NK.Opgavemotor({ fane: "kar", sim: sim, opgaver: [...],
+         gem: "nk-sc6.1-kar2", naeste: { id: "fane-glas", navn: "..." },
+         fri: { pause: "...", alle: "..." } | null })
+   i en <section class="fane" id="fane-kar"><div class="scene"></div>.
+
+   En opgave: { id, navn, tal: [..] (varianter, kan mangles),
+                trin: [...], faerdig: function (sim) {} (alt fremme) }
+   Et trin (felterne kan vaere funktioner af sim):
+     type     "valg" | "felt" | "handling"
+     indl     kort indledning (helst ingen), spm spoergsmaalet/handlingen
+     hint     tre hint
+     slut     én saetning om det, scenen viser (det groenne kort)
+     efter    det, scenen viser, naar svaret er rigtigt
+     til      id paa det sted (sim.sted), svaret flyver hen til
+     film     en bevaegelse, der begynder bagefter (sim.iGang() til den er slut)
+     seIgen   viser bevaegelsen én gang til
+     start    naar trinet aabner
+     valg:     svar [{ t, ok, forkl }]
+     felt:     pre, enhed, facit, tol (relativ, 0.01), fejl(v, sim) -> tekst
+     handling: el (det, der har gul ramme), boble, tillad (ellers [el]),
+               maal(sim), goer(sim) (Vis svaret)
+   Tekst: *x* er kursiv, {a|b} en broek, V_før saenket skrift.
+   ===================================================================== */
+(function () {
+    "use strict";
+
+    var NK = window.NK = window.NK || {};
+    var VB = 1200, VH = 400;
+    var RAEKKE = 46;                /* kortets top: under opgaveraekken */
+    var KORT = 168;                 /* pladsen til kortet (selvtesten maaler den) */
+    var RO = 0.6;                   /* sekunder i ro paa maalet, foer kortet bliver groent */
+    var FLYV = 0.85;
+
+    function html(s) {
+        return String(s === undefined || s === null ? "" : s)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /* Tal og enhed, og et regnestykkes led, deles ikke over to linjer */
+    function fast(s) {
+        return s.replace(/(\d) (M|L|mL|mol|g|g\/mol)(?![A-Za-zæøå])/g, "$1 $2").replace(/ ([=·+−]) /g, " $1 ");
+    }
+
+    function rig(s) {
+        return fast(html(s))
+            .replace(/\{([^|{}]*)\|([^|{}]*)\}/g, '<span class="om-broek"><span>$1</span><span>$2</span></span>')
+            .replace(/([A-Za-z])_(før|efter|vand)/g, "<i>$1</i><sub>$2</sub>")
+            .replace(/\*([^*]+)\*/g, "<i>$1</i>");
+    }
+
+    function af(v, sim, m) { return typeof v === "function" ? v(sim, m) : v; }
+
+    function bland(n) {
+        var a = [], i, j, t;
+        for (i = 0; i < n; i++) a.push(i);
+        for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+    }
+
+    /* "0,25", "0.25", " 0,250 M" -> 0.25. Giver null, hvis det ikke er et tal. */
+    function laesTal(s) {
+        var t = String(s || "").trim().replace(/\s/g, "").replace(",", ".").replace(/[A-Za-zæøåÆØÅ\/]+$/, "");
+        if (!/^[-−]?\d*\.?\d+$/.test(t)) return null;
+        return parseFloat(t.replace("−", "-"));
+    }
+
+    function knap(klasse, tekst) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = klasse;
+        if (tekst) b.innerHTML = tekst;
+        return b;
+    }
+
+    function Motor(opt) {
+        var mig = this;
+        this.opt = opt;
+        this.sim = opt.sim;
+        this.sim.motor = this;
+        this.opg = opt.opgaver;
+        this.fane = document.getElementById("fane-" + opt.fane);
+        this.scene = this.fane.querySelector(".scene");
+        this.status = this.hent();
+        this.nr = -1;
+        this.trinNr = 0;
+        this.tilstand = "trin";         /* trin, film, bliv, fri */
+        this.tid = 0;
+        this.variant = {};
+        this.b = this.h = 1;
+        this.k = 1; this.x0 = 0; this.y0 = 0;
+        this.byg();
+        this.sim.lag = this.lag;
+        if (this.sim.byg) this.sim.byg(this.lag);
+        window.setTimeout(function () { mig.start(); }, 0);
+    }
+
+    var P = Motor.prototype;
+    Motor.VB = VB;
+    Motor.VH = VH;
+    Motor.KORT = KORT;
+    Motor.rig = rig;
+    Motor.laesTal = laesTal;
+
+    /* ----- DOM ------------------------------------------------------------- */
+    P.byg = function () {
+        var mig = this, s = this.scene;
+        s.classList.add("om-scene");
+        this.fane.classList.add("uden-panel");
+        this.canvas = document.createElement("canvas");
+        this.canvas.id = this.opt.fane + "-laerred";
+        if (this.opt.beskriv) this.canvas.setAttribute("aria-label", this.opt.beskriv);
+        this.ctx = this.canvas.getContext("2d");
+        s.appendChild(this.canvas);
+        this.lag = document.createElement("div");
+        this.lag.className = "om-lag";
+        s.appendChild(this.lag);
+        this.seIgen = knap("om-seigen", "↺ Se igen");
+        this.seIgen.hidden = true;
+        this.lag.appendChild(this.seIgen);
+
+        var r = document.createElement("nav");
+        r.className = "opgaverad";
+        r.id = this.opt.fane + "-raekke";
+        r.setAttribute("aria-label", "Opgaverne");
+        this.liste = document.createElement("div");
+        this.liste.className = "or-opgaver";
+        r.appendChild(this.liste);
+        this.kNye = knap("or-knap or-stille", 'Nye tal <span class="or-tegn">⟳</span>');
+        this.kForfra = knap("or-knap or-stille", '<span class="or-tegn">↺</span> Start forfra');
+        this.kForfra.title = "Opgaven forfra (R)";
+        this.kFri = knap("or-knap or-fri", "Fri leg");
+        r.appendChild(this.kNye);
+        r.appendChild(this.kForfra);
+        if (this.opt.fri) r.appendChild(this.kFri);
+        s.appendChild(r);
+
+        var k = document.createElement("div");
+        k.className = "scenekort om-kort";
+        k.id = this.opt.fane + "-skort";
+        k.innerHTML = '<div class="om-ind"></div><div class="om-raekke"><div class="om-svarplads"></div><div class="om-knapper"></div></div>' +
+            '<div class="om-besked" aria-live="polite" hidden></div>';
+        s.appendChild(k);
+        this.kort = k;
+        this.eInd = k.querySelector(".om-ind");
+        this.eSvar = k.querySelector(".om-svarplads");
+        this.eKnapper = k.querySelector(".om-knapper");
+        this.eBesked = k.querySelector(".om-besked");
+        this.kHjaelp = knap("knap hjaelp", "Giv et hint");
+        this.kIndsend = knap("knap indsend ikke-klar", "Indsend svar");
+        this.kVidere = knap("sk-videre", "Næste →");
+        this.kLuk = knap("sk-luk", "✕");
+        this.kLuk.setAttribute("aria-label", "Luk kortet");
+        this.eKnapper.appendChild(this.kHjaelp);
+        this.eKnapper.appendChild(this.kIndsend);
+        this.eKnapper.appendChild(this.kVidere);
+        k.appendChild(this.kLuk);
+
+        this.kHjaelp.addEventListener("click", function () { mig.hjaelpKlik(); });
+        this.kIndsend.addEventListener("click", function () { mig.indsend(); });
+        this.kVidere.addEventListener("click", function () { mig.videre(); });
+        this.kLuk.addEventListener("click", function () { mig.lukket = true; mig.vis(); });
+        this.kForfra.addEventListener("click", function () { mig.forfra(); });
+        this.kNye.addEventListener("click", function () { mig.nyeTal(); });
+        this.kFri.addEventListener("click", function () { if (mig.tilstand === "fri") mig.tilbage(); else mig.friLeg(); });
+        this.seIgen.addEventListener("click", function () { mig.visIgen(); });
+        this.eSvar.addEventListener("click", function (e) {
+            var b = e.target.closest ? e.target.closest("[data-nr]") : null;
+            if (b && !b.disabled) mig.vaelg(parseInt(b.getAttribute("data-nr"), 10));
+        });
+        this.eSvar.addEventListener("input", function (e) {
+            if (e.target.tagName !== "INPUT") return;
+            mig.udkast = e.target.value;
+            e.target.classList.remove("forkert");
+            if (mig.besked.kl === "skidt") mig.sig("", "");
+            mig.visKnapper();
+        });
+        this.eSvar.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+            e.preventDefault();
+            e.stopPropagation();
+            mig.enter();
+        });
+        this.knapper = this.opg.map(function (o, i) {
+            var b = knap("or-knap", '<span class="or-nr"></span><span class="or-navn"></span>');
+            b.addEventListener("click", function () { if (!b.classList.contains("laast")) mig.aabn(i); });
+            mig.liste.appendChild(b);
+            return b;
+        });
+        this.kobl();
+    };
+
+    /* ----- Hukommelse ------------------------------------------------------ */
+    P.hent = function () {
+        try {
+            var v = JSON.parse(window.localStorage.getItem(this.opt.gem) || "{}");
+            return v && typeof v === "object" ? v : {};
+        } catch (e) { return {}; }
+    };
+    P.gem = function () {
+        try { window.localStorage.setItem(this.opt.gem, JSON.stringify(this.status)); } catch (e) { /* privat vindue */ }
+    };
+    P.alle = function () {
+        var s = this.status;
+        return this.opg.every(function (o) { return !!s[o.id]; });
+    };
+    P.foerste = function () {
+        for (var i = 0; i < this.opg.length; i++) if (!this.status[this.opg[i].id]) return i;
+        return 0;
+    };
+
+    /* ----- Opgaver og trin --------------------------------------------------- */
+    P.start = function () {
+        if (this.alle()) {
+            if (this.opt.fri) this.friLeg(true);
+            else this.aabn(this.opg.length - 1);
+        } else this.aabn(this.foerste());
+    };
+
+    P.opgave = function () { return this.opg[this.nr] || null; };
+    P.trin = function () {
+        var o = this.opgave();
+        return o && this.tilstand !== "fri" ? o.trin[this.trinNr] : null;
+    };
+    P.tal = function () {
+        var o = this.opgave();
+        return o && o.tal ? o.tal[this.variant[o.id] || 0] : null;
+    };
+
+    P.nulTrin = function () {
+        this.valgt = -1;
+        this.forkerte = {};
+        this.orden = null;
+        this.hjaelp = 0;
+        this.besked = { h: "", kl: "" };
+        this.peger = false;
+        this.udkast = "";
+        this.vistTrin = false;
+        this.brugt = {};
+        this.ur = 0;
+        this.flyver = null;
+        this.filmKoerer = false;
+        this.rettet = null;
+        this.fejlIFelt = false;
+        this.fjernFlyver();
+    };
+
+    P.aabn = function (nr, forfra) {
+        this.nr = Math.max(0, Math.min(this.opg.length - 1, nr));
+        this.pause = null;
+        this.vist = this.fejlet = false;
+        var o = this.opgave(), fremme = !forfra && !!this.status[o.id];
+        this.tilstand = "trin";
+        this.trinNr = 0;
+        this.sim.nulstil(this.nr, this.tal(), o);
+        this.nulTrin();
+        if (fremme) {
+            /* Loest foer: alt er fremme, og kortet staar groent (R12) */
+            this.trinNr = o.trin.length - 1;
+            if (o.faerdig) o.faerdig(this.sim);
+            this.tilstand = "bliv";
+            var t = this.trin();
+            if (t.type === "valg") this.valgt = t.svar.map(function (s) { return !!s.ok; }).indexOf(true);
+            if (t.type === "felt") this.rettet = this.facitTekst(t);
+            this.visAlt();
+            return;
+        }
+        this.nytTrin();
+    };
+
+    P.nytTrin = function () {
+        this.nulTrin();
+        this.tilstand = "trin";
+        var t = this.trin();
+        if (t.type === "valg") this.orden = af(t.fastOrden, this.sim) ? t.svar.map(function (s, i) { return i; }) : bland(t.svar.length);
+        if (t.start) t.start(this.sim);
+        this.visAlt();
+        this.fokus();
+    };
+
+    P.forfra = function () {
+        if (this.tilstand === "fri") {
+            if (this.sim.friStart) this.sim.friStart();
+            this.lukket = false;
+            this.vis();
+            return;
+        }
+        this.aabn(this.nr, true);
+    };
+
+    P.nyeTal = function () {
+        var o = this.opgave();
+        if (!o || !o.tal) return;
+        this.variant[o.id] = ((this.variant[o.id] || 0) + 1) % o.tal.length;
+        this.aabn(this.nr, true);
+    };
+
+    /* ----- Fri leg (R18) ----------------------------------------------------- */
+    P.friLeg = function (alle) {
+        if (!this.opt.fri) return;
+        if (!alle && this.tilstand !== "fri") this.pause = { nr: this.nr };
+        this.tilstand = "fri";
+        this.friAlle = !!alle;
+        this.lukket = false;
+        this.nulTrin();
+        this.sim.friStart();
+        this.visAlt();
+    };
+    P.tilbage = function () {
+        var p = this.pause;
+        this.tilstand = "trin";
+        this.aabn(p ? p.nr : (this.alle() ? this.opg.length - 1 : this.foerste()));
+    };
+    P.erFri = function () { return this.tilstand === "fri"; };
+
+    /* ----- Svar ---------------------------------------------------------------- */
+    P.vaelg = function (i) {
+        var t = this.trin();
+        if (this.tilstand !== "trin" || !t || t.type !== "valg" || this.forkerte[i]) return;
+        this.valgt = i;
+        if (this.besked.kl === "skidt") this.besked = { h: "", kl: "" };
+        this.vis();
+    };
+
+    P.klar = function () {
+        var t = this.trin();
+        if (this.tilstand !== "trin" || !t) return false;
+        if (t.type === "valg") return this.valgt >= 0;
+        if (t.type === "felt") return !!String(this.udkast).trim();
+        return !!t.maal(this.sim) && !this.sim.iGang();
+    };
+
+    P.indsend = function () {
+        var t = this.trin();
+        if (this.tilstand !== "trin" || !t) return;
+        if (!this.klar()) {
+            this.blink();
+            if (t.type === "felt") { this.sig(rig("Skriv tallet i feltet først."), "peger"); this.fokus(); }
+            return;
+        }
+        if (t.type === "valg") {
+            var s = t.svar[this.valgt];
+            if (s.ok) { this.loest("ok"); return; }
+            this.forkerte[this.valgt] = true;
+            this.valgt = -1;
+            this.fejl(af(s.forkl, this.sim));
+            return;
+        }
+        if (t.type === "felt") {
+            var v = laesTal(this.udkast), f = af(t.facit, this.sim), tol = t.tol || 0.01;
+            if (v === null) { this.fejlIFelt = true; this.sig(rig("Skriv kun tallet. Enheden står efter feltet."), "peger"); this.fokus(); return; }
+            if (Math.abs(v - f) <= Math.abs(f) * tol + 1e-12) { this.rettet = String(this.udkast).trim().replace(".", ","); this.loest("ok"); return; }
+            this.fejlIFelt = true;
+            this.fejl((t.fejl && t.fejl(v, this.sim)) || af(t.forkert, this.sim) || "Tallet passer ikke. Brug et hint.");
+            this.fokus();
+            return;
+        }
+        this.loest("ok");
+    };
+
+    P.fejl = function (tekst) {
+        this.fejlet = true;
+        this.peger = true;
+        this.sig('<b>Ikke rigtigt.</b> ' + rig(tekst), "skidt");
+        this.eBesked.classList.remove("ryst");
+        void this.eBesked.offsetWidth;
+        this.eBesked.classList.add("ryst");
+    };
+
+    P.facitTekst = function (t) {
+        var f = af(t.facitTekst, this.sim);
+        return f || String(af(t.facit, this.sim)).replace(".", ",");
+    };
+
+    /* Trinet er loest: ✓ Rigtigt straks, saa flyver og film, saa forklaringen (R5, R10) */
+    P.loest = function (maade) {
+        var t = this.trin(), fra = null;
+        if (maade === "svar") { this.vist = this.vistTrin = true; }
+        if (t.type === "valg" && maade === "svar") this.valgt = t.svar.map(function (s) { return !!s.ok; }).indexOf(true);
+        if (t.type === "felt" && maade === "svar") this.rettet = this.facitTekst(t);
+        this.besked = { h: "", kl: "" };
+        this.tilstand = "film";
+        this.vis();
+        if (t.til) {
+            fra = this.eSvar.querySelector(t.type === "valg" ? ".sk-knap.rigtig, .sk-knap.svar-vist" : ".om-felt");
+            var sted = this.sim.sted(af(t.til, this.sim));
+            if (fra && sted) { this.startFlyver(fra, sted, t); return; }
+        }
+        this.efterFlyver();
+    };
+
+    P.efterFlyver = function () {
+        var t = this.trin();
+        if (t.efter) t.efter(this.sim);
+        if (t.film) t.film(this.sim);
+        this.filmKoerer = true;
+        this.ur = 0;
+    };
+
+    P.bliv = function () {
+        var o = this.opgave(), sidste = this.trinNr >= o.trin.length - 1;
+        this.filmKoerer = false;
+        this.tilstand = "bliv";
+        if (sidste) {
+            var foer = this.status[o.id];
+            this.status[o.id] = ((!this.vist && !this.fejlet) || foer === "stjerne") ? "stjerne" : "loest";
+            this.gem();
+        }
+        this.visAlt();
+    };
+
+    P.videre = function () {
+        var mig = this;
+        if (this.tilstand === "fri") {
+            if (this.friAlle && this.opt.naeste && NK.visFane) NK.visFane(this.opt.naeste.id);
+            return;
+        }
+        if (this.tilstand !== "bliv" || this.sim.iGang()) return;
+        var o = this.opgave();
+        if (this.trinNr < o.trin.length - 1) { this.trinNr++; this.nytTrin(); return; }
+        if (this.nr < this.opg.length - 1) { this.aabn(this.nr + 1); return; }
+        if (!this.alle()) { this.aabn(this.foerste()); return; }
+        if (this.opt.fri) this.friLeg(true);
+        if (this.opt.naeste && NK.visFane) NK.visFane(this.opt.naeste.id);
+        void mig;
+    };
+
+    P.visIgen = function () {
+        var t = this.trin();
+        if (this.tilstand !== "bliv" || !t || !t.seIgen || this.sim.iGang()) return;
+        t.seIgen(this.sim);
+        this.vis();
+    };
+
+    /* ----- Hint ----------------------------------------------------------------- */
+    P.hjaelpKlik = function () {
+        var t = this.trin();
+        if (this.tilstand !== "trin" || !t) return;
+        var h = af(t.hint, this.sim) || [];
+        this.peger = false;
+        if (this.hjaelp < h.length) {
+            this.hjaelp++;
+            this.sig("<b>Hint " + this.hjaelp + " af " + h.length + ".</b> " + rig(af(h[this.hjaelp - 1], this.sim)), "hint");
+            return;
+        }
+        if (t.type !== "handling") { this.loest("svar"); return; }
+        this.vist = this.vistTrin = true;
+        if (t.goer) t.goer(this.sim);
+        this.sig("<b>Svaret.</b> " + rig(af(t.svarTekst, this.sim) || "Scenen viser det nu."), "gul");
+    };
+
+    P.sig = function (h, kl) {
+        this.besked = { h: h || "", kl: kl || "" };
+        this.vis();
+    };
+
+    P.blink = function () {
+        var e = this.kort;
+        if (this.lukket) { this.lukket = false; this.vis(); }
+        e.classList.remove("blink");
+        void e.offsetWidth;
+        e.classList.add("blink");
+    };
+
+    /* ----- Kortet ------------------------------------------------------------------ */
+    P.visAlt = function () { this.visRaekke(); this.vis(); };
+
+    P.visRaekke = function () {
+        var mig = this, foerste = this.foerste(), alle = this.alle(), fri = this.erFri();
+        this.opg.forEach(function (o, i) {
+            var b = mig.knapper[i], s = mig.status[o.id];
+            var aaben = !!s || (!fri && i === mig.nr) || (!alle && i === foerste);
+            b.classList.toggle("laast", !aaben);
+            b.disabled = !aaben;
+            b.classList.toggle("valgt", !fri && i === mig.nr);
+            b.classList.toggle("loest", !!s);
+            b.classList.toggle("stjerne", s === "stjerne");
+            b.querySelector(".or-nr").textContent = s === "stjerne" ? "★" : (s ? "✓" : String(i + 1));
+            b.querySelector(".or-navn").textContent = aaben ? o.navn : "";
+            b.title = aaben ? o.navn : "Låses op, når de forrige opgaver er løst";
+        });
+        var o = this.opgave();
+        this.kNye.hidden = fri || !o || !o.tal || o.tal.length < 2 || !this.status[o.id];
+        this.kFri.innerHTML = fri ? "Tilbage til opgaverne" : "Fri leg";
+        this.kFri.classList.toggle("valgt", fri);
+        this.liste.classList.remove("kompakt");
+        if (this.liste.scrollWidth > this.liste.clientWidth + 1) this.liste.classList.add("kompakt");
+    };
+
+    P.chip = function () {
+        var o = this.opgave();
+        return o.trin.length > 1 ? "Trin " + (this.trinNr + 1) + " af " + o.trin.length : "Opgave " + (this.nr + 1);
+    };
+
+    P.vis = function () {
+        var t = this.trin(), fri = this.erFri(), bliv = this.tilstand === "bliv", film = this.tilstand === "film";
+        var loest = bliv || film;
+        this.kort.className = "scenekort om-kort " + (fri ? "fri" : (loest ? "loest" + (this.vistTrin ? " svar" : "") : (t.type === "handling" ? "opgave" : "spm"))) +
+            (this.kort.classList.contains("blink") ? " blink" : "");
+        this.kort.hidden = fri && this.lukket;
+        this.kLuk.hidden = !fri;
+        var ind;
+        if (fri) {
+            ind = '<p class="sk-tekst"><span class="sk-chip">Fri leg</span>' + rig(this.friAlle ? this.opt.fri.alle : this.opt.fri.pause) + "</p>";
+        } else {
+            var indl = af(t.indl, this.sim), spm = af(t.spm, this.sim);
+            ind = '<p class="sk-tekst"><span class="sk-chip">' + html(this.chip()) + "</span>" +
+                (indl ? '<span class="om-indl">' + rig(indl) + "</span> " : "") +
+                '<span class="sk-spm' + (indl ? " sk-linje" : "") + '">' + rig(spm) + "</span></p>";
+        }
+        if (this._ind !== ind) { this.eInd.innerHTML = ind; this._ind = ind; }
+        var sv = fri ? "" : this.svarHTML(t, loest);
+        if (this._sv !== sv) {
+            var fokus = this.eSvar.contains(document.activeElement);
+            this.eSvar.innerHTML = sv;
+            this._sv = sv;
+            var inp = this.eSvar.querySelector("input");
+            if (inp) { inp.value = this.udkast || ""; if (fokus) this.fokus(); }
+        }
+        var inp2 = this.eSvar.querySelector("input");
+        if (inp2) inp2.classList.toggle("forkert", this.fejlIFelt && this.besked.kl === "skidt");
+        /* Beskeden: hint, fejl eller det store groenne ✓ Rigtigt */
+        var b = this.besked, h = b.h, kl = b.kl;
+        if (loest) {
+            kl = this.vistTrin ? "gul stor" : "god stor";
+            h = '<span class="om-rigtigt">' + (this.vistTrin ? "Svaret" : "✓ Rigtigt") + "</span>";
+            if (bliv) {
+                var o = this.opgave(), slut = af(t.slut, this.sim);
+                var sidst = this.trinNr >= o.trin.length - 1 && this.nr === this.opg.length - 1 && this.alle();
+                h += '<span class="om-forkl">' + rig(slut || "") + (sidst ? " <b>Du har klaret alle " + this.opg.length + " opgaver.</b>" : "") + "</span>";
+            }
+        }
+        var bk = "om-besked " + kl + (this.eBesked.classList.contains("ryst") ? " ryst" : "");
+        if (this.eBesked.className !== bk) this.eBesked.className = bk;
+        this.eBesked.hidden = !h;
+        if (this._b !== h) { this.eBesked.innerHTML = h; this._b = h; }
+        this.visKnapper();
+    };
+
+    P.svarHTML = function (t, loest) {
+        var mig = this, h = "";
+        if (t.type === "valg") {
+            h = '<div class="sk-svar om-svar n' + t.svar.length + '">';
+            (this.orden || t.svar.map(function (s, i) { return i; })).forEach(function (i) {
+                var s = t.svar[i], kl = "sk-knap";
+                if (mig.forkerte[i]) kl += " forkert";
+                else if (loest && s.ok) kl += mig.vistTrin ? " svar-vist" : " rigtig";
+                else if (loest) kl += " dim";
+                else if (i === mig.valgt) kl += " valgt";
+                h += '<button type="button" class="' + kl + '" data-nr="' + i + '"' + (loest || mig.forkerte[i] ? " disabled" : "") + "><span>" +
+                    rig(af(s.t, mig.sim)) + "</span></button>";
+            });
+            return h + "</div>";
+        }
+        if (t.type === "felt") {
+            var pre = rig(af(t.pre, this.sim)), enh = rig(af(t.enhed, this.sim));
+            if (loest) return '<span class="om-felt ' + (this.vistTrin ? "svar" : "ok") + '"><span>' + pre + " <b>" + html(this.rettet) + "</b> " + enh + "</span></span>";
+            return '<label class="om-felt"><span>' + pre + '</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="tal" aria-label="Svaret"><span>' + enh + "</span></label>";
+        }
+        return "";
+    };
+
+    P.visKnapper = function () {
+        var t = this.trin(), trin = this.tilstand === "trin", bliv = this.tilstand === "bliv";
+        this.kHjaelp.hidden = !trin;
+        this.kIndsend.hidden = !trin || (t && t.type === "handling");
+        var sidst = false, tekst = "Næste →";
+        if (bliv) {
+            var o = this.opgave();
+            if (this.trinNr >= o.trin.length - 1) {
+                tekst = "Næste opgave →";
+                if (this.nr === this.opg.length - 1 && this.alle()) {
+                    sidst = true;
+                    tekst = this.opt.naeste ? "Videre til " + this.opt.naeste.navn + " →" : (this.opt.fri ? "Fri leg →" : "");
+                }
+            }
+        }
+        if (this.erFri() && this.friAlle && this.opt.naeste) tekst = "Videre til " + this.opt.naeste.navn + " →";
+        this.kVidere.hidden = !((bliv && tekst) || (this.erFri() && this.friAlle && this.opt.naeste));
+        if (this.kVidere.textContent !== tekst) this.kVidere.textContent = tekst;
+        var iGang = bliv && this.sim.iGang();
+        this.kVidere.classList.toggle("venter", iGang);
+        this.seIgen.hidden = !(bliv && t && t.seIgen);
+        this.seIgen.disabled = iGang;
+        if (trin) {
+            var n = (af(t.hint, this.sim) || []).length;
+            var kt = this.hjaelp === 0 ? "Giv et hint" : (this.hjaelp < n ? "Næste hint (" + (this.hjaelp + 1) + " af " + n + ")" : "Vis svaret");
+            if (this.kHjaelp.textContent !== kt) this.kHjaelp.textContent = kt;
+            this.kHjaelp.className = "knap hjaelp" + (this.hjaelp >= n ? " svar" : "") + (this.peger ? " peg" : "");
+            this.kHjaelp.disabled = this.vistTrin;
+            var kan = this.klar();
+            this.kIndsend.className = "knap indsend " + (kan ? "klar" : "ikke-klar");
+            this.kIndsend.setAttribute("aria-disabled", kan ? "false" : "true");
+        }
+        this.eKnapper.hidden = this.erFri() && this.kVidere.hidden;
+        void sidst;
+    };
+
+    P.fokus = function () {
+        if (this.tilstand !== "trin" || !this.fane.classList.contains("aktiv") || document.querySelector(".overlay.vis") ||
+            (NK.Rundvisning && NK.Rundvisning.aktiv && NK.Rundvisning.aktiv())) return;
+        var inp = this.eSvar.querySelector("input");
+        if (inp) try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+    };
+
+    P.enter = function () {
+        if (this.tilstand === "bliv") this.videre();
+        else if (this.tilstand === "trin" && this.trin().type !== "handling") this.indsend();
+    };
+    P.nulstil = function () { this.forfra(); };
+
+    /* ----- Det, der maa bruges nu (R20) ----------------------------------------- */
+    P.tillad = function (id) {
+        if (!id) return false;
+        if (this.erFri()) return true;
+        var t = this.trin();
+        if (this.tilstand !== "trin" || !t || t.type !== "handling" || this.vistTrin) return false;
+        var el = af(t.el, this.sim), liste = af(t.tillad, this.sim) || (Array.isArray(el) ? el : [el]);
+        return liste.indexOf(id) >= 0;
+    };
+
+    P.opfordring = function () {
+        var t = this.trin();
+        if (this.tilstand !== "trin" || !t || t.type !== "handling" || this.sim.iGang() || this.vistTrin || t.maal(this.sim)) return null;
+        var el = af(t.el, this.sim);
+        if (!el) return null;
+        var id = Array.isArray(el) ? el[0] : el;
+        return { id: id, tekst: this.brugt[id] ? "" : (af(t.boble, this.sim) || "Klik") };
+    };
+
+    /* ----- Musen ---------------------------------------------------------------------- */
+    P.punkt = function (e) {
+        var r = this.canvas.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        var x = (e.clientX - r.left) / z, y = (e.clientY - r.top) / z;
+        return { x: (x - this.x0) / this.k, y: (y - this.y0) / this.k };
+    };
+
+    P.kobl = function () {
+        var mig = this, c = this.canvas;
+        this.greb = null;
+        c.addEventListener("pointermove", function (e) {
+            var pt = mig.punkt(e);
+            if (mig.greb) { mig.sim.flyt(mig.greb, pt); return; }
+            var id = mig.sim.hvad(pt), ok = mig.tillad(id) && !mig.sim.iGang();
+            mig.over = ok ? id : null;
+            c.style.cursor = ok ? (mig.sim.traekkes && mig.sim.traekkes(id) ? "grab" : "pointer") : "default";
+        });
+        c.addEventListener("pointerleave", function () { mig.over = null; });
+        c.addEventListener("pointerdown", function (e) {
+            if (e.button !== undefined && e.button !== 0) return;
+            var pt = mig.punkt(e), id = mig.sim.hvad(pt);
+            if (mig.sim.iGang() || mig.tilstand === "film") return;
+            if (!mig.tillad(id)) {
+                if (mig.tilstand === "trin" || mig.tilstand === "bliv") mig.blink();
+                return;
+            }
+            mig.brugt[id] = true;
+            if (mig.besked.kl === "skidt") mig.sig("", "");
+            if (mig.sim.traekkes && mig.sim.traekkes(id)) {
+                mig.greb = id;
+                mig.sim.grib(id, pt);
+                try { c.setPointerCapture(e.pointerId); } catch (x) { /* ingen capture */ }
+            } else mig.sim.klik(id, pt);
+            e.preventDefault();
+        });
+        function slip(e) {
+            if (!mig.greb) return;
+            var id = mig.greb;
+            mig.greb = null;
+            mig.sim.slip(id, mig.punkt(e));
+        }
+        c.addEventListener("pointerup", slip);
+        c.addEventListener("pointercancel", slip);
+    };
+
+    /* Et svar, scenen selv bedoemmer (R9: traek bedoemmes, naar det slippes) */
+    P.sceneFejl = function (tekst) { if (this.tilstand === "trin") this.fejl(tekst); };
+
+    /* ----- Flyveren ----------------------------------------------------------------- */
+    P.fjernFlyver = function () {
+        if (this.eFlyver && this.eFlyver.parentNode) this.eFlyver.parentNode.removeChild(this.eFlyver);
+        this.eFlyver = null;
+    };
+
+    P.startFlyver = function (fra, sted, t) {
+        var z = window.NK_SKALA || 1, s = this.scene.getBoundingClientRect(), r = fra.getBoundingClientRect();
+        var e = document.createElement("div");
+        e.className = "om-flyver";
+        e.innerHTML = t.type === "felt" ? html(this.rettet) + " " + rig(af(t.enhed, this.sim)) : rig(af(t.flyvTekst, this.sim) || af(t.svar[this.valgt].t, this.sim));
+        this.scene.appendChild(e);
+        this.eFlyver = e;
+        this.flyver = {
+            t: 0,
+            x0: (r.left - s.left + r.width / 2) / z, y0: (r.top - s.top + r.height / 2) / z,
+            x1: this.x0 + (sted.x + sted.b / 2) * this.k, y1: this.y0 + (sted.y + sted.h / 2) * this.k
+        };
+        this.placerFlyver();
+    };
+
+    P.placerFlyver = function () {
+        var f = this.flyver, u = Math.min(1, f.t / FLYV);
+        u = u * u * (3 - 2 * u);
+        this.eFlyver.style.left = (f.x0 + (f.x1 - f.x0) * u) + "px";
+        this.eFlyver.style.top = (f.y0 + (f.y1 - f.y0) * u) + "px";
+    };
+
+    /* ----- Layout og tegneloekke ----------------------------------------------------- */
+    P.tilpas = function () {
+        var z = window.NK_SKALA || 1, r = this.canvas.getBoundingClientRect();
+        var b = Math.max(1, Math.round(r.width / z)), h = Math.max(1, Math.round(r.height / z));
+        var dpr = (window.devicePixelRatio || 1) * z;
+        if (b === this.b && h === this.h && dpr === this._dpr) return;
+        this.b = b; this.h = h; this._dpr = dpr;
+        this.canvas.width = Math.round(b * dpr);
+        this.canvas.height = Math.round(h * dpr);
+        this.layout();
+    };
+
+    P.layout = function () {
+        var smal = this.b < 760;
+        var zone = RAEKKE + (smal ? Math.max(KORT, this.kort.offsetHeight) : KORT) + 6;
+        var fri = Math.max(120, this.h - zone - 6);
+        this.k = Math.min((this.b - 16) / VB, fri / VH);
+        this.x0 = (this.b - VB * this.k) / 2;
+        this.y0 = zone + (fri - VH * this.k) * 0.55;
+        this.lag.style.transform = "translate(" + this.x0 + "px," + this.y0 + "px) scale(" + this.k + ")";
+        this.liste.classList.remove("kompakt");
+        if (this.liste.scrollWidth > this.liste.clientWidth + 1) this.liste.classList.add("kompakt");
+    };
+
+    P.opdater = function (dt) {
+        this.tid += dt;
+        this.sim.opdater(dt);
+        if (this.flyver) {
+            this.flyver.t += dt;
+            this.placerFlyver();
+            if (this.flyver.t >= FLYV) { this.flyver = null; this.fjernFlyver(); this.efterFlyver(); }
+            return;
+        }
+        if (this.tilstand === "film" && this.filmKoerer) {
+            this.ur += dt;
+            if (!this.sim.iGang() && this.ur >= 0.35) this.bliv();
+            return;
+        }
+        var t = this.trin();
+        if (this.tilstand === "trin" && t) {
+            if (t.type === "handling") {
+                if (t.maal(this.sim) && !this.sim.iGang()) {
+                    this.ur += dt;
+                    if (this.ur >= RO) this.loest(this.vistTrin ? "svar" : "ok");
+                } else this.ur = 0;
+                this.vis();
+            }
+        } else if (this.tilstand === "bliv") this.visKnapper();
+    };
+
+    P.tegn = function () {
+        var ctx = this.ctx, d = this._dpr || 1;
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        ctx.clearRect(0, 0, this.b, this.h);
+        var bordY = this.y0 + (this.sim.bordY || 372) * this.k;
+        /* Rummet og bordet i hele bredden */
+        var g = ctx.createLinearGradient(0, 0, 0, bordY);
+        g.addColorStop(0, "#262833");
+        g.addColorStop(1, "#1b1d24");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, this.b, bordY);
+        ctx.fillStyle = "#2a2e37";
+        ctx.fillRect(0, bordY, this.b, this.h - bordY);
+        ctx.fillStyle = "#3b404c";
+        ctx.fillRect(0, bordY, this.b, 10 * this.k);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.fillRect(0, bordY, this.b, 2);
+        ctx.save();
+        ctx.translate(this.x0, this.y0);
+        ctx.scale(this.k, this.k);
+        this.sim.tegn(ctx, this.tid, this.over);
+        this.tegnOpfordring(ctx);
+        ctx.restore();
+    };
+
+    function rundt(ctx, x, y, b, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + b, y, x + b, y + h, r);
+        ctx.arcTo(x + b, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + b, y, r);
+        ctx.closePath();
+    }
+    Motor.rundt = rundt;
+
+    /* Den gule ramme om det, der skal bruges, og boblen med pil */
+    P.tegnOpfordring = function (ctx) {
+        var o = this.opfordring();
+        if (!o) return;
+        var s = this.sim.sted(o.id);
+        if (!s) return;
+        var m = s.luft === undefined ? 6 : s.luft;
+        ctx.save();
+        ctx.strokeStyle = "rgba(242, 197, 61, 0.95)";
+        ctx.lineWidth = 3.5;
+        rundt(ctx, s.x - m, s.y - m, s.b + 2 * m, s.h + 2 * m, 10);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(242, 197, 61, " + (0.22 + 0.16 * Math.sin(this.tid * 3)) + ")";
+        ctx.lineWidth = 9;
+        ctx.stroke();
+        if (o.tekst) {
+            var side = s.side || "over", hop = Math.sin(this.tid * 4) * 2.5;
+            ctx.font = "600 17px Lexend, 'Segoe UI', sans-serif";
+            var b = ctx.measureText(o.tekst).width + 26, h = 32, x, y;
+            if (side === "hoejre") { x = s.x + s.b + m + 14 + hop; y = s.y + s.h / 2 - h / 2; }
+            else if (side === "venstre") { x = s.x - m - 14 - b - hop; y = s.y + s.h / 2 - h / 2; }
+            else if (side === "under") { x = s.x + s.b / 2 - b / 2; y = s.y + s.h + m + 13 + hop; }
+            else { x = s.x + s.b / 2 - b / 2; y = s.y - m - 13 - h + hop; }
+            x = Math.max(4, Math.min(VB - b - 4, x));
+            ctx.fillStyle = "#ffdf6b";
+            ctx.beginPath();
+            if (side === "hoejre") { ctx.moveTo(x - 10, y + h / 2); ctx.lineTo(x + 2, y + 8); ctx.lineTo(x + 2, y + h - 8); }
+            else if (side === "venstre") { ctx.moveTo(x + b + 10, y + h / 2); ctx.lineTo(x + b - 2, y + 8); ctx.lineTo(x + b - 2, y + h - 8); }
+            else {
+                var px = s.x + s.b / 2, py = side === "under" ? y - 10 : y + h + 10, q = side === "under" ? y + 2 : y + h - 2;
+                ctx.moveTo(px, py); ctx.lineTo(px - 9, q); ctx.lineTo(px + 9, q);
+            }
+            ctx.closePath();
+            ctx.fill();
+            rundt(ctx, x, y, b, h, 8);
+            ctx.fill();
+            ctx.fillStyle = "#33290a";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(o.tekst, x + b / 2, y + h / 2 + 1);
+        }
+        ctx.restore();
+    };
+
+    NK.Opgavemotor = Motor;
+}());

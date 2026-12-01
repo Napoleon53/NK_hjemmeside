@@ -1,0 +1,111 @@
+/* =====================================================================
+   faelles/opgavemotor.css - udseendet til faelles/opgavemotor.js
+
+   Indlaeses efter stil.css og papirkort.css. Kraever <body class="papirkort">.
+   Decimaltal med PUNKTUM i CSS.
+   ===================================================================== */
+.fane.uden-panel { grid-template-columns: minmax(0, 1fr); }
+.om-scene { position: relative; overflow: hidden; font-family: "Lexend", "Segoe UI", Tahoma, sans-serif; }
+.om-scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.om-lag { position: absolute; left: 0; top: 0; width: 1200px; height: 400px; transform-origin: 0 0; pointer-events: none; }
+
+/* Opgaveraekken */
+.om-scene .opgaverad { position: absolute; z-index: 7; top: 8px; left: 12px; right: 12px; height: 30px; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; }
+.om-scene .or-opgaver { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; margin-right: auto; }
+.om-scene .or-knap { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px 0 4px; border: 1px solid #343440; border-radius: 7px; background-color: rgba(255, 255, 255, 0.03); color: #aeb5bf; font-family: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.om-scene .or-knap:hover:not(:disabled) { border-color: #4d4d5c; color: #e9eef4; }
+.om-scene .or-nr { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; border-radius: 10px; background-color: #2a2a34; color: #c8ced6; font-size: 12.5px; font-weight: 600; }
+.om-scene .or-navn:empty { display: none; }
+.om-scene .or-knap.valgt { border-color: rgba(61, 158, 224, 0.75); background-color: rgba(61, 158, 224, 0.14); color: #ffffff; }
+.om-scene .or-knap.valgt .or-nr { background-color: #3d9ee0; color: #ffffff; }
+.om-scene .or-knap.loest .or-nr { color: #7ee0a8; }
+.om-scene .or-knap.loest.valgt .or-nr { color: #ffffff; }
+.om-scene .or-knap.stjerne .or-nr { color: #f2c53d; }
+.om-scene .or-knap.laast { padding: 0 4px; border-color: transparent; background: none; color: #6a707b; cursor: default; }
+.om-scene .or-knap.laast .or-nr { background: none; color: #6a707b; }
+.om-scene .or-stille { flex: 0 0 auto; padding: 0 9px; border-color: transparent; background: none; color: #8f97a3; }
+.om-scene .or-stille:hover:not(:disabled) { border-color: #343440; }
+.om-scene .or-fri { flex: 0 0 auto; padding: 0 10px; color: #8f97a3; background: none; }
+.om-scene .or-fri.valgt { border-color: rgba(61, 158, 224, 0.75); background-color: rgba(61, 158, 224, 0.14); color: #ffffff; }
+.om-scene .or-knap[hidden] { display: none; }
+.om-scene .or-opgaver.kompakt .or-knap:not(.valgt) .or-navn { display: none; }
+.om-scene .or-opgaver.kompakt .or-knap:not(.valgt) { padding: 0 6px 0 4px; }
+
+/* Kortet */
+html body.papirkort.papirkort .om-scene .scenekort.om-kort { position: absolute; z-index: 8; top: 44px; left: 50%; width: min(860px, calc(100% - 24px)); margin: 0; padding: 10px 16px 11px; transform: translateX(-50%); max-height: none; }
+html body.papirkort.papirkort .om-scene .scenekort.om-kort[hidden] { display: none; }
+html body.papirkort.papirkort .om-kort .sk-tekst { max-width: none; margin: 0; font-size: 1.02rem; line-height: 1.35; }
+html body.papirkort.papirkort .om-kort .sk-spm { font-size: 1.28rem; line-height: 1.28; font-weight: 600; text-wrap: balance; }
+html body.papirkort.papirkort .om-kort .sk-spm.sk-linje { display: block; margin-top: 1px; }
+html body.papirkort.papirkort .om-kort .sk-chip { white-space: nowrap; }
+html body.papirkort.papirkort .om-kort.loest .om-indl { display: none; }
+html body.papirkort.papirkort .om-kort.loest .sk-spm.sk-linje { display: inline; }
+.om-raekke { display: flex; align-items: center; gap: 12px; margin-top: 9px; min-height: 40px; }
+.om-raekke .om-svarplads { flex: 1; min-width: 0; }
+.om-raekke .om-knapper { flex: 0 0 auto; display: flex; gap: 9px; align-items: center; }
+.om-knapper[hidden], .om-knapper [hidden] { display: none !important; }
+html body.papirkort.papirkort .om-kort .om-svar { display: grid; gap: 8px; margin: 0; }
+html body.papirkort.papirkort .om-kort .om-svar.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html body.papirkort.papirkort .om-kort .om-svar.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html body.papirkort.papirkort .om-kort .sk-knap { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 4px 8px; font-size: 1.02rem; line-height: 1.2; text-align: center; cursor: pointer; }
+html body.papirkort.papirkort .om-kort .sk-knap:disabled { cursor: default; }
+html body.papirkort.papirkort .om-kort .knap { width: auto; margin: 0; font-family: inherit; font-size: 0.97rem; cursor: pointer; white-space: nowrap; }
+html body.papirkort.papirkort .om-kort .knap.indsend { min-width: 128px; }
+html body.papirkort.papirkort .om-kort .sk-videre { min-width: 128px; padding: 10px 18px; font-size: 1.02rem; cursor: pointer; white-space: nowrap; }
+html body.papirkort.papirkort .om-kort .sk-videre.venter { opacity: 0.35; pointer-events: none; }
+
+.om-felt { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 2px 12px; border: 1.5px solid #c9c3b3; border-radius: 9px; background-color: #ffffff; font-size: 1.1rem; font-weight: 500; color: #1d2433; white-space: nowrap; }
+.om-felt:focus-within { border-color: #2a76ac; box-shadow: 0 0 0 1px #2a76ac; }
+.om-felt input { width: 5.4em; padding: 5px 8px; border: 1px solid #c9c3b3; border-radius: 6px; background-color: #fffdf6; font: inherit; font-weight: 600; color: #1d2433; text-align: right; }
+.om-felt input:focus { outline: none; border-color: #2a76ac; }
+.om-felt input::placeholder { color: #a09a8a; font-weight: 400; text-align: left; }
+.om-felt input.forkert { border-color: #c4493c; background-color: #fdf0ee; }
+.om-felt.ok { border-color: #2b7d51; background-color: #e3f3ea; color: #1f4d35; }
+.om-felt.svar { border-color: #d4a72c; background-color: #fdf3d6; color: #6b4e00; }
+
+.om-broek { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.15em; font-size: 0.88em; line-height: 1.12; }
+.om-broek > span:first-child { padding: 0 0.25em 1px; border-bottom: 1.5px solid currentColor; }
+.om-broek > span:last-child { padding: 1px 0.25em 0; }
+.om-scene sub { font-size: 0.68em; font-style: normal; line-height: 0; }
+
+/* Hint, fejl og det store groenne ✓ Rigtigt */
+.om-besked { margin-top: 8px; padding: 6px 12px; border-left: 4px solid #a8a293; border-radius: 3px 8px 8px 3px; background-color: #f0eee8; color: #3a4150; font-size: 0.97rem; line-height: 1.34; }
+.om-besked[hidden] { display: none; }
+.om-besked.skidt { border-color: #c4493c; background-color: #fbeceb; color: #7a2a21; }
+.om-besked.hint, .om-besked.gul { border-color: #d4a72c; background-color: #fdf5dc; color: #5a4510; }
+.om-besked.god { border-color: #2b7d51; background-color: #e3f3ea; color: #1f4d35; }
+.om-besked.stor { display: flex; align-items: center; gap: 16px; min-height: 42px; font-size: 1.04rem; }
+.om-besked .om-rigtigt { flex: 0 0 auto; font-size: 1.45rem; font-weight: 700; color: #2b7d51; white-space: nowrap; }
+.om-besked.gul .om-rigtigt { color: #8a6d12; }
+.om-besked.ryst { animation: om-ryst 0.3s ease 1; }
+@keyframes om-ryst { 0%, 100% { transform: none; } 30% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
+html body.papirkort.papirkort .om-scene .scenekort.om-kort.loest:not(.svar) { border-color: #2b7d51; box-shadow: 0 0 0 2px #2b7d51, 0 10px 28px rgba(0, 0, 0, 0.35); }
+html body.papirkort.papirkort .om-kort.fri .om-raekke { margin-top: 6px; min-height: 0; justify-content: flex-end; }
+html body.papirkort.papirkort .om-kort.fri .sk-tekst { padding-right: 30px; }
+html body.papirkort.papirkort .om-kort .sk-luk { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; padding: 0; border: none; border-radius: 6px; background: none; color: #c4493c; font-size: 18px; font-weight: 600; line-height: 28px; cursor: pointer; }
+html body.papirkort.papirkort .om-kort .sk-luk[hidden] { display: none; }
+html body.papirkort.papirkort .om-kort .sk-luk:hover { background-color: rgba(196, 73, 60, 0.12); }
+
+/* Svaret, der flyver fra kortet ned paa sin plads */
+.om-flyver { position: absolute; z-index: 9; transform: translate(-50%, -50%); padding: 5px 13px; border: 2px solid #2b7d51; border-radius: 9px; background-color: #e3f3ea; color: #1f4d35; font-size: 1.12rem; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+
+/* Se igen: en stille knap under figuren */
+.om-seigen { position: absolute; left: 600px; top: 378px; transform: translateX(-50%); padding: 3px 14px; border: 1px solid #565b68; border-radius: 8px; background-color: #2a2e37; color: #d5dae2; font-family: inherit; font-size: 16px; font-weight: 500; cursor: pointer; pointer-events: auto; }
+.om-seigen:hover:not(:disabled) { border-color: #8f97a3; color: #ffffff; }
+.om-seigen:disabled { opacity: 0.4; cursor: default; }
+.om-seigen[hidden] { display: none; }
+
+/* Arket i scenen: vokser linje for linje (R24). Samme farver som skiltene i scenen. */
+.om-ark { position: absolute; box-sizing: border-box; padding: 14px 18px; border: 1.5px solid #d9d4c6; border-radius: 12px; background-color: #fbfaf6; box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.28); color: #1d2433; font-family: "Lexend", "Segoe UI", sans-serif; font-size: 20px; line-height: 1.35; }
+.om-ark[hidden] { display: none; }
+.om-linje { margin: 0 0 12px; }
+.om-linje:last-child { margin-bottom: 0; }
+.om-linje .om-navn { display: block; color: #5b6270; font-size: 16px; }
+.om-linje .om-regn { display: block; white-space: nowrap; }
+.om-linje[hidden] { display: none; }
+.om-tal { display: inline-block; min-width: 3em; padding: 1px 9px; border: 2px solid transparent; border-radius: 7px; text-align: center; font-weight: 600; white-space: nowrap; }
+.om-tal.n { background-color: #e1eefb; color: #1a5a94; }
+.om-tal.V { background-color: #def3ef; color: #12665a; }
+.om-tal.c { background-color: #fdeedd; color: #9a4f0c; }
+.om-tal.spm { border: 2.5px solid #e0a91a; background-color: #fff8e1; color: #8a6510; box-shadow: 0 0 0 3px rgba(242, 197, 61, 0.3); }
+.om-foer { color: #8a8578; font-size: 15px; font-weight: 400; white-space: nowrap; }
