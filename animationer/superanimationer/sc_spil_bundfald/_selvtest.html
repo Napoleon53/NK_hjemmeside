@@ -54,7 +54,8 @@
             });
         });
     });
-    tjek(alle > 500, alle + " fagord i alt");
+    // Kun et værn mod tomme lister; listerne blev ryddet 2. dec. 2026 (496 fagord).
+    tjek(alle > 400, alle + " fagord i alt");
     tjek(!forLange.length, "alle brikker er højst 90 tegn" + (forLange.length ? ": " + forLange.join(", ") : ""));
     tjek(!ensNavne.length, "intet fagord står to gange i samme liste" + (ensNavne.length ? ": " + ensNavne.join(", ") : ""));
     tjek(!skelet.length, "hjælpen viser kun første bogstav i hvert ord" + (skelet.length ? ": " + skelet.slice(0, 5).join(" ; ") : ""));
@@ -110,7 +111,7 @@
     tjek(!g, "bøjninger godtages" + g);
     g = prøv("ogsaa", [["trans-form", "E"], ["trans-form", "trans"], ["trans-form", "E-form"], ["cis-form", "z"], ["elektronparbinding", "kovalent binding"],
         ["carbonmonoxid", "kulilte"], ["positiv ion", "kationer"], ["jern(II)ion", "jern 2 ion"], ["spejlbilledisomerer", "enantiomer"],
-        ["volumen", "rumfang"], ["oxoniumion", "oxonium"], ["polær gruppe", "hydrofile grupper"], ["neutralisation", "neutralisering"]]);
+        ["densitet", "massefylde"], ["oxoniumion", "oxonium"], ["polær gruppe", "hydrofile grupper"], ["neutralisation", "neutralisering"]]);
     tjek(!g, "andre ord for det samme godtages" + g);
     g = prøv("forkert", [["alkan", "alken"], ["nitrat", "nitrit"], ["sulfat", "sulfid"], ["polær binding", "upolær binding"],
         ["upolær binding", "polær binding"], ["mættet", "umættet"], ["uædelt", "ædelt"], ["carbonmonoxid", "carbondioxid"],

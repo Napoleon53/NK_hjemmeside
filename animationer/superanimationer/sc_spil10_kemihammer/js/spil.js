@@ -1009,7 +1009,9 @@
             if (linkSaet) return { saet: linkSaet };
         }
         if (h === "#fagord") return { saet: linkSaet || F.kapitel(fagordNoegle) };
-        return { nr: 1 };
+        /* Uden # (menuen) aabner fagordene i det sidst valgte kapitel, foerste gang C1
+           (Niels 2. dec. 2026: "Det er vel her man nemmest kan åbne fagordene") */
+        return { saet: F.kapitel(fagordNoegle) };
     }
     function fraHashSkift(stille) {
         var x = fraHash();

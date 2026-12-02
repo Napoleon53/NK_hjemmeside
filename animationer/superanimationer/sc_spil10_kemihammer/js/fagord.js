@@ -30,7 +30,7 @@ NK.FAGORD = {
      ["kemisk forbindelse", "Stof, hvor atomer fra flere grundstoffer er bundet sammen, for eksempel vand."]
     ]},
     {"titel": "1.2 Atomet", "ord": [
-     ["kerne", "Den lille, tunge del i midten af atomet. Den er bygget af protoner og neutroner."],
+     ["kerne (atomkerne)", "Den lille, tunge del i midten af atomet. Den er bygget af protoner og neutroner."],
      ["elektron", "Partikel uden om atomets kerne. Den har ladningen −1 og vejer næsten ingenting."],
      ["proton", "Partikel i atomets kerne med ladningen +1."],
      ["neutron", "Partikel i atomets kerne uden ladning."],
@@ -42,7 +42,7 @@ NK.FAGORD = {
     ]},
     {"titel": "1.3 Elektronskaller og det periodiske system", "ord": [
      ["skalmodel", "Niels Bohrs forenklede billede af atomet. Elektronerne er fordelt i lag omkring kernen."],
-     ["skal", "Et af de lag omkring kernen, som elektronerne befinder sig i.", "Et af de lag omkring kernen, som elektronerne befinder sig i. Der er plads til 2 i det første og 8 i det næste."],
+     ["skal (elektronskal)", "Et af de lag omkring kernen, som elektronerne befinder sig i.", "Et af de lag omkring kernen, som elektronerne befinder sig i. Der er plads til 2 i det første og 8 i det næste."],
      ["elektronstruktur", "Tal i en parentes, der viser, hvor mange elektroner der er i hver skal.", "Tal i en parentes, der viser, hvor mange elektroner der er i hver skal. Chlor har (2, 8, 7)."],
      ["periode", "Vandret række i oversigten over grundstofferne. Rækkens nummer er antallet af skaller."],
      ["hovedgruppe", "Lodret kolonne, hvor atomerne har lige mange elektroner i yderste skal.", "Lodret kolonne, hvor atomerne har lige mange elektroner i yderste skal. Der er 8 af dem i det periodiske system."],
@@ -51,8 +51,7 @@ NK.FAGORD = {
      ["alkalimetaller", "Grundstofferne i hovedgruppe 1 uden hydrogen, for eksempel lithium, natrium og kalium."],
      ["halogener", "Grundstofferne i hovedgruppe 7, for eksempel fluor, chlor og brom."],
      ["ædelgasser", "Grundstofferne i hovedgruppe 8, for eksempel helium, neon og argon.", "Grundstofferne i hovedgruppe 8, for eksempel helium, neon og argon. De indgår ikke i kemiske reaktioner."],
-     ["ædelgasreglen", "Atomer er mest stabile, når yderste skal ligner den hos grundstofferne i hovedgruppe 8."],
-     ["oktetreglen", "Atomer er mest stabile, når de har 8 elektroner i yderste skal. Navnet kommer af tallet."]
+     ["ædelgasreglen (oktetreglen)", "Atomer er mest stabile med 8 elektroner i yderste skal ligesom i hovedgruppe 8.", "Atomer er mest stabile med 8 elektroner i yderste skal ligesom i hovedgruppe 8. De mindste atomer nøjes med 2."]
     ]},
     {"titel": "1.4 Reaktionsskemaer og afstemning", "ord": [
      ["kemisk formel", "Viser med symboler og små tal, hvilke atomer et stof består af.", "Viser med symboler og små tal, hvilke atomer et stof består af. De små tal fortæller, hvor mange der er af hver slags."],
@@ -77,7 +76,6 @@ NK.FAGORD = {
      ["natriumion", "Partiklen Na⁺, som findes i maden.", "Partiklen Na⁺, som findes i maden. Den er ufarlig og livsnødvendig, mens selve metallet reagerer voldsomt med vand."],
      ["jern(II)ion", "Partiklen Fe²⁺. Tallet i parentesen viser, at ladningen er +2."],
      ["jern(III)ion", "Partiklen Fe³⁺. Tallet i parentesen viser, at ladningen er +3."],
-     ["-id", "De to bogstaver, som navnet på en negativ ion ender på. Ordet ion udelades da."],
      ["fluorid", "Den negative ion F⁻. Den er harmløs og findes i tandpasta."],
      ["chlorid", "Den negative ion Cl⁻. Sammen med Na⁺ danner den køkkensalt."],
      ["oxid", "Den negative ion af oxygen, O²⁻. Atomet har optaget to elektroner."],
@@ -158,7 +156,6 @@ NK.FAGORD = {
     {"titel": "4.3 Alkaners reaktioner", "ord": [
      ["forbrænding", "Reaktion, hvor et stof reagerer med dioxygen fra luften, og der bliver afgivet varme."],
      ["fuldstændig", "Siges om en forbrænding, hvor der er dioxygen nok.", "Siges om en forbrænding, hvor der er dioxygen nok. Alt carbon bliver til carbondioxid, og alt hydrogen bliver til vand."],
-     ["afstemt", "Siges om et reaktionsskema med lige mange atomer af hver slags på begge sider af pilen.", "Siges om et reaktionsskema med lige mange atomer af hver slags på begge sider af pilen. Det opnås med koefficienter foran formlerne."],
      ["ufuldstændig", "Siges om en forbrænding, hvor der er for lidt dioxygen.", "Siges om en forbrænding, hvor der er for lidt dioxygen. Der dannes også carbonmonoxid og sod, og soden gør flammen gul."],
      ["carbonmonoxid (kulilte)", "Giftig gas med formlen CO, som hverken kan ses eller lugtes.", "Giftig gas med formlen CO, som hverken kan ses eller lugtes. Den dannes ved forbrænding med for lidt dioxygen."],
      ["substitution", "Reaktion, hvor et hydrogenatom i en alkan bliver skiftet ud med et chlor- eller bromatom.", "Reaktion, hvor et hydrogenatom i en alkan bliver skiftet ud med et chlor- eller bromatom. Den kræver lys."]
@@ -199,7 +196,6 @@ NK.FAGORD = {
      ["størrelse", "Noget, man kan måle, for eksempel masse eller volumen. Har et symbol og en enhed."],
      ["symbol", "Bogstav, der står for en størrelse, for eksempel m for masse og V for volumen."],
      ["enhed", "Fortæller, hvad en størrelse er målt i, for eksempel gram eller milliliter."],
-     ["volumen", "Hvor meget noget fylder. Symbolet er V, og enheden er milliliter eller liter."],
      ["densitet", "Hvor meget én milliliter af et stof vejer. Findes ved at dividere massen med volumenet."],
      ["betydende cifre", "De tal i et måleresultat, der viser, hvor præcist der er målt.", "De tal i et måleresultat, der viser, hvor præcist der er målt. 10,00 g har fire, og 0,92 g/mL har to."]
     ]},
@@ -287,7 +283,6 @@ NK.FAGORD = {
     {"titel": "7.5 Syre/base-titrering", "ord": [
      ["ækvivalenspunkt", "Det sted i en titrering, hvor tilsat hydroxid og syre har samme stofmængde.", "Det sted i en titrering, hvor tilsat hydroxid og syre har samme stofmængde. Her springer pH flere enheder."],
      ["phenolphthalein", "Indikator, der er farveløs under pH 8 og lyserød over pH 10.", "Indikator, der er farveløs under pH 8 og lyserød over pH 10. Den bruges ofte til titreringer."],
-     ["omslag", "Det øjeblik i en titrering, hvor én dråbe mere får indikatoren til at skifte farve.", "Det øjeblik i en titrering, hvor én dråbe mere får indikatoren til at skifte farve. Med phenolphthalein bliver opløsningen svagt lyserød, og så lukkes burettens hane."],
      ["titrerkurve", "Graf, der viser pH som funktion af det volumen, der er tilsat fra buretten."]
     ]}
    ]},
@@ -331,7 +326,7 @@ NK.FAGORD = {
      ["raffinaderi", "Anlæg, hvor råolie bliver skilt ad efter kogepunkt i et højt tårn.", "Anlæg, hvor råolie bliver skilt ad efter kogepunkt i et højt tårn. De korteste molekyler kommer ud øverst."]
     ]},
     {"titel": "T2.3 Fra ethen til polyethen", "ord": [
-     ["krakning", "Metode, hvor lange alkaner varmes op, så kæderne knækker i mindre stykker.", "Metode, hvor lange alkaner varmes op, så kæderne knækker i mindre stykker. Nogle af stykkerne er alkener."],
+     ["krakning (cracking)", "Metode, hvor lange alkaner varmes op, så kæderne knækker i mindre stykker.", "Metode, hvor lange alkaner varmes op, så kæderne knækker i mindre stykker. Nogle af stykkerne er alkener."],
      ["polyaddition", "Reaktion, hvor mange molekyler med en dobbeltbinding bliver lagt sammen til én lang kæde."],
      ["monomer", "Et af de små molekyler, der bliver sat sammen til en lang kæde i plast.", "Et af de små molekyler, der bliver sat sammen til en lang kæde i plast. Et eksempel er ethen."],
      ["makromolekyle", "Kæmpestort molekyle af tusindvis af atomer, der er bundet sammen med elektronparbindinger.", "Kæmpestort molekyle af tusindvis af atomer, der er bundet sammen med elektronparbindinger. Al plast er bygget af dem."]

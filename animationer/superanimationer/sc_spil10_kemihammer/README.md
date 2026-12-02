@@ -88,12 +88,13 @@ papirkortet på 1280 × 650, og alle otte kapitler spilles igennem. Fagordene: 1
 niveauer på 3 til 16 fagord, de forkerte kort til hvert fagord, synonymerne mod Bundfalds
 `js/synonymer.js`, kopien af `js/fagord.js`, linket fra bogen (også at teksten i linket ikke
 bliver til HTML), et kapitel spillet igennem, rekorden, top 10 og at startkortet ikke skal
-rulles i nogen af de 16 kapitler, og synonymerne i parentes. 2. dec. 2026: ALT OK, 97 påstande.
+rulles i nogen af de 16 kapitler, og synonymerne i parentes. 2. dec. 2026: ALT OK, 98 påstande.
 
 ## Menuen
 
 I menuen som Spil nr. 10 fra 30. nov. 2026 (Niels: "Læg dem begge ud på passende steder").
-Uden # åbner kategorierne i kapitel 1. Flisen Kemihammeren står på alle Kemibogens
+Uden # (som fra menuen) åbner fagordene i det sidst valgte kapitel, første gang C1 (Niels 2. dec.
+2026: "Det er vel her man nemmest kan åbne fagordene"); kategorierne har `#k1` til `#k8`. Flisen Kemihammeren står på alle Kemibogens
 fagordssider (`stil/fagord.html`, 2. dec. 2026) og åbner fagordsudgaven med de valgte fagord;
 er hele kapitlet valgt og intet andet, åbner den `#c1` eller `#b4` med top 10. Flisen
 Syntesemester på B4 er fjernet igen samme dag. Flisen kommer, næste gang bogen bygges.

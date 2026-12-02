@@ -464,6 +464,12 @@
                 if (f < min) { min = f; hvor = el.className || el.tagName; }
             });
             tjek(min >= 12, "mindste skrift er " + min + " px (" + hvor + ")");
+            /* Uden # (som fra menuen) aabner fagordene i det sidst valgte kapitel */
+            G.skiftSaet(w.NK.Fagord.kapitel("b3"));
+            G.skiftKapitel(2);
+            w.location.hash = "";
+            await new Promise(function (r) { setTimeout(r, 300); });
+            tjek(G.kapitel().fagord && G.kapitel().noegle === "b3", "uden # åbner fagordene i det sidst valgte kapitel (" + (G.kapitel().noegle || "kategorier " + G.kapitel().nr) + ")");
             G.nulstil();
             ["tilstand", "fart", "auto", "omfang", "fagord-saet"].forEach(function (x) { w.localStorage.removeItem("nk-kemihammer-" + x); });
         } catch (e) { tjek(false, "undtagelse: " + (e && e.stack || e)); }
