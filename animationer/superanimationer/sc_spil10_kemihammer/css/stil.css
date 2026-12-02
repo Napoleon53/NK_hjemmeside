@@ -849,3 +849,35 @@ main { flex: 1; min-height: 0; display: flex; }
    ophaever ikke markeringen). Intet kan markeres undtagen felterne, teorien og det, en animation selv slaar til. */
 body { -webkit-user-select: none; user-select: none; }
 body input, body textarea, body select, body [contenteditable="true"], body #teori p, body #teori li, body #teori td { -webkit-user-select: text; user-select: text; }
+
+/* ----- Fagordsudgaven (2. dec. 2026): forklaringen paa baandet ----------------------------- */
+.faneskel { width: 1px; align-self: stretch; margin: 4px 4px; background: #4a4a58; }
+.faneknap.fagordfane .fane-nr { width: auto; padding: 0 6px; border-radius: 11px; font-size: 0.74rem; letter-spacing: 0.02em; }
+.faner.kapitler .faneknap.fagordfane .fane-navn { display: inline; }
+.lag1-opgave.fagordbaand .ms-foran { font-size: 17px; color: #dff5e7; }
+.ms-forklaring { margin: 4px 0 0; font-size: 25px; font-weight: 600; line-height: 1.25; color: #ffffff; }
+.ms-forklaring.lang { font-size: 22px; }
+.opgavekort.lag1-opgave.nyt .ms-forklaring { animation: nyGruppeGroen 1.4s ease 1; }
+.vk-kort.fagordkort { font-size: 30px; font-family: var(--lexend); }
+.vk-tests.vk-fagord p { font-size: 15px; }
+.mk-titel.fagordtitel { margin-bottom: 6px; }
+.mk-saetvalg { display: block; }
+.mk-saetvalg select {
+    max-width: 100%;
+    font: inherit;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--blaek);
+    background: #ffffff;
+    border: 2px solid #c9c3b3;
+    border-radius: 10px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+.mk-saetvalg select:focus { outline: 3px solid var(--gul); outline-offset: 1px; }
+.mk-notop { margin: 4px 0 10px; font-size: 15px; color: var(--blaek-svag); }
+.skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-height: 720px) {
+    .ms-forklaring { font-size: 22px; }
+    .ms-forklaring.lang { font-size: 19px; }
+}

@@ -12,6 +12,13 @@
 
    Link til et kapitel: index.html#k1 til #k8.
    Tasterne 1-9 slaar som et numerisk tastatur (7 8 9 foroven).
+
+   Fagordsudgaven (2. dec. 2026, js/fagordsaet.js): fanen Fagord. Forklaringen
+   staar paa baandet, og eleven slaar fagordet. Niveauerne er bogens afsnit,
+   og et forkert slag faar forklaringen til at komme igen senere i niveauet.
+   kap er da et saet ({ fagord: true, ... }) i stedet for et kapitel. Links:
+   #c1 til #c8 og #b1 til #b8 (hele kapitlet, med top 10), #kort=<saet>
+   (det valgte paa bogens fagordsside) og #fagord (det sidste saet).
    ===================================================================== */
 (function () {
     "use strict";
@@ -20,16 +27,22 @@
     var D = NK.Data;
     var C = D.SPIL;
     var R = C.REKORD;
+    var FF = C.FAGORD;
+    var F = NK.Fagord;
     var L = NK.Spillyd;
     var $ = NK.el;
 
     var N = { tilstand: "nk-kemihammer-tilstand", fart: "nk-kemihammer-fart", auto: "nk-kemihammer-auto",
-              klaret: "nk-kemihammer-klaret", rekord: "nk-kemihammer-rekord", omfang: "nk-kemihammer-omfang" };
+              klaret: "nk-kemihammer-klaret", rekord: "nk-kemihammer-rekord", omfang: "nk-kemihammer-omfang",
+              fklaret: "nk-kemihammer-fagord-klaret", fsaet: "nk-kemihammer-fagord-saet" };
 
     var huller = [];
     var s = null;                 /* spillet, der koerer (eller det sidste) */
     var raf = 0, sidst = 0;
-    var kap = D.kapitel(1);
+    var kap = D.kapitel(1);       /* kapitlet med kategorier, eller et saet fagord */
+    var linkSaet = null, linkHash = "";   /* saettet fra bogens fagordsside (#kort=...) */
+    var fagordNoegle = F.findes(NK.hent(N.fsaet, "")) ? NK.hent(N.fsaet, "") : "c1";
+    var fklaret = NK.hent(N.fklaret, null) || {};
     var tilstand = NK.hent(N.tilstand, "standard") === "rekord" ? "rekord" : "standard";
     var omfang = NK.hent(N.omfang, "kapitel") === "alle" ? "alle" : "kapitel";
     var fart = NK.klamp(Number(NK.hent(N.fart, 0)) || 0, 0, C.FARTER.length - 1);
@@ -49,16 +62,31 @@
         });
         return ud;
     }
+    /* Det klarede i et kapitel eller et saet: hastigheden pr. niveau (-1: ikke klaret).
+       I fagordsudgaven gemmes det efter niveauets navn, saa et nyt fagord i bogen ikke
+       flytter det klarede over paa et andet niveau. */
+    function kl(k) {
+        k = k || kap;
+        if (!k.fagord) return klaret[k.nr];
+        var g = fklaret[k.noegle] || {};
+        return k.niveauer.map(function (n) { var v = g[n.navn]; return typeof v === "number" ? NK.klamp(v, -1, C.FARTER.length - 1) : -1; });
+    }
+    function saetKl(n, v) {
+        if (!kap.fagord) { klaret[kap.nr][n] = v; NK.gem(N.klaret, klaret); return; }
+        var g = fklaret[kap.noegle] = fklaret[kap.noegle] || {};
+        g[kap.niveauer[n].navn] = v;
+        NK.gem(N.fklaret, fklaret);
+    }
     function antal() { return kap.niveauer.length; }
     function foersteNiveau() {
-        var l = klaret[kap.nr], i;
+        var l = kl(), i;
         for (i = 0; i < l.length; i++) if (l[i] < 0) return i;
         for (i = 0; i < l.length; i++) if (l[i] < fart) return i;
         return 0;
     }
     /* Stjernens hastighed: alle kapitlets niveauer er klaret i mindst den */
-    function stjerne(nr) { return Math.min.apply(null, klaret[nr || kap.nr]); }
-    function rekordNoegle() { return omfang === "alle" ? "alle" : String(kap.nr); }
+    function stjerne(k) { return Math.min.apply(null, kl(typeof k === "number" ? D.kapitel(k) : k)); }
+    function rekordNoegle() { return kap.fagord ? kap.noegle : (omfang === "alle" ? "alle" : String(kap.nr)); }
     function rekord() { return Number((NK.hent(N.rekord, null) || {})[rekordNoegle()]) || 0; }
     function gemRekord(noegle, point) {
         var r = NK.hent(N.rekord, null) || {};
@@ -68,10 +96,17 @@
         return true;
     }
     /* ----- Top 10 (kun i rekordudgaven) ------------------------------------------ */
-    function listeNavn(noegle) { return "spil10-" + (noegle === "alle" ? "alle" : "k" + noegle); }
+    /* Kategorierne: spil10-k1 til -k8 og spil10-alle. Fagordene: spil10-c1 til -c8 og
+       spil10-b1 til -b8, kun for hele kapitler. Et udvalg af fagord har ingen liste. */
+    function listeNavn(noegle) {
+        if (noegle === "alle") return "spil10-alle";
+        if (/^[1-8]$/.test(noegle)) return "spil10-k" + noegle;
+        if (/^[cb][1-8]$/.test(noegle)) return "spil10-" + noegle;
+        return null;
+    }
     function hentListe() {
         var l = listeNavn(rekordNoegle());
-        if (spurgt[l]) return;
+        if (!l || spurgt[l]) return;
         spurgt[l] = true;
         NK.Topliste.hent(l).then(function (d) {
             if (!d) { spurgt[l] = false; return; }
@@ -81,7 +116,7 @@
     }
     function sendResultat() {
         var l = listeNavn(s.noegle);
-        if (!lister[l]) return;
+        if (!l || !lister[l]) return;
         NK.Topliste.send(l, { point: s.point, niveau: s.grupper + 1, sekunder: s.spilletid }).then(function (d) {
             if (!d) return;
             lister[l] = d;
@@ -89,7 +124,7 @@
         });
     }
     function listeHTML(noegle) {
-        var l = lister[listeNavn(noegle)];
+        var l = listeNavn(noegle) && lister[listeNavn(noegle)];
         if (!l) return "";
         function ol(rk) {
             if (!rk.length) return '<li class="tom">Ingen endnu</li>';
@@ -100,7 +135,7 @@
     }
     /* Navnet skrives foer spillet: resultatet sendes, naar det er slut */
     function navnHTML(noegle) {
-        if (!lister[listeNavn(noegle)]) return "";
+        if (!listeNavn(noegle) || !lister[listeNavn(noegle)]) return "";
         return '<div class="mk-navn"><label for="navnefelt">Navn til top 10</label><input type="text" id="navnefelt" maxlength="20" placeholder="Anonym" ' +
             'autocomplete="off" spellcheck="false" value="' + NK.html(NK.Topliste.navn()) + '"></div>';
     }
@@ -118,7 +153,7 @@
     }
     /* En saetning med stort begyndelsesbogstav og punktum */
     function saetning(x) { return NK.stortForbogstav(x) + (/[.?!]$/.test(x) ? "" : "."); }
-    function navnAf(k) { return k.mol ? k.om.split(", ")[0] : markup(k.t); }
+    function navnAf(k) { return k.mol ? k.om.split(", ")[0] : (k.fagord ? NK.html(k.t) : markup(k.t)); }
 
     var REG = {};
     function molekyle(smiles) {
@@ -159,7 +194,7 @@
             e.setAttribute("height", Math.round(hh * f));
             return;
         }
-        el.innerHTML = '<span class="tk">' + markup(k.t) + "</span>";
+        el.innerHTML = '<span class="tk">' + (k.fagord ? NK.html(k.t) : markup(k.t)) + "</span>";
         var sp = el.firstChild, px = Math.min(44, h * 0.6);
         sp.style.display = "inline-block";
         function passer(str) { sp.style.fontSize = str + "px"; return sp.offsetWidth <= b && sp.offsetHeight <= h; }
@@ -179,12 +214,20 @@
         s.iMaal = 0;
         s.udenMaal = 0;
     }
+    /* Fagordsudgaven: maalet er ét fagord, og forklaringen staar paa baandet. De forkerte
+       kort er faste for forklaringen: helst fra samme niveau og aldrig et ord, der betyder
+       det samme (F.SAMME). */
+    function saetFagordMaal(o) {
+        s.maal = { o: o, m: null, antal: 1, kapitel: kap, forkerte: F.forkerte(kap, o, FF.FORKERTE) };
+        s.iMaal = 0;
+        s.udenMaal = 0;
+    }
     function tempoTal() {
         if (!s.rekord) return C.FARTER[s.fart];
-        var b = C.FARTER[R.FART], k = Math.pow(R.HURTIGERE, s.grupper);
+        var b = C.FARTER[kap.fagord ? FF.FART : R.FART], k = Math.pow(kap.fagord ? FF.HURTIGERE : R.HURTIGERE, s.grupper);
         return { oppe: Math.max(R.MIN_OPPE, Math.round(b.oppe * k)), nyt: Math.max(R.MIN_NYT, Math.round(b.nyt * k)), maks: b.maks };
     }
-    function erMaal(k) { return D.passer(k, s.maal.m) === true; }
+    function erMaal(k) { return s.maal.o ? k.id === s.maal.o.id : D.passer(k, s.maal.m) === true; }
 
     /* ----- Hullerne ----------------------------------------------------------------- */
     function tastFor(i) { return (2 - Math.floor(i / 3)) * 3 + i % 3 + 1; }
@@ -263,9 +306,19 @@
         h.kort.classList.remove("op");
     }
     function rydBord(alle) { huller.forEach(function (h, i) { if (h.aktiv && (alle || !h.aktiv.slaaet)) ned(i, false); }); }
+    function vaelgFagord(paa) {
+        var o = s.maal.o, nej = s.maal.forkerte.filter(function (k) { return !paa[k.id]; });
+        var friske = nej.filter(function (k) { return s.sidsteKort.slice(-2).indexOf(k.id) < 0; });
+        var valgt = null;
+        if (!paa[o.id] && (Math.random() < FF.ANDEL || s.udenMaal >= FF.UDEN || !nej.length)) valgt = o;
+        else if (nej.length) valgt = NK.tilfaeldig(friske.length ? friske : nej);
+        if (valgt) s.udenMaal = valgt === o ? 0 : s.udenMaal + 1;
+        return valgt;
+    }
     function vaelgKort() {
         var paa = {}, ja = [], nej = [];
         huller.forEach(function (h) { if (h.aktiv) paa[h.aktiv.k.id] = true; });
+        if (s.maal.o) return vaelgFagord(paa);
         s.maal.kapitel.puljer[s.maal.m.pulje].forEach(function (k) {
             var p = D.passer(k, s.maal.m);
             if (p === null || paa[k.id]) return;
@@ -323,7 +376,8 @@
             s.serie = 0;
             s.faktor = 1;
             if (s.rekord) s.liv--;
-            s.fejl.push({ k: a.k, m: s.maal.m });
+            s.fejl.push({ k: a.k, m: s.maal.m, o: s.maal.o });
+            if (s.maal.o) igenSenere(s.maal.o);
             h.kort.classList.add("forkert");
             L.spil("forkert");
             pop(p.x, p.y, s.rekord ? "−1 liv" : "✗", "minus");
@@ -366,6 +420,15 @@
     }
     function fejlKort(k, videre) {
         var m = s.maal.m;
+        if (s.maal.o) {
+            /* Fagordet, der blev slaaet, forklares. Det rigtige fagord siges ikke: forklaringen
+               bliver paa baandet, og den kommer igen senere i niveauet. */
+            visValg('<p class="vk-titel">Forkert slag</p><div class="vk-kort fagordkort">' + NK.html(k.t) + "</div>" +
+                '<p class="vk-tekst"><b>' + NK.html(NK.stortForbogstav(k.fuld || k.t)) + ":</b> " + NK.html(saetning(k.lang)) + "</p>" +
+                '<p class="vk-tekst">Find fagordet til forklaringen på båndet. Den kommer igen senere.</p>' +
+                knap(!s.rekord || s.liv > 0 ? "Fortsæt" : "Se resultatet"), "fejl", videre);
+            return;
+        }
         visValg('<p class="vk-titel">Forkert slag</p><div class="vk-kort" id="vk-kort"></div>' +
             '<p class="vk-tekst">' + saetning(k.om) + "</p>" +
             '<p class="vk-tekst"><b>Du skal slå ' + m.tekst + (m.linje ? " (" + m.linje + ")" : "") + ".</b> " + m.hvorfor + "</p>" +
@@ -374,6 +437,14 @@
     }
     function niveauKort(n, klaretNu, videre) {
         var b = kap.niveauer[n], m = s.maal.m;
+        if (kap.fagord) {
+            visValg('<p class="vk-titel">' + (klaretNu >= 0 ? '<span class="vk-klaret">✓ Niveau ' + (klaretNu + 1) + " er klaret</span>" : "") +
+                "Niveau " + (n + 1) + " af " + antal() + ": " + NK.html(b.navn) + "</p>" +
+                '<div class="vk-tests vk-fagord"><p><b>' + b.ord.length + " fagord:</b> " + b.ord.map(function (o) { return NK.html(o.t); }).join(", ") + "</p></div>" +
+                '<p class="vk-foerst">Slå det fagord, der passer til <b>forklaringen på båndet</b></p>' + knap("Start"), "ny", videre);
+            if (auto && klaretNu >= 0) autoLuk($("valgkort"));
+            return;
+        }
         visValg('<p class="vk-titel">' + (klaretNu >= 0 ? '<span class="vk-klaret">✓ Niveau ' + (klaretNu + 1) + " er klaret</span>" : "") +
             "Niveau " + (n + 1) + " af " + antal() + ": " + b.navn + "</p>" +
             '<div class="vk-tests">' + b.maal.map(function (x) {
@@ -442,7 +513,12 @@
         s.maalNr = 0;
         s.iNiveau = 0;
         s.naeste = 400;
-        saetMaal(kap, kap.niveauer[n].maal[0][0], kap.niveauer[n].maal[0][1]);
+        if (kap.fagord) {
+            s.koe = NK.bland(kap.niveauer[n].ord);
+            s.igen = {};
+            s.nivIalt = s.koe.length;
+            saetFagordMaal(s.koe.shift());
+        } else saetMaal(kap, kap.niveauer[n].maal[0][0], kap.niveauer[n].maal[0][1]);
         rydBord(false);
         visBaand(true);
         panel();
@@ -459,7 +535,45 @@
         panel();
         visSkift();
     }
+    /* Fagordsudgaven: en ny forklaring paa baandet uden boks. Kortene, der ikke er slaaet,
+       gaar ned, og der gaar et kort ophold, foer det naeste kort kommer op. */
+    function nytFagord(o) {
+        saetFagordMaal(o);
+        rydBord(false);
+        s.naeste = FF.PAUSE;
+        visBaand(true);
+        panel();
+    }
+    /* Rekorden tager forklaringerne fra hele saettet i tilfaeldig orden og begynder forfra,
+       naar de er brugt */
+    function nytRekordFagord() {
+        if (!s.koe.length) {
+            var nu = s.maal && s.maal.o;
+            s.koe = NK.bland(kap.ord.filter(function (o) { return o !== nu; }));
+            if (nu) s.koe.push(nu);
+        }
+        nytFagord(s.koe.shift());
+    }
+    /* Et forkert slag: forklaringen kommer én gang til, efter to andre */
+    function igenSenere(o) {
+        if (s.igen[o.id]) return;
+        s.igen[o.id] = true;
+        if (!s.rekord) s.ekstra++;
+        s.koe.splice(Math.min(s.koe.length, 2), 0, o);
+    }
     function naesteMaal() {
+        if (kap.fagord) {
+            if (s.rekord) {
+                s.grupper++;
+                s.tid += FF.TID_PR_ORD;
+                s.igen = {};
+                nytRekordFagord();
+                return;
+            }
+            if (!s.koe.length) { niveauKlaret(); return; }
+            nytFagord(s.koe.shift());
+            return;
+        }
         if (s.rekord) {
             s.grupper++;
             s.tid += R.TID_PR_GRUPPE;
@@ -476,9 +590,9 @@
         visSkift();
     }
     function niveauKlaret() {
-        var n = s.nivNr, foer = stjerne(), l = klaret[kap.nr];
-        l[n] = Math.max(l[n], s.nivFart);
-        NK.gem(N.klaret, klaret);
+        var n = s.nivNr, foer = stjerne(), l = kl();
+        saetKl(n, Math.max(l[n], s.nivFart));
+        l = kl();
         stjerner();
         var mangler = l.map(function (v, i) { return v < 0 ? i : -1; }).filter(function (i) { return i >= 0; });
         var naeste = n + 1 < antal() ? n + 1 : (mangler.length ? mangler[0] : -1);
@@ -532,6 +646,19 @@
     function visBaand(nyt) {
         var m = s.maal.m, k = $("opgavekort");
         k.className = "opgavekort lag1-opgave";
+        if (s.maal.o) {
+            var o = s.maal.o, alt = s.nivIalt + s.ekstra;
+            k.classList.add("fagordbaand");
+            k.innerHTML = '<div class="maalskilt"><span class="ms-etiket">' + etiket() + '</span><span class="ms-foran">Slå fagordet til forklaringen</span>' +
+                (s.rekord ? '<span class="ms-serie' + (s.faktor > 1 ? " aktiv" : "") + '">×' + s.faktor + "</span>" :
+                    '<span class="ms-serie aktiv">' + s.iNiveau + " af " + alt + "</span>") + "</div>" +
+                '<p class="ms-forklaring' + (o.om.length > 70 ? " lang" : "") + '">' + NK.html(o.om) + "</p>" +
+                (s.rekord ? '<div class="tidbar"><i id="tid"></i></div>' : "");
+            k.hidden = false;
+            if (nyt) { void k.offsetWidth; k.classList.add("nyt"); }
+            opdaterTid();
+            return;
+        }
         k.innerHTML = '<div class="maalskilt"><span class="ms-etiket">' + etiket() + '</span><span class="ms-foran">Slå alle</span><span class="ms-maal' +
             (m.tekst.length > 22 ? " lang" : "") + '">' + m.tekst + "</span>" + (m.linje ? '<span class="ms-gruppe">' + m.linje + "</span>" : "") +
             (s.rekord ? '<span class="ms-serie' + (s.faktor > 1 ? " aktiv" : "") + '">×' + s.faktor + "</span>" :
@@ -570,9 +697,10 @@
         }
         if (s.rekord) {
             tal(["Point", s.point], ["Liv", "♥♥♥".slice(0, Math.max(0, s.liv)) + "♡♡♡".slice(0, R.LIV - Math.max(0, s.liv))], ["Tid", Math.ceil(s.tid) + " s"], "liv");
-            fremgang(s.iMaal / s.maal.antal, s.iMaal + " af " + s.maal.antal + " til næste skift");
+            if (kap.fagord) fremgang(null);
+            else fremgang(s.iMaal / s.maal.antal, s.iMaal + " af " + s.maal.antal + " til næste skift");
         } else {
-            var alt = kap.niveauer[s.nivNr].maal.reduce(function (x, m) { return x + m[1]; }, 0);
+            var alt = kap.fagord ? s.nivIalt + s.ekstra : kap.niveauer[s.nivNr].maal.reduce(function (x, m) { return x + m[1]; }, 0);
             tal(["Rigtige", s.rigtige], ["Forkerte", s.forkerte], ["Niveau", s.nivNr + 1]);
             fremgang(s.iNiveau / alt, s.iNiveau + " af " + alt + (s.nivNr + 1 < antal() ? " til næste niveau" : " på det sidste niveau"));
         }
@@ -580,13 +708,17 @@
     function sidste(k, ok) {
         $("sidste").innerHTML = (k.mol ? '<div class="sidste-mol" id="sidste-mol"></div>' : "") +
             '<p class="sidste-kort">' + (ok ? '<span class="ok">✓</span> ' : '<span class="nej">✗</span> ') + navnAf(k) + "</p>" +
-            '<p class="sidste-om">' + saetning(k.mol ? k.om.split(", ").slice(1).join(", ") : k.om) + "</p>";
+            '<p class="sidste-om">' + (k.fagord ? NK.html(saetning(k.lang)) : saetning(k.mol ? k.om.split(", ").slice(1).join(", ") : k.om)) + "</p>";
         if (k.mol) tegn($("sidste-mol"), k, 260, 80, 34, "#e9edf2");
     }
+    /* I fagordsudgaven: bogens kapitler (C eller B) og et valgt saet fra bogen oeverst */
     function stjerner() {
-        $("stjerneliste").innerHTML = D.KAPITLER.map(function (k) {
-            var st = stjerne(k.nr), n = klaret[k.nr].filter(function (v) { return v >= 0; }).length;
-            return '<li class="' + (k === kap ? "aktiv" : "") + '"><span class="rl-nr">' + k.nr + '</span><span class="sl-navn">' + k.navn + "</span>" +
+        var raekker = kap.fagord ? F.kapitler(kap.bog).map(function (x) { return F.kapitel(x.noegle); }) : D.KAPITLER;
+        if (kap.fagord && kap.link) raekker = [kap].concat(raekker);
+        $("stjerneliste").innerHTML = raekker.map(function (k) {
+            var l = kl(k), st = Math.min.apply(null, l), n = l.filter(function (v) { return v >= 0; }).length;
+            var nr = k.fagord ? (k.link ? "•" : k.kortNavn.split(" ")[0]) : k.nr, navn = k.fagord ? (k.link ? "Valgt i bogen" : k.kortNavn.replace(/^\S+ /, "")) : k.navn;
+            return '<li class="' + (k === kap ? "aktiv" : "") + '"><span class="rl-nr">' + nr + '</span><span class="sl-navn">' + NK.html(navn) + "</span>" +
                 '<span class="sl-vaerdi' + (st >= 0 ? " har" : "") + '">' + (st >= 0 ? "★ " + C.FARTER[st].navn : n + " af " + k.niveauer.length) + "</span></li>";
         }).join("");
     }
@@ -650,7 +782,58 @@
         $("forfraknap").hidden = true;
         return mk;
     }
+    /* Saettet vaelges i overskriften: det valgte i bogen og bogens kapitler */
+    function saetValgHTML() {
+        var h = '<label class="mk-saetvalg"><span class="skjult">Fagord fra</span><select id="mk-saet" aria-label="Fagord fra">';
+        if (linkSaet) h += '<option value="link"' + (kap === linkSaet ? " selected" : "") + ">" + NK.html(linkSaet.navn) + " (" + linkSaet.ord.length + " fagord)</option>";
+        [["c", "Kemi C"], ["b", "Kemi B"]].forEach(function (b) {
+            h += '<optgroup label="' + b[1] + '">' + F.kapitler(b[0]).map(function (x) {
+                return '<option value="' + x.noegle + '"' + (kap.noegle === x.noegle ? " selected" : "") + ">Fagord til kapitel " + x.nr + ": " + NK.html(x.navn) + "</option>";
+            }).join("") + "</optgroup>";
+        });
+        return h + "</select></label>";
+    }
+    function gitterStil(n) {
+        var kol = n <= 3 ? n : (n === 4 ? 4 : (n <= 6 ? 3 : (n <= 8 ? 4 : 5)));
+        return ' style="grid-template-columns: repeat(' + kol + ', minmax(0, 1fr))"';
+    }
+    function visStartFagord() {
+        var st = stjerne(), l = kl();
+        var html = '<h2 class="mk-titel fagordtitel">' + saetValgHTML() + '</h2><div class="mk-intro"><p>' + (tilstand === "rekord" ?
+            "Forklaringen skifter, hver gang du rammer, og så går det hurtigere. Et rigtigt slag giver " + FF.TID_PR_ORD + " sekunder mere, og et forkert koster et liv. Du har tre liv og " + R.TID + " sekunder." :
+            "Forklaringen står på det grønne bånd. <b>Slå det fagord, der passer</b>, før det forsvinder igen.") + "</p></div>" +
+            '<div class="mk-valg"><div class="tilstande"><button type="button" class="tilstandknap' + (tilstand === "standard" ? " valgt" : "") +
+            '" data-tilstand="standard"><b>Standard' + (st >= 0 ? ' <span class="stjerne">★</span>' : "") + "</b><small>" +
+            (st >= 0 ? "Stjerne i hastigheden " + C.FARTER[st].navn : (antal() === 1 ? "Ét niveau" : antal() + " niveauer") + " uden ur. Alle giver en stjerne.") + "</small></button>" +
+            '<button type="button" class="tilstandknap rekord' + (tilstand === "rekord" ? " valgt" : "") + '" data-tilstand="rekord"><b>Rekord</b>' +
+            "<small>For øvede: alle fagordene på tid." + (kap.top10 ? " Kapitlets top 10." : "") + "</small></button></div>";
+        if (tilstand === "standard") {
+            html += '<div class="mk-fartraekke"><span class="mk-valgtitel">Hastighed</span>' + fartHTML() + "</div>" +
+                '<div class="niveaugitter"' + gitterStil(antal()) + ">" + kap.niveauer.map(function (b, i) {
+                    return '<button type="button" class="niveauknap' + (i === valgtNiv ? " valgt" : "") + (l[i] >= 0 ? " klaret" : "") + '" data-niv="' + i + '"><b>' + (i + 1) +
+                        (l[i] >= 0 ? ' <span class="nk-klaret">✓ ' + C.FARTER[l[i]].navn + "</span>" : "") + "</b><small>" + NK.html(b.navn) + " · " + b.ord.length + " fagord</small></button>";
+                }).join("") + "</div>";
+        } else {
+            html += '<p class="mk-rekord">Din rekord: <b>' + rekord() + "</b> point</p>" +
+                (kap.top10 ? listeHTML(rekordNoegle()) + navnHTML(rekordNoegle()) :
+                    '<p class="mk-notop">Top 10 er kun til hele kapitler. Vælg et kapitel foroven, eller vælg alle afsnit i bogens fagordsliste.</p>');
+            hentListe();
+        }
+        html += '</div><div class="mk-handling"><button class="knap stor blaa" id="mk-start" type="button">' +
+            (tilstand === "rekord" ? "Start" : "Start niveau " + (valgtNiv + 1)) + " ↵</button></div>";
+        var mk = visKort(html, "start fagordstart");
+        visIgen = visStartFagord;
+        bindNavn();
+        $("mk-start").addEventListener("click", function () { start(); });
+        $("mk-saet").addEventListener("change", function (e) {
+            var v = e.target.value;
+            if (v === "link") skiftSaet(linkSaet); else skiftSaet(F.kapitel(v));
+        });
+        enter = function () { start(); };
+        bindValg(mk);
+    }
     function visStart() {
+        if (kap.fagord) { visStartFagord(); return; }
         var st = stjerne(), l = klaret[kap.nr];
         var html = '<h2 class="mk-titel">' + kap.nr + " " + kap.navn + '</h2><div class="mk-intro"><p>' + (tilstand === "rekord" ?
             "Det, der skal slås, skifter af sig selv efter 5 til 10 rigtige, og så går det hurtigere. Et forkert slag koster et liv. Du har tre liv og " + R.TID + " sekunder." :
@@ -685,9 +868,9 @@
     function drillere() {
         var set = {}, l = [];
         s.fejl.forEach(function (f) {
-            var n = navnAf(f.k) + "|" + f.m.tekst;
+            var maal = f.o ? NK.html(f.o.t) : f.m.tekst, n = navnAf(f.k) + "|" + maal;
             if (set[n]) { set[n].antal++; return; }
-            set[n] = { tekst: navnAf(f.k) + " slået, da du skulle slå " + f.m.tekst, antal: 1 };
+            set[n] = { tekst: navnAf(f.k) + " slået, da du skulle slå " + maal, antal: 1 };
             l.push(set[n]);
         });
         if (!l.length) return "";
@@ -724,10 +907,12 @@
         var st = stjerne(), kn = [];
         visIgen = null;
         valgtNiv = foersteNiveau();
-        if (kap.nr < D.KAPITLER.length) kn.push(["Næste: " + (kap.nr + 1) + " " + D.kapitel(kap.nr + 1).navn, function () { skiftKapitel(kap.nr + 1); }]);
+        var naeste = kap.fagord ? (kap.link ? null : F.naeste(kap.noegle)) : null;
+        if (naeste) kn.push(["Næste: " + F.kapitel(naeste).kortNavn, function () { skiftSaet(F.kapitel(naeste)); }]);
+        if (!kap.fagord && kap.nr < D.KAPITLER.length) kn.push(["Næste: " + (kap.nr + 1) + " " + D.kapitel(kap.nr + 1).navn, function () { skiftKapitel(kap.nr + 1); }]);
         if (st + 1 < C.FARTER.length) kn.push(["Prøv i hastigheden " + C.FARTER[st + 1].navn, function () { saetFart(st + 1); valgtNiv = foersteNiveau(); start(); }]);
         kn.push(["Prøv rekordudgaven", function () { tilstand = "rekord"; NK.gem(N.tilstand, tilstand); visStart(); panel(); }]);
-        visSlut(ny ? "Alle niveauer i " + kap.navn + " er klaret" : "Det sidste niveau er klaret", '<p class="mk-stjerne">★</p><p>Stjerne i hastigheden <b>' + C.FARTER[st].navn +
+        visSlut(ny ? "Alle niveauer i " + NK.html(kap.fagord ? kap.kortNavn : kap.navn) + " er klaret" : "Det sidste niveau er klaret", '<p class="mk-stjerne">★</p><p>Stjerne i hastigheden <b>' + C.FARTER[st].navn +
             "</b> · <b>" + s.rigtige + "</b> rigtige slag · <b>" + s.forkerte + "</b> " + (s.forkerte === 1 ? "forkert" : "forkerte") + "</p>" + drillere(), kn);
     }
 
@@ -741,17 +926,21 @@
         var rek = valg ? !!valg.rekord : tilstand === "rekord";
         s = { koerer: true, pauset: false, venter: false, videre: null, autoLuk: 0, skift: 0, skiftVent: false, rekord: rek, noegle: rekordNoegle(),
               fart: fart, nivFart: fart, nivNr: -1, grupper: 0, point: 0, liv: R.LIV, tid: R.TID, spilletid: 0, visteSek: -1, serie: 0, bedsteSerie: 0, faktor: 1,
-              rigtige: 0, forkerte: 0, maal: null, maalNr: 0, iMaal: 0, iNiveau: 0, naeste: 600, udenMaal: 0, sidsteHuller: [], sidsteKort: [], fejl: [] };
+              rigtige: 0, forkerte: 0, maal: null, maalNr: 0, iMaal: 0, iNiveau: 0, naeste: 600, udenMaal: 0, sidsteHuller: [], sidsteKort: [], fejl: [],
+              koe: [], igen: {}, nivIalt: 0, ekstra: 0 };
         $("sidste").innerHTML = '<p class="mat">Intet endnu.</p>';
         $("forfraknap").hidden = false;
-        if (rek) nytRekordmaal(); else saetNiveau(valg && valg.niveau !== undefined ? valg.niveau : valgtNiv, -1);
+        if (rek && kap.fagord) { nytRekordFagord(); s.naeste = 900; } else if (rek) nytRekordmaal();
+        else saetNiveau(valg && valg.niveau !== undefined ? valg.niveau : valgtNiv, -1);
         fartkort();
         spilknap();
         titel();
         sidst = 0;
         raf = requestAnimationFrame(loekke);
     }
-    function titel() { NK.saetTekst("spil-titel", koerer() && s.noegle === "alle" && s.rekord ? "Alle kapitler" : kap.nr + " " + kap.navn); }
+    function titel() {
+        NK.saetTekst("spil-titel", koerer() && s.noegle === "alle" && s.rekord ? "Alle kapitler" : (kap.fagord ? "Fagord: " + kap.kortNavn : kap.nr + " " + kap.navn));
+    }
     function stop() {
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
@@ -777,16 +966,17 @@
         spilknap();
     }
     function spilknap() { $("spilknap").textContent = !koerer() ? "Start spil" : (s.pauset ? "Fortsæt" : "Pause"); }
-    function skiftKapitel(nr, stille) {
-        if (koerer()) stop();
-        kap = D.kapitel(nr);
+    function saetHash(h) {
+        if (location.hash === h) return;
+        try { history.replaceState(null, "", h); } catch (e) { location.hash = h.slice(1); }
+    }
+    function visKilde(fane) {
         valgtNiv = foersteNiveau();
         Array.prototype.forEach.call(document.querySelectorAll(".faneknap"), function (b) {
-            var v = Number(b.getAttribute("data-kap")) === nr;
+            var v = b.getAttribute("data-kap") === fane;
             b.classList.toggle("valgt", v);
             b.setAttribute("aria-pressed", v ? "true" : "false");
         });
-        if (!stille && location.hash !== "#k" + nr) { try { history.replaceState(null, "", "#k" + nr); } catch (e) { location.hash = "k" + nr; } }
         titel();
         $("sidste").innerHTML = '<p class="mat">Intet endnu.</p>';
         $("popper").innerHTML = "";
@@ -794,9 +984,37 @@
         panel();
         visStart();
     }
+    function skiftKapitel(nr, stille) {
+        if (koerer()) stop();
+        kap = D.kapitel(nr);
+        if (!stille) saetHash("#k" + nr);
+        visKilde(String(nr));
+    }
+    /* Fagordsudgaven: et kapitel fra bogens lister eller saettet fra bogens fagordsside */
+    function skiftSaet(saet, stille) {
+        if (koerer()) stop();
+        kap = saet;
+        if (!saet.link) { fagordNoegle = saet.noegle; NK.gem(N.fsaet, fagordNoegle); }
+        if (!stille) saetHash(saet.link ? linkHash : "#" + saet.noegle);
+        visKilde("fagord");
+    }
+    /* #k1 til #k8 (eller #1 til #8): kategorierne. #c1, #b4: et kapitels fagord. #kort=...: det
+       valgte paa bogens fagordsside. #fagord: det sidste saet. Uden # er det kategorierne i kapitel 1. */
     function fraHash() {
-        var m = /^#k?([1-8])$/.exec(location.hash || "");
-        return m ? Number(m[1]) : 1;
+        var h = location.hash || "", m;
+        if ((m = /^#k?([1-8])$/.exec(h))) return { nr: Number(m[1]) };
+        if ((m = /^#([cb][1-8])$/.exec(h)) && F.findes(m[1])) return { saet: F.kapitel(m[1]) };
+        if ((m = /^#kort=([^&]+)/.exec(h))) {
+            if (h !== linkHash) { linkHash = h; linkSaet = F.linkSaet(m[1]); }
+            if (linkSaet) return { saet: linkSaet };
+        }
+        if (h === "#fagord") return { saet: linkSaet || F.kapitel(fagordNoegle) };
+        return { nr: 1 };
+    }
+    function fraHashSkift(stille) {
+        var x = fraHash();
+        if (x.saet) { if (x.saet !== kap) skiftSaet(x.saet, stille); }
+        else if (kap.fagord || x.nr !== kap.nr) skiftKapitel(x.nr, stille);
     }
     function tast(e) {
         if (e.target && e.target.tagName === "INPUT") {
@@ -827,11 +1045,16 @@
 
     function init() {
         lavHuller();
-        $("faner").innerHTML = D.KAPITLER.map(function (k) {
+        $("faner").innerHTML = '<button class="faneknap fagordfane" type="button" data-kap="fagord" title="Fagord fra Kemibogen C og B"><span class="fane-nr">Aa</span>' +
+            '<span class="fane-navn">Fagord</span></button><span class="faneskel" aria-hidden="true"></span>' + D.KAPITLER.map(function (k) {
             return '<button class="faneknap" type="button" data-kap="' + k.nr + '" title="' + k.navn + '"><span class="fane-nr">' + k.nr + '</span><span class="fane-navn">' + k.navn + "</span></button>";
         }).join("");
         Array.prototype.forEach.call(document.querySelectorAll(".faneknap"), function (b) {
-            b.addEventListener("click", function () { skiftKapitel(Number(b.getAttribute("data-kap"))); });
+            b.addEventListener("click", function () {
+                var v = b.getAttribute("data-kap");
+                if (v === "fagord") { if (!kap.fagord) skiftSaet(linkSaet || F.kapitel(fagordNoegle)); }
+                else skiftKapitel(Number(v));
+            });
         });
         $("spilknap").addEventListener("click", function () { if (!koerer()) start(); else pause(!s.pauset); });
         $("forfraknap").addEventListener("click", function () { if (koerer()) { stop(); panel(); visStart(); } });
@@ -841,17 +1064,24 @@
         $("lydknap").addEventListener("click", function () { L.skift(); lydIkon(); });
         document.addEventListener("keydown", tast);
         document.addEventListener("visibilitychange", function () { if (document.hidden && koerer() && !s.pauset) pause(true); });
-        window.addEventListener("hashchange", function () { if (fraHash() !== kap.nr) skiftKapitel(fraHash(), true); });
+        window.addEventListener("hashchange", function () { fraHashSkift(true); });
         lydIkon();
-        skiftKapitel(fraHash(), true);
+        var x = fraHash();
+        if (x.saet) skiftSaet(x.saet, true); else skiftKapitel(x.nr, true);
     }
 
     /* Til selvtesten */
     NK.Spil = {
         s: function () { return s; }, start: start, stop: stop, trin: trin, huller: function () { return huller; }, slag: slag, lukSkift: lukSkift,
-        skiftKapitel: skiftKapitel, visStart: visStart, klaret: function () { return klaret; }, stjerne: stjerne, tempo: tempoTal, tegn: tegn,
+        skiftKapitel: skiftKapitel, skiftSaet: skiftSaet, visStart: visStart, klaret: function () { return klaret; }, kl: kl, stjerne: stjerne, tempo: tempoTal, tegn: tegn,
         kapitel: function () { return kap; }, rekord: rekord, saetListe: function (l, d) { lister[l] = d; if (visIgen && !koerer()) visIgen(); }, lister: lister, molekyle: molekyle, markup: markup,
-        nulstil: function () { Object.keys(klaret).forEach(function (n) { klaret[n] = klaret[n].map(function () { return -1; }); }); NK.gem(N.klaret, klaret); NK.gem(N.rekord, {}); valgtNiv = 0; stjerner(); }
+        listeNavn: listeNavn, linkSaet: function () { return linkSaet; },
+        nulstil: function () {
+            Object.keys(klaret).forEach(function (n) { klaret[n] = klaret[n].map(function () { return -1; }); });
+            NK.gem(N.klaret, klaret); NK.gem(N.rekord, {});
+            fklaret = {}; NK.gem(N.fklaret, fklaret);
+            valgtNiv = 0; stjerner();
+        }
     };
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

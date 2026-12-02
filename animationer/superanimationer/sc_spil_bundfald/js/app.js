@@ -9,6 +9,13 @@
      #tema-klima et tema.
    - Egne fagord, skrevet eller sat ind som tekst (Quizlets format).
    Valget, tempoet, ordbanken, lyden og rekorderne huskes i browseren.
+
+   Korte links (2. dec. 2026, Niels: bogens link var "et megalink"): et
+   valg af bogens fagord skrives #c4 (hele kapitlet) eller #c=3k-4w.51
+   (fagordenes faste numre fra js/fagord_nr.js). Adresselinjen foelger
+   valget, og Kopiér link giver det samme link. Et link fra bogen
+   (#kort=...) bliver kort med det samme, naar alle fagordene staar i
+   spillets lister. Kun egne forklaringer skal staa i selve linket.
    ===================================================================== */
 (function () {
     "use strict";
@@ -52,6 +59,103 @@
         });
     });
 
+    /* ----- Korte links ----------------------------------------------------
+       Hvert fagord i bogen har et fast nummer (js/fagord_nr.js), og et valg
+       er numrene i base 36 med punktum imellem og bindestreg for flere i
+       traek: #c=3k-4w.51. Et nummer, hvis afsnit er vaek fra listen, finder
+       fagordet et andet sted i samme bog. */
+    var NR = NK.FAGORD_NR || {};
+    var tilNr = {}, fraNr = {}, somOrd = {};
+    function linkNoegle(a, o) { return a.titel.split(" ")[0] + "|" + O.hoved(o[0]); }
+    function tekstNorm(t) { return String(t || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""); }
+    BOEGER.forEach(function (b) {
+        var nr = {};
+        (NR[b.id] || []).forEach(function (n, i) { nr[n] = i; });
+        tilNr[b.id] = {}; fraNr[b.id] = {}; somOrd[b.id] = {};
+        b.kapitler.forEach(function (k) {
+            k.afsnit.forEach(function (a) {
+                a.ord.forEach(function (o) {
+                    var plads = { k: k, o: o }, n = nr[linkNoegle(a, o)], w = O.norm(O.hoved(o[0]));
+                    if (n !== undefined) { tilNr[b.id][noegle(k, o)] = n; fraNr[b.id][n] = plads; }
+                    (somOrd[b.id][w] = somOrd[b.id][w] || []).push(plads);
+                });
+            });
+        });
+    });
+
+    function fraNummer(b, n) {
+        if (fraNr[b][n]) return fraNr[b][n];
+        var n2 = (NR[b] || [])[n];
+        var mulige = n2 ? somOrd[b][O.norm(n2.slice(n2.indexOf("|") + 1))] : null;
+        return mulige ? mulige[0] : null;
+    }
+    function kodNumre(numre) {
+        numre = numre.slice().sort(function (x, y) { return x - y; });
+        var dele = [];
+        for (var i = 0; i < numre.length; i++) {
+            var j = i;
+            while (j + 1 < numre.length && numre[j + 1] === numre[j] + 1) j++;
+            if (j - i >= 2) { dele.push(numre[i].toString(36) + "-" + numre[j].toString(36)); i = j; }
+            else dele.push(numre[i].toString(36));
+        }
+        return dele.join(".");
+    }
+    function laesNumre(kode) {
+        var ud = [];
+        kode.split(".").forEach(function (d) {
+            var m = /^([0-9a-z]+)(?:-([0-9a-z]+))?$/.exec(d);
+            if (!m) return;
+            var fra = parseInt(m[1], 36), til = m[2] ? parseInt(m[2], 36) : fra;
+            for (var n = fra; n <= til && n - fra < 2000; n++) ud.push(n);
+        });
+        return ud;
+    }
+
+    /* Linket til et valg i en af boegerne: #c4 for hele kapitel 4,
+       #tema-klima for et tema, #b4 for B4, ellers numrene. */
+    function valgHash(bid, valgt) {
+        var numre = [], med = [];
+        bog(bid).kapitler.forEach(function (k) {
+            var n = 0, ialt = 0;
+            k.afsnit.forEach(function (a) {
+                a.ord.forEach(function (o) {
+                    ialt++;
+                    if (!valgt[noegle(k, o)]) return;
+                    n++;
+                    if (tilNr[bid][noegle(k, o)] !== undefined) numre.push(tilNr[bid][noegle(k, o)]);
+                });
+            });
+            if (n) med.push({ k: k, hel: n === ialt });
+        });
+        if (med.length === 1 && med[0].hel) {
+            return med[0].k.id.replace(/^c-kapitel-/, "c").replace(/^c-tema-/, "tema-").replace(/^b-kapitel-b/, "b");
+        }
+        return numre.length ? bid + "=" + kodNumre(numre) : "";
+    }
+
+    /* Finder en liste af { ord, tekst } i en af boegerne. Streng: forklaringen
+       skal ogsaa vaere bogens (egne fagord), ellers er fagordet nok (bogens
+       link, der kan vaere lavet foer en rettelse i listerne). */
+    function iBogen(ord, streng, hint) {
+        var bedst = null;
+        BOEGER.forEach(function (b) {
+            var valgt = {}, ens = 0, ok = ord.length > 0;
+            ord.forEach(function (x) {
+                if (!ok) return;
+                var mulige = somOrd[b.id][O.norm(O.hoved(x.ord))] || [], t = tekstNorm(x.tekst);
+                var p = mulige.filter(function (m) { return tekstNorm(m.o[1]) === t || (m.o[2] && tekstNorm(m.o[2]) === t); })[0];
+                if (p) ens++;
+                else if (!streng) p = mulige[0];
+                if (!p) { ok = false; return; }
+                valgt[noegle(p.k, p.o)] = true;
+            });
+            if (!ok) return;
+            var point = ens * 2 + (hint === b.id ? 1 : 0);
+            if (!bedst || point > bedst.point) bedst = { id: b.id, valgt: valgt, point: point };
+        });
+        return bedst;
+    }
+
     var V = {
         fane: gemt.fane === "b" || gemt.fane === "egne" ? gemt.fane : "c",
         valgt: { c: {}, b: {} },
@@ -78,22 +182,34 @@
     function laesHash() {
         var h = (location.hash || "").replace(/^#/, "");
         if (!h) return;
-        var valgtKapitel = null;
+        var valgtKapitel = null, fraLinket = null;
         h.split("&").forEach(function (d) {
             var m;
             if ((m = /^(kort|ord)=(.+)$/.exec(d))) {
                 var tekst = O.fraLink(m[2]);
                 var s = tekst ? O.fraTekst(tekst) : null;
                 if (s && s.ord.length >= O.MINDST) {
-                    V.link = {
-                        navn: s.navn || "Fagord fra et link",
-                        ord: s.ord.map(function (o) {
-                            return { ord: o.ord, tekst: o.tekst, lang: langeTekster[O.norm(o.ord) + "|" + o.tekst] };
-                        }),
-                        fejl: s.fejl
-                    };
-                    V.fane = "link";
+                    /* Bogens link bliver til et kort link, naar alle fagordene er bogens */
+                    fraLinket = iBogen(s.ord, false, /^Kemibogen B\b/.test(s.navn || "") ? "b" : "c");
+                    if (!fraLinket) {
+                        V.link = {
+                            navn: s.navn || "Fagord fra et link",
+                            ord: s.ord.map(function (o) {
+                                return { ord: o.ord, tekst: o.tekst, lang: langeTekster[O.norm(o.ord) + "|" + o.tekst] };
+                            }),
+                            fejl: s.fejl,
+                            hash: m[1] + "=" + m[2]
+                        };
+                        V.fane = "link";
+                    }
                 }
+            } else if ((m = /^(c|b)=([0-9a-z.\-]+)$/.exec(d))) {
+                var valgt = {};
+                laesNumre(m[2]).forEach(function (n) {
+                    var p = fraNummer(m[1], n);
+                    if (p) valgt[noegle(p.k, p.o)] = true;
+                });
+                if (Object.keys(valgt).length) fraLinket = { id: m[1], valgt: valgt };
             } else if (d === "b" || d === "c") {
                 V.fane = d;
             } else if ((m = /^(c|b)(\d+)$/.exec(d))) {
@@ -104,7 +220,10 @@
                 V.tempo = m[1];
             }
         });
-        if (valgtKapitel && !V.link) {
+        if (fraLinket && !V.link) {
+            V.fane = fraLinket.id;
+            V.valgt[fraLinket.id] = fraLinket.valgt;
+        } else if (valgtKapitel && !V.link) {
             var b = valgtKapitel.charAt(0);
             var k = bog(b).kapitler.filter(function (x) { return x.id === valgtKapitel; })[0];
             if (k) {
@@ -147,6 +266,29 @@
         var navne = med.map(function (k) { return k.nr ? "kapitel " + k.nr : k.navn; });
         var tekst = b.navn + ": " + (med.length > 3 ? med.length + " kapitler" : remse(navne));
         return tekst + (hele ? "" : " (udvalgte)");
+    }
+
+    /* Det korte link til valget i den aabne fane. Egne fagord faar kun et
+       kort link, naar baade fagordene og forklaringerne er bogens. */
+    function adresseHash() {
+        if (V.fane === "link") return V.link ? V.link.hash : "";
+        if (V.fane === "egne") {
+            var s = O.fraTekst(V.egne), f = s.ord.length ? iBogen(s.ord, true) : null;
+            return f ? valgHash(f.id, f.valgt) : "";
+        }
+        return valgHash(V.fane, V.valgt[V.fane]);
+    }
+    function uden(href) { return String(href).replace(/#.*$/, ""); }
+    function opdaterAdresse() {
+        var h = adresseHash(), ny = uden(location.href) + (h ? "#" + h : "");
+        if (ny === location.href) return;
+        try { window.history.replaceState(window.history.state, "", ny); } catch (e) { /* fx file:// */ }
+    }
+    /* Linket, Kopiér link giver: det korte, eller hele teksten for egne forklaringer. */
+    function delLink() {
+        var h = adresseHash();
+        if (!h && V.fane === "egne" && O.fraTekst(V.egne).ord.length >= O.MINDST) h = "kort=" + O.tilLink(V.egne);
+        return uden(location.href) + (h ? "#" + h : "");
     }
 
     function rekordNoegle(ord) {
@@ -243,6 +385,45 @@
         mk.appendChild(handling);
         mk.scrollTop = rul;
         opdaterTop();
+        opdaterAdresse();
+    }
+
+    /* Kopiér link: staar ved valget, naar der er fagord nok til et spil. */
+    function linkKnap(synlig) {
+        var k = knap("Kopiér link", "tekstknap linkknap", "kopierlink");
+        k.id = "mk-linkknap";
+        k.title = "Kopiér et link, der åbner Bundfald med de samme fagord";
+        k.hidden = !synlig;
+        return k;
+    }
+    function kopierLink(k) {
+        var link = delLink();
+        function kvittering(ok) {
+            k.textContent = ok ? "Link kopieret ✓" : "Kopiér linket herunder";
+            if (!ok && k.parentNode && !$("mk-linkfelt")) {
+                var f = el("input", "mk-linkfelt");
+                f.id = "mk-linkfelt";
+                f.readOnly = true;
+                f.value = link;
+                k.parentNode.parentNode.insertBefore(f, k.parentNode.nextSibling);
+                f.select();
+            }
+            setTimeout(function () { k.textContent = "Kopiér link"; }, 2200);
+        }
+        function reserve() {
+            var t = el("textarea");
+            t.value = link;
+            t.style.position = "fixed";
+            t.style.opacity = "0";
+            document.body.appendChild(t);
+            t.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+            t.remove();
+            kvittering(ok);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function () { kvittering(true); }, reserve);
+        else reserve();
     }
 
     function linkDel() {
@@ -252,6 +433,9 @@
         boks.appendChild(el("p", "mk-linktekst", V.link.ord.length + " fagord fra linket. Vælg Kemi C eller Kemi B for at vælge selv."));
         d.appendChild(boks);
         if (V.link.fejl && V.link.fejl.length) d.appendChild(el("p", "mk-note", "Ikke med: " + V.link.fejl.length + " linjer, der ikke kunne læses."));
+        var linje = el("div", "mk-linje");
+        linje.appendChild(linkKnap(true));
+        d.appendChild(linje);
         return d;
     }
 
@@ -270,6 +454,9 @@
         status.id = "egnestatus";
         status.textContent = egneStatus(s);
         d.appendChild(status);
+        var linje = el("div", "mk-linje");
+        linje.appendChild(linkKnap(s.ord.length >= O.MINDST));
+        d.appendChild(linje);
         return d;
     }
     function egneStatus(s) {
@@ -307,6 +494,7 @@
         if (!med.length) detKnap.disabled = true;
         linje.appendChild(detKnap);
         if (med.length) linje.appendChild(knap("Ryd valget", "tekstknap", "ryd"));
+        linje.appendChild(linkKnap(valgteOrd().length >= O.MINDST));
         d.appendChild(linje);
 
         if (V.detaljer && med.length) {
@@ -378,6 +566,7 @@
             gemValg(); visStart();
         } else if (h === "detaljer") { V.detaljer = !V.detaljer; visStart(); }
         else if (h === "ryd") { V.valgt[V.fane] = {}; V.detaljer = false; gemValg(); visStart(); }
+        else if (h === "kopierlink") { kopierLink(k); }
         else if (h === "start") { startFraValg(); }
         else if (h === "tilbage") { fortsaet(); }
         else if (h === "igen") { if (V.sidste) startSpil(V.sidste.ord, V.sidste.navn); }
@@ -401,6 +590,10 @@
         nr.classList.toggle("ok", ok);
         mk.querySelector(".mk-antal").textContent = s.ord.length ? s.ord.length + " fagord" : "Ingen valgt endnu";
         mk.querySelector(".mk-handling .mk-note").textContent = ok ? "" : "Vælg mindst " + O.MINDST + " fagord for at starte.";
+        $("mk-linkknap").hidden = !ok;
+        var lf = $("mk-linkfelt");
+        if (lf) lf.remove();
+        opdaterAdresse();
     });
 
     function startFraValg() {
@@ -467,8 +660,8 @@
         } else if (type === "loest") {
             scene.loest(d.kort, d.point, d.stime);
             NK.Lyd.spil("opl", d.stime);
-            var t = d.maade === "stavet" ? "Rigtigt. Det staves " + o.ord + "." :
-                (d.maade === "ogsaa" ? "Rigtigt. Bogens ord er " + o.ord + "." : "Rigtigt: " + o.ord + ".");
+            var t = d.maade === "stavet" ? "Rigtigt. Det staves " + O.hoved(o.ord) + "." :
+                (d.maade === "ogsaa" ? "Rigtigt. Bogens ord er " + O.hoved(o.ord) + "." : "Rigtigt: " + o.ord + ".");
             if (d.stime >= 3) t += " " + d.stime + " rigtige i træk.";
             visBesked(t, "ok");
             sidste(o, true);
@@ -533,7 +726,7 @@
     /* ----- Et kort paa bunden --------------------------------------------- */
     function visBundkort(o) {
         $("bk-tekst").textContent = o.tekst;
-        $("bk-ord").textContent = o.ord;
+        $("bk-ord").textContent = O.hoved(o.ord);
         var felt = $("bk-felt");
         felt.value = "";
         felt.hidden = V.ordbank;
@@ -614,7 +807,7 @@
         spil.ord.map(function (o, i) { return { o: o, i: i }; })
             .sort(function (a, c) { return a.o.ord.localeCompare(c.o.ord, "da"); })
             .forEach(function (x) {
-                var k = knap(x.o.ord, "bankchip", "bank");
+                var k = knap(O.hoved(x.o.ord), "bankchip", "bank");
                 k.setAttribute("data-i", x.i);
                 b.appendChild(k);
             });
@@ -622,7 +815,7 @@
     $("ordbank").addEventListener("click", function (e) {
         var k = e.target.closest(".bankchip");
         if (!k) return;
-        svar(spil.ord[+k.getAttribute("data-i")].ord);
+        svar(O.hoved(spil.ord[+k.getAttribute("data-i")].ord));
     });
 
     $("scene").addEventListener("pointerdown", function (e) {
@@ -859,4 +1052,5 @@
     NK.app.fortsaet = fortsaet;
     NK.app.svar = svar;
     NK.app.saetOrdbank = saetOrdbank;
+    NK.app.link = { kod: kodNumre, laes: laesNumre, hash: adresseHash, del: delLink };
 }());

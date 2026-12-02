@@ -160,10 +160,24 @@
         tekster.forEach(function (t) { ud = ud.concat(O.former(t)); });
         return unikke(ud);
     }
+
+    /* Synonymer i parentes efter fagordet: "mobil fase (løbevæske)" (Kemibogen fra 2. dec. 2026).
+       Hovedordet er teksten foer " (", og synonymerne er lige saa rigtige som hovedordet. I
+       jern(II)ion staar der intet mellemrum foer parentesen, saa det er ikke et synonym. */
+    var PARENTES = /^(.*\S)\s+\(([^()]+)\)\s*$/;
+    O.hoved = function (fagord) {
+        var m = PARENTES.exec(String(fagord));
+        return m ? m[1] : String(fagord);
+    };
+    O.synonymer = function (fagord) {
+        var m = PARENTES.exec(String(fagord));
+        return m ? m[2].split(",").map(function (s) { return s.trim(); }).filter(Boolean) : [];
+    };
+
     O.lav = function (fagord) {
         if (!SYN) { SYN = tabel("SYNONYMER"); TAET = tabel("TAET"); }
-        var n = O.norm(fagord), ogsaa = liste(SYN[n]);
-        var d = { ord: fagord, former: O.former(fagord), ogsaaTekst: ogsaa, ogsaa: alleFormer(ogsaa), taet: [] };
+        var hoved = O.hoved(fagord), n = O.norm(hoved), ogsaa = liste(SYN[n]);
+        var d = { ord: fagord, former: alleFormer([hoved].concat(O.synonymer(fagord))), ogsaaTekst: ogsaa, ogsaa: alleFormer(ogsaa), taet: [] };
         (TAET[n] || []).forEach(function (t) { d.taet.push({ former: alleFormer(liste(t[0])), vink: t[1] }); });
         d.lyd = unikke(d.former.map(O.lyd));
         d.ogsaaLyd = unikke(d.ogsaa.map(O.lyd));
@@ -238,7 +252,10 @@
             soeg("ogsaa", function (x) { return deler(t, x.ogsaa); }) ||
             soeg("stavet", function (x) { return deler(lyd, x.lyd) && !erAndetOrd(t, x, data); }) ||
             soeg("ogsaa", function (x) { return deler(lyd, x.ogsaaLyd) && !erAndetOrd(t, x, data); }) ||
-            soeg("boejet", function (x) { return boejet(skrevet, x.ord) && !erAndetOrd(t, x, data); }) ||
+            soeg("boejet", function (x) {
+                return [O.hoved(x.ord)].concat(O.synonymer(x.ord)).some(function (o) { return boejet(skrevet, o); }) &&
+                    !erAndetOrd(t, x, data);
+            }) ||
             soeg("ogsaa", function (x) {
                 return x.ogsaaTekst.some(function (o) { return boejet(skrevet, o); }) && !erAndetOrd(t, x, data);
             });
@@ -280,7 +297,7 @@
             return x && x.vink;
         }) || foerste(function (d) {
             /* Kun en del af fagordet (syre for stærk syre), eller for meget */
-            var a = ordene(skrevet, 0), b = ordene(d.ord, 0);
+            var a = ordene(skrevet, 0), b = ordene(O.hoved(d.ord), 0);
             if (a.length && a.length < b.length && a.join("").length >= 3 && alleI(a, b)) return "Tæt på. Fagordet er længere.";
             if (a.length && a.join("").length >= 5 && d.ogsaaTekst.some(function (o) {
                 var c = ordene(o, 0);

@@ -38,8 +38,8 @@ tilgivende over for stavning, bøjninger og andre ord for det samme.
   i `NK_Undervisning/Kemibogen`) åbner `index.html#kort=<sættet>` i en ny fane,
   præcis det samme sæt som Kort og godt (base64 af `Sæt:`, `Sider:` og en linje
   pr. fagord med tabulator). `&parring` efter sættet gør ingen skade, så et link
-  til Kort og godt virker også her, når mappenavnet byttes. Flisen kommer på
-  siderne, næste gang bogen bygges.
+  til Kort og godt virker også her, når mappenavnet byttes. Står alle fagordene
+  i spillets lister, bliver adressen straks kort (se Korte links).
 - **Vælg selv:** `js/fagord.js` er bogens fagordslister for C (kapitel 1 til 8
   og temaerne) og B (B1 til B8), 532 fagord. Eleven vælger kapitler, og under
   "Vælg afsnit og enkelte fagord" afsnit og enkelte ord. A-bogen er ikke med.
@@ -53,7 +53,31 @@ tilgivende over for stavning, bøjninger og andre ord for det samme.
   reglerne for brikken fra bogens `vaerktoej/tjek_fagord.py`. Kør det, når
   fagordslisterne er rettet, og kør selvtesten bagefter. Fra et link slår
   spillet den lange forklaring op i `js/fagord.js` til panelet; findes den ikke,
-  står brikken.
+  står brikken. Scriptet skriver også `js/fagord_nr.js` (se herunder).
+
+## Korte links
+
+2. dec. 2026, Niels: med egne valgte fagord fra bogen gav adresselinjen "et
+megalink" (5.000-7.000 tegn). Nu er linket kort:
+
+- **Faste numre:** `js/fagord_nr.js` giver hvert af bogens fagord et fast nummer
+  pr. bog. Nøglen er afsnittets nummer og fagordet (`4.2|alkan`). Listen bliver
+  kun længere: `_lav_fagord.py` sætter nye fagord bagest og sletter aldrig, så et
+  gammelt link peger på de samme fagord. Er et fagord flyttet til et andet afsnit,
+  finder spillet det på ordet i samme bog. Ret aldrig i filen i hånden.
+- **Formen:** et helt kapitel er `#c4`, `#b7` eller `#tema-klima`; ellers numrene
+  i base 36 med punktum imellem og bindestreg for flere i træk:
+  `#c=0-2.4-9.b-g.i-14` (kapitel 1 uden tre fagord) eller `#b=4u-4w.55-5a`.
+- **Adresselinjen følger valget** (`history.replaceState`), så linket kan tages
+  direkte fra browseren. Knappen **Kopiér link** (til højre under valget, når der
+  er fagord nok) giver det samme. Kan browseren ikke kopiere, står linket i et felt.
+- **Bogens link** (`#kort=`) bliver til det korte, når alle fagordene står i én af
+  bøgerne (navnet "Kemibogen B" vælger B, når et fagord er i begge). Forklaringen
+  behøver ikke passe, for bogens byggede side kan være ældre end spillets lister.
+- **Egne fagord** får kun et kort link, når både fagordene og forklaringerne er
+  bogens (fx sat ind fra bogens Quizlet-knap). Med egne forklaringer står hele
+  teksten i linket (`#kort=`), og adresselinjen er uden link. Et kort link til helt
+  egne fagord ville kræve en server, der gemmer sættet.
 
 ## Reglerne
 
@@ -94,7 +118,12 @@ tilgivende over for stavning, bøjninger og andre ord for det samme.
 
 1. Fagordet selv. Store og små bogstaver, mellemrum, bindestreg, skråstreg og en,
    et, den, det, de foran er ligegyldige, ae/oe/aa er æ/ø/å, sænkede og hævede
-   tal er tal, græske bogstaver kan skrives som navnet eller bogstavet.
+   tal er tal, græske bogstaver kan skrives som navnet eller bogstavet. Står der
+   et synonym i parentes efter fagordet ("mobil fase (løbevæske)", bogens form fra
+   2. dec. 2026), er synonymet lige så rigtigt som hovedordet (`NK.Ord.hoved` og
+   `NK.Ord.synonymer` i `js/ord.js`). Hjælpebogstaverne, ordbanken og afskriften
+   bruger hovedordet. Kemihammeren følger samme regel og kopierer `js/fagord.js`;
+   sig til i Kemihammer-mappen, når filen er lavet igen.
 2. Et andet ord for det samme (`js/synonymer.js`, 975 ord til 382 fagord,
    gennemgået 30. nov. 2026): E og trans for trans-form, kovalent binding for
    elektronparbinding, kulilte for carbonmonoxid. Spillet svarer "Bogens ord er
@@ -129,12 +158,13 @@ gerne vil øve, 4. okt. 2026).
 | `js/synonymer.js` | andre svar, der også er rigtige, vink til svar tæt på, og ord, der ikke er stavefejl; skrevet i hånden |
 | `sprites/baegerglas.svg` | glasset (viewBox 1000 × 800; indersiden x 78 til 922, overfladen y 112, bunden y 758) |
 | `js/fagord.js` | bogens fagord, lavet af `_lav_fagord.py`; ret ikke i hånden |
+| `js/fagord_nr.js` | faste numre til de korte links, lavet af `_lav_fagord.py`; slet aldrig linjer |
 | `js/ord.js` | stavning, bøjning, sammenligning, hjælpen, sæt som tekst og linket |
 | `js/spil.js` | reglerne uden tegning; alle tal i `NK.Spil.D` |
 | `js/scene.js` | glasset, kortene (DOM), bundfaldet, uklarheden og effekterne (to canvas) |
 | `js/lyd.js` | lydene, lavet med Web Audio |
 | `js/app.js` | startkortet, svarfeltet, panelet, pause og slut |
-| `_selvtest.html` | 82 tjek: bogens data, stavningen, alle fagord mod alle, sæt og link, reglerne og siden i en iframe; kør over en server |
+| `_selvtest.html` | 103 tjek: bogens data, stavningen, alle fagord mod alle, sæt og link, reglerne, siden i en iframe og de korte links; kør over en server |
 
 ## Ikke lavet
 

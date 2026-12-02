@@ -17,3 +17,21 @@ Spillene viser selv listerne, når scriptet kender dem.
   `'sc6.2': { navn: 'Find flasken (sc6.2)', maks: 1000, pointPrSekund: 150 },`
 - sc6.3 fane 3, opgave 5 "Titrer på tid" (2. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
   `'sc6.3': { navn: 'Titrer på tid (sc6.3)', maks: 1000, pointPrSekund: 150 },`
+- Kemihammeren, fagordsudgaven (2. dec. 2026, Niels: "Hvis man tager hele kapitlet ... så skal der også være en highscore til hvert
+  kapitel"): rekorden med et helt kapitels fagord, én liste pr. kapitel i C og B (16). Point som kategorierne, niveau = antal rigtige + 1.
+  `'spil10-c1': { navn: 'Kemihammeren fagord C1 Atomer (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-c2': { navn: 'Kemihammeren fagord C2 Ionforbindelser (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-c3': { navn: 'Kemihammeren fagord C3 Molekyler (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-c4': { navn: 'Kemihammeren fagord C4 Organisk kemi C (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-c5': { navn: 'Kemihammeren fagord C5 Mængdeberegning (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-c6': { navn: 'Kemihammeren fagord C6 Koncentration (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-c7': { navn: 'Kemihammeren fagord C7 Syrer og baser (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-c8': { navn: 'Kemihammeren fagord C8 Redoxreaktioner (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-b1': { navn: 'Kemihammeren fagord B1 Reaktionshastighed (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-b2': { navn: 'Kemihammeren fagord B2 Kemisk ligevægt (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-b3': { navn: 'Kemihammeren fagord B3 Intermolekylære bindinger og isomeri (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-b4': { navn: 'Kemihammeren fagord B4 Funktionelle grupper (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-b5': { navn: 'Kemihammeren fagord B5 Spektroskopi (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-b6': { navn: 'Kemihammeren fagord B6 Syrer og baser (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-b7': { navn: 'Kemihammeren fagord B7 Fødevarer (spil10)', maks: 300000, pointPrSekund: 1500 },`
+  `'spil10-b8': { navn: 'Kemihammeren fagord B8 Medicin (spil10)', maks: 300000, pointPrSekund: 1500 },`

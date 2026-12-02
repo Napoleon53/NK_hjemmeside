@@ -355,6 +355,13 @@ main { flex: 1; min-height: 0; display: flex; }
     text-underline-offset: 3px;
 }
 .tekstknap:disabled { color: #a9a496; cursor: default; text-decoration: none; }
+/* Kopiér link staar yderst til hoejre i linjen under valget */
+.mk-linje .linkknap { margin-left: auto; }
+.mk-linkfelt {
+    width: 100%; margin-top: 6px; padding: 6px 8px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13px;
+    border: 1px solid #c9c3b3; border-radius: 6px; color: var(--blaek);
+}
 
 .afsnitsliste { margin-top: 8px; max-height: 260px; overflow-y: auto; border-top: 1px solid #eee9dc; padding-top: 6px; }
 .afs-kapitel { margin: 8px 0 4px; font-weight: 600; font-size: 14px; }

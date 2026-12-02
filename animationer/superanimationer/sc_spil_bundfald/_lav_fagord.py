@@ -9,6 +9,11 @@ de står i bogens _quarto.yml. Programmet låner reglerne for brikken (kortside:
 forklaringen, når den er højst 90 tegn, ellers første sætning) fra bogens
 vaerktoej/tjek_fagord.py, så spillet viser den samme tekst som Kort og godt og bogens link.
 A-bogen er ikke med (den er skjult, se hukommelsen om kemibogen.dk).
+
+Samtidig får hvert fagord et fast nummer i js/fagord_nr.js, som de korte links bruger
+(index.html#c=3k-4w.51). Nøglen er afsnittets nummer og fagordet ("4.2|alkan"). Listen
+bliver kun længere: et nyt fagord får næste nummer, og et fagord, der er væk fra bogen,
+beholder sit, så gamle links stadig peger på de samme fagord.
 """
 import datetime
 import json
@@ -80,12 +85,14 @@ def laes_kapitel(fil, bog_id, slug):
     if fejl:
         sys.exit(f"{fil}: {fejl}")
     afsnit = []
-    for _nr, afsnitstitel, ord_, _maal, forklaring in raekker:
+    for _nr, afsnitstitel, ord_, _maal, forklaring, syn in raekker:
         if not afsnit or afsnit[-1]["titel"] != afsnitstitel:
             afsnit.append({"titel": ren(afsnitstitel), "ord": []})
         lang = ren(forklaring)
         kort = T.kortside(lang)
-        post = [ren(ord_), kort] + ([lang] if lang != kort else [])
+        # Synonymer står i parentes efter fagordet: "mobil fase (løbevæske)", som i bogens link.
+        fagord = ren(ord_) + (" (" + ", ".join(ren(s) for s in syn) + ")" if syn else "")
+        post = [fagord, kort] + ([lang] if lang != kort else [])
         afsnit[-1]["ord"].append(post)
     return {"id": bog_id + "-" + slug, "nr": nr, "navn": navn, "afsnit": afsnit}
 
@@ -109,6 +116,53 @@ def som_js(dato, boeger):
     return "\n".join(ud)
 
 
+def noegle(afsnitstitel, fagord):
+    """Samme nøgle som linkNoegle() i js/app.js: afsnittets nummer og fagordet uden synonymerne."""
+    return afsnitstitel.split(" ")[0] + "|" + re.sub(r"\s+\([^()]+\)\s*$", "", fagord)
+
+
+def nummerer(boeger):
+    """Faste numre til linkene. Gamle nøgler bliver stående; nye kommer bagest."""
+    fil = HER / "js" / "fagord_nr.js"
+    gamle = {}
+    if fil.exists():
+        m = re.search(r"NK\.FAGORD_NR = (\{.*\});", fil.read_text(encoding="utf-8"), flags=re.S)
+        gamle = json.loads(m[1])
+    nye = {}
+    for b in boeger:
+        liste = list(gamle.get(b["id"], []))
+        kendt = set(liste)
+        for k in b["kapitler"]:
+            for a in k["afsnit"]:
+                for o in a["ord"]:
+                    n = noegle(a["titel"], o[0])
+                    if n not in kendt:
+                        liste.append(n)
+                        kendt.add(n)
+        nye[b["id"]] = liste
+    j = lambda x: json.dumps(x, ensure_ascii=False)  # noqa: E731
+    dele = []
+    for bi, (bid, liste) in enumerate(nye.items()):
+        dele.append(" " + j(bid) + ": [")
+        dele += ["  " + j(n) + ("," if i < len(liste) - 1 else "") for i, n in enumerate(liste)]
+        dele.append(" ]" + ("," if bi < len(nye) - 1 else ""))
+    linjer = [
+        "/* =====================================================================",
+        "   fagord_nr.js - faste numre til de korte links i Bundfald",
+        "",
+        "   Lavet af _lav_fagord.py. Ret ikke i haanden, og slet ikke linjer: et",
+        "   link som index.html#c=3k-4w.51 er numrene i C-listen (base 36), og et",
+        "   nummer skal blive ved med at pege paa det samme fagord. Noeglen er",
+        "   afsnittets nummer og fagordet.",
+        "   ===================================================================== */",
+        "window.NK = window.NK || {};",
+        "NK.FAGORD_NR = {",
+    ] + dele + ["};", ""]
+    fil.write_text("\n".join(linjer), encoding="utf-8", newline="\n")
+    tilfoejet = {bid: len(nye[bid]) - len(gamle.get(bid, [])) for bid in nye}
+    print("js/fagord_nr.js:", ", ".join(f"{bid.upper()} {len(nye[bid])} numre ({tilfoejet[bid]} nye)" for bid in nye))
+
+
 def main():
     boeger = [
         {"id": "c", "navn": "Kemi C", "kapitler": [
@@ -128,7 +182,8 @@ def main():
         "   b/fagord/*.qmd i NK_Undervisning/Kemibogen. Ret ikke i haanden: ret i",
         "   bogens fagordsliste, og koer scriptet igen.",
         "",
-        "   Hvert fagord er [fagord, brik, lang]: brikken er hele forklaringen,",
+        "   Hvert fagord er [fagord, brik, lang]. Et fagord kan have synonymer i",
+        "   parentes til sidst: \"mobil fase (løbevæske)\". Brikken er hele forklaringen,",
         "   naar den er hoejst 90 tegn, ellers foerste saetning (samme regel som",
         "   Kort og godt og bogens link). lang er kun med, naar den er laengere.",
         "   ===================================================================== */",
@@ -139,6 +194,7 @@ def main():
     (HER / "js").mkdir(exist_ok=True)
     (HER / "js" / "fagord.js").write_text("\n".join(linjer), encoding="utf-8", newline="\n")
     print("js/fagord.js:", ", ".join(f"{b['navn']} {antal[b['id']]} fagord i {len(b['kapitler'])} lister" for b in boeger))
+    nummerer(boeger)
 
 
 if __name__ == "__main__":

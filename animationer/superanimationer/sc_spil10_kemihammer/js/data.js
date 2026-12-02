@@ -36,7 +36,13 @@
         REKORD: {
             TID: 90, TID_PR_GRUPPE: 5, LIV: 3, PR_MAAL: [5, 10], FART: 3, HURTIGERE: 0.95,
             MIN_OPPE: 1000, MIN_NYT: 420, POINT: 100, SERIE: 5, MAKS_FAKTOR: 5
-        }
+        },
+        /* Fagordsudgaven (js/fagordsaet.js): ét slag pr. forklaring. Fagordet kommer
+           frem med sandsynligheden ANDEL og senest efter UDEN andre kort. Hver forklaring
+           har FORKERTE faste forkerte kort, saa fagordet ikke kan kendes paa, at det er
+           det eneste, der kommer igen. Rekorden begynder i Hurtig, hvert rigtige slag
+           goer det 3 % hurtigere og giver 2 s, ellers som rekorden ovenfor. */
+        FAGORD: { ANDEL: 0.32, UDEN: 3, FORKERTE: 4, PAUSE: 550, FART: 2, HURTIGERE: 0.97, TID_PR_ORD: 2 }
     };
 
     /* ----- Kapitel 1: grundstofferne regnes ud af tabellen -------------------

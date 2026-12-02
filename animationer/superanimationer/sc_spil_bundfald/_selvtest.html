@@ -15,6 +15,7 @@
 <pre id="ud"></pre>
 <iframe id="ramme" title="Spillet"></iframe>
 <script src="js/fagord.js"></script>
+<script src="js/fagord_nr.js"></script>
 <script src="js/synonymer.js"></script>
 <script src="js/ord.js"></script>
 <script src="js/spil.js"></script>
@@ -45,7 +46,7 @@
                     var n = O.norm(o[0]);
                     if (set[n]) ensNavne.push(k.id + ": " + o[0]);
                     set[n] = true;
-                    var sk = O.skelet(o[0]);
+                    var sk = O.skelet(O.hoved(o[0]));
                     var synlige = sk.replace(/[_\s\-\/()'’]/g, "");
                     var ordAntal = o[0].split(" ").filter(function (d) { return (d.match(/[\p{L}\p{N}]/gu) || []).length > 2; }).length;
                     if (synlige.length > ordAntal) skelet.push(o[0] + " -> " + sk);
@@ -71,6 +72,13 @@
     var helix = O.former("α-helix");
     tjek(helix.indexOf(O.norm("alfa-helix")) >= 0 && helix.indexOf(O.norm("a-helix")) >= 0, "α-helix kan skrives alfa-helix og a-helix");
     tjek(O.afstand("elektron", "elektorn") === 1, "to ombyttede bogstaver er én fejl");
+    tjek(O.hoved("mobil fase (løbevæske)") === "mobil fase" && O.synonymer("ionforbindelse (salt, saltet)").join("|") === "salt|saltet" &&
+        O.hoved("jern(II)ion") === "jern(II)ion" && !O.synonymer("jern(II)ion").length, "synonymer i parentes: mobil fase (løbevæske), men ikke jern(II)ion");
+    var synData = [O.lav("mobil fase (løbevæske)"), O.lav("stationær fase")];
+    var synA = O.find("løbevæske", [0, 1], synData), synB = O.find("mobile fase", [0, 1], synData), synC = O.find("løbevæsken", [0, 1], synData);
+    tjek(synA && synA.i === 0 && synA.maade === "ens" && synB && synB.i === 0 && synC && synC.i === 0,
+        "både synonymet og hovedordet er rigtige, også bøjet (løbevæske, løbevæsken og mobile fase)");
+    tjek(O.skelet(O.hoved("mobil fase (løbevæske)")) === "m____   f___", "hjælpen viser kun hovedordet");
 
     var saet = ["alkan", "alken", "alkyn", "elektron", "elektronegativitet", "ion", "proton", "det periodiske system", "R", "pH"];
     var former = saet.map(O.lav);
@@ -106,7 +114,7 @@
     tjek(!g, "andre ord for det samme godtages" + g);
     g = prøv("forkert", [["alkan", "alken"], ["nitrat", "nitrit"], ["sulfat", "sulfid"], ["polær binding", "upolær binding"],
         ["upolær binding", "polær binding"], ["mættet", "umættet"], ["uædelt", "ædelt"], ["carbonmonoxid", "carbondioxid"],
-        ["jern(II)ion", "jern(III)ion"], ["α-glucose", "b-glucose"], ["Fehling I", "Fehling II"],
+        ["jern(II)ion", "jern(III)ion"], ["α-glucose", "b-glucose"], ["primær alkohol", "sekundær alkohol"],
         ["absorbere", "adsorbere"], ["ester", "ether"], ["ether", "ethen"], ["hydrofil", "hydrofob"], ["exoterm", "endoterm"],
         ["pH", "pOH"], ["log P", "log D"], ["R-form", "S-form"], ["carboxylsyre", "carbonsyre"], ["halvmetal", "metal"],
         ["stærk syre", "svag syre"], ["cis-form", "trans"]]);
@@ -118,7 +126,7 @@
     /* Andre svar (js/synonymer.js) mod alle fagord */
     var navne = {}, brikker = [];
     boeger.forEach(function (b) { b.kapitler.forEach(function (k) { k.afsnit.forEach(function (a) { a.ord.forEach(function (o) {
-        navne[O.norm(o[0])] = o[0]; brikker.push(o);
+        navne[O.norm(O.hoved(o[0]))] = o[0]; brikker.push(o);
     }); }); }); });
     var ukendte = [];
     ["SYNONYMER", "TAET"].forEach(function (t) { Object.keys(NK[t]).forEach(function (k) { if (!navne[O.norm(k)]) ukendte.push(k); }); });
@@ -292,13 +300,17 @@
         try {
             var w = ramme.contentWindow, d = ramme.contentDocument;
             await ventPaa(function () { return d.getElementById("mk-start"); });
-            tjek(w.NK.app.V.fane === "c" && /43 fagord/.test(d.querySelector(".mk-antal").textContent), "#c4 vælger kapitel 4 i Kemi C (" + d.querySelector(".mk-antal").textContent + ")");
+            var antalK4 = boeger[0].kapitler.filter(function (k) { return k.id === "c-kapitel-4"; })[0].afsnit.reduce(function (n, a) { return n + a.ord.length; }, 0);
+            tjek(w.NK.app.V.fane === "c" && d.querySelector(".mk-antal").textContent === antalK4 + " fagord", "#c4 vælger kapitel 4 i Kemi C (" + d.querySelector(".mk-antal").textContent + ")");
             tjek(d.querySelector(".kapitel.valgt .kap-nr").textContent === "4", "kapitel 4 er markeret");
+            tjek(w.location.hash === "#c4" && !d.getElementById("mk-linkknap").hidden, "adressen bliver ved med at være #c4, og Kopiér link er der");
             d.querySelector('[data-handling=kapitel][data-v="c-kapitel-4"]').click();
             tjek(d.getElementById("mk-start").classList.contains("mat"), "uden fagord er Start spil mat");
+            tjek(w.location.hash === "" && d.getElementById("mk-linkknap").hidden, "uden fagord er der intet link i adressen og ingen Kopiér link");
             d.getElementById("mk-start").click();
             tjek(d.getElementById("mk-trin1").classList.contains("blink"), "Start uden fagord får trin 1 til at blinke");
             d.querySelector('[data-handling=kapitel][data-v="c-kapitel-1"]').click();
+            tjek(w.location.hash === "#c1", "adressen følger valget (" + w.location.hash + ")");
             d.getElementById("mk-start").click();
             var sp2 = w.NK.app.spil();
             tjek(sp2 && sp2.status === "koerer" && d.getElementById("midterkort").hidden, "Start spil starter med de valgte fagord (" + (sp2 && sp2.n) + ")");
@@ -334,21 +346,86 @@
             d.getElementById("bk-felt").value = sp2.ord[sp2.bundKort.i].ord;
             d.getElementById("bk-knap").click();
             tjek(sp2.uklar === 1 && d.getElementById("bundkort").hidden && d.querySelectorAll("#drillede-liste .chip").length === 1, "afskriften gør væsken uklar, og fagordet står under Drillede");
-            /* Linket fra bogen */
-            ramme.onload = async function () {
-                try {
-                    var w2 = ramme.contentWindow, d2 = ramme.contentDocument;
-                    await ventPaa(function () { return d2.getElementById("mk-start"); });
-                    tjek(w2.NK.app.V.fane === "link" && w2.NK.app.V.link.ord.length === 4, "#kort=...&parring fra bogen åbner med sættet");
-                    tjek(d2.querySelector(".mk-linknavn").textContent === "Kemibogen C: Fagord til 7.1 Syrer", "sættets navn står på kortet");
-                    var lang = w2.NK.app.V.link.ord.filter(function (o) { return o.lang; }).length;
-                    skriv("      (" + lang + " af 4 fagord fik den lange forklaring fra bogens lister)");
-                } catch (e) { tjek(false, "undtagelse: " + e); }
-                slutt();
-            };
-            ramme.src = "index.html?ny#kort=" + kode + "&parring";
-        } catch (e) { tjek(false, "undtagelse: " + e); slutt(); }
+            await linkene();
+        } catch (e) { tjek(false, "undtagelse: " + e); }
+        slutt();
     };
+
+    /* Aabner spillet paa ny med en anden adresse (en ny ?-del, saa siden genindlaeses). */
+    function aabn(adresse) {
+        return new Promise(function (r) {
+            ramme.onload = async function () {
+                var d = ramme.contentDocument;
+                await ventPaa(function () { return d.getElementById("mk-start"); });
+                r({ w: ramme.contentWindow, d: d });
+            };
+            ramme.src = adresse;
+        });
+    }
+
+    /* ----- Korte links ------------------------------------------------------ */
+    async function linkene() {
+        skriv("\nKorte links");
+        var NR = NK.FAGORD_NR, mangler = [], dubletter = [];
+        boeger.forEach(function (b) {
+            var nr = {};
+            NR[b.id].forEach(function (n) { if (nr[n]) dubletter.push(n); nr[n] = true; });
+            b.kapitler.forEach(function (k) {
+                k.afsnit.forEach(function (a) {
+                    a.ord.forEach(function (o) { if (!nr[a.titel.split(" ")[0] + "|" + O.hoved(o[0])]) mangler.push(b.id + " " + a.titel + ": " + o[0]); });
+                });
+            });
+        });
+        tjek(!mangler.length, "alle bogens fagord har et fast nummer" + (mangler.length ? ": " + mangler.slice(0, 4).join(", ") : ""));
+        tjek(!dubletter.length, "intet nummer står to gange" + (dubletter.length ? ": " + dubletter.slice(0, 4).join(", ") : ""));
+
+        /* Linket fra bogen bliver kort */
+        var x = await aabn("index.html?ny#kort=" + kode + "&parring"), w2 = x.w, d2 = x.d;
+        tjek(w2.NK.app.V.fane === "c" && /^4 fagord/.test(d2.querySelector(".mk-antal").textContent), "#kort=... fra bogen åbner med sættet i Kemi C (" + d2.querySelector(".mk-antal").textContent + ")");
+        tjek(/^#c=[0-9a-z.\-]+$/.test(w2.location.hash) && w2.location.hash.length < 30, "adressen er nu kort: " + w2.location.hash);
+        var valgte = w2.NK.app.V.valgt.c, kap7 = Object.keys(valgte).every(function (n) { return n.indexOf("c-kapitel-7/") === 0; });
+        tjek(kap7 && valgte["c-kapitel-7/stærk syre"], "fagordene er dem fra kapitel 7 (7.1 Syrer)");
+        tjek(w2.NK.app.link.del() === w2.location.href, "Kopiér link giver det samme som adressen");
+        var lk = d2.getElementById("mk-linkknap");
+        lk.click();
+        await ventPaa(function () { return /kopieret|herunder/.test(lk.textContent); }, 2000);
+        var lf = d2.getElementById("mk-linkfelt");
+        tjek(lk.textContent === "Link kopieret ✓" || (lf && lf.value === w2.location.href), "Kopiér link kopierer (eller viser linket, når browseren ikke vil): " + lk.textContent);
+        var kort = w2.location.hash;
+
+        /* Det korte link aabner de samme fagord */
+        x = await aabn("index.html?kort" + kort);
+        tjek(x.w.NK.app.V.fane === "c" && JSON.stringify(Object.keys(x.w.NK.app.V.valgt.c).sort()) === JSON.stringify(Object.keys(valgte).sort()), "det korte link åbner de samme fire fagord");
+        tjek(x.w.location.hash === kort, "og adressen står stille");
+
+        /* Numrene */
+        var L = x.w.NK.app.link;
+        tjek(L.kod([5, 1, 2, 3, 9, 10]) === "1-3.5.9.a", "numrene skrives kort: 1-3.5.9.a");
+        tjek(JSON.stringify(L.laes("1-3.5.9.a")) === "[1,2,3,5,9,10]", "og læses igen");
+        var b4 = boeger[1].kapitler.filter(function (k) { return k.id === "b-kapitel-b4"; })[0];
+        var b4nr = [];
+        b4.afsnit[0].ord.forEach(function (o) { b4nr.push(NR.b.indexOf(b4.afsnit[0].titel.split(" ")[0] + "|" + O.hoved(o[0]))); });
+        x = await aabn("index.html?b4#b=" + L.kod(b4nr));
+        tjek(x.w.NK.app.V.fane === "b" && x.d.querySelector(".mk-antal").textContent === b4nr.length + " fagord", "#b=... vælger " + b4nr.length + " fagord i Kemi B (" + b4.afsnit[0].titel + ")");
+        x = await aabn("index.html?tema#tema-klima");
+        tjek(x.w.location.hash === "#tema-klima", "et helt tema bliver ved med at hedde #tema-klima");
+
+        /* Egne fagord */
+        var V3 = x.w.NK.app.V, c1 = boeger[0].kapitler[0].afsnit[0].ord.slice(0, 4);
+        V3.fane = "egne";
+        V3.egne = c1.map(function (o) { return o[0] + " | " + o[1]; }).join("\n");
+        x.w.NK.app.visStart();
+        tjek(/^#c=/.test(x.w.location.hash) && !x.d.getElementById("mk-linkknap").hidden, "egne fagord med bogens forklaringer får et kort link (" + x.w.location.hash + ")");
+        V3.egne = V3.egne.replace(c1[0][1], "Min egen forklaring.");
+        x.w.NK.app.visStart();
+        tjek(x.w.location.hash === "" && /#kort=/.test(x.w.NK.app.link.del()), "med en egen forklaring står hele teksten i linket, og adressen er uden link");
+
+        /* Et link med fagord, der ikke er bogens */
+        var egen = O.tilLink("Sæt: Prøve\nkerne\tMidten af atomet.\nfoton\tLyspartikel.\nkvark\tPartikel i protonen.\ngluon\tLimen mellem kvarker.");
+        x = await aabn("index.html?egen#kort=" + egen);
+        tjek(x.w.NK.app.V.fane === "link" && x.d.querySelector(".mk-linknavn").textContent === "Prøve", "et link med andre fagord åbner under Fra linket");
+        tjek(x.w.location.hash === "#kort=" + egen && x.w.NK.app.link.del() === x.w.location.href && !x.d.getElementById("mk-linkknap").hidden, "dets lange adresse bliver stående, og Kopiér link giver den");
+    }
 }());
 </script>
 </body>

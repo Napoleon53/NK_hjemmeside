@@ -126,7 +126,7 @@
         sk.setAttribute("aria-hidden", "true");
         /* Hjaelpen: det foerste bogstav og en streg for hvert af de andre,
            saa stregerne kan taelles. */
-        NK.Ord.skelet(o.ord).replace(/ {3}/g, " ").split("").forEach(function (t) {
+        NK.Ord.skelet(NK.Ord.hoved(o.ord)).replace(/ {3}/g, " ").split("").forEach(function (t) {
             var s = document.createElement("span");
             if (t === "_") s.className = "streg";
             else if (t === " ") s.className = "mellem";
