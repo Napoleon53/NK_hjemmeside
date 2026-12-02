@@ -17,6 +17,9 @@
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
 
+   Runde T18b (3. dec. 2026): fane 1 med 3 opgaver, bordet paa fane 2,
+   bægerglasset og ét klik pr. Cl⁻ paa fane 3, ChatGPT-glasset (sprites.js).
+
    Ny 2. dec. 2026 (runde T18): hele animationen kører på
    ../faelles/opgavemotor.js. Testen tjekker tallene mod Kemibogens facit
    (C 6.3 og opgaverne 6.3.3-6.3.5 og mad.1), modellen i kolben (omslaget
@@ -40,7 +43,7 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-var NOEGLER = ["nk-sc6.3-tit2", "nk-sc6.3-ber2", "nk-sc6.3-fejl2", "nk-rekord-sc6.3", "nk-sc6.3-indikator"];
+var NOEGLER = ["nk-sc6.3-tit3", "nk-sc6.3-ber3", "nk-sc6.3-fejl3", "nk-rekord-sc6.3", "nk-sc6.3-indikator"];
 var FANER = ["tit", "ber", "fejl"];
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
@@ -116,13 +119,40 @@ function test(W) {
     var forv = { vand: ["9,60", "1,40"], halv: ["4,80", "1,40"], post: ["11,20", "1,64"], spild: ["8,00", "1,17"] };
     D.FEJL.forEach(function (o, n) {
         if (o.spil) return;
-        var mf = M.fejl; mf.aabn(n, true);
+        var mf = M.fejl; mf.aabn(n, true); mf.sim.haeldStraks();
         var kB = mf.sim.kB;
         var foer = kB.frieCl() === o.B.N && kB.frie.filter(function (p) { return p.glod; }).length === (o.B.ekstra || 0);
         kB.titrerSelv(true); ro(kB, 4000);
         var V = D.to(kB.aflaes()), p = D.bet(mf.sim.procent(kB.aflaes(), mf.sim.proeveMasse()));
         paastand("fejl/" + o.id + ": " + o.B.N + " Cl⁻, forbruget " + V + " mL og masseprocenten " + p + " %", foer && V === forv[o.id][0] && p === forv[o.id][1] && kB.omslag && kB.klodsAntal() === o.B.N && kB.frieCl() === 0, V + " " + p);
         paastand("fejl/" + o.id + ": kolbe A er titreret til 9,60 mL med 6 AgCl", D.to(mf.sim.kA.aflaes()) === "9,60" && mf.sim.kA.klodsAntal() === 6 && mf.sim.kA.omslag);
+    });
+
+    overskrift("2b. Tegningerne, bordet og bægerglasset");
+    paastand("ChatGPT-tegningerne er hentet (kolbe, buret, bægerglas og fem prøver)", ["skaal", "havvand", "oeje", "pose", "salt", "baeger"].every(function (n) { return NK.Tegn.VARER[n].klar; }) && W.document.readyState === "complete");
+    var mb0 = M.ber; NK.visFane("fane-ber"); mb0.status = {}; mb0.aabn(0, true);
+    paastand("fane 2 begynder med chipsene, og bordet er lukket", mb0.nr === 0 && mb0.tilstand === "trin" && !mb0.bordAktiv());
+    mb0.status = { chips: "stjerne" }; mb0.tilBord();
+    paastand("efter chipsene står prøverne på bordet, og kortet beder eleven vælge", mb0.tilstand === "bord" && mb0.sim.bordVis && /Vælg/.test(mb0.kort.textContent) && mb0.kVidere.hidden);
+    paastand("på bordet kan de fire prøver klikkes, men ikke chipsene og hanen", [1, 2, 3, 4].every(function (i) { return mb0.tillad("vare-" + i); }) && !mb0.tillad("vare-0") && !mb0.tillad("hane"));
+    var kas = mb0.sim.bordKasse(3), pt = { x: kas.x + kas.b / 2, y: kas.y + kas.h / 2 };
+    paastand("et klik på posen med varedeklarationen rammer den", mb0.sim.hvad(pt) === "vare-3");
+    mb0.aabn(mb0.sim.bordNr("vare-3"));
+    paastand("og åbner opgaven Varedeklarationen ved trin 1 (titrer)", mb0.nr === 3 && mb0.trinNr === 0 && mb0.trin().type === "handling" && !mb0.sim.bordVis);
+    mb0.status = { chips: "stjerne", dekl: "loest" }; mb0.tilBord();
+    paastand("efter én prøve fra bordet er fanen klaret, og Videre til fane 3 står på kortet", mb0.klaret() && !mb0.kVidere.hidden && /fane 3/.test(mb0.kVidere.textContent));
+    mb0.status = {};
+    var mf0 = M.fejl; NK.visFane("fane-fejl"); mf0.status = {};
+    D.FEJL.forEach(function (o, n) {
+        if (o.spil) return;
+        mf0.aabn(n, true);
+        var s0 = mf0.sim, tom = !o.B.foer ? s0.kB.fyldU === 0 : s0.kB.fyldU === 1;
+        s0.klik("baeger");
+        for (var w = 0; w < 400 && s0.iGang(); w++) mf0.opdater(0.05);
+        var ok = s0.haeldt && s0.kB.fyldU === 1 && s0.kB.frieCl() === o.B.N && (o.B.spild ? s0.pyt === 1 : s0.pyt === 0);
+        var klik = 0;
+        while (!s0.kB.omslag && klik < 20) { s0.klik("haneB"); for (w = 0; w < 400 && s0.iGang(); w++) mf0.opdater(0.05); klik++; }
+        paastand("fejl/" + o.id + ": bægerglasset fylder kolbe B, og hanen giver én Cl⁻ pr. klik (" + klik + " klik til omslaget)", tom && ok && klik === o.B.N + 1 && D.to(s0.kB.aflaes()) === forv[o.id][0], [tom, ok, klik, D.to(s0.kB.aflaes())].join(" "));
     });
 
     overskrift("3. Loftet, svarmulighederne og sproget (R6-R8, R14)");
@@ -157,7 +187,8 @@ function test(W) {
     paastand(tekster.length + " tekster er læst", tekster.length > 250, tekster.length);
     [["ingen tankestreger", /[–—]/], ["volumen og ikke rumfang", /rumfang/i], ["ingen ord uden æ, ø og å", ASCII_ORD], ["ingen dobbelte mellemrum", / {2}/],
      ["intet 'ikke endnu' eller 'desværre'", /desværre|ikke endnu/i], ["intet koefficient (antalsforhold)", /koefficient/i], ["intet kolon i teksterne (R7)", /[a-zæøå]: \S/],
-     ["sølv(I) med romertal", /sølvnitrat|sølvchlorid|sølvion/i], ["ingen skråstreg som brøkstreg mellem tal", /\d (mol|g|M) \/ \d/], ["intet 'menisk'", /menisk/i]].forEach(function (r) {
+     ["sølv(I) med romertal", /sølvnitrat|sølvchlorid|sølvion/i], ["ingen skråstreg som brøkstreg mellem tal", /\d (mol|g|M) \/ \d/], ["intet 'menisk'", /menisk/i],
+     ["intet talesprog (R7): kom én dråbe, løb ud, svømmer, frie Cl⁻, når farven bliver", /\bkom (én|en|lidt)\b|løb ud|svømmer|frie cl|når farven bliver|første lyserøde sky/i], ["intet påhængt ', og det'", /, og (det|der) /]].forEach(function (r) {
         var ramt = tekster.filter(function (x) { return r[1].test(x); });
         paastand(r[0], !ramt.length, ramt[0]);
     });
@@ -214,10 +245,11 @@ function test(W) {
         m.aabn(0, true);
         lister[fn].forEach(function (o, i) {
             o.trin.forEach(function (t, j) {
+                if (j === 0 && m.tilstand === "bord") m.aabn(i);
                 if (t.type === "spil") { spilHelt(m, -1); return; }
                 if (m.nr !== i || m.trinNr !== j || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " er ikke åben");
                 if (t.type !== "handling") {
-                    if (["hane", "draabe", "haneB", "kolbe"].some(function (x) { return m.tillad(x); })) fejlHer.push(o.id + "/" + (j + 1) + " scenen er ikke låst");
+                    if (["hane", "draabe", "haneB", "kolbe", "baeger"].some(function (x) { return m.tillad(x); })) fejlHer.push(o.id + "/" + (j + 1) + " scenen er ikke låst");
                     if (m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " opfordring under et spørgsmål");
                     if (!m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " Næste før svaret");
                 } else if (!m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " ingen opfordring");
@@ -265,6 +297,7 @@ function test(W) {
         m.aabn(0, true);
         lister[fn].forEach(function (o, i) {
             o.trin.forEach(function (t, j) {
+                if (j === 0 && m.tilstand === "bord") m.aabn(i);
                 if (t.type === "spil") { spilHelt(m, 2); m.status[o.id] = "loest"; return; }
                 if (t.type !== "handling") {
                     svar(m, false);
@@ -292,10 +325,10 @@ function test(W) {
         return mb.besked.kl === "skidt" && mb.eBesked.textContent.toLowerCase().indexOf(ord) >= 0;
     }
     paastand("n(AgNO₃) med volumenet i mL: '1000 gange for stort'", feltFejl(0, 2, "0,48", "1000 gange for stort"));
-    paastand("m(NaCl) med molarmassen af Cl: 'molarmassen af cl'", feltFejl(1, 2, String(0.000600 * 35.45).replace(".", ","), "molarmassen af cl"));
-    paastand("m% uden at gange med 100 %: 'gange med 100'", feltFejl(1, 3, "0,0351", "gange med 100"));
-    paastand("forbruget lagt sammen: 'lagt tallene sammen'", feltFejl(2, 0, "16,20", "lagt tallene sammen"));
-    paastand("afvigelsen med forkert fortegn: 'fortegnet'", feltFejl(3, 4, "-8,3", "fortegnet"));
+    paastand("m(NaCl) med molarmassen af Cl: 'molarmassen af cl'", feltFejl(1, 3, String(0.000600 * 35.45).replace(".", ","), "molarmassen af cl"));
+    paastand("m% uden at gange med 100 %: 'gange med 100'", feltFejl(1, 4, "0,0351", "gange med 100"));
+    paastand("forbruget lagt sammen: 'lagt tallene sammen'", feltFejl(2, 1, "16,20", "lagt tallene sammen"));
+    paastand("afvigelsen med forkert fortegn: 'fortegnet'", feltFejl(3, 5, "-8,3", "fortegnet"));
     paastand("potensform fra CAS godkendes: 4,80e-4 og 4,8·10^-4", (function () {
         mb.aabn(0, true); mb.trinNr = 2; mb.nytTrin(); mb.udkast = "4,80e-4"; mb.indsend(); var a = mb.tilstand !== "trin";
         mb.aabn(0, true); mb.trinNr = 2; mb.nytTrin(); mb.udkast = "4,8·10^-4"; mb.indsend(); return a && mb.tilstand !== "trin";
@@ -307,10 +340,11 @@ function test(W) {
     paastand("fane 1: intet ark fra start", ark("tit") === "");
     mt.aabn(2, true);
     paastand("fane 1: forbruget er ? på arket, og luppen har gul kant", !/9,60/.test(ark("tit")) && mt.sim.lup && mt.sim.lupLys);
-    mt.aabn(3, true); mt.trinNr = 2; mt.nytTrin();
-    paastand("fane 1: 19,20 mL står ikke på arket før svaret", !/19,20/.test(ark("tit")) && /9,60/.test(ark("tit")));
-    mt.aabn(0, true); mt.trinNr = 3; mt.nytTrin();
-    paastand("fane 1: kolben har gul kant, når der skal tælles", mt.sim.lysKolbe === true);
+    mt.aabn(0, true); mt.trinNr = 2; mt.nytTrin();
+    paastand("fane 1: klodsen med AgCl har gul kant, når der spørges om antalsforholdet", mt.sim.lysNy === true && !/1 : 1/.test(ark("tit")));
+    paastand("fane 1 har 3 opgaver og 8 trin (Niels: for mange spørgsmål)", D.TIT_OPG.length === 3 && D.TIT_OPG.reduce(function (a, o) { return a + o.trin.length; }, 0) === 8);
+    mt.aabn(2, true); mt.trinNr = 0; mt.nytTrin();
+    paastand("fane 1: arket siger 'Forbruget af 0,0500 M AgNO₃'", /Forbruget af 0,0500 M AgNO₃/.test(ark("tit")));
     paastand("fane 1 er fuldt stilladseret: ingen felter, og hver opgave slutter med et valg", D.TIT_OPG.every(function (o) { return o.trin.length >= 2 && o.trin[o.trin.length - 1].type === "valg" && o.trin.every(function (t) { return t.type !== "felt"; }); }));
     paastand("ingen opgave på nogen fane slutter med en handling", FANER.every(function (fn) { return lister[fn].every(function (o) { return o.trin[o.trin.length - 1].type !== "handling"; }); }));
     paastand("første opgave på hver fane begynder med en handling (R12)", FANER.every(function (fn) { var t0 = lister[fn][0].trin[0]; return t0.type === "handling"; }));
@@ -318,13 +352,13 @@ function test(W) {
     paastand("fane 2: arket har kun vejen i fire trin fra start", /n\(AgNO₃\)/.test(ark("ber")) && !/0,000480/.test(ark("ber")));
     mb.trinNr = 2; mb.nytTrin();
     paastand("fane 2: stofmængden er ? på arket, til den er fundet", !/0,000480/.test(ark("ber")) && /0,0500 M/.test(ark("ber")));
-    mb.aabn(3, true); mb.trinNr = 4; mb.nytTrin();
+    mb.aabn(3, true); mb.trinNr = 5; mb.nytTrin();
     paastand("fane 2: afvigelsen står ikke på arket før svaret", !/8,3/.test(ark("ber")));
     var mf = M.fejl; NK.visFane("fane-fejl");
     mf.aabn(2, true);
     paastand("fane 3: kolbe B er ikke titreret fra start", /ikke titreret/.test(ark("fejl")) && !mf.sim.kB.omslag);
-    svar(mf, true);
-    paastand("fane 3: forbruget i B er ? efter titreringen, til der er svaret", mf.trinNr === 1 && !/11,20/.test(ark("fejl")) && mf.sim.kB.omslag);
+    svar(mf, true); svar(mf, true);
+    paastand("fane 3: forbruget i B er ? efter titreringen, til der er svaret", mf.trinNr === 2 && !/11,20/.test(ark("fejl")) && mf.sim.kB.omslag, mf.trinNr);
 
     overskrift("7. Handlinger kan ikke overskydes");
     NK.visFane("fane-tit");
@@ -335,7 +369,7 @@ function test(W) {
     paastand("hanen stopper, når der ikke er flere Cl⁻ (intet omslag af sig selv)", mt.sim.k.frieCl() === 0 && !mt.sim.k.omslag && mt.trinNr === 1, D.to(mt.sim.k.aflaes()));
     paastand("knappen 1 dråbe kommer frem, når den skal bruges", mt.sim.draabeKnap && mt.tillad("draabe") && !mt.tillad("hane"));
     mf.aabn(0, true);
-    paastand("fane 3: kun hanen over B kan klikkes", mf.tillad("haneB") && !mf.tillad("hane"));
+    paastand("fane 3: først kan kun bægerglasset klikkes", mf.tillad("baeger") && !mf.tillad("haneB") && !mf.tillad("hane"));
 
     overskrift("7b. Spillet Titrer på tid (R26)");
     var SPILNR = D.FEJL.length - 1;
@@ -373,7 +407,7 @@ function test(W) {
     paastand("tilbage til dichlorfluorescein: to indikatorer og ordet lyserød", mt.sim.k.antal("pille") === 2 && /lyserød/.test(af(D.TIT_OPG[1].trin[2].spm)));
 
     overskrift("9. Tal, eleven skriver");
-    [["0,25", 0.25], ["0.25", 0.25], [" 0,250 M", 0.25], ["50 mL", 50], ["abc", null], ["", null], ["1,2,3", null], ["4,8e-4", 0.00048], ["4,80E-4 mol", 0.00048], ["4,8·10^-4", 0.00048], ["4,8 · 10⁻⁴", 0.00048], ["−5,6", -5.6]].forEach(function (x) {
+    [["0,25", 0.25], ["0.25", 0.25], [" 0,250 M", 0.25], ["50 mL", 50], ["abc", null], ["", null], ["1,2,3", null], ["4,8e-4", 0.00048], ["4,80E-4 mol", 0.00048], ["4,8·10^-4", 0.00048], ["4,8 · 10⁻⁴", 0.00048], ["−5,6", -5.6], ["10.000", 10000], ["1.500.000", 1500000], ["0.125", 0.125]].forEach(function (x) {
         var v = NK.Opgavemotor.laesTal(x[0]);
         paastand("'" + x[0] + "' læses som " + x[1], x[1] === null ? v === null : Math.abs(v - x[1]) < 1e-12);
     });

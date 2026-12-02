@@ -5,6 +5,27 @@ Mappen henter kun filer inde fra sig selv, bortset fra Kemichael
 (`../../v2/kemichael/kemichael.js` og `../kemichael/`). Ingen `fetch` og ingen moduler, så den
 virker fra harddisken.
 
+## Runde T19 (3. dec. 2026): hele animationen bygget om
+
+Niels om sc6.3 samme nat: "Når du er færdig med denne animation, må du forresten gerne køre udkastet til næste animation ... Bare tag den næste på listen." T19 (Fortyndingen) og T37 (Luppen) er taget i samme omgang med fane 1 efter `../REGELSAET.md` R1-R26. Første udkast, som Niels ikke har set. Den gamle udgave (paneler, tolv stoffer på to hylder med gæt, Kemichaels præsentation og påskeæg, kravlegården på fane 3) ligger i git før 3. dec. 2026 og beskrives nedenfor under "Bestillingen" og frem.
+
+Alle tre faner kører på den fælles motor `../faelles/opgavemotor.js` og har intet panel og ingen Kemichael.
+
+| # | Fane | Slags | Opgaver | Pointe |
+|---|------|-------|---------|--------|
+| 1 | Skalaen | forsøg og begreb, fuldt stilladseret | Citronsaft, Afløbsrens, Rent vand, Hvilken er surest? | pH under 7 er surt, 7 er neutralt, over 7 er basisk, og jo lavere pH, jo surere |
+| 2 | Luppen | begreb | Ét trin, To trin, pH 2, Basisk | ét trin er 10 gange så mange H₃O⁺; to trin er 100 gange, fem trin 100.000 gange; over 7 er der flest OH⁻ |
+| 3 | Fortyndingen | begreb og regning | Saltsyren, Til pH 5, Bliver den basisk?, Natriumhydroxiden | 10 gange fortyndet er ét trin mod 7; fire fortyndinger er 10.000 gange; syren nærmer sig 7 og bliver aldrig basisk |
+
+* **Fane 1:** Syv stoffer står på bordet (citronsaft, cola, kaffe, mælk, demineraliseret vand, natron i vand, afløbsrens) og pH-metret til højre. Et klik på et stof sender elektroden derhen, displayet ruller til stoffets pH, og et lille billede af stoffet lægger sig under skalaen ved sin pH. Kortet spørger bagefter, om opløsningen er sur, neutral eller basisk (R15: gør først, forklar bagefter). Arket er en lille tabel med sur, neutral og basisk. I Fri leg kan alle syv måles. Gættet fra den gamle fane er taget ud (R15).
+* **Fane 2:** Eleven trækker pH-mærket (et klik på skalaen virker også) til den pH, kortet beder om, og svarer bagefter på, hvor mange gange så mange ioner der er. Luppen er den gamle (`js/lup.js`, 1 prik = 1 ion, zoomer selv). Arket samler "ét trin, to trin, fem trin".
+* **Fane 3:** Hvert glas står på bordet under sin pH med en stiplet streg op til skalaen. Knapperne Fortynd saltsyren og Fortynd natriumhydroxiden på bordkanten laver et nyt glas, der glider hen under sin nye pH, og luppen viser det nyeste glas. Tæt ved 7 rykker glassene til siden, og stregen knækker hen til dem. Opgave 2 har et felt (10.000 gange).
+* **Ingen highscore.** R26 er blødt op samme nat; fanerne har ingen færdighed, det giver mening at øve på tid.
+* **Tal med tusindtalspunktum** ("10.000") godkendes nu i alle animationer på motoren (`laesTal` i `../faelles/opgavemotor.js`).
+* **Gemte fremskridt** hedder `nk-sc7.2-skala2`, `-lup2` og `-fortynd2`.
+* `js/skort.js` og `js/laerer.js` er slettet; `js/hj.js` (arket og hjælperne) og `css/stil.css` er sc6.3's. `js/kemi.js`, `js/lup.js`, `js/tegning.js`, `js/sprites.js` og `sprites/` er de gamle.
+* Selvtest ALT OK (89 påstande), også i 1229 x 552, 1536 x 690 og 1920 x 1080.
+
 ## Bestillingen
 
 1. **Pointen:** ét pH-trin er en faktor ti. Jo lavere pH, jo flere H₃O⁺ og jo

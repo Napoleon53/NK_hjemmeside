@@ -16,32 +16,20 @@
 
     var TURE = {
         "fane-skala": [
-            { sel: "#skala-skort", titel: "Opgaven", tekst: "Kortet øverst viser hylden, opgaven, hint og svar." },
-            { sel: "#skala-anker-skala", titel: "pH-skalaen", tekst: "Skalaen går her fra −1 til 15, for pH stopper ikke ved 0 og 14. Under 7 er surt, 7 er neutralt, og over 7 er basisk. Farverne er universalindikatorens." },
-            { sel: "#skala-anker-stoffer", titel: "Stofferne", tekst: "Træk et stof op på skalaen, der hvor du tror, det hører til." },
-            { sel: "#skala-anker-meter", titel: "pH-metret", tekst: "pH-metret måler stoffet, når du slipper stoffet på skalaen. Derefter flyver stoffet hen til sin rigtige plads." },
-            { sel: "#skala-anker-baner", titel: "De målte stoffer", tekst: "Den gule trekant under skalaen er dit gæt. Klik på et stof for at se det igen." },
-            { sel: "#skala-gaetkort", titel: "Gæt og målt", tekst: "To hylder med seks stoffer. Tabellen samler dine gæt og de målte værdier." },
-            { sel: "#teoriknap", titel: "Teori", tekst: "pH-skalaen kort forklaret." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "Luppen: tæl ionerne ved hver pH. Fortyndingen: se, hvad vand gør ved pH." }
+            { sel: "#skala-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#skala-laerred", titel: "Skalaen og bordet", tekst: "Det, du skal klikke på, har en gul ramme. pH-metret måler stoffet, og stoffet lægger sig under skalaen ved sin pH." },
+            { sel: "#fane-skala .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#skala-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen, og i Fri leg kan du måle alle stofferne." }
         ],
         "fane-lup": [
-            { sel: "#lup-skort", titel: "Opgaven", tekst: "Kortet øverst viser målet. Dit svar tæller først, når du trykker Indsend svar." },
-            { sel: "#lup-anker-skala", titel: "pH-mærket", tekst: "Træk mærket, eller klik på skalaen. Pilene på tastaturet virker også." },
-            { sel: "#lup-anker-glas", titel: "Glasset", tekst: "Vand med universalindikator. Farven følger pH." },
-            { sel: "#lup-anker-lup", titel: "Luppen", tekst: "Et lille rum af væsken. 1 prik er 1 ion: røde er H₃O⁺, blå er OH⁻." },
-            { sel: "#lup-anker-zoom", titel: "Luppen zoomer selv", tekst: "Bliver der over 100 ioner af én slags, zoomer den ind på et 10 gange mindre rum. Linjen her viser, hvor mange gange den har zoomet." },
-            { sel: "#lup-maaling", titel: "I luppen", tekst: "Antallet af ioner og koncentrationerne ved den pH, du har valgt." },
-            { sel: "#lup-kort", titel: "Målene", tekst: "Fem små mål. Her kan du også starte målene forfra." }
+            { sel: "#lup-skort", titel: "Opgaven", tekst: "Kortet siger, hvor pH-mærket skal hen, og spørger bagefter om det, luppen viser." },
+            { sel: "#lup-laerred", titel: "Luppen", tekst: "Træk pH-mærket på skalaen. I luppen er 1 prik 1 ion: røde er H₃O⁺, og blå er OH⁻. Luppen zoomer selv ind, når der bliver over 100 af én slags." },
+            { sel: "#fane-lup .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ],
         "fane-fortynd": [
-            { sel: "#fortynd-skort", titel: "Opgaven", tekst: "Kortet øverst viser målet. Et bud eller et tal tæller først, når du trykker Indsend svar." },
-            { sel: "#fortynd-anker-knapper", titel: "Fortynd 10 gange", tekst: "Hvert tryk laver et nyt glas: 1 mL fra glasset før og 9 mL vand. Knappen virker, når målet skal bruge den." },
-            { sel: "#fortynd-anker-flasker", titel: "Glassene", tekst: "Saltsyren og natriumhydroxiden står ved pH 1 og 13. Hvert nyt glas står under sin pH. Klik på et glas for at se det i luppen." },
-            { sel: "#fortynd-anker-skala", titel: "Skalaen", tekst: "Stregerne viser, hvor på skalaen glassene hører til." },
-            { sel: "#fortynd-anker-lup", titel: "Luppen", tekst: "Ionerne i det nyeste glas, eller det du klikker på. Luppen zoomer selv, så der er 10 til 100 af den ion, der er flest af." },
-            { sel: "#fortynd-glas", titel: "Glasset", tekst: "pH, og hvor mange ioner der er i luppen." },
-            { sel: "#fortynd-kort", titel: "Målene", tekst: "Fem mål. Her kan du også starte målene forfra." }
+            { sel: "#fortynd-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal fortynde, og spørger bagefter om det, du ser." },
+            { sel: "#fortynd-laerred", titel: "Glassene", tekst: "Hvert glas står under sin pH. Knapperne på bordkanten laver et nyt glas med 1 mL fra glasset før og 9 mL vand. Luppen viser det nyeste glas." },
+            { sel: "#fane-fortynd .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ]
     };
 

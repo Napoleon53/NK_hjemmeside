@@ -42,6 +42,12 @@
                og Se igen kan bruges imens. Er handlingen et svar (eleven
                traekker noget hen paa sin plads), saet erSvar: true.
    Tekst: *x* er kursiv, {a|b} en broek, V_før saenket skrift.
+
+   Bordet (3. dec. 2026, sc6.3 fane 2): opt.bord = { fra, krav, spm, chip,
+   klaret, knap }. Naar opgaverne foer nr. fra er loest, vaelger eleven selv
+   de naeste paa et bord i scenen (sim.bord(status), sim.bordNr(id) giver
+   opgavens nummer, -1 ellers). Fanen er klaret, naar krav af dem er loest;
+   resten er frivillige. Uden opt.bord er alt som foer.
    ===================================================================== */
 (function () {
     "use strict";
@@ -84,6 +90,9 @@
        "4,8e-4", "4.8E-4", "4,8·10^-4", "4,8*10^(-4)" og "4,8 · 10⁻⁴". */
     var HAEVET = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
     function laesTal(s) {
+        /* Dansk tusindtalspunktum (3. dec. 2026, sc7.2): "10.000" og "1.500.000" uden komma er hele tal */
+        var raa = String(s || "").trim().replace(/\s/g, "").replace(/[A-Za-zæøåÆØÅ\/]+$/, "");
+        if (/^[-−]?[1-9]\d{0,2}(\.\d{3})+$/.test(raa)) return parseFloat(raa.replace(/\./g, "").replace("−", "-"));
         var t = String(s || "").trim().replace(/\s/g, "").replace(",", ".").replace(/[A-Za-zæøåÆØÅ\/]+$/, "");
         var p = /^([-−]?\d*\.?\d+)(?:[eE]([-−+]?\d+)|[·*×x]10\^\(?([-−+]?\d+)\)?|[·*×x]10(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))$/.exec(t);
         if (p) {
@@ -241,18 +250,44 @@
         return 0;
     };
 
+    /* ----- Bordet: eleven vaelger selv de sidste opgaver -------------------------- */
+    P.bordAktiv = function () {
+        var b = this.opt.bord;
+        if (!b) return false;
+        for (var i = 0; i < b.fra; i++) if (!this.status[this.opg[i].id]) return false;
+        return true;
+    };
+    P.klaret = function () {
+        var b = this.opt.bord, n = 0;
+        if (!b) return this.alle();
+        if (!this.bordAktiv()) return false;
+        for (var i = b.fra; i < this.opg.length; i++) if (this.status[this.opg[i].id]) n++;
+        return n >= (b.krav || 1);
+    };
+    P.tilBord = function () {
+        this.spil = null;
+        this.foerTrin = null;
+        this.pause = null;
+        this.tilstand = "bord";
+        this.nulTrin();
+        if (this.sim.bord) this.sim.bord(this.status);
+        this.visAlt();
+    };
+
     /* ----- Opgaver og trin --------------------------------------------------- */
     P.start = function () {
         if (this.alle()) {
             if (this.opt.fri) this.friLeg(true);
+            else if (this.opt.bord) this.tilBord();
             else this.aabn(this.opg.length - 1);
-        } else this.aabn(this.foerste());
+        } else if (this.bordAktiv()) this.tilBord();
+        else this.aabn(this.foerste());
     };
 
     P.opgave = function () { return this.opg[this.nr] || null; };
     P.trin = function () {
         var o = this.opgave();
-        return o && this.tilstand !== "fri" ? o.trin[this.trinNr] : null;
+        return o && this.tilstand !== "fri" && this.tilstand !== "bord" ? o.trin[this.trinNr] : null;
     };
     P.tal = function () {
         var o = this.opgave();
@@ -324,6 +359,7 @@
     P.iSpil = function () { return !!this.spil && this.tilstand === "trin"; };
 
     P.forfra = function () {
+        if (this.tilstand === "bord") return;
         if (this.tilstand === "fri") {
             if (this.sim.friStart) this.sim.friStart();
             this.lukket = false;
@@ -458,6 +494,10 @@
     P.videre = function () {
         var mig = this;
         if (this.iSpil()) { this.spil.knap(); this.vis(); return; }
+        if (this.tilstand === "bord") {
+            if (this.klaret() && this.opt.naeste && NK.visFane) NK.visFane(this.opt.naeste.id);
+            return;
+        }
         if (this.tilstand === "fri") {
             if (this.friAlle && this.opt.naeste && NK.visFane) NK.visFane(this.opt.naeste.id);
             return;
@@ -465,6 +505,11 @@
         if (this.tilstand !== "bliv" || this.sim.iGang()) return;
         var o = this.opgave();
         if (this.trinNr < o.trin.length - 1) { this.trinNr++; this.nytTrin(); return; }
+        if (this.opt.bord && this.bordAktiv()) {
+            if (this.alle() && this.opt.naeste && NK.visFane) NK.visFane(this.opt.naeste.id);
+            else this.tilBord();
+            return;
+        }
         if (this.nr < this.opg.length - 1) { this.aabn(this.nr + 1); return; }
         if (!this.alle()) { this.aabn(this.foerste()); return; }
         if (this.opt.fri) this.friLeg(true);
@@ -534,12 +579,13 @@
 
     P.visRaekke = function () {
         var mig = this, foerste = this.foerste(), alle = this.alle(), fri = this.erFri();
+        var bord = this.tilstand === "bord", paaBord = this.bordAktiv();
         this.opg.forEach(function (o, i) {
             var b = mig.knapper[i], s = mig.status[o.id];
-            var aaben = !!s || (!fri && i === mig.nr) || (!alle && i === foerste);
+            var aaben = !!s || (!fri && !bord && i === mig.nr) || (!alle && i === foerste) || (paaBord && i >= mig.opt.bord.fra);
             b.classList.toggle("laast", !aaben);
             b.disabled = !aaben;
-            b.classList.toggle("valgt", !fri && i === mig.nr);
+            b.classList.toggle("valgt", !fri && !bord && i === mig.nr);
             b.classList.toggle("loest", !!s);
             b.classList.toggle("stjerne", s === "stjerne");
             b.querySelector(".or-nr").textContent = s === "stjerne" ? "★" : (s ? "✓" : String(i + 1));
@@ -547,7 +593,8 @@
             b.title = aaben ? o.navn : "Låses op, når de forrige opgaver er løst";
         });
         var o = this.opgave();
-        this.kNye.hidden = fri || !o || !o.tal || o.tal.length < 2 || !this.status[o.id];
+        this.kNye.hidden = fri || bord || !o || !o.tal || o.tal.length < 2 || !this.status[o.id];
+        if (this.opt.bord) this.kForfra.hidden = bord;
         this.kFri.innerHTML = fri ? "Tilbage til opgaverne" : "Fri leg";
         this.kFri.classList.toggle("valgt", fri);
         this.liste.classList.remove("kompakt");
@@ -562,6 +609,7 @@
     P.vis = function () {
         var t = this.trin(), fri = this.erFri(), bliv = this.tilstand === "bliv", film = this.tilstand === "film";
         var loest = bliv || film;
+        if (this.tilstand === "bord") { this.visBord(); return; }
         this.kort.className = "scenekort om-kort " + (fri ? "fri" : (loest ? "loest" + (this.vistTrin ? " svar" : "") : (t.type === "handling" ? "opgave" : "spm")) + (t && t.type === "handling" ? " handling" : "") + (t && t.type === "spil" ? " spil" : "")) +
             (this.kort.classList.contains("blink") ? " blink" : "");
         this.kort.hidden = fri && this.lukket;
@@ -597,11 +645,29 @@
             h = '<span class="om-rigtigt">' + (t.type === "handling" && !t.erSvar ? "Opgaven er løst" : (this.vistTrin ? "Svaret" : "✓ Rigtigt")) + "</span>";
             if (bliv) {
                 var o = this.opgave(), slut = af(t.slut, this.sim);
-                var sidst = this.trinNr >= o.trin.length - 1 && this.nr === this.opg.length - 1 && this.alle();
+                var sidst = this.trinNr >= o.trin.length - 1 && (this.opt.bord ? this.alle() : this.nr === this.opg.length - 1) && this.alle();
                 h += '<span class="om-forkl">' + rig(slut || "") + (sidst ? " <b>Du har klaret alle " + this.opg.length + " opgaver.</b>" : "") + "</span>";
             }
         }
         var bk = "om-besked " + kl + (this.eBesked.classList.contains("ryst") ? " ryst" : "");
+        if (this.eBesked.className !== bk) this.eBesked.className = bk;
+        this.eBesked.hidden = !h;
+        if (this._b !== h) { this.eBesked.innerHTML = h; this._b = h; }
+        this.visKnapper();
+    };
+
+    /* Kortet paa bordet: vaelg en opgave i scenen, og gaa videre, naar fanen er klaret */
+    P.visBord = function () {
+        var b = this.opt.bord, klaret = this.klaret();
+        this.kort.className = "scenekort om-kort opgave handling" + (this.kort.classList.contains("blink") ? " blink" : "");
+        this.kort.hidden = false;
+        this.kLuk.hidden = true;
+        var ind = '<p class="sk-tekst"><span class="sk-chip">' + html(b.chip || "Vælg") + '</span><span class="sk-spm">' + rig(b.spm) + "</span></p>";
+        if (this._ind !== ind) { this.eInd.innerHTML = ind; this._ind = ind; }
+        if (this._sv !== "") { this.eSvar.innerHTML = ""; this._sv = ""; }
+        this.visTop("");
+        var h = klaret && b.klaret ? '<span class="om-forkl">' + rig(b.klaret) + "</span>" : "";
+        var bk = "om-besked peger";
         if (this.eBesked.className !== bk) this.eBesked.className = bk;
         this.eBesked.hidden = !h;
         if (this._b !== h) { this.eBesked.innerHTML = h; this._b = h; }
@@ -653,6 +719,15 @@
             this.eKnapper.hidden = !st;
             return;
         }
+        if (this.tilstand === "bord") {
+            var vt = this.opt.naeste ? "Videre til " + this.opt.naeste.navn + " →" : "";
+            this.kHjaelp.hidden = this.kIndsend.hidden = true;
+            this.kVidere.hidden = !(this.klaret() && vt);
+            this.kVidere.classList.remove("venter");
+            if (this.kVidere.textContent !== vt) this.kVidere.textContent = vt;
+            this.eKnapper.hidden = this.kVidere.hidden;
+            return;
+        }
         this.kHjaelp.hidden = !trin;
         this.kIndsend.hidden = !trin || (t && t.type === "handling");
         var sidst = false, tekst = "Næste →";
@@ -660,7 +735,8 @@
             var o = this.opgave();
             if (this.trinNr >= o.trin.length - 1) {
                 tekst = "Næste opgave →";
-                if (this.nr === this.opg.length - 1 && this.alle()) {
+                if (this.opt.bord && this.bordAktiv() && !this.alle()) tekst = this.opt.bord.knap || "Til bordet →";
+                if ((this.opt.bord ? true : this.nr === this.opg.length - 1) && this.alle()) {
                     sidst = true;
                     tekst = this.opt.naeste ? "Videre til " + this.opt.naeste.navn + " →" : (this.opt.fri ? "Fri leg →" : "");
                 }
@@ -693,6 +769,7 @@
     };
 
     P.enter = function () {
+        if (this.tilstand === "bord") { this.videre(); return; }
         if (this.tilstand === "bliv" || (this.iSpil() && this.spil.knapTekst())) this.videre();
         else if (this.tilstand === "trin" && this.trin().type !== "handling" && this.trin().type !== "spil") this.indsend();
     };
@@ -702,6 +779,7 @@
     P.tillad = function (id) {
         if (!id) return false;
         if (this.erFri()) return true;
+        if (this.tilstand === "bord") return !!this.sim.bordNr && this.sim.bordNr(id) >= 0;
         var t = this.trin();
         if (this.iSpil()) return this.spil.fase === "spil" && this.spil.s.tillad.indexOf(id) >= 0;
         if (this.tilstand !== "trin" || !t || t.type !== "handling" || this.vistTrin || t.maal(this.sim)) return false;
@@ -741,9 +819,10 @@
             var pt = mig.punkt(e), id = mig.sim.hvad(pt);
             if (mig.sim.iGang() || mig.tilstand === "film") return;
             if (!mig.tillad(id)) {
-                if ((mig.tilstand === "trin" && !mig.iSpil()) || mig.tilstand === "bliv") mig.blink();
+                if ((mig.tilstand === "trin" && !mig.iSpil()) || mig.tilstand === "bliv" || mig.tilstand === "bord") mig.blink();
                 return;
             }
+            if (mig.tilstand === "bord") { mig.aabn(mig.sim.bordNr(id)); e.preventDefault(); return; }
             mig.brugt[id] = true;
             if (mig.besked.kl === "skidt") mig.sig("", "");
             if (mig.sim.traekkes && mig.sim.traekkes(id)) {

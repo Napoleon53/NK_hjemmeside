@@ -134,11 +134,11 @@
         var M = NK.Opgavemotor, D = NK.Data;
         startIndikator();
         visIndikator();
-        sims["fane-tit"] = new M({ fane: "tit", sim: new NK.SimTit(), opgaver: D.TIT_OPG, gem: "nk-sc6.3-tit2", fri: D.TIT_FRI,
+        sims["fane-tit"] = new M({ fane: "tit", sim: new NK.SimTit(), opgaver: D.TIT_OPG, gem: "nk-sc6.3-tit3", fri: D.TIT_FRI,
             naeste: { id: "fane-ber", navn: "fane 2" }, beskriv: "En burette over en stor konisk kolbe med Cl⁻ og indikator tegnet i væsken, og et ark med reaktionen" });
-        sims["fane-ber"] = new M({ fane: "ber", sim: new NK.SimBer(), opgaver: D.BER, gem: "nk-sc6.3-ber2",
+        sims["fane-ber"] = new M({ fane: "ber", sim: new NK.SimBer(), opgaver: D.BER, gem: "nk-sc6.3-ber3", bord: D.BORD,
             naeste: { id: "fane-fejl", navn: "fane 3" }, beskriv: "En prøve, en burette og en titreret kolbe, og et ark med beregningen i fire trin" });
-        sims["fane-fejl"] = new M({ fane: "fejl", sim: new NK.SimFejl(), opgaver: D.FEJL, gem: "nk-sc6.3-fejl2",
+        sims["fane-fejl"] = new M({ fane: "fejl", sim: new NK.SimFejl(), opgaver: D.FEJL, gem: "nk-sc6.3-fejl3",
             beskriv: "To titreringer ved siden af hinanden, kolbe A og kolbe B, og en tabel med forbruget" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 

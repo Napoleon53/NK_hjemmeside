@@ -32,7 +32,7 @@ Slagsen skrives i animationens README for hver fane.
 
 **R6. Stort, kort og kan stå alene.** Spørgsmålet (eller handlingen) står halvfedt på sin egen linje i tydeligt større skrift og fylder **højst to linjer**, også i 1229 x 552. Kan eleven svare på det alene? Skal eleven tælle på tegningen, siger kortet det ("Tæl de hele CaCl₂ i luppen"), og det, der skal tælles i, har gul kant. Betingelsen (hvilket glas, før eller efter) står i det. Indledning og spørgsmål slås sammen, når det kan lade sig gøre. Tal, der står på etiketter i scenen, gentages ikke. Ingen beskeder om skærmen ("Glasset er skjult"). (5, 5a, 6, 65)
 
-**R7. Konkret sprog og rigtig kemi.** Ordet kommer før symbolet: "absorbansen (A)". Aldrig "c" alene, men "koncentrationen af NOCl". Kemibogens sprog: ingen tankestreger, ingen indskudte sætninger, intet påhængt ", og ...", stort efter kolon, og helst intet kolon (heller ikke i boblerne: "Klik her", "Hæld"). Intet, der lærer eleven noget forkert som bivirkning. Sammenhængen mellem salt og ion (eller reaktant og produkt) forklares med **antalsforholdet** ("Hver CaCl₂ giver to Cl⁻"). Koefficienter er fine i et reaktionsskema, men der står aldrig, at man skal gange med koefficienten for at finde en stofmængde eller koncentration. (7, 9, 10, 34, 43)
+**R7. Konkret sprog og rigtig kemi.** Ordet kommer før symbolet: "absorbansen (A)". Aldrig "c" alene, men "koncentrationen af NOCl". Kemibogens sprog: intet talesprog (ikke "Kom én dråbe mere i", "svømmer frit" eller "løb ud", men "Tilsæt én dråbe" og "de Cl⁻, der ikke har reageret"), ingen tankestreger, ingen indskudte sætninger, intet påhængt ", og ...", stort efter kolon, og helst intet kolon (heller ikke i boblerne: "Klik her", "Hæld"). Intet, der lærer eleven noget forkert som bivirkning. Sammenhængen mellem salt og ion (eller reaktant og produkt) forklares med **antalsforholdet** ("Hver CaCl₂ giver to Cl⁻"). Koefficienter er fine i et reaktionsskema, men der står aldrig, at man skal gange med koefficienten for at finde en stofmængde eller koncentration. (7, 9, 10, 34, 43)
 
 **R8. Svarmulighederne.** Tre, korte (to-fire ord) og samme slags ting som spørgsmålet. De forkerte er fejl, elever faktisk laver, og hver har sin egen korte forklaring. Intet forkert svar må være halvrigtigt, den svage elevs måde at sige det rigtige på eller noget, andre lærebøger regner for rigtigt. På fane 1 og i første opgave på de andre faner vælger eleven; senere skriver eleven tallet i et felt i kortet. Formler vælges altid blandt tre. (8, 14, 54, 70)
 
@@ -70,7 +70,7 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **R18. Mission først, fri leg ved siden af.** Fanen begynder i opgave 1 uden indledning. Det, der ikke kan vælges, er skjult. Knappen **Fri leg** ved Start forfra giver adgang til alt, hvor der er noget at lege med, og "Tilbage til opgaverne" fører tilbage. (57)
 
-**R26. En af de senere opgaver har en highscore.** Et kort spil på tid (ca. ti runder) som sidste opgave på en af de senere faner, aldrig på fane 1. Eleven bruger det, animationen har lært, med klik i scenen, og klikket er svaret (R9). Point for rigtigt og for fart, en rekord og en top 10. Spillet er frivilligt: Resten af animationen kan gennemføres uden. Fælles kode: `faelles/highscore.js` (trintypen "spil"). Mønster: `sc6.1` fane 4 "Ram koncentrationen". En ny liste skrives i `.claude/highscore/NAESTE.md`, til Niels lægger en ny version af scriptet op; indtil da vises kun elevens egen rekord.
+**R26. En highscore, når der er en færdighed at øve.** Et kort spil på tid (ca. ti runder) som sidste opgave på en af de senere faner, aldrig på fane 1, når animationen har en færdighed, det giver mening at øve på tid (at titrere til omslaget, at ramme en koncentration). Er der ingen, udelades spillet (Niels 3. dec. 2026: "reglen om highscore må gerne blødes op"). Eleven bruger det, animationen har lært, med klik i scenen, og klikket er svaret (R9). Point for rigtigt og for fart, en rekord og en top 10. Spillet er frivilligt: Resten af animationen kan gennemføres uden. Fælles kode: `faelles/highscore.js` (trintypen "spil"). Mønster: `sc6.1` fane 4 "Ram koncentrationen". En ny liste skrives i `.claude/highscore/NAESTE.md`, til Niels lægger en ny version af scriptet op; indtil da vises kun elevens egen rekord.
 
 **R19. Titler låses op i takt.** Kommende opgaver er et nummer. Titler og fanenavne er sigende; et fagord er fint ("Mængdeberegningsskemaet"). Gamle #-adresser virker stadig. Undtagelse: ting på en reol må tages frit. (17, 18, 46)
 
@@ -127,6 +127,6 @@ Hver fane:
 - [ ] Intet panel, højst 5 opgaver og 6 trin (R1, R2, R14)
 - [ ] Ingen fejl i 1229 x 552, 1536 x 690 og 1920 x 1080 (R3)
 - [ ] Fane 1: hver opgave i små trin, kun valg, også den sidste (R12)
-- [ ] En af de senere faner slutter med en highscore (R26)
+- [ ] En af de senere faner slutter med en highscore, hvis der er en færdighed at øve (R26)
 - [ ] Opgaven kan ikke løses ved at klikke, til tallet passer (R9)
 - [ ] Teori-ark, Rolig fart og ingen præsentation (R23, R25)

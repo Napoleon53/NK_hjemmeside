@@ -478,7 +478,12 @@
     P.tegn = function (ctx, tid, v) {
         v = v || {};
         var mig = this, g = this.g, bg = this.bg, F = this.farver(), niv = this.niveau();
-        Tg.kolbeVaeske(ctx, g, { niveau: niv, farve: F.I.vaeske, alfa: this.mikro ? 0.86 : 0.82, maelk: (this.mikro ? 0.35 : 0.9) * F.maelk, slut: F.I.slutF, slutA: F.slutA });
+        /* fyldU (fane 3): kolben fyldes, mens bægerglasset hældes i, og ionerne kommer til sidst */
+        var fu = this.fyldU === undefined ? 1 : this.fyldU, ia = NK.klamp((fu - 0.55) / 0.45, 0, 1);
+        if (fu < 1) niv = NK.lerp(g.ib, niv, fu);
+        if (fu > 0.01) Tg.kolbeVaeske(ctx, g, { niveau: niv, farve: F.I.vaeske, alfa: this.mikro ? 0.86 : 0.82, maelk: (this.mikro ? 0.35 : 0.9) * F.maelk, slut: F.I.slutF, slutA: F.slutA });
+        ctx.save();
+        ctx.globalAlpha *= ia;
         /* Skyerne, hvor dråberne rammer */
         if (this.skyer.length) {
             ctx.save();
@@ -526,6 +531,7 @@
                 }
             });
         }
+        ctx.restore();
         this.smaa.forEach(function (d) { Tg.draabe(ctx, d.x, d.y, 5.5 * mig.sk + 2); });
         if (this.aaben > 0.5 && (this.koe.gang() || this.loeber)) Tg.straale(ctx, bg.cx, bg.spids, niv, 3.2, tid);
         Tg.kolbeGlas(ctx, g, v.lys ? 1 : 0);

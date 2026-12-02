@@ -135,7 +135,8 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   denne fil, vinder regelsættet. Hele animationen tages ad gangen.
 - Brugeren 1. dec. 2026 ("husk følgende"): Fane 1 i en superanimation er som
   udgangspunkt fuldt stilladseret, også den sidste opgave, og en af de senere
-  opgaver har mulighed for en highscore (`faelles/highscore.js`). "✓ Rigtigt"
+  opgaver har mulighed for en highscore (`faelles/highscore.js`), når der er en færdighed
+  at øve på tid (blødt op 3. dec. 2026, R26). "✓ Rigtigt"
   gives kun for et svar, aldrig for en handling som at hælde vand i
   (REGELSAET R10, R12 og R26).
 - Kemichael præsenterer ikke fanerne i en superanimation (brugerens valg 27.

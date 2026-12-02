@@ -32,11 +32,11 @@
             { sel: "#ber-skort", titel: "Opgaven", tekst: "Kortet stiller et spørgsmål. Skriv tallet i feltet, og tryk på Indsend svar." },
             { sel: "#ber-laerred", titel: "Beregningen", tekst: "Tallene står på skiltene i samme farve som på arket. Arket viser beregningen i fire trin. Feltet med spørgsmålstegn er det, du skal finde." },
             { sel: "#fane-ber .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#ber-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Nye tal giver en ny måling, når opgaven er løst." }
+            { sel: "#ber-raekke", titel: "Opgaverne", tekst: "Efter chipsene vælger du selv prøverne på bordet. Én prøve er nok til at gå videre. Nye tal giver en ny måling, når opgaven er løst." }
         ],
         "fane-fejl": [
             { sel: "#fejl-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
-            { sel: "#fejl-laerred", titel: "Kolbe A og kolbe B", tekst: "Kolbe A er titreret rigtigt. Kolbe B er ændret på én måde. Tabellen til højre sammenligner dem." },
+            { sel: "#fejl-laerred", titel: "Kolbe A og kolbe B", tekst: "Kolbe A er titreret rigtigt. Du hælder selv bægerglasset i kolbe B og titrerer den. Tabellen til højre sammenligner de to kolber." },
             { sel: "#fane-fejl .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
             { sel: "#fejl-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er et spil på tid med en highscore. Det er frivilligt." }
         ]

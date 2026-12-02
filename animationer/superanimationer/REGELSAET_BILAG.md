@@ -37,6 +37,16 @@ Niels om listen over modstrid og forslagene: "Det er fint. Lav disse regelændri
   * "Koefficienten foran Cl⁻ er 2, så [Cl⁻] = 2 · c(CaCl₂). Hm jeg er ikke helt vild med denne formulering.. for det handler jo ikke om koefficienter men antalsforhold." Præciseret samme aften: "du behøver ikke forklare koefficienterne.. men det er bare underligt, hvis du siger at man skal gange med koefficienten for at finde stofmængden/ koncentrationen" (R7)
   * "i fane 3.. så foretrækker jeg næsten at glassene er større og udelukkende er mikrotegninger.. så er det ikke så abstrakt som de loops gør dem til." (R22)
 
+* **2. dec. 2026 om sc6.3 (første udkast):**
+  * R7: "Der er for meget talesprog i denne her .. Var det ikke en af animationsreglerne? at der ikke skal være så meget talesprog?" Det var gammel regel 7 ("Konkret og uden talesprog"), men ordet faldt ud, da reglerne blev samlet 1. dec. R7 siger det nu igen.
+  * R5: "Synes det er en lille smule akavet af man skal se en lang titreringsvideo i fane 3, og man får så få informationer at man ikke aner hvad der er sket.. Her må man gerne bygge lidt op".
+  * R12 og R14: "Der er lidt mange spørgsmål i fane 1.. det er nok faktisk okay i starten.. men samlet set bliver det for mange.. når man skal til at tælle Cl⁻ .. og så skal man tælle Ag⁺ ... man mister lidt tråden."
+  * R14: "Lidt voldsomt, at man skal lave øvelsen så mange gange.. måske kan der være et bord, hvor man selv kan vælge hvad man titrerer på, og på den måde føles det lidt valgfrit".
+  * Tegningerne: "første tanke er, at det er en voldsom grim animation. Brug eventuelt chatgpt til at lave nogle pænere figurer. Gør dig umage."
+
+* **3. dec. 2026, "Ja begynd bare":**
+  * R26: "Jeg er usikker på om der behøver at være en highscore i den her. Måske er er det noget du selv kan vurdere.. reglen om highscore må gerne blødes op". R26 gælder nu kun, når der er en færdighed at øve på tid. I sc6.3 blev spillet (titrer til omslaget).
+
 ---
 
 # De gamle regler (ordret, til og med 1. dec. 2026)

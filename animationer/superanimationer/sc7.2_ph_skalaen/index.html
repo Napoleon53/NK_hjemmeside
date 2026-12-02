@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="c7.2"></script>
 <script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>pH-skalaen</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
-<link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -29,137 +31,13 @@
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: SKALAEN                                                    -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-skala" role="tabpanel" aria-label="Skalaen">
-    <div class="scene">
-        <canvas id="skala-laerred"></canvas>
-        <div class="anker" id="skala-anker-skala"></div>
-        <div class="anker" id="skala-anker-stoffer"></div>
-        <div class="anker" id="skala-anker-meter"></div>
-        <div class="anker" id="skala-anker-baner"></div>
-        <div class="tilbud" id="skala-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
-        <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
-        <div class="scenekort opgave" id="skala-skort">
-            <div class="sk-ind" id="skala-ind"></div>
-            <div class="sk-bund tom" id="skala-status">
-                <p class="st-tekst" id="skala-besked" aria-live="polite" hidden></p>
-                <button class="knap hjaelp" id="skala-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="skala-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="skala-stof" hidden>
-            <h2><span id="skala-stofnavn"></span><span class="taeller" id="skala-surhed"></span></h2>
-            <p class="storttal" id="skala-stofph"></p>
-            <p class="note" id="skala-gaet"></p>
-            <p class="note" id="skala-modvand"></p>
-            <p class="note" id="skala-note"></p>
-        </div>
-
-        <div class="kort" id="skala-gaetkort">
-            <h2>Gæt og målt <span class="taeller">målt <b id="skala-maalt">0</b>/<span id="skala-ialt">6</span></span></h2>
-            <div class="tabel" id="skala-liste"></div>
-            <button class="knap nulstil" id="skala-nulstil" type="button"><span>Start forfra</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: LUPPEN                                                     -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-lup" role="tabpanel" aria-label="Luppen">
-    <div class="scene">
-        <canvas id="lup-laerred"></canvas>
-        <div class="anker" id="lup-anker-skala"></div>
-        <div class="anker" id="lup-anker-glas"></div>
-        <div class="anker" id="lup-anker-lup"></div>
-        <div class="anker" id="lup-anker-zoom"></div>
-        <div class="tilbud" id="lup-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
-        <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
-        <div class="scenekort opgave" id="lup-skort">
-            <div class="sk-ind" id="lup-ind"></div>
-            <div class="sk-bund tom" id="lup-status">
-                <p class="st-tekst" id="lup-besked" aria-live="polite" hidden></p>
-                <button class="knap hjaelp" id="lup-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="lup-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="lup-maaling">
-            <h2>I luppen <span class="taeller">1 prik = 1 ion</span></h2>
-            <div class="talraekke"><span>pH</span><span class="tal gul" id="lup-ph"></span></div>
-            <div class="talraekke"><span>H₃O⁺ i luppen</span><span class="tal roed" id="lup-nh"></span></div>
-            <div class="talraekke"><span>OH⁻ i luppen</span><span class="tal blaa" id="lup-no"></span></div>
-            <div class="talraekke"><span>[H₃O⁺]</span><span class="tal" id="lup-ch"></span></div>
-            <div class="talraekke"><span>[OH⁻]</span><span class="tal" id="lup-co"></span></div>
-            <div class="talraekke"><span>Luppens terning</span><span class="tal" id="lup-side"></span></div>
-            <p class="note" id="lup-modvand"></p>
-        </div>
-
-        <!-- Hvor langt eleven er naaet. Opgaven staar paa kortet i scenen. -->
-        <div class="kort" id="lup-kort">
-            <h2><span>Målene</span><span class="taeller" id="lup-taeller">mål <b id="lup-nr">1</b>/5</span></h2>
-            <button class="knap nulstil" id="lup-forfra" type="button"><span>Start målene forfra</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: FORTYNDINGEN                                               -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-fortynd" role="tabpanel" aria-label="Fortyndingen">
-    <div class="scene">
-        <canvas id="fortynd-laerred"></canvas>
-        <div class="anker" id="fortynd-anker-skala"></div>
-        <div class="anker" id="fortynd-anker-flasker"></div>
-        <div class="anker" id="fortynd-anker-knapper"></div>
-        <div class="anker" id="fortynd-anker-lup"></div>
-        <div class="anker" id="fortynd-anker-skilt"></div>
-        <div class="tilbud" id="fortynd-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
-        <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
-        <div class="scenekort opgave" id="fortynd-skort">
-            <div class="sk-ind" id="fortynd-ind"></div>
-            <div class="sk-bund tom" id="fortynd-status">
-                <p class="st-tekst" id="fortynd-besked" aria-live="polite" hidden></p>
-                <button class="knap hjaelp" id="fortynd-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="fortynd-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="fortynd-glas">
-            <h2>Glasset <span class="taeller" id="fortynd-surhed"></span></h2>
-            <p class="glasnavn" id="fortynd-glasnavn"></p>
-            <div class="talraekke"><span>pH</span><span class="tal gul" id="fortynd-ph"></span></div>
-            <div class="talraekke"><span>H₃O⁺ i luppen</span><span class="tal roed" id="fortynd-nh"></span></div>
-            <div class="talraekke"><span>OH⁻ i luppen</span><span class="tal blaa" id="fortynd-no"></span></div>
-            <div class="talraekke"><span>[H₃O⁺]</span><span class="tal" id="fortynd-ch"></span></div>
-            <button class="knap nulstil" id="fortynd-nulstil" type="button"><span>Tøm bordet</span><span class="tegn">↺</span></button>
-        </div>
-
-        <!-- Hvor langt eleven er naaet. Opgaven staar paa kortet i scenen. -->
-        <div class="kort" id="fortynd-kort">
-            <h2><span>Målene</span><span class="taeller" id="fortynd-taeller">mål <b id="fortynd-nr">1</b>/5</span></h2>
-            <button class="knap nulstil" id="fortynd-forfra" type="button"><span>Start målene forfra</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
+<!-- Runde T19 (3. dec. 2026): ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget til arket bygges af ../faelles/opgavemotor.js i
+     hver .scene. Scenerne staar i js/sim_skala.js, sim_lup.js og sim_fortynd.js,
+     og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-skala" role="tabpanel" aria-label="Skalaen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-lup" role="tabpanel" aria-label="Luppen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-fortynd" role="tabpanel" aria-label="Fortyndingen"><div class="scene"></div></section>
 
 </main>
 
@@ -167,23 +45,18 @@
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks">
+    <div class="overlay-boks teori-ark">
         <h2>pH-skalaen</h2>
-        <p>pH er et mål for koncentrationen af oxoniumioner, H₃O⁺, i en opløsning:</p>
+        <p>pH er et tal, der fortæller, hvor høj koncentrationen af oxoniumioner er. Jo flere oxoniumioner der er, jo lavere er pH. Ved 25 °C er en opløsning med pH under 7 sur, en med pH 7 neutral og en med pH over 7 basisk.</p>
         <div class="eksempel">
-            <span class="eksempel-hoved">Definition</span>
-            pH = −log[H₃O⁺] &nbsp;&nbsp;og&nbsp;&nbsp; [H₃O⁺] = 10<sup>−pH</sup> M
+            <span class="eksempel-hoved">Definitionen</span>
+            pH = −log₁₀[H₃O⁺] &nbsp;og&nbsp; [H₃O⁺] = 10<sup>−pH</sup> M
         </div>
-        <p>Ét trin ned på skalaen er 10 gange flere H₃O⁺. To trin er 10 · 10 = 100 gange. Fra pH 0 til pH 14 er der 14 trin, altså en faktor 10¹⁴. Skalaen stopper ikke ved 0 og 14, for koncentrerede stærke syrer kan have pH under 0, og koncentrerede stærke baser kan have pH over 14.</p>
-        <p>Vand indeholder altid både H₃O⁺ og OH⁻. Ved 25 °C er produktet af koncentrationerne det samme i alle vandige opløsninger:</p>
-        <div class="eksempel">
-            <span class="eksempel-hoved">Vands ionprodukt ved 25 °C</span>
-            [H₃O⁺] · [OH⁻] = 1,0 · 10⁻¹⁴ M²
-        </div>
-        <p>Når der bliver 10 gange flere H₃O⁺, bliver der derfor 10 gange færre OH⁻. Under pH 7 er der flest H₃O⁺, og opløsningen er sur. Ved pH 7 er der lige mange H₃O⁺ og OH⁻, og opløsningen er neutral. Over pH 7 er der flest OH⁻, og opløsningen er basisk.</p>
-        <p>Fortyndes en sur opløsning 10 gange, bliver koncentrationen af H₃O⁺ 10 gange mindre, og pH stiger ét trin. Men pH kommer aldrig over 7, fordi vandet selv har lige mange H₃O⁺ og OH⁻.</p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <p>Når pH falder med 1, bliver koncentrationen af oxoniumioner 10 gange større. To trin er 10 · 10 = 100 gange. Fortyndes en sur opløsning 10 gange, stiger pH med 1, men pH kommer aldrig over 7, fordi vandet selv indeholder lige mange H₃O⁺ og OH⁻.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/7-3-ph-skalaen.html" target="_blank" rel="noopener">7.3 pH-skalaen</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
@@ -210,19 +83,16 @@
 
 <script src="js/kerne.js"></script>
 <script src="js/kemi.js"></script>
-<script src="js/data.js"></script>
 <script src="js/sprites.js"></script>
-<script src="../../v2/kemichael/kemichael.js"></script>
-<script src="../kemichael/superanimation.js"></script>
 <script src="js/tegning.js"></script>
-<script src="../faelles/papirkort.js"></script>
-<script src="js/skort.js"></script>
 <script src="js/lup.js"></script>
-<script src="../kemichael/praesentation.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js"></script>
+<script src="js/hj.js"></script>
+<script src="js/data.js"></script>
 <script src="js/sim_skala.js"></script>
 <script src="js/sim_lup.js"></script>
 <script src="js/sim_fortynd.js"></script>
-<script src="js/laerer.js"></script>
 <script src="js/rundvisning.js"></script>
 <script src="js/app.js"></script>
 </body>

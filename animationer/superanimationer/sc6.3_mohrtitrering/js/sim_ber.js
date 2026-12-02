@@ -6,6 +6,10 @@
    titrering-beregning). Tallene staar paa skilte i scenen i samme farve
    som paa arket: volumen groenblaa, koncentration orange, masse lilla.
    Arket viser "?", til eleven har svaret; saa kommer regnestykket (R24).
+
+   Runde T18b (3. dec. 2026): efter chipsene staar prøverne paa et bord, og
+   eleven vaelger selv (opt.bord i ../faelles/opgavemotor.js). Prøverne er
+   ChatGPT-tegninger (js/sprites.js), og navnet staar paa etiketten.
    ===================================================================== */
 (function () {
     "use strict";
@@ -15,8 +19,8 @@
 
     function SimBer() {
         this.bordY = BORD;
-        this.g = Tg.kolbeGeo(CX, BORD, 168, 262, 30);
-        this.bg = Tg.buretGeo(CX, 2, 14, 6.3, 186);
+        this.g = Tg.kolbeGeo(CX, BORD - 2, 168, 0, 30);
+        this.bg = Tg.buretGeo(CX, 2, 34, 4.48, 179.6, BORD);
         this.arkR = [];
         this.vej = 0;
         this.tid = 0;
@@ -47,9 +51,53 @@
         this.k = new NK.Kolbe({ g: this.g, bg: this.bg, N: 0, Ve: D.Ve(f.V), start: t.start || 0, vand: 28, mikro: false, froe: 3 });
         this.titreret = false;
         this.visFoer = false;
-        /* Kun i foerste opgave og den baglæns titreres der; ellers er titreringen gjort */
-        if (nr > 0 && !o.bag) this.straks();
+        this.bordVis = false;
         this.saetArk([], 0);
+    };
+
+    /* ----- Bordet: prøverne staar paa raekke, og eleven vaelger selv ------------------------- */
+    var BORD_X = [150, 370, 590, 810, 1030];
+    P.bord = function (status) {
+        this.bordVis = true;
+        this.status = status;
+        this.arkR = [];
+        this.ark.saet("");
+    };
+    P.bordNr = function (id) {
+        var m = /^vare-(\d+)$/.exec(id || "");
+        if (!m || !this.bordVis) return -1;
+        var i = parseInt(m[1], 10);
+        return i >= D.BORD.fra && i < D.BER.length ? i : -1;
+    };
+    P.vareH = function (navn) { return navn === "skaal" ? 92 : (navn === "pose" ? 190 : 200); };
+    P.vareLinjer = function (o, t) {
+        if (o.vare === "havvand") return ["Havvand"];
+        if (o.vare === "oeje") return ["Øjenskylle-", "vand"];
+        if (o.vare === "pose") return ["Salt pr. 100 g", NK.betydende(t.dekl, 2) + " g"];
+        if (o.vare === "salt") return ["Saltvand", D.to(t.pct) + " % NaCl"];
+        return [];
+    };
+    P.bordKasse = function (i) {
+        var o = D.BER[i], h = this.vareH(o.vare), m = Tg.VARER[o.vare], b = m && m.klar ? h * m.img.width / m.img.height : h * 0.5;
+        return { x: BORD_X[i] - b / 2 - 10, y: BORD - h - 30, b: b + 20, h: h + 30 };
+    };
+    P.tegnBord = function (ctx, over) {
+        var mig = this;
+        D.BER.forEach(function (o, i) {
+            var t = o.tal[0], x = BORD_X[i], h = mig.vareH(o.vare), loest = !!mig.status[o.id], valgbar = i >= D.BORD.fra;
+            var a = valgbar ? 1 : 0.45;
+            Tg.vare(ctx, o.vare, x, BORD, h, mig.vareLinjer(o, t), valgbar && (!loest || over === "vare-" + i), a);
+            H.tekst(ctx, o.navn, x, BORD + 15, 16, valgbar ? "#e9eef4" : "#8f97a3", "center", "600");
+            if (loest) {
+                ctx.save();
+                ctx.fillStyle = mig.status[o.id] === "stjerne" ? "#f2c53d" : "#4fbf86";
+                ctx.beginPath();
+                ctx.arc(x + 38, BORD - h - 18, 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                H.tekst(ctx, mig.status[o.id] === "stjerne" ? "★" : "✓", x + 38, BORD - h - 17, 17, "#14181f", "center", "700");
+            }
+        });
     };
 
     P.iGang = function () { return this.k.iGang(); };
@@ -88,7 +136,7 @@
 
     P.arkHTML = function () {
         var h = "", t = this.t, f = this.f, I = H.i, tal = H.tal, br = H.broek, bet = D.bet, to = D.to;
-        if (!t || (!this.arkR.length && !this.opg)) return "";
+        if (this.bordVis || !t || (!this.arkR.length && !this.opg)) return "";
         h += this.vejHTML();
         this.arkR.forEach(function (r) {
             var k = r.replace(/[?F]$/, ""), sl = r.slice(-1), F = sl === "F", spm = sl === "?", hel = !spm && !F;
@@ -123,9 +171,17 @@
     };
 
     /* ----- Steder ----------------------------------------------------------------------------- */
-    P.hvad = function (pt) { return H.inden(pt, Tg.haneSted(this.bg), 6) ? "hane" : null; };
+    P.hvad = function (pt) {
+        if (this.bordVis) {
+            for (var i = D.BORD.fra; i < D.BER.length; i++) if (H.inden(pt, this.bordKasse(i), 0)) return "vare-" + i;
+            return null;
+        }
+        return H.inden(pt, Tg.haneSted(this.bg), 6) ? "hane" : null;
+    };
     P.sted = function (id) {
         if (id === "hane") return Tg.haneSted(this.bg);
+        var m = /^vare-(\d+)$/.exec(id || "");
+        if (m) return this.bordKasse(parseInt(m[1], 10));
         return this.motor.domSted(this.ark.find(id));
     };
 
@@ -139,6 +195,7 @@
 
     P.tegn = function (ctx, tid, over) {
         var t = this.t, k = this.k, bg = this.bg, o = this.opg;
+        if (this.bordVis) { this.tegnBord(ctx, over); return; }
         if (!t) return;
         Tg.stativ(ctx, CX - 152, 6, BORD, 58, CX);
         k.tegnBuret(ctx, { haneLys: over === "hane", foer: this.visFoer && t.start ? t.start : null });
@@ -154,14 +211,10 @@
         } else if (k.omslag && !k.iGang() && (this.titreret || !o.bag)) {
             H.skilt(ctx, D.to(k.aflaes()) + " mL", CX + 94, bg.y(k.aflaes()), "V", 17);
         }
-        /* Proeven paa bordet */
-        var px = 72, navn = D.PROVER[t.prove].navn;
-        var pct = o.bag ? [D.to(t.pct) + " % NaCl"] : [];
-        if (t.prove === "chips") Tg.chipsPose(ctx, px, BORD, 116, pct);
-        else Tg.flaske(ctx, px, BORD, 150, t.prove === "havvand" ? [150, 196, 210] : [200, 226, 246], (t.prove === "havvand" ? ["Havvand"] : ["Øjenskylle-", "vand"]).concat(pct));
-        H.skilt(ctx, D.to(t.m) + " g", px, BORD - (t.prove === "chips" ? 140 : 182), "m", 17);
-        void navn;
-        if (o.dekl) this.papirSkilt(ctx, px - 62, BORD - 228, ["Salt pr. 100 g", NK.betydende(t.dekl, 2) + " g"], ["#14181f", "#1f6b43"], 124);
+        /* Proeven paa bordet (ChatGPT-tegning med navnet paa etiketten) og massen paa et skilt */
+        var px = 74, ph = o.vare === "skaal" ? 72 : (o.vare === "pose" ? 150 : 158);
+        Tg.vare(ctx, o.vare, px, BORD, ph, this.vareLinjer(o, t));
+        H.skilt(ctx, D.to(t.m) + " g", px, BORD - ph - 22, "m", 17);
         if (t.prove === "oeje") H.tekst(ctx, "1 mL vejer 1 g", px, BORD + 15, 15, "#dfe6ee", "center", "500");
     };
 

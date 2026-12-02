@@ -1,6 +1,9 @@
 /* =====================================================================
    sim_tit.js - fane 1: Titreringen (forsøg og begreb)
 
+   Runde T18b (3. dec. 2026): glasset og stativet er ChatGPT-tegninger
+   (js/sprites.js), og fanen har 3 opgaver og 8 trin.
+
    Kemibogens figur mohr-trin gjort levende: buretten over en stor konisk
    kolbe med 2,00 g chips i vand og indikator. Cl⁻ og indikatoren er tegnet
    i vaesken. Et klik paa hanen sender én Ag⁺ ned (en portion), og knappen
@@ -15,8 +18,8 @@
 
     function SimTit() {
         this.bordY = BORD;
-        this.g = Tg.kolbeGeo(CX, BORD, 212, 360, 40);
-        this.bg = Tg.buretGeo(CX, 2, 14, 5, 154);
+        this.g = Tg.kolbeGeo(CX, BORD - 2, 205, 0, 40);
+        this.bg = Tg.buretGeo(CX, 2, 34, 3.12, 146.6, BORD);
         this.arkR = [];
         this.lupG = { x: 250, y: 150, r: 112 };
         this.knap = { x: CX + 54, y: 146, b: 86, h: 26 };
@@ -27,7 +30,7 @@
     P.byg = function (lag) { this.ark = new H.Ark(lag, 786, 10, 406); };
 
     P.nyKolbe = function (N, Ve, froe) {
-        this.k = new NK.Kolbe({ g: this.g, bg: this.bg, N: N, Ve: Ve, vand: 48, froe: froe || 11 });
+        this.k = new NK.Kolbe({ g: this.g, bg: this.bg, N: N, Ve: Ve, vand: 48, froe: froe || 11, sk: 0.75 });
         this.prove = N === D.TIT.N ? D.TIT.prove : "Ny prøve i vand";
     };
 
@@ -90,9 +93,8 @@
             if (k === "reak") h += '<div class="om-linje tit-reak"><span class="om-navn">Reaktionen</span><span class="om-regn">Ag⁺(aq) + Cl⁻(aq) → AgCl(s)</span></div>';
             else if (k === "forhold") h += H.linje("Antalsforholdet mellem Ag⁺ og Cl⁻", "1 : 1");
             else if (k === "omslag") h += H.linje("Omslaget, når der ikke er flere Cl⁻", '<span class="tit-farve ' + (ind ? "gg" : "gu") + '">' + D.startFarve() + '</span> → <span class="tit-farve ' + (ind ? "ly" : "rb") + '">' + D.farve() + "</span>");
-            else if (k === "V") h += H.linje("Forbruget", I("V") + " = " + tal("V", "9,60 mL", spm, "V"));
+            else if (k === "V") h += H.linje("Forbruget af 0,0500 M AgNO₃", I("V") + " = " + tal("V", "9,60 mL", spm, "V"));
             else if (k === "ae") h += H.linje("Ækvivalenspunktet", spm ? tal("n", "", true, "ae") : I("n") + "(Ag⁺) = " + I("n") + "(Cl⁻)");
-            else if (k === "dob") h += H.linje("Forbruget og mængden af chips", ["2,00 g chips → " + tal("V", "9,60 mL", false), "4,00 g chips → " + tal("V", "19,20 mL", spm, "dob")]);
             else if (k === "live") h += H.linje("Buretten viser", tal("V", D.to(mig.k.aflaes()) + " mL", false) + '<span class="tit-tael">' + mig.k.frieCl() + " Cl⁻ tilbage</span>");
         });
         return h;

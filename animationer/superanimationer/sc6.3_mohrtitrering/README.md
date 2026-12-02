@@ -2,6 +2,19 @@
 
 Superanimation til Kemibogen C 6.3 Titrering: sølv(I)ioner fra en burette fælder chloridionerne i en prøve, indikatoren viser omslaget, og forbruget giver saltindholdet. Åbn `index.html`. Indikatoren vælges i toplinjen (dichlorfluorescein fra start, kaliumchromat som Mohr brugte) eller med tasten <kbd>I</kbd>.
 
+## Runde T18b (3. dec. 2026): ChatGPT-glas, færre spørgsmål, bordet og kolbe B trin for trin
+
+Niels om første udkast: "voldsom grim animation. Brug eventuelt chatgpt til at lave nogle pænere figurer. Gør dig umage", "lidt mange spørgsmål i fane 1", "et bord, hvor man selv kan vælge hvad man titrerer på", "akavet at se en lang titreringsvideo i fane 3" og "for meget talesprog". Han sagde "begynd" til listen over ændringer.
+
+* **Tegningerne er ChatGPT's** i samme udformning som bogens nye figurer i C 6.3 (titreropstillingen med 25 mL-burette og blå hane, kolberne i `mohr-trin`), men på sort bund: stativ og burette, den koniske kolbe, et bægerglas og fem prøver (`bil/`). `js/sprites.js` tegner dem og overskriver glasset i `js/tegning.js`. Kolbens inderside er målt i billedet, så væsken og ionerne ligger inde i glasset. Kolben er tegnet 1,3 gange bredere end i virkeligheden, og buretten toner ud foroven, fordi den ikke kan være i fuld højde over en stor kolbe. Originalerne, prompterne og værktøjet ligger i `~/NK_Undervisning/animationsforslag/sc6.3-glas/`.
+* **Fane 1 har 3 opgaver og 8 trin** (før 4 og 13): Fældningen (åbn hanen, hvilket stof, hvor mange Cl⁻ fældede den ene Ag⁺), Omslaget (fæld alle Cl⁻, tilsæt én dråbe, hvorfor blev opløsningen lyserød) og Forbruget (aflæs buretten, hvad gælder, når alle Cl⁻ netop er fældet). Optællingen af Ag⁺, spørgsmålet om, hvad forbruget er volumenet af, "Hvornår skal hanen lukkes?" og 4,00 g chips er taget ud. Arket skriver "Forbruget af 0,0500 M AgNO₃".
+* **Fane 2 har et bord.** Chipsene regnes trin for trin. Derefter står havvand, øjenskyllevand, chips med varedeklaration og saltvand (baglæns) på bordet, og eleven vælger selv. Fanen er klaret efter én prøve fra bordet; resten er frivillige. Hver prøve titreres først med et klik på hanen. Bordet er en ny, valgfri del af `../faelles/opgavemotor.js` (`opt.bord`, `D.BORD` i `js/data.js`); sc6.1 og sc6.2 er uændrede (selvtest ALT OK).
+* **Fane 3 bygger op.** Kolbe A står titreret uden burette. Eleven hælder selv bægerglasset i kolbe B (25 mL vand mere, 1,00 g chips, prøven i postevand, eller en prøve, hvor lidt bliver spildt i en pyt på bordet), titrerer B med ét klik på hanen pr. Cl⁻ som på fane 1 og sammenligner. Arket viser antallet af Cl⁻, forbruget og masseprocenten i A og B. Den lange film efter ét klik er væk.
+* **Sproget** er rettet til bogens (R7 siger nu igen "intet talesprog"): "Tilsæt én dråbe sølv(I)nitrat", "de Cl⁻, der ikke har reageret". Selvtesten fanger "kom én dråbe", "løb ud", "svømmer", "frie Cl⁻" og "når farven bliver".
+* **Highscoren bliver.** Niels var i tvivl og bad Claude vurdere (R26 er blødt op). Spillet Titrer på tid er det eneste sted, hvor eleven selv styrer hanen og øver det, der er svært i laboratoriet: hurtigt først, luk ved de lyserøde skyer, så én dråbe ad gangen. Det er frivilligt og sidst på fane 3.
+* **Gemte fremskridt** hedder nu `nk-sc6.3-tit3`, `-ber3` og `-fejl3`, fordi opgaverne er nye.
+* Selvtest ALT OK (156 påstande), også i 1229 x 552, 1536 x 690 og 1920 x 1080.
+
 ## Runde T18 (2. dec. 2026): hele animationen bygget om
 
 Niels: "Sc6.2 er fint. Du må gerne gå i gang med sc6.3". Titreringen (T18), Beregningen og Fejlkilder er taget i samme omgang efter `../REGELSAET.md` R1-R26. Den gamle udgave (paneler, havvand fra seks steder, Kemichaels præsentation og påskeæg, formler skrevet i felter) ligger i git før 2. dec. 2026 (commit `6211b923`) med sin README.
@@ -32,7 +45,8 @@ index.html            rammen: tre tomme faner, indikatorvalget, teorien og rundv
 css/stil.css          grundstilarket fra sc6.2 og nederst det, der er særligt her
 js/kerne.js           hjælpere, tal og lærred (som sc6.2)
 js/data.js            tallene og alle opgaver og tekster (feltforklaring øverst i ../faelles/opgavemotor.js)
-js/tegning.js         kolben, buretten, stativet, dråberne, klodserne, indikatoren, skyerne, prøverne og luppen ved buretten
+js/tegning.js         dråberne, klodserne, indikatoren, skyerne og luppen ved buretten (og det gamle, tegnede glas)
+js/sprites.js         ChatGPT-glasset (kolbe, stativ og burette, bægerglas) og prøverne fra bil/ (T18b)
 js/hj.js              arket, skiltene og ionerne (sc6.2's hj.js med Ag⁺ og CrO₄²⁻)
 js/kolbe.js           én titrering: buretten, væsken, farven, ionerne og klodserne (bruges af alle tre faner)
 js/sim_tit.js, sim_ber.js, sim_fejl.js   de tre scener (fast mål 1200 x 400)

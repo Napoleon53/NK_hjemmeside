@@ -52,124 +52,90 @@
     function portionV(k) { return Math.floor(k * D.TIT.Ve / D.TIT.N / D.DRAABE + 1e-6) * D.DRAABE; }
     D.portionV = portionV;
 
-    function haneKlik(spm, n, hint) {
-        return { type: "handling", spm: spm, el: "hane", boble: "Klik",
-            maal: function (s) { return s.k.klodsAntal() >= n; },
-            goer: function (s) { s.klik("hane"); },
-            seIgen: function (s) { s.seIgen(); },
-            hint: hint, svarTekst: "Hanen åbner, og der løber lidt sølv(I)nitrat ned." };
-    }
-
+    /* Runde T18b (3. dec. 2026): 3 opgaver og 8 trin (foer 4 og 13). Niels: "når man skal
+       til at tælle Cl⁻ .. og så skal man tælle Ag⁺ ... man mister lidt tråden". Optaellingen
+       af Ag⁺, spoergsmaalet om, hvad forbruget er volumenet af, og 4,00 g chips er taget ud. */
     D.TIT_OPG = [
-        { id: "moede", navn: "Sølv møder chlorid", V0: 0,
+        { id: "faeld", navn: "Fældningen", V0: 0,
           trin: [
-              haneKlik("Klik på hanen på buretten.", 1, ["Buretten er det lange glasrør over kolben. Den indeholder sølv(I)nitrat.", "Hanen sidder forneden på buretten og har en gul ramme.", "Klik på hanen."]),
+              { type: "handling", spm: "Åbn hanen på buretten.", el: "hane", boble: "Klik",
+                maal: function (s) { return s.k.klodsAntal() >= 1; },
+                goer: function (s) { s.klik("hane"); },
+                seIgen: function (s) { s.seIgen(); },
+                hint: ["Buretten er det lange glasrør over kolben. Den indeholder sølv(I)nitrat.", "Hanen sidder forneden på buretten og har en gul ramme.", "Klik på hanen."],
+                svarTekst: "Hanen åbnes. Der løber 1,60 mL sølv(I)nitrat ned i kolben." },
               { type: "valg", spm: "Hvilket stof dannede Ag⁺ og Cl⁻?", til: "reak",
                 start: function (s) { s.lysNy = true; },
                 svar: [{ t: "Sølv(I)chlorid, AgCl", ok: true },
-                       { t: "Sølv(I)nitrat, AgNO₃", forkl: "Nitrationerne fra buretten reagerer ikke. Derfor er de ikke tegnet. Læs på klodsen på bunden." },
-                       { t: "Natriumchlorid, NaCl", forkl: "Natriumionerne fra chipsene reagerer ikke. Derfor er de ikke tegnet. Læs på klodsen på bunden." }],
-                hint: ["Se på bunden af kolben.", "Der står en formel på den hvide klods.", "Ag⁺ og Cl⁻ danner AgCl."],
+                       { t: "Sølv(I)nitrat, AgNO₃", forkl: "Nitrationerne fra buretten reagerer ikke og er derfor ikke tegnet. Formlen står på den hvide klods på bunden." },
+                       { t: "Natriumchlorid, NaCl", forkl: "Natriumionerne fra chipsene reagerer ikke og er derfor ikke tegnet. Formlen står på den hvide klods på bunden." }],
+                hint: ["Se på bunden af kolben.", "Formlen står på den hvide klods.", "Ag⁺ og Cl⁻ danner AgCl."],
                 efter: function (s) { s.lysNy = false; s.saetArk(["reak"]); },
                 slut: "Ag⁺ og Cl⁻ danner sølv(I)chlorid, AgCl. Det er tungtopløseligt og ses som et hvidt bundfald." },
-              haneKlik("Klik på hanen igen.", 2, ["Hanen sidder forneden på buretten.", "Der løber lidt mere sølv(I)nitrat ned, når du klikker.", "Klik på hanen."]),
-              { type: "valg", spm: "Tæl de frie Cl⁻ i kolben. Hvor mange er der?", til: "forhold", fastOrden: true,
-                start: function (s) { s.lysKolbe = true; s.saetArk(["reak"]); },
-                svar: [{ t: "2 Cl⁻", forkl: "Der er kommet 2 Ag⁺ ned. Tæl de blå Cl⁻, der stadig svømmer frit." },
-                       { t: "4 Cl⁻", ok: true },
-                       { t: "6 Cl⁻", forkl: "Der var 6 Cl⁻ fra starten. To af dem sidder nu i AgCl på bunden." }],
-                hint: ["Cl⁻ er de blå kugler.", "Tæl ikke de Cl⁻, der sidder i klodserne på bunden.", "Der svømmer 4 blå kugler med Cl⁻."],
-                efter: function (s) { s.lysKolbe = false; s.saetArk(["reak", "forhold"]); },
+              { type: "valg", spm: "Hvor mange Cl⁻ fældede den ene Ag⁺?", til: "forhold", fastOrden: true,
+                start: function (s) { s.lysNy = true; s.saetArk(["reak"]); },
+                svar: [{ t: "1 Cl⁻", ok: true },
+                       { t: "2 Cl⁻", forkl: "Klodsen på bunden er én AgCl. Den indeholder én Ag⁺ og én Cl⁻." },
+                       { t: "Alle 6 Cl⁻", forkl: "Der er stadig 5 Cl⁻ i opløsningen. Kun én af dem er blevet til AgCl." }],
+                hint: ["Der er kommet én Ag⁺ ned i kolben.", "Se på klodsen med AgCl på bunden.", "Klodsen indeholder én Ag⁺ og én Cl⁻."],
+                efter: function (s) { s.lysNy = false; s.saetArk(["reak", "forhold"]); },
                 slut: "Hver Ag⁺ fælder én Cl⁻. Antalsforholdet mellem Ag⁺ og Cl⁻ er 1 : 1." }
           ],
-          faerdig: function (s) { s.k.hop(portionV(2)); s.saetArk(["reak", "forhold"]); } },
+          faerdig: function (s) { s.k.hop(portionV(1)); s.saetArk(["reak", "forhold"]); } },
 
-        { id: "omslag", navn: "Omslaget", V0: portionV(2),
+        { id: "omslag", navn: "Omslaget", V0: portionV(1),
           trin: [
-              { type: "handling", spm: "Klik på hanen, til der ikke er flere Cl⁻ i kolben.", el: "hane", boble: "Klik",
+              { type: "handling", spm: "Åbn hanen, til alle Cl⁻ er fældet.", el: "hane", boble: "Klik",
                 start: function (s) { s.saetArk(["reak", "forhold"]); },
                 maal: function (s) { return s.k.frieCl() === 0 && s.k.klodsAntal() >= D.TIT.N; },
                 goer: function (s) { s.restPortioner(); },
-                hint: ["Hver gang du klikker, løber der lidt sølv(I)nitrat ned.", "Hver Ag⁺ fælder én Cl⁻.", "Klik på hanen, til den sidste Cl⁻ er blevet til AgCl."],
-                svarTekst: "Hanen åbner, til den sidste Cl⁻ er fældet." },
-              { type: "handling", spm: "Kom én dråbe mere i.", el: "draabe", boble: "Klik",
+                hint: ["Hver gang hanen åbnes, løber der 1,60 mL sølv(I)nitrat ned.", "Hver Ag⁺ fælder én Cl⁻.", "Åbn hanen, til den sidste Cl⁻ er blevet til AgCl."],
+                svarTekst: "Hanen åbnes, til den sidste Cl⁻ er fældet." },
+              { type: "handling", spm: "Tilsæt én dråbe sølv(I)nitrat.", el: "draabe", boble: "Klik",
                 start: function (s) { s.draabeKnap = true; },
                 maal: function (s) { return s.k.omslag; },
                 goer: function (s) { s.klik("draabe"); },
                 seIgen: function (s) { s.seIgen(); },
-                hint: ["Brug den lille knap ved hanen.", "Knappen giver én dråbe ad gangen.", "Klik på knappen 1 dråbe."],
-                svarTekst: "Der kommer én dråbe ned." },
-              { type: "valg", spm: function () { return "Hvorfor blev kolben " + D.farve() + " nu?"; },
-                svar: [{ t: "Der var ingen Cl⁻ tilbage", ok: true },
-                       { t: function () { return "Dråben var " + D.farve(); }, forkl: function () { return "Sølv(I)nitrat er farveløst. De første dråber gjorde ikke kolben " + D.farve() + "."; } },
-                       { t: "Der kom indikator i", forkl: "Buretten indeholder kun sølv(I)nitrat. Indikatoren var i kolben fra starten." }],
-                hint: ["Se, hvad der var i den sidste dråbe.", "Dråben indeholdt Ag⁺ ligesom de andre.", "Den sidste Ag⁺ havde ingen Cl⁻ at reagere med."],
+                hint: ["Knappen 1 dråbe sidder ved hanen.", "Knappen giver én dråbe ad gangen.", "Klik på knappen 1 dråbe."],
+                svarTekst: "Der falder én dråbe ned i kolben." },
+              { type: "valg", spm: function () { return "Hvorfor blev opløsningen " + D.farve() + "?"; },
+                svar: [{ t: "Alle Cl⁻ var fældet", ok: true },
+                       { t: function () { return "Sølv(I)nitrat er " + D.farve(); }, forkl: function () { return "Sølv(I)nitrat er farveløst. De første 9,55 mL gjorde ikke opløsningen " + D.farve() + "."; } },
+                       { t: "Indikatoren kom fra buretten", forkl: "Buretten indeholder kun sølv(I)nitrat. Indikatoren var i kolben fra starten." }],
+                hint: ["Se på kolben, før dråben faldt.", "Der var ingen Cl⁻ tilbage, som Ag⁺ kunne fælde.", "Ag⁺ i overskud giver farveskiftet."],
                 efter: function (s) { s.saetArk(["reak", "forhold", "omslag"]); },
                 slut: function () {
-                    return D.dcf() ? "Ag⁺ var i overskud. Så sætter indikatoren sig på bundfaldet, som bliver lyserødt. Farveskiftet hedder omslaget." :
-                        "Ag⁺ var i overskud. Så fælder Ag⁺ chromat som rødbrunt sølv(I)chromat, Ag₂CrO₄. Farveskiftet hedder omslaget.";
-                } },
-              { type: "valg", spm: "Hvornår skal hanen lukkes?",
-                svar: [{ t: "Når farven bliver", ok: true },
-                       { t: function () { return "Ved første " + D.farveE() + " sky"; }, forkl: "En sky, der forsvinder igen, betyder, at der stadig er Cl⁻ i kolben." },
-                       { t: "Når buretten er tom", forkl: "Så er der kommet alt for meget sølv(I)nitrat i. Forbruget bliver alt for stort." }],
-                hint: ["Tænk på skyerne, der kom ved de sidste Ag⁺.", "Skyerne forsvandt igen, fordi der stadig var Cl⁻.", "Hanen lukkes ved den første farve, der bliver."],
-                slut: function () { return "Hanen lukkes, når farven bliver i hele kolben. Så er omslaget nået."; } }
+                    return D.dcf() ? "Der kom Ag⁺ i overskud. Så satte indikatoren sig på bundfaldet, som blev lyserødt. Farveskiftet hedder omslaget. Hanen lukkes ved omslaget." :
+                        "Der kom Ag⁺ i overskud. Så fældede Ag⁺ chromat som rødbrunt sølv(I)chromat, Ag₂CrO₄. Farveskiftet hedder omslaget. Hanen lukkes ved omslaget.";
+                } }
           ],
           faerdig: function (s) { s.k.hop(9.60); s.draabeKnap = true; s.saetArk(["reak", "forhold", "omslag"]); } },
 
         { id: "forbrug", navn: "Forbruget", V0: 9.60,
           trin: [
-              { type: "valg", spm: "Aflæs buretten i luppen. Hvad viser den?", til: "V", fastOrden: true,
-                start: function (s) { s.lup = true; s.lupLys = true; s.saetArk(["reak", "forhold", "omslag", "V?"]); },
+              { type: "valg", spm: "Aflæs buretten i luppen. Hvor mange mL sølv(I)nitrat er brugt?", til: "V", fastOrden: true,
+                start: function (s) { s.lup = true; s.lupLys = true; s.draabeKnap = true; s.saetArk(["reak", "forhold", "omslag", "V?"]); },
                 svar: [{ t: "9,55 mL", forkl: "Aflæs ved bunden af den buede overflade." },
                        { t: "9,60 mL", ok: true },
                        { t: "10,40 mL", forkl: "Tallene bliver større nedad på en burette. Overfladen står over 10." }],
                 hint: ["Tallene på en burette bliver større nedad.", "Hver lille streg er 0,1 mL. Aflæs ved bunden af den buede overflade.", "Overfladen står 6 små streger under 9."],
                 efter: function (s) { s.lupLys = false; s.saetArk(["reak", "forhold", "omslag", "V"]); },
-                slut: "Buretten viser 9,60 mL." },
-              { type: "valg", spm: "Forbruget er 9,60 mL. Hvad er det volumenet af?",
-                svar: [{ t: "Sølv(I)nitrat, der løb ud", ok: true },
-                       { t: "Sølv(I)nitrat i buretten", forkl: "Buretten indeholder stadig sølv(I)nitrat. Forbruget er det, der er løbet ud af den." },
-                       { t: "Væsken i kolben", forkl: "Kolben indeholder også chips og vand. Forbruget er kun det, der er løbet ud af buretten." }],
-                hint: ["Buretten stod på 0,00 mL, før der blev titreret.", "Forbruget er forskellen på før og efter.", "Forbruget er det volumen, der er løbet ud af buretten."],
-                slut: "Forbruget er det volumen sølv(I)nitrat, der er løbet ned i kolben." }
-          ],
-          faerdig: function (s) { s.k.hop(9.60); s.lup = true; s.saetArk(["reak", "forhold", "omslag", "V"]); } },
-
-        { id: "aekv", navn: "Ækvivalenspunktet", V0: 9.60,
-          trin: [
-              { type: "valg", spm: "Hvor mange Ag⁺ skulle der til for at fælde de 6 Cl⁻?", fastOrden: true,
-                start: function (s) { s.lysKolbe = true; s.saetArk(["reak", "forhold", "omslag", "V"]); },
-                svar: [{ t: "3 Ag⁺", forkl: "Hver Ag⁺ fælder kun én Cl⁻. Tæl AgCl på bunden." },
-                       { t: "6 Ag⁺", ok: true },
-                       { t: "12 Ag⁺", forkl: "Én Ag⁺ og én Cl⁻ danner én AgCl. Tæl AgCl på bunden." }],
-                hint: ["Hver AgCl på bunden er én Ag⁺ og én Cl⁻.", "Tæl klodserne med AgCl.", "Der er 6 klodser med AgCl."],
-                efter: function (s) { s.lysKolbe = false; },
-                slut: "Der skulle 6 Ag⁺ til. Punktet, hvor alle Cl⁻ netop er fældet, hedder ækvivalenspunktet." },
-              { type: "valg", spm: "Hvad gælder ved ækvivalenspunktet?", til: "ae",
-                start: function (s) { s.saetArk(["reak", "forhold", "omslag", "V", "ae?"]); },
+                slut: "Buretten stod på 0,00 mL før titreringen. Forbruget er 9,60 mL sølv(I)nitrat." },
+              { type: "valg", spm: "Hvad gælder, når alle Cl⁻ netop er fældet?", til: "ae",
+                start: function (s) { s.lup = true; s.draabeKnap = true; s.saetArk(["reak", "forhold", "omslag", "V", "ae?"]); },
                 svar: [{ t: "*n*(Ag⁺) = *n*(Cl⁻)", ok: true },
                        { t: "*c*(Ag⁺) = *c*(Cl⁻)", forkl: "Opløsningerne har ikke samme koncentration. Det er antallet af ioner, der er det samme." },
-                       { t: "*V*(AgNO₃) = *V*(prøve)", forkl: "Der er ikke løbet lige så meget ud, som der er i kolben. Det er antallet af ioner, der er det samme." }],
-                hint: ["Tænk på antallet af Ag⁺ og Cl⁻.", "Stofmængden *n* er et mål for antallet.", "Der er tilsat lige så mange Ag⁺, som der var Cl⁻."],
+                       { t: "*V*(AgNO₃) = *V*(prøve)", forkl: "Der er ikke løbet lige så meget ned, som der var i kolben. Det er antallet af ioner, der er det samme." }],
+                hint: ["Hver Ag⁺ fælder én Cl⁻.", "Stofmængden *n* er et mål for antallet af ioner.", "Der er tilsat lige så mange Ag⁺, som der var Cl⁻."],
                 efter: function (s) { s.saetArk(["reak", "forhold", "omslag", "V", "ae"]); },
-                slut: "Der er tilsat lige så mange Ag⁺, som der var Cl⁻. Derfor er stofmængderne ens." },
-              { type: "valg", spm: "Hvad ville forbruget være med 4,00 g chips?", til: "dob", fastOrden: true,
-                start: function (s) { s.saetArk(["V", "ae", "dob?"]); },
-                svar: [{ t: "4,80 mL", forkl: "Flere Cl⁻ kræver flere Ag⁺ og dermed mere sølv(I)nitrat." },
-                       { t: "9,60 mL", forkl: "4,00 g chips indeholder dobbelt så meget salt. Så er der dobbelt så mange Cl⁻ at fælde." },
-                       { t: "19,20 mL", ok: true }],
-                hint: ["4,00 g er dobbelt så meget som 2,00 g.", "Dobbelt så meget chips giver dobbelt så mange Cl⁻.", "Regn 2 · 9,60 mL."],
-                efter: function (s) { s.saetArk(["V", "ae", "dob"]); },
-                slut: "Dobbelt så mange Cl⁻ kræver dobbelt så meget sølv(I)nitrat. Derfor viser forbruget, hvor meget salt prøven indeholder." }
+                slut: "Der er tilsat lige så mange Ag⁺, som der var Cl⁻. Det punkt hedder ækvivalenspunktet." }
           ],
-          faerdig: function (s) { s.k.hop(9.60); s.saetArk(["V", "ae", "dob"]); } }
+          faerdig: function (s) { s.k.hop(9.60); s.lup = true; s.draabeKnap = true; s.saetArk(["reak", "forhold", "omslag", "V", "ae"]); } }
     ];
 
     D.TIT_FRI = {
-        pause: "Titrer selv. Hanen giver lidt ad gangen, og knappen 1 dråbe giver én dråbe. Start forfra giver en ny prøve.",
-        alle: "Du har klaret alle 4 opgaver. Titrer selv en ny prøve. Hanen giver lidt ad gangen, og knappen 1 dråbe giver én dråbe."
+        pause: "Titrer selv. Hanen giver sølv(I)nitrat til den næste Cl⁻. Knappen 1 dråbe giver én dråbe. Start forfra giver en ny prøve.",
+        alle: "Du har klaret alle 3 opgaver. Titrer selv en ny prøve. Hanen giver sølv(I)nitrat til den næste Cl⁻. Knappen 1 dråbe giver én dråbe."
     };
 
     /* =====================================================================
@@ -181,7 +147,8 @@
     D.PROVER = {
         chips: { navn: "chips", ental: "chipsene" },
         havvand: { navn: "havvand", ental: "havvandet" },
-        oeje: { navn: "øjenskyllevand", ental: "øjenskyllevandet" }
+        oeje: { navn: "øjenskyllevand", ental: "øjenskyllevandet" },
+        salt: { navn: "saltvand", ental: "saltvandet" }
     };
     function prove(s) { return D.PROVER[s.t.prove]; }
 
@@ -276,16 +243,27 @@
             slut: function (s) { var p = prove(s).ental; return p.charAt(0).toUpperCase() + p.slice(1) + " indeholder " + bet(s.f.p4) + " % NaCl."; } };
     }
 
+    function titrerTrin(start) {
+        return { type: "handling", spm: function (s) { return "Titrer " + prove(s).ental + ". Klik på hanen."; }, el: "hane", boble: "Klik",
+            start: start,
+            maal: function (s) { return s.titreret; },
+            goer: function (s) { s.titrer(); },
+            seIgen: function (s) { s.titrerIgen(); },
+            hint: ["Hanen sidder forneden på buretten.", "Buretten titrerer selv til omslaget.", "Klik på hanen."],
+            svarTekst: "Buretten titrerer til omslaget." };
+    }
+
+    /* Runde T18b (3. dec. 2026): efter chipsene vaelger eleven selv prøverne paa bordet
+       (Niels: "måske kan der være et bord, hvor man selv kan vælge hvad man titrerer på").
+       Fanen er klaret efter én prøve fra bordet; resten er frivillige (D.BORD). */
+    D.BORD = { fra: 1, krav: 1, chip: "Bordet", spm: "Vælg den næste prøve på bordet.",
+               klaret: "Du kan titrere flere prøver eller gå videre til fane 3.", knap: "Til bordet →" };
+
     D.BER = [
-        { id: "chips", navn: "Salt i chips",
+        { id: "chips", navn: "Salt i chips", vare: "skaal",
           tal: [{ prove: "chips", m: 2.00, V: 9.60 }, { prove: "chips", m: 2.50, V: 11.10 }, { prove: "chips", m: 3.00, V: 12.40 }],
           trin: [
-              { type: "handling", spm: "Titrer prøven. Klik på hanen.", el: "hane", boble: "Klik",
-                maal: function (s) { return s.titreret; },
-                goer: function (s) { s.titrer(); },
-                seIgen: function (s) { s.titrerIgen(); },
-                hint: ["Hanen sidder forneden på buretten.", "Buretten titrerer selv til omslaget.", "Klik på hanen."],
-                svarTekst: "Buretten titrerer til omslaget." },
+              titrerTrin(),
               formelN1(["V"]),
               feltN1(["V"]),
               valgN2(["V", "n1"]),
@@ -294,14 +272,15 @@
           ],
           faerdig: function (s) { s.straks(); s.saetArk(["V", "n1", "n2", "m3", "p4"], 5); } },
 
-        { id: "havvand", navn: "Salt i havvand",
+        { id: "havvand", navn: "Havvand", vare: "havvand",
           tal: [{ prove: "havvand", m: 1.00, V: 12.00 }, { prove: "havvand", m: 2.00, V: 21.20 }, { prove: "havvand", m: 1.50, V: 17.70 }],
-          trin: [feltN1(["V"]), feltN2(["V", "n1"]), feltM3(["V", "n1", "n2"]), feltP4(["V", "n1", "n2", "m3"])],
-          faerdig: function (s) { s.saetArk(["V", "n1", "n2", "m3", "p4"], 5); } },
+          trin: [titrerTrin(), feltN1(["V"]), feltN2(["V", "n1"]), feltM3(["V", "n1", "n2"]), feltP4(["V", "n1", "n2", "m3"])],
+          faerdig: function (s) { s.straks(); s.saetArk(["V", "n1", "n2", "m3", "p4"], 5); } },
 
-        { id: "oeje", navn: "Øjenskyllevand",
+        { id: "oeje", navn: "Øjenskyllevand", vare: "oeje",
           tal: [{ prove: "oeje", m: 5.00, start: 0.40, slut: 15.80 }, { prove: "oeje", m: 5.00, start: 1.20, slut: 16.70 }, { prove: "oeje", m: 5.00, start: 0.00, slut: 15.30 }],
           trin: [
+              titrerTrin(function (s) { s.visFoer = true; }),
               { type: "felt", spm: "Hvad er forbruget?", til: "V",
                 pre: "*V* =", enhed: "mL", facit: function (s) { return s.f.V; }, facitTekst: function (s) { return to(s.f.V); }, tol: 0.002,
                 start: function (s) { s.visFoer = true; s.saetArk(["V?"], 0); },
@@ -317,11 +296,12 @@
                 slut: function (s) { return "Forbruget er " + to(s.f.V) + " mL."; } },
               feltN1(["V"]), feltN2(["V", "n1"]), feltM3(["V", "n1", "n2"]), feltP4(["V", "n1", "n2", "m3"])
           ],
-          faerdig: function (s) { s.visFoer = true; s.saetArk(["V", "n1", "n2", "m3", "p4"], 5); } },
+          faerdig: function (s) { s.straks(); s.visFoer = true; s.saetArk(["V", "n1", "n2", "m3", "p4"], 5); } },
 
-        { id: "dekl", navn: "Passer varedeklarationen?", dekl: true,
+        { id: "dekl", navn: "Varedeklarationen", vare: "pose", dekl: true,
           tal: [{ prove: "chips", m: 2.50, V: 11.10, dekl: 1.2 }, { prove: "chips", m: 2.00, V: 8.40, dekl: 1.3 }, { prove: "chips", m: 3.00, V: 14.80, dekl: 1.4 }],
           trin: [
+              titrerTrin(),
               feltN1(["V"]),
               feltM3(["V", "n1", "n2"]),
               feltP4(["V", "n1", "n2", "m3"]),
@@ -348,10 +328,10 @@
                 efter: function (s) { s.saetArk(["V", "n1", "n2", "m3", "p4", "afv"], 6); },
                 slut: function (s) { return s.f.afv > 0 ? "Målingen er " + NK.betydende(s.f.afv, 2) + " % højere end varedeklarationen." : "Målingen er " + NK.betydende(-s.f.afv, 2) + " % lavere end varedeklarationen."; } }
           ],
-          faerdig: function (s) { s.saetArk(["V", "n1", "n2", "m3", "p4", "afv"], 6); } },
+          faerdig: function (s) { s.straks(); s.saetArk(["V", "n1", "n2", "m3", "p4", "afv"], 6); } },
 
-        { id: "bag", navn: "Hvad bliver forbruget?", bag: true,
-          tal: [{ prove: "oeje", m: 5.00, pct: 0.90 }, { prove: "havvand", m: 1.00, pct: 3.10 }, { prove: "chips", m: 2.00, pct: 1.40 }],
+        { id: "bag", navn: "Hvad bliver forbruget?", vare: "salt", bag: true,
+          tal: [{ prove: "salt", m: 5.00, pct: 0.90 }, { prove: "salt", m: 2.50, pct: 0.90 }, { prove: "salt", m: 4.00, pct: 0.90 }],
           trin: [
               { type: "felt", spm: "Hvad er massen af NaCl i prøven?", til: "b1",
                 pre: "*m*(NaCl) =", enhed: "g", facit: function (s) { return s.f.bm; }, facitTekst: function (s) { return bet(s.f.bm); },
@@ -403,107 +383,125 @@
     ];
 
     /* =====================================================================
-       FANE 3: FEJLKILDER (begreb) og spillet Titrer på tid (R26)
-       Kolbe A er titreret fra start. Kolbe B er ændret på én måde.
+       FANE 3: FEJLKILDER (begreb) og spillet Titrer på tid
+       Runde T18b (3. dec. 2026). Niels: "akavet at se en lang titreringsvideo
+       ... man får så få informationer ... Her må man gerne bygge lidt op".
+       Kolbe A er titreret og staar uden burette. Eleven gør selv kolbe B klar
+       (hælder bægerglasset i), titrerer B med ét klik paa hanen pr. Cl⁻ som paa
+       fane 1 og sammenligner. Arket viser antallet af Cl⁻, forbruget og
+       masseprocenten i A og B.
+       B.foer: det, der er i kolbe B, foer bægerglasset hældes i (ellers er den tom).
+       baeger: det, der staar paa bægerglasset, og hvad der kommer i kolben.
        Hver Cl⁻ paa tegningen svarer til Ve/N = 1,597 mL sølv(I)nitrat.
        ===================================================================== */
     var CL = D.TIT.Ve / D.TIT.N;
-    D.A = { N: 6, Ve: D.TIT.Ve, vand: 25, linjer: ["2,00 g chips", "25 mL vand"] };
-    function sammenlign(rigtig, forkl) {
-        var svar = [{ t: "Mindre end i A", forkl: forkl.mindre }, { t: "Det samme som i A", forkl: forkl.samme }, { t: "Større end i A", forkl: forkl.stoerre }];
-        svar[rigtig].ok = true;
-        delete svar[rigtig].forkl;
-        return { type: "valg", spm: "Hvordan blev forbruget i B?", til: "B", fastOrden: true,
-            start: function (s) { s.saetArk(["A", "B?"]); },
-            svar: svar,
-            hint: ["Sammenlign væsken i de to buretter.", "Den stiplede linje ved buretten over B viser, hvor A stoppede.", function (s) { return "Buretten over B viser " + to(s.kB.aflaes()) + " mL."; }],
-            efter: function (s) { s.saetArk(["A", "B"]); },
-            slut: function (s) { return "B brugte " + to(s.kB.aflaes()) + " mL, og A brugte 9,60 mL."; } };
-    }
-    function titrerB() {
-        return { type: "handling", spm: "Titrer kolbe B. Klik på hanen over B.", el: "haneB", boble: "Klik",
+    D.A = { N: 6, Ve: D.TIT.Ve, vand: 48, tekst: "2,00 g chips i 25 mL vand" };
+
+    function haeldTrin(o) {
+        return { type: "handling", spm: o.haeldSpm || "Hæld bægerglasset i kolbe B.", el: "baeger", boble: "Klik",
             start: function (s) { s.saetArk(["A"]); },
+            maal: function (s) { return s.haeldt; },
+            goer: function (s) { s.klik("baeger"); },
+            seIgen: function (s) { s.haeldIgen(); },
+            hint: ["Bægerglasset står på bordet mellem kolberne.", "Bægerglasset har en gul ramme.", "Klik på bægerglasset."],
+            svarTekst: "Bægerglasset hældes i kolbe B.",
+            efter: function (s) { s.saetArk(["A", "nB"]); } };
+    }
+    function titrerTrinB() {
+        return { type: "handling", spm: "Titrer kolbe B. Klik på hanen, til omslaget kommer.", el: "haneB", boble: "Klik",
+            start: function (s) { s.saetArk(["A", "nB"]); },
             maal: function (s) { return s.kB.omslag; },
-            goer: function (s) { s.klik("haneB"); },
+            goer: function (s) { s.titrerRest(); },
             seIgen: function (s) { s.titrerBIgen(); },
-            hint: ["Buretten over kolbe B er ikke brugt endnu.", "Hanen sidder forneden på buretten over B.", "Klik på hanen over B. Den titrerer selv til omslaget."],
+            hint: ["Hver gang hanen åbnes, fælder én Ag⁺ én Cl⁻.", "Når alle Cl⁻ er fældet, giver den næste dråbe omslaget.", "Klik på hanen, til opløsningen i kolbe B skifter farve."],
             svarTekst: "Kolbe B titreres til omslaget." };
     }
-    function procent(rigtig, forkl, slut) {
-        var svar = [{ t: "For lav", forkl: forkl.lav }, { t: "Den samme som i A", forkl: forkl.samme }, { t: "For høj", forkl: forkl.hoej }];
+    function sammenlign(rigtig, forkl, svarT) {
+        var t = svarT || ["Mindre end i A", "Det samme som i A", "Større end i A"];
+        var svar = [{ t: t[0], forkl: forkl[0] }, { t: t[1], forkl: forkl[1] }, { t: t[2], forkl: forkl[2] }];
         svar[rigtig].ok = true;
         delete svar[rigtig].forkl;
-        return { type: "valg", spm: "Hvordan bliver masseprocenten, når der regnes med forbruget fra B?", til: "pB", fastOrden: true,
-            start: function (s) { s.saetArk(["A", "B", "pA", "pB?"]); },
+        return { type: "valg", spm: "Hvordan blev forbruget i kolbe B?", til: "B", fastOrden: true,
+            start: function (s) { s.saetArk(["A", "nB", "B?"]); },
             svar: svar,
-            hint: ["Forbruget giver stofmængden og massen af NaCl i beregningen.", "Der regnes med prøvens masse, som står på etiketten.", "Masseprocenten er {*m*(NaCl)|*m*(prøve)} · 100 %."],
-            efter: function (s) { s.saetArk(["A", "B", "pA", "pB"]); },
+            hint: ["Den stiplede linje ved buretten viser, hvor buretten stod ved omslaget i kolbe A.", "Forbruget i kolbe A var 9,60 mL.", function (s) { return "Buretten over kolbe B viser " + D.to(s.kB.aflaes()) + " mL."; }],
+            efter: function (s) { s.saetArk(["A", "nB", "B"]); },
+            slut: function (s) { return "Kolbe B brugte " + D.to(s.kB.aflaes()) + " mL. Kolbe A brugte 9,60 mL."; } };
+    }
+    function procent(rigtig, forkl, slut) {
+        var svar = [{ t: "For lav", forkl: forkl[0] }, { t: "Den samme som i A", forkl: forkl[1] }, { t: "For høj", forkl: forkl[2] }];
+        svar[rigtig].ok = true;
+        delete svar[rigtig].forkl;
+        return { type: "valg", spm: "Hvordan bliver masseprocenten med forbruget fra kolbe B?", til: "pB", fastOrden: true,
+            start: function (s) { s.saetArk(["A", "nB", "B", "pA", "pB?"]); },
+            svar: svar,
+            hint: ["Forbruget giver stofmængden og massen af NaCl i beregningen.", "Der regnes med den masse chips, der blev vejet af.", "Masseprocenten er {*m*(NaCl)|*m*(chips)} · 100 %."],
+            efter: function (s) { s.saetArk(["A", "nB", "B", "pA", "pB"]); },
             slut: slut };
     }
-
-    function faerdigB(ark) { return function (s) { s.kB.hop(NK.Kolbe.omslagV(s.kB.Ve)); s.saetArk(ark); }; }
+    function faerdigB(ark) { return function (s) { s.haeldStraks(); s.kB.hop(NK.Kolbe.omslagV(s.kB.Ve)); s.saetArk(ark); }; }
 
     D.FEJL = [
-        { id: "vand", navn: "Mere vand", B: { N: 6, Ve: D.TIT.Ve, vand: 50, linjer: ["2,00 g chips", "50 mL vand"] },
-          trin: [
-              titrerB(),
-              sammenlign(1, { mindre: "Vandet fjerner ingen Cl⁻. Sammenlign væsken i de to buretter.", stoerre: "Mere vand giver ikke flere Cl⁻. Sammenlign væsken i de to buretter." }),
-              { type: "valg", spm: "Hvorfor blev forbruget det samme?",
-                svar: [{ t: "Der er lige mange Cl⁻", ok: true },
-                       { t: "Koncentrationen er den samme", forkl: "Koncentrationen af Cl⁻ er mindre i B, fordi der er mere vand i B." },
-                       { t: "Volumenet er det samme", forkl: "Der er 50 mL vand i B og 25 mL vand i A." }],
-                hint: ["Tæl AgCl på bunden af de to kolber.", "Mere vand fortynder prøven, men giver ikke flere Cl⁻.", "Begge kolber indeholdt 6 Cl⁻."],
-                slut: "Begge kolber indeholdt lige mange Cl⁻. Vandets volumen ændrer ikke forbruget." }
-          ],
-          faerdig: faerdigB(["A", "B"]) },
-        { id: "halv", navn: "Mindre prøve", B: { N: 3, Ve: 3 * CL, vand: 25, linjer: ["1,00 g chips", "25 mL vand"] },
-          trin: [
-              titrerB(),
-              { type: "valg", spm: "Hvordan blev forbruget i B?", til: "B", fastOrden: true,
-                start: function (s) { s.saetArk(["A", "B?"]); },
-                svar: [{ t: "Halvt så stort", ok: true },
-                       { t: "Det samme som i A", forkl: "Væsken i buretten over B står over den stiplede linje. Der er løbet mindre ud." },
-                       { t: "Dobbelt så stort", forkl: "B indeholder halvt så meget chips og dermed halvt så mange Cl⁻." }],
-                hint: ["Sammenlign væsken i de to buretter.", "B indeholder 1,00 g chips, og A indeholder 2,00 g.", "Buretten over B viser 4,80 mL."],
-                efter: function (s) { s.saetArk(["A", "B"]); },
-                slut: "B brugte 4,80 mL. Det er halvt så meget som A." },
-              procent(1, { lav: "Både massen af NaCl og prøvens masse er halveret. Brøken er den samme.", hoej: "Der er halvt så meget NaCl i halvt så meget chips." },
-                      "Masseprocenten er 1,40 % i begge. En mindre prøve giver et mindre forbrug, men samme masseprocent.")
-          ],
-          faerdig: faerdigB(["A", "B", "pA", "pB"]) },
-        { id: "post", navn: "Postevand", B: { N: 7, ekstra: 1, Ve: 7 * CL, vand: 25, linjer: ["2,00 g chips", "25 mL postevand"] },
-          trin: [
-              titrerB(),
-              sammenlign(2, { mindre: "Væsken i buretten over B står under den stiplede linje. Der er løbet mere ud.", samme: "Der var 7 Cl⁻ i kolbe B og 6 Cl⁻ i kolbe A. B skulle bruge mere." }),
-              { type: "valg", spm: "Hvor kom den ekstra Cl⁻ fra?",
-                svar: [{ t: "Fra postevandet", ok: true },
-                       { t: "Fra sølv(I)nitraten", forkl: "Sølv(I)nitrat indeholder ingen Cl⁻. Ag⁺ fælder Cl⁻." },
-                       { t: "Fra indikatoren", forkl: "Indikatoren indeholder ingen Cl⁻. Den er også i kolbe A." }],
-                hint: ["Kolbe B indeholdt en Cl⁻ med en stiplet ring.", "Den eneste forskel er vandet.", "Postevand indeholder lidt Cl⁻."],
-                slut: "Postevand indeholder lidt Cl⁻. Derfor bruges demineraliseret vand i en Mohrtitrering." },
-              procent(2, { lav: "Et større forbrug giver en større masse NaCl i beregningen.", samme: "B har et større forbrug end A. Så giver beregningen en anden masseprocent." },
-                      "Masseprocenten bliver 1,64 % i stedet for 1,40 %. Den er for høj.")
-          ],
-          faerdig: faerdigB(["A", "B", "pA", "pB"]) },
-        { id: "spild", navn: "Spildt prøve", B: { N: 5, Ve: 5 * CL, vand: 25, spild: true, linjer: ["2,00 g chips", "lidt er spildt"] },
-          trin: [
-              titrerB(),
-              sammenlign(0, { samme: "Væsken i buretten over B står over den stiplede linje. Der er løbet mindre ud.", stoerre: "Der kom færre Cl⁻ i kolbe B, fordi lidt chips blev spildt." }),
-              procent(0, { samme: "B har et mindre forbrug end A. Så giver beregningen en anden masseprocent.", hoej: "Et mindre forbrug giver en mindre masse NaCl i beregningen." },
-                      "Der regnes med 2,00 g chips, men der kom mindre i kolben. Masseprocenten bliver 1,17 %. Den er for lav.")
-          ],
-          faerdig: faerdigB(["A", "B", "pA", "pB"]) },
+        { id: "vand", navn: "Mere vand", haeldSpm: "Hæld 25 mL demineraliseret vand i kolbe B.",
+          B: { N: 6, Ve: D.TIT.Ve, vand: 96, foer: { vand: 48, tekst: "2,00 g chips i 25 mL vand" }, tekst: "2,00 g chips i 50 mL vand" },
+          baeger: ["25 mL", "demin. vand"],
+          trin: [] },
+        { id: "halv", navn: "Mindre prøve",
+          B: { N: 3, Ve: 3 * CL, vand: 48, tekst: "1,00 g chips i 25 mL vand" },
+          baeger: ["1,00 g chips", "25 mL vand"],
+          trin: [] },
+        { id: "post", navn: "Postevand",
+          B: { N: 7, ekstra: 1, Ve: 7 * CL, vand: 48, tekst: "2,00 g chips i 25 mL postevand" },
+          baeger: ["2,00 g chips", "25 mL postevand"],
+          trin: [] },
+        { id: "spild", navn: "Spildt prøve",
+          B: { N: 5, Ve: 5 * CL, vand: 42, spild: true, tekst: "2,00 g chips, men lidt er spildt" },
+          baeger: ["2,00 g chips", "25 mL vand"],
+          trin: [] },
         { id: "spil", navn: "Titrer på tid", spil: true,
           trin: [
               { type: "spil", start: function (s) { s.spilKlar(); },
                 spil: { liste: "sc6.3", titel: "Titrer på tid", runder: 10, bonusTid: 14,
-                        regel: "Åbn hanen, og luk den, når der kommer skyer. Kom så én dråbe i ad gangen. Klik på kolben, når farven bliver.",
+                        regel: "Åbn hanen, og luk den, når der kommer lyserøde skyer. Tilsæt derefter én dråbe ad gangen. Klik på kolben ved omslaget.",
                         tillad: ["hane", "draabe", "kolbe"],
                         ny: function (s, nr) { s.spilNy(nr); },
                         spm: function (s) { return "Titrer prøve " + s.spil.nr + ". Klik på kolben ved omslaget."; } } }
           ],
           faerdig: function (s) { s.spilKlar(); } }
     ];
+    var F = {};
+    D.FEJL.forEach(function (o) { F[o.id] = o; });
+    F.vand.trin = [haeldTrin(F.vand), titrerTrinB(),
+        sammenlign(1, ["Vandet fjerner ingen Cl⁻. Kolbe B indeholder 6 Cl⁻ ligesom kolbe A.", "", "Mere vand giver ikke flere Cl⁻. Kolbe B indeholder 6 Cl⁻ ligesom kolbe A."])];
+    F.vand.trin[2].slut = "Begge kolber indeholdt 6 Cl⁻. Vandet fortynder prøven, men ændrer ikke antallet af Cl⁻. Derfor er forbruget det samme.";
+    F.vand.faerdig = faerdigB(["A", "nB", "B"]);
+
+    F.halv.trin = [haeldTrin(F.halv), titrerTrinB(),
+        sammenlign(0, ["", "Kolbe B indeholder 3 Cl⁻ og kolbe A 6 Cl⁻. Der skal færre Ag⁺ til.", "Kolbe B indeholder halvt så mange Cl⁻ som kolbe A."], ["Halvt så stort", "Det samme som i A", "Dobbelt så stort"]),
+        procent(1, ["Både massen af NaCl og massen af chips er halveret. Brøken er den samme.", "", "Der er halvt så meget NaCl i halvt så meget chips. Brøken er den samme."],
+                "Masseprocenten er 1,40 % i begge kolber. Prøvens størrelse ændrer ikke masseprocenten.")];
+    F.halv.trin[2].slut = "Kolbe B brugte 4,80 mL. Det er halvt så meget som kolbe A, fordi der var halvt så mange Cl⁻.";
+    F.halv.faerdig = faerdigB(["A", "nB", "B", "pA", "pB"]);
+
+    F.post.trin = [haeldTrin(F.post), titrerTrinB(),
+        sammenlign(2, ["Buretten over kolbe B står under den stiplede linje. Der er løbet mere ned.", "Kolbe B indeholdt 7 Cl⁻ og kolbe A 6 Cl⁻. Der skal flere Ag⁺ til.", ""]),
+        { type: "valg", spm: "Hvor kom den ekstra Cl⁻ i kolbe B fra?",
+          start: function (s) { s.lysEkstra = true; },
+          svar: [{ t: "Fra postevandet", ok: true },
+                 { t: "Fra sølv(I)nitraten", forkl: "Sølv(I)nitrat indeholder ingen Cl⁻. Ag⁺ fælder Cl⁻." },
+                 { t: "Fra indikatoren", forkl: "Indikatoren indeholder ingen Cl⁻. Den er også i kolbe A." }],
+          hint: ["Den ekstra Cl⁻ havde en stiplet ring.", "Den eneste forskel er vandet.", "Postevand indeholder lidt Cl⁻."],
+          efter: function (s) { s.lysEkstra = false; },
+          slut: "Postevand indeholder lidt Cl⁻. Derfor bruges demineraliseret vand i en Mohrtitrering." },
+        procent(2, ["Et større forbrug giver en større masse NaCl i beregningen.", "Kolbe B har et større forbrug end kolbe A. Så giver beregningen en anden masseprocent.", ""],
+                "Masseprocenten bliver 1,64 % i stedet for 1,40 %. Den er for høj.")];
+    F.post.faerdig = faerdigB(["A", "nB", "B", "pA", "pB"]);
+
+    F.spild.trin = [haeldTrin(F.spild), titrerTrinB(),
+        sammenlign(0, ["", "Buretten over kolbe B står over den stiplede linje. Der er løbet mindre ned.", "Der kom færre Cl⁻ i kolbe B, fordi lidt af prøven blev spildt."]),
+        procent(0, ["", "Kolbe B har et mindre forbrug end kolbe A. Så giver beregningen en anden masseprocent.", "Et mindre forbrug giver en mindre masse NaCl i beregningen."],
+                "Der regnes med 2,00 g chips, men der kom mindre i kolben. Masseprocenten bliver 1,17 %. Den er for lav.")];
+    F.spild.faerdig = faerdigB(["A", "nB", "B", "pA", "pB"]);
 
     NK.Data = D;
 }());
