@@ -1,10 +1,9 @@
 /* =====================================================================
-   app.js - binder de tre faner sammen (som sc7.4)
+   app.js - binder de tre faner sammen (sc6.2's app.js, T18 2. dec. 2026)
 
    Faneskift, teorien, tastaturgenveje, valget af indikator og
-   tegneloekken. Kun den aktive fane opdateres og tegnes. Tilbuddet om
-   Kemichaels praesentation kobles i hver fane (NK.Praesentation.kobl i
-   sim_*.js).
+   tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
+   Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
@@ -12,34 +11,9 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-titrering", "fane-beregning", "fane-forbrug"];
+    var faner = ["fane-tit", "fane-ber", "fane-fejl"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
-    var NOEGLE_IND = "nk-sc6.3-indikator";
-
-    /* ----- Indikatoren --------------------------------------------------
-       "dcf" (dichlorfluorescein, fra start) eller "chromat" (kaliumchromat).
-       Knapperne i toplinjen og tasten I skifter; valget huskes i browseren.
-       ?indikator=chromat i adressen vaelger uden at huske. Et skift starter
-       proeven paa fane 1 forfra med samme havvand og regner fane 3 om. */
-    function saetIndikator(ind, start) {
-        var K = NK.Kemi;
-        if (K.INDIKATORER.indexOf(ind) < 0) ind = "dcf";
-        var skift = ind !== K.indikator;
-        K.indikator = ind;
-        NK.Data.saetOrd(ind);
-        var knapper = document.querySelectorAll(".indknap");
-        for (var i = 0; i < knapper.length; i++) {
-            knapper[i].setAttribute("aria-pressed", knapper[i].getAttribute("data-ind") === ind ? "true" : "false");
-        }
-        var dele = document.querySelectorAll("#teori [data-ind]");
-        for (i = 0; i < dele.length; i++) dele[i].hidden = dele[i].getAttribute("data-ind") !== ind;
-        if (start || !skift) return;
-        NK.gem(NOEGLE_IND, ind);
-        if (sims["fane-titrering"]) sims["fane-titrering"].skiftIndikator();
-        if (sims["fane-forbrug"]) sims["fane-forbrug"].skiftIndikator();
-    }
-    NK.saetIndikator = saetIndikator;
 
     /* ----- Faner ------------------------------------------------------ */
     function visFane(id) {
@@ -56,13 +30,44 @@
         if (NK.Rundvisning) NK.Rundvisning.luk();
         if (sims[id]) {
             sims[id].tilpas();
-            if (sims[id].tjekEgen) sims[id].tjekEgen();   /* en ny maaling fra fane 1 */
-            if (sims[id].fokus) sims[id].fokus();
-            if (sims[id].startIntro) sims[id].startIntro(false);   /* tilbuddet, foerste gang i browseren */
+            sims[id].layout();
+            sims[id].fokus();
         }
     }
     /* Fanerne kan selv gaa videre til den naeste (knappen efter sidste opgave) */
     NK.visFane = visFane;
+
+    /* ----- Indikatoren (18. okt. 2026): dichlorfluorescein eller kaliumchromat ---------
+       Valget huskes i browseren. ?indikator=chromat eller ?indikator=dcf vaelger uden at
+       huske. Et skift begynder opgaven forfra, saa kolberne faar den nye indikator. */
+    var IND_NOEGLE = "nk-sc6.3-indikator";
+    function startIndikator() {
+        var m = /[?&]indikator=(dcf|chromat)\b/.exec(window.location.search);
+        if (m) { NK.indikator = m[1]; return; }
+        var v = null;
+        try { v = window.localStorage.getItem(IND_NOEGLE); } catch (e) { /* privat vindue */ }
+        NK.indikator = v === "chromat" ? "chromat" : "dcf";
+    }
+    function visIndikator() {
+        var k = document.querySelectorAll(".indknap"), i;
+        for (i = 0; i < k.length; i++) k[i].setAttribute("aria-pressed", k[i].getAttribute("data-ind") === NK.indikator ? "true" : "false");
+        var t = document.querySelectorAll("#teori [data-ind]");
+        for (i = 0; i < t.length; i++) t[i].hidden = t[i].getAttribute("data-ind") !== NK.indikator;
+    }
+    function saetIndikator(ind) {
+        if (ind !== "dcf" && ind !== "chromat") return;
+        var skift = ind !== NK.indikator;
+        NK.indikator = ind;
+        try { window.localStorage.setItem(IND_NOEGLE, ind); } catch (e) { /* privat vindue */ }
+        visIndikator();
+        if (!skift) return;
+        Object.keys(sims).forEach(function (id) {
+            var m = sims[id];
+            if (m.erFri()) { m.sim.friStart(); m.visAlt(); }
+            else if (!m.iSpil()) m.aabn(m.nr);
+        });
+    }
+    NK.saetIndikator = saetIndikator;
 
     /* ----- Overlays ---------------------------------------------------- */
     function lukAlle() {
@@ -99,7 +104,6 @@
         if (e.key === "Escape") {
             lukAlle();
             if (NK.Rundvisning) NK.Rundvisning.luk();
-            if (sim && sim.springIntro) sim.springIntro();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -108,13 +112,11 @@
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (sim && sim.tast && sim.tast(e)) { e.preventDefault(); return; }
-        if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
         if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
-        if (e.key === "i" || e.key === "I") { saetIndikator(NK.Kemi.indikator === "dcf" ? "chromat" : "dcf"); return; }
-        if (e.key === "r" || e.key === "R") { if (sim && sim.nulstil) sim.nulstil(); return; }
+        if (e.key === "i" || e.key === "I") { saetIndikator(NK.indikator === "dcf" ? "chromat" : "dcf"); return; }
+        if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
         if ((e.key === "Enter" || e.key === " ") && sim && sim.enter) {
             if (e.target && e.target.tagName === "BUTTON") return;
             e.preventDefault();
@@ -122,21 +124,23 @@
             return;
         }
         /* Et tal uden for feltet: skriv i feltet i stedet */
-        if (e.key.length === 1 && sim && sim.fokus) sim.fokus();
+        if (e.key.length === 1 && sim) sim.fokus();
     }
 
     /* ----- Opstart --------------------------------------------------------- */
     function start() {
-        NK.Sprites.start();
 
-        /* Indikatoren vaelges, foer fanerne bygges */
-        var spoerg = /[?&]indikator=(dcf|chromat)\b/.exec(window.location.search || "");
-        saetIndikator(spoerg ? spoerg[1] : NK.hent(NOEGLE_IND, "dcf"), true);
 
-        sims["fane-titrering"] = new NK.SimTitrering();
-        sims["fane-beregning"] = new NK.SimBeregning();
-        sims["fane-forbrug"] = new NK.SimForbrug();
-        NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen */
+        var M = NK.Opgavemotor, D = NK.Data;
+        startIndikator();
+        visIndikator();
+        sims["fane-tit"] = new M({ fane: "tit", sim: new NK.SimTit(), opgaver: D.TIT_OPG, gem: "nk-sc6.3-tit2", fri: D.TIT_FRI,
+            naeste: { id: "fane-ber", navn: "fane 2" }, beskriv: "En burette over en stor konisk kolbe med Cl⁻ og indikator tegnet i væsken, og et ark med reaktionen" });
+        sims["fane-ber"] = new M({ fane: "ber", sim: new NK.SimBer(), opgaver: D.BER, gem: "nk-sc6.3-ber2",
+            naeste: { id: "fane-fejl", navn: "fane 3" }, beskriv: "En prøve, en burette og en titreret kolbe, og et ark med beregningen i fire trin" });
+        sims["fane-fejl"] = new M({ fane: "fejl", sim: new NK.SimFejl(), opgaver: D.FEJL, gem: "nk-sc6.3-fejl2",
+            beskriv: "To titreringer ved siden af hinanden, kolbe A og kolbe B, og en tabel med forbruget" });
+        NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
@@ -154,21 +158,15 @@
 
         NK.el("hjaelpknap").addEventListener("click", function () { lukAlle(); NK.Rundvisning.start(aktivFane); });
         NK.el("teoriknap").addEventListener("click", aabnTeori);
-        var indKnapper = document.querySelectorAll(".indknap");
-        function bindInd(knap) {
-            knap.addEventListener("click", function () { saetIndikator(knap.getAttribute("data-ind")); });
-        }
-        for (i = 0; i < indKnapper.length; i++) bindInd(indKnapper[i]);
+        var ik = document.querySelectorAll(".indknap");
+        for (i = 0; i < ik.length; i++) ik[i].addEventListener("click", function (e) { saetIndikator(e.currentTarget.getAttribute("data-ind")); });
 
         document.addEventListener("keydown", tastatur);
 
-        for (var navn in sims) {
-            if (Object.prototype.hasOwnProperty.call(sims, navn)) sims[navn].tilpas();
-        }
-
-        /* Man kan linke direkte til en fane med  index.html#beregning  eller  #fejlkilder */
+        /* Man kan linke direkte til en fane med  index.html#beregning  (de gamle adresser virker stadig) */
+        var GAMLE = { titrering: "tit", beregning: "ber", fejlkilder: "fejl", kolber: "fejl", forbrug: "fejl" };
         var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-        if (oenske === "kolber" || oenske === "fejlkilder") oenske = "forbrug";
+        oenske = GAMLE[oenske] || oenske;
         visFane(sims["fane-" + oenske] ? "fane-" + oenske : faner[0]);
 
         window.requestAnimationFrame(function (ts) {

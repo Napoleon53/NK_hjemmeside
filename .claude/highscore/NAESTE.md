@@ -15,3 +15,5 @@ Spillene viser selv listerne, når scriptet kender dem.
   `'sc6.1': { navn: 'Ram koncentrationen (sc6.1)', maks: 1000, pointPrSekund: 150 },`
 - sc6.2 fane 2, opgave 5 "Find flasken" (1. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
   `'sc6.2': { navn: 'Find flasken (sc6.2)', maks: 1000, pointPrSekund: 150 },`
+- sc6.3 fane 3, opgave 5 "Titrer på tid" (2. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+  `'sc6.3': { navn: 'Titrer på tid (sc6.3)', maks: 1000, pointPrSekund: 150 },`

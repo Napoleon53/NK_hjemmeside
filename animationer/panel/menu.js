@@ -117,7 +117,7 @@ window.PANEL_MENU = {
       { emne: 'c6.2', navn: 'Formel og aktuel', sti: 'superanimationer/sc6.2_formel_og_aktuel/index.html',
         beskrivelse: 'Se forskellen på formel og aktuel koncentration, når et salt går i opløsning, og regn på ionerne og på blandinger.' },
       { emne: 'c6.3', navn: 'Forsøg: Mohrtitrering', sti: 'superanimationer/sc6.3_mohrtitrering/index.html',
-        beskrivelse: 'Titrér havvand med sølvnitrat, aflæs buretten, og beregn masseprocenten af NaCl. Se også, hvilke fejlkilder der ændrer resultatet.' },
+        beskrivelse: 'Se sølv(I)ioner fælde chlorid, til indikatoren skifter farve, aflæs buretten, og regn saltindholdet i chips, havvand og øjenskyllevand ud. Se også, hvilke fejlkilder der ændrer resultatet.' },
     ] },
   { kode: 'C7', navn: 'Syre/Base', side: 'kemi-c-filer/samling_c7.html',
     beskrivelse: 'Se hvordan syrer og baser reagerer, sammenlign stærke og svage syrer, forstå pH-skalaen, og prøv en syre-base-titrering.',

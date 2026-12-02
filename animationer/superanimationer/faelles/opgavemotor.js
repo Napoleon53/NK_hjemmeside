@@ -79,9 +79,17 @@
         return a;
     }
 
-    /* "0,25", "0.25", " 0,250 M" -> 0.25. Giver null, hvis det ikke er et tal. */
+    /* "0,25", "0.25", " 0,250 M" -> 0.25. Giver null, hvis det ikke er et tal.
+       Potensform som fra en lommeregner eller CAS virker ogsaa (2. dec. 2026, sc6.3):
+       "4,8e-4", "4.8E-4", "4,8·10^-4", "4,8*10^(-4)" og "4,8 · 10⁻⁴". */
+    var HAEVET = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
     function laesTal(s) {
         var t = String(s || "").trim().replace(/\s/g, "").replace(",", ".").replace(/[A-Za-zæøåÆØÅ\/]+$/, "");
+        var p = /^([-−]?\d*\.?\d+)(?:[eE]([-−+]?\d+)|[·*×x]10\^\(?([-−+]?\d+)\)?|[·*×x]10(⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))$/.exec(t);
+        if (p) {
+            var e = p[2] !== undefined ? p[2] : (p[3] !== undefined ? p[3] : p[4].split("").map(function (c) { return HAEVET[c]; }).join(""));
+            return parseFloat(p[1].replace("−", "-")) * Math.pow(10, parseInt(e.replace("−", "-"), 10));
+        }
         if (!/^[-−]?\d*\.?\d+$/.test(t)) return null;
         return parseFloat(t.replace("−", "-"));
     }

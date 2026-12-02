@@ -3,44 +3,44 @@
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
    kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
-   som i sc1.1, sc1.2, sc5.4, sc7.2 og sc7.4; kun TURE er ny.
+   som i sc1.1, sc5.1, sc5.2, sc5.4 og sc6.2; kun TURE er ny.
 
-   Hvert trin er en CSS-selector plus en titel og en kort tekst (eller en
-   funktion, der giver teksten, naar den afhaenger af indikatoren). Dele af
+   Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
-   plads (saetAnker i sim_titrering.js, sim_beregning.js og sim_forbrug.js).
+   plads (saetAnker i fane.js og sim_*.js).
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
 
+    /* Siden kan vaere skaleret (../faelles/skala.js) */
+    function rekt(e) {
+        var r = e.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
+    }
+
     var TURE = {
-        "fane-titrering": [
-            { sel: "#tit-anker-kolbe", titel: "Kolben", tekst: function () { return "Kolben indeholder 1,00 g havvand, 20 mL demineraliseret vand og lidt " + NK.Data.O.navn + ", der farver væsken " + NK.Data.O.start + "."; } },
-            { sel: "#tit-anker-buret", titel: "Buretten", tekst: "Buretten indeholder 0,050 M sølv(I)nitrat, AgNO₃. Skalaen tæller oppefra, så 0 står øverst." },
-            { sel: "#tit-anker-hane", titel: "Hanen", tekst: "Træk skyderen for at åbne hanen. Dryp til sidst, eller brug knappen til én dråbe." },
-            { sel: "#tit-anker-lup", titel: "Luppen", tekst: "Luppen viser chloridet i kolben som 8 figurer. Hver Ag⁺, der kommer ned, fælder en Cl⁻ som hvidt AgCl." },
-            { sel: "#tit-skort", titel: "Opgaven", tekst: function () { return "Luk hanen, når kolben bliver " + NK.Data.O.svag + ", og skriv så forbruget i feltet på kortet. Giv hint giver et hint og derefter svaret."; } },
-            { sel: "#tit-buretkort", titel: "Aflæsningen", tekst: "Panelet viser buretten ved menisken. Aflæs rumfanget ved bunden af menisken." },
-            { sel: "#tit-kurvekort", titel: "Kurverne", tekst: function () { return "Kurverne viser, hvor meget Cl⁻, AgCl og " + (NK.Kemi.indikator === "dcf" ? "fri Ag⁺" : "Ag₂CrO₄") + " der er i kolben, mens der løber sølv(I)nitrat ned."; } },
-            { sel: ".indikatorvalg", titel: "Indikatoren", tekst: "Dichlorfluorescein bruges i dag og skifter fra gulgrøn til lyserød. Mohr brugte selv kaliumchromat, som skifter fra gul til rødbrun." },
-            { sel: "#teoriknap", titel: "Teori", tekst: "Teorien forklarer kort reaktionen, indikatoren og beregningen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "Beregningen: fra forbruget til masseprocenten. Fejlkilder: Hvad ændrer forbruget og masseprocenten?" }
+        "fane-tit": [
+            { sel: "#tit-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#tit-laerred", titel: "Titreringen", tekst: "Det, du skal bruge nu, har en gul ramme. Kolben viser Cl⁻ og indikatoren, og arket til højre samler det, du har fundet ud af." },
+            { sel: "#fane-tit .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#tit-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." },
+            { sel: ".indikatorvalg", titel: "Indikatoren", tekst: "I dag bruges dichlorfluorescein, som bliver lyserød. Mohr brugte kaliumchromat, som bliver rødbrun." }
         ],
-        "fane-beregning": [
-            { sel: "#ber-data", titel: "Målingen", tekst: "Panelet viser din aflæsning fra titreringen eller en klassekammerats aflæsning." },
-            { sel: "#ber-skort", titel: "De fire trin", tekst: "Skriv først formlen og så tallet i feltet på kortet, og tryk på Indsend svar. Giv hint giver et hint og derefter svaret." },
-            { sel: "#ber-anker-tavle", titel: "Tavlen", tekst: "Formlen kommer på tavlen, når du har skrevet den, og tallene, når trinnet er løst." }
+        "fane-ber": [
+            { sel: "#ber-skort", titel: "Opgaven", tekst: "Kortet stiller et spørgsmål. Skriv tallet i feltet, og tryk på Indsend svar." },
+            { sel: "#ber-laerred", titel: "Beregningen", tekst: "Tallene står på skiltene i samme farve som på arket. Arket viser beregningen i fire trin. Feltet med spørgsmålstegn er det, du skal finde." },
+            { sel: "#fane-ber .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#ber-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Nye tal giver en ny måling, når opgaven er løst." }
         ],
-        "fane-forbrug": [
-            { sel: "#for-anker-a", titel: "Kolbe A", tekst: "Kolbe A er som på fane 1: 1,00 g havvand fra Vesterhavet, 20 mL demineraliseret vand og 0,050 M sølv(I)nitrat i buretten." },
-            { sel: "#for-anker-b", titel: "Kolbe B", tekst: "Én ting er ændret ved kolbe B, og skiltet på bordet viser hvilken." },
-            { sel: "#for-skort", titel: "Dit svar", tekst: "Vælg et svar på kortet, og tryk på Indsend svar. Så titreres begge kolber til omslaget." },
-            { sel: "#for-tabelkort", titel: "Kolberne", tekst: "Tabellen viser forbruget af sølv(I)nitrat og den beregnede masseprocent for begge kolber." }
+        "fane-fejl": [
+            { sel: "#fejl-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#fejl-laerred", titel: "Kolbe A og kolbe B", tekst: "Kolbe A er titreret rigtigt. Kolbe B er ændret på én måde. Tabellen til højre sammenligner dem." },
+            { sel: "#fane-fejl .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#fejl-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er et spil på tid med en highscore. Det er frivilligt." }
         ]
     };
-
     var trin = [];
     var trinNr = 0;
     var erAktiv = false;
@@ -59,10 +59,10 @@
     function samletRect(sel) {
         var liste = synligeElementer(sel);
         if (!liste.length) return null;
-        var r = liste[0].getBoundingClientRect();
+        var r = rekt(liste[0]);
         var top = r.top, left = r.left, right = r.right, bottom = r.bottom;
         for (var i = 1; i < liste.length; i++) {
-            var r2 = liste[i].getBoundingClientRect();
+            var r2 = rekt(liste[i]);
             top = Math.min(top, r2.top);
             left = Math.min(left, r2.left);
             right = Math.max(right, r2.right);
@@ -77,7 +77,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var z = window.NK_SKALA || 1, vb = window.innerWidth / z, vh = window.innerHeight / z;
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 
@@ -120,7 +120,7 @@
         spot.style.height = (rect.height + pad * 2) + "px";
 
         NK.saetTekst("rv-titel", t.titel);
-        NK.saetTekst("rv-tekst", typeof t.tekst === "function" ? t.tekst() : t.tekst);
+        NK.saetTekst("rv-tekst", t.tekst);
         NK.saetTekst("rv-tal", (trinNr + 1) + "/" + trin.length);
         NK.el("rv-forrige").style.display = trinNr === 0 ? "none" : "";
         NK.saetTekst("rv-naeste", trinNr === trin.length - 1 ? "Afslut" : "Næste →");
@@ -158,7 +158,8 @@
     NK.Rundvisning = {
         start: start,
         luk: luk,
-        aktiv: function () { return erAktiv; }
+        aktiv: function () { return erAktiv; },
+        ture: TURE
     };
 
     function init() {
