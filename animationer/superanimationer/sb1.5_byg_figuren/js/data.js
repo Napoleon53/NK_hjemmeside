@@ -47,7 +47,7 @@ window.NK = NK;
         "enzym": "Protein, der virker som katalysator i en levende organisme. Navnet ender som regel på -ase.",
         "substrat": "Stoffet, som et enzym arbejder på. For enzymet amylase i spyt er det stivelse.",
         "aktivt center": "Fordybning i et enzym, hvor substratet passer præcis ind som en nøgle i en lås.",
-        "optimum": "Den temperatur, hvor et enzym arbejder hurtigst. Ved højere temperatur begynder enzymet at miste sin form.",
+        "optimum": "Den temperatur, hvor et enzym er mest aktivt. Ved højere temperaturer mister enzymet sin foldning.",
         "denaturere": "At miste sin form, som et enzym gør ved for høj temperatur. Bagefter virker enzymet ikke."
     };
 

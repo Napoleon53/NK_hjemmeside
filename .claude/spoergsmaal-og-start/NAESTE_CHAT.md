@@ -43,6 +43,8 @@ Niels 21. nov. 2026: "Når du færdig med disse rettelser, kunne jeg godt tænke
 
 - 1. dec. 2026 (nat, ny chat): **T17 og T35 sc6.2 bygget om som første udkast (hele animationen)** efter Niels' "Du har netop lavet en fremragende 6.1... du må gerne gå videre til c6.2 nu". 14 opgaver på tre faner uden panel: Fra salt til ioner (bogens figur: hele formelenheder, rør rundt, tæl ionerne, søjler af 0,10 M-stykker), Regn på ioner (valg, felter, baglæns, fra masse, spillet Find flasken) og Blandinger (lupper i opgave 1, Cl⁻-kugler på 0,010 mol i opgave 2-4). Bygget i en kopi og lagt ind, da selvtesten var ALT OK (165). Listen `sc6.2` venter i `.claude/highscore/NAESTE.md`. Ingen ændring i `faelles/` og ingen nye regler. Venter på feedback på sc6.1 (T14b), sc6.2 og T12c sc5.6. Samme aften T17b efter Niels' tre rettelser (tæl de hele NaCl i luppen, antalsforhold i stedet for koefficienter, fane 3 uden lupper med ionerne tegnet i store glas; R6, R7 og R22 udvidet, selvtest ALT OK 179). Samme aften: Teksten kan ikke længere markeres i nogen animation (reglen står nederst i `faelles/papirkort.css` og nederst i spillenes `stil.css`; felter og teori kan stadig). Næste: T18 sc6.3_mohrtitrering (hele animationen).
 
+- 2. dec. 2026: Niels: "Sc6.2 er fint. Du må gerne gå i gang med sc6.3". **sc6.2 (T17b) godkendt.** T18 sc6.3 bygges som første udkast (hele animationen) uden forslag først.
+
 ## Det, der venter: trinfanerne T3-T43
 
 Forslagene står i `g01.json` til `g10.json` (feltet `start`) og i oversigten i Dropbox. De blev skrevet før regelsættet, så de skal læses med regelsættets øjne (fx er svar i panelet og "Klik"-bobler under et spørgsmål nu fejl i sig selv).

@@ -29,8 +29,8 @@ window.NK = NK;
         "paracetamol": "Det smertestillende stof i Panodil og Pinex. Molekylet har en hydroxygruppe på benzenringen og en amidgruppe.",
         "ibuprofen": "Det smertestillende stof i Ipren. Molekylet har en carboxylgruppe og en lang, upolær del.",
         "signalstof": "Lille molekyle, som en celle udskiller, og en anden celle opfanger. Adrenalin og dopamin er eksempler.",
-        "receptor": "Protein, oftest i cellens membran, med en lomme, hvor netop ét signalstof passer ind.",
-        "bindingslomme": "Det sted i en receptor, hvor signalstoffet eller lægemidlet bindes. Proteinet er foldet, så netop ét stof passer ind.",
+        "receptor": "Protein, oftest i cellens membran, med en lomme, hvor signalstoffet passer ind.",
+        "bindingslomme": "Det sted i en receptor, hvor signalstoffet eller lægemidlet bindes. Proteinet er foldet, så signalstoffet passer ind.",
         "agonist": "Stof, der ligner signalstoffet så meget, at det tænder receptoren og giver samme virkning. Morfin er et eksempel.",
         "antagonist": "Stof, der passer i receptorens lomme uden at tænde den. Det optager pladsen, så signalstoffet ikke kan bindes, og virkningen dæmpes.",
         /* B8.2 Kiralitet */
@@ -54,9 +54,9 @@ window.NK = NK;
         "omkrystallisering": "Rensning af et fast stof, der opløses varmt og udfældes igen ved afkøling. Urenhederne bliver i opløsningen.",
         "separation": "Fælles navn for metoder, der skiller stoffer fra hinanden. Filtrering og chromatografi er eksempler, og hver metode udnytter en forskel i én egenskab.",
         "destillation": "Metode, der skiller væsker ad efter kogepunkt. Blandingen koges, og dampen køles til væske igen i en svaler.",
-        "destillat": "Væsken, der drypper ud af svaleren. Den indeholder mest af det stof, der har det laveste kogepunkt.",
+        "destillat": "Væsken, der drypper ud af svaleren. Den har en større andel af stoffet med det laveste kogepunkt end blandingen i kolben.",
         /* B8.6 TLC */
-        "chromatografi": "Fælles navn for metoder, der skiller en blanding ad ved at lade den vandre med en væske. Væsken løber hen over et fast stof.",
+        "chromatografi": "Fælles navn for metoder, der skiller en blanding ad med en mobil og en stationær fase. Stofferne vandrer med den mobile fase forbi den stationære fase med forskellig hastighed.",
         "tyndtlagschromatografi": "Metode, hvor en væske suges op gennem kiselgel på en plade og skiller stofferne ad. Forkortes TLC.",
         "TLC": "Forkortelse for metoden, hvor pletter af prøver sættes på en plade med kiselgel. En væske fører dem med op ad pladen.",
         "stationær fase": "Laget på pladen, som stofferne bindes til. For det meste kiselgel, som er polær.",

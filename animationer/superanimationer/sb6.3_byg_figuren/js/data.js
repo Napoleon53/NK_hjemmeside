@@ -54,13 +54,13 @@ window.NK = NK;
         "basestyrkeeksponent": "Tallet pKb, som er minus logaritmen til Kb. Summen af pKb og pKs for den korresponderende syre er 14,00.",
         "stærk base": "Har pKb under 0. Den vigtigste er hydroxidionen, OH⁻, som findes i natriumhydroxid og kaliumhydroxid.",
         /* B6.5 Puffersystemer */
-        "puffersystem": "Opløsning med en svag syre og dens korresponderende base i omtrent lige store stofmængder. pH ændrer sig næsten ikke, når der tilsættes lidt syre eller base.",
+        "puffersystem": "Opløsning med en svag syre og dens korresponderende base i sammenlignelige stofmængder. pH ændrer sig næsten ikke, når der tilsættes lidt syre eller base.",
         "pufferligningen": "Formel til at beregne pH, når der både er en svag syre og dens korresponderende base. pH er pKs plus logaritmen til forholdet mellem stofmængderne af base og syre.",
         "fordelingsdiagram": "Graf, der viser andelen på syreform og på baseform som funktion af pH. Kurverne skærer hinanden, hvor pH er lig med pKs.",
         /* B6.6 Titrering af en svag syre */
         "titrering": "Metode, hvor en opløsning med kendt koncentration tilsættes fra en burette. Tilsætningen stoppes, når stoffet i kolben netop har reageret fuldstændigt.",
-        "ækvivalenspunkt": "Stedet på titrerkurven, hvor tilsat base og syren i kolben har samme stofmængde. Det ligger midt på det lodrette spring.",
-        "titrerkurve": "Graf over pH som funktion af rumfanget af tilsat base. For en svag syre har den fire dele og et lodret spring.",
+        "ækvivalenspunkt": "Stedet, hvor stofmængden af tilsat base er lig med stofmængden af syre ved start. Det ligger midt på det lodrette spring.",
+        "titrerkurve": "Graf over pH som funktion af volumenet af tilsat base eller syre. For en svag syre har den fire områder og et lodret spring.",
         "halvækvivalenspunkt": "Her er der tilsat halvdelen af den stofmængde base, der kræves for at omdanne al syren. pH er lig med syrens pKs.",
         "indikator": "Svag syre, hvor syreformen og baseformen har hver sin farve. Phenolphthalein og methylrødt er eksempler.",
         "omslagsområde": "Det pH-interval, hvor en indikator skifter farve. Ved en titrering skal det ligge inden for titrerkurvens lodrette spring."
