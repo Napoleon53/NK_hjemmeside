@@ -2,6 +2,15 @@
 
 Superanimation til Kemibogen C 6.3 Titrering: sølv(I)ioner fra en burette fælder chloridionerne i en prøve, indikatoren viser omslaget, og forbruget giver saltindholdet. Åbn `index.html`. Indikatoren vælges i toplinjen (dichlorfluorescein fra start, kaliumchromat som Mohr brugte) eller med tasten <kbd>I</kbd>.
 
+## Runde T18c (3. dec. 2026): procent uden at dele med 100 %, og den kendte opløsning
+
+Niels: "jeg bryder mig ikke om din måde at regne med procent. Skriv gerne blot 5 g ∙ 0,90 % = ikke del med 100%" og "% er ikke en enhed.. blot en forkortelser for 1/100". Om saltvandet: "bør det ikke være tydligere, at hele øvelsen handler om at, man kan beregne på hvor meget sølvnitrat man skal bruge, hvis man titrerer på en kendt opløsning".
+
+* Opgave 5 på fane 2 hedder Kendt opløsning (før Hvad bliver forbruget?). Den begynder med spørgsmålet "Saltvandet har 0,90 % NaCl. Hvad kan du beregne, før du titrerer?" (Forbruget af sølv(I)nitrat), og arket har øverst linjen "Forbruget af 0,0500 M sølv(I)nitrat til 5,00 g saltvand med 0,90 % NaCl" med *V*(AgNO₃) = ?. Til sidst står det beregnede forbrug og buretten ved omslaget på samme linje, og kortet siger, at beregningen passer. 5 trin.
+* Massen regnes direkte: *m*(NaCl) = *m*(saltvand) · *m*%(NaCl) = 5,00 g · 0,90 % = 0,0450 g. Hint og fejlbeskeder siger "0,90 % er det samme som 0,0090, for % betyder 1/100", aldrig "del med 100 %". Pilen på vejen hedder "*m*(saltvand) ·". Formlen for masseprocenten (· 100 %) er som i bogen.
+* **Fejl rettet samme dag:** Åbnede fane 2 direkte på bordet (chipsene klaret ved et tidligere besøg), havde scenen ingen kolbe. Det gav en fejl i hvert billede, og tegningen stoppede på alle tre faner (Niels: "jeg ser kun sort skærm og kortet i alle faner"). `bord()` i `js/sim_ber.js` laver nu kolben selv, og tegneløkken i `js/app.js` (også sc7.2) bestiller næste billede først, så en fejl i én fane ikke stopper de andre. Selvtesten åbner bordet med gemte fremskridt.
+* Selvtest ALT OK (160 påstande).
+
 ## Runde T18b (3. dec. 2026): ChatGPT-glas, færre spørgsmål, bordet og kolbe B trin for trin
 
 Niels om første udkast: "voldsom grim animation. Brug eventuelt chatgpt til at lave nogle pænere figurer. Gør dig umage", "lidt mange spørgsmål i fane 1", "et bord, hvor man selv kan vælge hvad man titrerer på", "akavet at se en lang titreringsvideo i fane 3" og "for meget talesprog". Han sagde "begynd" til listen over ændringer.

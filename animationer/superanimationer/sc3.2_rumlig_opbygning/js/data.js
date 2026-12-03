@@ -12,7 +12,7 @@
    Elektronegativitet og polaritet ligger i sc3.3_polaere_molekyler, som
    har de samme molekyler.
 
-   Teksterne til teoriboksen staar nederst.
+   Teorien staar som et kort ark i index.html (faelles/teori.css).
    ===================================================================== */
 var NK = window.NK || {};
 window.NK = NK;
@@ -304,30 +304,4 @@ window.NK = NK;
         for (var i = 0; i < D.MOLEKYLER.length; i++) if (D.MOLEKYLER[i].id === id) return D.MOLEKYLER[i];
         return null;
     };
-
-    /* ----- Teoriboksen ------------------------------------------------------ */
-    D.TEORI = [
-        { h: "Elektronpar frastøder hinanden",
-          p: ["Elektronparrene omkring et centralatom er alle negative og frastøder hinanden. De placerer sig så langt fra hinanden som muligt.",
-              "Både bindende og frie elektronpar tæller med."] },
-
-        { h: "En dobbeltbinding er én retning",
-          p: ["Elektronparrene i en dobbelt- eller tripelbinding sidder mellem de samme to atomer og peger samme vej. De tæller som <b>én retning</b>, når formen bestemmes."] },
-
-        { h: "Fem former",
-          p: ["<b>2 retninger:</b> lineær, 180°. Fx CO₂ og HCN.",
-              "<b>3 retninger:</b> plan, 120°. Fx CH₂O.",
-              "<b>4 retninger:</b> tetraeder, 109,5°. Fx CH₄.",
-              "<b>3 bindinger og 1 frit par:</b> pyramide, 107°. Fx NH₃.",
-              "<b>2 bindinger og 2 frie par:</b> vinklet, 104,5°. Fx H₂O."] },
-
-        { h: "Frie elektronpar fylder mere",
-          p: ["Et frit elektronpar sidder tættere på atomet og skubber lidt mere end en binding. Derfor er vinklen 107° i NH₃ og 104,5° i H₂O og ikke 109,5°."] },
-
-        { h: "Formen er atomernes placering",
-          p: ["De frie elektronpar bestemmer, hvor atomerne sidder, men de indgår ikke i formens navn. I NH₃ peger de fire elektronpar mod hjørnerne af et tetraeder, men atomerne danner en pyramide."] },
-
-        { h: "Modellerne",
-          p: ["Kugle-stang-modellen viser bindingerne og vinklerne. Kalotte-modellen viser, hvor meget plads atomerne fylder. Ingen af dem er målfaste."] }
-    ];
 }());

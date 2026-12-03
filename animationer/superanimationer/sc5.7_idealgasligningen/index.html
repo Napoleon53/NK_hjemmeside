@@ -8,6 +8,7 @@
 <title>Idealgasligningen</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -97,20 +98,13 @@
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks">
+    <div class="overlay-boks teori-ark">
         <h2>Idealgasligningen</h2>
-        <div class="eksempel formel-stor">p · V = n · R · T</div>
-        <p>p er trykket i bar, V volumenet i L, n stofmængden i mol og T temperaturen i kelvin. Gaskonstanten er R = 0,0831 L·bar/(mol·K).</p>
-        <p>Temperaturen i kelvin: T = t + 273, hvor t er temperaturen i °C.</p>
-        <div class="eksempel">
-            <span class="eksempel-hoved">Eksempel</span>
-            Hvor meget fylder 2,00 mol gas ved 100 °C og 1,013 bar?<br>
-            T = (100 + 273) K = 373 K<br>
-            V = <span class="broek"><span>n · R · T</span><span>p</span></span>
-            = <span class="broek"><span>2,00 mol · 0,0831 L·bar/(mol·K) · 373 K</span><span>1,013 bar</span></span> = 61,2 L
-        </div>
-        <p>Ved samme n og T er p og V omvendt proportionale. Ved samme p og n er V proportional med T. Ved samme V og n er p proportional med T.</p>
-        <p>1 mol gas fylder ca. 24 L ved stuetemperatur og 1,013 bar, uanset hvilken gas det er.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Idealgasligningen</span><i>p</i> · <i>V</i> = <i>n</i> · <i>R</i> · <i>T</i></div>
+        <p><i>p</i> er trykket i bar, <i>V</i> volumenet i L, <i>n</i> stofmængden i mol og <i>T</i> temperaturen i kelvin, <i>T</i> = <i>t</i> + 273. Gaskonstanten er <i>R</i> = 0,0831 L·bar/(mol·K).</p>
+        <div class="eksempel"><span class="eksempel-hoved">2,00 mol gas ved 100 °C og 1,013 bar</span><i>V</i> = <span class="vbroek"><span><i>n</i> · <i>R</i> · <i>T</i></span><span><i>p</i></span></span> = <span class="vbroek"><span>2,00 mol · 0,0831 L·bar/(mol·K) · 373 K</span><span>1,013 bar</span></span> = 61,2 L</div>
+        <p>Ved samme <i>n</i> og <i>T</i> er <i>p</i> og <i>V</i> omvendt proportionale. Ved samme <i>p</i> og <i>n</i> er <i>V</i> proportional med <i>T</i>.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/5-6-gasser.html" target="_blank" rel="noopener">5.6 Gasser</a></p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
         </div>

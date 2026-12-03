@@ -45,23 +45,6 @@
         return !!document.querySelector(".overlay.vis");
     }
 
-    function bygTeori() {
-        var vaert = NK.el("teori-liste");
-        NK.Data.TEORI.forEach(function (afsnit) {
-            var kort = document.createElement("div");
-            kort.className = "teorikort";
-            var h = document.createElement("h4");
-            h.textContent = afsnit.h;
-            kort.appendChild(h);
-            afsnit.p.forEach(function (tekst) {
-                var p = document.createElement("p");
-                p.innerHTML = tekst;
-                kort.appendChild(p);
-            });
-            vaert.appendChild(kort);
-        });
-    }
-
     /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
         var dt = (tidsstempel - sidsteTid) / 1000;
@@ -119,7 +102,6 @@
     function start() {
         NK.Data.klargoer();
         NK.Sprites.start();
-        bygTeori();
 
         sims["fane-byg"] = new NK.SimByg();
         sims["fane-molekyler"] = new NK.SimMolekyler();

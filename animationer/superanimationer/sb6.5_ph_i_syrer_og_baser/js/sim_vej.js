@@ -4,7 +4,8 @@
    Seks syrer (D.VEJ_SYRER): to staerke, to svage og to middelstaerke.
    Eleven aflaeser syrens pKₛ paa bogens skala oeverst paa tavlen og
    vaelger fremgangsmaaden (figuren b6-hvilken-formel): staerk giver
-   pH = −log cₛ, middelstaerk giver ligningen med x, og svag giver
+   pH = −log cₛ, middelstaerk giver ligningen med [H₃O⁺] (ikke x, brugeren
+   3. dec. 2026), og svag giver
    genvejen. Saa regner eleven pH.
 
    Luppen aabner foerst, naar vejen er valgt (svar foerst, naar de er
@@ -43,26 +44,26 @@
                 if (j === 1) return r.vej === 0 ? "En stærk syre reagerer fuldstændigt med vand. Der er ingen ligevægt, så [H₃O⁺] = cₛ." :
                     D.Navn(e.id) + " er ikke en middelstærk syre, for pKₛ er over 4.";
                 return r.vej === 0 ? "Formlen gælder kun, når en lille del af syren har reageret. En stærk syre har reageret fuldstændigt." :
-                    "Formlen bygger på, at x er meget mindre end cₛ. Det gælder først for syrer med pKₛ over 4.";
+                    "Formlen bygger på, at [H₃O⁺] er meget mindre end cₛ. Det gælder først for syrer med pKₛ over 4.";
             },
             hint: function (e) { return ["Find " + S(e).navn + " på skalaen øverst på tavlen. Hvilken gruppe hører syren til?", "Stærk: pKₛ under 0. Middelstærk: fra 0 til 4. Svag: over 4."]; },
             forkl: function (e, r) {
                 if (r.vej === 0) return D.Navn(e.id) + " er en stærk syre. Luppen viser, at alle 100 molekyler har afgivet hydronen, så [H₃O⁺] = cₛ.";
                 if (r.vej === 1) return D.Navn(e.id) + " er en middelstærk syre. I luppen har " + r.iLup + " af 100 molekyler afgivet en hydron. Omdannelsesgraden er for stor til formlen for en svag syre.";
-                if (!r.iLup) return D.Navn(e.id) + " er en svag syre. Under 1 af 100 " + partikler(e) + " har afgivet en hydron, så luppen viser ingen. x er meget mindre end cₛ.";
-                return D.Navn(e.id) + " er en svag syre. I luppen har kun " + r.iLup + " af 100 " + partikler(e) + " afgivet en hydron, så x er meget mindre end cₛ.";
+                if (!r.iLup) return D.Navn(e.id) + " er en svag syre. Under 1 af 100 " + partikler(e) + " har afgivet en hydron, så luppen viser ingen. [H₃O⁺] er meget mindre end cₛ.";
+                return D.Navn(e.id) + " er en svag syre. I luppen har kun " + r.iLup + " af 100 " + partikler(e) + " afgivet en hydron, så [H₃O⁺] er meget mindre end cₛ.";
             }
         },
         cas: {
             navn: "Ligningen", slags: "cas",
-            tekstA: function (e) { return "Ligningen på tavlen er opstillet med Kₛ for " + S(e).navn + ". Løs ligningen med CAS."; },
-            tekst: function () { return "CAS giver to løsninger. Hvilken af løsningerne er [H₃O⁺]?"; },
-            svar: function (e, r) { return ["x = " + D.potensU(r.xmR) + " M", "x = " + D.potensU(r.xpR) + " M"]; },
+            tekstA: function (e) { return "Ligningen på tavlen er opstillet med Kₛ for " + S(e).navn + ". Løs ligningen for [H₃O⁺] med CAS."; },
+            tekst: function () { return "CAS giver to løsninger. Hvilken af løsningerne kan være koncentrationen [H₃O⁺]?"; },
+            svar: function (e, r) { return ["[H₃O⁺] = " + D.potensU(r.xmR) + " M", "[H₃O⁺] = " + D.potensU(r.xpR) + " M"]; },
             rigtig: function () { return 1; },
-            fejlValg: function () { return "x er en koncentration og kan ikke være negativ. Den negative løsning forkastes."; },
+            fejlValg: function () { return "[H₃O⁺] er en koncentration og kan ikke være negativ. Den negative løsning forkastes."; },
             hintA: function () { return ["Tryk Løs ligningen med CAS. CAS finder alle løsninger til ligningen."]; },
-            hint: function () { return ["[H₃O⁺] = x, og x er en koncentration.", "En koncentration kan ikke være negativ."]; },
-            forkl: function (e, r) { return "[H₃O⁺] = x = " + D.potensU(r.xpR) + " M. Den negative løsning forkastes, fordi en koncentration ikke kan være negativ."; }
+            hint: function () { return ["[H₃O⁺] er en koncentration.", "En koncentration kan ikke være negativ."]; },
+            forkl: function (e, r) { return "[H₃O⁺] = " + D.potensU(r.xpR) + " M. Den negative løsning forkastes, fordi en koncentration ikke kan være negativ."; }
         },
         ph: {
             navn: "pH", slags: "felter",
@@ -86,16 +87,16 @@
                     if (ved(0.5 * s.pks)) return { fejl: "Husk log cₛ i parentesen.", felt: 0 };
                     return { fejl: "Ikke rigtigt. Genvejen er pH = ½ · (pKₛ − log cₛ).", felt: 0 };
                 }
-                if (ved(r.phStaerk)) return { fejl: "Du har regnet pH, som om al syren havde afgivet sin hydron. Brug x fra CAS.", felt: 0 };
-                if (ved(r.phGenvej)) return { fejl: "Du har regnet med genvejens formel. " + D.Navn(e.id) + " er middelstærk, så brug x fra CAS.", felt: 0 };
+                if (ved(r.phStaerk)) return { fejl: "Du har regnet pH, som om al syren havde afgivet sin hydron. Brug [H₃O⁺] fra CAS.", felt: 0 };
+                if (ved(r.phGenvej)) return { fejl: "Du har regnet med genvejens formel. " + D.Navn(e.id) + " er middelstærk, så brug [H₃O⁺] fra CAS.", felt: 0 };
                 if (D.naerA(v, -Math.log(r.xpR), 0.02)) return { fejl: "Du har brugt ln. pH regnes med log.", felt: 0 };
-                return { fejl: "Ikke rigtigt. pH = −log [H₃O⁺], og [H₃O⁺] = x.", felt: 0 };
+                return { fejl: "Ikke rigtigt. pH = −log [H₃O⁺], og [H₃O⁺] er den positive løsning fra CAS.", felt: 0 };
             },
             vis: function (e, r) { return [D.d2(r.ph)]; },
             hint: function (e, r) {
                 if (r.vej === 0) return ["I en stærk syre er [H₃O⁺] = cₛ.", "pH = −log(" + e.ct + "). Afrund til to decimaler."];
                 if (r.vej === 2) return ["Genvejen: pH = ½ · (pKₛ − log cₛ).", "pH = ½ · (" + D.tal2(S(e).pks) + " − log(" + e.ct + ")). Afrund til to decimaler."];
-                return ["[H₃O⁺] er lig med x fra CAS.", "pH = −log(" + D.potensU(r.xpR) + "). Afrund til to decimaler."];
+                return ["[H₃O⁺] er den positive løsning fra CAS.", "pH = −log(" + D.potensU(r.xpR) + "). Afrund til to decimaler."];
             },
             forkl: function (e, r) {
                 var t = "Opløsningen har pH " + D.d2(r.ph) + ".";
@@ -228,14 +229,14 @@
         if (this.trinListe.indexOf("cas") >= 0) {
             var lig = { id: "cas", nr: this.nrAf("cas"), titel: "Ligningen", tilst: this.tilstand("cas"), plads: 7.7, linjer: [] };
             lig.linjer = [{ d: ["K_s = 10^{-pK_s} M = 10^{" + D.tal2(-s.pks) + "} M = " + Kc] },
-                          { d: ["K_s =", { b: ["x^2", e.ct + " M − x"] }, "= " + Kc] }];
+                          { d: ["K_s =", { b: ["[H_3O^+]^2", e.ct + " M − [H_3O^+]"] }, "= " + Kc] }];
             if (lig.tilst === "aktiv") {
                 if (this.casT !== null) lig.linjer.push({ d: ["CAS løser ligningen" + ["", ".", "..", "..."][Math.floor(this.casT * 5) % 4]], daempet: true });
-                else if (!this.casVist) lig.linjer.push({ d: ["x =", T.SPM] });
-                else lig.linjer.push({ d: [{ t: "x = " + xm, ring: this.valgt === 0 ? T.VALG : null }, "  eller  ", { t: "x = " + xp, ring: this.valgt === 1 ? T.VALG : null }] });
+                else if (!this.casVist) lig.linjer.push({ d: ["[H_3O^+] =", T.SPM] });
+                else lig.linjer.push({ d: [{ t: "[H_3O^+] = " + xm, ring: this.valgt === 0 ? T.VALG : null }, "  eller  ", { t: "[H_3O^+] = " + xp, ring: this.valgt === 1 ? T.VALG : null }] });
             } else if (lig.tilst) {
-                lig.linjer.push({ d: ["x = " + xp, { t: "(x = " + xm + " forkastes)", farve: T.DAEMPET }], kort: ["x = " + xp] });
-                lig.linjer.push({ d: ["[H_3O^+] = x = " + xp] });
+                lig.linjer.push({ d: ["[H_3O^+] = " + xp] });
+                lig.linjer.push({ d: ["[H_3O^+] = " + xm + " forkastes, fordi en koncentration ikke kan være negativ"], daempet: true, kort: ["[H_3O^+] = " + xm + " forkastes"] });
             }
             liste.push(lig);
         }

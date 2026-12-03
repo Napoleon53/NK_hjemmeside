@@ -45,6 +45,7 @@ Niels om listen over modstrid og forslagene: "Det er fint. Lav disse regelændri
   * Tegningerne: "første tanke er, at det er en voldsom grim animation. Brug eventuelt chatgpt til at lave nogle pænere figurer. Gør dig umage."
 
 * **3. dec. 2026, "Ja begynd bare":**
+  * R7: "jeg bryder mig ikke om din måde at regne med procent. Skriv gerne blot 5 g ∙ 0,90 % = ikke del med 100%" og "% er ikke en enhed.. blot en forkortelser for 1/100" (sc6.3 fane 2). sc5.12 (Kalk i muslingeskaller) regner stadig med kalkindhold / 100 % · m(prøve) og er ikke rettet.
   * R26: "Jeg er usikker på om der behøver at være en highscore i den her. Måske er er det noget du selv kan vurdere.. reglen om highscore må gerne blødes op". R26 gælder nu kun, når der er en færdighed at øve på tid. I sc6.3 blev spillet (titrer til omslaget).
 
 ---

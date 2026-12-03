@@ -418,7 +418,7 @@ function koerAlt() {
 
     paastand("Kemichael er ikke med: ingen figur, ingen præsentation og ingen filer uden for mappen ud over papirkortet i ../faelles/",
         !NK.laerer && !NK.Laerer && !NK.Kemichael && !NK.Praesentation && !d.getElementById("tilbud") && !d.getElementById("spring-over")
-        && Array.prototype.every.call(d.querySelectorAll("script[src], link[href]"), function (e) { var u = e.getAttribute("src") || e.getAttribute("href"); return u.indexOf("..") < 0 || /^\.\.\/faelles\/papirkort\.(css|js)$/.test(u); }));
+        && Array.prototype.every.call(d.querySelectorAll("script[src], link[href]"), function (e) { var u = e.getAttribute("src") || e.getAttribute("href"); return u.indexOf("..") < 0 || /^\.\.\/faelles\//.test(u) || u === "../../til_panelet.js" || /^\/\/gc\.zgo\.at\//.test(u); }));
     d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", bubbles: true }));
     paastand("? står stadig i hjørnet", !!d.getElementById("hjaelpknap").offsetWidth && d.getElementById("hjaelpknap").textContent === "?");
 

@@ -120,8 +120,8 @@
     }
 
     /* ----- Hjaelperne og kaffen ---------------------------------------------- */
-    var HJAELP_FARVE = { enzym: "#ffd700", pause: "#54a0ff", inhibitor: "#00d2d3" };
-    var HJAELP_NAVN = { enzym: "katalysator", pause: "+1 pause", inhibitor: "inhibitor" };
+    var HJAELP_FARVE = { enzym: "#ffd700", liv: "#ff4757", inhibitor: "#00d2d3" };
+    var HJAELP_NAVN = { enzym: "katalysator", liv: "+1 liv", inhibitor: "inhibitor" };
 
     function tegnHjaelper(ctx, t) {
         var farve = HJAELP_FARVE[t.slags];
@@ -144,7 +144,7 @@
             ctx.moveTo(0, 0);
             ctx.arc(0, 0, 32, mund, Math.PI * 2 - mund);
             ctx.closePath();
-        } else if (t.slags === "pause") {
+        } else if (t.slags === "liv") {
             NK.rundtRekt(ctx, -35, -23, 70, 46, 6);
         } else {
             for (i = 0; i < 6; i++) {
@@ -164,13 +164,13 @@
             ctx.moveTo(-10, -2); ctx.lineTo(2, -16); ctx.lineTo(0, -3); ctx.lineTo(9, -3);
             ctx.lineTo(-3, 13); ctx.lineTo(-1, 0); ctx.closePath();
             ctx.fill();
-        } else if (t.slags === "pause") {
+        } else if (t.slags === "liv") {
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.font = "700 15px " + FONT;
             ctx.fillText("+1", 0, -8);
             ctx.font = "700 13px " + FONT;
-            ctx.fillText("pause", 0, 9);
+            ctx.fillText("liv", 0, 9);
         } else {
             /* Snefnug: inhibitoren bremser */
             ctx.lineWidth = 2.5;

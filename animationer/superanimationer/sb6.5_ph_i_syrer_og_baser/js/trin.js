@@ -12,6 +12,8 @@
      tekst(e, r)     kortets tekst (cas: tekstA foer CAS, tekst bagefter)
      felter(e, r)    [{ label, enhed, ph }]          (slags felter)
      broek(e, r)     { label, efter }                (slags broek)
+     indsaet         true: knappen [H₃O⁺] til hoejre for felterne skriver [H₃O⁺]
+                     ind i feltet, eleven sidst stod i (3. dec. 2026)
      svar(e, r)      svarene paa kortet              (slags valg og cas)
      rigtig(e, r)    det rigtige svar                (slags valg og cas)
      fejlValg(e, r, j)  forklaringen til et forkert svar
@@ -49,12 +51,28 @@
             this.el.skort.addEventListener("input", function (e) {
                 var t = e.target, m = t && t.id ? new RegExp("^" + navn + "-f(\\d)$").exec(t.id) : null;
                 if (!m) return;
+                mig.sidsteFelt = t.id;
                 mig.f[parseInt(m[1], 10)] = t.value;
                 t.classList.remove("ryst");
                 mig.visIndsend();
             });
             this.el.skort.addEventListener("keydown", function (e) {
                 if (e.target && e.target.tagName === "INPUT" && e.key === "Enter") { e.preventDefault(); mig.indsendKlik(); }
+            });
+            /* Knappen [H₃O⁺]: teksten saettes ind, hvor markoeren stod i det
+               felt, eleven sidst var i (ellers det foerste tomme felt) */
+            this.el.skort.addEventListener("focusin", function (e) {
+                var t = e.target;
+                if (t && t.id && new RegExp("^" + navn + "-f\\d$").test(t.id)) mig.sidsteFelt = t.id;
+            });
+            this.el.skort.addEventListener("mousedown", function (e) {
+                var t = e.target;
+                if (t && t.id && new RegExp("^" + navn + "-f\\d$").test(t.id)) mig.sidsteFelt = t.id;
+                if (t.closest && t.closest("[data-indsaet]")) e.preventDefault();
+            });
+            this.el.skort.addEventListener("click", function (e) {
+                var b = e.target.closest && e.target.closest("[data-indsaet]");
+                if (b) mig.indsaet(b.getAttribute("data-indsaet"));
             });
             NK.el(opt.liste).addEventListener("click", function (e) {
                 var li = e.target.closest && e.target.closest("li[data-nr]");
@@ -94,6 +112,7 @@
             this.valgt = null;
             this.forkerte = {};
             this.f = ["", "", ""];
+            this.sidsteFelt = null;
             this.casT = null;
             this.casVist = false;
             this.besked("", "");
@@ -122,11 +141,37 @@
             }
             if (d.slags === "felter") k.ekstra = this.felterHTML(d.felter(e, r));
             if (d.slags === "broek") k.ekstra = this.broekHTML(d.broek(e, r));
+            /* Knappen staar til hoejre for felterne, saa kortet ikke bliver hoejere */
+            if (d.indsaet && k.ekstra) {
+                k.ekstra = '<div class="sk-medknap">' + k.ekstra + '<button type="button" class="indsaet-knap" data-indsaet="' + attr("[H₃O⁺]") +
+                    '" aria-label="Skriv ' + attr("[H₃O⁺]") + ' i feltet">[H₃O⁺]</button></div>';
+            }
             return k;
         };
 
+        P.indsaet = function (tekst) {
+            if (this.groen) return;
+            var inp = this.sidsteFelt ? NK.el(this.sidsteFelt) : null, i;
+            for (i = 0; !inp && i < 3; i++) {
+                var f = NK.el(navn + "-f" + i);
+                if (f && !f.value) inp = f;
+            }
+            if (!inp) inp = NK.el(navn + "-f0");
+            if (!inp) return;
+            var a = typeof inp.selectionStart === "number" && document.activeElement === inp ? inp.selectionStart : inp.value.length;
+            var b = typeof inp.selectionEnd === "number" && document.activeElement === inp ? inp.selectionEnd : a;
+            inp.value = inp.value.slice(0, a) + tekst + inp.value.slice(b);
+            try { inp.focus({ preventScroll: true }); inp.setSelectionRange(a + tekst.length, a + tekst.length); } catch (x) { /* intet fokus */ }
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+        };
+
+        /* Kortets HTML gaar gennem D.sub, som goer ₃ og ⁺ til <sub> og <sup>.
+           I en egenskab (placeholder, data-indsaet) skrives de derfor som &#...; */
+        function attr(s) {
+            return NK.html(s || "").replace(/[₀-₉ₙₛᵢₒ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
+        }
         function input(id, ph, kl) {
-            return '<input id="' + id + '"' + (kl ? ' class="' + kl + '"' : "") + ' type="text" autocomplete="off" spellcheck="false" placeholder="' + NK.html(ph || "") + '">';
+            return '<input id="' + id + '"' + (kl ? ' class="' + kl + '"' : "") + ' type="text" autocomplete="off" spellcheck="false" placeholder="' + attr(ph) + '">';
         }
 
         P.felterHTML = function (liste) {
@@ -144,8 +189,8 @@
                 '<span class="efter">' + NK.html(b.efter) + "</span></div>";
         };
 
-        /* Felterne faar elevens tekst tilbage (ikke gennem HTML: x² maa ikke
-           blive til <sup>) */
+        /* Felterne faar elevens tekst tilbage (ikke gennem HTML: [H₃O⁺]² maa
+           ikke blive til <sup>) */
         P.efterKort = function () {
             for (var i = 0; i < 3; i++) {
                 var inp = NK.el(navn + "-f" + i);

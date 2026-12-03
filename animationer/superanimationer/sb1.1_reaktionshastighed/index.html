@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
 <link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -199,32 +200,14 @@
 
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks">
+    <div class="overlay-boks teori-ark">
         <h2>Reaktionshastighed</h2>
-        <p>Reaktionshastigheden angiver, hvor meget koncentrationen af et stof ændrer sig pr. tid. For et produkt gælder:</p>
-        <div class="ligning">v(Br₂) = Δ[Br₂] / Δt</div>
-        <p>For en reaktant falder koncentrationen, så der sættes minus foran: v(BrO₃⁻) = −Δ[BrO₃⁻] / Δt. Hastigheden er altid positiv, og enheden er M/s.</p>
-
-        <h3>Koefficienterne</h3>
-        <div class="ligning">5 Br⁻ + BrO₃⁻ + 6 H⁺ → 3 Br₂ + 3 H₂O</div>
-        <p>Der dannes 3 Br₂, hver gang 1 BrO₃⁻ forbruges. Derfor er v(Br₂) = 3 · v(BrO₃⁻).</p>
-
-        <h3>Gennemsnit og øjeblik</h3>
-        <p>Gennemsnitshastigheden fra t₁ til t₂ er hældningen af <b>sekanten</b> gennem de to punkter. Hastigheden til et bestemt tidspunkt er hældningen af <b>tangenten</b> til kurven i punktet. Starthastigheden v₀ er tangentens hældning i t = 0.</p>
-
-        <h3>Sammenstød</h3>
-        <p>Partiklerne skal støde sammen for at reagere. Højere koncentration og større overflade giver flere sammenstød pr. sekund og dermed større hastighed. Efterhånden som reaktanterne forbruges, bliver der færre sammenstød pr. sekund, og kurven flader ud.</p>
-
-        <h3>Hastighedsudtryk</h3>
-        <div class="ligning">v = k · [A]<sup>m</sup> · [B]<sup>n</sup></div>
-        <p>Eksponenterne m og n findes ved forsøg, ikke ud fra reaktionsskemaet. Fordobles [A] ved konstant [B], ganges v med 2<sup>m</sup>: 1 gang ved m = 0, 2 gange ved m = 1 og 4 gange ved m = 2.</p>
-
-        <h3>Temperatur og katalysator</h3>
-        <p>Temperatur og katalysator ændrer også hastigheden. De er emnet i animationerne 1.2 Energiprofilen og 1.3 Katalyse.</p>
-
-        <h3>Genveje</h3>
-        <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Mellemrum</kbd> afspil &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>K</kbd> Kemichaels præsentation &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
-
+        <p>Reaktionshastigheden er ændringen i et stofs koncentration pr. tid. For en reaktant falder koncentrationen, så der sættes minus foran. Enheden er M/s.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Hastigheden</span><i>v</i>(Br₂) = <span class="vbroek"><span>Δ[Br₂]</span><span>Δ<i>t</i></span></span> &nbsp;&nbsp;&nbsp; <i>v</i>(BrO₃⁻) = −<span class="vbroek"><span>Δ[BrO₃⁻]</span><span>Δ<i>t</i></span></span></div>
+        <p>Gennemsnitshastigheden er hældningen af sekanten mellem to punkter på kurven. Hastigheden i ét punkt er hældningen af tangenten. Kurven flader ud, fordi der bliver færre sammenstød pr. sekund, når reaktanterne bruges.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Hastighedsudtrykket</span><i>v</i> = <i>k</i> · [A]<sup><i>m</i></sup> · [B]<sup><i>n</i></sup><br>Fordobles [A], ganges <i>v</i> med 2<sup><i>m</i></sup>. Eksponenterne findes ved forsøg.</div>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b1-1-reaktionshastighed.html" target="_blank" rel="noopener">B1.1 Reaktionshastighed</a> og <a href="https://kemibogen.dk/b/kapitler/b1-2-koncentration.html" target="_blank" rel="noopener">B1.2 Koncentration og sammenstød</a></p>
+        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Mellemrum</kbd> afspil &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>K</kbd> Kemichaels præsentation &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper" style="margin-top:18px;">
             <button class="knap blaa" id="teori-luk" type="button" style="justify-content:center;">Luk</button>
         </div>

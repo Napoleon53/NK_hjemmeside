@@ -48,7 +48,7 @@ siger til, når tallet er rigtigt, og alle tekster siger næste skridt ligeud.
 | # | Fane | Hvad man gør | Pointe |
 |---|------|--------------|--------|
 | 1 | Find pH | etiketten giver [H₃O⁺], eleven regner pH, og pH-metret måler bagefter | pH = −log[H₃O⁺] |
-| 2 | Find koncentrationen | pH-metret har målt, eleven regner [H₃O⁺] og så [OH⁻] og skriver dem på etiketten | [H₃O⁺] = 10⁻ᵖᴴ, og K<sub>w</sub> giver [OH⁻] |
+| 2 | Find koncentrationen | pH-metret har målt, eleven regner [H₃O⁺] og så [OH⁻] og skriver dem på etiketten | [H₃O⁺] = 10⁻ᵖᴴ, og K<sub>v</sub> giver [OH⁻] |
 | 3 | Stærke syrer og baser | flasken siger fx 0,050 M HCl eller 0,015 M Ca(OH)₂, eleven regner trin for trin frem til pH, og pH-metret måler | en stærk syre giver [H₃O⁺] = c; en stærk base giver [OH⁻] = n · c |
 
 **Regnevejen** står øverst og vokser med opgaven. Fra start står kun det, man
@@ -96,9 +96,9 @@ svaret ikke er brugt.
 **Et forkert svar** får en forklaring, der passer til fejlen: minusset foran
 log mangler, ln i stedet for log, log kun af mantissen, positiv eksponent,
 kun tierpotensen, 14 − pH, 10^(+pH), e^(−pH), kun heltallet af pH, cifrene
-rigtige men tierpotensen forkert, ganget med K<sub>w</sub> i stedet for delt,
+rigtige men tierpotensen forkert, ganget med K<sub>v</sub> i stedet for delt,
 brøken vendt om, manglende parentes om nævneren (1,0 · 10⁻¹⁴/4,0 · 10⁻¹² =
-2,5 · 10⁻²⁷), K<sub>w</sub> uden minus, [H₃O⁺] i stedet for [OH⁻], glemt at
+2,5 · 10⁻²⁷), K<sub>v</sub> uden minus, [H₃O⁺] i stedet for [OH⁻], glemt at
 gange med 2 ved Ca(OH)₂ og −log[OH⁻] som pH. Ellers: "Se i lommeregneren,
 hvordan den har læst det, du tastede." Rigtigt med én decimal eller et andet
 antal betydende cifre giver en note om to decimaler eller to betydende cifre.
@@ -215,7 +215,7 @@ Hvert trin har sit hint, sin pæne beregning, Maple-koden, tasterne og listen
 over typiske fejl (`fejl`: tal og besked). **Pilene** og deres formler står i
 `PILE` øverst i `js/sim_regn.js`. **Replikkerne** står i `D.INTRO` og `D.ROS`.
 
-**`_selvtest.html`** åbner index.html i en iframe og tjekker tallene (pH, K<sub>w</sub>,
+**`_selvtest.html`** åbner index.html i en iframe og tjekker tallene (pH, K<sub>v</sub>,
 to betydende cifre), at lommeregneren læser udtrykkene rigtigt (brøk uden
 parentes, manglende parentes, gange uden tegn, hul, fejlbeskeder, Ans), at
 Maple-koden er rigtig (også eksakt uden komma), at svarene kan skrives på
@@ -232,7 +232,7 @@ bagefter. Sidst kørt 6. november 2026: ALT OK (med påstande om papirkortet).
 
 ## Forenklinger
 
-* Alt er ved 25 °C, hvor K<sub>w</sub> = 1,0 · 10⁻¹⁴ M².
+* Alt er ved 25 °C, hvor K<sub>v</sub> = 1,0 · 10⁻¹⁴ M².
 * Hverdagsstoffernes pH er typiske værdier (som i sc7.2); opgaven lægger op til
   0,25 til eller fra, så tallene varierer.
 * Saltsyre og salpetersyre regnes som helt protolyserede, og baserne som helt
@@ -245,7 +245,7 @@ bagefter. Sidst kørt 6. november 2026: ALT OK (med påstande om papirkortet).
 * Maple-feltet efterligner Maples resultat med 10 cifre. Maple viser nogle
   gange flere nuller (0.040 i stedet for 0.04), og et eksakt udtryk med ln
   skrives ikke ud.
-* K<sub>w</sub> skrives med w som i Basiskemi; den gamle animation skrev K<sub>v</sub>.
+* K<sub>v</sub> skrives med v som i Kemibogen (Niels 3. dec. 2026; før stod K<sub>w</sub> som i Basiskemi).
 
 ## Tilbuddet om præsentationen
 

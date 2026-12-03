@@ -497,20 +497,6 @@ main { flex: 1; position: relative; min-height: 0; }
 
 .overlay-boks h2 { margin: 0 0 12px 0; font-size: 1.15rem; color: var(--blaa); }
 
-.teoriliste { display: flex; flex-direction: column; gap: 10px; }
-
-.teorikort {
-    background-color: rgba(0, 0, 0, 0.26);
-    border: 1px solid #3a3a47;
-    border-left: 3px solid var(--blaa);
-    border-radius: var(--radius-lil);
-    padding: 10px 13px;
-}
-
-.teorikort h4 { margin: 0 0 4px 0; font-size: 0.95rem; font-weight: 600; color: var(--tekst); }
-.teorikort p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: #c2c9d2; }
-.teorikort p + p { margin-top: 5px; }
-.teorikort b { color: var(--gul); font-weight: 600; }
 
 /* ---------------------------------------------------------------------
    RUNDVISNINGEN (samme som sc4.8)

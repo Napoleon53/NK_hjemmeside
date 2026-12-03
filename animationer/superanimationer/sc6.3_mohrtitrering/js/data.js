@@ -330,56 +330,68 @@
           ],
           faerdig: function (s) { s.straks(); s.saetArk(["V", "n1", "n2", "m3", "p4", "afv"], 6); } },
 
-        { id: "bag", navn: "Hvad bliver forbruget?", vare: "salt", bag: true,
+        /* Runde T18c (3. dec. 2026). Niels: "bør det ikke være tydligere, at hele øvelsen handler om
+           at, man kan beregne på hvor meget sølvnitrat man skal bruge, hvis man titrerer på en kendt
+           opløsning". Og om procent: "Skriv gerne blot 5 g ∙ 0,90 % =  ikke del med 100%", for % er
+           ikke en enhed, blot 1/100, så 0,90 % er det samme som 0,0090. */
+        { id: "bag", navn: "Kendt opløsning", vare: "salt", bag: true,
           tal: [{ prove: "salt", m: 5.00, pct: 0.90 }, { prove: "salt", m: 2.50, pct: 0.90 }, { prove: "salt", m: 4.00, pct: 0.90 }],
           trin: [
-              { type: "felt", spm: "Hvad er massen af NaCl i prøven?", til: "b1",
+              { type: "valg", spm: function (s) { return "Saltvandet har " + to(s.t.pct) + " % NaCl. Hvad kan du beregne, før du titrerer?"; },
+                start: function (s) { s.saetArk(["kendt"], 0); },
+                svar: [{ t: "Forbruget af sølv(I)nitrat", ok: true },
+                       { t: "Masseprocenten af NaCl", forkl: "Masseprocenten står allerede på etiketten." },
+                       { t: "Koncentrationen af AgNO₃", forkl: "Koncentrationen står på skiltet ved buretten." }],
+                hint: ["Se på etiketten på saltvandet og på skiltet ved buretten.", "Masseprocenten og koncentrationen kendes allerede.", "Det, der ikke kendes, er, hvor meget der skal løbe ud af buretten."],
+                efter: function (s) { s.saetArk(["forbrug?"], 0); },
+                slut: "Når indholdet i en opløsning er kendt, kan forbruget beregnes, før der titreres. Titreringen viser bagefter, om beregningen passer." },
+              { type: "felt", spm: "Hvad er massen af NaCl i saltvandet?", til: "b1",
                 pre: "*m*(NaCl) =", enhed: "g", facit: function (s) { return s.f.bm; }, facitTekst: function (s) { return bet(s.f.bm); },
-                start: function (s) { s.saetArk(["b1?"], 1); },
+                start: function (s) { s.saetArk(["forbrug?", "b1?"], 1); },
                 fejl: function (v, s) {
-                    if (naer(v, s.t.pct * s.t.m)) return "Del med 100 %. " + to(s.t.pct) + " % betyder " + to(s.t.pct) + " g pr. 100 g.";
-                    if (naer(v, s.t.pct / 100)) return "Gang med prøvens masse på " + to(s.t.m) + " g.";
+                    if (naer(v, s.t.pct * s.t.m)) return to(s.t.pct) + " % er ikke " + to(s.t.pct) + ", men " + NK.betydende(s.t.pct / 100, 2) + ". Regn " + to(s.t.m) + " g · " + to(s.t.pct) + " %.";
+                    if (naer(v, s.t.pct / 100)) return "Gang med saltvandets masse på " + to(s.t.m) + " g.";
                     return "";
-                }, forkert: "Gang prøvens masse med masseprocenten, og del med 100 %.",
-                hint: [function (s) { return to(s.t.pct) + " % betyder " + to(s.t.pct) + " g NaCl pr. 100 g prøve."; },
-                       "Gang prøvens masse med masseprocenten, og del med 100 %.",
-                       function (s) { return to(s.t.m) + " g · {" + to(s.t.pct) + " %|100 %}"; }],
-                efter: function (s) { s.saetArk(["b1"], 1); },
+                }, forkert: "Gang saltvandets masse med masseprocenten.",
+                hint: [function (s) { return to(s.t.pct) + " % er det samme som " + NK.betydende(s.t.pct / 100, 2) + ", for % betyder 1/100."; },
+                       "Gang saltvandets masse med masseprocenten.",
+                       function (s) { return to(s.t.m) + " g · " + to(s.t.pct) + " %"; }],
+                efter: function (s) { s.saetArk(["forbrug?", "b1"], 1); },
                 slut: function (s) { return "Prøven indeholder " + bet(s.f.bm) + " g NaCl."; } },
               { type: "felt", spm: "Hvad er stofmængden af NaCl?", til: "b2",
                 pre: "*n*(NaCl) =", enhed: "mol", facit: function (s) { return s.f.bn; }, facitTekst: function (s) { return bet(s.f.bn); },
-                start: function (s) { s.saetArk(["b1", "b2?"], 2); },
+                start: function (s) { s.saetArk(["forbrug?", "b1", "b2?"], 2); },
                 fejl: function (v, s) {
                     if (naer(v, s.f.bmr * D.M_NACL)) return "Du har ganget med molarmassen. Stofmængden er {*m*|*M*}.";
                     if (naer(v, D.M_NACL / s.f.bmr)) return "Brøken er vendt om. Massen står øverst.";
                     return "";
                 }, forkert: "Del massen med molarmassen af NaCl.",
                 hint: ["Stofmængden er massen delt med molarmassen.", "*M*(NaCl) = 58,44 g/mol", function (s) { return "{" + bet(s.f.bmr) + " g|58,44 g/mol}"; }],
-                efter: function (s) { s.saetArk(["b1", "b2"], 2); },
-                slut: function (s) { return "Prøven indeholder " + bet(s.f.bn) + " mol NaCl. Der skal fældes lige så mange Cl⁻, fordi antalsforholdet er 1 : 1."; } },
+                efter: function (s) { s.saetArk(["forbrug?", "b1", "b2"], 2); },
+                slut: function (s) { return "Saltvandet indeholder " + bet(s.f.bn) + " mol NaCl. Der skal fældes lige så mange Cl⁻, fordi antalsforholdet er 1 : 1."; } },
               { type: "valg", spm: "Hvilken formel giver volumenet af sølv(I)nitrat?", til: "b3",
-                start: function (s) { s.saetArk(["b1", "b2", "b3F"], 3); },
+                start: function (s) { s.saetArk(["forbrug?", "b1", "b2", "b3F"], 3); },
                 svar: [{ t: "*V* = {*n*|*c*}", ok: true },
                        { t: "*V* = *n* · *c*", forkl: "*n* = *c* · *V*. For at finde *V* skal der divideres med *c*." },
                        { t: "*V* = {*c*|*n*}", forkl: "Brøken er vendt om. Enheden skal blive liter, så mol står øverst." }],
                 hint: ["Du kender stofmængden og koncentrationen.", "Begynd med *n* = *c* · *V*.", "Divider begge sider med *c*."],
-                efter: function (s) { s.saetArk(["b1", "b2", "b3?"], 3); },
+                efter: function (s) { s.saetArk(["forbrug?", "b1", "b2", "b3?"], 3); },
                 slut: "Volumenet er stofmængden delt med koncentrationen." },
-              { type: "felt", spm: "Hvad bliver forbruget af sølv(I)nitrat?", til: "b3",
+              { type: "felt", spm: "Hvor mange mL sølv(I)nitrat skal der bruges?", til: "b3",
                 pre: "*V* =", enhed: "mL", facit: function (s) { return s.f.bV; }, facitTekst: function (s) { return bet(s.f.bV); },
-                start: function (s) { s.saetArk(["b1", "b2", "b3?"], 3); },
+                start: function (s) { s.saetArk(["forbrug?", "b1", "b2", "b3?"], 3); },
                 fejl: function (v, s) {
                     if (naer(v, s.f.bV / 1000)) return "Det er volumenet i liter. Skriv det i mL.";
                     if (naer(v, s.f.bnr * D.C * 1000) || naer(v, s.f.bnr * D.C)) return "Du har ganget. Volumenet er {*n*|*c*}.";
                     return "";
                 }, forkert: "Del stofmængden med koncentrationen, og regn om til mL.",
                 hint: ["Volumenet er stofmængden delt med koncentrationen.", "Svaret kommer i liter. Gang med 1000 for at få mL.", function (s) { return "{" + bet(s.f.bnr) + " mol|0,0500 M} · 1000"; }],
-                efter: function (s) { s.saetArk(["b1", "b2", "b3"], 4); },
+                efter: function (s) { s.saetArk(["forbrug", "b1", "b2", "b3"], 4); },
                 film: function (s) { s.titrer(); },
                 seIgen: function (s) { s.titrerIgen(); },
-                slut: function (s) { return "Buretten viser " + to(s.f.bVr) + " mL ved omslaget. Beregningen passer."; } }
+                slut: function (s) { return "Beregningen gav " + bet(s.f.bV) + " mL, og buretten viser " + to(s.f.bVr) + " mL ved omslaget. Beregningen passer."; } }
           ],
-          faerdig: function (s) { s.straks(); s.saetArk(["b1", "b2", "b3"], 4); } }
+          faerdig: function (s) { s.straks(); s.saetArk(["forbrug", "b1", "b2", "b3"], 4); } }
     ];
 
     /* =====================================================================

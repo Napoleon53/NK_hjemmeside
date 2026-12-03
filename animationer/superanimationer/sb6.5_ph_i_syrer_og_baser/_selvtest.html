@@ -126,7 +126,7 @@ async function koerTest(W) {
     overskrift("1. Modellen: tallene er bogens (afsnit B6.5 og B6.6)");
     function syre(id, c) { return D.syreTal({ id: id, c: c }); }
     var m = syre("hcooh", 0.0100);
-    paastand("bogens eksempel: 0,0100 M methansyre har Kₛ = 1,78 · 10⁻⁴ M, x = 1,25 · 10⁻³ M og pH 2,90",
+    paastand("bogens eksempel: 0,0100 M methansyre har Kₛ = 1,78 · 10⁻⁴ M, [H₃O⁺] = 1,25 · 10⁻³ M og pH 2,90",
         D.potensU(m.K) === "1,78 · 10⁻⁴" && D.potensU(m.xpR) === "1,25 · 10⁻³" && D.d2(m.phLigning) === "2,90", JSON.stringify(m));
     paastand("omdannelsesgraden i eksemplet er 12,5 %", D.tal1(m.alfa) === "12,5", m.alfa);
     paastand("bogens eksempel: 0,025 M salpetersyre har pH 1,60", D.d2(syre("hno3", 0.025).ph) === "1,60");
@@ -159,9 +159,12 @@ async function koerTest(W) {
     var tolk = [["0,0100", 0.01], ["0,100 M", 0.1], ["4,17·10^-3", 4.17e-3], ["4,17e-3", 4.17e-3], ["−3,74", -3.74], ["2,510", 2.51]];
     samlet("elevens tal læses rigtigt, også 0,0100 (ikke som 0,0 · 10⁰)",
         tolk.filter(function (x) { return Math.abs(D.tolk(x[0]) - x[1]) > 1e-12; }).map(function (x) { return x[0] + " → " + D.tolk(x[0]); }));
-    var udt = [["0,0100 − x", 0.008], ["0.01-x", 0.008], ["0,0100 M − x", 0.008], ["x²", 4e-6], ["x·x", 4e-6], ["x^2", 4e-6], ["(x)(x)", 4e-6], ["−x", -0.002], ["+x", 0.002]];
-    samlet("udtryk med x læses: komma, M, x², x·x, (x)(x), −x og +x",
-        udt.filter(function (x) { var u = D.udtryk(x[0]); return !u.ok || Math.abs(u.f(0.002) - x[1]) > 1e-12; }).map(function (x) { return x[0]; }));
+    /* Brugeren 3. dec. 2026: animationen regner med [H₃O⁺] som Kemibogen, ikke med x */
+    var udt = [["0,0100 − [H₃O⁺]", 0.008], ["0.01-[H3O+]", 0.008], ["0,0100 M − H3O+", 0.008], ["[H₃O⁺]²", 4e-6], ["[H3O+]·[H3O+]", 4e-6],
+               ["[H3O+]^2", 4e-6], ["([H3O+])([H3O+])", 4e-6], ["−[H₃O⁺]", -0.002], ["+[H3O]", 0.002], ["[H3O^+]^2", 4e-6], ["[h3o+]", 0.002], ["[H_3O^+]", 0.002]];
+    samlet("udtryk med [H₃O⁺] læses: [H₃O⁺], [H3O+], H3O+, [H3O], komma, M, ², ^2, gange og fortegn",
+        udt.filter(function (x) { var u = D.udtryk(x[0]); return !u.ok || u.vars.join() !== D.UBEKENDT || Math.abs(u.f(0.002) - x[1]) > 1e-12; }).map(function (x) { return x[0]; }));
+    paastand("x er ikke den ubekendte (fanen beder om [H₃O⁺] i stedet)", D.udtryk("x").vars.join() === "x" && D.udtryk("[HCOOH]").fejl !== undefined);
 
     /* ================================================================= */
     overskrift("2. Fane 1: Skemaet");
@@ -187,23 +190,24 @@ async function koerTest(W) {
         s1.indsendKlik();
         if (!grønt(s1)) f1.push(nv + " start ikke løst: " + besked(s1));
         s1.videreKlik();
-        if (s1.trin === "x") {
-            samlTekster(s1, "x " + nv);
-            [1, 2].forEach(function (j) { husk("fejl x", s1.td().fejlValg(s1.e, s1.r, j)); });
-            valgForkert(s1, 1, /ved start/, f1, nv + " x start");
-            valgForkert(s1, 2, /ved ligevægt/, f1, nv + " x tilbage");
+        if (s1.trin === "ubekendt") {
+            samlTekster(s1, "ubekendt " + nv);
+            [1, 2].forEach(function (j) { husk("fejl ubekendt", s1.td().fejlValg(s1.e, s1.r, j)); });
+            valgForkert(s1, 1, /mindre end cs/, f1, nv + " ubekendt cₛ");
+            valgForkert(s1, 2, /ved ligevægt/, f1, nv + " ubekendt cₛ − [H₃O⁺]");
             s1.svarValg(0); s1.indsendKlik();
-            if (!grønt(s1)) f1.push(nv + " x ikke løst");
+            if (!grønt(s1)) f1.push(nv + " den ubekendte ikke løst");
             s1.videreKlik();
         }
         /* Ændring */
         samlTekster(s1, "aendring " + nv);
         if (s1.lup.antal().delte !== 0) f1.push(nv + " luppen har reageret før rækken Ændring");
-        forkert(s1, ["x", "x", "x"], /Skriv −x/, f1, nv + " ændring +x");
-        forkert(s1, ["−x", "−x", "+x"], /vokser/, f1, nv + " ændring −x for basen");
-        forkert(s1, [ct + " − x", "x", "x"], /koncentration ved ligevægt/, f1, nv + " ændring c − x");
-        forkert(s1, ["−1", "+1", "+1"], /med x/, f1, nv + " ændring tal");
-        felter(s1, ["-x", "x", "+x"]);
+        forkert(s1, ["[H3O+]", "[H3O+]", "[H3O+]"], /Skriv −\[H3O\+\]/, f1, nv + " ændring +[H₃O⁺]");
+        forkert(s1, ["−[H3O+]", "−[H3O+]", "+[H3O+]"], /vokser/, f1, nv + " ændring −[H₃O⁺] for basen");
+        forkert(s1, [ct + " − [H3O+]", "[H3O+]", "[H3O+]"], /koncentration ved ligevægt/, f1, nv + " ændring c − [H₃O⁺]");
+        forkert(s1, ["−1", "+1", "+1"], /med \[H3O\+\]/, f1, nv + " ændring tal");
+        forkert(s1, ["−x", "+x", "+x"], /i stedet for x/, f1, nv + " ændring med x");
+        felter(s1, ["-[H₃O⁺]", "[H₃O⁺]", "+H3O+"]);
         s1.indsendKlik();
         if (!grønt(s1)) f1.push(nv + " ændring ikke løst: " + besked(s1));
         tid(s1, 2.5);
@@ -212,22 +216,22 @@ async function koerTest(W) {
         s1.videreKlik();
         /* Ligevægt */
         samlTekster(s1, "ligevaegt " + nv);
-        forkert(s1, ["−x", "x", "x"], /startkoncentrationen/, f1, nv + " ligevægt −x");
-        forkert(s1, [ct, "x", "x"], /ændringen/, f1, nv + " ligevægt c");
-        forkert(s1, [ct + " + x", "x", "x"], /mindre/, f1, nv + " ligevægt c + x");
-        forkert(s1, ["cs − x", "x", "x"], /som tallet/, f1, nv + " ligevægt cs");
-        forkert(s1, [ct + " − x", "0", "x"], /0 M/, f1, nv + " ligevægt 0");
-        felter(s1, [ct + "−x", "x", "x"]);
+        forkert(s1, ["−[H3O+]", "[H3O+]", "[H3O+]"], /startkoncentrationen/, f1, nv + " ligevægt −[H₃O⁺]");
+        forkert(s1, [ct, "[H3O+]", "[H3O+]"], /ændringen/, f1, nv + " ligevægt c");
+        forkert(s1, [ct + " + [H3O+]", "[H3O+]", "[H3O+]"], /mindre/, f1, nv + " ligevægt c + [H₃O⁺]");
+        forkert(s1, ["cs − [H3O+]", "[H3O+]", "[H3O+]"], /som tallet/, f1, nv + " ligevægt cs");
+        forkert(s1, [ct + " − [H3O+]", "0", "[H3O+]"], /0 M/, f1, nv + " ligevægt 0");
+        felter(s1, [ct + "−[H₃O⁺]", "[H₃O⁺]", "[H3O+]"]);
         s1.indsendKlik();
         if (!grønt(s1)) f1.push(nv + " ligevægt ikke løst: " + besked(s1));
         s1.videreKlik();
         /* Ligningen */
         samlTekster(s1, "ligning " + nv);
-        forkert(s1, ["x", ct + " − x"], /x · x/, f1, nv + " ligning x");
-        forkert(s1, [ct + " − x", "x²"], /tælleren/, f1, nv + " ligning vendt");
-        forkert(s1, ["x²", ct], /genvejens/, f1, nv + " ligning genvej");
-        forkert(s1, ["2x", ct + " − x"], /2x/, f1, nv + " ligning 2x");
-        felter(s1, ["x*x", ct + " M - x"]);
+        forkert(s1, ["[H3O+]", ct + " − [H3O+]"], /\[H3O\+\] · \[H3O\+\]/, f1, nv + " ligning [H₃O⁺]");
+        forkert(s1, [ct + " − [H3O+]", "[H3O+]²"], /tælleren/, f1, nv + " ligning vendt");
+        forkert(s1, ["[H3O+]²", ct], /genvejens/, f1, nv + " ligning genvej");
+        forkert(s1, ["2[H3O+]", ct + " − [H3O+]"], /2 · \[H3O\+\]/, f1, nv + " ligning 2[H₃O⁺]");
+        felter(s1, ["[H3O+]*[H3O+]", ct + " M - [H₃O⁺]"]);
         s1.indsendKlik();
         if (!grønt(s1)) f1.push(nv + " ligning ikke løst: " + besked(s1));
         s1.videreKlik();
@@ -269,7 +273,26 @@ async function koerTest(W) {
     s1.indsendKlik(); tid(s1, 1); s1.svarValg(1); s1.indsendKlik(); s1.videreKlik();
     felter(s1, [D.d2(s1.r.phLigning)]); s1.indsendKlik();
     paastand("phosphorsyre uden fejl og uden hjælp giver ★", s1.status.h3po4 === 2);
-    paastand("felternes egen tekst (x²) går ikke gennem HTML", (function () { s1.startEmne(0); felter(s1, ["x²", "<b>", "&"]); s1.visKort(); return el("s-f0").value === "x²" && el("s-f1").value === "<b>"; }()));
+    paastand("felternes egen tekst ([H₃O⁺]²) går ikke gennem HTML", (function () { s1.startEmne(0); felter(s1, ["[H₃O⁺]²", "<b>", "&"]); s1.visKort(); return el("s-f0").value === "[H₃O⁺]²" && el("s-f1").value === "<b>"; }()));
+    var knapTjek = (function () {
+        s1.startEmne(1);
+        felter(s1, s1.td().vis(s1.e, s1.r)); s1.indsendKlik(); s1.videreKlik();
+        if (s1.trin !== "aendring") return "trinnet er " + s1.trin;
+        var k = el("s-ind").querySelector("[data-indsaet]"), fa = el("s-f0"), fb = el("s-f1");
+        if (!k) return "ingen knap";
+        if (k.getAttribute("data-indsaet") !== "[H₃O⁺]") return "knappen skriver " + k.getAttribute("data-indsaet");
+        if (fa.placeholder !== "med [H₃O⁺]") return "feltet siger " + fa.placeholder;
+        if (k.textContent !== "[H3O+]") return "knappens tekst er " + k.textContent;
+        fb.dispatchEvent(new W.MouseEvent("mousedown", { bubbles: true })); fb.focus(); fb.value = "+"; fb.dispatchEvent(new W.Event("input", { bubbles: true })); fb.setSelectionRange(1, 1);
+        k.click();
+        if (s1.f[1] !== "+[H₃O⁺]") return "feltet fik " + JSON.stringify(s1.f);
+        k = el("s-ind").querySelector("[data-indsaet]");
+        [el("s-f0"), el("s-f2")].forEach(function (f) { f.dispatchEvent(new W.MouseEvent("mousedown", { bubbles: true })); f.focus(); k.click(); });
+        if (s1.f[0] !== "[H₃O⁺]" || s1.f[2] !== "[H₃O⁺]") return "felterne fik " + JSON.stringify(s1.f);
+        s1.f[0] = "−" + s1.f[0]; s1.efterKort(); s1.indsendKlik();
+        return grønt(s1) ? "" : "ikke løst: " + besked(s1);
+    }());
+    paastand("knappen [H₃O⁺] skriver [H₃O⁺] i feltet, hvor markøren står, og rækken Ændring kan løses med den", !knapTjek, knapTjek);
 
     /* ================================================================= */
     overskrift("3. Fane 2: Vælg vejen");

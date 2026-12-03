@@ -27,13 +27,13 @@ efter sin plads i panelet (sb6.2, så titreringssimulatoren bliver sb6.3).
 ## Bestillingen
 
 1. **Pointen:** pH følger af, hvor stor en del af syren der har afgivet sin
-   hydron: al syren i en stærk syre, x fra skemaet og Kₛ i de andre (og for
-   en svag syre er x så lille, at genvejen gælder), og for en base går vejen
-   over [OH⁻] og pOH.
+   hydron: al syren i en stærk syre, [H₃O⁺] fra skemaet og Kₛ i de andre (og
+   for en svag syre er [H₃O⁺] så lille i forhold til cₛ, at genvejen gælder),
+   og for en base går vejen over [OH⁻] og pOH.
 2. **Afløser** ingen: B6.4 til B6.6 havde ingen animation. Med fra
    naboerne: sb6.1's papirkort, tavle, lup, kolbe, farver (syre og base blå,
    vand og oxonium lilla) og rammer, der bygges op; sb2.4's måde at læse
-   elevens udtryk med x på.
+   elevens udtryk (her med [H₃O⁺] i stedet for x, se nedenfor).
 3. **Naboerne:** `sb6.1_syrestyrke` ejer Kₛ og pKₛ, regningen mellem dem og
    den ukendte syre ud fra en målt pH (den modsatte vej). `sb6.2_titreringssimulator`
    ejer titrerkurven og ækvivalenspunktet (B6.8). `sb2.4_ligevaegtsberegninger`
@@ -53,8 +53,8 @@ efter sin plads i panelet (sb6.2, så titreringssimulatoren bliver sb6.3).
   står rækkerne Start, Ændring og Ligevægt. Eleven skriver én række ad
   gangen i tre felter på kortet (et for hvert stof), og det skrevne står med
   det samme på en lys blå seddel i rækken; det, der mangler, har den gule
-  ring. Første syre har spørgsmålet "Hvad angiver x?" før rækken Ændring
-  (x defineres, før det bruges). Så Kₛ-brøken (tæller og nævner i felter med
+  ring. Første syre har spørgsmålet "Den ubekendte" (hvor meget stiger
+  [H₃O⁺] fra start til ligevægt?) før rækken Ændring. Så Kₛ-brøken (tæller og nævner i felter med
   rigtig brøkstreg), CAS (knappen Løs ligningen med CAS, så de to løsninger på
   kortet), den negative løsning forkastes, og pH. Luppen viser 100 af syrens
   molekyler: ved Start er alle hele, og når rækken Ændring er rigtig, hopper
@@ -91,7 +91,7 @@ Teori har bogens skala med fremgangsmåden under hver gruppe.
 | `index.html` | siden, de tre faner, teorien og rundvisningen |
 | `css/stil.css` | kopieret fra sb6.1; nyt nederst under SB6.5 (tre felter på række, brøkfeltet) |
 | `js/kerne.js`, `js/formel.js` | som sb6.1 |
-| `js/data.js` | syrerne og baserne, modellen, tallene og læsningen af elevens tal og udtryk med x |
+| `js/data.js` | syrerne og baserne, modellen, tallene og læsningen af elevens tal og udtryk med [H₃O⁺] |
 | `js/tegning.js` | som sb6.1; nyt nederst: rammerne, etiketten, luppens kegle og pH-skalaen |
 | `js/lup.js` | som sb6.1, men koncentrationen er flaskens, og hydronerne hopper én ad gangen |
 | `js/fane.js` | som sb6.1, plus `efterKort` (felterne får elevens tekst tilbage uden om HTML) |
@@ -104,14 +104,14 @@ Teori har bogens skala med fremgangsmåden under hver gruppe.
 ## Tallene og forenklingerne
 
 * Kₛ regnes af tabellens pKₛ og afrundes til tre betydende cifre som i
-  bogens eksempel (1,78 · 10⁻⁴ M for methansyre). x afrundes til tre
-  betydende cifre, og pH regnes af det afrundede x (bogen: −log(1,25 · 10⁻³)
-  = 2,90). Svar godtages inden for 0,01.
+  bogens eksempel (1,78 · 10⁻⁴ M for methansyre). [H₃O⁺] afrundes til tre
+  betydende cifre, og pH regnes af den afrundede [H₃O⁺] (bogen:
+  −log(1,25 · 10⁻³) = 2,90). Svar godtages inden for 0,01.
 * Luppen regner omdannelsesgraden med den uafrundede Kₛ og viser det
   afrundede antal af 100. Ammonium viser 0 af 100 (modellen siger 0,0075).
 * Fremgangsmåden følger bogens figur: stærk under pKₛ 0, ligningen fra 0 til
   4, genvejen over 4 (også for de meget svage). Fra 30. nov. 2026 spørger
-  kortet "Hvor stærk er ..., og hvordan beregnes pH?", for ligningen med x giver
+  kortet "Hvor stærk er ..., og hvordan beregnes pH?", for ligningen giver
   også den rigtige pH for en svag syre (halvrigtigt svar). Svaret for en svag
   syre viser formlen i stedet for ordet genvejen.
 * Phosphorsyre regnes som en monohydron syre (kun første trin), som i bogens
@@ -141,3 +141,28 @@ tavlens indhold kan være der i alle trin fra 1100 × 620 til 1600 × 950.
 Listen med syrer og baser og trinlisten låser titlerne op i takt: kun de løste og den, eleven
 er ved, har titel, og de kommende er et nummer med en grå streg, der ikke kan klikkes (`visListe` i
 `js/trin.js`). Selvtesten afsnit 8 tjekker det (ALT OK, 54 påstande).
+
+## [H₃O⁺] i stedet for x (3. dec. 2026)
+
+Brugeren 3. dec. 2026: "Måske skal du bare rette hele sb6.5 til .. så den regner med [H₃O⁺]".
+Kemibogen B6.3 og B6.4 regner uden x (Kₛ = [H₃O⁺]² / (cₛ − [H₃O⁺]), løses for [H₃O⁺] med CAS),
+og animationen gør nu det samme:
+
+* Fane 1: rækken Ændring er −[H₃O⁺], +[H₃O⁺], +[H₃O⁺], rækken Ligevægt cₛ − [H₃O⁺], [H₃O⁺], [H₃O⁺],
+  ligningen Kₛ = [H₃O⁺]² / (cₛ − [H₃O⁺]), og CAS giver "[H₃O⁺] = ...". Spørgsmålet "Hvad angiver x?"
+  er afløst af "Den ubekendte": hvor meget stiger [H₃O⁺] fra start til ligevægt (med [H₃O⁺], fordi
+  [H₃O⁺] er 0 M ved start). Skemaet med Start, Ændring og Ligevægt er beholdt; det var brugerens idé
+  til animationen, selv om bogen nu går direkte til koncentrationerne.
+* Fane 2: ligningen og CAS-trinnet for de middelstærke syrer skriver [H₃O⁺], og forklaringerne til
+  genvejen siger "[H₃O⁺] er meget mindre end cₛ".
+* Eleven skriver [H₃O⁺] med knappen [H₃O⁺] til højre for felterne (den skriver, hvor markøren står)
+  eller som [H3O+], H3O+, [H3O] eller [H₃O⁺]; `D.udtryk` gør dem alle til den ubekendte
+  `D.UBEKENDT`. Skriver eleven x, beder kortet om [H₃O⁺] i stedet. Tavlen viser elevens tekst
+  som [H₃O⁺]. Kortets HTML går gennem `D.sub`, så ₃ og ⁺ i egenskaber (placeholder,
+  `data-indsaet`) skrives som `&#...;` (`attr` i `js/trin.js`).
+* Syrens søjle i skemaet er bredere end basens og oxoniums (1,3 mod 0,85), så
+  cₛ − [H₃O⁺] kan stå i samme skrift som resten.
+* Koden regner stadig med x internt (`r.xpR`, `D.oxonium`); eleven ser det aldrig.
+* Teorien bag knappen Teori skriver [B] = [H₃O⁺] og [S] = cₛ − [H₃O⁺] som bogen.
+
+Selvtesten (ALT OK, 56 påstande) læser [H₃O⁺] i alle former, afviser x og prøver knappen.

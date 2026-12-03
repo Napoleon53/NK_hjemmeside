@@ -51,6 +51,8 @@
 
     /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
+        /* Naeste billede bestilles foerst, saa en fejl i én fane ikke stopper tegningen paa alle (3. dec. 2026) */
+        window.requestAnimationFrame(loekke);
         var dt = (tidsstempel - sidsteTid) / 1000;
         sidsteTid = tidsstempel;
         if (!isFinite(dt) || dt < 0) dt = 0;
@@ -62,7 +64,6 @@
             sim.opdater(dt * NK.tid.skala);
             sim.tegn();
         }
-        window.requestAnimationFrame(loekke);
     }
 
     /* ----- Tastatur ------------------------------------------------------ */

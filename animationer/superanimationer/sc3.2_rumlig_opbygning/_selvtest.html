@@ -208,7 +208,7 @@ function koerTest() {
 
     overskrift("5. Tekster og skrift");
     var tekster = [d.body.innerText];
-    D.TEORI.forEach(function (a) { tekster.push(a.h); a.p.forEach(function (p) { tekster.push(p); }); });
+    tekster.push(d.getElementById("teori").textContent);
     D.MOLEKYLER.forEach(function (m) { tekster.push(m.navn, m.hintForm, m.svarForm); });
     [byg, NK.sims["fane-molekyler"]].forEach(function (sim) {
         sim.OPGAVER.forEach(function (lav) {

@@ -7,6 +7,7 @@
 <title>Log P og log D</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -184,20 +185,14 @@
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks bred">
+    <div class="overlay-boks teori-ark">
         <h2>Log <i>P</i> og log <i>D</i></h2>
-        <h3 class="teori-hoved">Fordelingskonstanten og log <i>P</i></h3>
-        <p>Rystes et stof med octan-1-ol og vand, fordeler stoffet sig mellem de to lag. Fordelingen er en ligevægt, og ligevægtskonstanten kaldes fordelingskonstanten:</p>
-        <p class="teori-formel"><i>K</i><sub>F</sub> = [stof i octanol] / [stof i vand] &nbsp;&nbsp; og &nbsp;&nbsp; log <i>P</i> = log <i>K</i><sub>F</sub></p>
-        <p>En positiv log <i>P</i> betyder, at der er mest stof i octanol, og en negativ log <i>P</i>, at der er mest stof i vand.</p>
-        <h3 class="teori-hoved">Log <i>D</i></h3>
-        <p>Log <i>P</i> gælder kun den uladede form. Log <i>D</i> medregner også den ladede form i vandlaget og afhænger derfor af pH. Ionen går næsten ikke over i octan-1-ol.</p>
-        <p class="teori-formel">For en syre: log <i>D</i> = log <i>P</i> − log(1 + 10<sup>pH − p<i>K</i><sub>s</sub></sup>)</p>
-        <p class="teori-formel">For en base: log <i>D</i> = log <i>P</i> − log(1 + 10<sup>p<i>K</i><sub>s</sub> − pH</sup>)</p>
-        <h3 class="teori-hoved">Genvejen</h3>
-        <p>Når stoffet er næsten helt uladet, er log <i>D</i> ≈ log <i>P</i>. Når stoffet er næsten helt ladet, falder log <i>D</i> med 1, hver gang afstanden mellem pH og p<i>K</i><sub>s</sub> vokser med én pH-enhed. Genvejen kan bruges, når pH ligger mindst 1,5 fra p<i>K</i><sub>s</sub>.</p>
-        <h3 class="teori-hoved">Optagelse i kroppen</h3>
-        <p>Kun den uladede form kan passere en cellemembran. En syre har højest log <i>D</i> ved lav pH, og en base har højest log <i>D</i> ved høj pH.</p>
+        <p>Rystes et stof med octan-1-ol og vand, fordeler det sig mellem de to lag. En positiv log <i>P</i> betyder mest stof i octan-1-ol, og en negativ log <i>P</i> betyder mest stof i vand.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Fordelingskonstanten</span><i>K</i><sub>F</sub> = <span class="vbroek"><span>[stof i octan-1-ol]</span><span>[stof i vand]</span></span> &nbsp;&nbsp;&nbsp; log <i>P</i> = log <i>K</i><sub>F</sub></div>
+        <p>Log <i>P</i> gælder den uladede form. Log <i>D</i> medregner også ionerne i vandlaget og afhænger derfor af pH. Kun den uladede form kan passere en cellemembran.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Log <i>D</i></span>syre: log <i>D</i> = log <i>P</i> − log(1 + 10<sup>pH − p<i>K</i>s</sup>)<br>base: log <i>D</i> = log <i>P</i> − log(1 + 10<sup>p<i>K</i>s − pH</sup>)</div>
+        <p>Genvejen: Ligger pH mindst 1,5 fra p<i>K</i><sub>s</sub> på den side, hvor stoffet er ladet, falder log <i>D</i> med 1 for hver pH-enhed længere væk.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b8-3-log-p-og-log-d.html" target="_blank" rel="noopener">B8.3 Log P og log D</a></p>
         <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>←</kbd> <kbd>→</kbd> pH &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>

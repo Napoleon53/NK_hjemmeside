@@ -2,7 +2,7 @@
    kemi.js - modellen: pH og koncentrationerne, trinene i opgaverne og
    tjekket af elevens svar
 
-   Alt er ved 25 °C, hvor vands ionprodukt er K_w = 1,0 · 10⁻¹⁴ M².
+   Alt er ved 25 °C, hvor vands ionprodukt er K_v = 1,0 · 10⁻¹⁴ M².
    Et trin er én beregning fra én stoerrelse til den naeste paa
    regnevejen: [H₃O⁺] -> pH, pH -> [H₃O⁺], [H₃O⁺] -> [OH⁻] osv. Trinet
    ved selv sit facit, sin paene beregning, Maple-koden, tasterne paa
@@ -300,18 +300,18 @@
             skrivHint: RUND_KONC,
             fejl: function (svar) {
                 var k = [
-                    [K.KW * v, "Du har ganget, men " + ukendt + " = K<sub>w</sub> / " + kendt + ", så du skal dele."],
-                    [v / K.KW, "Du har vendt brøken om. K<sub>w</sub> skal stå øverst."],
-                    [v, "Det er " + kendt + ". Brug K<sub>w</sub> til at finde " + ukendt + "."],
+                    [K.KW * v, "Du har ganget, men " + ukendt + " = K<sub>v</sub> / " + kendt + ", så du skal dele."],
+                    [v / K.KW, "Du har vendt brøken om. K<sub>v</sub> skal stå øverst."],
+                    [v, "Det er " + kendt + ". Brug K<sub>v</sub> til at finde " + ukendt + "."],
                     [K.KW / p.mTal * Math.pow(10, p.e),
                         "Lommeregneren har kun delt med " + p.m + " og ganget med 10" + NK.haevet(p.e) + " bagefter. Sæt parentes om tallet under brøkstregen: " +
                         KW_TEKST + "/(" + vT + ")."],
-                    [1e14 / v, "K<sub>w</sub> er " + KW_TEKST + ". Minusset i eksponenten mangler."]
+                    [1e14 / v, "K<sub>v</sub> er " + KW_TEKST + ". Minusset i eksponenten mangler."]
                 ];
                 var b = find(svar, k, true);
                 if (b) return b;
                 if (ph !== undefined) {
-                    b = find(svar, [[14 - ph, "14 − pH er ikke en koncentration. Brug " + ukendt + " = K<sub>w</sub> / " + kendt + ".", "abs"],
+                    b = find(svar, [[14 - ph, "14 − pH er ikke en koncentration. Brug " + ukendt + " = K<sub>v</sub> / " + kendt + ".", "abs"],
                         [ph, "Det er pH. Her skal du skrive en koncentration.", "abs"]]);
                     if (b) return b;
                 }

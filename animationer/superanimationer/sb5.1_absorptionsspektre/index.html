@@ -8,6 +8,7 @@
 <title>Absorptionsspektre</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -144,38 +145,13 @@
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks">
+    <div class="overlay-boks teori-ark">
         <h2>Absorptionsspektre og farver</h2>
-
-        <h3 class="teori-hoved">Lys og farver</h3>
-        <p>Hvidt lys er en blanding af alle bølgelængder fra ca. 400 nm til 700 nm. Jo kortere bølgelængden er, jo mere energi har lyset: E = h · c / λ. Lys under 400 nm er UV, som øjet ikke kan se.</p>
-        <table class="teori-tabel">
-            <tr><th>λ (nm)</th><td>400-450</td><td>450-495</td><td>495-570</td><td>570-590</td><td>590-620</td><td>620-700</td></tr>
-            <tr><th>Lyset</th><td>violet</td><td>blåt</td><td>grønt</td><td>gult</td><td>orange</td><td>rødt</td></tr>
-        </table>
-
-        <h3 class="teori-hoved">Absorptionsspektret</h3>
-        <p>Spektret viser absorbansen A som funktion af bølgelængden. Den bølgelængde, hvor absorbansen er størst, kaldes λ<sub>max</sub>. Et spektrofotometer indstilles til λ<sub>max</sub>.</p>
-
-        <h3 class="teori-hoved">Komplementærfarver</h3>
-        <p>Vi ser det lys, der ikke bliver absorberet. Vi ser den farve, der står over for det absorberede lys i farvecirklen.</p>
-        <div class="eksempel">
-            <span class="eksempel-hoved">Absorberet lys → farven, vi ser</span>
-            violet og blåt → gul · blågrønt → rød · grønt → lilla · orange og rødt → blå
-        </div>
-
-        <h3 class="teori-hoved">Konjugerede dobbeltbindinger</h3>
-        <p>To dobbeltbindinger er konjugerede, når der er præcis én enkeltbinding imellem dem. Elektronerne i dobbeltbindingerne er da delokaliserede, fordi de er fælles for hele det konjugerede system.</p>
-        <p>Jo længere det konjugerede system er, jo mindre energi skal der til at excitere en elektron, og jo længere bølgelængde bliver absorberet. Fra ca. 8 konjugerede dobbeltbindinger ligger λ<sub>max</sub> i det synlige område, og stoffet er farvet.</p>
-        <div class="eksempel">
-            <span class="eksempel-hoved">H(CH=CH)ₙH</span>
-            n = 2: 217 nm · n = 3: 258 nm · n = 5: 334 nm · n = 8: 413 nm, gul · lycopen, n = 11: 470 nm
-        </div>
-
-        <h3 class="teori-hoved">Chromofore grupper</h3>
-        <p>Den del af molekylet, der absorberer lyset, er chromoforen. I organiske farvestoffer er det et system af konjugerede dobbeltbindinger, hvor C=O, N=N og benzenringe kan være med. Azofarvestoffer har azogruppen −N=N− mellem to aromatiske ringe. Grupper som −OH og −N(CH₃)₂ på chromoforen flytter λ<sub>max</sub> mod længere bølgelængde.</p>
-        <p>Dibrom adderes til en dobbeltbinding, som derved bliver til en enkeltbinding. Additionen deler chromoforen i kortere stykker, og er stykkerne korte nok, forsvinder farven.</p>
-
+        <p>Et stof har farve, når det absorberer synligt lys mellem ca. 400 og 700 nm. Vi ser komplementærfarven til det absorberede lys. Bølgelængden med den største absorbans kaldes λ<sub>max</sub>.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Absorberet lys → farven, vi ser</span>violet og blåt → gul &nbsp;·&nbsp; blågrønt → rød &nbsp;·&nbsp; grønt → lilla &nbsp;·&nbsp; orange og rødt → blå</div>
+        <p>To dobbeltbindinger er konjugerede, når der er præcis én enkeltbinding imellem dem. Jo længere det konjugerede system er, jo længere bølgelængde absorberes. Fra ca. 8 konjugerede dobbeltbindinger er stoffet farvet.</p>
+        <p>Den del af molekylet, der absorberer lyset, er chromoforen. Adderes dibrom til en dobbeltbinding, deles chromoforen i kortere stykker, og farven kan forsvinde.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b5-1-lys-og-farver.html" target="_blank" rel="noopener">B5.1 Lys og farver</a></p>
         <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>←</kbd> <kbd>→</kbd> flyt toppen &nbsp;·&nbsp; <kbd>+</kbd> <kbd>−</kbd> kæden &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Q</kbd> quiz &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>

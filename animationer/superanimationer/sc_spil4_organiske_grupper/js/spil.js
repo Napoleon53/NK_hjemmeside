@@ -15,11 +15,14 @@
    * Efter et forkert molekyle staar spillet stille i 3 s, og saa ryddes
      skaermen. Efter tre forkerte er spillet slut.
    * Niveauerne naas ved en pointgraense (D.UDGAVER[..].niveauer). Kommer
-     der en ny stofklasse til, ryddes skaermen. Ellers stiger kun tempoet
-     (fart og nyt pr. niveau).
+     der en ny stofklasse til, ryddes skaermen. Ellers stiger tempoet
+     (fart og nyt pr. niveau), og skifter spandene (C fra niveau 6),
+     ryddes skaermen ogsaa.
    * Hjaelperne (fra niveau 2, én ad gangen) klikkes paa: katalysatoren
      giver halve point for alle molekyler paa skaermen og rydder den,
-     inhibitoren bremser alt i 7 s, og +1 pause giver en pause mere.
+     inhibitoren bremser alt i 7 s, og +1 liv giver et liv tilbage. +1 liv
+     kommer kun, naar eleven har mistet et liv, og der er hoejst tre (afloeste
+     +1 pause 3. dec. 2026: en pause giver ingen point, elevfeedback).
    * Turboboost: op til fem tryk, hvert i 15 s, der laegges sammen.
    * Ved 14.000 point er eleven Stofgruppemester. Derefter kommer der
      10 % flere molekyler for hver 1000 point.
@@ -282,7 +285,7 @@
         var molekyler = this.ting.filter(function (t) { return t.art === "mol"; }).length;
         if (!slags) {
             if (molekyler >= 2 && Math.random() < 0.8) slags = "inhibitor";
-            else if (Math.random() < 0.2) slags = "pause";
+            else if (this.liv < D.LIV && Math.random() < 0.2) slags = "liv";
             else slags = "enzym";
         }
         var ting = {
@@ -323,10 +326,10 @@
             this.saetBesked(D.BESKED.enzym.replace("{p}", pr * n).replace("{n}", n), "haendelse", 3);
             this.naar("enzym", { n: n });
             this.tjekNiveau();
-        } else if (t.slags === "pause") {
-            this.pauser++;
-            this.eksplosion(t.x, t.y, "#54a0ff");
-            this.saetBesked(D.BESKED.pauseFaaet.replace("{n}", this.pauser), "haendelse", 3);
+        } else if (t.slags === "liv") {
+            this.liv = Math.min(D.LIV, this.liv + 1);
+            this.eksplosion(t.x, t.y, "#ff4757");
+            this.saetBesked(D.BESKED.livFaaet.replace("{n}", this.liv), "haendelse", 3);
             this.naar("hjaelp");
         } else {
             this.inhibitor = true;
@@ -371,10 +374,20 @@
         while (naeste && this.point >= naeste.graense) {
             this.niveau++;
             this.niveauStart = this.tid;
+            var foer = this.spande.map(function (s) { return s.klasse; }).join(",");
             this.lavSpande();
+            var nyeSpande = this.spande.map(function (s) { return s.klasse; }).join(",") !== foer;
             if (this.erTurbo()) {
-                this.saetBesked(D.BESKED.niveau.replace("{n}", this.niveau + 1), "skidt", 2.5);
+                /* Skifter spandene (C fra niveau 6), ryddes skaermen ogsaa, saa et
+                   molekyle paa vej ned ikke lander i en spand, der er flyttet
+                   (elevfeedback 30. nov. 2026) */
+                var tekst = nyeSpande ? D.BESKED.niveauSpande : D.BESKED.niveau;
+                this.saetBesked(tekst.replace("{n}", this.niveau + 1), "skidt", nyeSpande ? 3.5 : 2.5);
                 this.naar("turboNiveau", { niveau: this.niveau });
+                if (nyeSpande) {
+                    this.rydSkaerm();
+                    ryddet = true;
+                }
             } else {
                 var navne = naeste.ny.map(function (k) { return D.KLASSER[k].flertal.toLowerCase(); });
                 this.saetBesked(D.BESKED.nyKlasse.replace("{klasser}", navne.join(" og ")), "haendelse", 4);

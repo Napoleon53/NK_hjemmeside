@@ -318,9 +318,23 @@ function tests() {
     S.fjernInhibitor();
     paastand("inhibitoren kan fjernes", !S.inhibitor);
 
-    var pauseH = S.nyHjaelper("pause");
-    S.tryk(pauseH.x, pauseH.y);
-    paastand("+1 pause giver to pauser", S.pauser === 2);
+    /* +1 liv afloeste +1 pause 3. dec. 2026 */
+    var livGemt = S.liv;
+    S.liv = 2;
+    var livH = S.nyHjaelper("liv");
+    S.tryk(livH.x, livH.y);
+    paastand("+1 liv giver et liv tilbage", S.liv === 3 && S.besked && S.besked.tekst === D.BESKED.livFaaet.replace("{n}", 3));
+    livH = S.nyHjaelper("liv");
+    S.tryk(livH.x, livH.y);
+    paastand("aldrig mere end tre liv", S.liv === 3);
+    var slagsVedFuldeLiv = {};
+    for (i = 0; i < 300; i++) { S.ting = []; slagsVedFuldeLiv[S.nyHjaelper().slags] = true; }
+    S.liv = 1;
+    var slagsVedTabtLiv = {};
+    for (i = 0; i < 300; i++) { S.ting = []; slagsVedTabtLiv[S.nyHjaelper().slags] = true; }
+    paastand("+1 liv kommer kun, når et liv er mistet", !slagsVedFuldeLiv.liv && slagsVedTabtLiv.liv === true);
+    S.ting = [];
+    S.liv = livGemt;
 
     for (i = 0; i < 6; i++) S.turboboost();
     paastand("turboboost: højst fem, +35 % hver", S.turbo.length === 5 && Math.abs(S.turboFaktor() - 2.75) < 1e-9);
@@ -328,11 +342,10 @@ function tests() {
     paastand("turboboost varer 15 s", S.turbo.length === 0);
 
     /* Pausen */
-    paastand("pause bruger en af pauserne", S.pause() && S.pauser === 1 && S.tilstand === "pause");
+    paastand("pause bruger den ene pause", S.pause() && S.pauser === 0 && S.tilstand === "pause");
     NK.app.trin(1 / 60);
     paastand("kortet siger Fortsæt", d.getElementById("mk-knap").textContent === "Fortsæt");
     S.fortsaet();
-    S.pause(); S.fortsaet();
     paastand("uden pauser tilbage kan spillet ikke holde pause", S.pauser === 0 && !S.pause() && S.tilstand === "koerer");
 
     /* Kaffen */
@@ -378,6 +391,21 @@ function tests() {
     var t900 = faldTid(900), t640 = faldTid(640);
     S.point = pointNu; S.liv = livNu; S.pauser = pauser; S.niveau = niv; S.tilstand = "koerer"; S.ting = []; S.saetStoerrelse(1000, 900);
     paastand("faldtiden er den samme på et lavt lærred (±6 %)", Math.abs(t640 / t900 - 1) < 0.06, t900.toFixed(2) + " s og " + t640.toFixed(2) + " s");
+
+    /* Turboniveau med nye spande (C ved 10.000 point, elevfeedback 30. nov. 2026) */
+    S.point = 9900;
+    S.tjekNiveau();
+    S.ting = [];
+    haendelser = [];
+    var spandeFoer = S.spande.map(function (s) { return s.klasse; }).join();
+    var faldende = S.nytMolekyle();
+    faldende.y = 300;
+    t = S.nytMolekyle();
+    laeg(t, spand(t.m.klasse));
+    paastand("10.000 point: turboniveau med nye spande, og skærmen ryddes", S.niveau === 5 && haendelser.indexOf("turboNiveau") >= 0 &&
+        S.spande.map(function (s) { return s.klasse; }).join() !== spandeFoer && S.ting.indexOf(faldende) < 0);
+    paastand("linjen siger Nye spande og højere hastighed", S.besked && S.besked.tekst === D.BESKED.niveauSpande.replace("{n}", 6), S.besked && S.besked.tekst);
+    S.ting = [];
 
     /* Stofgruppemester */
     haendelser = [];

@@ -18,7 +18,7 @@
         "fane-s": [
             { sel: "#s-skort", titel: "Kortet øverst", tekst: "Al tekst står her. Skriv i felterne, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
             { sel: "#s-anker-skema", titel: "Skemaet", tekst: "Under reaktionsskemaet står rækkerne Start, Ændring og Ligevægt. Det, du skriver på kortet, står med blåt i den række, du er ved." },
-            { sel: "#s-anker-lup", titel: "Luppen", tekst: "Luppen viser 100 af syrens molekyler. Når rækken Ændring er rigtig, overføres hydronerne én ad gangen til vand. Antallet af blå og røde partikler svarer til x." },
+            { sel: "#s-anker-lup", titel: "Luppen", tekst: "Luppen viser 100 af syrens molekyler. Når rækken Ændring er rigtig, overføres hydronerne én ad gangen til vand. Antallet af blå og røde partikler svarer til [H₃O⁺] ved ligevægt." },
             { sel: "#s-anker-rammer", titel: "Beregningen", tekst: "Ligningen, løsningen fra CAS og pH bygges op her. Den gule ramme er det trin, du er ved." },
             { sel: "#s-syrekort", titel: "Syrerne", tekst: "Tre middelstærke syrer. Klik på en syre for at regne på den. ★ betyder regnet uden fejl." }
         ],

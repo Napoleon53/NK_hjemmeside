@@ -112,7 +112,7 @@ function koerTest(W) {
     var A = NK.sims["fane-forsoeg"], B = NK.sims["fane-beregning"];
     var udefra = [].filter.call(d.querySelectorAll("script[src], link[href], img[src]"), function (e) {
         var u = e.getAttribute("src") || e.getAttribute("href") || "";
-        return /\.\.\/|^https?:/.test(u) && !/^\.\.\/faelles\/papirkort\.(css|js)$/.test(u);
+        return /\.\.\/|^https?:/.test(u) && !(/^\.\.\/faelles\//.test(u) || u === "../../til_panelet.js" || /^\/\/gc\.zgo\.at\//.test(u));
     });
     paastand("mappen henter kun filer inde fra sig selv og papirkortet fra ../faelles/", udefra.length === 0, udefra.map(function (e) { return e.getAttribute("src") || e.getAttribute("href"); }).join(", "));
     paastand("der er ingen lærer: ingen Kemichael, ingen taleboble og ingen knap, der sender ham ud",

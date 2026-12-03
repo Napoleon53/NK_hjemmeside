@@ -7,6 +7,7 @@
 <title>Afstem redoxreaktioner</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -79,34 +80,19 @@
 <!-- TEORIEN (åbnes kun med knappen eller T)                            -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks">
+    <div class="overlay-boks teori-ark">
         <h2>Afstemning af redoxreaktioner</h2>
-        <p>I en redoxreaktion overføres elektroner fra ét stof til et andet. Det stof, der afgiver elektroner, <b>oxideres</b>, og dets oxidationstal stiger. Det stof, der optager elektroner, <b>reduceres</b>, og dets oxidationstal falder. Der afgives præcis lige så mange elektroner, som der optages.</p>
-
-        <h3>De syv trin</h3>
-        <ol>
-            <li><b>Oxidationstal.</b> O er −II, H er +I, et grundstof er 0, og summen er stoffets ladning.</li>
-            <li><b>Hvad oxideres?</b> Stiger oxidationstallet, er det en oxidation. Falder det, er det en reduktion.</li>
-            <li><b>Elektroner pr. atom.</b> Stigningen og faldet er det antal elektroner, ét atom afgiver eller optager.</li>
-            <li><b>Koefficienter.</b> Sæt tal foran, så der afgives lige så mange elektroner, som der optages. Husk indekstallene.</li>
-            <li><b>Ladningen.</b> Gang hver ladning med koefficienten, og læg sammen på hver side.</li>
-            <li><b>H⁺ eller OH⁻.</b> I surt miljø afstemmes ladningen med H⁺, i basisk miljø med OH⁻.</li>
-            <li><b>H₂O.</b> Afstem O med vand. Til sidst passer H af sig selv.</li>
+        <p>Det stof, der afgiver elektroner, oxideres, og dets oxidationstal stiger. Det stof, der optager elektroner, reduceres, og dets oxidationstal falder. Der afgives lige så mange elektroner, som der optages.</p>
+        <ol class="teori-trin">
+            <li>Find oxidationstallene, og se, hvad der oxideres og reduceres.</li>
+            <li>Find, hvor mange elektroner ét atom afgiver eller optager.</li>
+            <li>Sæt tal foran, så der afgives lige så mange elektroner, som der optages.</li>
+            <li>Afstem ladningen med H⁺ i surt miljø og med OH⁻ i basisk miljø.</li>
+            <li>Afstem O med H₂O. Til sidst passer H af sig selv.</li>
         </ol>
-        <div class="ligning">MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ ⟶ Mn²⁺ + 5 Fe³⁺ + 4 H₂O</div>
-
-        <h3>Samme grundstof begge veje</h3>
-        <p>Et grundstof kan både oxideres og reduceres i samme reaktion. Det samme stof står da to gange i skemaet, mens der afstemmes, og de to slås sammen til sidst.</p>
-
-        <h3>Skrivemåden</h3>
-        <p>Oxidationstal skrives med romertal: +VII, −II og 0. Du kan også skrive +7 og −2. Undervejs skriver du også 1 foran et stof. I det færdige skema udelades 1. Klik på et felt, og brug tasterne under skemaet, eller skriv på tastaturet.</p>
-
-        <h3>Elektronvægten</h3>
-        <p>Knappen Elektronvægt i toplinjen viser en vægt over skemaet. Til venstre ligger det, der afgiver elektroner, til højre det, der optager dem. Vægten står lige, når der afgives lige så mange elektroner, som der optages.</p>
-
-        <h3>Genveje</h3>
-        <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> sværhedsgrad &nbsp;·&nbsp; <kbd>R</kbd> start forfra &nbsp;·&nbsp; <kbd>V</kbd> elektronvægt &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
-
+        <div class="eksempel"><span class="eksempel-hoved">Permanganat og jern(II)ioner i surt miljø</span>MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O</div>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/8-4-redoxafstemning.html" target="_blank" rel="noopener">8.4 Afstemning af redoxreaktioner</a></p>
+        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> sværhedsgrad &nbsp;·&nbsp; <kbd>R</kbd> start forfra &nbsp;·&nbsp; <kbd>V</kbd> elektronvægt &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper" style="margin-top:18px;">
             <button class="knap blaa" id="teori-luk" type="button" style="justify-content:center;">Luk</button>
         </div>

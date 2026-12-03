@@ -4,13 +4,17 @@
    Tre middelstaerke syrer (D.SKEMA_SYRER), den foerste er bogens eksempel
    (0,0100 M methansyre, pH 2,90). Eleven skriver rækkerne Start, Ændring
    og Ligevægt i skemaet under reaktionsskemaet, saetter rækken Ligevægt
-   ind i Kₛ, loeser ligningen med CAS, forkaster den negative loesning og
-   finder pH. Den foerste syre har ogsaa spoergsmaalet "Hvad angiver x?"
-   (x defineres, foer det bruges, som i sb2.4).
+   ind i Kₛ, loeser ligningen for [H₃O⁺] med CAS, forkaster den negative
+   loesning og finder pH. Den ubekendte er [H₃O⁺], ikke x (brugeren 3. dec.
+   2026, som Kemibogen B6.3): rækken Ændring er −[H₃O⁺], +[H₃O⁺], +[H₃O⁺],
+   og Kₛ = [H₃O⁺]² / (cₛ − [H₃O⁺]). Den foerste syre har ogsaa spoergsmaalet
+   "Den ubekendte" (hvor meget [H₃O⁺] stiger), foer rækken Ændring.
+   [H₃O⁺] skrives med knappen under felterne eller som [H3O+].
 
    Luppen viser 100 af syrens molekyler. Ved Start er alle hele; naar
    rækken Ændring er rigtig, hopper hydronerne én ad gangen over paa vand,
-   og luppen viser ligevaegten: de graa er cₛ − x, de blaa og de roede x.
+   og luppen viser ligevaegten: de graa er cₛ − [H₃O⁺], de blaa og de roede
+   [H₃O⁺].
 
    Det, eleven skriver i felterne, staar med det samme i skemaet (blaat),
    og det, kortet spoerger om, har den gule ring. Beregningen under
@@ -29,14 +33,16 @@
     function syreU(e) { return D.u(S(e).syre); }
     function baseU(e) { return D.u(S(e).base); }
     function tomt(f) { return !String(f || "").trim(); }
-    function x(v) { return v; }
+    function h(v) { return v; }
+    var H = "[H₃O⁺]";
 
-    /* Et udtryk med x: { u } eller { fejl } */
-    function medX(tekst, felt) {
+    /* Et udtryk med [H₃O⁺]: { u } eller { fejl } */
+    function medH(tekst, felt) {
         var u = D.udtryk(tekst);
         if (u.tom) return { tom: true };
         if (!u.ok) return { fejl: u.fejl, felt: felt };
-        if (u.vars.some(function (v) { return v !== "x"; })) return { fejl: "Skriv udtrykket med bogstavet x og tal, ikke med andre bogstaver.", felt: felt, andre: true };
+        if (u.vars.indexOf("x") >= 0) return { fejl: "Skriv " + H + " i stedet for x. Knappen " + H + " ved siden af felterne skriver det.", felt: felt };
+        if (u.vars.some(function (v) { return v !== D.UBEKENDT; })) return { fejl: "Skriv udtrykket med " + H + " og tal, ikke med andre bogstaver.", felt: felt, andre: true };
         return { u: u };
     }
 
@@ -67,85 +73,88 @@
             hint: function (e) { return ["Ved start har syren endnu ikke afgivet nogen hydroner.", "[" + syreU(e) + "] = cₛ = " + e.ct + " M, og [" + baseU(e) + "] = [H₃O⁺] = 0 M."]; },
             forkl: function () { return "Ved start er der kun syre. Basen og H₃O⁺ dannes først, når syren reagerer med vand."; }
         },
-        x: {
-            navn: "Hvad er x?", slags: "valg",
-            tekst: function () { return "Ændringen i koncentration fra start til ligevægt kaldes x. Hvad angiver x i rækken Ændring?"; },
-            svar: function () { return ["Koncentrationen af syre, der har afgivet en hydron", "Syrens koncentration ved start", "Syrens koncentration ved ligevægt"]; },
+        ubekendt: {
+            navn: "Den ubekendte", slags: "valg",
+            tekst: function () { return "[H₃O⁺] ved ligevægt er ukendt. Hvor meget stiger [H₃O⁺] fra start til ligevægt?"; },
+            svar: function () { return ["Med [H₃O⁺]", "Med cₛ", "Med cₛ − [H₃O⁺]"]; },
             rigtig: function () { return 0; },
             fejlValg: function (e, r, j) {
-                return j === 1 ? "Syrens koncentration ved start er kendt. x er ukendt." :
-                    "Syrens koncentration ved ligevægt er cₛ − x, ikke x.";
+                return j === 1 ? "Kun en del af syren afgiver en hydron, for syren er ikke stærk. [H₃O⁺] stiger mindre end cₛ." :
+                    "cₛ − [H₃O⁺] er syrens koncentration ved ligevægt, ikke stigningen i [H₃O⁺].";
             },
-            hint: function () { return ["x angiver, hvor meget syrens koncentration falder.", "Syrens koncentration falder, når syren afgiver hydroner."]; },
-            forkl: function (e) { return "x er den koncentration af " + S(e).navn + ", der har afgivet en hydron fra start til ligevægt. x er ukendt, til ligningen er løst."; }
+            hint: function () { return ["Ved start er [H₃O⁺] = 0 M.", "[H₃O⁺] stiger fra 0 M til koncentrationen ved ligevægt."]; },
+            forkl: function () { return "[H₃O⁺] stiger fra 0 M til [H₃O⁺], så ændringen er +[H₃O⁺]. [H₃O⁺] er ukendt, til ligningen er løst."; }
         },
         aendring: {
             navn: "Ændring", slags: "felter",
-            tekst: function () { return "Syren afgiver hydroner til vand, til der er ligevægt. Skriv rækken Ændring med x."; },
-            felter: function (e) { return [{ label: syreU(e), ph: "med x" }, { label: baseU(e), ph: "med x" }, { label: "H₃O⁺", ph: "med x" }]; },
+            tekst: function () { return "Syren afgiver hydroner til vand, til der er ligevægt. Skriv rækken Ændring med [H₃O⁺]."; },
+            felter: function (e) { return [{ label: syreU(e), ph: "med [H₃O⁺]" }, { label: baseU(e), ph: "med [H₃O⁺]" }, { label: "H₃O⁺", ph: "med [H₃O⁺]" }]; },
+            indsaet: true,
             tjek: function (e, r, f) {
-                if (f.some(tomt)) return { tom: "Skriv et udtryk med x i alle tre felter." };
+                if (f.some(tomt)) return { tom: "Skriv et udtryk med [H₃O⁺] i alle tre felter." };
                 var u = [], i, res;
                 for (i = 0; i < 3; i++) {
-                    res = medX(f[i], i);
+                    res = medH(f[i], i);
                     if (res.fejl) return res;
-                    if (res.u.konst) return { fejl: "Ændringen i koncentration er ukendt. Skriv den med x.", felt: i };
+                    if (res.u.konst) return { fejl: "Ændringen i koncentration er ukendt. Skriv den med [H₃O⁺].", felt: i };
                     u.push(res.u.f);
                 }
                 if (!D.samme(u[0], function (t) { return -t; })) {
-                    if (D.samme(u[0], x)) return { fejl: "Syrens koncentration falder, når syren afgiver hydroner. Skriv −x.", felt: 0 };
-                    if (D.samme(u[0], function (t) { return e.c - t; })) return { fejl: "Syrens koncentration ved ligevægt er cₛ − x. I rækken Ændring står kun ændringen, −x.", felt: 0 };
-                    return { fejl: "Hvert syremolekyle afgiver én hydron, så syrens koncentration falder med x. Skriv −x.", felt: 0 };
+                    if (D.samme(u[0], h)) return { fejl: "Syrens koncentration falder, når syren afgiver hydroner. Skriv −[H₃O⁺].", felt: 0 };
+                    if (D.samme(u[0], function (t) { return e.c - t; })) return { fejl: "Syrens koncentration ved ligevægt er cₛ − [H₃O⁺]. I rækken Ændring står kun ændringen, −[H₃O⁺].", felt: 0 };
+                    return { fejl: "For hver H₃O⁺, der dannes, afgiver ét syremolekyle en hydron. Syrens koncentration falder derfor med [H₃O⁺].", felt: 0 };
                 }
-                var galt = [1, 2].filter(function (j) { return !D.samme(u[j], x); });
+                var galt = [1, 2].filter(function (j) { return !D.samme(u[j], h); });
                 if (galt.length) {
-                    if (galt.some(function (j) { return D.samme(u[j], function (t) { return -t; }); })) return { fejl: "Basen og H₃O⁺ dannes, så deres koncentrationer vokser. Skriv +x.", felt: galt };
-                    return { fejl: "Der dannes én base og én H₃O⁺, hver gang syren afgiver en hydron. Begge koncentrationer vokser med x.", felt: galt };
+                    if (galt.some(function (j) { return D.samme(u[j], function (t) { return -t; }); })) return { fejl: "Basen og H₃O⁺ dannes, så deres koncentrationer vokser. Skriv +[H₃O⁺].", felt: galt };
+                    return { fejl: "Der dannes én base og én H₃O⁺, hver gang syren afgiver en hydron. Begge koncentrationer vokser med [H₃O⁺].", felt: galt };
                 }
                 return { ok: true };
             },
-            vis: function () { return ["−x", "+x", "+x"]; },
-            hint: function () { return ["Når syrens koncentration falder med x, stiger koncentrationen af basen og af H₃O⁺ lige så meget.", "Skriv −x for syren og +x for basen og for H₃O⁺."]; },
-            forkl: function (e, r) { return "[" + syreU(e) + "] falder med x, og [" + baseU(e) + "] og [H₃O⁺] stiger begge med x. I luppen har " + r.iLup + " af 100 molekyler afgivet en hydron ved ligevægt."; }
+            vis: function () { return ["−[H₃O⁺]", "+[H₃O⁺]", "+[H₃O⁺]"]; },
+            hint: function () { return ["For hver H₃O⁺, der dannes, falder syrens koncentration lige så meget, og der dannes én base.", "Skriv −[H₃O⁺] for syren og +[H₃O⁺] for basen og for H₃O⁺."]; },
+            forkl: function (e, r) { return "[" + syreU(e) + "] falder med [H₃O⁺], og [" + baseU(e) + "] stiger med [H₃O⁺]. I luppen har " + r.iLup + " af 100 molekyler afgivet en hydron ved ligevægt."; }
         },
         ligevaegt: {
             navn: "Ligevægt", slags: "felter",
-            tekst: function () { return "Rækken Ligevægt er rækken Start plus rækken Ændring. Skriv koncentrationerne ved ligevægt med x."; },
-            felter: function (e) { return [{ label: syreU(e), ph: "med x" }, { label: baseU(e), ph: "med x" }, { label: "H₃O⁺", ph: "med x" }]; },
+            tekst: function () { return "Rækken Ligevægt er rækken Start plus rækken Ændring. Skriv koncentrationerne ved ligevægt med [H₃O⁺]."; },
+            felter: function (e) { return [{ label: syreU(e), ph: "med [H₃O⁺]" }, { label: baseU(e), ph: "med [H₃O⁺]" }, { label: "H₃O⁺", ph: "med [H₃O⁺]" }]; },
+            indsaet: true,
             tjek: function (e, r, f) {
-                if (f.some(tomt)) return { tom: "Skriv et udtryk med x i alle tre felter." };
+                if (f.some(tomt)) return { tom: "Skriv et udtryk med [H₃O⁺] i alle tre felter." };
                 var u = [], i, res;
                 for (i = 0; i < 3; i++) {
-                    res = medX(f[i], i);
+                    res = medH(f[i], i);
                     if (res.fejl) return res.andre && i === 0 ? { fejl: "Skriv cₛ som tallet " + e.ct + ".", felt: 0 } : res;
                     u.push(res.u);
                 }
                 var c = e.c;
                 if (u[0].konst || !D.samme(u[0].f, function (t) { return c - t; })) {
-                    if (D.samme(u[0].f, function (t) { return -t; })) return { fejl: "Husk startkoncentrationen. Syrens koncentration er " + e.ct + " M ved start og falder med x.", felt: 0 };
-                    if (u[0].konst && D.naer(u[0].f(0), c, 0.002)) return { fejl: "Husk ændringen. Syrens koncentration er x mindre end ved start.", felt: 0 };
-                    if (D.samme(u[0].f, function (t) { return c + t; })) return { fejl: "Syrens koncentration bliver mindre, når syren afgiver hydroner. Skriv " + e.ct + " − x.", felt: 0 };
+                    if (D.samme(u[0].f, function (t) { return -t; })) return { fejl: "Husk startkoncentrationen. Syrens koncentration er " + e.ct + " M ved start og falder med [H₃O⁺].", felt: 0 };
+                    if (u[0].konst && D.naer(u[0].f(0), c, 0.002)) return { fejl: "Husk ændringen. Syrens koncentration er [H₃O⁺] mindre end ved start.", felt: 0 };
+                    if (D.samme(u[0].f, function (t) { return c + t; })) return { fejl: "Syrens koncentration bliver mindre, når syren afgiver hydroner. Skriv " + e.ct + " − [H₃O⁺].", felt: 0 };
                     return { fejl: "Læg rækken Start og rækken Ændring sammen for syren.", felt: 0 };
                 }
-                var galt = [1, 2].filter(function (j) { return u[j].konst || !D.samme(u[j].f, x); });
+                var galt = [1, 2].filter(function (j) { return u[j].konst || !D.samme(u[j].f, h); });
                 if (galt.length) {
-                    if (galt.some(function (j) { return u[j].konst && u[j].f(0) === 0; })) return { fejl: "For basen og H₃O⁺ er koncentrationen 0 M ved start, og ændringen er +x. Ved ligevægt er koncentrationen derfor x.", felt: galt };
-                    if (galt.some(function (j) { return D.samme(u[j].f, function (t) { return c - t; }); })) return { fejl: "Udtrykket cₛ − x er syrens koncentration. Koncentrationen af basen og af H₃O⁺ er 0 M ved start og x ved ligevægt.", felt: galt };
+                    if (galt.some(function (j) { return u[j].konst && u[j].f(0) === 0; })) return { fejl: "Basen og H₃O⁺ har 0 M ved start og ændringen +[H₃O⁺]. Ved ligevægt er koncentrationen derfor [H₃O⁺].", felt: galt };
+                    if (galt.some(function (j) { return D.samme(u[j].f, function (t) { return c - t; }); })) return { fejl: "Udtrykket cₛ − [H₃O⁺] er syrens koncentration. Basen og H₃O⁺ har 0 M ved start og [H₃O⁺] ved ligevægt.", felt: galt };
                     return { fejl: "Læg rækken Start og rækken Ændring sammen for basen og H₃O⁺.", felt: galt };
                 }
                 return { ok: true };
             },
-            vis: function (e) { return [e.ct + " − x", "x", "x"]; },
-            hint: function () { return ["Læg rækken Start og rækken Ændring sammen i hver søjle.", "Skriv cₛ − x for syren og x for basen og for H₃O⁺."]; },
-            forkl: function (e) { return "Ved ligevægt er [" + syreU(e) + "] = " + e.ct + " M − x og [" + baseU(e) + "] = [H₃O⁺] = x. I luppen svarer x til de blå baser og de røde oxoniumioner."; }
+            vis: function (e) { return [e.ct + " − [H₃O⁺]", "[H₃O⁺]", "[H₃O⁺]"]; },
+            hint: function () { return ["Læg rækken Start og rækken Ændring sammen i hver søjle.", "Skriv cₛ − [H₃O⁺] for syren og [H₃O⁺] for basen og for H₃O⁺."]; },
+            forkl: function (e) { return "Ved ligevægt er [" + syreU(e) + "] = " + e.ct + " M − [H₃O⁺] og [" + baseU(e) + "] = [H₃O⁺]. I luppen svarer [H₃O⁺] til de blå baser og de røde oxoniumioner."; }
         },
         ligning: {
             navn: "Ligningen", slags: "broek",
             tekst: function () { return "Sæt udtrykkene fra rækken Ligevægt ind i udtrykket for Kₛ. Skriv tælleren og nævneren."; },
             broek: function (e, r) { return { label: "Kₛ =", efter: "= " + D.potensU(r.K) + " M" }; },
+            indsaet: true,
             tjek: function (e, r, f) {
                 if (tomt(f[0]) || tomt(f[1])) return { tom: "Skriv både tælleren og nævneren." };
-                var t = medX(f[0], 0), n = medX(f[1], 1);
+                var t = medH(f[0], 0), n = medH(f[1], 1);
                 if (t.fejl) return t;
                 if (n.fejl) return n.andre ? { fejl: "Skriv cₛ som tallet " + e.ct + ".", felt: 1 } : n;
                 var c = e.c;
@@ -155,46 +164,46 @@
                 if (tOk && nOk) return { ok: true };
                 if (!n.u.konst && !t.u.konst && D.samme(t.u.f, rest) && D.samme(n.u.f, kv)) return { fejl: "Produkternes koncentrationer står i tælleren, og syrens koncentration står i nævneren.", felt: [0, 1] };
                 if (!tOk) {
-                    if (D.samme(t.u.f, x)) return { fejl: "Tælleren er [" + baseU(e) + "] · [H₃O⁺]. Begge er x, så tælleren er x · x.", felt: 0 };
-                    if (D.samme(t.u.f, function (v) { return 2 * v; })) return { fejl: "x · x er ikke det samme som 2x. Skriv x · x eller x².", felt: 0 };
+                    if (D.samme(t.u.f, h)) return { fejl: "Tælleren er [" + baseU(e) + "] · [H₃O⁺], og [" + baseU(e) + "] = [H₃O⁺]. Tælleren er altså [H₃O⁺] · [H₃O⁺].", felt: 0 };
+                    if (D.samme(t.u.f, function (v) { return 2 * v; })) return { fejl: "[H₃O⁺] · [H₃O⁺] er ikke det samme som 2 · [H₃O⁺].", felt: 0 };
                     return { fejl: "Tælleren er [" + baseU(e) + "] · [H₃O⁺] fra rækken Ligevægt.", felt: 0 };
                 }
-                if (n.u.konst && D.naer(n.u.f(0), c, 0.002)) return { fejl: "En nævner uden x er genvejens tilnærmelse. Her skal hele udtrykket fra rækken Ligevægt stå: " + e.ct + " − x.", felt: 1 };
+                if (n.u.konst && D.naer(n.u.f(0), c, 0.002)) return { fejl: "En nævner uden [H₃O⁺] er genvejens tilnærmelse. Her skal hele udtrykket fra rækken Ligevægt stå: " + e.ct + " − [H₃O⁺].", felt: 1 };
                 return { fejl: "Nævneren er [" + syreU(e) + "] fra rækken Ligevægt.", felt: 1 };
             },
-            vis: function (e) { return ["x²", e.ct + " − x"]; },
-            hint: function (e) { return ["Kₛ = [B] · [H₃O⁺] / [S]. Indsæt udtrykkene fra rækken Ligevægt.", "Tælleren er x · x. Nævneren er " + e.ct + " − x."]; },
-            forkl: function () { return "Ligningen har kun én ubekendt, x. Det er en andengradsligning, som CAS kan løse."; }
+            vis: function (e) { return ["[H₃O⁺]²", e.ct + " − [H₃O⁺]"]; },
+            hint: function (e) { return ["Tælleren er [B] · [H₃O⁺], og nævneren er [S]. Brug rækken Ligevægt.", "Tæller: [H₃O⁺] · [H₃O⁺]. Nævner: " + e.ct + " − [H₃O⁺]."]; },
+            forkl: function () { return "Ligningen har kun én ubekendt, [H₃O⁺]. Det er en andengradsligning, som CAS kan løse."; }
         },
         cas: {
             navn: "Løsningen", slags: "cas",
-            tekstA: function () { return "Ligningen på tavlen har kun én ubekendt, x. Løs ligningen med CAS."; },
-            tekst: function () { return "CAS giver to løsninger. Hvilken af løsningerne kan være koncentrationen x?"; },
-            svar: function (e, r) { return ["x = " + D.potensU(r.xmR) + " M", "x = " + D.potensU(r.xpR) + " M"]; },
+            tekstA: function () { return "Ligningen på tavlen har kun én ubekendt, [H₃O⁺]. Løs ligningen for [H₃O⁺] med CAS."; },
+            tekst: function () { return "CAS giver to løsninger. Hvilken af løsningerne kan være koncentrationen [H₃O⁺]?"; },
+            svar: function (e, r) { return ["[H₃O⁺] = " + D.potensU(r.xmR) + " M", "[H₃O⁺] = " + D.potensU(r.xpR) + " M"]; },
             rigtig: function () { return 1; },
-            fejlValg: function () { return "x er en koncentration og kan ikke være negativ. Den negative løsning forkastes."; },
+            fejlValg: function () { return "[H₃O⁺] er en koncentration og kan ikke være negativ. Den negative løsning forkastes."; },
             hintA: function () { return ["Tryk Løs ligningen med CAS. CAS finder alle løsninger til ligningen."]; },
-            hint: function () { return ["x er en koncentration.", "En koncentration kan ikke være negativ."]; },
-            forkl: function (e, r) { return "x = " + D.potensU(r.xpR) + " M. Den negative løsning forkastes, fordi en koncentration ikke kan være negativ."; }
+            hint: function () { return ["[H₃O⁺] er en koncentration.", "En koncentration kan ikke være negativ."]; },
+            forkl: function (e, r) { return "[H₃O⁺] = " + D.potensU(r.xpR) + " M. Den negative løsning forkastes, fordi en koncentration ikke kan være negativ."; }
         },
         ph: {
             navn: "pH", slags: "felter",
-            tekst: function (e) { return "Beregn pH i opløsningen af " + S(e).navn + ". Find [H₃O⁺] i rækken Ligevægt."; },
+            tekst: function (e) { return "Beregn pH i opløsningen af " + S(e).navn + " ud fra [H₃O⁺] fra CAS."; },
             felter: function () { return [{ label: "pH =", ph: "to decimaler" }]; },
             tjek: function (e, r, f) {
                 if (tomt(f[0])) return { tom: "Skriv pH i feltet." };
                 var v = D.tolk(f[0]);
                 if (isNaN(v)) return { fejl: "Skriv pH som et tal, for eksempel 3,25.", felt: 0 };
                 if (D.naerA(v, r.phLigning, 0.011) || D.naerA(v, -D.log(r.xp), 0.011)) return { ok: true };
-                if (D.naerA(v, r.phStaerk, 0.011)) return { fejl: "Du har regnet pH, som om al syren havde afgivet sin hydron. [H₃O⁺] er x, ikke cₛ.", felt: 0 };
+                if (D.naerA(v, r.phStaerk, 0.011)) return { fejl: "Du har regnet pH, som om al syren havde afgivet sin hydron. [H₃O⁺] er løsningen fra CAS, ikke cₛ.", felt: 0 };
                 if (D.naerA(v, -r.phLigning, 0.011)) return { fejl: "Tjek fortegnet. pH = −log [H₃O⁺].", felt: 0 };
                 if (D.naerA(v, -Math.log(r.xpR), 0.02)) return { fejl: "Du har brugt ln. pH regnes med log.", felt: 0 };
-                if (D.naerA(v, r.phGenvej, 0.011)) return { fejl: "Du har regnet med genvejens formel. Brug x fra CAS: pH = −log x.", felt: 0 };
+                if (D.naerA(v, r.phGenvej, 0.011)) return { fejl: "Du har regnet med genvejens formel. Brug [H₃O⁺] fra CAS: pH = −log [H₃O⁺].", felt: 0 };
                 if (D.naerA(v, -D.log(-r.xmR), 0.011)) return { fejl: "Brug den positive løsning. Den negative er forkastet.", felt: 0 };
-                return { fejl: "Ikke rigtigt. pH = −log [H₃O⁺], og [H₃O⁺] = x.", felt: 0 };
+                return { fejl: "Ikke rigtigt. pH = −log [H₃O⁺], og [H₃O⁺] er den positive løsning fra CAS.", felt: 0 };
             },
             vis: function (e, r) { return [D.d2(r.phLigning)]; },
-            hint: function (e, r) { return ["I rækken Ligevægt står [H₃O⁺] = x.", "pH = −log(" + D.potensU(r.xpR) + "). Afrund til to decimaler."]; },
+            hint: function (e, r) { return ["[H₃O⁺] er den positive løsning fra CAS.", "pH = −log(" + D.potensU(r.xpR) + "). Afrund til to decimaler."]; },
             forkl: function (e, r) { return "Opløsningen har pH " + D.d2(r.phLigning) + ". Omdannelsesgraden er " + D.tal1(r.alfa) + " %, og i luppen har " + r.iLup + " af 100 molekyler afgivet en hydron."; }
         }
     };
@@ -213,7 +222,7 @@
 
     P.tal = function (e) { return D.syreTal(e); };
     P.trinFor = function (e) {
-        return e.medX ? ["start", "x", "aendring", "ligevaegt", "ligning", "cas", "ph"] : ["start", "aendring", "ligevaegt", "ligning", "cas", "ph"];
+        return e.medUbekendt ? ["start", "ubekendt", "aendring", "ligevaegt", "ligning", "cas", "ph"] : ["start", "aendring", "ligevaegt", "ligning", "cas", "ph"];
     };
     P.emneNavn = function (e) { return D.Navn(e.id); };
     P.listeNavn = function (e) { return D.Navn(e.id) + ", " + e.ct + " M"; };
@@ -275,14 +284,16 @@
         var navnB = F.bredde(ctx, "Ligevægt", fs, 800) + 24, op = fs * 1.7;
         var vand = F.bredde(ctx, "H_2O", rf, 700) + F.bredde(ctx, "(l)", rf * 0.6, 600) + 18;
         var stof = (w - navnB - 3 * op - vand) / 3;
+        /* Syrens soejle er bredere: cₛ − [H₃O⁺] er den laengste celle */
+        var bS = stof * 1.3, bB = stof * 0.85;
         var k = { x: x, y: y, w: w, fs: fs, rf: rf, navnB: navnB };
         var xx = x + navnB;
         k.c = {};
-        [["S", stof], ["op1", op], ["W", vand], ["op2", op], ["B", stof], ["op3", op], ["H", stof]].forEach(function (s) {
+        [["S", bS], ["op1", op], ["W", vand], ["op2", op], ["B", bB], ["op3", op], ["H", bB]].forEach(function (s) {
             k.c[s[0]] = xx + s[1] / 2;
             xx += s[1];
         });
-        k.stofB = stof;
+        k.stofB = [bS, bB, bB];
         k.hoved = fs * 2.95;
         k.rh = fs * 1.95;
         k.h = k.hoved + 3 * k.rh + 8;
@@ -343,10 +354,13 @@
     P.celler = function (id) {
         var e = this.e;
         if (id === "start") return [e.ct + " M", "0 M", "0 M"];
-        if (id === "aendring") return ["−x", "+x", "+x"];
-        return [e.ct + " M − x", "x", "x"];
+        if (id === "aendring") return ["−[H_3O^+]", "+[H_3O^+]", "+[H_3O^+]"];
+        return [e.ct + " M − [H_3O^+]", "[H_3O^+]", "[H_3O^+]"];
     };
-    function vist(tekst) { return String(tekst).trim().replace(/-/g, "−").replace(/\*/g, "·"); }
+    /* Elevens tekst paa tavlen: [H3O+], H3O+ og [H₃O⁺] staar alle som [H₃O⁺] */
+    function vist(tekst) {
+        return D.medOxonium(String(tekst).trim()).replace(/-/g, "−").replace(/\*/g, "·").replace(/¤/g, "[H_3O^+]");
+    }
 
     P.tegnSkema = function (ctx) {
         var k = this.skema, e = this.e, s = D.SYRER[e.id], mig = this;
@@ -405,7 +419,7 @@
             kol.forEach(function (cx, j) {
                 if (vis) {
                     var cfs = fs;
-                    while (cfs > 12 && F.bredde(ctx, vis[j], cfs, 700) > k.stofB - 8) cfs -= 0.5;
+                    while (cfs > 12 && F.bredde(ctx, vis[j], cfs, 700) > k.stofB[j] - 8) cfs -= 0.5;
                     F.tekst(ctx, vis[j], cx, cy, cfs, farver[j], "center", { vaegt: 700, alfa: alfa });
                     return;
                 }
@@ -414,7 +428,7 @@
                     /* Det, eleven skriver, staar paa en lys blaa seddel, saa det
                        ikke kan forveksles med det loeste */
                     var sfs = fs;
-                    while (sfs > 12 && F.bredde(ctx, skrevet, sfs, 700) > k.stofB - 16) sfs -= 0.5;
+                    while (sfs > 12 && F.bredde(ctx, skrevet, sfs, 700) > k.stofB[j] - 16) sfs -= 0.5;
                     var sb = F.bredde(ctx, skrevet, sfs, 700) + 16;
                     ctx.save();
                     NK.rundtRekt(ctx, cx - sb / 2, cy - sfs * 0.85, sb, sfs * 1.7, 6);
@@ -442,8 +456,8 @@
             var t0 = vist(this.f[0] || ""), t1 = vist(this.f[1] || "");
             lig.linjer = [{ d: ["K_s =", { b: [[{ t: t0 || "?", farve: t0 ? "#2a3342" : T.BLAEK }], [{ t: t1 || "?", farve: t1 ? "#2a3342" : T.BLAEK }]] }, "= " + Kc] }];
         } else if (lig.tilst) {
-            lig.linjer = [{ d: ["K_s =", { b: ["[" + s.base + "] · [H_3O^+]", "[" + s.syre + "]"] }, "=", { b: ["x^2", e.ct + " M − x"] }, "= " + Kc],
-                            kort: ["K_s =", { b: ["x^2", e.ct + " M − x"] }, "= " + Kc] }];
+            lig.linjer = [{ d: ["K_s =", { b: ["[" + s.base + "] · [H_3O^+]", "[" + s.syre + "]"] }, "=", { b: ["[H_3O^+]^2", e.ct + " M − [H_3O^+]"] }, "= " + Kc],
+                            kort: ["K_s =", { b: ["[H_3O^+]^2", e.ct + " M − [H_3O^+]"] }, "= " + Kc] }];
             lig.alfa = this.ny("ligning");
         }
         var cas = { id: "cas", nr: this.nrAf("cas"), titel: "Løsningen", tilst: this.tilstand("cas"), plads: 3.7, linjer: [] };
@@ -451,19 +465,18 @@
             if (this.casT !== null) {
                 var prik = ["", ".", "..", "..."][Math.floor(this.casT * 5) % 4];
                 cas.linjer = [{ d: ["CAS løser ligningen" + prik], daempet: true }];
-            } else if (!this.casVist) cas.linjer = [{ d: ["x =", T.SPM] }];
+            } else if (!this.casVist) cas.linjer = [{ d: ["[H_3O^+] =", T.SPM] }];
             else {
-                cas.linjer = [{ d: [{ t: "x = " + xm, ring: this.valgt === 0 ? T.VALG : null }, "  eller  ", { t: "x = " + xp, ring: this.valgt === 1 ? T.VALG : null }] }];
+                cas.linjer = [{ d: [{ t: "[H_3O^+] = " + xm, ring: this.valgt === 0 ? T.VALG : null }, "  eller  ", { t: "[H_3O^+] = " + xp, ring: this.valgt === 1 ? T.VALG : null }] }];
                 cas.alfa = this.ny("cas");
             }
         } else if (cas.tilst) {
-            cas.linjer = [{ d: ["x = " + xp] }, { d: ["x = " + xm + " forkastes, fordi en koncentration ikke kan være negativ"], daempet: true, kort: ["x = " + xm + " forkastes"] }];
+            cas.linjer = [{ d: ["[H_3O^+] = " + xp] }, { d: ["[H_3O^+] = " + xm + " forkastes, fordi en koncentration ikke kan være negativ"], daempet: true, kort: ["[H_3O^+] = " + xm + " forkastes"] }];
         }
         var ph = { id: "ph", nr: this.nrAf("ph"), titel: "pH", tilst: this.tilstand("ph"), plads: 3.7, linjer: [] };
         if (ph.tilst === "aktiv") ph.linjer = [{ d: ["pH =", T.SPM] }];
         else if (ph.tilst) {
-            ph.linjer = [{ d: ["[H_3O^+] = x = " + xp] }, { d: ["pH = −log[H_3O^+] = −log(" + D.potensC(r.xpR) + ") = " + D.d2(r.phLigning)],
-                                                             kort: ["pH = −log(" + D.potensC(r.xpR) + ") = " + D.d2(r.phLigning)] }];
+            ph.linjer = [{ d: ["pH = −log[H_3O^+]"] }, { d: ["= −log(" + D.potensC(r.xpR) + ") = " + D.d2(r.phLigning)] }];
             ph.alfa = this.ny("ph");
         }
         void mig;

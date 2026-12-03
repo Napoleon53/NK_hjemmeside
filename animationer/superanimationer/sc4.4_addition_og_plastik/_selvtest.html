@@ -791,7 +791,7 @@ function koerTest(W) {
     paastand("bogens ord: carbon, hydrogen, hex-1-en, addition, polymerisation; ingen kulstof, brint eller hexen-1", /carbonatom/.test(alt2) && /hex-1-en/.test(alt2) && /polymerisation/.test(alt2) && !/kulstof|brint|1-hexen|hexen-1|ethylen\b/i.test(alt2));
     paastand("bindinger i udsnittet skrives med minustegn, ikke med bindestreg", /−CH₂−CH₂−/.test(alt2) && !/-CH₂-/.test(alt2));
     paastand("ingen lærer i animationen", !/kemichael/i.test(alt2) && !d.querySelector('script[src*="kemichael"]') && !NK.Laerer);
-    paastand("mappen henter kun sine egne filer og det fælles papirkort", Array.prototype.every.call(d.querySelectorAll("script[src], link[href], img[src]"), function (e) { var u = e.getAttribute("src") || e.getAttribute("href"); return /^\.\.\/faelles\//.test(u) || !/^(\.\.|\/|https?:)/.test(u); }));
+    paastand("mappen henter kun sine egne filer og det fælles papirkort", Array.prototype.every.call(d.querySelectorAll("script[src], link[href], img[src]"), function (e) { var u = e.getAttribute("src") || e.getAttribute("href"); return /^\.\.\/faelles\//.test(u) || u === "../../til_panelet.js" || /^\/\/gc\.zgo\.at\//.test(u) || !/^(\.\.|\/|https?:)/.test(u); }));
     paastand("papirkortet er slået til: lyst kort med skriften Lexend, og NK.Papir findes", d.body.classList.contains("papirkort") && !!NK.Papir &&
         /Lexend/.test(W.getComputedStyle(A.el.skort).fontFamily) && /251, 250, 246/.test(W.getComputedStyle(A.el.skort).backgroundColor), W.getComputedStyle(A.el.skort).backgroundColor);
     paastand("de to sprites er indlæst", NK.Sprites.klar("reagensglas") && NK.Sprites.klar("frysepose"));

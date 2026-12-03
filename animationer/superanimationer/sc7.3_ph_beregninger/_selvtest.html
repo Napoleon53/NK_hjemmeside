@@ -20,7 +20,7 @@
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
 
    Siden åbner index.html i en iframe og kontrollerer det, man ikke kan
-   se på et skærmbillede: at tallene rammer tabelværdierne (pH, K_w, to
+   se på et skærmbillede: at tallene rammer tabelværdierne (pH, K_v, to
    betydende cifre), at lommeregneren læser udtrykkene rigtigt (også
    når en parentes mangler), at Maple-koden er den, Maple skal have, at
    elevens svar kan skrives på mange måder, at de typiske fejl giver den
@@ -93,7 +93,7 @@ function koerTest(W) {
     overskrift("2. Tallene");
     paastand("pH af 5,0 · 10⁻³ M er 2,30", K.phTekst(K.ph(5.0e-3)) === "2,30");
     paastand("[H₃O⁺] ved pH 3,42 er 3,8 · 10⁻⁴ M", K.konc(K.h3o(3.42)) === "3,8 · 10⁻⁴ M", K.konc(K.h3o(3.42)));
-    paastand("K_w = 1,0 · 10⁻¹⁴: [OH⁻] ved [H₃O⁺] = 3,2 · 10⁻³ er 3,1 · 10⁻¹² M", K.trinOhAfH(3.2e-3).facitTekst === "3,1 · 10⁻¹² M", K.trinOhAfH(3.2e-3).facitTekst);
+    paastand("K_v = 1,0 · 10⁻¹⁴: [OH⁻] ved [H₃O⁺] = 3,2 · 10⁻³ er 3,1 · 10⁻¹² M", K.trinOhAfH(3.2e-3).facitTekst === "3,1 · 10⁻¹² M", K.trinOhAfH(3.2e-3).facitTekst);
     paastand("9,99 · 10⁻⁴ rundes til 1,0 · 10⁻³", K.potens(9.99e-4) === "1,0 · 10⁻³", K.potens(9.99e-4));
     paastand("1,0 · 10⁻⁷ og 2,5 · 10⁻¹", K.potens(1e-7) === "1,0 · 10⁻⁷" && K.potens(0.25) === "2,5 · 10⁻¹");
     paastand("flaskens koncentration som kommatal: 0,050 og 0,0012", K.decimal(0.05) === "0,050" && K.decimal(0.0012) === "0,0012");

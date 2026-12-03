@@ -593,7 +593,7 @@ function koerTest(W) {
     });
     paastand("ingen tekst nederst i scenen", nederst.length === 0, nederst.length);
     paastand("ingen Kemichael og ingen filer uden for mappen ud over det fælles papirkort", !/kemichael/i.test(d.documentElement.innerHTML) &&
-        Array.prototype.every.call(d.querySelectorAll("script[src], link[href]"), function (s) { var u = s.getAttribute("src") || s.getAttribute("href") || ""; return /^\.\.\/faelles\//.test(u) || !/\.\.\//.test(u); }));
+        Array.prototype.every.call(d.querySelectorAll("script[src], link[href]"), function (s) { var u = s.getAttribute("src") || s.getAttribute("href") || ""; return /^\.\.\/faelles\//.test(u) || u === "../../til_panelet.js" || /^\/\/gc\.zgo\.at\//.test(u) || !/\.\.\//.test(u); }));
 }
 </script>
 </body>

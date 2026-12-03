@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
 <link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -203,41 +204,17 @@
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks bred">
+    <div class="overlay-boks teori-ark">
         <h2>Zigzagformler og navne</h2>
-        <div class="teori-spalter">
-            <div>
-                <h3>Zigzagformlen</h3>
-                <p>Hvert knæk og hver ende er et C-atom. H-atomerne på C tegnes ikke. Et C-atom har altid fire bindinger; dem, der ikke er tegnet, går til H.</p>
-                <div class="eksempel">
-                    <span class="eksempel-hoved">Eksempel</span>
-                    Et C for enden af kæden har én binding og derfor tre H: CH₃.
-                </div>
-                <h3>Isomerer</h3>
-                <p>Isomerer er stoffer med samme molekylformel, men atomerne sidder forskelligt, og hver isomer har sit eget navn. To tegninger med samme navn er det samme stof, også når de vender forskelligt.</p>
-                <h3>cis og trans</h3>
-                <p>Sidder kædens to dele på samme side af en dobbeltbinding midt i kæden, er molekylet cis. Sidder de på hver sin side, er molekylet trans.</p>
-            </div>
-            <div>
-                <h3>Navngivning</h3>
-                <p><b>1.</b> Find den længste kæde. Den giver navnets sidste del: meth, eth, prop, but, pent, hex, hept, oct, non, dec + <b>an</b>.</p>
-                <p><b>2.</b> Nummerér kæden fra den ende, der er nærmest en sidegruppe.</p>
-                <p><b>3.</b> Sidegrupperne: methyl (1 C), ethyl (2 C), propyl (3 C). Sidegruppens nummer står foran dens navn. Ens grupper samles med di, tri og tetra: 2,3-dimethyl.</p>
-                <p><b>4.</b> Forskellige sidegrupper skrives i alfabetisk rækkefølge. Komma mellem tal, bindestreg mellem tal og bogstav.</p>
-                <div class="eksempel">
-                    <span class="eksempel-hoved">Eksempel</span>
-                    3-ethyl-2-methylpentan
-                </div>
-                <p><b>Alkener.</b> En dobbeltbinding giver endelsen <b>en</b>. Hovedkæden skal indeholde dobbeltbindingen og nummereres, så dobbeltbindingen får det laveste nummer: but-1-en, pent-2-en.</p>
-                <h3>Opløselighed</h3>
-                <p>Polære grupper (OH, COOH og O i kæden) trækker molekylet mod vand. Carbonkæden trækker mod heptan. Tæl C-atomerne, og del med antallet af polære grupper.</p>
-                <div class="eksempel">
-                    <span class="eksempel-hoved">Tommelfingerregel</span>
-                    Under 4: vand. Over 4: heptan. Præcis 4: lidt i begge.<br>
-                    nonan-4,6-diol: 9 C / 2 polære grupper = 4,5. Heptan.
-                </div>
-            </div>
-        </div>
+        <p>I en zigzagformel er hvert knæk og hver ende et C-atom. H-atomerne på C tegnes ikke. Et C-atom har altid fire bindinger, og dem, der ikke er tegnet, går til H.</p>
+        <ol class="teori-trin">
+            <li>Find den længste kæde. Den giver navnets sidste del, fx pentan.</li>
+            <li>Nummerér kæden fra den ende, der er nærmest en sidegruppe.</li>
+            <li>Skriv sidegrupperne foran med nummer og i alfabetisk rækkefølge.</li>
+        </ol>
+        <div class="eksempel"><span class="eksempel-hoved">Eksempel</span>3-ethyl-2-methylpentan</div>
+        <p>Isomerer har samme molekylformel, men atomerne sidder forskelligt. Til opløseligheden deles antallet af C-atomer med antallet af polære grupper. Er tallet under 4, opløses stoffet bedst i vand, og er det over 4, opløses det bedst i heptan.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/4-2-zigzagformler.html" target="_blank" rel="noopener">4.2 Zigzagformler og navngivning</a></p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
         </div>

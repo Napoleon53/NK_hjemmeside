@@ -141,6 +141,18 @@ function test(W) {
     paastand("og åbner opgaven Varedeklarationen ved trin 1 (titrer)", mb0.nr === 3 && mb0.trinNr === 0 && mb0.trin().type === "handling" && !mb0.sim.bordVis);
     mb0.status = { chips: "stjerne", dekl: "loest" }; mb0.tilBord();
     paastand("efter én prøve fra bordet er fanen klaret, og Videre til fane 3 står på kortet", mb0.klaret() && !mb0.kVidere.hidden && /fane 3/.test(mb0.kVidere.textContent));
+    /* Fanen aabnes med chipsene klaret (gemt fra et tidligere besoeg): bordet uden kolbe gav en fejl i hvert billede */
+    var nyB = new NK.SimBer(), fejlStart = "";
+    try {
+        var mStart = { status: { chips: "stjerne" } };
+        nyB.byg(d.createElement("div"));
+        nyB.motor = mb0;
+        nyB.bord(mStart.status);
+        nyB.opdater(0.05);
+        var cv = d.createElement("canvas"); nyB.tegn(cv.getContext("2d"), 0, null);
+        nyB.iGang();
+    } catch (e) { fejlStart = e.message; }
+    paastand("fane 2 kan åbne direkte på bordet uden fejl (gemte fremskridt)", !fejlStart, fejlStart);
     mb0.status = {};
     var mf0 = M.fejl; NK.visFane("fane-fejl"); mf0.status = {};
     D.FEJL.forEach(function (o, n) {

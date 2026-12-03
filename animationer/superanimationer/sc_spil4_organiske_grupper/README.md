@@ -20,8 +20,8 @@ skifte på siden, så C-menuen åbner C og B-menuen B.
    der falder og trækkes i spandene (og tæller, hvis de falder rigtigt af sig selv),
    tre liv, 3 s stilstand efter et forkert molekyle, niveauer, der låser nye
    stofklasser op og rydder skærmen, turboniveauerne, katalysatoren (halve point
-   for alt på skærmen), inhibitoren (7 s med 30 % fart, kan fjernes), +1 pause, én
-   pause pr. spil, turboboost med fem tryk og de fem beskeder, hjælpelinjen de
+   for alt på skærmen), inhibitoren (7 s med 30 % fart, kan fjernes), +1 pause (nu
+   +1 liv, se nedenfor), én pause pr. spil, turboboost med fem tryk og de fem beskeder, hjælpelinjen de
    første 6 s af et nyt niveau, Stofgruppemester ved 14.000 point og den uendelige
    del bagefter, og i B den personlige rekord (uge og alle tider) og den fælles top
    10. Balancen er den gamle, bortset fra tempoet på niveau 3 til 9 (se nedenfor).
@@ -75,9 +75,22 @@ gamle niveau 5. B's fælles top 10 har stadig resultater fra det gamle tempo.
   molekyle får 80 til 120 % af farten.
 * Hjælpere fra niveau 2, første efter 20 s, så hvert 25. til 45. s, én ad gangen.
   Inhibitor med 80 % sandsynlighed, når der er to molekyler på skærmen; ellers +1
-  pause med 20 % og ellers katalysator.
+  liv med 20 %, hvis eleven har mistet et liv, og ellers katalysator.
+
+**+1 liv i stedet for +1 pause, 3. dec. 2026.** En elev skrev 30. nov. 2026, at +1 pause
+ikke har nogen betydning, fordi man allerede kan holde pause. En pause giver ingen
+point. Brugeren valgte +1 liv: den er rød, kommer kun, når eleven har mistet et liv, og
+der er højst tre liv. Man har nu én pause pr. spil og kan ikke samle flere.
 * Turboboost: +35 % pr. tryk i C og +25 % i B, 15 s hvert, højst fem.
 * Efter 14.000 point: 10 % flere molekyler for hver 1000 point.
+
+**Nye spande ryddes skærmen, rettet 3. dec. 2026.** I C skifter spandene også på
+turboniveauerne (10.000, 13.500, 17.500, 22.000 og 27.000 point). Før blev skærmen
+ikke ryddet dér, så et molekyle lige over sin spand kunne lande i en anden spand,
+når de flyttede sig (elevfeedback 30. nov. 2026: "det burde den bare gøre hver gang
+der skiftes kasser"). Nu ryddes skærmen, hver gang spandene skifter, og linjen
+siger "Nye spande og højere hastighed". I B er spandene de samme på
+turboniveauerne, så dér ryddes intet.
 
 **Skærmen:** den gamle regnede i pixels op til 900 høj, så spillet var sværere på
 en lav skærm. Nu er scenen altid 900 enheder høj (på en lav skærm ned til 640, og

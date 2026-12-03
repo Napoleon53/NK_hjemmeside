@@ -109,7 +109,18 @@ html body .overlay-boks.teori-ark .eksempel-hoved {
     text-transform: none;
 }
 
-html body .overlay-boks.teori-ark .vbroek span:first-child { border-bottom-color: #1d2433; }
+/* Brøker, tabeller og billedtekster står ens i alle animationer, uanset
+   animationens egen stil.css (3. dec. 2026, da alle teori-ark blev slanket) */
+html body .overlay-boks.teori-ark .vbroek { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.15; }
+html body .overlay-boks.teori-ark .vbroek > span { padding: 0 4px; white-space: nowrap; }
+html body .overlay-boks.teori-ark .vbroek > span:first-child { border-bottom: 2px solid #1d2433; }
+
+html body .overlay-boks.teori-ark .teori-tabel { width: 100%; margin: 4px 0 12px; border-collapse: collapse; font-size: 0.86rem; line-height: 1.45; }
+html body .overlay-boks.teori-ark .teori-tabel th { padding: 4px 8px; border-bottom: 1px solid #d9d4c6; background: none; color: #1d2433; font-weight: 500; text-align: left; }
+html body .overlay-boks.teori-ark .teori-tabel td { padding: 5px 8px; border-bottom: 1px solid #ece8dd; background: none; color: #2d3443; font-weight: 350; text-align: left; vertical-align: top; }
+
+html body .overlay-boks.teori-ark figcaption { color: #5d6474; }
+html body .overlay-boks.teori-ark figcaption b { color: #1d2433; }
 
 /* Henvisningen til Kemibogen */
 html body .overlay-boks.teori-ark p.teori-bog {

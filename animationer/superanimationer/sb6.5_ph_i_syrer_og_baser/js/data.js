@@ -3,7 +3,7 @@
 
    Ordene og tallene er Kemibogens (afsnit B6.5 pH i opløsninger af syrer
    og B6.6 pH i opløsninger af baser): [H₃O⁺] = cₛ for en stærk syre,
-   skemaet med Start, Ændring og Ligevægt, Kₛ = x² / (cₛ − x), genvejen
+   skemaet med Start, Ændring og Ligevægt, Kₛ = [H₃O⁺]² / (cₛ − [H₃O⁺]), genvejen
    pH = ½ · (pKₛ − log cₛ), valget ud fra pKₛ (figuren b6-hvilken-formel:
    stærk under 0, middelstærk 0 til 4, svag over 4) og for baser vejen
    over [OH⁻] og pOH (figuren b6-base-vej) med pK_b = 14,00 − pKₛ.
@@ -70,7 +70,8 @@
     D.stort = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
 
     /* =====================================================================
-       Modellen: HA + H₂O ⇌ A⁻ + H₃O⁺,  Kₛ = x² / (c − x)
+       Modellen: HA + H₂O ⇌ A⁻ + H₃O⁺,  Kₛ = x² / (c − x) med x = [H₃O⁺]
+       (x kun her i koden; eleven ser [H₃O⁺], brugeren 3. dec. 2026)
        x² + Kₛ·x − Kₛ·c = 0 har roedderne x₊ og x₋ = −Kₛ − x₊.
        x₊ skrives som 2Kc / (K + √(K² + 4Kc)), saa det ogsaa er praecist for
        store Kₛ (en staerk syre).
@@ -91,7 +92,8 @@
     D.rund2d = function (v) { return Math.round(v * 100 + (v >= 0 ? 1e-9 : -1e-9)) / 100; };
 
     /* Tallene for en syreoploesning, regnet som i bogen: Kₛ med tre
-       betydende cifre, x med tre, og pH med to decimaler af det afrundede x */
+       betydende cifre, [H₃O⁺] (x) med tre, og pH med to decimaler af den
+       afrundede [H₃O⁺] */
     D.syreTal = function (e) {
         var s = D.SYRER[e.id], K = D.rund3(D.ksFraPks(s.pks)), c = e.c;
         var xp = D.oxonium(K, c), xm = -K - xp;
@@ -113,10 +115,11 @@
        Fane 1: Skemaet. Tre middelstaerke syrer. Eleven skriver rækkerne
        Start, Ændring og Ligevægt, saetter dem ind i Kₛ, loeser ligningen
        med CAS, forkaster den negative loesning og finder pH. Den foerste
-       syre er bogens eksempel og har ogsaa spoergsmaalet om x.
+       syre er bogens eksempel og har ogsaa spoergsmaalet om den ubekendte,
+       [H₃O⁺] (rækken Ændring bliver −[H₃O⁺], +[H₃O⁺], +[H₃O⁺]).
        ===================================================================== */
     D.SKEMA_SYRER = [
-        { id: "hcooh", c: 0.0100, ct: "0,0100", medX: true },
+        { id: "hcooh", c: 0.0100, ct: "0,0100", medUbekendt: true },
         { id: "h3po4", c: 0.100, ct: "0,100" },
         { id: "maelk", c: 0.0500, ct: "0,0500" }
     ];
@@ -246,12 +249,19 @@
     D.naer = function (a, b, rel) { return isFinite(a) && b !== 0 && Math.abs(a - b) <= Math.abs(b) * rel; };
     D.naerA = function (a, b, tol) { return isFinite(a) && isFinite(b) && Math.abs(a - b) <= tol; };
 
-    /* ----- Udtryk med x (som sb2.4): "0,0100 − x", "x²", "x·x", "(x)^2" ------------- */
+    /* ----- Udtryk med [H₃O⁺]: "0,0100 − [H₃O⁺]", "[H₃O⁺]²", "[H3O+]^2" -------------
+       Brugeren 3. dec. 2026: animationen regner med [H₃O⁺] som Kemibogen B6.3,
+       ikke med x. [H₃O⁺] skrives med knappen paa kortet eller som [H3O+], H3O+,
+       [H₃O⁺] eller [H3O]; alle bliver til den ubekendte D.UBEKENDT. Andre
+       bogstaver (ogsaa x) er almindelige variable, som fanen afviser. */
+    D.UBEKENDT = "[H3O+]";
+    var OXONIUM = /\[?\s*H\s*(?:3|₃|_\s*3|_\s*\{\s*3\s*\})\s*O\s*(?:\^?\s*\(?\s*(?:\+|⁺|1\s*\+)\s*\)?|\^\s*\{\s*\+\s*\})?\s*\]?/gi;
+    D.medOxonium = function (raa) { return String(raa || "").replace(OXONIUM, "¤"); };
     var HAEV = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-", "⁺": "+" };
     var SAENK = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
 
     function normaliser(raa) {
-        var s = String(raa || "");
+        var s = D.medOxonium(raa);
         s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, function (m) {
             var r = "";
             for (var i = 0; i < m.length; i++) r += HAEV[m.charAt(i)];
@@ -272,6 +282,7 @@
             if (/\s/.test(c)) { i++; continue; }
             var m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(s.slice(i));
             if (m) { ud.push({ t: "tal", v: parseFloat(m[0]) }); i += m[0].length; continue; }
+            if (c === "¤") { ud.push({ t: "var", v: D.UBEKENDT }); i++; continue; }
             if (/[a-zA-ZæøåÆØÅ]/.test(c)) { ud.push({ t: "var", v: c.toLowerCase() }); i++; continue; }
             if ("+-*/^()".indexOf(c) >= 0) { ud.push({ t: c }); i++; continue; }
             return { fejl: "Tegnet " + c + " kan ikke bruges her." };
@@ -366,7 +377,7 @@
     D.udtryk = function (raa) {
         var s = normaliser(raa);
         if (!s.trim()) return { tom: true };
-        if (/[\[\]]/.test(s)) return { fejl: "Skriv uden firkantede parenteser." };
+        if (/[\[\]]/.test(s)) return { fejl: "Firkantede parenteser bruges kun om [H₃O⁺]. Skriv resten med tal." };
         var t = tokens(s);
         if (t.fejl) return { fejl: t.fejl };
         var r = parser(t.liste);
@@ -377,7 +388,7 @@
                  f: function (x) { var env = {}; vars.forEach(function (v) { env[v] = x; }); return regn(ast, env); } };
     };
 
-    /* To funktioner af x er ens, naar de giver det samme for seks x-vaerdier */
+    /* To funktioner af [H₃O⁺] er ens, naar de giver det samme for seks vaerdier */
     var PROEVER = [0.00137, 0.00419, 0.0133, 0.0261, 0.0543, 0.0711];
     D.samme = function (f, g) {
         for (var i = 0; i < PROEVER.length; i++) {

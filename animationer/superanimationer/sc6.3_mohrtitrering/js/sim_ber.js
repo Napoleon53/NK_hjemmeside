@@ -58,6 +58,8 @@
     /* ----- Bordet: prøverne staar paa raekke, og eleven vaelger selv ------------------------- */
     var BORD_X = [150, 370, 590, 810, 1030];
     P.bord = function (status) {
+        /* Aabner fanen direkte paa bordet (chipsene er klaret foer), har scenen endnu ingen kolbe */
+        this.nulstil(0, D.BER[0].tal[0], D.BER[0]);
         this.bordVis = true;
         this.status = status;
         this.arkR = [];
@@ -124,7 +126,7 @@
 
     P.vejHTML = function () {
         var bag = this.opg.bag, felt = bag ? ["*m*%(NaCl)", "*m*(NaCl)", "*n*(NaCl)", "*n*(AgNO₃)", "*V*(AgNO₃)"] : ["*V*", "*n*(AgNO₃)", "*n*(NaCl)", "*m*(NaCl)", "*m*%(NaCl)"];
-        var pile = bag ? ["· {*m*|100 %}", "{*m*|*M*}", "1 : 1", "{*n*|*c*}"] : ["*c* · *V*", "1 : 1", "*n* · *M*", "{*m*|*m*(prøve)}"];
+        var pile = bag ? ["*m*(saltvand) ·", "{*m*|*M*}", "1 : 1", "{*n*|*c*}"] : ["*c* · *V*", "1 : 1", "*n* · *M*", "{*m*|*m*(prøve)}"];
         var nu = this.vej, h = '<div class="ber-vej">';
         felt.forEach(function (x, i) {
             var kl = i === nu ? " nu" : (i < nu ? " ok" : "");
@@ -135,7 +137,7 @@
     };
 
     P.arkHTML = function () {
-        var h = "", t = this.t, f = this.f, I = H.i, tal = H.tal, br = H.broek, bet = D.bet, to = D.to;
+        var h = "", t = this.t, f = this.f, I = H.i, tal = H.tal, br = H.broek, bet = D.bet, to = D.to, mig = this;
         if (this.bordVis || !t || (!this.arkR.length && !this.opg)) return "";
         h += this.vejHTML();
         this.arkR.forEach(function (r) {
@@ -159,7 +161,12 @@
                 h += H.linje("Afvigelse fra varedeklarationen", F ? "afvigelse = " + tal("p", "", true, "afv") :
                     "afvigelse = " + br(bet(f.p4r) + " % − " + ds + " %", ds + " %") + " · 100 % = " + tal("p", NK.betydende(f.afv, 2) + " %", spm, "afv"));
             } else if (k === "b1") {
-                h += H.linje("Massen af natriumchlorid", I("m") + "(NaCl) = " + km(to(t.m) + " g") + " · " + br(to(t.pct) + " %", "100 %") + " = " + tal("m", bet(f.bm) + " g", spm, "b1"));
+                h += H.linje("Massen af natriumchlorid", I("m") + "(NaCl) = " + I("m") + "(saltvand) · " + I("m") + "%(NaCl) = " + km(to(t.m) + " g") + " · " + to(t.pct) + " % = " + tal("m", bet(f.bm) + " g", spm, "b1"));
+            } else if (k === "kendt") {
+                h += H.linje("Kendt opløsning", km(to(t.m) + " g") + " saltvand med " + to(t.pct) + " % NaCl");
+            } else if (k === "forbrug") {
+                h += H.linje("Forbruget af 0,0500 M sølv(I)nitrat til " + to(t.m) + " g saltvand med " + to(t.pct) + " % NaCl",
+                    I("V") + "(AgNO₃) = " + tal("V", spm ? "" : bet(f.bV) + " mL", spm, "forbrug") + (!spm && mig.titreret ? '<span class="om-foer"> Buretten viser ' + to(f.bVr) + " mL ved omslaget.</span>" : ""));
             } else if (k === "b2") {
                 h += H.linje("Stofmængden af natriumchlorid", I("n") + "(NaCl) = " + br(I("m"), I("M")) + " = " + br(bet(f.bmr) + " g", "58,44 g/mol") + " = " + tal("n", bet(f.bn) + " mol", spm, "b2"));
             } else if (k === "b3") {

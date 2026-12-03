@@ -131,8 +131,9 @@
        grundfarten, 70 enheder pr. s, gange fart) og nyt (ms mellem
        molekylerne). 100 point pr. rigtigt molekyle; ingen indbygget pause
        mellem niveauerne. Med ny: stofklasser, der kommer til (kortet med
-       "Ny stofklasse" og skaermen ryddes). Uden ny: turboniveauer, hvor kun
-       tempoet stiger.
+       "Ny stofklasse" og skaermen ryddes). Uden ny: turboniveauer, hvor
+       tempoet stiger. Er spandene andre end paa niveauet foer (C), ryddes
+       skaermen ogsaa (elevfeedback 30. nov. 2026).
        Graenserne, spandene og niveau 1, 2 og 10 er de gamle spils tal. Paa
        niveau 3 til 9 er tempoet sat ned (4. okt. 2026): det stiger naesten
        ikke, mens de nye stofklasser kommer (niveau 3 til 5), lidt paa niveau
@@ -264,23 +265,24 @@
         slut: "Spillet er slut. Enter starter et nyt.",
         turbo: "Turbo. Molekylerne falder hurtigere.",
         niveau: "Niveau {n}. Hastigheden er øget.",
+        niveauSpande: "Niveau {n}. Nye spande og højere hastighed.",
         nyKlasse: "Ny stofklasse: {klasser}.",
         enzym: "Katalysatoren gav {p} point for {n} molekyler.",
         inhibitor: "Inhibitoren bremser alt i {s} sekunder.",
         inhibitorVaek: "Inhibitoren er fjernet.",
-        pauseFaaet: "+1 pause. Du har {n}.",
-        ingenPause: "Ingen pauser tilbage. Saml en +1 pause.",
+        livFaaet: "+1 liv. Du har {n}.",
+        ingenPause: "Ingen pauser tilbage.",
         hjaelpNy: {
             enzym: "Klik på katalysatoren. Den giver halve point for alle molekyler på skærmen.",
             inhibitor: "Klik på inhibitoren. Den bremser alt i 7 sekunder.",
-            pause: "Klik på +1 pause. Så har du en pause mere."
+            liv: "Klik på +1 liv. Så får du et liv tilbage."
         },
         kaffeKlik: "Kemichaels kaffe. Han savner den ikke endnu.",
         kaffeSpand: "Kaffe er ikke en stofklasse.",
         mester: "Stofgruppemester."
     };
 
-    D.PAUSE_TEKST = "Du starter med 1 pause pr. spil. Saml +1 pause for at få flere.";
+    D.PAUSE_TEKST = "Du har 1 pause pr. spil.";
 
     NK.Data = D;
 }());

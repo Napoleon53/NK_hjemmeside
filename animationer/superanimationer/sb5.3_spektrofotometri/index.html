@@ -8,6 +8,7 @@
 <title>Spektrofotometri</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -134,26 +135,17 @@
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
-    <div class="overlay-boks">
+    <div class="overlay-boks teori-ark">
         <h2>Spektrofotometri</h2>
-        <p>Spektrofotometeret sender lys med én bølgelængde gennem en kuvette. Det sammenligner lyset, der kommer ud, med lyset, der går ind. Transmittansen T er den del af lyset, der slipper igennem. Absorbansen er A = −log(T).</p>
-        <h3 class="teori-hoved">Lambert-Beers lov</h3>
-        <div class="eksempel">A = ε · l · c</div>
-        <p>ε er stoffets ekstinktionskoefficient ved den valgte bølgelængde, l er lysvejen (her 1,00 cm), og c er koncentrationen. Ved samme bølgelængde og lysvej er A ligefrem proportional med c.</p>
-        <h3 class="teori-hoved">Standardkurven</h3>
+        <p>Spektrofotometeret måler, hvor meget lys med én bølgelængde opløsningen absorberer. Der måles ved den bølgelængde, hvor stoffet absorberer mest.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Lambert-Beers lov</span><i>A</i> = ε · <i>l</i> · <i>c</i></div>
         <ol class="teori-trin">
-            <li>Nulstil med en blindprøve. Den indeholder alt undtagen det farvede stof.</li>
-            <li>Mål en række standarder med kendt koncentration. Afbildes A som funktion af c, ligger punkterne på en ret linje gennem (0, 0): A = a · c, hvor hældningen er a = ε · l.</li>
-            <li>Mål prøven. Find c ved at aflæse grafen eller ved at regne: c = A / a.</li>
-            <li>Er prøven fortyndet, beregnes koncentrationen før fortyndingen med c<sub>før</sub> · V<sub>før</sub> = c<sub>efter</sub> · V<sub>efter</sub>.</li>
+            <li>Nulstil med en blindprøve uden det farvede stof.</li>
+            <li>Mål standarder med kendt koncentration. Punkterne ligger på en ret linje, <i>A</i> = <i>a</i> · <i>c</i>.</li>
+            <li>Mål prøven, og find <i>c</i> = <span class="vbroek"><span><i>A</i></span><span><i>a</i></span></span>.</li>
         </ol>
-        <p>Man måler ved den bølgelængde, hvor stoffet absorberer mest. Et rødt farvestof absorberer grønt lys.</p>
-        <h3 class="teori-hoved">Nitrit</h3>
-        <p>Nitritionen NO₂⁻ er farveløs. I sur opløsning reagerer nitritionen med sulfanilamid og danner en farveløs diazoniumion. Diazoniumionen reagerer med koblingsreagenset og danner et rødt azofarvestof, der måles ved 540 nm. Hver nitrition giver ét farvestofmolekyle, så standardkurven kan laves direkte med c(NO₂⁻).</p>
-        <h3 class="teori-hoved">To farvede stoffer</h3>
-        <p>Absorbanserne lægges sammen: A = A<sub>1</sub> + A<sub>2</sub>. Absorberer kun ét af stofferne ved en bølgelængde, kan stoffets koncentration bestemmes direkte ved den bølgelængde. Derefter kan stoffets bidrag ved den anden bølgelængde beregnes og trækkes fra.</p>
-        <h3 class="teori-hoved">Enheden µM</h3>
-        <p>1 µM = 10⁻⁶ mol/L. Hældningen a har enheden µM⁻¹, dvs. pr. µM.</p>
+        <p>Er prøven fortyndet, regnes der tilbage med <i>c</i><sub>før</sub> · <i>V</i><sub>før</sub> = <i>c</i><sub>efter</sub> · <i>V</i><sub>efter</sub>. Nitrit er farveløs og omdannes først til et rødt azofarvestof. Med to farvede stoffer lægges absorbanserne sammen.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b5-3-standardkurven.html" target="_blank" rel="noopener">B5.3 Standardkurven</a></p>
         <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar eller Næste &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Q</kbd> quiz &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
