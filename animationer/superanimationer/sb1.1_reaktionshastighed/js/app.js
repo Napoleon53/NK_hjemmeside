@@ -1,155 +1,135 @@
 /* =====================================================================
-   app.js - binder de tre faner sammen
+   app.js - binder de tre faner sammen (sc8.7's app.js, T22 3. dec. 2026)
 
-   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
-   fane opdateres og tegnes. Kemichael er én for hele siden og tegnes
-   paa den aktive fanes laerred.
+   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
+   Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
 
-    /* Kemichael kommer ikke af sig selv: første gang står der Start
-       præsentation og Nej tak (../kemichael/praesentation.js). Esc er
-       det samme som Nej tak. Faneskift (stopIntro) skjuler tilbuddet
-       uden at huske det. */
-    if (NK.Laerer) {
-        NK.Praesentation.pakInd(NK.Laerer.prototype, {
-            tilbud: function (id) { return { kurve: "kurve-tilbud", sammenstoed: "sam-tilbud", udtryk: "udtryk-tilbud" }[id]; },
-            medId: true,
-            set: function (id) { return !!NK.hent("nk-sb1.1-intro", {})[id]; },
-            husk: function (id) { var s = NK.hent("nk-sb1.1-intro", {}); s[id] = true; NK.gem("nk-sb1.1-intro", s); }
-        });
-        (function (P) {
-            var stop = P.stopIntro;
-            P.stopIntro = function () {
-                this.skjulTilbud();
-                return stop.apply(this, arguments);
-            };
-        }(NK.Laerer.prototype));
-    }
-
-
     var sims = {};
-    var faner = ["kurve", "sammenstoed", "udtryk"];
-    var aktiv = "kurve";
-    var laerer = null;
+    var faner = ["fane-kurve", "fane-sammenstoed"];
+    var aktivFane = faner[0];
     var sidsteTid = 0;
 
+    /* ----- Faner ------------------------------------------------------ */
     function visFane(id) {
-        if (!sims[id]) return;
-        aktiv = id;
         var afsnit = document.querySelectorAll(".fane");
         var knapper = document.querySelectorAll(".faneknap");
         var i;
-        for (i = 0; i < afsnit.length; i++) afsnit[i].classList.toggle("aktiv", afsnit[i].id === "fane-" + id);
+        for (i = 0; i < afsnit.length; i++) afsnit[i].classList.toggle("aktiv", afsnit[i].id === id);
         for (i = 0; i < knapper.length; i++) {
             var valgt = knapper[i].getAttribute("data-fane") === id;
             knapper[i].classList.toggle("aktiv", valgt);
             knapper[i].setAttribute("aria-selected", valgt ? "true" : "false");
         }
-        NK.Rundvisning.luk();
-        sims[id].tilpas();
-        /* Foerste gang en fane aabnes i browseren, praesenterer Kemichael
-           den. Er han midt i en anden, gaar han foerst. */
-        if (laerer) {
-            laerer.stopIntro();
-            laerer.skiftLaerred(sims[id].L);
-            laerer.startIntro(id, false);
+        aktivFane = id;
+        if (NK.Rundvisning) NK.Rundvisning.luk();
+        if (sims[id]) {
+            sims[id].tilpas();
+            sims[id].layout();
+            sims[id].fokus();
         }
     }
+    /* Fanerne kan selv gaa videre til den naeste (knappen efter sidste opgave) */
+    NK.visFane = visFane;
 
-    function aabn(id) { NK.el(id).classList.add("vis"); }
-    function lukOverlay() {
+    /* ----- Overlays ---------------------------------------------------- */
+    function lukAlle() {
         var aabne = document.querySelectorAll(".overlay.vis");
         for (var i = 0; i < aabne.length; i++) aabne[i].classList.remove("vis");
+        var sim = sims[aktivFane];
+        if (sim && sim.fokus) sim.fokus();
     }
 
+    function aabnTeori() {
+        lukAlle();
+        NK.el("teori").classList.add("vis");
+    }
+
+    /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
+        /* Naeste billede bestilles foerst, saa en fejl i én fane ikke stopper tegningen paa alle (3. dec. 2026) */
+        window.requestAnimationFrame(loekke);
         var dt = (tidsstempel - sidsteTid) / 1000;
         sidsteTid = tidsstempel;
         if (!isFinite(dt) || dt < 0) dt = 0;
         if (dt > 0.1) dt = 0.1;                    /* undgaa spring efter faneskift */
-        var sim = sims[aktiv];
-        sim.tilpas();
-        sim.opdater(dt);
-        sim.tegn();
-        if (laerer) {
-            laerer.opdater(dt);
-            laerer.laererTegnOver(sim.L.ctx);
+
+        var sim = sims[aktivFane];
+        if (sim) {
+            sim.tilpas();
+            sim.opdater(dt * NK.tid.skala);
+            sim.tegn();
         }
-        window.requestAnimationFrame(loekke);
     }
 
+    /* ----- Tastatur ------------------------------------------------------ */
     function tastatur(e) {
+        var sim = sims[aktivFane];
         if (e.key === "Escape") {
-            lukOverlay();
-            NK.Rundvisning.luk();
-            if (laerer && !laerer.afvisTilbud()) laerer.stopIntro();
+            lukAlle();
+            if (NK.Rundvisning) NK.Rundvisning.luk();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key >= "1" && e.key <= "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
-        if ((e.key === "k" || e.key === "K") && laerer) { laerer.startIntro(aktiv, true); return; }
-        if (e.key === "?" || e.key === "h" || e.key === "H") {
-            if (NK.Rundvisning.aktiv()) NK.Rundvisning.luk();
-            else { lukOverlay(); NK.Rundvisning.start("fane-" + aktiv); }
+        if (NK.Rundvisning.aktiv() || document.querySelector(".overlay.vis")) {
+            if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (NK.Rundvisning.aktiv() || document.querySelector(".overlay.vis")) return;
-        if (e.key === " " && aktiv === "kurve") {
-            if (e.target && e.target.tagName === "BUTTON") return;   /* mellemrum trykker allerede paa knappen */
+        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
+        if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
+        if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
+        if ((e.key === "Enter" || e.key === " ") && sim && sim.enter) {
+            if (e.target && e.target.tagName === "BUTTON") return;
             e.preventDefault();
-            sims.kurve.afspil();
+            sim.enter();
             return;
         }
-        if (e.key === "r" || e.key === "R") sims[aktiv].nulstil();
+        /* Et tal uden for feltet: skriv i feltet i stedet */
+        if (e.key.length === 1 && sim) sim.fokus();
     }
 
+    /* ----- Opstart --------------------------------------------------------- */
     function start() {
-        if (NK.Sprites) NK.Sprites.start();
-        sims.kurve = new NK.SimKurve();
-        sims.sammenstoed = new NK.SimSammenstoed();
-        sims.udtryk = new NK.SimUdtryk();
-        NK.sims = sims;              /* saa fanerne kan pilles ved fra konsollen og selvtesten */
-        NK.visFane = visFane;
 
-        if (NK.Laerer) {
-            laerer = new NK.Laerer(sims.kurve.L);
-            NK.laerer = laerer;
-        }
 
-        /* Et tryk paa laerredet gaar foerst til Kemichael: under
-           praesentationen viser et tryk paa ham, hvor Naeste er, ellers
-           svarer han selv. */
-        NK.laererFanger = function (p) {
-            if (!laerer) return false;
-            if (laerer.laererIntroKlik(p.x, p.y)) return true;
-            return laerer.laererKlik(p.x, p.y);
-        };
-        NK.laererUnder = function (p) {
-            return !!(laerer && laerer.laererUnder(p.x, p.y));
-        };
+        var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-kurve"] = new M({ fane: "kurve", sim: new NK.SimKurve(), opgaver: D.KURVE_OPG, gem: "nk-sb1.1-kurve2", fri: D.KURVE_FRI,
+            naeste: { id: "fane-sammenstoed", navn: "fane 2" }, beskriv: "Et bægerglas med brilliant blue, en flaske klorin og en graf over koncentrationen af brilliant blue" });
+        sims["fane-sammenstoed"] = new M({ fane: "sammenstoed", sim: new NK.SimStoed(), opgaver: D.STOED_OPG, gem: "nk-sb1.1-stoed2", fri: null,
+            beskriv: "Glas med partikler, der støder sammen, og en flaske" });
+        NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
-        for (var i = 0; i < knapper.length; i++) {
-            (function (k) {
-                k.addEventListener("click", function () { visFane(k.getAttribute("data-fane")); });
-            }(knapper[i]));
+        function bindFane(knap) {
+            knap.addEventListener("click", function () { visFane(knap.getAttribute("data-fane")); });
         }
+        for (var i = 0; i < knapper.length; i++) bindFane(knapper[i]);
 
-        NK.el("hjaelpknap").addEventListener("click", function () { lukOverlay(); NK.Rundvisning.start("fane-" + aktiv); });
-        NK.el("teoriknap").addEventListener("click", function () { aabn("teori"); });
-        NK.el("teori-luk").addEventListener("click", lukOverlay);
-        NK.el("teori").addEventListener("click", function (e) { if (e.target === NK.el("teori")) lukOverlay(); });
+        var lukKnapper = document.querySelectorAll("[data-luk]");
+        for (i = 0; i < lukKnapper.length; i++) lukKnapper[i].addEventListener("click", lukAlle);
+        var overlays = document.querySelectorAll(".overlay");
+        function bindBaggrund(o) {
+            o.addEventListener("click", function (e) { if (e.target === o) lukAlle(); });
+        }
+        for (i = 0; i < overlays.length; i++) bindBaggrund(overlays[i]);
+
+        NK.el("hjaelpknap").addEventListener("click", function () { lukAlle(); NK.Rundvisning.start(aktivFane); });
+        NK.el("teoriknap").addEventListener("click", aabnTeori);
+
         document.addEventListener("keydown", tastatur);
 
-        /* Direkte link til en fane: index.html#sammenstoed */
+        /* Man kan linke direkte til en fane med  index.html#kurve  (de gamle adresser virker stadig;
+           fane 3 Hastighedsudtrykket er taget ud 3. dec. 2026, og dens adresser viser fane 2) */
+        var GAMLE = { k: "kurve", s: "sammenstoed", stoed: "sammenstoed", h: "sammenstoed", hastighedsudtryk: "sammenstoed", udtryk: "sammenstoed" };
         var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-        oenske = { "sammenstød": "sammenstoed", "hastighedsudtryk": "udtryk" }[decodeURIComponent(oenske)] || oenske;
-        visFane(sims[oenske] ? oenske : "kurve");
+        oenske = GAMLE[oenske] || oenske;
+        visFane(sims["fane-" + oenske] ? "fane-" + oenske : faner[0]);
 
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;
@@ -157,6 +137,9 @@
         });
     }
 
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
-    else start();
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+    } else {
+        start();
+    }
 }());

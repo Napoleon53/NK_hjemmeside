@@ -1,341 +1,233 @@
 /* =====================================================================
-   data.js - det faelles og opgaverne paa fane 1, Modvirk indgrebet
+   data.js - opgaverne paa fane 1 og 2 (fane 3 og 4 staar i data_yk.js)
 
-   Hver opgave er en liste af trin (o.trin, se js/fane.js), og eleven goer
-   én ting ad gangen:
+   Runde T26 (3. dec. 2026): hele animationen bygget om efter REGELSAET
+   R1-R27 paa ../faelles/opgavemotor.js (felterne i et trin er forklaret
+   oeverst i den fil). Ordene er Kemibogens (B2.3): indgreb, modvirke,
+   forskudt, forbrugt og dannet, mod højre og mod venstre, Le Chateliers
+   princip, dioxygen.
 
-     forsoeg  slags "ind": eleven klikker paa den orange pil (indgrebet)
-              slags "mod": eleven klikker paa den blaa pil (ligevaegten
-              modvirker indgrebet, og molekylerne reagerer langsomt)
-     spm      et spoergsmaal med tre svar
-     felter   slags "pile": en pil op eller ned ved hvert af de andre stoffer
-              slags "linjer": eleven vaelger ordene i forklaringen
-
-   vis er det, trinnet faar frem i scenen, naar det er loest: linje1,
-   linje2 og linje3 (forklaringen i siden), modpil (den stiplede blaa pil
-   ved stoffet), retning (den blaa pil under ligevaegtspilen) og pile.
-
-   n er antallet af molekyler, foer der sker noget. ind er antallet, der
-   bliver tilsat (+) eller fjernet (−), og x er det antal molekylpar, der
-   reagerer mod hoejre (+) eller mod venstre (−). Tallene er valgt, saa
-   [CO2]·[H2] / ([CO]·[H2O]) = 1 praecist baade foer og efter (K = 1,0,
-   omkring 830 °C). Y og K staar ikke paa denne fane.
-
-   Laengderne er som i data.js: et spoergsmaal hoejst 105 tegn, et svar 34,
-   et forsoeg 95, et hint 100, et forkert svar 110 og en ros 160.
+   Fane 1 er fuldt stilladseret (R12): hver opgave er et indgreb (en
+   handling), reaktionen (en handling, ét saet molekyler pr. klik) og saa
+   valg mellem tre. Fane 2 bruger det samme paa blodet.
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
-    var D = NK.Data = {
-        FAERDIG: {},
-        /* Navnene til et klik paa en soejle */
-        STOF: {
-            CO: { navn: "carbonmonoxid" }, H2O: { navn: "vanddamp" },
-            CO2: { navn: "carbondioxid" }, H2: { navn: "dihydrogen" },
-            Hb: { navn: "hæmoglobin uden dioxygen" }, O2: { navn: "dioxygen" },
-            HbO2: { navn: "hæmoglobin med dioxygen" }
-        }
+    var D = NK.Data = NK.Data || {};
+
+    /* ----- Trin, der gaar igen ------------------------------------------------------------- */
+    function indgreb(spm, el, hint, svarTekst) {
+        return { type: "handling", spm: spm, el: el, boble: "Klik",
+            maal: function (s) { return s.indgrebSket(); },
+            goer: function (s) { s.springIndgreb(); },
+            seIgen: function (s) { s.seIgenIndgreb(); },
+            hint: hint, svarTekst: svarTekst };
+    }
+    function reaktion(spm, navn, efter) {
+        return { type: "handling", spm: spm, el: "kar", boble: "Klik",
+            maal: function (s) { return !!s.pile && !!s.pile.n1 && s.lig(); },
+            goer: function (s) { s.springReaktion(); },
+            seIgen: function (s) { s.seIgenReaktion(); },
+            efter: efter,
+            hint: [navn === "blodet" ? "Blodet er inde i blodåren." : "Beholderen er glaskassen med molekylerne.",
+                   "Hvert klik får ét sæt molekyler til at reagere.", "Klik på " + navn + ", til der står i ligevægt."],
+            svarTekst: "Reaktionen har forløbet, til der er ligevægt igen." };
+    }
+    function vej(spm, ok, stof, side) {
+        /* side: hvor stoffet staar i skemaet; ok: den rigtige retning */
+        var hoejre = ok === "Mod højre";
+        return { type: "valg", spm: spm, fastOrden: true,
+            svar: [{ t: "Mod højre", ok: hoejre, forkl: hoejre ? "" : stof.forkl },
+                   { t: "Mod venstre", ok: !hoejre, forkl: hoejre ? stof.forkl : "" },
+                   { t: "Begge veje lige meget", forkl: stof.begge }],
+            hint: stof.hint,
+            efter: function (s) { s.visMod(); s.visRetning(); },
+            slut: stof.slut };
+    }
+
+    /* =====================================================================
+       FANE 1: MODVIRK INDGREBET (forsoeg og begreb, fuldt stilladseret)
+       CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g), K = 4,0 ved 530 °C (bogens eksempel)
+       ===================================================================== */
+    var KAR = "beholderen";
+    D.MODVIRK_OPG = [
+        { id: "tilCO", navn: "Tilsæt CO", start: { CO: 1, H2O: 6, CO2: 4, H2: 6 }, app: "flaske", ind: { s: "CO", d: 4 },
+          trin: [indgreb("Tilsæt CO. Klik på gasflasken med CO.", "flaske",
+                         ["Gasflasken står til venstre for beholderen.", "Der står CO på flaskens etiket.", "Klik på gasflasken."],
+                         "Der er kommet 4 CO ind i beholderen."),
+                 reaktion("Lad reaktionen forløbe. Klik på beholderen, til der står i ligevægt.", KAR),
+                 { type: "valg", spm: "Blev der dannet eller forbrugt CO, da reaktionen forløb?", fastOrden: true,
+                   svar: [{ t: "Der blev forbrugt CO", ok: true },
+                          { t: "Der blev dannet CO", forkl: "Søjlen med CO blev lavere, da reaktionen forløb. Der er 3 CO nu og 5 lige efter indgrebet." },
+                          { t: "CO ændrede sig ikke", forkl: "Søjlen med CO gik fra 5 til 3 molekyler, da reaktionen forløb." }],
+                   hint: ["Se på søjlen med CO.", "Lige efter indgrebet var der 5 CO.", "Tallet under CO viser, hvor mange CO der er nu."],
+                   efter: function (s) { s.visMod(); },
+                   slut: "Der blev forbrugt 2 CO. Den blå pil viser, at reaktionen modvirker indgrebet." },
+                 vej("Hvilken vej forløb reaktionen, da CO blev forbrugt?", "Mod højre",
+                     { forkl: "CO står til venstre for ⇌. Når CO bliver forbrugt, forløber reaktionen mod højre.",
+                       begge: "Så ville antallet af CO ikke have ændret sig. CO blev forbrugt, og CO₂ og H₂ blev dannet.",
+                       hint: ["CO står til venstre for ⇌ i reaktionsskemaet.", "Stofferne til venstre bliver forbrugt, når reaktionen forløber mod højre.", "Se, om søjlerne med CO₂ og H₂ blev højere."],
+                       slut: "Reaktionen forløb mod højre. Man siger, at ligevægten blev forskudt mod højre." }),
+                 { type: "valg", spm: "Er der flere eller færre CO nu end før indgrebet?", fastOrden: true,
+                   svar: [{ t: "Flere end før", ok: true },
+                          { t: "Lige så mange som før", forkl: "Før indgrebet var der 1 CO, og nu er der 3 CO. Reaktionen ophævede ikke indgrebet helt." },
+                          { t: "Færre end før", forkl: "Der er 3 CO nu og 1 CO før indgrebet. Den blå pil er kortere end den orange." }],
+                   hint: ["Den orange pil begynder ved antallet før indgrebet.", "Før indgrebet var der 1 CO.", "Den blå pil er kortere end den orange."],
+                   slut: "Reaktionen modvirkede indgrebet, men ophævede det ikke helt. Der er 3 CO nu mod 1 CO før indgrebet." }],
+          faerdig: function (s) { s.faerdig(); } },
+
+        { id: "tilH2", navn: "Tilsæt H₂", start: { CO: 3, H2O: 3, CO2: 9, H2: 4 }, app: "flaske", ind: { s: "H2", d: 5 },
+          trin: [indgreb("Tilsæt H₂. Klik på gasflasken med H₂.", "flaske",
+                         ["Gasflasken står til venstre for beholderen.", "Der står H₂ på flaskens etiket.", "Klik på gasflasken."],
+                         "Der er kommet 5 H₂ ind i beholderen."),
+                 reaktion("Lad reaktionen forløbe. Klik på beholderen, til der står i ligevægt.", KAR),
+                 { type: "valg", spm: "Blev der dannet eller forbrugt H₂, da reaktionen forløb?", fastOrden: true,
+                   svar: [{ t: "Der blev forbrugt H₂", ok: true },
+                          { t: "Der blev dannet H₂", forkl: "Søjlen med H₂ blev lavere, da reaktionen forløb. Der er 8 H₂ nu og 9 lige efter indgrebet." },
+                          { t: "H₂ ændrede sig ikke", forkl: "Søjlen med H₂ gik fra 9 til 8 molekyler, da reaktionen forløb." }],
+                   hint: ["Se på søjlen med H₂.", "Lige efter indgrebet var der 9 H₂.", "Tallet under H₂ viser, hvor mange H₂ der er nu."],
+                   efter: function (s) { s.visMod(); },
+                   slut: "Der blev forbrugt 1 H₂. Reaktionen modvirker indgrebet, så noget af det tilsatte H₂ bliver forbrugt." },
+                 vej("Hvilken vej forløb reaktionen, da H₂ blev forbrugt?", "Mod venstre",
+                     { forkl: "H₂ står til højre for ⇌. Når H₂ bliver forbrugt, forløber reaktionen mod venstre.",
+                       begge: "Så ville antallet af H₂ ikke have ændret sig. H₂ og CO₂ blev forbrugt, og CO og H₂O blev dannet.",
+                       hint: ["H₂ står til højre for ⇌ i reaktionsskemaet.", "Stofferne til højre bliver forbrugt, når reaktionen forløber mod venstre.", "Se, om søjlerne med CO og H₂O blev højere."],
+                       slut: "Reaktionen forløb mod venstre. Ligevægten blev forskudt mod venstre." }),
+                 { type: "valg", spm: "Hvad skete der med CO og H₂O, da reaktionen forløb?", fastOrden: true,
+                   svar: [{ t: "Der blev dannet CO og H₂O", ok: true },
+                          { t: "Der blev forbrugt CO og H₂O", forkl: "Søjlerne med CO og H₂O blev højere. Der er 4 af hver nu og 3 lige efter indgrebet." },
+                          { t: "CO og H₂O ændrede sig ikke", forkl: "Søjlerne med CO og H₂O gik fra 3 til 4 molekyler, da reaktionen forløb." }],
+                   hint: ["Se på søjlerne med CO og H₂O.", "Lige efter indgrebet var der 3 af hver.", "Når reaktionen forløber mod venstre, bliver stofferne til venstre dannet."],
+                   slut: "CO og H₂O blev dannet, mens CO₂ og H₂ blev forbrugt. Stofferne på samme side af ⇌ følges ad." }],
+          faerdig: function (s) { s.faerdig(); } },
+
+        { id: "fjernH2", navn: "Fjern H₂", start: { CO: 4, H2O: 4, CO2: 8, H2: 8 }, app: "hane", ind: { s: "H2", d: -5 },
+          trin: [indgreb("Fjern H₂. Klik på hanen.", "hane",
+                         ["Hanen sidder på røret til højre for beholderen.", "Hanen lukker kun H₂ ud af beholderen.", "Klik på hanen."],
+                         "Der er fjernet 5 H₂ fra beholderen."),
+                 reaktion("Lad reaktionen forløbe. Klik på beholderen, til der står i ligevægt.", KAR),
+                 { type: "valg", spm: "Blev der dannet eller forbrugt H₂, da reaktionen forløb?", fastOrden: true,
+                   svar: [{ t: "Der blev dannet H₂", ok: true },
+                          { t: "Der blev forbrugt H₂", forkl: "Søjlen med H₂ blev højere, da reaktionen forløb. Der er 4 H₂ nu og 3 lige efter indgrebet." },
+                          { t: "H₂ ændrede sig ikke", forkl: "Søjlen med H₂ gik fra 3 til 4 molekyler, da reaktionen forløb." }],
+                   hint: ["Se på søjlen med H₂.", "Lige efter indgrebet var der 3 H₂.", "Tallet under H₂ viser, hvor mange H₂ der er nu."],
+                   efter: function (s) { s.visMod(); },
+                   slut: "Der blev dannet 1 H₂. Reaktionen modvirker indgrebet, så noget af det fjernede H₂ bliver dannet igen." },
+                 vej("Hvilken vej forløb reaktionen, da H₂ blev dannet?", "Mod højre",
+                     { forkl: "H₂ står til højre for ⇌. Når H₂ bliver dannet, forløber reaktionen mod højre.",
+                       begge: "Så ville antallet af H₂ ikke have ændret sig. CO og H₂O blev forbrugt, og CO₂ og H₂ blev dannet.",
+                       hint: ["H₂ står til højre for ⇌ i reaktionsskemaet.", "Stofferne til højre bliver dannet, når reaktionen forløber mod højre.", "Se, om søjlerne med CO og H₂O blev lavere."],
+                       slut: "Reaktionen forløb mod højre. Ligevægten blev forskudt mod højre." }),
+                 { type: "valg", spm: "Hvad gjorde reaktionen ved indgrebet?", fastOrden: true,
+                   svar: [{ t: "Den modvirkede indgrebet", ok: true },
+                          { t: "Den ophævede indgrebet helt", forkl: "Før indgrebet var der 8 H₂, og nu er der kun 4 H₂. Indgrebet er ikke ophævet." },
+                          { t: "Den forstærkede indgrebet", forkl: "Indgrebet fjernede H₂, og reaktionen dannede H₂ igen. Den blå pil peger modsat den orange." }],
+                   hint: ["Den orange pil er indgrebet. Den blå pil er det, reaktionen gjorde.", "Pilene peger hver sin vej.", "Den blå pil er kortere end den orange."],
+                   slut: "Reaktionen modvirkede indgrebet, men ophævede det ikke. Der er 4 H₂ nu mod 8 H₂ før indgrebet." }],
+          faerdig: function (s) { s.faerdig(); } },
+
+        { id: "princip", navn: "Le Chateliers princip", start: { CO: 3, H2O: 3, CO2: 4, H2: 9 }, app: "flaske", ind: { s: "CO2", d: 5 },
+          trin: [indgreb("Tilsæt CO₂. Klik på gasflasken med CO₂.", "flaske",
+                         ["Gasflasken står til venstre for beholderen.", "Der står CO₂ på flaskens etiket.", "Klik på gasflasken."],
+                         "Der er kommet 5 CO₂ ind i beholderen."),
+                 { type: "valg", spm: "Hvilken vej vil reaktionen forløbe for at modvirke indgrebet?", fastOrden: true,
+                   svar: [{ t: "Mod højre", forkl: "Mod højre bliver der dannet mere CO₂. Det forstærker indgrebet." },
+                          { t: "Mod venstre", ok: true },
+                          { t: "Den forløber ikke", forkl: "Blandingen er ikke i ligevægt efter indgrebet. Derfor forløber reaktionen." }],
+                   hint: ["Indgrebet gav mere CO₂.", "Reaktionen modvirker indgrebet ved at forbruge CO₂.", "CO₂ står til højre for ⇌."],
+                   slut: "Reaktionen modvirker indgrebet ved at forbruge CO₂. Det sker, når den forløber mod venstre." },
+                 reaktion("Prøv efter. Klik på beholderen, til der står i ligevægt.", KAR, function (s) { s.visMod(); s.visRetning(); }),
+                 { type: "valg", spm: "Hvad gør en ligevægt, når den bliver udsat for et indgreb?", fastOrden: true,
+                   svar: [{ t: "Den modvirker indgrebet", ok: true },
+                          { t: "Den ophæver indgrebet helt", forkl: "Der er 8 CO₂ nu mod 4 CO₂ før indgrebet. Indgrebet er ikke ophævet." },
+                          { t: "Den forstærker indgrebet", forkl: "Indgrebet gav mere CO₂, og reaktionen forbrugte noget af det. Det modvirker indgrebet." }],
+                   hint: ["Tænk på alle fire indgreb, du har lavet.", "Den blå pil pegede altid modsat den orange.", "Den blå pil var altid kortere end den orange."],
+                   slut: "Det er Le Chateliers princip. Bliver en ligevægt udsat for et indgreb, forskydes den i den retning, der modvirker indgrebet." }],
+          faerdig: function (s) { s.faerdig(); } }
+    ];
+    D.MODVIRK_FRI = {
+        pause: "Tilsæt CO med gasflasken, fjern H₂ med hanen, og klik på beholderen for at lade reaktionen forløbe.",
+        alle: "Du har klaret alle opgaverne. Lav dine egne indgreb med gasflasken og hanen, og klik på beholderen."
     };
 
-    var SE_BLAA = D.SE_BLAA = ["Den blå pil står midt på arket, under ⇌.",
-        "Klik på den blå pil under ⇌.",
-        "Klik på den blå pil, og vent, til molekylerne har reageret."];
+    /* =====================================================================
+       FANE 2: DIOXYGEN I BLODET (forsoeg og begreb)
+       Hb(aq) + O₂(aq) ⇌ HbO₂(aq), [HbO₂] / ([Hb] · [O₂]) = 0,5 (bogens forenkling:
+       Hb har ét bindingssted)
+       ===================================================================== */
+    var BLOD = "blodet";
+    D.BLOD_OPG = [
+        { id: "lunger", navn: "I lungerne", start: { Hb: 6, O2: 2, HbO2: 6 }, app: "lunger", ind: { s: "O2", d: 4 },
+          trin: [indgreb("I lungerne kommer der dioxygen (O₂) ind i blodet. Klik på lungerne.", "lunger",
+                         ["Lungerne står til venstre for blodåren.", "Et klik på lungerne sender O₂ ind i blodet.", "Klik på lungerne."],
+                         "Der er kommet 4 O₂ ind i blodet."),
+                 reaktion("Lad reaktionen forløbe. Klik på blodet, til der står i ligevægt.", BLOD),
+                 vej("Hvilken vej forløb reaktionen, da der kom O₂ ind i blodet?", "Mod højre",
+                     { forkl: "Søjlen med HbO₂ blev højere. HbO₂ står til højre for ⇌.",
+                       begge: "Så ville søjlerne ikke have ændret sig. Der blev forbrugt Hb og O₂.",
+                       hint: ["Se, hvilke søjler der blev højere.", "HbO₂ står til højre for ⇌.", "Hb og O₂ blev forbrugt, og HbO₂ blev dannet."],
+                       slut: "Reaktionen forløb mod højre og forbrugte noget af det O₂, der kom ind. Ligevægten modvirker indgrebet." }),
+                 { type: "valg", spm: "Hvad gør hæmoglobin (Hb) i lungerne?", fastOrden: true,
+                   svar: [{ t: "Det binder O₂", ok: true },
+                          { t: "Det afgiver O₂", forkl: "I lungerne blev der dannet HbO₂. Hb har bundet O₂." },
+                          { t: "Det bliver til O₂", forkl: "Hb og O₂ er to forskellige stoffer. Hb binder O₂ og bliver til HbO₂." }],
+                   hint: ["HbO₂ er hæmoglobin, der har bundet O₂.", "Søjlen med HbO₂ blev højere.", "Der blev dannet HbO₂ af Hb og O₂."],
+                   slut: "I lungerne binder hæmoglobin dioxygen og bliver til HbO₂. Blodet bærer HbO₂ rundt i kroppen." }],
+          faerdig: function (s) { s.faerdig(); } },
 
-    D.P_MAAL = [
-        /* ----- 1: alt ét skridt ad gangen ----------------------------------- */
-        {
-            id: "tilCO", navn: "Tilsæt CO", stof: "CO", ind: 5, x: 2,
-            n: { CO: 1, H2O: 8, CO2: 2, H2: 4 },
-            linjer: ["Der bliver tilsat CO.", "Derfor bliver der forbrugt CO.", "Derfor forløber reaktionen mod højre."],
-            trin: [
-                {
-                    del: "forsoeg", slags: "ind", vis: ["linje1"],
-                    intro: "Figuren viser molekylerne i en beholder. Blandingen er i ligevægt.",
-                    tekst: "Klik på den orange pil for at tilsætte CO.",
-                    set: "Du har lavet et indgreb, som er en ændring udefra. Nu er der mere CO, og blandingen er ikke længere i ligevægt.",
-                    hint: ["Den orange pil står over CO til venstre i figuren.",
-                        "Klik på den orange pil med teksten Tilsæt CO.",
-                        "Klik på Tilsæt CO, og vent, til alle fem molekyler er i beholderen."]
-                },
-                {
-                    del: "spm", vis: ["linje2", "modpil"], om: ["stof"],
-                    intro: "At modvirke betyder at gå den modsatte vej.",
-                    tekst: "Hvordan modvirker ligevægten, at der er kommet mere CO?",
-                    svar: [
-                        { t: "Der bliver dannet CO",
-                          f: "Det er samme vej som indgrebet. At modvirke er at gå den modsatte vej." },
-                        { t: "Der bliver forbrugt CO", ok: true },
-                        { t: "Der sker ingenting",
-                          f: "Blandingen er ikke i ligevægt, så der sker noget. Ligevægten modvirker indgrebet." }
-                    ],
-                    hint: ["Den orange pil ved CO peger op, fordi der kom mere CO.",
-                        "At modvirke er at gå den modsatte vej. Der skal blive mindre CO.",
-                        "Der bliver forbrugt CO."],
-                    godt: "Indgrebet gav mere CO. Ligevægten modvirker det ved at forbruge CO. Den blå pil peger modsat den orange."
-                },
-                {
-                    del: "spm", vis: ["linje3", "retning"], om: ["midt"],
-                    tekst: "Hvilken vej skal reaktionen forløbe, når der skal forbruges CO?",
-                    svar: [
-                        { t: "← Mod venstre",
-                          f: "Mod venstre bliver der dannet CO. Der skal forbruges CO." },
-                        { t: "Mod højre →", ok: true },
-                        { t: "Ingen af vejene",
-                          f: "Så bliver der hverken forbrugt eller dannet CO." }
-                    ],
-                    hint: ["Find CO i reaktionsskemaet. Står CO til venstre eller til højre for ⇌?",
-                        "Når reaktionen forløber mod højre, bliver stofferne til venstre forbrugt.",
-                        "Reaktionen skal forløbe mod højre."],
-                    godt: "CO står til venstre for ⇌. Når reaktionen forløber mod højre, bliver stofferne til venstre forbrugt."
-                },
-                {
-                    del: "forsoeg", slags: "mod",
-                    tekst: "Klik på den blå pil, og se ligevægten modvirke indgrebet.",
-                    set: "Der blev forbrugt 2 CO. Ligevægten er blevet forskudt mod højre, og der er ligevægt igen.",
-                    hint: SE_BLAA
-                },
-                {
-                    del: "felter", slags: "pile", vis: ["pile"],
-                    intro: "Reaktionen forløb mod højre. Klik på en pil ved hvert stof.",
-                    tekst: "Blev der mere (↑) eller mindre (↓) af H₂O, CO₂ og H₂?",
-                    hint: ["Se på tallene under stofferne. Er tallet blevet større eller mindre?",
-                        "Stofferne til venstre bliver forbrugt, og stofferne til højre bliver dannet.",
-                        "H₂O får pilen ned. CO₂ og H₂ får pilen op."]
-                }
-            ],
-            loest: "Ligevægten modvirkede indgrebet. Stofferne til venstre blev forbrugt, og stofferne til højre blev dannet."
-        },
+        { id: "muskel", navn: "I musklen", start: { Hb: 2, O2: 8, HbO2: 8 }, app: "muskel", ind: { s: "O2", d: -7 },
+          trin: [indgreb("Musklen bruger dioxygen fra blodet. Klik på musklen.", "muskel",
+                         ["Musklen står til højre for blodåren.", "Et klik på musklen fjerner O₂ fra blodet.", "Klik på musklen."],
+                         "Musklen har taget 7 O₂ fra blodet."),
+                 reaktion("Lad reaktionen forløbe. Klik på blodet, til der står i ligevægt.", BLOD),
+                 vej("Hvilken vej forløb reaktionen, da O₂ blev fjernet?", "Mod venstre",
+                     { forkl: "Søjlen med HbO₂ blev lavere. Når reaktionen forløber mod højre, bliver der dannet HbO₂.",
+                       begge: "Så ville søjlerne ikke have ændret sig. HbO₂ blev til Hb og O₂.",
+                       hint: ["Se, hvilke søjler der blev højere.", "O₂ står til venstre for ⇌.", "HbO₂ blev forbrugt, og Hb og O₂ blev dannet."],
+                       slut: "Reaktionen forløb mod venstre og dannede noget af det O₂, musklen tog. Ligevægten modvirker indgrebet." }),
+                 { type: "valg", spm: "Hvad gør HbO₂ i musklen?", fastOrden: true,
+                   svar: [{ t: "Det afgiver O₂", ok: true },
+                          { t: "Det binder mere O₂", forkl: "Søjlen med HbO₂ blev lavere i musklen. HbO₂ blev til Hb og O₂." },
+                          { t: "Det ændrer sig ikke", forkl: "Der er 6 HbO₂ nu og 8 HbO₂ før. Noget af HbO₂ afgav O₂." }],
+                   hint: ["Se på søjlen med HbO₂.", "Søjlen med HbO₂ blev lavere.", "HbO₂ blev til Hb og O₂."],
+                   slut: "I musklen afgiver HbO₂ dioxygen. På den måde får musklen O₂ fra blodet." }],
+          faerdig: function (s) { s.faerdig(); } },
 
-        /* ----- 2: et stof paa den anden side, og pilene kommer foer ---------- */
-        {
-            id: "tilH2", navn: "Tilsæt H₂", stof: "H2", ind: 5, x: -2,
-            n: { CO: 2, H2O: 4, CO2: 8, H2: 1 },
-            linjer: ["Der bliver tilsat H₂.", "Derfor bliver der forbrugt H₂.", "Derfor forløber reaktionen mod venstre."],
-            trin: [
-                {
-                    del: "forsoeg", slags: "ind", vis: ["linje1"],
-                    intro: "Beholderen har fået en ny blanding, som er i ligevægt.",
-                    tekst: "Klik på den orange pil for at tilsætte H₂.",
-                    set: "Dit indgreb gav mere H₂. Blandingen er ikke længere i ligevægt.",
-                    hint: ["Den orange pil står over H₂ til højre i figuren.",
-                        "Klik på den orange pil med teksten Tilsæt H₂.",
-                        "Klik på Tilsæt H₂, og vent, til alle fem molekyler er i beholderen."]
-                },
-                {
-                    del: "spm", vis: ["linje2", "modpil"], om: ["stof"],
-                    tekst: "Hvordan modvirker ligevægten, at der er kommet mere H₂?",
-                    svar: [
-                        { t: "Der bliver dannet H₂",
-                          f: "Det er samme vej som indgrebet. At modvirke er at gå den modsatte vej." },
-                        { t: "Der bliver tilsat CO",
-                          f: "Ligevægten kan ikke tilsætte noget. Det er et indgreb, og det kommer udefra." },
-                        { t: "Der bliver forbrugt H₂", ok: true }
-                    ],
-                    hint: ["Den orange pil ved H₂ peger op, fordi der kom mere H₂.",
-                        "At modvirke er at gå den modsatte vej. Der skal blive mindre H₂.",
-                        "Der bliver forbrugt H₂."],
-                    godt: "Indgrebet gav mere H₂. Ligevægten modvirker det ved at forbruge H₂."
-                },
-                {
-                    del: "spm", vis: ["linje3", "retning"], om: ["midt"],
-                    tekst: "Hvilken vej skal reaktionen forløbe, når der skal forbruges H₂?",
-                    svar: [
-                        { t: "← Mod venstre", ok: true },
-                        { t: "Mod højre →",
-                          f: "Mod højre bliver der dannet H₂. Der skal forbruges H₂." },
-                        { t: "Ingen af vejene",
-                          f: "Så bliver der hverken forbrugt eller dannet H₂." }
-                    ],
-                    hint: ["Find H₂ i reaktionsskemaet. Står H₂ til venstre eller til højre for ⇌?",
-                        "Når reaktionen forløber mod venstre, bliver stofferne til højre forbrugt.",
-                        "Reaktionen skal forløbe mod venstre."],
-                    godt: "H₂ står til højre for ⇌. Når reaktionen forløber mod venstre, bliver stofferne til højre forbrugt."
-                },
-                {
-                    del: "felter", slags: "pile", vis: ["pile"],
-                    intro: "Reaktionen skal forløbe mod venstre. Klik på en pil ved hvert stof.",
-                    tekst: "Kommer der mere (↑) eller mindre (↓) af CO, H₂O og CO₂?",
-                    hint: ["Mod venstre bliver stofferne til højre lavet om til stofferne til venstre.",
-                        "CO₂ står til højre ligesom H₂. CO og H₂O står til venstre.",
-                        "CO og H₂O får pilen op. CO₂ får pilen ned."],
-                    godt: "Stofferne på samme side følges ad. CO₂ og H₂ bliver forbrugt, og CO og H₂O bliver dannet."
-                },
-                {
-                    del: "forsoeg", slags: "mod",
-                    tekst: "Klik på den blå pil, og se ligevægten modvirke indgrebet.",
-                    set: "Pilene passede. Ligevægten er blevet forskudt mod venstre, og der er ligevægt igen.",
-                    hint: SE_BLAA
-                },
-                {
-                    del: "spm", om: ["tal"],
-                    tekst: "Hvor mange H₂ er der nu i forhold til før indgrebet?",
-                    svar: [
-                        { t: "Færre end før",
-                          f: "Se tallene under H₂. Sammenlign før og nu." },
-                        { t: "Lige så mange som før",
-                          f: "Se tallene under H₂. Før var der 1 H₂. Hvor mange er der nu?" },
-                        { t: "Flere end før", ok: true }
-                    ],
-                    hint: ["Se på tallene under H₂.", "Sammenlign tallet før med tallet nu.", "Før var der 1 H₂. Nu er der 4."]
-                }
-            ],
-            loest: "Der er stadig flere H₂ end før. Ligevægten modvirker indgrebet, men den ophæver det ikke."
-        },
+        { id: "loeber", navn: "Når du løber", start: { Hb: 4, O2: 3, HbO2: 6 }, app: "muskel", ind: { s: "O2", d: -2 },
+          trin: [indgreb("Når du løber, bruger musklen mere dioxygen. Klik på musklen.", "muskel",
+                         ["Musklen står til højre for blodåren.", "Et klik på musklen fjerner O₂ fra blodet.", "Klik på musklen."],
+                         "Musklen har taget 2 O₂ mere fra blodet."),
+                 reaktion("Lad reaktionen forløbe. Klik på blodet, til der står i ligevægt.", BLOD, function (s) { s.visMod(); s.visRetning(); }),
+                 { type: "valg", spm: "Hvorfor afgiver HbO₂ mere O₂, når musklen arbejder?", fastOrden: true,
+                   svar: [{ t: "Ligevægten modvirker indgrebet", ok: true },
+                          { t: "Blodet løber langsommere", forkl: "Det er det samme blod. Det er ligevægten, der dannede O₂ igen." },
+                          { t: "Hb binder mere O₂", forkl: "I musklen blev HbO₂ til Hb og O₂. Hb bandt ikke mere O₂." }],
+                   hint: ["Musklen fjernede O₂ fra blodet. Det er et indgreb.", "Reaktionen forløb mod venstre og dannede O₂.", "Ligevægten modvirker et indgreb."],
+                   slut: "Musklen fjerner O₂, og ligevægten modvirker det ved at danne O₂. Jo mere O₂ musklen bruger, jo mere O₂ afgiver HbO₂." }],
+          faerdig: function (s) { s.faerdig(); } },
 
-        /* ----- 3: indgrebet fjerner et stof ---------------------------------- */
-        {
-            id: "fjernH2", navn: "Fjern H₂", stof: "H2", ind: -6, x: 2,
-            n: { CO: 6, H2O: 6, CO2: 6, H2: 6 },
-            linjer: ["Der bliver fjernet H₂.", "Derfor bliver der dannet H₂.", "Derfor forløber reaktionen mod højre."],
-            trin: [
-                {
-                    del: "forsoeg", slags: "ind", vis: ["linje1"],
-                    intro: "Et indgreb kan også fjerne et stof. Blandingen er i ligevægt.",
-                    tekst: "Klik på den orange pil for at fjerne H₂.",
-                    set: "Dit indgreb gav mindre H₂. Den orange pil peger derfor ned.",
-                    hint: ["Den orange pil står over H₂ til højre i figuren.",
-                        "Klik på den orange pil med teksten Fjern H₂.",
-                        "Klik på Fjern H₂, og vent, til molekylerne er væk."]
-                },
-                {
-                    del: "spm", vis: ["linje2", "modpil"], om: ["stof"],
-                    tekst: "Hvordan modvirker ligevægten, at H₂ er blevet fjernet?",
-                    svar: [
-                        { t: "Der bliver dannet H₂", ok: true },
-                        { t: "Der bliver forbrugt H₂",
-                          f: "Det er samme vej som indgrebet. At modvirke er at gå den modsatte vej." },
-                        { t: "Der sker ingenting",
-                          f: "Blandingen er ikke i ligevægt, så der sker noget. Ligevægten modvirker indgrebet." }
-                    ],
-                    hint: ["Den orange pil ved H₂ peger ned, fordi der kom mindre H₂.",
-                        "At modvirke er at gå den modsatte vej. Der skal blive mere H₂.",
-                        "Der bliver dannet H₂."],
-                    godt: "Indgrebet gav mindre H₂. Ligevægten modvirker det ved at danne H₂. Den blå pil peger modsat den orange."
-                },
-                {
-                    del: "spm", vis: ["linje3", "retning"], om: ["midt"],
-                    tekst: "Hvilken vej skal reaktionen forløbe, når der skal dannes H₂?",
-                    svar: [
-                        { t: "← Mod venstre",
-                          f: "Mod venstre bliver der forbrugt H₂. Der skal dannes H₂." },
-                        { t: "Mod højre →", ok: true },
-                        { t: "Ingen af vejene",
-                          f: "Så bliver der hverken forbrugt eller dannet H₂." }
-                    ],
-                    hint: ["Find H₂ i reaktionsskemaet. Står H₂ til venstre eller til højre for ⇌?",
-                        "Når reaktionen forløber mod højre, bliver stofferne til højre dannet.",
-                        "Reaktionen skal forløbe mod højre."],
-                    godt: "H₂ står til højre for ⇌. Når reaktionen forløber mod højre, bliver stofferne til højre dannet."
-                },
-                {
-                    del: "felter", slags: "pile", vis: ["pile"],
-                    intro: "Reaktionen skal forløbe mod højre. Klik på en pil ved hvert stof.",
-                    tekst: "Kommer der mere (↑) eller mindre (↓) af CO, H₂O og CO₂?",
-                    hint: ["Mod højre bliver stofferne til venstre lavet om til stofferne til højre.",
-                        "CO₂ står til højre ligesom H₂. CO og H₂O står til venstre.",
-                        "CO og H₂O får pilen ned. CO₂ får pilen op."],
-                    godt: "Stofferne på samme side følges ad. CO og H₂O bliver forbrugt, og CO₂ og H₂ bliver dannet."
-                },
-                {
-                    del: "forsoeg", slags: "mod",
-                    tekst: "Klik på den blå pil, og se ligevægten modvirke indgrebet.",
-                    hint: SE_BLAA
-                }
-            ],
-            loest: "H₂ blev fjernet, og ligevægten dannede noget af det igen. Den modvirkede indgrebet, men ophævede det ikke."
-        },
-
-        /* ----- 4: eleven laver selv forklaringen ------------------------------ */
-        {
-            id: "fjernCO", navn: "Fjern CO", stof: "CO", ind: -6, x: -2,
-            n: { CO: 6, H2O: 6, CO2: 6, H2: 6 },
-            linjer: ["Der bliver fjernet CO.", "Derfor bliver der dannet CO.", "Derfor forløber reaktionen mod venstre."],
-            /* Ordene, eleven vaelger imellem i hver linje. ok er det rigtige */
-            valg: [
-                { foer: "Der bliver", ord: ["tilsat", "fjernet"], efter: "CO.", ok: 1,
-                  f: "Hvad gjorde den orange pil? Blev der mere eller mindre CO i beholderen?" },
-                { foer: "Derfor bliver der", ord: ["forbrugt", "dannet"], efter: "CO.", ok: 1,
-                  f: "Indgrebet gav mindre CO. At modvirke er at gå den modsatte vej." },
-                { foer: "Derfor forløber reaktionen mod", ord: ["venstre", "højre"], efter: ".", ok: 0,
-                  f: "CO står til venstre for ⇌. Mod højre bliver der forbrugt CO." }
-            ],
-            trin: [
-                {
-                    del: "forsoeg", slags: "ind",
-                    intro: "Blandingen er i ligevægt.",
-                    tekst: "Klik på den orange pil for at fjerne CO.",
-                    set: "Dit indgreb er lavet, og blandingen er ikke længere i ligevægt. Nu skal du selv lave forklaringen.",
-                    hint: ["Den orange pil står over CO til venstre i figuren.",
-                        "Klik på den orange pil med teksten Fjern CO.",
-                        "Klik på Fjern CO, og vent, til molekylerne er væk."]
-                },
-                {
-                    del: "felter", slags: "linjer", vis: ["linje1", "linje2", "linje3", "modpil", "retning"],
-                    intro: "Forklaringen står til højre for figuren.",
-                    tekst: "Vælg det rigtige ord i hver af de tre linjer.",
-                    hint: ["Begynd med indgrebet. Blev der tilsat eller fjernet CO?",
-                        "At modvirke er at gå den modsatte vej. Der skal blive mere CO.",
-                        "Der bliver fjernet CO, derfor dannes der CO, og reaktionen forløber mod venstre."],
-                    godt: "CO blev fjernet, og ligevægten modvirker det ved at danne CO. Det sker, når reaktionen forløber mod venstre."
-                },
-                {
-                    del: "felter", slags: "pile", vis: ["pile"],
-                    intro: "Klik på en pil ved hvert stof.",
-                    tekst: "Kommer der mere (↑) eller mindre (↓) af H₂O, CO₂ og H₂?",
-                    hint: ["Reaktionen skal forløbe mod venstre.",
-                        "H₂O står til venstre ligesom CO. CO₂ og H₂ står til højre.",
-                        "H₂O får pilen op. CO₂ og H₂ får pilen ned."],
-                    godt: "H₂O bliver dannet sammen med CO. CO₂ og H₂ bliver forbrugt."
-                },
-                {
-                    del: "forsoeg", slags: "mod", vis: ["overblik"],
-                    tekst: "Klik på den blå pil, og se ligevægten modvirke indgrebet.",
-                    set: "Pilene passede. Forklaringen til højre er blevet til et overblik over de fire indgreb.",
-                    hint: SE_BLAA
-                },
-                {
-                    del: "spm", om: ["tavle"],
-                    tekst: "Hvad gør ligevægten ved alle fire indgreb i overblikket?",
-                    svar: [
-                        { t: "Den modvirker indgrebet", ok: true },
-                        { t: "Den ophæver indgrebet",
-                          f: "Se tallene under CO. Der er ikke lige så mange CO nu som før indgrebet." },
-                        { t: "Den forstærker indgrebet",
-                          f: "Den blå pil peger modsat den orange i alle fire linjer." }
-                    ],
-                    hint: ["Se på den orange og den blå pil i hver linje i overblikket.",
-                        "Den blå pil peger altid modsat den orange.",
-                        "Ligevægten modvirker indgrebet."]
-                }
-            ],
-            loest: "Et indgreb forskyder ligevægten i den retning, der modvirker indgrebet. Det er Le Chateliers princip."
-        }
+        { id: "bjerg", navn: "Højdetræning", start: { Hb: 4, O2: 3, HbO2: 6 }, app: "bjerg", ind: { s: "Hb", d: 4 },
+          trin: [indgreb("Efter højdetræning har blodet mere hæmoglobin (Hb). Klik på bjerget.", "bjerg",
+                         ["Bjerget står til højre for blodåren.", "Et ophold i bjergene giver mere Hb i blodet.", "Klik på bjerget."],
+                         "Der er kommet 4 Hb mere i blodet."),
+                 reaktion("Lad reaktionen forløbe. Klik på blodet, til der står i ligevægt.", BLOD),
+                 vej("Hvilken vej forløb reaktionen, da der kom mere Hb?", "Mod højre",
+                     { forkl: "Søjlen med HbO₂ blev højere. HbO₂ står til højre for ⇌.",
+                       begge: "Så ville søjlerne ikke have ændret sig. Der blev forbrugt Hb og O₂.",
+                       hint: ["Se, hvilke søjler der blev højere.", "HbO₂ står til højre for ⇌.", "Hb og O₂ blev forbrugt, og HbO₂ blev dannet."],
+                       slut: "Reaktionen forløb mod højre og forbrugte noget af det ekstra Hb. Ligevægten modvirker indgrebet." }),
+                 { type: "valg", spm: "Hvorfor kan blodet bære mere O₂ efter højdetræning?", fastOrden: true,
+                   svar: [{ t: "Der er mere HbO₂ i blodet", ok: true },
+                          { t: "Der er mere O₂ i blodet", forkl: "Søjlen med O₂ blev lavere. Det er HbO₂, der bærer dioxygen rundt." },
+                          { t: "Hb er blevet til O₂", forkl: "Hb bliver ikke til O₂. Hb binder O₂ og bliver til HbO₂." }],
+                   hint: ["Blodet bærer dioxygen rundt som HbO₂.", "Se på søjlen med HbO₂.", "Der er 7 HbO₂ nu og 6 HbO₂ før."],
+                   slut: "Mere Hb forskyder ligevægten mod højre, så der bliver mere HbO₂. Derfor kan blodet bære mere dioxygen." }],
+          faerdig: function (s) { s.faerdig(); } }
     ];
-
-    /* Overblikket efter den sidste opgave: indgrebet, pilene og retningen */
-    D.P_OVERBLIK = [
-        { ind: "Tilsæt CO", op: true, vej: 1 },
-        { ind: "Tilsæt H₂", op: true, vej: -1 },
-        { ind: "Fjern H₂", op: false, vej: 1 },
-        { ind: "Fjern CO", op: false, vej: -1 }
-    ];
-
-    D.FAERDIG.p = "Alle fire opgaver er løst.";
-
-    D.P_FANE = {
-        navn: "p", naesteFane: "fane-b", naesteNavn: "fane 2", maal: D.P_MAAL, overblik: D.P_OVERBLIK,
-        stoffer: ["CO", "H2O", "CO2", "H2"],
-        side: { CO: -1, H2O: -1, CO2: 1, H2: 1 },
-        formel: { CO: "CO", H2O: "H₂O", CO2: "CO₂", H2: "H₂" },
-        gas: true, raekker: 8,
-        x: { CO: 0.135, H2O: 0.365, midt: 0.5, CO2: 0.635, H2: 0.865 },
-        reaktion: {
-            ind: { CO: { x: -13, y: 0, v: Math.PI }, H2O: { x: 9, y: 0, v: -Math.PI / 2 } },
-            ud: { CO2: { x: -6, y: 0 }, H2: { x: 21, y: 0, v: -Math.PI / 2 } },
-            atomer: [["H", ["H2O", 0], ["H2", 0]], ["H", ["H2O", 1], ["H2", 1]],
-                ["O", ["CO", 1], ["CO2", 0]], ["O", ["H2O", 2], ["CO2", 1]], ["C", ["CO", 0], ["CO2", 2]]]
-        }
+    D.BLOD_FRI = {
+        pause: "Klik på lungerne for at sende O₂ ind i blodet, på musklen for at bruge O₂, og på blodet for at lade reaktionen forløbe.",
+        alle: "Du har klaret alle opgaverne. Lav dine egne indgreb med lungerne og musklen, og klik på blodet."
     };
 }());

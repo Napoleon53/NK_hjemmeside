@@ -1,218 +1,160 @@
 # sb1.1 Reaktionshastighed
 
-Superanimation om reaktionshastighed (Basiskemi B s. 7-13). Åbn `index.html`.
-Mappen henter kun filer inde fra sig selv og fra Kemichael, og den virker
-også, når den åbnes direkte fra harddisken.
+Superanimation om reaktionshastighed (Kemibogen B 1.1). Åbn `index.html`;
+`index.html?alene` viser den uden for animationspanelet.
 
-Den afløser den gamle b1.1, som nu ligger i
-`animationer/kemi-c-filer/arkiv/b1.1_reaktionshastighed_oldversion.html`. Knappen i
-`samling_b1.html` peger direkte på denne `index.html` (24. sept. 2026). Delte
-links går via `samling_alt_b.html?emne=b1.1` og brækker ikke.
+Bygget forfra 3. dec. 2026 (runde T22/T23, første udkast, og T22b, T22c og T22d
+efter Niels' gennemgang samme aften) på den fælles opgavemotor `../faelles/opgavemotor.js`
+efter `../REGELSAET.md` (R1-R27).
+Den gamle udgave fra 24. sept. 2026 (bromat og bromid, lineal som tangent,
+skydere for A og B) er afløst; den ligger i git-historikken.
 
 ## Bestillingen
 
-1. **Pointen:** reaktionshastigheden er hældningen på koncentrationskurven. Den
-   falder undervejs, fordi reaktanterne bliver brugt op og støder sjældnere
-   sammen.
-2. **Afløser** den gamle b1.1. Med fra den gamle: bogens reaktion med glasset,
-   der bliver gult, kurverne for [Br₂] og [BrO₃⁻], afspil og træk i tiden,
-   gennemsnitshastighed mellem to tidspunkter, tangenten, v(Br₂) = 3·v(BrO₃⁻),
-   sammenstødsmodellen for koncentration og Mg som klump og pulver. Quizzens
-   seks spørgsmål er blevet til opgavekort i fanerne. Nyt: eleven drejer selv
-   linealen til en tangent, partiklerne reagerer og tegner deres egen kurve,
-   og fane 3 med hastighedsudtryk ud fra forsøgsdata.
+1. **Pointen:** reaktionshastigheden er, hvor hurtigt koncentrationen ændrer
+   sig. Den falder undervejs, fordi reaktanterne bliver brugt op og støder
+   sjældnere sammen. En højere koncentration og en større overflade giver flere
+   sammenstød.
+2. **Bogens eksempler:** brilliant blue (E133) og klorin med kurven for
+   [E133] (bogen skiftede til dette eksempel; bromat-reaktionen og tangenten
+   er ikke med), N₂ + 3 H₂ → 2 NH₃ om hastigheder for forskellige stoffer, og
+   magnesium som klump og pulver.
 3. **Naboerne:** b1.2 ejer energidiagram, aktiveringsenergi og temperatur, b1.3
-   ejer katalyse. Temperaturknapperne og kortene om katalysator og inhibitor
-   fra den gamle er derfor ikke med (brugerens valg); teorien henviser til
-   1.2 og 1.3 med én linje.
-4. **Loftet:** 3 faner. Én reaktion på fane 1, højst 48 partikler (opløsning)
-   eller 90 H⁺ og 36 Mg (metal) på fane 2, 8 reaktioner og højst 6 forsøg ad
-   gangen på fane 3.
-5. **Layoutet:** scene plus panel på alle tre faner.
+   ejer katalyse, og `sb1.4_thiosulfat` ejer forsøget med krydset og
+   *v* = *k* · [S₂O₃²⁻]. Hastighedsudtrykket står i bogens B1.2 efter
+   thiosulfatforsøget og kan blive en fane i sb1.4 (se runde T22d). Teorien
+   henviser til bogen med én linje.
+4. **Loftet:** 2 faner, højst 4 opgaver pr. fane og højst 6 trin pr. opgave.
+5. **Ingen highscore og ingen Kemichael.** Fri leg kun på fane 1 (et klik på
+   flasken gentager forsøget). Niels sagde nej til fri leg på fane 2 og nej
+   til en highscore (3. dec. 2026). Frøene i `FRI_FROE` bruges kun af
+   selvtesten (`fri: null` i `js/app.js`).
 
-## De tre faner
+## De to faner
 
-| Fane | Eleven | Pointen |
-|------|--------|---------|
-| 1 Kurven | afspiller reaktionen, aflæser, lægger en sekant og drejer linealen til en tangent | hastigheden er hældningen, og den falder |
-| 2 Sammenstød | skruer på antallet af A og B eller knuser magnesium og tæller sammenstødene | derfor flader kurven ud; koncentration og overflade giver flere sammenstød |
-| 3 Hastighedsudtryk | vælger startkoncentrationer, måler v₀ og finder eksponenterne | eksponenterne findes ved forsøg, ikke i reaktionsskemaet |
+| Fane | Slags | Eleven | Pointen |
+|------|-------|--------|---------|
+| 1 Kurven | forsøg og begreb, fuldt stilladseret | hælder klorin i brilliant blue og ser kurven tegne sig; aflæser, regner Δ[E133] og v; tæller ved NH₃ | hastigheden falder; gennemsnitshastigheden er −Δc/Δt; hastigheder forholder sig som antalsforholdet |
+| 2 Sammenstød | forsøg og begreb | hælder og tæller sammenstød eller H₂ i to glas | to partikler reagerer kun ved sammenstød; højere koncentration og større overflade giver flere sammenstød |
 
-Direkte links: `#kurve`, `#sammenstoed`, `#udtryk`.
+Direkte links: `#kurve`, `#sammenstoed` (gamle `#k`, `#s` virker stadig; fane 3's
+`#udtryk`, `#h` og `#hastighedsudtryk` viser fane 2).
 
 ### Fane 1: Kurven
 
-Kurverne tegnes, mens reaktionen afspilles (42 s pr. sekund), eller hvor man
-trækker hen. Værktøjet virker på den kurve, der er valgt under "Mål på":
+1. **Glasset bliver blegere:** klik på flasken, kurven tegnes (40 s pr. sekund),
+   hvornår faldt koncentrationen hurtigst, og hvorfor går det langsommere.
+2. **Det første minut:** hvad 1 µM er i M (10⁻⁶ M), aflæs 5,0 µM ved 60 s,
+   hvor meget koncentrationen falder (5,0 µM; arket viser bagefter, at
+   Δ[E133] = −5,0 µM), v = 0,083 µM/s.
+3. **Det andet minut:** kun to trin, fordi aflæsningen og formlen er kendt:
+   faldet 2,5 µM og hastigheden halvt så stor.
+4. **Ammoniak:** ét N₂ reagerer med tre H₂ til to NH₃ i en beholder; derfra
+   3 gange så hurtigt og 2,0 µM/s.
 
-* **Aflæs:** tid og begge koncentrationer.
-* **Sekant:** t₁ og t₂ med Δt, Δ[stof] og gennemsnitshastigheden.
-* **Tangent:** en lineal gennem punktet, som eleven drejer i enderne. Panelet
-  viser linealens hældning og v = hældningen (Br₂) eller v = −hældningen
-  (BrO₃⁻). Knappen "Læg linealen som tangent" gør det for én i frit spil.
-
-Opgaverne (på papirkortet øverst i scenen, se nedenfor) kommer
-første gang i denne rækkefølge: hvornår hastigheden er størst, gennemsnit
-(først bogens 80-120 s), tangenten, koefficienterne, sekant mod tangent og
-enheden. Under gennemsnits- og tangentopgaven er værktøjet låst, og facit er
-skjult. Tangenten godkendes, når linealens hældning er inden for 10 % af den
-rigtige, og først når eleven trykker Indsend svar (at slippe linealen
-bedømmer intet); ellers siger kortet, om den er for stejl eller for flad.
+Modellen: [E133] = 10 µM · 2^(−t/60 s). Glasset skjules i opgave 2 og 3, så
+arket kan stå til venstre for grafen.
 
 ### Fane 2: Sammenstød
 
-To opstillinger. **To opløste stoffer:** A + B → C med 6, 12 eller 24 af hver.
-**Metal i syre:** Mg(s) + 2 H⁺(aq) → Mg²⁺(aq) + H₂(g), hvor de samme 36
-Mg-atomer ligger som én klump (6 × 6), fire stykker (3 × 3) eller ni korn
-(2 × 2). Kurven til højre tæller produktet, og det forrige forsøg bliver
-stående stiplet med sit navn, så man kan sammenligne. Panelet viser
-sammenstød pr. sekund over de sidste tre sekunder.
+Partiklerne bevæger sig i faste skridt på 1/120 s med faste frø (`FROE`), og
+regningen bruger kun + − · / og kvadratrod, så alle browsere giver de samme tal.
+Partiklerne står stille (de vipper kun lidt), indtil der bliver hældt, så det er
+ligegyldigt, hvor længe eleven venter. Et klik og en løst opgave giver derfor de
+samme tal: fortyndet 28, ufortyndet 50 sammenstød; klump 11, pulver 20 H₂ på
+12 s. Et sammenstød mellem E133 og ClO⁻ får en ravgul ring og reagerer med
+sandsynlighed 0,3 (0,12 i opgave 2, så E133 ikke slipper op i det ufortyndede
+glas). H⁺ kan kun ramme Mg-atomer, der ikke er dækket. Mg²⁺ glider gennem H⁺, men
+støder fra hinanden og fra atomerne. Væsken er lys, så de blå E133 kan ses.
 
-Opgaverne er forudsigelser, som eleven bagefter kan prøve i kassen: fordobl A,
-fordobl begge, hvorfor kurven flader ud, klump mod pulver.
+1. **Sammenstød:** klorin i brilliant blue; hvad skal der ske, og hvorfor går
+   det langsommere.
+2. **Fortyndet og ufortyndet:** 8 og 16 ClO⁻; 12 brilliant blue i begge.
+3. **Klump og pulver:** saltsyre på en klump (36 Mg), overfladen, knus den
+   højre klump til ni korn, saltsyre i begge, hvor blev der dannet flest H₂, og hvorfor.
 
-### Fane 3: Hastighedsudtryk
+## Filerne
 
-En reaktion ad gangen, i rækkefølgen i `D.REAKTIONER`. Eleven vælger 0,10,
-0,20 eller 0,30 M af hver reaktant og trykker Mål. Hvert forsøg giver en kurve
-for produktet med den stiplede tangent i t = 0, og en række i tabellen. Så
-klikkes eksponenterne frem (0, 1, 2), og Indsend svar på kortet svarer på fejlen:
+| Fil | Indhold |
+|-----|---------|
+| `js/data.js` | alle opgaver og tekster |
+| `js/hj.js` | tegnehjælp: partikler, ChatGPT-figurerne (`H.bil`, `H.MAAL`, `H.vaeske`, `H.glasOver`, `H.stopur`, `H.flaske`), graf |
+| `bil/` | ChatGPT-figurerne som WebP (R27); originaler, prompter og `proces.py` i `~/NK_Undervisning/animationsforslag/sb1.1-figurer/` |
+| `js/sim_kurve.js` | fane 1 |
+| `js/sim_stoed.js` | fane 2 |
+| `js/app.js` | fanerne og motorerne |
+| `js/rundvisning.js` | rundvisningen under ? |
+| `_selvtest.html` | udviklerværktøj: model, loft, sprog, alle svar, fire skærme; fane 2 giver samme tal ved klik og løst opgave, alle frø til fri leg virker, partiklerne står stille før hældningen, ventetid ændrer intet; figurerne er hentet; fane 3 er væk |
 
-* eksponenterne er koefficienterne fra reaktionsskemaet: det siges direkte
-* én eksponent er forkert, og der er to forsøg, hvor kun det stof er ændret:
-  "I forsøg 1 og 2 blev [H₂] ganget med 2, og v₀ blev ganget med 2."
-* der er ikke sådan et par: eleven bedes lave det
+## Runde T22/T23 (3. dec. 2026): første udkast
 
-Hintet bygges på samme måde ud fra elevens egne forsøg.
+Hele animationen bygget forfra uden forslag først.
 
-| Reaktion | Hastighedsudtryk |
-|----------|------------------|
-| 2 NO + 2 H₂ → N₂ + 2 H₂O | v = k·[NO]²·[H₂] |
-| H₂ + I₂ → 2 HI | v = k·[H₂]·[I₂] |
-| 2 N₂O₅ → 4 NO₂ + O₂ | v = k·[N₂O₅] |
-| NO₂ + CO → NO + CO₂ | v = k·[NO₂]² |
-| CH₃CH₂Br + OH⁻ → CH₃CH₂OH + Br⁻ | v = k·[CH₃CH₂Br]·[OH⁻] |
-| (CH₃)₃CBr + OH⁻ → (CH₃)₃COH + Br⁻ | v = k·[(CH₃)₃CBr] |
-| 2 NO + O₂ → 2 NO₂ | v = k·[NO]²·[O₂] |
-| 5 Br⁻ + BrO₃⁻ + 6 H⁺ → 3 Br₂ + 3 H₂O | v = k·[Br⁻]·[BrO₃⁻]·[H⁺]² |
+## Runde T22b (3. dec. 2026): Niels' gennemgang af første udkast
 
-Formerne er de kendte fra litteraturen (lærebøger i fysisk kemi; NO₂ + CO
-under ca. 225 °C, (CH₃)₃CBr som SN1 og CH₃CH₂Br som SN2).
+Niels' syv punkter og hvad der er gjort:
 
-## Papirkortet (6. nov. 2026)
+1. **"skal skrive at den ændrer sig med minusfortegn.. det er lidt tricky"**:
+   Spørgsmålet er nu, hvor meget koncentrationen *falder* (5,0 µM). Arket viser
+   bagefter, at ændringen er negativ, Δ[E133] = −5,0 µM, så formlen med minus
+   stadig står der.
+2. **"Det skal være en del af gennemgangen at du laver nye detaljerede
+   chatgpt-figurer. (husk det)"**: Ny regel R27. Bægerglas, bredt glas,
+   gasbeholder, beholder til ammoniak, flaske og stopur er ChatGPT-figurer (se
+   `bil/` og figurmappens README).
+3. **"hvad µM svarer til ... og det kunne komme tidligere"**: Omregningen til
+   M/s er væk. Første trin i "Det første minut" spørger, hvad 1 µM er i M.
+4. **"Det andet minut er lidt stenet"**: To trin i stedet for fire.
+5. **"blå på blå"**: Lys væske på fane 2, ravgule ringe om sammenstødene og grå
+   produktpartikler.
+6. **Fortyndet 23, ufortyndet 21**: Partiklerne bevægede sig, før der blev
+   hældt, så ventetiden virkede som et tilfældigt frø, og E133 slap op i det
+   ufortyndede glas. Nu står partiklerne stille til hældningen, regningen er ens
+   i alle browsere, sandsynligheden er 0,12, og frøene er valgt blandt 1000. Det
+   giver 28 og 50.
+7. **"pludselig skifter forsøg ... ikke noget farveskift på makrofiguren"**: Gas-
+   opgaverne er nu reaktioner med den brune NO₂ (2 NO + O₂ og NO₂ + CO), så
+   beholderen bliver brun eller blegere. Første trin siger, hvilken reaktion det
+   er, og hvad man ser.
 
-Opgaverne står på ét lyst papirkort øverst i midten af scenen
-(`../faelles/papirkort.css` og `.js`), ikke i panelet. Kortet har opgaven,
-svarene, hintet, forklaringen til et forkert svar og forklaringen til det
-rigtige. Svarknapperne vælger kun; **Indsend svar** sender ind og er grå,
-til der er valgt noget (på tangentopgaven: til linealen er drejet, på fane 3:
-til alle eksponenter er valgt). **Giv et hint** er en stille knap med gul
-kant (Giv et hint → Vis svaret). Efter et rigtigt svar bliver kortet på
-spørgsmålet: svaret bliver grønt, forklaringen står under svarene, og
-**Næste opgave** (Næste reaktion) står, hvor Indsend svar stod. Før første
-opgave står Start opgave på kortet. Panelet har kun tælleren og Afslut;
-Forfra og Ryd tabellen ligger i panelet som før. Lærredet (fane 1 og 2) og
-grafen (fane 3) begynder under kortets zone (`--kortzone` i `css/stil.css`:
-220 px, 196 px på lave skærme, 168/156 px på fane 3), så kortet aldrig dækker
-kurverne. Er værktøjet låst af en opgave, blinker kortet ved et klik.
-Selvtesten måler kortet i alle opgaver med hint og forkert svar på en
-almindelig og en lav skærm.
+Også: sproget strammet (ingen påhængt ", og", "antalsforhold" og "volumen", "ét
+NO₂ med ét CO" i stedet for koefficienter).
 
-Molekylenavne (6. nov. 2026): animationen skriver kun formler (Br₂, H₂, O₂,
-N₂), ingen navne på grundstofmolekyler, så der var intet at rette.
+## Runde T22c (3. dec. 2026): forsøgene ét ad gangen
 
-## Forenklinger
+Niels: "jeg synes stadig i fane 3, at det må være lidt tydeligt når man skifter
+forsøg. Måske komme med en Forsøg færdigt.. klar til næste forsøg. Måske i
+opgave 2 i fane 3.. så skal 3. glas og 3. række i tabellen først afsløres når
+man kommer dertil (det er god skik først at afsløre elementer når man kommer
+dertil, Husk også dette)". Nej til fri leg på fane 2 og nej til highscore.
 
-* **Fane 1:** Br⁻ og H⁺ er i stort overskud, så kun [BrO₃⁻] ændrer sig, og
-  reaktionen bliver af første orden i BrO₃⁻ med K = 0,0116 s⁻¹. K er overtaget
-  fra den gamle b1.1, hvor den var tilpasset bogens eksempel; startværdien er
-  [BrO₃⁻] = 1,00·10⁻³ M. Den gamle quiz sagde 3,0·10⁻⁴ M/s for 80-120 s, men
-  dens egen graf gav 1,1·10⁻⁵ M/s. Det tal er ikke taget med. Glassets farve
-  er en blanding mellem klar og gul efter [Br₂], ikke en målt absorbans.
-* **Fane 2:** todimensional kasse, alle partikler med samme fart (samme
-  temperatur hele tiden), elastiske stød. Kun 15 % af sammenstødene mellem A og
-  B giver C, og kun 6 % af H⁺, der rammer metallet, reagerer. Hvorfor ikke
-  alle sammenstød giver reaktion, er emnet i 1.2. Kurven tæller partikler, ikke
-  koncentrationer. Metallet svæver midt i syren i stedet for at ligge på bunden,
-  så alle sider kan rammes. Der er 90 H⁺ til de 72, der skal bruges.
-* **Fane 3:** k er valgt, så starthastigheden ved 0,10 M af alle reaktanter er
-  et tal, der er let at regne med. For 2 NO + 2 H₂ er tallene fra kompendiets
-  opgave (0,10 M og 0,10 M giver 1,2 mM/s). Kurven regnes ud fra
-  hastighedsudtrykket hele vejen, også når en reaktant er ved at slippe op.
-  Hastigheden måles på et produkt, så alle kurver starter i 0 og stiger.
+- Forsøg og tabelrækker kommer frem i det trin, der bruger dem (R13, skrevet
+  tydeligere ind i regelsættet). Et nyt forsøg glider op og toner frem.
+- Et færdigt forsøg får etiketten "færdigt", der popper op, når forsøget slutter.
+  Rækken for det forsøg, der skal laves, er gul.
+- Kortene: "Forsøg 1 er færdigt. I forsøg 2 er [NO] fordoblet." og "Forsøg 3
+  er klar. Her er [O₂] fordoblet."
+- I opgave 2 og 3 laver eleven selv forsøg 1, så farveskiftet ses fra start
+  (6 trin hver).
+- Klik-boblen står over glasset, så den ikke dækker nabo-glassets etiket.
+- Selvtesten tjekker antallet af forsøg og rækker i hvert trin på fane 3 og
+  at et glas, der ikke er fremme, ikke kan klikkes (92 påstande).
 
-## Filer
+## Runde T22d (3. dec. 2026): fane 3 er taget ud
 
-```
-index.html            toplinje, tre faner, teori og rundvisning
-css/stil.css          alt udseende. NB: decimaltal med PUNKTUM i CSS
-js/kerne.js           NK-navnerum, tal med komma og tierpotens, canvas
-js/model.js           kemien: bogens reaktion og hastighedsudtrykkene
-js/data.js            Kemichaels præsentation, opgaverne og de otte reaktioner
-js/sprites.js         lageret til bægerglasset og Kemichaels sprites
-js/opgave.js          papirkortet i scenen på fane 1 og 2
-js/sim_kurve.js       fane 1
-js/sim_sammenstoed.js fane 2
-js/sim_udtryk.js      fane 3
-js/laerer.js          Kemichaels præsentation af hver fane
-js/rundvisning.js     rundvisningen bag ?
-js/app.js             faneskift, tastatur, tegneløkke
-sprites/              bægerglasset (samme som sc2.2)
-_selvtest.html        udviklerværktøj, indgår ikke i animationen
-```
+Niels: "Jeg tror stadig at fane 3 føles underligt .. fordi der bare dropper
+nogle forsøg ind.. og så skal man klikke .. og så kommer der nogle
+måleresulatater.. .men det hele føles bare ret indforforstået". Opgave 1 var
+desuden det samme thiosulfatforsøg med de samme tal som i `sb1.4_thiosulfat`,
+bogen henviser kun til fane 1 og 2, og fanen skiftede reaktion tre gange (R14
+siger højst én). Niels valgte "Fjern fane 3".
 
-## At rette i den
-
-**Opgaverne** på fane 1 og 2 står i `D.KURVE_OPGAVER` og `D.SAM_OPGAVER` i
-`js/data.js`. En opgave har en tekst, svarmuligheder med forklaring (de
-forkerte er typiske fejl), et hint og `opsaet`, der stiller scenen op.
-**Reaktionerne** på fane 3 står i `D.REAKTIONER`: reaktanter med koefficient,
-produktet, der måles på, ordenerne og k. **Tallene** for fane 1 står øverst i
-`js/model.js`. **Partiklernes** antal, størrelse, fart og sandsynligheder står
-øverst i `js/sim_sammenstoed.js`.
-
-## Selvtesten
-
-`_selvtest.html` skal åbnes gennem en lokal server. Den tjekker modellen på
-fane 1 (v(Br₂) = 3·v(BrO₃⁻), hældningen mod differenskvotienten, 80-120 s),
-at alle opgaver har præcis ét rigtigt svar med forklaring, opgavekortets
-knap, låsen og tangenten (også ved at trække i linealen), at flere partikler
-og mindre korn giver flere sammenstød, at intet forsvinder i kassen, at de
-otte hastighedsudtryk har litteraturens form, at tjek og hint svarer på
-fejlen, Kemichaels præsentation og sproget.
-
-## Kemichael
-
-Kemichael præsenterer en fane, når eleven vil: tilbuddet første gang fanen
-åbnes, og <kbd>K</kbd>. Præsentationen er den fælles
-(`../kemichael/praesentation.js`, brugerens regler 4. nov. 2026): tre trin på
-hver fane med to til fire hele sætninger i Kemibogens sprog, en taleboble ved
-hans hoved med knapperne **Næste** (på sidste trin **Afslut**) og **Spring
-præsentationen over**, og en gul ramme om det, han peger på (bægerglasset,
-grafen, kassen eller et kort i panelet). Han går aldrig videre af sig selv.
-Enter og pil til højre er Næste, Esc og et faneskift sender ham ud. Han træder
-ind lige fra lærredets kant og stiller sig ude til højre, over den sidste del
-af grafen. Trinnene står i `D.INTRO` i `js/data.js`, og hvad der er vist,
-huskes under `nk-sb1.1-intro` i browseren. Ellers kommer han ikke ind af sig
-selv; der er ingen ros eller replikker under opgaverne. Figuren kommer fra
-`../../v2/kemichael/kemichael.js`; koblingen står i `js/laerer.js`.
-
-## I menuen
-
-Knappen med `data-emne="b1.1"` i `animationer/kemi-b-filer/samling_b1.html`
-peger på `../superanimationer/sb1.1_reaktionshastighed/index.html`, og
-`FEEDBACK_EMNER` i `animationer/samling_alt_b.html` har navnet
-'Reaktionshastighed'. Den gamle ligger i det fælles arkiv
-`kemi-c-filer/arkiv/` sammen med de afløste C-animationer.
-
-## Tilbuddet om præsentationen
-
-Siden 24. september 2026 kommer Kemichael ikke af sig selv. Første gang en fane
-åbnes, står der Start præsentation og Nej tak midt foroven i scenen. Start
-sender ham ind, Nej tak og Esc husker valget, og K viser præsentationen uden at
-spørge. Koden er den fælles `../kemichael/praesentation.js`, som i
-`js/app.js` pakker lærerens `startIntro` ind (`NK.Praesentation.pakInd`) og i
-`js/laerer.js` lægger præsentationen på læreren (`NK.Praesentation.trin`). Den
-gamle `js/praesentation.js` og knappen "Spring præsentationen over" midt i
-scenen er fjernet 4. nov. 2026.
-Reglen står i `../README.md` under "Kemichael præsenterer hvert rum".
+- Fanen, `js/sim_udtryk.js`, opgaverne `UDTRYK_OPG` og `bil/gasglas.webp` er
+  taget ud og ligger i `~/NK_Undervisning/animationsforslag/sb1.1-fane3-arkiv/`
+  (med en README om hvorfor). Runde T22 til T22c er ikke lagt i git.
+- Teoriarket regner eksemplet i µM/s (0,083 µM/s) og nævner ikke længere
+  hastighedsudtrykket. Tastaturgenvejen er 1-2.
+- Selvtesten tjekker, at fane 3 er væk (78 påstande).
+- Hastighedsudtrykket med eksponent 0, 1 og 2 kan senere blive en fane i sb1.4.
+  Lad i så fald eleven selv vælge, hvad der ændres, og vis, hvordan hastigheden
+  bliver målt.

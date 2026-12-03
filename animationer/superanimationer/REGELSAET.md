@@ -2,7 +2,7 @@
 
 Gælder, når en superanimation bygges, bygges om eller gennemgås. Samlet 1. dec. 2026 efter Niels' ja: 75 regler blev til 25, modstrid er afgjort, og tjeklisten står til sidst. Niels' ord, datoerne og eksemplerne står i `REGELSAET_BILAG.md` under de gamle numre.
 
-**Numrene.** De nye regler hedder R1 til R26 og er faste (R26 kom til 1. dec. 2026). README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
+**Numrene.** De nye regler hedder R1 til R27 og er faste (R26 kom til 1. dec. 2026, R27 3. dec. 2026). README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
 
 Målgruppen er den svage elev på 16-18 år, der klikker, før den læser.
 
@@ -56,7 +56,7 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **R12. Fane 1 er fuldt stilladseret.** Hver opgave på fane 1, også den sidste, går i små trin ("Trin 2 af 5"), og hvert svar er et valg mellem tre. Et trin må aldrig kræve to tanker på én gang: Skal 0,60 L 0,50 M laves, spørges der først om 1,00 L, så om 0,60 L, så om skefuldene, og hvert svar får noget frem i scenen og på arket, *før* det næste spørgsmål. På de andre faner er den første opgave trinvis og begynder med én konkret handling, og der må eleven skrive tal. Er trinene mest vejledning, hedder de en gennemgang og kan springes over. Er opgaven løst før, er alt fremme fra start. (11, 12, 16, 52)
 
-**R13. Delene dukker op, når de bruges.** Det, der ikke bruges endnu, er væk. Kun **den næste** plads vises, som et stiplet omrids **uden navn** med "?". Den må ikke fylde mere end det, der er i brug. Svaret står aldrig i scenen, før eleven har svaret ("Y = ?"). (13, 38, 17)
+**R13. Delene dukker op, når de bruges.** Det, der ikke bruges endnu, er væk. Det gælder også glas, forsøg, rækker i tabeller og linjer på arket: Forsøg 3 og rækken til det kommer først frem i det trin, der bruger dem (Niels 3. dec. 2026: "det er god skik først at afsløre elementer når man kommer dertil, Husk også dette"). Kun **den næste** plads vises, som et stiplet omrids **uden navn** med "?". Den må ikke fylde mere end det, der er i brug. Svaret står aldrig i scenen, før eleven har svaret ("Y = ?"). Et skift fra ét forsøg til det næste er tydeligt: Det færdige forsøg siger selv "færdigt", det næste kommer frem, og kortet begynder med "Forsøg 1 er færdigt." Mønster: `sb1.1` fane 3. (13, 38, 17)
 
 **R14. Loftet.** Højst **5 opgaver** pr. fane og **6 trin** pr. opgave. Hvert eksempel viser noget nyt. Det, der ikke er plads til, kan stå i Fri leg. Højst ét skift af reaktion eller opstilling pr. fane, og skiftet begynder med et roligt trin om det nye. (42, 51, 61)
 
@@ -90,6 +90,8 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 Polære molekyler viser δ+ og δ−. Hydrogenbindinger er tynde og fint stiplede fra H til O. Det faste er en tæt blok, det flydende har luft imellem. (24, 25, 45, 56, 60, 62, 68)
 
+**R27. Nye ChatGPT-figurer ved hver gennemgang.** Når en animation gennemgås eller bygges om, laves nye, detaljerede figurer med ChatGPT (`codex exec`) af de ting, eleven ser i scenen: glas, flasker, beholdere og apparater. De laves med gennemsigtig baggrund, gemmes som WebP i animationens `bil/`, og den tegnede figur bliver som reserve, til billedet er hentet. Væsker, farver, partikler og tal tegnes stadig af animationen oven på eller inden i figuren, så de kan ændre sig. Prompter og originaler ligger i `~/NK_Undervisning/animationsforslag/<mappe>-figurer/`. Mønster: `sc8.7` og `sb1.1`. Partikler i mikrofiguren tegnes som hidtil (R22). (Niels 3. dec. 2026: "husk det")
+
 **R23. Rolig bevægelse.** Små partikler bevæger sig langsomt uden blink. Store molekyler har en fast plads og vugger højst. Et molekyle, eleven skal studere, drejer ikke af sig selv. Bevæger noget sig hele tiden, har fanen knappen Rolig fart (`faelles/rolig.js`). (26, 53, 63, 69)
 
 ## Tavle, skrift og hjælp
@@ -104,7 +106,7 @@ Hele animationen tages ad gangen, alle faner i samme omgang.
 
 1. Læs dette ark. Tag skærmbilleder af hver fane (`.claude/spoergsmaal-og-start/skud.mjs`), og se dem.
 2. Skriv en kort liste over, hvad der ændres på hver fane, og vis Niels den. Siger han "begynd", bygges et første udkast med det samme.
-3. Byg. Kør selvtesten (`node .claude/spoergsmaal-og-start/selvtest.mjs <mappe>`), tilføj påstande for det nye, og lemp ingen grænser.
+3. Lav nye, detaljerede ChatGPT-figurer til scenen (R27). Byg. Kør selvtesten (`node .claude/spoergsmaal-og-start/selvtest.mjs <mappe>`), tilføj påstande for det nye, og lemp ingen grænser.
 4. Gå tjeklisten igennem på skærmbilleder af hvert trin i de tre størrelser.
 5. Vis Niels animationen på en ny port (`python3 .claude/spoergsmaal-og-start/server.py <port>` og `xdg-open`).
 6. Skriv i animationens README, hvad der er ændret og hvorfor, og tekstrettelser i `.claude/spoergsmaal-og-start/ret/`.
@@ -117,6 +119,7 @@ Hvert trin, på skærmbilledet:
 - [ ] Dæk kortets tekst til: Kan jeg se, hvad der mangler, og hvad der skal gøres? (R4)
 - [ ] Er spørgsmålet stort, højst to linjer og til at forstå alene? (R6)
 - [ ] Står svaret ingen steder, før der er svaret? (R13)
+- [ ] Er kun det fremme, opgaven er nået til (glas, forsøg, rækker i tabellen)? (R13)
 - [ ] Kan intet klikkes under et spørgsmål, og er der kun én opfordring under en handling? (R20)
 - [ ] Er der et stort "✓ Rigtigt" efter hvert svar og aldrig efter en handling? (R10)
 - [ ] Sker der kun noget dér, hvor jeg lige har klikket eller skrevet? (R5)
@@ -130,3 +133,4 @@ Hver fane:
 - [ ] En af de senere faner slutter med en highscore, hvis der er en færdighed at øve (R26)
 - [ ] Opgaven kan ikke løses ved at klikke, til tallet passer (R9)
 - [ ] Teori-ark, Rolig fart og ingen præsentation (R23, R25)
+- [ ] Glas, flasker og apparater er nye ChatGPT-figurer (R27)

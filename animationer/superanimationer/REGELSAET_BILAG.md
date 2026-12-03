@@ -48,6 +48,16 @@ Niels om listen over modstrid og forslagene: "Det er fint. Lav disse regelændri
   * R7: "jeg bryder mig ikke om din måde at regne med procent. Skriv gerne blot 5 g ∙ 0,90 % = ikke del med 100%" og "% er ikke en enhed.. blot en forkortelser for 1/100" (sc6.3 fane 2). sc5.12 (Kalk i muslingeskaller) regner stadig med kalkindhold / 100 % · m(prøve) og er ikke rettet.
   * R26: "Jeg er usikker på om der behøver at være en highscore i den her. Måske er er det noget du selv kan vurdere.. reglen om highscore må gerne blødes op". R26 gælder nu kun, når der er en færdighed at øve på tid. I sc6.3 blev spillet (titrer til omslaget).
 
+* **3. dec. 2026 om sb1.1 (første udkast):**
+  * R27 (ny): "Det skal være en del af gennemgangen at du laver nye detaljerede chatgpt-figurer. (husk det) og gør det for denne".
+  * R7: "i trin 2.. skal man skrive at den ændrer sig med minusfortegn.. det er lidt tricky.. og ikke helt i tråd med hvordan vi plejer at bruge ordet ændrer. Måske skal du stille spørgsmålet lidt mindre tricky." Spørg om, hvor meget koncentrationen falder; arket viser selv Δ med minus.
+  * R14: "Det andet minut er lidt stenet, at skulle gøre alt det samme igen."
+  * R22: "I fane 2 er det dårlige farvevalg med blå på blå" (blå partikler på mørkeblå væske).
+  * R4 og R5: "Jeg forstår ikke så godt det med at måle hastigheden i fane 3 del 2.. det er nok lidt forvirrende fordi man pludselig skifter forsøg uden man bliver informeret om det.. forsøget er også lidt underligt udvalgt fordi man skal forholde sig til meget, men der er ikke noget farveskift på makrofiguren." Et nyt forsøg præsenteres på kortet, og makrofiguren viser, at der sker noget.
+* **3. dec. 2026 om sb1.1 (runde T22b):**
+  * R13: "jeg synes stadig i fane 3, at det må være lidt tydeligt når man skifter forsøg. Måske komme med en Forsøg færdigt.. klar til næste forsøg. Måske i opgave 2 i fane 3.. så skal 3. glas og 3. række i tabellen først afsløres når man kommer dertil (det er god skik først at afsløre elementer når man kommer dertil, Husk også dette)". Forsøgene kommer frem ét ad gangen, et færdigt forsøg får etiketten "færdigt", og kortet begynder med "Forsøg 1 er færdigt."
+  * R18 og R26: Nej til fri leg på fane 2 og nej til en highscore i sb1.1.
+
 ---
 
 # De gamle regler (ordret, til og med 1. dec. 2026)

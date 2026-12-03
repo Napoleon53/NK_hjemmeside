@@ -12,6 +12,46 @@ knap 6 i `kemi-c-filer/samling_c8.html` (c8.6). Forsøget "Jern i ståluld" i
 `../../v2/superlab/sc8.6_jern_i_staaluld/` har samme nummer i mappenavnet fra
 før omnummereringen, men er knap 5 (c8.5) og har intet med denne at gøre.
 
+## Runde T20c (3. dec. 2026): intet ark på fane 1 og 2, roligere skib
+
+Niels om T20b: Arket stod for tæt på kalenderen og var "hverken fugl eller fisk"; han valgte "Væk på fane 1 og 2". Og "når man trykker på skibet så flyver animationen lidt for hurtigt igennem. man når ikke at se hvad der sker".
+
+* **Resultatet står som en etiket i scenen** (`P.resultat()` i `sim_roer.js` og `sim_skib.js`): "hul efter 10 år", "hul efter 20 år", "zinkrøret tæres" og "intet hul på 20 år" over samlingen; "36 % rust", "60 % rust", "zinken er mindre", "brugt op på under 2 år" og "3 zinkklodser" på skibet. Den viser "?" med gul ramme, til eleven har svaret (R13), og kun når opstillingen passer til resultatet. Svarene flyver dertil (`til`).
+* **Spændingsrækken** står kun som en stribe øverst, mens kortet spørger om uædel og ædel (trin med `rk: true` i `data.js`, `H.raekke` i `hj.js`). Ligningerne ox, red, cuion og zn står ikke længere på fane 1 og 2; fane 3 har stadig arket til skemaerne.
+* Kalenderen på fane 1 er flyttet til x 900, så etiketten ikke står op ad den.
+* Skibet sejler langsommere: 3 s pr. år (før 1,3), elektroner 2,2 s og ioner 2,8 s om vejen, en portion hvert 0,9 s, en brugt klods falder på 1,8 s.
+* Selvtest ALT OK (101), også start med gemte og ødelagte fremskridt. `?v=t20c` på de rettede filer i `index.html`.
+* Niels: "Bagefter er den godkendt". **sc8.7 godkendt 3. dec. 2026.**
+
+## Runde T20b (3. dec. 2026): ChatGPT-figurer og intet indforstået
+
+Niels om første udkast: "Jeg er måske lidt bange for at disse gennemgange også kan medføre lidt indforstået sprog, når de simplificeres.. fx kobber først, så jern? Kan du ikke også bruge ChatGpt til at lave pænere figurer".
+
+* **Sproget:** Alle elevrettede tekster er læst igennem. Arket siger nu "Vandet løber fra kobberrøret ind i jernrøret", "Skib med zinkklods efter 3 år" osv.; spørgsmål med "nu", "det første rør" og "de to elektroner" nævner selv tingen ("Hvor gik jernatomets to elektroner hen?"); svarknapperne er samme slags ting som spørgsmålet ("Dråben med saltvand").
+* **Figurerne** er ChatGPT's (Codex, gennemsigtig baggrund) i `bil/*.webp`: rørvægge i kobber, jern og zink, muffe i messing og plast, skibet, kajen, kassen, klodserne, seks rustpletter, jernpladen, pipetten, saltbøssen og glasklokken. Originaler, prompts og `proces.py` ligger i `NK_Undervisning/animationsforslag/sc8.7-figurer/`. `H.bil` i `js/hj.js` henter dem; den gamle tegning bruges, indtil et billede er klar.
+* Rørene er større (Y0 262, Y1 362, væg 22); væggen tegnes kolonne for kolonne fra billedet, så tæringen ses. Skibets vandlinje er flyttet til 175, så den passer til billedet; rusten tegnes i et lærred for sig med `source-atop`, så den kun ligger på stålet under vandlinjen. Kalenderen på fane 2 er flyttet til x 640 (styrehuset står, hvor den stod). Pipetten er større.
+* Selvtest ALT OK (95), også start med gemte og ødelagte fremskridt.
+
+## Runde T20 (3. dec. 2026): hele animationen bygget om
+
+Næste animation i animationsrunden (Niels: "Kan du ikke tage næste animation i vores animationsrunde?"). T20 (Rørene), T21 (Skibet) og T39 (Rusten) er taget i samme omgang efter `../REGELSAET.md` R1-R26. Første udkast, som Niels ikke har set. Den gamle udgave (paneler, papirkort med egne knapper, Kemichael) ligger i git før 3. dec. 2026 og beskrives nedenfor under "Bestillingen" og frem.
+
+Alle tre faner kører på den fælles motor `../faelles/opgavemotor.js` og har intet panel og ingen Kemichael.
+
+| # | Fane | Slags | Opgaver | Pointe |
+|---|------|-------|---------|--------|
+| 1 | Rørene | forsøg og begreb, fuldt stilladseret | Kobber og jern, Elektronerne, Zink og jern, Vandets retning, Plastmuffen | det mest uædle metal tæres; jern afgiver elektroner, dioxygen optager dem ved kobberet; kobberioner i vandet giver hul efter 10 år i stedet for 20 |
+| 2 | Skibet | forsøg og begreb | Uden beskyttelse, Zinkklodsen, Kobberklodsen, Magnesium, Ti år uden rust | en offeranode af et mere uædelt metal beskytter skroget og bliver brugt op; kobber gør det værre |
+| 3 | Rusten | begreb og regning | Dråben, Uden dioxygen, Skemaerne, Salt | oxidation midt under dråben, reduktion ved kanten, rust i en ring; uden dioxygen ingen rust; skemaerne afstemmes med 2, 4, 4 og 2; saltvand tærer tre gange så hurtigt |
+
+* **Fane 1:** To rør er skruet sammen, og vandet løber fra venstre. Et klik på kalenderen lader 20 år gå (4 år pr. sekund), og væggen tæres kolonne for kolonne efter `K.tab`. Når der går hul, sprøjter vandet ud. I opgave 2 og 4 viser en lup ved samlingen atomerne: et jernatom bliver til Fe²⁺ og sender 2 e⁻ over i kobberet, og ved to atomer optager O₂ og 2 H₂O de fire elektroner og bliver til 4 OH⁻. I opgave 4 tager en Cu²⁺ fra vandet to elektroner fra et jernatom. Arket har højst tre punkter og spændingsrækken med Zn, Fe og Cu fremhævet.
+* **Fane 2:** Skibet M/S REDOX med propel af bronze og skrog af jern. Klodserne ligger på kajen og trækkes hen på den stiplede plads. I opgave 5 stopper året, når zinkklodsen er brugt op, klodsen falder i kassen "brugte", og eleven sætter en ny på; feltet spørger om antallet (3).
+* **Fane 3:** En jernplade over hele scenen, en pipette, en glasklokke med kun dinitrogen og en saltbøsse. Hvert klik på kalenderen er én dag; en omgang i dråben viser Fe → Fe²⁺ + 2 e⁻ midt under, O₂ + 2 H₂O + 4 e⁻ → 4 OH⁻ ved kanten og rust, hvor de mødes. Ordene oxidation og reduktion kommer på pladen, når eleven har svaret. Opgave 3 har fire felter (skemaerne).
+* **Ingen highscore.** R26 er blødt op; fanerne har ingen færdighed, det giver mening at øve på tid.
+* **Gemte fremskridt** hedder `nk-sc8.7-roer2`, `-skib2` og `-rust2`.
+* `js/fane.js`, `js/mikro.js` og `js/tegning.js` er slettet. `js/hj.js` (arket og hjælperne, nu med ioner, atomer, elektroner, molekyler og kalender) og `css/stil.css` er sc7.2's. `js/kemi.js` og `js/kerne.js` er de gamle. `js/sim_roer.js`, `js/sim_skib.js`, `js/sim_rust.js`, `js/data.js`, `js/app.js` og `js/rundvisning.js` er nye.
+* Selvtest ALT OK (95 påstande), også i 1229 x 552, 1536 x 690, 1920 x 1080 og 1024 x 460.
+
 ## Bestillingen (3. oktober 2026)
 
 Brugeren: "Kan du lave en helt ny superanimation. Den skal omhandle korrosion

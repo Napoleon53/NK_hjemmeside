@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt_b.html" data-emne="b1.1"></script>
 <script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Reaktionshastighed</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=t22d">
 <link rel="stylesheet" href="../faelles/papirkort.css">
-<link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -16,205 +17,48 @@
 <body class="papirkort">
 
 <header class="top">
-    <h1><span class="ikon">⏱</span> Reaktionshastighed</h1>
+    <h1><span class="ikon"><i>v</i></span> Reaktionshastighed</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="kurve" role="tab" aria-selected="true" title="Kurven (1)"><span class="nr">1</span>Kurven</button>
-        <button class="faneknap" data-fane="sammenstoed" role="tab" aria-selected="false" title="Sammenstød (2)"><span class="nr">2</span>Sammenstød</button>
-        <button class="faneknap" data-fane="udtryk" role="tab" aria-selected="false" title="Hastighedsudtryk (3)"><span class="nr">3</span>Hastighedsudtryk</button>
+        <button class="faneknap aktiv" data-fane="fane-kurve" role="tab" aria-selected="true"><span class="nr">1</span>Kurven</button>
+        <button class="faneknap" data-fane="fane-sammenstoed" role="tab" aria-selected="false"><span class="nr">2</span>Sammenstød</button>
     </div>
 
-    <button class="teoriknap" id="teoriknap" type="button" title="Teori om reaktionshastighed">Teori</button>
-    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning (H)" aria-label="Rundvisning">?</button>
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
 </header>
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: KURVEN. Glas og graf tegnes af js/sim_kurve.js            -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-kurve" role="tabpanel" aria-label="Kurven">
-    <div class="scene medkort">
-        <!-- Papirkortet oeverst midt i scenen: opgaven, svarene, hint, forklaringen
-             og knapperne (js/opgave.js, ../faelles/papirkort.css) -->
-        <div class="scenekort opgave start" id="kurve-skort" data-start="Afspil reaktionen, og start så en opgave.">
-            <div class="sk-ind" id="kurve-ind"></div>
-            <div class="sk-bund tom" id="kurve-status">
-                <p class="st-tekst" id="kurve-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="kurve-hjaelp" type="button">Giv et hint</button>
-                <button class="knap indsend" id="kurve-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <!-- Laerredet begynder under kortets zone (--kortzone i css/stil.css) -->
-        <div class="laerred-omraade">
-            <canvas id="kurve-laerred" aria-label="Bægerglas og kurver for Br₂ og BrO₃⁻"></canvas>
-            <div class="tilbud" id="kurve-tilbud" hidden>
-                <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-                <button class="tilbud-nej" type="button">Nej tak</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort" id="kurve-reaktion">
-            <h2>Reaktionen</h2>
-            <div class="ligning lille">5 Br⁻ + BrO₃⁻ + 6 H⁺ → 3 Br₂ + 3 H₂O</div>
-            <div class="knaprad">
-                <button class="knap groen" id="kurve-afspil" type="button"><span>Afspil</span><span class="tegn">▶</span></button>
-                <button class="knap" id="kurve-forfra" type="button" title="Forfra (R)"><span>Forfra</span><span class="tegn">↺</span></button>
-            </div>
-        </div>
-
-        <div class="kort" id="kurve-vaerktoej">
-            <h2>Værktøj</h2>
-            <div class="segment tre">
-                <button type="button" data-vaerktoej="aflaes" class="aktiv">Aflæs</button>
-                <button type="button" data-vaerktoej="sekant">Sekant</button>
-                <button type="button" data-vaerktoej="tangent">Tangent</button>
-            </div>
-            <div class="stofvalg" id="kurve-stofvalg" hidden>
-                <span class="vt-etiket">Mål på</span>
-                <div class="segment">
-                    <button type="button" data-stof="br2" class="aktiv">Br₂</button>
-                    <button type="button" data-stof="bro3">BrO₃⁻</button>
-                </div>
-            </div>
-            <div class="aflaesning" id="kurve-aflaesning"></div>
-            <button class="knap lille" id="kurve-tangentknap" type="button" hidden><span>Læg linealen som tangent</span><span class="tegn">⟋</span></button>
-        </div>
-
-        <div class="kort opgavekort" id="kurve-opgavekort">
-            <h2><span>Opgaver</span><span class="hoved-hoejre"><span class="taeller">løst: <b id="kurve-loest">0</b></span><button class="afslut" id="kurve-afslut" type="button" hidden>Afslut</button></span></h2>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: SAMMENSTØD. Kassen og kurven tegnes af sim_sammenstoed.js -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-sammenstoed" role="tabpanel" aria-label="Sammenstød">
-    <div class="scene medkort">
-        <!-- Papirkortet oeverst midt i scenen: opgaven, svarene, hint, forklaringen
-             og knapperne (js/opgave.js, ../faelles/papirkort.css) -->
-        <div class="scenekort opgave start" id="sam-skort" data-start="Vælg en opstilling, og start derefter en opgave.">
-            <div class="sk-ind" id="sam-ind"></div>
-            <div class="sk-bund tom" id="sam-status">
-                <p class="st-tekst" id="sam-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="sam-hjaelp" type="button">Giv et hint</button>
-                <button class="knap indsend" id="sam-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <!-- Laerredet begynder under kortets zone (--kortzone i css/stil.css) -->
-        <div class="laerred-omraade">
-            <canvas id="sam-laerred" aria-label="Partikler, der støder sammen, og en kurve over produktet"></canvas>
-            <div class="tilbud" id="sam-tilbud" hidden>
-                <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-                <button class="tilbud-nej" type="button">Nej tak</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort" id="sam-opstilling">
-            <h2>Opstilling</h2>
-            <div class="segment">
-                <button type="button" data-opst="opl" class="aktiv">To opløste stoffer</button>
-                <button type="button" data-opst="metal">Metal i syre</button>
-            </div>
-            <div id="sam-opl">
-                <div class="vaelger-raekke"><span class="vaelger-navn">Antal A</span>
-                    <div class="segment"><button type="button" data-na="6">6</button><button type="button" data-na="12" class="aktiv">12</button><button type="button" data-na="24">24</button></div>
-                </div>
-                <div class="vaelger-raekke"><span class="vaelger-navn">Antal B</span>
-                    <div class="segment"><button type="button" data-nb="6">6</button><button type="button" data-nb="12" class="aktiv">12</button><button type="button" data-nb="24">24</button></div>
-                </div>
-            </div>
-            <div id="sam-metal" hidden>
-                <div class="vaelger-raekke"><span class="vaelger-navn">36 Mg-atomer</span>
-                    <div class="segment"><button type="button" data-metal="klump" class="aktiv">Klump</button><button type="button" data-metal="stykker">Stykker</button><button type="button" data-metal="pulver">Pulver</button></div>
-                </div>
-            </div>
-            <button class="knap lille" id="sam-forfra" type="button" title="Forfra (R)"><span>Start forfra</span><span class="tegn">↺</span></button>
-        </div>
-
-        <div class="kort maaling" id="sam-maaling">
-            <h2>Måling <span class="taeller">t = <b id="sam-tid">0 s</b></span></h2>
-            <div class="storttal" id="sam-hits">…</div>
-            <div class="storttal-navn" id="sam-hits-navn">Sammenstød mellem A og B pr. sekund</div>
-            <div class="raekke"><span id="sam-reageret-navn">Dannet C</span><b id="sam-reageret">0</b></div>
-        </div>
-
-        <div class="kort opgavekort" id="sam-opgavekort">
-            <h2><span>Opgaver</span><span class="hoved-hoejre"><span class="taeller">løst: <b id="sam-loest">0</b></span><button class="afslut" id="sam-afslut" type="button" hidden>Afslut</button></span></h2>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: HASTIGHEDSUDTRYK. Kurverne tegnes af sim_udtryk.js,       -->
-<!-- tabellen og udtrykket bygges af den samme fil.                    -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-udtryk" role="tabpanel" aria-label="Hastighedsudtryk">
-    <div class="scene soejle medkort">
-        <!-- Papirkortet: reaktionen, opgaven, hint, beskeden og Indsend svar.
-             Eksponenterne vaelges i udtrykket under tabellen (js/sim_udtryk.js). -->
-        <div class="scenekort opgave" id="udtryk-skort">
-            <div class="sk-ind" id="udtryk-ind"></div>
-            <div class="sk-bund tom" id="udtryk-status">
-                <p class="st-tekst" id="udtryk-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="udtryk-hjaelp" type="button">Giv et hint</button>
-                <button class="knap indsend" id="udtryk-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <div class="graf-omraade">
-            <canvas id="udtryk-laerred" aria-label="Kurver for forsøgene med tangenten i t = 0"></canvas>
-            <div class="tilbud" id="udtryk-tilbud" hidden>
-                <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-                <button class="tilbud-nej" type="button">Nej tak</button>
-            </div>
-        </div>
-
-        <div class="arbejdsbord" id="udtryk-bord">
-            <table class="forsoegstabel" id="udtryk-tabel"></table>
-            <div class="udtryk" id="udtryk-udtryk">
-                <div class="formel" id="udtryk-formel"></div>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort opgavekort" id="udtryk-opgavekort">
-            <h2><span>Reaktion <span class="taeller" id="udtryk-nr">1/8</span></span><span class="taeller">løst: <b id="udtryk-loest">0</b></span></h2>
-        </div>
-
-        <div class="kort" id="udtryk-forsoeg">
-            <h2>Nyt forsøg</h2>
-            <div id="udtryk-vaelgere"></div>
-            <button class="knap stor groen" id="udtryk-maal" type="button"><span>Mål starthastigheden</span><span class="tegn">▶</span></button>
-            <button class="knap lille" id="udtryk-ryd" type="button" title="Ryd tabellen (R)"><span>Ryd tabellen</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
+<!-- Runde T22 (3. dec. 2026): ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget til arket bygges af ../faelles/opgavemotor.js i
+     hver .scene. Scenerne staar i js/sim_kurve.js og sim_stoed.js,
+     og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-kurve" role="tabpanel" aria-label="Kurven"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-sammenstoed" role="tabpanel" aria-label="Sammenstød"><div class="scene"></div></section>
 
 </main>
 
 <!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
         <h2>Reaktionshastighed</h2>
-        <p>Reaktionshastigheden er ændringen i et stofs koncentration pr. tid. For en reaktant falder koncentrationen, så der sættes minus foran. Enheden er M/s.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Hastigheden</span><i>v</i>(Br₂) = <span class="vbroek"><span>Δ[Br₂]</span><span>Δ<i>t</i></span></span> &nbsp;&nbsp;&nbsp; <i>v</i>(BrO₃⁻) = −<span class="vbroek"><span>Δ[BrO₃⁻]</span><span>Δ<i>t</i></span></span></div>
-        <p>Gennemsnitshastigheden er hældningen af sekanten mellem to punkter på kurven. Hastigheden i ét punkt er hældningen af tangenten. Kurven flader ud, fordi der bliver færre sammenstød pr. sekund, når reaktanterne bruges.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Hastighedsudtrykket</span><i>v</i> = <i>k</i> · [A]<sup><i>m</i></sup> · [B]<sup><i>n</i></sup><br>Fordobles [A], ganges <i>v</i> med 2<sup><i>m</i></sup>. Eksponenterne findes ved forsøg.</div>
+        <p>Reaktionshastigheden angiver, hvor meget koncentrationen af et stof ændrer sig pr. sekund. Den har symbolet <i>v</i> og enheden M/s. Den gennemsnitlige reaktionshastighed i et tidsrum er ændringen i koncentrationen divideret med tidsrummets længde. For en reaktant sættes der minus foran, så hastigheden bliver positiv.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Brilliant blue fra 0 s til 60 s</span><i>v</i> = −<span class="vbroek"><span>Δ[E133]</span><span>Δ<i>t</i></span></span> = −<span class="vbroek"><span>5,0 µM − 10,0 µM</span><span>60 s</span></span> = 0,083 µM/s</div>
+        <p>Partikler kan kun reagere, når de støder sammen. En højere koncentration og en større overflade giver flere sammenstød pr. sekund.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b1-1-reaktionshastighed.html" target="_blank" rel="noopener">B1.1 Reaktionshastighed</a> og <a href="https://kemibogen.dk/b/kapitler/b1-2-koncentration.html" target="_blank" rel="noopener">B1.2 Koncentration og sammenstød</a></p>
-        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Mellemrum</kbd> afspil &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>K</kbd> Kemichaels præsentation &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
-        <div class="knapper" style="margin-top:18px;">
-            <button class="knap blaa" id="teori-luk" type="button" style="justify-content:center;">Luk</button>
+        <p class="genveje"><kbd>1</kbd>-<kbd>2</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
 
-<!-- Rundvisningen: spotlight paa ét element ad gangen - se js/rundvisning.js. -->
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
 <div class="rundvisning" id="rundvisning" hidden>
     <div class="rundvisning-baggrund" id="rv-baggrund"></div>
     <div class="rundvisning-spot" id="rv-spot"></div>
@@ -232,20 +76,14 @@
     </div>
 </div>
 
-<script src="js/kerne.js"></script>
-<script src="js/model.js"></script>
-<script src="js/data.js"></script>
-<script src="js/sprites.js"></script>
-<script src="../../v2/kemichael/kemichael.js"></script>
-<script src="../kemichael/superanimation.js"></script>
-<script src="../kemichael/praesentation.js"></script>
+<script src="js/kerne.js?v=t22d"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/opgave.js"></script>
-<script src="js/sim_kurve.js"></script>
-<script src="js/sim_sammenstoed.js"></script>
-<script src="js/sim_udtryk.js"></script>
-<script src="js/laerer.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="../faelles/opgavemotor.js"></script>
+<script src="js/hj.js?v=t22d"></script>
+<script src="js/data.js?v=t22d"></script>
+<script src="js/sim_kurve.js?v=t22d"></script>
+<script src="js/sim_stoed.js?v=t22d"></script>
+<script src="js/rundvisning.js?v=t22d"></script>
+<script src="js/app.js?v=t22d"></script>
 </body>
 </html>

@@ -463,7 +463,7 @@ function koerTest(W) {
     samlet("ingen ladning skrevet som 1+ eller 1−", ladning);
     paastand("siden har ingen tankestreger", !/[–—]/.test(html));
     paastand("ingen Kemichael", !d.querySelector('script[src*="kemichael"]'));
-    paastand("ikke i menuen endnu: ingen linje til til_panelet.js", !d.querySelector('script[src*="til_panelet"]'));
+    paastand("i menuen: linjen til til_panelet.js med data-emne", !!d.querySelector('script[src*="til_panelet"][data-emne]'));
 
     /* ================================================================= */
     overskrift("8. Kortet dækker aldrig whiteboardet");

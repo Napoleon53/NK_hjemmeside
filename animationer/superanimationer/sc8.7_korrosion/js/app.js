@@ -1,9 +1,8 @@
 /* =====================================================================
-   app.js - binder de tre faner sammen (som sc1.4)
+   app.js - binder de tre faner sammen (sc7.2's app.js, T20 3. dec. 2026)
 
-   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
-   fane opdateres og tegnes. Der er ingen laerer: hjaelpen staar paa
-   kortet oeverst i scenen (js/fane.js).
+   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
+   Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
@@ -11,7 +10,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-r", "fane-s", "fane-j"];
+    var faner = ["fane-roer", "fane-skib", "fane-rust"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -52,6 +51,8 @@
 
     /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
+        /* Naeste billede bestilles foerst, saa en fejl i én fane ikke stopper tegningen paa alle (3. dec. 2026) */
+        window.requestAnimationFrame(loekke);
         var dt = (tidsstempel - sidsteTid) / 1000;
         sidsteTid = tidsstempel;
         if (!isFinite(dt) || dt < 0) dt = 0;
@@ -63,7 +64,6 @@
             sim.opdater(dt * NK.tid.skala);
             sim.tegn();
         }
-        window.requestAnimationFrame(loekke);
     }
 
     /* ----- Tastatur ------------------------------------------------------ */
@@ -80,8 +80,6 @@
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        /* Paa tavlen paa fane 3 skrives der tal: saa er et tal ikke et faneskift */
-        if (/^[0-9]$/.test(e.key) && sim && sim.tagerTal && sim.tagerTal()) { sim.fokusFelt(); return; }
         if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
@@ -90,15 +88,23 @@
             if (e.target && e.target.tagName === "BUTTON") return;
             e.preventDefault();
             sim.enter();
+            return;
         }
+        /* Et tal uden for feltet: skriv i feltet i stedet */
+        if (e.key.length === 1 && sim) sim.fokus();
     }
 
     /* ----- Opstart --------------------------------------------------------- */
     function start() {
 
-        sims["fane-r"] = new NK.SimRoer();
-        sims["fane-s"] = new NK.SimSkib();
-        sims["fane-j"] = new NK.SimRust();
+
+        var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-roer"] = new M({ fane: "roer", sim: new NK.SimRoer(), opgaver: D.ROER_OPG, gem: "nk-sc8.7-roer2", fri: D.ROER_FRI,
+            naeste: { id: "fane-skib", navn: "fane 2" }, beskriv: "To vandrør, der er skruet sammen og skåret op, en kalender og en lup over samlingen" });
+        sims["fane-skib"] = new M({ fane: "skib", sim: new NK.SimSkib(), opgaver: D.SKIB_OPG, gem: "nk-sc8.7-skib2", fri: D.SKIB_FRI,
+            naeste: { id: "fane-rust", navn: "fane 3" }, beskriv: "Agterenden af et skib med skrog af jern og propel af bronze, klodser på kajen og en kalender" });
+        sims["fane-rust"] = new M({ fane: "rust", sim: new NK.SimRust(), opgaver: D.RUST_OPG, gem: "nk-sc8.7-rust2", fri: D.RUST_FRI,
+            beskriv: "En jernplade i snit med en vanddråbe, luft med dioxygen og dinitrogen og en kalender" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
@@ -120,13 +126,11 @@
 
         document.addEventListener("keydown", tastatur);
 
-        /* Man kan linke direkte til en fane med  index.html#skibet  */
-        var oenske = "";
-        try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
-        var HASH = { roer: "fane-r", roerene: "fane-r", "rør": "fane-r", "rørene": "fane-r",
-                     skib: "fane-s", skibet: "fane-s", offeranode: "fane-s",
-                     rust: "fane-j", rusten: "fane-j", jern: "fane-j" };
-        visFane(HASH[oenske] || faner[0]);
+        /* Man kan linke direkte til en fane med  index.html#beregning  (de gamle adresser virker stadig) */
+        var GAMLE = { roerene: "roer", skibet: "skib", rusten: "rust", r: "roer", s: "skib", j: "rust" };
+        var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+        oenske = GAMLE[oenske] || oenske;
+        visFane(sims["fane-" + oenske] ? "fane-" + oenske : faner[0]);
 
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;

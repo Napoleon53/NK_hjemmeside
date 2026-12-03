@@ -1,324 +1,243 @@
 /* =====================================================================
-   data.js - tekster, opgaver og reaktioner
+   data.js - alle opgaver paa de tre faner
 
-   Alt, der er tekst eller tal, og som man kan rette uden at roere
-   tegningen: Kemichaels praesentation, opgaverne paa fane 1 og 2 og
-   reaktionerne paa fane 3.
-
-   Et opgaveobjekt har
-     tekst    spoergsmaalet
-     valg     [{ tekst, rigtig, forklaring }] - de forkerte er de fejl,
-              elever faktisk laver, og forklaringen svarer paa fejlen
-     hint     et hint til netop denne opgave
-     opsaet   hvordan scenen stilles op, mens opgaven staar
+   Runde T22 (3. dec. 2026): hele animationen bygget om efter REGELSAET
+   R1-R26 paa ../faelles/opgavemotor.js (felterne i et trin er forklaret
+   oeverst i den fil). Eksemplerne er Kemibogens (B1.1 og B1.2): brilliant
+   blue (E133) og klorin, ammoniak, sammenstød, magnesium som klump og
+   pulver og forsøget med thiosulfat og syre.
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
-    var B = NK.Model.bromat;
     var D = {};
 
-    /* ----- Kemichael ----------------------------------------------------
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger
-       i Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges.
-       sel: et kort i panelet, felt: noget, der er tegnet paa laerredet
-       (introFelt i js/laerer.js). Det, han peger paa, faar en gul ramme,
-       der blinker. Ingen vittigheder i praesentationen. */
-    D.INTRO = {
-        kurve: [
-            { tekst: "I denne fane måler du reaktionshastigheden som hældningen på en koncentrationskurve. Bægerglasset til venstre bliver gult, efterhånden som der dannes Br₂. Grafen viser koncentrationen af Br₂ og BrO₃⁻ som funktion af tiden.",
-              felt: ["glas", "graf"] },
-            { tekst: "Knappen Afspil sætter reaktionen i gang, og du kan også trække i grafen for at gå frem og tilbage i tiden. Værktøjet Aflæs viser koncentrationerne, og Sekant viser gennemsnitshastigheden mellem to tidspunkter. Med Tangent lægger du en lineal gennem et punkt på kurven og drejer linealen i enderne, til den er en tangent.",
-              sel: ["#kurve-reaktion", "#kurve-vaerktoej"] },
-            { tekst: "Kortet øverst i scenen stiller spørgsmål om kurverne, og en opgave begynder, når du trykker på knappen Start opgave. Du vælger et svar og trykker på Indsend svar. Knappen Giv et hint giver først et hint og derefter svaret.",
-              sel: "#kurve-skort" }
-        ],
-        sammenstoed: [
-            { tekst: "I denne fane ser du partiklerne bag reaktionshastigheden. Nogle sammenstød mellem A og B i kassen danner produktet C, og grafen tæller C.",
-              felt: ["kasse", "graf"] },
-            { tekst: "I kortet Opstilling vælger du antallet af A og B. Du kan også skifte til metal i syre, hvor magnesium ligger som en klump, i stykker eller som pulver. Kortet Måling viser antallet af sammenstød pr. sekund, og det forrige forsøg bliver stående stiplet på grafen.",
-              sel: ["#sam-opstilling", "#sam-maaling"] },
-            { tekst: "Opgaverne på kortet øverst i scenen beder dig forudsige, hvad der sker, når opstillingen ændres. Bagefter kan du prøve forudsigelsen i kassen. En opgave begynder, når du trykker på knappen Start opgave, og du sender dit svar med Indsend svar.",
-              sel: "#sam-skort" }
-        ],
-        udtryk: [
-            { tekst: "I denne fane finder du hastighedsudtrykket for en reaktion ud fra dine egne forsøg og ikke ud fra reaktionsskemaet. Kortet øverst i scenen viser reaktionen, og der er otte reaktioner i alt.",
-              sel: "#udtryk-skort" },
-            { tekst: "I kortet Nyt forsøg vælger du startkoncentrationerne og trykker på Mål starthastigheden. Hvert forsøg giver en kurve og en række i tabellen.",
-              sel: ["#udtryk-forsoeg", "#udtryk-tabel"], felt: "graf" },
-            { tekst: "Under tabellen klikker du eksponenterne frem i hastighedsudtrykket og trykker på Indsend svar på kortet. Knappen Giv et hint på kortet giver et hint, der bygger på dine egne forsøg.",
-              sel: "#udtryk-udtryk" }
-        ]
+    /* =====================================================================
+       FANE 1: KURVEN (forsøg og begreb, fuldt stilladseret: kun valg)
+       ===================================================================== */
+    D.KURVE_OPG = [
+        { id: "blegere", navn: "Glasset bliver blegere", ark: [],
+          trin: [{ type: "handling", spm: "Hæld klorin i glasset med brilliant blue. Klik på flasken.", el: "flaske", boble: "Klik",
+                   maal: function (s) { return s.haeldt && s.t >= 300 && !s.iGang(); },
+                   goer: function (s) { s.helKurve(); },
+                   seIgen: function (s) { s.seIgenKurve(); },
+                   hint: ["Flasken med klorin står ved siden af glasset.", "Et klik på flasken hælder klorin i glasset.", "Klik på flasken."],
+                   svarTekst: "Der er hældt klorin i, og grafen viser koncentrationen af brilliant blue i 300 s." },
+                 { type: "valg", spm: "Hvornår faldt koncentrationen af brilliant blue hurtigst?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("hurtig?"); },
+                   svar: [{ t: "I begyndelsen", ok: true },
+                          { t: "Til sidst", forkl: "Til sidst er kurven næsten vandret. Her falder koncentrationen kun lidt pr. sekund." },
+                          { t: "Lige hurtigt hele tiden", forkl: "Så ville kurven være en ret linje. Kurven er stejl i begyndelsen og flader ud til sidst." }],
+                   hint: ["Jo stejlere kurven er, jo hurtigere falder koncentrationen.", "Se, hvor kurven er stejlest.", "Kurven er stejlest ved 0 s."],
+                   til: "start",
+                   efter: function (s) { s.erstatArk("hurtig?", "hurtig"); },
+                   slut: "Kurven er stejlest i begyndelsen. Her er reaktionshastigheden størst." },
+                 { type: "valg", spm: "Hvorfor går reaktionen langsommere og langsommere?", fastOrden: true,
+                   svar: [{ t: "Der er mindre brilliant blue", ok: true },
+                          { t: "Partiklerne bliver langsommere", forkl: "Temperaturen er den samme, så partiklerne bevæger sig lige hurtigt hele tiden. Der er bare mindre brilliant blue at reagere med." },
+                          { t: "Produkterne bremser reaktionen", forkl: "Produkterne er farveløse og er ikke med i reaktionen. Reaktionen går langsommere, fordi koncentrationen af brilliant blue falder." }],
+                   hint: ["Se på glasset. Det bliver blegere.", "Blegere betyder mindre brilliant blue.", "Når koncentrationen af en reaktant falder, falder reaktionshastigheden."],
+                   efter: function (s) { s.tilfoejArk("v0"); },
+                   slut: "Koncentrationen af brilliant blue falder, så reaktionen går langsommere. Hastigheden ved start kaldes starthastigheden, v₀." }],
+          faerdig: function (s) { s.helKurve(); s.saetArk(["hurtig", "v0"]); } },
+
+        { id: "minut1", navn: "Det første minut", ark: [], udenGlas: true,
+          foer: function (s) { s.helKurve(); },
+          trin: [{ type: "valg", spm: "Koncentrationen af brilliant blue står i µM. Hvor mange M er 1 µM?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("mu?"); },
+                   svar: [{ t: "10⁻⁶ M", ok: true },
+                          { t: "10⁻³ M", forkl: "10⁻³ M er 1 mM. µ læses mikro og betyder en milliontedel." },
+                          { t: "10⁶ M", forkl: "µ læses mikro og betyder en milliontedel. 1 µM er meget mindre end 1 M." }],
+                   hint: ["µ læses mikro.", "Mikro betyder en milliontedel.", "En milliontedel er 10⁻⁶."],
+                   til: "mu",
+                   efter: function (s) { s.erstatArk("mu?", "mu"); },
+                   slut: "1 µM er 10⁻⁶ M. µ læses mikro og betyder en milliontedel." },
+                 { type: "valg", spm: "Hvad er koncentrationen af brilliant blue efter 60 s?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("p60?"); },
+                   svar: [{ t: "5,0 µM", ok: true },
+                          { t: "10,0 µM", forkl: "10,0 µM er koncentrationen ved 0 s. Find 60 s på tidsaksen, og gå lodret op til kurven." },
+                          { t: "2,5 µM", forkl: "2,5 µM er koncentrationen ved 120 s. Find 60 s på tidsaksen." }],
+                   hint: ["Find 60 s på tidsaksen.", "Følg den stiplede linje op til punktet og ind til aksen med [E133].", "Punktet ligger ud for 5 på aksen med [E133]."],
+                   til: "p60",
+                   efter: function (s) { s.erstatArk("p60?", "p60"); },
+                   slut: "Efter 60 s er koncentrationen af brilliant blue 5,0 µM. Den er halveret i det første minut." },
+                 { type: "valg", spm: "Hvor meget falder koncentrationen af brilliant blue fra 0 s til 60 s?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("d1?"); },
+                   svar: [{ t: "5,0 µM", ok: true },
+                          { t: "10,0 µM", forkl: "Så ville alt brilliant blue være væk. Ved 60 s er der 5,0 µM tilbage." },
+                          { t: "2,5 µM", forkl: "Koncentrationen er 10,0 µM ved 0 s og 5,0 µM ved 60 s. Træk den mindste fra den største." }],
+                   hint: ["Koncentrationen er 10,0 µM ved 0 s og 5,0 µM ved 60 s.", "Træk den mindste fra den største.", "Regn 10,0 µM − 5,0 µM."],
+                   til: "d1",
+                   efter: function (s) { s.erstatArk("d1?", "d1"); },
+                   slut: "Koncentrationen falder 5,0 µM, så ændringen er Δ[E133] = −5,0 µM." },
+                 { type: "valg", spm: "Hvad er den gennemsnitlige reaktionshastighed fra 0 s til 60 s?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("v1?"); },
+                   svar: [{ t: "0,083 µM/s", ok: true },
+                          { t: "−0,083 µM/s", forkl: "Reaktionshastigheden er altid positiv. Minus foran en negativ ændring giver et positivt tal." },
+                          { t: "5,0 µM/s", forkl: "Faldet skal divideres med tidsrummet, som er 60 s." }],
+                   hint: ["Formlen står på arket.", "Divider faldet med tidsrummet, 60 s.", "Regn 5,0 µM / 60 s."],
+                   til: "v1",
+                   efter: function (s) { s.erstatArk("v1?", "v1"); },
+                   slut: "Den gennemsnitlige reaktionshastighed i det første minut er 0,083 µM/s." }],
+          faerdig: function (s) { s.helKurve(); s.saetArk(["mu", "p60", "d1", "v1"]); } },
+
+        { id: "minut2", navn: "Det andet minut", ark: ["p60", "v1", "p120"], udenGlas: true,
+          foer: function (s) { s.helKurve(); },
+          trin: [{ type: "valg", spm: "Hvor meget falder koncentrationen af brilliant blue fra 60 s til 120 s?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("d2?"); },
+                   svar: [{ t: "2,5 µM", ok: true },
+                          { t: "5,0 µM", forkl: "5,0 µM er faldet i det første minut. Fra 60 s til 120 s falder koncentrationen fra 5,0 µM til 2,5 µM." },
+                          { t: "7,5 µM", forkl: "7,5 µM er faldet fra 0 s til 120 s. Spørgsmålet gælder kun det andet minut." }],
+                   hint: ["Koncentrationen er 5,0 µM ved 60 s og 2,5 µM ved 120 s.", "Træk den mindste fra den største.", "Regn 5,0 µM − 2,5 µM."],
+                   til: "d2",
+                   efter: function (s) { s.erstatArk("d2?", "d2"); },
+                   slut: "Fra 60 s til 120 s falder koncentrationen kun 2,5 µM." },
+                 { type: "valg", spm: "Hvordan er reaktionshastigheden i det andet minut sammenlignet med det første?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("v2?"); },
+                   svar: [{ t: "Halvt så stor", ok: true },
+                          { t: "Lige så stor", forkl: "Faldet er 2,5 µM i det andet minut og 5,0 µM i det første, begge gange på 60 s." },
+                          { t: "Dobbelt så stor", forkl: "Kurven er fladere i det andet minut, så hastigheden er mindre." }],
+                   hint: ["Begge tidsrum er 60 s.", "Faldet var 5,0 µM i det første minut og 2,5 µM i det andet.", "2,5 µM er halvdelen af 5,0 µM."],
+                   til: "v2",
+                   efter: function (s) { s.erstatArk("v2?", "v2"); },
+                   slut: "Reaktionshastigheden er nu 0,042 µM/s, halvt så stor." }],
+          faerdig: function (s) { s.helKurve(); s.saetArk(["p60", "v1", "p120", "d2", "v2"]); } },
+
+        { id: "ammoniak", navn: "Ammoniak", slags: "nh3", ark: ["skema"],
+          trin: [{ type: "handling", spm: "Lad ét N₂ reagere. Klik på N₂-molekylet med den gule ramme.", el: "n2", boble: "Klik",
+                   maal: function (s) { return s.antalReag >= 1 && !s.iGang(); },
+                   goer: function (s) { s.reagerStraks(); },
+                   seIgen: function (s) { s.seIgenNh3(); },
+                   hint: ["N₂-molekylerne er de blågrå med to N.", "Det N₂, der skal reagere, har en gul ramme.", "Klik på N₂-molekylet med den gule ramme."],
+                   svarTekst: "Ét N₂ har reageret." },
+                 { type: "valg", spm: "Hvor mange H₂ blev brugt, da ét N₂ reagerede?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("h3?"); },
+                   svar: [{ t: "Tre H₂", ok: true },
+                          { t: "Ét H₂", forkl: "Der var 12 H₂ i beholderen, og nu er der 9. Der blev brugt tre." },
+                          { t: "To H₂", forkl: "To er antallet af NH₃, der blev dannet. Der var 12 H₂, og nu er der 9." }],
+                   hint: ["Tallene står på beholderen.", "Der var 12 H₂ før.", "Træk tallet nu fra 12."],
+                   til: "h3",
+                   efter: function (s) { s.erstatArk("h3?", "h3"); },
+                   slut: "Hver gang ét N₂ reagerer, bliver der brugt tre H₂." },
+                 { type: "valg", spm: "Hvor mange NH₃ blev dannet, da ét N₂ reagerede?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("nh?"); },
+                   svar: [{ t: "To NH₃", ok: true },
+                          { t: "Ét NH₃", forkl: "Tæl NH₃ i beholderen. Der er dannet to." },
+                          { t: "Tre NH₃", forkl: "Tre er antallet af H₂, der blev brugt. Der er dannet to NH₃." }],
+                   hint: ["Tallene står på beholderen.", "Der var 0 NH₃ før.", "Tæl NH₃ i beholderen."],
+                   til: "nh",
+                   efter: function (s) { s.erstatArk("nh?", "nh"); },
+                   slut: "Hver gang ét N₂ reagerer, bliver der dannet to NH₃, som reaktionsskemaet siger." },
+                 { type: "valg", spm: "Hvor mange gange så hurtigt falder [H₂] som [N₂]?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("vh?"); },
+                   svar: [{ t: "3 gange så hurtigt", ok: true },
+                          { t: "Lige så hurtigt", forkl: "Hvert N₂ bruger tre H₂, så [H₂] falder 3 gange så hurtigt." },
+                          { t: "En tredjedel så hurtigt", forkl: "Det er omvendt. Der bliver brugt flere H₂ end N₂, så [H₂] falder hurtigst." }],
+                   hint: ["Hvert N₂ bruger tre H₂.", "Når der er brugt 1 N₂, er der brugt 3 H₂.", "Koncentrationen af H₂ falder 3 gange så meget i samme tid."],
+                   til: "vh",
+                   efter: function (s) { s.erstatArk("vh?", "vh"); },
+                   slut: "Koncentrationen af H₂ falder 3 gange så hurtigt som koncentrationen af N₂, fordi hvert N₂ bruger tre H₂." },
+                 { type: "valg", spm: "Reaktionshastigheden for N₂ er 1,0 µM/s. Hvad er reaktionshastigheden for NH₃?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("tal?"); },
+                   svar: [{ t: "2,0 µM/s", ok: true },
+                          { t: "1,0 µM/s", forkl: "Hvert N₂ giver to NH₃, så [NH₃] stiger dobbelt så hurtigt, som [N₂] falder." },
+                          { t: "0,50 µM/s", forkl: "Det er omvendt. Der dannes flere NH₃, end der bliver brugt N₂." }],
+                   hint: ["Hvert N₂ giver to NH₃.", "Koncentrationen af NH₃ stiger dobbelt så hurtigt, som koncentrationen af N₂ falder.", "Regn 2 · 1,0 µM/s."],
+                   til: "tal",
+                   efter: function (s) { s.erstatArk("tal?", "tal"); },
+                   slut: "Reaktionshastigheden for NH₃ er 2 · 1,0 µM/s = 2,0 µM/s." }],
+          faerdig: function (s) { s.reagerStraks(); s.saetArk(["skema", "h3", "nh", "vh", "tal"]); } }
+    ];
+    D.KURVE_FRI = {
+        pause: "Klik på flasken for at hælde klorin i brilliant blue igen.",
+        alle: "Du har klaret alle 4 opgaver. Klik på flasken for at hælde klorin i brilliant blue igen."
     };
 
-    function ms(v) { return NK.sci(v, 2) + " M/s"; }
+    /* =====================================================================
+       FANE 2: SAMMENSTØD (forsøg og begreb)
+       op: opstillingen i sim_stoed.js
+       ===================================================================== */
+    function haeld(spm, hint, svarTekst) {
+        return { type: "handling", spm: spm, el: "flaske", boble: "Klik",
+            maal: function (s) { return s.haeldt && !s.iGang(); },
+            goer: function (s) { s.helt(); },
+            seIgen: function (s) { s.seIgen(); },
+            hint: hint, svarTekst: svarTekst };
+    }
+    D.STOED_OPG = [
+        { id: "stoed", navn: "Sammenstød", op: "e1",
+          trin: [haeld("Hæld klorin i glasset med brilliant blue. Klik på flasken.",
+                    ["Flasken med klorin står ved siden af glasset.", "Et klik på flasken hælder klorin i glasset.", "Klik på flasken."],
+                    "Der er hældt klorin i glasset. ClO⁻ er de grønne ioner."),
+                 { type: "valg", spm: "Hvad skal der ske, før brilliant blue kan reagere med ClO⁻?", fastOrden: true,
+                   svar: [{ t: "De skal støde sammen", ok: true },
+                          { t: "De skal være i samme glas", forkl: "De er i samme glas hele tiden, men et brilliant blue bliver kun farveløst, når en ClO⁻ rammer det." },
+                          { t: "De skal ligge stille", forkl: "Partiklerne bevæger sig hele tiden. De reagerer i det øjeblik, de støder sammen." }],
+                   hint: ["Se på et brilliant blue, der bliver farveløst.", "Hvad skete der, lige før det blev farveløst?", "Der kommer en gul ring, hver gang de to slags partikler støder sammen."],
+                   slut: "To partikler kan kun reagere, når de støder sammen. Ikke alle sammenstød giver en reaktion." },
+                 { type: "valg", spm: "Hvorfor går reaktionen langsommere, jo længere tid der går?", fastOrden: true,
+                   svar: [{ t: "Der er færre partikler", ok: true },
+                          { t: "Partiklerne bliver langsommere", forkl: "Partiklerne bevæger sig lige hurtigt hele tiden. Der er bare færre brilliant blue og ClO⁻, så de støder sjældnere sammen." },
+                          { t: "Produkterne fylder glasset", forkl: "Produkterne fylder ikke mere end brilliant blue gjorde. Der er færre brilliant blue og ClO⁻ tilbage, så de støder sjældnere sammen." }],
+                   hint: ["Tallet under glasset viser, hvor mange brilliant blue der er tilbage.", "Færre partikler kan støde sammen færre gange.", "Der er færre brilliant blue og ClO⁻ tilbage."],
+                   slut: "Der er færre brilliant blue og ClO⁻ tilbage, så de støder sjældnere sammen, og reaktionen går langsommere." }],
+          faerdig: function (s) { s.helt(); } },
 
-    /* ================================================================
-       FANE 1: KURVEN
-       ================================================================ */
-    D.KURVE_OPGAVER = [
-        {
-            id: "hurtigst",
-            lav: function () {
-                return {
-                    tekst: "Hvornår er reaktionshastigheden størst?",
-                    valg: [
-                        { tekst: "Lige i starten", rigtig: true,
-                          forklaring: "Kurven for Br₂ er stejlest ved t = 0. Her er koncentrationen af reaktanterne størst, og derfor er hastigheden størst." },
-                        { tekst: "Til sidst, hvor [Br₂] er størst", rigtig: false,
-                          forklaring: "[Br₂] er størst til sidst, men kurven er næsten vandret. Hastigheden er kurvens hældning, ikke dens højde." },
-                        { tekst: "Hastigheden er den samme hele tiden", rigtig: false,
-                          forklaring: "Med en konstant hastighed ville kurven være en ret linje. Kurven bliver fladere og fladere." },
-                        { tekst: "Når de to kurver krydser hinanden", rigtig: false,
-                          forklaring: "I krydset er [Br₂] og [BrO₃⁻] lige store, men det siger intet om kurvernes hældning." }
-                    ],
-                    hint: "Reaktionshastigheden er kurvens hældning. Hvor er kurven for Br₂ stejlest?",
-                    opsaet: { vaerktoej: "aflaes", stof: "br2", t: 0, helKurve: true }
-                };
-            }
-        },
-        {
-            id: "gennemsnit",
-            /* Foerste gang bogens interval, derefter et andet. t1 er aldrig
-               0, ellers ville [Br₂]/t₂ tilfaeldigvis vaere rigtigt. */
-            intervaller: [[80, 120], [100, 200], [50, 150], [150, 250], [40, 80], [200, 300], [120, 240]],
-            nr: 0,
-            lav: function () {
-                var iv = this.intervaller[this.nr++ % this.intervaller.length];
-                var t1 = iv[0], t2 = iv[1];
-                var c1 = B.br2(t1), c2 = B.br2(t2), dc = c2 - c1, dt = t2 - t1;
-                return {
-                    tekst: "Hvad er gennemsnitshastigheden v(Br₂) fra t₁ = " + t1 + " s til t₂ = " + t2 + " s?",
-                    valg: [
-                        { tekst: ms(dc / dt), rigtig: true,
-                          forklaring: "Δ[Br₂] = " + NK.sci(dc, 2) + " M og Δt = " + dt + " s. Gennemsnitshastigheden er Δ[Br₂]/Δt, som er sekantens hældning." },
-                        { tekst: ms(c2 / t2), rigtig: false,
-                          forklaring: "Dette svar er [Br₂] ved t₂ divideret med t₂. Brug i stedet Δ[Br₂] = [Br₂] ved t₂ − [Br₂] ved t₁." },
-                        { tekst: ms(dc / t2), rigtig: false,
-                          forklaring: "Δ[Br₂] er rigtig, men Δ[Br₂] skal divideres med Δt = t₂ − t₁, ikke med t₂." },
-                        { tekst: NK.sci(dt / dc, 2) + " s/M", rigtig: false,
-                          forklaring: "Her er Δt divideret med Δ[Br₂]. Hastighed er ændring i koncentration pr. tid." }
-                    ],
-                    hint: "Δ[Br₂] = [Br₂] ved t₂ − [Br₂] ved t₁. Divider Δ[Br₂] med Δt = t₂ − t₁.",
-                    opsaet: { vaerktoej: "sekant", stof: "br2", t1: t1, t2: t2, laas: true, skjul: true }
-                };
-            }
-        },
-        {
-            id: "tangent",
-            tider: [100, 50, 200, 150, 250],
-            nr: 0,
-            lav: function () {
-                var t = this.tider[this.nr++ % this.tider.length];
-                return {
-                    tekst: "Læg en tangent til kurven for Br₂ ved t = " + t + " s. Drej linealen i enderne, til den kun rører kurven i punktet.",
-                    tangent: true,
-                    t: t,
-                    hint: "En tangent følger kurven lige i punktet. Den må ikke skære kurven over eller under punktet.",
-                    rigtigTekst: "Linealen er en tangent, og dens hældning er hastigheden ved t = " + t + " s: v(Br₂) = " + ms(B.v("br2", t)) + ".",
-                    opsaet: { vaerktoej: "tangent", stof: "br2", tT: t, laas: true, skjul: true, lineal: 0 }
-                };
-            }
-        },
-        {
-            id: "koefficient",
-            tider: [100, 40, 160],
-            nr: 0,
-            lav: function () {
-                var t = this.tider[this.nr++ % this.tider.length];
-                var x = B.v("br2", t);
-                return {
-                    tekst: "Linealen er tangent til kurven for Br₂ ved t = " + t + " s. Hvor stor er v(BrO₃⁻), når v(Br₂) = " + ms(x) + "?",
-                    valg: [
-                        { tekst: "v(BrO₃⁻) = " + ms(x / 3), rigtig: true,
-                          forklaring: "Der dannes 3 Br₂, hver gang 1 BrO₃⁻ forbruges. Derfor er v(BrO₃⁻) en tredjedel af v(Br₂)." },
-                        { tekst: "v(BrO₃⁻) = " + ms(3 * x), rigtig: false,
-                          forklaring: "Du har ganget med 3. Br₂ har den største koefficient, så det er [Br₂], der ændrer sig hurtigst." },
-                        { tekst: "v(BrO₃⁻) = " + ms(x), rigtig: false,
-                          forklaring: "Koefficienterne er forskellige, for der dannes 3 Br₂ for hver BrO₃⁻, der forbruges." },
-                        { tekst: "v(BrO₃⁻) = " + ms(-x / 3), rigtig: false,
-                          forklaring: "Hastigheden er altid positiv. Minus i definitionen vender fortegnet, fordi [BrO₃⁻] falder." }
-                    ],
-                    hint: "Se på reaktionsskemaet. Hvor mange Br₂ dannes der, når 1 BrO₃⁻ forbruges?",
-                    opsaet: { vaerktoej: "tangent", stof: "br2", tT: t, laas: true, lineal: "tangent" }
-                };
-            }
-        },
-        {
-            id: "sekantTangent",
-            tider: [200, 300, 150],
-            nr: 0,
-            lav: function () {
-                var t = this.tider[this.nr++ % this.tider.length];
-                return {
-                    tekst: "Er gennemsnitshastigheden fra 0 s til " + t + " s større eller mindre end hastigheden præcis ved t = " + t + " s?",
-                    valg: [
-                        { tekst: "Større", rigtig: true,
-                          forklaring: "Kurven flader ud. Sekanten begynder ved den stejle start af kurven og er derfor stejlere end tangenten ved " + t + " s." },
-                        { tekst: "Mindre", rigtig: false,
-                          forklaring: "Det ville kræve, at kurven blev stejlere med tiden, men kurven bliver fladere." },
-                        { tekst: "Lige store", rigtig: false,
-                          forklaring: "De to hastigheder er kun lige store, når kurven er en ret linje. Sammenlign sekanten med kurvens hældning ved " + t + " s." }
-                    ],
-                    hint: "Sekanten går fra 0 til " + t + " s. Er den stejlere eller fladere end kurven lige ved " + t + " s?",
-                    opsaet: { vaerktoej: "sekant", stof: "br2", t1: 0, t2: t, laas: true }
-                };
-            }
-        },
-        {
-            id: "enhed",
-            lav: function () {
-                return {
-                    tekst: "Hvilken enhed har reaktionshastighed?",
-                    valg: [
-                        { tekst: "M/s", rigtig: true,
-                          forklaring: "Koncentration måles i M og tid i s, så reaktionshastigheden har enheden M/s. Langsomme reaktioner angives også i M/min." },
-                        { tekst: "s/M", rigtig: false,
-                          forklaring: "s/M er tid divideret med koncentration. Hastighed er koncentration divideret med tid." },
-                        { tekst: "M", rigtig: false,
-                          forklaring: "M er enheden for koncentration. Hastigheden er ændringen i koncentration pr. tid." },
-                        { tekst: "M·s", rigtig: false,
-                          forklaring: "Ændringen i koncentration skal divideres med tiden, ikke ganges med den." }
-                    ],
-                    hint: "Hastighed er ændring pr. tid. Hvad ændrer sig, og hvad måles tiden i?",
-                    opsaet: { vaerktoej: "aflaes", stof: "br2", helKurve: true }
-                };
-            }
-        }
+        { id: "konc", navn: "Fortyndet og ufortyndet", op: "e2",
+          trin: [haeld("Hæld brilliant blue i begge glas med klorin. Klik på flasken.",
+                    ["Flasken med brilliant blue står mellem glassene.", "Et klik på flasken hælder brilliant blue i begge glas.", "Klik på flasken."],
+                    "Der er hældt lige meget brilliant blue i begge glas, og sammenstødene er talt i 12 s."),
+                 { type: "valg", spm: "I hvilket glas var der flest sammenstød?", fastOrden: true,
+                   svar: [{ t: "I den ufortyndede klorin", ok: true },
+                          { t: "I den fortyndede klorin", forkl: "Se tallene nederst i glassene. Der var flest sammenstød i den ufortyndede klorin." },
+                          { t: "Lige mange i begge", forkl: "Se tallene nederst i glassene. Der var flere sammenstød i den ufortyndede klorin." }],
+                   hint: ["Tallene nederst i glassene er sammenstødene på 12 s.", "Sammenlign de to tal.", "Det største tal står i glasset med ufortyndet klorin."],
+                   til: "t1",
+                   slut: "Der var flere sammenstød i den ufortyndede klorin, hvor der er dobbelt så mange ClO⁻." },
+                 { type: "valg", spm: "Hvorfor støder partiklerne oftere sammen i den ufortyndede klorin?", fastOrden: true,
+                   svar: [{ t: "Kortere afstand mellem dem", ok: true },
+                          { t: "De bevæger sig hurtigere", forkl: "Partiklerne bevæger sig lige hurtigt i begge glas. Der er bare flere ClO⁻ i den samme volumen." },
+                          { t: "Glasset er større", forkl: "Glassene er lige store. Der er flere ClO⁻ i den samme volumen." }],
+                   hint: ["Glassene er lige store.", "Tæl de grønne ClO⁻ i hvert glas.", "Flere partikler i den samme volumen betyder kortere afstand mellem dem."],
+                   slut: "Når koncentrationen er høj, er der kort afstand mellem partiklerne og mange sammenstød pr. sekund, så reaktionshastigheden er stor." }],
+          faerdig: function (s) { s.helt(); } },
+
+        { id: "pulver", navn: "Klump og pulver", op: "mg1",
+          trin: [haeld("Hæld saltsyre på magnesiumklumpen. Klik på flasken.",
+                    ["Flasken med saltsyre står ved siden af glasset.", "Et klik på flasken hælder saltsyre i glasset.", "Klik på flasken."],
+                    "Der er hældt saltsyre på magnesiumklumpen. H⁺ er de røde ioner."),
+                 { type: "valg", spm: "Hvilke Mg-atomer i klumpen kan H⁺ ramme?", fastOrden: true,
+                   svar: [{ t: "Dem i overfladen", ok: true },
+                          { t: "Alle Mg-atomerne", forkl: "H⁺ kan ikke komme ind i klumpen. Kun atomerne yderst bliver ramt." },
+                          { t: "Dem inde i klumpen", forkl: "Atomerne inde i klumpen er dækket af andre atomer. Kun atomerne yderst bliver ramt." }],
+                   hint: ["Et Mg-atom, der bliver ramt, får en gul ring.", "Se, hvor ringene kommer.", "Ringene kommer kun på de yderste atomer."],
+                   til: "overflade",
+                   slut: "Sammenstødene kan kun ske på overfladen af klumpen. Atomerne inde i klumpen kan ikke rammes." },
+                 { type: "handling", spm: "Knus den højre af to ens magnesiumklumper. Klik på den.", el: "klump", boble: "Klik",
+                   start: function (s) { s.nyt("mg2"); },
+                   maal: function (s) { return s.knust && !s.iGang(); },
+                   goer: function (s) { s.g[1].klump(true); s.knust = true; s.knus = null; },
+                   hint: ["Der er nu to glas med hver sin magnesiumklump.", "Klumpen i det højre glas har en gul ramme.", "Klik på klumpen i det højre glas."],
+                   svarTekst: "Klumpen er knust til ni små korn med de samme 36 Mg-atomer." },
+                 haeld("Hæld saltsyre i begge glas. Klik på flasken.",
+                    ["Flasken med saltsyre står mellem glassene.", "Et klik på flasken hælder saltsyre i begge glas.", "Klik på flasken."],
+                    "Der er hældt lige meget saltsyre i begge glas, og H₂ er talt i 12 s."),
+                 { type: "valg", spm: "I hvilket glas blev der dannet flest H₂?", fastOrden: true,
+                   svar: [{ t: "Glasset med pulveret", ok: true },
+                          { t: "Glasset med klumpen", forkl: "Se tallene nederst i glassene. Der blev dannet flest H₂ i glasset med pulveret." },
+                          { t: "Lige mange i begge", forkl: "Se tallene nederst i glassene. Der blev dannet flere H₂ i glasset med pulveret." }],
+                   hint: ["Tallene nederst i glassene er H₂ dannet på 12 s.", "Sammenlign de to tal.", "Det største tal står i glasset med pulveret."],
+                   til: "t1",
+                   slut: "Magnesiumpulveret dannede flere H₂ end klumpen på den samme tid." },
+                 { type: "valg", spm: "Hvorfor reagerer magnesiumpulveret hurtigere end klumpen?", fastOrden: true,
+                   svar: [{ t: "Flere atomer i overfladen", ok: true },
+                          { t: "Der er flere Mg-atomer", forkl: "Der er 36 Mg-atomer i begge glas. I pulveret sidder de alle i overfladen." },
+                          { t: "H⁺ bevæger sig hurtigere", forkl: "H⁺ bevæger sig lige hurtigt i begge glas. Forskellen er, hvor mange Mg-atomer der kan rammes." }],
+                   hint: ["Der er lige mange Mg-atomer i begge glas.", "H⁺ kan kun ramme de yderste atomer.", "I pulveret sidder alle atomerne yderst."],
+                   slut: "Flere atomer i overfladen giver flere sammenstød pr. sekund og dermed en større reaktionshastighed." }],
+          faerdig: function (s) { s.nyt("mg2"); s.helt(); } }
     ];
-
-    /* ================================================================
-       FANE 2: SAMMENSTOED
-       ================================================================ */
-    D.SAM_OPGAVER = [
-        {
-            id: "fordoblA",
-            lav: function () {
-                return {
-                    tekst: "Antallet af B er det samme hele tiden. Hvad sker der med sammenstødene mellem A og B pr. sekund, når antallet af A fordobles?",
-                    valg: [
-                        { tekst: "De fordobles", rigtig: true,
-                          forklaring: "Hver B har dobbelt så mange A at ramme. Prøv 12 A og derefter 24 A." },
-                        { tekst: "De firdobles", rigtig: false,
-                          forklaring: "Sammenstødene firdobles kun, hvis både antallet af A og antallet af B fordobles." },
-                        { tekst: "De er de samme", rigtig: false,
-                          forklaring: "Med flere A møder hver B en A oftere. Prøv 12 A og derefter 24 A." },
-                        { tekst: "De halveres", rigtig: false,
-                          forklaring: "Med flere A får hver B flere partikler at støde ind i, ikke færre." }
-                    ],
-                    hint: "Tænk på én B. Hvor mange A kan den ramme?",
-                    opsaet: { opstilling: "opl", nA: 12, nB: 12 }
-                };
-            }
-        },
-        {
-            id: "fordoblBegge",
-            lav: function () {
-                return {
-                    tekst: "Hvad sker der med sammenstødene mellem A og B pr. sekund, når både A og B fordobles?",
-                    valg: [
-                        { tekst: "De firdobles", rigtig: true,
-                          forklaring: "Der er dobbelt så mange B, og hver B møder dobbelt så mange A. Det giver 2 · 2 = 4 gange så mange sammenstød." },
-                        { tekst: "De fordobles", rigtig: false,
-                          forklaring: "Hver B møder dobbelt så mange A, og der er også dobbelt så mange B. Prøv 12 A og 12 B og derefter 24 A og 24 B." },
-                        { tekst: "De er de samme", rigtig: false,
-                          forklaring: "Der er både flere A og flere B at ramme. Prøv 12 A og 12 B og derefter 24 A og 24 B." }
-                    ],
-                    hint: "Fordobl først antallet af A. Hvad sker der med sammenstødene? Fordobl derefter også antallet af B.",
-                    opsaet: { opstilling: "opl", nA: 12, nB: 12 }
-                };
-            }
-        },
-        {
-            id: "fladerUd",
-            lav: function () {
-                return {
-                    tekst: "Hvorfor bliver kurven for C fladere, jo længere tid der går?",
-                    valg: [
-                        { tekst: "Der er færre A og B tilbage, så de støder sjældnere sammen", rigtig: true,
-                          forklaring: "Hver reaktion fjerner en A og en B. Antallet af sammenstød pr. sekund falder, og kurven for C flader ud." },
-                        { tekst: "Partiklerne bliver langsommere", rigtig: false,
-                          forklaring: "Partiklernes fart er den samme hele tiden. Det er antallet af A og B, der falder." },
-                        { tekst: "Kassen bliver større", rigtig: false,
-                          forklaring: "Kassen er lige stor hele tiden. Tæl A og B." },
-                        { tekst: "A og B støder oftere sammen", rigtig: false,
-                          forklaring: "Antallet af sammenstød pr. sekund falder. Se kortet Måling." }
-                    ],
-                    hint: "Start forfra, og følg antallet af sammenstød pr. sekund i kortet Måling, mens A og B forbruges.",
-                    opsaet: { opstilling: "opl", nA: 12, nB: 12 }
-                };
-            }
-        },
-        {
-            id: "pulver",
-            lav: function () {
-                return {
-                    tekst: "Den samme mængde magnesium reagerer med syre som en klump og som pulver. Hvilken form af magnesium danner flest H₂ pr. sekund i syre?",
-                    valg: [
-                        { tekst: "Pulveret", rigtig: true,
-                          forklaring: "Pulveret har større overflade. H⁺ kan ramme mange flere Mg-atomer ad gangen." },
-                        { tekst: "Klumpen", rigtig: false,
-                          forklaring: "Klumpen har lige så mange Mg-atomer, men de fleste sidder inde i den, hvor H⁺ ikke kan nå dem." },
-                        { tekst: "De giver lige mange", rigtig: false,
-                          forklaring: "Der er lige mange Mg-atomer, men ikke lige mange, som H⁺ kan nå. Prøv begge." }
-                    ],
-                    hint: "Hvilke Mg-atomer kan H⁺ ramme? Kun dem, der sidder yderst.",
-                    opsaet: { opstilling: "metal", metal: "klump" }
-                };
-            }
-        }
-    ];
-
-    /* ================================================================
-       FANE 3: HASTIGHEDSUDTRYK
-       Hastighedsudtrykkenes form er fra litteraturen. k er valgt, saa
-       starthastigheden ved 0,10 M af alle reaktanter er et tal, der er
-       let at regne med; for 2 NO + 2 H₂ er tallene fra kompendiets
-       opgave (0,10 M og 0,10 M giver 1,2 mM/s).
-       ================================================================ */
-    D.KONC = [0.10, 0.20, 0.30];      /* M, de startkoncentrationer, man kan vaelge */
-    D.MAKS_FORSOEG = 6;
-
-    D.REAKTIONER = [
-        { id: "no_h2", ligning: "2 NO(g) + 2 H₂(g) → N₂(g) + 2 H₂O(g)",
-          reaktanter: [{ id: "NO", formel: "NO", koef: 2 }, { id: "H2", formel: "H₂", koef: 2 }],
-          produkt: { id: "N2", formel: "N₂", koef: 1 }, orden: { NO: 2, H2: 1 }, k: 1.2 },
-        { id: "h2_i2", ligning: "H₂(g) + I₂(g) → 2 HI(g)",
-          reaktanter: [{ id: "H2", formel: "H₂", koef: 1 }, { id: "I2", formel: "I₂", koef: 1 }],
-          produkt: { id: "HI", formel: "HI", koef: 2 }, orden: { H2: 1, I2: 1 }, k: 0.030 },
-        { id: "n2o5", ligning: "2 N₂O₅(g) → 4 NO₂(g) + O₂(g)",
-          reaktanter: [{ id: "N2O5", formel: "N₂O₅", koef: 2 }],
-          produkt: { id: "O2", formel: "O₂", koef: 1 }, orden: { N2O5: 1 }, k: 5.0e-3 },
-        { id: "no2_co", ligning: "NO₂(g) + CO(g) → NO(g) + CO₂(g)",
-          reaktanter: [{ id: "NO2", formel: "NO₂", koef: 1 }, { id: "CO", formel: "CO", koef: 1 }],
-          produkt: { id: "CO2", formel: "CO₂", koef: 1 }, orden: { NO2: 2, CO: 0 }, k: 0.20 },
-        { id: "etbr", ligning: "CH₃CH₂Br(aq) + OH⁻(aq) → CH₃CH₂OH(aq) + Br⁻(aq)",
-          reaktanter: [{ id: "EtBr", formel: "CH₃CH₂Br", koef: 1 }, { id: "OH", formel: "OH⁻", koef: 1 }],
-          produkt: { id: "Br", formel: "Br⁻", koef: 1 }, orden: { EtBr: 1, OH: 1 }, k: 0.060 },
-        { id: "tbubr", ligning: "(CH₃)₃CBr(aq) + OH⁻(aq) → (CH₃)₃COH(aq) + Br⁻(aq)",
-          reaktanter: [{ id: "tBuBr", formel: "(CH₃)₃CBr", koef: 1 }, { id: "OH", formel: "OH⁻", koef: 1 }],
-          produkt: { id: "Br", formel: "Br⁻", koef: 1 }, orden: { tBuBr: 1, OH: 0 }, k: 0.015 },
-        { id: "no_o2", ligning: "2 NO(g) + O₂(g) → 2 NO₂(g)",
-          reaktanter: [{ id: "NO", formel: "NO", koef: 2 }, { id: "O2", formel: "O₂", koef: 1 }],
-          produkt: { id: "NO2", formel: "NO₂", koef: 2 }, orden: { NO: 2, O2: 1 }, k: 0.80 },
-        { id: "bromat", ligning: "5 Br⁻(aq) + BrO₃⁻(aq) + 6 H⁺(aq) → 3 Br₂(aq) + 3 H₂O(l)",
-          reaktanter: [{ id: "Br", formel: "Br⁻", koef: 5 }, { id: "BrO3", formel: "BrO₃⁻", koef: 1 }, { id: "H", formel: "H⁺", koef: 6 }],
-          produkt: { id: "Br2", formel: "Br₂", koef: 3 }, orden: { Br: 1, BrO3: 1, H: 2 }, k: 24 }
-    ];
-
-    /* Hastighedsudtrykket som tekst: v(N₂) = k·[NO]²·[H₂]
-       Eksponent 1 skrives ikke, og en reaktant med eksponent 0 er ikke med. */
-    D.udtrykTekst = function (R, orden) {
-        var s = "v(" + R.produkt.formel + ") = k";
-        R.reaktanter.forEach(function (r) {
-            var n = orden[r.id];
-            if (n === 0) return;
-            s += "·[" + r.formel + "]" + (n === 1 ? "" : NK.haevet(n));
-        });
-        return s;
-    };
 
     NK.Data = D;
 }());

@@ -6,46 +6,30 @@
 <style>
     body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
     pre { margin:0; line-height:1.4; white-space:pre-wrap; }
-    .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; } .note { color:#9fb3c8; }
-    iframe { position:fixed; right:0; bottom:0; width:1300px; height:760px; opacity:0.001; pointer-events:none; border:0; }
+    .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; }
+    iframe { position:fixed; left:0; top:0; width:1536px; height:690px; opacity:0.001; pointer-events:none; border:0; }
 </style>
-<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
-<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <pre id="ud">Kører …</pre>
-<iframe id="ramme" src="index.html"></iframe>
+<iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
 
-   Siden åbner index.html i en iframe og kontrollerer det, man ikke kan
-   se på et skærmbillede: at spændingsrækken afgør, hvilket rør der
-   tæres, at vandets retning afgør, hvor hurtigt det går (kobberionerne
-   fra det første rør), at tallene for rørene og skibet passer med modellen, at de
-   fire skemaer er afstemt i atomer og ladning, at partikelbilledet
-   følger skemaerne (afgivne elektroner = optagne), at jern kun ruster
-   med både vand og dioxygen og tre gange så hurtigt med salt, at alle
-   opgaver på de tre faner kan løses (selv og med Vis svaret), at de
-   forkerte svar giver en rød linje med forklaringen, at sproget holder
-   reglerne, og at tingene kan være der fra 1100 × 700 til 1600 × 950.
-   Papirkortet (6. nov. 2026): kortet står øverst i scenen og ikke i
-   panelet, der er ingen statuslinje nederst, et svar vælger kun, og
-   Indsend svar er grå, til der er valgt. Tiden løser ikke en opgave af
-   sig selv. Efter et rigtigt svar bliver kortet på spørgsmålet med
-   Næste, dér hvor Indsend svar stod, og forfra står i panelet. Kortet
-   holder sig i den plads, der er sat af (kortZone), i alle dele af alle
-   opgaver i 1400 × 860, 1366 × 700 og 1100 × 700.
-
-   Iframen skal åbnes gennem en lokal server. Testen gemmer elevens
-   fremskridt og lægger det tilbage bagefter.
+   Ny 3. dec. 2026 (runde T20): hele animationen kører på
+   ../faelles/opgavemotor.js. Testen tjekker modellen (hul i rørene efter
+   10 og 20 år, rust på skibet, klodsernes levetid, dråberne), loftet og sproget, at
+   alle opgaver kan løses rigtigt, ved forkerte svar og ved Vis svaret, at
+   svaret ikke står i scenen før, at scenen er låst under et spørgsmål, og
+   at kortet og arket er på plads i fire skærme. Den lægger elevens gemte
+   fremskridt tilbage bagefter (sc7.2's selvtest som forlæg).
    ===================================================================== */
-var linjer = [];
-var fejl = 0, antal = 0;
+var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
 function paastand(navn, sand, note) {
     antal++;
-    if (sand) { skriv("  ok    " + navn, "ok"); }
+    if (sand) skriv("  ok    " + navn, "ok");
     else { fejl++; skriv("  FEJL  " + navn + (note !== undefined ? "   (" + note + ")" : ""), "fejl"); }
 }
 function overskrift(t) { skriv("\n" + t, "h"); }
@@ -54,673 +38,283 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-
-var NOEGLER = ["nk-sc8.6-r", "nk-sc8.6-s", "nk-sc8.6-j"];
-var ASCII_ORD = /\b(foer|faerdig|naeste|gaa|staa|paa|foerst|hoejre|roer\w*|aar|taere\w*|aedel\w*|proev\w*|draabe\w*|loest|vaeg\w*|oeverst)\b/i;
-var gemt = {};
-var ramme = document.getElementById("ramme");
-var trin = 0;
-
-/* Første indlæsning: gem elevens fremskridt, ryd det, og indlæs siden igen,
-   så fanerne begynder ved første mål. Anden indlæsning: kør testen. */
-ramme.addEventListener("load", function () {
-    var W = ramme.contentWindow;
-    if (trin === 0) {
-        trin = 1;
-        try { NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); W.localStorage.removeItem(n); }); } catch (e) { /* ingen hukommelse */ }
-        W.location.reload();
-        return;
-    }
-    if (trin === 1) { trin = 2; setTimeout(koer, 1200); }
-});
+var NOEGLER = ["nk-sc8.7-roer2", "nk-sc8.7-skib2", "nk-sc8.7-rust2"];
+var FANER = ["roer", "skib", "rust"];
+window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
 function koer() {
-    var W = ramme.contentWindow;
-    try { koerTest(W); }
-    catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
-    try {
-        NOEGLER.forEach(function (n) {
-            if (gemt[n] === null || gemt[n] === undefined) W.localStorage.removeItem(n); else W.localStorage.setItem(n, gemt[n]);
-        });
-    } catch (e) { /* ingen hukommelse */ }
+    var W = document.getElementById("ramme").contentWindow, gemt = {};
+    NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); W.localStorage.removeItem(n); });
+    try { test(W); } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
+    NOEGLER.forEach(function (n) { if (gemt[n] === null) W.localStorage.removeItem(n); else W.localStorage.setItem(n, gemt[n]); });
     vis();
 }
 
-/* Kør en fane sek sekunder */
-function koerF(F, sek) { for (var t = 0; t < sek; t += 1 / 60) F.opdater(1 / 60); }
-function taet(a, b, tol) { return Math.abs(a - b) <= tol; }
+var ASCII_ORD = /\b(foer|faerdig|naeste|gaa|staa|paa|foerst|hoejre|maale\w*|oploes\w*|surhed|staerk)\b/i;
 
-function koerTest(W) {
-    var d = W.document;
-    var NK = W.NK, D = NK.Data, K = NK.Kemi;
-    var R = NK.sims["fane-r"], S = NK.sims["fane-s"], J = NK.sims["fane-j"];
-    /* Alt, hvad kortet siger: opgaven, svarene, forklaringen og linjen i bunden */
-    function linje(F) { return F.kortTekst(); }
-    function klasse(F) { return F.el.status.className; }
-    function roed(F) { return /skidt/.test(klasse(F)); }
-    function gul(F) { return F.el.skort.classList.contains("svar") && F.faerdig; }
-    /* Et gæt er gratis og går videre med det samme */
-    function gaet(F, j) { F.valgKlik(j); }
-    /* Et svar vælges på kortet og sendes ind med Indsend svar */
-    function svar(F, j) { F.valgKlik(j); F.indsendKlik(); }
-    /* Tryk på hjælpeknappen, til opgaven er løst (gæt, hint, hint, hint, Vis svaret, Næste ...) */
-    function visSvaret(F, i) {
-        F.vaelg(i);
-        for (var n = 0; n < 24 && !F.faerdig; n++) { if (F.gaetNu()) F.valgKlik(0); else F.knap(); }
-        return F.faerdig;
-    }
+function test(W) {
+    var NK = W.NK, D = NK.Data, K = NK.Kemi, d = W.document, M = {};
+    FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
+    var lister = { roer: D.ROER_OPG, skib: D.SKIB_OPG, rust: D.RUST_OPG };
+    function af(v, s) { return typeof v === "function" ? v(s) : v; }
+    function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
+    function til(m, hvad, maks) { for (var t = 0; t < (maks || 60); t += 0.05) { m.opdater(0.05); if (m.tilstand === hvad) return true; } return false; }
 
-    /* ------------------------------------------------------------------ */
-    overskrift("1. Spændingsrækken");
-    var M = K.METAL;
-    paastand("rækkefølgen er Mg, Zn, Fe, Cu (Databogens E°)", M.Mg.E < M.Zn.E && M.Zn.E < M.Fe.E && M.Fe.E < M.Cu.E);
-    paastand("E°: Mg −2,37, Zn −0,76, Fe −0,44, Cu 0,34 V", M.Mg.E === -2.37 && M.Zn.E === -0.76 && M.Fe.E === -0.44 && M.Cu.E === 0.34);
-    paastand("metallerne står i bogens række i samme rækkefølge",
-        K.RAEKKE.indexOf("Mg") < K.RAEKKE.indexOf("Zn") && K.RAEKKE.indexOf("Zn") < K.RAEKKE.indexOf("Fe") && K.RAEKKE.indexOf("Fe") < K.RAEKKE.indexOf("Cu"));
-    paastand("rækken er bogens: Li K Ca Na Mg Al Zn Fe Ni Sn Pb H Cu Ag Hg Pt Au", K.RAEKKE.join(" ") === "Li K Ca Na Mg Al Zn Fe Ni Sn Pb H Cu Ag Hg Pt Au", K.RAEKKE.join(" "));
-    paastand("det mindst ædle af kobber og jern er jern, af zink og jern er det zink", K.mindstAedel("Cu", "Fe") === "Fe" && K.mindstAedel("Fe", "Zn") === "Zn" && K.mindstAedel("Fe", "Fe") === null);
-    paastand("ionerne skrives Fe²⁺, Zn²⁺, Mg²⁺", K.ion("Fe") === "Fe²⁺" && K.ion("Zn") === "Zn²⁺" && K.ion("Mg") === "Mg²⁺");
-
-    /* ------------------------------------------------------------------ */
-    overskrift("2. Rørene: modellen");
-    var cufe = K.roerpar("Cu", "Fe", false), fecu = K.roerpar("Fe", "Cu", false), cuzn = K.roerpar("Cu", "Zn", false);
-    var znfe = K.roerpar("Zn", "Fe", false), fefe = K.roerpar("Fe", "Fe", false), cucu = K.roerpar("Cu", "Cu", false);
-    var plast = K.roerpar("Fe", "Cu", true), cuplast = K.roerpar("Cu", "Fe", true);
-    paastand("kobberrøret først: jernrøret tæres, hul efter 10 år", cufe.anode === "Fe" && cufe.side === "h" && cufe.svagMetal === "Fe" && taet(cufe.hul, 10.0, 0.05), cufe.hul);
-    paastand("jernrøret først: stadig jernrøret, men hullet kommer først efter 20 år", fecu.anode === "Fe" && fecu.side === "v" && fecu.hul === 20 && fecu.ioner === null, fecu.hul);
-    paastand("forholdet er 1 : 2 : 4: kobber først, jern først, jern alene (ca. 40 år)", taet(fecu.hul / cufe.hul, 2, 0.01) && taet(K.ROER.vaeg / M.Fe.egen / cufe.hul, 4, 0.2), K.ROER.vaeg / M.Fe.egen);
-    paastand("med kobberrøret først står kobberionerne for halvdelen af tæringen ved samlingen", cufe.ioner && cufe.ioner.fra === "Cu" && cufe.ioner.side === "h" && taet(K.ionDel(cufe, "h", 0), 0.5, 0.01) && K.ionDel(fecu, "v", 0) === 0, K.ionDel(cufe, "h", 0));
-    paastand("kobber + zink: zinkrøret tæres, og hurtigere end jern (større afstand i rækken)", cuzn.anode === "Zn" && cuzn.hul < cufe.hul, cuzn.hul);
-    paastand("zink + jern: zinkrøret tæres, jernrøret er beskyttet, intet hul på 20 år", znfe.anode === "Zn" && znfe.hul === null && znfe.egen.h === 0);
-    paastand("zink + jern: rækkefølgen er lige meget, for vandet har ingen ioner med fra jern og zink", znfe.ioner === null && K.roerpar("Fe", "Zn", false).ioner === null && K.roerpar("Zn", "Cu", false).ioner === null &&
-        taet(K.tab(K.roerpar("Fe", "Zn", false), "h", 20, 0), K.tab(znfe, "v", 20, 0), 1e-9));
-    paastand("zink + jern: zinkrørets væg er 1,5 mm tyndere ved samlingen efter 20 år", taet(K.tab(znfe, "v", 20, 0), 1.47, 0.01), K.tab(znfe, "v", 20, 0));
-    paastand("jern + jern: ingen anode, begge ruster 1,2 mm på 20 år, lige meget overalt",
-        fefe.anode === null && fefe.svag === null && taet(K.tab(fefe, "v", 20, 0), 1.2, 1e-9) && taet(K.tab(fefe, "h", 20, 0.9), 1.2, 1e-9));
-    paastand("kobber + kobber: ingen tæring", K.tab(cucu, "v", 20, 0) === 0 && K.tab(cucu, "h", 20, 0) === 0 && cucu.ioner === null);
-    paastand("plastmuffe med jernrøret først: ingen anode, jernrøret ruster kun, som om det sad alene", plast.anode === null && plast.svag === null && plast.hul === null && taet(K.tab(plast, "v", 20, 0), 1.2, 1e-9));
-    paastand("plastmuffe med kobberrøret først: ingen elektroner over samlingen, men kobberionerne giver hul efter 13 år",
-        cuplast.anode === null && cuplast.galv === 0 && cuplast.svag === "h" && D.aar(cuplast.hul) === 13 && K.ionDel(cuplast, "h", 0) > 0.6, cuplast.hul);
-    paastand("tæringen er størst ved samlingen og aftager væk fra den", K.tab(cufe, "h", 8, 0) > K.tab(cufe, "h", 8, 0.3) && K.tab(cufe, "h", 8, 0.3) > K.tab(cufe, "h", 8, 1));
-    paastand("væggen kan ikke tæres mere end sin tykkelse", K.tab(cufe, "h", 20, 0) === K.ROER.vaeg);
-
-    /* ------------------------------------------------------------------ */
-    overskrift("3. Skibet: modellen");
+    overskrift("1. Modellen: rørene, skibet og dråberne");
+    paastand("kobber før jern: hul i jernrøret efter 10 år", Math.abs(K.roerpar("Cu", "Fe").hul - 10) < 0.05 && K.roerpar("Cu", "Fe").svagMetal === "Fe", K.roerpar("Cu", "Fe").hul);
+    paastand("jern før kobber: hul i jernrøret efter 20 år", K.roerpar("Fe", "Cu").hul === 20 && K.roerpar("Fe", "Cu").svagMetal === "Fe", K.roerpar("Fe", "Cu").hul);
+    paastand("zink og jern: zinken tæres, intet hul på 20 år", K.roerpar("Zn", "Fe").anode === "Zn" && K.roerpar("Zn", "Fe").hul === null);
+    paastand("plastmuffe mellem jern og kobber: intet hul på 20 år", K.roerpar("Fe", "Cu", true).hul === null && K.roerpar("Fe", "Cu", true).anode === null);
     function skib(klodser, aar) {
-        var t = { rust: 0, klodser: klodser.map(function (m) { return m ? { metal: m, rest: 100 } : null; }) };
-        K.sejl(t, aar);
-        return t;
+        var t = { klodser: klodser.map(function (m) { return m ? { metal: m, rest: 100 } : null; }), rust: 0 };
+        K.sejl(t, aar); return t;
     }
-    var uden = skib([null, null], 3), zn3 = skib(["Zn", null], 3), zn4 = skib(["Zn", null], 4), mg2 = skib(["Mg", null], 2), cu1 = skib(["Cu", null], 1);
-    paastand("uden klods: 12 % rust pr. år, 36 % efter 3 år", taet(uden.rust, 36, 0.01), uden.rust);
-    paastand("zinkklods: ingen rust i 3 år, klodsen svinder", zn3.rust === 0 && zn3.klodser[0].rest > 5 && zn3.klodser[0].rest < 25, zn3.klodser[0].rest);
-    paastand("en zinkklods holder ca. tre et halvt år", taet(100 / K.klodsForbrug("Zn"), 3.5, 0.05) && zn4.rust > 0 && zn4.klodser[0].rest === 0);
-    paastand("magnesium bruges hurtigere end zink og er væk efter ca. halvandet år", K.klodsForbrug("Mg") > K.klodsForbrug("Zn") && taet(100 / K.klodsForbrug("Mg"), 1.42, 0.05) && mg2.klodser[0].rest === 0 && mg2.rust > 0);
-    paastand("kobberklods: skroget ruster hurtigere (20 % pr. år), klodsen bruges ikke", taet(cu1.rust, 20, 0.01) && cu1.klodser[0].rest === 100);
-    var begge = skib(["Zn", "Mg"], 1);
-    paastand("magnesium og zink sammen: magnesium afgiver først, zinken er urørt", begge.klodser[1].rest < 35 && begge.klodser[0].rest === 100 && begge.rust === 0);
-    var to = skib(["Zn", "Zn"], 6);
-    paastand("to zinkklodser deles om det og holder dobbelt så længe", to.rust === 0 && taet(to.klodser[0].rest, to.klodser[1].rest, 1e-6) && to.klodser[0].rest > 10);
-    paastand("anoden er det mindst ædle metal, der er noget tilbage af", K.skibAnode([{ metal: "Zn", rest: 0 }, { metal: "Cu", rest: 100 }]) === "Fe" && K.skibAnode([{ metal: "Zn", rest: 5 }, null]) === "Zn");
+    function levetid(m) { var t = skib([m], 0), a = 0; while (t.klodser[0].rest > 0 && a < 20) { K.sejl(t, 0.01); a += 0.01; } return a; }
+    paastand("uden klods: 36 % rust efter 3 år", Math.round(skib([null], 3).rust) === 36, skib([null], 3).rust);
+    paastand("med kobberklods: 60 % rust efter 3 år", Math.round(skib(["Cu"], 3).rust) === 60, skib(["Cu"], 3).rust);
+    paastand("med zinkklods: ingen rust efter 3 år, og zinken er mindre", skib(["Zn"], 3).rust === 0 && skib(["Zn"], 3).klodser[0].rest < 100 && skib(["Zn"], 3).klodser[0].rest > 0);
+    paastand("en zinkklods holder ca. 3,5 år og en magnesiumklods under 2 år", Math.abs(levetid("Zn") - 3.5) < 0.1 && levetid("Mg") < 2 && levetid("Mg") > 1, levetid("Zn").toFixed(2) + " " + levetid("Mg").toFixed(2));
+    var ms0 = M.skib; NK.visFane("fane-skib"); ms0.aabn(4, true); ms0.sim.tiAar();
+    paastand("ti år med zink: 2 brugte klodser og 1 på skroget, facit 3, ingen rust", ms0.sim.brugt === 2 && ms0.sim.rust === 0, ms0.sim.brugt + " " + ms0.sim.rust);
+    var mr0 = M.rust; NK.visFane("fane-rust"); mr0.aabn(3, true);
+    mr0.sim.vand = true; mr0.sim.draaber[1].salt = true; mr0.sim.draaber[1].saltA = 1; mr0.sim.springDage(2);
+    var h0 = mr0.sim.draaber[0].huld, h1 = mr0.sim.draaber[1].huld;
+    paastand("saltvand: tre gange så meget jern tæret som under rent vand", h0 > 0 && h1 === 3 * h0, h0 + " " + h1);
+    mr0.aabn(1, true); mr0.sim.vand = true; mr0.sim.klokke = 1; mr0.sim.springDage(2);
+    paastand("under glasklokken uden dioxygen: intet jern tæret", mr0.sim.draaber[0].huld === 0, mr0.sim.draaber[0].huld);
 
-    /* ------------------------------------------------------------------ */
-    overskrift("4. Reaktionsskemaerne");
-    var skemaFejl = [];
-    Object.keys(K.SKEMA).forEach(function (id) {
-        var r = K.tjekSkema(id, K.facit(id));
-        if (!r.ok) skemaFejl.push(id + ": " + r.fejl);
-    });
-    paastand("alle fire skemaer er afstemt i Fe, O, H og ladning", skemaFejl.length === 0, skemaFejl.join(", "));
-    paastand("skemaerne som tekst", K.skemaTekst("ox") === "Fe → Fe²⁺ + 2 e⁻" && K.skemaTekst("red") === "O₂ + 2 H₂O + 4 e⁻ → 4 OH⁻" &&
-        K.skemaTekst("samlet") === "2 Fe + O₂ + 2 H₂O → 2 Fe²⁺ + 4 OH⁻" && K.skemaTekst("rust") === "4 Fe(OH)₂ + O₂ → 4 FeO(OH) + 2 H₂O",
-        K.skemaTekst("rust"));
-    paastand("i det samlede skema afgiver jern lige så mange elektroner, som dioxygen optager", 2 * K.facit("samlet")[0] === K.facit("red")[0]);
-    var P0 = K.PARTIKEL, alt = { Fe: 4 * P0.Fe.Fe, O: 3 * 2 + 2 * 1, H: 2 * 2 };
-    paastand("teoriens 4 Fe + 3 O₂ + 2 H₂O → 4 FeO(OH) er afstemt", alt.Fe === 4 && alt.O === 4 * P0["FeO(OH)"].O && alt.H === 4 * P0["FeO(OH)"].H);
-    var typiske = [["ox", [3]], ["ox", [1]], ["red", [4, 2]], ["red", [2, 4]], ["samlet", [1, 1, 4]], ["samlet", [2, 1, 4]], ["samlet", [4, 4, 4]],
-        ["rust", [2, 2, 2]], ["rust", [4, 4, 1]], ["rust", [1, 1, 1]]];
-    var besk = [];
-    typiske.forEach(function (t) {
-        var r = K.tjekSkema(t[0], t[1]);
-        var b = r.ok ? "" : D.skemaFejl(t[0], t[1], r);
-        if (r.ok || !b || /undefined|NaN/.test(b) || b.length < 20) besk.push(t[0] + " " + t[1].join(","));
-    });
-    paastand("ti typiske fejl giver hver sin besked med elevens egne tal", besk.length === 0, besk.join(" | "));
-    paastand("beskeden til 3 e⁻ i oxidationen regner på ladningen", /2\+/.test(D.skemaFejl("ox", [3], K.tjekSkema("ox", [3]))) && /3−/.test(D.skemaFejl("ox", [3], K.tjekSkema("ox", [3]))));
-    paastand("beskeden til 1 Fe i det samlede skema nævner 2 e⁻ og 4 e⁻", /afgiver 2 e⁻/.test(D.skemaFejl("samlet", [1, 1, 4], K.tjekSkema("samlet", [1, 1, 4]))));
-
-    /* ------------------------------------------------------------------ */
-    overskrift("5. Partikelbilledet på fane 3");
-    NK.visFane("fane-j");
-    J.til = { vand: true, ilt: true, salt: false };
-    J.nulstilScene();
-    J.brugTil();
-    koerF(J, 45);
-    var T = J.M.tael;
-    paastand("med vand og dioxygen forlader jernatomerne pladen (0,4 pr. sekund)", T.afgivet >= 14 && T.afgivet <= 20, T.afgivet);
-    paastand("hvert jernatom afgiver 2 elektroner", T.eAfgivet === 2 * T.afgivet);
-    paastand("afgivne elektroner = optagne + dem, der er på vej", T.eAfgivet === T.eOptaget + J.M.elektronerUndervejs(), T.eAfgivet + " / " + T.eOptaget + " + " + J.M.elektronerUndervejs());
-    paastand("ét O₂ optager 4 elektroner og giver 4 OH⁻", T.oh === T.eOptaget && T.o2 === T.eOptaget / 4 + T.rust / 4, JSON.stringify(T));
-    paastand("Fe(OH)₂ bruger 2 OH⁻ hver, og rust dannes 4 ad gangen", T.feoh2 * 2 + J.M.oh.length === T.oh && T.rust % 4 === 0 && T.rust <= T.feoh2 && T.feoh2 > 0, JSON.stringify(T) + " oh=" + J.M.oh.length);
-    var ude = 0, dr = J.M.draabe;
-    J.M.ion.concat(J.M.oh).forEach(function (q) {
-        if (q.y < 0 && !J.M.iDraabe(q.x, q.y, -0.3)) ude++;
-    });
-    paastand("ionerne bliver i dråben", ude === 0, ude);
-    paastand("jernet forsvinder midt under dråben, ikke ved kanten", J.M.top.every(function (t, c) { return t === 0 || Math.abs(c + 0.5 - dr.cx) <= dr.R * 0.52 + 0.01; }));
-    var foer = T.afgivet;
-    J.skift("vand");
-    koerF(J, 12);
-    paastand("uden vand ruster jernet ikke", J.M.tael.afgivet === foer && J.fart() === 0);
-    J.skift("vand"); J.skift("ilt");
-    koerF(J, 12);
-    paastand("uden dioxygen ruster jernet ikke", J.M.tael.afgivet === foer && J.fart() === 0);
-    paastand("uden dioxygen er der kun N₂ i luften", J.M.gas.every(function (g) { return g.type === "n2"; }) && J.M.gas.length === 14, J.M.gas.length);
-    J.skift("ilt");
-    J.nulstilScene();
-    koerF(J, 30);
-    var udenSalt = J.M.tael.afgivet;
-    J.til.salt = true; J.brugTil(); J.nulstilScene();
-    koerF(J, 30);
-    var medSalt = J.M.tael.afgivet;
-    paastand("med salt går det tre gange så hurtigt", K.rustFart(true, true, true) === 3 * K.rustFart(true, true, false) && medSalt > 2.3 * udenSalt, udenSalt + " / " + medSalt);
-    paastand("saltets ioner er i dråben og bliver ikke brugt (5 Na⁺ og 5 Cl⁻)", J.M.salt.length === 10);
-    J.til.salt = false; J.brugTil(); J.nulstilScene();
-
-    /* ------------------------------------------------------------------ */
-    overskrift("6. Fane 1: Rørene");
-    NK.visFane("fane-r");
-    var afg = [], gammelAfgiv = null;
-    function lyt() {
-        afg = [];
-        var Mk = R.M, org = Mk.afgiv;
-        Mk.afgiv = function (c, k) { var ok = org.call(Mk, c, k); if (ok) afg.push([c, k]); return ok; };
-    }
-    function sum(liste) { return liste.reduce(function (a, b) { return a + b; }, 0); }
-    function afsatKobber() { return R.M.dep.filter(function (p) { return p.type === "metal" && p.sym === "Cu"; }); }
-    R.vaelg(0);
-    paastand("mål 1 begynder med et gæt, og rørene er kobber og jern", R.opg.fase === "gaet" && R.a === "Cu" && R.b === "Fe");
-    var tidFoer = R.t;
-    R.tidKlik();
-    paastand("under gættet er forsøget låst: Lad tiden gå sætter intet i gang, og kortet blinker", !R.koerer && R.t === tidFoer && R.el.skort.classList.contains("blink") && /Gæt først/.test(linje(R)), linje(R));
-    gaet(R, 0);
-    paastand("efter gættet skal det prøves", R.opg.fase === "forsoeg" && /Lad tiden gå/.test(linje(R)) && /Dit gæt: Kobberrøret/.test(linje(R)), linje(R));
-    lyt();
-    R.tidKlik();
-    koerF(R, 3);
-    paastand("mens tiden går, står det i linjen, og knappen er låst", R.koerer && /Tiden går/.test(linje(R)) && R.tidknap.disabled);
-    koerF(R, 9);
-    paastand("opgave 1 er at gøre forsøget: hul i jernrøret efter 10 år, og kortet bliver med Næste", R.faerdig && R.slut && taet(R.t, 10.0, 0.05) && /tæret igennem ved samlingen/.test(linje(R)) &&
-        !!R.el.skort.querySelector(".sk-bund.bliv .sk-videre") && /^Godt/.test(R.el.skort.querySelector(".bliv .st-tekst").textContent), linje(R));
-    paastand("gættet får sin dom", /Dit gæt holdt ikke/.test(linje(R)));
-    paastand("luppen følger væggen: atomerne mangler nærmest samlingen", R.M.top[6] === 4 && R.M.top[6] >= R.M.top[8] && R.M.top[8] >= R.M.top[11] && R.M.top.slice(0, 6).every(function (t) { return t === 0; }), R.M.top.join(","));
-    paastand("elektronerne går fra jernet over i kobberet", afg.length >= 10 && afg.every(function (p) { return p[0] >= 6 && p[1] < 6; }), afg.length);
-    paastand("kobberionerne vises ikke, før målet om vandets retning", !R.visIoner() && R.M.gaest.length === 0 && R.M.tael.afsat === 0);
-    paastand("forsøget står under Rør, der er prøvet", /hul i jernrøret efter 10 år/.test(d.getElementById("r-proevet").textContent));
-    R.vaelg(1);
-    paastand("opgave 2: Indsend svar er grå, til der er valgt et svar", !R.el.indsend.hidden && R.el.indsend.classList.contains("ikke-klar"));
-    R.indsendKlik();
-    paastand("opgave 2: Indsend svar uden valg bedømmer intet, men kortet blinker", !R.faerdig && !roed(R) && R.el.skort.classList.contains("blink"));
-    R.valgKlik(0);
-    paastand("opgave 2: et klik på et svar vælger det bare (blåt), og Indsend svar bliver klar", !R.faerdig && R.el.skort.querySelector('[data-valg="0"]').classList.contains("valgt") &&
-        R.el.indsend.classList.contains("klar"));
-    R.valgKlik(1);
-    R.indsendKlik();
-    paastand("opgave 2: et forkert svar giver en rød linje med forklaringen, og svaret bliver rødt", roed(R) && /jernatom forlader/.test(linje(R)) && !R.faerdig &&
-        R.el.skort.querySelector('[data-valg="1"]').classList.contains("forkert") && R.el.skort.querySelector('[data-valg="1"]').disabled, linje(R));
-    svar(R, 0);
-    var rigtigKnap = R.el.skort.querySelector('[data-valg="0"]'), videre = R.el.skort.querySelector(".sk-videre");
-    paastand("opgave 2: det rigtige svar løser opgaven, og kortet bliver på spørgsmålet", R.faerdig && /mindre ædelt/.test(linje(R)) && /Hvilken vej går elektronerne mellem jernrøret og kobberrøret\?/.test(linje(R)) &&
-        rigtigKnap.classList.contains("rigtig") && R.el.skort.querySelector('[data-valg="1"]').classList.contains("forkert"));
-    paastand("forklaringen står under svarene, og Næste står, hvor Indsend svar stod", !!videre && /Næste opgave/.test(videre.textContent) && R.el.indsend.hidden && R.el.knap.hidden &&
-        videre.getBoundingClientRect().top > rigtigKnap.getBoundingClientRect().bottom - 1);
-    paastand("Start forfra står ikke på kortet, men i panelet", !/forfra/i.test(R.el.skort.innerText) && !!d.querySelector("#fane-r .panel #r-forfra"));
-    R.vaelg(2);
-    paastand("opgave 3: Indsend svar er grå, før de 20 år er gået", !R.el.indsend.hidden && R.el.indsend.classList.contains("ikke-klar"));
-    R.tidKlik(); koerF(R, 12);
-    paastand("opgave 3: tiden bedømmer ikke rørene; de sendes ind med Indsend svar", !roed(R) && R.opg.fase === "forsoeg" && !R.venter && R.el.indsend.classList.contains("klar") && /Indsend svar/.test(linje(R)), linje(R));
-    R.indsendKlik();
-    paastand("opgave 3: to forskellige rør sendt ind giver en rød linje", roed(R) && R.opg.fase === "forsoeg" && /jernrøret er tæret mest/i.test(linje(R)), linje(R));
-    R.saetRoer("Fe", "Fe", false);
-    lyt();
-    R.tidKlik(); koerF(R, 18);
-    paastand("opgave 3: to jernrør holder i 20 år, men tiden løser ikke opgaven", R.opg.fase === "forsoeg" && !R.venter && !R.faerdig && R.t === 20, R.opg.fase);
-    R.indsendKlik();
-    paastand("opgave 3: rørene sendt ind er rigtige, og kortet bliver på opgaven med Næste", R.venter && /Samlingen er ikke tæret mere/.test(linje(R)) && /Næste/.test(linje(R)), linje(R));
-    R.knap();
-    paastand("opgave 3: Næste giver spørgsmålet, og rosen står ikke under det", R.opg.fase === "spm" && !/Samlingen er ikke tæret mere/.test(linje(R)), linje(R));
-    paastand("to ens rør: ingen elektroner over samlingen", afg.length > 0 && afg.every(function (p) { return (p[0] < 6) === (p[1] < 6); }), afg.length);
-    svar(R, 0);
-    paastand("opgave 3 er løst", R.faerdig);
-    R.vaelg(3);
-    paastand("opgave 4: zink og jern, og et gæt først", R.a === "Zn" && R.b === "Fe" && R.opg.fase === "gaet");
-    gaet(R, 1);
-    R.tidKlik(); koerF(R, 18);
-    paastand("opgave 4: zinkrøret tæres, jernrøret er beskyttet", R.faerdig && R.par.anode === "Zn" && /Dit gæt holdt\./.test(linje(R)) && R.M.top.slice(6).every(function (t) { return t === 0; }) && R.M.top[5] > 0, R.M.top.join(","));
-    paastand("spændingsrækken kommer frem i panelet", !d.getElementById("r-raekkekort").hidden && /Zink står til venstre for jern/.test(d.getElementById("r-raekke").textContent));
-
-    R.vaelg(4);
-    paastand("opgave 5: vandets retning. Jernrøret sidder først, og der gættes", R.a === "Fe" && R.b === "Cu" && R.opg.fase === "gaet" && R.visIoner());
-    gaet(R, 2);
-    R.saetRoer("Cu", "Fe", false);
-    R.tidKlik(); koerF(R, 12);
-    paastand("opgave 5: med kobberrøret først giver forsøget en rød linje om rækkefølgen", roed(R) && R.opg.fase === "forsoeg" && /gennem jernrøret først/.test(linje(R)) && /Jern til venstre rør/.test(linje(R)), linje(R));
-    R.saetRoer("Fe", "Cu", false);
-    lyt();
-    R.tidKlik(); koerF(R, 18);
-    paastand("opgave 5: med jernrøret først går der hul efter 20 år, og kortet bliver på forsøget med Næste", R.venter && R.opg.fase === "forsoeg" && R.t === 20 && R.par.hul === 20 && R.par.svag === "v" &&
-        /dobbelt så længe/.test(linje(R)) && /Dit gæt holdt\./.test(linje(R)), linje(R));
-    R.knap();
-    paastand("med jernrøret først er der ingen kobberioner i luppen, kun elektroner over samlingen", R.M.gaest.length === 0 && R.M.tael.afsat === 0 && afg.length >= 10 &&
-        afg.every(function (p) { return p[0] < 6 && p[1] >= 6; }), afg.length);
-    paastand("linjen beder om kobberrøret først igen", /Vælg Kobber til venstre rør og Jern til højre rør/.test(linje(R)), linje(R));
-    paastand("under Rør, der er prøvet, står begge rækkefølger", /Kobber \+ jern\s*hul i jernrøret efter 10 år/.test(d.getElementById("r-proevet").textContent) &&
-        /Jern \+ kobber\s*hul i jernrøret efter 20 år/.test(d.getElementById("r-proevet").textContent), d.getElementById("r-proevet").textContent);
-    R.saetRoer("Cu", "Fe", false);
-    paastand("med kobberrøret først følger tre kobberioner vandet gennem luppen", R.M.gaest.length === 3 && R.M.gaest.every(function (g) { return g.sym === "Cu" && R.M.iVand(g.x, g.y); }) &&
-        /Lad tiden gå/.test(linje(R)), linje(R));
-    lyt();
-    R.tidKlik(); koerF(R, 13);
-    var afsat = afsatKobber();
-    paastand("kobberionerne sætter sig på jernrøret og bliver til kobber", R.M.tael.afsat >= 3 && afsat.length === R.M.tael.afsat && afsat.every(function (p) { return p.x >= 6; }), R.M.tael.afsat);
-    paastand("resten af jernatomerne afgiver stadig elektroner til kobberrøret", afg.length >= 3 && afg.every(function (p) { return p[0] >= 6 && p[1] < 6; }), afg.length);
-    paastand("hvert jernatom, der mangler, er taget af en kobberion eller har afgivet to elektroner", sum(R.M.top) === afg.length + R.M.tael.afsat && R.M.top[6] === 4, sum(R.M.top) + " = " + afg.length + " + " + R.M.tael.afsat);
-    paastand("der er stadig tre kobberioner i vandet, og de bliver i vandet", R.M.gaest.length === 3 && R.M.gaest.every(function (g) { return g.maal === null && g.x > 0.2 && g.x < 11.8 && g.y < 0; }),
-        JSON.stringify(R.M.gaest));
-    paastand("hullet kommer efter 10 år som før", R.slut && taet(R.t, 10.0, 0.05));
-    svar(R, 0);
-    var roedRetning = roed(R) && /Elektronerne bliver i metallet/.test(linje(R));
-    svar(R, 1);
-    paastand("opgave 5: forkert svar rødt, rigtigt svar løser med skemaet", roedRetning && R.faerdig && /Cu²⁺ \+ Fe → Cu \+ Fe²⁺/.test(linje(R)), linje(R));
-
-    R.vaelg(5);
-    paastand("opgave 6: plastmuffen kommer frem, og jernrøret sidder først", !R.plastknap.hidden && R.opg.fase === "forsoeg" && R.a === "Fe" && R.b === "Cu");
-    R.tidKlik(); koerF(R, 18);
-    paastand("opgave 6: uden muffe går der hul, og linjen siger det", roed(R) && /plastmuffen/i.test(linje(R)), linje(R));
-    R.saetRoer("Cu", "Fe", true);
-    lyt();
-    R.tidKlik(); koerF(R, 18);
-    paastand("opgave 6: plastmuffe med kobberrøret først: kobberionerne giver hul efter 13 år, og linjen siger hvorfor", roed(R) && R.opg.fase === "forsoeg" && D.aar(R.t) === 13 &&
-        /kobber\(II\)ioner med hen til jernrøret/.test(linje(R)) && /hul i jernrøret efter 13 år/.test(d.getElementById("r-proevet").textContent), linje(R));
-    paastand("plasten standser elektronerne, men ikke kobberionerne", R.M.tael.afsat >= 3 && afg.every(function (p) { return p[0] >= 7 && p[1] >= 7; }), afg.length + " / " + R.M.tael.afsat);
-    R.saetRoer("Fe", "Cu", true);
-    lyt();
-    R.tidKlik(); koerF(R, 18);
-    paastand("opgave 6: med plastmuffe og jernrøret først holder jernrøret i 20 år", R.venter && R.t === 20 && R.par.hul === null && /holdt i alle 20 år/.test(linje(R)), linje(R));
-    R.knap();
-    paastand("med plastmuffe går ingen elektroner over samlingen", afg.length > 0 && afg.every(function (p) { return p[0] <= 4 && p[1] <= 4; }) && R.M.tael.afsat === 0, JSON.stringify(afg));
-    svar(R, 1);
-    var roed6 = roed(R);
-    svar(R, 0);
-    paastand("opgave 6: forkert svar rødt, rigtigt svar løser", roed6 && R.faerdig && /jernrøret først og plast imellem/.test(linje(R)) && R.antalLoest() === 6, linje(R));
-    paastand("alle opgaver på fanen er løst: knappen går videre til Skibet", /Videre til Skibet/.test(R.el.skort.querySelector(".sk-videre").textContent) && /Alle seks opgaver er løst/.test(linje(R)));
-    var svarOk = [0, 1, 2, 3, 4, 5].every(function (i) { return visSvaret(R, i) && gul(R); });
-    paastand("alle seks opgaver kan løses med Vis svaret (gult kort)", svarOk);
-    R.vaelg(4);
-    gaet(R, 0);
-    for (var n5 = 0; n5 < 4; n5++) R.knap();
-    var vistMellem = R.venter && R.el.skort.classList.contains("svar");
-    R.knap();
-    paastand("Vis svaret i opgave 5 stiller jernrøret først og viser hullet efter 20 år", vistMellem && R.opg.fase === "spm" && R.a === "Fe" && R.b === "Cu" && R.t === 20 && R.slut, R.opg.fase + " " + R.a + R.b + " " + R.t);
-    R.vaelg(0); gaet(R, 1); R.tidKlik(); koerF(R, 14);
-    R.tegn();
-    R.klikScene({ x: R.pyt.x, y: R.pyt.y });
-    paastand("påskeægget: et klik på vandpytten", /VVS/.test(linje(R)) && NK.paaskeaeg >= 1, linje(R));
-    paastand("når målet om vandets retning er løst, ses kobberionerne også i mål 1", R.visIoner() && R.M.gaest.length === 3);
-
-    /* ------------------------------------------------------------------ */
-    overskrift("7. Fane 2: Skibet");
-    NK.visFane("fane-s");
-    function aar(n) { for (var i = 0; i < n; i++) { S.sejlKlik(); koerF(S, 2.8); } }
-    S.vaelg(0);
-    aar(1);
-    paastand("opgave 1: efter et år er skroget rustet 12 %, og der er sendt elektroner og Fe²⁺", taet(S.rust, 12, 0.1) && S.aar === 1 && !S.sejler, S.rust);
-    aar(2);
-    paastand("opgave 1: efter 3 år bliver kortet på forsøget med Næste", S.venter && taet(S.rust, 36, 0.1) && /rustet omkring propellen/.test(linje(S)), S.opg.fase + " " + S.rust);
-    S.knap();
-    paastand("opgave 1: Næste giver spørgsmålet", S.opg.fase === "spm");
-    svar(S, 0);
-    var r1 = roed(S) && /fane 1/.test(linje(S));
-    svar(S, 1);
-    paastand("opgave 1: forkert svar peger på rørene, rigtigt svar løser", r1 && S.faerdig);
-    S.vaelg(1);
-    aar(1);
-    paastand("opgave 2: uden klods ruster skroget, og linjen siger hvorfor", roed(S) && /ikke sad en klods/.test(linje(S)), linje(S));
-    S.monter(0, "Cu");
-    var rustFoer = S.rust;
-    aar(1);
-    paastand("opgave 2: en kobberklods gør det værre (20 % på et år)", roed(S) && /Kobber er mere ædelt/.test(linje(S)) && taet(S.rust - rustFoer, 20, 0.1), S.rust - rustFoer);
-    S.tagAf(0);
-    S.monter(0, "Mg");
-    aar(2);
-    paastand("opgave 2: magnesiumklodsen bliver brugt op, og så ruster skroget igen", roed(S) && /magnesium blev brugt op/.test(linje(S)) && S.klodser[0] === null, linje(S));
-    /* Træk en zinkklods fra kajen ned på plads 1 */
-    var st = S.lay.stak.Zn, pl = S.lay.plads[0];
-    var greb = S.nedScene({ x: st.x + st.b / 2, y: st.y });
-    S.flytScene({ x: pl.x + pl.b / 2, y: pl.y + pl.h / 2 });
-    S.opScene({ x: pl.x + pl.b / 2, y: pl.y + pl.h / 2 });
-    paastand("en klods kan trækkes fra kajen ned på skroget", greb && S.klodser[0] && S.klodser[0].metal === "Zn" && S.klodser[0].rest === 100);
-    rustFoer = S.rust;
-    aar(3);
-    paastand("opgave 2: zinkklodsen beskytter skroget i 3 år, men Sejl 1 år løser ikke opgaven", !S.faerdig && S.rust === rustFoer && S.klodser[0].rest < 20 && S.el.indsend.classList.contains("klar"), linje(S));
-    S.indsendKlik();
-    paastand("opgave 2: klodsen sendt ind med Indsend svar løser opgaven", S.faerdig && /offeranode/.test(linje(S)), linje(S));
-    paastand("spændingsrækken kommer frem i panelet", !d.getElementById("s-raekkekort").hidden && /Zink er det mindst ædle/.test(d.getElementById("s-raekke").textContent));
-    S.vaelg(2);
-    svar(S, 2);
-    var r3 = roed(S);
-    svar(S, 0);
-    paastand("opgave 3: Zn → Zn²⁺ + 2 e⁻ er det rigtige svar", r3 && S.faerdig);
-    S.vaelg(3);
-    var aarFoer = S.aar;
-    S.el.skort.classList.remove("blink");
-    S.sejlKlik();
-    paastand("opgave 4: under gættet er Sejl 1 år låst", !S.sejler && S.aar === aarFoer && S.el.skort.classList.contains("blink"));
-    gaet(S, 0);
-    S.klikScene({ x: S.lay.stak.Mg.x + 5, y: S.lay.stak.Mg.y });   /* intet: et klik på stablen går gennem nedScene */
-    S.nedScene({ x: S.lay.stak.Mg.x + 5, y: S.lay.stak.Mg.y }); S.opScene({ x: S.lay.stak.Mg.x + 5, y: S.lay.stak.Mg.y });
-    paastand("et klik på en stabel vælger klodsen", S.valgt === "Mg");
-    S.klikScene({ x: S.lay.plads[1].x + 10, y: S.lay.plads[1].y + 10 });
-    paastand("og et klik på en tom plads sætter den på", S.klodser[1] && S.klodser[1].metal === "Mg" && S.valgt === null);
-    aar(2);
-    paastand("opgave 4: magnesiumklodsen er væk efter to år, og gættet får sin dom", S.faerdig && /Dit gæt holdt ikke/.test(linje(S)) && /halvandet år/.test(linje(S)), linje(S));
-    S.vaelg(4);
-    paastand("opgave 5 begynder med et nyt skrog", S.aar === 0 && S.rust === 0 && S.antalKlodser() === 0 && S.brugt === 0);
-    aar(1);
-    paastand("opgave 5: rust giver en rød linje, der peger på På værft", roed(S) && /På værft/.test(linje(S)));
-    S.forfra();
-    S.monter(0, "Zn"); aar(3);
-    S.monter(1, "Zn"); aar(3);
-    S.monter(S.friPlads(), "Zn"); aar(4);
-    paastand("opgave 5: efter ti år uden rust løser Sejl 1 år ikke opgaven", !S.faerdig && S.aar === 10 && S.el.indsend.classList.contains("klar") && /Indsend svar/.test(linje(S)), linje(S));
-    S.indsendKlik();
-    paastand("opgave 5: ti år uden rust med 3 klodser, sendt ind", S.faerdig && S.aar === 10 && S.rust === 0 && S.brugt === 3 && /med 3 klodser/.test(linje(S)) && /Færre kan det ikke/.test(linje(S)), linje(S));
-    var svarS = [0, 1, 2, 3, 4].every(function (i) { return visSvaret(S, i) && gul(S); });
-    paastand("alle fem opgaver kan løses med Vis svaret", svarS && S.antalLoest() === 5);
-    S.vaelg(0);
-    S.rust = 99; S.sejlKlik(); koerF(S, 2.8);
-    paastand("ved 100 % rust er skroget tæret igennem, og knappen er låst", S.hul() && S.tidknap.disabled && /På værft/.test(linje(S)));
-    S.forfra();
-    koerF(S, 0.1);
-    S.tegn();
-    S.klikScene({ x: S.fisk.x, y: S.fisk.y });
-    paastand("påskeægget: et klik på fisken", /ikke af metal/.test(linje(S)), linje(S));
-
-    /* ------------------------------------------------------------------ */
-    overskrift("8. Fane 3: Rusten");
-    NK.visFane("fane-j");
-    function felter(v) {
-        var f = J.felter();
-        for (var i = 0; i < f.length; i++) f[i].value = v[i];
-        J.indsendKlik();
-    }
-    J.vaelg(0);
-    var vandFoer = J.til.vand;
-    J.knap3.vand.click();
-    paastand("under gættet er kontakterne låst, og kortet blinker", J.til.vand === vandFoer && J.el.skort.classList.contains("blink"));
-    gaet(J, 0);
-    paastand("opgave 1: efter gættet prøves de fire muligheder", J.opg.fase === "forsoeg" && J.mangler() === 4 && J.knap3.salt.hidden, J.mangler());
-    koerF(J, 5); J.skift("ilt"); koerF(J, 5);
-    paastand("skemaet i panelet husker, hvad der er prøvet", J.mangler() === 2 && /ruster ikke/.test(d.getElementById("j-forsoeg").textContent) && /ikke prøvet/.test(d.getElementById("j-forsoeg").textContent));
-    J.skift("vand"); koerF(J, 5); J.skift("ilt"); koerF(J, 5);
-    paastand("opgave 1 er løst, når alle fire er prøvet", J.faerdig && /Dit gæt holdt ikke/.test(linje(J)) && /både er vand og dioxygen/.test(linje(J)), linje(J));
-    J.skift("vand");
-    J.vaelg(1);
-    paastand("opgave 2: tavlen kommer frem med ét felt og uden egen knap", !J.tavle.hidden && J.felter().length === 1 && /Fe/.test(J.tavle.textContent) && !J.tavle.querySelector("button"));
-    paastand("opgave 2: Indsend svar på kortet er grå, til der står et tal i feltet", !J.el.indsend.hidden && J.el.indsend.classList.contains("ikke-klar"));
-    felter([""]);
-    paastand("et tomt felt er intet svar", /mangler et tal/.test(linje(J)) && !J.faerdig && !roed(J), linje(J));
-    felter(["3"]);
-    paastand("opgave 2: 3 e⁻ giver en rød linje om ladningen", roed(J) && /Ladningen passer ikke/.test(linje(J)), linje(J));
-    var ef = J.felter()[0];
-    ef.value = "2";
-    ef.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    paastand("opgave 2: Enter i feltet er Indsend svar: 2 e⁻ løser opgaven, og skemaet står på kortet", J.faerdig && /Fe → Fe²⁺ \+ 2 e⁻/.test(linje(J)) && /oxidation/.test(linje(J)), linje(J));
-    paastand("tavlen får stemplet, og skemaet kommer i panelet", /AFSTEMT/.test(J.tavle.textContent) && !d.getElementById("j-skemakort").hidden);
-    J.vaelg(2);
-    felter(["4", "2"]);
-    var a1 = roed(J) && /Tæl O-atomerne/.test(linje(J));
-    felter(["2", "4"]);
-    var a2 = roed(J) && /Ladningen passer ikke/.test(linje(J));
-    felter(["4", "4"]);
-    paastand("opgave 3: O-atomerne, så ladningen, så løst", a1 && a2 && J.faerdig && /reduktion/.test(linje(J)), linje(J));
-    J.vaelg(3);
-    felter(["1", "1", "4"]);
-    var b1 = roed(J) && /Elektronerne passer ikke/.test(linje(J));
-    felter(["2", "1", "4"]);
-    var b2 = roed(J) && /forsvinder ikke/.test(linje(J));
-    felter(["2", "2", "4"]);
-    paastand("opgave 4: elektronerne, så jernatomerne, så løst", b1 && b2 && J.faerdig, linje(J));
-    J.vaelg(4);
-    felter(["4", "4", "1"]);
-    var c1 = roed(J) && /Tæl O-atomerne/.test(linje(J));
-    felter(["2", "2", "2"]);
-    var c2 = roed(J) && /Tæl H-atomerne/.test(linje(J));
-    felter(["4", "4", "2"]);
-    paastand("opgave 5: O-atomerne, H-atomerne, så løst", c1 && c2 && J.faerdig && /4 FeO\(OH\)/.test(linje(J)), linje(J));
-    paastand("panelet har de fire skemaer og Fe(OH)₂ i dråben", d.querySelectorAll("#j-skemaer .regn-linje").length === 5);
-    J.vaelg(5);
-    paastand("opgave 6: Salt er skjult, til der er gættet", J.knap3.salt.hidden);
-    gaet(J, 1);
-    paastand("opgave 6: efter gættet kommer kontakten Salt frem", !J.knap3.salt.hidden && J.opg.fase === "forsoeg");
-    J.skift("salt"); koerF(J, 6);
-    paastand("med salt viser tælleren 72 pr. minut", Math.round(J.fart() * 60) === 72 && /Slå nu Salt fra/.test(linje(J)), linje(J));
-    J.skift("salt"); koerF(J, 6);
-    paastand("opgave 6: efter sammenligningen bliver kortet på forsøget med Næste", J.venter && /tre gange så mange/.test(linje(J)) && Math.round(J.fart() * 60) === 24, J.opg.fase);
-    J.knap();
-    paastand("opgave 6: Næste giver spørgsmålet", J.opg.fase === "spm" && !J.venter);
-    svar(J, 1);
-    var d1 = roed(J) && /Hverken Na⁺ eller Cl⁻/.test(linje(J));
-    svar(J, 0);
-    paastand("opgave 6: saltet reagerer ikke med jernet; det rigtige svar løser", d1 && J.faerdig && J.antalLoest() === 6, linje(J));
-    paastand("uden vand kan der ikke være saltvand", (function () { J.til.salt = true; J.brugTil(); J.skift("vand"); var ok = !J.til.salt; J.skift("vand"); return ok; }()));
-    var svarJ = [0, 1, 2, 3, 4, 5].every(function (i) { return visSvaret(J, i) && gul(J); });
-    paastand("alle seks opgaver kan løses med Vis svaret", svarJ);
-    J.vaelg(1);
-    paastand("på tavlen skifter et tal ikke fane", J.tagerTal() === true && S.tagerTal === undefined);
-    J.nulstilScene();
-    J.til = { vand: true, ilt: true, salt: true }; J.brugTil();
-    koerF(J, 75);
-    paastand("når jernet under dråben er brugt op, kommer der en ny plade, og tælleren fortsætter", J.M.tael.afgivet > 50 && Math.max.apply(null, J.M.top) < 5, J.M.tael.afgivet + " / " + J.M.top.join(""));
-    J.til.salt = false; J.brugTil();
-
-    /* ------------------------------------------------------------------ */
-    overskrift("9. Opgaverne og sproget");
-    var opbyg = [];
-    [["r", D.R_MAAL, 6], ["s", D.S_MAAL, 5], ["j", D.J_MAAL, 6]].forEach(function (f) {
-        if (f[1].length !== f[2]) opbyg.push(f[0] + " antal");
-        f[1].forEach(function (o) {
-            ["forsoeg", "spm", "felter"].forEach(function (del) {
-                if (o[del] && (!o[del].hint || o[del].hint.length !== 3)) opbyg.push(o.id + " " + del + " hint");
-            });
-            if (o.spm) {
-                if (o.spm.svar.filter(function (s) { return s.ok; }).length !== 1) opbyg.push(o.id + " ét rigtigt svar");
-                if (o.spm.svar.some(function (s) { return !s.ok && !s.f; })) opbyg.push(o.id + " forklaring mangler");
-            }
-            if (o.gaet && (o.gaet.svar.filter(function (s) { return s.ok; }).length !== 1 || !o.forsoeg)) opbyg.push(o.id + " gæt");
-            if (!o.loest || !o.navn) opbyg.push(o.id + " tekst");
-        });
-    });
-    paastand("17 opgaver: hver del har tre hint, hvert spørgsmål ét rigtigt svar og en forklaring til de forkerte", opbyg.length === 0, opbyg.join(", "));
+    overskrift("3. Loftet, svarmulighederne og sproget (R6-R8, R14)");
     var tekster = [];
-    (function saml(x) {
-        if (typeof x === "string") tekster.push(x);
-        else if (x && typeof x === "object") Object.keys(x).forEach(function (k) { saml(x[k]); });
-    }(D));
-    tekster.push(d.body.textContent);
-    tekster.push(D.SKIB.brugtOp("Mg"), D.SKIB.tiLoest(3), D.SKIB.tiLoest(5), D.roerResultat(cufe), D.roerResultat(fefe), D.roerResultat(znfe), D.roerNavn(plast),
-        D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: true }, cuplast), D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: false }, cufe),
-        D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: false }, plast), D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: true }, fecu),
-        D.roerForkert({ par: ["Zn", "Fe"], plast: false }, cufe), D.roerForkert({ ens: true }, cufe));
-    var alt2 = tekster.join("\n");
-    paastand("ingen tankestreger", !/[–—]/.test(alt2));
-    paastand("ladning 1 skrives som + og −, aldrig 1+ og 1−", !/¹[⁺⁻]|(^|[^0-9,.])1[+−](?![0-9])/.test(alt2));
-    var m = alt2.match(ASCII_ORD);
-    paastand("æ, ø og å er skrevet rigtigt i teksterne", !m, m ? m[0] : "");
-    paastand("propel, ikke skrue, og ingen natronlud", !/skruen|natronlud/i.test(alt2));
-    var ilt = alt2.match(/\b(ilt|ilten|iltmolekyle\w*|nitrogenmolekyle\w*)\b/i);
-    /* Et klik på et molekyle i luften over dråben på fane 3 */
-    NK.visFane("fane-j");
-    J.vaelg(1);
-    J.tegn();
-    var gasNavne = [];
-    ["o2", "n2"].forEach(function (type) {
-        var g = J.M.gas.filter(function (q) { return q.type === type; })[0];
-        if (!g) return;
-        J.klikScene({ x: g.x * J.lay.s, y: J.lay.y0 + g.y * J.lay.s });
-        gasNavne.push(J.beskedTekst());
-    });
-    paastand("stoffet O₂ hedder dioxygen og N₂ dinitrogen (ikke ilt), også i luften over dråben", !ilt && /dioxygen/.test(alt2) &&
-        /dioxygenmolekyle, O₂/.test(gasNavne.join(" ")) && /dinitrogenmolekyle, N₂/.test(gasNavne.join(" ")), (ilt ? ilt[0] + " " : "") + gasNavne.join(" | "));
-    paastand("ingen statuslinje og intet opgavekort i panelet", !d.querySelector(".statuslinje") && !d.querySelector(".panel .opgavekort") && !d.querySelector(".panel .scenekort"));
-    paastand("hver fane har ét papirkort i scenen med Giv et hint og Indsend svar", ["r", "s", "j"].every(function (x) {
-        var k = d.getElementById(x + "-skort");
-        return k && k.parentNode.classList.contains("scene") && d.body.classList.contains("papirkort") && !!k.querySelector("#" + x + "-knap.hjaelp") && !!k.querySelector("#" + x + "-indsend.indsend");
-    }));
-    paastand("Start forfra står i panelet på alle tre faner", ["r", "s", "j"].every(function (x) { return d.getElementById(x + "-forfra").parentNode.classList.contains("panel"); }));
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", "js/rundvisning.js", false);
-    xhr.send();
-    var sels = (xhr.responseText.match(/sel: "[^"]+"/g) || []).map(function (x) { return x.slice(6, -1); });
-    var mangler = sels.filter(function (x) { return x.split(",").some(function (y) { return !d.querySelector(y.trim()); }); });
-    paastand("rundvisningen peger kun på ting, der findes (og ikke på statuslinjen)", sels.length >= 15 && !mangler.length, mangler.join(", "));
-    paastand("rørenes resultater er hele sætningsled", D.roerResultat(cufe) === "hul i jernrøret efter 10 år" && D.roerResultat(znfe) === "zinkrøret tæret ved samlingen" &&
-        D.roerResultat(cucu) === "ingen tæring" && /samlingen holder/.test(D.roerResultat(fefe)) && D.roerResultat(fecu) === "hul i jernrøret efter 20 år" &&
-        D.roerResultat(cuplast) === "hul i jernrøret efter 13 år" && /samlingen holder/.test(D.roerResultat(plast)), D.roerResultat(fefe));
-    paastand("beskederne om rækkefølgen og muffen", /Vandet skal komme gennem jernrøret først/.test(D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: false }, cufe)) &&
-        /Slå Plastmuffe fra/.test(D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: false }, plast)) &&
-        /Sæt plastmuffen imellem/.test(D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: true }, fecu)) &&
-        /kobber\(II\)ioner med hen til jernrøret\. Sæt jernrøret til venstre/.test(D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: true }, cuplast)));
-
-    /* ------------------------------------------------------------------ */
-    overskrift("10. Layoutet");
-    /* Kortets hoejde i alle dele af alle opgaver: med hvert hint, hver
-       forklaring til et forkert svar og forklaringen, naar kortet bliver */
-    function kortMaks() {
-        var maks = { h: 0, hvor: "" };
-        ["fane-r", "fane-s", "fane-j"].forEach(function (fid) {
-            NK.visFane(fid);
-            var F = NK.sims[fid], gemtStatus = F.status.map(function (x) { return { loest: x.loest, stjerne: x.stjerne }; });
-            F.opgaver.forEach(function (o, i) {
-                F.vaelg(i);
-                var g = F.opg;
-                g.faser.forEach(function (fase, k) {
-                    if (fase === "gaet") return;
-                    function saet() {
-                        F.faerdig = false; F.venter = false; F.slut = null; F.mellem = null; F.valgt = null;
-                        g.fi = k; g.fase = fase; g.forkert = {};
-                        if (F.nyFase) F.nyFase(fase);
-                        F.visKort(); F.besked("", "");
-                    }
-                    function m(n) { var h = F.el.skort.offsetHeight; if (h > maks.h) maks = { h: h, hvor: fid.slice(5) + " " + o.id + "." + fase + " " + n }; }
-                    var del = o[fase];
-                    saet(); F.naesteLinje("", ""); m("start");
-                    (del.hint || []).forEach(function (h, j) {
-                        saet(); F.hjaelp = j + 1; F.besked('<span class="b-maerke">Hint 3 af 3</span> ' + NK.html(h), "hint"); F.visKnap(); m("hint " + (j + 1));
-                    });
-                    F.hjaelp = 0;
-                    if (fase === "spm") del.svar.forEach(function (sv, j) { if (sv.ok) return; saet(); g.forkert[j] = true; F.visKort(); F.fejlLinje(sv.f); m("forkert " + j); });
-                    if (fase === "forsoeg" && o.id === "ens") { saet(); F.fejlLinje(D.roerForkert({ par: ["Fe", "Cu"], orden: true, plast: true }, cuplast)); m("roerForkert"); }
-                    if (fase === "forsoeg" && o.id === "klods") { saet(); F.fejlLinje(D.SKIB.kobber); m("kobber"); }
-                    saet();
-                    var foer = o.gaet ? "Dit gæt holdt ikke. " : "";
-                    if (k === g.faser.length - 1) F.loest("selv", foer + (fase === "felter" ? K.skemaTekst(del.skema) + ". " : "") + (o.id === "ti" ? D.SKIB.tiLoest(5) : o.loest) + " " + D.FAERDIG[F.navn]);
-                    else F.mellemsvar("selv", foer + (del.set || ""), "Godt");
-                    m("bliv");
+    FANER.forEach(function (fn) {
+        paastand(fn + ": højst 5 opgaver", lister[fn].length <= 5);
+        lister[fn].forEach(function (o) {
+            paastand(fn + "/" + o.id + ": højst 6 trin, og den kan åbnes færdig", o.trin.length <= 6 && (typeof o.faerdig === "function" || o.spil));
+            M[fn].variant = {};
+            M[fn].aabn(lister[fn].indexOf(o), true);
+            o.trin.forEach(function (t, i) {
+                var s = M[fn].sim;
+                if (t.type === "spil") { tekster.push(t.spil.titel, t.spil.regel); return; }
+                var h = af(t.hint, s) || [];
+                if (h.length !== 3) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": tre hint", false, h.length);
+                if (t.type === "valg") {
+                    var ok = t.svar.filter(function (x) { return x.ok; }).length;
+                    var fo = t.svar.every(function (x) { return x.ok || !!af(x.forkl, s); });
+                    var korte = t.svar.every(function (x) { return af(x.t, s).replace(/[*{}|]/g, "").length <= 36; });
+                    var ens = {}; t.svar.forEach(function (x) { ens[af(x.t, s)] = 1; });
+                    var forklEns = {}; t.svar.forEach(function (x) { if (!x.ok) forklEns[af(x.forkl, s)] = 1; });
+                    if (t.svar.length !== 3 || ok !== 1 || !fo || !korte || Object.keys(ens).length !== 3 || Object.keys(forklEns).length !== 2) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": tre korte, forskellige svar, ét rigtigt, hver sin forklaring", false, JSON.stringify(t.svar.map(function (x) { return af(x.t, s); })));
+                }
+                if (!af(t.slut, s) && (t.type !== "handling" || t.erSvar)) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": en forklaring på det grønne kort", false);
+                [t.indl, t.spm, t.slut, t.forkert, t.svarTekst].concat(h.map(function (x) { return af(x, s); }), (t.svar || []).map(function (x) { return af(x.t, s); }), (t.svar || []).map(function (x) { return af(x.forkl, s); })).forEach(function (x) {
+                    x = af(x, s); if (x) tekster.push(x);
                 });
             });
-            F.status = gemtStatus;
-            F.gem();
-            F.vaelg(0);
         });
-        return maks;
-    }
-    var stoerrelser = [[1100, 700, "lavSmal"], [1300, 760, "hoej"], [1366, 700, "lav"], [1400, 860, "hoej"], [1600, 950, "hoej"]];
-    stoerrelser.forEach(function (st2) {
-        ramme.style.width = st2[0] + "px";
-        ramme.style.height = st2[1] + "px";
-        var navn = st2[0] + " × " + st2[1] + ": ", pr = [];
-        function rk(e) { return e.getBoundingClientRect(); }
-        function over(a, b) { return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }
-
-        /* Kortet holder sig i den plads, der er sat af (kortZone) */
-        NK.visFane("fane-r"); R.tilpas();
-        var zone = W.NK.Fane.ZONE[st2[2]], km = kortMaks();
-        paastand(navn + "kortet holder sig i sin plads (" + zone + " px) i alle dele af alle opgaver", km.h <= zone && R.zoneBasis() === zone, km.h + " px i " + km.hvor);
-
-        NK.visFane("fane-r");
-        R.vaelg(5); R.tilpas(); R.layout();
-        var l = R.lay, scene = rk(d.querySelector("#fane-r .scene")), kort = rk(R.el.skort);
-        if (kort.bottom > scene.top + l.top - 6) pr.push("kortet når ned i rørenes scene");
-        if (Math.abs((kort.left + kort.right) / 2 - (scene.left + scene.right) / 2) > 2 || kort.top > scene.top + 14) pr.push("kortet står ikke øverst i midten");
-        if (l.lup.y - 16 < l.top) pr.push("luppens titel er under kortet");
-        if (l.lup.y + l.lup.h > l.roerY - l.Ro - 8) pr.push("luppen rører rørene");
-        if (l.lup.x < 4 || l.lup.x + l.lup.b > l.W - 4) pr.push("luppen er for bred");
-        if (l.over < 2.6) pr.push("for lidt vand i luppen " + l.over.toFixed(2));
-        if (l.lup.b / 12 < 24) pr.push("atomerne i luppen er for små " + (l.lup.b / 12).toFixed(1));
-        var v1 = rk(R.valg.v), v2 = rk(R.valg.h), vk = rk(d.getElementById("r-vaerktoej"));
-        if (over(v1, v2)) pr.push("metalvalgene overlapper");
-        if (v1.left < scene.left || v2.right > scene.right || v1.bottom > scene.bottom - 2 || v2.bottom > scene.bottom - 2) pr.push("metalvalg uden for scenen");
-        if (v1.top < scene.top + l.roerY + l.Ro) pr.push("metalvalg oven i røret");
-        if (vk.right > scene.left + l.lup.x - 8) pr.push("tidsknappen dækker luppen");
-        if (vk.top < kort.bottom + 4) pr.push("tidsknappen er under kortet");
-        if (vk.bottom > scene.top + l.roerY - l.Ro - 4) pr.push("tidsknappen og muffen rører rørene");
-
-        NK.visFane("fane-s");
-        S.tilpas(); S.layout();
-        var ls = S.lay, sc2 = rk(d.querySelector("#fane-s .scene")), svk = rk(d.getElementById("s-vaerktoej")), kort2 = rk(S.el.skort);
-        ls.plads.forEach(function (p, i) {
-            if (p.x < ls.Dp.x + 10 || p.x + p.b > ls.W - 6 || p.y < ls.yv + 8 || p.y + p.h + 26 > ls.rust.y0) pr.push("plads " + (i + 1));
-        });
-        if (ls.plads[0].x + ls.plads[0].b > ls.plads[1].x - 10) pr.push("pladserne overlapper");
-        K.SKIB.klodser.forEach(function (mm) { var s2 = ls.stak[mm]; if (s2.x < 2 || s2.x + s2.b > ls.kajX || s2.y - s2.h - 44 < ls.top + 2) pr.push("stak " + mm); });
-        if (ls.prop.x - ls.prop.r * 0.3 < ls.ror.x + ls.ror.b || ls.prop.y + ls.prop.r > ls.yb) pr.push("propellen");
-        if (svk.top < kort2.bottom + 4) pr.push("tiden er under kortet");
-        if (svk.bottom > sc2.top + ls.yd - 10) pr.push("tiden står på dækket");
-        if (svk.left < sc2.left + ls.xs + 0.32 * ls.W + 4 && svk.bottom > sc2.top + ls.yd - 38) pr.push("tiden dækker overbygningen");
-        if (svk.right > sc2.right) pr.push("tiden er for bred");
-        if (ls.yb > ls.Hs - 40) pr.push("ingen plads til fisken");
-
-        NK.visFane("fane-j");
-        J.vaelg(4); J.tilpas(); J.layout();
-        var lj = J.lay, dj = J.M.draabe, tv = rk(J.tavle), sc3 = rk(d.querySelector("#fane-j .scene")), kort3 = rk(J.el.skort);
-        if (tv.bottom > sc3.bottom - 4) pr.push("tavlen går ud over scenen");
-        if (tv.top < sc3.top + lj.rekt.y + lj.rekt.h + 4) pr.push("tavlen dækker jernet");
-        if (tv.height > 150) pr.push("skemaet brækker over for mange linjer " + Math.round(tv.height));
-        if (dj.cx - dj.R < 1 || dj.cx + dj.R > lj.kol - 1) pr.push("dråben er for bred");
-        if (dj.h < 2.4 || lj.over - dj.h < 2.2) pr.push("for lidt luft over dråben " + (lj.over - dj.h).toFixed(2));
-        if (lj.s < 24) pr.push("atomerne er for små " + lj.s.toFixed(1));
-        J.knap3.salt.hidden = false;
-        var kt = rk(d.getElementById("j-kontakter"));
-        if (kt.right > sc3.left + lj.boks.x - 6) pr.push("kontakterne rører boksen");
-        if (kt.top < kort3.bottom + 4 || sc3.top + lj.boks.y < kort3.bottom + 2) pr.push("kontakterne eller boksen er under kortet");
-        if (lj.boks.y + lj.boks.h > lj.y0 - dj.h * lj.s * 0.75) pr.push("boksen dækker dråben");
-        J.visEkstra();
-        paastand(navn + "tingene kan være der på alle tre faner, under kortet", pr.length === 0, pr.join("; "));
     });
-    ramme.style.width = "";
-    ramme.style.height = "";
+    tekster.push(D.ROER_FRI.pause, D.ROER_FRI.alle, D.SKIB_FRI.pause, D.SKIB_FRI.alle, D.RUST_FRI.pause, D.RUST_FRI.alle);
+    paastand(tekster.length + " tekster er læst", tekster.length > 150, tekster.length);
+    [["ingen tankestreger", /[–—]/], ["volumen og ikke rumfang", /rumfang/i], ["ingen ord uden æ, ø og å", ASCII_ORD], ["ingen dobbelte mellemrum", / {2}/],
+     ["intet 'ikke endnu' eller 'desværre'", /desværre|ikke endnu/i], ["intet koefficient (antalsforhold)", /koefficient/i], ["intet kolon i teksterne (R7)", /[a-zæøå]: \S/],
+     ["ingen skråstreg som brøkstreg mellem tal", /\d (mol|g|M) \/ \d/], ["intet 'protolyse' (læreplanens nyeste ord)", /protolyse|hydronolyse/i],
+     ["dioxygen og ikke ilt (bogens ord)", /\bilt\b/i], ["ikke 'afgivne elektroner'", /afgivne elektroner/i], ["intet påhængt ', og det'", /, og (det|der) /]].forEach(function (r) {
+        var ramt = tekster.filter(function (x) { return r[1].test(x); });
+        paastand(r[0], !ramt.length, ramt[0]);
+    });
+    var spm = tekster.filter(function (x) { return /\?$/.test(x); });
+    paastand("intet spørgsmål er over 100 tegn", spm.every(function (x) { return x.length <= 100; }), spm.filter(function (x) { return x.length > 100; })[0]);
+    paastand("bogens ord: uædel, spændingsrækken, offeranode, oxidation, reduktion, dioxygen", ["uædel", "spændingsrækken", "offeranode", "oxidation", "reduktion", "dioxygen"].every(function (o) { return tekster.join(" ").toLowerCase().indexOf(o) >= 0; }));
 
-    overskrift("11. Opgavelisten låser titlerne op i takt (21. nov. 2026)");
-    NK.visFane("fane-r"); R.tilpas(); R.layout();
-    R.status.forEach(function (st) { st.loest = false; st.stjerne = false; });
-    R.naaet = {};
-    R.vaelg(0, false);
-    var titelAf = function (k) { return R.opgaver[k].navn; };
-    var laastL = function () { return [].slice.call(d.querySelectorAll("#r-liste .opg-chip")); };
-    var ll = laastL();
-    paastand("ved start har kun opgave 1 en titel; de andre er et nummer med en grå streg og kan ikke klikkes",
-        ll.length === R.opgaver.length && ll.length > 1 && ll[0].textContent.indexOf(titelAf(0)) >= 0 && !ll[0].disabled &&
-        ll.slice(1).every(function (b) { return b.disabled && b.classList.contains("laast") && !!b.querySelector(".oc-streg") && /^\d+$/.test(b.textContent.trim()); }),
-        ll.map(function (b) { return b.textContent.trim(); }).join(" | "));
-    ll[ll.length - 1].click();
-    paastand("et klik på en låst opgave gør intet", R.nr === 0);
-    R.loest("svar", "");
-    ll = laastL();
-    paastand("når opgave 1 er løst, kommer titlen på opgave 2 frem; de senere er stadig låst",
-        R.status[0].loest && ll[1].textContent.indexOf(titelAf(1)) >= 0 && !ll[1].disabled &&
-        ll.slice(2).every(function (b) { return b.disabled && !!b.querySelector(".oc-streg"); }));
-    NK.visFane("fane-r");
+    /* ----- Løs et trin ----------------------------------------------------------------- */
+    function svar(m, rigtigt) {
+        var t = m.trin(), i;
+        if (t.type === "valg") {
+            for (i = 0; i < t.svar.length; i++) if (!!t.svar[i].ok === rigtigt && !m.forkerte[i]) break;
+            m.vaelg(i); m.indsend();
+        } else if (t.type === "felt") {
+            m.udkast = rigtigt ? m.facitTekst(t) : "987654"; m.indsend();
+        } else if (t.traek) {
+            t.goer(m.sim);
+            for (var w1 = 0; w1 < 600 && m.sim.iGang(); w1++) m.opdater(0.05);
+            frem(m, 1);
+        } else {
+            for (var k2 = 0; k2 < 60 && m.tilstand === "trin" && m.trin() === t; k2++) {
+                var o = m.opfordring();
+                if (!o) { frem(m, 0.3); continue; }
+                if (/^stak-/.test(o.id)) m.sim.monter(o.id.slice(5));
+                else if (t.klik) t.klik(m.sim, o.id); else m.sim.klik(o.id);
+                for (var w = 0; w < 600 && m.sim.iGang(); w++) m.opdater(0.05);
+                frem(m, 0.8);
+            }
+        }
+    }
+    overskrift("4. Alle opgaver løses rigtigt (✓ Rigtigt, forklaring, Næste)");
+    FANER.forEach(function (fn) {
+        var m = M[fn], fejlHer = [];
+        NK.visFane("fane-" + fn);
+        m.status = {};
+        m.aabn(0, true);
+        lister[fn].forEach(function (o, i) {
+            o.trin.forEach(function (t, j) {
+                if (j === 0 && m.tilstand === "bord") m.aabn(i);
+                
+                if (m.nr !== i || m.trinNr !== j || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " er ikke åben");
+                if (t.type !== "handling") {
+                    if (["kalender", "atom", "roer-v", "roer-h", "cu-ion", "samling", "stak-Zn", "stak-Cu", "stak-Mg", "pipette", "klokke", "salt"].some(function (x) { return m.tillad(x); })) fejlHer.push(o.id + "/" + (j + 1) + " scenen er ikke låst");
+                    if (m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " opfordring under et spørgsmål");
+                    if (!m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " Næste før svaret");
+                } else if (!m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " ingen opfordring");
+                svar(m, true);
+                if (t.type === "handling" && !t.erSvar) {
+                    if (m.trinNr !== j + 1 || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " går ikke selv videre (" + m.trinNr + " " + m.tilstand + ")");
+                    if (/Rigtigt/.test(m.kort.textContent)) fejlHer.push(o.id + "/" + (j + 1) + " siger Rigtigt efter en handling");
+                    if (t.seIgen) {
+                        m.visIgen();
+                        if (!m.sim.iGang()) fejlHer.push(o.id + "/" + (j + 1) + " Se igen gør ikke noget");
+                        for (var w0 = 0; w0 < 2000 && m.sim.iGang(); w0++) m.opdater(0.05);
+                        m.opdater(0.05);
+                    }
+                    return;
+                }
+                if (m.tilstand === "film") {
+                    if (m.eBesked.textContent !== "✓ Rigtigt") fejlHer.push(o.id + "/" + (j + 1) + " kortet siger mere end ✓ Rigtigt under filmen");
+                    if (!m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " Næste under filmen");
+                }
+                if (m.tilstand !== "bliv" && !til(m, "bliv")) { fejlHer.push(o.id + "/" + (j + 1) + " bliver ikke grøn"); return; }
+                if (m.eBesked.textContent.indexOf("✓ Rigtigt") !== 0 || m.eBesked.textContent.length < 25) fejlHer.push(o.id + "/" + (j + 1) + " mangler ✓ Rigtigt og forklaring");
+                if (m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
+                if (t.seIgen) {
+                    m.visIgen();
+                    if (!m.sim.iGang()) fejlHer.push(o.id + "/" + (j + 1) + " Se igen gør ikke noget");
+                    for (var w = 0; w < 2000 && m.sim.iGang(); w++) m.opdater(0.05);
+                }
+                if (i < lister[fn].length - 1 || j < o.trin.length - 1) m.videre();
+            });
+        });
+        paastand(fn + ": alle trin i alle opgaver", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
+        paastand(fn + ": alle opgaver har en stjerne", lister[fn].every(function (o) { return m.status[o.id] === "stjerne"; }), JSON.stringify(m.status));
+        lister[fn].forEach(function (o, i) {
+            m.aabn(i);
+            if (m.tilstand !== "bliv") paastand(fn + "/" + o.id + ": en løst opgave åbner grøn", false, m.tilstand);
+        });
+    });
+
+    overskrift("5. Forkerte svar, hint og Vis svaret");
+    FANER.forEach(function (fn) {
+        var m = M[fn], fejlHer = [];
+        NK.visFane("fane-" + fn);
+        m.status = {};
+        m.aabn(0, true);
+        lister[fn].forEach(function (o, i) {
+            o.trin.forEach(function (t, j) {
+                if (j === 0 && m.tilstand === "bord") m.aabn(i);
+                
+                if (t.type !== "handling") {
+                    svar(m, false);
+                    if (m.tilstand !== "trin" || m.besked.kl !== "skidt") fejlHer.push(o.id + "/" + (j + 1) + " et forkert svar bliver ikke afvist");
+                }
+                for (var k3 = 0; k3 < 4; k3++) m.hjaelpKlik();
+                if (t.type === "handling" && !t.erSvar) {
+                    for (var w = 0; w < 2000 && m.trin() === t; w++) m.opdater(0.05);
+                    if (m.trinNr !== j + 1) fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret gør ikke handlingen");
+                    return;
+                }
+                if (m.tilstand !== "bliv" && !til(m, "bliv", 90)) { fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret virker ikke (" + m.tilstand + ")"); return; }
+                if (m.eBesked.textContent.indexOf("Svaret") !== 0) fejlHer.push(o.id + "/" + (j + 1) + " siger ikke Svaret");
+                if (i < lister[fn].length - 1 || j < o.trin.length - 1) m.videre();
+            });
+        });
+        paastand(fn + ": alle trin med fejl, tre hint og Vis svaret", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
+        paastand(fn + ": ingen stjerner, når svaret er vist", lister[fn].every(function (o) { return m.status[o.id] === "loest"; }), JSON.stringify(m.status));
+    });
+    overskrift("6. Svaret står ikke i scenen før (R13), og fane 1 er stilladseret (R12)");
+    var ark = function (fn) { M[fn].opdater(0.05); return M[fn].sim.ark.e.textContent.replace(/ /g, " "); };
+    var mro = M.roer; NK.visFane("fane-roer"); mro.aabn(0, true);
+    paastand("fane 1: intet ark fra start", ark("roer") === "");
+    paastand("fane 1 er fuldt stilladseret: ingen felter, og hver opgave slutter med et valg", D.ROER_OPG.every(function (o) { return o.trin.length >= 2 && o.trin[o.trin.length - 1].type === "valg" && o.trin.every(function (t) { return t.type !== "felt"; }); }));
+    paastand("ingen opgave på nogen fane slutter med en handling", FANER.every(function (fn) { return lister[fn].every(function (o) { return o.trin[o.trin.length - 1].type !== "handling"; }); }));
+    paastand("første opgave på hver fane begynder med en handling (R12)", FANER.every(function (fn) { return lister[fn][0].trin[0].type === "handling"; }));
+    mro.trinNr = 1; mro.nytTrin(); var t1 = M.roer.trin(); if (t1.start) t1.start(mro.sim);
+    paastand("fane 1: '10 år' står ikke på arket før svaret", !/10 år/.test(ark("roer")), ark("roer"));
+    mro.sim.springTid(20); var r1 = mro.sim.resultat();
+    paastand("fane 1: etiketten ved hullet viser ? før svaret", !!r1 && r1.id === "cufe" && r1.spm, JSON.stringify(r1));
+    paastand("fane 1: arket er tomt uden et spørgsmål om spændingsrækken", ark("roer") === "", ark("roer"));
+    if (t1.efter) t1.efter(mro.sim); r1 = mro.sim.resultat();
+    paastand("fane 1: etiketten siger 'hul efter 10 år' efter svaret", !!r1 && !r1.spm && r1.tekst === "hul efter 10 år", JSON.stringify(r1));
+    mro.trinNr = 2; mro.nytTrin(); var t1b = M.roer.trin(); if (t1b.start) t1b.start(mro.sim);
+    paastand("fane 1: spændingsrækken står ved spørgsmålet om uædel", /Spændingsrækken/.test(ark("roer")), ark("roer"));
+    var msk = M.skib; NK.visFane("fane-skib"); msk.aabn(0, true); msk.sim.springTil(3); msk.trinNr = 1; msk.nytTrin(); var t2 = msk.trin(); if (t2.start) t2.start(msk.sim);
+    paastand("fane 2: '36 %' står ikke på arket før svaret", !/36 %/.test(ark("skib")), ark("skib"));
+    var r2 = msk.sim.resultat();
+    paastand("fane 2: etiketten ved rusten viser ? før svaret", !!r2 && r2.id === "uden" && r2.spm, JSON.stringify(r2));
+    if (t2.efter) t2.efter(msk.sim); r2 = msk.sim.resultat();
+    paastand("fane 2: etiketten siger '36 % rust' efter svaret", !!r2 && !r2.spm && r2.tekst === "36 % rust", JSON.stringify(r2));
+    paastand("fane 2: kun kalenderen kan klikkes i første opgave", (function () { msk.aabn(0, true); return msk.tillad("kalender") && !msk.tillad("stak-Zn"); }()));
+    var mru = M.rust; NK.visFane("fane-rust"); mru.aabn(0, true);
+    paastand("fane 3: kun pipetten kan klikkes fra start", mru.tillad("pipette") && !mru.tillad("kalender"));
+    paastand("fane 3: Fe → Fe²⁺ står ikke på arket før svaret", !/Fe → Fe/.test(ark("rust")), ark("rust"));
+
+    overskrift("9. Tal, eleven skriver");
+    [["0,25", 0.25], ["0.25", 0.25], [" 0,250 M", 0.25], ["50 mL", 50], ["abc", null], ["", null], ["1,2,3", null], ["4,8e-4", 0.00048], ["4,80E-4 mol", 0.00048], ["4,8·10^-4", 0.00048], ["4,8 · 10⁻⁴", 0.00048], ["−5,6", -5.6], ["10.000", 10000], ["1.500.000", 1500000], ["0.125", 0.125]].forEach(function (x) {
+        var v = NK.Opgavemotor.laesTal(x[0]);
+        paastand("'" + x[0] + "' læses som " + x[1], x[1] === null ? v === null : Math.abs(v - x[1]) < 1e-12);
+    });
+
+    overskrift("10. Kortet og arket i fire skærme (R3, R6)");
+    var ramme = document.getElementById("ramme");
+    [[1229, 552], [1536, 690], [1920, 1080], [1024, 460]].forEach(function (g) {
+        ramme.style.width = g[0] + "px";
+        ramme.style.height = g[1] + "px";
+        void ramme.offsetHeight;
+        W.dispatchEvent(new W.Event("resize"));
+        var hoejst = 0, hvor = "", hvor3 = "", linjerMaks = 0, arkUde = [];
+        FANER.forEach(function (fn) {
+            NK.visFane("fane-" + fn);
+            var m2 = M[fn];
+            m2.status = {};
+            m2.tilpas(); m2.layout();
+            function maal(navn) {
+                var h = m2.kort.offsetHeight, s = m2.kort.querySelector(".sk-spm");
+                if (h > hoejst) { hoejst = h; hvor = fn + "/" + navn; }
+                if (s) {
+                    var lin = Math.round(s.offsetHeight / 26);
+                    if (lin > linjerMaks) { linjerMaks = lin; hvor3 = fn + "/" + navn; }
+                }
+                var a = m2.sim.ark && m2.sim.ark.e;
+                if (a && !a.hidden && a.innerHTML) {
+                    if (a.offsetTop + a.offsetHeight > 400 || a.offsetLeft + a.offsetWidth > 1200) arkUde.push(fn + "/" + navn + " høj " + a.offsetHeight);
+                    Array.prototype.forEach.call(a.querySelectorAll(".om-regn, .ber-vej"), function (e) {
+                        e.style.display = "inline-block";
+                        if (e.offsetWidth > a.clientWidth - 24) arkUde.push(fn + "/" + navn + " bred " + e.offsetWidth);
+                        e.style.display = "";
+                    });
+                }
+            }
+            lister[fn].forEach(function (o, i) {
+                m2.aabn(i, true);
+                o.trin.forEach(function (t, j) {
+                    
+                    var navn = o.id + "-" + (j + 1), s = m2.sim;
+                    m2.trinNr = j; m2.nytTrin(); m2.opdater(0.05); maal(navn);
+                    (af(t.hint, s) || []).forEach(function (h, q) { m2.hjaelp = q + 1; m2.sig("<b>Hint 3 af 3.</b> " + NK.Opgavemotor.rig(af(h, s)), "hint"); maal(navn + " hint"); });
+                    (t.svar || []).forEach(function (x) { if (!x.ok) { m2.fejl(af(x.forkl, s)); maal(navn + " fejl"); } });
+                    if (t.type === "valg") m2.valgt = t.svar.map(function (x) { return !!x.ok; }).indexOf(true);
+                    if (t.type === "felt") m2.rettet = m2.facitTekst(t);
+                    m2.besked = { h: "", kl: "" };
+                    if (t.efter) t.efter(s);
+                    m2.tilstand = "bliv"; m2.vis(); s.opdater(0.01); maal(navn + " rigtigt");
+                });
+                if (o.tal) o.tal.forEach(function (tt, v) { m2.variant[o.id] = v; m2.aabn(i, true); if (o.faerdig) o.faerdig(m2.sim); m2.sim.opdater(0.01); maal(o.id + " tal " + v); });
+                m2.variant = {};
+                if (o.faerdig && !o.spil) { m2.aabn(i, true); o.faerdig(m2.sim); m2.sim.opdater(0.01); maal(o.id + " færdig"); }
+            });
+        });
+        paastand(g.join(" x ") + ": kortet er højst " + 168 + " px (" + hoejst + " ved " + hvor + ")", hoejst <= 168 || g[0] < 1100, hoejst);
+        paastand(g.join(" x ") + ": spørgsmålet fylder højst to linjer (" + linjerMaks + " ved " + hvor3 + ")", linjerMaks <= 2, linjerMaks);
+        paastand(g.join(" x ") + ": arket er inde i scenen og ingen linje er for bred", !arkUde.length, arkUde.slice(0, 3).join("; "));
+        paastand(g.join(" x ") + ": siden kan ikke scrolles", d.documentElement.scrollHeight <= d.documentElement.clientHeight + 1 && d.documentElement.scrollWidth <= d.documentElement.clientWidth + 1);
+    });
+    ramme.style.width = "1536px"; ramme.style.height = "690px";
+    W.dispatchEvent(new W.Event("resize"));
 }
 </script>
 </body>

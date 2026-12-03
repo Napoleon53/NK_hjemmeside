@@ -129,10 +129,15 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   `animationer/superanimationer/README.md` først. Afsnittet "Bestillingen, før
   der skrives kode" er bindende.
 - Skal en superanimation bygges, bygges om eller gennemgås, så læs også
-  `animationer/superanimationer/REGELSAET.md` (26 regler, R1-R26, og en tjekliste;
+  `animationer/superanimationer/REGELSAET.md` (27 regler, R1-R27, og en tjekliste;
   samlet 1. dec. 2026 efter brugerens ja). Brugerens ord og de gamle numre står i
   `REGELSAET_BILAG.md`. Hvor regelsættet siger noget andet end README'en eller
   denne fil, vinder regelsættet. Hele animationen tages ad gangen.
+  Brugeren 3. dec. 2026 ("husk det"): En gennemgang laver altid nye, detaljerede
+  ChatGPT-figurer af glas, flasker og apparater i scenen (R27).
+  Brugeren 3. dec. 2026 ("Husk også dette"): Elementer afsløres først, når man
+  kommer dertil, også glas, forsøg og rækker i tabeller (R13), og et skift til
+  næste forsøg er tydeligt ("Forsøg 1 er færdigt").
 - Brugeren 1. dec. 2026 ("husk følgende"): Fane 1 i en superanimation er som
   udgangspunkt fuldt stilladseret, også den sidste opgave, og en af de senere
   opgaver har mulighed for en highscore (`faelles/highscore.js`), når der er en færdighed

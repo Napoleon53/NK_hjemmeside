@@ -16,7 +16,8 @@ window.NK = NK;
     "use strict";
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det).
-       Kun fire af kapitlets syv afsnit har fagord: B2.1, B2.2, B2.4 og B2.7. */
+       Fagordene står i B2.1, B2.2, B2.3 og B2.6. Fanen loven har ord fra både B2.1 og B2.2
+       (B2.2 Ligevægtskonstanten fra 3. dec. 2026). */
     NK.KAPITEL = "B2";
     NK.ANTAL_FAGORD = 21;
 
@@ -26,17 +27,17 @@ window.NK = NK;
         "ligevægt": "Tilstand, hvor koncentrationerne af alle stoffer ikke længere ændrer sig. Kurverne på grafen er blevet vandrette.",
         "dynamisk ligevægt": "Balance, hvor reaktionen mod højre og reaktionen mod venstre forløber lige hurtigt. Begge forløber hele tiden.",
         "indstille sig": "Udtryk for, at koncentrationerne når deres endelige værdier. Reaktionen kommer i ligevægt.",
-        /* B2.2 Ligevægtsloven */
+        /* B2.1 Ligevægtsloven og B2.2 Ligevægtskonstanten */
         "reaktionsbrøk": "Produkternes koncentrationer ganget sammen og divideret med reaktanternes. Hver koncentration er opløftet til stoffets koefficient, og symbolet er Y.",
         "ligevægtskonstant": "Værdien af reaktionsbrøken, når koncentrationerne ikke længere ændrer sig. Den afhænger kun af temperaturen og har symbolet K.",
         "ligevægtsloven": "Siger, at reaktionsbrøken er lig med K, når koncentrationerne ikke længere ændrer sig. Kort skrives den Y = K.",
         "forskudt mod højre": "Siges om en ligevægt med meget produkt og lidt reaktant. Konstanten K er meget stor, og reaktionen forløber næsten fuldstændig.",
         "forskudt mod venstre": "Siges om en ligevægt med meget reaktant og lidt produkt. Konstanten K er meget lille, og der sker næsten ingen reaktion.",
-        /* B2.4 Ikke-ligevægt og indgreb */
+        /* B2.3 Ikke-ligevægt og indgreb */
         "indgreb": "Ændring udefra, som bringer en blanding ud af ligevægt. Et stof kan for eksempel blive tilsat eller fjernet.",
         "forskudt": "Siges om en ligevægt, der flytter sig efter et indgreb. Reaktionen forløber mod højre eller mod venstre, indtil Y igen er lig med K.",
         "Le Chateliers princip": "Huskeregel: En ligevægt forskydes i den retning, der modvirker et indgreb. Tilsættes et stof, bliver noget af stoffet forbrugt.",
-        /* B2.7 Opløselighedsprodukt */
+        /* B2.6 Opløselighedsprodukt */
         "tungtopløselig": "Siges om et salt, der danner bundfald, fordi vand kun kan rumme meget lidt af det. Bly(II)iodid er et eksempel.",
         "bundfald": "Fast stof, der samler sig i væsken, når ioner mødes og danner et tungtopløseligt salt. Bly(II)iodid danner et gult bundfald.",
         "fældningsreaktion": "Reaktion, hvor ioner fra to opløsninger danner et bundfald, når opløsningerne blandes.",
@@ -50,7 +51,7 @@ window.NK = NK;
 
     /* Afsnittene med fagord. Fanerne har ikke numrene 1 til 4, saa
        selvtesten tjekker numrene herfra. */
-    NK.AFSNIT = ["B2.1", "B2.1", "B2.3", "B2.6"];
+    NK.AFSNIT = ["B2.1", "B2.1-B2.2", "B2.3", "B2.6"];
 
     /* Alle fagord fra listen sidder paa en figur */
     NK.UDELADT = [];
@@ -65,7 +66,7 @@ window.NK = NK;
        adresser, der aabner fanen direkte: index.html#b2.4 */
     NK.FANER = [
         { id: "ligevaegt",     nr: "B2.1", titel: "Kemisk ligevægt",      hash: ["ligevaegt", "ligevægt", "kemisk-ligevaegt", "b2.1"] },
-        { id: "loven",         nr: "B2.1", titel: "Ligevægtsloven",       hash: ["loven", "ligevaegtsloven", "ligevægtsloven"] },
+        { id: "loven",         nr: "B2.1-B2.2", titel: "Ligevægtsloven",  hash: ["loven", "ligevaegtsloven", "ligevægtsloven", "b2.2"] },
         { id: "indgreb",       nr: "B2.3", titel: "Indgreb",              hash: ["indgreb", "ikke-ligevaegt", "b2.3"] },
         { id: "oploeselighed", nr: "B2.6", titel: "Opløselighedsprodukt", hash: ["oploeselighed", "opløselighed", "oploeselighedsprodukt", "b2.6"] }
     ];

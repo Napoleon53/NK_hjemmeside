@@ -1,468 +1,204 @@
 /* =====================================================================
-   data.js - tekster, blandinger og opgaver
+   data.js - alle opgaver på de to faner
 
-   Alt, der er tekst eller tal, og som man kan rette uden at roere
-   tegningen: Kemichaels praesentation, blandingerne paa fane 1 og 3
-   og opgaverne paa alle tre faner.
+   Runde T24b (3. dec. 2026): kapløbet. Niels fandt det frustrerende selv at
+   stoppe uret og vente, og sb1.1 og sb1.2 dækker allerede koncentration og
+   10 °C-reglen. Nu hælder eleven syren i tre glas på én gang, urene stopper
+   selv, og det langsomste glas tager ca. 5 s. Det nye her er metoden (samme
+   mængde svovl, så tiden måler reaktionshastigheden), blandingen og forsøget
+   ved forskellige temperaturer. Felterne i et trin er forklaret øverst i
+   ../faelles/opgavemotor.js. Tallene er Kemibogens (B1.2 og B1.3).
 
-   Et opgaveobjekt (samme form som i sb1.1) har
-     tekst    spoergsmaalet
-     valg     [{ tekst, rigtig, forklaring }] - de forkerte er de fejl,
-              elever faktisk laver, og forklaringen svarer paa fejlen
-     hint     et hint til netop denne opgave
-     opsaet   hvordan scenen stilles op, mens opgaven staar (her null)
-   Tallene i opgaverne regnes af modellen, saa de passer med det, eleven
-   kan maale.
+   T24c (Niels): uret går i almindelig tid (20, 10 og 5 s), krydset forsvinder
+   roligt under væsken, og kapløbet begynder med et spørgsmål, der præsenterer
+   forsøget, før syren hældes i.
    ===================================================================== */
 (function () {
     "use strict";
 
-    var NK = window.NK;
-    var M = NK.Model;
+    var NK = window.NK, K = NK.Kemi;
     var D = {};
 
-    /* ----- Kemichael ----------------------------------------------------
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger
-       i Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges.
-       sel: kort og knapper paa siden, der faar en gul ramme. felt: det,
-       der er tegnet paa laerredet (glas, oppefra, ur og graf; se
-       introFelt i js/laerer.js). Ingen vittigheder i praesentationen. */
-    D.INTRO = {
-        kryds: [
-            { tekst: "I denne fane måler du, hvor lang tid der går, før krydset under bægerglasset forsvinder. I kortet Blandingen vælger du, hvor meget Na₂S₂O₃ der er i glasset. Derefter trækker du måleglasset med saltsyre hen over bægerglasset, og uret starter, når syren rammer.",
-              felt: "glas", sel: "#kryds-blanding" },
-            { tekst: "Krydset set oppefra viser, hvad du ser, når du kigger ned gennem væsken i glasset. Du stopper selv uret, når krydset ikke længere kan ses. Uret stopper, når du klikker på stopuret eller trykker Stop uret.",
-              felt: ["oppefra", "ur"] },
-            { tekst: "Grafen viser bagefter, hvor meget svovl der er dannet. En god måling ender på den stiplede linje, hvor krydset er væk. Kortet Måling samler dine målinger i en tabel med Δt og 1/Δt.",
-              felt: "graf", sel: "#kryds-maaling" },
-            { tekst: "Når du har lavet et par målinger, starter du quizzen på kortet øverst i scenen. Quizzen har fem spørgsmål, og du sender hvert svar med Indsend svar. Knappen Giv et hint giver først et hint og derefter svaret.",
-              sel: "#kryds-skort" }
-        ],
-        konc: [
-            { tekst: "I denne fane undersøger du, hvordan koncentrationerne af thiosulfat og syre påvirker reaktionshastigheden. Du vælger rumfangene af Na₂S₂O₃, HCl og vand og trykker Bland og mål. Uret stopper selv, når krydset er væk.",
-              sel: "#konc-forsoeg" },
-            { tekst: "Hvert forsøg bliver en række i tabellen under grafen. Du regner selv [S₂O₃²⁻] og [H₃O⁺] i glasset ud og skriver tallene i tabellen. Efter to rigtige tal i en kolonne regnes resten af kolonnen for dig.",
-              sel: "#konc-tabel" },
-            { tekst: "En rigtig koncentration i tabellen giver et punkt på grafen for 1/Δt. Knapperne over grafen skifter den vandrette akse. Kortet øverst i scenen stiller opgaver om forsøgene.",
-              felt: "graf", sel: ["#konc-akse", "#konc-skort"] }
-        ],
-        temp: [
-            { tekst: "I denne fane undersøger du, hvordan temperaturen påvirker reaktionshastigheden. Blandingen er den samme i alle forsøg, så du vælger kun temperaturen og måler med den grønne knap.",
-              sel: "#temp-forsoeg" },
-            { tekst: "Hvert forsøg bliver et punkt på grafen og en række i tabellen under grafen. Grafen viser 1/Δt mod temperaturen, og punkterne bliver forbundet med en linje.",
-              felt: "graf", sel: "#temp-tabel" },
-            { tekst: "Når du har målt ved nogle temperaturer, starter du en opgave på kortet øverst i scenen. Du sender dit svar med Indsend svar, og knappen Giv et hint giver først et hint og derefter svaret.",
-              sel: "#temp-skort" }
-        ]
-    };
+    function tus(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
 
-    /* ----- Fane 1: tre blandinger. Syren er altid 5 mL 1,0 M HCl, og
-       der er vand til 45 mL i glasset, saa der er 50 mL i alt. Rumfanget
-       af Na₂S₂O₃ fordobles fra blanding til blanding: 0,10 M, 0,20 M og
-       0,40 M i glasset, og krydset er vaek efter ca. 20 s, 10 s og 5 s. */
-    D.SYRE_ML = 5;
-    D.GLAS_ML = 45;
-    D.KRYDS_BLANDINGER = [10, 20, 40];
-    D.MAKS_KRYDS = 5;          /* maalinger, der bliver staaende */
+    var KONC = [{ c: 0.10, navn: "Glas 1", linje2: "0,10 M S₂O₃²⁻" }, { c: 0.20, navn: "Glas 2", linje2: "0,20 M S₂O₃²⁻" }, { c: 0.40, navn: "Glas 3", linje2: "0,40 M S₂O₃²⁻" }];
+    var VARM = [{ c: 0.10, T: 20, navn: "20 °C" }, { c: 0.10, T: 30, navn: "30 °C" }, { c: 0.10, T: 40, navn: "40 °C" }];
+    var KOLD = [{ c: 0.10, T: 10, navn: "10 °C" }, { c: 0.10, T: 20, navn: "20 °C" }, { c: 0.10, T: 30, navn: "30 °C" }];
 
-    /* ----- Fane 2 og 3 --------------------------------------------------- */
-    D.MAKS_FORSOEG = 8;        /* raekker i tabellen */
-    D.TRIN_ML = 5;
-    D.MAKS_ML = 50;
-    D.KONC_START = { thio: 20, syre: 5, vand: 25 };
-    D.TEMP_BLANDING = { thio: 10, syre: 5, vand: 35 };      /* 0,10 M: 20 s ved 20 °C */
-    D.TEMP_MIN = 5;
-    D.TEMP_MAKS = 60;
-    D.TEMP_TRIN = 5;
-
-    function s(v) { return NK.tal(v, v < 10 ? 1 : 0) + " s"; }
-    function sek(v) { return Math.round(v) + " s"; }
-    function molaer(v) { return NK.bet(v, 2) + " M"; }
-    function dt(vThio, vSyre, vVand, T) { return M.tidTilKryds(vThio, vSyre, vVand, T); }
-
-    /* Fane 1: blandingen med ml mL Na₂S₂O₃ og tiden, som forsoeget boer give */
-    function krydsBlanding(ml) { return M.blanding(ml, D.SYRE_ML, D.GLAS_ML - ml); }
-    function krydsDt(ml) { return Math.round(dt(ml, D.SYRE_ML, D.GLAS_ML - ml)); }
-
-    /* ================================================================
-       FANE 1: KRYDSET
-       De fem spoergsmaal er quizzen (js/opgave.js). Tallene er dem,
-       forsoeget boer give. Har et spoergsmaal flere saet tal (par, nr),
-       faar eleven et nyt saet, naar det kommer igen.
-       ================================================================ */
-    D.KRYDS_OPGAVER = [
-        {
-            id: "hvorfor",
-            lav: function () {
-                return {
-                    tekst: "Hvorfor forsvinder krydset?",
-                    valg: [
-                        { tekst: "Der dannes svovl, som gør væsken uklar", rigtig: true,
-                          forklaring: "Svovl er et fast stof. De små korn spreder lyset, så man ikke kan se gennem væsken." },
-                        { tekst: "Der dannes SO₂, som farver væsken", rigtig: false,
-                          forklaring: "SO₂ er farveløs. Den kan lugtes, men ikke ses." },
-                        { tekst: "Syren opløser krydset", rigtig: false,
-                          forklaring: "Krydset sidder på papiret under glasset. Det er væsken, der bliver uklar." },
-                        { tekst: "Vandet i glasset fordamper", rigtig: false,
-                          forklaring: "Der er 50 mL i glasset hele tiden. Det er svovlet, der skjuler krydset." }
-                    ],
-                    hint: "Se på reaktionsskemaet. Hvilket stof er et fast stof (s)?",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "samme",
-            lav: function () {
-                return {
-                    tekst: "Hvilken størrelse er den samme i alle målinger, når krydset forsvinder?",
-                    valg: [
-                        { tekst: "Mængden af dannet svovl", rigtig: true,
-                          forklaring: "Der skal lige meget svovl til at skjule krydset. Alle kurverne når den stiplede streg." },
-                        { tekst: "Tiden Δt", rigtig: false,
-                          forklaring: "Tiden Δt er forskellig fra måling til måling, og det er Δt, du måler." },
-                        { tekst: "[S₂O₃²⁻], der er faldet til 0", rigtig: false,
-                          forklaring: "Kun omkring 1 % af thiosulfatet er forbrugt, når krydset forsvinder. Reaktionen fortsætter længe efter." },
-                        { tekst: "Hastigheden", rigtig: false,
-                          forklaring: "Hastigheden er forskellig fra blanding til blanding, og derfor er tiderne forskellige." }
-                    ],
-                    hint: "Lav to målinger med forskellige blandinger. Hvor ender kurverne på grafen?",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "hurtigere",
-            /* To af de tre blandinger (plads i D.KRYDS_BLANDINGER): den langsomme og den hurtige */
-            par: [[0, 1], [1, 2], [0, 2]],
-            nr: 0,
-            lav: function () {
-                var p = this.par[this.nr++ % this.par.length];
-                var blA = krydsBlanding(D.KRYDS_BLANDINGER[p[0]]), blB = krydsBlanding(D.KRYDS_BLANDINGER[p[1]]);
-                var a = krydsDt(blA.vThio), b = krydsDt(blB.vThio), f = a / b;
-                var cA = molaer(blA.c), cB = molaer(blB.c);
-                return {
-                    tekst: "Med [S₂O₃²⁻] = " + cA + " var Δt = " + a + " s. Med [S₂O₃²⁻] = " + cB + " var Δt = " + b +
-                        " s. Hvor mange gange større er hastigheden ved [S₂O₃²⁻] = " + cB + " end ved " + cA + "?",
-                    valg: [
-                        { tekst: NK.faktor(f) + " gange", rigtig: true,
-                          forklaring: "Den samme mængde svovl blev dannet på kortere tid. 1/Δt er " + NK.bet(1 / b, 2) + " s⁻¹ mod " + NK.bet(1 / a, 2) + " s⁻¹ og dermed " + NK.faktor(f) + " gange større." },
-                        { tekst: NK.tal(b / a, 2) + " gange", rigtig: false,
-                          forklaring: "Med " + cB + " gik der kortest tid, så den reaktion gik hurtigst. Kort tid betyder stor hastighed." },
-                        { tekst: (a - b) + " gange", rigtig: false,
-                          forklaring: "Forskellen i sekunder siger ikke, hvor mange gange større hastigheden er. Sammenlign 1/Δt." },
-                        { tekst: NK.faktor(f * f) + " gange", rigtig: false,
-                          forklaring: "Hastigheden er proportional med 1/Δt, ikke med 1/Δt². 1/Δt bliver kun " + NK.faktor(f) + " gange større." }
-                    ],
-                    hint: "Den samme mængde svovl blev dannet i begge forsøg. Hastigheden er proportional med 1/Δt.",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "brugtOp",
-            /* De to foerste blandinger: 1,5 % og 0,75 % */
-            nr: 0,
-            lav: function () {
-                var bl = krydsBlanding(D.KRYDS_BLANDINGER[this.nr++ % 2]);
-                var pct = M.S_KRYDS / bl.c * 100;
-                var c = molaer(bl.c), sv = NK.bet(M.S_KRYDS, 2) + " M";
-                return {
-                    tekst: "Med " + bl.vThio + " mL Na₂S₂O₃ er [S₂O₃²⁻] = " + c + " i glasset. Krydset forsvinder, når der er dannet " +
-                        sv + " svovl. Hvor stor en del af thiosulfatet er forbrugt, når krydset forsvinder?",
-                    valg: [
-                        { tekst: "Ca. " + NK.bet(pct, 2) + " %", rigtig: true,
-                          forklaring: "Der dannes ét S pr. S₂O₃²⁻, og " + sv + " af " + c +
-                              " er ca. " + NK.bet(pct, 2) + " %. [S₂O₃²⁻] er derfor næsten den samme under hele målingen." },
-                        { tekst: "Det hele", rigtig: false,
-                          forklaring: "Hvis alt thiosulfatet var forbrugt, ville væsken være meget mere uklar. Krydset forsvinder allerede ved en lille mængde svovl." },
-                        { tekst: "Ca. halvdelen", rigtig: false,
-                          forklaring: "Divider koncentrationen af dannet svovl med [S₂O₃²⁻]: " + sv + " / " + c + "." },
-                        { tekst: "Ca. " + NK.bet(pct * 10, 2) + " %", rigtig: false,
-                          forklaring: "Tjek kommaet: " + sv + " / " + c + " = " + NK.bet(M.S_KRYDS / bl.c, 2) + "." }
-                    ],
-                    hint: "Der dannes ét S for hver S₂O₃²⁻, der reagerer. Divider koncentrationen af dannet svovl med [S₂O₃²⁻] ved start.",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "enhed",
-            lav: function () {
-                return {
-                    tekst: "1/Δt bruges som mål for hastigheden. Hvilken enhed har 1/Δt?",
-                    valg: [
-                        { tekst: "s⁻¹", rigtig: true,
-                          forklaring: "1 divideret med sekunder giver s⁻¹. 1/Δt er ikke selve hastigheden, men er proportional med hastigheden." },
-                        { tekst: "M/s", rigtig: false,
-                          forklaring: "M/s er enheden for v = Δ[S]/Δt. 1/Δt har ingen koncentration i tælleren." },
-                        { tekst: "s", rigtig: false,
-                          forklaring: "s er enheden for Δt. I 1/Δt divideres 1 med tiden." },
-                        { tekst: "Ingen enhed", rigtig: false,
-                          forklaring: "Δt har enheden s, så 1/Δt har enheden 1/s = s⁻¹." }
-                    ],
-                    hint: "Δt måles i sekunder. Hvilken enhed får 1 divideret med sekunder?",
-                    opsaet: null
-                };
-            }
-        }
-    ];
-
-    /* ================================================================
-       FANE 2: KONCENTRATION
-       ================================================================ */
-    D.KONC_OPGAVER = [
-        {
-            id: "vand",
-            lav: function () {
-                return {
-                    tekst: "Hvorfor fyldes der op med vand, så der altid er 50 mL i glasset?",
-                    valg: [
-                        { tekst: "Så kun én koncentration ændres ad gangen", rigtig: true,
-                          forklaring: "Med samme samlede rumfang ændres kun koncentrationen af ét stof ad gangen. Krydset ses også gennem den samme højde væske." },
-                        { tekst: "Vandet får reaktionen til at gå hurtigere", rigtig: false,
-                          forklaring: "Vand fortynder blandingen, og lavere koncentrationer gør reaktionen langsommere." },
-                        { tekst: "For at glasset ikke løber over", rigtig: false,
-                          forklaring: "Bægerglasset kan rumme 100 mL. Vandet tilsættes af hensyn til koncentrationerne." },
-                        { tekst: "Vand er en reaktant", rigtig: false,
-                          forklaring: "Vand står efter pilen i reaktionsskemaet og er et produkt." }
-                    ],
-                    hint: "Hvad sker der med [H₃O⁺], hvis du bruger mindre Na₂S₂O₃ og ikke fylder op?",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "beregn",
-            saet: [[25, 5, 20], [10, 5, 35], [30, 10, 10], [15, 5, 30]],
-            nr: 0,
-            lav: function () {
-                var b = this.saet[this.nr++ % this.saet.length];
-                var v = b[0] + b[1] + b[2];
-                var c = M.C_THIO * b[0] / v;
-                var forkert = [
-                    { v: M.C_THIO, f: "Dit svar er koncentrationen i flasken med Na₂S₂O₃. Blandingen har et samlet rumfang på " + v + " mL." },
-                    { v: M.C_THIO * b[0] / b[2], f: "Du har divideret med vandets rumfang. Divider med det samlede rumfang, " + v + " mL." },
-                    { v: M.C_THIO * b[0] / (b[0] + b[1]), f: "Vandet tæller med: " + b[0] + " + " + b[1] + " + " + b[2] + " = " + v + " mL." }
-                ];
-                return {
-                    tekst: "Hvad er [S₂O₃²⁻] i en blanding af " + b[0] + " mL " + M.THIO_TEKST + " Na₂S₂O₃, " + b[1] + " mL HCl og " + b[2] + " mL vand?",
-                    valg: [{ tekst: molaer(c), rigtig: true,
-                        forklaring: "[S₂O₃²⁻] = " + M.THIO_TEKST + " · " + b[0] + " mL / " + v + " mL = " + molaer(c) + "." }]
-                        .concat(forkert.map(function (x) { return { tekst: molaer(x.v), rigtig: false, forklaring: x.f }; })),
-                    hint: "c = c(flaske) · V(Na₂S₂O₃) / V(i alt). Læg alle tre rumfang sammen.",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "halver",
-            lav: function () {
-                return {
-                    tekst: "Alt andet end [S₂O₃²⁻] holdes konstant. Hvad sker der med Δt, når [S₂O₃²⁻] halveres?",
-                    valg: [
-                        { tekst: "Δt fordobles", rigtig: true,
-                          forklaring: "Hastigheden halveres, så det tager dobbelt så lang tid at danne den samme mængde svovl." },
-                        { tekst: "Δt halveres", rigtig: false,
-                          forklaring: "En lavere [S₂O₃²⁻] giver en mindre hastighed, så Δt bliver længere." },
-                        { tekst: "Δt er den samme", rigtig: false,
-                          forklaring: "Mål 40 mL og 20 mL Na₂S₂O₃, begge fyldt op til 50 mL. Tiderne er forskellige." },
-                        { tekst: "Δt firdobles", rigtig: false,
-                          forklaring: "1/Δt er proportional med [S₂O₃²⁻], ikke med [S₂O₃²⁻]². Se grafen." }
-                    ],
-                    hint: "Se på grafen for 1/Δt mod [S₂O₃²⁻]. Hvad sker der med 1/Δt, når [S₂O₃²⁻] halveres?",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "syre",
-            lav: function () {
-                var a = dt(20, 5, 25), b = dt(20, 10, 20);
-                return {
-                    tekst: "[S₂O₃²⁻] holdes konstant. Hvad sker der med hastigheden, når [H₃O⁺] fordobles?",
-                    valg: [
-                        { tekst: "Den stiger kun lidt", rigtig: true,
-                          forklaring: "Med 5 mL HCl er Δt = " + sek(a) + ", og med 10 mL HCl er Δt = " + sek(b) + ". Reaktionen kræver syre, men mere syre øger kun hastigheden lidt." },
-                        { tekst: "Den fordobles", rigtig: false,
-                          forklaring: "Hastigheden fordobles, når [S₂O₃²⁻] fordobles. Lav forsøg med forskellige rumfang HCl, og se grafen for [H₃O⁺]." },
-                        { tekst: "Den firdobles, fordi der står 2 H₃O⁺ i skemaet", rigtig: false,
-                          forklaring: "Koefficienterne i reaktionsskemaet viser ikke, hvordan hastigheden afhænger af [H₃O⁺]. Det skal måles." },
-                        { tekst: "Den falder", rigtig: false,
-                          forklaring: "Mere syre gør ikke reaktionen langsommere. Se grafen for [H₃O⁺]." }
-                    ],
-                    hint: "Lav forsøg med 5, 10 og 20 mL HCl og samme mængde Na₂S₂O₃. Skift grafen til [H₃O⁺].",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "graf",
-            lav: function () {
-                return {
-                    tekst: "Hvordan ser grafen for 1/Δt mod [S₂O₃²⁻] ud?",
-                    valg: [
-                        { tekst: "En ret linje gennem (0,0)", rigtig: true,
-                          forklaring: "1/Δt er proportional med [S₂O₃²⁻]. Uden thiosulfat dannes der intet svovl, så linjen går gennem (0,0)." },
-                        { tekst: "En vandret linje", rigtig: false,
-                          forklaring: "Grafen for [H₃O⁺] er næsten vandret. Grafen for [S₂O₃²⁻] stiger." },
-                        { tekst: "En kurve, der flader ud", rigtig: false,
-                          forklaring: "Punkterne ligger på en ret linje. Lav flere forsøg, og se efter." },
-                        { tekst: "En ret linje, der falder", rigtig: false,
-                          forklaring: "Det er Δt, der falder. 1/Δt stiger med [S₂O₃²⁻]." }
-                    ],
-                    hint: "Lav mindst tre forsøg med forskellig mængde Na₂S₂O₃, fyldt op til 50 mL, og regn [S₂O₃²⁻] ud.",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "forudsig",
-            saet: [[40, 10], [40, 20], [20, 10]],
-            nr: 0,
-            lav: function () {
-                var p = this.saet[this.nr++ % this.saet.length];
-                var a = dt(p[0], 5, 45 - p[0]), f = p[0] / p[1];
-                var svar = a * f;
-                return {
-                    tekst: "Med " + p[0] + " mL Na₂S₂O₃ var Δt = " + sek(a) + ". Hvor stor bliver Δt med " + p[1] +
-                        " mL Na₂S₂O₃, når der stadig er 5 mL HCl og vand til 50 mL?",
-                    valg: [
-                        { tekst: "Ca. " + sek(svar), rigtig: true,
-                          forklaring: "[S₂O₃²⁻] bliver " + NK.faktor(f) + " gange mindre, så Δt bliver " + NK.faktor(f) + " gange længere." },
-                        { tekst: "Ca. " + sek(a / f), rigtig: false,
-                          forklaring: "Mindre thiosulfat giver en langsommere reaktion, så tiden bliver længere." },
-                        { tekst: "Ca. " + sek(a), rigtig: false,
-                          forklaring: "Δt afhænger af [S₂O₃²⁻], og [S₂O₃²⁻] er ændret." },
-                        { tekst: "Ca. " + sek(a * f * f), rigtig: false,
-                          forklaring: "Hastigheden er proportional med [S₂O₃²⁻], ikke med [S₂O₃²⁻]²." }
-                    ],
-                    hint: "Hvor mange gange mindre bliver [S₂O₃²⁻]? Hastigheden bliver lige så mange gange mindre.",
-                    opsaet: null
-                };
-            }
-        }
-    ];
-
-    /* ================================================================
-       FANE 3: TEMPERATUR
-       ================================================================ */
-    function tempDt(T) {
-        var b = D.TEMP_BLANDING;
-        return dt(b.thio, b.syre, b.vand, T);
+    /* De to trin i hvert kapløb: hæld syren i, og se krydsene forsvinde */
+    function haeldTrin(spm, indl) {
+        return { type: "handling", indl: indl, spm: spm || "Hæld syren i alle tre glas på én gang. Klik på et måleglas.",
+                 el: function (s) { return s.F.startet ? null : "syre"; }, boble: "Hæld",
+                 maal: function (s) { return s.F.startet && !s.iGang(); },
+                 goer: function (s) { s.F.haeld(true); },
+                 hint: ["Der står et måleglas med saltsyre ved hvert glas.", "Et klik på et af måleglassene hælder syren i alle tre glas.", "Klik på et af måleglassene med HCl."],
+                 svarTekst: "Syren er hældt i alle tre glas. Uret er startet." };
+    }
+    function seTrin(spm) {
+        return { type: "handling", se: true, spm: spm || "Se, hvilket kryds der forsvinder først. Uret stopper selv, når alle tre er væk.",
+                 el: null,
+                 maal: function (s) { return s.F.ur.stoppet && !s.iGang(); },
+                 goer: function (s) { s.F.helt(); },
+                 hint: ["Kig på krydsene under glassene.", "Væsken bliver uklar, og krydset bliver svagere.", "Tiden står under glasset, når dets kryds er væk."],
+                 svarTekst: "Alle tre kryds er væk, og tiderne står under glassene." };
     }
 
-    D.TEMP_OPGAVER = [
-        {
-            id: "faktor",
-            par: [[20, 30], [30, 40], [15, 25], [40, 50]],
-            nr: 0,
-            lav: function () {
-                var p = this.par[this.nr++ % this.par.length];
-                var a = tempDt(p[0]), b = tempDt(p[1]), f = a / b;
-                return {
-                    tekst: "Ved " + p[0] + " °C var Δt = " + s(a) + ". Ved " + p[1] + " °C var Δt = " + s(b) +
-                        ". Hvor mange gange større er hastigheden ved " + p[1] + " °C end ved " + p[0] + " °C?",
-                    valg: [
-                        { tekst: "Ca. " + NK.tal(f, 1) + " gange", rigtig: true,
-                          forklaring: "1/Δt blev " + NK.bet(1 / b, 3) + " s⁻¹ mod " + NK.bet(1 / a, 3) + " s⁻¹. Det er ca. " + NK.tal(f, 1) + " gange større." },
-                        { tekst: "Ca. " + NK.tal(1 / f, 1) + " gange", rigtig: false,
-                          forklaring: "Du har divideret den korte tid med den lange. Kortere tid betyder større hastighed." },
-                        { tekst: "Ca. " + NK.tal(p[1] / p[0], 1) + " gange", rigtig: false,
-                          forklaring: "Dit svar er forholdet mellem temperaturerne. Hastigheden er ikke proportional med temperaturen i °C." },
-                        { tekst: "10 gange", rigtig: false,
-                          forklaring: "Temperaturen stiger 10 °C, men hastigheden bliver ikke 10 gange større. Sammenlign 1/Δt." }
-                    ],
-                    hint: "Hastigheden er proportional med 1/Δt. Divider 1/Δt ved " + p[1] + " °C med 1/Δt ved " + p[0] + " °C.",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "regel",
-            lav: function () {
-                var f1 = tempDt(20) / tempDt(30), f2 = tempDt(30) / tempDt(40);
-                return {
-                    tekst: "Fordobles hastigheden i målingerne for hver 10 °C, som en tommelfingerregel siger?",
-                    valg: [
-                        { tekst: "Ja, nogenlunde", rigtig: true,
-                          forklaring: "Fra 20 °C til 30 °C bliver 1/Δt " + NK.tal(f1, 1) + " gange større, og fra 30 °C til 40 °C " + NK.tal(f2, 1) + " gange." },
-                        { tekst: "Nej, hastigheden stiger lige meget pr. grad", rigtig: false,
-                          forklaring: "Grafen er ikke en ret linje, men bliver stejlere og stejlere." },
-                        { tekst: "Nej, hastigheden fordobles pr. grad", rigtig: false,
-                          forklaring: "En fordobling pr. grad passer ikke med Δt ved 20 °C og 25 °C." },
-                        { tekst: "Nej, hastigheden falder, når det bliver varmere", rigtig: false,
-                          forklaring: "Ved højere temperatur bliver Δt kortere, og 1/Δt bliver større." }
-                    ],
-                    hint: "Mål ved 20, 30 og 40 °C. Hvor mange gange større bliver 1/Δt pr. 10 °C?",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "forudsig",
-            lav: function () {
-                var a = tempDt(20), b = tempDt(40);
-                return {
-                    tekst: "Ved 20 °C var Δt = " + s(a) + ". Hvor stor er Δt omtrent ved 40 °C?",
-                    valg: [
-                        { tekst: "Ca. " + sek(a / 4), rigtig: true,
-                          forklaring: "To trin på 10 °C giver to fordoblinger, så hastigheden bliver 4 gange større. Målingen i animationen giver " + s(b) + "." },
-                        { tekst: "Ca. " + sek(a / 2), rigtig: false,
-                          forklaring: "Fra 20 °C til 40 °C er der to trin på 10 °C og dermed to fordoblinger." },
-                        { tekst: "Ca. " + sek(a * 2), rigtig: false,
-                          forklaring: "En højere temperatur gør reaktionen hurtigere, så Δt bliver kortere." },
-                        { tekst: "Ca. " + sek(a * 4), rigtig: false,
-                          forklaring: "Hastigheden bliver 4 gange større, så tiden bliver 4 gange kortere." }
-                    ],
-                    hint: "Hvor mange trin på 10 °C er der fra 20 °C til 40 °C? For hvert trin fordobles hastigheden.",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "hvorfor",
-            lav: function () {
-                return {
-                    tekst: "Hvorfor går reaktionen hurtigere ved højere temperatur?",
-                    valg: [
-                        { tekst: "Partiklerne bevæger sig hurtigere, så flere sammenstød har energi nok", rigtig: true,
-                          forklaring: "Der sker flere sammenstød pr. sekund, og en større del af sammenstødene har en energi over aktiveringsenergien. Se animationen 1.2 Energiprofilen." },
-                        { tekst: "Aktiveringsenergien falder", rigtig: false,
-                          forklaring: "Aktiveringsenergien er den samme. Kun temperaturen er ændret." },
-                        { tekst: "Koncentrationen af thiosulfat stiger", rigtig: false,
-                          forklaring: "Blandingen er den samme. Kun temperaturen er ændret." },
-                        { tekst: "Svovl ses bedre i varmt vand", rigtig: false,
-                          forklaring: "Svovlet skjuler krydset lige godt ved alle temperaturer, men svovlet dannes hurtigere ved højere temperatur." }
-                    ],
-                    hint: "Hvad sker der med partiklernes bevægelse, når temperaturen stiger?",
-                    opsaet: null
-                };
-            }
-        },
-        {
-            id: "kold",
-            lav: function () {
-                var a = tempDt(20), b = tempDt(10);
-                return {
-                    tekst: "Hvad sker der med Δt, når blandingen køles fra 20 °C til 10 °C?",
-                    valg: [
-                        { tekst: "Den bliver ca. dobbelt så lang", rigtig: true,
-                          forklaring: "Når temperaturen falder 10 °C, halveres hastigheden omtrent. Δt er " + s(a) + " ved 20 °C og " + s(b) + " ved 10 °C." },
-                        { tekst: "Reaktionen stopper helt", rigtig: false,
-                          forklaring: "Den går langsommere, men den stopper ikke. Prøv 10 °C." },
-                        { tekst: "Den bliver kortere", rigtig: false,
-                          forklaring: "En lavere temperatur gør reaktionen langsommere, så Δt bliver længere." },
-                        { tekst: "Den er den samme", rigtig: false,
-                          forklaring: "Et fald på 10 °C ændrer Δt meget. Mål ved begge temperaturer." }
-                    ],
-                    hint: "Tommelfingerreglen gælder begge veje. Falder temperaturen 10 °C, halveres hastigheden omtrent.",
-                    opsaet: null
-                };
-            }
-        }
+    /* =====================================================================
+       FANE 1: KONCENTRATION (fuldt stilladseret: kun valg og handlinger)
+       ===================================================================== */
+    D.KONC_OPG = [
+        { id: "kaploeb", navn: "Kapløbet", glas: KONC,
+          trin: [/* Forsøget præsenteres, før syren hældes i */
+                 { type: "valg", indl: "Tre glas med thiosulfat og vand står hver på et papir med et kryds.",
+                   spm: "Hvad er forskelligt i de tre glas?", fastOrden: true,
+                   svar: [{ t: "Thiosulfatet", ok: true },
+                          { t: "Saltsyren", forkl: "Alle tre måleglas har 5 mL af den samme saltsyre. Det er thiosulfatet, der er forskelligt." },
+                          { t: "Temperaturen", forkl: "Alle tre glas er 20 °C. Det er koncentrationen af thiosulfat, der er forskellig." }],
+                   hint: ["Se på etiketterne over glassene.", "S₂O₃²⁻ er thiosulfat.", "Glassene har 0,10, 0,20 og 0,40 M thiosulfat."],
+                   til: "glas2",
+                   slut: "Glassene har 0,10, 0,20 og 0,40 M thiosulfat. Alt andet er ens, så kun koncentrationen kan gøre en forskel." },
+                 haeldTrin(),
+                 seTrin(),
+                 { type: "valg", spm: "Hvad gør væsken uklar?", fastOrden: true,
+                   start: function (s) { s.saetLinjer(["skema?"]); },
+                   svar: [{ t: "Fast svovl", ok: true },
+                          { t: "Svovldioxid", forkl: "Svovldioxiden er opløst i vandet. Det er det faste svovl, der gør væsken uklar." },
+                          { t: "Saltsyren", forkl: "Saltsyren er klar som vand. Det er det faste svovl, der gør væsken uklar." }],
+                   hint: ["Se på reaktionsskemaet på arket.", "Et fast stof i en væske gør den uklar.", "Svovl dannes som et fast stof, S(s)."],
+                   til: "S",
+                   efter: function (s) { s.saetLinjer(["skema"]); },
+                   slut: "Thiosulfat og syre danner fast svovl. Bittesmå korn af svovl gør væsken uklar, så krydset til sidst ikke kan ses." },
+                 { type: "valg", spm: "Hvorfor forsvandt krydset først i glas 3?", fastOrden: true,
+                   svar: [{ t: "Flest sammenstød pr. sekund", ok: true },
+                          { t: "Mest syre", forkl: "Alle tre glas fik 5 mL af den samme saltsyre. Det er thiosulfatet, der er forskelligt." },
+                          { t: "Højest temperatur", forkl: "Alle tre glas er 20 °C. Det er koncentrationen af thiosulfat, der er forskellig." }],
+                   hint: ["Glas 3 har den største koncentration af thiosulfat.", "Jo flere partikler der er, jo oftere støder de sammen.", "Der er flest sammenstød pr. sekund i glas 3."],
+                   til: "glas2",
+                   slut: "Glas 3 har den største koncentration af thiosulfat. Så er der flest sammenstød pr. sekund, og svovlet dannes hurtigst." },
+                 { type: "valg", spm: "Hvor meget svovl er der dannet i et glas, når krydset er væk?", fastOrden: true,
+                   svar: [{ t: "Lige meget i alle tre glas", ok: true },
+                          { t: "Mest i glas 3", forkl: "Glas 3 danner svovlet hurtigst, men krydset forsvinder ved den samme mængde svovl i alle tre glas." },
+                          { t: "Mest i glas 1", forkl: "Glas 1 er længst tid om det, men krydset forsvinder ved den samme mængde svovl i alle tre glas." }],
+                   hint: ["Krydset forsvinder, når væsken er uklar nok.", "Væsken er lige uklar i de tre glas, når krydset forsvinder.", "Det kræver den samme mængde svovl hver gang."],
+                   til: "kryds0",
+                   slut: "Krydset forsvinder, når der er dannet 1500 µM svovl. Mængden er den samme i alle tre glas, så tiden viser, hvor hurtigt svovlet dannes." }],
+          faerdig: function (s) { s.helt(); s.saetLinjer(["skema"]); } },
+
+        { id: "hastighed", navn: "Reaktionshastigheden", glas: KONC,
+          foer: function (s) { s.helt(); s.vis = { v: [] }; },
+          trin: [{ type: "valg", spm: "Hvad er reaktionshastigheden i glas 1?", fastOrden: true,
+                   start: function (s) { s.vis.v[0] = "?"; s.saetLinjer(["v0?"]); },
+                   svar: [{ t: function (s) { return s.v(0) + " µM/s"; }, ok: true },
+                          { t: function (s) { return tus(1500 * s.dt(0)) + " µM/s"; }, forkl: "Du har ganget. Reaktionshastigheden er svovlet divideret med tiden." },
+                          { t: function (s) { return K.k2(s.dt(0) / 1500, 3) + " µM/s"; }, forkl: "Brøken er vendt om. De 1500 µM svovl står i tælleren, og tiden står i nævneren." }],
+                   hint: ["Krydset forsvinder, når der er dannet 1500 µM svovl.", "Reaktionshastigheden er svovlet divideret med tiden.", function (s) { return "Regn 1500 µM divideret med " + K.k2(s.dt(0), 1) + " s."; }],
+                   til: "vr",
+                   efter: function (s) { s.vis.v[0] = 1; s.saetLinjer(["v0"]); },
+                   slut: function (s) { return "Der dannes " + s.v(0) + " µM svovl pr. sekund i glas 1. Det er reaktionshastigheden."; } },
+                 { type: "valg", indl: "Tiden i glas 3 er 4 gange så kort som i glas 1.", spm: "Hvad er reaktionshastigheden i glas 3?", fastOrden: true,
+                   start: function (s) { s.vis.v[2] = "?"; },
+                   svar: [{ t: function (s) { return s.v(2) + " µM/s"; }, ok: true },
+                          { t: function (s) { return s.v(0) + " µM/s"; }, forkl: "Det er reaktionshastigheden i glas 1. Glas 3 danner svovlet hurtigere." },
+                          { t: function (s) { return Math.round(s.v(0) / 4) + " µM/s"; }, forkl: "Kortere tid betyder større reaktionshastighed. Svovlet dannes 4 gange så hurtigt." }],
+                   hint: ["Den samme mængde svovl dannes på 4 gange så kort tid.", "Så dannes der 4 gange så meget svovl pr. sekund.", function (s) { return "Regn " + s.v(0) + " µM/s · 4."; }],
+                   til: "v2",
+                   efter: function (s) { s.vis.v[2] = 1; s.vis.v[1] = 1; s.saetLinjer(["v0", "v2"]); },
+                   slut: function (s) { return "*v* = {1500 µM|" + K.k2(s.dt(2), 1) + " s} = " + s.v(2) + " µM/s. Glas 2 i midten har " + s.v(1) + " µM/s."; } },
+                 { type: "valg", spm: "Hvad gør dobbelt så stor koncentration ved reaktionshastigheden?", fastOrden: true,
+                   svar: [{ t: "Den fordobles", ok: true },
+                          { t: "Den halveres", forkl: "Det er tiden, der halveres. Kortere tid betyder større reaktionshastighed." },
+                          { t: "Den bliver 4 gange så stor", forkl: "Det sker fra glas 1 til glas 3, hvor koncentrationen bliver 4 gange så stor." }],
+                   hint: ["Glas 2 har dobbelt så stor koncentration som glas 1.", "Sammenlign reaktionshastighederne under glas 1 og glas 2.", function (s) { return s.v(0) + " µM/s og " + s.v(1) + " µM/s."; }],
+                   slut: "Reaktionshastigheden stiger i samme forhold som koncentrationen af thiosulfat." }],
+          faerdig: function (s) { s.helt(); s.vis = { v: [1, 1, 1] }; s.saetLinjer(["v0", "v2"]); } },
+
+        { id: "bland", navn: "Blandingen", glas: KONC,
+          foer: function (s) { s.helt(); s.vis = { v: [1, 1, 1] }; s.saetLinjer(["opskrift"]); },
+          trin: [{ type: "valg", spm: "Hvor stort er volumenet i glas 2?", fastOrden: true,
+                   start: function (s) { s.tilfoej("V?"); s.g(1).linje2 = "?"; s.g(1).linje2Spm = true; },
+                   svar: [{ t: "50 mL", ok: true },
+                          { t: "45 mL", forkl: "45 mL er thiosulfat og vand. Syren kommer også i glasset." },
+                          { t: "25 mL", forkl: "25 mL er kun vandet. Thiosulfatet og syren kommer også i glasset." }],
+                   hint: ["Glasset får thiosulfat, vand og syre.", "Læg de tre volumener sammen.", "20 mL + 25 mL + 5 mL."],
+                   til: "V",
+                   efter: function (s) { s.erstat("V?", "V"); },
+                   slut: "Volumenet er 20 mL + 25 mL + 5 mL = 50 mL. Alle tre glas har 50 mL." },
+                 { type: "valg", spm: "Hvad er koncentrationen af thiosulfat i glas 2?", fastOrden: true,
+                   start: function (s) { s.saetLinjer(["V", "c?"]); s.g(1).linje2 = "?"; s.g(1).linje2Spm = true; },
+                   svar: [{ t: "0,20 M", ok: true },
+                          { t: "0,50 M", forkl: "0,50 M er koncentrationen i måleglasset. Thiosulfatet fordeles i alle 50 mL." },
+                          { t: "0,40 M", forkl: "Thiosulfatet fordeles i alle 50 mL, ikke kun i de 25 mL vand." }],
+                   hint: ["Thiosulfatet fra måleglasset fordeles i hele glasset.", "De 20 mL fordeles i 50 mL.", "Regn 0,50 M · {20 mL|50 mL}."],
+                   til: "c",
+                   efter: function (s) { s.erstat("c?", "c"); s.g(1).linje2 = "0,20 M S₂O₃²⁻"; s.g(1).linje2Spm = false; },
+                   slut: "[S₂O₃²⁻] = 0,50 M · {20 mL|50 mL} = 0,20 M. Thiosulfatet er fortyndet 2,5 gange." },
+                 { type: "valg", spm: "Hvor mange mL 0,50 M thiosulfat skal der i glas 1 med 0,10 M?", fastOrden: true,
+                   start: function (s) { s.saetLinjer(["c", "c1?"]); },
+                   svar: [{ t: "10 mL", ok: true },
+                          { t: "20 mL", forkl: "20 mL giver 0,20 M som i glas 2. Glas 1 skal have halvt så stor koncentration." },
+                          { t: "5 mL", forkl: "5 mL i 50 mL giver 0,05 M. Det er halvt så meget som i glas 1." }],
+                   hint: ["Glas 1 skal have halvt så stor koncentration som glas 2.", "Halvt så meget thiosulfat i de samme 50 mL giver halvt så stor koncentration.", "Det halve af 20 mL."],
+                   til: "V1",
+                   efter: function (s) { s.erstat("c1?", "c1"); },
+                   slut: "0,50 M · {10 mL|50 mL} = 0,10 M. Glas 1 har 10 mL thiosulfat, 35 mL vand og 5 mL syre." }],
+          faerdig: function (s) { s.helt(); s.vis = { v: [1, 1, 1] }; s.saetLinjer(["c", "c1"]); } }
+    ];
+    D.KONC_FRI = { pause: "Klik på måleglassene for at køre kapløbet igen.",
+                   alle: "Du har klaret alle opgaverne. Klik på måleglassene for at køre kapløbet igen." };
+
+    /* =====================================================================
+       FANE 2: TEMPERATUR
+       ===================================================================== */
+    D.TEMP_OPG = [
+        { id: "varm", navn: "Varmere glas", glas: VARM, termo: true,
+          trin: [haeldTrin(),
+                 seTrin(),
+                 { type: "valg", spm: "Hvorfor forsvandt krydset først i glasset ved 40 °C?", fastOrden: true,
+                   svar: [{ t: "Flere sammenstød har energi nok", ok: true },
+                          { t: "Der er mere thiosulfat", forkl: "Alle tre glas har 0,10 M thiosulfat. Kun temperaturen er forskellig." },
+                          { t: "Syren er stærkere", forkl: "Alle tre glas fik 5 mL af den samme saltsyre. Kun temperaturen er forskellig." }],
+                   hint: ["Kun temperaturen er forskellig i de tre glas.", "Ved en højere temperatur bevæger partiklerne sig hurtigere.", "Partiklerne skal have energi nok til at reagere, når de støder sammen."],
+                   til: "glas2",
+                   slut: "Ved en højere temperatur bevæger partiklerne sig hurtigere. Flere sammenstød har energi nok til, at partiklerne reagerer." },
+                 { type: "valg", spm: "Hvor meget større er reaktionshastigheden ved 30 °C end ved 20 °C?", fastOrden: true,
+                   start: function (s) { s.vis.v = [1, 1, 1]; },
+                   svar: [{ t: "Ca. 2 gange så stor", ok: true },
+                          { t: "Ca. 10 gange så stor", forkl: function (s) { return "Temperaturen er 10 °C højere, men reaktionshastigheden er kun steget fra " + s.v(0) + " til " + s.v(1) + " µM/s."; } },
+                          { t: "Ca. 1,5 gange så stor", forkl: "30 °C er 1,5 gange 20 °C, men det er reaktionshastighederne under glassene, der skal sammenlignes." }],
+                   hint: ["Reaktionshastighederne står under glassene.", function (s) { return "Sammenlign " + s.v(0) + " µM/s og " + s.v(1) + " µM/s."; }, function (s) { return "Det dobbelte af " + s.v(0) + " µM/s er " + 2 * s.v(0) + " µM/s."; }],
+                   til: "v1",
+                   slut: function (s) { return "Reaktionshastigheden er steget fra " + s.v(0) + " til " + s.v(1) + " µM/s. Den er ca. 2 gange så stor."; } },
+                 { type: "valg", spm: "Hvad sker der med reaktionshastigheden for hver 10 °C?", fastOrden: true,
+                   svar: [{ t: "Den fordobles ca.", ok: true },
+                          { t: "Den stiger ca. 75 µM/s", forkl: function (s) { return "Den steg " + (s.v(1) - s.v(0)) + " µM/s fra 20 °C til 30 °C og " + (s.v(2) - s.v(1)) + " µM/s fra 30 °C til 40 °C."; } },
+                          { t: "Den bliver 10 gange så stor", forkl: "Temperaturen stiger 10 °C, men reaktionshastigheden bliver kun ca. 2 gange så stor." }],
+                   hint: ["Sammenlign 20 °C med 30 °C og 30 °C med 40 °C.", "Hvor mange gange så stor bliver reaktionshastigheden hver gang?", function (s) { return s.v(0) + ", " + s.v(1) + " og " + s.v(2) + " µM/s. Hver er ca. det dobbelte af den forrige."; }],
+                   slut: "Reaktionshastigheden omtrent fordobles for hver 10 °C, temperaturen stiger." }],
+          faerdig: function (s) { s.helt(); s.vis = { v: [1, 1, 1] }; } },
+
+        { id: "kold", navn: "Køleskabet", glas: KOLD, termo: true,
+          trin: [{ type: "felt", indl: "Et nyt kapløb med 10, 20 og 30 °C. Glasset ved 10 °C har stået i køleskabet.", spm: "Hvor lang tid tager det ved 10 °C, tror du?", pre: "Δ*t* =", enhed: "s", facit: 40, facitTekst: "40", tol: 0.12,
+                   start: function (s) { s.saetLinjer(["dtF?"]); },
+                   fejl: function (v) {
+                       if (v < 20) return "Ved en lavere temperatur går reaktionen langsommere. Så tager det længere tid end de 20 s ved 20 °C.";
+                       if (Math.abs(v - 30) < 1) return "Tiden ændrer sig ikke med et fast antal sekunder. Reaktionshastigheden halveres, når temperaturen falder 10 °C.";
+                       return "Reaktionshastigheden halveres, når temperaturen falder 10 °C.";
+                   },
+                   hint: ["Ved 20 °C tog det 20 s, før krydset var væk.", "Reaktionshastigheden halveres, når temperaturen falder 10 °C.", "Halvt så stor reaktionshastighed giver dobbelt så lang tid som 20 s."],
+                   til: "dtF",
+                   efter: function (s) { s.saetLinjer(["dtF"]); },
+                   slut: "Reaktionshastigheden halveres, så det tager dobbelt så lang tid som ved 20 °C, ca. 40 s." },
+                 haeldTrin("Hæld syren i for at se, om det passer. Klik på et måleglas."),
+                 seTrin(),
+                 { type: "valg", spm: "Hvorfor holder mælk sig længere i et køleskab end på køkkenbordet?", fastOrden: true,
+                   svar: [{ t: "Reaktionerne går langsommere", ok: true },
+                          { t: "Der sker ingen reaktioner", forkl: function (s) { return "Reaktionerne går ikke i stå. Ved 10 °C tog det " + K.k2(s.dt(0), 1) + " s, men krydset forsvandt."; } },
+                          { t: "Mælken fryser", forkl: "Mælken fryser ikke ved 5 °C. Reaktionerne i mælken går bare langsommere." }],
+                   hint: ["Se tiden under glasset ved 10 °C.", "Ved en lav temperatur går reaktionerne langsommere.", "Køleskabet er ca. 20 °C koldere end køkkenet."],
+                   slut: "Et køleskab på 5 °C er 20 °C koldere end et køkken på 25 °C. Reaktionerne i mælken går ca. 2 · 2 = 4 gange så langsomt." }],
+          faerdig: function (s) { s.helt(); s.vis = { v: [1, 1, 1] }; s.saetLinjer(["dtF"]); } }
     ];
 
+    D.tus = tus;
     NK.Data = D;
 }());

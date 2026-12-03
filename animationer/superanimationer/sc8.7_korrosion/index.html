@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="c8.6"></script>
 <script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Korrosion</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=t20c">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -18,9 +20,9 @@
     <h1><span class="ikon">Fe</span> Korrosion</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-r" role="tab" aria-selected="true"><span class="nr">1</span>Rørene</button>
-        <button class="faneknap" data-fane="fane-s" role="tab" aria-selected="false"><span class="nr">2</span>Skibet</button>
-        <button class="faneknap" data-fane="fane-j" role="tab" aria-selected="false"><span class="nr">3</span>Rusten</button>
+        <button class="faneknap aktiv" data-fane="fane-roer" role="tab" aria-selected="true"><span class="nr">1</span>Rørene</button>
+        <button class="faneknap" data-fane="fane-skib" role="tab" aria-selected="false"><span class="nr">2</span>Skibet</button>
+        <button class="faneknap" data-fane="fane-rust" role="tab" aria-selected="false"><span class="nr">3</span>Rusten</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
@@ -29,157 +31,13 @@
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: RØRENE                                                     -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-r" role="tabpanel" aria-label="Rørene">
-    <div class="scene">
-        <canvas id="r-laerred"></canvas>
-        <!-- Kortet oeverst midt i scenen: opgaven, gaettet, spoergsmaalet med
-             svarene, hint, forklaringerne og knapperne (papirkortet 6. nov. 2026) -->
-        <div class="scenekort" id="r-skort">
-            <div class="sk-ind" id="r-ind"></div>
-            <div class="sk-bund" id="r-status">
-                <p class="st-tekst" id="r-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="r-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="r-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <!-- Tiden og plastmuffen (js/sim_roer.js) -->
-        <div class="vaerktoej" id="r-vaerktoej">
-            <div class="aar"><span class="aar-etiket">År</span><b id="r-aartal">0</b><span class="aar-af">af 20</span><i class="aar-bjaelke"><i id="r-aarfyld"></i></i></div>
-            <button class="tidknap" id="r-tid" type="button" title="Lad 20 år gå (Enter)">Lad tiden gå ▶</button>
-            <button class="kontakt" id="r-plast" type="button" aria-pressed="false" hidden>Plastmuffe</button>
-        </div>
-        <!-- Metallet til hvert rør -->
-        <div class="metalvalg" id="r-valg-v">
-            <span class="mv-etiket">Venstre rør</span>
-            <button type="button" data-metal="Cu">Kobber</button>
-            <button type="button" data-metal="Fe">Jern</button>
-            <button type="button" data-metal="Zn">Zink</button>
-        </div>
-        <div class="metalvalg" id="r-valg-h">
-            <span class="mv-etiket">Højre rør</span>
-            <button type="button" data-metal="Cu">Kobber</button>
-            <button type="button" data-metal="Fe">Jern</button>
-            <button type="button" data-metal="Zn">Zink</button>
-        </div>
-        <div class="anker" id="r-anker-lup"></div>
-        <div class="anker" id="r-anker-roer"></div>
-    </div>
-
-    <aside class="panel">
-        <button class="forfraknap" id="r-forfra" type="button" title="Nye rør af samme metal (R)">Nye rør ↺</button>
-
-        <div class="kort maaling" id="r-raekkekort" hidden>
-            <h2>Spændingsrækken</h2>
-            <div id="r-raekke"></div>
-        </div>
-
-        <div class="kort" id="r-proevetkort" hidden>
-            <h2>Rør, der er prøvet</h2>
-            <div id="r-proevet"></div>
-        </div>
-
-        <div class="kort" id="r-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="r-loest">0</b>/6</span></h2>
-            <div class="opg-liste" id="r-liste"></div>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: SKIBET                                                     -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-s" role="tabpanel" aria-label="Skibet">
-    <div class="scene">
-        <canvas id="s-laerred"></canvas>
-        <!-- Kortet oeverst midt i scenen: opgaven, gaettet, spoergsmaalet med
-             svarene, hint, forklaringerne og knapperne (papirkortet 6. nov. 2026) -->
-        <div class="scenekort" id="s-skort">
-            <div class="sk-ind" id="s-ind"></div>
-            <div class="sk-bund" id="s-status">
-                <p class="st-tekst" id="s-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="s-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="s-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <div class="vaerktoej" id="s-vaerktoej">
-            <div class="aar kort-aar"><span class="aar-etiket">År</span><b id="s-aartal">0</b></div>
-            <button class="tidknap" id="s-tid" type="button" title="Sejl et år (Enter)">Sejl 1 år ▶</button>
-        </div>
-        <div class="anker" id="s-anker-kaj"></div>
-        <div class="anker" id="s-anker-pladser"></div>
-        <div class="anker" id="s-anker-propel"></div>
-    </div>
-
-    <aside class="panel">
-        <button class="forfraknap" id="s-forfra" type="button" title="Nyt skrog uden klodser, år 0 (R)">På værft ↺</button>
-
-        <div class="kort maaling" id="s-skibkort">
-            <h2>Skibet</h2>
-            <div id="s-skib"></div>
-        </div>
-
-        <div class="kort maaling" id="s-raekkekort" hidden>
-            <h2>Spændingsrækken</h2>
-            <div id="s-raekke"></div>
-        </div>
-
-        <div class="kort" id="s-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="s-loest">0</b>/5</span></h2>
-            <div class="opg-liste" id="s-liste"></div>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: RUSTEN                                                     -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-j" role="tabpanel" aria-label="Rusten">
-    <div class="scene">
-        <canvas id="j-laerred"></canvas>
-        <!-- Kortet oeverst midt i scenen: opgaven, gaettet, spoergsmaalet med
-             svarene, hint, forklaringerne og knapperne (papirkortet 6. nov. 2026) -->
-        <div class="scenekort" id="j-skort">
-            <div class="sk-ind" id="j-ind"></div>
-            <div class="sk-bund" id="j-status">
-                <p class="st-tekst" id="j-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="j-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="j-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <!-- Vand, dioxygen og salt (js/sim_rust.js) -->
-        <div class="kontakter" id="j-kontakter">
-            <button class="kontakt til" id="j-vand" type="button" aria-pressed="true">Vand</button>
-            <button class="kontakt til" id="j-ilt" type="button" aria-pressed="true">Dioxygen</button>
-            <button class="kontakt" id="j-salt" type="button" aria-pressed="false" hidden>Salt</button>
-        </div>
-        <!-- Tavlen med skemaet, eleven afstemmer -->
-        <div class="skematavle" id="j-tavle" hidden></div>
-        <div class="anker" id="j-anker-draabe"></div>
-        <div class="anker" id="j-anker-plade"></div>
-    </div>
-
-    <aside class="panel">
-        <button class="forfraknap" id="j-forfra" type="button" title="Ny jernplade (R)">Ny plade ↺</button>
-
-        <div class="kort maaling" id="j-forsoegkort">
-            <h2>Vand og dioxygen</h2>
-            <div id="j-forsoeg"></div>
-        </div>
-
-        <div class="kort maaling" id="j-skemakort" hidden>
-            <h2>Reaktionsskemaerne</h2>
-            <div class="regn-linjer" id="j-skemaer"></div>
-        </div>
-
-        <div class="kort" id="j-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="j-loest">0</b>/6</span></h2>
-            <div class="opg-liste" id="j-liste"></div>
-        </div>
-    </aside>
-</section>
+<!-- Runde T20 (3. dec. 2026): ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget til arket bygges af ../faelles/opgavemotor.js i
+     hver .scene. Scenerne staar i js/sim_roer.js, sim_skib.js og sim_rust.js,
+     og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-roer" role="tabpanel" aria-label="Rørene"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-skib" role="tabpanel" aria-label="Skibet"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-rust" role="tabpanel" aria-label="Rusten"><div class="scene"></div></section>
 
 </main>
 
@@ -189,15 +47,17 @@
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
         <h2>Korrosion</h2>
-        <p>Når et metal korroderer, afgiver metalatomerne elektroner og bliver til ioner. I vand og luft er det dioxygen, der optager elektronerne.</p>
-        <p>Rører to metaller hinanden i vand, går elektronerne fra det mindst ædle metal til det mest ædle. Det mindst ædle tæres hurtigere, og det mest ædle er beskyttet. En offeranode af zink på et skrog af jern tæres derfor i stedet for jernet.</p>
+        <p>Korrosion betyder, at et metal bliver nedbrudt, fordi det reagerer med stoffer i omgivelserne. Metalatomerne afgiver elektroner og bliver til ioner. Når det er jern, der korroderer, kaldes det at ruste. Rust kræver både vand og dioxygen, og salt i vandet får det til at gå hurtigere.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Jern ruster under en vanddråbe</span>
+            Fe → Fe²⁺ + 2 e⁻<br>O₂ + 2 H₂O + 4 e⁻ → 4 OH⁻<br>2 Fe + O₂ + 2 H₂O → 2 Fe²⁺ + 4 OH⁻
+        </div>
+        <p>Når to metaller rører hinanden i vand, er det det mest uædle, der korroderer. En offeranode af zink på et skrog af jern afgiver elektronerne i stedet for jernet.</p>
         <div class="eksempel"><span class="eksempel-hoved">Spændingsrækken, uædel til ædel</span>Li K Ca Na Mg Al Zn Fe Ni Sn Pb H Cu Ag Hg Pt Au</div>
-        <p>Jern ruster, når det reagerer med dioxygen og vand. Salt i vandet giver flere ioner, så jernet ruster hurtigere.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Rust</span>4 Fe + 3 O₂ + 2 H₂O → 4 FeO(OH)</div>
-        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/8-2-spaendingsraekken.html" target="_blank" rel="noopener">8.2 Spændingsrækken</a> og <a href="https://kemibogen.dk/c/temaer/t5-6-rust.html" target="_blank" rel="noopener">T5.6 Rust</a></p>
-        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar, næste, lad tiden gå eller sejl et år &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/temaer/t5-6-rust.html" target="_blank" rel="noopener">T5.6 Rust</a> og <a href="https://kemibogen.dk/c/kapitler/8-2-spaendingsraekken.html" target="_blank" rel="noopener">8.2 Spændingsrækken</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
@@ -222,15 +82,14 @@
     </div>
 </div>
 
-<script src="../faelles/papirkort.js"></script>
 <script src="js/kerne.js"></script>
 <script src="js/kemi.js"></script>
-<script src="js/data.js"></script>
-<script src="js/mikro.js"></script>
-<script src="js/tegning.js"></script>
-<script src="js/fane.js"></script>
-<script src="js/sim_roer.js"></script>
-<script src="js/sim_skib.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js"></script>
+<script src="js/hj.js?v=t20c"></script>
+<script src="js/data.js?v=t20c"></script>
+<script src="js/sim_roer.js?v=t20c"></script>
+<script src="js/sim_skib.js?v=t20c"></script>
 <script src="js/sim_rust.js"></script>
 <script src="js/rundvisning.js"></script>
 <script src="js/app.js"></script>

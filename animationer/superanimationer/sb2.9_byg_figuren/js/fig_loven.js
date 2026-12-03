@@ -15,7 +15,7 @@
    foerste udgave med hele "Y = broek = K" i rammen: "måske skal der bare
    stå Ved ligevægt Y=K ved siden af Y =[brøk]". Ligevægtskonstanten sidder
    direkte paa K.
-   Nederst to kort med bogens eksempler fra opgave B2.2.7 (25 °C):
+   Nederst to kort med bogens eksempler fra opgave B2.2.1 (25 °C):
    3 O₂(g) ⇌ 2 O₃(g) med K = 10⁻⁵⁶ M⁻¹ og 2 H₂(g) + O₂(g) ⇌ 2 H₂O(g) med
    K = 10⁸² M⁻¹. Hvert kort har reaktionsskemaet med "reaktanter" og
    "produkter" under siderne, et vindue med molekylerne og saetningen

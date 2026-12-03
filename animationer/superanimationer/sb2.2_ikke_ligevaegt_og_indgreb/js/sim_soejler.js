@@ -1,625 +1,547 @@
 /* =====================================================================
    sim_soejler.js - fane 1 (Modvirk indgrebet) og fane 2 (Dioxygen i blodet)
 
-   Molekylerne staar sorteret i soejler, én under hvert stof i
-   reaktionsskemaet, saa de kan taelles. Der er hverken Y eller K.
+   Runde T26 (3. dec. 2026). Molekylerne staar i en soejle pr. stof under
+   reaktionsskemaet: CO + H₂O ⇌ CO₂ + H₂ i en lukket beholder (ChatGPT-
+   figur) og Hb + O₂ ⇌ HbO₂ i en blodåre. Betjeningen sidder paa
+   apparaterne (R1): gasflasken tilsaetter, hanen fjerner H₂, lungerne
+   giver O₂, musklen bruger O₂, og efter højdetræning er der mere Hb.
 
-     orange  indgrebet: knappen over stoffet og pilen til venstre for det
-     blaa    det, ligevaegten goer: pilen til hoejre for stoffet
-             (modvirker), pilen under <=> (retningen) og pilene ved de
-             andre stoffer
+   Et klik paa beholderen (eller blodet) lader reaktionen forloebe ét
+   saet molekyler ad gangen (R5): to molekyler moedes midt i beholderen,
+   atomerne bytter plads, og produkterne saetter sig oeverst paa deres
+   soejler. Retningen er den, der bringer Y naermere K; det er kemien,
+   ikke opgaven, der bestemmer den. Opgavernes tal giver Y = K praecist
+   (fane 1: K = 4,0 som bogens eksempel ved 530 °C; fane 2: 0,5).
 
-   NK.lavSoejler(C) laver en fane. C.navn, C.maal, C.stoffer, C.side (−1
-   til venstre, 1 til hoejre), C.formel, C.gas (skriv (g)), C.raekker (den
-   hoejeste soejle), C.x (soejlernes plads) og C.reaktion: atomerne, der
-   foelges, naar ét par molekyler reagerer, og moedestedet.
-
-   Alt gaar langsomt: ét molekyle ad gangen ved indgrebet, og ét saet
-   molekyler ad gangen, naar ligevaegten modvirker (RAMME_S sekunder).
+   Pilene: den orange gaar fra antallet foer indgrebet til antallet lige
+   efter (indgreb), og den blaa ved siden af gaar den modsatte vej og er
+   altid kortere (modvirker). Den blaa kommer foerst, naar eleven har
+   svaret (R13).
    ===================================================================== */
 (function () {
     "use strict";
 
-    var NK = window.NK;
-    var D = NK.Data;
-    var Tg = NK.Tegn;
-    var L0 = NK.Let, pilSVG = L0.pilSVG, font = L0.font, FV = L0.FARVE;
+    var NK = window.NK, H = NK.Hj, F = H.FARVE;
 
-    var IND_PAUSE = 0.55;        /* sekunder mellem to molekyler i indgrebet */
-    var IND_TID = 0.9;           /* saa laenge er ét molekyle om at falde eller stige */
-    var RAMME_S = 4.6;           /* ét saet molekyler, der reagerer */
-    var EFTER = 0.8;             /* ro, foer kortet skifter */
-
-    var ORANGE = FV.ORANGE, ORANGE_M = FV.ORANGE_M, BLAA = FV.BLAA, BLAA_M = FV.BLAA_M;
-    var TEKST = FV.TEKST, MAT = FV.MAT;
-
-    /* Atomernes pladser, i enheden k */
-    var R = { H: 5.8, O: 8.6, C: 8.2, Hb: 9.8, HbO2: 9.8 };
-    var FORM = {
-        CO: [["C", -6.6, 0], ["O", 6.6, 0]],
-        H2O: [["H", -10, 3.4], ["H", 10, 3.4], ["O", 0, -1.6]],
-        CO2: [["O", -13, 0], ["O", 13, 0], ["C", 0, 0]],
-        H2: [["H", -5.4, 0], ["H", 5.4, 0]],
-        Hb: [["Hb", 0, 0]],
-        O2: [["O", -6.2, 0], ["O", 6.2, 0]],
-        HbO2: [["O", 14.4, 0], ["O", 2, 0], ["HbO2", -13, 0]]
+    /* Atomerne i hvert molekyle har et navn, saa filmen kan foelge dem fra
+       reaktanterne til produkterne (raekkefoelgen er H.FORM's). */
+    var REAK = {
+        co: { venstre: [{ s: "CO", id: ["O1", "C"] }, { s: "H2O", id: ["H1", "H2", "O2"] }],
+              hoejre: [{ s: "CO2", id: ["O1", "O2", "C"] }, { s: "H2", id: ["H1", "H2"] }] },
+        hb: { venstre: [{ s: "Hb", id: ["Hb"] }, { s: "O2", id: ["Oa", "Ob"] }],
+              hoejre: [{ s: "HbO2", id: ["Ob", "Oa", "Hb"] }] }
     };
-    function blod(t) { return NK.blod(t); }
+    function grund(id) { return id === "Hb" ? "Hb" : id.charAt(0); }
 
-    function kugle(ctx, x, y, r, a) {
-        Tg.kugle(ctx, x, y, r, a);
-        var hb = a === "Hb" || a === "HbO2";
-        ctx.font = font("600", Math.round(r * (a === "H" ? 1.18 : (hb ? 0.86 : 1.02))));
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = a === "H" ? "#2b3140" : "#ffffff";
-        ctx.fillText(hb ? "Hb" : a, x, y + r * 0.06);
+    var A_TID = 0.45, B_TID = 0.55, C_TID = 0.5;     /* filmen: moedes, bytter, saetter sig */
+    var IND_TID = 0.85, IND_PAUSE = 0.32;            /* et molekyle i indgrebet */
+
+    /* ----- Opstillingerne ----------------------------------------------------------- */
+    var OPST = {
+        modvirk: {
+            reak: "co", K: 4, stoffer: ["CO", "H2O", "CO2", "H2"], side: { CO: -1, H2O: -1, CO2: 1, H2: 1 },
+            formel: { CO: "CO", H2O: "H₂O", CO2: "CO₂", H2: "H₂" }, tilst: "(g)",
+            x: { CO: 395, H2O: 530, CO2: 670, H2: 805 }, plus: [462, 737], pil: 600,
+            pilSide: { CO: -1, H2O: -1, CO2: 1, H2: 1 }, retY: 50, retTekstY: 79,
+            kar: { navn: "beholder", x: 260, y: 32, b: 680, h: 360 },
+            bund: 372, rh: 25, k: 1.2, maks: 9, midt: { x: 600, y: 250 }, ligY: 133, talY: 55, skemaY: 19,
+            app: {
+                flaske: { x: 150, y: 132, b: 73, h: 260 },
+                hane: { x: 939, y: 146, b: 160, h: 60 }
+            }
+        },
+        blod: {
+            reak: "hb", K: 0.5, stoffer: ["Hb", "O2", "HbO2"], side: { Hb: -1, O2: -1, HbO2: 1 },
+            formel: { Hb: "Hb", O2: "O₂", HbO2: "HbO₂" }, tilst: "(aq)",
+            x: { Hb: 430, O2: 590, HbO2: 790 }, plus: [510], pil: 682,
+            pilSide: { Hb: -1, O2: -1, HbO2: 1 },
+            kar: { navn: "blodkar", x: 250, y: 62, b: 700, h: 330 },
+            bund: 330, rh: 21, k: 0.95, maks: 10, midt: { x: 682, y: 225 }, ligY: 138, talY: 92, skemaY: 22,
+            app: {
+                lunger: { x: 18, y: 150, b: 215, h: 230 },
+                muskel: { x: 968, y: 168, b: 220, h: 216 },
+                bjerg: { x: 966, y: 226, b: 220, h: 162 }
+            }
+        }
+    };
+
+    function SimSoejler(navn) {
+        this.C = OPST[navn];
+        this.navn = navn;
+        this.bordY = 392;
+        this.tid = 0;
+        this.n = {};
+        this.flyv = [];
+        this.film = null;
+        this.vis = {};          /* hvilke apparater der staar fremme */
+        this.pile = null;
+        this.fri = false;
+        this.nulN({});
     }
+    var P = SimSoejler.prototype;
+    NK.SimSoejler = SimSoejler;
 
-    function molekyle(ctx, slags, x, y, v, k, alfa) {
-        var c = Math.cos(v || 0), s = Math.sin(v || 0);
-        ctx.save();
-        if (alfa !== undefined) ctx.globalAlpha = alfa;
-        FORM[slags].forEach(function (d) {
-            kugle(ctx, x + (d[1] * c - d[2] * s) * k, y + (d[1] * s + d[2] * c) * k, R[d[0]] * k, d[0]);
+    P.nulN = function (n) {
+        var mig = this;
+        this.C.stoffer.forEach(function (s) { mig.n[s] = n[s] || 0; });
+    };
+    P.kopi = function () { var u = {}, mig = this; this.C.stoffer.forEach(function (s) { u[s] = mig.n[s]; }); return u; };
+
+    /* ----- Opgaverne -------------------------------------------------------------------- */
+    P.nulstil = function (nr, tal, o) {
+        this.opg = o;
+        this.fri = false;
+        this.nulN(o.start);
+        this.flyv = [];
+        this.film = null;
+        this.vis = {};
+        this.vis[o.app] = true;
+        this.pile = { ind: o.ind.s, n0: this.kopi(), n1: null, n2: null, mod: false, retning: 0, alle: false };
+        this.seIgenN = null;
+    };
+    P.friStart = function () {
+        this.opg = null;
+        this.fri = true;
+        this.nulN(this.navn === "modvirk" ? { CO: 2, H2O: 2, CO2: 4, H2: 4 } : { Hb: 4, O2: 3, HbO2: 6 });
+        this.flyv = [];
+        this.film = null;
+        this.vis = this.navn === "modvirk" ? { flaske: true, hane: true } : { lunger: true, muskel: true };
+        this.pile = null;
+    };
+
+    /* ----- Kemien ------------------------------------------------------------------------- */
+    P.Y = function (n) {
+        n = n || this.n;
+        var C = this.C, t = 1, b = 1;
+        C.stoffer.forEach(function (s) { if (C.side[s] > 0) t *= n[s]; else b *= n[s]; });
+        return b > 0 ? t / b : Infinity;
+    };
+    P.afstand = function (n) {
+        var C = this.C, t = 1, b = 1;
+        C.stoffer.forEach(function (s) { if (C.side[s] > 0) t *= n[s] + 0.01; else b *= n[s] + 0.01; });
+        return Math.abs(Math.log(t / b) - Math.log(C.K));
+    };
+    /* Den retning, der bringer Y naermere K (+1 mod hoejre, -1 mod venstre, 0 = ligevaegt) */
+    P.retning = function () {
+        var C = this.C, n = this.n, mig = this, bedst = 0, a0 = this.afstand(n);
+        [1, -1].forEach(function (r) {
+            var m = {}, ok = true;
+            C.stoffer.forEach(function (s) { m[s] = n[s] + C.side[s] * r; if (m[s] < 0 || m[s] > C.maks) ok = false; });
+            if (ok && mig.afstand(m) < a0 - 1e-9) { bedst = r; a0 = mig.afstand(m); }
         });
-        ctx.restore();
-    }
-
-    /* En tyk pil fra (x, y1) til (x, y2) */
-    function lodretPil(ctx, x, y1, y2, farve, stiplet, b) {
-        var op = y2 < y1 ? 1 : -1, laengde = Math.abs(y2 - y1);
-        if (laengde < 4) return;
-        b = b || 13;
-        var hoved = Math.min(laengde, b * 1.35), hb = b * 1.15;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(x - b / 2, y1);
-        ctx.lineTo(x - b / 2, y2 + op * hoved);
-        ctx.lineTo(x - hb, y2 + op * hoved);
-        ctx.lineTo(x, y2);
-        ctx.lineTo(x + hb, y2 + op * hoved);
-        ctx.lineTo(x + b / 2, y2 + op * hoved);
-        ctx.lineTo(x + b / 2, y1);
-        ctx.closePath();
-        if (stiplet) {
-            ctx.setLineDash([5, 4]);
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = farve;
-            ctx.globalAlpha = 0.85;
-            ctx.stroke();
-        } else {
-            ctx.fillStyle = farve;
-            ctx.fill();
-        }
-        ctx.restore();
-    }
-
-
-    NK.lavSoejler = function (C) {
-        var STOF = C.stoffer, SIDE = C.side, FORMEL = C.formel, RAEKKER = C.raekker, navn = C.navn;
-        function el(id) { return NK.el(navn + "-" + id); }
-        function kopi(n) { var u = {}; STOF.forEach(function (s) { u[s] = n[s]; }); return u; }
-
-        function Sim() {
-            this.n = kopi(C.maal[0].n);
-            this.bygDOM();
-            this.startFane(C.maal);
-        }
-        var P = Sim.prototype;
-        L0.paa(P, C);
-
-        P.bygDOM = function () {
-            var mig = this;
-            this.bygFaelles();
-            this.dom.ind = el("indknap");
-            this.dom.mod = el("modknap");
-            this.dom.boble = el("boble");
-            this.dom.pile = {};
-            this.dom.ind.addEventListener("click", function () { mig.klikInd(); });
-            this.dom.mod.addEventListener("click", function () { mig.klikMod(); });
-            STOF.forEach(function (s) {
-                var e = document.createElement("div");
-                e.className = "pilvalg";
-                e.hidden = true;
-                e.innerHTML = '<button type="button" data-v="1" aria-label="mere ' + FORMEL[s] + '">' + pilSVG("op") + "</button>" +
-                    '<button type="button" data-v="-1" aria-label="mindre ' + FORMEL[s] + '">' + pilSVG("ned") + "</button>";
-                e.addEventListener("click", function (ev) {
-                    var b = ev.target.closest ? ev.target.closest("button") : null;
-                    if (b) mig.saetPil(s, parseInt(b.getAttribute("data-v"), 10));
-                });
-                el("scene").appendChild(e);
-                mig.dom.pile[s] = e;
-            });
-        };
-
-        P.nyOpgave = function (o) {
-            this.nulstilLet();
-            this.n = kopi(o.n);
-            this.pilValg = {};
-            this.pilFejl = {};
-        };
-
-        /* De tre stoffer, eleven saetter pile ved */
-        P.andre = function () {
-            var stof = this.opg.o.stof;
-            return STOF.filter(function (s) { return s !== stof; });
-        };
-
-        /* Den rigtige pil ved et stof: op, naar det bliver dannet */
-        P.rigtigPil = function (s) {
-            return SIDE[s] * (this.opg.o.x > 0 ? 1 : -1);
-        };
-
-        /* Saa mange molekyler er der lige efter indgrebet og ved den nye ligevaegt */
-        P.efterInd = function () {
-            var n = kopi(this.opg.o.n);
-            n[this.opg.o.stof] += this.opg.o.ind;
-            return n;
-        };
-        P.slutN = function () {
-            var n = this.efterInd(), x = this.opg.o.x;
-            STOF.forEach(function (s) { n[s] += SIDE[s] * x; });
-            return n;
-        };
-
-        P.opdaterScene = function (dt) {
-            var o = this.opg.o, a = this.anim;
-            if (a) {
-                a.t += dt;
-                if (a.slags === "ind") {
-                    var antal = Math.abs(o.ind), n = 0, del = 0;
-                    for (var i = 0; i < antal; i++) {
-                        var tt = NK.klamp((a.t - i * IND_PAUSE) / IND_TID, 0, 1);
-                        del += blod(tt);
-                        /* Et nyt molekyle taeller med, naar det er paa plads; et, der
-                           bliver fjernet, er ude af soejlen med det samme */
-                        if (o.ind > 0 ? tt >= 1 : tt > 0) n++;
-                    }
-                    this.n[o.stof] = o.n[o.stof] + (o.ind > 0 ? n : -n);
-                    this.indDel = del / antal;
-                    if (a.t >= (antal - 1) * IND_PAUSE + IND_TID) {
-                        this.n = this.efterInd();
-                        this.indDel = 1;
-                        this.indFaerdig = true;
-                        this.anim = null;
-                        this.klarT = EFTER;
-                    }
-                } else {
-                    var par = Math.abs(o.x);
-                    var nr = Math.min(par - 1, Math.floor(a.t / RAMME_S));
-                    var u = NK.klamp((a.t - nr * RAMME_S) / RAMME_S, 0, 1);
-                    var ud = o.x > 0 ? -1 : 1;       /* den side, molekylerne forlader */
-                    var n1 = this.efterInd();
-                    STOF.forEach(function (s) {
-                        n1[s] += SIDE[s] === ud ? -(nr + 1) : nr;
-                    });
-                    this.n = n1;
-                    a.nr = nr;
-                    a.u = u;
-                    this.modDel = (nr + blod(u)) / par;
-                    if (a.t >= par * RAMME_S) {
-                        this.n = this.slutN();
-                        this.modDel = 1;
-                        this.modFaerdig = true;
-                        this.anim = null;
-                        this.klarT = EFTER;
-                    }
-                }
-            } else this.klarNu(dt);
-        };
-
-        /* Vis svaret i et forsoeg: scenen springer til slutningen */
-        P.forsoegSvar = function (o) {
-            this.anim = null;
-            this.klarT = 0;
-            if (this.slags() === "ind") {
-                this.n = this.efterInd(); this.indDel = 1; this.indFaerdig = true;
-            } else {
-                this.n = this.slutN(); this.modDel = 1; this.modFaerdig = true;
-            }
-            void o;
-            return "";
-        };
-
-        /* ----- Pilene ved de andre stoffer --------------------------------------- */
-        P.saetPil = function (s, v) {
-            if (!this.venterPaa("pile")) { this.kortBlink(); return; }
-            this.pilValg[s] = v;
-            this.pilFejl[s] = false;
-            this.visKnap();
-            this.synk(true);
-        };
-
-        P.egneFelterKlar = function () {
-            var mig = this;
-            return this.slags() === "pile" && this.andre().every(function (s) { return !!mig.pilValg[s]; });
-        };
-        P.mangler = function () { return "Klik på en pil ved hvert af de " + (this.andre().length === 2 ? "to" : "tre") + " stoffer først."; };
-
-        P.egneFelterTjek = function () {
-            var mig = this, o = this.opg.o;
-            var fejl = this.andre().filter(function (s) { return mig.pilValg[s] !== mig.rigtigPil(s); });
-            if (!fejl.length) return "";
-            fejl.forEach(function (s) { mig.pilFejl[s] = true; });
-            var s0 = fejl[0];
-            return FORMEL[s0] + " står til " + (SIDE[s0] < 0 ? "venstre" : "højre") + " for ⇌. Mod " +
-                (o.x > 0 ? "højre" : "venstre") + " bliver der " + (this.rigtigPil(s0) > 0 ? "dannet " : "forbrugt ") + FORMEL[s0] + ".";
-        };
-
-        P.egneFelterSvar = function () {
-            var mig = this;
-            this.andre().forEach(function (s) { mig.pilValg[s] = mig.rigtigPil(s); mig.pilFejl[s] = false; });
-        };
-
-        /* ----- Pladserne ----------------------------------------------------------- */
-        P.layout = function () {
-            var l = this.lay = this.arkene(RAEKKER, 0), F = l.F;
-            var skema = Math.round(NK.klamp(F.h * 0.12, 40, 62));
-            var fod = Math.round(NK.klamp(F.h * 0.125, 46, 66));
-            l.skema = skema;
-            l.fod = fod;
-            l.rh = Math.max(20, Math.min(l.rhMaks, (F.h - skema - fod - 8) / RAEKKER));
-            l.grund = F.y + F.h - fod;
-            l.cx = {};
-            STOF.forEach(function (s) { l.cx[s] = F.x + F.b * C.x[s]; });
-            l.midt = F.x + F.b * C.x.midt;
-            l.k = l.rh / 21;
-            l.dx = Math.round(NK.klamp(F.b * 0.088, 54, 96));
-            l.top = l.grund - RAEKKER * l.rh;
-            this.placerDOM();
-            this.placerTavle();
-            this.synk(true);
-        };
-
-        P.hvor = function (s, i) {
-            var l = this.lay;
-            return { x: l.cx[s], y: l.grund - (i + 0.5) * l.rh };
-        };
-
-        P.niveau = function (n) { return this.lay.grund - n * this.lay.rh; };
-
-        P.placerDOM = function () {
-            var l = this.lay, o = this.opg ? this.opg.o : null, dom = this.dom;
-            if (!o) return;
-            function saet(e, x, y, b, h) {
-                e.style.left = Math.round(x) + "px"; e.style.top = Math.round(y) + "px";
-                if (b) e.style.width = Math.round(b) + "px";
-                if (h) e.style.height = Math.round(h) + "px";
-            }
-            var kh = Math.round(NK.klamp(l.rh * 1.7, 46, 72)), kb = Math.round(128 * l.s);
-            var ky = l.top + 2;
-            saet(dom.ind, NK.klamp(l.cx[o.stof] - kb / 2, l.F.x + 6, l.F.x + l.F.b - kb - 6), ky, kb, kh);
-            var mb = Math.round(NK.klamp(l.F.b * 0.155, 112, 170)), mh = Math.round(NK.klamp(l.rh * 1.6, 44, 70));
-            saet(dom.mod, l.midt - mb / 2, l.top + 6, mb, mh);
-            this.lay.modknap = { x: l.midt - mb / 2, y: l.top + 6, b: mb, h: mh };
-            this.lay.indknap = { x: NK.klamp(l.cx[o.stof] - kb / 2, l.F.x + 6, l.F.x + l.F.b - kb - 6), y: ky, b: kb, h: kh };
-            var ph = Math.round(NK.klamp(l.rh * 1.25, 36, 54));
-            var mig = this;
-            STOF.forEach(function (s) {
-                var e = dom.pile[s], px = mig.pilX(s);
-                e.style.setProperty("--ph", ph + "px");
-                saet(e, px - ph / 2, l.grund - 4 * l.rh - ph - 3);
-            });
-            dom.ind.style.fontSize = (16.5 * l.s).toFixed(1) + "px";
-            dom.mod.style.fontSize = (15.5 * l.s).toFixed(1) + "px";
-        };
-
-        /* Pilen ved et af de andre stoffer: til venstre for CO og H2O, til hoejre for CO2 og H2 */
-        P.pilX = function (s) {
-            var l = this.lay;
-            return l.cx[s] + SIDE[s] * l.dx;
-        };
-
-        /* ----- Forklaringen ---------------------------------------------------------- */
-        P.linjer = function () {
-            var o = this.opg.o, f = FORMEL[o.stof], op = o.ind > 0;
-            return [
-                { navn: "Indgreb", kl: "ind", t: o.linjer[0], tegn: f + " " + pilSVG(op ? "op" : "ned") },
-                { navn: "Modvirke", kl: "mod", t: o.linjer[1], tegn: f + " " + pilSVG(op ? "ned" : "op") },
-                { navn: "Forskydning", kl: "mod", t: o.linjer[2], tegn: pilSVG(o.x > 0 ? "hoejre" : "venstre") }
-            ];
-        };
-
-        /* Til sidst paa fane 1 bliver forklaringen til et overblik */
-        var tavleFoer = P.tavleHTML;
-        P.tavleHTML = function () {
-            if (!C.overblik || !this.synlig("overblik") || !this.opg.o.valg) return tavleFoer.call(this);
-            var h = '<h2>De fire indgreb</h2><table class="lt-overblik"><tr><th></th><th class="ord-ind">indgreb</th><th class="ord-mod">modvirker</th><th>forskudt mod</th></tr>';
-            C.overblik.forEach(function (r) {
-                h += "<tr><td>" + r.ind + '</td><td><b class="ord-ind">' + pilSVG(r.op ? "op" : "ned") + '</b></td><td><b class="ord-mod">' + pilSVG(r.op ? "ned" : "op") +
-                    '</b></td><td class="ord-mod">' + (r.vej > 0 ? "højre " + pilSVG("hoejre") : "venstre " + pilSVG("venstre")) + "</td></tr>";
-            });
-            return h + "</table>";
-        };
-
-        P.synkEgen = function () {
-            var o = this.opg.o, mig = this, dom = this.dom;
-            this.placerDOM();
-            var ind = this.venterPaa("ind"), mod = this.venterPaa("mod"), pile = this.venterPaa("pile");
-            dom.ind.hidden = !ind;
-            dom.ind.className = "lt-pil ind " + (o.ind > 0 ? "ned" : "op");
-            dom.ind.textContent = o.knap || o.navn;
-
-            var retning = this.synlig("retning");
-            dom.mod.hidden = !retning;
-            dom.mod.disabled = !mod;
-            dom.mod.className = "lt-pil mod " + (o.x > 0 ? "hoejre" : "venstre") + (mod ? " klar" : "");
-            dom.mod.textContent = o.x > 0 ? "mod højre" : "mod venstre";
-
-            dom.boble.hidden = !ind && !mod;
-            if (ind || mod) {
-                var l = this.lay;
-                dom.boble.textContent = "Klik";
-                dom.boble.className = "lt-boble " + (mod ? "under" : "ved");
-                if (mod) { dom.boble.style.left = Math.round(l.midt) + "px"; dom.boble.style.top = Math.round(l.modknap.y + l.modknap.h + 12) + "px"; }
-                else {
-                    dom.boble.style.left = Math.round(l.indknap.x + l.indknap.b + 12) + "px";
-                    dom.boble.style.top = Math.round(l.indknap.y + l.indknap.h / 2) + "px";
-                    if (l.indknap.x + l.indknap.b + 80 > l.F.x + l.F.b) {
-                        dom.boble.className = "lt-boble ved vend";
-                        dom.boble.style.left = Math.round(l.indknap.x - 12) + "px";
-                    }
-                }
-            }
-            STOF.forEach(function (s) {
-                var e = dom.pile[s], vis = pile && s !== o.stof;
-                e.hidden = !vis;
-                e.classList.toggle("fejl", !!mig.pilFejl[s]);
-                [].forEach.call(e.querySelectorAll("button"), function (b) {
-                    b.classList.toggle("valgt", parseInt(b.getAttribute("data-v"), 10) === mig.pilValg[s]);
-                });
-            });
-        };
-
-        /* Den orange pil: fra niveauet foer til niveauet lige efter indgrebet */
-        P.tegnIndPil = function (ctx) {
-            if (this.indDel <= 0) return;
-            var o = this.opg.o, l = this.lay, x = l.cx[o.stof] - l.dx;
-            var y1 = this.niveau(o.n[o.stof]), y2 = this.niveau(o.n[o.stof] + o.ind * this.indDel);
-            lodretPil(ctx, x, y1, y2, ORANGE);
-            ctx.font = font("600", 15 * l.s);
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = ORANGE_M;
-            ctx.fillText("indgreb", x, o.ind > 0 ? y1 + 14 : y1 - 13);
-        };
-
-        /* Den blaa pil ved samme stof: stiplet, til ligevaegten har modvirket */
-        P.tegnModPil = function (ctx) {
-            if (!this.synlig("modpil")) return;
-            var o = this.opg.o, l = this.lay, x = l.cx[o.stof] + l.dx;
-            var n1 = o.n[o.stof] + o.ind, x2 = this.slutN()[o.stof] - n1;
-            var y1 = this.niveau(n1), y2 = this.niveau(n1 + x2);
-            if (this.modDel < 1) lodretPil(ctx, x, y1, y2, BLAA, true);
-            if (this.modDel > 0) lodretPil(ctx, x, y1, this.niveau(n1 + x2 * this.modDel), BLAA);
-            ctx.font = font("600", 15 * l.s);
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = BLAA_M;
-            var yt = x2 < 0 ? y1 - 13 : y2 - 13;
-            /* Er soejlen helt oppe ved skemaet, staar ordet under pilen */
-            ctx.fillText("modvirker", x, yt < l.top + 8 ? y2 + 15 : yt);
-        };
-
-        P.tegnAndrePile = function (ctx) {
-            if (!this.synlig("pile")) return;
-            var mig = this, l = this.lay;
-            this.andre().forEach(function (s) {
-                var x = mig.pilX(s), op = mig.rigtigPil(s) > 0, h = Math.min(58, l.rh * 1.8), y = l.grund - 4 * l.rh;
-                lodretPil(ctx, x, op ? y + h / 2 : y - h / 2, op ? y - h / 2 : y + h / 2, BLAA);
-            });
-        };
-
-        /* Reaktionsskemaet: hvert stof staar over sin soejle */
-        P.tegnSkema = function (ctx) {
-            var l = this.lay, y = l.F.y + l.skema / 2 + 2, px = Math.round(NK.klamp(l.skema * 0.56, 22, 34));
-            STOF.forEach(function (s) {
-                ctx.textBaseline = "middle";
-                ctx.font = font("600", px);
-                var b1 = ctx.measureText(FORMEL[s]).width, b2 = 0;
-                if (C.gas) { ctx.font = font("400", Math.round(px * 0.68)); b2 = ctx.measureText("(g)").width + 2; }
-                var x = l.cx[s] - (b1 + b2) / 2;
-                ctx.textAlign = "left";
-                if (C.gas) { ctx.fillStyle = MAT; ctx.fillText("(g)", x + b1 + 2, y + 1); }
-                ctx.font = font("600", px);
-                ctx.fillStyle = TEKST;
-                ctx.fillText(FORMEL[s], x, y);
-            });
-            ctx.textAlign = "center";
-            ctx.font = font("500", px);
-            ctx.fillStyle = TEKST;
-            [-1, 1].forEach(function (side) {
-                var p = STOF.filter(function (s) { return SIDE[s] === side; });
-                for (var i = 1; i < p.length; i++) ctx.fillText("+", (l.cx[p[i - 1]] + l.cx[p[i]]) / 2, y);
-            });
-            ctx.font = "500 " + Math.round(px * 1.25) + "px 'Cambria Math', 'Segoe UI Symbol', 'Segoe UI', sans-serif";
-            ctx.fillText("⇌", l.midt, y);
-            ctx.beginPath();
-            ctx.moveTo(l.F.x + 14, l.F.y + l.skema + 4);
-            ctx.lineTo(l.F.x + l.F.b - 14, l.F.y + l.skema + 4);
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = "#e6e1d3";
-            ctx.stroke();
-        };
-
-        /* Tallene under soejlerne: foer, lige efter indgrebet og nu */
-        P.tegnTal = function (ctx) {
-            var l = this.lay, o = this.opg.o, mig = this;
-            var y1 = l.grund + 15, y2 = l.grund + Math.min(38, l.fod - 14);
-            var gjort = this.indFaerdig || this.indDel > 0, reag = this.modDel > 0;
-            STOF.forEach(function (s) {
-                var celler = [];
-                if (!gjort) celler.push(["", o.n[s], TEKST]);
-                else {
-                    celler.push(["før", o.n[s], MAT]);
-                    if (s === o.stof) celler.push(["lige efter", mig.indFaerdig ? o.n[s] + o.ind : mig.n[s], ORANGE_M]);
-                    if (reag) celler.push(["nu", mig.n[s], BLAA_M]);
-                }
-                var bred = s === o.stof ? 60 * Math.max(0.95, l.s) : NK.klamp(l.F.b * 0.06, 44, 70), x = l.cx[s] - (celler.length - 1) * bred / 2;
-                celler.forEach(function (c, i) {
-                    ctx.textAlign = "center";
-                    ctx.textBaseline = "middle";
-                    ctx.font = font("400", 13.5 * Math.max(1, l.s));
-                    ctx.fillStyle = c[2];
-                    if (c[0]) ctx.fillText(c[0], x + i * bred, y1);
-                    ctx.font = font("600", 20 * Math.max(0.95, l.s));
-                    ctx.fillText(String(c[1]), x + i * bred, c[0] ? y2 : (y1 + y2) / 2);
-                });
-            });
-            /* Er beholderen i ligevaegt? */
-            var i3 = !gjort ? ["i ligevægt", "#2b7d51", "#e3f3ea"] : (this.modFaerdig ? ["ny ligevægt", "#2b7d51", "#e3f3ea"] : ["ikke i ligevægt", "#8a4a08", "#fdeedd"]);
-            ctx.font = font("600", l.s < 0.95 ? 13.5 : 14.5 * l.s);
-            var bt = ctx.measureText(i3[0]).width + (l.s < 0.95 ? 14 : 22);
-            NK.rundtRekt(ctx, l.midt - bt / 2, l.grund + 12, bt, 28, 14);
-            ctx.fillStyle = i3[2];
-            ctx.fill();
-            ctx.fillStyle = i3[1];
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(i3[0], l.midt, l.grund + 26.5);
-        };
-
-        /* Molekylerne i soejlerne, og dem, der er paa vej ind eller ud */
-        P.tegnSoejler = function (ctx) {
-            var l = this.lay, mig = this, o = this.opg.o, a = this.anim;
-            STOF.forEach(function (s) {
-                /* Grunden, soejlen staar paa */
-                ctx.fillStyle = "#e6e1d3";
-                NK.rundtRekt(ctx, l.cx[s] - 46, l.grund + 1, 92, 4, 2);
-                ctx.fill();
-                for (var i = 0; i < mig.n[s]; i++) {
-                    var p = mig.hvor(s, i);
-                    molekyle(ctx, s, p.x, p.y, 0, l.k);
-                }
-            });
-            if (a && a.slags === "ind") {
-                var antal = Math.abs(o.ind), yTop = l.top - 0.4 * l.rh;
-                for (var i = 0; i < antal; i++) {
-                    var tt = (a.t - i * IND_PAUSE) / IND_TID;
-                    if (tt <= 0 || tt >= 1) continue;
-                    if (o.ind > 0) {
-                        var m = this.hvor(o.stof, o.n[o.stof] + i);
-                        molekyle(ctx, o.stof, m.x, NK.lerp(yTop, m.y, blod(tt)), 0, l.k, Math.min(1, tt * 4));
-                    } else {
-                        var f = this.hvor(o.stof, o.n[o.stof] - 1 - i);
-                        molekyle(ctx, o.stof, f.x, NK.lerp(f.y, yTop, blod(tt)), 0, l.k, Math.min(1, (1 - tt) * 3));
-                    }
-                }
-            }
-            if (a && a.slags === "mod") this.tegnReaktion(ctx, a);
-        };
-
-        /* Ét saet molekyler reagerer. u loeber 0-1; mod venstre tegnes det baglaens.
-           Foerst glider de til midten, saa flytter atomerne sig, og saa glider de
-           nye molekyler hen paa deres soejler. C.reaktion siger, hvordan:
-           ind/ud: moedestedet (x og y i enheden k fra midten, v vinklen)
-           atomer: [slags, [stof, nr] foer, [stof, nr] efter] i tegneraekkefoelgen */
-        P.tegnReaktion = function (ctx, a) {
-            var o = this.opg.o, l = this.lay, k = l.k, hoejre = o.x > 0, u = hoejre ? a.u : 1 - a.u, mig = this;
-            var mx = l.midt, my = l.grund - Math.min(3.4, RAEKKER * 0.42) * l.rh;
-            var e = this.efterInd(), nr = a.nr, RE = C.reaktion;
-            function top(s) {
-                var gaar = hoejre ? SIDE[s] < 0 : SIDE[s] > 0;
-                return gaar ? e[s] - 1 - nr : e[s] + nr;
-            }
-            function sted(m) { return { x: mx + m.x * k, y: my + m.y * k, v: m.v || 0 }; }
-            var t1 = 0.30, t2 = 0.40, t3 = 0.62, t4 = 0.70;
-            function bue(p, q, t) {
-                var s = blod(t);
-                return { x: NK.lerp(p.x, q.x, s), y: NK.lerp(p.y, q.y, s) - Math.sin(s * Math.PI) * 14, v: NK.lerp(p.v || 0, q.v || 0, s) };
-            }
-            if (u > 0.28 && u < 0.72) {
-                ctx.save();
-                ctx.globalAlpha = 0.5 * Math.sin((u - 0.28) / 0.44 * Math.PI);
-                ctx.beginPath();
-                ctx.arc(mx, my, 34 * k, 0, Math.PI * 2);
-                ctx.fillStyle = "#dbeaf7";
-                ctx.fill();
-                ctx.restore();
-            }
-            if (u < t2) {
-                STOF.filter(function (s) { return SIDE[s] < 0; }).forEach(function (s) {
-                    var p = bue(mig.hvor(s, top(s)), sted(RE.ind[s]), NK.klamp(u / t1, 0, 1));
-                    molekyle(ctx, s, p.x, p.y, p.v, k);
-                });
-                return;
-            }
-            if (u > t4) {
-                STOF.filter(function (s) { return SIDE[s] > 0; }).forEach(function (s) {
-                    var p = bue(sted(RE.ud[s]), mig.hvor(s, top(s)), NK.klamp((u - t4) / (1 - t4), 0, 1));
-                    molekyle(ctx, s, p.x, p.y, p.v, k);
-                });
-                return;
-            }
-            var w = blod(NK.klamp((u - t2) / (t3 - t2), 0, 1));
-            function plads(ref, m) {
-                var f = FORM[ref[0]][ref[1]], p = sted(m[ref[0]]), cc = Math.cos(p.v), ss = Math.sin(p.v);
-                return { x: p.x + (f[1] * cc - f[2] * ss) * k, y: p.y + (f[1] * ss + f[2] * cc) * k };
-            }
-            RE.atomer.forEach(function (at) {
-                var p = plads(at[1], RE.ind), q = plads(at[2], RE.ud);
-                var slags = at[0] === "Hb" ? (w > 0.5 ? "HbO2" : "Hb") : at[0];
-                kugle(ctx, NK.lerp(p.x, q.x, w), NK.lerp(p.y, q.y, w), R[slags] * k, slags);
-            });
-        };
-
-        /* Den tomme plads til retningen, mens kortet spoerger om den */
-        P.tegnPladsMidt = function (ctx) {
-            if (this.synlig("retning")) return;
-            if (this.aktivLinje() !== 2) return;
-            var b = this.lay.modknap;
-            ctx.save();
-            NK.rundtRekt(ctx, b.x, b.y, b.b, b.h, 10);
-            ctx.setLineDash([6, 5]);
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = BLAA;
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.font = font("600", 22);
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = BLAA_M;
-            ctx.fillText("← ? →", b.x + b.b / 2, b.y + b.h / 2);
-            ctx.restore();
-        };
-
-        P.tegnOm = function (ctx) {
-            var om = this.omNu(), l = this.lay, o = this.opg.o;
-            if (om.indexOf("stof") >= 0) {
-                var b = 2 * l.dx + 70;
-                Tg.omRing(ctx, l.cx[o.stof] - b / 2, l.top - 2, b, RAEKKER * l.rh + 2, 14);
-            }
-            if (om.indexOf("midt") >= 0 && l.modknap) Tg.omRing(ctx, l.modknap.x, l.modknap.y, l.modknap.b, l.modknap.h, 12);
-            if (om.indexOf("tal") >= 0) Tg.omRing(ctx, l.cx[o.stof] - 88, l.grund + 10, 176, l.fod - 20, 12);
-        };
-
-        P.tegnEgen = function (ctx) {
-            this.tegnSkema(ctx);
-            this.tegnPladsMidt(ctx);
-            this.tegnTal(ctx);
-            this.tegnIndPil(ctx);
-            this.tegnModPil(ctx);
-            this.tegnAndrePile(ctx);
-            this.tegnSoejler(ctx);
-            this.tegnOm(ctx);
-        };
-
-        /* ----- Musen: et klik paa et stof siger, hvad det er ----------------------- */
-        P.ved = function (pt) {
-            var l = this.lay, ud = null;
-            if (!l) return null;
-            STOF.forEach(function (s) {
-                if (Math.abs(pt.x - l.cx[s]) < 46 && pt.y > l.F.y && pt.y < l.F.y + l.F.h) ud = s;
-            });
-            return ud;
-        };
-        P.klikScene = function (pt) {
-            var s = this.ved(pt);
-            if (!s || this.faerdig || this.venter) return;
-            this.kortBesked(FORMEL[s] + " er " + D.STOF[s].navn + ". Søjlen viser, hvor mange der er.", 4);
-        };
-
-        return Sim;
+        return bedst;
     };
+    P.lig = function () { return !this.iGang() && this.retning() === 0; };
+    P.indgrebSket = function () { return !!this.pile && !!this.pile.n1 && !this.iGang(); };
+    P.iGang = function () { return this.flyv.length > 0 || !!this.film || !!this.autoReager; };
+
+    /* ----- Geometrien ---------------------------------------------------------------------- */
+    P.plads = function (s, i) { var C = this.C; return { x: C.x[s], y: C.bund - C.rh * (i + 0.5) }; };
+    P.niveau = function (s, n) { return this.C.bund - this.C.rh * n; };
+    P.karKasse = function () { var k = this.C.kar; return { x: k.x + 16, y: k.y + (this.navn === "modvirk" ? 88 : 60), b: k.b - 32, h: k.h - (this.navn === "modvirk" ? 92 : 120) }; };
+    P.appKasse = function (id) {
+        var a = this.C.app[id];
+        if (!a) return null;
+        if (id === "hane") return { x: a.x + 40, y: a.y - 6, b: a.b - 40, h: a.h + 12 };
+        return { x: a.x, y: a.y, b: a.b, h: a.h };
+    };
+    /* Vejen, et molekyle tager ind i eller ud af beholderen */
+    P.ind = function () {
+        var C = this.C;
+        if (this.navn === "modvirk") { var f = C.app.flaske; return [{ x: f.x + f.b, y: f.y + 0.1234 * f.h }, { x: C.kar.x + 26, y: f.y + 0.1234 * f.h }]; }
+        if (this.vis.bjerg) return [{ x: 1075, y: 320 }, { x: 1000, y: 250 }, { x: C.kar.x + C.kar.b - 24, y: 226 }];
+        return [{ x: 130, y: 250 }, { x: 225, y: 228 }, { x: C.kar.x + 24, y: 226 }];
+    };
+    P.ud = function () {
+        var C = this.C;
+        if (this.navn === "modvirk") { var h = C.app.hane; return [{ x: C.kar.x + C.kar.b - 24, y: h.y + 0.285 * h.h }, { x: h.x + h.b + 8, y: h.y + 0.285 * h.h }]; }
+        return [{ x: C.kar.x + C.kar.b - 24, y: 226 }, { x: 1010, y: 240 }, { x: 1080, y: 285 }];
+    };
+
+    /* ----- Indgrebet ----------------------------------------------------------------------- */
+    P.indgreb = function (s, d) {
+        var C = this.C, mig = this, i, vej;
+        if (this.pile && !this.pile.n1) this.pile.n0 = this.kopi();
+        var maal = this.n[s] + d;
+        maal = Math.max(0, Math.min(C.maks, maal));
+        d = maal - this.n[s];
+        if (!d) return;
+        if (this.pile) { this.pile.ind = s; this.pile.n1 = null; this.pile.n2 = null; this.pile.mod = false; this.pile.retning = 0; }
+        this.indMaal = { s: s, til: maal };
+        if (d > 0) {
+            vej = this.ind();
+            for (i = 0; i < d; i++) this.flyv.push({ s: s, t: -i * IND_PAUSE, d: IND_TID + 0.25 * vej.length, vej: vej, ind: true, slot: this.n[s] + i });
+        } else {
+            vej = this.ud();
+            for (i = 0; i < -d; i++) {
+                (function (j) {
+                    mig.flyv.push({ s: s, t: -j * IND_PAUSE, d: IND_TID + 0.25 * vej.length, vej: vej, ind: false, slot: mig.n[s] - 1 - j });
+                }(i));
+            }
+        }
+    };
+    P.klikApp = function (id) {
+        var o = this.opg;
+        if (o) { this.indgreb(o.ind.s, o.ind.d); return; }
+        if (id === "flaske") this.indgreb("CO", 2);
+        else if (id === "hane") this.indgreb("H2", -2);
+        else if (id === "lunger") this.indgreb("O2", 3);
+        else if (id === "muskel") this.indgreb("O2", -3);
+    };
+
+    /* ----- Reaktionen: ét saet molekyler ----------------------------------------------- */
+    P.reager = function (r) {
+        var C = this.C, mig = this, R = REAK[C.reak];
+        r = r || this.retning();
+        if (!r || this.film || this.flyv.length) return false;
+        var fra = r > 0 ? R.venstre : R.hoejre, til = r > 0 ? R.hoejre : R.venstre;
+        var m = C.midt, k = C.k;
+        function moede(liste) {
+            if (liste.length === 1) return [{ x: m.x, y: m.y }];
+            var a = H.maal(liste[0].s).b * k, b = H.maal(liste[1].s).b * k;
+            return [{ x: m.x - b * 0.25 - a * 0.75 - 4, y: m.y }, { x: m.x + a * 0.25 + b * 0.75 + 4, y: m.y + 3 }];
+        }
+        var mf = moede(fra), mt = moede(til);
+        var film = { t: 0, r: r, fra: [], til: [], atomer: {} };
+        fra.forEach(function (d, i) {
+            var p = mig.plads(d.s, mig.n[d.s] - 1);
+            mig.n[d.s]--;
+            film.fra.push({ s: d.s, id: d.id, p0: p, p1: mf[i] });
+        });
+        til.forEach(function (d, i) {
+            var p = mig.plads(d.s, mig.n[d.s] + mig.ventende(d.s));
+            film.til.push({ s: d.s, id: d.id, p0: mt[i], p1: p });
+        });
+        this.film = film;
+        return true;
+    };
+    P.ventende = function (s) {
+        var f = this.film, n = 0;
+        if (f) f.til.forEach(function (d) { if (d.s === s) n++; });
+        return n;
+    };
+    /* Atomernes pladser i et molekyle med midte i p */
+    function atomer(s, id, p, k) {
+        var u = {};
+        H.FORM[s].forEach(function (d, i) { u[id[i]] = { a: d[0], x: p.x + d[1] * k, y: p.y + d[2] * k }; });
+        return u;
+    }
+
+    P.klikKar = function () {
+        if (this.reager()) this.harReageret = true;
+    };
+
+    /* ----- Opdatering ----------------------------------------------------------------------- */
+    P.opdater = function (dt) {
+        var mig = this, C = this.C;
+        this.tid += dt;
+        /* Molekylerne i indgrebet */
+        if (this.autoReager && !this.film && !this.flyv.length && !this.reager()) this.autoReager = false;
+        this.flyv.forEach(function (f) {
+            f.t += dt;
+            if (!f.ind && !f.startet && f.t >= 0) { f.startet = true; mig.n[f.s] = Math.max(0, mig.n[f.s] - 1); }
+        });
+        var faerdige = this.flyv.filter(function (f) { return f.t >= f.d; });
+        faerdige.forEach(function (f) { if (f.ind) mig.n[f.s] = Math.min(C.maks, mig.n[f.s] + 1); });
+        this.flyv = this.flyv.filter(function (f) { return f.t < f.d; });
+        if (faerdige.length && !this.flyv.length && this.pile && !this.pile.n1) this.pile.n1 = this.kopi();
+        /* Filmen */
+        if (this.film) {
+            var f = this.film;
+            f.t += dt;
+            if (f.t >= A_TID + B_TID + C_TID) {
+                f.til.forEach(function (d) { mig.n[d.s]++; });
+                this.film = null;
+                if (this.pile && this.pile.n1 && this.retning() === 0) this.pile.n2 = this.kopi();
+            }
+        }
+    };
+
+    /* ----- Det, kortet kan bruge ------------------------------------------------------------- */
+    P.visMod = function () { if (this.pile) { this.pile.mod = true; if (!this.pile.n2) this.pile.n2 = this.kopi(); } };
+    P.visRetning = function () { if (this.pile) this.pile.retning = this.pile.n2 && this.pile.n1 ? (this.Y(this.pile.n1) < this.C.K ? 1 : -1) : 0; };
+    /* Alt fremme (en loest opgave): efter indgrebet og efter forskydningen */
+    P.faerdig = function () {
+        var o = this.opg, C = this.C;
+        this.flyv = [];
+        this.film = null;
+        this.nulN(o.start);
+        this.pile.n0 = this.kopi();
+        this.n[o.ind.s] = Math.max(0, Math.min(C.maks, this.n[o.ind.s] + o.ind.d));
+        this.pile.n1 = this.kopi();
+        var r, g = 0;
+        while ((r = this.retning()) !== 0 && g++ < 20) {
+            var mig = this;
+            C.stoffer.forEach(function (s) { mig.n[s] += C.side[s] * r; });
+        }
+        this.pile.n2 = this.kopi();
+        this.pile.mod = true;
+        this.visRetning();
+    };
+    P.springIndgreb = function () {
+        var o = this.opg;
+        this.flyv = [];
+        this.film = null;
+        this.n[o.ind.s] = Math.max(0, Math.min(this.C.maks, o.start[o.ind.s] + o.ind.d));
+        this.pile.n1 = this.kopi();
+    };
+    P.springReaktion = function () {
+        var r, g = 0, C = this.C, mig = this;
+        if (!this.pile.n1) this.springIndgreb();
+        this.film = null;
+        while ((r = this.retning()) !== 0 && g++ < 20) C.stoffer.forEach(function (s) { mig.n[s] += C.side[s] * r; });
+        this.pile.n2 = this.kopi();
+    };
+    /* Se igen: reaktionen fra lige efter indgrebet, med alle saet efter hinanden */
+    P.seIgenReaktion = function () {
+        if (!this.pile || !this.pile.n1) return;
+        this.nulN(this.pile.n1);
+        this.film = null;
+        this.flyv = [];
+        this.autoReager = true;
+    };
+    P.seIgenIndgreb = function () {
+        var o = this.opg;
+        this.nulN(o.start);
+        this.film = null;
+        this.flyv = [];
+        this.pile.n1 = null;
+        this.indgreb(o.ind.s, o.ind.d);
+    };
+
+    /* ----- Steder og klik -------------------------------------------------------------------- */
+    P.sted = function (id) {
+        if (id === "kar") { var k = this.karKasse(); k.luft = 6; k.side = this.navn === "modvirk" ? "hoejre" : "under"; return k; }
+        var a = this.appKasse(id);
+        if (a) { a.luft = 6; a.side = { flaske: "venstre", hane: "under", lunger: "over", muskel: "over", bjerg: "over" }[id] || "over"; return a; }
+        return null;
+    };
+    P.hvad = function (pt) {
+        if (this.iGang()) return null;
+        var mig = this, svar = null;
+        Object.keys(this.vis).forEach(function (id) { if (mig.vis[id] && H.inden(pt, mig.appKasse(id), 4)) svar = id; });
+        if (svar) return svar;
+        if (H.inden(pt, this.karKasse(), 2)) return "kar";
+        return null;
+    };
+    P.klik = function (id) {
+        if (id === "kar") this.klikKar();
+        else this.klikApp(id);
+    };
+
+    /* ----- Tegningen -------------------------------------------------------------------------- */
+    P.tegn = function (ctx, tid, over) {
+        var C = this.C;
+        this.tegnApparater(ctx, over);
+        this.tegnKar(ctx, over === "kar");
+        this.tegnSkema(ctx);
+        this.tegnSoejler(ctx);
+        this.tegnPile(ctx);
+        this.tegnFlyv(ctx);
+        this.tegnFilm(ctx);
+        this.tegnLig(ctx);
+        void C;
+    };
+
+    P.tegnKar = function (ctx, lys) {
+        var k = this.C.kar;
+        H.figur(ctx, k.navn, k.x, k.y, k.b, k.h, function (c, x, y, b, h) {
+            c.save();
+            c.strokeStyle = "rgba(200, 230, 225, 0.7)";
+            c.lineWidth = 5;
+            H.rundt(c, x + 8, y + 40, b - 16, h - 44, 12);
+            c.stroke();
+            c.restore();
+        });
+        if (lys) {
+            ctx.save();
+            ctx.fillStyle = "rgba(242, 197, 61, 0.06)";
+            var kk = this.karKasse();
+            H.rundt(ctx, kk.x, kk.y, kk.b, kk.h, 10);
+            ctx.fill();
+            ctx.restore();
+        }
+    };
+
+    P.tegnSkema = function (ctx) {
+        var C = this.C, mig = this, y = C.skemaY;
+        C.stoffer.forEach(function (s) {
+            var x = C.x[s], f = C.formel[s];
+            var b1 = H.bredde(ctx, f, 30, "600"), b2 = H.bredde(ctx, C.tilst, 18, "500");
+            var x0 = x - (b1 + b2) / 2;
+            H.tekst(ctx, f, x0, y, 30, F.LYS, "left", "600");
+            H.tekst(ctx, C.tilst, x0 + b1 + 1, y + 4, 18, F.SVAG, "left", "500");
+            /* Antallet under formlen */
+            H.pille(ctx, String(mig.n[s]), x, C.talY, 18, "#2f3441", "#f3f5f8", "#4a5060");
+        });
+        C.plus.forEach(function (x) { H.tekst(ctx, "+", x, y, 30, F.SVAG, "center", "500"); });
+        H.tekst(ctx, "⇌", C.pil, y, 34, F.LYS, "center", "500");
+    };
+
+    P.tegnSoejler = function (ctx) {
+        var C = this.C, mig = this;
+        C.stoffer.forEach(function (s) {
+            for (var i = 0; i < mig.n[s]; i++) {
+                var p = mig.plads(s, i);
+                H.molekyle(ctx, s, p.x, p.y, C.k);
+            }
+        });
+    };
+
+    P.tegnFlyv = function (ctx) {
+        var C = this.C, mig = this;
+        this.flyv.forEach(function (f) {
+            if (f.t < 0) return;
+            var u = Math.min(1, f.t / f.d), punkter;
+            var slot = mig.plads(f.s, f.slot);
+            punkter = f.ind ? f.vej.concat([slot]) : [slot].concat(f.vej);
+            var p = vej(punkter, NK.blod(u));
+            var alfa = 1;
+            if (!f.ind && u > 0.8) alfa = (1 - u) / 0.2;
+            if (f.ind && u < 0.12 && mig.navn === "blod") alfa = u / 0.12;
+            H.molekyle(ctx, f.s, p.x, p.y, C.k, alfa);
+        });
+    };
+    function vej(pk, u) {
+        var l = [], sum = 0, i;
+        for (i = 1; i < pk.length; i++) { var d = Math.hypot(pk[i].x - pk[i - 1].x, pk[i].y - pk[i - 1].y); l.push(d); sum += d; }
+        var m = u * sum;
+        for (i = 0; i < l.length; i++) {
+            if (m <= l[i] || i === l.length - 1) {
+                var v = l[i] > 0 ? Math.min(1, m / l[i]) : 1;
+                return { x: pk[i].x + (pk[i + 1].x - pk[i].x) * v, y: pk[i].y + (pk[i + 1].y - pk[i].y) * v };
+            }
+            m -= l[i];
+        }
+        return pk[pk.length - 1];
+    }
+
+    P.tegnFilm = function (ctx) {
+        var f = this.film, C = this.C, k = C.k;
+        if (!f) return;
+        var t = f.t, liste = [];
+        if (t < A_TID) {
+            var u = NK.blod(t / A_TID);
+            f.fra.forEach(function (d) {
+                var p = { x: d.p0.x + (d.p1.x - d.p0.x) * u, y: d.p0.y + (d.p1.y - d.p0.y) * u };
+                liste.push({ s: d.s, p: p });
+            });
+            liste.forEach(function (m) { H.molekyle(ctx, m.s, m.p.x, m.p.y, k); });
+            return;
+        }
+        if (t < A_TID + B_TID) {
+            var v = NK.blod((t - A_TID) / B_TID), fra = {}, til = {};
+            f.fra.forEach(function (d) { var a = atomer(d.s, d.id, d.p1, k); Object.keys(a).forEach(function (q) { fra[q] = a[q]; }); });
+            f.til.forEach(function (d) { var a = atomer(d.s, d.id, d.p0, k); Object.keys(a).forEach(function (q) { til[q] = a[q]; }); });
+            /* Brintatomer og kulstof tegnes foerst, saa oxygen ligger oeverst som i molekylerne */
+            var ider = Object.keys(fra).sort(function (a, b) { return (grund(a) === "O" ? 1 : 0) - (grund(b) === "O" ? 1 : 0); });
+            ider.forEach(function (q) {
+                var a = fra[q], b = til[q] || a;
+                var x = a.x + (b.x - a.x) * v, y = a.y + (b.y - a.y) * v;
+                var g = grund(q), hbu = g === "Hb" ? (f.r > 0 ? v : 1 - v) : 0;
+                H.kugle(ctx, x, y, H.R[g] * k, g, 1, hbu);
+            });
+            return;
+        }
+        var w = NK.blod((t - A_TID - B_TID) / C_TID);
+        f.til.forEach(function (d) {
+            H.molekyle(ctx, d.s, d.p0.x + (d.p1.x - d.p0.x) * w, d.p0.y + (d.p1.y - d.p0.y) * w, k);
+        });
+    };
+
+    /* "i ligevægt" eller "ikke i ligevægt" over midten af beholderen */
+    P.tegnLig = function (ctx) {
+        var C = this.C;
+        if (this.iGang() && !this.film) return;
+        var lig = this.retning() === 0;
+        if (this.film) lig = false;
+        H.pille(ctx, lig ? "i ligevægt" : "ikke i ligevægt", C.midt.x, C.ligY, 16, lig ? "#dcf2ee" : "#3a3328", lig ? F.GROEN : "#f0c48a", lig ? null : "#8a6a3a");
+    };
+
+    /* Den orange og den blaa pil ved det stof, indgrebet handler om */
+    P.tegnPile = function (ctx) {
+        var p = this.pile, C = this.C;
+        if (!p || !p.ind) return;
+        var s = p.ind, side = C.pilSide[s], x0 = C.x[s] + side * (H.maal(s).b * C.k + 16);
+        var x1 = x0 + side * 44;
+        var a = p.n0[s], b = p.n1 ? p.n1[s] : this.n[s];
+        if (!p.n1 && !this.flyv.length) return;
+        var ya = this.niveau(s, a), yb = this.niveau(s, b);
+        H.lodretPil(ctx, x0, ya, yb, F.ORANGE, 12);
+        /* "indgreb" over den oeverste ende af den orange pil (der staar ingen molekyler) */
+        if (p.n1) H.pille(ctx, "indgreb", x0 + side * 6, Math.min(ya, yb) - 17, 13, "#fdeedd", F.ORANGE_M);
+        if (p.mod && p.n2) {
+            var yc = this.niveau(s, p.n2[s]);
+            H.lodretPil(ctx, x1, yb, yc, F.BLAA, 12);
+            /* "modvirker" ved spidsen af den blaa pil, ude til siden for den orange */
+            var ym = yc + (yc < yb ? -16 : 16);
+            if (Math.abs(ym - (Math.min(ya, yb) - 17)) < 24) ym = yc + (yc < yb ? 16 : -16);
+            H.pille(ctx, "modvirker", x1 + side * 10, ym, 12, F.BLAA_L, F.BLAA_M);
+        }
+        if (p.retning) {
+            /* Fane 1: under ⇌ i skemaet (soejlerne staar for taet inde i beholderen). Fane 2: midt i blodet. */
+            var m = C.midt, x = C.retY ? C.pil : m.x, y = C.retY || m.y - 40, ty = C.retTekstY || y + 26;
+            H.vandretPil(ctx, x - p.retning * 34, x + p.retning * 34, y, F.BLAA, 13);
+            H.pille(ctx, p.retning > 0 ? "mod højre" : "mod venstre", x, ty, 14, F.BLAA_L, F.BLAA_M);
+        }
+    };
+
+    /* ----- Apparaterne ---------------------------------------------------------------------- */
+    P.tegnApparater = function (ctx, over) {
+        var C = this.C, v = this.vis, mig = this;
+        if (this.navn === "modvirk") {
+            if (v.flaske) this.tegnFlaske(ctx, over === "flaske");
+            if (v.hane) this.tegnHane(ctx, over === "hane");
+            return;
+        }
+        ["lunger", "muskel", "bjerg"].forEach(function (id) {
+            if (!v[id]) return;
+            var a = C.app[id];
+            H.figur(ctx, id, a.x, a.y, a.b, a.h, function (c, x, y, b, h) {
+                c.save(); c.fillStyle = id === "lunger" ? "#e59a9a" : (id === "muskel" ? "#b8323a" : "#9aa1aa");
+                H.rundt(c, x + 10, y + 10, b - 20, h - 20, 30); c.fill(); c.restore();
+            }, over === id ? 1 : 0.96);
+            var navn = id === "lunger" ? "lungerne" : (id === "muskel" ? "musklen" : "3 uger i bjergene");
+            H.pille(ctx, navn, a.x + a.b / 2, a.y + a.h + 0 - 2, 15, "#2f3441", "#e9eef4", "#4a5060");
+            void mig;
+        });
+    };
+    P.tegnFlaske = function (ctx, lys) {
+        var f = this.C.app.flaske, s = this.opg ? this.opg.ind.s : "CO";
+        var ud = { x: f.x + f.b - 2, y: f.y + 0.1234 * f.h }, ind = { x: this.C.kar.x + 22, y: ud.y };
+        /* Slangen fra flasken til beholderen */
+        ctx.save();
+        ctx.strokeStyle = "#5d6470";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(ud.x, ud.y); ctx.lineTo(ind.x, ind.y); ctx.stroke();
+        ctx.strokeStyle = "#8b929d";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(ud.x, ud.y - 1.5); ctx.lineTo(ind.x, ind.y - 1.5); ctx.stroke();
+        ctx.restore();
+        H.figur(ctx, "gasflaske", f.x, f.y, f.b, f.h, function (c, x, y, b, h) {
+            c.save(); c.fillStyle = "#7c828c"; H.rundt(c, x, y + h * 0.12, b * 0.9, h * 0.88, 14); c.fill(); c.restore();
+        });
+        /* Formlen paa etiketten */
+        var cx = f.x + f.b * 0.458, cy = f.y + f.h * 0.436;
+        H.tekst(ctx, this.C.formel[s], cx, cy, 24, "#111", "center", "700");
+        void lys;
+    };
+    P.tegnHane = function (ctx, lys) {
+        var h = this.C.app.hane, y = h.y + 0.285 * h.h, x0 = this.C.kar.x + this.C.kar.b - 22;
+        ctx.save();
+        ctx.strokeStyle = "#5d6470";
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(h.x + 6, y); ctx.stroke();
+        ctx.restore();
+        H.figur(ctx, "hane", h.x, h.y, h.b, h.h, function (c, x, yy, b, hh) {
+            c.save(); c.fillStyle = "#8b929d"; H.rundt(c, x, yy + hh * 0.1, b, hh * 0.4, 6); c.fill(); c.restore();
+        });
+        H.pille(ctx, "kun H₂ slipper ud", h.x + h.b / 2 + 8, h.y - 28, 14, "#2f3441", "#e9eef4", "#4a5060");
+        void lys;
+    };
+
+    /* ----- Hjaelp til selvtesten og konsollen --------------------------------------------------- */
+    P.tilstandTekst = function () { var mig = this; return this.C.stoffer.map(function (s) { return s + " " + mig.n[s]; }).join(", "); };
 }());

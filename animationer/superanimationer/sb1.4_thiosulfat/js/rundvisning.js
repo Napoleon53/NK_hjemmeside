@@ -2,7 +2,12 @@
    rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
-   kort tekst. Samme kode som i sb1.1; kun TURE er ny.
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny.
+
+   Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
+   laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
+   plads. I sb1.4 (T24b) peger rundvisningen kun paa kortet, laerredet og hintet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -10,26 +15,16 @@
     var NK = window.NK;
 
     var TURE = {
-        "fane-kryds": [
-            { sel: "#kryds-laerred", titel: "Forsøget", tekst: "Træk måleglasset med syre hen over bægerglasset. Uret starter, når syren rammer." },
-            { sel: "#kryds-maaling", titel: "Uret", tekst: "Kig på krydset oppefra, og tryk på Stop uret, når du ikke længere kan se krydset. Målingerne samles her." },
-            { sel: "#kryds-blanding", titel: "Blandingen", tekst: "Vælg, hvor meget Na₂S₂O₃ der er i bægerglasset. [S₂O₃²⁻] fordobles fra knap til knap." },
-            { sel: "#kryds-skort", titel: "Quizzen", tekst: "Fem spørgsmål om forsøget på kortet. Vælg et svar, og tryk Indsend svar." },
-            { sel: "#teoriknap", titel: "Teorien", tekst: "Reaktionen, og hvorfor 1/Δt er et mål for hastigheden." },
-            { sel: ".faneknapper", titel: "Næste fane", tekst: "I fanen Koncentration undersøger du, hvad hastigheden afhænger af." }
-        ],
         "fane-konc": [
-            { sel: "#konc-forsoeg", titel: "Blandingen", tekst: "Vælg rumfangene, og tryk Bland og mål. Uret stopper selv." },
-            { sel: "#konc-tabel", titel: "Tabellen", tekst: "Regn [S₂O₃²⁻] og [H₃O⁺] i glasset ud, og skriv dem ind. Efter to rigtige tal i en kolonne regnes resten af kolonnen for dig." },
-            { sel: "#konc-laerred", titel: "Grafen", tekst: "Grafen får et punkt for hver koncentration, du har regnet ud. 1/Δt er et mål for hastigheden." },
-            { sel: "#konc-akse", titel: "Vandret akse", tekst: "Skift mellem [S₂O₃²⁻] og [H₃O⁺]." },
-            { sel: "#konc-skort", titel: "Opgaven", tekst: "Svar på opgaven på kortet, og afprøv derefter svaret med et forsøg." }
+            { sel: "#konc-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#konc-laerred", titel: "Kapløbet", tekst: "Det, du skal klikke på, har en gul ramme. Syren hældes i alle tre glas på én gang, og tiden kommer under glasset, når krydset er væk." },
+            { sel: "#fane-konc .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#konc-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],
         "fane-temp": [
-            { sel: "#temp-forsoeg", titel: "Temperaturen", tekst: "Samme blanding hver gang. Vælg temperaturen, og mål." },
-            { sel: "#temp-laerred", titel: "Grafen", tekst: "Grafen viser 1/Δt mod temperaturen. Hvor mange gange større bliver 1/Δt for hver 10 °C?" },
-            { sel: "#temp-tabel", titel: "Tabellen", tekst: "Alle forsøg samles her." },
-            { sel: "#temp-skort", titel: "Opgaven", tekst: "Undersøg tommelfingerreglen om, at hastigheden fordobles for hver 10 °C." }
+            { sel: "#temp-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, og spørger bagefter om resultatet." },
+            { sel: "#temp-laerred", titel: "Kapløbet", tekst: "De tre glas har hver sin temperatur. Uret stopper selv, når det sidste kryds er væk." },
+            { sel: "#fane-temp .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ]
     };
 

@@ -1,521 +1,412 @@
 /* =====================================================================
-   data.js - maalene og teksterne paa de tre faner
+   data.js - alle opgaver paa de tre faner
 
-   Alt, man kan rette i uden at roere koden. Et maal kan have op til
-   tre dele, der kommer efter hinanden:
-
-     gaet     et gratis gaet, foer eleven proever (svarene uden forklaring)
-     forsoeg  eleven goer noget i scenen; fanen afgoer, hvornaar det er sket
-     spm      et spoergsmaal bagefter; de forkerte svar (f) er de fejl,
-              elever laver, og forklaringen peger tilbage paa scenen
-
-   Paa fane 3 har fire maal i stedet et skema med felter paa tavlen
-   (felter). Hvert led har sin egen hinttrappe paa tre trin.
+   Runde T20 (3. dec. 2026): hele animationen bygget om efter REGELSAET
+   R1-R26 paa ../faelles/opgavemotor.js (felterne i et trin er forklaret
+   oeverst i den fil). Ordene er Kemibogens (T5.6 Rust og 8.2
+   Spændingsrækken): korrosion, uædel og ædel, offeranode, oxidation midt
+   under dråben og reduktion ved kanten, dioxygen og dinitrogen.
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
-    var K = NK.Kemi;
     var D = {};
 
-    D.Stort = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+    /* =====================================================================
+       FANE 1: RØRENE (forsøg og begreb, fuldt stilladseret: kun valg)
+       a: det venstre rør (vandet løber først gennem det), b: det højre.
+       ===================================================================== */
+    function tid(spm) {
+        return { type: "handling", spm: spm || "Lad 20 år gå. Klik på kalenderen.", el: "kalender", boble: "Klik",
+            maal: function (s) { return (s.hul() || s.t >= 20 - 1e-9) && !s.iGang(); },
+            goer: function (s) { s.springTid(20); },
+            seIgen: function (s) { s.t = 0; s.koerTid(); },
+            hint: ["Kalenderen hænger på væggen over rørene.", "Et klik på kalenderen lader 20 år gå.", "Klik på kalenderen."],
+            svarTekst: "Der er gået 20 år." };
+    }
+    function atom(spm) {
+        return { type: "handling", spm: spm, el: "atom", boble: "Klik",
+            maal: function (s) { return s.antalAfgivet >= (spm.indexOf("næste") >= 0 ? 2 : 1) && !s.iGang(); },
+            goer: function (s) { s.afgiv(); },
+            seIgen: function (s) { s.seIgenLup(); },
+            hint: ["Luppen viser atomerne i væggen ved samlingen.", "Jernatomerne er grå og har Fe på.", "Klik på jernatomet med den gule ramme."],
+            svarTekst: "Jernatomet går i vandet." };
+    }
 
-    /* "jernrøret", "kobberrøret" */
-    D.roeret = function (m) { return K.navn(m) + "røret"; };
-
-    /* ----- Fane 1: Rørene ------------------------------------------------------ */
-    D.R_MAAL = [
-        {
-            id: "cufe", navn: "Kobber og jern",
-            opstil: { a: "Cu", b: "Fe", plast: false },
-            gaet: {
-                tekst: "Et kobberrør og et jernrør er skruet sammen. Der løber vand i dem i 20 år. Hvilket rør tæres ved samlingen af kobberrøret og jernrøret?",
-                svar: [
-                    { t: "Kobberrøret tæres ved samlingen" },
-                    { t: "Jernrøret tæres ved samlingen", ok: true },
-                    { t: "Begge rør tæres lige meget" }
-                ]
-            },
-            forsoeg: {
-                tekst: "Tryk på Lad tiden gå, og se, hvad der sker med rørene ved samlingen.",
-                krav: { par: ["Cu", "Fe"], plast: false },
-                hint: [
-                    "Knappen Lad tiden gå står til venstre for luppen.",
-                    "Det ene rør skal være af kobber og det andet af jern. Metallet vælges under hvert rør.",
-                    "Vælg Kobber og Jern, tryk på Lad tiden gå, og vent, til tiden standser."
-                ]
-            },
-            loest: "Jernrøret blev tæret igennem ved samlingen. Kobberrøret er helt."
-        },
-        {
-            id: "elektroner", navn: "Elektronerne",
-            opstil: { a: "Cu", b: "Fe", plast: false },
-            spm: {
-                tekst: "Lad tiden gå igen, og følg de gule elektroner (e⁻) i luppen. Hvilken vej går elektronerne mellem jernrøret og kobberrøret?",
-                svar: [
-                    { t: "Fra jernet over i kobberet", ok: true },
-                    { t: "Fra kobberet over i jernet",
-                      f: "Se på de gule elektroner i luppen. De begynder der, hvor et jernatom forlader røret." },
-                    { t: "Fra jernet ud i vandet",
-                      f: "Elektronerne bliver i metallet. Det er jern(II)ionerne, Fe²⁺, der går ud i vandet." }
-                ],
-                hint: [
-                    "Tryk på Nye rør og så på Lad tiden gå. Se i luppen imens.",
-                    "Følg et jernatom, der forlader røret som Fe²⁺. Det efterlader to gule elektroner.",
-                    "Elektronerne går gennem metallet fra jernet til kobberet. Der tager dioxygen og vand imod dem."
-                ]
-            },
-            loest: "Jern er mindre ædelt end kobber. Jernatomerne afgiver elektroner til kobberet og går selv ud i vandet som Fe²⁺. Derfor forsvinder jernrøret."
-        },
-        {
-            id: "ens", navn: "To ens rør",
-            forsoeg: {
-                tekst: "Find to rør, hvor samlingen ikke tæres mere end resten af røret. Lad de 20 år gå, og send rørene ind med Indsend svar.",
-                krav: { ens: true, plast: false },
-                indsend: true,
-                set: "Samlingen er ikke tæret mere end resten af røret.",
-                hint: [
-                    "Metallet vælges med knapperne under hvert rør.",
-                    "I opgave 1 var rørene af to forskellige metaller. Prøv noget andet.",
-                    "Vælg det samme metal til begge rør, lad tiden gå, og tryk på Indsend svar."
-                ]
-            },
-            spm: {
-                tekst: "Hvorfor tæres samlingen ikke ekstra, når de to rør er af samme metal?",
-                svar: [
-                    { t: "Ens metaller holder lige godt på elektronerne", ok: true },
-                    { t: "Vandet kan ikke komme ind i samlingen",
-                      f: "Vandet løber gennem begge rør som før. Se i luppen, om der går elektroner over samlingen." },
-                    { t: "Metallet er blevet mere ædelt",
-                      f: "Et metal skifter ikke plads i spændingsrækken. Se i luppen, om der går elektroner over samlingen." }
-                ],
-                hint: [
-                    "Lad tiden gå igen, og se i luppen. Går der elektroner fra det ene rør til det andet?",
-                    "Elektronerne går fra det mindst ædle metal til det mest ædle. Hvad sker der, når de to er lige ædle?",
-                    "Uden forskel på de to metaller går der ingen elektroner over samlingen."
-                ]
-            },
-            loest: "Der skal to forskellige metaller til. Er rørene ens, går der ingen elektroner over samlingen. Jern ruster stadig langsomt, men lige meget overalt."
-        },
-        {
-            id: "znfe", navn: "Zink og jern",
-            opstil: { a: "Zn", b: "Fe", plast: false },
-            gaet: {
-                tekst: "I opgave 1 med kobber og jern var det jernrøret, der blev tæret. Hvilket rør tæres, når et zinkrør er skruet sammen med et jernrør?",
-                svar: [
-                    { t: "Jernrøret tæres igen" },
-                    { t: "Zinkrøret tæres", ok: true },
-                    { t: "Ingen af dem tæres" }
-                ]
-            },
-            forsoeg: {
-                tekst: "Tryk på Lad tiden gå, og se, hvilket rør der tæres ved samlingen.",
-                krav: { par: ["Zn", "Fe"], plast: false },
-                hint: [
-                    "Knappen Lad tiden gå står til venstre for luppen.",
-                    "Det ene rør skal være af zink og det andet af jern.",
-                    "Vælg Zink og Jern, tryk på Lad tiden gå, og vent, til de 20 år er gået."
-                ]
-            },
-            loest: "Zink er mindre ædelt end jern. Nu er det zinkrøret, der afgiver elektroner, og jernrøret er beskyttet. Spændingsrækken i panelet viser, hvilket metal der afgiver elektroner til hvilket."
-        },
-        {
-            id: "retning", navn: "Vandets retning",
-            opstil: { a: "Fe", b: "Cu", plast: false },
-            gaet: {
-                tekst: "Med kobberrøret først går der hul i jernrøret efter 10 år. Nu er rørene byttet om. Hvornår går der hul i jernrøret, når vandet kommer gennem jernrøret først?",
-                svar: [
-                    { t: "Før der er gået 10 år" },
-                    { t: "Efter 10 år igen" },
-                    { t: "Senere end efter 10 år", ok: true }
-                ]
-            },
-            forsoeg: {
-                tekst: "Tryk på Lad tiden gå, og se, hvor længe jernrøret holder, når vandet kommer gennem det først.",
-                krav: { par: ["Fe", "Cu"], orden: true, plast: false },
-                set: "Med jernrøret først gik der 20 år, dobbelt så længe.",
-                hint: [
-                    "Knappen Lad tiden gå står til venstre for luppen.",
-                    "Jernrøret skal sidde til venstre og kobberrøret til højre. Pilene i rørene viser vandets retning.",
-                    "Vælg Jern til venstre rør og Kobber til højre rør, tryk på Lad tiden gå, og vent, til tiden standser."
-                ]
-            },
-            spm: {
-                tekst: "Sæt kobberrøret først igen, og se i luppen. Hvorfor går der hurtigere hul i jernrøret, når kobberrøret er først?",
-                krav: { par: ["Cu", "Fe"], orden: true, plast: false },
-                svar: [
-                    { t: "Vandet har elektroner med fra kobberrøret",
-                      f: "Elektronerne bliver i metallet. Se i luppen, hvad kuglerne med Cu²⁺ gør, når de lander på jernet." },
-                    { t: "Kobber(II)ioner i vandet tager elektroner fra jernet", ok: true },
-                    { t: "Vandet løber hurtigere fra kobberrøret",
-                      f: "Vandet løber lige hurtigt i begge rør. Se i luppen, hvad der lander på jernet." }
-                ],
-                hint: [
-                    "Vælg Kobber til venstre rør og Jern til højre rør, og tryk på Lad tiden gå.",
-                    "Følg en af kuglerne med Cu²⁺ i vandet. Hvor lander den, og hvad sker der med jernatomet under den?",
-                    "Kobber er mere ædelt end jern. En kobber(II)ion tager to elektroner fra et jernatom."
-                ]
-            },
-            loest: "Vandet har Cu²⁺ med fra kobberrøret. På jernrøret tager hver kobber(II)ion to elektroner fra et jernatom: Cu²⁺ + Fe → Cu + Fe²⁺. Derfor sættes jernrøret først."
-        },
-        {
-            id: "plast", navn: "Plastmuffen",
-            opstil: { a: "Fe", b: "Cu", plast: false },
-            forsoeg: {
-                tekst: "Med jernrøret først gik der stadig hul efter 20 år. Slå Plastmuffe til, så der sidder plast mellem rørene, og lad de 20 år gå.",
-                krav: { par: ["Fe", "Cu"], orden: true, plast: true },
-                set: "Jernrøret holdt i alle 20 år.",
-                hint: [
-                    "Kontakten Plastmuffe står under knappen Lad tiden gå.",
-                    "Jernrøret skal sidde til venstre, så vandet kommer gennem det først. Plastmuffen sidder mellem rørene.",
-                    "Vælg Jern til venstre rør og Kobber til højre rør, slå Plastmuffe til, og tryk på Lad tiden gå."
-                ]
-            },
-            spm: {
-                tekst: "Hvorfor holder jernrøret, når der sidder en plastmuffe imellem?",
-                svar: [
-                    { t: "Elektronerne kan ikke komme gennem plast", ok: true },
-                    { t: "Plasten holder vandet væk fra rørene",
-                      f: "Vandet løber stadig gennem begge rør. Se i luppen, hvad der ikke kommer forbi plasten." },
-                    { t: "Plast er mere ædelt end kobber",
-                      f: "Plast er ikke et metal og står ikke i spændingsrækken. Se i luppen, hvad der ikke kommer forbi plasten." }
-                ],
-                hint: [
-                    "Lad tiden gå igen, og se i luppen. Hvad gør elektronerne i jernet nu?",
-                    "Elektroner bevæger sig gennem metal. Plast er ikke et metal.",
-                    "Plast leder ikke strøm, så elektronerne kan ikke komme over i kobberet."
-                ]
-            },
-            loest: "Plast leder ikke strøm, så jernrøret ruster kun langsomt, som om det sad alene. Sådan samler en VVS-montør de to slags rør: jernrøret først og plast imellem."
-        }
+    D.ROER_OPG = [
+        { id: "cufe", navn: "Kobber og jern", a: "Cu", b: "Fe", ark: [],
+          trin: [tid(),
+                 { type: "valg", spm: "Hvilket rør gik der hul på?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("cufe?"); },
+                   svar: [{ t: "Jernrøret", ok: true },
+                          { t: "Kobberrøret", forkl: "Kobberrøret er helt. Vandet sprøjter ud af jernrøret lige ved samlingen." },
+                          { t: "Begge rør", forkl: "Der er kun ét hul. Det er i jernrøret ved samlingen." }],
+                   hint: ["Se, hvor vandet sprøjter ud.", "Hullet er lige ved samlingen.", "Etiketten på røret siger, hvilket metal det er."],
+                   til: "cufe",
+                   efter: function (s) { s.erstatArk("cufe?", "cufe"); },
+                   slut: "Jernrøret blev tæret ved samlingen, og efter 10 år gik der hul. Kobberrøret er helt." },
+                 { type: "valg", spm: "Hvilket metal er mest uædelt, jern eller kobber?", fastOrden: true, rk: true,
+                   start: function (s) { s.visRk(); },
+                   svar: [{ t: "Jern", ok: true },
+                          { t: "Kobber", forkl: "Kobber står til højre for jern i spændingsrækken. Det er mere ædelt." },
+                          { t: "De er lige uædle", forkl: "Hvis jern og kobber var lige uædle, ville de tæres lige meget. Jern står til venstre for kobber i spændingsrækken." }],
+                   hint: ["Uædle metaller står til venstre i spændingsrækken.", "Find Fe og Cu i spændingsrækken.", "Det mest uædle metal afgiver lettest elektroner."],
+                   slut: "Jern er mere uædelt end kobber. Når to metaller rører hinanden i vand, er det det mest uædle, der korroderer." }],
+          faerdig: function (s) { s.springTid(20); s.saetArk(["rk", "cufe"]); } },
+        { id: "elek", navn: "Elektronerne", a: "Cu", b: "Fe", lup: true, ark: ["rk"],
+          trin: [atom("Klik på jernatomet ved samlingen."),
+                 { type: "valg", spm: "Hvor gik jernatomets to elektroner hen?", fastOrden: true,
+                   svar: [{ t: "Over i kobberet", ok: true },
+                          { t: "Ud i vandet", forkl: "Det var jernionen Fe²⁺, der gik i vandet. Elektronerne gik gennem metallet." },
+                          { t: "De blev i jernet", forkl: "Jernatomets to elektroner står nu i kobberet lige under overfladen." }],
+                   hint: ["Elektronerne er de små blå kugler med e⁻.", "Følg elektronerne gennem metallet.", "Elektronerne står nu under kobberets overflade."],
+                   efter: function (s) { s.tilfoejArk("ox"); },
+                   slut: "Jernatomet afgav to elektroner og blev til Fe²⁺. Elektronerne gik gennem metallet over i kobberet." },
+                 atom("Klik på det næste jernatom."),
+                 { type: "valg", spm: "Hvilket stof optog elektronerne ved kobberet?", fastOrden: true,
+                   svar: [{ t: "Dioxygen", ok: true },
+                          { t: "Kobberatomerne", forkl: "Kobberatomerne sendte bare elektronerne videre. De er stadig Cu." },
+                          { t: "Jernionerne", forkl: "Fe²⁺ er i vandet ved jernet. Ved kobberet kom O₂ ned og blev til OH⁻." }],
+                   hint: ["Se, hvad der kom ned til elektronerne ved kobberet.", "Det var et molekyle med to røde O.", "O₂ og 2 H₂O optog fire elektroner og blev til 4 OH⁻."],
+                   efter: function (s) { s.tilfoejArk("red"); },
+                   slut: "Dioxygen og vand optog de fire elektroner og blev til 4 OH⁻." }],
+          faerdig: function (s) { s.lupFaerdig(); s.saetArk(["rk", "ox", "red"]); } },
+        { id: "znfe", navn: "Zink og jern", a: "Cu", b: "Fe", ark: ["rk", "cufe"],
+          trin: [{ type: "handling", spm: "Sæt et zinkrør i stedet for kobberrøret. Klik på kobberrøret.", el: "roer-v", boble: "Klik",
+                   klik: function (s) { s.skiftMetal("v", "Zn"); },
+                   maal: function (s) { return s.a === "Zn" && !s.iGang(); },
+                   goer: function (s) { s.skiftMetal("v", "Zn"); },
+                   hint: ["Kobberrøret er det venstre rør.", "Et klik på røret skifter det ud med et zinkrør.", "Klik på kobberrøret."],
+                   svarTekst: "Kobberrøret er skiftet ud med et zinkrør." },
+                 tid(),
+                 { type: "valg", spm: "Hvilket rør blev tæret ved samlingen?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("znfe?"); },
+                   svar: [{ t: "Zinkrøret", ok: true },
+                          { t: "Jernrøret", forkl: "Jernrøret er glat ved samlingen. Det er zinkrøret, der er blevet tyndere." },
+                          { t: "Ingen af dem", forkl: "Væggen i zinkrøret er blevet tyndere ved samlingen og har en hvid belægning." }],
+                   hint: ["Se på væggene lige ved samlingen.", "Et rør, der tæres, bliver tyndere.", "Zink får en hvid belægning, når det tæres."],
+                   til: "znfe",
+                   efter: function (s) { s.erstatArk("znfe?", "znfe"); },
+                   slut: "Zinkrøret blev tæret ved samlingen, og jernrøret er helt. Der gik ikke hul på 20 år." },
+                 { type: "valg", spm: "Hvilket metal afgav elektroner, da zinkrøret sad på jernrøret?", fastOrden: true, rk: true,
+                   svar: [{ t: "Zinken", ok: true },
+                          { t: "Jernet", forkl: "Jernet er ikke tæret. Et metal, der afgiver elektroner, bliver til ioner og tæres." },
+                          { t: "Begge metaller", forkl: "Kun zinkrøret er tæret. Jernet har fået elektroner fra zinken." }],
+                   hint: ["Et metal, der afgiver elektroner, bliver til ioner og tæres.", "Se, hvilket rør der er blevet tyndere.", "Find Zn og Fe i spændingsrækken."],
+                   slut: "Zink står til venstre for jern i spændingsrækken og er mere uædelt. Zinken afgiver elektronerne, så jernet er beskyttet." }],
+          faerdig: function (s) { s.saetRoer("Zn", "Fe"); s.springTid(20); s.saetArk(["rk", "cufe", "znfe"]); } },
+        { id: "retning", navn: "Vandets retning", a: "Fe", b: "Cu", ark: ["cufe"],
+          trin: [tid("Vandet løber først gennem jernrøret. Lad 20 år gå. Klik på kalenderen."),
+                 { type: "valg", spm: "Vandet løber først gennem jernrøret. Hvornår gik der hul på jernrøret?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("fecu?"); },
+                   svar: [{ t: "Efter 20 år", ok: true },
+                          { t: "Efter 10 år", forkl: "Hul efter 10 år kom, da vandet løb gennem kobberrøret først. Kalenderen viser 20 år." },
+                          { t: "Der gik ikke hul", forkl: "Vandet sprøjter ud af jernrøret ved samlingen." }],
+                   hint: ["Se på kalenderen.", "Kalenderen stopper, når der går hul.", "Kalenderen står på det år, der gik hul."],
+                   til: "fecu",
+                   efter: function (s) { s.erstatArk("fecu?", "fecu"); },
+                   slut: "Med jernrøret først gik der hul efter 20 år. Med kobberrøret først gik der hul efter 10 år." },
+                 { type: "handling", spm: "Lad vandet løbe gennem kobberrøret først igen. Klik på kobberrøret.", el: "roer-h", boble: "Klik",
+                   klik: function (s) { s.bytOm(); s.visLup(true); },
+                   maal: function (s) { return s.a === "Cu" && !s.iGang(); },
+                   goer: function (s) { s.bytOm(); s.visLup(true); },
+                   hint: ["Kobberrøret er det højre rør.", "Et klik på kobberrøret bytter om på rørene.", "Klik på kobberrøret."],
+                   svarTekst: "Rørene er byttet om." },
+                 { type: "handling", spm: "Kobberioner fra kobberrøret følger vandet. Klik på kobberionen i luppen.", el: "cu-ion", boble: "Klik",
+                   maal: function (s) { return s.cuLandet >= 1 && !s.iGang(); },
+                   goer: function (s) { s.cuIon(); },
+                   seIgen: function (s) { s.seIgenLup(); },
+                   hint: ["Kobberionerne har Cu²⁺ på.", "De kommer med vandet fra kobberrøret.", "Klik på kobberionen med den gule ramme."],
+                   svarTekst: "Kobberionen lander på jernet." },
+                 { type: "valg", spm: "Hvad tog kobberionen fra jernatomet?", fastOrden: true,
+                   svar: [{ t: "To elektroner", ok: true },
+                          { t: "Et oxygenatom", forkl: "Der er intet oxygen i Cu²⁺. Kobberionen blev til et kobberatom." },
+                          { t: "Ingenting", forkl: "Jernatomet blev til Fe²⁺ og gik i vandet. Det har afgivet to elektroner." }],
+                   hint: ["Se, hvad der gik fra jernatomet til kobberionen.", "Det var to små blå kugler.", "Cu²⁺ blev til Cu, og Fe blev til Fe²⁺."],
+                   efter: function (s) { s.tilfoejArk("cuion"); },
+                   slut: "Kobberionen tog to elektroner fra jernet. Kobberioner fra kobberrøret følger vandet ind i jernrøret og tærer jernet ekstra, så der går hul efter 10 år." }],
+          faerdig: function (s) { s.saetRoer("Cu", "Fe"); s.visLup(true); s.lupCuFaerdig(); s.saetArk(["cufe", "fecu", "cuion"]); } },
+        { id: "plast", navn: "Plastmuffen", a: "Fe", b: "Cu", ark: ["rk", "fecu"],
+          trin: [{ type: "handling", spm: "Sæt en plastmuffe i samlingen. Klik på samlingen.", el: "samling", boble: "Klik",
+                   klik: function (s) { s.saetPlast(true); },
+                   maal: function (s) { return s.plast && !s.iGang(); },
+                   goer: function (s) { s.saetPlast(true); },
+                   hint: ["Samlingen er stykket mellem de to rør.", "En plastmuffe er en samling af plast.", "Klik på samlingen."],
+                   svarTekst: "Samlingen er nu af plast." },
+                 tid(),
+                 { type: "valg", spm: "Hvorfor tæres jernet ikke ekstra ved plastmuffen?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("plast?"); },
+                   svar: [{ t: "Plast leder ikke elektroner", ok: true },
+                          { t: "Plasten holder vandet væk", forkl: "Vandet løber stadig gennem begge rør." },
+                          { t: "Plast er mere uædelt", forkl: "Plast er ikke et metal og afgiver ikke elektroner." }],
+                   hint: ["Elektronerne skal gennem metallet fra jernet til kobberet.", "Plasten sidder mellem de to metaller.", "Plast er ikke et metal."],
+                   til: "plast",
+                   efter: function (s) { s.erstatArk("plast?", "plast"); },
+                   slut: "Elektronerne kan ikke komme gennem plasten over i kobberet. Jernet ruster kun lidt, ligesom et jernrør alene." }],
+          faerdig: function (s) { s.saetRoer("Fe", "Cu", true); s.springTid(20); s.saetArk(["rk", "fecu", "plast"]); } }
     ];
-
-    /* Linjen i "Prøvet" i panelet: hvad der skete med to rør */
-    D.roerNavn = function (par) {
-        return D.Stort(K.navn(par.a)) + (par.plast ? " + plast + " : " + ") + K.navn(par.b);
+    D.ROER_FRI = {
+        pause: "Klik på et rør for at skifte metal, på samlingen for en plastmuffe og på kalenderen for at lade 20 år gå.",
+        alle: "Du har klaret alle 5 opgaver. Klik på et rør for at skifte metal, på samlingen for en plastmuffe og på kalenderen for at lade 20 år gå."
     };
 
-    /* Aaret, som det staar paa tidslinjen: 10,2 er aar 10 */
-    D.aar = function (t) { return Math.floor(t + 1e-6); };
+    /* =====================================================================
+       FANE 2: SKIBET (forsøg og begreb)
+       stak: de klodser, der ligger paa kajen. pladser: de pladser, der kan bruges.
+       ===================================================================== */
+    function sejl(n, spm) {
+        return { type: "handling", spm: spm, el: "kalender", boble: "Klik",
+            maal: function (s) { return s.aar >= n - 1e-6 && !s.iGang(); },
+            goer: function (s) { s.springTil(n); },
+            hint: ["Kalenderen hænger over skibet.", "Hvert klik på kalenderen er ét år.", n === 2 ? "Klik to gange på kalenderen." : "Klik tre gange på kalenderen."],
+            svarTekst: "Skibet har sejlet i " + n + " år." };
+    }
+    function klods(m, spm) {
+        var navn = { Zn: "zinkklodsen", Cu: "kobberklodsen", Mg: "magnesiumklodsen" }[m];
+        return { type: "handling", spm: spm, el: "stak-" + m, boble: "Træk",
+            maal: function (s) { return s.har(m) && !s.iGang(); },
+            goer: function (s) { s.monter(m, 0); },
+            hint: ["Klodserne ligger på kajen til venstre.", "Den stiplede plads på skroget har et ?.", "Træk " + navn + " hen på pladsen, og slip den."],
+            svarTekst: "Klodsen sidder på skroget." };
+    }
 
-    D.roerResultat = function (par) {
-        if (par.svag) {
-            if (par.hul) return "hul i " + D.roeret(par.svagMetal) + " efter " + D.aar(par.hul) + " år";
-            return D.roeret(par.svagMetal) + " tæret ved samlingen";
-        }
-        var dele = [];
-        [par.a, par.b].forEach(function (m) {
-            var t = K.METAL[m].egen > 0 ? (m === "Fe" ? "jern ruster langsomt" : K.navn(m) + " tæres langsomt") : null;
-            if (t && dele.indexOf(t) < 0) dele.push(t);
-        });
-        return dele.length ? dele.join(", ") + ", samlingen holder" : "ingen tæring";
-    };
-
-    /* Beskeden, naar de 20 aar er gaaet, og maalets krav ikke er opfyldt */
-    D.roerForkert = function (krav, par) {
-        if (krav.ens) {
-            if (par.plast) return "Der sidder en plastmuffe imellem. Find to rør, der kan skrues direkte sammen.";
-            return D.Stort(D.roeret(par.svagMetal)) + " er tæret mest ved samlingen. Prøv to andre rør.";
-        }
-        var m0 = krav.par[0], m1 = krav.par[1];
-        if (!((par.a === m0 && par.b === m1) || (par.a === m1 && par.b === m0))) {
-            return "Opgaven gælder et rør af " + K.navn(m0) + " og et af " + K.navn(m1) + ". Skift metal under rørene.";
-        }
-        if (krav.orden && par.a !== m0) {
-            if (par.plast && par.ioner) {
-                return "Plastmuffen standser elektronerne, men vandet har stadig " + K.navn(par.ioner.fra) + "(II)ioner med hen til " +
-                    D.roeret(par.b) + ". Sæt " + D.roeret(m0) + " til venstre.";
-            }
-            return "Vandet skal komme gennem " + D.roeret(m0) + " først. Vælg " + D.Stort(K.navn(m0)) + " til venstre rør og " +
-                D.Stort(K.navn(m1)) + " til højre rør.";
-        }
-        if (krav.plast && !par.plast) return D.Stort(D.roeret(par.svagMetal || "Fe")) + " blev tæret ved samlingen. Sæt plastmuffen imellem, og prøv igen.";
-        return "I denne opgave skal rørene skrues direkte sammen. Slå Plastmuffe fra med kontakten under Lad tiden gå.";
-    };
-
-    /* ----- Fane 2: Skibet ---------------------------------------------------------- */
-    D.S_MAAL = [
-        {
-            id: "uden", navn: "Uden beskyttelse",
-            vaerft: true,
-            forsoeg: {
-                tekst: "Skibets skrog er af jern, og propellen er af bronze, som mest er kobber. Begge dele er i havvand. Sejl 3 år, og se, hvor skroget ruster.",
-                set: "Skroget er rustet omkring propellen.",
-                hint: [
-                    "Knappen Sejl 1 år står til højre under kortet.",
-                    "Lad klodserne blive på kajen i denne opgave.",
-                    "Tryk tre gange på Sejl 1 år, uden at der sidder en klods på skroget."
-                ]
-            },
-            spm: {
-                tekst: "Hvorfor ruster skroget mest ved propellen?",
-                svar: [
-                    { t: "Propellen giver elektroner til jernet",
-                      f: "Følg de gule elektroner i skroget, og tænk på rørene på fane 1: to metaller, der rører hinanden i vand." },
-                    { t: "Jern er mindre ædelt end propellens kobber", ok: true },
-                    { t: "Havvandet er mest salt ved propellen",
-                      f: "Havvandet er lige salt langs hele skroget. Tænk på rørene på fane 1: to metaller, der rører hinanden i vand." }
-                ],
-                hint: [
-                    "Sejl et år mere, og følg de gule elektroner i skroget.",
-                    "Elektronerne går fra jernet i skroget hen til propellen. Hvad er propellen lavet af?",
-                    "Skroget og propellen svarer til jernrøret og kobberrøret på fane 1."
-                ]
-            },
-            loest: "Jern og kobber rører hinanden i vand, ligesom i rørene på fane 1. Jernet afgiver elektroner til propellen og tæres, mest tæt på propellen."
-        },
-        {
-            id: "klods", navn: "Beskyt skroget",
-            forsoeg: {
-                tekst: "Træk en klods fra kajen ned på skroget, og sejl 3 år, uden at skroget ruster mere. Send så klodsen ind med Indsend svar.",
-                indsend: true,
-                hint: [
-                    "Tag fat i en klods på kajen, og slip den på en af de stiplede pladser på skroget.",
-                    "Klodsen skal afgive elektroner i stedet for skroget. Den skal være mindre ædel end jern.",
-                    "Sæt en zinkklods på skroget, tryk tre gange på Sejl 1 år, og tryk på Indsend svar."
-                ]
-            },
-            loest: "Klodsen er mindre ædel end jern, så den afgiver elektronerne i stedet for skroget. Klodsen bliver mindre, og skroget ruster ikke. Den kaldes en offeranode."
-        },
-        {
-            id: "zink", navn: "Hvor bliver zinken af?",
-            spm: {
-                tekst: "Sæt en zinkklods på skroget, sejl et år, og se, hvad der forlader klodsen. Hvad sker der med zinken?",
-                svar: [
-                    { t: "Zn → Zn²⁺ + 2 e⁻. Zn²⁺ går ud i havvandet.", ok: true },
-                    { t: "Zinken slides af, når skibet sejler",
-                      f: "Klodsen svinder også, når skibet ligger stille. Se på det, der forlader klodsen, mens skibet sejler." },
-                    { t: "Zn²⁺ + 2 e⁻ → Zn. Zinken sætter sig på propellen.",
-                      f: "Den reaktion kræver, at zinken optager elektroner. Se på de gule elektroner, som går væk fra klodsen." }
-                ],
-                hint: [
-                    "Sæt en zinkklods på skroget, og tryk på Sejl 1 år. Se på klodsen imens.",
-                    "Fra klodsen går der Zn²⁺ ud i vandet, og gule elektroner går gennem skroget hen mod propellen.",
-                    "Zink afgiver to elektroner og bliver til Zn²⁺."
-                ]
-            },
-            loest: "Zink oxideres: Zn → Zn²⁺ + 2 e⁻. Elektronerne går gennem skroget til propellen, og Zn²⁺ går ud i havvandet. Klodsen ofres, og skroget er beskyttet."
-        },
-        {
-            id: "mg", navn: "Magnesium",
-            gaet: {
-                tekst: "Magnesium er endnu mindre ædelt end zink. Hvor længe holder en klods af magnesium på skroget i forhold til en klods af zink?",
-                svar: [
-                    { t: "Den holder længere end zink" },
-                    { t: "Den bliver brugt hurtigere end zink", ok: true },
-                    { t: "Den beskytter slet ikke skroget" }
-                ]
-            },
-            forsoeg: {
-                tekst: "Sæt en magnesiumklods på skroget, og sejl, til klodsen er brugt op.",
-                hint: [
-                    "Træk en magnesiumklods fra kajen ned på en plads på skroget.",
-                    "Tryk på Sejl 1 år, og følg, hvor mange procent der er tilbage af klodsen.",
-                    "Sæt en magnesiumklods på, og sejl 2 år."
-                ]
-            },
-            loest: "Magnesiumklodsen var væk efter halvandet år. En zinkklods holder tre et halvt år. Magnesium afgiver elektronerne hurtigere, så i havvand bruger man zink."
-        },
-        {
-            id: "ti", navn: "Ti år uden rust",
-            vaerft: true,
-            forsoeg: {
-                tekst: "Skibet er som nyt fra værftet. Hold skroget fri for rust i 10 år, og tryk så på Indsend svar. Hvor få klodser kan du nøjes med?",
-                indsend: true,
-                hint: [
-                    "Sæt en zinkklods på skroget, og hold øje med, hvor mange procent der er tilbage af den efter hvert år.",
-                    "En zinkklods holder tre et halvt år. Sæt en ny på, før den gamle er væk.",
-                    "En ny klods kan sidde på den anden plads, mens den gamle bliver brugt helt op. På den måde går intet zink til spilde."
-                ]
-            },
-            loest: "Ti år uden rust."
-        }
+    D.SKIB_OPG = [
+        { id: "uden", navn: "Uden beskyttelse", stak: [], ark: [],
+          trin: [sejl(3, "Lad tre år gå. Klik tre gange på kalenderen."),
+                 { type: "valg", spm: "Hvor ruster skroget mest?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("uden?"); },
+                   svar: [{ t: "Ved propellen", ok: true },
+                          { t: "Jævnt over hele skroget", forkl: "Rustpletterne sidder tættest omkring propellen." },
+                          { t: "Ved vandlinjen", forkl: "Der er ingen rust ved vandlinjen. Rusten sidder ved propellen." }],
+                   hint: ["Se efter de brune pletter på skroget.", "Rust er brun.", "Pletterne sidder tættest ved det, der er lavet af bronze."],
+                   til: "uden",
+                   efter: function (s) { s.erstatArk("uden?", "uden"); },
+                   slut: "Skroget ruster mest tæt ved propellen. Efter 3 år er 36 % af skroget ved propellen rustent." },
+                 { type: "valg", spm: "Hvilket metal afgiver elektroner på skibet uden klods?", fastOrden: true,
+                   svar: [{ t: "Jernet i skroget", ok: true },
+                          { t: "Bronzen i propellen", forkl: "Bronze er mest kobber, som er mere ædelt end jern. Propellen er blank." },
+                          { t: "Begge metaller", forkl: "Kun jernet ruster. Det mest uædle metal afgiver elektronerne." }],
+                   hint: ["Det metal, der ruster, har afgivet elektroner.", "Bronze er mest kobber.", "Kobber er mere ædelt end jern."],
+                   slut: "Jern er mere uædelt end bronzen i propellen. Skroget afgiver elektroner til propellen og ruster mest tæt ved den." }],
+          faerdig: function (s) { s.springTil(3); s.saetArk(["uden"]); } },
+        { id: "zink", navn: "Zinkklodsen", stak: ["Zn"], ark: ["uden"],
+          trin: [klods("Zn", "Sæt en zinkklods på skroget. Træk zinkklodsen hen på pladsen."),
+                 sejl(3, "Lad tre år gå. Klik tre gange på kalenderen."),
+                 { type: "valg", spm: "Hvad skete der med zinkklodsen?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("zink?"); },
+                   svar: [{ t: "Den blev mindre", ok: true },
+                          { t: "Den rustede", forkl: "Rust er tæret jern. Zinkklodsen er blank, men den er blevet mindre." },
+                          { t: "Den blev større", forkl: "Sammenlign med zinkklodserne på kajen. Klodsen på skroget er mindre." }],
+                   hint: ["Sammenlign klodsen på skroget med klodserne på kajen.", "Se også efter rust på skroget.", "Zinken går i vandet som Zn²⁺."],
+                   til: "zink",
+                   efter: function (s) { s.erstatArk("zink?", "zink"); },
+                   slut: "Zinkklodsen blev mindre, og skroget rustede ikke." },
+                 { type: "valg", spm: "Hvorfor rustede skroget ikke med zinkklodsen?", fastOrden: true, rk: true,
+                   svar: [{ t: "Zinken afgav elektronerne", ok: true },
+                          { t: "Zinken holdt vandet væk", forkl: "Skroget er stadig i havvandet. Klodsen dækker kun et lille stykke." },
+                          { t: "Zinken optog elektronerne", forkl: "Zinken blev til Zn²⁺ i vandet. Et metal, der bliver til ioner, har afgivet elektroner." }],
+                   hint: ["Zinken gik i vandet som Zn²⁺.", "Et metal, der bliver til ioner, har afgivet elektroner.", "Zink står til venstre for jern i spændingsrækken."],
+                   efter: function (s) { s.tilfoejArk("zn"); },
+                   slut: "Zink er mere uædelt end jern. Zinken afgiver elektronerne og bliver til Zn²⁺. Klodsen beskytter jernet og kaldes en offeranode." }],
+          faerdig: function (s) { s.monter("Zn", 0); s.springTil(3); s.saetArk(["uden", "zink", "zn"]); } },
+        { id: "kobber", navn: "Kobberklodsen", stak: ["Cu"], ark: ["uden", "zink"],
+          trin: [klods("Cu", "Prøv med kobber. Træk kobberklodsen hen på pladsen."),
+                 sejl(3, "Lad tre år gå. Klik tre gange på kalenderen."),
+                 { type: "valg", spm: "Hvor meget rustede skroget med kobberklodsen?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("cu?"); },
+                   svar: [{ t: "Mere rust end uden klods", ok: true },
+                          { t: "Ingen rust", forkl: "Se de brune pletter. Skroget har rustet." },
+                          { t: "Lige så meget som uden klods", forkl: "Uden klods var der 36 % rust. Med kobberklodsen er der flere pletter." }],
+                   hint: ["Se på rustpletterne ved propellen.", "Uden klods rustede 36 % af skroget på 3 år.", "Med kobberklodsen er der flere pletter end uden klods."],
+                   til: "cu",
+                   efter: function (s) { s.erstatArk("cu?", "cu"); },
+                   slut: "Med kobberklodsen var 60 % af skroget ved propellen rustent efter 3 år. Kobberet gjorde det værre." },
+                 { type: "valg", spm: "Hvilket metal kan beskytte jern som offeranode?", fastOrden: true, rk: true,
+                   svar: [{ t: "Et mere uædelt metal", ok: true },
+                          { t: "Et mere ædelt metal", forkl: "Kobber er mere ædelt end jern og gjorde det værre. Jernet afgav elektroner til kobberet." },
+                          { t: "Alle metaller", forkl: "Kobber beskyttede ikke jernet. Det gjorde zink." }],
+                   hint: ["Zink beskyttede jernet, og kobber gjorde det værre.", "Zink står til venstre for jern i spændingsrækken.", "Kobber står til højre for jern."],
+                   slut: "En offeranode skal være mere uædel end jern, så den afgiver elektronerne. Kobber er mere ædelt og får jernet til at ruste hurtigere." }],
+          faerdig: function (s) { s.monter("Cu", 0); s.springTil(3); s.saetArk(["uden", "zink", "cu"]); } },
+        { id: "mg", navn: "Magnesium", stak: ["Mg"], ark: ["zink"],
+          trin: [klods("Mg", "Prøv med magnesium. Træk magnesiumklodsen hen på pladsen."),
+                 sejl(2, "Lad to år gå. Klik to gange på kalenderen."),
+                 { type: "valg", spm: "Hvor længe holdt magnesiumklodsen?", fastOrden: true,
+                   start: function (s) { s.tilfoejArk("mg?"); },
+                   svar: [{ t: "Under 2 år", ok: true },
+                          { t: "Over 3 år ligesom zinken", forkl: "Kalenderen viser 2, og magnesiumklodsen er væk." },
+                          { t: "Over 10 år", forkl: "Magnesiumklodsen er allerede brugt op, og skroget er begyndt at ruste." }],
+                   hint: ["Se, om magnesiumklodsen stadig sidder på skroget.", "Kalenderen viser 2 år.", "Skroget er begyndt at ruste igen."],
+                   til: "mg",
+                   efter: function (s) { s.erstatArk("mg?", "mg"); },
+                   slut: "Magnesiumklodsen var brugt op efter knap halvandet år, og så begyndte skroget at ruste." },
+                 { type: "valg", spm: "Hvorfor blev magnesium hurtigere brugt op end zink?", fastOrden: true, rk: true,
+                   svar: [{ t: "Magnesium er mere uædelt", ok: true },
+                          { t: "Magnesium er mere ædelt", forkl: "Magnesium står til venstre for zink i spændingsrækken. Det er mere uædelt." },
+                          { t: "Klodsen var mindre", forkl: "Magnesiumklodsen og zinkklodsen er lige store. Det er metallet, der gør forskellen." }],
+                   hint: ["Spændingsrækken begynder Li K Ca Na Mg Al Zn Fe.", "Mg står længere til venstre end Zn.", "Jo mere uædelt et metal er, jo lettere afgiver det elektroner."],
+                   slut: "Magnesium er mere uædelt end zink og afgiver elektronerne hurtigere. I havvand bliver en magnesiumklods hurtigt brugt op." }],
+          faerdig: function (s) { s.monter("Mg", 0); s.springTil(2); s.saetArk(["zink", "mg"]); } },
+        { id: "ti", navn: "Ti år uden rust", stak: ["Zn"], kasse: true, stopTom: true, ark: ["zink"],
+          trin: [{ type: "handling", spm: "Sejl i 10 år uden rust. Sæt en ny zinkklods på, når den gamle er brugt op.",
+                   el: function (s) { return s.aktiv("Zn") ? "kalender" : "stak-Zn"; },
+                   tillad: function (s) { return s.aktiv("Zn") ? ["kalender"] : ["stak-Zn"]; },
+                   boble: function (s) { return s.aktiv("Zn") ? "Klik" : "Træk"; },
+                   maal: function (s) { return s.aar >= 10 - 1e-6 && !s.iGang(); },
+                   goer: function (s) { s.tiAar(); },
+                   hint: ["Hvert klik på kalenderen er ét år.", "Når zinkklodsen er brugt op, står skibet stille.", "Træk så en ny zinkklods hen på pladsen."],
+                   svarTekst: "Skibet har sejlet i 10 år." },
+                 { type: "felt", spm: "Hvor mange zinkklodser har skibet brugt på 10 år?",
+                   pre: "", enhed: "zinkklodser", facit: 3, tol: 0.001,
+                   start: function (s) { s.tilfoejArk("ti?"); },
+                   fejl: function (v) {
+                       if (Math.abs(v - 2) < 1e-9) return "Tæl også zinkklodsen, der sidder på skroget nu.";
+                       if (Math.abs(v - 1) < 1e-9) return "Der ligger brugte zinkklodser i kassen på kajen.";
+                       return "";
+                   },
+                   forkert: "Tæl de brugte zinkklodser i kassen og klodsen på skroget.",
+                   hint: ["De brugte zinkklodser ligger i kassen på kajen.", "Der sidder også en zinkklods på skroget.", "Læg de brugte zinkklodser og klodsen på skroget sammen."],
+                   til: "ti",
+                   efter: function (s) { s.erstatArk("ti?", "ti"); },
+                   slut: "En zinkklods holder ca. 3½ år. På 10 år skal skibet have 3 zinkklodser, og skroget ruster ikke." }],
+          faerdig: function (s) { s.tiAar(); s.saetArk(["zink", "ti"]); } }
     ];
-
-    D.SKIB = {
-        ingenKlods: "Skroget rustede, fordi der ikke sad en klods på det. Træk en klods fra kajen ned på en plads.",
-        kobber: "Skroget rustede hurtigere end før. Kobber er mere ædelt end jern, så klodsen tager elektroner fra skroget ligesom propellen.",
-        brugtOp: function (m) { return "Klodsen af " + K.navn(m) + " blev brugt op, og så rustede skroget igen."; },
-        tiRust: "Skroget rustede, fordi der ikke var mere zink tilbage. Tryk på På værft i panelet, og prøv igen.",
-        tiLoest: function (n) {
-            return "Ti år uden rust med " + n + " klodser." +
-                (n <= 3 ? " Færre kan det ikke gøres." : " Det kan gøres med 3. Prøv igen med På værft.") +
-                " På rigtige skibe skiftes zinkklodserne, når skibet er i dok.";
-        },
-        hul: "Skroget er tæret igennem ved propellen. Tryk på På værft i panelet for at få et nyt skrog.",
-        fuldt: "Begge pladser er optaget. Klik på en klods på skroget for at tage den af.",
-        tagAf: "Klik på en klods på skroget for at tage den af.",
-        klodsIkkeKlar: "Sæt en klods på skroget, og sejl 3 år uden mere rust. Send så klodsen ind.",
-        tiIkkeKlar: "Skroget skal være fri for rust i 10 år, før skibet sendes ind."
+    D.SKIB_FRI = {
+        pause: "Træk klodser hen på skroget, og klik på kalenderen. Et klik på en klods på skroget tager den af.",
+        alle: "Du har klaret alle 5 opgaver. Træk klodser hen på skroget, og klik på kalenderen. Et klik på en klods på skroget tager den af."
     };
 
-    /* ----- Fane 3: Rusten -------------------------------------------------------------- */
-    D.J_MAAL = [
-        {
-            id: "krav", navn: "Vand og dioxygen",
-            gaet: {
-                tekst: "En plade af jern set helt tæt på. Kontakterne bestemmer, om der ligger en dråbe vand på pladen, og om der er dioxygen i luften. Hvad skal der til, for at jern ruster?",
-                svar: [
-                    { t: "Kun vand" },
-                    { t: "Kun dioxygen" },
-                    { t: "Både vand og dioxygen", ok: true }
-                ]
-            },
-            forsoeg: {
-                tekst: "Prøv alle fire muligheder med kontakterne Vand og Dioxygen, og se, hvornår jernatomerne forlader pladen. Skemaet i panelet husker, hvad du har prøvet.",
-                hint: [
-                    "Kontakterne Vand og Dioxygen står til venstre under kortet.",
-                    "Skemaet i panelet viser, hvilke af de fire muligheder der mangler.",
-                    "Prøv: vand og dioxygen, kun vand, kun dioxygen og ingen af delene. Vent lidt ved hver."
-                ]
-            },
-            loest: "Jern ruster kun, når der både er vand og dioxygen. Tørt jern ruster ikke, og jern i vand uden dioxygen ruster heller ikke."
-        },
-        {
-            id: "ox", navn: "Jern afgiver elektroner",
-            felter: {
-                skema: "ox",
-                tekst: "Midt under dråben forlader jernatomerne pladen som Fe²⁺. Se i scenen, hvor mange elektroner hvert jernatom efterlader i pladen, og skriv tallet på tavlen.",
-                hint: [
-                    "Både Vand og Dioxygen skal være slået til. Følg et jernatom, der forlader pladen.",
-                    "Tæl de gule elektroner, der bliver tilbage i pladen efter ét jernatom.",
-                    "Ladningen skal være den samme før og efter pilen. Fe²⁺ har ladningen 2+."
-                ]
-            },
-            loest: "Jern afgiver elektroner. Det er en oxidation."
-        },
-        {
-            id: "red", navn: "Dioxygen optager elektroner",
-            felter: {
-                skema: "red",
-                tekst: "Elektronerne går gennem jernet ud til dråbens kant. Der optages de af dioxygen og vand, og der dannes OH⁻. Afstem skemaet på tavlen.",
-                hint: [
-                    "Begynd med OH⁻. Tæl O-atomerne før pilen.",
-                    "Der er 4 O og 4 H før pilen. Hvor mange OH⁻ giver det?",
-                    "Ladningen skal være ens på begge sider. Hver OH⁻ har ladningen −."
-                ]
-            },
-            loest: "Dioxygen optager elektroner. Det er en reduktion."
-        },
-        {
-            id: "samlet", navn: "Det samlede skema",
-            felter: {
-                skema: "samlet",
-                tekst: "Dioxygen optager de elektroner, jern afgiver. Der skal afgives lige så mange elektroner, som der optages. Skriv tallene i det samlede skema.",
-                hint: [
-                    "Ét jernatom afgiver 2 e⁻. Ét O₂ optager 4 e⁻.",
-                    "Der skal så mange jernatomer til, at de tilsammen afgiver 4 e⁻.",
-                    "OH⁻ kender du fra reduktionen: O₂ og 2 H₂O giver 4 OH⁻."
-                ]
-            },
-            loest: "To jernatomer afgiver 4 elektroner, og ét O₂ optager dem."
-        },
-        {
-            id: "rust", navn: "Fra Fe²⁺ til rust",
-            felter: {
-                skema: "rust",
-                tekst: "Fe²⁺ og OH⁻ mødes i dråben og bliver til Fe(OH)₂. Dioxygen oxiderer det videre til rust, FeO(OH). Afstem skemaet på tavlen.",
-                hint: [
-                    "Begynd med jern. Der skal være lige mange Fe før og efter pilen.",
-                    "Prøv med 4 Fe(OH)₂. Det giver 8 H før pilen. Fordel dem på FeO(OH) og H₂O.",
-                    "4 FeO(OH) har 4 H. Resten af H-atomerne bliver til vand. Tæl til sidst O-atomerne."
-                ]
-            },
-            loest: "Rust er jern(III)oxidhydroxid. Hvert jernatom har nu afgivet tre elektroner i alt."
-        },
-        {
-            id: "salt", navn: "Salt",
-            gaet: {
-                tekst: "Om vinteren saltes vejene, og skibe sejler i saltvand. Ruster jern hurtigere eller langsommere, når der er salt i vanddråben?",
-                svar: [
-                    { t: "Jernet ruster hurtigere", ok: true },
-                    { t: "Jernet ruster langsommere" },
-                    { t: "Der er ingen forskel" }
-                ]
-            },
-            forsoeg: {
-                tekst: "Slå Salt til og fra, og sammenlign. Tælleren til højre under kortet viser, hvor mange jernatomer der forlader pladen pr. minut.",
-                set: "Med salt forlader tre gange så mange jernatomer pladen.",
-                hint: [
-                    "Kontakten Salt står ved siden af Vand og Dioxygen.",
-                    "Vand og Dioxygen skal være slået til. Se på tælleren med og uden salt.",
-                    "Slå Salt til, vent nogle sekunder, slå Salt fra, og vent igen."
-                ]
-            },
-            spm: {
-                tekst: "Hvorfor ruster jernet hurtigere med salt i vandet?",
-                svar: [
-                    { t: "Na⁺ og Cl⁻ får vandet til at lede strøm bedre", ok: true },
-                    { t: "Saltet reagerer med jernet og bliver til rust",
-                      f: "Se på skemaerne i panelet. Hverken Na⁺ eller Cl⁻ er med, og de bliver ikke brugt." },
-                    { t: "Salt indeholder oxygen",
-                      f: "NaCl består af Na⁺ og Cl⁻. Dioxygenet kommer fra luften." }
-                ],
-                hint: [
-                    "Slå Salt til, og se, hvor Na⁺ og Cl⁻ bevæger sig hen i dråben.",
-                    "Midt i dråben hober Fe²⁺ sig op, og ved kanten OH⁻. Hvilke ioner trækkes hvorhen?",
-                    "Elektronerne går gennem jernet, og ionerne går gennem vandet. Flere ioner i vandet gør den vej lettere."
-                ]
-            },
-            loest: "Saltet bliver ikke brugt. Cl⁻ trækkes mod Fe²⁺ midt i dråben og Na⁺ mod OH⁻ ved kanten, så ladningerne udlignes hurtigere. Derfor ruster biler og skibe mest i saltvand."
-        }
+    /* =====================================================================
+       FANE 3: RUSTEN (begreb og regning)
+       ===================================================================== */
+    function dage(spm) {
+        return { type: "handling", spm: spm || "Lad to dage gå. Klik to gange på kalenderen.", el: "kalender", boble: "Klik",
+            maal: function (s) { return s.dag >= 2 && !s.iGang(); },
+            goer: function (s) { s.springDage(2 - s.dag); },
+            hint: ["Kalenderen hænger til højre.", "Hvert klik er én dag.", "Klik to gange på kalenderen."],
+            svarTekst: "Der er gået to dage." };
+    }
+
+    D.RUST_OPG = [
+        { id: "draaben", navn: "Dråben", vand: false, ark: [],
+          trin: [{ type: "handling", spm: "Læg en dråbe vand på jernet. Klik på pipetten.", el: "pipette", boble: "Klik",
+                   maal: function (s) { return s.vand && !s.iGang(); },
+                   goer: function (s) { s.vand = true; s.visPip = false; },
+                   seIgen: function (s) { s.vand = false; s.visPip = true; s.dryp(); },
+                   hint: ["Pipetten hænger over jernet.", "Den har vand i.", "Klik på pipetten."],
+                   svarTekst: "Dråben ligger på jernet." },
+                 dage(),
+                 { type: "valg", spm: "Hvor blev jernet under dråben tæret?", fastOrden: true,
+                   svar: [{ t: "Midt under dråben", ok: true },
+                          { t: "Ved dråbens kant", forkl: "Ved kanten kom dioxygen ned til elektronerne. Hullet er i midten." },
+                          { t: "Uden for dråben", forkl: "Uden for dråben er der intet vand, og jernet er blankt." }],
+                   hint: ["Se efter hullet i jernet.", "Fe²⁺ kom op af jernet ét sted.", "Hullet er der, hvor jernatomerne gik i vandet."],
+                   efter: function (s) { s.navne.ox = true; },
+                   slut: "Midt under dråben afgav jernatomerne elektroner og gik i vandet som Fe²⁺. Det er oxidationen." },
+                 { type: "valg", spm: "Hvor optog dioxygen elektronerne?", fastOrden: true,
+                   svar: [{ t: "Ved dråbens kant", ok: true },
+                          { t: "Midt under dråben", forkl: "Midt under dråben er der langt op til luften og kun lidt dioxygen." },
+                          { t: "Oppe i luften", forkl: "Elektronerne bliver i jernet. Dioxygen skal ned i vandet til dem." }],
+                   hint: ["Følg de blå elektroner gennem jernet.", "Se, hvor O₂ blev til OH⁻.", "Der, hvor vandet er tyndt, når dioxygen let ned til jernet."],
+                   efter: function (s) { s.navne.red = true; },
+                   slut: "Ved kanten er vandet tyndt, så dioxygen let når ned til jernet. Her optog dioxygen elektronerne og blev til OH⁻. Det er reduktionen." },
+                 { type: "valg", spm: "Hvor blev der dannet rust?", fastOrden: true,
+                   svar: [{ t: "I en ring om midten", ok: true },
+                          { t: "Midt under dråben", forkl: "I midten er der et hul. Rusten ligger, hvor Fe²⁺ og OH⁻ mødtes." },
+                          { t: "Ved dråbens kant", forkl: "Ved kanten blev OH⁻ dannet. Rusten ligger længere inde, hvor Fe²⁺ og OH⁻ mødtes." }],
+                   hint: ["Rust er brun.", "Fe²⁺ kom fra midten, og OH⁻ kom fra kanten.", "Rusten ligger, hvor Fe²⁺ og OH⁻ mødtes."],
+                   efter: function (s) { s.navne.rust = true; },
+                   slut: "Rusten blev dannet, hvor Fe²⁺ fra midten mødte OH⁻ fra kanten. Derfor ligger den i en ring om hullet." }],
+          faerdig: function (s) { s.vand = true; s.visPip = false; s.springDage(2); s.navne = { ox: true, red: true, rust: true }; } },
+        { id: "ilt", navn: "Uden dioxygen", klokke: true, ark: [],
+          trin: [{ type: "handling", spm: "Sæt glasklokken over jernet. Klik på glasklokken.", el: "klokke", boble: "Klik",
+                   maal: function (s) { return s.klokke >= 1 - 1e-6 && !s.iGang(); },
+                   goer: function (s) { s.klokke = 1; },
+                   seIgen: function (s) { s.klokke = 0; s.saetKlokke(true); },
+                   hint: ["Glasklokken står øverst til venstre.", "Under glasklokken er der kun dinitrogen.", "Klik på glasklokken."],
+                   svarTekst: "Glasklokken står over jernet." },
+                 dage(),
+                 { type: "valg", spm: "Hvorfor rustede jernet ikke under glasklokken?", fastOrden: true,
+                   svar: [{ t: "Der var intet dioxygen", ok: true },
+                          { t: "Der var intet vand", forkl: "Dråben ligger stadig på jernet." },
+                          { t: "Dinitrogen beskytter jernet", forkl: "Dinitrogen reagerer ikke med jern. Det er dioxygen, der mangler." }],
+                   hint: ["Se, hvilke molekyler der er under glasklokken.", "N₂ er dinitrogen, og O₂ er dioxygen.", "I opgave 1 var det dioxygen, der optog elektronerne."],
+                   efter: function (s) { s.tilfoejArk("kraever"); },
+                   slut: "Uden dioxygen er der intet, der kan optage elektronerne, og jernet ruster ikke. Rust kræver både vand og dioxygen." }],
+          faerdig: function (s) { s.klokke = 1; s.springDage(2); s.saetArk(["kraever"]); } },
+        { id: "skema", navn: "Skemaerne", ark: [],
+          foer: function (s) { s.springDage(2); s.navne = { ox: true, red: true, rust: true }; },
+          trin: [{ type: "felt", spm: "Hvor mange elektroner afgiver et jernatom?",
+                   pre: "Fe → Fe²⁺ +", enhed: "e⁻", facit: 2, tol: 0.001,
+                   start: function (s) { s.saetArk(["ox?"]); s.lys = "midt"; },
+                   fejl: function (v) { return Math.abs(v - 1) < 1e-9 ? "Fe²⁺ har ladningen 2+. Der skal 2− på højre side, så ladningen er 0 på begge sider." : ""; },
+                   forkert: "Fe har ladningen 0. Elektronerne skal gøre ladningen 0 på højre side også.",
+                   hint: ["Fe har ladningen 0.", "Fe²⁺ har ladningen 2+.", "Hver elektron har ladningen 1−."],
+                   til: "ox",
+                   efter: function (s) { s.erstatArk("ox?", "ox"); s.lys = null; },
+                   slut: "Fe → Fe²⁺ + 2 e⁻. Ladningen er 0 på begge sider." },
+                 { type: "felt", spm: "Tæl O-atomerne. Hvor mange OH⁻ giver ét O₂ og 2 H₂O?",
+                   pre: "O₂ + 2 H₂O →", enhed: "OH⁻", facit: 4, tol: 0.001,
+                   start: function (s) { s.tilfoejArk("oh?"); s.lys = "kant"; },
+                   fejl: function (v) {
+                       if (Math.abs(v - 2) < 1e-9) return "Tæl også O-atomerne i de 2 H₂O.";
+                       if (Math.abs(v - 3) < 1e-9) return "O₂ har 2 O-atomer, og hvert H₂O har 1 O-atom.";
+                       return "";
+                   },
+                   forkert: "Der er 2 + 2 = 4 O-atomer på venstre side, og hvert OH⁻ har ét.",
+                   hint: ["Hvert OH⁻ har ét O-atom.", "O₂ har 2 O-atomer.", "2 H₂O har 2 O-atomer."],
+                   til: "oh",
+                   efter: function (s) { s.erstatArk("oh?", "red?"); s.lys = null; },
+                   slut: "Der er 4 O-atomer på venstre side, så der dannes 4 OH⁻. H-atomerne passer også med 4 på hver side." },
+                 { type: "felt", spm: "Hvor mange elektroner skal dioxygen optage?",
+                   pre: "O₂ + 2 H₂O +", enhed: "e⁻ → 4 OH⁻", facit: 4, tol: 0.001,
+                   start: function (s) { s.lys = "kant"; },
+                   fejl: function (v) { return Math.abs(v - 2) < 1e-9 ? "4 OH⁻ har ladningen 4−. Venstre side skal også have ladningen 4−." : ""; },
+                   forkert: "Hvert OH⁻ har ladningen 1−. Venstre side skal have samme ladning som højre side.",
+                   hint: ["Hvert OH⁻ har ladningen 1−.", "4 OH⁻ har ladningen 4−.", "Hver elektron har ladningen 1−."],
+                   til: "red",
+                   efter: function (s) { s.erstatArk("red?", "red"); s.lys = null; },
+                   slut: "O₂ + 2 H₂O + 4 e⁻ → 4 OH⁻. Ladningen er 4− på begge sider." },
+                 { type: "felt", spm: "Hvor mange jernatomer skal afgive de 4 elektroner til ét O₂?",
+                   pre: "", enhed: "Fe", facit: 2, tol: 0.001,
+                   start: function (s) { s.tilfoejArk("samlet?"); },
+                   fejl: function (v) {
+                       if (Math.abs(v - 4) < 1e-9) return "Hvert jernatom afgiver 2 elektroner, ikke 1.";
+                       if (Math.abs(v - 1) < 1e-9) return "Ét jernatom afgiver kun 2 elektroner.";
+                       return "";
+                   },
+                   forkert: "Hvert jernatom afgiver 2 elektroner, og dioxygen skal bruge 4.",
+                   hint: ["Ét jernatom afgiver 2 elektroner.", "Dioxygen skal bruge 4 elektroner.", "Hvor mange gange går 2 op i 4?"],
+                   til: "samlet",
+                   efter: function (s) { s.erstatArk("samlet?", "samlet"); },
+                   slut: "To jernatomer afgiver de 4 elektroner, som ét O₂ optager." }],
+          faerdig: function (s) { s.saetArk(["ox", "red", "samlet"]); } },
+        { id: "salt", navn: "Salt", draaber: 2, salt: true, ark: [],
+          trin: [{ type: "handling", spm: "Drys salt i den højre dråbe. Klik på saltbøssen.", el: "salt", boble: "Klik",
+                   maal: function (s) { return s.draaber[1].salt && !s.iGang(); },
+                   goer: function (s) { s.draaber[1].salt = true; },
+                   hint: ["Saltbøssen står over den højre dråbe.", "Salt er NaCl.", "Klik på saltbøssen."],
+                   svarTekst: "Der er salt i den højre dråbe." },
+                 dage(),
+                 { type: "valg", spm: "Under hvilken dråbe blev mest jern tæret?", fastOrden: true,
+                   svar: [{ t: "Dråben med saltvand", ok: true },
+                          { t: "Dråben med rent vand", forkl: "Under dråben med salt er hullet størst og rusten mest." },
+                          { t: "Lige meget under begge", forkl: "Sammenlign hullerne og rusten under de to dråber." }],
+                   hint: ["Sammenlign hullerne midt under dråberne.", "Sammenlign også rusten.", "Dråben med saltvand er den højre."],
+                   efter: function (s) { s.tilfoejArk("salt"); },
+                   slut: "Under saltvandet blev der tæret tre gange så meget jern som under det rene vand." },
+                 { type: "valg", spm: "Hvorfor ruster jern hurtigere under saltvand?", fastOrden: true,
+                   svar: [{ t: "Saltvand leder ionerne bedre", ok: true },
+                          { t: "Salt indeholder dioxygen", forkl: "NaCl består af natrium og chlor. Dioxygenet kommer fra luften." },
+                          { t: "Na⁺ optager elektronerne", forkl: "Natriumionerne bliver i dråben. Det er stadig dioxygen, der optager elektronerne." }],
+                   hint: ["Salt består af ionerne Na⁺ og Cl⁻.", "Ionerne i vandet skal bevæge sig mellem midten og kanten.", "Rent vand indeholder kun få ioner."],
+                   slut: "Saltvand indeholder mange ioner og leder godt, så reaktionen forløber hurtigere. Derfor ruster biler mest om vinteren, når vejene er saltede." }],
+          faerdig: function (s) { s.draaber[1].salt = true; s.springDage(2); s.saetArk(["salt"]); } }
     ];
-
-    /* De fire muligheder i maal 1 paa fane 3 */
-    D.KOMBI = [
-        { vand: true,  ilt: true },
-        { vand: true,  ilt: false },
-        { vand: false, ilt: true },
-        { vand: false, ilt: false }
-    ];
-
-    /* Beskeden til et skema, der ikke er afstemt. Den bruger kun elevens
-       egne tal. tal: felterne i raekkefoelge, tjek: K.tjekSkema. */
-    D.skemaFejl = function (id, tal, tjek) {
-        var L = NK.ladningstekst, a = tal[0], b = tal[1], c = tal[2];
-        if (id === "ox") {
-            return "Ladningen passer ikke. Før pilen er den 0. Efter pilen står Fe²⁺ med ladningen 2+ og " + a +
-                " e⁻ med ladningen " + L(-a) + " i alt.";
-        }
-        if (id === "red") {
-            if (tjek.fejl === "O" || tjek.fejl === "H") {
-                return "Tæl O-atomerne. Før pilen er der 2 i O₂ og 2 i 2 H₂O. Efter pilen har du " + b + ".";
-            }
-            return "Ladningen passer ikke. Før pilen: " + a + " e⁻ giver " + L(-a) + ". Efter pilen: " + b + " OH⁻ giver " + L(-b) + ".";
-        }
-        if (id === "samlet") {
-            if (tjek.fejl === "Fe") return "Der står " + a + " Fe før pilen og " + b + " Fe²⁺ efter pilen. Jernatomerne forsvinder ikke.";
-            if (tjek.fejl === "O" || tjek.fejl === "H") {
-                return "Tæl O-atomerne. Før pilen er der 2 i O₂ og 2 i 2 H₂O. Efter pilen har du " + c + " i OH⁻.";
-            }
-            return "Elektronerne passer ikke. " + a + (a === 1 ? " jernatom afgiver " : " jernatomer afgiver ") + (2 * a) +
-                " e⁻, men ét O₂ optager 4 e⁻.";
-        }
-        if (tjek.fejl === "Fe") return "Der står " + a + " Fe før pilen og " + b + " Fe efter pilen. Jernatomerne forsvinder ikke.";
-        if (tjek.fejl === "H") return "Tæl H-atomerne. Før pilen: " + tjek.v.H + ". Efter pilen: " + tjek.h.H + ".";
-        return "Tæl O-atomerne. Før pilen: " + tjek.v.O + ". Efter pilen: " + tjek.h.O + ".";
-    };
-
-    D.TOMT_FELT = "Der mangler et tal på tavlen. Skriv et helt tal i hvert felt.";
-
-    /* ----- Faelles ------------------------------------------------------------------ */
-    D.GAET_HINT = ["Det er et gæt. Vælg det, du tror, og prøv det bagefter."];
-    D.GAET_LINJE = "Gæt først. Vælg et af svarene på kortet.";
-    D.VAELG_SVAR = "Vælg et af svarene på kortet først.";
-    D.ROER_IKKE_KLAR = "Lad de 20 år gå med rørene først. Send dem så ind.";
-
-    D.FAERDIG = {
-        r: "Alle seks opgaver er løst.",
-        s: "Alle fem opgaver er løst.",
-        j: "Alle seks opgaver er løst."
-    };
-
-    D.ROS = ["Sådan.", "Det passer.", "Netop."];
-
-    D.PAASKE = {
-        vandpyt: "Nu er det tid til at ringe til en VVS-montør. Og til forsikringen.",
-        fisk: "Fisken er ligeglad. Den er ikke af metal."
+    D.RUST_FRI = {
+        pause: "Klik på kalenderen for at lade en dag gå. Glasklokken fjerner dioxygenet, og saltbøssen giver saltvand.",
+        alle: "Du har klaret alle 4 opgaver. Klik på kalenderen for at lade en dag gå. Glasklokken fjerner dioxygenet, og saltbøssen giver saltvand."
     };
 
     NK.Data = D;

@@ -1,552 +1,343 @@
 /* =====================================================================
-   sim_kurve.js - fane 1: Kurven
+   sim_kurve.js - fane 1: Kurven (T22, 3. dec. 2026)
 
-   Bogens reaktion 5 Br⁻ + BrO₃⁻ + 6 H⁺ → 3 Br₂ + 3 H₂O. Til venstre
-   baegerglasset, der bliver gult af Br₂, til hoejre kurverne for [Br₂]
-   og [BrO₃⁻]. Kurverne tegnes, mens reaktionen afspilles.
+   Bogens forsøg i B1.1: klorin hældes i en opløsning af brilliant blue
+   (E133), og opløsningen bliver blegere. [E133] halveres hvert minut:
+   10,0 µM ved 0 s, 5,0 µM ved 60 s, 2,5 µM ved 120 s osv. (bogens tabel).
+   Grafen tegnes, mens reaktionen kører. Opgave 4 skifter til bogens
+   eksempel med ammoniak: N₂ + 3 H₂ → 2 NH₃ i en beholder.
 
-   Tre vaerktoejer paa den valgte kurve:
-     aflaes    et tidspunkt: koncentrationerne
-     sekant    to tidspunkter: gennemsnitshastigheden
-     tangent   en lineal, eleven selv drejer i enderne. Rører den kun
-               kurven i punktet, er dens hældning hastigheden lige dér.
-
-   Tallene kommer fra NK.Model.bromat. Opgavekortet (js/opgave.js)
-   stiller scenen op og kan laase vaerktoejet og skjule facit.
+   Arket og mærkerne på grafen styres af listen arkR ("p60?" er punktet
+   ved 60 s med "?", "p60" det samme med tallet).
    ===================================================================== */
 (function () {
     "use strict";
 
-    var NK = window.NK;
-    var D = NK.Data;
-    var B = NK.Model.bromat;
+    var NK = window.NK, H = NK.Hj;
+    var BORD = 384;
+    var GLAS = { x: 76, y: 150, b: 157, h: 234 };       /* bægerglassets billede: 157 × 234 */
+    var UR = { x: 252, b: 58 };
+    var FLASKE = { x: 360, y: BORD };
+    var HAELD = { x: 300, y: 92, v: -1.95 };
+    var T_MAKS = 300, FART = 40;          /* 300 s på 7,5 s */
+    var BEH = { x: 130, y: 70, b: 650, h: 310 };       /* beholderens billede */
 
-    var FARVE = { br2: "#f0a830", bro3: "#5fb6f0" };
-    var SEKANT = "#57d18c";
-    var LINEAL = "#e9eef4";
-    var NAVN = { br2: "Br₂", bro3: "BrO₃⁻" };
-    var FART = 42;              /* simulerede sekunder pr. sekund */
-    var TOLERANCE = 0.10;       /* linealen godkendes som tangent inden for 10 % */
-    var SKRIFT = "'Segoe UI', sans-serif";
+    function konc(t) { return 10 * Math.pow(2, -t / 60); }
+    /* Bogens tabel er afrundet: 1,3 og 0,6 og 0,3 µM */
+    var TABEL = [[0, 10.0], [60, 5.0], [120, 2.5], [180, 1.3], [240, 0.6], [300, 0.3]];
 
     function SimKurve() {
-        this.L = new NK.Laerred(NK.el("kurve-laerred"));
+        this.bordY = BORD;
         this.tid = 0;
-        this.t = 0;                 /* tidspunktet i aflaes */
-        this.vist = 0;              /* kurverne er tegnet hertil */
-        this.spiller = false;
-        this.vaerktoej = "aflaes";
-        this.stof = "br2";
-        this.t1 = 80;
-        this.t2 = 120;
-        this.tT = 100;
-        this.lineal = 0;            /* linealens hældning i M/s */
-        this.laas = false;          /* opgaven har laast vaerktoejet */
-        this.skjul = false;         /* opgaven skjuler facit i aflaesningen */
-        this.traek = null;
-        this.over = null;
-        this.lay = null;
-        this.kort = new NK.Opgavekort("kurve", D.KURVE_OPGAVER, this);
-        this.bind();
-        this.visPanel();
+        this.arkR = [];
+        this.G = new H.Graf({ x: 536, y: 56, b: 600, h: 262, xm: 300, ym: 10, xs: 60, ys: 2,
+            xt: "Tid / s", yt: "[E133] / µM", yf: function (v) { return String(v); } });
+        this.nyt("kurve");
     }
-
     var P = SimKurve.prototype;
+    P.byg = function (lag) { this.ark = new H.Ark(lag, 14, 14, 432); };
 
-    /* ----- Layout ------------------------------------------------------ */
-    P.tilpas = function () {
-        var ny = this.L.tilpas();
-        if (!ny && this.lay) return;
-        var W = this.L.b, H = this.L.h;
-        var bw = NK.klamp(W * 0.16, 100, 180);
-        var bh = bw * 240 / 200;
-        var lay = {
-            W: W, H: H,
-            bx: 20, bw: bw, bh: bh,
-            by: Math.max(30, H * 0.46 - bh / 2),
-            gx0: 20 + bw + 86,
-            gx1: W - 34,
-            gy0: 40,
-            gy1: H - 58
-        };
-        lay.sx = (lay.gx1 - lay.gx0) / B.T_MAKS;       /* px pr. sekund */
-        lay.sy = (lay.gy1 - lay.gy0) / B.Y_MAKS;       /* px pr. M */
-        this.lay = lay;
+    /* ----- Tilstanden ---------------------------------------------------------- */
+    P.nyt = function (slags) {
+        this.slags = slags;
+        this.t = 0;
+        this.haeldt = false;
+        this.koer = false;
+        this.haeld = null;
+        if (slags === "nh3") this.nyBeholder();
     };
-
-    P.X = function (t) { return this.lay.gx0 + t * this.lay.sx; };
-    P.Y = function (c) { return this.lay.gy1 - NK.klamp(c, 0, B.Y_MAKS) * this.lay.sy; };
-    P.tidAf = function (x) { return NK.klamp((x - this.lay.gx0) / this.lay.sx, 0, B.T_MAKS); };
-
-    /* Det tidspunkt, glasset viser */
-    P.aktivTid = function () {
-        if (this.vaerktoej === "sekant") return this.t2;
-        if (this.vaerktoej === "tangent") return this.tT;
-        return this.t;
+    /* Arket står til venstre for grafen, når glasset er væk, og til højre for beholderen */
+    P.flytArk = function () {
+        var e = this.ark.e, nh = this.slags === "nh3";
+        e.style.left = (nh ? 800 : 14) + "px";
+        e.style.top = (nh ? 40 : 14) + "px";
+        e.style.width = (nh ? 370 : 432) + "px";
     };
+    P.glasVist = function () { return this.slags === "kurve" && !(this.opg && this.opg.udenGlas && !(this.motor && this.motor.erFri())); };
+    P.nulstil = function (nr, tal, o) {
+        this.opg = o;
+        this.nyt(o.slags || "kurve");
+        if (this.ark) this.flytArk();
+        this.saetArk(o.ark || []);
+        if (o.foer) o.foer(this);
+    };
+    P.friStart = function () { this.nyt("kurve"); this.saetArk([]); if (this.ark) this.flytArk(); };
+    P.saetArk = function (r) { this.arkR = r.slice(); };
+    P.tilfoejArk = function (k) { if (this.arkR.indexOf(k) < 0) this.arkR.push(k); };
+    P.erstatArk = function (fra, til) { var i = this.arkR.indexOf(fra); if (i >= 0) this.arkR[i] = til; else this.tilfoejArk(til); };
+    P.har = function (k) { return this.arkR.indexOf(k) >= 0; };
+    P.harEn = function (k) { return this.har(k) || this.har(k + "?"); };
+    P.iGang = function () { return !!this.haeld || this.koer || (this.slags === "nh3" && !!this.reak); };
 
-    /* Linealens endepunkter i pixels */
-    P.linealEnder = function () {
-        var lay = this.lay;
-        var px = this.X(this.tT), py = this.Y(B.konc(this.stof, this.tT));
-        var m = -this.lineal * lay.sy / lay.sx;            /* pixelhaeldning */
-        var n = Math.sqrt(1 + m * m), ux = 1 / n, uy = m / n;
-        var halv = NK.klamp((lay.gx1 - lay.gx0) * 0.3, 90, 190);
-        /* Hver ende saa langt ud, som grafen tillader, men aldrig saa
-           kort, at den ikke kan gribes */
-        function laengde(retning) {
-            var l = halv, dx = ux * retning, dy = uy * retning;
-            var x0 = lay.gx0 + 12, x1 = lay.gx1 - 12, y0 = lay.gy0 + 6, y1 = lay.gy1 - 6;
-            if (dx < 0) l = Math.min(l, (px - x0) / -dx); else if (dx > 0) l = Math.min(l, (x1 - px) / dx);
-            if (dy < 0) l = Math.min(l, (py - y0) / -dy); else if (dy > 0) l = Math.min(l, (y1 - py) / dy);
-            return Math.max(l, 40);
+    /* Hele forløbet er fremme (en opgave, der er løst, eller en senere opgave) */
+    P.helKurve = function () { this.haeldt = true; this.t = T_MAKS; this.koer = false; this.haeld = null; };
+    P.haeldKlorin = function () {
+        if (this.haeld || this.koer) return;
+        this.t = 0;
+        this.haeldt = false;
+        this.haeld = { t: 0 };
+    };
+    P.seIgenKurve = function () { this.haeldKlorin(); };
+
+    /* ----- Beholderen med ammoniak -------------------------------------------- */
+    P.nyBeholder = function () {
+        var rnd = froe(11), m = [];
+        var nN = 4, nH = 12, i, cel = [];
+        /* 16 pladser i et gitter med lidt tilfældighed, så intet ligger oven i hinanden */
+        for (i = 0; i < 16; i++) cel.push(i);
+        var I = H.inderside("beholder", BEH.x, BEH.y, BEH.b, BEH.h);
+        var plads = cel.map(function (c) { return { x: I.x + 80 + (c % 4) * 150 + (rnd() - 0.5) * 50, y: I.y + 30 + Math.floor(c / 4) * 50 + (rnd() - 0.5) * 14 }; });
+        var orden = [5, 0, 10, 15, 1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14];
+        for (i = 0; i < nN + nH; i++) {
+            var q = plads[orden[i]];
+            m.push({ s: i < nN ? "N2" : "H2", x: q.x, y: q.y, v: rnd() * 6.28, f: rnd() * 6.28, a: 1 });
         }
-        var la = laengde(-1), lb = laengde(1);
-        return {
-            p: { x: px, y: py },
-            a: { x: px - ux * la, y: py - uy * la },
-            b: { x: px + ux * lb, y: py + uy * lb }
-        };
+        /* Det N₂, der skal reagere, står tæt på midten */
+        this.mol = m;
+        this.reak = null;
+        this.antalReag = 0;
     };
+    P.taelBeh = function (s) { return this.mol.filter(function (q) { return q.s === s && q.a > 0.5 && !q.vaek; }).length; };
+    P.maalN2 = function () {
+        for (var i = 0; i < this.mol.length; i++) if (this.mol[i].s === "N2" && !this.mol[i].vaek) return this.mol[i];
+        return null;
+    };
+    /* Ét N₂ reagerer: de tre nærmeste H₂ glider hen til det, og så bliver de til 2 NH₃ */
+    P.reager = function () {
+        if (this.reak) return;
+        var n = this.maalN2();
+        if (!n) return;
+        var h = this.mol.filter(function (q) { return q.s === "H2" && !q.vaek; })
+            .sort(function (a, b) { return Math.hypot(a.x - n.x, a.y - n.y) - Math.hypot(b.x - n.x, b.y - n.y); }).slice(0, 3);
+        h.forEach(function (q, i) { q.fra = { x: q.x, y: q.y }; q.til = { x: n.x + Math.cos(i * 2.1 + 0.5) * 46, y: n.y + Math.sin(i * 2.1 + 0.5) * 46 }; });
+        this.reak = { t: 0, n: n, h: h };
+    };
+    P.reaktionFaerdig = function () {
+        var r = this.reak, n = r.n;
+        n.vaek = true;
+        r.h.forEach(function (q) { q.vaek = true; });
+        this.mol.push({ s: "NH3", x: n.x - 46, y: n.y, v: 0, f: 0, a: 1, ny: 0 });
+        this.mol.push({ s: "NH3", x: n.x + 46, y: n.y, v: 3.14, f: 2, a: 1, ny: 0 });
+        this.antalReag++;
+        this.reak = null;
+    };
+    P.seIgenNh3 = function () { this.nyBeholder(); this.reager(); };
+    P.reagerStraks = function () { if (!this.antalReag) { this.reager(); if (this.reak) this.reaktionFaerdig(); } };
 
-    /* ----- Opdatering ---------------------------------------------------- */
+    /* ----- Opdatering ------------------------------------------------------------ */
     P.opdater = function (dt) {
         this.tid += dt;
-        if (this.spiller) {
-            this.t = Math.min(B.T_MAKS, this.t + dt * FART);
-            this.vist = Math.max(this.vist, this.t);
-            if (this.t >= B.T_MAKS) this.spiller = false;
-            this.visPanel();
+        if (this.haeld) {
+            this.haeld.t += dt / 1.8;
+            if (this.haeld.t >= 0.55 && !this.haeldt) this.haeldt = true;
+            if (this.haeld.t >= 1) { this.haeld = null; this.koer = true; }
         }
-    };
-
-    P.afspil = function () {
-        if (this.laas) { this.kort.blink(); return; }
-        if (this.spiller) { this.spiller = false; this.visPanel(); return; }
-        if (this.t >= B.T_MAKS) { this.t = 0; this.vist = 0; }
-        if (this.vaerktoej !== "aflaes") this.saetVaerktoej("aflaes");
-        this.spiller = true;
-        this.visPanel();
-    };
-
-    P.forfra = function () {
-        if (this.laas) { this.kort.blink(); return; }
-        this.spiller = false;
-        this.t = 0;
-        this.vist = 0;
-        if (this.vaerktoej !== "aflaes") this.saetVaerktoej("aflaes");
-        this.visPanel();
-    };
-
-    P.nulstil = P.forfra;
-
-    P.saetVaerktoej = function (v) {
-        this.vaerktoej = v;
-        if (v !== "aflaes") {
-            this.spiller = false;
-            this.vist = B.T_MAKS;       /* sekant og tangent skal bruge hele kurven */
+        if (this.koer) {
+            this.t = Math.min(T_MAKS, this.t + dt * FART);
+            if (this.t >= T_MAKS) this.koer = false;
         }
-        this.visPanel();
-    };
-
-    /* ----- Opgaverne ------------------------------------------------------ */
-    P.opsaetOpgave = function (o) {
-        var s = o.opsaet;
-        this.spiller = false;
-        this.vaerktoej = s.vaerktoej;
-        this.stof = s.stof || "br2";
-        if (s.t !== undefined) this.t = s.t;
-        if (s.t1 !== undefined) { this.t1 = s.t1; this.t2 = s.t2; }
-        if (s.tT !== undefined) this.tT = s.tT;
-        if (s.lineal === "tangent") this.lineal = B.haeldning(this.stof, this.tT);
-        else if (s.lineal !== undefined) this.lineal = s.lineal;
-        if (s.helKurve || s.vaerktoej !== "aflaes") this.vist = B.T_MAKS;
-        this.laas = !!s.laas;
-        this.skjul = !!s.skjul;
-        this.visPanel();
-    };
-
-    P.slutOpgave = function () {
-        this.laas = false;
-        this.skjul = false;
-        this.visPanel();
-    };
-
-    P.visSvar = function (o) {
-        if (o.tangent) {
-            this.lineal = B.haeldning(this.stof, this.tT);
-            this.skjul = false;
-            this.visPanel();
-        }
-    };
-
-    /* Tangentopgaven: linealen skal vaere drejet, foer der kan sendes ind.
-       At slippe linealen bedoemmer intet; det goer Indsend svar paa kortet
-       (brugerens regel 24. okt. 2026). */
-    P.kanIndsende = function (o) {
-        return !!(o && o.tangent && o.drejet);
-    };
-
-    P.tjekOpgave = function (o) {
-        var sand = B.haeldning(this.stof, this.tT);
-        var fejl = (this.lineal - sand) / sand;
-        if (Math.abs(fejl) <= TOLERANCE) {
-            this.skjul = false;
-            this.visPanel();
-            return { ok: true };
-        }
-        if (fejl > 0) return { ok: false, tekst: "Linealen er for stejl. Den skærer kurven lige efter punktet." };
-        return { ok: false, tekst: "Linealen er for flad. Den skærer kurven lige før punktet." };
-    };
-
-    P.tjekLineal = function () {
-        var o = this.kort.opgave;
-        if (!o || !o.tangent || o.loest || o.vist) return;
-        o.drejet = true;
-        this.kort.vis();
-    };
-
-    /* ----- Mus og finger -------------------------------------------------- */
-    P.bind = function () {
-        var mig = this, cv = this.L.canvas;
-        cv.addEventListener("pointerdown", function (e) {
-            var p = mig.L.punkt(e);
-            if (NK.laererFanger && NK.laererFanger(p)) return;
-            var hit = mig.ramt(p);
-            if (!hit) return;
-            e.preventDefault();
-            mig.traek = hit;
-            try { cv.setPointerCapture(e.pointerId); } catch (fejl) { /* fx et kunstigt tryk */ }
-            mig.flyt(p);
-        });
-        cv.addEventListener("pointermove", function (e) {
-            var p = mig.L.punkt(e);
-            if (mig.traek) { mig.flyt(p); return; }
-            var hit = mig.ramt(p);
-            mig.over = hit;
-            var laerer = NK.laererUnder && NK.laererUnder(p);
-            cv.style.cursor = laerer ? "pointer" : (hit ? (hit.indexOf("lineal") === 0 ? "grab" : "ew-resize") : "default");
-        });
-        function slip() {
-            if (!mig.traek) return;
-            var var_lineal = mig.traek.indexOf("lineal") === 0;
-            mig.traek = null;
-            if (var_lineal) mig.tjekLineal();
-        }
-        cv.addEventListener("pointerup", slip);
-        cv.addEventListener("pointercancel", slip);
-
-        NK.el("kurve-afspil").addEventListener("click", function () { mig.afspil(); });
-        NK.el("kurve-forfra").addEventListener("click", function () { mig.forfra(); });
-        NK.el("kurve-tangentknap").addEventListener("click", function () {
-            mig.lineal = B.haeldning(mig.stof, mig.tT);
-            mig.visPanel();
-        });
-        Array.prototype.forEach.call(document.querySelectorAll("#kurve-vaerktoej [data-vaerktoej]"), function (k) {
-            k.addEventListener("click", function () { if (mig.laas) mig.kort.blink(); else mig.saetVaerktoej(k.getAttribute("data-vaerktoej")); });
-        });
-        Array.prototype.forEach.call(document.querySelectorAll("#kurve-vaerktoej [data-stof]"), function (k) {
-            k.addEventListener("click", function () {
-                if (mig.laas) return;
-                var gammel = mig.stof;
-                mig.stof = k.getAttribute("data-stof");
-                /* Linealen foelger med over paa den anden kurve */
-                if (gammel !== mig.stof) mig.lineal = -mig.lineal / (gammel === "br2" ? 3 : 1 / 3);
-                mig.visPanel();
+        if (this.slags === "nh3") {
+            var B = H.inderside("beholder", BEH.x, BEH.y, BEH.b, BEH.h);
+            this.mol.forEach(function (q) {
+                if (q.vaek) return;
+                if (q.til) return;
+                q.f += dt * 0.4;
+                q.x += Math.cos(q.f) * dt * 4;
+                q.y += Math.sin(q.f * 1.3) * dt * 3;
+                q.v += dt * 0.15;
+                q.x = NK.klamp(q.x, B.x + 34, B.x + B.b - 34);
+                q.y = NK.klamp(q.y, B.y + 26, B.y + B.h - 62);
+                if (q.ny !== undefined && q.ny < 1) q.ny = Math.min(1, q.ny + dt * 1.5);
             });
-        });
-    };
-
-    /* Hvad rammer musen? null, "t", "t1", "t2", "tT", "lineala", "linealb" */
-    P.ramt = function (p) {
-        var lay = this.lay;
-        if (!lay) return null;
-        var iGraf = p.x > lay.gx0 - 14 && p.x < lay.gx1 + 14 && p.y > lay.gy0 - 20 && p.y < lay.gy1 + 14;
-        function naer(q, r) { return Math.hypot(p.x - q.x, p.y - q.y) <= (r || 16); }
-        if (this.vaerktoej === "tangent") {
-            var e = this.linealEnder();
-            if (naer(e.a)) return "lineala";
-            if (naer(e.b)) return "linealb";
-            if (this.laas) return null;
-            if (naer(e.p) || iGraf) return "tT";
-            return null;
-        }
-        if (!iGraf) return null;
-        if (this.vaerktoej === "sekant") {
-            if (this.laas) return null;
-            return Math.abs(p.x - this.X(this.t1)) < Math.abs(p.x - this.X(this.t2)) ? "t1" : "t2";
-        }
-        return "t";
-    };
-
-    P.flyt = function (p) {
-        var t = this.tidAf(p.x);
-        switch (this.traek) {
-        case "t":
-            this.t = t;
-            this.vist = Math.max(this.vist, t);
-            this.spiller = false;
-            break;
-        case "t1": this.t1 = Math.min(t, this.t2 - 5); break;
-        case "t2": this.t2 = Math.max(t, this.t1 + 5); break;
-        case "tT": this.tT = t; break;
-        case "lineala":
-        case "linealb":
-            var q = this.linealEnder().p;
-            var dx = p.x - q.x, dy = p.y - q.y;
-            if (Math.abs(dx) < 6) return;
-            var m = dy / dx;
-            var maks = 40 * B.Y_MAKS / B.T_MAKS;
-            this.lineal = NK.klamp(-m * this.lay.sx / this.lay.sy, -maks, maks);
-            break;
-        }
-        this.visPanel();
-    };
-
-    /* ----- Panelet ------------------------------------------------------- */
-    function raekke(navn, vaerdi, klasse) {
-        return '<div class="raekke' + (klasse ? " " + klasse : "") + '"><span>' + navn + "</span><b>" + vaerdi + "</b></div>";
-    }
-    function konc(c) { return c < 1e-9 ? "0 M" : NK.sci(c, 3) + " M"; }
-    function sek(t) { return Math.round(t) + " s"; }
-
-    P.visPanel = function () {
-        var mig = this, X = NAVN[this.stof];
-        var knap = NK.el("kurve-afspil");
-        var slut = this.t >= B.T_MAKS && !this.spiller;
-        NK.saetHTML("kurve-afspil", this.spiller ? "<span>Pause</span><span class=\"tegn\">❚❚</span>"
-            : (slut ? "<span>Afspil igen</span><span class=\"tegn\">↻</span>" : "<span>Afspil</span><span class=\"tegn\">▶</span>"));
-        knap.disabled = this.laas;
-        NK.el("kurve-forfra").disabled = this.laas;
-
-        Array.prototype.forEach.call(document.querySelectorAll("#kurve-vaerktoej [data-vaerktoej]"), function (k) {
-            k.classList.toggle("aktiv", k.getAttribute("data-vaerktoej") === mig.vaerktoej);
-            k.disabled = mig.laas;
-        });
-        Array.prototype.forEach.call(document.querySelectorAll("#kurve-vaerktoej [data-stof]"), function (k) {
-            k.classList.toggle("aktiv", k.getAttribute("data-stof") === mig.stof);
-            k.disabled = mig.laas;
-        });
-        NK.el("kurve-stofvalg").hidden = this.vaerktoej === "aflaes";
-
-        var h = "";
-        if (this.vaerktoej === "aflaes") {
-            h += raekke("t", sek(this.t));
-            h += raekke("[Br₂]", konc(B.br2(this.t)), "br2");
-            h += raekke("[BrO₃⁻]", konc(B.bro3(this.t)), "bro3");
-        } else if (this.vaerktoej === "sekant") {
-            var c1 = B.konc(this.stof, this.t1), c2 = B.konc(this.stof, this.t2);
-            h += raekke("t₁ og t₂", sek(this.t1) + " og " + sek(this.t2));
-            h += raekke("[" + X + "] ved t₁", konc(c1), this.stof);
-            h += raekke("[" + X + "] ved t₂", konc(c2), this.stof);
-            if (!this.skjul) {
-                h += raekke("Δt", sek(this.t2 - this.t1));
-                h += raekke("Δ[" + X + "]", NK.sci(c2 - c1, 3) + " M");
-                h += raekke(this.stof === "br2" ? "v = Δ[Br₂]/Δt" : "v = −Δ[BrO₃⁻]/Δt",
-                    NK.sci(B.gennemsnit(this.stof, this.t1, this.t2), 3) + " M/s", "resultat");
-            } else {
-                h += raekke("v(" + X + ")", "?", "resultat");
-            }
-        } else {
-            h += raekke("t", sek(this.tT));
-            h += raekke("[" + X + "]", konc(B.konc(this.stof, this.tT)), this.stof);
-            h += raekke("Linealens hældning", NK.sci(this.lineal, 3) + " M/s");
-            if (!this.skjul) {
-                h += raekke(this.stof === "br2" ? "v(Br₂) = hældningen" : "v(BrO₃⁻) = −hældningen",
-                    NK.sci(this.stof === "br2" ? this.lineal : -this.lineal, 3) + " M/s", "resultat");
+            if (this.reak) {
+                var r = this.reak;
+                r.t += dt / 2.2;
+                var u = NK.blod(Math.min(1, r.t / 0.6));
+                r.h.forEach(function (q) { q.x = NK.lerp(q.fra.x, q.til.x, u); q.y = NK.lerp(q.fra.y, q.til.y, u); });
+                if (r.t >= 1) {
+                    r.h.forEach(function (q) { q.til = null; });
+                    this.reaktionFaerdig();
+                }
             }
         }
-        NK.saetHTML("kurve-aflaesning", h);
-        NK.el("kurve-tangentknap").hidden = this.vaerktoej !== "tangent" || this.skjul || this.laas;
+        this.ark.saet(this.arkHTML());
     };
 
-    /* ----- Tegning ------------------------------------------------------- */
-    P.tegn = function () {
-        var ctx = this.L.ctx, lay = this.lay;
-        this.L.ryd();
-        if (!lay) return;
-        this.tegnBaeger(ctx);
-        this.tegnAkser(ctx);
-        var helt = this.vaerktoej !== "aflaes" ? B.T_MAKS : this.vist;
-        this.tegnKurve(ctx, "bro3", helt);
-        this.tegnKurve(ctx, "br2", helt);
-        if (helt <= 0) {
-            NK.tekst(ctx, "Tryk Afspil", (lay.gx0 + lay.gx1) / 2, (lay.gy0 + lay.gy1) / 2,
-                { font: "600 17px " + SKRIFT, justering: "center", farve: "#9fa6af" });
+    /* ----- Arket (R24): en linje pr. trin, "?" til eleven har svaret ---------------- */
+    P.arkHTML = function () {
+        var h = "", T = H.tal, mig = this;
+        this.arkR.forEach(function (k) {
+            var spm = /\?$/.test(k), id = k.replace(/\?$/, "");
+            if (id === "mu") h += H.linje("Mikromolær", ["1 µM = " + T("p", "10⁻⁶ M", spm, "mu")]);
+            else if (id === "d1") {
+                h += H.linje("Faldet fra 0 s til 60 s", ["10,0 µM − 5,0 µM = " + T("c", "5,0 µM", spm, "d1")]);
+                /* Bogens skrivemåde: ændringen er negativ, når koncentrationen falder */
+                if (!spm) h += H.linje("Ændringen er negativ, fordi koncentrationen falder", ["Δ[E133] = −5,0 µM"]);
+            }
+            else if (id === "v1") h += H.linje("Gennemsnitlig reaktionshastighed", ["*v* = −" + H.broek("Δ[E133]", "Δ*t*") + " = −" + H.broek("−5,0 µM", "60 s"), "= " + T("p", "0,083 µM/s", spm, "v1")]);
+            else if (id === "d2") h += H.linje("Faldet fra 60 s til 120 s", ["5,0 µM − 2,5 µM = " + T("c", "2,5 µM", spm, "d2")]);
+            else if (id === "v2") h += H.linje("Hastigheden i det andet minut", [H.broek("2,5 µM", "60 s") + " = 0,042 µM/s", T("p", "halvt så stor", spm, "v2")]);
+            else if (id === "skema") h += '<div class="om-skema-stort">N₂ + 3 H₂ → 2 NH₃</div>';
+            else if (id === "h3") h += H.linje("Når ét N₂ reagerer", ["bruges " + T("n", "3", spm, "h3") + " H₂"]);
+            else if (id === "nh") h += H.linje("Når ét N₂ reagerer", ["dannes " + T("n", "2", spm, "nh") + " NH₃"]);
+            else if (id === "vh") h += H.linje("[H₂] falder", ["*v*(H₂) = " + T("p", "3", spm, "vh") + " · *v*(N₂)"]);
+            else if (id === "vn") h += H.linje("[NH₃] stiger", ["*v*(NH₃) = " + T("p", "2", spm, "vn") + " · *v*(N₂)"]);
+            else if (id === "tal") h += H.linje("Med tal", ["*v*(N₂) = 1,0 µM/s", "*v*(NH₃) = " + T("p", "2,0 µM/s", spm, "tal")]);
+        });
+        void mig;
+        return h.replace(/\*([^*<>]+)\*/g, "<i>$1</i>");
+    };
+
+    /* ----- Steder -------------------------------------------------------------------- */
+    P.punktSted = function (t) {
+        var G = this.G, c = t === 60 ? 5 : 2.5;
+        return { x: G.x - 70, y: G.py(c) - 16, b: 62, h: 32 };
+    };
+    P.sted = function (id) {
+        var G = this.G;
+        if (id === "flaske") return { x: FLASKE.x - 36, y: FLASKE.y - 172, b: 72, h: 176, luft: 4, side: "hoejre" };
+        if (id === "glas") return { x: GLAS.x, y: GLAS.y, b: GLAS.b, h: GLAS.h };
+        if (id === "p60") return this.punktSted(60);
+        if (id === "p120") return this.punktSted(120);
+        if (id === "start") return { x: G.px(0) - 10, y: G.py(10) - 24, b: 120, h: 48 };
+        if (id === "v0") return { x: G.px(0) + 30, y: G.py(9) - 18, b: 210, h: 36 };
+        if (id === "n2") {
+            var n = this.maalN2();
+            return n ? { x: n.x - 34, y: n.y - 24, b: 68, h: 48, luft: 6, side: "hoejre" } : null;
         }
-        if (this.vaerktoej === "aflaes") this.tegnAflaes(ctx, helt);
-        else if (this.vaerktoej === "sekant") this.tegnSekant(ctx);
-        else this.tegnTangent(ctx);
+        if (id === "beholder") return { x: BEH.x, y: BEH.y, b: BEH.b, h: BEH.h };
+        return this.motor.domSted(this.ark.find(id));
+    };
+    P.hvad = function (pt) {
+        if (this.iGang()) return null;
+        if (this.glasVist() && H.inden(pt, this.sted("flaske"), 6)) return "flaske";
+        if (this.slags === "nh3") { var s = this.sted("n2"); if (s && H.inden(pt, s, 8)) return "n2"; }
+        return null;
+    };
+    P.klik = function (id) {
+        if (id === "flaske") this.haeldKlorin();
+        else if (id === "n2") this.reager();
     };
 
-    P.tegnBaeger = function (ctx) {
-        var lay = this.lay, s = lay.bw / 200;
-        var x = lay.bx, y = lay.by;
-        var t = this.aktivTid();
-        var f = NK.klamp(B.br2(t) / B.BR2_SLUT, 0, 1);
-        /* Klar opløsning til gul af Br₂ */
-        var r = Math.round(NK.lerp(175, 244, f)), g = Math.round(NK.lerp(205, 186, f)), b = Math.round(NK.lerp(235, 40, f));
-        var a = NK.lerp(0.14, 0.78, f);
-        ctx.save();
-        NK.rundtRekt(ctx, x + 21 * s, y + 92 * s, 158 * s, 137 * s, 7 * s);
-        ctx.fillStyle = "rgba(" + r + "," + g + "," + b + "," + a.toFixed(3) + ")";
-        ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.10)";
-        ctx.fillRect(x + 21 * s, y + 92 * s, 158 * s, 3);
-        ctx.restore();
-        NK.Sprites.tegn(ctx, "baegerglas", x, y, lay.bw, lay.bh);
-        NK.tekst(ctx, "t = " + Math.round(t) + " s", x + lay.bw / 2, y + lay.bh + 30,
-            { font: "700 18px " + SKRIFT, justering: "center", farve: "#f2f3f5" });
-        NK.tekst(ctx, "Br₂ farver gult", x + lay.bw / 2, y + lay.bh + 52,
-            { font: "13px " + SKRIFT, justering: "center", farve: "#9fa6af" });
+    /* ----- Tegningen ------------------------------------------------------------------- */
+    P.tegn = function (ctx, tid, over) {
+        if (this.slags === "nh3") { this.tegnBeholder(ctx, over); return; }
+        if (this.glasVist()) this.tegnGlas(ctx, over);
+        this.tegnGraf(ctx);
     };
 
-    P.tegnAkser = function (ctx) {
-        var lay = this.lay;
-        ctx.save();
-        ctx.font = "13px " + SKRIFT;
-        ctx.fillStyle = "#9fa6af";
-        ctx.lineWidth = 1;
-        /* Gitter og tal */
-        ctx.textAlign = "center";
-        for (var t = 0; t <= B.T_MAKS; t += 100) {
-            var x = this.X(t);
-            ctx.strokeStyle = "rgba(255,255,255,0.06)";
-            ctx.beginPath(); ctx.moveTo(x, lay.gy0); ctx.lineTo(x, lay.gy1); ctx.stroke();
-            ctx.fillText(String(t), x, lay.gy1 + 19);
+    P.tegnGlas = function (ctx, over) {
+        var c = this.haeldt ? konc(this.t) : 10;
+        /* Blå ved 10 µM, næsten farveløs (og gennemsigtig) til sidst */
+        var u = c / 10, f = function (a, b) { return Math.round(NK.lerp(b, a, u)); };
+        var farve = "rgba(" + f(38, 214) + ", " + f(104, 226) + ", " + f(226, 238) + ", " + NK.lerp(0.2, 0.93, u).toFixed(3) + ")";
+        H.vaeske(ctx, "baegerglas", GLAS.x, GLAS.y, GLAS.b, GLAS.h, 0.74, farve, false);
+        H.glasOver(ctx, "baegerglas", GLAS.x, GLAS.y, GLAS.b, GLAS.h, false);
+        H.etiket(ctx, "brilliant blue", GLAS.x + GLAS.b / 2, GLAS.y + GLAS.h * 0.62, 17);
+        /* Stopuret ved siden af glasset */
+        H.stopur(ctx, UR.x, BORD - UR.b * H.MAAL.stopur.forhold, UR.b, Math.round(this.haeldt ? this.t : 0) + " s");
+        /* Flasken: på bordet, eller over glasset, mens der hældes */
+        var x = FLASKE.x, y = FLASKE.y, v = 0;
+        if (this.haeld) {
+            var u = this.haeld.t, w = u < 0.3 ? NK.blod(u / 0.3) : (u > 0.75 ? 1 - NK.blod((u - 0.75) / 0.25) : 1);
+            x = NK.lerp(FLASKE.x, HAELD.x, w); y = NK.lerp(FLASKE.y, HAELD.y, w); v = NK.lerp(0, HAELD.v, w);
+            if (u > 0.32 && u < 0.72) {
+                var mx = x + 147 * Math.sin(v), my = y - 147 * Math.cos(v);
+                ctx.save();
+                ctx.strokeStyle = "rgba(220, 240, 225, 0.75)";
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(mx, my);
+                ctx.quadraticCurveTo(mx - 4, my + 30, mx - 6, GLAS.y + GLAS.h * 0.3);
+                ctx.stroke();
+                ctx.restore();
+            }
         }
-        ctx.textAlign = "right";
-        for (var c = 0; c <= B.Y_MAKS + 1e-9; c += 0.5e-3) {
-            var y = this.Y(c);
-            ctx.strokeStyle = "rgba(255,255,255,0.06)";
-            ctx.beginPath(); ctx.moveTo(lay.gx0, y); ctx.lineTo(lay.gx1, y); ctx.stroke();
-            ctx.fillText(NK.tal(c * 1000, 1), lay.gx0 - 8, y + 4);
-        }
-        /* Akserne */
-        ctx.strokeStyle = "#6b7280";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(lay.gx0, lay.gy0 - 8);
-        ctx.lineTo(lay.gx0, lay.gy1);
-        ctx.lineTo(lay.gx1 + 8, lay.gy1);
-        ctx.stroke();
-        ctx.fillStyle = "#c8ced6";
-        ctx.font = "600 13px " + SKRIFT;
-        ctx.textAlign = "center";
-        ctx.fillText("t / s", (lay.gx0 + lay.gx1) / 2, lay.gy1 + 42);
-        ctx.translate(lay.gx0 - 52, (lay.gy0 + lay.gy1) / 2);
-        ctx.rotate(-Math.PI / 2);
-        ctx.fillText("Koncentration / 10⁻³ M", 0, 0);
-        ctx.restore();
+        H.flaske(ctx, x, y, v, "klorin", over === "flaske");
     };
 
-    P.tegnKurve = function (ctx, stof, til) {
-        if (til <= 0) return;
-        var valgt = this.vaerktoej === "aflaes" || stof === this.stof;
-        ctx.save();
-        ctx.strokeStyle = FARVE[stof];
-        ctx.globalAlpha = valgt ? 1 : 0.4;
-        ctx.lineWidth = 3;
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        var trin = 2;
-        for (var t = 0; t <= til; t += trin) {
-            var x = this.X(t), y = this.Y(B.konc(stof, t));
-            if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    P.tegnGraf = function (ctx) {
+        var G = this.G, mig = this;
+        G.tegn(ctx);
+        var tSlut = this.haeldt ? this.t : 0;
+        if (tSlut > 0) G.kurve(ctx, konc, 0, tSlut, "#2f6fe0", 4);
+        TABEL.forEach(function (p) { if (mig.haeldt && p[0] <= tSlut + 1e-6) G.punkt(ctx, p[0], p[1], "#173f8f", 5.5); });
+        if (!this.haeldt) H.tekst(ctx, "Grafen tegnes, når der er hældt klorin i", G.x + G.b / 2, G.y + G.h / 2, 18, "#8a8474", "center", "500");
+        /* Opgave 1: stejlest i begyndelsen og starthastigheden */
+        if (this.harEn("hurtig")) {
+            G.kurve(ctx, konc, 0, 30, "rgba(242, 166, 40, 0.9)", 10);
+            G.kurve(ctx, konc, 0, 30, "#2f6fe0", 4);
+            H.etiket(ctx, this.har("hurtig") ? "stejlest" : "?", G.px(30) + 52, G.py(konc(30)) - 6, 17, !this.har("hurtig"));
         }
-        ctx.lineTo(this.X(til), this.Y(B.konc(stof, til)));
-        ctx.stroke();
-        ctx.restore();
-        /* Navnet ved kurvens ende */
-        var ex = this.X(til), ey = this.Y(B.konc(stof, til));
-        var ny = stof === "br2" ? ey - 12 : ey + 22;
-        if (ny > this.lay.gy1 - 6) ny = ey - 10;           /* ikke ned over tidsaksen */
-        NK.tekst(ctx, NAVN[stof], Math.min(ex + 6, this.lay.gx1 - 40), ny,
-            { font: "700 15px " + SKRIFT, farve: FARVE[stof], kant: true, alfa: valgt ? 1 : 0.55 });
+        if (this.harEn("v0")) {
+            var s0 = -10 * Math.LN2 / 60;
+            G.linje(ctx, 0, 10, 65, 10 + s0 * 65, "#c2412f", 3, [10, 7]);
+            if (this.har("v0")) H.etiket(ctx, "starthastigheden v₀", G.px(0) + 135, G.py(9), 17);
+        }
+        /* Opgave 2 og 3: punkterne, sekanterne og Δ */
+        this.tegnPunkt(ctx, 60, 5.0, "5,0 µM");
+        this.tegnPunkt(ctx, 120, 2.5, "2,5 µM");
+        /* Faldet står ved den lodrette, stiplede linje: "?" til eleven har svaret */
+        var d1 = this.har("d1") || this.har("v1");
+        if (this.harEn("d1") || this.harEn("v1")) this.tegnSekant(ctx, 0, 10, 60, 5, "#c2412f", d1 ? "faldet 5,0 µM" : "?", !d1);
+        if (this.harEn("d2") || this.harEn("v2")) this.tegnSekant(ctx, 60, 5, 120, 2.5, "#7a3fb5", this.har("d2") || this.har("v2") ? "faldet 2,5 µM" : "?", this.harEn("d2") && !this.har("d2"));
+    };
+    P.tegnPunkt = function (ctx, t, c, tekst) {
+        var k = "p" + t;
+        if (!this.harEn(k)) return;
+        var G = this.G;
+        G.aflaes(ctx, t, c, "#5b6470");
+        G.punkt(ctx, t, c, "#c2412f", 7);
+        var s = this.punktSted(t);
+        H.etiket(ctx, this.har(k) ? tekst : "?", s.x + s.b / 2, s.y + s.h / 2, 17, !this.har(k));
+    };
+    /* Sekanten mellem to punkter med Δt vandret og Δ[E133] lodret */
+    P.tegnSekant = function (ctx, t0, c0, t1, c1, farve, dTekst, spm) {
+        var G = this.G;
+        G.linje(ctx, t0 - 8, c0 + (c1 - c0) / (t1 - t0) * -8, t1 + 8, c1 + (c1 - c0) / (t1 - t0) * 8, farve, 3.5);
+        G.linje(ctx, t0, c0, t1, c0, farve, 2, [6, 5]);
+        G.linje(ctx, t1, c0, t1, c1, farve, 2, [6, 5]);
+        G.punkt(ctx, t0, c0, farve, 6);
+        G.punkt(ctx, t1, c1, farve, 6);
+        H.tekst(ctx, "Δt = " + (t1 - t0) + " s", (G.px(t0) + G.px(t1)) / 2 + 8, G.py(c0) + 15, 15, farve, "center", "600");
+        H.etiket(ctx, dTekst, G.px(t1) + 20 + (dTekst.length * 8.4 + 14) / 2, (G.py(c0) + G.py(c1)) / 2, 16, spm);
     };
 
-    function stiplet(ctx, x1, y1, x2, y2, farve) {
-        ctx.save();
-        ctx.setLineDash([5, 4]);
-        ctx.strokeStyle = farve || "rgba(255,255,255,0.4)";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.restore();
+    P.tegnBeholder = function (ctx, over) {
+        var B = BEH, mig = this;
+        if (H.bil("beholder")) H.vaeske(ctx, "beholder", B.x, B.y, B.b, B.h, 1, "rgba(214, 228, 242, 0.07)");
+        else {
+            ctx.save();
+            ctx.fillStyle = "rgba(214, 228, 242, 0.1)";
+            NK.Opgavemotor.rundt(ctx, B.x, B.y, B.b, B.h, 20);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(222, 232, 242, 0.85)";
+            ctx.lineWidth = 5;
+            ctx.stroke();
+            ctx.restore();
+        }
+        var n = this.maalN2(), lys = n && this.motor && this.motor.opfordring && this.motor.opfordring() ? 0 : 0;
+        this.mol.forEach(function (q) {
+            if (q.vaek) return;
+            var a = q.ny !== undefined ? q.ny : 1;
+            if (q.s === "N2") H.diatom(ctx, q.x, q.y, "N", 17, q.v, 1, q === n && over === "n2" ? 1 : 0);
+            else if (q.s === "H2") H.h2(ctx, q.x, q.y, 12, q.v, 1);
+            else H.nh3(ctx, q.x, q.y, 16, q.v, a);
+        });
+        void lys; void mig;
+        H.glasOver(ctx, "beholder", B.x, B.y, B.b, B.h, false);
+        /* Antallet af hvert molekyle står på beholderen (R21) */
+        var I = H.inderside("beholder", B.x, B.y, B.b, B.h), y = I.y + I.h - 22;
+        H.etiket(ctx, "N₂: " + this.taelBeh("N2"), I.x + 90, y, 17);
+        H.etiket(ctx, "H₂: " + this.taelBeh("H2"), I.x + I.b / 2, y, 17);
+        H.etiket(ctx, "NH₃: " + this.taelBeh("NH3"), I.x + I.b - 90, y, 17);
+    };
+
+    function froe(s) {
+        return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; };
     }
 
-    P.tegnAflaes = function (ctx, helt) {
-        var lay = this.lay, t = this.t, x = this.X(t);
-        if (helt <= 0 && t <= 0) return;
-        stiplet(ctx, x, lay.gy0 - 4, x, lay.gy1);
-        var aktiv = this.traek === "t" || this.over === "t";
-        NK.greb(ctx, x, this.Y(B.bro3(t)), FARVE.bro3, false);
-        NK.greb(ctx, x, this.Y(B.br2(t)), FARVE.br2, aktiv);
-        NK.tekst(ctx, "t = " + Math.round(t) + " s", NK.klamp(x, lay.gx0 + 30, lay.gx1 - 30), lay.gy0 - 12,
-            { font: "700 13px " + SKRIFT, justering: "center", farve: "#f2f3f5", kant: true });
-    };
-
-    P.tegnSekant = function (ctx) {
-        var stof = this.stof, farve = FARVE[stof];
-        var x1 = this.X(this.t1), y1 = this.Y(B.konc(stof, this.t1));
-        var x2 = this.X(this.t2), y2 = this.Y(B.konc(stof, this.t2));
-        /* Trekanten: Δt vandret, Δ[stof] lodret */
-        stiplet(ctx, x1, y1, x2, y1);
-        stiplet(ctx, x2, y1, x2, y2);
-        NK.tekst(ctx, "Δt", (x1 + x2) / 2, y1 + (y2 < y1 ? 18 : -8),
-            { font: "600 14px " + SKRIFT, justering: "center", farve: "#e9eef4", kant: true });
-        NK.tekst(ctx, "Δ[" + NAVN[stof] + "]", x2 + 8, (y1 + y2) / 2 + 5,
-            { font: "600 14px " + SKRIFT, farve: "#e9eef4", kant: true });
-        /* Sekanten, lidt forlaenget til begge sider */
-        var dx = x2 - x1, dy = y2 - y1, n = Math.hypot(dx, dy) || 1, ud = 26;
-        ctx.save();
-        ctx.strokeStyle = SEKANT;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(x1 - dx / n * ud, y1 - dy / n * ud);
-        ctx.lineTo(x2 + dx / n * ud, y2 + dy / n * ud);
-        ctx.stroke();
-        ctx.restore();
-        NK.greb(ctx, x1, y1, farve, !this.laas && (this.traek === "t1" || this.over === "t1"));
-        NK.greb(ctx, x2, y2, farve, !this.laas && (this.traek === "t2" || this.over === "t2"));
-        NK.tekst(ctx, "t₁", x1 - 6, y1 - 14, { font: "700 14px " + SKRIFT, justering: "right", farve: "#f2f3f5", kant: true });
-        NK.tekst(ctx, "t₂", x2 - 6, y2 - 14, { font: "700 14px " + SKRIFT, justering: "right", farve: "#f2f3f5", kant: true });
-    };
-
-    P.tegnTangent = function (ctx) {
-        var lay = this.lay, e = this.linealEnder();
-        var dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, n = Math.hypot(dx, dy) || 1;
-        var nx = -dy / n, ny = dx / n, bred = 9;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(lay.gx0 - 30, lay.gy0 - 30, lay.gx1 - lay.gx0 + 60, lay.gy1 - lay.gy0 + 60);
-        ctx.clip();
-        /* Linealen: en gennemsigtig liste med streger */
-        ctx.beginPath();
-        ctx.moveTo(e.a.x + nx * bred, e.a.y + ny * bred);
-        ctx.lineTo(e.b.x + nx * bred, e.b.y + ny * bred);
-        ctx.lineTo(e.b.x - nx * bred, e.b.y - ny * bred);
-        ctx.lineTo(e.a.x - nx * bred, e.a.y - ny * bred);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(233, 238, 244, 0.10)";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(233, 238, 244, 0.35)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(233, 238, 244, 0.45)";
-        for (var i = 1; i < 16; i++) {
-            var f = i / 16, sx = e.a.x + dx * f, sy = e.a.y + dy * f, l = i % 4 === 0 ? 7 : 4;
-            ctx.beginPath(); ctx.moveTo(sx + nx * bred, sy + ny * bred); ctx.lineTo(sx + nx * (bred - l), sy + ny * (bred - l)); ctx.stroke();
-        }
-        ctx.strokeStyle = LINEAL;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
-        ctx.restore();
-        NK.greb(ctx, e.a.x, e.a.y, LINEAL, this.traek === "lineala" || this.over === "lineala");
-        NK.greb(ctx, e.b.x, e.b.y, LINEAL, this.traek === "linealb" || this.over === "linealb");
-        NK.greb(ctx, e.p.x, e.p.y, FARVE[this.stof], !this.laas && (this.traek === "tT" || this.over === "tT"));
-        NK.tekst(ctx, "t = " + Math.round(this.tT) + " s", e.p.x + 12, e.p.y + (this.stof === "br2" ? 24 : -14),
-            { font: "700 13px " + SKRIFT, farve: "#f2f3f5", kant: true });
-    };
-
+    SimKurve.konc = konc;
+    SimKurve.T_MAKS = T_MAKS;
     NK.SimKurve = SimKurve;
 }());

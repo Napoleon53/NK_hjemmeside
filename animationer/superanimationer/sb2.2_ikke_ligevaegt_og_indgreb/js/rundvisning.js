@@ -2,11 +2,12 @@
    rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
-   kort tekst. Samme kode som i sc7.5, sc1.4 og sc8.6; kun TURE er ny.
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny.
 
    Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
-   plads (saetAnker i fane.js og sim_*.js).
+   plads. I sb2.2 (T26) peger rundvisningen kun paa kortet, laerredet og hintet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -14,41 +15,29 @@
     var NK = window.NK;
 
     var TURE = {
-        "fane-p": [
-            { sel: "#p-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
-            { sel: "#p-anker-figur", titel: "Figuren", tekst: "Molekylerne i beholderen er sorteret, så de kan tælles. Hvert stof har en søjle under sin formel i reaktionsskemaet. Orange viser indgrebet, og blåt viser, hvordan ligevægten modvirker det." },
-            { sel: "#p-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen. I de sidste opgaver vælger du selv ordene." },
-            { sel: "#p-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#p-rad", titel: "Opgaverne", tekst: "Én opgave ad gangen. Du kan altid vælge en løst opgave igen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 2 ser du det samme i blodet. På fane 3 og 4 forklarer du det med Y og K." }
+        "fane-modvirk": [
+            { sel: "#modvirk-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#modvirk-laerred", titel: "Beholderen", tekst: "Hvert stof har sin egen søjle under reaktionsskemaet, og tallet under formlen er antallet af molekyler. Det, du skal klikke på, har en gul ramme." },
+            { sel: "#fane-modvirk .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#modvirk-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen, og i Fri leg kan du selv lave indgreb." }
         ],
-        "fane-b": [
-            { sel: "#b-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
-            { sel: "#b-anker-figur", titel: "Figuren", tekst: "Hæmoglobin (Hb) og dioxygen (O₂) i en lille portion blod, sorteret, så de kan tælles. Orange viser indgrebet, og blåt viser, hvordan ligevægten modvirker det." },
-            { sel: "#b-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen. I de sidste opgaver vælger du selv ordene." },
-            { sel: "#b-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#b-rad", titel: "Opgaverne", tekst: "Én opgave ad gangen. Du kan altid vælge en løst opgave igen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 3 og 4 forklarer du indgreb med Y og K." }
+        "fane-blod": [
+            { sel: "#blod-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, og spørger bagefter om det, du ser." },
+            { sel: "#blod-laerred", titel: "Blodet", tekst: "Lungerne sender dioxygen ind i blodet, og musklen bruger det. Et klik på blodet lader reaktionen forløbe ét sæt molekyler ad gangen." },
+            { sel: "#fane-blod .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ],
-        "fane-i": [
-            { sel: "#i-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
-            { sel: "#i-anker-figur", titel: "Arket", tekst: "Reaktionsskemaet og reaktionsbrøken Y. Orange viser indgrebet, og blåt viser, hvad reaktionen gør." },
-            { sel: "#i-anker-tallinje", titel: "Tallinjen", tekst: "Y er brøkens værdi lige nu. K er brøkens værdi ved ligevægt. Reaktionen forløber, til Y står ved K." },
-            { sel: "#i-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen. I de sidste opgaver vælger du selv ordene." },
-            { sel: "#i-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#i-rad", titel: "Opgaverne", tekst: "Én opgave ad gangen. Du kan altid vælge en løst opgave igen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 4 regner du Y ud." }
+        "fane-yk": [
+            { sel: "#yk-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, og spørger bagefter om det, du ser." },
+            { sel: "#yk-laerred", titel: "Y og K", tekst: "Tallinjen viser reaktionsbrøken Y og ligevægtskonstanten K. Hver række er et øjeblik: før indgrebet, lige efter og bagefter." },
+            { sel: "#fane-yk .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ],
-        "fane-r": [
-            { sel: "#r-skort", titel: "Opgaven", tekst: "Kortet øverst siger, hvad du skal nu. Vælg et svar på et spørgsmål, og tryk Indsend svar. Blinker kortet, skal du først gøre det, kortet siger." },
-            { sel: "#r-anker-figur", titel: "Arket", tekst: "Koncentrationerne og reaktionsbrøken Y. Når kortet beder om det, klikker du tallene ind i brøken ét ad gangen." },
-            { sel: "#r-anker-tallinje", titel: "Tallinjen", tekst: "Når du har regnet Y ud, står Y på tallinjen ved siden af K." },
-            { sel: "#r-tavle", titel: "Forklaringen", tekst: "Forklaringen vokser med én linje ad gangen." },
-            { sel: "#r-status", titel: "Hjælpen", tekst: "Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#r-rad", titel: "Opgaverne", tekst: "Én opgave ad gangen. Du kan altid vælge en løst opgave igen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "På fane 1 og 2 kan du øve indgreb uden Y og K." }
+        "fane-regn": [
+            { sel: "#regn-skort", titel: "Opgaven", tekst: "Kortet stiller spørgsmålet. Tal skriver du i feltet på kortet." },
+            { sel: "#regn-laerred", titel: "Udregningen", tekst: "Arket til højre vokser linje for linje som i Kemibogens eksempel. Den linje, kortet spørger om, har et gult felt." },
+            { sel: "#fane-regn .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ]
     };
+
     var trin = [];
     var trinNr = 0;
     var erAktiv = false;

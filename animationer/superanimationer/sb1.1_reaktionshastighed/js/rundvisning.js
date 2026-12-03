@@ -2,7 +2,12 @@
    rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
-   kort tekst. Samme kode som i sc1.1 og sc2.3; kun TURE er ny.
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny.
+
+   Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
+   laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
+   plads. I sb1.1 (T22) peger rundvisningen kun paa kortet, laerredet og hintet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -11,25 +16,15 @@
 
     var TURE = {
         "fane-kurve": [
-            { sel: "#kurve-laerred", titel: "Grafen", tekst: "Kurverne for [Br₂] og [BrO₃⁻] tegnes, mens reaktionen forløber. Træk i grafen for at flytte tiden." },
-            { sel: "#kurve-reaktion", titel: "Reaktionen", tekst: "Afspil reaktionen, og se opløsningen i bægerglasset blive gul af Br₂." },
-            { sel: "#kurve-vaerktoej", titel: "Værktøjet", tekst: "Aflæs koncentrationerne til et tidspunkt, læg en sekant mellem to tidspunkter, eller drej linealen, til den er en tangent." },
-            { sel: "#kurve-skort", titel: "Opgaven", tekst: "Opgaven står på kortet. Vælg et svar, og tryk Indsend svar. Knappen Giv et hint giver først et hint og derefter svaret." },
-            { sel: "#teoriknap", titel: "Teorien", tekst: "Definitionen af reaktionshastighed og formlerne." },
-            { sel: ".faneknapper", titel: "Næste fane", tekst: "Fanen Sammenstød viser, hvorfor kurven flader ud." }
+            { sel: "#kurve-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#kurve-laerred", titel: "Glasset og grafen", tekst: "Det, du skal klikke på, har en gul ramme. Grafen viser koncentrationen af brilliant blue, mens glasset bliver blegere." },
+            { sel: "#fane-kurve .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#kurve-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],
         "fane-sammenstoed": [
-            { sel: "#sam-laerred", titel: "Kassen", tekst: "Partiklerne reagerer kun, når de støder sammen. Hvert sammenstød blinker. Kurven til højre viser, hvor mange C der er dannet." },
-            { sel: "#sam-opstilling", titel: "Opstillingen", tekst: "Vælg antallet af A og B, eller skift til magnesium i syre. Den forrige kurve bliver stående til sammenligning." },
-            { sel: "#sam-maaling", titel: "Målingen", tekst: "Sammenstød pr. sekund, talt over de sidste tre sekunder." },
-            { sel: "#sam-skort", titel: "Opgaven", tekst: "Svar på opgaven på kortet, og afprøv derefter svaret i kassen." }
-        ],
-        "fane-udtryk": [
-            { sel: "#udtryk-forsoeg", titel: "Forsøget", tekst: "Vælg startkoncentrationerne, og mål starthastigheden." },
-            { sel: "#udtryk-laerred", titel: "Kurverne", tekst: "Hvert forsøg giver en kurve. Hældningen af den stiplede tangent i t = 0 er starthastigheden." },
-            { sel: "#udtryk-tabel", titel: "Tabellen", tekst: "Alle forsøg samles her. Sammenlign to forsøg, hvor kun koncentrationen af ét stof er ændret." },
-            { sel: "#udtryk-udtryk", titel: "Hastighedsudtrykket", tekst: "Klik på firkanterne for at vælge eksponenten 0, 1 eller 2." },
-            { sel: "#udtryk-skort", titel: "Opgaven", tekst: "Tryk Indsend svar på kortet. Knappen Giv et hint giver først et hint og derefter svaret." }
+            { sel: "#sammenstoed-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, og spørger bagefter om det, du ser." },
+            { sel: "#sammenstoed-laerred", titel: "Glassene", tekst: "Partiklerne bevæger sig og støder sammen. En gul ring viser et sammenstød, og tallene nederst i glassene tæller." },
+            { sel: "#fane-sammenstoed .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ]
     };
 

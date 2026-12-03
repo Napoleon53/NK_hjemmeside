@@ -554,6 +554,9 @@
                 el.value = el.value.replace(/[^0-9]/g, "").slice(0, 2);
             }
             aktiv.s.felt[key] = el.value;
+            /* Feltet, eleven skriver i, er ogsaa det, ladningsknapperne skriver i
+               (focusin kommer ikke altid, fx naar vinduet ikke har fokus) */
+            if (el.classList.contains("skrivefelt")) aktiv.sidsteFelt = key;
             el.classList.remove("fejl");
         });
         tavle.addEventListener("change", function (e) {

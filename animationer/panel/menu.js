@@ -201,7 +201,7 @@ window.PANEL_MENU = {
     beskrivelse: 'Udforsk hvad der påvirker, hvor hurtigt en kemisk reaktion forløber - koncentration, temperatur, katalysator og inhibitor.',
     animationer: [
       { emne: 'b1.1', navn: 'Reaktionshastighed', sti: 'superanimationer/sb1.1_reaktionshastighed/index.html',
-        beskrivelse: 'Reaktionshastigheden som hældningen på kurven: læg selv sekant og tangent, se hvorfor kurven flader ud, når partiklerne støder sjældnere sammen, og find hastighedsudtrykket ud fra forsøg.' },
+        beskrivelse: 'Se brilliant blue blive blegere, regn reaktionshastigheden i det første og det andet minut, og se, hvorfor flere sammenstød og et fint pulver giver en større hastighed.' },
       { emne: 'b1.2', navn: 'Energiprofilen', sti: 'superanimationer/sb1.2_energiprofilen/index.html',
         beskrivelse: 'Find reaktanter, produkter, det aktiverede kompleks, Eₐ og ΔH på energiprofilen for NO₂ + CO, og se i et vandbad, hvorfor 10 °C varmere giver dobbelt så mange sammenstød med energi nok.' },
       { emne: 'b1.3', navn: 'Katalyse (H₂O₂)', sti: 'kemi-b-filer/b1.3_katalyse_h2o2.html',

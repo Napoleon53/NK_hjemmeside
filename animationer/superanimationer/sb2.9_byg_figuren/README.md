@@ -165,3 +165,10 @@ udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var pr
 
 N₂O₄ (hvid) og NO₂ (brun) og de andre molekyler i vinduerne er kuglerne fra bogens nye figur B2.1 (`js/billeder.js`, kopieret fra
 sc7.6 uden billeder og med farverne N2O4 og NO2; `B2.molekyle` i `js/b2.js`). Pladser og tekster er de samme. Selvtest ALT OK (645).
+
+## Nye afsnitsnumre (3. dec. 2026)
+
+Bogens B2 fik en ny grænse mellem B2.1 og B2.2 (B2.2 hedder Ligevægtskonstanten), så fanerne nu hedder B2.1, B2.1-B2.2,
+B2.3 og B2.6 (`NK.FANER` og `NK.AFSNIT` i `js/data.js`). Fanen loven har reaktionsbrøk, ligevægtskonstant og
+ligevægtsloven fra B2.1 og forskudt mod højre og mod venstre fra B2.2; `#b2.2` åbner den. Figurerne er ikke ændret.
+Selvtesten: ALT OK (645). De ældre afsnitsnumre længere oppe i denne fil er fra før omnummereringerne.
