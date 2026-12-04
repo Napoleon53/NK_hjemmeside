@@ -267,3 +267,9 @@ Knappen med `data-emne="c2.4"` i `animationer/kemi-c-filer/samling_c2.html`
 peger på `../superanimationer/sc2.4_faeldningsreaktioner/index.html`, og
 `FEEDBACK_EMNER` i `animationer/samling_alt.html` har navnet
 `'Fældningsreaktioner'`.
+
+## Figurrunde 4. dec. 2026
+
+De tre bægerglas er nu sc6.3's godkendte ChatGPT-glas (`bil/baegerglas.webp`) i den gamle ramme på 200 x 240 med indersiden på x 21-179 og bunden på y 229 (`GLAS` i `js/baeger.js`). Stregerne og tallene ligger i `sprites/baegerglas_streger.svg` og tegnes oven på. Indtil billedet er hentet, tegnes `sprites/baegerglas.svg`.
+
+Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.

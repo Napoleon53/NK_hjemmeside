@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="200" viewBox="0 0 160 200">
+  <!-- Stregerne og tallene paa baegerglasset (figurrunde 4. dec. 2026). Glasset selv er
+       bil/baegerglas.webp (ChatGPT); denne fil tegnes oven paa det, i samme ramme.
+       Stregerne staar de samme steder som i baegerglas.svg. -->
+<g stroke="#eef6fc" stroke-linecap="round"><path d="M19 151 h20 M19 116 h20 M19 81 h20 M19 46 h20" stroke-opacity="0.78" stroke-width="1.4"/><path d="M19 168.5 h10 M19 133.5 h10 M19 98.5 h10 M19 63.5 h10" stroke-opacity="0.45" stroke-width="1"/></g>
+<g font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#eef6fc" fill-opacity="0.85"><text x="43" y="155">100</text><text x="43" y="120">200</text><text x="43" y="85">300</text><text x="43" y="50">400 mL</text></g>
+</svg>

@@ -431,3 +431,9 @@ sender ham ind, Nej tak og Esc husker valget, og K viser præsentationen uden at
 spørge. Koden er den fælles `../kemichael/praesentation.js`, som i
 `js/app.js` pakker fanernes `startIntro` ind (`NK.Praesentation.pakInd`).
 Reglen står i `../README.md` under "Kemichael præsenterer hvert rum".
+
+## Figurrunde 4. dec. 2026
+
+Bægerglasset på fane 2 er nu sc6.3's godkendte ChatGPT-glas (`bil/baegerglas.webp`) i den gamle ramme på 200 x 240 med indersiden på x 21-179 og bunden på y 229 (`SPRITE` i `js/sim_vand.js`). Stregerne ligger i `sprites/baegerglas_streger.svg` og tegnes oven på. Indtil billedet er hentet, tegnes `sprites/baegerglas.svg`.
+
+Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.

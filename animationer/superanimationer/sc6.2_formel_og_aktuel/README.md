@@ -59,3 +59,9 @@ _sprites.html         udviklerværktøj: tegningerne alene
 * Vandet fylder 1,00 L, også når saltet er i. På fane 3 er volumenet af en blanding summen af de to volumener; det passer godt i fortyndede opløsninger, og ingen tekst siger det som en regel.
 * Luppen på fane 2 viser forholdet mellem ionerne og ikke koncentrationen. På fane 3 er hver tegnet ion 0,010 mol.
 * Stofmængder fra en masse er afrundet til tre betydende cifre, før der regnes videre, så tallene passer med arket.
+
+## Figurrunde 4. dec. 2026
+
+Glasset på 1 L er nu sc6.3's godkendte ChatGPT-glas (`bil/glas1l.webp`, 180 x 240), foldet ind, så indersiden ligger, hvor `MAAL.glas1l` siger (x 22-158, y 18-222). Stregerne ligger i `sprites/glas1l_streger.svg` og tegnes oven på. Indtil billedet er hentet, tegnes `sprites/glas1l.svg`. Målekolben, flasken og krukken med ske venter på nye ChatGPT-billeder (de samme som i sc6.1). De store glas på fane 3 tegnes stadig af koden.
+
+Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.

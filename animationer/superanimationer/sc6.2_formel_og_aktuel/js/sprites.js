@@ -17,6 +17,32 @@
 
     var MAPPE = "sprites/";
 
+    /* Figurrunde 4. dec. 2026: glassene er ChatGPT-tegninger (bil/<navn>.webp).
+       Hvert billede har samme ramme som SVG'en, og glassets inderside er
+       foldet ind, saa den ligger praecis, hvor MAAL siger (se
+       ~/NK_Undervisning/animationsforslag/baegerglas-figurer/vaerktoej/proces.py).
+       over: stregerne og tallene (og karrets sokkel og hane) som SVG oven paa
+       billedet. Indtil billedet og stregerne er hentet, tegnes SVG'en som foer. */
+    var BIL = {
+        glas1l: { over: "glas1l_streger.svg" }
+    };
+
+    function hentBil(post, navn, b) {
+        var mangler = b.over ? 2 : 1;
+        function hentet() {
+            mangler -= 1;
+            if (mangler === 0) { post.bilKlar = true; post.klar = true; }
+        }
+        post.bil = new Image();
+        post.bil.addEventListener("load", hentet);
+        post.bil.src = "bil/" + navn + ".webp";
+        if (b.over) {
+            post.over = new Image();
+            post.over.addEventListener("load", hentet);
+            post.over.src = MAPPE + b.over;
+        }
+    }
+
     var MAAL = {
         /* Baegerglasset paa 1 L paa fane 1: det indre, skalaen og tuden */
         glas1l: { b: 180, h: 240, indV: 22, indH: 158, indTop: 18, indBund: 222, indR: 10, prL: 180, tudX: 14, tudY: 12, bund: 227 },
@@ -49,6 +75,7 @@
             if (window.console) console.warn("sc6.2: kunne ikke indlaese " + sti);
         });
         post.img.src = sti;
+        if (BIL[navn] && !f.mappe) hentBil(post, navn, BIL[navn]);
     }
 
     NK.Sprites = {
@@ -74,7 +101,12 @@
             if (!p || !p.klar || !f) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
-            ctx.drawImage(p.img, x, y, b, h);
+            if (p.bilKlar) {
+                ctx.drawImage(p.bil, x, y, b, h);
+                if (p.over) ctx.drawImage(p.over, x, y, b, h);
+            } else {
+                ctx.drawImage(p.img, x, y, b, h);
+            }
             return true;
         },
 

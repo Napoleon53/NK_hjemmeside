@@ -295,3 +295,9 @@ Reglen om låste opgavetitler (21. nov. 2026) har derfor intet at låse.
 
 I menuen fra 26. sept. 2026 som c8.1 i `kemi-c-filer/samling_c8.html`. Den gamle
 ligger i `kemi-c-filer/arkiv/c8.1_eksperiment_spændingsrækken_oldversion.html`.
+
+## Figurrunde 4. dec. 2026
+
+Bægerglassene er nu sc6.3's godkendte ChatGPT-glas (`bil/baegerglas.webp`) i den gamle ramme på 200 x 240, så indersiden ligger, hvor `MAAL.baegerglas` siger. Stregerne og tallene ligger i `sprites/baegerglas_streger.svg` og tegnes oven på. Stængerne, træklodsen og stativet venter på nye ChatGPT-billeder (prompterne `prompt_metalstaenger.txt`, `prompt_holder.txt` og `prompt_stativ.txt` er skrevet).
+
+Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.

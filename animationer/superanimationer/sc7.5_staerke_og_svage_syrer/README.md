@@ -434,3 +434,9 @@ med `svar(X, j)`, der vælger og trykker Indsend svar, og den tillader filerne i
 
 Listerne på alle tre faner låser titlerne op i takt (`aabenOpgave` i `js/fane.js`): de kommende opgaver er et nummer med en grå streg og kan ikke klikkes.
 En opgave åbner, når alle før den er løst (Vis svaret tæller), når den er løst før, eller når eleven har været der; selvtesten afsnit 11 tjekker det.
+
+## Figurrunde 4. dec. 2026
+
+Bægerglassene er nu sc6.3's godkendte ChatGPT-glas (`bil/baegerglas.webp`) i den gamle ramme på 200 x 240, så indersiden ligger, hvor `MAAL.baegerglas` siger. Stregerne og tallene ligger i `sprites/baegerglas_streger.svg` og tegnes oven på. Kalken, boblerne og etiketterne tegnes som før. Skålen med kalk og kalkstykket venter på nye ChatGPT-billeder (prompterne `prompt_urglas.txt` og `prompt_kalk.txt` er skrevet).
+
+Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.

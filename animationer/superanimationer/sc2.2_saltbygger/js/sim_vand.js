@@ -31,6 +31,26 @@
     billede.onload = function () { billedeKlar = true; };
     billede.src = "sprites/baegerglas.svg";
 
+    /* Figurrunde 4. dec. 2026: glasset er en ChatGPT-tegning (bil/baegerglas.webp)
+       i samme ramme som SVG'en, med indersiden foldet ind praecis paa x 21-179 og
+       bund y 229 (se ~/NK_Undervisning/animationsforslag/baegerglas-figurer/).
+       Stregerne ligger i sprites/baegerglas_streger.svg og tegnes oven paa.
+       Indtil begge er hentet, tegnes SVG'en som foer. */
+    var glasBil = new Image(), glasStreger = new Image(), glasMangler = 2;
+    function glasHentet() { glasMangler -= 1; }
+    glasBil.onload = glasHentet;
+    glasStreger.onload = glasHentet;
+    glasBil.src = "bil/baegerglas.webp";
+    glasStreger.src = "sprites/baegerglas_streger.svg";
+    function tegnGlas(c, x, y, b, h) {
+        if (glasMangler === 0) {
+            c.drawImage(glasBil, x, y, b, h);
+            c.drawImage(glasStreger, x, y, b, h);
+        } else if (billedeKlar) {
+            c.drawImage(billede, x, y, b, h);
+        }
+    }
+
     NK.SimVand = function () {
         var mig = this;
         this.l = new NK.Laerred(NK.el("vand-laerred"));
@@ -521,7 +541,7 @@
                 alpha: ion.a, glorie: ion.fri, ladning: ion.fri
             });
         }
-        if (billedeKlar) c.drawImage(billede, G.x, G.y, G.b, G.h);
+        tegnGlas(c, G.x, G.y, G.b, G.h);
         this.tegnStraale(c, G);
         this.tegnOverskrift(c, G);
         if (this.laererTegnOver) this.laererTegnOver(c);

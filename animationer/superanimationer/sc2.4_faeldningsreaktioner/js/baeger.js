@@ -29,6 +29,26 @@
     billede.onload = function () { billedeKlar = true; };
     billede.src = "sprites/baegerglas.svg";
 
+    /* Figurrunde 4. dec. 2026: glasset er en ChatGPT-tegning (bil/baegerglas.webp)
+       i samme ramme som SVG'en, med indersiden foldet ind praecis paa x 21-179 og
+       bund y 229 (se ~/NK_Undervisning/animationsforslag/baegerglas-figurer/).
+       Stregerne og tallene ligger i sprites/baegerglas_streger.svg og tegnes oven paa.
+       Indtil begge er hentet, tegnes SVG'en som foer. */
+    var glasBil = new Image(), glasStreger = new Image(), glasMangler = 2;
+    function glasHentet() { glasMangler -= 1; }
+    glasBil.onload = glasHentet;
+    glasStreger.onload = glasHentet;
+    glasBil.src = "bil/baegerglas.webp";
+    glasStreger.src = "sprites/baegerglas_streger.svg";
+    function tegnGlas(c, x, y, b, h) {
+        if (glasMangler === 0) {
+            c.drawImage(glasBil, x, y, b, h);
+            c.drawImage(glasStreger, x, y, b, h);
+        } else if (billedeKlar) {
+            c.drawImage(billede, x, y, b, h);
+        }
+    }
+
     var FARVE = {
         kat: ["#ff9f92", "#c23a2d", "#ff9f92"],
         an:  ["#93d2ff", "#1c68a6", "#93d2ff"]
@@ -510,7 +530,7 @@
                 }
             }
 
-            if (billedeKlar) c.drawImage(billede, gl.x, gl.y, gl.w, gl.h);
+            tegnGlas(c, gl.x, gl.y, gl.w, gl.h);
             c.globalAlpha = 1;
         });
 

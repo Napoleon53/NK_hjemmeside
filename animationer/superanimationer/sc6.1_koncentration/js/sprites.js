@@ -17,6 +17,34 @@
 
     var MAPPE = "sprites/";
 
+    /* Figurrunde 4. dec. 2026: glassene er ChatGPT-tegninger (bil/<navn>.webp).
+       Hvert billede har samme ramme som SVG'en, og glassets inderside er
+       foldet ind, saa den ligger praecis, hvor MAAL siger (se
+       ~/NK_Undervisning/animationsforslag/baegerglas-figurer/vaerktoej/proces.py).
+       over: stregerne og tallene (og karrets sokkel og hane) som SVG oven paa
+       billedet. Indtil billedet og stregerne er hentet, tegnes SVG'en som foer. */
+    var BIL = {
+        baegerglas: { over: "baegerglas_streger.svg" },
+        glas1l: { over: "glas1l_streger.svg" },
+        kar: { over: "kar_streger.svg" }
+    };
+
+    function hentBil(post, navn, b) {
+        var mangler = b.over ? 2 : 1;
+        function hentet() {
+            mangler -= 1;
+            if (mangler === 0) { post.bilKlar = true; post.klar = true; }
+        }
+        post.bil = new Image();
+        post.bil.addEventListener("load", hentet);
+        post.bil.src = "bil/" + navn + ".webp";
+        if (b.over) {
+            post.over = new Image();
+            post.over.addEventListener("load", hentet);
+            post.over.src = MAPPE + b.over;
+        }
+    }
+
     var MAAL = {
         /* Karret paa fane 1: det indre, rumfangsskalaen, hanens tud og haandtag */
         kar: { b: 300, h: 360, indV: 30, indH: 230, indTop: 20, indBund: 290, indR: 12, prL: 240,
@@ -63,6 +91,7 @@
             if (window.console) console.warn("sc6.1: kunne ikke indlaese " + sti);
         });
         post.img.src = sti;
+        if (BIL[navn] && !f.mappe) hentBil(post, navn, BIL[navn]);
     }
 
     NK.Sprites = {
@@ -88,7 +117,12 @@
             if (!p || !p.klar || !f) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
-            ctx.drawImage(p.img, x, y, b, h);
+            if (p.bilKlar) {
+                ctx.drawImage(p.bil, x, y, b, h);
+                if (p.over) ctx.drawImage(p.over, x, y, b, h);
+            } else {
+                ctx.drawImage(p.img, x, y, b, h);
+            }
             return true;
         },
 

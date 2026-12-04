@@ -58,3 +58,9 @@ _sprites.html         udviklerværktøj: tegningerne alene
 * Luppen viser ét Cu²⁺ og ét SO₄²⁻ for hver 0,10 M. Den er et billede af tætheden, ikke et antal.
 * Kuglerne på fane 4 er én for hver 0,0025 mol; tallet står ikke, kun at der er lige mange.
 * Pipetten og målekolben er præcise. Der er ingen aflæsningsfejl.
+
+## Figurrunde 4. dec. 2026
+
+Glassene er nu sc6.3's godkendte ChatGPT-glas, foldet ind i de gamle rammer, så indersiden ligger, hvor `MAAL` siger: bægerglasset på 400 mL (`bil/baegerglas.webp`, 160 x 200), glasset på 1 L (`bil/glas1l.webp`, 180 x 240, hælder som før) og karret (`bil/kar.webp`, 300 x 360, glasset uden tud). Stregerne og tallene ligger i `sprites/<navn>_streger.svg`; karrets sokkel og hane ligger i `sprites/kar_streger.svg`. De tegnes oven på billedet. Indtil billederne er hentet, tegnes SVG'erne. Niels bad 27. nov. om en større stilændring: Karret med hane og sokkel, målekolben, flasken og krukken med ske venter på nye ChatGPT-billeder (prompterne er skrevet; ChatGPT ramte abonnementets grænse).
+
+Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.
