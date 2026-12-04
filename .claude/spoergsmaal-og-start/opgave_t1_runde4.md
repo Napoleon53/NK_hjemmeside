@@ -6,7 +6,7 @@ Niels (21. nov. 2026):
 
 Reglen står nu i `~/NK_hjemmeside/CLAUDE.md`:
 
-> Klik-opfordringer ("Klik: hæld", gul ramme og boble) står kun, når eleven skal klikke dér. Mens kortet stiller et spørgsmål, er de væk eller højst et svagt pejlemærke. Når de står, er de tydelige: gul ramme om tingen og en boble med pil, som krukken i `sc6.1_koncentration` fane 1.
+> Klik-opfordringer ("Klik: hæld", gul ramme og boble) står kun, når eleven skal klikke dér. Mens kortet stiller et spørgsmål, er de væk eller højst et svagt pejlemærke. Når de står, er de tydelige: gul ramme om tingen og en boble med pil, som krukken i `koncentration` fane 1.
 
 Se mønsteret i sc6.1 (skærmbillede `/tmp/claude-1000/-home-niels/95c0d4ca-c197-4b1d-9c22-13d5b3943284/scratchpad/skud/b/sc6.1_koncentration__0.png`) og i sc6.2, hvor glas A og glas B har gul ramme og boblen "Klik: hæld" i trin 1 og 2.
 

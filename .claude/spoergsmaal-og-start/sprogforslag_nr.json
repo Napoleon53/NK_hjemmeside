@@ -1,7 +1,7 @@
 [
  {
   "nr": 1,
-  "mappe": "sc1.1_atombygger",
+  "mappe": "atombygger",
   "gruppe": "g05",
   "fane": "1 Atommodellen",
   "opgave": "Opgavetype 4 (partiklen er givet)",
@@ -17,7 +17,7 @@
  },
  {
   "nr": 2,
-  "mappe": "sc1.1_atombygger",
+  "mappe": "atombygger",
   "gruppe": "g05",
   "fane": "4 Spil",
   "opgave": "Bane 2, sp_massetal",
@@ -38,7 +38,7 @@
  },
  {
   "nr": 3,
-  "mappe": "sc1.1_atombygger",
+  "mappe": "atombygger",
   "gruppe": "g05",
   "fane": "4 Spil",
   "opgave": "Bane 2, sp_ladning",
@@ -59,7 +59,7 @@
  },
  {
   "nr": 4,
-  "mappe": "sc1.1_atombygger",
+  "mappe": "atombygger",
   "gruppe": "g05",
   "fane": "4 Spil",
   "opgave": "Bane 3, sp_aedelgas",
@@ -80,7 +80,7 @@
  },
  {
   "nr": 5,
-  "mappe": "sc1.2_grundstofudstilling",
+  "mappe": "grundstofudstilling",
   "gruppe": "g05",
   "fane": "2 Formlerne",
   "opgave": "Alle flasker, felterne for hvert grundstof og I alt",
@@ -96,7 +96,7 @@
  },
  {
   "nr": 6,
-  "mappe": "sc1.4_afstemning",
+  "mappe": "afstemning",
   "gruppe": "g05",
   "fane": "1 Kuglerne",
   "opgave": "Alle ti reaktioner",
@@ -321,7 +321,7 @@
  },
  {
   "nr": 18,
-  "mappe": "sc3.1_elektronprikformler",
+  "mappe": "elektronprikformler",
   "gruppe": "g06",
   "fane": "2 Find fejlen",
   "opgave": "Find fejlen (alle tolv tegninger)",
@@ -340,7 +340,7 @@
  },
  {
   "nr": 19,
-  "mappe": "sc3.2_rumlig_opbygning",
+  "mappe": "rumlig_opbygning",
   "gruppe": "g06",
   "fane": "1 Byg molekylet",
   "opgave": "Opgave 9 (formen omkring carbon i ethen)",
@@ -362,7 +362,7 @@
  },
  {
   "nr": 20,
-  "mappe": "sc3.3_polaere_molekyler",
+  "mappe": "polaere_molekyler",
   "gruppe": "g06",
   "fane": "2 Polær eller upolær?",
   "opgave": "Opgave 3 (CO₂ eller CCl₄ er upolært)",
@@ -383,7 +383,7 @@
  },
  {
   "nr": 21,
-  "mappe": "sc3.3_polaere_molekyler",
+  "mappe": "polaere_molekyler",
   "gruppe": "g06",
   "fane": "3 Forsøg: vandstrålen",
   "opgave": "Opgave 3 (strålen bøjer mod begge stave)",
@@ -404,7 +404,7 @@
  },
  {
   "nr": 22,
-  "mappe": "sc3.3_polaere_molekyler",
+  "mappe": "polaere_molekyler",
   "gruppe": "g06",
   "fane": "1 Elektronegativitet (og 2 Polær eller upolær?)",
   "opgave": "Opgave 1 (hvilket atom bliver δ−)",
@@ -422,7 +422,7 @@
  },
  {
   "nr": 23,
-  "mappe": "sc3.4_blandbarhed",
+  "mappe": "blandbarhed",
   "gruppe": "g06",
   "fane": "(ingen faner)",
   "opgave": "Opgave 1 (olie i vand)",
@@ -442,7 +442,7 @@
  },
  {
   "nr": 24,
-  "mappe": "sc3.4_blandbarhed",
+  "mappe": "blandbarhed",
   "gruppe": "g06",
   "fane": "(ingen faner)",
   "opgave": "Opgave 2 (ethanol i vand)",
@@ -462,7 +462,7 @@
  },
  {
   "nr": 25,
-  "mappe": "sc3.4_blandbarhed",
+  "mappe": "blandbarhed",
   "gruppe": "g06",
   "fane": "(ingen faner)",
   "opgave": "Opgave 3 (olie i ethanol)",
@@ -482,7 +482,7 @@
  },
  {
   "nr": 26,
-  "mappe": "sc3.4_blandbarhed",
+  "mappe": "blandbarhed",
   "gruppe": "g06",
   "fane": "(ingen faner)",
   "opgave": "Opgave 4 (ryst olie og vand)",
@@ -502,7 +502,7 @@
  },
  {
   "nr": 27,
-  "mappe": "sc3.4_blandbarhed",
+  "mappe": "blandbarhed",
   "gruppe": "g06",
   "fane": "(ingen faner)",
   "opgave": "Opgave 6 (varm vand og ethanol)",
@@ -522,7 +522,7 @@
  },
  {
   "nr": 28,
-  "mappe": "sc4.1_kogepunkt",
+  "mappe": "kogepunkt",
   "gruppe": "g06",
   "fane": "2 Formen",
   "opgave": "Gæt (hvilket stof koger først)",
@@ -542,7 +542,7 @@
  },
  {
   "nr": 29,
-  "mappe": "sc4.3_forbraending",
+  "mappe": "forbraending",
   "gruppe": "g07",
   "fane": "1 Brænderen",
   "opgave": "3 Luppen over den blå flamme",
@@ -563,7 +563,7 @@
  },
  {
   "nr": 30,
-  "mappe": "sc4.3_forbraending",
+  "mappe": "forbraending",
   "gruppe": "g07",
   "fane": "2 Afstem forbrændingen",
   "opgave": "Trin 1 af 3 (alle skemaer, Uøvet)",
@@ -581,7 +581,7 @@
  },
  {
   "nr": 31,
-  "mappe": "sc4.4_addition_og_plastik",
+  "mappe": "addition_og_plastik",
   "gruppe": "g07",
   "fane": "1 Addition",
   "opgave": "2 Fire bindinger",
@@ -601,7 +601,7 @@
  },
  {
   "nr": 32,
-  "mappe": "sc4.4_addition_og_plastik",
+  "mappe": "addition_og_plastik",
   "gruppe": "g07",
   "fane": "1 Addition",
   "opgave": "4 Vand",
@@ -621,7 +621,7 @@
  },
  {
   "nr": 33,
-  "mappe": "sc4.4_addition_og_plastik",
+  "mappe": "addition_og_plastik",
   "gruppe": "g07",
   "fane": "2 Bromvand",
   "opgave": "1 Glas A, spørgsmål 2",
@@ -640,7 +640,7 @@
  },
  {
   "nr": 34,
-  "mappe": "sc4.4_addition_og_plastik",
+  "mappe": "addition_og_plastik",
   "gruppe": "g07",
   "fane": "2 Bromvand",
   "opgave": "1 Glas A, spørgsmål 1",
@@ -660,7 +660,7 @@
  },
  {
   "nr": 35,
-  "mappe": "sc4.4_addition_og_plastik",
+  "mappe": "addition_og_plastik",
   "gruppe": "g07",
   "fane": "3 Plastik",
   "opgave": "1 To ethenmolekyler",
@@ -680,7 +680,7 @@
  },
  {
   "nr": 36,
-  "mappe": "sc4.4_addition_og_plastik",
+  "mappe": "addition_og_plastik",
   "gruppe": "g07",
   "fane": "3 Plastik",
   "opgave": "5 Udsnittet",
@@ -700,7 +700,7 @@
  },
  {
   "nr": 37,
-  "mappe": "sc4.5_fedtstoffer",
+  "mappe": "fedtstoffer",
   "gruppe": "g07",
   "fane": "2 Køleskabet",
   "opgave": "Opgave 1 til 6 (alle gæt om fast eller flydende)",
@@ -720,7 +720,7 @@
  },
  {
   "nr": 38,
-  "mappe": "sc4.6_umaettet_fedt",
+  "mappe": "umaettet_fedt",
   "gruppe": "g07",
   "fane": "1 Ét molekyle",
   "opgave": "1 Fra olivenolie",
@@ -740,7 +740,7 @@
  },
  {
   "nr": 39,
-  "mappe": "sc4.6_umaettet_fedt",
+  "mappe": "umaettet_fedt",
   "gruppe": "g07",
   "fane": "1 Ét molekyle",
   "opgave": "4 Fra tran",
@@ -760,7 +760,7 @@
  },
  {
   "nr": 40,
-  "mappe": "sc4.6_umaettet_fedt",
+  "mappe": "umaettet_fedt",
   "gruppe": "g07",
   "fane": "2 Dryp og tæl",
   "opgave": "3 Glas 3: kokosfedt",
@@ -780,7 +780,7 @@
  },
  {
   "nr": 41,
-  "mappe": "sc4.6_umaettet_fedt",
+  "mappe": "umaettet_fedt",
   "gruppe": "g07",
   "fane": "2 Dryp og tæl",
   "opgave": "4 Glas 4: solsikkeolie",
@@ -800,7 +800,7 @@
  },
  {
   "nr": 42,
-  "mappe": "sc4.6_umaettet_fedt",
+  "mappe": "umaettet_fedt",
   "gruppe": "g07",
   "fane": "3 Ukendte fedtstoffer",
   "opgave": "Flaske A til D (samme mønster, linje 344, 361, 378 og 395)",
@@ -820,7 +820,7 @@
  },
  {
   "nr": 43,
-  "mappe": "sc4.7_alkoholer_og_syrer",
+  "mappe": "alkoholer_og_syrer",
   "gruppe": "g07",
   "fane": "1 Navnet",
   "opgave": "4 Hvad hedder alkoholen?",
@@ -841,7 +841,7 @@
  },
  {
   "nr": 44,
-  "mappe": "sc4.7_alkoholer_og_syrer",
+  "mappe": "alkoholer_og_syrer",
   "gruppe": "g07",
   "fane": "1 Navnet",
   "opgave": "2 Endelsen -syre",
@@ -861,7 +861,7 @@
  },
  {
   "nr": 45,
-  "mappe": "sc4.7_alkoholer_og_syrer",
+  "mappe": "alkoholer_og_syrer",
   "gruppe": "g07",
   "fane": "3 I vand",
   "opgave": "2 Luppen i vand",
@@ -881,7 +881,7 @@
  },
  {
   "nr": 46,
-  "mappe": "sc5.1_molarmasse",
+  "mappe": "molarmasse",
   "gruppe": "g07",
   "fane": "2 Skålvægten",
   "opgave": "Par 1 til 9",
@@ -901,7 +901,7 @@
  },
  {
   "nr": 47,
-  "mappe": "sc5.1_molarmasse",
+  "mappe": "molarmasse",
   "gruppe": "g07",
   "fane": "3 Ukendt stof",
   "opgave": "Flaske 1 til 12",
@@ -922,7 +922,7 @@
  },
  {
   "nr": 48,
-  "mappe": "sc5.2_stofmaengde",
+  "mappe": "stofmaengde",
   "gruppe": "g07",
   "fane": "3 Afvejning",
   "opgave": "Ordre 1 til 12",
@@ -940,7 +940,7 @@
  },
  {
   "nr": 49,
-  "mappe": "sc5.2_stofmaengde",
+  "mappe": "stofmaengde",
   "gruppe": "g07",
   "fane": "2 Flest atomer",
   "opgave": "Par 1 til 9",
@@ -960,7 +960,7 @@
  },
  {
   "nr": 50,
-  "mappe": "sc5.3_et_mol",
+  "mappe": "et_mol",
   "gruppe": "g08",
   "fane": "1 Gæt et mol",
   "opgave": "Gæt 1 Papirstakken",
@@ -981,7 +981,7 @@
  },
  {
   "nr": 51,
-  "mappe": "sc5.3_et_mol",
+  "mappe": "et_mol",
   "gruppe": "g08",
   "fane": "1 Gæt et mol",
   "opgave": "Gæt 2 Vingummibamserne",
@@ -1002,7 +1002,7 @@
  },
  {
   "nr": 52,
-  "mappe": "sc5.3_et_mol",
+  "mappe": "et_mol",
   "gruppe": "g08",
   "fane": "1 Gæt et mol",
   "opgave": "Gæt 4 Sandet",
@@ -1023,7 +1023,7 @@
  },
  {
   "nr": 53,
-  "mappe": "sc5.3_et_mol",
+  "mappe": "et_mol",
   "gruppe": "g08",
   "fane": "1 Gæt et mol",
   "opgave": "Gæt 5 Vanddråberne",
@@ -1044,7 +1044,7 @@
  },
  {
   "nr": 54,
-  "mappe": "sc5.3_et_mol",
+  "mappe": "et_mol",
   "gruppe": "g08",
   "fane": "1 Gæt et mol",
   "opgave": "Gæt 8 Muldvarpene",
@@ -1065,7 +1065,7 @@
  },
  {
   "nr": 55,
-  "mappe": "sc5.3_et_mol",
+  "mappe": "et_mol",
   "gruppe": "g08",
   "fane": "2 Tæl i mol",
   "opgave": "Opgave 6 Mol mennesker",
@@ -1086,7 +1086,7 @@
  },
  {
   "nr": 56,
-  "mappe": "sc5.4_stofmaengdeberegning",
+  "mappe": "stofmaengdeberegning",
   "gruppe": "g08",
   "fane": "2 Vægten",
   "opgave": "Opgave 1 Find stofmængden (og opgave 2 Stofmængden af kridt, linje 151)",
@@ -1102,7 +1102,7 @@
  },
  {
   "nr": 57,
-  "mappe": "sc5.4_stofmaengdeberegning",
+  "mappe": "stofmaengdeberegning",
   "gruppe": "g08",
   "fane": "2 Vægten",
   "opgave": "Opgave 3 Find massen (og opgave 4 Massen af kobber(II)sulfat, linje 157)",
@@ -1118,7 +1118,7 @@
  },
  {
   "nr": 58,
-  "mappe": "sc5.4_stofmaengdeberegning",
+  "mappe": "stofmaengdeberegning",
   "gruppe": "g08",
   "fane": "2 Vægten",
   "opgave": "Opgave 5 Find molarmassen",
@@ -1134,7 +1134,7 @@
  },
  {
   "nr": 59,
-  "mappe": "sc5.4_stofmaengdeberegning",
+  "mappe": "stofmaengdeberegning",
   "gruppe": "g08",
   "fane": "2 Vægten",
   "opgave": "Opgave 6 Mesteren",
@@ -1150,7 +1150,7 @@
  },
  {
   "nr": 60,
-  "mappe": "sc5.4_stofmaengdeberegning",
+  "mappe": "stofmaengdeberegning",
   "gruppe": "g08",
   "fane": "3 Hurtigrunden",
   "opgave": "Regnespørgsmålet, hvor M skal findes",
@@ -1171,7 +1171,7 @@
  },
  {
   "nr": 61,
-  "mappe": "sc5.5_aekvivalente_maengder",
+  "mappe": "aekvivalente_maengder",
   "gruppe": "g08",
   "fane": "1 Pølsevognen",
   "opgave": "Ordre 3 (6 hotdogs) og ordre 8 (4 dobbeltburgere, linje 191)",
@@ -1187,7 +1187,7 @@
  },
  {
   "nr": 62,
-  "mappe": "sc5.5_aekvivalente_maengder",
+  "mappe": "aekvivalente_maengder",
   "gruppe": "g08",
   "fane": "1 Pølsevognen",
   "opgave": "Ordre 4 (10 af hver)",
@@ -1207,7 +1207,7 @@
  },
  {
   "nr": 63,
-  "mappe": "sc5.5_aekvivalente_maengder",
+  "mappe": "aekvivalente_maengder",
   "gruppe": "g08",
   "fane": "1 Pølsevognen",
   "opgave": "Ordre 5 (8 pølser, 10 brød, 12 agurkeskiver), samme i ordre 6, 9 og 10 (linje 185, 194, 196)",
@@ -1227,7 +1227,7 @@
  },
  {
   "nr": 64,
-  "mappe": "sc5.6_maengdeberegning",
+  "mappe": "maengdeberegning",
   "gruppe": "g08",
   "fane": "1 Vejen",
   "opgave": "Opgave 1 Jern og svovl (samme mønster i opgave 2-4, linje 169-173)",
@@ -1243,7 +1243,7 @@
  },
  {
   "nr": 65,
-  "mappe": "sc5.6_maengdeberegning",
+  "mappe": "maengdeberegning",
   "gruppe": "g08",
   "fane": "2 Skemaet",
   "opgave": "Opgave 1 Kul brænder",
@@ -1259,7 +1259,7 @@
  },
  {
   "nr": 66,
-  "mappe": "sc5.6_maengdeberegning",
+  "mappe": "maengdeberegning",
   "gruppe": "g08",
   "fane": "2 Skemaet",
   "opgave": "Opgave 5 Fotosyntese",
@@ -1275,7 +1275,7 @@
  },
  {
   "nr": 67,
-  "mappe": "sc5.6_maengdeberegning",
+  "mappe": "maengdeberegning",
   "gruppe": "g08",
   "fane": "3 Begrænsende mængde",
   "opgave": "Opgave 1 Jern og svovl (samme mønster i opgave 2-6, linje 214-222)",
@@ -1291,7 +1291,7 @@
  },
  {
   "nr": 68,
-  "mappe": "sc5.7_idealgasligningen",
+  "mappe": "idealgasligningen",
   "gruppe": "g08",
   "fane": "1 Stemplet",
   "opgave": "Opgave 2 Et lod på",
@@ -1312,7 +1312,7 @@
  },
  {
   "nr": 69,
-  "mappe": "sc5.7_idealgasligningen",
+  "mappe": "idealgasligningen",
   "gruppe": "g08",
   "fane": "1 Stemplet",
   "opgave": "Opgave 3 Dobbelt så meget gas",
@@ -1332,7 +1332,7 @@
  },
  {
   "nr": 70,
-  "mappe": "sc5.7_idealgasligningen",
+  "mappe": "idealgasligningen",
   "gruppe": "g08",
   "fane": "1 Stemplet",
   "opgave": "Opgave 4 Låst stempel",
@@ -1352,7 +1352,7 @@
  },
  {
   "nr": 71,
-  "mappe": "sc5.7_idealgasligningen",
+  "mappe": "idealgasligningen",
   "gruppe": "g08",
   "fane": "1 Stemplet",
   "opgave": "Opgave 6 Gas ud",
@@ -1372,7 +1372,7 @@
  },
  {
   "nr": 72,
-  "mappe": "sc5.7_idealgasligningen",
+  "mappe": "idealgasligningen",
   "gruppe": "g08",
   "fane": "2 Beregningen",
   "opgave": "Let 1 Gas i et stempel",
@@ -1388,7 +1388,7 @@
  },
  {
   "nr": 73,
-  "mappe": "sc5.7_idealgasligningen",
+  "mappe": "idealgasligningen",
   "gruppe": "g08",
   "fane": "2 Beregningen",
   "opgave": "Middel 2 Stofmængden (samme i Let 4, linje 193: 'Hvad er temperaturen i kelvin?')",
@@ -1404,7 +1404,7 @@
  },
  {
   "nr": 74,
-  "mappe": "sc5.7_idealgasligningen",
+  "mappe": "idealgasligningen",
   "gruppe": "g08",
   "fane": "2 Beregningen",
   "opgave": "Svær 1 Ammoniak (samme i Svær 2 og 4, linje 227 og 238)",
@@ -1420,7 +1420,7 @@
  },
  {
   "nr": 75,
-  "mappe": "sc5.8_natron",
+  "mappe": "natron",
   "gruppe": "g08",
   "fane": "2 Hypoteserne",
   "opgave": "Opgave 1 Stofmængden af natron",
@@ -1436,7 +1436,7 @@
  },
  {
   "nr": 76,
-  "mappe": "sc5.8_natron",
+  "mappe": "natron",
   "gruppe": "g08",
   "fane": "2 Hypoteserne",
   "opgave": "Opgave 2-4 Hypotese A, B og C",
@@ -1452,7 +1452,7 @@
  },
  {
   "nr": 77,
-  "mappe": "sc5.8_natron",
+  "mappe": "natron",
   "gruppe": "g08",
   "fane": "3 Fejlkilder",
   "opgave": "Alle seks fejlkilder (opgave 1 Kun 2 minutter vist)",
@@ -1472,7 +1472,7 @@
  },
  {
   "nr": 78,
-  "mappe": "sc5.9_staaluld",
+  "mappe": "staaluld",
   "gruppe": "g08",
   "fane": "2 Beregningen",
   "opgave": "Måling 1, spørgsmålet efter beregningen",
@@ -1492,7 +1492,7 @@
  },
  {
   "nr": 79,
-  "mappe": "sc5.9_staaluld",
+  "mappe": "staaluld",
   "gruppe": "g08",
   "fane": "2 Beregningen",
   "opgave": "Måling 1 og 2, kortets spørgsmål over tavlen",
@@ -1508,7 +1508,7 @@
  },
  {
   "nr": 80,
-  "mappe": "sc5.10_lightergas",
+  "mappe": "lightergas",
   "gruppe": "g09",
   "fane": "3 Fejlkilder",
   "opgave": "Alle seks fejlkilder (vist med 1 Våd lighter)",
@@ -1533,7 +1533,7 @@
  },
  {
   "nr": 81,
-  "mappe": "sc5.10_lightergas",
+  "mappe": "lightergas",
   "gruppe": "g09",
   "fane": "2 Beregningen",
   "opgave": "3 En ukendt gas",
@@ -1555,7 +1555,7 @@
  },
  {
   "nr": 82,
-  "mappe": "sc5.11_betydende_cifre",
+  "mappe": "betydende_cifre",
   "gruppe": "g09",
   "fane": "1 Tæl cifrene",
   "opgave": "Tæl (alle ti opgaver, også i Blandet)",
@@ -1571,7 +1571,7 @@
  },
  {
   "nr": 83,
-  "mappe": "sc6.1_koncentration",
+  "mappe": "koncentration",
   "gruppe": "g09",
   "fane": "1 Karret",
   "opgave": "2 Mere vand (gættet)",
@@ -1591,7 +1591,7 @@
  },
  {
   "nr": 84,
-  "mappe": "sc6.1_koncentration",
+  "mappe": "koncentration",
   "gruppe": "g09",
   "fane": "1 Karret",
   "opgave": "3 Tap ud (gættet)",
@@ -1611,7 +1611,7 @@
  },
  {
   "nr": 85,
-  "mappe": "sc6.1_koncentration",
+  "mappe": "koncentration",
   "gruppe": "g09",
   "fane": "2 c eller n?",
   "opgave": "2 Etiketten, spørgsmål 1",
@@ -1632,7 +1632,7 @@
  },
  {
   "nr": 86,
-  "mappe": "sc6.1_koncentration",
+  "mappe": "koncentration",
   "gruppe": "g09",
   "fane": "2 c eller n?",
   "opgave": "6 Vand i glasset, spørgsmål 2",
@@ -1653,7 +1653,7 @@
  },
  {
   "nr": 87,
-  "mappe": "sc6.1_koncentration",
+  "mappe": "koncentration",
   "gruppe": "g09",
   "fane": "2 c eller n?",
   "opgave": "8 To forskellige glas, spørgsmål 1",
@@ -1678,7 +1678,7 @@
  },
  {
   "nr": 88,
-  "mappe": "sc6.2_formel_og_aktuel",
+  "mappe": "formel_og_aktuel",
   "gruppe": "g09",
   "fane": "1 Opløsningen",
   "opgave": "5 Hvem er flest? (gættet)",
@@ -1698,7 +1698,7 @@
  },
  {
   "nr": 89,
-  "mappe": "sc6.2_formel_og_aktuel",
+  "mappe": "formel_og_aktuel",
   "gruppe": "g09",
   "fane": "2 Ionerne",
   "opgave": "Let: calciumchlorid, trin 1 (alle niveauer)",
@@ -1714,7 +1714,7 @@
  },
  {
   "nr": 90,
-  "mappe": "sc6.2_formel_og_aktuel",
+  "mappe": "formel_og_aktuel",
   "gruppe": "g09",
   "fane": "3 Blandinger",
   "opgave": "Alle fire opgaver (vist med 1 To salte i ét glas, trin 1)",
@@ -1730,7 +1730,7 @@
  },
  {
   "nr": 91,
-  "mappe": "sc6.3_mohrtitrering",
+  "mappe": "mohrtitrering",
   "gruppe": "g09",
   "fane": "3 Fejlkilder",
   "opgave": "1 Mere vand",
@@ -1750,7 +1750,7 @@
  },
  {
   "nr": 92,
-  "mappe": "sc6.3_mohrtitrering",
+  "mappe": "mohrtitrering",
   "gruppe": "g09",
   "fane": "3 Fejlkilder",
   "opgave": "3 Mindre havvand (masseprocenten)",
@@ -1770,7 +1770,7 @@
  },
  {
   "nr": 93,
-  "mappe": "sc6.3_mohrtitrering",
+  "mappe": "mohrtitrering",
   "gruppe": "g09",
   "fane": "3 Fejlkilder",
   "opgave": "4 Stærkere sølv(I)nitrat",
@@ -1790,7 +1790,7 @@
  },
  {
   "nr": 94,
-  "mappe": "sc6.3_mohrtitrering",
+  "mappe": "mohrtitrering",
   "gruppe": "g09",
   "fane": "3 Fejlkilder",
   "opgave": "5 Postevand",
@@ -1810,7 +1810,7 @@
  },
  {
   "nr": 95,
-  "mappe": "sc6.3_mohrtitrering",
+  "mappe": "mohrtitrering",
   "gruppe": "g09",
   "fane": "3 Fejlkilder",
   "opgave": "6 Spildt havvand",
@@ -1830,7 +1830,7 @@
  },
  {
   "nr": 96,
-  "mappe": "sc7.1_syrebasereaktioner",
+  "mappe": "syrebasereaktioner",
   "gruppe": "g09",
   "fane": "1 Hydronen",
   "opgave": "Reaktion 4 (NH₃ og H₂O)",
@@ -1846,7 +1846,7 @@
  },
  {
   "nr": 97,
-  "mappe": "sc7.1_syrebasereaktioner",
+  "mappe": "syrebasereaktioner",
   "gruppe": "g09",
   "fane": "1 Hydronen",
   "opgave": "Reaktion 5 (HCl og NH₃)",
@@ -1862,7 +1862,7 @@
  },
  {
   "nr": 98,
-  "mappe": "sc7.1_syrebasereaktioner",
+  "mappe": "syrebasereaktioner",
   "gruppe": "g09",
   "fane": "1 Hydronen",
   "opgave": "Reaktion 6 (H₃O⁺ og OH⁻)",
@@ -1878,7 +1878,7 @@
  },
  {
   "nr": 99,
-  "mappe": "sc7.1_syrebasereaktioner",
+  "mappe": "syrebasereaktioner",
   "gruppe": "g09",
   "fane": "1 Hydronen",
   "opgave": "Reaktion 10 (HCO₃⁻ og OH⁻)",
@@ -1894,7 +1894,7 @@
  },
  {
   "nr": 100,
-  "mappe": "sc7.1_syrebasereaktioner",
+  "mappe": "syrebasereaktioner",
   "gruppe": "g09",
   "fane": "2 Produkterne",
   "opgave": "Alle reaktioner",
@@ -1919,7 +1919,7 @@
  },
  {
   "nr": 101,
-  "mappe": "sc7.2_ph_skalaen",
+  "mappe": "ph_skalaen",
   "gruppe": "g09",
   "fane": "3 Fortyndingen",
   "opgave": "Mål 1",
@@ -1940,7 +1940,7 @@
  },
  {
   "nr": 102,
-  "mappe": "sc7.2_ph_skalaen",
+  "mappe": "ph_skalaen",
   "gruppe": "g09",
   "fane": "3 Fortyndingen",
   "opgave": "Mål 5",
@@ -1961,7 +1961,7 @@
  },
  {
   "nr": 103,
-  "mappe": "sc7.2_ph_skalaen",
+  "mappe": "ph_skalaen",
   "gruppe": "g09",
   "fane": "2 Luppen",
   "opgave": "Mål 5",
@@ -1982,7 +1982,7 @@
  },
  {
   "nr": 104,
-  "mappe": "sc7.3_ph_beregninger",
+  "mappe": "ph_beregninger",
   "gruppe": "g10",
   "fane": "1 Find pH",
   "opgave": "Alle opgaver på fanen (trinnene Tast og Skriv)",
@@ -1997,7 +1997,7 @@
  },
  {
   "nr": 105,
-  "mappe": "sc7.3_ph_beregninger",
+  "mappe": "ph_beregninger",
   "gruppe": "g10",
   "fane": "2 Find koncentrationen",
   "opgave": "Alle opgaver på fanen",
@@ -2012,7 +2012,7 @@
  },
  {
   "nr": 106,
-  "mappe": "sc7.3_ph_beregninger",
+  "mappe": "ph_beregninger",
   "gruppe": "g10",
   "fane": "3 Stærke syrer og baser",
   "opgave": "Alle opgaver på fanen",
@@ -2027,7 +2027,7 @@
  },
  {
   "nr": 107,
-  "mappe": "sc7.3_ph_beregninger",
+  "mappe": "ph_beregninger",
   "gruppe": "g10",
   "fane": "1-3 (alle faner)",
   "opgave": "Trinnet, hvor formlen vælges",
@@ -2047,7 +2047,7 @@
  },
  {
   "nr": 108,
-  "mappe": "sc7.4_titrering_eddike",
+  "mappe": "titrering_eddike",
   "gruppe": "g10",
   "fane": "2 Beregningen",
   "opgave": "Trin 1 til 4 (formel og tal)",
@@ -2062,7 +2062,7 @@
  },
  {
   "nr": 109,
-  "mappe": "sc7.4_titrering_eddike",
+  "mappe": "titrering_eddike",
   "gruppe": "g10",
   "fane": "3 To kolber",
   "opgave": "Opgave 1 (60 mL vand)",
@@ -2082,7 +2082,7 @@
  },
  {
   "nr": 110,
-  "mappe": "sc7.4_titrering_eddike",
+  "mappe": "titrering_eddike",
   "gruppe": "g10",
   "fane": "3 To kolber",
   "opgave": "Opgave 2 (1,00 g eddike)",
@@ -2102,7 +2102,7 @@
  },
  {
   "nr": 111,
-  "mappe": "sc7.4_titrering_eddike",
+  "mappe": "titrering_eddike",
   "gruppe": "g10",
   "fane": "3 To kolber",
   "opgave": "Opgave 4 (0,200 M NaOH)",
@@ -2122,7 +2122,7 @@
  },
  {
   "nr": 112,
-  "mappe": "sc7.4_titrering_eddike",
+  "mappe": "titrering_eddike",
   "gruppe": "g10",
   "fane": "3 To kolber",
   "opgave": "Opgave 5 (spild)",
@@ -2142,7 +2142,7 @@
  },
  {
   "nr": 113,
-  "mappe": "sc7.4_titrering_eddike",
+  "mappe": "titrering_eddike",
   "gruppe": "g10",
   "fane": "1 Titreringen",
   "opgave": "Aflæsningen",
@@ -2157,7 +2157,7 @@
  },
  {
   "nr": 114,
-  "mappe": "sc7.5_staerke_og_svage_syrer",
+  "mappe": "staerke_og_svage_syrer",
   "gruppe": "g10",
   "fane": "1 To glas",
   "opgave": "Saltsyren i luppen",
@@ -2177,7 +2177,7 @@
  },
  {
   "nr": 115,
-  "mappe": "sc7.5_staerke_og_svage_syrer",
+  "mappe": "staerke_og_svage_syrer",
   "gruppe": "g10",
   "fane": "2 Stærk eller svag?",
   "opgave": "Glas D (gæt)",
@@ -2197,7 +2197,7 @@
  },
  {
   "nr": 116,
-  "mappe": "sc7.5_staerke_og_svage_syrer",
+  "mappe": "staerke_og_svage_syrer",
   "gruppe": "g10",
   "fane": "2 Stærk eller svag?",
   "opgave": "Glas E (gæt)",
@@ -2217,7 +2217,7 @@
  },
  {
   "nr": 117,
-  "mappe": "sc7.5_staerke_og_svage_syrer",
+  "mappe": "staerke_og_svage_syrer",
   "gruppe": "g10",
   "fane": "2 Stærk eller svag?",
   "opgave": "Glas E (spørgsmålet efter forsøget)",
@@ -2237,7 +2237,7 @@
  },
  {
   "nr": 118,
-  "mappe": "sc7.5_staerke_og_svage_syrer",
+  "mappe": "staerke_og_svage_syrer",
   "gruppe": "g10",
   "fane": "3 Fortyndet?",
   "opgave": "Fortynd 10 gange (gæt)",
@@ -2257,7 +2257,7 @@
  },
  {
   "nr": 119,
-  "mappe": "sc8.1_redoxreaktioner",
+  "mappe": "redoxreaktioner",
   "gruppe": "g10",
   "fane": "2 Delreaktioner",
   "opgave": "Lige mange elektroner",
@@ -2277,7 +2277,7 @@
  },
  {
   "nr": 120,
-  "mappe": "sc8.1_redoxreaktioner",
+  "mappe": "redoxreaktioner",
   "gruppe": "g10",
   "fane": "2 Delreaktioner",
   "opgave": "Håndvarmeren",
@@ -2297,7 +2297,7 @@
  },
  {
   "nr": 121,
-  "mappe": "sc8.1_redoxreaktioner",
+  "mappe": "redoxreaktioner",
   "gruppe": "g10",
   "fane": "3 Syre/base og redox",
   "opgave": "Den, der afgiver",
@@ -2317,7 +2317,7 @@
  },
  {
   "nr": 122,
-  "mappe": "sc8.1_redoxreaktioner",
+  "mappe": "redoxreaktioner",
   "gruppe": "g10",
   "fane": "2 Delreaktioner",
   "opgave": "Ekstraopgaven Svær (midlerne)",
@@ -2337,7 +2337,7 @@
  },
  {
   "nr": 123,
-  "mappe": "sc8.2_spaendingsraekken",
+  "mappe": "spaendingsraekken",
   "gruppe": "g10",
   "fane": "3 Forudsig",
   "opgave": "Alle opgaver (gættet)",
@@ -2356,7 +2356,7 @@
  },
  {
   "nr": 124,
-  "mappe": "sc8.2_spaendingsraekken",
+  "mappe": "spaendingsraekken",
   "gruppe": "g10",
   "fane": "3 Forudsig",
   "opgave": "Alle opgaver (produkterne)",
@@ -2371,7 +2371,7 @@
  },
  {
   "nr": 125,
-  "mappe": "sc8.2_spaendingsraekken",
+  "mappe": "spaendingsraekken",
   "gruppe": "g10",
   "fane": "1 Forsøget",
   "opgave": "Mål 2 (kobberstang i Ag⁺)",
@@ -2391,7 +2391,7 @@
  },
  {
   "nr": 126,
-  "mappe": "sc8.2_spaendingsraekken",
+  "mappe": "spaendingsraekken",
   "gruppe": "g10",
   "fane": "1 Forsøget",
   "opgave": "Mål 3 (sølvstang i Cu²⁺)",
@@ -2411,7 +2411,7 @@
  },
  {
   "nr": 127,
-  "mappe": "sc8.3_oxidationstal",
+  "mappe": "oxidationstal",
   "gruppe": "g10",
   "fane": "2 Elektronerne",
   "opgave": "Gættet (alle molekyler)",
@@ -2426,7 +2426,7 @@
  },
  {
   "nr": 128,
-  "mappe": "sc8.3_oxidationstal",
+  "mappe": "oxidationstal",
   "gruppe": "g10",
   "fane": "1 Reglerne",
   "opgave": "Alle stoffer (trinnene O, H og det ukendte grundstof)",
@@ -2441,7 +2441,7 @@
  },
  {
   "nr": 129,
-  "mappe": "sc8.5_kaliumpermanganat",
+  "mappe": "kaliumpermanganat",
   "gruppe": "g10",
   "fane": "1 Urglassene og 2 Flere reaktioner",
   "opgave": "Trinnet Hvad blev mangan til?",
@@ -2456,7 +2456,7 @@
  },
  {
   "nr": 130,
-  "mappe": "sc8.7_korrosion",
+  "mappe": "korrosion",
   "gruppe": "g10",
   "fane": "1 Rørene",
   "opgave": "Kobber og jern (gæt)",
@@ -2476,7 +2476,7 @@
  },
  {
   "nr": 131,
-  "mappe": "sc8.7_korrosion",
+  "mappe": "korrosion",
   "gruppe": "g10",
   "fane": "1 Rørene",
   "opgave": "Elektronerne",
@@ -2496,7 +2496,7 @@
  },
  {
   "nr": 132,
-  "mappe": "sc8.7_korrosion",
+  "mappe": "korrosion",
   "gruppe": "g10",
   "fane": "1 Rørene",
   "opgave": "Zink og jern (gæt)",
@@ -2516,7 +2516,7 @@
  },
  {
   "nr": 133,
-  "mappe": "sc8.7_korrosion",
+  "mappe": "korrosion",
   "gruppe": "g10",
   "fane": "1 Rørene",
   "opgave": "Vandets retning (gæt)",
@@ -2536,7 +2536,7 @@
  },
  {
   "nr": 134,
-  "mappe": "sc8.7_korrosion",
+  "mappe": "korrosion",
   "gruppe": "g10",
   "fane": "2 Skibet",
   "opgave": "Magnesium (gæt)",
@@ -2556,7 +2556,7 @@
  },
  {
   "nr": 135,
-  "mappe": "sc8.7_korrosion",
+  "mappe": "korrosion",
   "gruppe": "g10",
   "fane": "1 Rørene",
   "opgave": "Vandets retning (spørgsmålet)",

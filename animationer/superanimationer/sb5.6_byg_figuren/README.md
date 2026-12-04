@@ -1,7 +1,7 @@
 # sb5.6 Byg figuren: fagord til kapitel B5
 
 Ny 3. nov. 2026 (brugeren: "Du må gerne bygge B5 i byg figuren"). Bygget efter opskriften i
-`../sc1.5_byg_figuren/README.md` ("Opskrift: Byg figuren til et nyt kapitel") som kopi af
+`../byg_figuren_c1/README.md` ("Opskrift: Byg figuren til et nyt kapitel") som kopi af
 `../sb2.9_byg_figuren` (B2). Nummeret 6 kommer efter de fem animationer i B5-menuen (B5's egne
 animationer ligger i de gamle mapper `sb9.1`, `sb9.3` og `sb9.4`).
 
@@ -110,7 +110,7 @@ er grønne.
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
-udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var prøven.
+udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøven.
 
 ## Tre faner (10. nov. 2026)
 

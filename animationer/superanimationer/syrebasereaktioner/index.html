@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="syrebasereaktioner"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syre-base-reaktioner</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">◆</span> Syre-base-reaktioner</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-hydron" role="tab" aria-selected="true" title="Hydronen (1)"><span class="nr">1</span>Hydronen</button>
+        <button class="faneknap" data-fane="fane-produkter" role="tab" aria-selected="false" title="Produkterne (2)"><span class="nr">2</span>Produkterne</button>
+        <button class="faneknap" data-fane="fane-par" role="tab" aria-selected="false" title="Parrene (3)"><span class="nr">3</span>Parrene</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: HYDRONEN                                                   -->
+<!-- ================================================================= -->
+<section class="fane aktiv" id="fane-hydron" role="tabpanel" aria-label="Hydronen">
+    <div class="scene">
+        <canvas id="hydron-laerred"></canvas>
+        <div class="anker" id="hydron-anker-mol"></div>
+        <div class="anker" id="hydron-anker-skema"></div>
+        <div class="tilbud" id="hydron-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
+        <div class="scenekort opgave" id="hydron-skort">
+            <div class="sk-ind" id="hydron-ind"></div>
+            <div class="sk-bund tom" id="hydron-status">
+                <p class="st-tekst" id="hydron-besked" aria-live="polite" hidden></p>
+                <button class="knap hjaelp" id="hydron-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="hydron-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <!-- De ti reaktioner: et klik paa et tal springer til reaktionen -->
+        <div class="kort" id="hydron-kort">
+            <h2><span>Reaktionerne</span><span class="taeller" id="hydron-taeller"></span></h2>
+            <div class="pips" id="hydron-pips"></div>
+        </div>
+
+        <div class="kort maaling" id="hydron-par-kort">
+            <h2>Syre-basepar <span class="taeller" id="hydron-par-tal"></span></h2>
+            <div id="hydron-parliste"></div>
+        </div>
+
+        <!-- Alle ti reaktioner forfra (samme som R) -->
+        <button class="knap nulstil" id="hydron-forfra" type="button"><span>Start forfra</span><span class="tegn">↺</span></button>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: PRODUKTERNE                                                -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-produkter" role="tabpanel" aria-label="Produkterne">
+    <div class="scene">
+        <canvas id="prod-laerred"></canvas>
+        <div class="anker" id="prod-anker-lign"></div>
+        <div class="anker" id="prod-anker-brikker"></div>
+        <div class="tilbud" id="prod-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
+        <div class="scenekort opgave" id="prod-skort">
+            <div class="sk-ind" id="prod-ind"></div>
+            <div class="sk-bund tom" id="prod-status">
+                <p class="st-tekst" id="prod-besked" aria-live="polite" hidden></p>
+                <button class="knap hjaelp" id="prod-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="prod-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort niveaukort" id="prod-niveau">
+            <h2>Sværhedsgrad</h2>
+            <div class="niveauknapper">
+                <button type="button" class="niveauknap" data-niveau="let" aria-pressed="false">Let</button>
+                <button type="button" class="niveauknap" data-niveau="middel" aria-pressed="false">Middel</button>
+                <button type="button" class="niveauknap" data-niveau="svaer" aria-pressed="false">Svær</button>
+            </div>
+            <p class="note niveau-tekst"></p>
+        </div>
+
+        <!-- Hvor mange der er loest i traek uden fejl (opgaven staar paa kortet i scenen) -->
+        <div class="kort" id="prod-kort">
+            <h2><span>I træk uden fejl</span><span class="taeller" id="prod-taeller"></span></h2>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 3: PARRENE                                                    -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-par" role="tabpanel" aria-label="Parrene">
+    <div class="scene">
+        <canvas id="par-laerred"></canvas>
+        <div class="anker" id="par-anker-lign"></div>
+        <div class="anker" id="par-anker-brikker"></div>
+        <div class="tilbud" id="par-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
+        <div class="scenekort opgave" id="par-skort">
+            <div class="sk-ind" id="par-ind"></div>
+            <div class="sk-bund tom" id="par-status">
+                <p class="st-tekst" id="par-besked" aria-live="polite" hidden></p>
+                <button class="knap hjaelp" id="par-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="par-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort niveaukort" id="par-niveau">
+            <h2>Sværhedsgrad</h2>
+            <div class="niveauknapper">
+                <button type="button" class="niveauknap" data-niveau="let" aria-pressed="false">Let</button>
+                <button type="button" class="niveauknap" data-niveau="middel" aria-pressed="false">Middel</button>
+                <button type="button" class="niveauknap" data-niveau="svaer" aria-pressed="false">Svær</button>
+            </div>
+            <p class="note niveau-tekst"></p>
+        </div>
+
+        <!-- Hvor mange der er loest i traek uden fejl (opgaven staar paa kortet i scenen) -->
+        <div class="kort" id="par-kort">
+            <h2><span>I træk uden fejl</span><span class="taeller" id="par-taeller"></span></h2>
+        </div>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Syrer og baser</h2>
+        <p>En syre afgiver en hydron, H⁺, og en base optager en hydron. Basen tager imod hydronen med et af sine frie elektronpar.</p>
+        <svg class="formel" viewBox="0 0 520 132" role="img" aria-label="HCl og H₂O giver Cl⁻ og H₃O⁺. HCl og Cl⁻ er det ene par, H₂O og H₃O⁺ det andet.">
+            <g fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M 58 38 V 18 H 330 V 38" stroke="#2a76ac"/>
+                <path d="M 170 100 V 120 H 452 V 100" stroke="#8a4fc0"/>
+            </g>
+            <g font-family="Lexend, Segoe UI, Arial, sans-serif" font-weight="500" font-size="24" text-anchor="middle">
+                <text x="58" y="64" fill="#2a76ac">HCl</text>
+                <text x="114" y="64" fill="#6b6558" font-weight="400">+</text>
+                <text x="170" y="64" fill="#8a4fc0">H₂O</text>
+                <text x="250" y="64" fill="#6b6558" font-weight="400">⟶</text>
+                <text x="330" y="64" fill="#2a76ac">Cl⁻</text>
+                <text x="390" y="64" fill="#6b6558" font-weight="400">+</text>
+                <text x="452" y="64" fill="#8a4fc0">H₃O⁺</text>
+            </g>
+            <g font-family="Lexend, Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle">
+                <text x="58" y="88" fill="#2a76ac">syre</text>
+                <text x="170" y="88" fill="#8a4fc0">base</text>
+                <text x="330" y="88" fill="#2a76ac">korresp. base</text>
+                <text x="452" y="88" fill="#8a4fc0">korresp. syre</text>
+            </g>
+        </svg>
+        <p>Syren og den base, den bliver til, er et korresponderende syre-basepar. De to i et par er ens bortset fra én hydron. Stoffer som H₂O og HCO₃⁻ kan både afgive og optage en hydron og kaldes amfolytter.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/7-1-syrer-og-baser.html" target="_blank" rel="noopener">7.1 Syrer og baser</a></p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="js/tegning.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/skort.js"></script>
+<script src="js/sprites.js"></script>
+<script src="../../v2/kemichael/kemichael.js"></script>
+<script src="../kemichael/superanimation.js"></script>
+<script src="../kemichael/praesentation.js"></script>
+<script src="js/tavle.js"></script>
+<script src="js/sim_hydron.js"></script>
+<script src="js/sim_produkter.js"></script>
+<script src="js/sim_par.js"></script>
+<script src="js/laerer.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -12,7 +12,7 @@ Hans egne ord: "Måske skal overskrifterne også unlockes i takt med at man komm
 
 ## Mønsteret
 
-`sc6.2_formel_og_aktuel` har det: `bygListe` og `visListe` i `js/fane.js` (omkring linje 170-220) og `.hl-streg` i `css/stil.css`. De kommende opgaver står som et nummer med en kort grå streg i stedet for titlen og kan ikke klikkes. En opgave er "nået", når alle før den er løst (Vis svaret tæller som løst), eller når eleven allerede har været der. Er en opgave løst før (gemt i browseren), står dens titel. Se også README-afsnittet "En let start, krukken og opgavelisten" i sc6.2.
+`formel_og_aktuel` har det: `bygListe` og `visListe` i `js/fane.js` (omkring linje 170-220) og `.hl-streg` i `css/stil.css`. De kommende opgaver står som et nummer med en kort grå streg i stedet for titlen og kan ikke klikkes. En opgave er "nået", når alle før den er løst (Vis svaret tæller som løst), eller når eleven allerede har været der. Er en opgave løst før (gemt i browseren), står dens titel. Se også README-afsnittet "En let start, krukken og opgavelisten" i sc6.2.
 
 ## Sådan gør du, animation for animation
 
@@ -29,7 +29,7 @@ Hans egne ord: "Måske skal overskrifterne også unlockes i takt med at man komm
 
 ## Det må du ikke
 
-- Rette i `faelles/`, `kemichael/`, `animationer/v2/` eller i animationer, der ikke står i din besked. Andre hjælpere arbejder samtidig i de andre mapper. `sc5.7_idealgasligningen` og `sc6.2_formel_og_aktuel` har reglen i forvejen.
+- Rette i `faelles/`, `kemichael/`, `animationer/v2/` eller i animationer, der ikke står i din besked. Andre hjælpere arbejder samtidig i de andre mapper. `idealgasligningen` og `formel_og_aktuel` har reglen i forvejen.
 - Ændre andet end opgavelisten (ikke titlernes tekst, ikke layoutet, ikke opgaverne).
 - Committe i git.
 

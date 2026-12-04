@@ -12,7 +12,7 @@ Det sidste er nu en regel i `~/NK_hjemmeside/CLAUDE.md` (under "Opgaver og hints
 
 Første kort må ikke begynde med målet "Find [Cl⁻] ..." og tre ting på én gang. Begynd med det konkrete, én handling ad gangen. Udkast (ret sproget til Kemibogens):
 
-1. Indledning: "Glas A og glas B har to forskellige saltopløsninger." Halvfed: "Klik på glas A for at hælde det over i det tomme glas." Kun glas A er aktivt, og det har en tydelig opfordring: gul ramme og en boble "Klik: hæld" som krukken i `sc6.1_koncentration` fane 1 (skærmbillede: `/tmp/claude-1000/-home-niels/95c0d4ca-c197-4b1d-9c22-13d5b3943284/scratchpad/skud/b/sc6.1_koncentration__0.png`).
+1. Indledning: "Glas A og glas B har to forskellige saltopløsninger." Halvfed: "Klik på glas A for at hælde det over i det tomme glas." Kun glas A er aktivt, og det har en tydelig opfordring: gul ramme og en boble "Klik: hæld" som krukken i `koncentration` fane 1 (skærmbillede: `/tmp/claude-1000/-home-niels/95c0d4ca-c197-4b1d-9c22-13d5b3943284/scratchpad/skud/b/sc6.1_koncentration__0.png`).
 2. Halvfed: "Klik på glas B for at hælde det over i det samme glas." Nu har glas B rammen og boblen.
 3. Luppen kommer frem over blandingen. Indledning: "Luppen viser blandingen." Halvfed: "Hvilke ioner er der i blandingen?" Svar: "Na⁺, K⁺ og Cl⁻" (rigtigt), "NaCl og KCl" (forklaring: saltene er opløst og findes som ioner i vandet), "Kun Cl⁻".
 4. Først her kommer målet. Indledning fx: "Nu skal du finde koncentrationen af Cl⁻ i blandingen, [Cl⁻]." Halvfed: "Hvor stort er rumfanget af blandingen?"

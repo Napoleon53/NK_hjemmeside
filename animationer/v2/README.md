@@ -38,20 +38,20 @@ viser de gamle udgaver.
 |-------|----------|------|
 | `../superanimationer/sb2.0_ligevaegt_intro` | nej | |
 | `../superanimationer/sb6.2_titreringssimulator` | ja | |
-| `../superanimationer/sc1.1_atombygger` | ja | via genvejen `kemi-c-filer/c1.1_atommodel_ioner.html` |
+| `../superanimationer/atombygger` | ja | via genvejen `kemi-c-filer/c1.1_atommodel_ioner.html` |
 | `../superanimationer/sc2.1_salt_i_vand` | nej | menuen viser stadig den gamle c2.1 |
 | `../superanimationer/sc2.2_saltbygger` | nej | menuen viser stadig den gamle c2.2 |
-| `../superanimationer/sc3.1_elektronprikformler` | ja | |
-| `../superanimationer/sc3.2_rumlig_opbygning` | nej | inaktiv: rettes ikke, før brugeren siger til |
-| `../superanimationer/sc3.4_blandbarhed_inaktiv` | nej | ny, sept. 2026; menuen viser stadig den gamle c3.4 |
+| `../superanimationer/elektronprikformler` | ja | |
+| `../superanimationer/rumlig_opbygning` | nej | inaktiv: rettes ikke, før brugeren siger til |
+| `../superanimationer/blandbarhed_inaktiv` | nej | ny, sept. 2026; menuen viser stadig den gamle c3.4 |
 | `superlab/sb2.4_jernthiocyanat` | ja | gammel kode; Kemi B viser den |
-| `superlab/sc1.3_knaldgas` | ja | ældre sidelayout |
+| `superlab/knaldgas` | ja | ældre sidelayout |
 | `superlab/sc2.5_faeldning` | ja | ældre sidelayout og ældre udgave af Kemichael |
 | `superlab/sc2.6_kobber_dibrom` | ja | |
 | `superlab/sc2.7_blyiodid` | ja | gammel kode; flyttet 11. okt. 2026 fra Kemi C til Kemi B, B2 Ligevægt knap 7 (`b2.7`), og lagt om til at bestemme Kₒ; mappenavnet er uændret |
-| `superlab/sc4.8_substitution` | ja | |
-| `superlab/sc4.9_fedt_i_chips` | ja | |
-| `superlab/sc8.6_jern_i_staaluld` | ja | |
+| `superlab/substitution` | ja | |
+| `superlab/fedt_i_chips` | ja | |
+| `superlab/jern_i_staaluld` | ja | |
 | `superlab_ny/sb2.4_jernthiocyanat_ny` | ja | på den fælles motor; i »Det virtuelle laboratorium« |
 | `superlab_ny/sc2.7_blyiodid_ny` | ja | på den fælles motor (kernen, K3); i »Det virtuelle laboratorium« |
 
@@ -127,7 +127,7 @@ opstilling.
 * Hver fane er et objekt med `tilpas()`, `opdater(dt)`, `tegn()` og
   `nulstil()`, og kun den aktive fane kører. Kemien og tallene ligger for sig
   selv, adskilt fra tegningen.
-* Mønster: `../superanimationer/sc1.1_atombygger` og
+* Mønster: `../superanimationer/atombygger` og
   `../superanimationer/sb6.2_titreringssimulator`.
 
 ## Superlab-animation
@@ -154,8 +154,8 @@ kan lave de fejl, man kan lave dér.
   `superlab_ny/` og hedder som den gamle udgave med `_ny` til sidst
   (`sc2.7_blyiodid` → `sc2.7_blyiodid_ny`). Mønster:
   `superlab_ny/sb2.4_jernthiocyanat_ny/` og `laboratoriet/README.md`. Quiz, tegneserie
-  og Kemichaels scener findes indtil videre i `superlab/sc4.8_substitution` og
-  `superlab/sc8.6_jern_i_staaluld`.
+  og Kemichaels scener findes indtil videre i `superlab/substitution` og
+  `superlab/jern_i_staaluld`.
 
 ## Det, der ikke er en animation
 

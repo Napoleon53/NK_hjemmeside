@@ -22,7 +22,7 @@ byggede bog linker hertil. Kilden til Prøv selv i B6.3 og A1.6 linker hertil.
    syre-basepar (blå og lilla) og H⁺-buen. Nyt: Syreskalaen med luppen og Den
    ukendte syre.
 3. **Naboerne:** `sb6.2_titreringssimulator` ejer titrerkurven og pH under en
-   titrering. `sc7.5_staerke_og_svage_syrer` (C, ikke i menuen) ejer kalken og
+   titrering. `staerke_og_svage_syrer` (C, ikke i menuen) ejer kalken og
    fortyndingen. pH i en svag syre (B6.5) og basestyrke (B6.4) er ikke med.
 4. **Loftet:** tre faner. Fane 1: fem flasker og ét spørgsmål, 100 partikler i
    luppen. Fane 2: bogens elleve syrer, fire trin hver. Fane 3: tre ukendte

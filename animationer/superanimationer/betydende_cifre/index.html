@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="betydende_cifre"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Betydende cifre</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort" data-fane="tael">
+
+<header class="top">
+    <h1><span class="ikon">≈</span> Betydende cifre</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="tael" role="tab" aria-selected="true" title="Tæl cifrene (1)"><span class="nr">1</span>Tæl cifrene</button>
+        <button class="faneknap" data-fane="komma" role="tab" aria-selected="false" title="Flyt kommaet (2)"><span class="nr">2</span>Flyt kommaet</button>
+        <button class="faneknap" data-fane="afrund" role="tab" aria-selected="false" title="Afrund (3)"><span class="nr">3</span>Afrund</button>
+        <button class="faneknap" data-fane="blandet" role="tab" aria-selected="false" title="Blandet (4)"><span class="nr">4</span>Blandet</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+<section class="fane aktiv" id="fane" role="tabpanel">
+    <div class="scene" id="scene">
+        <!-- Papirkortet oeverst i midten (brugerens beslutning 4. nov. 2026):
+             opgaven, hint, beskeden ved et forkert svar, forklaringen og
+             knapperne. Kortets oeverste del tegnes af kortHTML i js/fane.js. -->
+        <div class="scenekort opgave" id="skort">
+            <div class="sk-ind" id="sk-ind"></div>
+            <div class="sk-bund" id="sk-bund">
+                <p class="st-tekst" id="besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="opgaveknap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="tjek" type="button" aria-disabled="true">Indsend svar</button>
+            </div>
+        </div>
+
+        <!-- Arbejdet under kortet: tavlen med cifrene og svarfeltet -->
+        <div class="arbejde" id="arbejde">
+            <div class="arbejdsbord">
+                <div class="tavle" id="tavle">
+                    <div class="talrk" id="talrk"></div>
+                    <div class="efter" id="efter"></div>
+                </div>
+
+                <div class="svarrad" id="svarrad">
+                    <!-- Hvert nyt svar starter som almindeligt tal; 10-feltet kommer først, når man vælger det -->
+                    <div class="svarmaade" id="svarmaade" role="group" aria-label="Skriv svaret som">
+                        <button type="button" data-maade="alm">Almindeligt tal</button>
+                        <button type="button" data-maade="pot">Videnskabelig notation</button>
+                    </div>
+                    <div class="valgt-info" id="valgt-info"></div>
+                    <div class="felter" id="felter">
+                        <input class="svarfelt" id="svar-m" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Dit svar" placeholder="Svar">
+                        <span class="potens" id="potens">
+                            <span class="gange">· 10</span>
+                            <input class="eksfelt" id="svar-e" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Eksponent" title="Eksponenten. Tomt: ingen tierpotens">
+                            <button class="fortegn" id="fortegn" type="button" title="Skift fortegn på eksponenten" aria-label="Skift fortegn">±</button>
+                        </span>
+                        <span class="svar-enhed" id="svar-enhed" hidden></span>
+                    </div>
+                </div>
+                <div class="maaler" id="maaler" hidden></div>
+            </div>
+        </div>
+
+        <!-- Resultatet i Blandet: de hurtigste runder i stedet for tavlen. Skjult,
+             til den faelles liste svarer (js/topliste.js). -->
+        <div class="toplag" id="toplag" hidden>
+            <div class="toplag-boks">
+                <div class="tl-navn">
+                    <input type="text" id="navnefelt" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Dit navn" aria-label="Dit navn">
+                    <button class="knap blaa" id="listeknap" type="button">Sæt på listen</button>
+                </div>
+                <div class="toplister">
+                    <div><h3>Top 10 denne uge</h3><ol class="tl-liste" data-liste="uge"></ol></div>
+                    <div><h3>Top 10 alle tider</h3><ol class="tl-liste" data-liste="alle"></ol></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <!-- Runden: hvilke opgaver, hvor langt, og Ny runde (aldrig paa kortet) -->
+        <div class="kort rundevalg" id="rundevalg">
+            <h2><span id="kort-titel">Tæl cifrene</span><span class="taeller">opgave <b id="kort-nr">1</b>/10</span></h2>
+            <div class="vaelgerrad" id="vaelgere" hidden></div>
+            <div class="vaelgerrad niveaurad" id="niveauer" hidden></div>
+            <p class="niveaunote" id="niveaunote" hidden></p>
+            <div class="prikker" id="prikker" aria-hidden="true"></div>
+            <!-- Uret i Blandet (27. nov. 2026) -->
+            <p class="urrad" id="urrad" hidden title="Uret går, mens en opgave venter på dit svar. Fejl og hjælp koster 10 sekunder.">
+                <span>Tid <b id="ur-tid">0:00</b></span>
+                <span id="ur-bedste" hidden>Bedste tid <b id="ur-bedste-tal"></b></span>
+            </p>
+            <button class="knap forfra" id="nyrunde" type="button" title="Ti nye opgaver på denne fane (R)">Ny runde ↺</button>
+        </div>
+
+        <div class="kort" id="rundekort">
+            <h2>Runden <span class="taeller">rigtige i første forsøg: <b id="rigtige">0</b></span></h2>
+            <ol class="rundeliste" id="rundeliste"></ol>
+            <p class="note" id="rundenote">Opgaverne kommer her, når de er løst.</p>
+            <p class="note forklar"><i class="prik rigtig"></i>første forsøg <i class="prik hjulpet"></i>med hjælp <i class="prik vist"></i>svaret vist</p>
+            <p class="rekord" id="rekord" hidden></p>
+        </div>
+
+        <!-- Blandet, før rundens første svar: de hurtigste runder. Skjult, til
+             den faelles liste svarer (js/topliste.js). -->
+        <div class="kort toppanel" id="toppanel" hidden>
+            <div class="toplister">
+                <div><h3>Top 10 denne uge</h3><ol class="tl-liste" data-liste="uge"></ol></div>
+                <div><h3>Top 10 alle tider</h3><ol class="tl-liste" data-liste="alle"></ol></div>
+            </div>
+        </div>
+    </aside>
+</section>
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (åbnes kun med knappen eller T)                            -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Betydende cifre</h2>
+        <p>Antallet af betydende cifre viser, hvor præcist et tal er kendt. Alle cifre er betydende, undtagen nullerne foran det første ciffer, der ikke er nul.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Tæl cifrene</span>0,0250 har 3 &nbsp;·&nbsp; 4500 har 4 &nbsp;·&nbsp; 12,0 har 3</div>
+        <p>I videnskabelig notation står ét ciffer fra 1 til 9 foran kommaet, ganget med en tierpotens. Forstavelserne k, m og µ betyder 1000, <span class="vbroek"><span>1</span><span>1000</span></span> og <span class="vbroek"><span>1</span><span>1 000 000</span></span>.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Flyt kommaet</span>45 600 = 4,56 · 10⁴ &nbsp;·&nbsp; 0,00456 = 4,56 · 10⁻³ &nbsp;·&nbsp; 1 L = 1000 mL</div>
+        <p>Et resultat får lige så mange betydende cifre som det tal i regnestykket, der har færrest. Er det næste ciffer 5 eller mere, rundes der op.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Afrund</span>12,46 med 3 betydende cifre er 12,5 &nbsp;·&nbsp; 2,5 · 4,00 = 10 (2 betydende cifre)</div>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/5-1-beregninger.html" target="_blank" rel="noopener">5.1 Beregninger i kemi</a></p>
+        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar &nbsp;·&nbsp; <kbd>R</kbd> ny runde &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk. I svarfeltet skifter <kbd>e</kbd> eller <kbd>^</kbd> til videnskabelig notation og springer til eksponenten.</p>
+        <div class="knapper" style="margin-top:16px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- Rundvisningen: spotlight på ét element ad gangen - se js/rundvisning.js. -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="../faelles/papirkort.js"></script>
+<script src="js/kerne.js"></script>
+<script src="js/topliste.js"></script>
+<script src="js/data.js"></script>
+<script src="js/cifre.js"></script>
+<script src="js/fane.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

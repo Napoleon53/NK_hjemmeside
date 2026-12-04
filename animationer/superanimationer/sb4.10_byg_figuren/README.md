@@ -1,7 +1,7 @@
 # sb4.10 Byg figuren: fagord til kapitel B4
 
 Ny 2. nov. 2026 (brugeren godkendte B3 med "Super" og bad om kapitel B4 Funktionelle grupper).
-Bygget efter opskriften i `../sc1.5_byg_figuren/README.md` ("Opskrift: Byg figuren til et nyt
+Bygget efter opskriften i `../byg_figuren_c1/README.md` ("Opskrift: Byg figuren til et nyt
 kapitel") som kopi af `../sb3.6_byg_figuren` (kapitel B3). Mappen hedder sb4.10, fordi sb4.4 til
 sb4.9 er optaget af andre animationer.
 
@@ -111,4 +111,4 @@ dækker ingen plads, mens der spørges, og forklaringskortet dækker ikke figure
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
-udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var prøven.
+udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøven.

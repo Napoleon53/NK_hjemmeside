@@ -22,8 +22,8 @@ direkte; navnet, lagene og reglerne er Claudes valg.
 
 1. **Pointen:** stofklassen ses på den funktionelle gruppe, den afgør, hvilke reaktioner
    stoffet kan indgå i, og en syntese er en rute langs pilene på syntesekortet i B4.7.
-2. **Afløser:** intet. Ligner Organiske grupper (`sc_spil4_organiske_grupper`) i lag 1.
-3. **Naboerne:** `sc_spil4_organiske_grupper` ejer sorteringen med faldende molekyler,
+2. **Afløser:** intet. Ligner Organiske grupper (`spil_organiske_grupper`) i lag 1.
+3. **Naboerne:** `spil_organiske_grupper` ejer sorteringen med faldende molekyler,
    `sb4.5_organisk_syntese` fabrikken med estere og oxidation, `sb4.4` oxidationen af
    alkoholer og `sb4.1` navnene. Her skrives ingen navne; navnene står ved tegningerne,
    undtagen på svarene i lag 2, hvor endelsen ellers ville afsløre svaret.

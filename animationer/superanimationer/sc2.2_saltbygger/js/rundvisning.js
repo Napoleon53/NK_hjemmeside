@@ -2,10 +2,12 @@
    rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
-   kort tekst. Samme opbygning som i sc1.1 og sc2.4.
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny.
 
-   Hvert trin er en CSS-selector (kan vaere flere, kommasepareret) plus
-   en titel og en kort tekst. Et element, der er skjult, springes over.
+   Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
+   laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
+   plads. I sc2.2 (T44) peger rundvisningen paa kortet, laerredet, hintet og raekken.
    ===================================================================== */
 (function () {
     "use strict";
@@ -14,24 +16,22 @@
 
     var TURE = {
         "fane-bord": [
-            { sel: "#bord-scene .hylde.top, #bord-scene .hylde.bund", titel: "Ionerne", tekst: "De positive ioner står på den øverste hylde og de negative på den nederste. Træk en ion ned på bordet, eller klik på den. En stiplet kant betyder, at ionen er sammensat." },
-            { sel: "#bord-laerred", titel: "Lynlåsen", tekst: "Hvert kort er lige så bredt, som ionen har ladning. Plus og minus mødes på midten. Lukker lynlåsen hele vejen, er saltet neutralt, og formlen står under bordet." },
-            { sel: "#bord-scene .styr", titel: "Én mere eller færre", tekst: "Læg en ion mere, eller tag én væk. Et klik på et kort fjerner det også." },
-            { sel: "#byg-afstem", titel: "Afstem for mig", tekst: "Knappen viser fremgangsmåden: Giv den korteste række én ion mere, til lynlåsen lukker." },
-            { sel: "#bord-skort", titel: "Opgaver", tekst: "Kortet over bordet giver én opgave ad gangen. Du bygger et stof ud fra navnet eller finder ionerne i en formel. Indsend svar sender bordet eller det valgte svar ind. Giv hint giver først et hint og så svaret." },
-            { sel: "#teoriknap", titel: "Teori", tekst: "Teorien samler reglerne for formler og navne ét sted." }
+            { sel: "#bord-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#bord-laerred", titel: "Bordet", tekst: "Hver positiv ion er en rød klods med et plus for hver ladning. Hver negativ ion er en blå klods med et minus for hver ladning. Saltet er færdigt, når plusserne og minusserne går lige op." },
+            { sel: "#fane-bord .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#bord-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen, og i Fri leg bygger du selv salte af to ioner." },
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "Fane 2 opløser saltene i vand. Fane 3 finder ladningen på en ion, man ikke kender." }
         ],
         "fane-vand": [
-            { sel: "#vand-laerred", titel: "Glasset", tekst: "Saltet ligger som et iongitter. I vandet går ionerne fra hinanden, men en sammensat ion holder sammen." },
-            { sel: "#vand-saltkort", titel: "Vælg et salt", tekst: "Læg et hvilket som helst salt i vandet. Et salt, du har bygget på fane 1, kan tages med herover." },
-            { sel: "#vand-skort", titel: "Opgaver", tekst: "Kortet over glasset giver én opgave ad gangen. Du forudsiger, hvad der kommer ud i vandet, eller tæller ionerne og finder saltet. Vælg et svar, og tryk Indsend svar." }
+            { sel: "#vand-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, og spørger bagefter om det, du ser." },
+            { sel: "#vand-laerred", titel: "Bægerglasset", tekst: "Spatlen tager salt fra krukken, og glasstaven rører rundt. Luppen til højre viser ionerne i vandet." },
+            { sel: "#fane-vand .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#vand-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. I Fri leg vælger du selv, hvilket salt der skal i vandet." }
         ],
         "fane-ukendt": [
-            { sel: "#ukendt-formel", titel: "Saltet", tekst: "Formlen er givet. Den ene ion ligger ikke på hylden, og dens ladning er ukendt." },
-            { sel: "#ukendt-anker-plakater", titel: "Plakaterne", tekst: "Plakaterne viser det periodiske system og de sammensatte ioner. Klik på en plakat for at se den stort." },
-            { sel: "#ukendt-laerred", titel: "Bordet", tekst: "Ionerne ligger i det antal, formlen siger. Kortene er foldet sammen, til du har fundet deres ladning." },
-            { sel: "#ukendt-scene .styr", titel: "Knapperne", tekst: "Knapperne gør det samme som at trække i kortet og ændrer ladningen én op eller én ned." },
-            { sel: "#ukendt-skort", titel: "Trin for trin", tekst: "Kortet øverst tager ét trin ad gangen. Først finder du ladningen på den ion, du kender, så på den ukendte ion, og til sidst bruger du den ukendte ion i et navn eller en formel. Indsend svar sender svaret eller kortets bredde ind. Et løst trin viser svaret." }
+            { sel: "#ukendt-skort", titel: "Opgaven", tekst: "Kortet stiller spørgsmålet. Tal skriver du i feltet på kortet." },
+            { sel: "#ukendt-laerred", titel: "Den ukendte ion", tekst: "Krukkens formel er kendt, men den ene ions ladning er ikke. Træk i klodsen med spørgsmålstegnet, til ladningerne går lige op." },
+            { sel: "#fane-ukendt .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ]
     };
 
@@ -150,7 +150,6 @@
     }
 
     NK.Rundvisning = {
-        ture: TURE,              /* til selvtesten */
         start: start,
         luk: luk,
         aktiv: function () { return erAktiv; }

@@ -1,6 +1,6 @@
 """Spørgsmål og trinvis start i superanimationerne, 21. nov. 2026 (Niels: "Jeg er faktisk enig i alle dine forslag").
 Rettelserne står som lister i ret/*.json ved siden af dette script, én fil pr. hjælper:
-  [{"nr": 57, "fil": "sc3.4_blandbarhed/js/data.js", "gammel": "...", "ny": "...", "hvor": "fane 1, mål 2, spørgsmålet"}]
+  [{"nr": 57, "fil": "blandbarhed/js/data.js", "gammel": "...", "ny": "...", "hvor": "fane 1, mål 2, spørgsmålet"}]
 nr er sprogforslagets nummer i oversigten i Dropbox/2026.2027 ("Animationer - spørgsmål og trinvis start - 21. nov. 2026.html"),
 se sprogforslag_nr.json. Et nummer kan have flere poster (spørgsmål, svar, hint, selvtest). "gammel" skal stå præcis én gang i filen.
 Stier i "fil" er relative til animationer/superanimationer.

@@ -1,6 +1,6 @@
 [
   {
-    "mappe": "sc1.1_atombygger",
+    "mappe": "atombygger",
     "titel": "Atomets opbygning",
     "sprog": [
       {
@@ -83,7 +83,7 @@
     "bemaerk": "Spil, bane 1: I 'Hvor mange elektroner er der i atomets yderste skal?' står svaret allerede på skaltal-mærket ved den yderste skal (fx 6/8), så opgaven løser sig selv. Skjul skaltallene i netop den opgave. Fane 2 (Isotoper) og 3 (Ioner) er fri udforskning uden opgaver."
   },
   {
-    "mappe": "sc1.2_grundstofudstilling",
+    "mappe": "grundstofudstilling",
     "titel": "Grundstofudstillingen",
     "sprog": [
       {
@@ -138,7 +138,7 @@
     "bemaerk": "Tilbuddet Start præsentation / Nej tak ligger midt over udstillingen på alle tre faner og dækker skiltet foroven."
   },
   {
-    "mappe": "sc1.4_afstemning",
+    "mappe": "afstemning",
     "titel": "Afstem reaktioner",
     "sprog": [
       {

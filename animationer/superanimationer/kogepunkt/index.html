@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="kogepunkt"></script>
+<script src="../faelles/rolig.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alkaners kogepunkt</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">♨</span> Alkaners kogepunkt</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-varm" role="tab" aria-selected="true"><span class="nr">1</span>Varm op</button>
+        <button class="faneknap" data-fane="fane-form" role="tab" aria-selected="false"><span class="nr">2</span>Forgrenede kæder</button>
+        <button class="faneknap" data-fane="fane-spil" role="tab" aria-selected="false"><span class="nr">3</span>Hvem koger først?</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: VARM OP                                                    -->
+<!-- ================================================================= -->
+<section class="fane aktiv uden-panel" id="fane-varm" role="tabpanel" aria-label="Varm op">
+    <!-- Intet panel (runde T9, 22. nov. 2026, REGELSAET 2-3): opgaverne staar i
+         raekken oeverst, kurven staar paa et lyst papir i scenen til hoejre. -->
+    <div class="scene">
+        <canvas id="varm-laerred" aria-label="Alkaner på en hylde, et temperaturkammer med et glas og et vindue med molekylerne i glasset"></canvas>
+
+        <!-- De fem opgaver i fast raekkefoelge, laast op i takt (js/varm_opgaver.js) -->
+        <nav class="opgaverad" id="varm-raekke" aria-label="Opgaverne">
+            <div class="or-opgaver" id="varm-liste"></div>
+            <button class="or-knap or-stille" id="varm-forfra" type="button" title="Opgaven forfra (R)"><span class="or-tegn">↺</span> Start forfra</button>
+            <button class="or-knap or-fri" id="varm-frileg" type="button" title="Brug alle glassene uden opgaver">Fri leg</button>
+        </nav>
+
+        <!-- Papirkortet under raekken: spoergsmaalet, svarene, hint og Indsend svar.
+             Pladsen (venstre og bredde) saettes af sim_varm.js. -->
+        <div class="scenekort" id="varm-skort">
+            <div class="sk-ind" id="varm-ind"></div>
+            <div class="sk-bund" id="varm-bund" hidden>
+                <p class="st-tekst" id="varm-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="varm-hjknap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="varm-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+
+        <!-- Kurven paa et lyst papir til hoejre (REGELSAET 29). En stiplet
+             plads, til det foerste kogepunkt er fundet (REGELSAET 13). -->
+        <div class="kurve-ark" id="varm-kurve-ark">
+            <canvas class="kurve" id="varm-kurve" aria-label="Kurven over kogepunkt og antal C-atomer"></canvas>
+            <div class="kurve-plads">Kurven med kogepunkterne</div>
+        </div>
+
+        <!-- Klik-opfordringen (REGELSAET 19-20) -->
+        <div class="varm-boble" id="varm-boble" hidden></div>
+
+        <div class="anker" id="varm-anker-hylde"></div>
+        <div class="anker" id="varm-anker-kammer"></div>
+        <div class="anker" id="varm-anker-termometer"></div>
+        <div class="anker" id="varm-anker-zoom"></div>
+    </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: FORMEN                                                     -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-form" role="tabpanel" aria-label="Forgrenede kæder">
+    <div class="scene">
+        <canvas id="form-laerred"></canvas>
+        <!-- Papirkortet oeverst midt i scenen (4. nov. 2026): gættet, opgaven og spørgsmålet,
+             hint, beskeden og knapperne (js/skort.js) -->
+        <div class="scenekort" id="form-skort">
+            <div class="sk-ind" id="form-ind"></div>
+            <div class="sk-bund" id="form-bund">
+                <p class="st-tekst" id="form-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="form-hint" type="button">Giv et hint</button>
+                <button class="knap indsend" id="form-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+        <div class="anker" id="form-anker-zoom"></div>
+        <div class="anker" id="form-anker-bad"></div>
+        <div class="anker" id="form-anker-termometer"></div>
+        <div class="tilbud" id="form-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort maaling" id="form-tabel-kort">
+            <h2>Kogepunkter <span class="taeller">C₅H₁₂</span></h2>
+            <div class="hyldeliste" id="form-tabel"></div>
+            <button class="knap stor ekstra" id="form-beroering" type="button"><span>Se, hvor molekylerne rører hinanden</span><span class="tegn">›</span></button>
+            <button class="knap nulstil" id="form-forfra" type="button"><span>Forsøget forfra</span><span class="tegn">↺</span></button>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 3: HVEM KOGER FOERST?                                         -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-spil" role="tabpanel" aria-label="Hvem koger først?">
+    <div class="scene">
+        <canvas id="spil-laerred"></canvas>
+        <!-- Papirkortet oeverst midt i scenen (4. nov. 2026): spørgsmålet, svarene,
+             hint, beskeden og knapperne (js/skort.js) -->
+        <div class="scenekort" id="spil-skort">
+            <div class="sk-ind" id="spil-ind"></div>
+            <div class="sk-bund" id="spil-bund">
+                <p class="st-tekst" id="spil-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="spil-hint" type="button">Giv et hint</button>
+                <button class="knap indsend" id="spil-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+        <div class="anker" id="spil-anker-kammer"></div>
+        <div class="anker" id="spil-anker-zoom"></div>
+        <div class="tilbud" id="spil-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort maaling" id="spil-runde">
+            <h2>Runden <span class="taeller">rekord <b id="spil-rekord">0</b></span></h2>
+            <div class="talraekke"><span>Rigtige</span><span class="tal gul" id="spil-point">0</span></div>
+            <div class="talraekke"><span>I træk</span><span class="tal" id="spil-stime">0</span></div>
+            <button class="knap nulstil" id="spil-nulstil" type="button"><span>Ny runde</span><span class="tegn">↺</span></button>
+        </div>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Alkaners kogepunkt</h2>
+        <p>Når en væske koger, slipper molekylerne hinanden og bliver til en gas. Molekylerne selv er hele. Kogepunktet er den temperatur, hvor det sker ved normalt tryk.</p>
+        <h3 class="teori-hoved">Kæden og kogepunktet</h3>
+        <p>Jo længere kæden er, jo større er den flade, hvor to molekyler rører hinanden. Molekylerne holder bedre fast i hinanden, og kogepunktet er højere.</p>
+        <table class="teori-tabel">
+            <tr><th>C-atomer</th><th>Ved stuetemperatur</th><th>Eksempel</th></tr>
+            <tr><td>1 til 4</td><td>gas</td><td>lightergas</td></tr>
+            <tr><td>5 til ca. 17</td><td>væske</td><td>benzin</td></tr>
+            <tr><td>18 og flere</td><td>fast stof</td><td>paraffin i stearinlys</td></tr>
+        </table>
+        <h3 class="teori-hoved">Formen og kogepunktet</h3>
+        <p>Et forgrenet molekyle er mere kugleformet og rører sine naboer mindre. Pentan koger ved 36 °C, mens 2,2-dimethylpropan med de samme fem C-atomer koger ved 10 °C.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/4-1-alkaner.html" target="_blank" rel="noopener">4.1 Carbonhydrider og alkaner</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>↑</kbd> <kbd>↓</kbd> temperaturen &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- FANE 2: den valgfrie boks om beroeringen (aabnes kun med knappen)  -->
+<!-- ================================================================= -->
+<div class="overlay" id="beroering">
+    <div class="overlay-boks bred">
+        <h2>Hvor molekylerne rører hinanden</h2>
+        <p>Her ligger to molekyler af hvert stof så tæt sammen, som de kan. De gule prikker viser, hvor molekylerne rører og tiltrækker hinanden.</p>
+        <canvas class="par-laerred" id="beroering-laerred"></canvas>
+        <p>Den lige kæde kan lægge sig langs sin nabo og røre den mange steder. Det kugleformede molekyle rører kun sin nabo få steder. Jo færre steder molekylerne rører hinanden, jo svagere holder de sammen, og jo lavere er kogepunktet.</p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/data.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/skort.js"></script>
+<script src="js/model.js"></script>
+<script src="js/sprites.js?v=fig4dec"></script>
+<script src="../../v2/kemichael/kemichael.js"></script>
+<script src="../kemichael/superanimation.js"></script>
+<script src="js/tegning.js?v=fig4dec"></script>
+<script src="../kemichael/praesentation.js"></script>
+<script src="js/termostat.js"></script>
+<script src="js/varm_opgaver.js"></script>
+<script src="js/sim_varm.js?v=fig4dec"></script>
+<script src="js/sim_form.js"></script>
+<script src="js/sim_spil.js?v=fig4dec"></script>
+<script src="js/laerer.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

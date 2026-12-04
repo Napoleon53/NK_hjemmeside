@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="korrosion"></script>
+<script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korrosion</title>
+<link rel="stylesheet" href="css/stil.css?v=t20c">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">Fe</span> Korrosion</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-roer" role="tab" aria-selected="true"><span class="nr">1</span>Rørene</button>
+        <button class="faneknap" data-fane="fane-skib" role="tab" aria-selected="false"><span class="nr">2</span>Skibet</button>
+        <button class="faneknap" data-fane="fane-rust" role="tab" aria-selected="false"><span class="nr">3</span>Rusten</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- Runde T20 (3. dec. 2026): ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget til arket bygges af ../faelles/opgavemotor.js i
+     hver .scene. Scenerne staar i js/sim_roer.js, sim_skib.js og sim_rust.js,
+     og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-roer" role="tabpanel" aria-label="Rørene"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-skib" role="tabpanel" aria-label="Skibet"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-rust" role="tabpanel" aria-label="Rusten"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Korrosion</h2>
+        <p>Korrosion betyder, at et metal bliver nedbrudt, fordi det reagerer med stoffer i omgivelserne. Metalatomerne afgiver elektroner og bliver til ioner. Når det er jern, der korroderer, kaldes det at ruste. Rust kræver både vand og dioxygen, og salt i vandet får det til at gå hurtigere.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Jern ruster under en vanddråbe</span>
+            Fe → Fe²⁺ + 2 e⁻<br>O₂ + 2 H₂O + 4 e⁻ → 4 OH⁻<br>2 Fe + O₂ + 2 H₂O → 2 Fe²⁺ + 4 OH⁻
+        </div>
+        <p>Når to metaller rører hinanden i vand, er det det mest uædle, der korroderer. En offeranode af zink på et skrog af jern afgiver elektronerne i stedet for jernet.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Spændingsrækken, uædel til ædel</span>Li K Ca Na Mg Al Zn Fe Ni Sn Pb H Cu Ag Hg Pt Au</div>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/temaer/t5-6-rust.html" target="_blank" rel="noopener">T5.6 Rust</a> og <a href="https://kemibogen.dk/c/kapitler/8-2-spaendingsraekken.html" target="_blank" rel="noopener">8.2 Spændingsrækken</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/kemi.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js"></script>
+<script src="js/hj.js?v=t20c"></script>
+<script src="js/data.js?v=t20c"></script>
+<script src="js/sim_roer.js?v=t20c"></script>
+<script src="js/sim_skib.js?v=t20c"></script>
+<script src="js/sim_rust.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

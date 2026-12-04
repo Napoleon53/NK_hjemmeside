@@ -649,7 +649,7 @@
  },
  {
   "nr": "svar-g4-4",
-  "fil": "sc3.3_polaere_molekyler/js/sim_en.js",
+  "fil": "polaere_molekyler/js/sim_en.js",
   "gammel": "{ t: \"Det ligger tættest på Cl\", nej: \"Sådan er det i en polær binding, hvor ΔEN er under 2,0.\" }",
   "ny": "{ t: \"Na tager det helt\", nej: \"Na har den mindste elektronegativitet, 0,9. Cl har 3,0.\" }",
   "type": "A",
@@ -657,7 +657,7 @@
  },
  {
   "nr": "svar-g4-5",
-  "fil": "sc3.3_polaere_molekyler/js/sim_polaritet.js",
+  "fil": "polaere_molekyler/js/sim_polaritet.js",
   "gammel": "\"Bindingerne er for korte\"",
   "ny": "\"Bindingerne er ionbindinger\"",
   "type": "C",
@@ -665,7 +665,7 @@
  },
  {
   "nr": "svar-g4-5",
-  "fil": "sc3.3_polaere_molekyler/js/sim_polaritet.js",
+  "fil": "polaere_molekyler/js/sim_polaritet.js",
   "gammel": "\"Der er ingen frie elektronpar\"",
   "ny": "\"Molekylet er positivt ladet\"",
   "type": "A",
@@ -673,7 +673,7 @@
  },
  {
   "nr": "svar-g4-6",
-  "fil": "sc3.3_polaere_molekyler/js/sim_vandstraale.js",
+  "fil": "polaere_molekyler/js/sim_vandstraale.js",
   "gammel": "\"Heptan er tungere end vand\"",
   "ny": "\"Heptan er mere polært end vand\"",
   "type": "A",
@@ -681,7 +681,7 @@
  },
  {
   "nr": "svar-g4-7",
-  "fil": "sc3.3_polaere_molekyler/js/sim_vandstraale.js",
+  "fil": "polaere_molekyler/js/sim_vandstraale.js",
   "gammel": "\"Ethanol er helt upolært\", \"Ethanol har ingen O-H-binding\", \"Ethanol er tungere end vand\"",
   "ny": "\"Ethanol er negativt ladet\", \"Ethanol har ingen O-H-binding\", \"Ethanol er mere polært end vand\"",
   "type": "A",
@@ -689,7 +689,7 @@
  },
  {
   "nr": "svar-g4-8",
-  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "fil": "blandbarhed/js/tekster.js",
   "gammel": "\"Ét lag, ethanol har en upolær del\"",
   "ny": "\"Ét lag\"",
   "type": "A",
@@ -697,7 +697,7 @@
  },
  {
   "nr": "svar-g4-9",
-  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "fil": "blandbarhed/js/tekster.js",
   "gammel": "\"Det koger, dampen er mest ethanol\"",
   "ny": "\"Der fordamper mest ethanol\"",
   "type": "C",
@@ -705,7 +705,7 @@
  },
  {
   "nr": "svar-g4-9",
-  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "fil": "blandbarhed/js/tekster.js",
   "gammel": "{ tekst: \"Begge stoffer koger lige meget\", fejl: \"De er blandet, men stadig to stoffer med hvert sit kogepunkt. Se, hvilke molekyler der stiger op.\" }",
   "ny": "{ tekst: \"Der fordamper mest vand\", fejl: \"Ethanol har det laveste kogepunkt og fordamper lettest. Se, hvilke molekyler der stiger op.\" }",
   "type": "A",
@@ -713,7 +713,7 @@
  },
  {
   "nr": "svar-g4-9",
-  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "fil": "blandbarhed/js/tekster.js",
   "gammel": "\"Intet, før blandingen når 100 °C\"",
   "ny": "\"Blandingen koger først ved 100 °C\"",
   "type": "C",
@@ -721,7 +721,7 @@
  },
  {
   "nr": "svar-g4-10",
-  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "fil": "blandbarhed/js/tekster.js",
   "gammel": "{ tekst: \"Olien er upolær\", fejl: \"Polariteten forklarer, at der bliver to lag. Hvilket lag der ligger øverst, afgør densiteten.\" }",
   "ny": "{ tekst: \"Olien er polær\", fejl: \"Olie er upolær. Hvilket lag der ligger øverst, afgør densiteten.\" }",
   "type": "A",
@@ -729,7 +729,7 @@
  },
  {
   "nr": "svar-g4-10",
-  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "fil": "blandbarhed/js/tekster.js",
   "gammel": "{ tekst: \"Olien er mere tyktflydende\", fejl: \"Tyktflydende væsker kan godt ligge nederst. Det er densiteten, der tæller.\" }",
   "ny": "{ tekst: \"Olien opløses i vandet\", fejl: \"Så var der kun ét lag. Olie er upolær og opløses ikke i vand.\" }",
   "type": "A",
@@ -737,7 +737,7 @@
  },
  {
   "nr": "svar-g4-11",
-  "fil": "sc3.4_blandbarhed/js/tekster.js",
+  "fil": "blandbarhed/js/tekster.js",
   "gammel": "{ tekst: \"Ethanol har en lavere densitet end vand\", fejl: \"Densiteten afgør ikke, om to væsker kan blandes. Olie har også en lavere densitet end vand.\" }",
   "ny": "{ tekst: \"Ethanol har samme densitet som vand\", fejl: \"Ethanol har en lavere densitet end vand, og densiteten afgør ikke, om væsker kan blandes.\" }",
   "type": "A",
@@ -745,7 +745,7 @@
  },
  {
   "nr": "svar-g4-12",
-  "fil": "sc4.1_kogepunkt/js/data.js",
+  "fil": "kogepunkt/js/data.js",
   "gammel": "{ t: \"Bindingerne i molekylet skal brydes\", nej: \"Når et stof koger, slipper molekylerne hinanden. Molekylerne selv er hele, også i gassen.\" }",
   "ny": "{ t: \"Icosan består af ioner\", nej: \"Icosan består af molekyler med C og H. Der er ingen ioner.\" }",
   "type": "B",
@@ -753,7 +753,7 @@
  },
  {
   "nr": "svar-g4-12",
-  "fil": "sc4.1_kogepunkt/js/data.js",
+  "fil": "kogepunkt/js/data.js",
   "gammel": "{ t: \"Icosan er fast ved 20 °C\", nej: \"Icosan smelter allerede ved 36,7 °C. Det er væsken, der koger, og den koger først ved 343 °C.\" }",
   "ny": "{ t: \"Icosan har færre C-atomer\", nej: \"Icosan har 20 C-atomer, og pentan har 5 C-atomer.\" }",
   "type": "A",
@@ -761,7 +761,7 @@
  },
  {
   "nr": "svar-g4-13",
-  "fil": "sc4.1_kogepunkt/js/data.js",
+  "fil": "kogepunkt/js/data.js",
   "gammel": "{ t: \"Bindingerne i molekylet er svagest\",",
   "ny": "{ t: \"Stoffet består af ioner\",",
   "type": "B",
@@ -769,7 +769,7 @@
  },
  {
   "nr": "svar-g4-13",
-  "fil": "sc4.1_kogepunkt/js/data.js",
+  "fil": "kogepunkt/js/data.js",
   "gammel": "svar: \"Når et stof koger, går molekylerne fra hinanden. Molekylerne selv er hele.\" }",
   "ny": "svar: \"Alle tre stoffer består af molekyler med C og H. Der er ingen ioner.\" }",
   "type": "B",
@@ -777,7 +777,7 @@
  },
  {
   "nr": "svar-g4-13",
-  "fil": "sc4.1_kogepunkt/_selvtest.html",
+  "fil": "kogepunkt/_selvtest.html",
   "gammel": "F.trin === \"hvorfor\" && !/Molekylerne selv er hele/.test(kt(\"form\")) && klar(\"form\")",
   "ny": "F.trin === \"hvorfor\" && !/Der er ingen ioner/.test(kt(\"form\")) && klar(\"form\")",
   "type": "B",
@@ -785,7 +785,7 @@
  },
  {
   "nr": "svar-g4-13",
-  "fil": "sc4.1_kogepunkt/_selvtest.html",
+  "fil": "kogepunkt/_selvtest.html",
   "gammel": "paastand(\"svaret om bindingerne inde i molekylet forklarer fejlen\", /Ikke endnu/.test(kt(\"form\")) && /Molekylerne selv er hele/.test(kt(\"form\"))",
   "ny": "paastand(\"svaret om ioner forklarer fejlen\", /Ikke endnu/.test(kt(\"form\")) && /Der er ingen ioner/.test(kt(\"form\"))",
   "type": "B",
@@ -793,7 +793,7 @@
  },
  {
   "nr": "svar-g4-13",
-  "fil": "sc4.1_kogepunkt/js/sim_form.js",
+  "fil": "kogepunkt/js/sim_form.js",
   "gammel": "typiske fejl: faerre atomer, lettere, og at bindingerne inde i",
   "ny": "typiske fejl: faerre atomer, lettere, og at stoffet bestaar af",
   "type": "B",
@@ -801,7 +801,7 @@
  },
  {
   "nr": "svar-g4-13",
-  "fil": "sc4.1_kogepunkt/js/sim_form.js",
+  "fil": "kogepunkt/js/sim_form.js",
   "gammel": "molekylet brydes. Den valgfrie boks",
   "ny": "ioner. Den valgfrie boks",
   "type": "B",
@@ -809,7 +809,7 @@
  },
  {
   "nr": "svar-g4-13",
-  "fil": "sc4.1_kogepunkt/README.md",
+  "fil": "kogepunkt/README.md",
   "gammel": "lettere og \"bindingerne inde i molekylet er svagest\".",
   "ny": "lettere og \"stoffet består af ioner\".",
   "type": "B",
@@ -817,7 +817,7 @@
  },
  {
   "nr": "svar-g4-14",
-  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "fil": "addition_og_plastik/js/data.js",
   "gammel": "{ t: \"Den forsvandt helt\",",
   "ny": "{ t: \"Den sidder nu ved brom\",",
   "type": "A",
@@ -825,7 +825,7 @@
  },
  {
   "nr": "svar-g4-14",
-  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "fil": "addition_og_plastik/js/data.js",
   "gammel": "f: \"Der er stadig én streg mellem de to carbonatomer i 1,2-dibromethan. De hænger sammen.\" }",
   "ny": "f: \"Hvert bromatom har kun én streg. Se på stregen mellem de to carbonatomer.\" }",
   "type": "A",
@@ -833,7 +833,7 @@
  },
  {
   "nr": "svar-g4-15",
-  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "fil": "addition_og_plastik/js/data.js",
   "gammel": "\"Ja, nederste lag er farveløst\"",
   "ny": "\"Ja, farven er væk fra glasset\"",
   "type": "A",
@@ -841,7 +841,7 @@
  },
  {
   "nr": "svar-g4-16",
-  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "fil": "addition_og_plastik/js/data.js",
   "gammel": "\"Ja, kæden er lavet af ethen\"",
   "ny": "\"Ja, kæden har dobbeltbindinger\"",
   "type": "A",
@@ -849,7 +849,7 @@
  },
  {
   "nr": "svar-g4-16",
-  "fil": "sc4.4_addition_og_plastik/js/data.js",
+  "fil": "addition_og_plastik/js/data.js",
   "gammel": "\"Ja, men kun langsomt\"",
   "ny": "\"Ja, kæden er positivt ladet\"",
   "type": "A",
@@ -857,7 +857,7 @@
  },
  {
   "nr": "svar-g4-17",
-  "fil": "sc4.5_fedtstoffer/js/data.js",
+  "fil": "fedtstoffer/js/data.js",
   "gammel": "{ t: \"Molekylerne er større\", nej: \"Molekylerne i solsikkeolie er næsten lige så store som i smør. Det er formen på kæderne, der er anderledes.\" }",
   "ny": "{ t: \"Olien indeholder vand\", nej: \"Solsikkeolie er rent fedtstof. Alle molekylerne i vinduet er fedtstof.\" }",
   "type": "A",
@@ -865,7 +865,7 @@
  },
  {
   "nr": "svar-g4-18",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "\"Heptanen kunne ikke tage mere\"",
   "ny": "\"Heptan opløser ikke mere dibrom\"",
   "type": "C",
@@ -873,7 +873,7 @@
  },
  {
   "nr": "svar-g4-19",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "\"Kokosfedt er et fast fedtstof\"",
   "ny": "\"Fedtsyrerne er umættede\"",
   "type": "A",
@@ -881,7 +881,7 @@
  },
  {
   "nr": "svar-g4-19",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "f: \"Kokosfedtet er opløst i heptanen i glas 3. Det, der tæller, er dobbeltbindingerne i fedtsyrerne.\" }",
   "ny": "f: \"Umættede fedtsyrer har dobbeltbindinger. Luppen viser ingen dobbeltbindinger i glas 3.\" }",
   "type": "A",
@@ -889,7 +889,7 @@
  },
  {
   "nr": "svar-g4-19",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "\"Fedtsyrerne er for korte\"",
   "ny": "\"Glas 3 har ingen heptan\"",
   "type": "A",
@@ -897,7 +897,7 @@
  },
  {
   "nr": "svar-g4-19",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "f: \"Kæderne i kokosfedt er korte, men dibrom adderer kun til dobbeltbindinger, og luppen viser ingen.\" }",
   "ny": "f: \"Kokosfedtet er opløst i heptan ligesom olierne i glas 1 og 2.\" }",
   "type": "A",
@@ -905,7 +905,7 @@
  },
  {
   "nr": "svar-g4-20",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "\"Mest flydende\"",
   "ny": "\"Flest OH-grupper\"",
   "type": "A",
@@ -913,7 +913,7 @@
  },
  {
   "nr": "svar-g4-20",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "f: \"Dibrom adderer kun til dobbeltbindinger. At olien er flydende, giver ikke dibrom flere steder at addere.\" }",
   "ny": "f: \"Fedtstofferne har ingen OH-grupper. Dibrom adderer kun til dobbeltbindinger.\" }",
   "type": "A",
@@ -921,7 +921,7 @@
  },
  {
   "nr": "svar-g4-21",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "\"Tran har længere fedtsyrer\"",
   "ny": "\"Tran har mange OH-grupper\"",
   "type": "A",
@@ -929,7 +929,7 @@
  },
  {
   "nr": "svar-g4-21",
-  "fil": "sc4.6_umaettet_fedt/js/data.js",
+  "fil": "umaettet_fedt/js/data.js",
   "gammel": "f: \"Kædens længde betyder ikke noget for dibrom. Dibrom adderer kun til dobbeltbindingerne.\" }",
   "ny": "f: \"Fedtstofferne har ingen OH-grupper. Tæl dobbeltbindingerne i hver kæde.\" }",
   "type": "A",
@@ -937,7 +937,7 @@
  },
  {
   "nr": "svar-g4-22",
-  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "fil": "alkoholer_og_syrer/js/data.js",
   "gammel": "\"-syre tæller ét carbonatom ekstra\"",
   "ny": "\"Prop betyder syre\"",
   "type": "A",
@@ -945,7 +945,7 @@
  },
  {
   "nr": "svar-g4-22",
-  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "fil": "alkoholer_og_syrer/js/data.js",
   "gammel": "f: \"Endelsen -syre viser kun gruppen. Tæl alle carbonatomer i molekylet, også det i COOH.\" }",
   "ny": "f: \"Endelsen -syre viser gruppen. Prop viser antallet af carbonatomer i molekylet.\" }",
   "type": "A",
@@ -953,7 +953,7 @@
  },
  {
   "nr": "svar-g4-23",
-  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "fil": "alkoholer_og_syrer/js/data.js",
   "gammel": "\"Molekylet har én OH-gruppe\"",
   "ny": "\"Molekylet har én dobbeltbinding\"",
   "type": "A",
@@ -961,7 +961,7 @@
  },
  {
   "nr": "svar-g4-23",
-  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "fil": "alkoholer_og_syrer/js/data.js",
   "gammel": "f: \"Tallet viser ikke antallet af OH-grupper. Det viser, hvilket carbonatom OH-gruppen sidder på.\" }",
   "ny": "f: \"Propan-1-ol har kun enkeltbindinger. Tallet viser, hvor OH-gruppen sidder.\" }",
   "type": "A",
@@ -969,7 +969,7 @@
  },
  {
   "nr": "svar-g4-24",
-  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "fil": "alkoholer_og_syrer/js/data.js",
   "gammel": "\"Kæderne er længere end i ethan\"",
   "ny": "\"Dobbeltbindinger mellem kæderne\"",
   "type": "C",
@@ -977,7 +977,7 @@
  },
  {
   "nr": "svar-g4-24",
-  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "fil": "alkoholer_og_syrer/js/data.js",
   "gammel": "f: \"Begge molekyler har 2 carbonatomer. Se på de stiplede linjer mellem OH-grupperne i luppen.\" }",
   "ny": "f: \"Ethanol har ingen dobbeltbindinger. Se på de stiplede linjer mellem OH-grupperne.\" }",
   "type": "C",
@@ -985,7 +985,7 @@
  },
  {
   "nr": "svar-g4-24",
-  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "fil": "alkoholer_og_syrer/js/data.js",
   "gammel": "\"Bindinger inde i et molekyle\"",
   "ny": "\"Ionbindinger mellem molekylerne\"",
   "type": "B",
@@ -993,7 +993,7 @@
  },
  {
   "nr": "svar-g4-24",
-  "fil": "sc4.7_alkoholer_og_syrer/js/data.js",
+  "fil": "alkoholer_og_syrer/js/data.js",
   "gammel": "f: \"Bindingerne inde i et molekyle ses ikke i kuglemodellen. De stiplede linjer går mellem to molekyler.\" }",
   "ny": "f: \"Ethanol har ingen ioner. Se på de stiplede linjer mellem OH-grupperne i luppen.\" }",
   "type": "B",
@@ -1001,7 +1001,7 @@
  },
  {
   "nr": "svar-g4-24",
-  "fil": "sc4.7_alkoholer_og_syrer/_selvtest.html",
+  "fil": "alkoholer_og_syrer/_selvtest.html",
   "gammel": "svarMed(K, \"Kæderne er længere end i ethan\")",
   "ny": "svarMed(K, \"Dobbeltbindinger mellem kæderne\")",
   "type": "C",
@@ -1009,7 +1009,7 @@
  },
  {
   "nr": "svar-g4-24",
-  "fil": "sc4.7_alkoholer_og_syrer/_selvtest.html",
+  "fil": "alkoholer_og_syrer/_selvtest.html",
   "gammel": "paastand(\"længere kæder er forkert\", roed(K) && /2 carbonatomer/.test(K.beskedTekst()));",
   "ny": "paastand(\"dobbeltbindinger er forkert\", roed(K) && /ingen dobbeltbindinger/.test(K.beskedTekst()));",
   "type": "C",
@@ -1017,7 +1017,7 @@
  },
  {
   "nr": "svar-g5-1",
-  "fil": "sc5.7_idealgasligningen/js/data.js",
+  "fil": "idealgasligningen/js/data.js",
   "gammel": "{ t: \"Det falder, men kun lidt\" },",
   "ny": "{ t: \"Det bliver 0 L\" },",
   "type": "A",
@@ -1025,7 +1025,7 @@
  },
  {
   "nr": "svar-g5-2",
-  "fil": "sc5.9_staaluld/js/data.js",
+  "fil": "staaluld/js/data.js",
   "gammel": "tekst: \"Den bliver sort, men det er det samme jern.\",",
   "ny": "tekst: \"Den bliver kun sort af flammen.\",",
   "type": "A",
@@ -1033,7 +1033,7 @@
  },
  {
   "nr": "svar-g5-2",
-  "fil": "sc5.9_staaluld/js/data.js",
+  "fil": "staaluld/js/data.js",
   "gammel": "forkl: \"Jernet er det samme, men dioxygen fra luften binder sig til jernet, og dioxygenet vejer med.\" },",
   "ny": "forkl: \"Stålulden bliver ikke kun sort. Dioxygen binder sig til jernet, og dioxygenet vejer med.\" },",
   "type": "A",
@@ -1041,7 +1041,7 @@
  },
  {
   "nr": "svar-g5-3",
-  "fil": "sc5.9_staaluld/js/data.js",
+  "fil": "staaluld/js/data.js",
   "gammel": "{ id: \"samme\", t: \"Det samme\", pil",
   "ny": "{ id: \"samme\", t: \"Lige tung\", pil",
   "type": "C",
@@ -1049,7 +1049,7 @@
  },
  {
   "nr": "svar-g5-3",
-  "fil": "sc5.9_staaluld/js/sim_forsoeg.js",
+  "fil": "staaluld/js/sim_forsoeg.js",
   "gammel": "(Lettere, Det samme, Tungere)",
   "ny": "(Lettere, Lige tung, Tungere)",
   "type": "C",
@@ -1057,7 +1057,7 @@
  },
  {
   "nr": "svar-g5-4",
-  "fil": "sc6.1_koncentration/js/data.js",
+  "fil": "koncentration/js/data.js",
   "gammel": "{ t: \"De har lige meget\", forkl: \"Stofmængden er den samme, men rumfanget er forskelligt.",
   "ny": "{ t: \"Den er ens i A og B\", forkl: \"Stofmængden er den samme, men rumfanget er forskelligt.",
   "type": "A",
@@ -1065,7 +1065,7 @@
  },
  {
   "nr": "svar-g5-5",
-  "fil": "sc6.1_koncentration/js/data.js",
+  "fil": "koncentration/js/data.js",
   "gammel": "{ t: \"De har lige meget\", forkl: \"A og C har lige meget.",
   "ny": "{ t: \"Alle har lige meget\", forkl: \"A og C har lige meget.",
   "type": "A",
@@ -1073,7 +1073,7 @@
  },
  {
   "nr": "svar-g5-6",
-  "fil": "sc6.1_koncentration/js/data.js",
+  "fil": "koncentration/js/data.js",
   "gammel": "{ t: \"mol/L\", forkl: \"mol/L er det samme som M, koncentrationens enhed. mol/L · L = mol.\" }",
   "ny": "{ t: \"g\", forkl: \"g er massens enhed. mol/L · L = mol.\" }",
   "type": "B",
@@ -1081,7 +1081,7 @@
  },
  {
   "nr": "svar-g5-7",
-  "fil": "sc5.3_et_mol/js/data.js",
+  "fil": "et_mol/js/data.js",
   "gammel": "{ t: \"Middelhavet 8 gange\", v: 3.01e16 }",
   "ny": "{ t: \"8 gange Middelhavet\", v: 3.01e16 }",
   "type": "C",
@@ -1089,7 +1089,7 @@
  },
  {
   "nr": "svar-g5-7",
-  "fil": "sc5.3_et_mol/js/data.js",
+  "fil": "et_mol/js/data.js",
   "gammel": "{ t: \"Alle verdenshave 100 gange\", v: 1.335e20 }",
   "ny": "{ t: \"100 gange alle verdenshave\", v: 1.335e20 }",
   "type": "C",
@@ -1097,7 +1097,7 @@
  },
  {
   "nr": "svar-g5-3",
-  "fil": "sc5.9_staaluld/README.md",
+  "fil": "staaluld/README.md",
   "gammel": "(Lettere, Det",
   "ny": "(Lettere, Lige",
   "type": "C",
@@ -1105,7 +1105,7 @@
  },
  {
   "nr": "svar-g5-3",
-  "fil": "sc5.9_staaluld/README.md",
+  "fil": "staaluld/README.md",
   "gammel": "samme, Tungere)",
   "ny": "tung, Tungere)",
   "type": "C",
@@ -1113,7 +1113,7 @@
  },
  {
   "nr": "svar-g6-1",
-  "fil": "sc7.5_staerke_og_svage_syrer/js/data.js",
+  "fil": "staerke_og_svage_syrer/js/data.js",
   "gammel": "{ t: \"Den går begge veje lige ofte\", ok: true }",
   "ny": "{ t: \"Begge reaktioner sker lige ofte\", ok: true }",
   "type": "C",
@@ -1121,7 +1121,7 @@
  },
  {
   "nr": "svar-g6-2",
-  "fil": "sc7.5_staerke_og_svage_syrer/js/data.js",
+  "fil": "staerke_og_svage_syrer/js/data.js",
   "gammel": "{ t: \"Midt imellem\", f: \"En syre er kun stærk, når alle molekyler har afgivet en hydron. Ellers er syren svag.\" }",
   "ny": "{ t: \"Kan ikke afgøres\", f: \"Se i luppen. En syre er kun stærk, når alle 100 molekyler har afgivet en hydron.\" }",
   "type": "A",
@@ -1129,7 +1129,7 @@
  },
  {
   "nr": "svar-g6-2",
-  "fil": "sc7.5_staerke_og_svage_syrer/_selvtest.html",
+  "fil": "staerke_og_svage_syrer/_selvtest.html",
   "gammel": "mål 3 har tre svar, og Midt imellem er forkert",
   "ny": "mål 3 har tre svar, og Kan ikke afgøres er forkert",
   "type": "A",
@@ -1137,7 +1137,7 @@
  },
  {
   "nr": "svar-g6-2",
-  "fil": "sc7.5_staerke_og_svage_syrer/README.md",
+  "fil": "staerke_og_svage_syrer/README.md",
   "gammel": "svaret \"Midt imellem\" som fælde",
   "ny": "svaret \"Kan ikke afgøres\" som fælde",
   "type": "A",
@@ -1145,7 +1145,7 @@
  },
  {
   "nr": "svar-g6-3",
-  "fil": "sc7.5_staerke_og_svage_syrer/js/data.js",
+  "fil": "staerke_og_svage_syrer/js/data.js",
   "gammel": "{ t: \"Ja, lige så svag som eddikesyre\",",
   "ny": "{ t: \"Ja, nu er HCl-molekylerne hele\",",
   "type": "B",
@@ -1153,7 +1153,7 @@
  },
  {
   "nr": "svar-g6-4",
-  "fil": "sc8.1_redoxreaktioner/js/data.js",
+  "fil": "redoxreaktioner/js/data.js",
   "gammel": "{ t: \"Fra magnesium ud i luften\",",
   "ny": "{ t: \"Fra magnesium ned i skålen\",",
   "type": "A",
@@ -1161,7 +1161,7 @@
  },
  {
   "nr": "svar-g6-5",
-  "fil": "sc8.1_redoxreaktioner/js/data.js",
+  "fil": "redoxreaktioner/js/data.js",
   "gammel": "{ t: \"Ja, elektronerne går op i røg\",",
   "ny": "{ t: \"Ja, elektronerne forsvinder\",",
   "type": "C",
@@ -1169,7 +1169,7 @@
  },
  {
   "nr": "svar-g6-6",
-  "fil": "sc8.2_spaendingsraekken/js/data.js",
+  "fil": "spaendingsraekken/js/data.js",
   "gammel": "valg: [\"De støder ind i sølvet og svømmer videre\", \"De sætter sig på sølvet\", \"De tager elektroner fra sølvet\"],",
   "ny": "valg: [\"De svømmer videre i vandet\", \"De sætter sig på sølvet\", \"De bliver til sølv(I)ioner\"],",
   "type": "B",
@@ -1177,7 +1177,7 @@
  },
  {
   "nr": "svar-g6-6",
-  "fil": "sc8.2_spaendingsraekken/js/data.js",
+  "fil": "spaendingsraekken/js/data.js",
   "gammel": "\"Kobber(II)ionerne ville blive til kobber, hvis de tog elektroner. Se efter i luppen.\"",
   "ny": "\"En ion kan ikke blive til et andet grundstof. Se efter i luppen.\"",
   "type": "B",
@@ -1185,7 +1185,7 @@
  },
  {
   "nr": "svar-g6-7",
-  "fil": "sc8.7_korrosion/js/data.js",
+  "fil": "korrosion/js/data.js",
   "gammel": "{ t: \"Vandet fra propellen slider på jernet\",",
   "ny": "{ t: \"Propellen giver elektroner til jernet\",",
   "type": "A",
@@ -1193,7 +1193,7 @@
  },
  {
   "nr": "svar-g6-7",
-  "fil": "sc8.7_korrosion/js/data.js",
+  "fil": "korrosion/js/data.js",
   "gammel": "f: \"Skroget ruster også, når skibet ligger stille i havnen. Tænk på rørene på fane 1: to metaller, der rører hinanden i vand.\" },",
   "ny": "f: \"Følg de gule elektroner i skroget, og tænk på rørene på fane 1: to metaller, der rører hinanden i vand.\" },",
   "type": "A",
@@ -1201,7 +1201,7 @@
  },
  {
   "nr": "svar-g6-8",
-  "fil": "sc8.7_korrosion/js/data.js",
+  "fil": "korrosion/js/data.js",
   "gammel": "{ t: \"Jern rører kobber og er det mindst ædle\", ok: true }",
   "ny": "{ t: \"Jern er mindre ædelt end propellens kobber\", ok: true }",
   "type": "C",
@@ -1209,7 +1209,7 @@
  },
  {
   "nr": "svar-g6-9",
-  "fil": "sc_spil2_million/js/data.js",
+  "fil": "spil_million/js/data.js",
   "gammel": "[\"Dobbeltbinding\", \"Enkeltbinding\", \"Kovalent binding\", \"Ionbinding\"], [\"Double bond\", \"Single bond\", \"Covalent bond\", \"Ionic bond\"]",
   "ny": "[\"Dobbeltbinding\", \"Enkeltbinding\", \"Tripelbinding\", \"Ionbinding\"], [\"Double bond\", \"Single bond\", \"Triple bond\", \"Ionic bond\"]",
   "type": "A",
@@ -1217,7 +1217,7 @@
  },
  {
   "nr": "svar-g6-10",
-  "fil": "sc_spil2_million/js/data.js",
+  "fil": "spil_million/js/data.js",
   "gammel": "[\"Målekolbe\", \"Pipette\", \"Burette\", \"Bægerglas\"], [\"Volumetric flask\", \"Pipette\", \"Burette\", \"Beaker\"]",
   "ny": "[\"Målekolbe\", \"Reagensglas\", \"Burette\", \"Bægerglas\"], [\"Volumetric flask\", \"Test tube\", \"Burette\", \"Beaker\"]",
   "type": "A",
@@ -1225,7 +1225,7 @@
  },
  {
   "nr": "svar-g6-11",
-  "fil": "sc_spil2_million/js/data.js",
+  "fil": "spil_million/js/data.js",
   "gammel": "[\"Pipette\", \"Målekolbe\", \"Burette\", \"Bægerglas\"], [\"Pipette\", \"Volumetric flask\", \"Burette\", \"Beaker\"]",
   "ny": "[\"Pipette\", \"Målekolbe\", \"Urglas\", \"Bægerglas\"], [\"Pipette\", \"Volumetric flask\", \"Watch glass\", \"Beaker\"]",
   "type": "A",
@@ -1233,7 +1233,7 @@
  },
  {
   "nr": "svar-g6-12",
-  "fil": "sc_spil2_million/js/data.js",
+  "fil": "spil_million/js/data.js",
   "gammel": "\"Omslagspunkt\", \"Startpunkt\", \"Slutpunkt\"], [\"Equivalence point\", \"Endpoint\", \"Starting point\", \"Final point\"]",
   "ny": "\"Omslagspunkt\", \"Startpunkt\", \"Smeltepunkt\"], [\"Equivalence point\", \"Endpoint\", \"Starting point\", \"Melting point\"]",
   "type": "B",
@@ -1241,7 +1241,7 @@
  },
  {
   "nr": "svar-g6-13",
-  "fil": "sc_spil2_million/js/data.js",
+  "fil": "spil_million/js/data.js",
   "gammel": "\"Gravimetrisk\", \"Volumetrisk\", \"Potentiometrisk\"], [\"Colorimetric\", \"Gravimetric\", \"Volumetric\", \"Potentiometric\"]",
   "ny": "\"Gravimetrisk\", \"Konduktometrisk\", \"Potentiometrisk\"], [\"Colorimetric\", \"Gravimetric\", \"Conductometric\", \"Potentiometric\"]",
   "type": "A",
@@ -1249,7 +1249,7 @@
  },
  {
   "nr": "svar-g6-14",
-  "fil": "sc_spil2_million/js/data.js",
+  "fil": "spil_million/js/data.js",
   "gammel": "[\"Reduktion\", \"Oxidation\", \"Ionisering\", \"Hydronoverførsel\"], [\"Reduction\", \"Oxidation\", \"Ionization\", \"Protolysis\"]",
   "ny": "[\"Reduktion\", \"Oxidation\", \"Fældning\", \"Hydronoverførsel\"], [\"Reduction\", \"Oxidation\", \"Precipitation\", \"Protolysis\"]",
   "type": "A",
@@ -1257,7 +1257,7 @@
  },
  {
   "nr": "svar-g6-15",
-  "fil": "sc_spil2_million/js/data.js",
+  "fil": "spil_million/js/data.js",
   "gammel": "[\"Oxidationstal\", \"Atomnummer\", \"Ladningstal\", \"Koefficient\"], [\"Oxidation number\", \"Atomic number\", \"Charge number\", \"Coefficient\"]",
   "ny": "[\"Oxidationstal\", \"Atomnummer\", \"Nukleontal\", \"Koefficient\"], [\"Oxidation number\", \"Atomic number\", \"Mass number\", \"Coefficient\"]",
   "type": "A",
@@ -1265,7 +1265,7 @@
  },
  {
   "nr": "svar-g6-16",
-  "fil": "sc_spil2_million/js/data.js",
+  "fil": "spil_million/js/data.js",
   "gammel": "\"Ædelgasreglen\", \"Elektronegativitetsskalaen\"], [\"Activity series\", \"The periodic table\", \"Octet rule\", \"Electronegativity scale\"]",
   "ny": "\"Ædelgasreglen\", \"pH-skalaen\"], [\"Activity series\", \"The periodic table\", \"Octet rule\", \"The pH scale\"]",
   "type": "A",

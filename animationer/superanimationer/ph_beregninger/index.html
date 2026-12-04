@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="ph_beregninger"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pH-beregninger</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">⚗</span> pH-beregninger</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-ph" role="tab" aria-selected="true"><span class="nr">1</span>Find pH</button>
+        <button class="faneknap" data-fane="fane-konc" role="tab" aria-selected="false"><span class="nr">2</span>Find koncentrationen</button>
+        <button class="faneknap" data-fane="fane-staerk" role="tab" aria-selected="false"><span class="nr">3</span>Stærke syrer og baser</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: FIND PH                                                    -->
+<!-- ================================================================= -->
+<section class="fane aktiv" id="fane-ph" role="tabpanel" aria-label="Find pH">
+    <div class="scene">
+        <canvas id="ph-laerred"></canvas>
+        <div class="anker" id="ph-anker-vej"></div>
+        <div class="anker" id="ph-anker-glas"></div>
+        <div class="anker" id="ph-anker-etiket"></div>
+        <div class="anker" id="ph-anker-meter"></div>
+        <div class="tilbud" id="ph-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet: opgaven, trinet, formlerne, hint og knapperne staar her (js/skort.js) -->
+        <div class="scenekort opgave" id="ph-skort">
+            <div class="sk-ind" id="ph-ind"></div>
+            <div class="sk-bund tom" id="ph-status">
+                <p class="st-tekst" id="ph-besked" aria-live="polite" hidden></p>
+                <button class="knap hjaelp" id="ph-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="ph-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <!-- Regnestykket: de regnede trin og feltet til svaret. Opgaven, formlerne
+             og bedoemmelsen staar paa kortet i scenen; Enter er Indsend svar. -->
+        <div class="kort opgavekort" id="ph-kort">
+            <h2><span>Regnestykket</span><span class="taeller">løst <b id="ph-loest">0</b></span></h2>
+            <div class="raekker" id="ph-raekker"></div>
+        </div>
+        <div class="regner-plads" id="ph-regnerplads">
+
+            <!-- Lommeregneren: faelles for de tre faner, app.js flytter den -->
+            <div class="kort regner" id="regner">
+                <h2><span>Lommeregner</span><button class="r-maple" id="r-maple" type="button" aria-pressed="false" title="Vis det tastede som Maple-kode (M)">Maple</button></h2>
+                <div class="r-skaerm">
+                    <div class="r-tastet" id="r-tastet"></div>
+                    <div class="r-laest" id="r-laest"><span class="r-laest-mrk">læst som</span><span class="r-udtryk" id="r-udtryk"></span><span class="r-res" id="r-res"></span></div>
+                    <div class="r-besked" id="r-besked" aria-live="polite"></div>
+                </div>
+                <div class="r-maplefelt">
+                    <div class="r-mapleind"><span class="r-prompt">&gt;</span> <span id="r-mapleind"></span></div>
+                    <div class="r-mapleud" id="r-mapleud"></div>
+                    <div class="r-maplenote" id="r-maplenote"></div>
+                </div>
+                <div class="r-taster">
+                    <button type="button" class="r-fn" data-t="log(" title="log (L)">log</button>
+                    <button type="button" class="r-fn" data-t="10^(" title="10 opløftet i">10<sup>x</sup></button>
+                    <button type="button" class="r-op" data-t="(">(</button>
+                    <button type="button" class="r-op" data-t=")">)</button>
+                    <button type="button" class="r-slet" data-t="⌫" title="Slet (Backspace)">⌫</button>
+
+                    <button type="button" data-t="7">7</button>
+                    <button type="button" data-t="8">8</button>
+                    <button type="button" data-t="9">9</button>
+                    <button type="button" class="r-op" data-t="/" title="Divider (/)">/</button>
+                    <button type="button" class="r-slet" data-t="AC" title="Ryd (Delete)">AC</button>
+
+                    <button type="button" data-t="4">4</button>
+                    <button type="button" data-t="5">5</button>
+                    <button type="button" data-t="6">6</button>
+                    <button type="button" class="r-op" data-t="·" title="Gange (*)">·</button>
+                    <button type="button" class="r-pil" data-t="◀" title="Flyt markøren til venstre">◀</button>
+
+                    <button type="button" data-t="1">1</button>
+                    <button type="button" data-t="2">2</button>
+                    <button type="button" data-t="3">3</button>
+                    <button type="button" class="r-op" data-t="−" title="Minus (-)">−</button>
+                    <button type="button" class="r-pil" data-t="▶" title="Flyt markøren til højre">▶</button>
+
+                    <button type="button" data-t="0">0</button>
+                    <button type="button" data-t=",">,</button>
+                    <button type="button" class="r-fn" data-t="Ans" title="Det sidste resultat (A)">Ans</button>
+                    <button type="button" class="r-op" data-t="+">+</button>
+                    <button type="button" class="r-lig" data-t="=" title="Regn ud (Enter)">=</button>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: FIND KONCENTRATIONEN                                        -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-konc" role="tabpanel" aria-label="Find koncentrationen">
+    <div class="scene">
+        <canvas id="konc-laerred"></canvas>
+        <div class="anker" id="konc-anker-vej"></div>
+        <div class="anker" id="konc-anker-glas"></div>
+        <div class="anker" id="konc-anker-etiket"></div>
+        <div class="anker" id="konc-anker-meter"></div>
+        <div class="tilbud" id="konc-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet: opgaven, trinet, formlerne, hint og knapperne staar her (js/skort.js) -->
+        <div class="scenekort opgave" id="konc-skort">
+            <div class="sk-ind" id="konc-ind"></div>
+            <div class="sk-bund tom" id="konc-status">
+                <p class="st-tekst" id="konc-besked" aria-live="polite" hidden></p>
+                <button class="knap hjaelp" id="konc-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="konc-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <!-- Regnestykket: de regnede trin og feltet til svaret. Opgaven, formlerne
+             og bedoemmelsen staar paa kortet i scenen; Enter er Indsend svar. -->
+        <div class="kort opgavekort" id="konc-kort">
+            <h2><span>Regnestykket</span><span class="taeller">løst <b id="konc-loest">0</b></span></h2>
+            <div class="raekker" id="konc-raekker"></div>
+        </div>
+        <div class="regner-plads" id="konc-regnerplads"></div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 3: STAERKE SYRER OG BASER                                      -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-staerk" role="tabpanel" aria-label="Stærke syrer og baser">
+    <div class="scene">
+        <canvas id="staerk-laerred"></canvas>
+        <div class="anker" id="staerk-anker-vej"></div>
+        <div class="anker" id="staerk-anker-glas"></div>
+        <div class="anker" id="staerk-anker-etiket"></div>
+        <div class="anker" id="staerk-anker-meter"></div>
+        <div class="tilbud" id="staerk-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet: opgaven, trinet, formlerne, hint og knapperne staar her (js/skort.js) -->
+        <div class="scenekort opgave" id="staerk-skort">
+            <div class="sk-ind" id="staerk-ind"></div>
+            <div class="sk-bund tom" id="staerk-status">
+                <p class="st-tekst" id="staerk-besked" aria-live="polite" hidden></p>
+                <button class="knap hjaelp" id="staerk-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="staerk-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <!-- Regnestykket: de regnede trin og feltet til svaret. Opgaven, formlerne
+             og bedoemmelsen staar paa kortet i scenen; Enter er Indsend svar. -->
+        <div class="kort opgavekort" id="staerk-kort">
+            <h2><span>Regnestykket</span><span class="taeller">løst <b id="staerk-loest">0</b></span></h2>
+            <div class="raekker" id="staerk-raekker"></div>
+        </div>
+        <div class="regner-plads" id="staerk-regnerplads"></div>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>pH-beregninger</h2>
+        <div class="eksempel"><span class="eksempel-hoved">Definitionen</span>pH = −log[H₃O⁺] &nbsp;&nbsp; og &nbsp;&nbsp; [H₃O⁺] = 10<sup>−pH</sup> M</div>
+        <p>I alle vandige opløsninger ved 25 °C er vands ionprodukt K<sub>v</sub> = [H₃O⁺] · [OH⁻] = 1,0 · 10⁻¹⁴ M². En stærk syre reagerer fuldstændigt med vand, så [H₃O⁺] er syrens koncentration. I en stærk base som Ca(OH)₂ giver hver formelenhed to OH⁻, så [OH⁻] er to gange basens koncentration.</p>
+        <p>Koncentrationer skrives med to betydende cifre og pH med to decimaler.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/7-4-ph-beregninger.html" target="_blank" rel="noopener">7.4 pH-beregninger</a></p>
+        <p class="genveje">I Maple skrives log som log10 og decimaler med punktum: <code>-log10(5.0*10^(-3));</code></p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/regner.js"></script>
+<script src="js/kemi.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites.js?v=fig4dec2"></script>
+<script src="../../v2/kemichael/kemichael.js"></script>
+<script src="../kemichael/superanimation.js"></script>
+<script src="js/tegning.js?v=fig4dec2"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/skort.js"></script>
+<script src="../kemichael/praesentation.js"></script>
+<script src="js/sim_regn.js"></script>
+<script src="js/laerer.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -12,6 +12,35 @@
   // Portugals historie flyttede 28. okt. 2026 fra kemiformler.dk/portugal til historiebog.dk/portugal
   if (/^\/portugal(\/|$)/i.test(p)) {
     location.replace("https://historiebog.dk" + p + location.search + location.hash);
+    return;
+  }
+  // Korte adresser til animationerne (4. dec. 2026): kemiformler.dk/a/afstemning åbner animationen i panelet
+  var m = p.match(/^\/a\/([a-z0-9_.]+)\/?$/i);
+  if (m) {
+    location.replace("/animationer/samling_alt.html?emne=" + encodeURIComponent(m[1].toLowerCase()) + location.hash);
+    return;
+  }
+  // Kemi C's animationsmapper mistede deres numre 4. dec. 2026 (sc4.5_fedtstoffer hedder fedtstoffer,
+  // sc1.5_byg_figuren hedder byg_figuren_c1, sc_spil9_kemikort hedder spil_kemikort). Gamle links,
+  // også fra tidligere omnummereringer, sendes videre til samme fil i den nye mappe.
+  m = p.match(/^(\/animationer\/(?:superanimationer|v2\/superlab)\/)sc(?:(\d+)\.[a-z0-9]+|_spil\d*)_([^\/]+)(\/.*)?$/i);
+  if (m) {
+    var navn = m[3];
+    if (m[2] === undefined) navn = "spil_" + navn;
+    else if (navn === "byg_figuren") navn = "byg_figuren_c" + m[2];
+    var mappe = m[1] + navn;
+    // Mapper, der også har skiftet sted eller navn ud over nummeret
+    var SAER = {
+      "/animationer/superanimationer/knaldgas": "/animationer/v2/superlab/knaldgas",
+      "/animationer/superanimationer/substitution": "/animationer/v2/superlab/substitution",
+      "/animationer/superanimationer/fedt_i_chips": "/animationer/v2/superlab/fedt_i_chips",
+      "/animationer/superanimationer/jern_i_staaluld": "/animationer/v2/superlab/jern_i_staaluld",
+      "/animationer/superanimationer/pyrit": "/animationer/superanimationer/pyrit_inaktiv",
+      "/animationer/superanimationer/kalk_i_muslingeskaller_inaktiv": "/animationer/superanimationer/kalk_i_muslingeskaller",
+      "/animationer/superanimationer/spil_syntesemester": "/animationer/superanimationer/sb4.7_syntesemester"
+    };
+    if (SAER[mappe.toLowerCase()]) mappe = SAER[mappe.toLowerCase()];
+    location.replace(mappe + (m[4] || "/") + location.search + location.hash);
   }
 })();
 </script>

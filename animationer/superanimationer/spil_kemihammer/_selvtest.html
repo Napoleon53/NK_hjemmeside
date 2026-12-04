@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<title>Kemihammeren: selvtest</title>
+<style>
+    body { font-family: Consolas, monospace; font-size: 13px; margin: 16px; }
+    .ok { color: #1f7a4a; } .fejl { color: #b3261e; font-weight: bold; }
+    iframe { width: 1280px; height: 650px; border: 1px solid #ccc; }
+</style>
+</head>
+<body>
+<h1>Kemihammeren: selvtest</h1>
+<p>Kør over en server (iframen skal være same-origin). Slutlinjen er ALT OK eller N FEJL.</p>
+<pre id="ud"></pre>
+<iframe id="ramme" title="Spillet"></iframe>
+<script src="js/kerne.js"></script>
+<script src="js/data.js"></script>
+<script src="js/fagord.js"></script>
+<script src="js/fagordsaet.js"></script>
+<script>
+(function () {
+    "use strict";
+    var ud = document.getElementById("ud"), antalFejl = 0, antalOk = 0;
+    function skriv(t, k) { var s = document.createElement("span"); s.className = k || ""; s.textContent = t + "\n"; ud.appendChild(s); }
+    function tjek(b, t) { if (b) { antalOk++; skriv("ok    " + t, "ok"); } else { antalFejl++; skriv("FEJL  " + t, "fejl"); } }
+    function slutt() { skriv("\n" + antalOk + " påstande"); skriv(antalFejl ? antalFejl + " FEJL" : "ALT OK", antalFejl ? "fejl" : "ok"); }
+    function vent(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    async function ventPaa(f, ms) { var t0 = Date.now(); while (Date.now() - t0 < (ms || 5000)) { try { if (f()) return true; } catch (e) { /* ikke endnu */ } await vent(40); } return false; }
+    var D = NK.Data;
+
+    /* ----- 1. Indholdet ------------------------------------------------------- */
+    skriv("1. Indholdet");
+    tjek(D.KAPITLER.length === 8 && D.KAPITLER.every(function (k, i) { return k.nr === i + 1; }), "otte kapitler");
+    var antalKort = 0, antalMaal = 0;
+    D.KAPITLER.forEach(function (k) {
+        var fejl = [], brugt = {};
+        Object.keys(k.maal).forEach(function (n) {
+            var m = k.maal[n], p = k.puljer[m.pulje];
+            antalMaal++;
+            brugt[m.pulje] = true;
+            if (!p) { fejl.push(n + ": puljen findes ikke"); return; }
+            if (!m.tekst || !m.hvem || !m.hvorfor) fejl.push(n + ": mangler tekst");
+            if (/[–—]/.test(m.tekst + m.hvem + m.hvorfor + (m.linje || ""))) fejl.push(n + ": tankestreg");
+            var ja = p.filter(function (x) { return D.passer(x, m) === true; }).length, nej = p.filter(function (x) { return D.passer(x, m) === false; }).length;
+            if (ja < 4) fejl.push(n + ": kun " + ja + " passer");
+            if (nej < 5) fejl.push(n + ": kun " + nej + " passer ikke");
+        });
+        Object.keys(k.puljer).forEach(function (p) {
+            if (!brugt[p]) fejl.push("puljen " + p + " bruges ikke");
+            var set = {};
+            k.puljer[p].forEach(function (x) {
+                antalKort++;
+                if (!x.om) fejl.push(x.t + ": mangler forklaring");
+                if (/[–—]/.test(x.om)) fejl.push(x.t + ": tankestreg");
+                if (set[x.t]) fejl.push(x.t + ": står to gange i " + p);
+                set[x.t] = true;
+                Object.keys(x.ja).concat(Object.keys(x.tvivl)).forEach(function (m) { if (!k.maal[m] || k.maal[m].pulje !== p) fejl.push(x.t + ": mærket " + m + " findes ikke"); });
+            });
+        });
+        k.niveauer.forEach(function (n, i) {
+            var sum = n.maal.reduce(function (a, m) { return a + m[1]; }, 0);
+            if (sum < 8 || sum > 10) fejl.push("niveau " + (i + 1) + ": " + sum + " slag");
+            n.maal.forEach(function (m) { if (!k.maal[m[0]]) fejl.push("niveau " + (i + 1) + ": målet " + m[0] + " findes ikke"); });
+        });
+        tjek(!fejl.length, "kapitel " + k.nr + " " + k.navn + ": " + k.niveauer.length + " niveauer, " + Object.keys(k.maal).length + " mål" + (fejl.length ? ": " + fejl.join(" ; ") : ""));
+    });
+    skriv("      " + antalKort + " kort og " + antalMaal + " mål i alt");
+
+    /* Regnet efter: reaktionsskemaerne, betydende cifre, formlerne for salte, koncentrationerne, fortyndingerne */
+    function pulje(nr, p) { return D.kapitel(nr).puljer[p]; }
+    var CIF = { "₀": 0, "₁": 1, "₂": 2, "₃": 3, "₄": 4, "₅": 5, "₆": 6, "₇": 7, "₈": 8, "₉": 9 };
+    function ascii(t) { return t.replace(/[₀-₉]/g, function (c) { return CIF[c]; }); }
+    function atomer(f, gange, ud) {
+        f = ascii(f).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, "");
+        f = f.replace(/\(([^)]*)\)(\d+)/g, function (_, a, n) { var s = ""; for (var i = 0; i < Number(n); i++) s += a; return s; });
+        var re = /([A-Z][a-z]?)(\d*)/g, m;
+        while ((m = re.exec(f))) ud[m[1]] = (ud[m[1]] || 0) + gange * (m[2] ? Number(m[2]) : 1);
+    }
+    function ladning(f) {
+        var m = /([²³⁴⁵⁶⁷]?)([⁺⁻])$/.exec(f);
+        return m ? ("²³⁴⁵⁶⁷".indexOf(m[1]) >= 0 && m[1] ? "²³⁴⁵⁶⁷".indexOf(m[1]) + 2 : 1) * (m[2] === "⁺" ? 1 : -1) : 0;
+    }
+    function side(t) {
+        var a = {}, q = 0;
+        t.split(" + ").forEach(function (led) {
+            var m = /^(?:(\d+) )?(.*)$/.exec(led.trim()), n = m[1] ? Number(m[1]) : 1;
+            if (m[2] === "e⁻") { q -= n; return; }
+            atomer(m[2], n, a);
+            q += n * ladning(m[2]);
+        });
+        return Object.keys(a).sort().map(function (x) { return x + a[x]; }).join(" ") + " q" + q;
+    }
+    function afstemt(t) { var d = t.split(" → "); return side(d[0]) === side(d[1]); }
+    var fs = pulje(1, "skema").filter(function (x) { return afstemt(x.t) !== !!x.ja.afst; });
+    tjek(!fs.length, "kapitel 1: de afstemte skemaer er afstemt, og de andre er ikke" + (fs.length ? ": " + fs.map(function (x) { return x.t; }).join(" ; ") : ""));
+    [[7, "reak"], [8, "reak"], [8, "del"]].forEach(function (p) {
+        var f = pulje(p[0], p[1]).filter(function (x) { return !afstemt(x.t); });
+        tjek(!f.length, "kapitel " + p[0] + ": alle skemaer i " + p[1] + " er afstemt" + (f.length ? ": " + f.map(function (x) { return x.t; }).join(" ; ") : ""));
+    });
+    var fr = pulje(8, "del").filter(function (x) { return (x.t.split(" → ")[1].indexOf("e⁻") >= 0) !== !!x.ja.ox; });
+    tjek(!fr.length, "kapitel 8: oxidationer har e⁻ efter pilen, reduktioner før");
+    function cifre(t) {
+        var m = /^([\d,]+)/.exec(t)[1].replace(",", "").replace(/^0+/, "");
+        return m.length;
+    }
+    var fc = pulje(5, "cifre").filter(function (x) { var n = cifre(x.t); return (n === 3) !== !!x.ja.c3 || (n === 2) !== !!x.ja.c2; });
+    tjek(!fc.length, "kapitel 5: de betydende cifre er talt rigtigt" + (fc.length ? ": " + fc.map(function (x) { return x.t; }).join(" ; ") : ""));
+    function tal(t) { return Number(t.replace(",", ".")); }
+    var fk = pulje(6, "konc").filter(function (x) {
+        var m = /^([\d,]+) mol i ([\d,]+) (m?)L$/.exec(x.t), c = tal(m[1]) / (tal(m[2]) / (m[3] ? 1000 : 1));
+        return (Math.abs(c - 0.1) < 1e-9) !== !!x.ja.k01 || (c > 1) !== !!x.ja.over1;
+    });
+    tjek(!fk.length, "kapitel 6: koncentrationerne passer" + (fk.length ? ": " + fk.map(function (x) { return x.t; }).join(" ; ") : ""));
+    var ff = pulje(6, "fort").filter(function (x) { var m = /^(\d+) mL til (\d+) mL$/.exec(x.t), f = m[2] / m[1]; return (f === 10) !== !!x.ja.f10 || (f === 2) !== !!x.ja.f2; });
+    tjek(!ff.length, "kapitel 6: fortyndingerne passer" + (ff.length ? ": " + ff.map(function (x) { return x.t; }).join(" ; ") : ""));
+    var fa = pulje(5, "aekv").filter(function (x) { var m = /^([\d,]+) mol H₂ og ([\d,]+) mol O₂$/.exec(x.t), f = tal(m[1]) / tal(m[2]); return (Math.abs(f - 2) < 1e-9) !== !!x.ja.aek || (f > 2 + 1e-9) !== !!x.ja.bo; });
+    tjek(!fa.length, "kapitel 5: de ækvivalente mængder passer");
+    var ft = pulje(5, "temp").filter(function (x) { var m = /^(−?)(\d+) (K|°C)$/.exec(x.t), v = Number(m[2]) * (m[1] ? -1 : 1), K = m[3] === "K" ? v : v + 273; return (K > 273) !== !!x.ja.over0 || (K < 0) !== !!x.ja.umulig; });
+    tjek(!ft.length, "kapitel 5: temperaturerne passer" + (ft.length ? ": " + ft.map(function (x) { return x.t; }).join(" ; ") : ""));
+    var RAEKKE = ["Li", "K", "Ca", "Na", "Mg", "Al", "Zn", "Fe", "Pb", "Cu", "Ag", "Hg", "Pt", "Au"];
+    var fx = pulje(8, "forsog").filter(function (x) { var m = /^(\w+)\(s\) i ([A-Z][a-z]?)/.exec(x.t); return (RAEKKE.indexOf(m[1]) < RAEKKE.indexOf(m[2])) !== !!x.ja.sker; });
+    tjek(!fx.length, "kapitel 8: forsøgene følger spændingsrækken" + (fx.length ? ": " + fx.map(function (x) { return x.t; }).join(" ; ") : ""));
+    var EN = { H: 2.1, C: 2.5, N: 3, O: 3.5, F: 4, P: 2.1, S: 2.5, Cl: 3 };
+    var fe = pulje(3, "polbind").filter(function (x) { var m = x.t.split(/[−=]/), d = Math.abs(EN[m[0]] - EN[m[1]]); return (d > 0.499 && d < 2) !== !!x.ja.pb || (d < 0.499) !== !!x.ja.ub; });
+    tjek(!fe.length, "kapitel 3: bindingerne følger bogens elektronegativiteter" + (fe.length ? ": " + fe.map(function (x) { return x.t; }).join(" ; ") : ""));
+    var Z = { Li: 3, Be: 4, N: 7, O: 8, F: 9, Na: 11, Mg: 12, Al: 13, P: 15, S: 16, Cl: 17, K: 19, Ca: 20, Br: 35, Rb: 37 };
+    var fi = pulje(2, "ioner").filter(function (x) { var e = Z[/^[A-Z][a-z]?/.exec(x.t)[0]] - ladning(x.t); return (e === 10) !== !!x.ja.ne || (e === 18) !== !!x.ja.ar; });
+    tjek(!fi.length, "kapitel 2: elektronerne i ionerne er talt rigtigt");
+
+    /* ----- 1b. Fagordene (js/fagord.js og js/fagordsaet.js) ---------------------------- */
+    skriv("\n1b. Fagordene");
+    var F = NK.Fagord, kaps = F.kapitler();
+    tjek(kaps.length === 16 && F.kapitler("c").length === 8 && F.kapitler("b").length === 8, "16 kapitler med fagord: C1 til C8 og B1 til B8");
+    var nivFejl = [], antalOrd = 0, oversigt = [];
+    kaps.forEach(function (x) {
+        var k = F.kapitel(x.noegle), ids = {}, sum = 0;
+        antalOrd += k.ord.length;
+        if (k.ord.length < F.MINDST) nivFejl.push(x.noegle + ": kun " + k.ord.length + " fagord");
+        if (!k.top10 || k.link) nivFejl.push(x.noegle + ": skal have top 10");
+        k.ord.forEach(function (o) { if (ids[o.id]) nivFejl.push(x.noegle + ": " + o.t + " to gange"); ids[o.id] = true; if (!o.om || !o.lang) nivFejl.push(o.t + ": ingen forklaring"); });
+        k.niveauer.forEach(function (n, i) {
+            sum += n.ord.length;
+            if (n.ord.length > F.NIV_MAKS) nivFejl.push(x.noegle + " " + n.navn + ": " + n.ord.length + " fagord");
+            if (n.ord.length < 3) nivFejl.push(x.noegle + " " + n.navn + ": kun " + n.ord.length + " fagord");
+            if (/[–—]/.test(n.navn)) nivFejl.push(x.noegle + " " + n.navn + ": tankestreg");
+            if (n.ord.some(function (o) { return o.niv !== i; })) nivFejl.push(x.noegle + " " + n.navn + ": forkert niveau");
+        });
+        if (sum !== k.ord.length) nivFejl.push(x.noegle + ": niveauerne har " + sum + " af " + k.ord.length);
+        oversigt.push(x.noegle + " " + k.niveauer.map(function (n) { return n.navn.split(" ").slice(0, n.titler.length > 1 ? 3 : 1).join(" ") + " (" + n.ord.length + ")"; }).join(", "));
+    });
+    tjek(!nivFejl.length, antalOrd + " fagord; niveauerne er bogens afsnit med 3 til " + F.NIV_MAKS + " fagord" + (nivFejl.length ? ": " + nivFejl.join(" ; ") : ""));
+    oversigt.forEach(function (l) { skriv("      " + l); });
+    /* De forkerte kort */
+    var fkFejl = [], fkAntal = 0;
+    kaps.forEach(function (x) {
+        var k = F.kapitel(x.noegle);
+        k.ord.forEach(function (o) {
+            var mulige = k.ord.filter(function (y) { return y !== o && !F.samme(y, o); }).length;
+            for (var g = 0; g < 3; g++) {
+                var f = F.forkerte(k, o, 4);
+                fkAntal++;
+                if (f.length !== Math.min(4, mulige)) fkFejl.push(o.t + ": " + f.length + " forkerte");
+                if (f.some(function (y) { return y === o || y.n === o.n || F.samme(y, o); })) fkFejl.push(o.t + ": " + f.map(function (y) { return y.t; }).join(", "));
+                if (k.niveauer[o.niv].ord.filter(function (y) { return y !== o && !F.samme(y, o); }).length >= 4 && f.some(function (y) { return y.niv !== o.niv; })) fkFejl.push(o.t + ": forkert kort fra et andet niveau");
+            }
+        });
+    });
+    tjek(!fkFejl.length, "de forkerte kort er fra samme niveau, og aldrig ordet selv eller et ord, der betyder det samme (" + fkAntal + " gange)" + (fkFejl.length ? ": " + fkFejl.slice(0, 8).join(" ; ") : ""));
+    /* Fra 2. dec. 2026 er salt et synonym i bogens liste ("ionforbindelse (salt)"); et gammelt link kan have begge */
+    var ionf = F.kapitel("c2").ord.filter(function (o) { return o.t === "ionforbindelse"; })[0];
+    var salt = F.kapitel("c2").ord.filter(function (o) { return o.t === "salt"; })[0] || { n: F.norm("salt") };
+    tjek(ionf && F.samme(salt, ionf) && F.samme(ionf, salt) && F.samme({ n: F.norm("salt") }, { n: F.norm("ionforbindelse") }), "salt og ionforbindelse står aldrig som forkerte for hinanden");
+    /* Synonymer i listerne: "mobil fase (løbevæske)" */
+    var d1 = F.del("mobil fase (løbevæske)"), d2 = F.del("jern(II)ion"), d3 = F.del("alkan (mættet carbonhydrid, paraffin)"), d4 = F.del("jern(III)ion (ferri-ion)");
+    tjek(d1.hoved === "mobil fase" && d1.syn.join("|") === "løbevæske" && d2.hoved === "jern(II)ion" && !d2.syn.length &&
+        d3.hoved === "alkan" && d3.syn.join("|") === "mættet carbonhydrid|paraffin" && d4.hoved === "jern(III)ion" && d4.syn.join("|") === "ferri-ion",
+        "en parentes til sidst med mellemrum foran er synonymer, \"jern(II)ion\" er ét fagord");
+    var medSyn = [], parFejl = [];
+    kaps.forEach(function (x) { F.kapitel(x.noegle).ord.forEach(function (o) {
+        if (o.syn.length) medSyn.push(o.fuld);
+        if (/ \([^()]*\)$/.test(o.t)) parFejl.push(o.t);
+    }); });
+    var mf = { n: F.norm("mobil fase"), alle: [F.norm("mobil fase"), F.norm("løbevæske")] }, lv = { n: F.norm("løbevæske") }, eluent = { n: F.norm("eluent") };
+    tjek(!parFejl.length && F.samme(mf, lv) && F.samme(lv, mf) && !F.samme(mf, eluent),
+        "kortene viser hovedordet, og et synonym står aldrig som forkert kort (" + medSyn.length + " fagord med synonymer" + (medSyn.length ? ", fx " + medSyn.slice(0, 3).join(", ") : "") + ")" + (parFejl.length ? ": " + parFejl.join(", ") : ""));
+    /* Linket fra bogens fagordsside (samme tekst som Kort og godt) */
+    function bogLink(navn, ord) {
+        return F.tilLink("Sæt: " + navn + "\nSider: Fagord\tForklaring\n\n" + ord.map(function (o) { return o[0] + "\t" + o[1]; }).join("\n"));
+    }
+    var c1 = NK.FAGORD.boeger[0].kapitler[0], a11 = c1.afsnit[0], a12 = c1.afsnit[1];
+    var ls = F.linkSaet(bogLink("Kemibogen C: Fagord til 1.1 Hvad er kemi?", a11.ord));
+    tjek(ls && ls.link && !ls.top10 && /^f-/.test(ls.noegle) && ls.ord.length === a11.ord.length && ls.niveauer.length === 1 && ls.niveauer[0].navn === a11.titel && ls.navn === "Fagord til 1.1 Hvad er kemi?",
+        "et link med 1.1 giver ét niveau, 1.1 Hvad er kemi?, uden top 10");
+    var model = ls && ls.ord.filter(function (o) { return o.t === "model"; })[0];
+    tjek(model && model.lang.length > model.om.length, "den lange forklaring findes i bogens liste (model)");
+    var bland = F.linkSaet(bogLink("Kemibogen C: Fagord fra kapitel 1 og kapitel 2", a12.ord.concat(a11.ord.slice(0, 3), [["blabla", "Et ord, bogen ikke kender."], ["<img src=x>", "Prøve."]])));
+    tjek(bland && bland.niveauer.length === 1 && bland.niveauer[0].navn === "1.1 til 1.2 og andre fagord" && bland.ord.length === a12.ord.length + 5 &&
+        bland.ord[0].t === F.del(a11.ord[0][0]).hoved && bland.ord[bland.ord.length - 1].t === "<img src=x>",
+        "afsnittene kommer i bogens rækkefølge, små afsnit lægges sammen, og ukendte fagord kommer sidst: " + (bland ? bland.niveauer.map(function (n) { return n.navn + " (" + n.ord.length + ")"; }).join(", ") : "intet"));
+    tjek(F.linkSaet(bogLink("x", a11.ord.slice(0, 3))) === null && F.linkSaet("ikke base64!") === null, "under 4 fagord eller et ødelagt link giver intet sæt");
+    /* Et fagord med synonymer i linket findes i bogens liste, med og uden parentesen */
+    var synAfsnit = null;
+    NK.FAGORD.boeger.forEach(function (b) { b.kapitler.forEach(function (k) { k.afsnit.forEach(function (a) {
+        if (!synAfsnit && a.ord.length >= 4 && a.ord.some(function (o) { return F.del(o[0]).syn.length; })) synAfsnit = a;
+    }); }); });
+    if (synAfsnit) {
+        var med = F.linkSaet(bogLink("Kemibogen B: Fagord med synonymer", synAfsnit.ord));
+        var uden = F.linkSaet(bogLink("Kemibogen B: Fagord med synonymer", synAfsnit.ord.map(function (o) { return [F.del(o[0]).hoved, o[1]]; })));
+        tjek(med && uden && med.niveauer.length === 1 && uden.niveauer.length === 1 && med.niveauer[0].navn === synAfsnit.titel && uden.niveauer[0].navn === synAfsnit.titel &&
+            med.ord.some(function (o) { return o.syn.length; }),
+            "et link med synonymer i parentes (og uden) finder afsnittet " + synAfsnit.titel);
+    } else skriv("      (ingen fagord med synonymer i listerne endnu)");
+
+    /* ----- 2. Spillet i iframen --------------------------------------------------- */
+    var ramme = document.getElementById("ramme");
+    ramme.onload = async function () {
+        var w = ramme.contentWindow, d = ramme.contentDocument;
+        try {
+            skriv("\n2. Spillet");
+            await ventPaa(function () { return w.NK && w.NK.Spil && d.getElementById("mk-start"); });
+            var G = w.NK.Spil, WD = w.NK.Data;
+            ["tilstand", "fart", "auto", "omfang"].forEach(function (x) { w.localStorage.removeItem("nk-kemihammer-" + x); });
+            G.nulstil();
+            d.querySelector('[data-tilstand="standard"]').click();
+            d.querySelector('[data-fart="0"]').click();
+            tjek(d.querySelectorAll(".faneknap").length === 9 && d.querySelector(".faneknap.fagordfane") && d.querySelectorAll(".niveauknap").length === 7, "Fagord og otte kapitler i toplinjen og syv niveauer i kapitel 1");
+            /* Molekylerne */
+            var moFejl = [];
+            WD.KAPITLER.forEach(function (k) { Object.keys(k.puljer).forEach(function (p) { k.puljer[p].forEach(function (x) {
+                if (!x.mol) return;
+                var a = w.NK.Navn.analyser(w.NK.Smiles.laes(x.t)), navn = x.om.split(", ")[0].replace(/ \(.*\)/, "").replace(/^2,2-|^2,3-/, function (m) { return m; });
+                if (!a || x.om.indexOf(a.navn) !== 0) moFejl.push(x.t + " -> " + (a ? a.navn : "intet") + " (" + x.om + ")");
+                var f = w.NK.Smiles.laes(x.t).formel(), m2 = /, (C[₀-₉]*H[₀-₉]*)$/.exec(x.om);
+                if (m2 && ascii(m2[1]) !== ascii(f)) moFejl.push(x.t + ": formel " + f);
+            }); }); });
+            tjek(!moFejl.length, "molekylemotorens navne og formler passer med kortene" + (moFejl.length ? ": " + moFejl.join(" ; ") : ""));
+            /* Alle kort kan staa paa et kort i scenen uden at stikke ud */
+            var bord = d.querySelector(".molkort"), r0 = bord.getBoundingClientRect(), stikker = [], smaa = [];
+            var proeve = d.querySelector(".molkort .mk-mol");
+            WD.KAPITLER.forEach(function (k) { Object.keys(k.puljer).forEach(function (p) { k.puljer[p].forEach(function (x) {
+                G.tegn(proeve, x, r0.width - 22, r0.height - 20);
+                var e = proeve.firstChild;
+                var b = e.offsetWidth || Number(e.getAttribute("width")), h = e.offsetHeight || Number(e.getAttribute("height"));
+                if (b > r0.width - 10 || h > r0.height - 6) stikker.push(x.t);
+                if (!x.mol && parseFloat(w.getComputedStyle(e).fontSize) < 14) smaa.push(x.t + " " + w.getComputedStyle(e).fontSize);
+            }); }); });
+            proeve.innerHTML = "";
+            tjek(!stikker.length, "alle kort kan være på papirkortet (" + Math.round(r0.width) + " × " + Math.round(r0.height) + " px)" + (stikker.length ? ": " + stikker.join(" ; ") : ""));
+            tjek(!smaa.length, "ingen tekst på kortene er under 14 px" + (smaa.length ? ": " + smaa.join(" ; ") : ""));
+            var mk = d.getElementById("midterkort");
+            WD.KAPITLER.forEach(function (k) { G.skiftKapitel(k.nr); if (mk.scrollHeight > mk.clientHeight + 1) tjek(false, "startkortet i kapitel " + k.nr + " skal rulles"); });
+            G.skiftKapitel(1);
+            /* Standard */
+            var st = { n: 0 };
+            function spilTil(stop, uden) {
+                for (var n = 0; n < 40000 && !stop(); n++) {
+                    var s = G.s();
+                    if (s.skiftVent) G.lukSkift();
+                    else if (s.venter && s.videre && !uden) s.videre();
+                    G.trin(50);
+                    for (var i = 0; i < 9 && !stop(); i++) { var h = G.huller()[i]; if (h.aktiv && h.aktiv.maal && !h.aktiv.slaaet && !s.venter && !s.skift && !s.skiftVent) { G.slag(i, null); st.n++; } }
+                }
+            }
+            d.getElementById("mk-start").click();
+            var s = G.s();
+            tjek(!s.rekord && /Niveau 1 af 7: Metaller og ikke-metaller/.test(d.getElementById("valgkort").textContent) && /Først: slå alle metaller/.test(d.getElementById("valgkort").textContent), "niveau 1 begynder med kortet");
+            d.getElementById("vk-videre").click();
+            tjek(!d.getElementById("tid"), "standard har intet ur");
+            var fork = -1;
+            for (var m = 0; m < 900 && fork < 0; m++) { G.trin(50); G.huller().forEach(function (h, j) { if (fork < 0 && h.aktiv && !h.aktiv.maal) fork = j; }); }
+            var kort = G.huller()[fork].aktiv.k;
+            G.slag(fork, null);
+            tjek(s.forkerte === 1 && s.koerer && d.getElementById("valgkort").textContent.indexOf(kort.om.slice(1)) >= 0 && /Du skal slå metaller/.test(d.getElementById("valgkort").textContent), "et forkert slag forklarer kortet og målet: " + kort.t + ", " + kort.om);
+            s.videre();
+            spilTil(function () { return s.maalNr === 1; });
+            tjek(s.skiftVent && /ikke-metaller/.test(d.getElementById("skift").textContent), "boksen med det næste venter på et klik");
+            G.trin(9000);
+            tjek(s.skiftVent, "boksen bliver stående");
+            spilTil(function () { return s.nivNr === 1; });
+            tjek(s.venter && /Niveau 1 er klaret/.test(d.getElementById("valgkort").textContent) && G.klaret()[1][0] === 0, "niveauet er klaret og gemt");
+            d.querySelector('#fartkort [data-auto="3"]').click();
+            tjek(d.querySelector("#valgkort .vk-auto"), "automatisk skift tæller ned på niveaukortet");
+            G.trin(3100);
+            tjek(!s.venter, "og lukker kortet efter 3 s");
+            d.querySelector('#fartkort [data-auto="0"]').click();
+            d.querySelector('#fartkort [data-fart="3"]').click();
+            tjek(G.tempo().oppe === D.SPIL.FARTER[3].oppe, "hastigheden kan skiftes undervejs");
+            spilTil(function () { return !s.koerer; });
+            tjek(G.stjerne(1) === 0 && d.querySelector(".mk-stjerne") && /Langsom/.test(d.getElementById("midterkort").textContent), "alle niveauer giver stjernen i den langsomste hastighed, der er brugt");
+            tjek(/★ Langsom/.test(d.getElementById("stjerneliste").textContent), "stjernen står i panelet");
+            d.querySelector('[data-knap="0"]').click();
+            tjek(G.kapitel().nr === 2 && d.getElementById("mk-start"), "slutkortet fører til næste kapitel");
+            /* Alle kapitler kan spilles igennem */
+            for (var nr = 2; nr <= 8; nr++) {
+                G.skiftKapitel(nr);
+                G.start();
+                s = G.s();
+                spilTil(function () { return !s.koerer; });
+                tjek(G.stjerne(nr) >= 0, "kapitel " + nr + " kan klares, og det giver en stjerne");
+            }
+            /* Rekord */
+            G.skiftKapitel(3);
+            d.querySelector('[data-tilstand="rekord"]').click();
+            tjek(!d.querySelector(".niveauknap") && d.querySelectorAll("[data-omfang]").length === 2 && /Din rekord: 0/.test(mk.textContent), "rekordudgaven har valget mellem kapitlet og alle kapitler");
+            d.querySelector('[data-omfang="alle"]').click();
+            d.getElementById("mk-start").click();
+            s = G.s();
+            tjek(s.rekord && !s.skiftVent && s.skift > 0 && d.getElementById("tid"), "rekorden skifter uden klik og har et ur");
+            tjek(G.tempo().oppe === D.SPIL.FARTER[3].oppe, "den begynder i den hurtigste hastighed");
+            var set = {}, gr = -1, ant = [];
+            spilTil(function () { if (s.grupper !== gr) { gr = s.grupper; set[s.maal.kapitel.nr] = true; ant.push(s.maal.antal); } return s.grupper >= 14; });
+            tjek(Object.keys(set).length >= 4 && ant.every(function (a) { return a >= 5 && a <= 10; }), "alle kapitler blandes, 5-10 slag ad gangen: kapitel " + Object.keys(set).join(", "));
+            s.tid = 0.05;
+            for (var z = 0; z < 60 && s.koerer; z++) G.trin(50);
+            tjek(!s.koerer && /Ny rekord/.test(mk.textContent) && G.rekord() === s.point, "tiden går, og rekorden gemmes (" + s.point + " point)");
+            /* Top 10 */
+            tjek(!d.querySelector(".mk-liste"), "top 10 vises ikke, før scriptet kender spillet");
+            G.saetListe("spil10-alle", { uge: [{ navn: "Test", point: 4200 }], alle: [] });
+            tjek(d.querySelector(".midterkort.slut .mk-liste") && /Test/.test(mk.textContent), "top 10 står på slutkortet, når listen er kommet");
+            Array.prototype.filter.call(d.querySelectorAll("[data-knap]"), function (b) { return /starten/.test(b.textContent); })[0].click();
+            tjek(d.querySelector(".midterkort.start .mk-liste") && d.getElementById("navnefelt"), "på startkortet står top 10 og feltet til navnet");
+            tjek(mk.scrollHeight <= mk.clientHeight + 1 || d.getElementById("mk-start").getBoundingClientRect().bottom <= d.getElementById("scene").getBoundingClientRect().bottom, "startknappen kan ses, også med top 10");
+            d.querySelector('[data-omfang="kapitel"]').click();
+            tjek(!d.querySelector(".mk-liste"), "kapitlets liste er sin egen");
+            /* ----- 3. Fagordsudgaven --------------------------------------------------- */
+            skriv("\n3. Fagordsudgaven");
+            /* Bundfalds kopi af bogens lister og synonymer */
+            var egen = await (await fetch("js/fagord.js")).text();
+            var bund = await fetch("../spil_bundfald/js/fagord.js").then(function (r) { return r.ok ? r.text() : ""; }).catch(function () { return ""; });
+            tjek(egen === bund, "js/fagord.js er den samme som Bundfalds (ellers: kopiér den igen)");
+            var syn = await fetch("../spil_bundfald/js/synonymer.js").then(function (r) { return r.ok ? r.text() : ""; }).catch(function () { return ""; });
+            var sb = {};
+            new Function("window", "var NK = window.NK = {};\n" + syn)(sb);
+            var mangler = [];
+            kaps.forEach(function (x) {
+                var k = F.kapitel(x.noegle), idx = {};
+                k.ord.forEach(function (o) { idx[o.n] = o; });
+                k.ord.forEach(function (o) {
+                    String((sb.NK.SYNONYMER || {})[o.t] || "").split(";").forEach(function (y) {
+                        var a = idx[F.norm(y)];
+                        if (y.trim() && a && a !== o && !F.samme(a, o)) mangler.push(x.noegle + ": " + o.t + " og " + a.t);
+                    });
+                });
+            });
+            tjek(syn && !mangler.length, "alle synonymer, der begge er fagord i samme kapitel, står i F.SAMME" + (mangler.length ? ": " + mangler.join(" ; ") : ""));
+            /* Alle fagord kan stå på et kort */
+            var stikF = [], smaaF = [], proeveF = d.querySelector(".molkort .mk-mol");
+            kaps.forEach(function (x) { F.kapitel(x.noegle).ord.forEach(function (o) {
+                G.tegn(proeveF, o, r0.width - 22, r0.height - 20);
+                var e = proeveF.firstChild;
+                if (e.offsetWidth > r0.width - 10 || e.offsetHeight > r0.height - 6) stikF.push(o.t);
+                if (parseFloat(w.getComputedStyle(e).fontSize) < 14) smaaF.push(o.t + " " + w.getComputedStyle(e).fontSize);
+            }); });
+            proeveF.innerHTML = "";
+            tjek(!stikF.length, "alle fagord kan være på papirkortet" + (stikF.length ? ": " + stikF.join(" ; ") : ""));
+            tjek(!smaaF.length, "intet fagord står under 14 px" + (smaaF.length ? ": " + smaaF.join(" ; ") : ""));
+            /* Et kapitel */
+            w.location.hash = "#c8";
+            await ventPaa(function () { return G.kapitel().fagord && G.kapitel().noegle === "c8"; });
+            var vf = d.querySelector(".faneknap.valgt");
+            tjek(vf && vf.getAttribute("data-kap") === "fagord" && d.getElementById("mk-saet").value === "c8" && /Fagord: 8 Redoxreaktioner/.test(d.getElementById("spil-titel").textContent),
+                "#c8 åbner fanen Fagord med kapitel 8");
+            d.querySelector('[data-tilstand="standard"]').click();
+            d.querySelector('[data-fart="0"]').click();
+            var k8 = G.kapitel();
+            tjek(d.querySelectorAll(".niveauknap").length === k8.niveauer.length && k8.niveauer.length === 2, "kapitel 8 har to niveauer: " + k8.niveauer.map(function (n) { return n.navn; }).join(", "));
+            d.getElementById("mk-start").click();
+            s = G.s();
+            var vk = d.getElementById("valgkort");
+            tjek(s.venter && /Niveau 1 af 2: 8\.1/.test(vk.textContent) && vk.textContent.indexOf(k8.niveauer[0].ord.length + " fagord") >= 0, "niveau 1 begynder med kortet og fagordene");
+            d.getElementById("vk-videre").click();
+            tjek(d.querySelector(".ms-forklaring").textContent === s.maal.o.om && !d.getElementById("tid"), "forklaringen står på båndet, og der er intet ur");
+            var tf = -1, maal8 = s.maal.o;
+            for (var m8 = 0; m8 < 900 && tf < 0; m8++) { G.trin(50); G.huller().forEach(function (h, j) { if (tf < 0 && h.aktiv && !h.aktiv.maal) tf = j; }); }
+            var forkertKort = G.huller()[tf].aktiv.k;
+            G.slag(tf, null);
+            tjek(s.forkerte === 1 && s.venter && vk.textContent.indexOf(forkertKort.lang.slice(0, 30)) >= 0 && (vk.textContent.indexOf(maal8.t) < 0 || (forkertKort.t + forkertKort.lang).indexOf(maal8.t) >= 0),
+                "et forkert slag forklarer det slåede fagord (" + forkertKort.t + ") uden at sige svaret (" + maal8.t + ")");
+            tjek(s.maal.o === maal8 && s.koe.indexOf(maal8) >= 0 && s.ekstra === 1, "forklaringen bliver på båndet og kommer igen senere i niveauet");
+            s.videre();
+            var set8 = {}, udenfor = [];
+            function fagordSpil(stop) {
+                spilTil(function () {
+                    if (s.maal && s.maal.o) {
+                        set8[s.maal.o.id] = true;
+                        G.huller().forEach(function (h) {
+                            if (h.aktiv && !h.aktiv.slaaet && h.aktiv.k !== s.maal.o && s.maal.forkerte.indexOf(h.aktiv.k) < 0) udenfor.push(h.aktiv.k.t);
+                        });
+                    }
+                    return stop();
+                });
+            }
+            fagordSpil(function () { return s.nivNr === 1; });
+            tjek(s.venter && /Niveau 1 er klaret/.test(vk.textContent) && G.kl()[0] === 0, "niveauet er klaret og gemt");
+            tjek(k8.niveauer[0].ord.every(function (o) { return set8[o.id]; }), "alle niveauets fagord har været på båndet");
+            fagordSpil(function () { return !s.koerer; });
+            tjek(!udenfor.length, "kun fagordet og dets forkerte kort kommer op" + (udenfor.length ? ": " + udenfor.slice(0, 5).join(", ") : ""));
+            tjek(G.stjerne(G.kapitel()) === 0 && d.querySelector(".mk-stjerne") && /★ Langsom/.test(d.getElementById("stjerneliste").textContent), "alle niveauer giver stjernen, og den står i panelet");
+            tjek(!Array.prototype.some.call(d.querySelectorAll("[data-knap]"), function (b) { return /Næste/.test(b.textContent); }), "efter kapitel 8 er der intet næste kapitel i C");
+            /* Rekord med top 10 */
+            Array.prototype.filter.call(d.querySelectorAll("[data-knap]"), function (b) { return /rekord/.test(b.textContent); })[0].click();
+            var sel = d.getElementById("mk-saet");
+            sel.value = "b4";
+            sel.dispatchEvent(new w.Event("change"));
+            tjek(G.kapitel().noegle === "b4" && w.location.hash === "#b4" && d.getElementById("mk-saet").value === "b4", "kapitlet vælges i overskriften, også Kemi B");
+            tjek(G.listeNavn("b4") === "spil10-b4" && G.listeNavn("c1") === "spil10-c1" && G.listeNavn("3") === "spil10-k3" && !d.querySelector(".mk-notop"), "hele kapitler har deres egen top 10 (spil10-b4)");
+            d.getElementById("mk-start").click();
+            s = G.s();
+            tjek(s.rekord && d.getElementById("tid") && G.tempo().oppe === D.SPIL.FARTER[D.SPIL.FAGORD.FART].oppe, "rekorden begynder i " + D.SPIL.FARTER[D.SPIL.FAGORD.FART].navn + " og har et ur");
+            spilTil(function () { return s.grupper >= 6; });
+            tjek(s.point === 100 * 5 + 200 && s.faktor === 2 && Math.abs(G.tempo().oppe - Math.round(D.SPIL.FARTER[2].oppe * Math.pow(0.97, 6))) <= 1,
+                "seks rigtige giver " + s.point + " point, ×2 efter fem, og det går hurtigere");
+            tjek(s.tid > D.SPIL.REKORD.TID - 30, "hvert rigtigt slag giver " + D.SPIL.FAGORD.TID_PR_ORD + " sekunder (" + s.tid.toFixed(1) + " s tilbage efter " + s.spilletid.toFixed(1) + " s)");
+            for (var liv = 0; liv < 3 && s.koerer; liv++) {
+                var fj = -1;
+                for (var q = 0; q < 900 && fj < 0; q++) { if (s.venter && s.videre) s.videre(); G.trin(50); G.huller().forEach(function (h, j) { if (fj < 0 && h.aktiv && !h.aktiv.maal && !h.aktiv.slaaet) fj = j; }); }
+                G.slag(fj, null);
+                if (s.videre) s.videre();
+            }
+            tjek(!s.koerer && /Tre forkerte slag/.test(mk.textContent) && G.rekord() === s.point, "tre forkerte slag slutter spillet, og rekorden gemmes");
+            G.saetListe("spil10-b4", { uge: [{ navn: "Test", point: 900 }], alle: [] });
+            tjek(d.querySelector(".midterkort.slut .mk-liste") && /Test/.test(mk.textContent) && /slået, da du skulle slå/.test(mk.textContent), "top 10 og det, der drillede, står på slutkortet");
+            /* Et udvalg fra bogens fagordsside */
+            var kode = bogLink("Kemibogen C: Fagord til 1.1 og 1.2", a11.ord.concat(a12.ord, [["<img src=x>", "Prøve <b class=\"fed\">fed</b>."]]));
+            w.location.hash = "#kort=" + kode;
+            await ventPaa(function () { return G.kapitel().link; });
+            var lk = G.kapitel();
+            tjek(lk.ord.length === a11.ord.length + a12.ord.length + 1 && d.getElementById("mk-saet").value === "link" && d.querySelector(".faneknap.valgt").getAttribute("data-kap") === "fagord",
+                "#kort=... åbner de valgte fagord (" + lk.ord.length + ")");
+            tjek(!d.querySelector("#midterkort img, #midterkort b.fed") && G.listeNavn(lk.noegle) === null && d.querySelector(".mk-notop"), "udvalget har ingen top 10, og teksten fra linket bliver ikke til HTML");
+            tjek(/Valgt i bogen/.test(d.getElementById("stjerneliste").textContent), "udvalget står øverst i panelet");
+            d.querySelector('[data-tilstand="standard"]').click();
+            tjek(d.querySelectorAll(".niveauknap").length === lk.niveauer.length, "niveauerne er udvalgets afsnit: " + lk.niveauer.map(function (n) { return n.navn + " (" + n.ord.length + ")"; }).join(", "));
+            d.getElementById("mk-start").click();
+            s = G.s();
+            s.videre();
+            var tegnetImg = false;
+            for (var u = 0; u < 400; u++) { G.trin(50); if (d.querySelector("#scene img, #opgavekort b.fed")) tegnetImg = true; }
+            tjek(!tegnetImg, "fagord og forklaringer fra linket bliver heller ikke til HTML i scenen");
+            G.stop();
+            d.querySelector('[data-kap="5"]').click();
+            tjek(!G.kapitel().fagord && G.kapitel().nr === 5 && w.location.hash === "#k5", "fanen 5 går tilbage til kategorierne");
+            d.querySelector('[data-kap="fagord"]').click();
+            tjek(G.kapitel() === lk, "fanen Fagord husker udvalget");
+            /* Startkortet skal ikke rulles */
+            var rul = [];
+            ["standard", "rekord"].forEach(function (t) {
+                d.querySelector('[data-tilstand="' + t + '"]').click();
+                kaps.forEach(function (x) {
+                    G.skiftSaet(w.NK.Fagord.kapitel(x.noegle));
+                    if (mk.scrollHeight > mk.clientHeight + 1) rul.push(t + " " + x.noegle);
+                });
+            });
+            tjek(!rul.length, "startkortet i alle 16 kapitler kan ses uden at rulle" + (rul.length ? ": " + rul.join(", ") : ""));
+            d.querySelector('[data-tilstand="standard"]').click();
+            G.skiftKapitel(1);
+
+            /* Skrift */
+            var min = 99, hvor = "";
+            Array.prototype.forEach.call(d.querySelectorAll(".scene *, .panel *"), function (el) {
+                if (!el.offsetParent || !Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })) return;
+                var f = parseFloat(w.getComputedStyle(el).fontSize);
+                if (f < min) { min = f; hvor = el.className || el.tagName; }
+            });
+            tjek(min >= 12, "mindste skrift er " + min + " px (" + hvor + ")");
+            /* Uden # (som fra menuen) aabner fagordene i det sidst valgte kapitel */
+            G.skiftSaet(w.NK.Fagord.kapitel("b3"));
+            G.skiftKapitel(2);
+            w.location.hash = "";
+            await new Promise(function (r) { setTimeout(r, 300); });
+            tjek(G.kapitel().fagord && G.kapitel().noegle === "b3", "uden # åbner fagordene i det sidst valgte kapitel (" + (G.kapitel().noegle || "kategorier " + G.kapitel().nr) + ")");
+            G.nulstil();
+            ["tilstand", "fart", "auto", "omfang", "fagord-saet"].forEach(function (x) { w.localStorage.removeItem("nk-kemihammer-" + x); });
+        } catch (e) { tjek(false, "undtagelse: " + (e && e.stack || e)); }
+        slutt();
+    };
+    ramme.src = "index.html?ingenNet#k1";
+}());
+</script>
+</body>
+</html>

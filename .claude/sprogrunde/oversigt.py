@@ -14,7 +14,7 @@ L.sort(key=lambda r: r["nr"])
 def titel(mappe):
     if mappe in ("faelles", "kemichael") or "kopier" in mappe:
         return "Fælles for flere animationer"
-    if mappe.startswith("sc_spil"):
+    if mappe.startswith(("sc_spil", "spil_")):
         try:
             s = open(os.path.join(ROD, mappe, "index.html"), encoding="utf-8").read()
             return "Spil: " + html.unescape(re.search(r"<title>(.*?)</title>", s, re.S).group(1)).strip()

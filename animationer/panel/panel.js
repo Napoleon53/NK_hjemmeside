@@ -7,7 +7,9 @@
    åbner en skuffe med kapitlets animationer, link og feedback.
 
    Indholdet står i panel/menu.js. Adresser, der skal blive ved med at virke:
-     samling_alt.html?emne=c7.1#c7     en animation (fanen følger med)
+     samling_alt.html?emne=afstemning#kugler  en animation (fanen følger med); kemi C's
+                                       koder er mappens navn, kemi B's b<kapitel>.<plads>
+     kemiformler.dk/a/afstemning       kort adresse, sendes hertil af 404.html i roden
      samling_alt.html?side=kemi-c-filer/samling_c7.html   et kapitel
      samling_alt.html?kapitel=c7       et kapitel (kort form)
      samling_alt.html?niveau=b         kemi B (samling_alt_b.html sender hertil)
@@ -62,7 +64,8 @@
         var p = new URLSearchParams(location.search);
         var emne = p.get('emne');
         // Gamle adresser, der skal blive ved med at virke. B-koderne fik 28. nov. 2026
-        // kapitel og plads i menuen (b5.1 = B5 nr. 1). De gamle b2.2-b2.7, b3.1, b3.2,
+        // kapitel og plads i menuen (b5.1 = B5 nr. 1). Kemi C's koder er fra 4. dec. 2026
+        // animationens mappenavn (afstemning), så de ikke skal ændres, når animationer flyttes. De gamle b2.2-b2.7, b3.1, b3.2,
         // b3.5 og b7.3 bruges nu af andre animationer og kan ikke sendes videre.
         var GAMMEL = {
             'c2.7': 'b2.8',
@@ -88,7 +91,71 @@
             'b7.7': 'b7.3',
             'b7.8': 'b7.4',
             'b8.4': 'b8.1',
-            'b8.6': 'b8.2'
+            'b8.6': 'b8.2',
+            // Kemi C fik 4. dec. 2026 mappens navn som kode (kapitel 2 følger senere)
+            'c1.1': 'atombygger',
+            'c1.2': 'grundstofudstilling',
+            'c1.3': 'knaldgas',
+            'c1.4': 'afstemning',
+            'c3.1': 'elektronprikformler',
+            'c3.2': 'rumlig_opbygning',
+            'c3.3': 'polaere_molekyler',
+            'c3.4': 'blandbarhed',
+            'c3.5': 'vand_eller_heptan',
+            'c4.1': 'kogepunkt',
+            'c4.2': 'zigzagformler',
+            'c4.forbraending': 'forbraending',
+            'c4.addition': 'addition_og_plastik',
+            'c4.alkoholer': 'alkoholer_og_syrer',
+            'c4.4': 'fedtstoffer',
+            'c4.5': 'umaettet_fedt',
+            'c4.6': 'substitution',
+            'c4.7': 'fedt_i_chips',
+            'c4.3': 'tegnebraet',
+            'c5.1': 'molarmasse',
+            'c5.2': 'stofmaengde',
+            'c5.mol': 'et_mol',
+            'c5.3': 'stofmaengdeberegning',
+            'c5.4': 'aekvivalente_maengder',
+            'c5.5': 'maengdeberegning',
+            'c5.6': 'idealgasligningen',
+            'c5.7': 'natron',
+            'c5.8': 'staaluld',
+            'c5.9': 'lightergas',
+            'c5.10': 'betydende_cifre',
+            'c6.1': 'koncentration',
+            'c6.2': 'formel_og_aktuel',
+            'c6.3': 'mohrtitrering',
+            'c7.1': 'syrebasereaktioner',
+            'c7.staerke': 'staerke_og_svage_syrer',
+            'c7.2': 'ph_skalaen',
+            'c7.3': 'ph_beregninger',
+            'c7.4': 'titrering_eddike',
+            'c8.redox': 'redoxreaktioner',
+            'c8.1': 'spaendingsraekken',
+            'c8.2': 'oxidationstal',
+            'c8.3': 'redoxafstemning',
+            'c8.4': 'kaliumpermanganat',
+            'c8.5': 'jern_i_staaluld',
+            'c8.6': 'korrosion',
+            'spil.pacman': 'spil_pacman',
+            'spil.million': 'spil_million',
+            'spil.jeopardy': 'spil_jeopardy',
+            'spil.organiske': 'spil_organiske_grupper',
+            'spil.hangman': 'spil_syregalgen',
+            'spil.iontetris': 'spil_iontetris',
+            'spil.lykkehjul': 'spil_lykkehjul',
+            'spil.escaperoom': 'spil_escaperoom',
+            'spil.kemikort': 'spil_kemikort',
+            'spil.kemihammer': 'spil_kemihammer',
+            'c1.byg': 'byg_figuren_c1',
+            'c3.byg': 'byg_figuren_c3',
+            'c4.byg': 'byg_figuren_c4',
+            'c5.byg': 'byg_figuren_c5',
+            'c6.byg': 'byg_figuren_c6',
+            'c7.byg': 'byg_figuren_c7',
+            'c8.byg': 'byg_figuren_c8',
+            'c6.addition': 'addition_og_plastik'
         };
         if (emne && GAMMEL[emne.toLowerCase()]) emne = GAMMEL[emne.toLowerCase()];
         var kap = p.get('kapitel');
@@ -283,6 +350,11 @@
     // ---------- Kopiér link ----------
     $('linkKnap').onclick = function () {
         var knap = this, tekst = link(tilstand.niveau, tilstand.k, tilstand.a);
+        // På kemiformler.dk kopieres den korte adresse (kemiformler.dk/a/afstemning), som 404.html
+        // sender videre til panelet. Kun kemi C har navne som koder (4. dec. 2026).
+        var a = tilstand.a >= 0 ? D[tilstand.niveau][tilstand.k].animationer[tilstand.a] : null;
+        if (a && !/^[cb]\d|\./.test(a.emne) && /(^|\.)kemiformler\.dk$/i.test(location.hostname))
+            tekst = 'https://kemiformler.dk/a/' + a.emne;
         function manuelt() { window.prompt('Kopiér linket manuelt (Ctrl+C):', tekst); }
         try {
             navigator.clipboard.writeText(tekst).then(function () {

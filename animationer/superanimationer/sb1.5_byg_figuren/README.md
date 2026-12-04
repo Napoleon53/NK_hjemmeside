@@ -2,7 +2,7 @@
 
 Ny 1. nov. 2026 (brugeren: "Du må gerne lave en ny fane i kemi-b-animationspanel til
 'byg figuren' til B-niveau. Start med at bygge animationen til b1 om
-reaktionshastigheder"). Bygget efter opskriften i `../sc1.5_byg_figuren/README.md`
+reaktionshastigheder"). Bygget efter opskriften i `../byg_figuren_c1/README.md`
 ("Opskrift: Byg figuren til et nyt kapitel"), som også forklarer, hvordan animationen
 virker. Den første Byg figuren til B-bogen.
 
@@ -105,7 +105,7 @@ ordene dækker ingen plads.
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
-udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var prøven.
+udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøven.
 
 ## Bogens nye figurer (30. nov. 2026)
 

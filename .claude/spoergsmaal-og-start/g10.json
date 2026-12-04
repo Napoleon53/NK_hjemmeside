@@ -1,6 +1,6 @@
 [
   {
-    "mappe": "sc7.3_ph_beregninger",
+    "mappe": "ph_beregninger",
     "titel": "pH-beregninger",
     "sprog": [
       {
@@ -91,7 +91,7 @@
     "bemaerk": "Det samme mønster i alle tre faner: Opgavens spørgsmål er halvfedt hele vejen, mens det, eleven skal gøre lige nu, står i almindelig skrift under det. Skal forslaget om formel-trinnet laves, skal linjen sk-trin gives gennem NK.Papir.tekst (eller have klassen sk-spm), og opgavens spørgsmål skal stå uden spørgsmålstegn imens."
   },
   {
-    "mappe": "sc7.4_titrering_eddike",
+    "mappe": "titrering_eddike",
     "titel": "Titrering af eddike",
     "sprog": [
       {
@@ -209,7 +209,7 @@
     "bemaerk": "Fane 3: Opgave 3 (masseprocent med 1,00 g) kan få samme form: \"Bliver masseprocenten for kolbe B med 1,00 g eddike større, den samme eller mindre end for kolbe A?\"."
   },
   {
-    "mappe": "sc7.5_staerke_og_svage_syrer",
+    "mappe": "staerke_og_svage_syrer",
     "titel": "Stærke og svage syrer",
     "sprog": [
       {
@@ -316,7 +316,7 @@
     "bemaerk": "Fane 1, Hydroner frem og tilbage: Svaret \"Den går begge veje lige ofte\" begynder med \"Den\" om reaktionen (\"Hydronerne går begge veje lige ofte\" er 34 tegn)."
   },
   {
-    "mappe": "sc8.1_redoxreaktioner",
+    "mappe": "redoxreaktioner",
     "titel": "Redoxreaktioner",
     "sprog": [
       {
@@ -410,7 +410,7 @@
     "bemaerk": ""
   },
   {
-    "mappe": "sc8.2_spaendingsraekken",
+    "mappe": "spaendingsraekken",
     "titel": "Spændingsrækken",
     "sprog": [
       {
@@ -503,7 +503,7 @@
     "bemaerk": "Fane 3, afstemningen: \"Afstem reaktionen. Skriv, hvor mange der er af hvert stof, også 1.\" har intet spørgsmål, så intet er halvfedt. Det er fint for en instruktion."
   },
   {
-    "mappe": "sc8.3_oxidationstal",
+    "mappe": "oxidationstal",
     "titel": "Oxidationstal",
     "sprog": [
       {
@@ -558,7 +558,7 @@
     "bemaerk": ""
   },
   {
-    "mappe": "sc8.4_redoxafstemning",
+    "mappe": "redoxafstemning",
     "titel": "Afstem redoxreaktioner",
     "sprog": [],
     "start": [
@@ -599,7 +599,7 @@
     "bemaerk": "Kortet bruger ikke NK.Papir.tekst; trinnets tekst (js/opgave.js linje 54-62) står altid halvfedt, også når den er en instruktion i bydeform. Trin 3 \"Hvor meget stiger og falder oxidationstallet pr. atom?\" er to spørgsmål i ét, men felterne ved klammerne (\"stiger med __ pr. atom\", \"falder med __ pr. atom\") gør det klart. Intet tydeligt sprogfund."
   },
   {
-    "mappe": "sc8.5_kaliumpermanganat",
+    "mappe": "kaliumpermanganat",
     "titel": "Kaliumpermanganat",
     "sprog": [
       {
@@ -642,7 +642,7 @@
     "bemaerk": "Kortet har ellers kun instruktioner i bydeform, så intet bliver halvfedt. Det er fint for regnetrinnene. Indledningen på fane 1 siger \"Dryp så i, og afstem reaktionen\" uden at sige, hvad der dryppes."
   },
   {
-    "mappe": "sc8.7_korrosion",
+    "mappe": "korrosion",
     "titel": "Korrosion",
     "sprog": [
       {

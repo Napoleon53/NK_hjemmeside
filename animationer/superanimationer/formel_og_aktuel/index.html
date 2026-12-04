@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="formel_og_aktuel"></script>
+<script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formel og aktuel koncentration</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">⚗</span> Formel og aktuel koncentration</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-opl" role="tab" aria-selected="true"><span class="nr">1</span>Fra salt til ioner</button>
+        <button class="faneknap" data-fane="fane-ioner" role="tab" aria-selected="false"><span class="nr">2</span>Regn på ioner</button>
+        <button class="faneknap" data-fane="fane-bland" role="tab" aria-selected="false"><span class="nr">3</span>Blandinger</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- Runde T17 (1. dec. 2026): ingen paneler. Opgaveraekken, kortet, laerredet og
+     laget til arket bygges af ../faelles/opgavemotor.js i hver .scene. Scenerne
+     staar i js/sim_opl.js, sim_regn.js og sim_bland.js, og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-opl" role="tabpanel" aria-label="Fra salt til ioner"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-ioner" role="tabpanel" aria-label="Regn på ioner"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-bland" role="tabpanel" aria-label="Blandinger"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Formel og aktuel koncentration</h2>
+        <p>Den formelle koncentration <i>c</i>(CaCl₂) er koncentrationen af det salt, der er hældt i. Den aktuelle koncentration [Cl⁻] er koncentrationen af de ioner, der findes i opløsningen.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Eksempel</span>
+            CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq)<br>
+            Antalsforholdet er 1 : 1 : 2<br>
+            [Ca²⁺] = 1 · <i>c</i>(CaCl₂)&nbsp;&nbsp;&nbsp;&nbsp;[Cl⁻] = 2 · <i>c</i>(CaCl₂)
+        </div>
+        <p>Antalsforholdet mellem saltet og ionen findes i reaktionsskemaet. Hver CaCl₂ giver to Cl⁻, så [Cl⁻] er dobbelt så stor som <i>c</i>(CaCl₂).</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/6-2-formel-og-aktuel.html" target="_blank" rel="noopener">6.2 Formel og aktuel koncentration</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites.js?v=fig4dec2"></script>
+<script src="js/tegning.js?v=fig4dec2"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js"></script>
+<script src="../faelles/highscore.js"></script>
+<script src="js/hj.js"></script>
+<script src="js/sim_opl.js"></script>
+<script src="js/sim_regn.js"></script>
+<script src="js/sim_bland.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

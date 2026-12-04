@@ -169,12 +169,14 @@
   }
 
   // Er bilaget med? De andre bilag er med, til man fjerner krydset. Det periodiske system er kun med fra start, når
-  // kapitel 1 er valgt; ellers kommer det kun med, når man selv sætter kryds (Niels 29. okt. 2026). Et kryds, man selv
-  // har sat eller fjernet, gælder altid.
+  // kapitel 1 eller kapitel 5 er valgt; ellers kommer det kun med, når man selv sætter kryds (Niels 29. okt. 2026;
+  // kapitel 5 med mængdeberegning, hvor atommasserne skal slås op, 4. dec. 2026). Et kryds, man selv har sat eller
+  // fjernet, gælder altid.
+  var PERIODESYSTEM_FRA_START = ['1', '5'];
   function bilagMed(valg, id) {
     if (id !== SIDSTE_BILAG) return valg.bilag[id] !== false;
     if (typeof valg.bilag[id] === 'boolean') return valg.bilag[id];
-    return !!(valg.kapitler['1'] && valg.kapitler['1'].med);
+    return PERIODESYSTEM_FRA_START.some(function (nr) { return !!(valg.kapitler[nr] && valg.kapitler[nr].med); });
   }
 
   // Navnet i indholdet. Det skal være præcis den første strimmel i kapitlets PDF (kapitelnavn i opskriften).

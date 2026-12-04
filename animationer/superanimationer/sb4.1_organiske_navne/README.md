@@ -26,8 +26,8 @@ Fanernes indhold og rækkefølge valgte Claude.
    forled, stamme og endelse og de fire trin (find kæden, nummerér, sæt
    endelsen på, skriv sidegrupperne foran) er bogens, afsnit B3.1. Navnene på
    estere og aminer følger afsnit B4.5 og B4.6.
-3. **Naboerne:** `sc4.2_zigzagformler` ejer zigzagformlen og navnene på
-   alkaner og alkener; her er der ingen carbonhydrider. `sc_spil4_organiske_grupper`
+3. **Naboerne:** `zigzagformler` ejer zigzagformlen og navnene på
+   alkaner og alkener; her er der ingen carbonhydrider. `spil_organiske_grupper`
    ejer genkendelsen af stofklassen for ét molekyle ad gangen på tid; fane 3
    her handler om flere grupper i samme molekyle. `tegnebraet` er værktøjet
    til rapporter; fane 2 låner dets tavle, men har en opgave og et facit.

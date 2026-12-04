@@ -1,8 +1,8 @@
 /* =====================================================================
    fane.js - papirkortet og hinttrappen
 
-   Der er ingen laerer i denne animation (som sc1.4_afstemning og
-   sc_spil9_kemikort). Al tekst staar paa ét lyst papirkort oeverst i
+   Der er ingen laerer i denne animation (som afstemning og
+   spil_kemikort). Al tekst staar paa ét lyst papirkort oeverst i
    midten af scenen (papirkortet, 4. nov. 2026; foer stod ordren over
    kolben og beskederne i en statuslinje nederst).
 

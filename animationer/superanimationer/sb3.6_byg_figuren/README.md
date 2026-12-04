@@ -1,7 +1,7 @@
 # sb3.6 Byg figuren: fagord til kapitel B3
 
 Ny 2. nov. 2026 (brugeren: "Kan du lave byg figuren til kemi B niveau, så den også findes i
-kapitel 2 og 3?"). Bygget efter opskriften i `../sc1.5_byg_figuren/README.md` ("Opskrift: Byg
+kapitel 2 og 3?"). Bygget efter opskriften i `../byg_figuren_c1/README.md` ("Opskrift: Byg
 figuren til et nyt kapitel") som kopi af `../sb1.5_byg_figuren` (kapitel B1). Kapitel B2 er lavet
 samtidig i `sb2.9_byg_figuren`.
 
@@ -117,4 +117,4 @@ dækker ingen plads, mens der spørges. Træk og klik med en rigtig mus er ikke 
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
-udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var prøven.
+udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøven.

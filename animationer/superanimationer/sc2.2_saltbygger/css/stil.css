@@ -1,6 +1,7 @@
 /* =====================================================================
-   sc2.2 - Saltbyggeren
-   Stilark. Samme udtryk som de andre superanimationer.
+   sc6.1 - Koncentration
+   Stilark. Samme udtryk som de andre superanimationer (grundlaget er sc5.5, felterne er
+   sc7.4's). Nyt: knappen Start forfra og scenekortet paa fane 1 og 2 (nederst).
    BEMAERK: decimaltal skrives med PUNKTUM i CSS (0.25rem) - aldrig med
    dansk komma. Dansk komma bruges kun i tekst, som brugeren laeser.
    ===================================================================== */
@@ -19,7 +20,6 @@
     --blaa:        #3d9ee0;
     --blaa-mork:   #2a76ac;
     --orange:      #e6892a;
-    --orange-mork: #b96613;
     --groen:       #3fae72;
     --groen-mork:  #2b7d51;
     --roed:        #e05446;
@@ -27,14 +27,13 @@
     --gul:         #f2c53d;
     --lilla:       #9b6bd6;
 
-    /* Positiv og negativ - samme farver som i laerredet. */
-    --plus-lys:    #f39a8f;
-    --minus-lys:   #8fcaf0;
+    --plus-lys:    #f7a79d;
+    --minus-lys:   #97cff5;
 
     --radius:      10px;
     --radius-lil:  6px;
     --skygge:      0 4px 14px rgba(0, 0, 0, 0.35);
-    --panel-bredde: 360px;
+    --panel-bredde: 430px;
 }
 
 * { box-sizing: border-box; }
@@ -164,289 +163,9 @@ main { flex: 1; position: relative; min-height: 0; }
 
 .scene > canvas { display: block; width: 100%; height: 100%; }
 
-/* Ingen tekstmarkering i scenen. Et traek skal flytte en ion, ikke
-   markere hylden (saa slaeber browseren hele linjen med). */
-.scene { -webkit-user-select: none; user-select: none; }
-
-/* En kort note i scenen, kun naar der er noget at sige. Placeres af
-   sim_bord.js lige over den nederste hylde. */
-.scene-note {
-    position: absolute;
-    left: 50%;
-    transform: translate(-50%, -100%);
-    max-width: calc(100% - 40px);
-    padding: 7px 14px;
-    border-radius: var(--radius);
-    background-color: rgba(20, 20, 26, 0.92);
-    border: 1px solid #3f3f4d;
-    font-size: 0.86rem;
-    line-height: 1.4;
-    color: #dde3ea;
-    text-align: center;
-    pointer-events: none;
-    z-index: 4;
-}
-
-.scene-note b { color: #ffffff; }
-
-/* ---------------------------------------------------------------------
-   IONHYLDERNE - positive oeverst, negative nederst, taet paa den
-   raekke paa bordet, de hoerer til.
-   --------------------------------------------------------------------- */
-.hylde {
-    position: absolute;
-    left: 0;
-    right: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px 22px;
-    padding: 9px 14px;
-    z-index: 3;
-    pointer-events: none;
-}
-
-.hylde.top {
-    top: 0;
-    align-items: flex-end;
-    background: linear-gradient(to bottom, rgba(224, 84, 70, 0.1), rgba(224, 84, 70, 0.02));
-    border-bottom: 1px solid rgba(224, 84, 70, 0.2);
-}
-
-.hylde.bund {
-    bottom: 0;
-    align-items: flex-start;
-    background: linear-gradient(to top, rgba(61, 158, 224, 0.1), rgba(61, 158, 224, 0.02));
-    border-top: 1px solid rgba(61, 158, 224, 0.2);
-}
-
-.hylde-gruppe {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    pointer-events: auto;
-}
-
-/* Paa den nederste hylde staar etiketten under ionerne, saa ionerne
-   ligger taettest paa bordet i begge hylder. */
-.hylde.bund .hylde-gruppe { flex-direction: column-reverse; }
-
-.hylde-mrk {
-    font-size: 0.63rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    padding-left: 2px;
-}
-
-.hylde.top .hylde-mrk { color: #c98a82; }
-.hylde.bund .hylde-mrk { color: #7eaed0; }
-
-.chips { display: flex; flex-wrap: wrap; gap: 5px; }
-
-.chip {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-width: 50px;
-    padding: 5px 9px 4px;
-    border-radius: var(--radius-lil);
-    background-color: var(--panel-2);
-    color: var(--tekst);
-    border: 1px solid #4a4a58;
-    font-family: inherit;
-    line-height: 1.1;
-    cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease, opacity 0.2s ease;
-}
-
-.chip .cformel { font-size: 1.02rem; font-weight: 600; white-space: nowrap; }
-.chip .cnavn { font-size: 0.6rem; color: var(--tekst-svag); margin-top: 2px; white-space: nowrap; }
-.skjul-navne .chip .cnavn { display: none; }
-
-.chip.kat { border-color: rgba(224, 84, 70, 0.5); }
-.chip.an  { border-color: rgba(61, 158, 224, 0.5); }
-/* En sammensat ion er en gruppe atomer - stiplet kant. */
-.chip.sammensat { border-style: dashed; }
-
-.chip:hover:not(:disabled) { transform: translateY(-1px); background-color: var(--panel-3); }
-.chip.kat:hover:not(:disabled) { border-color: var(--roed); }
-.chip.an:hover:not(:disabled)  { border-color: var(--blaa); }
-.chip:active:not(:disabled) { transform: scale(0.95); }
-
-.chip.valgt { border-style: solid; }
-.chip.valgt.kat { background-color: rgba(224, 84, 70, 0.3); border-color: var(--roed); box-shadow: 0 0 0 1px var(--roed); }
-.chip.valgt.an  { background-color: rgba(61, 158, 224, 0.3); border-color: var(--blaa); box-shadow: 0 0 0 1px var(--blaa); }
-
-.chip:disabled { cursor: default; opacity: 0.4; }
-.chip.valgt:disabled { opacity: 1; }
-
-/* Minus, antal og plus ud for hver raekke paa bordet. */
-.styr {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transform: translateY(-50%);
-    z-index: 2;
-}
-
-.styr .talknap { width: 30px; }
-
-.styr-antal {
-    min-width: 42px;
-    text-align: center;
-    font-family: "Cascadia Mono", Consolas, monospace;
-    font-size: 1rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-.styr.kat .styr-antal { color: var(--plus-lys); }
-.styr.an .styr-antal  { color: var(--minus-lys); }
-.styr.kat .talknap.plus { background-color: var(--roed-mork); border-color: var(--roed); }
-.styr.kat .talknap.plus:hover:not(:disabled) { background-color: var(--roed); }
-/* Fane 3: knapperne styrer ladningen paa den ukendte ion (gul som "?"). */
-.styr.ladning .styr-antal { color: var(--gul); font-family: "Segoe UI", sans-serif; font-size: 1.05rem; }
-
-/* Fane 3: saltets formel over bordet. */
-.ukendt-formel {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 18px;
-    text-align: center;
-    pointer-events: none;
-    z-index: 3;
-}
-
-.ukendt-formel .uf { font-size: 2.2rem; font-weight: 600; line-height: 1.1; }
-.ukendt-formel .uf .fk { color: #f7a79d; }
-.ukendt-formel .uf .fa { color: #97cff5; }
-.ukendt-formel .uf .uq { color: #f2c53d; }
-.ukendt-formel .un { font-size: 0.95rem; color: var(--tekst-svag); margin-top: 3px; }
-.ukendt-formel .un:empty { display: none; }
-
-/* Plakaterne i stort format (samme som i sc2.3): det periodiske system med
-   hovedgrupperne 1-8 og de sammensatte ioner. */
-.overlay-boks.bred { max-width: 900px; }
-.overlay-boks.smal { max-width: 420px; }
-
-.pt-gitter {
-    display: grid;
-    grid-template-columns: repeat(18, minmax(0, 1fr));
-    gap: 3px;
-}
-
-.pt-hoved {
-    text-align: center;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--gul);
-    padding-bottom: 2px;
-}
-
-.pt-overgang {
-    align-self: end;
-    text-align: center;
-    font-size: 0.78rem;
-    color: var(--tekst-mat);
-    border-bottom: 1px solid #4a4a58;
-    padding-bottom: 3px;
-    margin-bottom: 2px;
-}
-
-.pt-celle {
-    position: relative;
-    aspect-ratio: 1;
-    min-width: 0;
-    border: 1px solid rgba(0, 0, 0, 0.35);
-    border-radius: 4px;
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #1f232b;
-    cursor: pointer;
-    padding: 0;
-}
-
-.pt-celle.m { background-color: #9fb8d8; }
-.pt-celle.i { background-color: #9fd8a9; }
-.pt-celle.h { background-color: #d8d39f; }
-.pt-celle.a { background-color: #c7a9dd; }
-.pt-celle.ovg { filter: saturate(0.55) brightness(0.88); }
-.pt-celle:hover, .pt-celle:focus-visible { outline: 2px solid var(--tekst); outline-offset: 1px; z-index: 1; }
-.pt-celle.fremhaev { background-color: var(--gul); filter: none; outline: 2px solid #ffffff; z-index: 1; }
-
-.pt-celle.flere::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: #b8402f;
-}
-
-.pt-info { margin: 12px 0 0 !important; min-height: 1.4em; font-size: 0.95rem !important; color: #dde3ea !important; }
-.pt-info b { color: var(--gul); font-size: 1.05rem; }
-
-.pnoegle { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 0.8rem; color: var(--tekst-svag); }
-.pnoegle span { display: inline-flex; align-items: center; gap: 6px; }
-.pnoegle span::before { content: ""; width: 13px; height: 13px; border-radius: 3px; }
-.pnoegle .m::before { background-color: #9fb8d8; }
-.pnoegle .i::before { background-color: #9fd8a9; }
-.pnoegle .h::before { background-color: #d8d39f; }
-.pnoegle .a::before { background-color: #c7a9dd; }
-.pnoegle .flere::before { width: 7px; height: 7px; border-radius: 50%; background-color: #b8402f; }
-
-.ion-tabel { display: flex; flex-direction: column; gap: 5px; }
-
-.ionraekke {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border: 1px solid transparent;
-    border-radius: var(--radius-lil);
-    padding: 7px 12px;
-}
-
-.ionraekke.fremhaev { border-color: var(--gul); background-color: rgba(242, 197, 61, 0.14); }
-.ion-f { font-size: 1.15rem; font-weight: 700; }
-.ion-f.plus { color: var(--plus-lys); }
-.ion-f.minus { color: var(--minus-lys); }
-.ion-n { font-size: 0.95rem; color: #dde3ea; }
-
-/* Et lille link i hintet, der aabner plakaten igen. */
-.linkknap {
-    padding: 0;
-    border: none;
-    background: none;
-    font: inherit;
-    color: var(--gul);
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-/* Fane 3: et loest trin viser svaret ude til hoejre og en kort
-   forklaring under sig, saa beskeden forneden kun handler om det trin,
-   man er i gang med. */
-.trin-punkt { flex-wrap: wrap; }
-.trin-svar { margin-left: auto; font-weight: 700; color: #7ee0a8; white-space: nowrap; }
-.trin-forkl {
-    flex-basis: 100%;
-    padding: 2px 0 2px 29px;
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: #9fd9b8;
-}
-
 /* Usynlige felter oven paa laerredet, som rundvisningen peger paa */
 .anker { position: absolute; pointer-events: none; }
+
 
 /* ---------------------------------------------------------------------
    HOEJRE SPALTE
@@ -488,31 +207,11 @@ main { flex: 1; position: relative; min-height: 0; }
     gap: 8px;
 }
 
+.kort.maaling { border-left: 3px solid var(--groen); }
 .kort.opgavekort { border-left: 3px solid var(--lilla); }
 
-.kort > h2 .hoved-hoejre { display: flex; align-items: baseline; gap: 10px; }
-
-/* Afslut: tilbage til sandkassen. */
-.afslut {
-    background: transparent;
-    border: 1px solid #4a4a58;
-    border-radius: 4px;
-    color: var(--tekst-svag);
-    font-family: inherit;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    text-transform: none;
-    padding: 2px 7px;
-    cursor: pointer;
-}
-
-.afslut:hover { color: var(--tekst); border-color: #5e5e70; }
-
-.opgavetekst { margin: 0 0 10px; font-size: 0.86rem; line-height: 1.45; color: #c8ced6; }
-
 .kort > h2 .taeller {
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     letter-spacing: 0.04em;
     text-transform: none;
     color: var(--tekst-mat);
@@ -521,154 +220,85 @@ main { flex: 1; position: relative; min-height: 0; }
 
 .kort > h2 .taeller b { color: var(--tekst); }
 
-.note { margin: 8px 0 0 0; font-size: 0.76rem; line-height: 1.45; color: var(--tekst-mat); }
+.hyldeprik {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 7px;
+    vertical-align: 0;
+}
+
+.note { margin: 8px 0 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--tekst-svag); }
 .note:empty { display: none; }
 
-.besked { margin: 0 0 9px; font-size: 0.84rem; line-height: 1.5; color: #c8ced6; }
+.besked { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #c8ced6; }
 .besked:empty { display: none; }
 .besked.god   { color: #7ee0a8; }
-.besked.skidt { color: #f0918a; }
-.besked.gul   { color: #f0d77a; }
-.besked.hint  { color: #f0d77a; }
-.besked b { color: inherit; }
-#vand-note { margin: 9px 0 0; }
 
-/* ----- Opgaverne ------------------------------------------------------ */
+/* ---------------------------------------------------------------------
+   OPGAVEKORTET: raekker med felter
+   --------------------------------------------------------------------- */
 .opgave-prompt {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     font-weight: 600;
     line-height: 1.2;
-    margin: 2px 0 10px;
+    margin: 2px 0 4px;
     word-break: break-word;
 }
 
-.opgave-spm { margin: 0 0 8px; font-size: 0.86rem; line-height: 1.45; color: #c8ced6; }
-.opgave-spm:empty { display: none; }
-.lign-v { font-size: 1.3rem; font-weight: 600; color: var(--tekst); white-space: nowrap; }
+.opgave-spm { margin: 0 0 4px; font-size: 0.86rem; line-height: 1.45; color: var(--tekst-svag); }
 
-.trin { list-style: none; margin: 0 0 9px; padding: 0; counter-reset: trin; }
+.raekker { display: flex; flex-direction: column; gap: 9px; margin: 8px 0 10px; }
+@keyframes ryst {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+}
 
-.trin-punkt {
-    counter-increment: trin;
+.felt.ryst { animation: ryst 0.35s ease 1; border-color: var(--roed); }
+
+@keyframes glimt {
+    0%   { box-shadow: 0 0 0 0 rgba(63, 174, 114, 0.55); }
+    70%  { box-shadow: 0 0 0 12px rgba(63, 174, 114, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(63, 174, 114, 0); }
+}
+
+.opgavekort .besked { margin-top: 2px; }
+.opgavekort.sejr { border-left-color: var(--groen); animation: glimt 0.9s ease-out 2; }
+
+
+/* ----- Hylderne i panelet --------------------------------------------- */
+.hyldeliste { display: flex; flex-direction: column; gap: 5px; }
+
+.hyldelinje {
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 5px 8px;
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.045);
+    border: 1px solid transparent;
     border-radius: var(--radius-lil);
-    font-size: 0.83rem;
-    color: var(--tekst-mat);
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.trin-punkt + .trin-punkt { margin-top: 3px; }
-
-.trin-punkt::before {
-    content: counter(trin);
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.7rem;
-    font-weight: 700;
-    background-color: var(--panel-3);
-    color: var(--tekst-svag);
-}
-
-.trin-punkt.aktiv { color: var(--tekst); background-color: rgba(255, 255, 255, 0.05); }
-.trin-punkt.aktiv::before { background-color: var(--lilla); color: #ffffff; }
-.trin-punkt.ok { color: #7ee0a8; }
-.trin-punkt.ok::before { content: "✓"; background-color: var(--groen-mork); color: #ffffff; }
-.trin-punkt.fejl { color: #f0918a; background-color: rgba(224, 84, 70, 0.08); }
-.trin-punkt.fejl::before { content: "!"; background-color: var(--roed-mork); color: #ffffff; }
-
-.valg {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    margin: 2px 0 9px;
-}
-
-.valg.en-spalte { grid-template-columns: minmax(0, 1fr); }
-
-.valgknap {
-    background-color: var(--panel-2);
-    color: var(--tekst);
-    border: 1px solid #4a4a58;
-    border-radius: var(--radius-lil);
-    padding: 10px 8px;
+    padding: 7px 10px;
     font-family: inherit;
-    font-size: 1.08rem;
-    font-weight: 600;
-    line-height: 1.25;
-    text-align: center;
-    word-break: break-word;
+    color: var(--tekst);
+    text-align: left;
     cursor: pointer;
-    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.valg.navne .valgknap { font-size: 0.86rem; }
-.valg.en-spalte .valgknap { font-size: 0.92rem; text-align: left; padding: 9px 11px; }
-
-.valgknap:hover:not(:disabled) { background-color: var(--panel-3); border-color: #5e5e70; }
-.valgknap:active:not(:disabled) { transform: scale(0.98); }
-.valgknap:disabled { cursor: default; opacity: 0.45; }
-.valgknap.rigtig { background-color: var(--groen-mork); border-color: var(--groen); color: #ffffff; opacity: 1; }
-.valgknap.forkert { background-color: var(--roed-mork); border-color: var(--roed); color: #ffffff; opacity: 0.75; }
+.hyldelinje:hover { background-color: var(--panel-3); border-color: #5e5e70; }
+.hl-farve { width: 4px; align-self: stretch; border-radius: 2px; flex-shrink: 0; }
+.hl-navn { flex: 1; font-size: 0.88rem; font-weight: 600; }
+.hl-navn em { display: block; font-style: normal; font-weight: 400; font-size: 0.76rem; color: var(--tekst-mat); }
+.hl-tal { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hl-stjerner { min-width: 34px; text-align: right; font-size: 0.82rem; font-weight: 700; color: var(--gul); }
 
 /* ---------------------------------------------------------------------
-   FELTER, VAELGERE OG KNAPPER
+   KNAPPER
    --------------------------------------------------------------------- */
-.vaelger {
-    width: 100%;
-    background-color: #1a1a22;
-    color: var(--tekst);
-    border: 1px solid #464655;
-    border-radius: var(--radius-lil);
-    padding: 7px 8px;
-    font-family: inherit;
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-
-.vaelger:hover { border-color: #5e5e70; }
-.vaelger option { background-color: #1a1a22; color: var(--tekst); }
-
-.tjek {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.8rem;
-    color: #c8ced6;
-    cursor: pointer;
-    margin-top: 10px;
-    line-height: 1.35;
-}
-
-.tjek input { accent-color: var(--blaa); width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
-
-.talknap {
-    background-color: var(--panel-2);
-    color: var(--tekst);
-    border: 1px solid #4a4a58;
-    border-radius: var(--radius-lil);
-    height: 30px;
-    font-family: inherit;
-    font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1;
-    cursor: pointer;
-    transition: background-color 0.14s ease, transform 0.08s ease;
-}
-
-.talknap:hover:not(:disabled) { background-color: var(--panel-3); }
-.talknap:active:not(:disabled) { transform: scale(0.92); }
-.talknap:disabled { opacity: 0.28; cursor: not-allowed; }
-.talknap.plus { background-color: var(--blaa-mork); border-color: var(--blaa); }
-.talknap.plus:hover:not(:disabled) { background-color: var(--blaa); }
-
 .knapper { display: flex; flex-direction: column; gap: 7px; }
 
 .knap {
@@ -682,7 +312,7 @@ main { flex: 1; position: relative; min-height: 0; }
     border-radius: var(--radius-lil);
     padding: 8px 11px;
     font-family: inherit;
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -694,20 +324,24 @@ main { flex: 1; position: relative; min-height: 0; }
 .knap:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .knap .tegn { font-size: 1rem; flex-shrink: 0; }
-.knap.stor { padding: 11px 13px; font-size: 0.9rem; width: 100%; }
+.knap.stor { padding: 11px 13px; font-size: 0.92rem; width: 100%; }
 
 .knap.blaa { background-color: var(--blaa-mork); border-color: var(--blaa); }
 .knap.blaa:hover:not(:disabled) { background-color: var(--blaa); }
-.knap.groen { background-color: var(--groen-mork); border-color: var(--groen); }
-.knap.groen:hover:not(:disabled) { background-color: var(--groen); }
 
-.knap.lille { padding: 6px 11px; font-size: 0.8rem; flex-shrink: 0; }
+.knap.nulstil {
+    background-color: transparent;
+    border-color: #5b3b39;
+    color: #e08b81;
+    margin-top: 10px;
+    width: 100%;
+}
 
-.bundlinje { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.bundlinje .tjek { margin-top: 0; }
+.knap.nulstil:hover:not(:disabled) { background-color: rgba(224, 84, 70, 0.16); border-color: var(--roed); }
 
-.vaelger + .vaelger { margin-top: 6px; }
-#vand-haeld { margin-top: 9px; }
+.knaprad { display: flex; gap: 6px; margin-top: 9px; }
+.knaprad.taet { margin-top: 0; }
+.knaprad .knap { flex: 1; justify-content: center; padding: 8px 6px; }
 
 /* Den knap, der er det naturlige naeste skridt, banker stille. */
 @keyframes bank {
@@ -717,25 +351,10 @@ main { flex: 1; position: relative; min-height: 0; }
 }
 
 .knap.banker { animation: bank 1.7s ease-out infinite; }
-.opgavekort .knap.stor { justify-content: center; }
 
-.teoriknap {
-    background-color: var(--panel-2);
-    color: var(--tekst-svag);
-    border: 1px solid #4a4a58;
-    border-radius: var(--radius-lil);
-    padding: 7px 14px;
-    font-family: inherit;
-    font-size: 0.86rem;
-    font-weight: 600;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.teoriknap:hover { background-color: var(--panel-3); color: var(--tekst); }
 
 /* ---------------------------------------------------------------------
-   TEORIEN
+   OVERLAYS: teorien
    --------------------------------------------------------------------- */
 .overlay {
     position: fixed;
@@ -755,57 +374,20 @@ main { flex: 1; position: relative; min-height: 0; }
     border: 1px solid var(--linje);
     border-radius: 14px;
     box-shadow: var(--skygge);
-    max-width: 640px;
+    max-width: 620px;
     width: 100%;
     max-height: 100%;
     overflow-y: auto;
-    padding: 24px 26px;
+    padding: 22px 24px;
 }
 
-.overlay-boks h2 { margin: 0 0 6px 0; font-size: 1.15rem; color: var(--blaa); }
+.overlay-boks.bred { max-width: 900px; }
+.overlay-boks.smal { max-width: 420px; }
 
-.overlay-boks h3 {
-    margin: 18px 0 6px 0;
-    font-size: 0.78rem;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--gul);
-}
-
-.overlay-boks p, .overlay-boks li {
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: #c8ced6;
-    margin: 0 0 8px 0;
-}
-
-.overlay-boks ul { margin: 0; padding-left: 20px; }
-
-.ligning {
-    background-color: #111117;
-    border: 1px solid #3f3f4d;
-    border-radius: var(--radius-lil);
-    color: #7ee0a8;
-    text-align: center;
-    padding: 9px 6px;
-    margin: 4px 0 10px;
-    font-size: 1.05rem;
-    font-weight: 600;
-}
-
-kbd {
-    background-color: #14141a;
-    border: 1px solid #4a4a58;
-    border-bottom-width: 2px;
-    border-radius: 4px;
-    padding: 1px 6px;
-    font-family: "Cascadia Mono", Consolas, monospace;
-    font-size: 0.8rem;
-    color: var(--tekst);
-}
+.overlay-boks h2 { margin: 0 0 12px 0; font-size: 1.15rem; color: var(--blaa); }
 
 /* ---------------------------------------------------------------------
-   RUNDVISNINGEN (samme som sc1.1 og sc2.4)
+   RUNDVISNINGEN (samme som i sc1.1)
    --------------------------------------------------------------------- */
 .rundvisning { position: fixed; inset: 0; z-index: 200; }
 .rundvisning[hidden] { display: none; }
@@ -847,7 +429,7 @@ kbd {
 }
 
 .rundvisning-tal {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.07em;
     color: var(--tekst-mat);
@@ -864,8 +446,9 @@ kbd {
 }
 
 .rundvisning-luk:hover { color: var(--tekst); }
+
 .rundvisning-boks h3 { margin: 0 0 6px 0; font-size: 1rem; color: var(--gul); }
-.rundvisning-boks p { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #c8ced6; }
+.rundvisning-boks p { margin: 0; font-size: 0.87rem; line-height: 1.5; color: #c8ced6; }
 
 .rundvisning-knapper {
     display: flex;
@@ -880,30 +463,19 @@ kbd {
    TILGAENGELIGHED OG SMALLE SKAERME
    --------------------------------------------------------------------- */
 button:focus-visible,
-input:focus-visible,
 select:focus-visible {
     outline: 2px solid var(--gul);
     outline-offset: 2px;
 }
 
 @media (max-width: 1320px) {
-    :root { --panel-bredde: 330px; }
-    .top h1 .lang { display: none; }
+    :root { --panel-bredde: 370px; }
 }
 
 @media (max-width: 1100px) {
     .top { gap: 10px; padding: 8px 12px; }
-    .faneknap { padding: 7px 10px; font-size: 0.8rem; gap: 6px; }
+    .faneknap { padding: 7px 10px; font-size: 0.82rem; gap: 6px; }
     .faneknap .nr { width: 17px; height: 17px; font-size: 0.65rem; }
-    .chip { min-width: 44px; padding: 4px 7px 3px; }
-    .chip .cformel { font-size: 0.94rem; }
-    .hylde { gap: 5px 14px; padding: 7px 10px; }
-}
-
-@media (max-width: 700px) {
-    .styr { gap: 4px; }
-    .styr .talknap { width: 26px; }
-    .styr-antal { min-width: 28px; font-size: 0.9rem; }
 }
 
 @media (max-width: 860px) {
@@ -913,7 +485,7 @@ select:focus-visible {
     main { overflow: visible; }
     .fane { position: static; grid-template-columns: minmax(0, 1fr); }
     .fane.aktiv { display: grid; }
-    .scene { height: 70vh; min-height: 460px; }
+    .scene { height: 66vh; min-height: 440px; }
     .panel { border-left: none; border-top: 1px solid #1f1f27; }
 }
 
@@ -921,70 +493,503 @@ select:focus-visible {
     * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* ---------------------------------------------------------------------
-   TRAEK OG SLIP
-   touch-action: none, saa en finger paa en tablet traekker ionen i
-   stedet for at rulle siden.
-   --------------------------------------------------------------------- */
-.chip, .scene > canvas { touch-action: none; }
-.chip { cursor: grab; }
-.chip:active:not(:disabled) { cursor: grabbing; }
-.traekker .chip { cursor: grabbing; }
-#vand-laerred { touch-action: manipulation; }
 
-/* Tilbuddet om Kemichaels praesentation: nederst i hoejre hjoerne af
-   scenen, hvor han selv kommer til at staa (../kemichael/praesentation.js). Paa
-   fane 1 flytter js/laerer.js det op over den nederste hylde. */
-.tilbud {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    z-index: 6;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    background-color: rgba(20, 20, 28, 0.94);
+.ikonknap.tekstknap { width: auto; padding: 0 10px; font-family: inherit; font-size: 0.82rem; font-weight: 600; }
+
+/* Teorien */
+.overlay-boks p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.55; color: #dde3ea; }
+
+.eksempel {
+    margin: 4px 0 12px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--lilla);
+    border-radius: 0 var(--radius-lil) var(--radius-lil) 0;
+    background-color: rgba(255, 255, 255, 0.05);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--tekst);
+}
+
+.eksempel-hoved {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lilla);
+}
+
+
+/* Valgknapperne i Frit valg */
+.vaelgerrad { display: flex; flex-wrap: wrap; gap: 6px; }
+.vaelgerrad + .vaelgerrad { margin-top: 8px; }
+
+.vaelger {
+    flex: 1 1 auto;
+    background-color: var(--panel-2);
+    color: var(--tekst-svag);
     border: 1px solid #4a4a58;
-    border-radius: 14px;
-    padding: 7px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    border-radius: var(--radius-lil);
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
     white-space: nowrap;
 }
 
-.tilbud button {
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 999px;
-    cursor: pointer;
-    padding: 7px 16px;
+.vaelger:hover { background-color: var(--panel-3); color: var(--tekst); }
+.vaelger.valgt { background-color: var(--blaa-mork); border-color: var(--blaa); color: #ffffff; }
+
+/* En broek med taeller over naevner */
+.broek {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.82em;
+    line-height: 1.1;
+    margin: 0 1px;
+}
+
+.broek > span { padding: 0 3px; }
+.broek > span:first-child { border-bottom: 1.5px solid currentColor; }
+
+/* De paene beregninger paa fane 3 */
+.regn-linjer .note { margin: 0; }
+
+.regn-linje {
+    background-color: rgba(255, 255, 255, 0.045);
+    border-radius: var(--radius-lil);
+    padding: 7px 10px;
     font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--tekst);
+    font-variant-numeric: tabular-nums;
 }
 
-.tilbud-start {
-    background-color: var(--blaa-mork);
-    border: 2px solid var(--gul);
-    color: #ffffff;
-    animation: bank 1.7s ease-out infinite;
-}
+.regn-linje + .regn-linje { margin-top: 5px; }
+.regn-linje b { color: #b8f0cf; }
+.regn-linje.svar b { color: #f5dd8a; }
 
-.tilbud-start span { color: var(--gul); margin-left: 4px; }
-.tilbud-start:hover { background-color: var(--blaa); }
 
-.tilbud-nej {
-    background-color: transparent;
-    border: 1px solid #5e5e70;
+/* ---------------------------------------------------------------------
+   SC4.5: opgavekortet, listen og knappen Nye tal
+   --------------------------------------------------------------------- */
+.opgave-prompt { font-size: 1.35rem; }
+.opgavekort .opgave-spm { margin-bottom: 2px; }
+
+.hl-nr {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--panel-3);
     color: var(--tekst-svag);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
-.tilbud-nej:hover { background-color: var(--panel-3); color: var(--tekst); }
+.hyldelinje.valgt { border-color: var(--blaa); background-color: rgba(61, 158, 224, 0.12); }
+.hyldelinje.valgt .hl-nr { background-color: var(--blaa); color: #ffffff; }
 
-/* =====================================================================
-   Papirkortet (6. nov. 2026): opgaven, spoergsmaalet, svarene, hintet,
-   beskeden og knapperne staar paa ét lyst kort oeverst midt i scenen.
-   Farver og skrift ligger i ../faelles/papirkort.css (indlaeses efter
-   denne fil). Her er kun placeringen og raekkernes opstilling.
-   ===================================================================== */
+/* Opgavelisten (brugeren 21. nov. 2026, "husk dette"): de kommende opgaver er
+   et nummer med en graa streg og kan ikke klikkes, til eleven er naaet dertil */
+.hyldelinje.laast { cursor: default; opacity: 0.75; }
+.hyldelinje.laast:hover { background-color: rgba(255, 255, 255, 0.045); border-color: transparent; }
+.hl-streg { display: block; width: 62%; height: 9px; border-radius: 5px; background-color: #4a4a58; }
+.hl-stjerner { min-width: 20px; }
+
+.knap.nye { width: 100%; margin-top: 9px; }
+
+/* ---------------------------------------------------------------------
+   LINJEN I OPGAVEKORTET: naeste skridt, fejl, ros, hint og svar
+   --------------------------------------------------------------------- */
+.opgavekort .besked {
+    margin: 8px 0 0;
+    padding: 7px 10px;
+    border-left: 3px solid #5e5e70;
+    border-radius: var(--radius-lil);
+    background-color: rgba(255, 255, 255, 0.045);
+    font-size: 0.9rem;
+}
+
+.opgavekort .besked.god   { border-left-color: var(--groen); }
+.opgavekort .besked.skidt { border-left-color: var(--roed); }
+.opgavekort .besked.gul   { border-left-color: var(--gul); background-color: rgba(242, 197, 61, 0.1); color: #f7e4ab; }
+.opgavekort .besked .broek { font-size: 0.8em; }
+
+/* ---------------------------------------------------------------------
+   HJAELPEKNAPPEN: gul, saa den ses, uden at man leder. Giv hint er
+   fyldt, Vis svaret kun et omrids. Efter et forkert svar lyser knappen
+   stille op (klassen peg), til den er brugt.
+   --------------------------------------------------------------------- */
+.knap.hjaelp {
+    border: 2px solid #c79a12;
+    background-color: #ffdf6b;
+    color: #33290a;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.knaprad .knap.hjaelp { padding: 9px 8px; }
+.knap.hjaelp:hover:not(:disabled) { background-color: #ffd23e; border-color: #a67f08; }
+
+.knap.hjaelp.svar {
+    border-color: rgba(242, 197, 61, 0.7);
+    background-color: rgba(242, 197, 61, 0.12);
+    color: #f7e4ab;
+}
+
+.knap.hjaelp.svar:hover:not(:disabled) { background-color: rgba(242, 197, 61, 0.24); border-color: var(--gul); color: #fff6d8; }
+
+@keyframes knap-peg {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(242, 197, 61, 0); }
+    50%      { box-shadow: 0 0 0 6px rgba(242, 197, 61, 0.32); }
+}
+
+.knap.hjaelp.peg { animation: knap-peg 1.9s ease-in-out infinite; }
+
+/* ---------------------------------------------------------------------
+   SC5.1: talraekkerne, regnetrinene (som sc7.4), gaettet og Start forfra
+   --------------------------------------------------------------------- */
+.besked.skidt { color: #f0918a; }
+.besked.gul   { color: #f0d77a; }
+.besked b { color: inherit; }
+
+.maal-tekst { margin: 2px 0 6px; font-size: 1.12rem; font-weight: 600; line-height: 1.4; }
+
+.talraekke {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    background-color: rgba(255, 255, 255, 0.045);
+    border-radius: var(--radius-lil);
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    color: #c8ced6;
+}
+
+.talraekke + .talraekke { margin-top: 5px; }
+.talraekke .tal { font-weight: 700; color: var(--tekst); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tal.gul { color: var(--gul); }
+#kar-regn { margin-top: 8px; }
+
+/* Regnetrinene: formlen og saa tallet */
+.raekke-hoved { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+
+.raekke-etiket {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--tekst-mat);
+}
+
+.raekke-formel { margin: 0 0 4px; font-size: 0.95rem; font-weight: 600; color: #cfd6de; }
+
+.felter { display: flex; gap: 6px; }
+
+.felt {
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 40px;
+    background-color: #1a1a22;
+    border: 1px solid #4a4a58;
+    border-radius: var(--radius-lil);
+    overflow: hidden;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.felt input {
+    flex: 1;
+    min-width: 60px;
+    background: transparent;
+    border: none;
+    color: var(--tekst);
+    font-family: inherit;
+    font-size: 1.02rem;
+    font-weight: 600;
+    padding: 8px 10px;
+    outline: none;
+}
+
+.felt input::placeholder { color: #6a707b; font-weight: 400; }
+
+.felt-ok {
+    background-color: var(--blaa-mork);
+    color: #ffffff;
+    border: none;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.felt-ok:hover:not(:disabled) { background-color: var(--blaa); }
+.felt.aktiv { border-color: var(--blaa); }
+.felt.aktiv:focus-within { border-color: var(--gul); box-shadow: 0 0 0 1px var(--gul); }
+.felt.laast { opacity: 0.4; }
+.felt.laast .felt-ok { background-color: var(--panel-3); cursor: default; }
+.felt.ok { border-color: rgba(63, 174, 114, 0.6); background-color: rgba(63, 174, 114, 0.13); }
+.felt.svar { border-color: rgba(242, 197, 61, 0.55); background-color: rgba(242, 197, 61, 0.1); }
+
+.felt-pre { align-self: center; padding: 0 2px 0 10px; font-size: 1.02rem; font-weight: 700; color: var(--gul); white-space: nowrap; }
+.felt-efter { align-self: center; padding: 0 8px 0 2px; font-size: 0.88rem; color: var(--tekst-mat); white-space: nowrap; }
+
+.felt-svar {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #b8f0cf;
+    overflow-wrap: anywhere;
+    align-self: center;
+}
+
+.felt-svar b { color: #ffffff; }
+.felt.svar .felt-svar b { color: #fff3c4; }
+.felt-maerke { padding: 0 10px; align-self: center; font-weight: 700; color: #7ee0a8; }
+.felt.svar .felt-maerke { color: var(--gul); }
+.felt.ryst { animation: ryst 0.35s ease 1; border-color: var(--roed); }
+
+/* Start forfra: nederst til hoejre i scenen */
+.forfraknap {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    z-index: 5;
+    background-color: rgba(20, 20, 28, 0.85);
+    color: var(--tekst-svag);
+    border: 1px solid #4a4a58;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.forfraknap:hover { color: var(--tekst); border-color: #6e6e80; background-color: var(--panel-3); }
+.knap:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------------------------------------------------------------------
+   SC5.1 (29. sept. 2026): regnestykket paa Maalekolben og Fortynding
+   (som sc5.3). Formlen, tallene med enheder og resultatet staar under
+   hinanden med lighedstegnene ud for hinanden, og broeker har en rigtig
+   broekstreg, ogsaa i felterne. Formlen skrives i felter: eleven vaelger
+   foerst formens skabelon og skriver saa bogstaverne.
+   --------------------------------------------------------------------- */
+sub { font-size: 0.68em; line-height: 0; vertical-align: -0.3em; font-style: normal; font-weight: 600; }
+
+.regnestykke {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 9px;
+    row-gap: 8px;
+}
+
+.rs-venstre { font-size: 1.2rem; font-weight: 700; color: var(--gul); white-space: nowrap; }
+.rs-lig { font-size: 1.2rem; font-weight: 700; color: #cfd6de; text-align: center; }
+.rs-hoejre { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.rs-vist { font-size: 1.18rem; font-weight: 600; color: #e6ebf0; font-variant-numeric: tabular-nums; }
+.rs-vist b { color: #b8f0cf; }
+.rs-vist.svar b { color: #fff3c4; }
+.rs-vist i { font-family: Cambria, "Times New Roman", serif; font-size: 1.15em; font-weight: 600; }
+.rs-vist .broek { font-size: 1em; line-height: 1.25; }
+.rs-vist .broek > span { padding: 0 4px; }
+.rs-vist.rs-laast { color: var(--tekst-mat); }
+.rs-maerke { font-weight: 700; font-size: 1.05rem; color: #7ee0a8; }
+.rs-maerke.svar { color: var(--gul); }
+
+@keyframes rs-ny {
+    0%   { background-color: rgba(63, 174, 114, 0.4); box-shadow: 0 0 0 5px rgba(63, 174, 114, 0.4); }
+    100% { background-color: rgba(63, 174, 114, 0); box-shadow: 0 0 0 5px rgba(63, 174, 114, 0); }
+}
+.rs-hoejre.rs-ny { border-radius: 5px; animation: rs-ny 1.4s ease-out 1; }
+
+/* Felter i en skabelon: en broek, to felter med et regnetegn eller to
+   felter med gangetegn over en broekstreg */
+.felt.broekfelt { min-height: 0; }
+.bf-krop { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 9px; }
+.bf-broek { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+.bf-top { display: flex; align-items: center; gap: 6px; }
+.bf-top > .bf-del { flex: 1 1 0; }
+.bf-streg { height: 2.5px; margin: 6px 0; background-color: #cfd6de; border-radius: 1px; }
+.bf-gange { font-size: 1.35rem; font-weight: 700; color: #cfd6de; }
+.bf-del {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    background-color: #23232d;
+    border: 1px solid #4a4a58;
+    border-radius: 5px;
+}
+.felt .bf-del input { padding: 8px 6px; min-width: 40px; width: 100%; text-align: center; font-size: 1.12rem; }
+.bf-krop > .bf-del { flex: 1 1 0; }
+.felt .bf-del input::placeholder { font-size: 0.9rem; }
+.bf-del:focus-within { border-color: var(--gul); }
+.bf-del.ok { border-color: rgba(63, 174, 114, 0.6); background-color: rgba(63, 174, 114, 0.13); }
+.bf-del.ryst { animation: ryst 0.35s ease 1; border-color: var(--roed); }
+.bf-del .bf-tekst { flex: 1; padding: 8px 6px; text-align: center; font-size: 1.1rem; font-weight: 600; color: #b8f0cf; white-space: nowrap; }
+.felt.broekfelt.aktiv:focus-within { box-shadow: none; }
+
+/* Bogstaverne i formlen: kursiv som i bogen, smallere felter */
+.bogstavfelt .bf-krop { justify-content: flex-start; }
+.bogstavfelt .bf-broek { flex: 0 1 190px; }
+.bogstavfelt .bf-krop > .bf-del { flex: 0 1 92px; }
+.felt .bf-del.bogstav input { font-family: Cambria, "Times New Roman", serif; font-style: italic; font-size: 1.3rem; padding: 6px 4px; }
+.felt .bf-del.bogstav input::placeholder { font-style: normal; color: #6a707b; }
+
+.formel-omr { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* Skabelonerne: formlens form, eleven vaelger foer bogstaverne. Reglerne
+   gaelder kun i .skabeloner, for scenekortet paa fane 1 og 2 bruger ogsaa
+   klasserne sk-tekst og sk-knap (papirkortet, 3. nov. 2026). */
+.skabeloner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.skabeloner .sk-tekst { flex-basis: 100%; font-size: 0.9rem; font-weight: 600; color: #f0d77a; }
+.skabeloner.lille .sk-tekst { flex-basis: auto; font-size: 0.78rem; color: var(--tekst-mat); margin-right: 2px; }
+.skabeloner .sk-knap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    min-height: 46px;
+    padding: 4px 10px;
+    background-color: rgba(242, 197, 61, 0.1);
+    color: var(--tekst);
+    border: 1px solid rgba(242, 197, 61, 0.6);
+    border-radius: var(--radius-lil);
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.skabeloner .sk-knap:hover { background-color: rgba(242, 197, 61, 0.24); border-color: var(--gul); }
+.skabeloner.lille .sk-knap { min-width: 40px; min-height: 30px; padding: 2px 7px; font-size: 0.8rem; background-color: transparent; border-color: #4a4a58; color: var(--tekst-svag); }
+.skabeloner.lille .sk-knap:hover { border-color: var(--gul); color: var(--tekst); }
+.sk-broek { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.sk-broek > span:first-child { border-bottom: 2px solid currentColor; padding: 0 3px 1px; }
+.sk-broek > span:last-child { padding-top: 1px; }
+
+/* Linjen over regnestykket med de tre skridt (som sc5.3) */
+.trinbar {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+.tb-trin {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 4px;
+    border: 1px solid #454555;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.03);
+    color: var(--tekst-mat);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.tb-nr {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--panel-3);
+    color: var(--tekst-svag);
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.tb-pil { color: #6a707b; font-size: 1rem; font-weight: 700; }
+.tb-trin.nu { border-color: var(--gul); background-color: rgba(242, 197, 61, 0.12); color: #f7dc85; }
+.tb-trin.nu .tb-nr { background-color: var(--gul); color: #1b1b21; }
+.tb-trin.ok { border-color: rgba(63, 174, 114, 0.55); background-color: rgba(63, 174, 114, 0.14); color: #9fe6bf; }
+.tb-trin.ok .tb-nr { background-color: var(--groen); color: #ffffff; }
+.tb-trin.svar { border-color: rgba(242, 197, 61, 0.45); background-color: rgba(242, 197, 61, 0.08); color: #e8d9a8; }
+.tb-trin.svar .tb-nr { background-color: #b98f1d; color: #ffffff; }
+.trinbar.laast { opacity: 0.45; }
+.raekke.laast .regnestykke { opacity: 0.55; }
+
+/* Et smalt kort og en lang venstreside (c(Na₂CO₃)): venstresiden staar
+   alene paa foerste linje, og lighedstegnene rykkes ind under den */
+.raekke { container-type: inline-size; }
+@container (max-width: 430px) {
+    .regnestykke.lang { grid-template-columns: 14px auto minmax(0, 1fr); }
+    .regnestykke.lang > .rs-venstre { grid-column: 1; }
+    .regnestykke.lang > .rs-lig { grid-column: 2; }
+    .regnestykke.lang > .rs-hoejre { grid-column: 3; }
+    .regnestykke.lang > .rs-venstre:first-child { grid-column: 1 / 4; }
+}
+
+/* Et bredere panel paa regnefanerne, saa felterne kan vaere store */
+#fane-kolbe, #fane-fortynd { --panel-bredde: 520px; }
+@media (max-width: 1320px) { #fane-kolbe, #fane-fortynd { --panel-bredde: 460px; } }
+@media (max-width: 1100px) { #fane-kolbe, #fane-fortynd { --panel-bredde: 420px; } }
+#fane-kolbe .maal-tekst, #fane-fortynd .maal-tekst { font-size: 1.18rem; }
+#fane-kolbe .felt, #fane-fortynd .felt { min-height: 48px; }
+#fane-kolbe .felt input, #fane-fortynd .felt input { font-size: 1.15rem; padding: 9px 11px; }
+#fane-kolbe .felt-ok, #fane-fortynd .felt-ok { padding: 0 15px; font-size: 1.1rem; }
+
+/* ---------------------------------------------------------------------
+   SC5.1 (29. sept. 2026): fane 2, c eller n? Tabellen med glassenes tal
+   --------------------------------------------------------------------- */
+.glastabel { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: 0.92rem; }
+.glastabel th { font-weight: 600; color: var(--tekst-mat); text-align: left; padding: 0 6px 0 0; font-size: 0.8rem; }
+.glastabel thead th { text-align: center; color: var(--tekst-svag); font-size: 0.82rem; }
+.glastabel thead th:first-child { text-align: left; }
+.glastabel td {
+    text-align: center;
+    padding: 6px 4px;
+    background-color: rgba(255, 255, 255, 0.045);
+    font-weight: 700;
+    color: var(--tekst);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.glastabel td.ukendt { color: var(--gul); }
+/* Tallet fra foer der blev haeldt, under det, der staar nu */
+.glastabel td .foer { display: block; margin-top: 1px; font-size: 0.8rem; font-weight: 600; color: var(--tekst-mat); }
+@keyframes ny-tal {
+    0%   { background-color: rgba(63, 174, 114, 0.55); }
+    100% { background-color: rgba(255, 255, 255, 0.045); }
+}
+.glastabel td.ny { animation: ny-tal 1.6s ease-out 1; color: #b8f0cf; }
+
+/* ---------------------------------------------------------------------
+   SC5.1 (9. okt. 2026): scenekortet paa fane 1 og 2. Hele opgaven staar
+   paa ét kort oeverst midt i scenen, samme sted hele vejen (som sc7.5),
+   fordi eleverne klikker, foer de laeser, og ikke kigger ud i siden
+   (brugerens oenske). Panelet har intet opgavekort. Fire udgaver:
+     .gaet    et gaet foer forsoeget: stort og gult, pulserer stille og
+              blinker, naar eleven klikker i scenen foerst
+     .opgave  det, eleven skal goere i scenen
+     .spm     et spoergsmaal med svarene som knapper side om side
+     .loest   svaret er rigtigt: forklaringen og knappen videre (.svar:
+              svaret blev vist med den gule knap, saa kortet er gult)
+   Kortets nederste raekke (.kt-bund) har linjen med hint, fejl og naeste
+   skridt og den gule knap. Kortet er centreret med margin, ikke med
+   transform. Hoejden uden for gaettet skal holde sig inden for ZONE i
+   js/sim_kar.js og js/sim_glas.js; selvtesten maaler det.
+   Klasserne hedder kt-, fordi sk- er skabelonerne paa fane 3 og 4.
+   --------------------------------------------------------------------- */
 .scenekort {
     position: absolute;
     z-index: 4;
@@ -993,113 +998,446 @@ select:focus-visible {
     right: 0;
     margin: 0 auto;
     width: min(880px, calc(100% - 24px));
-    box-sizing: border-box;
+    padding: 9px 14px 11px;
+    border: 2px solid #4a4f5e;
+    border-radius: 12px;
+    background-color: #1d1e26;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
-.scenekort[hidden] { display: none; }
-.scenekort .sk-tekst { margin: 0; }
-.scenekort .sk-svar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.scenekort .sk-svar.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.scenekort .sk-svar.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.scenekort .sk-knap {
+
+.scenekort.spm { border: 3px solid var(--gul); background-color: #25211a; padding: 8px 13px 10px; }
+.scenekort.loest { border-color: var(--groen); background-color: #17241e; }
+
+.kt-intro { margin: 0 0 3px; font-size: 0.98rem; line-height: 1.36; color: #d9d2bf; }
+.kt-tekst { margin: 0; font-size: 1.12rem; line-height: 1.34; font-weight: 700; color: #ffffff; }
+.scenekort.opgave .kt-tekst { font-weight: 600; }
+
+.kt-chip {
+    display: inline-block;
+    margin-right: 9px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: #3d4150;
+    color: #dfe4ea;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    vertical-align: 2px;
+    white-space: nowrap;
+}
+
+.scenekort.spm .kt-chip { background-color: var(--gul); color: #33290a; }
+.scenekort.loest .kt-chip { background-color: var(--groen); color: #ffffff; }
+
+/* Loest: forklaringen til venstre og knappen, der foerer videre, til hoejre */
+.kt-slut { display: flex; align-items: center; gap: 14px; }
+.kt-slut-t { flex: 1; min-width: 0; }
+.kt-slut .kt-tekst { font-size: 1.02rem; line-height: 1.34; font-weight: 600; color: #e9f7ef; }
+.kt-svaret { color: #9af0c0; font-weight: 800; }
+
+@keyframes bank-groen {
+    0%   { box-shadow: 0 0 0 0 rgba(95, 207, 146, 0.6); }
+    70%  { box-shadow: 0 0 0 11px rgba(95, 207, 146, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(95, 207, 146, 0); }
+}
+
+.kt-videre {
+    flex: 0 0 auto;
+    padding: 12px 18px;
+    border: 1px solid #5fcf92;
+    border-radius: 10px;
+    background-color: var(--groen-mork);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    animation: bank-groen 1.7s ease-out infinite;
+}
+
+.kt-videre:hover { background-color: var(--groen); }
+.kt-videre:active { transform: scale(0.97); }
+
+/* Svaret er vist med den gule knap: gult i stedet for groent */
+.scenekort.loest.svar { border-color: var(--gul); background-color: #23201a; }
+.scenekort.loest.svar .kt-chip { background-color: var(--gul); color: #33290a; }
+.scenekort.loest.svar .kt-tekst { color: #f7ecd0; }
+.scenekort.loest.svar .kt-svaret { color: #ffdf6b; }
+
+/* Gaettet paa fane 1, naar det er valgt: groent eller roedt, naar karret har vist svaret */
+.kt-gaet { margin: 4px 0 0; font-size: 0.95rem; line-height: 1.35; color: #c8ced6; }
+.kt-gaet b { color: #ffffff; }
+.kt-slut .kt-gaet { margin: 0 0 3px; }
+.kt-gaet.rigtig, .kt-gaet.rigtig b { color: #7ee0a8; }
+.kt-gaet.forkert, .kt-gaet.forkert b { color: #f0918a; }
+
+/* Regnestykket i opgaven Enhederne (fane 2): enheden er et gult ?, og naar
+   svaret er rigtigt, streges de enheder ud, der gaar ud */
+.kt-regn { margin: 0 0 3px; font-size: 1.3rem; line-height: 1.3; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; }
+.kt-ukendt {
+    display: inline-block;
+    min-width: 1.7em;
+    margin-left: 0.15em;
+    padding: 0 0.3em;
+    border: 2px solid var(--gul);
+    border-radius: 6px;
+    background-color: rgba(242, 197, 61, 0.16);
+    color: var(--gul);
+    text-align: center;
+}
+.kt-enhed { color: #7ee0a8; }
+.scenekort.svar .kt-enhed { color: #ffdf6b; }
+.kt-enheder { margin: 0 0 4px; font-size: 1.05rem; line-height: 1.35; font-weight: 600; color: #cfd6de; }
+.kt-enheder b { color: #7ee0a8; }
+.kt-enheder .streg { position: relative; display: inline-block; color: #9fb3c8; }
+.kt-enheder .streg::after {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: 54%;
+    height: 2px;
+    background-color: var(--roed);
+    transform-origin: left center;
+    animation: kt-streg 0.6s ease-out 0.6s both;
+}
+
+@keyframes kt-streg {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+/* Svarene side om side. Ingen bogstaver foran: glassene hedder A, B og C. */
+.kt-svar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.kt-svar.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kt-svar.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.kt-knap {
+    padding: 8px 10px;
+    border: 2px solid rgba(242, 197, 61, 0.75);
+    border-radius: 9px;
+    background-color: rgba(242, 197, 61, 0.12);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.22;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.kt-knap:hover:not(:disabled) { background-color: rgba(242, 197, 61, 0.3); border-color: #ffdf6b; }
+.kt-knap:active:not(:disabled) { background-color: rgba(242, 197, 61, 0.42); }
+.kt-knap:disabled { cursor: default; }
+.kt-knap:disabled:not(.rigtig):not(.forkert) { opacity: 0.45; }
+.kt-knap.rigtig { border-color: var(--groen); background-color: rgba(63, 174, 114, 0.28); }
+.kt-knap.forkert { border-color: var(--roed); background-color: rgba(224, 84, 70, 0.16); opacity: 0.6; text-decoration: line-through; text-decoration-color: rgba(224, 84, 70, 0.8); }
+
+/* Kortets nederste raekke: linjen (hint, fejl, naeste skridt, svaret paa et
+   klik i scenen) og den gule knap */
+.kt-bund {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
-    font-family: inherit;
-    font-size: 0.95rem;
-    line-height: 1.22;
-    text-align: left;
-    cursor: pointer;
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
-.scenekort .sk-knap:disabled { cursor: default; }
-.scenekort .v-bogstav {
+
+.kt-bund.tom { margin-top: 6px; padding-top: 0; border-top: 0; }
+
+.kt-besked { flex: 1; min-width: 0; margin: 0; font-size: 0.98rem; line-height: 1.38; color: #cfd6de; }
+
+.kt-bund .knap {
     flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
+    margin-left: auto;
     justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    font-size: 0.8rem;
+    min-width: 150px;
+    padding: 8px 16px;
+    font-size: 0.95rem;
     font-weight: 700;
 }
-.scenekort .sk-bund { display: flex; align-items: center; gap: 10px; }
-.scenekort .sk-bund[hidden] { display: none; }
-.scenekort .sk-bund .st-tekst { flex: 1; min-width: 0; margin: 0; }
-.scenekort .sk-bund .st-tekst:empty::before { content: none; }
-.scenekort .sk-bund .st-tekst[hidden] { display: none; }
-.scenekort .sk-bund .knap {
-    flex: 0 0 auto;
-    justify-content: center;
-    font-family: inherit;
-    font-size: 0.95rem;
-    cursor: pointer;
-}
-.scenekort .sk-bund .knap[hidden] { display: none; }
-.scenekort .sk-bund .st-tekst[hidden] + .knap { margin-left: auto; }
-.scenekort .sk-videre { flex: 0 0 auto; font-family: inherit; white-space: nowrap; cursor: pointer; }
 
-/* ----- sc2.2: kortets egne dele ------------------------------------------
-   Trinene staar paa én linje, svarknapperne er kortets svarknapper (de
-   gamle valgknapper faar papirkortets udseende), og hint og besked staar
-   over hinanden til venstre for knapperne i kortets nederste raekke. */
-.scenekort .sk-tekst b { font-weight: 600; }
-.scenekort .trin { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 7px 0 0; padding: 0; }
-.scenekort .trin[hidden] { display: none; }
-.scenekort .trin-punkt { padding: 0; background: none; font-size: 0.86rem; color: #6f6a5c; }
-.scenekort .trin-punkt + .trin-punkt { margin-top: 0; }
-.scenekort .trin-punkt[hidden] { display: none; }
-.scenekort .trin-punkt.aktiv { color: var(--pk-tekst, #1d2433); font-weight: 600; background: none; }
-.scenekort .trin-punkt.ok { color: var(--pk-groen, #2b7d51); }
-.scenekort .trin-punkt.fejl { color: var(--pk-roed, #c4493c); background: none; }
-.scenekort .trin-svar { margin-left: 6px; color: var(--pk-groen, #2b7d51); }
-.scenekort .trin-forkl { display: none; }
-.scenekort .opgave-spm { margin: 8px 0 0; font-size: 1.02rem; line-height: 1.4; color: var(--pk-tekst, #1d2433); }
-.scenekort .opgave-spm b { font-weight: 600; }
-.scenekort .lign-v { color: var(--pk-tekst, #1d2433); }
-.scenekort .valg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.scenekort .valg:empty { display: none; }
-.scenekort .valg.navne,
-.scenekort .valg.en-spalte { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.scenekort .valgknap { min-height: 0; padding: 6px 10px; font-family: inherit; font-size: 0.95rem; text-align: left; }
-.scenekort .valg.navne .valgknap,
-.scenekort .valg.en-spalte .valgknap { font-size: 0.92rem; padding: 6px 10px; }
-.scenekort .valgknap:active:not(:disabled) { transform: none; }
-.scenekort .sk-beskeder { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.scenekort .besked {
-    margin: 0;
-    padding: 5px 10px;
-    border-left: 3px solid #a8a293;
-    border-radius: 2px 8px 8px 2px;
-    background-color: #f0eee8;
-    font-size: 0.92rem;
-    line-height: 1.38;
-    color: var(--pk-tekst-svag, #3a4150);
-}
-.scenekort .besked:empty { display: none; }
-.scenekort .besked.god { background-color: #e6f4ec; border-left-color: var(--pk-groen, #2b7d51); color: var(--pk-groen-tekst, #1f4d35); }
-.scenekort .besked.skidt { background-color: var(--pk-roed-lys, #fbeceb); border-left-color: var(--pk-roed, #c4493c); color: var(--pk-roed-tekst, #7a2a21); }
-.scenekort .besked.gul,
-.scenekort .besked.hint { background-color: var(--pk-gul-lys, #fdf5dc); border-left-color: #d4a72c; color: var(--pk-gul-tekst, #5a4510); }
-.scenekort .besked.peger { background-color: #f0eee8; border-left-color: #a8a293; }
-.scenekort #ukendt-forkl { margin-top: 7px; }
-.scenekort .linkknap { color: #2a76ac; }
-.scenekort .sk-bund .sk-videre { padding: 9px 18px; }
-.scenekort .sk-bund.tom { margin-top: 9px; }
-/* Fane 3: kortet staar mellem plakaterne paa vaeggen */
-#ukendt-skort { width: min(660px, calc(100% - 400px)); min-width: 460px; }
-.panel .forfraknap {
-    display: block;
-    margin: 8px 0 0 auto;
-    padding: 5px 12px;
-    border: 1px solid #4a4a58;
+/* Maerket forrest i linjen: Hint, Ikke endnu, Svaret */
+.b-maerke {
+    display: inline-block;
+    margin-right: 7px;
+    padding: 2px 9px;
     border-radius: 999px;
-    background-color: transparent;
-    color: var(--tekst-svag);
-    font-family: inherit;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #dfe4ea;
+    vertical-align: 1px;
 }
-.panel .forfraknap[hidden] { display: none; }
-.panel .forfraknap:hover { color: var(--tekst); border-color: #6e6e80; }
+
+.kt-bund.skidt { border-top-color: var(--roed); }
+.kt-bund.skidt .kt-besked { color: #ffb3aa; }
+.kt-bund.skidt .b-maerke { background-color: rgba(224, 84, 70, 0.3); color: #ffd7d2; }
+.kt-bund.god .kt-besked { color: #b8f0cf; }
+.kt-bund.gul { border-top-color: rgba(242, 197, 61, 0.7); }
+.kt-bund.gul .kt-besked { color: #f7e4ab; }
+.kt-bund.gul .b-maerke { background-color: rgba(242, 197, 61, 0.3); color: #fff2cc; }
+.kt-bund.peger .kt-besked { color: #cfe6fa; }
+
+@keyframes kt-ryst {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(2px); }
+}
+
+.kt-bund.ryster { animation: kt-ryst 0.4s ease-in-out 1; }
+
+/* Gaettet: stoerre, og det eneste fyldte gule paa skaermen. Scenen er
+   daempet imens, og hintknappen er kun et lille omrids (.stille). */
+.scenekort.gaet {
+    top: 16px;
+    width: min(660px, calc(100% - 36px));
+    max-height: calc(100% - 28px);
+    overflow-y: auto;
+    padding: 14px 18px 16px;
+    border: 3px solid var(--gul);
+    border-radius: 14px;
+    background-color: #25211a;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    animation: gk-puls 2.2s ease-in-out infinite;
+}
+
+.gk-maerke {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background-color: var(--gul);
+    color: #33290a;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.gk-intro { margin: 10px 0 0; font-size: 1rem; line-height: 1.4; color: #d9d2bf; }
+.gk-tekst { margin: 6px 0 12px; font-size: 1.4rem; line-height: 1.25; font-weight: 700; color: #ffffff; }
+
+.gk-svar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+.gk-knap {
+    padding: 12px 10px 13px;
+    border: 2px solid rgba(242, 197, 61, 0.75);
+    border-radius: 10px;
+    background-color: rgba(242, 197, 61, 0.12);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.gk-knap:hover { background-color: rgba(242, 197, 61, 0.3); border-color: #ffdf6b; }
+.gk-knap:active { background-color: rgba(242, 197, 61, 0.42); }
+
+.scenekort.gaet .kt-bund { margin-top: 10px; padding-top: 0; border-top: 0; }
+.scenekort.gaet .kt-bund .knap { min-width: 0; padding: 5px 12px; font-size: 0.82rem; font-weight: 600; }
+
+@keyframes gk-puls {
+    0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(242, 197, 61, 0); }
+    50%      { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 9px rgba(242, 197, 61, 0.24); }
+}
+
+@keyframes gk-blink {
+    0%, 33%, 66%   { background-color: #6b5510; box-shadow: 0 0 0 16px rgba(242, 197, 61, 0.5); }
+    16%, 50%, 100% { background-color: #25211a; box-shadow: 0 0 0 0 rgba(242, 197, 61, 0); }
+}
+
+.scenekort.gaet.blink { animation: gk-blink 1s ease-in-out 1, gk-puls 2.2s ease-in-out 1s infinite; }
+
+/* Hintknappen, mens der gaettes: kun et omrids, saa gaettekortet er det eneste fyldte gule */
+.knap.hjaelp.stille {
+    border-color: rgba(242, 197, 61, 0.7);
+    background-color: rgba(242, 197, 61, 0.12);
+    color: #f7e4ab;
+}
+
+.knap.hjaelp.stille:hover:not(:disabled) { background-color: rgba(242, 197, 61, 0.24); border-color: var(--gul); color: #fff6d8; }
+
+/* Lave skaerme (rammen i menuen paa en baerbar): kortet fylder mindre */
+@media (max-height: 720px) {
+    .scenekort { top: 8px; padding: 7px 12px 8px; }
+    .scenekort.spm { padding: 6px 11px 7px; }
+    .kt-intro { font-size: 0.92rem; line-height: 1.3; margin-bottom: 2px; }
+    .kt-tekst { font-size: 1.02rem; line-height: 1.3; }
+    .kt-chip { font-size: 0.72rem; padding: 2px 9px; }
+    .kt-slut { gap: 10px; }
+    .kt-slut .kt-tekst { font-size: 0.95rem; line-height: 1.3; }
+    .kt-videre { padding: 9px 14px; font-size: 0.95rem; }
+    .kt-gaet { font-size: 0.9rem; margin-top: 3px; }
+    .kt-regn { font-size: 1.15rem; }
+    .kt-enheder { font-size: 0.98rem; margin-bottom: 3px; }
+    .kt-svar { gap: 6px; margin-top: 6px; }
+    .kt-knap { padding: 6px 9px; font-size: 0.93rem; line-height: 1.2; }
+    .kt-bund { margin-top: 6px; padding-top: 5px; gap: 10px; }
+    .kt-besked { font-size: 0.9rem; line-height: 1.3; }
+    .kt-bund .knap { min-width: 138px; padding: 6px 13px; font-size: 0.9rem; }
+    .scenekort.gaet { top: 10px; padding: 10px 14px 12px; }
+    .scenekort.gaet .kt-bund { margin-top: 7px; }
+    .gk-maerke { font-size: 0.82rem; padding: 3px 12px; }
+    .gk-intro { margin-top: 7px; font-size: 0.93rem; line-height: 1.32; }
+    .gk-tekst { margin: 4px 0 9px; font-size: 1.2rem; }
+    .gk-knap { padding: 8px 8px 9px; font-size: 0.93rem; line-height: 1.25; }
+}
+
+/* Smalle skaerme: fire svar staar to og to, og knappen videre under forklaringen */
+@media (max-width: 700px) {
+    .kt-svar.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kt-slut { flex-wrap: wrap; }
+    .kt-slut-t { flex-basis: 100%; }
+}
+
+/* Start forfra lyser op, naar hverken stof, vand eller hanen kan redde karret */
+.forfraknap.peg { color: #33290a; border-color: #c79a12; background-color: #ffdf6b; animation: knap-peg 1.9s ease-in-out infinite; }
+
+/* ---------------------------------------------------------------------
+   Papirkortet (brugerens valg 3. nov. 2026). Udseendet ligger i
+   ../faelles/papirkort.css; elementerne paa kortet har ogsaa de faelles
+   klasser (js/fane.js). Her er kun det, der er saerligt for kortet her:
+   gaettet under opgaven, regnestykket i opgaven Enhederne og den gule
+   forklaring, naar karret har vist svaret. Det, der var lyst paa det
+   moerke kort, bliver moerkt paa papiret.
+   --------------------------------------------------------------------- */
+html body.papirkort.papirkort .scenekort .kt-intro { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
+html body.papirkort.papirkort .scenekort .kt-gaet { color: var(--pk-tekst-svag); }
+html body.papirkort.papirkort .scenekort .kt-gaet b { color: var(--pk-tekst); }
+html body.papirkort.papirkort .scenekort .kt-gaet.rigtig,
+html body.papirkort.papirkort .scenekort .kt-gaet.rigtig b { color: var(--pk-groen); }
+html body.papirkort.papirkort .scenekort .kt-gaet.forkert,
+html body.papirkort.papirkort .scenekort .kt-gaet.forkert b { color: var(--pk-roed-tekst); }
+html body.papirkort.papirkort .scenekort .kt-slut-t .kt-gaet { margin: 0 0 5px; }
+html body.papirkort.papirkort .scenekort .kt-regn { line-height: 1.22; color: var(--pk-tekst); font-weight: 600; }
+html body.papirkort.papirkort .scenekort .kt-ukendt { border-color: var(--pk-gul); background-color: var(--pk-gul-lys); color: #8a6d12; }
+html body.papirkort.papirkort .scenekort .kt-enhed { color: var(--pk-groen); }
+html body.papirkort.papirkort .scenekort.svar .kt-enhed { color: #8a6d12; }
+html body.papirkort.papirkort .scenekort .kt-enheder { margin-bottom: 2px; line-height: 1.3; color: var(--pk-tekst-svag); font-weight: 500; }
+html body.papirkort.papirkort .scenekort .kt-enheder b { color: var(--pk-groen); }
+html body.papirkort.papirkort .scenekort .kt-enheder .streg { color: var(--pk-tekst-svag); }
+/* Et forkert svar er roedt som paa de andre papirkort, ikke streget over */
+html body.papirkort.papirkort .scenekort .kt-knap.forkert { text-decoration: none; }
+/* Karret har vist svaret: forklaringen staar i en gul boks */
+html body.papirkort.papirkort .scenekort.loest.svar .sk-slut-tekst > .sk-tekst {
+    border-left-color: #d4a72c;
+    background-color: var(--pk-gul-lys);
+    color: var(--pk-gul-tekst);
+}
+
+/* Lave skaerme: forklaringen paa fane 1 skal kunne vaere i karrets plads
+   (ZONE i js/sim_kar.js). Reglerne har en klasse mere end de faelles, for
+   papirkort.css indlaeses efter denne fil. */
+@media (max-height: 720px) {
+    html body.papirkort.papirkort .scenekort .kt-regn { font-size: 1.08rem; }
+    html body.papirkort.papirkort .scenekort.loest .sk-slut-tekst > .kt-tekst.sk-tekst { padding: 4px 9px; font-size: 0.88rem; line-height: 1.3; }
+    html body.papirkort.papirkort .scenekort.loest .kt-slut-t .kt-gaet { margin-bottom: 3px; font-size: 0.86rem; }
+}
+
+
+/* ===== sc6.3 (runde T18, 2. dec. 2026): det, der er særligt for denne animation ===== */
+/* Valget af indikator i toplinjen (18. okt. 2026). Det valgte er blaat,
+   ikke gult: kortet er det eneste fyldte gule paa skaermen. Prikken viser
+   farven foer og efter omslaget. */
+.indikatorvalg { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.indikator-etiket { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tekst-mat); margin-right: 2px; }
+.indknap { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; background: transparent; border: 1px solid #4a4a58; border-radius: 4px; color: var(--tekst-svag); font-family: inherit; font-size: 0.82rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.indknap:hover { background-color: var(--panel-3); color: var(--tekst); }
+.indknap[aria-pressed="true"] { background-color: rgba(61, 158, 224, 0.2); border-color: var(--blaa); color: #ffffff; }
+.indknap .prik { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.indknap .prik.dcf { background: linear-gradient(90deg, #cce256 50%, #e878aa 50%); }
+.indknap .prik.chromat { background: linear-gradient(90deg, #f2ce3a 50%, #ba5c34 50%); }
+@media (max-width: 1400px) { .indikator-etiket { display: none; } }
+@media (max-width: 1300px) { .indknap[aria-pressed="false"] .navn { display: none; } }
+
+/* Arket paa fane 1: reaktionen stort ved kortet, farverne ved omslaget */
+.tit-reak .om-regn { font-size: 23px; }
+.tit-farve { display: inline-block; padding: 0 9px; border-radius: 6px; font-weight: 600; }
+.tit-farve.gg { background-color: #e6efb0; color: #4b5410; }
+.tit-farve.gu { background-color: #f7e7a0; color: #5a4600; }
+.tit-farve.ly { background-color: #f9d0dc; color: #7a1d3c; }
+.tit-farve.rb { background-color: #e7b49a; color: #5a1f05; }
+.tit-tael { margin-left: 16px; color: #5b6270; font-size: 17px; }
+
+/* Arket paa fane 2: vejen i fire trin (bogens figur) og tallene i skiltenes farver */
+.ber-ark { padding: 9px 16px; font-size: 18px; line-height: 1.3; }
+.ber-ark .om-linje { margin-bottom: 5px; }
+.ber-ark .om-linje .om-navn { font-size: 14.5px; }
+.ber-ark .om-tal { padding: 0 8px; }
+.ber-ark .om-broek { line-height: 1.05; }
+.ber-vej { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0 0 7px; font-size: 15px; white-space: nowrap; }
+.bv-felt { padding: 4px 8px; border: 1.5px solid #6a9d95; border-radius: 7px; background-color: #f1f7f5; color: #1d2433; }
+.bv-felt.ok { border-color: #b9c7c3; color: #5b6270; }
+.bv-felt.nu { border-color: #e0a91a; background-color: #fff8e1; box-shadow: 0 0 0 3px rgba(242, 197, 61, 0.3); }
+.bv-pil { display: inline-flex; flex-direction: column; align-items: center; min-width: 30px; color: #b0590f; font-size: 13.5px; line-height: 1.1; }
+.bv-pil::after { content: "→"; font-size: 17px; }
+.bv-pil .bv-nr { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background-color: #1f6fae; color: #ffffff; font-size: 11.5px; font-weight: 600; }
+.bv-pil.nu .bv-nr { background-color: #e0a91a; }
+.bv-pil .bv-regel { color: #3a4150; font-size: 13.5px; }
+.bv-tal { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; margin-right: 4px; border-radius: 50%; background-color: #1f6fae; color: #ffffff; font-size: 12.5px; font-weight: 600; }
+.kV { color: #12665a; font-weight: 600; }
+.kc { color: #9a4f0c; font-weight: 600; }
+.km { color: #6a3d99; font-weight: 600; }
+.om-tal.m { background-color: #f1e6fb; color: #6a3d99; }
+.om-tal.p { background-color: #e3f3ea; color: #1f6b43; }
+
+/* Brøken i teorien (som sb2.1) */
+.vbroek { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.15; }
+.vbroek > span { padding: 0 4px; white-space: nowrap; }
+.vbroek > span:first-child { border-bottom: 2px solid currentColor; }
+
+/* Fane 3: tabellen med kolbe A og kolbe B */
+.fejl-tabel { width: 100%; border-collapse: collapse; font-size: 19px; }
+.fejl-tabel th { padding: 2px 6px 8px; color: #5b6270; font-size: 16px; font-weight: 600; text-align: center; }
+.fejl-tabel td { padding: 6px; text-align: center; border-top: 1px solid #e4e0d4; }
+.fejl-tabel td:first-child { color: #5b6270; font-size: 16px; text-align: left; }
+.fejl-tom { color: #8a8578; font-size: 15px; }
+#fane-fejl .om-seigen { left: 990px; }
+#fane-tit .om-seigen { left: 300px; }
+#fane-ber .om-seigen { left: 1000px; }
+
+/* ===== sc7.2 (T19, 3. dec. 2026): tabellen paa fane 1's ark ===== */
+.skala-tabel { border-collapse: collapse; width: 100%; font-size: 1.02rem; }
+.skala-tabel td { padding: 6px 4px; border-bottom: 1px solid #e3ddd0; }
+.skala-tabel tr:last-child td { border-bottom: none; }
+.skala-tabel td:first-child { color: #4a4f57; }
+.skala-tabel td:last-child { font-weight: 600; text-align: right; }
+.skala-tabel td[colspan] { text-align: left; font-weight: 600; color: #1c1f26; }
+
+/* ----- sc8.7 Korrosion (T20, 3. dec. 2026): spændingsrækken paa arket ----- */
+.rk-navn { font-size: 0.86rem; color: #5b5547; margin-bottom: 3px; }
+.rk-raekke { display: grid; grid-template-columns: repeat(17, 1fr); gap: 1px; margin-bottom: 2px; }
+.rk-raekke span { text-align: center; font-size: 0.74rem; line-height: 1.55; color: #8a8474; background: #f1eee5; border-radius: 3px; }
+.rk-raekke .rk-vis { color: #14181f; font-weight: 600; font-size: 0.84rem; background: #e6e1d2; }
+.rk-raekke .rk-Zn { background: #e8eff5; }
+.rk-raekke .rk-Fe { background: #e3e6ea; }
+.rk-raekke .rk-Cu { background: #f6e3d3; }
+.rk-pil { display: flex; justify-content: space-between; font-size: 0.78rem; color: #5b5547; margin-bottom: 6px; border-bottom: 1px solid #e3ddd0; padding-bottom: 5px; }
+#fane-roer .om-ark, #fane-skib .om-ark, #fane-rust .om-ark { font-size: 17px; padding: 10px 14px; }
+/* Spændingsrækken som stribe på fane 1 og 2 (runde T20c) */
+.rk-stor .rk-navn { font-size: 0.95rem; font-weight: 600; color: #14181f; }
+.rk-stor .rk-raekke span { font-size: 0.86rem; line-height: 1.7; }
+.rk-stor .rk-raekke .rk-vis { font-size: 1.05rem; }
+.rk-stor .rk-pil { font-size: 0.86rem; margin-bottom: 0; border-bottom: 0; padding-bottom: 0; }
+
+/* ----- sb2.2 fane 4: arket med de fire trin (T26, 3. dec. 2026) ------------------- */
+.yk-ark { font-size: 21px; }
+.yk-ark .om-linje { margin-bottom: 14px; }
+.yk-ark .om-regn { line-height: 1.5; }
+.yk-ark .om-broek { font-size: 0.92em; }
+.yk-ark .yk-p { color: #0f766e; }
+.yk-ark .yk-r { color: #1d4ed8; }
+.yk-ark .om-linje .yk-ord { white-space: normal; font-size: 19px; line-height: 1.4; }
+.yk-ark .om-tal { min-width: 2.2em; }

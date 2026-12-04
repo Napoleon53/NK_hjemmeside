@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="spaendingsraekken"></script>
+<script src="../faelles/rolig.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spændingsrækken</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">⚡</span> Spændingsrækken</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-forsoeg" role="tab" aria-selected="true"><span class="nr">1</span>Forsøget</button>
+        <button class="faneknap" data-fane="fane-raekken" role="tab" aria-selected="false"><span class="nr">2</span>Rækken</button>
+        <button class="faneknap" data-fane="fane-forudsig" role="tab" aria-selected="false"><span class="nr">3</span>Forudsig</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: FORSOEGET                                                  -->
+<!-- ================================================================= -->
+<section class="fane aktiv" id="fane-forsoeg" role="tabpanel" aria-label="Forsøget">
+    <div class="scene">
+        <canvas id="fs-laerred"></canvas>
+        <div class="anker" id="fs-anker-holder"></div>
+        <div class="anker" id="fs-anker-glas"></div>
+        <div class="anker" id="fs-anker-lup"></div>
+        <div class="tilbud" id="fs-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet oeverst i scenen (brugerens valg 4. nov. 2026): maalet, spoergsmaalet og svarene, linjen med det, man ser, Giv hint og Indsend svar -->
+        <div class="scenekort opgave" id="fs-skort">
+            <div id="fs-ind" aria-live="polite"></div>
+            <div class="sk-bund tom" id="fs-bund">
+                <p class="st-tekst" id="fs-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="fs-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="fs-indsend" type="button" hidden>Indsend svar</button>
+            </div>
+            <div id="fs-bliv" hidden></div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort maaling" id="fs-skemakort">
+            <h2>Skemaet <span class="taeller"><b id="fs-antal">0</b>/25 forsøg</span></h2>
+            <div class="skema" id="fs-skema"></div>
+            <p class="note">✓ reaktion · – ingen reaktion</p>
+            <button class="knap nulstil" id="fs-nulstil" type="button"><span>Start forfra</span><span class="tegn">↺</span></button>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: RAEKKEN                                                    -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-raekken" role="tabpanel" aria-label="Rækken">
+    <div class="scene">
+        <canvas id="rk-laerred"></canvas>
+        <div class="anker" id="rk-anker-hylde"></div>
+        <div class="anker" id="rk-anker-kort"></div>
+        <div class="tilbud" id="rk-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet oeverst i scenen (brugerens valg 4. nov. 2026): opgaven, linjen med fejl og hint, Giv hint og Indsend svar (rækkefølgen tjekkes, naar eleven sender den) -->
+        <div class="scenekort opgave" id="rk-skort">
+            <div id="rk-ind" aria-live="polite"></div>
+            <div class="sk-bund tom" id="rk-bund">
+                <p class="st-tekst" id="rk-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="rk-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="rk-indsend" type="button" hidden>Indsend svar</button>
+            </div>
+            <div id="rk-bliv" hidden></div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort maaling" id="rk-skemakort">
+            <h2>Skemaet fra forsøget <span class="taeller"><b id="rk-antal">0</b>/25 forsøg</span></h2>
+            <div class="skema" id="rk-skema"></div>
+            <p class="note" id="rk-note"></p>
+            <button class="knap nulstil" id="rk-nulstil" type="button"><span>Bland kortene</span><span class="tegn">↺</span></button>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 3: FORUDSIG                                                   -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-forudsig" role="tabpanel" aria-label="Forudsig">
+    <div class="scene">
+        <canvas id="fu-laerred"></canvas>
+        <div class="anker" id="fu-anker-raekke"></div>
+        <div class="anker" id="fu-anker-glas"></div>
+        <div class="anker" id="fu-anker-lup"></div>
+        <div class="tilbud" id="fu-tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+        <!-- Papirkortet oeverst i scenen (brugerens valg 4. nov. 2026): opgaven, ja og nej, stofferne, reaktionsskemaet med de fire felter, Giv hint og Indsend svar -->
+        <div class="scenekort opgave" id="fu-skort">
+            <div id="fu-ind" aria-live="polite"></div>
+            <!-- Reaktionsskemaet: bygges op under svarene og bliver staaende, ogsaa naar opgaven er loest -->
+            <div class="fu-skema" id="fu-skema"></div>
+            <div class="sk-bund tom" id="fu-bund">
+                <p class="st-tekst" id="fu-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="fu-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="fu-indsend" type="button" hidden>Indsend svar</button>
+            </div>
+            <div id="fu-bliv" hidden></div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort maaling" id="fu-logkort">
+            <h2>Dine svar <span class="taeller"><b id="fu-rigtige">0 af 0</b> gættet rigtigt</span></h2>
+            <div class="logliste" id="fu-log"></div>
+            <button class="knap nulstil" id="fu-nulstil" type="button"><span>Start forfra</span><span class="tegn">↺</span></button>
+        </div>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Spændingsrækken</h2>
+        <p>Et metal kan afgive elektroner til ionerne af et andet metal, når metallet står til venstre for ionernes metal i spændingsrækken.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Spændingsrækken, uædel til ædel</span>Li K Ca Na Mg Al Zn Fe Pb H Cu Ag Hg Pt Au</div>
+        <div class="eksempel"><span class="eksempel-hoved">Zink i kobber(II)sulfat</span>Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)</div>
+        <p>Metaller til venstre for H afgiver elektroner til hydronerne i en syre, og der dannes dihydrogen, H₂. Der afgives lige så mange elektroner, som der optages, så kobber og sølv(I)ioner giver Cu(s) + 2 Ag⁺(aq) → Cu²⁺(aq) + 2 Ag(s).</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/8-2-spaendingsraekken.html" target="_blank" rel="noopener">8.2 Spændingsrækken</a></p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/kort.js"></script>
+<script src="js/kemi.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites.js?v=fig4dec"></script>
+<script src="../../v2/kemichael/kemichael.js"></script>
+<script src="../kemichael/superanimation.js"></script>
+<script src="js/tegning.js?v=fig4dec2"></script>
+<script src="js/lup.js"></script>
+<script src="../kemichael/praesentation.js"></script>
+<script src="js/sim_forsoeg.js"></script>
+<script src="js/sim_raekken.js"></script>
+<script src="js/sim_forudsig.js"></script>
+<script src="js/laerer.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

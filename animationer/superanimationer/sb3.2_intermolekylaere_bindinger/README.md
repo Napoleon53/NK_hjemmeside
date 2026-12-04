@@ -3,7 +3,7 @@
 En superanimation i sin egen mappe. Åbn **`index.html`**. Mappen henter kun
 filer inde fra sig selv og virker også, når den åbnes direkte fra harddisken.
 Der er ingen Kemichael. Al tekst står på ét kort øverst midt i scenen, som i
-`sc7.5_staerke_og_svage_syrer`, og intet svar tæller, før eleven trykker
+`staerke_og_svage_syrer`, og intet svar tæller, før eleven trykker
 Indsend svar (ombygget 24. oktober 2026, se nedenfor).
 
 ## Ombygningen 24. oktober 2026
@@ -66,7 +66,7 @@ Kemichael.
    glasset med ballon, fire mål, fane 2 med brugerens opgave om
    intermolekylære bindinger (kogepunkterne for alkaner og alkoholer) og
    fane 3.
-3. **Naboerne:** `sc4.1_kogepunkt` ejer alkanernes kædelængde og form, når der
+3. **Naboerne:** `kogepunkt` ejer alkanernes kædelængde og form, når der
    kun er London-kræfter; her er alkanerne kun med som modstykke til
    alkoholerne. `sc3.3` ejer elektronegativitet og polaritet (δ+ og δ− bruges
    kun som mærker). `sc3.4`, `sc3.5` og `sc4.2` fane 4 ejer opløselighed og

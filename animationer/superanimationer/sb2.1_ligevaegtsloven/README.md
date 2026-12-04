@@ -37,7 +37,7 @@ Claude uden at spørge, som ved sc1.4.
    "Papirkortet" nedenfor), tavlen har skemaet og brøken, og bakken står
    under tavlen. Panelet har listen og Samme reaktion forfra.
 
-Kemichael er ikke med. Hjælpen står på papirkortet som i `sc1.4_afstemning`
+Kemichael er ikke med. Hjælpen står på papirkortet som i `afstemning`
 (brugerens valg dér 30. sept. 2026: hans hint var det svageste led).
 
 ## Fane 1: Brøken

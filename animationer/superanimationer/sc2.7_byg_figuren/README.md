@@ -1,7 +1,7 @@
 # sc2.7 Byg figuren: fagord til kapitel 2
 
 Ny 1. nov. 2026 (brugeren: "Jatak. Lav kapitel 2."), bygget efter opskriften i
-`../sc1.5_byg_figuren/README.md` ("Opskrift: Byg figuren til et nyt kapitel"), som
+`../byg_figuren_c1/README.md` ("Opskrift: Byg figuren til et nyt kapitel"), som
 også forklarer, hvordan animationen virker. I menuen Byg figuren (`kemi-c-filer/samling_c_bygfiguren.html`, knappen "byg" i
 animationspanelet) som nr. 2 fra 2. nov. 2026 (`?emne=c2.byg`).
 
@@ -59,7 +59,7 @@ sænkede tal skrevet som tegn), `js/fig_ioner.js`, `fig_navne.js`, `fig_forb.js`
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
-udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var prøven.
+udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøven.
 
 ## Bogens nye figurer (30. nov. 2026)
 

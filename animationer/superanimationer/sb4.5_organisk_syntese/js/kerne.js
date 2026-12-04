@@ -1,5 +1,5 @@
 /* =====================================================================
-   kerne.js - faelles hjaelpefunktioner (samme som sc1.4_afstemning;
+   kerne.js - faelles hjaelpefunktioner (samme som afstemning;
    molekylemotoren i ../../molekylemotor/ bruger NK.saenket og NK.klamp)
 
    Alt bor i det globale objekt NK. Ingen moduler og ingen fetch:

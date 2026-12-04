@@ -11,7 +11,7 @@ Det, der virkede i runde 2, bliver: svarene i kortet, panelet på 300 px, trinen
 
 Forbilleder, som Niels kender og kan lide. Se dem, før du tegner:
 - `sc2.1_salt_i_vand`, fane 1: Na⁺ og Cl⁻ som blanke kugler med navnet inde i kuglen, Cl⁻ større end Na⁺ (skærmbillede: `/tmp/claude-1000/-home-niels/95c0d4ca-c197-4b1d-9c22-13d5b3943284/scratchpad/skud/a/sc2.1_salt_i_vand__0.png`).
-- `sc6.3_mohrtitrering`, fane 1: en stor lup med en kegle fra stedet i kolben, Cl⁻ som grønne kugler med navnet inde i (`.../skud/b/sc6.3_mohrtitrering__0.png`). Se, hvordan de tegnes i deres `js/`, og genbrug stilen.
+- `mohrtitrering`, fane 1: en stor lup med en kegle fra stedet i kolben, Cl⁻ som grønne kugler med navnet inde i (`.../skud/b/sc6.3_mohrtitrering__0.png`). Se, hvordan de tegnes i deres `js/`, og genbrug stilen.
 
 Krav:
 - **Ingen legende** under luppen. Hver ion er en kugle med sin formel inde i kuglen (Na⁺, K⁺, Cl⁻, Ca²⁺, SO₄²⁻ osv.), stor nok til at formlen kan læses (mindst 13,5 px skrift). Sammensatte ioner er én kugle med formlen på.
@@ -22,7 +22,7 @@ Krav:
 ## 2. Makrofiguren (glassene)
 
 - Glassene bliver **større og tydeligere**: tykkere glas, synlig væske (svagt farvet, så man ser, hvor meget der er), og tydelige skalastreger.
-- **Etiketter på glassene** i stedet for de små grå tekster under dem: fx en etiket med et stort "A", formlen "NaCl" og "0,200 M". Store, sorte bogstaver på lyst papir, som etiketterne i `sc7.5_staerke_og_svage_syrer`, men større. Blandingsglasset får etiketten "Blandingen".
+- **Etiketter på glassene** i stedet for de små grå tekster under dem: fx en etiket med et stort "A", formlen "NaCl" og "0,200 M". Store, sorte bogstaver på lyst papir, som etiketterne i `staerke_og_svage_syrer`, men større. Blandingsglasset får etiketten "Blandingen".
 - "Klik: hæld" står tydeligt ved glassene i trin 1, som i dag.
 
 ## 3. Tavlen

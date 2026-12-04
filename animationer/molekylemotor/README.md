@@ -3,9 +3,9 @@
 Fælles kode til at tegne og navngive molekyler. Den bruges af ti sider:
 
 * `../superanimationer/tegnebraet/`: tegnebrættet til rapporter
-* `../superanimationer/sc4.2_zigzagformler/`: quizzerne om zigzagformler, navne
+* `../superanimationer/zigzagformler/`: quizzerne om zigzagformler, navne
   og isomerer og opløselighedsspillet
-* `../superanimationer/sc_spil4_organiske_grupper/`: spillet, hvor molekylerne
+* `../superanimationer/spil_organiske_grupper/`: spillet, hvor molekylerne
   sorteres efter stofklasse (tegningen, navnet og stofklassen; ikke tavlen)
 * `../superanimationer/sb4.5_organisk_syntese/`: esterdannelse og oxidation;
   produkterne bygges som grafer og navngives af motoren, og tavlen tegner
@@ -264,9 +264,9 @@ tegning i filen (`ekstra.metadata`).
 
 Motoren testes i `../superanimationer/tegnebraet/_selvtest.html` (navngivning,
 funktionelle grupper, trivialnavne, navn til tegning, tusind tilfældige molekyler,
-tavlen og billedet) og i `../superanimationer/sc4.2_zigzagformler/_selvtest.html`
+tavlen og billedet) og i `../superanimationer/zigzagformler/_selvtest.html`
 (carbonhydriderne i quizzerne), og navnene og stofklasserne på spillets 75
-molekyler i `../superanimationer/sc_spil4_organiske_grupper/_selvtest.html`, og
+molekyler i `../superanimationer/spil_organiske_grupper/_selvtest.html`, og
 esterne og oxidationsprodukterne i `../superanimationer/sb4.5_organisk_syntese/_selvtest.html`.
 Kør alle fire efter en ændring her.
 

@@ -43,7 +43,7 @@
     var NOEGLE = "nk-tegnebraet";
     var GAMMEL = "nk-sc4.2-tegnebraet";
     var FOLD = "nk-tegnebraet-foldet";
-    var TOM_SKUFFE = 'Tom. Klar en quiz i <a href="../sc4.2_zigzagformler/index.html" target="_blank" rel="noopener">Zigzagformler</a>.';
+    var TOM_SKUFFE = 'Tom. Klar en quiz i <a href="../zigzagformler/index.html" target="_blank" rel="noopener">Zigzagformler</a>.';
 
     /* Hvorfor et molekyle ikke faar et navn (res.grund fra navngivning.js) */
     var GRUND = {

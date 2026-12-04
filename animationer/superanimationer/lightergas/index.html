@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="lightergas"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lightergas</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">⚗</span> Lightergas</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-forsoeg" role="tab" aria-selected="true"><span class="nr">1</span>Forsøget</button>
+        <button class="faneknap" data-fane="fane-beregning" role="tab" aria-selected="false"><span class="nr">2</span>Beregningen</button>
+        <button class="faneknap" data-fane="fane-fejl" role="tab" aria-selected="false"><span class="nr">3</span>Fejlkilder</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: FORSOEGET                                                  -->
+<!-- ================================================================= -->
+<section class="fane aktiv" id="fane-forsoeg" role="tabpanel" aria-label="Forsøget">
+    <div class="scene">
+        <canvas id="forsoeg-laerred"></canvas>
+        <div class="anker" id="forsoeg-anker-vaegt"></div>
+        <div class="anker" id="forsoeg-anker-glas"></div>
+        <div class="anker" id="forsoeg-anker-lup"></div>
+        <div class="anker" id="forsoeg-anker-papir"></div>
+
+        <!-- Papirkortet oeverst midt i scenen (6. nov. 2026): opgaven, gaettet,
+             svarene, linjen med naeste skridt, hint og fejl, Giv hint, Indsend svar
+             og forklaringen med knappen videre (js/fane.js) -->
+        <div class="scenekort" id="forsoeg-kort">
+            <div class="sk-ind" id="forsoeg-ind"></div>
+            <div class="sk-bund" id="forsoeg-bund">
+                <p class="st-tekst" id="forsoeg-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="forsoeg-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="forsoeg-indsend" type="button" hidden>Indsend svar</button>
+            </div>
+            <div class="sk-blivplads" id="forsoeg-bliv"></div>
+        </div>
+    </div>
+
+    <aside class="panel">
+
+        <div class="kort maaling" id="forsoeg-skema">
+            <h2>Skemaet</h2>
+            <table class="skema">
+                <thead><tr><th></th><th id="forsoeg-h0">Måling 1</th><th id="forsoeg-h1">Måling 2</th></tr></thead>
+                <tbody>
+                    <tr><th>m(før)</th>
+                        <td><div class="felt lille"><input id="forsoeg-f0" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="m(før), måling 1"><span class="felt-efter">g</span></div></td>
+                        <td><div class="felt lille"><input id="forsoeg-f1" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="m(før), måling 2"><span class="felt-efter">g</span></div></td></tr>
+                    <tr><th>V</th>
+                        <td><div class="felt lille"><input id="forsoeg-v0" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Rumfanget af gassen, måling 1"><span class="felt-efter">mL</span></div></td>
+                        <td><div class="felt lille"><input id="forsoeg-v1" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Rumfanget af gassen, måling 2"><span class="felt-efter">mL</span></div></td></tr>
+                    <tr><th>m(efter)</th>
+                        <td><div class="felt lille"><input id="forsoeg-e0" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="m(efter), måling 1"><span class="felt-efter">g</span></div></td>
+                        <td><div class="felt lille"><input id="forsoeg-e1" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="m(efter), måling 2"><span class="felt-efter">g</span></div></td></tr>
+                </tbody>
+            </table>
+            <div class="knaprad"><button class="knap" id="forsoeg-aflaes" type="button" title="Skriver det, vægten viser, i skemaet">⚖ Aflæs vægten</button></div>
+            <p class="note" id="forsoeg-note"></p>
+        </div>
+
+        <div class="kort" id="forsoeg-opgaver">
+            <h2>Målingerne <span class="taeller">løst <b id="forsoeg-loest">0</b>/2</span></h2>
+            <div class="hyldeliste" id="forsoeg-liste"></div>
+            <!-- Start forfra staar i panelet, aldrig paa kortet (brugeren 3. nov. 2026) -->
+            <button class="knap forfra" id="forsoeg-forfra" type="button" title="En ny lighter og et måleglas fyldt med vand (R)"><span>Start forfra</span><span class="tegn">↺</span></button>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: BEREGNINGEN                                                -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-beregning" role="tabpanel" aria-label="Beregningen">
+    <div class="scene">
+        <canvas id="beregning-laerred"></canvas>
+        <div class="anker" id="beregning-anker-tavle"></div>
+        <div class="anker" id="beregning-anker-graf"></div>
+
+        <!-- Papirkortet oeverst midt i scenen (6. nov. 2026): opgaven, gaettet,
+             svarene, linjen med naeste skridt, hint og fejl, Giv hint, Indsend svar
+             og forklaringen med knappen videre (js/fane.js) -->
+        <div class="scenekort" id="beregning-kort">
+            <div class="sk-ind" id="beregning-ind"></div>
+            <div class="sk-bund" id="beregning-bund">
+                <p class="st-tekst" id="beregning-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="beregning-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="beregning-indsend" type="button" hidden>Indsend svar</button>
+            </div>
+            <div class="sk-blivplads" id="beregning-bliv"></div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <!-- Felterne, eleven skriver formlen og tallet i (js/regning.js). Opgaven
+             og bedoemmelsen staar paa kortet i scenen; Enter er Indsend svar. -->
+        <div class="kort regnekort" id="beregning-regn">
+            <h2>Regnestykket</h2>
+            <p class="note" id="beregning-note"></p>
+            <div class="raekker" id="beregning-raekker"></div>
+        </div>
+
+        <div class="kort maaling" id="beregning-opsum">
+            <h2>Opsummering</h2>
+            <table class="skema tal">
+                <thead><tr><th></th><th>Måling 1</th><th>Måling 2</th></tr></thead>
+                <tbody>
+                    <tr><th>m(gas)</th><td id="beregning-o-dm-0"></td><td id="beregning-o-dm-1"></td></tr>
+                    <tr><th>n(gas)</th><td id="beregning-o-n-0"></td><td id="beregning-o-n-1"></td></tr>
+                    <tr><th>M(gas)</th><td id="beregning-o-M-0"></td><td id="beregning-o-M-1"></td></tr>
+                </tbody>
+            </table>
+            <p class="note">Butan, C₄H₁₀, har M = 58,14 g/mol.</p>
+        </div>
+
+        <div class="kort" id="beregning-opgaver">
+            <h2>Opgaverne <span class="taeller">løst <b id="beregning-loest">0</b>/3</span></h2>
+            <div class="hyldeliste" id="beregning-liste"></div>
+            <button class="knap nye" id="beregning-nye" type="button"><span>Nye tal</span><span class="tegn">⟳</span></button>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 3: FEJLKILDER                                                 -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-fejl" role="tabpanel" aria-label="Fejlkilder">
+    <div class="scene">
+        <canvas id="fejl-laerred"></canvas>
+        <div class="anker" id="fejl-anker-a"></div>
+        <div class="anker" id="fejl-anker-b"></div>
+
+        <!-- Papirkortet oeverst midt i scenen (6. nov. 2026): opgaven, gaettet,
+             svarene, linjen med naeste skridt, hint og fejl, Giv hint, Indsend svar
+             og forklaringen med knappen videre (js/fane.js) -->
+        <div class="scenekort" id="fejl-kort">
+            <div class="sk-ind" id="fejl-ind"></div>
+            <div class="sk-bund" id="fejl-bund">
+                <p class="st-tekst" id="fejl-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="fejl-knap" type="button">Giv hint</button>
+                <button class="knap indsend ikke-klar" id="fejl-indsend" type="button" hidden>Indsend svar</button>
+            </div>
+            <div class="sk-blivplads" id="fejl-bliv"></div>
+        </div>
+    </div>
+
+    <aside class="panel">
+
+        <div class="kort maaling" id="fejl-resultat">
+            <h2>Resultaterne</h2>
+            <table class="skema tal" id="fejl-tabel">
+                <thead><tr><th></th><th>Gruppe A</th><th>Gruppe B</th></tr></thead>
+                <tbody>
+                    <tr><th>m(før)</th><td id="fejl-t-mf-a"></td><td id="fejl-t-mf-b"></td></tr>
+                    <tr><th>V</th><td id="fejl-t-V-a"></td><td id="fejl-t-V-b"></td></tr>
+                    <tr><th>m(efter)</th><td id="fejl-t-me-a"></td><td id="fejl-t-me-b"></td></tr>
+                    <tr><th>m(gas)</th><td id="fejl-t-dm-a"></td><td id="fejl-t-dm-b"></td></tr>
+                    <tr class="molar"><th>M(gas)</th><td id="fejl-t-M-a"></td><td id="fejl-t-M-b"></td></tr>
+                </tbody>
+            </table>
+            <p class="note">Begge grupper regner med Vₘ = 24,0 L/mol.</p>
+        </div>
+
+        <div class="kort" id="fejl-opgaver">
+            <h2>Fejlkilderne <span class="taeller">løst <b id="fejl-loest">0</b>/6</span></h2>
+            <div class="hyldeliste" id="fejl-liste"></div>
+            <button class="knap forfra" id="fejl-forfra" type="button" title="De samme to forsøg en gang til (R)" hidden><span>Kør forsøgene igen</span><span class="tegn">↺</span></button>
+        </div>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Lightergas</h2>
+        <p>Gassen i en lighter er en alkan. Gassen samles over vand i et måleglas, så rumfanget kan aflæses, og lighteren vejes før og efter.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Fra måling til molarmasse</span><i>m</i>(gas) = <i>m</i>(før) − <i>m</i>(efter)<br><i>n</i>(gas) = <span class="vbroek"><span><i>V</i></span><span><i>V</i>ₘ</span></span>, &nbsp;<i>V</i>ₘ = 24,0 L/mol ved 20 °C og 1,013 bar<br><i>M</i>(gas) = <span class="vbroek"><span><i>m</i>(gas)</span><span><i>n</i>(gas)</span></span></div>
+        <p>Molarmassen sammenlignes med alkanerne: methan 16,05 g/mol, ethan 30,08 g/mol, propan 44,11 g/mol, butan 58,14 g/mol og pentan 72,17 g/mol.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/5-6-gasser.html" target="_blank" rel="noopener">5.6 Gasser</a></p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/data.js"></script>
+<script src="js/kemi.js"></script>
+<script src="js/tjek.js"></script>
+<script src="js/sprites.js?v=fig4dec2"></script>
+<script src="../../v2/kemichael/kemichael.js"></script>
+<script src="../kemichael/superanimation.js"></script>
+<script src="js/tegning.js?v=fig4dec2"></script>
+<script src="js/laerer.js"></script>
+<script src="js/fane.js"></script>
+<script src="js/regning.js"></script>
+<script src="js/sim_forsoeg.js"></script>
+<script src="js/sim_beregning.js"></script>
+<script src="js/sim_fejl.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

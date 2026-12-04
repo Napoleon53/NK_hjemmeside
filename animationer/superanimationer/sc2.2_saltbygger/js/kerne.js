@@ -1,5 +1,6 @@
 /* =====================================================================
-   kerne.js - faelles hjaelpefunktioner for sc2.2
+   kerne.js - faelles hjaelpefunktioner (som sc8.2 og sc5.2, plus tal
+   i potensform og med betydende cifre nederst)
 
    Alt bor i det globale objekt NK. Ingen moduler og ingen fetch:
    mappen skal ogsaa virke, naar index.html aabnes direkte fra
@@ -54,18 +55,25 @@ window.NK = NK;
         return a;
     };
 
-    /* ----- Til Kemichael (../../v2/kemichael/kemichael.js) ------------- */
     /* S-kurve paa tallet 0-1: glidende start og stop. */
     NK.blod = function (t) {
         t = NK.klamp(t, 0, 1);
         return t * t * (3 - 2 * t);
     };
 
+    /* Kommer lidt for langt og falder tilbage: til ting, der popper frem. */
+    NK.pop = function (t) {
+        t = NK.klamp(t, 0, 1);
+        var c = 1.70158, u = t - 1;
+        return 1 + (c + 1) * u * u * u + c * u * u;
+    };
+
     NK.r = function (a, b) {
         return a + Math.random() * (b - a);
     };
 
-    /* En positur er { x, y, v }: hvor ankerpunktet staar, og hvor meget
+    /* ----- Positurer (bruges af ../../v2/kemichael/kemichael.js) --------------
+       En positur er { x, y, v }: hvor ankerpunktet staar, og hvor meget
        genstanden er drejet om det. */
     NK.tilVerden = function (p, anker, lx, ly) {
         var c = Math.cos(p.v), s = Math.sin(p.v);
@@ -73,34 +81,10 @@ window.NK = NK;
         return { x: p.x + dx * c - dy * s, y: p.y + dx * s + dy * c };
     };
 
-    /* ----- Hukommelse i browseren -------------------------------------
-       Kun til bekvemmeligheder (om Kemichael har praesenteret fanen).
-       Kan localStorage ikke bruges, virker alt andet stadig. */
-    NK.hent = function (noegle, standard) {
-        try {
-            var s = window.localStorage.getItem(noegle);
-            return s ? JSON.parse(s) : standard;
-        } catch (e) {
-            return standard;
-        }
-    };
-
-    NK.gem = function (noegle, vaerdi) {
-        try { window.localStorage.setItem(noegle, JSON.stringify(vaerdi)); } catch (e) { /* ingen hukommelse */ }
-    };
-
-    /* Den stoerste skrift mellem stoerst og mindst, hvor teksten kan
-       vaere i bredden b. Saetter ctx.font og giver stoerrelsen. */
-    NK.passendeSkrift = function (ctx, tekst, b, stoerst, mindst, vaegt) {
-        var s = stoerst;
-        vaegt = vaegt || "600";
-        while (s > mindst) {
-            ctx.font = vaegt + " " + s + "px 'Segoe UI', sans-serif";
-            if (ctx.measureText(tekst).width <= b) break;
-            s -= 0.5;
-        }
-        ctx.font = vaegt + " " + s + "px 'Segoe UI', sans-serif";
-        return s;
+    NK.tilLokal = function (p, anker, wx, wy) {
+        var c = Math.cos(-p.v), s = Math.sin(-p.v);
+        var dx = wx - p.x, dy = wy - p.y;
+        return { x: dx * c - dy * s + anker.x, y: dx * s + dy * c + anker.y };
     };
 
     /* ----- Haevet og saenket skrift ---------------------------------- */
@@ -122,25 +106,59 @@ window.NK = NK;
         return String(s).split("").map(function (c) { return SAENKET[c] || c; }).join("");
     };
 
-    /* Ladningen som tal, saadan som den staar i bogen: 0, +, 2−.
-       En ion med ladning 1 hedder ikke "1+" - den hedder bare "+". */
-    NK.ladningstekst = function (q) {
-        if (q === 0) return "0";
-        var stoerrelse = Math.abs(q);
-        return (stoerrelse === 1 ? "" : stoerrelse) + (q > 0 ? "+" : "−");
+    /* En formel med almindelige tal, fx "Al2(SO4)3", skrevet med
+       saenkede tal: Al₂(SO₄)₃ */
+    NK.formel = function (s) {
+        return String(s).replace(/\d+/g, function (m) { return NK.saenket(m); });
     };
 
-    /* Samme, men som haevet skrift til brug efter et symbol: Na⁺, O²⁻ */
+    /* Ladningen som haevet skrift efter et symbol. En ladning paa 1
+       skrives kun med fortegnet, som i bogen: Na⁺, O²⁻, aldrig Na¹⁺ */
     NK.ladningHaevet = function (q) {
         if (q === 0) return "";
         var stoerrelse = Math.abs(q);
         return (stoerrelse === 1 ? "" : NK.haevet(stoerrelse)) + (q > 0 ? "⁺" : "⁻");
     };
 
-    /* Samlet ladning med fortegn foran: +2, −1, 0 */
+    /* Samme ladning skrevet som almindelig tekst: 3+, 2−, + og − */
+    NK.ladningstekst = function (q) {
+        if (q === 0) return "0";
+        var stoerrelse = Math.abs(q);
+        return (stoerrelse === 1 ? "" : String(stoerrelse)) + (q > 0 ? "+" : "−");
+    };
+
+    /* En samlet ladning med fortegn foran: +6, −6, 0 */
     NK.fortegn = function (q) {
         if (q === 0) return "0";
         return (q > 0 ? "+" : "−") + Math.abs(q);
+    };
+
+    /* ----- Indtastning: det, eleven skriver, lavet om til ASCII -------
+       Saa kan man skrive baade "SO42-", "SO₄²⁻" og "SO4 2−". */
+    var TIL_ASCII = {
+        "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9",
+        "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9",
+        "⁺": "+", "⁻": "-", "−": "-", "–": "-", "—": "-", "‐": "-", "＋": "+"
+    };
+
+    NK.ascii = function (s) {
+        return String(s || "").split("").map(function (c) { return TIL_ASCII[c] || c; }).join("");
+    };
+
+    /* ----- Hukommelse i browseren -------------------------------------
+       Kun til elevens egne bekvemmeligheder (loeste glas, rekorden).
+       Kan localStorage ikke bruges, virker alt andet stadig. */
+    NK.hent = function (noegle, standard) {
+        try {
+            var s = window.localStorage.getItem(noegle);
+            return s ? JSON.parse(s) : standard;
+        } catch (e) {
+            return standard;
+        }
+    };
+
+    NK.gem = function (noegle, vaerdi) {
+        try { window.localStorage.setItem(noegle, JSON.stringify(vaerdi)); } catch (e) { /* ingen hukommelse */ }
     };
 
     /* ----- Tekst-opdatering med cache -------------------------------- */
@@ -165,21 +183,9 @@ window.NK = NK;
         htmlCache[id] = html;
     };
 
-    /* Kortets tekst (opgaveteksten og spoergsmaalet paa papirkortet) gaar
-       gennem NK.Papir.tekst i faelles/papirkort.js, som i de andre
-       animationer: spoergsmaalet bliver halvfedt og staar paa sin egen
-       linje (21. nov. 2026). Teksten er allerede HTML (med <b>). */
-    NK.saetKorttekst = function (id, html) {
-        NK.saetHTML(id, NK.Papir ? NK.Papir.tekst(html) : html);
-    };
-
-    var klasseCache = {};
-    NK.saetKlasse = function (id, klasse) {
-        if (klasseCache[id] === klasse) return;
-        var e = NK.el(id);
-        if (!e) return;
-        e.className = klasse;
-        klasseCache[id] = klasse;
+    /* Tekst, der skal ind i innerHTML, uden at < og & driller. */
+    NK.html = function (s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     };
 
     /* ----- Laerred: canvas med korrekt skarphed paa alle skaerme ------ */
@@ -213,6 +219,12 @@ window.NK = NK;
             c.fillStyle = farve;
             c.fillRect(0, 0, this.b, this.h);
         }
+    };
+
+    /* Musens plads i laerredets egne koordinater. */
+    NK.Laerred.prototype.punkt = function (e) {
+        var r = this.canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
 
     /* ----- Tegnehjaelpere -------------------------------------------- */
@@ -249,59 +261,71 @@ window.NK = NK;
         ctx.restore();
     };
 
-    /* Flere tekststykker i hver sin farve, samlet centreret om x.
-       dele: [{ t: "2 Na⁺", farve: "#f39a8f" }, { t: " + " }, ...] */
-    NK.tekstDele = function (ctx, dele, x, y, opt) {
-        opt = opt || {};
-        ctx.save();
-        ctx.font = opt.font || "600 16px 'Segoe UI', sans-serif";
-        ctx.textBaseline = opt.linje || "middle";
-        ctx.textAlign = "left";
-        var i, bredde = 0;
-        for (i = 0; i < dele.length; i++) bredde += ctx.measureText(dele[i].t).width;
-        var cx = x - bredde / 2;
-        for (i = 0; i < dele.length; i++) {
-            if (opt.kant) {
-                ctx.lineWidth = opt.kantBredde || 4;
-                ctx.strokeStyle = "rgba(10, 10, 16, 0.9)";
-                ctx.lineJoin = "round";
-                ctx.strokeText(dele[i].t, cx, y);
-            }
-            ctx.fillStyle = dele[i].farve || opt.farve || "#f2f3f5";
-            ctx.fillText(dele[i].t, cx, y);
-            cx += ctx.measureText(dele[i].t).width;
+    /* Den stoerste skrift (i px), hvor teksten kan vaere i bredden b.
+       Skriften bliver sat paa ctx, saa den kan bruges med det samme. */
+    NK.passendeSkrift = function (ctx, tekst, b, stoerst, mindst, vaegt) {
+        var s = stoerst;
+        vaegt = vaegt || "600";
+        while (s > mindst) {
+            ctx.font = vaegt + " " + s + "px 'Segoe UI', sans-serif";
+            if (ctx.measureText(tekst).width <= b) break;
+            s -= 0.5;
         }
-        ctx.restore();
-        return bredde;
+        ctx.font = vaegt + " " + s + "px 'Segoe UI', sans-serif";
+        return s;
     };
 
-    /* Et ladningsmaerke: en lille cirkel med et plus eller et minus,
-       tegnet som streger, saa det er skarpt i alle stoerrelser. */
-    NK.ladningsprik = function (ctx, x, y, r, positiv, alpha) {
-        ctx.save();
-        ctx.globalAlpha = alpha === undefined ? 1 : alpha;
-        var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-        if (positiv) { g.addColorStop(0, "#ff9a8c"); g.addColorStop(1, "#c63b2e"); }
-        else { g.addColorStop(0, "#8fd0ff"); g.addColorStop(1, "#1f6fae"); }
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.4)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = Math.max(1.6, r * 0.24);
-        ctx.lineCap = "round";
-        var a = r * 0.5;
-        ctx.beginPath();
-        ctx.moveTo(x - a, y);
-        ctx.lineTo(x + a, y);
-        if (positiv) {
-            ctx.moveTo(x, y - a);
-            ctx.lineTo(x, y + a);
+    /* ----- Tal med dansk komma -------------------------------------------
+       Masserne regnes i hundrededele (heltal), saa 2 · 1,01 + 16,00 giver
+       praecis 18,02 og aldrig 18,019999. */
+    NK.komma = function (hundrededele) {
+        var n = Math.round(hundrededele);
+        var fortegn = n < 0 ? "−" : "";
+        n = Math.abs(n);
+        var hel = Math.floor(n / 100), rest = n % 100;
+        return fortegn + hel + "," + (rest < 10 ? "0" : "") + rest;
+    };
+
+    /* Et kommatal med to decimaler, fx 0.8 -> "0,80" */
+    NK.tal2 = function (v) {
+        return NK.komma(Math.round(v * 100));
+    };
+
+    /* Afrunding, hvor 1,505 bliver til 1,51 og ikke 1,50, selv om
+       kommatallet i maskinen er 1,50499999... */
+    function rund(v) {
+        return Math.round(v * (1 + 1e-12));
+    }
+
+    function eksponent(v) {
+        return Math.floor(Math.log(Math.abs(v)) / Math.LN10 + 1e-12);
+    }
+
+    /* Et tal i potensform med dansk komma: 1,81 · 10²⁴ */
+    NK.potens = function (v, cifre) {
+        cifre = cifre || 3;
+        if (!v) return "0";
+        var e = eksponent(v);
+        var f = Math.pow(10, cifre - 1);
+        var m = rund(v / Math.pow(10, e) * f) / f;
+        if (Math.abs(m) >= 10) { m /= 10; e++; }
+        return m.toFixed(cifre - 1).replace(".", ",") + " · 10" + NK.haevet(e);
+    };
+
+    /* Et tal med cifre betydende cifre (standard 3), uden potens:
+       15,8875 -> "15,9", 196,97 -> "197", 0,0500 -> "0,0500" */
+    NK.betydende = function (v, cifre) {
+        cifre = cifre || 3;
+        if (!v) return "0";
+        var e = eksponent(v);
+        var dec = cifre - 1 - e;
+        if (dec >= 0) {
+            var r = rund(v * Math.pow(10, dec)) / Math.pow(10, dec);
+            /* 9,996 bliver til 10,0 og har saa et ciffer for meget */
+            if (eksponent(r) > e && dec > 0) dec--;
+            return r.toFixed(dec).replace(".", ",");
         }
-        ctx.stroke();
-        ctx.restore();
+        var g = Math.pow(10, -dec);
+        return String(rund(v / g) * g);
     };
 }());

@@ -1,6 +1,6 @@
 [
   {
-    "mappe": "sc5.10_lightergas",
+    "mappe": "lightergas",
     "titel": "Lightergas",
     "sprog": [
       {
@@ -69,7 +69,7 @@
     "bemaerk": "Fejlkilderne bruger alle D.FEJL_SPM. Forslag til et spm-felt pr. fejlkilde: Tændt lighter 'Hvordan bliver molarmassen, når gruppe B tænder lighteren, før gassen samles?'. Bobler ved siden af 'Hvordan bliver molarmassen, når hver sjette boble stiger forbi måleglasset?'. Luft i måleglasset 'Hvordan bliver molarmassen, når der er 12 mL luft i måleglasset fra start?'. Dobbelt så meget gas 'Hvordan bliver molarmassen, når gruppe B samler 300 mL gas i stedet for 150 mL?'. Varmt lokale 'Hvordan bliver molarmassen ved 30 °C, når gruppe B regner med 24,0 L/mol?'. Fane 2: Opsummeringens note 'Butan, C₄H₁₀, har M = 58,14 g/mol' står fremme fra start og løser alkanvalget i måling 1 og 2 (index.html linje 126). Kortet til måling 1 slutter med 'hvilken alkan det er' uden spørgsmålstegn, så intet er halvfedt."
   },
   {
-    "mappe": "sc5.11_betydende_cifre",
+    "mappe": "betydende_cifre",
     "titel": "Betydende cifre",
     "sprog": [
       {
@@ -135,7 +135,7 @@
     "bemaerk": "De andre opgavetyper er bydeform uden spørgsmålstegn ('Afrund til 4 betydende cifre.') og er direkte nok."
   },
   {
-    "mappe": "sc6.1_koncentration",
+    "mappe": "koncentration",
     "titel": "Koncentration",
     "sprog": [
       {
@@ -260,7 +260,7 @@
     "bemaerk": "Fane 3 og 4 har intet papirkort i scenen. Opgaven står helt med fed i panelet, så det halvfede spørgsmål kan ikke testes for sig. 'Hvad bliver koncentrationen?' (fane 4, Koncentrationen efter, data.js linje 395) mangler 'efter fortyndingen', og 'Hvor meget vand skal der i?' (linje 401) mangler 'i bægerglasset'. Fane 2, Vand i glasset, spørgsmål 1 (linje 270) har samme problem som spørgsmål 2: 'Hvad er stofmængden i glasset nu?' kan blive 'Hvad er stofmængden i glas A, efter at der er hældt vand i?'."
   },
   {
-    "mappe": "sc6.2_formel_og_aktuel",
+    "mappe": "formel_og_aktuel",
     "titel": "Formel og aktuel koncentration",
     "sprog": [
       {
@@ -347,7 +347,7 @@
     "bemaerk": "Fane 1, To Na⁺, spørgsmål 3 'Hvad bliver [Na⁺]?' (data.js linje 153) står uden indledning og kunne hedde 'Hvad bliver [Na⁺] i glasset med Na₂SO₄?'. Fane 2 og 3: Formeltrinnet giver også en løs sætning ('Stofmængden af CaCl₂. Hvilken formel giver n(CaCl₂)?', regning.js linje 228); trinnavnet står allerede i chippen og i panelet. Indledningen på fane 2 og 3 går ikke gennem NK.Papir.tekst (fane.js linje 85), så et spørgsmål i indledningen bliver ikke halvfedt."
   },
   {
-    "mappe": "sc6.3_mohrtitrering",
+    "mappe": "mohrtitrering",
     "titel": "Salt i havvand",
     "sprog": [
       {
@@ -457,7 +457,7 @@
     "bemaerk": "Fejlkilde 2 (Mindre havvand, data.js linje 107) har samme halvfede spørgsmål som fejlkilde 1 og kunne hedde 'Hvordan bliver forbruget af sølv(I)nitrat i kolbe B med 0,50 g havvand i forhold til kolbe A?'. Skiltet under kolbe B viser ændringen, men det halvfede spørgsmål gør det ikke."
   },
   {
-    "mappe": "sc7.1_syrebasereaktioner",
+    "mappe": "syrebasereaktioner",
     "titel": "Syre-base-reaktioner",
     "sprog": [
       {
@@ -568,7 +568,7 @@
     "bemaerk": "På fane 1 sætter koden altid 'Træk et H over på den anden partikel.' efter teksten (sim_hydron.js linje 37 og 512), så instruktionen kommer efter spørgsmålet i reaktion 4, 5, 6 og 10. Forslagene flytter den foran spørgsmålet. På fane 2 er reaktanterne i forslaget fra skærmbilledet; koden sætter de aktuelle formler ind."
   },
   {
-    "mappe": "sc7.2_ph_skalaen",
+    "mappe": "ph_skalaen",
     "titel": "pH-skalaen",
     "sprog": [
       {

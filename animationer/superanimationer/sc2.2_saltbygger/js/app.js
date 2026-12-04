@@ -1,33 +1,17 @@
 /* =====================================================================
-   app.js - binder de tre faner sammen
+   app.js - binder de tre faner sammen (sb2.2's app.js, T44 4. dec. 2026)
 
-   Faneskift, teori, rundvisning, tastaturgenveje og tegneloekken. Kun
-   den aktive fane opdateres og tegnes, saa den anden koster ingenting.
+   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
+   Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
 
-    /* Kemichael kommer ikke af sig selv: første gang står der Start
-       præsentation og Nej tak (../kemichael/praesentation.js). Esc er
-       det samme som Nej tak. */
-    function tilbud(P, noegle, id) {
-        if (!P || !P.startIntro) return;
-        NK.Praesentation.pakInd(P, {
-            tilbud: id,
-            set: function () { return NK.hent(noegle, false); },
-            husk: function () { NK.gem(noegle, true); },
-            esc: "springIntro"
-        });
-    }
-    tilbud(NK.SimBord && NK.SimBord.prototype, "nk-sc2.2-intro-fane-bord", "bord-tilbud");
-    tilbud(NK.SimVand && NK.SimVand.prototype, "nk-sc2.2-intro-fane-vand", "vand-tilbud");
-    tilbud(NK.SimUkendt && NK.SimUkendt.prototype, "nk-sc2.2-intro-fane-ukendt", "ukendt-tilbud");
-
     var sims = {};
     var faner = ["fane-bord", "fane-vand", "fane-ukendt"];
-    var aktivFane = "fane-bord";
+    var aktivFane = faner[0];
     var sidsteTid = 0;
 
     /* ----- Faner ------------------------------------------------------ */
@@ -41,30 +25,34 @@
             knapper[i].classList.toggle("aktiv", valgt);
             knapper[i].setAttribute("aria-selected", valgt ? "true" : "false");
         }
-        /* Et faneskift midt i praesentationen sender ham ud */
-        var gammel = sims[aktivFane];
-        if (gammel && aktivFane !== id && gammel.laererIIntro && gammel.laererIIntro()) gammel.laererIntroVaek(true);
         aktivFane = id;
         if (NK.Rundvisning) NK.Rundvisning.luk();
-        if (NK.Opslag) NK.Opslag.luk();
         if (sims[id]) {
             sims[id].tilpas();
-            if (sims[id].startIntro) sims[id].startIntro(false);   /* kun første gang i browseren */
+            sims[id].layout();
+            sims[id].fokus();
         }
     }
+    /* Fanerne kan selv gaa videre til den naeste (knappen efter sidste opgave) */
+    NK.visFane = visFane;
 
-    /* ----- Teori og rundvisning ----------------------------------------- */
-    function visTeori(vis) {
-        NK.el("teori").classList.toggle("vis", vis);
+    /* ----- Overlays ---------------------------------------------------- */
+    function lukAlle() {
+        var aabne = document.querySelectorAll(".overlay.vis");
+        for (var i = 0; i < aabne.length; i++) aabne[i].classList.remove("vis");
+        var sim = sims[aktivFane];
+        if (sim && sim.fokus) sim.fokus();
     }
 
-    function startRundvisning() {
-        visTeori(false);
-        NK.Rundvisning.start(aktivFane);
+    function aabnTeori() {
+        lukAlle();
+        NK.el("teori").classList.add("vis");
     }
 
-    /* ----- Tegneloekken ------------------------------------------------ */
+    /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
+        /* Naeste billede bestilles foerst, saa en fejl i én fane ikke stopper tegningen paa alle (3. dec. 2026) */
+        window.requestAnimationFrame(loekke);
         var dt = (tidsstempel - sidsteTid) / 1000;
         sidsteTid = tidsstempel;
         if (!isFinite(dt) || dt < 0) dt = 0;
@@ -76,50 +64,48 @@
             sim.opdater(dt * NK.tid.skala);
             sim.tegn();
         }
-        window.requestAnimationFrame(loekke);
     }
 
-    /* ----- Tastatur ----------------------------------------------------- */
+    /* ----- Tastatur ------------------------------------------------------ */
     function tastatur(e) {
+        var sim = sims[aktivFane];
+        if (e.key === "Escape") {
+            lukAlle();
+            if (NK.Rundvisning) NK.Rundvisning.luk();
+            return;
+        }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        var sim = sims[aktivFane];
-
-        /* Esc lukker det, der er aabent, og sender Kemichael ud af
-           praesentationen. */
-        if (e.key === "Escape") {
-            visTeori(false);
-            NK.Rundvisning.luk();
-            NK.Opslag.luk();
-            if (sim && sim.springIntro) sim.springIntro();
+        if (NK.Rundvisning.aktiv() || document.querySelector(".overlay.vis")) {
+            if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (NK.Rundvisning.aktiv()) return;
-        if (e.key === "1" || e.key === "2" || e.key === "3") {
-            visFane(faner[parseInt(e.key, 10) - 1]);
+        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
+        if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
+        if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
+        if ((e.key === "Enter" || e.key === " ") && sim && sim.enter) {
+            if (e.target && e.target.tagName === "BUTTON") return;
+            e.preventDefault();
+            sim.enter();
             return;
         }
-        if (e.key === "?" || e.key === "h" || e.key === "H") { startRundvisning(); return; }
-        if (e.key === "t" || e.key === "T") {
-            visTeori(!NK.el("teori").classList.contains("vis"));
-            return;
-        }
-        if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
-        if (e.key === "r" || e.key === "R") {
-            if (sim && sim.nulstil) sim.nulstil();
-        }
+        /* Et tal uden for feltet: skriv i feltet i stedet */
+        if (e.key.length === 1 && sim) sim.fokus();
     }
 
-    /* ----- Opstart ------------------------------------------------------- */
+    /* ----- Opstart --------------------------------------------------------- */
     function start() {
-        sims["fane-bord"] = new NK.SimBord();
-        sims["fane-vand"] = new NK.SimVand();
-        sims["fane-ukendt"] = new NK.SimUkendt();
-        NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen */
-        /* Kemichaels sprites: kemichael.js har lagt dem i listen. */
-        if (NK.Sprites) NK.Sprites.start();
-        NK.visFane = visFane;
-        NK.aktivFane = function () { return aktivFane; };
+
+
+        var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-bord"] = new M({ fane: "bord", sim: new NK.SimBord("byg"), opgaver: D.BORD_OPG, gem: "nk-sc2.2-bord44", fri: D.BORD_FRI,
+            naeste: { id: "fane-vand", navn: "fane 2" }, beskriv: "Et ark med ladningsklodser: røde positive ioner foroven og blå negative ioner forneden, og en krukke med saltet" });
+        sims["fane-vand"] = new M({ fane: "vand", sim: new NK.SimVand(), opgaver: D.VAND_OPG, gem: "nk-sc2.2-vand44", fri: D.VAND_FRI,
+            naeste: { id: "fane-ukendt", navn: "fane 3" }, beskriv: "En krukke med salt, et bægerglas med vand og en lup med ionerne" });
+        sims["fane-ukendt"] = new M({ fane: "ukendt", sim: new NK.SimBord("ukendt"), opgaver: D.UKENDT_OPG, gem: "nk-sc2.2-ukendt44", fri: null,
+            beskriv: "En krukke med en formel og et ark med ladningsklodser, hvor den ene ion har ukendt ladning" });
+        NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
@@ -127,28 +113,26 @@
         }
         for (var i = 0; i < knapper.length; i++) bindFane(knapper[i]);
 
-        NK.el("hjaelpknap").addEventListener("click", startRundvisning);
-        NK.el("teoriknap").addEventListener("click", function () { visTeori(true); });
-        NK.el("teori-luk").addEventListener("click", function () { visTeori(false); });
-        NK.el("teori").addEventListener("click", function (e) {
-            if (e.target.id === "teori") visTeori(false);
-        });
+        var lukKnapper = document.querySelectorAll("[data-luk]");
+        for (i = 0; i < lukKnapper.length; i++) lukKnapper[i].addEventListener("click", lukAlle);
+        var overlays = document.querySelectorAll(".overlay");
+        function bindBaggrund(o) {
+            o.addEventListener("click", function (e) { if (e.target === o) lukAlle(); });
+        }
+        for (i = 0; i < overlays.length; i++) bindBaggrund(overlays[i]);
+
+        NK.el("hjaelpknap").addEventListener("click", function () { lukAlle(); NK.Rundvisning.start(aktivFane); });
+        NK.el("teoriknap").addEventListener("click", aabnTeori);
 
         document.addEventListener("keydown", tastatur);
 
-        /* Direkte links: index.html#vand giver vandfanen, #ukendt den
-           ukendte ion, #opgaver og #vandopgaver starter opgaverne paa
-           fane 1 og 2. */
-        var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-        if (oenske === "ukendt") {
-            visFane("fane-ukendt");
-        } else if (oenske === "vand" || oenske === "vandopgaver") {
-            visFane("fane-vand");
-            if (oenske === "vandopgaver") sims["fane-vand"].nyOpgave();
-        } else {
-            visFane("fane-bord");
-            if (oenske === "opgaver" || oenske === "opgave") sims["fane-bord"].nyOpgave();
-        }
+        /* Man kan linke direkte til en fane med  index.html#vand  (de gamle adresser virker stadig) */
+        var oenske = "";
+        try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
+        var HASH = { bord: "fane-bord", byg: "fane-bord", opgaver: "fane-bord", salte: "fane-bord",
+                     vand: "fane-vand", vandopgaver: "fane-vand", oploes: "fane-vand",
+                     ukendt: "fane-ukendt", ion: "fane-ukendt" };
+        visFane(HASH[oenske] && sims[HASH[oenske]] ? HASH[oenske] : faner[0]);
 
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;

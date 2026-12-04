@@ -37,7 +37,7 @@ efter sin plads i panelet (sb6.2, så titreringssimulatoren bliver sb6.3).
 3. **Naboerne:** `sb6.1_syrestyrke` ejer Kₛ og pKₛ, regningen mellem dem og
    den ukendte syre ud fra en målt pH (den modsatte vej). `sb6.2_titreringssimulator`
    ejer titrerkurven og ækvivalenspunktet (B6.8). `sb2.4_ligevaegtsberegninger`
-   ejer skemaet og CAS for ligevægte generelt. `sc7.3_ph_beregninger` ejer
+   ejer skemaet og CAS for ligevægte generelt. `ph_beregninger` ejer
    pH = −log [H₃O⁺] i kemi C. Basestyrken (B6.4) er her kun med som
    pK_b = 14,00 − pKₛ for natriumethanoat.
 4. **Loftet:** tre faner. Fane 1: tre syrer, seks trin (syv for den første),

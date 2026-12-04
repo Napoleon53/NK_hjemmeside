@@ -67,7 +67,7 @@ Skriv én JSON-fil: `/tmp/claude-1000/-home-niels/95c0d4ca-c197-4b1d-9c22-13d5b3
 ```json
 [
   {
-    "mappe": "sc7.5_staerke_og_svage_syrer",
+    "mappe": "staerke_og_svage_syrer",
     "titel": "Stærke og svage syrer",
     "sprog": [
       {

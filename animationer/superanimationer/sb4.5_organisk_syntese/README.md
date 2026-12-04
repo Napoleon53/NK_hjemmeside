@@ -90,7 +90,7 @@ Kemien er regler, ikke en opskriftsliste. Molekylerne kommer fra molekylemotoren
 
 ## Hjælpen
 
-Ingen Kemichael (som `sc1.4_afstemning` og `sc_spil9_kemikort`). Papirkortet øverst i scenen
+Ingen Kemichael (som `afstemning` og `spil_kemikort`). Papirkortet øverst i scenen
 siger ordren, næste skridt og hvad der gik galt, og har hintknappen: tre hint og så svaret. Hintene
 bygges af den vej, reglerne finder (`NK.Kemi.rute`): navnets to dele, hvilke stoffer de
 kommer fra, og om syren skal laves først. Hintene gælder den ordre, eleven har valgt i

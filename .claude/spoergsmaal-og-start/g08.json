@@ -1,6 +1,6 @@
 [
   {
-    "mappe": "sc5.3_et_mol",
+    "mappe": "et_mol",
     "titel": "Hvor meget er et mol?",
     "sprog": [
       {
@@ -109,7 +109,7 @@
     "bemaerk": "Fem af de otte gæt har samme mønster: 'Vi samler 1 mol X. Hvor meget ... bliver det?'. Hvis 1 mol X flyttes ind i spørgsmålet, kan det halvfede stå alene. Spørgsmålene holder sig under 105 tegn."
   },
   {
-    "mappe": "sc5.4_stofmaengdeberegning",
+    "mappe": "stofmaengdeberegning",
     "titel": "Stofmængdeberegning",
     "sprog": [
       {
@@ -216,7 +216,7 @@
     "bemaerk": "Fane 1 har kun instruktioner (Byg formlen ...) og ingen spørgsmål, så intet står med fed. Det passer til en byggeopgave. Hurtigrundens introtekst står både på kortet og på tavlen."
   },
   {
-    "mappe": "sc5.5_aekvivalente_maengder",
+    "mappe": "aekvivalente_maengder",
     "titel": "Ækvivalente mængder",
     "sprog": [
       {
@@ -297,7 +297,7 @@
     "bemaerk": "Fane 2 og 3 har kun instruktioner ('Lav 2 vandmolekyler ...', 'Find de andre stofmængder ...') og ingen spørgsmål. Det passer til opgaverne. Ordre 7 ('... Bord 7 vil have 2 dobbeltburgere.') siger ikke, hvad eleven skal gøre. Den lille linje siger det."
   },
   {
-    "mappe": "sc5.6_maengdeberegning",
+    "mappe": "maengdeberegning",
     "titel": "Mængdeberegning",
     "sprog": [
       {
@@ -395,7 +395,7 @@
     "bemaerk": "Alle tre faner skriver 'Givet: <b>…</b>.' foran opgaven, så kortet får to fede steder og et kolon. Flyttes masserne ind i spørgsmålet, kan 'Givet:' gå. Fane 2's opgave 2-4 har kun instruktioner ('Afstem skemaet, og find massen af NH₃.'). Det er fint."
   },
   {
-    "mappe": "sc5.7_idealgasligningen",
+    "mappe": "idealgasligningen",
     "titel": "Idealgasligningen",
     "sprog": [
       {
@@ -521,7 +521,7 @@
     "bemaerk": "Opgave 1 på fane 1 ('Stemplet glider frit. Hvad sker der med volumenet, når gassen bliver varmere?') kan stå alene, men 'frit' bør ind i spørgsmålet, fordi mål 4 stiller det samme spørgsmål med låst stempel. Det er med i trin 3 ovenfor."
   },
   {
-    "mappe": "sc5.8_natron",
+    "mappe": "natron",
     "titel": "Natron i diglen",
     "sprog": [
       {
@@ -605,7 +605,7 @@
     "bemaerk": "Gættet på fane 1 ('Hvad tror du, der bliver tilbage i diglen, når natron varmes op?') kan stå alene. 'Hvilket fast stof bliver tilbage ...' er mere direkte og passer til formlerne i svarene (trin 2 ovenfor)."
   },
   {
-    "mappe": "sc5.9_staaluld",
+    "mappe": "staaluld",
     "titel": "Afbrænding af ståluld",
     "sprog": [
       {

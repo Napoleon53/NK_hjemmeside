@@ -1,7 +1,7 @@
 # sb7.4 Byg figuren: fagord til kapitel B7
 
 Ny 10. nov. 2026 (brugeren: "Kan du lave 'byg figuren' til de resterende kapitler i kemibogen B?").
-Bygget efter opskriften i `../sc1.5_byg_figuren/README.md` ("Opskrift: Byg figuren til et nyt
+Bygget efter opskriften i `../byg_figuren_c1/README.md` ("Opskrift: Byg figuren til et nyt
 kapitel") som kopi af `../sb5.6_byg_figuren` (B5). Mappen hedder sb7.4, fordi sb7.2 og sb7.3 er
 optaget af andre animationer.
 

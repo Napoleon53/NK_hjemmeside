@@ -1,6 +1,6 @@
 [
   {
-    "mappe": "sc4.3_forbraending",
+    "mappe": "forbraending",
     "titel": "Forbrænding",
     "sprog": [
       {
@@ -57,7 +57,7 @@
     "bemaerk": ""
   },
   {
-    "mappe": "sc4.4_addition_og_plastik",
+    "mappe": "addition_og_plastik",
     "titel": "Addition og plastik",
     "sprog": [
       {
@@ -177,7 +177,7 @@
     "bemaerk": "Gæt-indledningen til glas D og E (data.js linje 351 og 384) bruger kolon med lille bogstav efter: \"Glas D har fået sin etiket: cyclohexan, C₆H₁₂, en ring med kun enkeltbindinger.\" Forslag: \"Glas D har fået etiketten cyclohexan, C₆H₁₂. Cyclohexan er en ring med kun enkeltbindinger.\" og \"Glas E har fået etiketten benzen, C₆H₆. Benzen tegnes som en ring med tre dobbeltbindinger.\""
   },
   {
-    "mappe": "sc4.5_fedtstoffer",
+    "mappe": "fedtstoffer",
     "titel": "Byg et fedtstof",
     "sprog": [
       {
@@ -240,7 +240,7 @@
     "bemaerk": "Fane 2: Notelinjen under svarene siger \"Gæt på kortet, eller sæt smør i køleskabet og se selv.\" (sim_koele.js linje 539). Eleven kan altså flytte glasset og aflæse tilstanden over zoomvinduet, før gættet sendes. Zoomvinduet viser desuden tilstanden fra start (\"Delvist fast 20 °C\"). Bjælken Start præsentation dækker etiketten Køkkenbordet og bunden af glassene, til eleven har valgt."
   },
   {
-    "mappe": "sc4.6_umaettet_fedt",
+    "mappe": "umaettet_fedt",
     "titel": "Umættet fedt",
     "sprog": [
       {
@@ -347,7 +347,7 @@
     "bemaerk": "Fane 1: Knappen \"Indsend svar: ingen dobbeltbindinger\" er blå og klar fra start. En elev, der klikker før læsning, sender \"ingen\" i opgave 1 og får et forkert svar med det samme."
   },
   {
-    "mappe": "sc4.7_alkoholer_og_syrer",
+    "mappe": "alkoholer_og_syrer",
     "titel": "Alkoholer og carboxylsyrer",
     "sprog": [
       {
@@ -447,7 +447,7 @@
     "bemaerk": "Trin 2 i forslaget til fane 3 lægger forsøget og et spørgsmål sammen. Svaret 4 carbonatomer er butan-1-ol på grænsen, den fejl elever typisk laver."
   },
   {
-    "mappe": "sc5.1_molarmasse",
+    "mappe": "molarmasse",
     "titel": "Molarmasse",
     "sprog": [
       {
@@ -515,7 +515,7 @@
     "bemaerk": "Fane 3: På kortet deles \"M =\" og \"18,02 g/mol\" over to linjer, fordi kun tal og enhed holdes sammen (fast() i kort.js). Fane 2: Bjælken Start præsentation dækker linjen med O₂ på skiltet, til eleven har valgt."
   },
   {
-    "mappe": "sc5.2_stofmaengde",
+    "mappe": "stofmaengde",
     "titel": "Stofmængde",
     "sprog": [
       {

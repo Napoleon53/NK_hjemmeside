@@ -1,6 +1,6 @@
 [
   {
-    "mappe": "sc3.1_elektronprikformler",
+    "mappe": "elektronprikformler",
     "titel": "Elektronprikformler",
     "sprog": [
       {
@@ -44,7 +44,7 @@
     "bemaerk": "Byg atomet og Byg molekylet er instruktioner uden spørgsmål. Det er i orden, fordi eleven bygger. Find fejlen er derimod et spørgsmål forklædt som instruktion."
   },
   {
-    "mappe": "sc3.2_rumlig_opbygning",
+    "mappe": "rumlig_opbygning",
     "titel": "Molekylers rumlige opbygning",
     "sprog": [
       {
@@ -88,7 +88,7 @@
     "bemaerk": "Selvtesten i sc3.4 afviser tekster, der begynder med 'Her'. Samme regel kunne gælde opgaveteksten i sim_byg.js:131."
   },
   {
-    "mappe": "sc3.3_polaere_molekyler",
+    "mappe": "polaere_molekyler",
     "titel": "Polære molekyler",
     "sprog": [
       {
@@ -194,7 +194,7 @@
     "bemaerk": "Under δ−-opgaven på fane 1 skifter billedteksten nederst i scenen til spørgsmålet 'Hvem trækker hårdest i elektronparret?' (sim_en.js:430). Det giver et andet spørgsmål nederst i scenen ud over kortet, mod reglen om ingen tekstlinje nederst."
   },
   {
-    "mappe": "sc3.4_blandbarhed",
+    "mappe": "blandbarhed",
     "titel": "Blandbarhed",
     "sprog": [
       {
@@ -279,7 +279,7 @@
     "bemaerk": "Fire af seks opgaver gemmer hele situationen (hvilke væsker, rystet, 90 °C) i den almindelige skrift. Opgave 5 ('Få den til at ligge nederst') er en byggeopgave uden spørgsmål, og det er fint. Quizzen står i et vindue uden papirkort og er ikke gennemgået."
   },
   {
-    "mappe": "sc3.5_vand_eller_heptan",
+    "mappe": "vand_eller_heptan",
     "titel": "Vand eller heptan",
     "sprog": [],
     "start": [
@@ -309,7 +309,7 @@
     "bemaerk": "Spørgsmålene står alle selvstændigt ('Er glycerol polært eller upolært?'). Den eneste kandidat er 'Hvad blandes et polært stof med?' (data.js), som kunne være 'Blandes et polært stof med vand eller med heptan?', men den kan godt stå som den er."
   },
   {
-    "mappe": "sc4.1_kogepunkt",
+    "mappe": "kogepunkt",
     "titel": "Alkaners kogepunkt",
     "sprog": [
       {
@@ -389,7 +389,7 @@
     "bemaerk": "Fane 3: 'Glasset indeholder en blanding. Hvilket stof koger først?' kan stå, fordi svarknapperne er stofferne. Fane 1: Målene er handlinger uden spørgsmål, og Indsend svar viser temperaturen ('Indsend svar: 20 °C'). Det er fint."
   },
   {
-    "mappe": "sc4.2_zigzagformler",
+    "mappe": "zigzagformler",
     "titel": "Zigzagformler",
     "sprog": [],
     "start": [

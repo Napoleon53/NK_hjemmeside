@@ -1,7 +1,7 @@
 # sb6.3 Byg figuren: fagord til kapitel B6
 
 Ny 10. nov. 2026 (brugeren: "Kan du lave 'byg figuren' til de resterende kapitler i kemibogen B?").
-Bygget efter opskriften i `../sc1.5_byg_figuren/README.md` ("Opskrift: Byg figuren til et nyt
+Bygget efter opskriften i `../byg_figuren_c1/README.md` ("Opskrift: Byg figuren til et nyt
 kapitel") som kopi af `../sb5.6_byg_figuren` (B5). Nummeret 3 kommer efter de to animationer i
 B6-menuen (`sb6.1_syrestyrke` og `sb6.2_titreringssimulator`).
 

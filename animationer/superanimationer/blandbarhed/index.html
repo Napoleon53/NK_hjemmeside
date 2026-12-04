@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="blandbarhed"></script>
+<script src="../faelles/rolig.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blandbarhed</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">⚗</span> Blandbarhed</h1>
+    <button class="teoriknap" id="quizknap" type="button" title="Quiz (Q)">Quiz</button>
+    <button class="teoriknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+<section class="fane" id="fane" aria-label="Bassinet">
+    <div class="scene" id="scene">
+        <canvas id="laerred" aria-label="Molekylerne i bassinet og glasset, som øjet ser det"></canvas>
+        <!-- Pladser, rundvisningen peger paa. js/scene.js flytter dem efter tegningen. -->
+        <div class="anker" id="anker-bassin"></div>
+        <div class="anker" id="anker-glas"></div>
+        <div class="anker" id="anker-koeler"></div>
+        <!-- Papirkortet oeverst midt i scenen: opgaven, svarene, hint, forklaringen
+             og knapperne (js/opgaver.js, papirkortet 6. nov. 2026) -->
+        <div class="scenekort opgave" id="skort">
+            <div class="sk-ind" id="opg-ind"></div>
+            <div class="sk-bund tom" id="opg-status">
+                <p class="st-tekst" id="opg-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="opg-hjknap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="opg-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+        <div class="tilbud" id="tilbud" hidden>
+            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
+            <button class="tilbud-nej" type="button">Nej tak</button>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort" id="haeld-kort">
+            <h2>Hæld i</h2>
+            <div class="stofknapper">
+                <button class="stofknap" type="button" data-stof="vand" title="Hæld vand i (V)"><span class="sn">Vand</span><span class="sf">H₂O</span><span class="sp">polær</span></button>
+                <button class="stofknap" type="button" data-stof="ethanol" title="Hæld ethanol i (E)"><span class="sn">Ethanol</span><span class="sf">C₂H₅OH</span><span class="sp">polær</span></button>
+                <button class="stofknap" type="button" data-stof="olie" title="Hæld olie i (O)"><span class="sn">Olie</span><span class="sf">fedtstof</span><span class="sp">upolær</span></button>
+            </div>
+            <p class="maengde" id="maengde"></p>
+        </div>
+
+        <div class="kort" id="energi-kort">
+            <h2>Ryst og varm</h2>
+            <button class="knap ryst" id="ryst" type="button" title="Ryst bassinet (mellemrum)">Ryst bassinet</button>
+            <div class="temperatur" id="temperatur">
+                <div class="temp-hoved"><span>Temperatur</span><span class="temp-tal" id="temp-tal">20 °C</span></div>
+                <input type="range" id="temp" min="20" max="120" step="1" value="20" aria-label="Temperatur">
+                <div class="kp-skala">
+                    <span class="kant-v">20 °C</span>
+                    <span class="kp-ethanol" style="left: 58%;" title="Ethanol koger">78 °C</span>
+                    <span class="kp-vand" style="left: 80%;" title="Vand koger">100 °C</span>
+                    <span class="kant-h">120 °C</span>
+                </div>
+            </div>
+            <div class="koelervalg" id="koelervalg" role="group" aria-label="Køleren">
+                <button class="koelerknap valgt" type="button" data-koeler="tilbagesvaler" aria-pressed="true" title="Dampen løber tilbage i bassinet (D)">Tilbagesvaling</button>
+                <button class="koelerknap" type="button" data-koeler="destillation" aria-pressed="false" title="Dampen løber over i forlaget (D)">Destillation</button>
+            </div>
+            <p class="maengde" id="destillat" hidden></p>
+            <button class="knap lille" id="toem" type="button" title="Tøm bassinet og forlaget (R)">Tøm bassinet</button>
+        </div>
+
+        <!-- Opgaven staar paa papirkortet i scenen; her kun tallet og Start forfra -->
+        <div class="kort opgavekort" id="opgavekort">
+            <h2>Opgaver <span class="taeller">løst <b id="opg-loest">0</b>/6</span></h2>
+            <p class="opgavetekst">Opgaven på kortet: <b id="opg-nr">ikke startet</b></p>
+            <button class="knap lille" id="opg-forfra" type="button">Start forfra ↺</button>
+        </div>
+    </aside>
+</section>
+</main>
+
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Blandbarhed</h2>
+        <p>Polære væsker blandes med polære, og upolære med upolære. Vand og ethanol har en OH-gruppe og danner hydrogenbindinger til hinanden. Olie består af lange, upolære kæder af C og H. Vandmolekylerne holder fast i hinanden og skubber olien ud, så der bliver to lag.</p>
+        <p>Bliver der to lag, ligger væsken med den laveste densitet øverst.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Densitet og kogepunkt</span>vand: 1,00 g/mL og 100 °C<br>ethanol: 0,79 g/mL og 78 °C<br>olie: 0,92 g/mL, koger ikke</div>
+        <p>En rystning deler olien i små dråber, men dråberne finder sammen igen. Destilleres en blanding af vand og ethanol, er destillatet mest ethanol, men altid med lidt vand.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/3-4-polaere-molekyler-og-blandbarhed.html" target="_blank" rel="noopener">3.4 Polære molekyler og blandbarhed</a></p>
+        <p class="genveje"><kbd>V</kbd> <kbd>E</kbd> <kbd>O</kbd> hæld i &nbsp;·&nbsp; <kbd>mellemrum</kbd> ryst &nbsp;·&nbsp; <kbd>↑</kbd> <kbd>↓</kbd> temperatur &nbsp;·&nbsp; <kbd>D</kbd> tilbagesvaling eller destillation &nbsp;·&nbsp; <kbd>R</kbd> tøm &nbsp;·&nbsp; <kbd>Q</kbd> quiz &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>K</kbd> Kemichaels præsentation &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="quiz">
+    <div class="overlay-boks smal">
+        <div class="quiz-tal" id="quiz-tal">Spørgsmål 1/5</div>
+        <p class="quiz-spm" id="quiz-spm"></p>
+        <div class="quiz-svar" id="quiz-svar"></div>
+        <p class="besked quiz-forklaring" id="quiz-forklaring"></p>
+        <div class="knapper">
+            <button class="knap" type="button" data-luk>Luk</button>
+            <button class="knap blaa" type="button" id="quiz-naeste" hidden>Næste</button>
+        </div>
+    </div>
+</div>
+
+<!-- Rundvisningen: spotlight paa ét element ad gangen - se js/rundvisning.js. -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="../faelles/papirkort.js"></script>
+<script src="js/kerne.js"></script>
+<script src="js/data.js"></script>
+<script src="js/tekster.js"></script>
+<script src="js/model.js"></script>
+<script src="js/apparat.js"></script>
+<script src="js/sprites.js"></script>
+<script src="../../v2/kemichael/kemichael.js"></script>
+<script src="../kemichael/superanimation.js"></script>
+<script src="../kemichael/praesentation.js"></script>
+<script src="js/tegning.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/opgaver.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/laerer.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

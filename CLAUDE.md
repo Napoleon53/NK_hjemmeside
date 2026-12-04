@@ -15,14 +15,15 @@ kopi af de fire mapper. Siden 21. september er den automatiske commit
 i dem ud af commit'en igen. Synkroniser committer alt, så mapperne skal
 holdes urørte. Eneste undtagelse indtil nu: ved kapitelbyttet 16. okt. 2026
 gav brugeren lov til at omdøbe `superlab/sc6.8_substitution` og
-`sc6.9_fedt_i_chips` til `sc4.8_substitution` og `sc4.9_fedt_i_chips`.
+`sc6.9_fedt_i_chips`, og 4. dec. 2026 mistede `knaldgas`, `substitution`,
+`fedt_i_chips` og `jern_i_staaluld` deres numre (se navnene nedenfor).
 11. nov. 2026 fik de otte forsøg i `superlab/` én linje øverst i `<head>`
 (`til_panelet.js`, se animationspanelet nedenfor), også med brugerens lov.
 
 Mapperne bliver stående her, fordi de otte gamle laboratorieforsøg i
 `superlab/` og de superanimationer, der henter `../../v2/kemichael/kemichael.js`
-(bl.a. `sc2.1_salt_i_vand`, `sc2.2_saltbygger`, `sc2.3`, `sc2.4`, `sc3.4_blandbarhed`,
-`sc3.4_blandbarhed_inaktiv`, `sc5.1_molarmasse`, `sc5.2_stofmaengde`, `sc5.5_aekvivalente_maengder`, `sc5.10_lightergas`, `sc4.1_kogepunkt`, `sc4.5_fedtstoffer`, `sc7.1_syrebasereaktioner`, `sc7.2_ph_skalaen`, `sc7.3_ph_beregninger`, `sc7.4_titrering_eddike` og `sc8.2_spaendingsraekken`),
+(bl.a. `sc2.1_salt_i_vand`, `sc2.2_saltbygger`, `sc2.3`, `sc2.4`, `blandbarhed`,
+`blandbarhed_inaktiv`, `molarmasse`, `stofmaengde`, `aekvivalente_maengder`, `lightergas`, `kogepunkt`, `fedtstoffer`, `syrebasereaktioner`, `ph_skalaen`, `ph_beregninger`, `titrering_eddike` og `spaendingsraekken`),
 indlæser filer fra `laboratoriet/` og `kemichael/`. Fjernes de, går
 animationerne i sort på kemiformler.dk.
 
@@ -82,7 +83,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   kort. Al tekst (også hint og forklaringen til et forkert svar) er samlet
   over animationen; der er ingen tekstlinje nederst i scenen.
   Mønster: scenekortet (`kortHTML` og `gaetBlink`) i
-  `animationer/superanimationer/sc7.5_staerke_og_svage_syrer/js/fane.js`.
+  `animationer/superanimationer/staerke_og_svage_syrer/js/fane.js`.
 - Opgavelisten viser kun titlerne på de løste opgaver og den, eleven er ved
   (brugeren 21. nov. 2026, "husk dette"). De kommende står som et nummer uden
   titel og låses op i takt med, at eleven kommer videre. Eleven må gerne kunne
@@ -92,7 +93,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   skal klikke dér (brugeren 21. nov. 2026, "husk det"). Mens kortet stiller et
   spørgsmål, er de væk eller højst et svagt pejlemærke. Når de står, er de
   tydelige: gul ramme om tingen og en boble med pil, som krukken i
-  `sc6.1_koncentration` fane 1.
+  `koncentration` fane 1.
 - Teksten står meget tydeligt øverst i midten, aldrig i højre hjørne, og en
   opgave må sjældent kunne løses ved tilfældigt at klikke på skydere og
   knapper (brugeren 24. okt. 2026, "husk dette"). Som minimum er der en knap
@@ -116,8 +117,8 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   klikkede, forklaringen står under svarene, og Næste står, hvor Indsend svar
   stod. Rosen til et svar står aldrig under det næste spørgsmål. Udseendet og
   skriften ligger ét sted, `animationer/superanimationer/faelles/papirkort.css`
-  og `papirkort.js`; mønstre: `sb3.3_isomerjagten`, `sc7.5_staerke_og_svage_syrer`
-  og `sc1.5_byg_figuren`. Alle 27 animationer med scenekortet har det; nye
+  og `papirkort.js`; mønstre: `sb3.3_isomerjagten`, `staerke_og_svage_syrer`
+  og `byg_figuren_c1`. Alle 27 animationer med scenekortet har det; nye
   animationer får det fra start.
 
 ## Superanimationer
@@ -174,7 +175,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   `arkiv/`. Ret samtidig kolonnen "I menuen" i superanimationernes README.
 - Ingen løbende liste af iagttagelser i panelet. Forsøget opsummeres i stedet
   som en tegneserie i en pop-up bag en knap, der først låses op, når forsøget
-  er slut (mønster: `superlab/sc4.8_substitution/js/tegneserie.js`).
+  er slut (mønster: `superlab/substitution/js/tegneserie.js`).
 - Resultatskemaet for forsøget står i tegneseriens sidste rude, ikke som et
   kort i panelet.
 - Zoomboblen med mikroniveauet må gerne være lidt større end i de første
@@ -213,21 +214,30 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   på `<html>` og skal give plads til knappen (`.samling-fuld .top { padding-left: 56px; }`).
   `samling_alt_b.html` og de gamle kapitelsider (`kemi-c-filer/samling_c*.html`,
   `kemi-b-filer/samling_b*.html`, som Kemibogen linker til) sender kun videre til
-  panelet; de har intet indhold længere. Adresser: `?emne=c7.1#c7`, `?side=kemi-c-filer/samling_c7.html`,
+  panelet; de har intet indhold længere. Adresser: `?emne=afstemning#kugler`, `?side=kemi-c-filer/samling_c7.html`,
   `?kapitel=c7`, `?niveau=b`. B-koderne er `b<kapitel>.<plads>` (fx `b5.1`, fra 28. nov. 2026; gamle koder
   sendes videre af `GAMMEL` i `panel/panel.js`, oversigt i superanimationernes README). Linjen om Novo Nordisk Fonden og fondens logo (fra
   fondens presseside) står i biblioteket og skuffen. `samling_NV.html` og
   `Historie/` er egne paneler i den gamle stil.
 - Links (brugeren 11. nov. 2026): et link til en bestemt
-  animation (`samling_alt.html?emne=c7.1`, som Kopiér link laver) åbner animationen, og
-  fanen (`#c7`) følger med. Et direkte link til animationen selv (fx fra
+  animation (`samling_alt.html?emne=afstemning` eller den korte kemiformler.dk/a/afstemning,
+  som Kopiér link laver) åbner animationen, og fanen (`#kugler`) følger med. Et direkte link til animationen selv (fx fra
   Kemibogen) sendes videre dertil af `animationer/til_panelet.js`, som hver
   animation i menuen indlæser øverst i `<head>`:
-  `<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="c7.1"></script>`.
+  `<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="afstemning"></script>`.
   Kommer en ny animation i menuen, får den linjen med sin `data-emne`. Det sker
   kun på kemiformler.dk og ikke inde i panelet; `index.html?alene` viser
   animationen alene, og `?tilpanel` afprøver videresendelsen lokalt. De otte
   forsøg i den frosne `v2/superlab/` har også linjen (brugerens lov 11. nov. 2026).
+- **Navne uden numre i kemi C** (brugeren 4. dec. 2026, før animationerne blev for udbredte):
+  en C-animations mappe hedder animationens navn (`superanimationer/afstemning`,
+  `byg_figuren_c1`, `spil_pacman`), og koden i links (`data-emne`, `?emne=`) er det samme
+  navn. Nummeret i panelet er kun pladsen i `panel/menu.js`, så en animation flyttes ved
+  at flytte dens linje dér; mapper og koder omdøbes ikke igen. Nye C-animationer får en
+  mappe uden nummer fra start. Gamle koder sendes videre af `GAMMEL` i `panel/panel.js`,
+  gamle mappeadresser og de korte adresser `/a/<navn>` af `404.html` i roden. Kapitel 2
+  (`sc2.x`) følger, når gennemgangen af sc2.2 er færdig. Kemi B beholder `sb<kap>.<nr>_`.
+  Regler og oversigt i superanimationernes README.
 - Knappen **Rolig fart** (brugeren 28. nov. 2026: "begrænset grafik", så øjnene kan
   slappe af) hører til i den enkelte animation, hvor noget bevæger sig af sig selv,
   ikke i panelet. Én linje i `<head>` før animationens egne scripts:
@@ -238,7 +248,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
 - Superanimationer om laboratorieforsøg har en intro-popup, der kort siger, hvad
   forsøget undersøger, og hvad eleven skal gøre. Den åbner af sig selv første
   gang og igen med knappen Om forsøget (mønster: `#intro` i
-  `superlab/sc4.8_substitution/index.html`, `aabnIntro` i `js/app.js`).
+  `superlab/substitution/index.html`, `aabnIntro` i `js/app.js`).
 - Forkerte handlinger i et forsøg afvises ikke med en besked, når det kan
   undgås. De udføres og giver et uheld, og Kemichael kommer og rydder op
   (`kemichael/`). Kun det, der fysisk ikke kan lade sig gøre, afvises.

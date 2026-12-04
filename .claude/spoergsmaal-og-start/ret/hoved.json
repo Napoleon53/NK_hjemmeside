@@ -15,7 +15,7 @@
  },
  {
   "nr": "sc6.3-romertal",
-  "fil": "sc6.3_mohrtitrering/js/sim_beregning.js",
+  "fil": "mohrtitrering/js/sim_beregning.js",
   "gammel": "\"Regn masseprocenten af NaCl i havvandet ud. Først \" + t.navn.toLowerCase() : t.navn",
   "ny": "\"Regn masseprocenten af NaCl i havvandet ud. Først \" + t.navn.charAt(0).toLowerCase() + t.navn.slice(1) : t.navn",
   "hvor": "sc6.3 fane 2: kun første bogstav gøres lille, så der står sølv(I)ioner og ikke sølv(i)ioner"

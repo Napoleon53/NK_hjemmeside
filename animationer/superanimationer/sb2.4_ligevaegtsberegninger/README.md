@@ -52,7 +52,7 @@ Bestillingen herunder er skrevet af Claude ud fra det, som ved sb2.1.
    har listen, forfra og bagefter hele besvarelsen med kurven.
 
 Kemichael er ikke med. Hjælpen står på papirkortet: næste skridt, fejl og
-hint (hinttrappen er som i `sc1.4_afstemning`).
+hint (hinttrappen er som i `afstemning`).
 
 ## Papirkortet (6. nov. 2026)
 

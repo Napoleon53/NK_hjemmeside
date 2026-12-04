@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="rumlig_opbygning"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Molekylers rumlige opbygning</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1>Molekylers<span class="lang"> rumlige</span> opbygning</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-byg" role="tab" aria-selected="true"><span class="nr">1</span>Byg molekylet</button>
+        <button class="faneknap" data-fane="fane-molekyler" role="tab" aria-selected="false"><span class="nr">2</span>Molekylerne</button>
+    </div>
+
+    <button class="topknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: BYG MOLEKYLET                                              -->
+<!-- ================================================================= -->
+<section class="fane aktiv" id="fane-byg" role="tabpanel" aria-label="Byg molekylet">
+    <div class="scene">
+        <canvas id="byg-laerred" aria-label="Det molekyle, du bygger, i 3D"></canvas>
+        <button class="vinkelknap" id="byg-vinkelknap" type="button" aria-pressed="false" title="Vinkelmåler (V)">
+            <img src="sprites/vinkelmaaler.svg" alt=""><span>Vinkelmåler</span>
+        </button>
+        <!-- Papirkortet oeverst midt i scenen: opgaven, svarene, hint, forklaringen
+             og knapperne (js/opgave.js, brugerens valg 3. og 4. nov. 2026) -->
+        <div class="scenekort opgave" id="byg-skort">
+            <div class="sk-ind" id="byg-ind"></div>
+            <div class="sk-bund tom" id="byg-status">
+                <p class="st-tekst" id="byg-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="byg-hjknap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="byg-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort" id="byg-atomer">
+            <h2>Atomer <span class="taeller" id="byg-valgt"></span></h2>
+            <div class="atompalette" id="byg-palette">
+                <button class="atomknap" type="button" data-el="C"><img src="sprites/atom_c.svg" alt=""><span>C</span></button>
+                <button class="atomknap" type="button" data-el="N"><img src="sprites/atom_n.svg" alt=""><span>N</span></button>
+                <button class="atomknap" type="button" data-el="O"><img src="sprites/atom_o.svg" alt=""><span>O</span></button>
+                <button class="atomknap" type="button" data-el="Cl"><img src="sprites/atom_cl.svg" alt=""><span>Cl</span></button>
+            </div>
+            <div class="tjekraekke">
+                <label class="tjek"><input type="checkbox" id="byg-frie" checked> Frie elektronpar</label>
+                <div class="knapgruppe">
+                    <button class="knap lille nulstil" id="byg-fjern" type="button">Fjern atom</button>
+                    <button class="knap lille nulstil" id="byg-nulstil" type="button">Ryd <span class="tegn">↺</span></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="kort" id="byg-bindinger">
+            <h2>Bindinger</h2>
+            <div id="byg-bindingsliste"></div>
+        </div>
+
+        <div class="kort maaling" id="byg-molekyle">
+            <h2>Det har du bygget</h2>
+            <div class="formelvis" id="byg-formelvis">
+                <span class="fformel" id="byg-formel">?</span>
+                <span class="fnavn" id="byg-navn"></span>
+            </div>
+            <div class="talraekke"><span id="byg-form-atom">Omkring valgt atom</span><span class="tal" id="byg-form">-</span></div>
+            <div class="talraekke"><span>Målt vinkel</span><span class="tal gul" id="byg-vinkel">-</span></div>
+        </div>
+        <div class="kort opgavekort">
+            <h2>Opgaver <span class="taeller">løst: <b id="byg-opg-loest">0</b></span></h2>
+            <p class="opgave-nr">Opgaven på kortet: <b id="byg-opg-nr">ikke startet</b></p>
+            <div class="knaprad"><button class="knap nulstil" id="byg-forfra" type="button">Start forfra <span class="tegn">↺</span></button></div>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: MOLEKYLERNE                                                -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-molekyler" role="tabpanel" aria-label="Molekylerne">
+    <div class="scene">
+        <canvas id="mol-laerred" aria-label="Det valgte molekyle i 3D"></canvas>
+        <div class="prikpanel" id="mol-prikpanel">
+            <div class="prik-titel">Prikformel</div>
+            <canvas id="mol-prik"></canvas>
+        </div>
+        <button class="vinkelknap" id="mol-vinkelknap" type="button" aria-pressed="false" title="Vinkelmåler (V)">
+            <img src="sprites/vinkelmaaler.svg" alt=""><span>Vinkelmåler</span>
+        </button>
+        <!-- Papirkortet oeverst midt i scenen: opgaven, svarene, hint, forklaringen
+             og knapperne (js/opgave.js, brugerens valg 3. og 4. nov. 2026) -->
+        <div class="scenekort opgave" id="mol-skort">
+            <div class="sk-ind" id="mol-ind"></div>
+            <div class="sk-bund tom" id="mol-status">
+                <p class="st-tekst" id="mol-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="mol-hjknap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="mol-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort">
+            <h2>Vælg molekyle</h2>
+            <div class="molvalg" id="mol-menu"></div>
+        </div>
+
+        <div class="kort">
+            <h2>Visning</h2>
+            <div class="tilstandsvalg" id="mol-model" role="group" aria-label="Model">
+                <button class="tilstandsknap aktiv" type="button" data-model="kuglestang">Kugle-stang</button>
+                <button class="tilstandsknap" type="button" data-model="kalotte">Kalotte</button>
+            </div>
+            <div class="tjekraekke">
+                <label class="tjek"><input type="checkbox" id="mol-frie" checked> Frie elektronpar</label>
+                <label class="tjek"><input type="checkbox" id="mol-prikvis" checked> Prikformel</label>
+                <label class="tjek"><input type="checkbox" id="mol-drej" checked> Drej langsomt</label>
+            </div>
+        </div>
+
+        <div class="kort maaling">
+            <h2>Molekylet</h2>
+            <div class="formelvis">
+                <span class="fformel" id="mol-formel"></span>
+                <span class="fnavn" id="mol-navn"></span>
+            </div>
+            <div class="talraekke"><span>Form</span><span class="tal" id="mol-form"></span></div>
+            <div class="talraekke"><span>Bindingsvinkel</span><span class="tal gul" id="mol-vinkel"></span></div>
+            <div class="talraekke"><span>Frie elektronpar på centralatomet</span><span class="tal" id="mol-frie-tal"></span></div>
+        </div>
+        <div class="kort opgavekort">
+            <h2>Opgaver <span class="taeller">løst: <b id="mol-opg-loest">0</b></span></h2>
+            <p class="opgave-nr">Opgaven på kortet: <b id="mol-opg-nr">ikke startet</b></p>
+            <div class="knaprad"><button class="knap nulstil" id="mol-forfra" type="button">Start forfra <span class="tegn">↺</span></button></div>
+        </div>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIBOKSEN: valgfri, aabnes med knappen eller T                    -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Molekylers rumlige opbygning</h2>
+        <p>Elektronparrene om et centralatom er negative og frastøder hinanden. De placerer sig så langt fra hinanden som muligt. Både bindende og frie elektronpar tæller med, og en dobbelt- eller tripelbinding tæller som én retning.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Fem former</span>2 retninger: lineær, 180°, CO₂<br>3 retninger: plan, 120°, CH₂O<br>4 bindinger: tetraeder, 109,5°, CH₄<br>3 bindinger og 1 frit par: pyramide, 107°, NH₃<br>2 bindinger og 2 frie par: vinklet, 104,5°, H₂O</div>
+        <p>Formens navn beskriver kun, hvor atomerne sidder. De frie elektronpar fylder lidt mere end en binding og trykker vinklerne sammen.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/3-2-navngivning-og-form.html" target="_blank" rel="noopener">3.2 Navngivning og molekylers form</a></p>
+        <div class="knapper">
+            <button class="knap blaa" id="teori-luk" type="button">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/1</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="../faelles/papirkort.js"></script>
+<script src="js/kerne.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/frastoedning.js"></script>
+<script src="js/bygning.js"></script>
+<script src="js/model3d.js"></script>
+<script src="js/prikformel.js"></script>
+<script src="js/opgave.js"></script>
+<script src="js/valg.js"></script>
+<script src="js/sim_byg.js"></script>
+<script src="js/sim_molekyler.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

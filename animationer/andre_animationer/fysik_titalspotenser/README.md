@@ -16,7 +16,7 @@ og kan deles direkte.
 1. **Pointen i én sætning.** En tierpotens, en forstavelse og en enhed er tre
    måder at skrive den samme størrelse på, og man skifter mellem dem ved at
    flytte kommaet.
-2. **Hvad den bygger på.** Motoren fra kemiens `sc5.11_betydende_cifre`: tal
+2. **Hvad den bygger på.** Motoren fra kemiens `betydende_cifre`: tal
    regnet på cifferstrenge, cifrene som brikker på en tavle, kommaet der hopper
    plads for plads, en runde på ti opgaver, og en besked pr. typisk fejl uden
    facit i. Selve indholdet (betydende cifre, afrunding) er ikke med.
@@ -43,7 +43,7 @@ Man kan linke direkte til en fane med `#potens`, `#forstavelse`, `#omregn` og
 
 * **Ingen Kemichael.** Han er kemilærer, og mappen henter ingen filer uden for
   sig selv. Al hjælp står i **statuslinjen** nederst i scenen med den ene store
-  knap til højre, som i `sc1.4_afstemning` (brugerens valg 30. sept. 2026).
+  knap til højre, som i `afstemning` (brugerens valg 30. sept. 2026).
 * **Hintet er en trappe på tre trin**, ét pr. tryk, og først derefter bliver
   knappen til Vis svaret. Knappen lyser stille op efter et forkert svar og
   holder op, når hintet er givet.

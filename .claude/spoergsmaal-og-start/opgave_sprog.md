@@ -26,7 +26,7 @@ Sæt forslaget ind, som det står. Er det umuligt (teksten findes ikke, eller ko
 1. Find kildeteksten for hvert forslag. Teksterne ligger mest i `js/data.js`, men også i `fane.js`, `opgave.js`, `kort.js`, `tekster.js` osv. Bygges teksten af kode (fx `"Hvad bliver " + navn + " til?"`), så ret skabelonen, så alle varianter bliver rigtige.
 2. Skriv rettelserne som en liste i `~/NK_hjemmeside/.claude/spoergsmaal-og-start/ret/<dit navn>.json` (navnet står i din besked), med Write-værktøjet:
    ```json
-   [{"nr": 57, "fil": "sc3.4_blandbarhed/js/data.js", "gammel": "præcis den gamle kildetekst", "ny": "den nye kildetekst", "hvor": "fane 1, mål 2, spørgsmålet"}]
+   [{"nr": 57, "fil": "blandbarhed/js/data.js", "gammel": "præcis den gamle kildetekst", "ny": "den nye kildetekst", "hvor": "fane 1, mål 2, spørgsmålet"}]
    ```
    `fil` er relativ til `animationer/superanimationer`. `gammel` skal stå **præcis én gang** i filen, så tag lidt mere med, hvis den står flere steder. Et nummer må gerne have flere poster (spørgsmål, svarknap, hint, forklaring, selvtest). Brug altid forslagets `nr`, også for følgeposter.
 3. Sæt dem ind: `python3 ~/NK_hjemmeside/.claude/spoergsmaal-og-start/ret.py anvend ~/NK_hjemmeside/.claude/spoergsmaal-og-start/ret/<dit navn>.json`. Scriptet siger til, hvis en `gammel` ikke står præcis én gang. Ret aldrig filerne direkte med Edit uden om listen, for så kan Niels ikke sætte et nummer tilbage. Skal en post laves om, efter den er sat ind: `ret.py tilbage <nr>`, ret posten i listen, og kør `anvend` igen.

@@ -1,7 +1,7 @@
 # sb2.9 Byg figuren: fagord til kapitel B2
 
 Ny 2. nov. 2026 (brugeren: "Kan du lave byg figuren til kemi B niveau, så den også findes i
-kapitel 2 og 3?"). Bygget efter opskriften i `../sc1.5_byg_figuren/README.md` ("Opskrift: Byg
+kapitel 2 og 3?"). Bygget efter opskriften i `../byg_figuren_c1/README.md` ("Opskrift: Byg
 figuren til et nyt kapitel") som kopi af `../sb1.5_byg_figuren` (B1). Nummeret 9 kommer efter de
 otte animationer i B2-menuen. Kapitel B3 blev lavet samtidig i `sb3.6_byg_figuren`.
 
@@ -159,7 +159,7 @@ ved 1500 × 950 og 1280 × 720 er set igennem; kortet med ordene dækker ingen p
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
-udseendet er ændret; motoren er den samme som i `sc1.5_byg_figuren`, som var prøven.
+udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøven.
 
 ## Nye molekyler (1. dec. 2026)
 

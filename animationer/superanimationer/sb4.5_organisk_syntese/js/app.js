@@ -1,5 +1,5 @@
 /* =====================================================================
-   app.js - starter spillet (som sc1.4_afstemning, men uden faner)
+   app.js - starter spillet (som afstemning, men uden faner)
 
    Overlays (teorien, butikken og esterkortet), tastaturgenveje og
    tegneloekken. Der er ingen laerer: al tekst staar paa papirkortet

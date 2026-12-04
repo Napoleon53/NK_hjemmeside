@@ -3,7 +3,7 @@
    kuglemodeller, elektronskyer, kiler og δ-tegn
 
    Kun for dette kapitel (ikke en del af den faelles motor). Den foerste
-   del er kopieret fra sc4.9_byg_figuren (kapitel 4) den 2. nov. 2026;
+   del er kopieret fra byg_figuren_c4 (kapitel 4) den 2. nov. 2026;
    resten (fra "Kapitel B3" og ned) er lagt til her i bogens stil fra
    Kemibogen/vaerktoej/lav_figurer.py (b4_mol, b4_tetra, b3l_pentan ...).
    ORG.streg tegner en stregformel i et gitter: atomerne staar paa

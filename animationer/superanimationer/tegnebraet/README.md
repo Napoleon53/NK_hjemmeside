@@ -4,7 +4,7 @@ Et værktøj til rapporter, ikke en superanimation om ét begreb. Åbn
 **`index.html`**. Siden henter sine egne filer, motoren fra `../../molekylemotor/`
 og Kemichael fra `../../v2/kemichael/`.
 
-Tegnebrættet var fane 1 i `sc4.2_zigzagformler` (24.-25. sept. 2026). Den 25.
+Tegnebrættet var fane 1 i `zigzagformler` (24.-25. sept. 2026). Den 25.
 september fik det sin egen side efter brugerens ønske: det bruges i rapporter på
 både C og B, og med de funktionelle grupper passer det ikke længere ind under
 zigzagformler for alkaner. Quizzerne blev i sc4.2, og motoren blev fælles.

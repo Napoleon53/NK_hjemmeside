@@ -6,7 +6,7 @@
    animation: "teksten skal i stedet staa meget tydeligt oeverst i
    midten, og man skal sjaeldent kunne loese opgaver ved tilfaeldigt at
    klikke paa slidere og knapper. Der skal som minimum vaere et indsend
-   svar"). Moenstret er scenekortet i sc7.5_staerke_og_svage_syrer.
+   svar"). Moenstret er scenekortet i staerke_og_svage_syrer.
 
    NK.Fane.paa(P, valg) laegger de faelles metoder paa fanens prototype.
    valg: navn (forstavelsen paa fanens id'er), naesteFane og naesteNavn.
