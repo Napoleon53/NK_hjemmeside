@@ -267,3 +267,7 @@ Når brugeren siger til:
 * `FEEDBACK_EMNER` i `samling_alt_b.html` er uændret: knappen hedder stadig
   "Absorptionsspektre" og har nummer 1.
 * Kolonnen "I menuen" i superanimationernes README rettes.
+
+## Figurrunde 4. dec. 2026
+
+Lampen, kuvetten, øjet og reagensglasset er ChatGPT-figurer i `bil/` (`lampe`, `kuvette`, `oeje`, `reagensglas`). Prompterne og originalerne ligger i den fælles mappe for sb5.1-sb5.4: `~/NK_Undervisning/animationsforslag/spektro-figurer/`. Farvecirklen, graferne og molekylerne er uændrede. I `js/tegning.js` står de målte tal i `BILMAAL`: Kuvetten tegnes i ni stykker (vægge 9,9 % af bredden, kant og bund 5,2 % af højden), og væsken fylder det indre fra 16 % af højden. Reagensglasset tegnes i tre stykker (kanten, røret og den runde bund); væggene er 17,8 % af billedets bredde, røret er 87,8 % af bredden, og væsken klippes til det indre med en halvcirkel i bunden. Lampens linse sidder i 43,9 % af højden. Øjet trykkes sammen i højden, når det blinker. Den gamle tegning bruges, indtil billedet er hentet. Selvtesten: 106 påstande, ALT OK (fotontesten fejler af og til, også før runden).

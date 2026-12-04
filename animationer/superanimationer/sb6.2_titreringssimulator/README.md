@@ -215,3 +215,23 @@ Skal kapitlet også kunne vælges i feedback-boksen, tilføjes en linje i
     { nr: 1, navn: 'Fra Ks til pKs' }, { nr: 2, navn: 'Titreringssimulator' }
 ]},
 ```
+
+## Figurrunde 4. dec. 2026
+
+Laboratoriet tegner nu stativ, klemme, burette, hanens greb og magnetomrører med sc6.3's
+godkendte ChatGPT-tegninger (Mohr-titreringen), og bægerglasset og pH-metret er nye
+ChatGPT-tegninger. Prompter, originaler og `vaerktoej/proces.py` (der laver WebP-filerne i
+`bil/`) ligger i `~/NK_Undervisning/animationsforslag/titrering-figurer/`, fælles for
+sc7.4, sb6.1, sb6.2 og sb6.5.
+
+- Alt ligger i `js/apparat.js`. Indtil billederne er hentet, tegnes den gamle tegning, som er
+  uændret (`Apparat.bilKlar()` siger, hvilken der bruges).
+- Væsken, dråberne, skalaen på buretten, stregerne på bægerglasset, elektroden, tallene i
+  pH-metrets display og alle farver tegnes stadig af koden. `Apparat.drypX`, dryphøjden,
+  væskeoverfladen og alle knapper i panelet er de samme, så kurven måles som før.
+- Målene står øverst i filen: buretten i skiver med skala 28/58 (`SKIVER2`, `IND2`),
+  bægerglasset `BG` (strakt til x 140-312 og y 470-612), pH-metret `PH` (displayet er x 100-1180
+  og y 183-570 i originalen) og omrøreren `OMR2` (strækkes kun i midten, x 560-620).
+- Stativets stang er flyttet fra x 47 til x 62, så klemmens skrue ikke stikker ud over kanten.
+- Hanens greb er gråt og lodret, når hanen er lukket, og grønt og vandret, når den er åben, som før.
+- Omrørerens knap drejer ikke længere (den er en del af billedet).

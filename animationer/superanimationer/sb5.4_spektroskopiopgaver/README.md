@@ -131,3 +131,14 @@ Udført 13. nov. 2026 (brugeren: "Du må også gerne placere alle de andre nye a
 ## Opgavelisten låser titlerne op i takt (21. nov. 2026)
 
 Opgavelisten i panelet viser kun titlen på de løste opgaver og den, eleven er ved; de kommende står som et nummer med en grå streg og kan ikke klikkes, før de er nået (`aabenOpgave` i `js/sim.js`, Begynd forfra låser dem igen). Trinboksene på tavlen er uændrede. Selvtesten: ALT OK (84 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Prøveglasset, målekolben, kuvetten, spektrofotometeret og genstandene (pillen, tabletten, bouillonterningen, skruen og blodprøven) er ChatGPT-figurer i `bil/`. SVG'erne i `sprites/` bruges, indtil billederne er hentet. Prompterne og originalerne ligger i `~/NK_Undervisning/animationsforslag/spektro-figurer/`. Tallene står i `BILMAAL` i `js/tegning.js`:
+
+* Målekolben og prøveglasset tegner væsken gennem en maske (`maalekolbe_inde`, `proeveglas_inde`), kolben op til mærket i 22,0 % af billedets højde, prøveglasset fra 42 %.
+* Kuvetten tegnes i ni stykker (vægge 9,9 % af bredden, kant og bund 5,2 % af højden); væsken begynder samme sted som før (26/96).
+* Spektrofotometeret er ét apparat: Vinduet (x 4,7-67,2 %, y 9,7-87,5 %) og displayet (x 71,1-95,4 %, y 13,7-54,4 %) er målt i billedet. Lampen, prismet, spalten, lyset, kuvetten, detektoren og tallene tegnes som før i vinduet og displayet; ledningen og knapperne er med i billedet.
+* Genstandene får billedets forhold mellem bredde og højde, når det er hentet (`SPRITES` i `js/tegning.js`), og står med bunden samme sted som før.
+
+Selvtesten: 84 påstande, ALT OK.

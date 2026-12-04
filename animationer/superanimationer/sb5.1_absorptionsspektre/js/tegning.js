@@ -17,6 +17,49 @@
     function tal(v, dec) { return v.toFixed(dec).replace(".", ","); }
     Tg.tal = tal;
 
+    /* ----- ChatGPT-figurerne (figurrunde 4. dec. 2026) ------------------
+       Lampen, kuvetten, øjet og reagensglasset er ChatGPT-figurer i bil/
+       (prompterne ligger i NK_Undervisning/animationsforslag/spektro-figurer/).
+       Væsken, lyset og farverne tegnes stadig her. Indtil et billede er
+       hentet, tegnes den gamle figur. BILMAAL er de målte steder som
+       brøkdele af billedets bredde og højde (vaerktoej/proces.py, maal.json):
+       lampens linse (ly, lh), kuvettens vægge (v, hj), kant (t) og bund (bu),
+       reagensglassets vægge (v), rørets ydre bredde (roer) og bunden (bu). */
+    var BIL = {};
+    function bil(navn) {
+        var b = BIL[navn];
+        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        return b;
+    }
+    function klar(im) { return !!im && im.complete && im.naturalWidth > 0; }
+    var BILMAAL = {
+        lampe: { ly: 0.4389, lh: 0.3722 },
+        kuvette: { v: 0.0988, hj: 0.0988, t: 0.0519, bu: 0.0519 },
+        reagensglas: { v: 0.1778, roer: 0.878, bu: 0.0065, top: 0.03, bund: 0.065 }
+    };
+    ["lampe", "kuvette", "reagensglas"].forEach(bil);
+    /* Øjet: oeje.webp var for fotoagtigt (4. dec. 2026); det tegnede øje bruges, til oeje2 er lavet. */
+    var BRUG_OEJE_BIL = false;
+    Tg.bilKlar = function (navn) { return klar(bil(navn)); };
+
+    /* Kuvetten i ni stykker: vaeggene, kanten og bunden beholder formen, og
+       midten straekkes, saa billedet passer i kassen. Giver det indre. */
+    function kuvetteBil(ctx, x, y, b, h, kunMaal) {
+        var im = BIL.kuvette, M = BILMAAL.kuvette;
+        var W = im.naturalWidth, H = im.naturalHeight, k = Math.min(b / W, h / H);
+        var sx = [0, M.v * W, (1 - M.hj) * W, W], sy = [0, M.t * H, (1 - M.bu) * H, H];
+        var dx = [x, x + M.v * W * k, x + b - M.hj * W * k, x + b];
+        var dy = [y, y + M.t * H * k, y + h - M.bu * H * k, y + h];
+        if (!kunMaal) {
+            for (var i = 0; i < 3; i++) {
+                for (var j = 0; j < 3; j++) {
+                    if (dx[i + 1] > dx[i] && dy[j + 1] > dy[j]) ctx.drawImage(im, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+                }
+            }
+        }
+        return { v: dx[1], h: dx[2], bund: dy[2] };
+    }
+
     /* ----- Tavlen bag molekylerne (som tavlen i sb2.1) ----------------- */
     Tg.BUND = "#1f2b27";
 
@@ -247,6 +290,28 @@
         o = o || {};
         ctx.save();
         var vaeske = y + h * 0.16;
+        if (klar(BIL.kuvette)) {
+            /* ChatGPT-kuvetten: væsken i det målte indre, glasset ovenpå */
+            var ind = kuvetteBil(ctx, x, y, b, h, true);
+            ctx.fillStyle = o.skjult ? "#3b3e4a" : (o.farve || "rgba(255,255,255,0.08)");
+            ctx.fillRect(ind.v, vaeske, ind.h - ind.v, ind.bund - vaeske);
+            if (!o.skjult) {
+                var gk = ctx.createLinearGradient(ind.v, 0, ind.h, 0);
+                gk.addColorStop(0, "rgba(0,0,0,0.18)");
+                gk.addColorStop(0.3, "rgba(255,255,255,0.12)");
+                gk.addColorStop(1, "rgba(0,0,0,0.22)");
+                ctx.fillStyle = gk;
+                ctx.fillRect(ind.v, vaeske, ind.h - ind.v, ind.bund - vaeske);
+                ctx.fillStyle = "rgba(255,255,255,0.25)";
+                ctx.fillRect(ind.v, vaeske, ind.h - ind.v, 1.5);
+            }
+            kuvetteBil(ctx, x, y, b, h);
+            if (o.skjult) {
+                NK.tekst(ctx, "?", x + b / 2, vaeske + (y + h - vaeske) / 2 + 12, { font: "800 34px " + FONT, farve: "#cfd6de", justering: "center" });
+            }
+            ctx.restore();
+            return;
+        }
         /* vaesken */
         ctx.fillStyle = o.skjult ? "#3b3e4a" : (o.farve || "rgba(255,255,255,0.08)");
         ctx.fillRect(x + 3, vaeske, b - 6, y + h - vaeske - 3);
@@ -281,6 +346,7 @@
         var r = b / 2, x = cx - r;
         var niveau = o.niveau === undefined ? 0.78 : o.niveau;
         var vTop = top + h * (1 - niveau);
+        if (klar(BIL.reagensglas)) { Tg.glasBil(ctx, cx, top, b, h, o, vTop); return; }
         ctx.save();
         function form() {
             ctx.beginPath();
@@ -325,8 +391,77 @@
         ctx.restore();
     };
 
+    /* ChatGPT-reagensglasset i tre stykker: kanten og den runde bund beholder
+       formen, og det lige rør straekkes til højden h. Røret er b bredt (kanten
+       lidt bredere). Væsken (farven eller lagene) tegnes i det indre bag glasset. */
+    Tg.glasBil = function (ctx, cx, top, b, h, o, vTop) {
+        var im = BIL.reagensglas, M = BILMAAL.reagensglas;
+        var W = im.naturalWidth, H = im.naturalHeight;
+        var bw = b / M.roer, k = bw / W, x = cx - bw / 2;
+        var y0 = top - 4, y1 = top + h;          /* kanten staar lige over top, som den gamle ellipse */
+        var tH = M.top * H, bH = M.bund * H;
+        /* det indre: mellem væggene og ned til bunden med en halvcirkel */
+        var ix0 = x + M.v * bw, ix1 = x + bw - M.v * bw, ir = (ix1 - ix0) / 2, ib = y1 - M.bu * H * k;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(ix0, vTop);
+        ctx.lineTo(ix0, ib - ir);
+        ctx.arc(cx, ib - ir, ir, Math.PI, 0, true);
+        ctx.lineTo(ix1, vTop);
+        ctx.closePath();
+        ctx.clip();
+        if (o.lag && o.lag.length) {
+            var n = o.lag.length, lh = (ib - vTop) / n;
+            for (var i = 0; i < n; i++) {
+                ctx.fillStyle = o.lag[i];
+                ctx.fillRect(ix0 - 1, vTop + i * lh - 0.5, ix1 - ix0 + 2, lh + 1);
+            }
+        } else {
+            ctx.fillStyle = o.farve || "rgba(255,255,255,0.1)";
+            ctx.fillRect(ix0 - 1, vTop, ix1 - ix0 + 2, ib - vTop + 2);
+        }
+        var g = ctx.createLinearGradient(ix0, 0, ix1, 0);
+        g.addColorStop(0, "rgba(0,0,0,0.22)");
+        g.addColorStop(0.35, "rgba(255,255,255,0.14)");
+        g.addColorStop(1, "rgba(0,0,0,0.28)");
+        ctx.fillStyle = g;
+        ctx.fillRect(ix0 - 1, vTop, ix1 - ix0 + 2, ib - vTop + 2);
+        ctx.fillStyle = "rgba(255,255,255,0.25)";
+        ctx.fillRect(ix0, vTop, ix1 - ix0, 2);
+        ctx.restore();
+        /* glasset: kanten, røret og bunden */
+        var dT = tH * k, dB = bH * k;
+        ctx.drawImage(im, 0, 0, W, tH, x, y0, bw, dT);
+        if (y1 - dB > y0 + dT) ctx.drawImage(im, 0, tH, W, H - tH - bH, x, y0 + dT, bw, y1 - dB - y0 - dT);
+        ctx.drawImage(im, 0, H - bH, W, bH, x, y1 - dB, bw, dB);
+    };
+
     /* ----- Lampen og øjet ------------------------------------------------- */
     Tg.lampe = function (ctx, x, y, s, taendt) {
+        var im = bil("lampe");
+        if (klar(im)) {
+            /* ChatGPT-lampen: linsen ved x + 0,55 s i højden y; lyser den,
+               er der et blødt lys foran og en lys linse */
+            var M = BILMAAL.lampe, bw = 1.35 * s, bh = bw * im.naturalHeight / im.naturalWidth;
+            var bx = x + 0.55 * s - bw, by = y - M.ly * bh;
+            ctx.save();
+            if (taendt) {
+                var gl = ctx.createRadialGradient(x + s * 0.55, y, 2, x + s * 0.55, y, s * 1.4);
+                gl.addColorStop(0, "rgba(255, 252, 235, 0.55)");
+                gl.addColorStop(1, "rgba(255, 252, 235, 0)");
+                ctx.fillStyle = gl;
+                ctx.fillRect(x - s, y - s * 1.5, s * 3, s * 3);
+            }
+            ctx.drawImage(im, bx, by, bw, bh);
+            if (taendt) {
+                ctx.fillStyle = "rgba(255, 251, 230, 0.92)";
+                ctx.beginPath();
+                ctx.ellipse(x + 0.55 * s - Math.max(1.2, bw * 0.02), y, Math.max(2, bw * 0.03), M.lh * bh * 0.42, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+            return;
+        }
         ctx.save();
         if (taendt) {
             var g = ctx.createRadialGradient(x + s * 0.55, y, 2, x + s * 0.55, y, s * 1.4);
@@ -353,6 +488,13 @@
 
     Tg.oeje = function (ctx, x, y, s, luk) {
         luk = luk || 0;
+        var im = BRUG_OEJE_BIL ? bil("oeje") : null;
+        if (klar(im)) {
+            /* ChatGPT-øjet, 2,2 s bredt; et blink trykker det sammen i højden */
+            var bw = 2.2 * s, bh = bw * im.naturalHeight / im.naturalWidth * (1 - luk * 0.92);
+            ctx.drawImage(im, x - bw / 2, y - bh / 2, bw, bh);
+            return;
+        }
         ctx.save();
         var h = s * 0.48 * (1 - luk * 0.92);
         ctx.beginPath();

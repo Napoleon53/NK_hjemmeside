@@ -170,11 +170,103 @@
     };
     T.spriteKlar = function (navn) { return !!(lager[navn] && lager[navn].klar); };
     T.sprite = function (ctx, navn, x, y, b) {
+        if (bilSprite(ctx, navn, x, y, b)) return true;
         var p = lager[navn], s = SPRITES[navn];
         if (!p || !p.klar) return false;
         ctx.drawImage(p.img, x, y, b, b * s.h / s.b);
         return true;
     };
+
+    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) ---------------
+       Nye, detaljerede figurer med gennemsigtig bund. Prompter og originaler:
+       ~/NK_Undervisning/animationsforslag/titrering-figurer/. Vaesken tegnes
+       stadig her bag glasset, og tal og tekst oven paa. Indtil et billede er
+       hentet, tegnes den gamle SVG. Maalene er i originalernes pixels:
+         kolbe_lys  970 x 1152: halsens midte x 484,5; keglens indre halve
+                    bredde 113,5 + 0,5565 * (y - 460), hoejst 445; indre bund 1120.
+                    Tegnes i kassens hoejde (b * 170 / 150), midt i kassen.
+         flaske     700 x 1482: indre vaegge x 0,027-0,977, indre bund 0,978,
+                    den tomme etiket x 0,089-0,913 og y 0,528-0,886.
+                    Tegnes i kassens hoejde (b * 130 / 80), midt i kassen.
+         phmeter    1282 x 1014: stikket foroven (raekke 0-55), displayet
+                    x 100-1180 og y 183-570. Tegnes 142/150 af kassens bredde,
+                    loeftet, saa displayets midte er i samme hoejde som foer. */
+    var BIL = {};
+    ["kolbe_lys"].forEach(function (n) {
+        var im = new Image();
+        im.src = "bil/" + n + ".webp";
+        BIL[n] = im;
+    });
+    function bilKlar(n) { var im = BIL[n]; return !!(im && im.complete && im.naturalWidth > 0); }
+    T.bilKlar = bilKlar;
+
+    /* Klar glasvaeske (fra SVG'ernes farver) i en sti */
+    function glasVaeske(ctx, x0, x1) {
+        var g = ctx.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, "rgba(169, 205, 226, 0.7)");
+        g.addColorStop(0.5, "rgba(220, 237, 247, 0.5)");
+        g.addColorStop(1, "rgba(159, 198, 221, 0.75)");
+        return g;
+    }
+
+    function bilSprite(ctx, navn, x, y, b) {
+        var h, q, im;
+        if (navn === "kolbe" && bilKlar("kolbe_lys")) {
+            im = BIL.kolbe_lys;
+            h = b * 170 / 150;
+            q = h / 1152;
+            var cx = x + b / 2, top = y, ys = 0.635 * 1152;
+            var hw = function (Y) { return Math.min(113.5 + 0.5565 * (Y - 460), 445) * q; };
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx - hw(ys), top + ys * q);
+            ctx.lineTo(cx + hw(ys), top + ys * q);
+            ctx.lineTo(cx + hw(1056), top + 1056 * q);
+            ctx.quadraticCurveTo(cx + 445 * q, top + 1120 * q, cx + 400 * q, top + 1120 * q);
+            ctx.lineTo(cx - 400 * q, top + 1120 * q);
+            ctx.quadraticCurveTo(cx - 445 * q, top + 1120 * q, cx - hw(1056), top + 1056 * q);
+            ctx.closePath();
+            ctx.fillStyle = glasVaeske(ctx, cx - hw(1056), cx + hw(1056));
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+            ctx.lineWidth = Math.max(1, 1.4 * b / 150);
+            ctx.beginPath();
+            ctx.moveTo(cx - hw(ys) + 2, top + ys * q);
+            ctx.lineTo(cx + hw(ys) - 2, top + ys * q);
+            ctx.stroke();
+            ctx.restore();
+            ctx.drawImage(im, cx - 970 * q / 2, top, 970 * q, h);
+            return true;
+        }
+        if (navn === "flaske" && bilKlar("flaske")) {
+            im = BIL.flaske;
+            h = b * 130 / 80;
+            var w = h * 700 / 1482, fx = x + (b - w) / 2;
+            ctx.save();
+            ctx.fillStyle = glasVaeske(ctx, fx, fx + w);
+            NK.rundtRekt(ctx, fx + 0.03 * w, y + 0.37 * h, 0.94 * w, 0.605 * h, 0.08 * w);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+            ctx.lineWidth = Math.max(1, 1.2 * b / 80);
+            ctx.beginPath();
+            ctx.moveTo(fx + 0.04 * w, y + 0.37 * h);
+            ctx.lineTo(fx + 0.96 * w, y + 0.37 * h);
+            ctx.stroke();
+            ctx.restore();
+            ctx.drawImage(im, fx, y, w, h);
+            return true;
+        }
+        if (navn === "phmeter" && bilKlar("phmeter")) {
+            im = BIL.phmeter;
+            var k = b / 150, pb = 142 * k, pq = pb / 1282;
+            /* Displayets midte (raekke 376) i y + 36k som paa den gamle figur */
+            var py = y + 36 * k - 376 * pq;
+            ctx.drawImage(im, x + 4 * k, py, pb, 1014 * pq);
+            NK.tekst(ctx, "pH-meter", x + 16 * k, py + 905 * pq, { font: "700 " + Math.max(9, Math.round(10.5 * k)) + "px " + T.FONT, farve: "#4b5563", linje: "middle" });
+            return true;
+        }
+        return false;
+    }
 
     /* ----- Reagensflasken med etiket ------------------------------------------
        (x, y) er oeverste venstre hjoerne, b bredden. linjer er etikettens

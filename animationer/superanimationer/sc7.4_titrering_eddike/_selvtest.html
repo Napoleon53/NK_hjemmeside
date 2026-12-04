@@ -83,6 +83,8 @@ function koerTest(W) {
     var sprites = ["buret", "kolbe", "omroerer", "eddike", "sproejteflaske", "kaffekop", "laererKrop", "laererHoved", "laererArm"];
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
     paastand("alle " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
+    var bilMangler = (NK.Bil ? NK.Bil.NAVNE : ["NK.Bil"]).filter(function (n) { return !(NK.Bil && NK.Bil.klar(n)); });
+    paastand("ChatGPT-figurerne i bil/ er indlæst (figurrunde 4. dec. 2026)", bilMangler.length === 0, "mangler: " + bilMangler.join(", "));
     var S1 = NK.sims["fane-titrering"], S2 = NK.sims["fane-beregning"], S3 = NK.sims["fane-forbrug"];
     paastand("Kemichael er koblet på alle tre faner", !!(S1.laerer && S2.laerer && S3.laerer));
 

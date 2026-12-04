@@ -233,3 +233,14 @@ Når brugeren siger til:
 ## Trinlisten låser titlerne op i takt (21. nov. 2026)
 
 Trinlisten under Spørgsmålet viser kun titlen på de klarede trin og det aktive; de kommende står som et nummer med en grå streg (`bygTrinliste` i `js/forsoeg.js`). Fanerne (Let, Middel, Svær) er uændrede. Selvtesten: ALT OK (127 påstande).
+
+## Figurrunde 4. dec. 2026
+
+SPEKTRO 20, kuvetterne, stativet, sodavandsflasken og de to dråbeflasker er ChatGPT-figurer i `bil/` (`spektro20`, `kuvette`, `stativ_v`/`stativ_m`/`stativ_h`, `sodavand` med masken `sodavand_inde`, `draabeflaske`). SVG'erne i `sprites/` bruges, indtil billederne er hentet. Prompterne og originalerne ligger i `~/NK_Undervisning/animationsforslag/spektro-figurer/`. Tallene står i `BILMAAL` øverst i `js/scene.js`:
+
+* Når `spektro20.webp` er hentet, får `MAAL.spektrofotometer` billedets mål i de samme enheder (380 bredt, bunden på 210), og scenen lægges om: displayvinduet, panelet til bølgelængden, åbningen til kuvetten (midt på x 294), navneskiltet (teksten SPEKTRO 20 skrives af koden) og lyset hen over kuvetterummet. Teksten i displayet følger vinduets højde. Kuvetten i holderen er 0,68 i stedet for 0,95 af instrumentets skala, så den passer i åbningen.
+* Kuvetten tegnes i ni stykker (vægge 9,9 % af bredden, kant og bund 5,2 % af højden); væsken fylder det indre fra `MAAL.kuvette.vTop`.
+* Stativet er en venstre ende, ét stykke pr. kuvette og en højre ende. Hullet i hvert stykke strækkes til kuvettens bredde, og stykket foran hullerne (fra 34,3 % af højden) tegnes igen oven på kuvetterne.
+* Sodavanden tegnes gennem masken fra skulderen (40 % af flaskens højde); E129 skrives på billedets etiket (61,9-79,4 %). SULF og KOBL skrives på dråbeflaskernes etiket (45,4-87,5 %), med en skrift, der passer i bredden.
+
+Selvtesten: 127 påstande, ALT OK. På 1229 x 552 er fane 3 trang (graferne og zoomboblen), men det var den også før runden.

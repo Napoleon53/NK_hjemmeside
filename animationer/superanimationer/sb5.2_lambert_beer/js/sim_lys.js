@@ -722,14 +722,16 @@
         if (this.styrVis("l")) this.tegnGreb(ctx, g);
 
         /* Lampe og detektor */
-        Tg.lampe(ctx, g.lx, g.ly, g.lb, g.lh, rgb);
-        Tg.detektor(ctx, g.dx, g.dy, g.detB, g.detH, g.beamH + 10);
+        /* ChatGPT-lampen og -detektoren maa vaere lidt hoejere end kassen, og
+           navnene staar lige over det tegnede */
+        var lr = Tg.lampe(ctx, g.lx, g.ly, g.lb, g.lh, rgb, 1.3) || { y: g.ly, h: g.lh };
+        var dr = Tg.detektor(ctx, g.dx, g.dy, g.detB, g.detH, g.beamH + 10, 1.3) || { y: g.dy };
         if (this.briller) Tg.solbriller(ctx, g.x1 - 16, g.yc, g.beamH * 0.7);
 
         /* Etiketter */
-        NK.tekst(ctx, s.lambda + " nm", g.lx + g.lb / 2, g.ly + g.lh + px * 1.3, { font: Tg.font("500", px), justering: "center", farve: Tg.rgba(rgb, 1) });
-        NK.tekst(ctx, "Lampe", g.lx + g.lb / 2, g.ly - 8, { font: Tg.font("500", px * 0.95), justering: "center", farve: "#b9c0ca" });
-        NK.tekst(ctx, "Detektor", g.dx + g.detB / 2, g.dy - 8, { font: Tg.font("500", px * 0.95), justering: "center", farve: "#b9c0ca" });
+        NK.tekst(ctx, s.lambda + " nm", g.lx + g.lb / 2, Math.max(g.ly + g.lh, lr.y + lr.h) + px * 1.3, { font: Tg.font("500", px), justering: "center", farve: Tg.rgba(rgb, 1) });
+        NK.tekst(ctx, "Lampe", g.lx + g.lb / 2, Math.min(g.ly, lr.y) - 8, { font: Tg.font("500", px * 0.95), justering: "center", farve: "#b9c0ca" });
+        NK.tekst(ctx, "Detektor", g.dx + g.detB / 2, Math.min(g.dy, dr.y) - 8, { font: Tg.font("500", px * 0.95), justering: "center", farve: "#b9c0ca" });
         /* I₀ og I staar ikke ved straalen: de bruges ikke i forudsigelserne
            (regel 34, runde 4) */
 

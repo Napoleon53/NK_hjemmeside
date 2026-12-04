@@ -453,3 +453,7 @@ sådan (ikke bygget endnu):
   og kuvetten sættes i brønden.
 * Hver figur får sin egen påstand i selvtesten: billedet er hentet, eller
   reserven tegnes.
+
+## Figurrunde 4. dec. 2026
+
+Lampen, detektoren og kuvetten er ChatGPT-figurer i `bil/` (`lampe`, `detektor`, `kuvette`), de samme som i sb5.1, sb5.3 og sb5.4. Prompterne og originalerne ligger i `~/NK_Undervisning/animationsforslag/spektro-figurer/`. I `js/tegning.js` står de målte tal i `BILMAAL`: lampens linse i 43,9 % af billedets højde (ved højre kant), detektorens spalte i 44,3 % (ved venstre kant). Kuvetten tegnes i ni stykker, så den kan få enhver bredde (l fra 0,5 til 3 cm): vægge 9,9 % af billedets bredde, kant og bund 5,2 % af højden, og væsken med menisk fylder det indre fra 12 % af højden. På fane 1 må lampen og detektoren være 1,3 gange højere end deres kasse, og navnene står lige over det tegnede (`js/sim_lys.js`). Lyset, molekylerne, displayet og tallene tegnes som før. Selvtesten: 105 påstande, ALT OK.

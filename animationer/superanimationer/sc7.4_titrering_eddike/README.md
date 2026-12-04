@@ -271,3 +271,26 @@ Ja, fra 25. sept. 2026 (brugerens ønske): knappen med `data-emne="c7.4"` i
 eddike". Den gamle ligger i
 `kemi-c-filer/arkiv/c7.4_eksperiment_titrering_eddikesyre_oldversion.html`. Navnet
 i `FEEDBACK_EMNER` i `animationer/samling_alt.html` er stadig "Eddikesyre-titrering".
+
+## Figurrunde 4. dec. 2026
+
+Stativ, klemme, burette, hanens greb, kolbe og magnetomrører er nu sc6.3's godkendte
+ChatGPT-tegninger (Mohr-titreringen), skåret i dele. Eddikeflasken er en ny ChatGPT-tegning
+med tom etiket. Prompter, originaler og `vaerktoej/proces.py` (der laver alle WebP-filerne i
+`bil/`) ligger i `~/NK_Undervisning/animationsforslag/titrering-figurer/`, fælles for
+sc7.4, sb6.1, sb6.2 og sb6.5.
+
+- `js/sprites.js` henter billederne (`NK.Bil`). Indtil de er hentet, tegnes de gamle SVG'er
+  i `sprites/`, som stadig ligger der.
+- `js/tegning.js` har målene øverst (`BUR`, `SKIVER`, `BUR_IND`, `GREB`, `KL`, `KOL`, `hwS`,
+  `OMR`, `EDD`), i originalens pixel. Buretten tegnes i fire skiver, så røret kan strækkes til
+  den gamle højde (600 enheder, skala 16/58); væsken klippes til `BUR_IND`, og skalaen,
+  menisken, tallene og dråberne tegnes stadig af koden. Kolbens væske følger profilen `hwS`
+  (kopieret fra sc6.3), skala 192/890. Omrøreren strækkes kun i midten (x 560-620), så lampen
+  og knappen ikke bliver skæve.
+- Hanens greb står nu lodret, når hanen er lukket, og vandret, når den er helt åben (som i
+  sc6.3). Før var det omvendt. Skyderen og klikket på hanen virker som før.
+- Eddikeflaskens tekst skrives af koden midt på den tomme etiket (`EDD.etTop` 0,521 til
+  `EDD.etBund` 0,812 af højden).
+- Sprøjteflasken er ikke skiftet.
+- `_selvtest.html` har fået én påstand mere: at billederne i `bil/` er indlæst (153 i alt).

@@ -54,6 +54,97 @@
         return Object.keys(lager).every(function (n) { return lager[n].klar; });
     } };
 
+    /* ----- ChatGPT-figurerne (figurrunde 4. dec. 2026) ---------------------------
+       Instrumentet, kuvetten, stativet og flaskerne er ChatGPT-figurer i bil/
+       (prompterne ligger i NK_Undervisning/animationsforslag/spektro-figurer/).
+       Vaesken, tallene i displayet, navnene og lyset tegnes stadig her, bag eller
+       oven paa figuren. Indtil et billede er hentet, tegnes den gamle SVG.
+       BILMAAL er de maalte steder i billederne som broekdele af bredden og
+       hoejden (vaerktoej/proces.py skriver dem i maal.json):
+       kuvette: glasvaeggene (v, hj), kanten foroven (t) og bunden (bu);
+       spektro20: display, aabningen til kuvetten, kuvetterummet, navneskiltet
+       og panellet til boelgelaengden [x0, y0, x1, y1]; stativ: hullet i det
+       gentagne stykke (hulV, hulH) og hullets forkant (hulBund); flaskerne:
+       etiketten og vaeskens top (vTop). */
+    var BIL = {};
+    var bilV = 0;              /* taeller op, naar instrumentets maal skifter */
+    function bil(navn) {
+        var b = BIL[navn];
+        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        return b;
+    }
+    function klar(im) { return !!im && im.complete && im.naturalWidth > 0; }
+    var BILMAAL = {
+        kuvette: { v: 0.0988, hj: 0.0988, t: 0.0519, bu: 0.0519 },
+        spektro20: { display: [0.07, 0.2898, 0.5511, 0.6645], aabning: [0.7411, 0.0327, 0.8067, 0.0893],
+                     rum: [0.5889, 0.0022, 0.96, 0.1634], skilt: [0.0511, 0.7495, 0.3722, 0.8671],
+                     panel: [0.6111, 0.2832, 0.9578, 0.8693] },
+        stativ: { hulV: 0.2143, hulH: 0.7857, hulBund: 0.3431 },
+        sodavand: { etiket: [0.0204, 0.6188, 0.949, 0.7937], vTop: 0.4 },
+        draabeflaske: { etiket: [0.025, 0.4542, 0.975, 0.875] }
+    };
+    ["kuvette", "stativ_v", "stativ_m", "stativ_h", "sodavand", "sodavand_inde", "draabeflaske"].forEach(bil);
+    /* Naar instrumentet er hentet, faar MAAL.spektrofotometer billedets maal i
+       de samme enheder (380 bredt, bunden paa 210), og scenen laegges om. */
+    bil("spektro20").addEventListener("load", function () {
+        var im = BIL.spektro20, B = BILMAAL.spektro20;
+        var hB = 380 * im.naturalHeight / im.naturalWidth, y0 = 210 - hB;
+        function X(f) { return 380 * f; }
+        function Y(f) { return y0 + hB * f; }
+        var slotY = Y(B.aabning[3]);
+        var nyt = {
+            bil: true, bilY: y0, bilH: hB,
+            slotX: X((B.aabning[0] + B.aabning[2]) / 2), slotY: slotY, holderBund: slotY + 20, holderSk: 0.68,
+            aabB: X(B.aabning[2] - B.aabning[0]),
+            lampeX: X(B.rum[0]) + 18, detX: X(B.rum[2]) - 18, straaleY: Y((B.aabning[1] + B.aabning[3]) / 2),
+            dispX: X(B.display[0]), dispY: Y(B.display[1]), dispB: X(B.display[2] - B.display[0]), dispH: hB * (B.display[3] - B.display[1]),
+            knapX: X(B.panel[0]), knapY: Y(B.panel[1]), knapB: X(B.panel[2] - B.panel[0]), knapH: hB * (B.panel[3] - B.panel[1]),
+            skiltX: X((B.skilt[0] + B.skilt[2]) / 2), skiltY: Y((B.skilt[1] + B.skilt[3]) / 2), skiltH: hB * (B.skilt[3] - B.skilt[1])
+        };
+        Object.keys(nyt).forEach(function (n) { MAAL.spektrofotometer[n] = nyt[n]; });
+        bilV++;
+    });
+
+    /* Kuvetten i ni stykker: vaeggene, kanten og bunden beholder formen, og
+       midten straekkes, saa billedet passer i kassen (x, y, b, h). Giver det
+       indre: venstre og hoejre inderkant og bunden. */
+    function kuvetteBil(c, x, y, b, h, kunMaal) {
+        var im = BIL.kuvette, M = BILMAAL.kuvette;
+        var W = im.naturalWidth, H = im.naturalHeight, k = Math.min(b / W, h / H);
+        var sx = [0, M.v * W, (1 - M.hj) * W, W], sy = [0, M.t * H, (1 - M.bu) * H, H];
+        var dx = [x, x + M.v * W * k, x + b - M.hj * W * k, x + b].map(Math.round);
+        var dy = [y, y + M.t * H * k, y + h - M.bu * H * k, y + h].map(Math.round);
+        if (!kunMaal) {
+            for (var i = 0; i < 3; i++) {
+                for (var j = 0; j < 3; j++) {
+                    if (dx[i + 1] > dx[i] && dy[j + 1] > dy[j]) c.drawImage(im, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+                }
+            }
+        }
+        return { v: dx[1], h: dx[2], bund: dy[2] };
+    }
+
+    /* Vaesken i en flaske med en buet inderside: masken (hvid, hvor vaesken
+       kan vaere) farves i et lille laerred og klippes ved vaeskens top. */
+    var maskeLaerred = null;
+    function vaeskeMaske(c, maske, x, y, b, h, farve, top) {
+        if (!klar(maske)) return false;
+        var W = Math.max(1, Math.ceil(b)), H = Math.max(1, Math.ceil(h));
+        if (!maskeLaerred) maskeLaerred = document.createElement("canvas");
+        var ml = maskeLaerred;
+        if (ml.width < W || ml.height < H) { ml.width = Math.max(ml.width, W); ml.height = Math.max(ml.height, H); }
+        var mc = ml.getContext("2d");
+        mc.clearRect(0, 0, ml.width, ml.height);
+        mc.globalCompositeOperation = "source-over";
+        mc.drawImage(maske, 0, 0, W, H);
+        mc.globalCompositeOperation = "source-in";
+        mc.fillStyle = farve;
+        mc.fillRect(0, Math.max(0, top - y), W, H);
+        mc.globalCompositeOperation = "source-over";
+        c.drawImage(ml, 0, 0, W, H, x, y, W, H);
+        return true;
+    }
+
     var SKRIFT = "'Segoe UI', sans-serif";
     function font(px, vaegt) { return (vaegt || "600") + " " + Math.max(12, Math.round(px)) + "px " + SKRIFT; }
 
@@ -147,6 +238,7 @@
         });
         L.ting = ting;
         L.sp = sp;
+        L.bilV = bilV;
         this.L = L;
         void mig;
     };
@@ -166,7 +258,7 @@
     /* Kuvetten i holderen: bunden nede i instrumentet */
     P.holderPos = function () {
         var L = this.L;
-        return { x: L.holderX, y: L.iy + MAAL.spektrofotometer.holderBund * L.s, sk: L.s * 0.95 };
+        return { x: L.holderX, y: L.iy + MAAL.spektrofotometer.holderBund * L.s, sk: L.s * (MAAL.spektrofotometer.holderSk || 0.95) };
     };
 
     /* ----- Mus og finger ---------------------------------------------------------- */
@@ -340,7 +432,7 @@
 
     /* ----- Tiden --------------------------------------------------------------------- */
     P.opdater = function (dt) {
-        if (!this.L) this.tilpas();
+        if (!this.L || this.L.bilV !== bilV) this.tilpas();
         this.tid += dt;
         var mig = this;
         Object.keys(this.blink).forEach(function (k) {
@@ -398,17 +490,57 @@
         c.fillRect(0, L.yb, L.W, L.H - L.yb);
         c.fillStyle = "rgba(255,255,255,0.14)";
         c.fillRect(0, L.yb, L.W, 2);
-        /* Stativets bagkant */
+        /* Stativets bagkant (ChatGPT-stativet tegnes helt her og forkanten igen
+           oven paa kuvetterne) */
         var st = L.stativ;
-        c.fillStyle = "#2a2d35";
-        NK.rundtRekt(c, st.x, L.yb - 30 * L.ks, st.b, 30 * L.ks + 8, 5);
-        c.fill();
+        if (!this.tegnStativBil(c, false)) {
+            c.fillStyle = "#2a2d35";
+            NK.rundtRekt(c, st.x, L.yb - 30 * L.ks, st.b, 30 * L.ks + 8, 5);
+            c.fill();
+        }
         c.restore();
+    };
+
+    /* ChatGPT-stativet: venstre ende, et hul pr. kuvette og hoejre ende. Hullet
+       straekkes, saa kuvetten passer i det, og vaeggene imellem fylder resten.
+       forkant = true tegner kun stykket foran hullerne (over kuvetterne). */
+    P.tegnStativBil = function (c, forkant) {
+        var iv = BIL.stativ_v, im = BIL.stativ_m, ih = BIL.stativ_h;
+        if (!klar(iv) || !klar(im) || !klar(ih)) return false;
+        var L = this.L, M = BILMAAL.stativ, n = this.d.kuvetter.length;
+        var H = im.naturalHeight, P = im.naturalWidth;
+        var hS = (24 * L.ks + 8) / (1 - M.hulBund);           /* stativets hoejde paa skaermen */
+        var k = hS / H;
+        var bund = L.yb + 8, top = bund - hS;
+        var sy0 = forkant ? M.hulBund * H : 0;
+        var dy0 = Math.round(top + sy0 * k), dy1 = Math.round(bund);
+        var hw = Math.min(L.sp * 0.9, MAAL.kuvette.b * L.ks * 1.08);
+        var x0 = L.stativ.x - 4;                               /* midten af kuvette i er x0 + sp * (i + 0.5) */
+        var gab = L.sp - hw;
+        var aV = M.hulV * P, aH = M.hulH * P;
+        function stk(img, sx0, sx1, dx0, dx1) {
+            dx0 = Math.round(dx0); dx1 = Math.round(dx1);
+            if (dx1 > dx0 && sx1 > sx0) c.drawImage(img, sx0, sy0, sx1 - sx0, H - sy0, dx0, dy0, dx1 - dx0, dy1 - dy0);
+        }
+        var xs = x0 + gab / 4;
+        stk(iv, 0, iv.naturalWidth, xs - iv.naturalWidth * k, xs);
+        stk(im, 0, aV, xs, x0 + gab / 2);
+        for (var i = 0; i < n; i++) {
+            var cx = x0 + L.sp * (i + 0.5);
+            if (i > 0) stk(im, 0, aV, cx - L.sp / 2, cx - hw / 2);
+            stk(im, aV, aH, cx - hw / 2, cx + hw / 2);
+            if (i < n - 1) stk(im, aH, P, cx + hw / 2, cx + L.sp / 2);
+        }
+        var xe = x0 + L.sp * n - gab / 4;
+        stk(im, aH, P, x0 + L.sp * n - gab / 2, xe);
+        stk(ih, 0, ih.naturalWidth, xe, xe + ih.naturalWidth * k);
+        return true;
     };
 
     /* Stativets forkant tegnes over kuvetterne, saa de staar nede i det */
     P.tegnStativFront = function (c) {
         var L = this.L, st = L.stativ;
+        if (this.tegnStativBil(c, true)) return;
         c.save();
         var gr = c.createLinearGradient(0, L.yb - 18 * L.ks, 0, L.yb + 8);
         gr.addColorStop(0, "#5a606c");
@@ -506,11 +638,22 @@
         var k = this.fane.kuvette(id);
         var f = M.farve(k.indhold, this.fane.frem);
         c.save();
+        if (klar(BIL.kuvette)) {
+            /* ChatGPT-kuvetten: vaesken i det maalte indre, glasset ovenpaa */
+            var ind = kuvetteBil(c, r.x, r.y, r.b, r.h, true);
+            var vt = r.y + m.vTop * sk;
+            c.fillStyle = M.rgba(f);
+            c.fillRect(ind.v, vt, ind.h - ind.v, ind.bund - vt);
+            c.fillStyle = "rgba(255,255,255,0.25)";
+            c.fillRect(ind.v, vt, ind.h - ind.v, 1.5);
+            kuvetteBil(c, r.x, r.y, r.b, r.h);
+        } else {
         c.fillStyle = M.rgba(f);
         c.fillRect(r.x + m.indV * sk, r.y + m.vTop * sk, (m.indH - m.indV) * sk, (m.indBund - m.vTop) * sk);
         c.fillStyle = "rgba(255,255,255,0.25)";
         c.fillRect(r.x + m.indV * sk, r.y + m.vTop * sk, (m.indH - m.indV) * sk, 1.5);
-        if (!sprite(c, "kuvette", r.x, r.y, sk)) {
+        }
+        if (!klar(BIL.kuvette) && !sprite(c, "kuvette", r.x, r.y, sk)) {
             c.strokeStyle = "#dfeaf5";
             c.strokeRect(r.x + 3 * sk, r.y + 4 * sk, 28 * sk, 78 * sk);
         }
@@ -528,6 +671,18 @@
         var k = this.fane.kuvette("flaske");
         var f = M.farve(k.indhold, 1);
         c.save();
+        var fb = BIL.sodavand;
+        if (klar(fb) && klar(BIL.sodavand_inde)) {
+            /* ChatGPT-flasken: vaesken gennem masken bag glasset, navnet paa etiketten */
+            var B = BILMAAL.sodavand, hs = m.bund * sk, ws = hs * fb.naturalWidth / fb.naturalHeight;
+            var bx = x - ws / 2, by = y - hs;
+            vaeskeMaske(c, BIL.sodavand_inde, bx, by, ws, hs, M.rgba(f), by + B.vTop * hs);
+            c.drawImage(fb, bx, by, ws, hs);
+            c.fillStyle = "#2b2f38";
+            c.textAlign = "center";
+            c.font = font(Math.min(11 * sk + 2, ws * 0.3), "700");
+            c.fillText("E129", x, by + (B.etiket[1] + B.etiket[3]) / 2 * hs + 4 * sk);
+        } else {
         c.fillStyle = M.rgba(f);
         NK.rundtRekt(c, r.x + m.indV * sk, r.y + m.vTop * sk, (m.indH - m.indV) * sk, (m.indBund - m.vTop) * sk, 5 * sk);
         c.fill();
@@ -538,6 +693,7 @@
         c.textAlign = "center";
         c.font = font(11 * sk + 2, "700");
         c.fillText("E129", x, r.y + (m.etiketTop + 14) * sk);
+        }
         c.restore();
         c.save();
         c.textAlign = "center";
@@ -555,11 +711,27 @@
         if (d) hop = Math.sin(Math.min(1, d.t) * Math.PI) * 14;
         c.save();
         c.translate(0, -hop);
+        var db = BIL.draabeflaske;
+        if (klar(db)) {
+            /* ChatGPT-flasken (lidt hoejere end kassen, saa etiketten kan rumme navnet) */
+            var E = BILMAAL.draabeflaske.etiket, hs = 112 * sk, ws = hs * db.naturalWidth / db.naturalHeight;
+            var bx = x - ws / 2, by = y - m.bund * sk - (hs - m.bund * sk);
+            c.drawImage(db, bx, by, ws, hs);
+            c.fillStyle = "#2b2f38";
+            c.textAlign = "center";
+            var navnR = t.id === "sulf" ? "SULF" : "KOBL";
+            var fs = 10 * sk + 1;
+            c.font = font(fs, "700");
+            var eb = (E[2] - E[0]) * ws * 0.9;
+            if (c.measureText(navnR).width > eb) c.font = "700 " + Math.max(8, fs * eb / c.measureText(navnR).width).toFixed(1) + "px " + SKRIFT;
+            c.fillText(navnR, x, by + (E[1] + E[3]) / 2 * hs + 4 * sk);
+        } else {
         sprite(c, "draabeflaske", r.x, r.y, sk);
         c.fillStyle = "#2b2f38";
         c.textAlign = "center";
         c.font = font(10 * sk + 1, "700");
         c.fillText(t.id === "sulf" ? "SULF" : "KOBL", x, r.y + (m.etiketTop + 18) * sk);
+        }
         c.restore();
         c.save();
         c.textAlign = "center";
@@ -645,7 +817,18 @@
             this.tegnKuvette(c, this.holder, pos.x, pos.y, pos.sk);
             c.restore();
         }
-        if (!sprite(c, "spektrofotometer", ix, iy, s)) {
+        if (m.bil && klar(BIL.spektro20)) {
+            /* ChatGPT-instrumentet med navnet paa skiltet */
+            c.drawImage(BIL.spektro20, ix, iy + m.bilY * s, m.b * s, m.bilH * s);
+            c.save();
+            c.fillStyle = "#d6dbe2";
+            c.textAlign = "center";
+            /* skriften passer til skiltet (font() har mindst 12 px) */
+            var fsk = Math.min(m.skiltH * 0.55, 13) * s;
+            c.font = "700 " + fsk.toFixed(1) + "px " + SKRIFT;
+            c.fillText("SPEKTRO 20", ix + m.skiltX * s, iy + m.skiltY * s + fsk * 0.36);
+            c.restore();
+        } else if (!sprite(c, "spektrofotometer", ix, iy, s)) {
             c.fillStyle = "#c3c8d0";
             NK.rundtRekt(c, ix + 6 * s, iy + 44 * s, 368 * s, 156 * s, 14 * s);
             c.fill();
@@ -676,25 +859,26 @@
         /* Displayet */
         var dx = ix + m.dispX * s, dy = iy + m.dispY * s, db = m.dispB * s, dh = m.dispH * s;
         var v = this.visDisplay();
+        var fd = m.dispH / 82;      /* teksten foelger vinduets hoejde */
         c.save();
         c.textBaseline = "alphabetic";
         c.fillStyle = "#8fa39a";
-        c.font = font(12.5 * s + 1, "700");
+        c.font = font(12.5 * fd * s + 1, "700");
         c.textAlign = "left";
-        c.fillText("λ = " + lam + " nm", dx + 10 * s, dy + 20 * s);
+        c.fillText("λ = " + lam + " nm", dx + 10 * s, dy + 20 * fd * s);
         c.textAlign = "left";
         c.fillStyle = v.farveA;
-        c.font = font(27 * s, "700");
-        c.fillText(v.A, dx + 10 * s, dy + 52 * s);
+        c.font = font(27 * fd * s, "700");
+        c.fillText(v.A, dx + 10 * s, dy + 52 * fd * s);
         /* Foer nulstillingen staar advarslen, hvor T ellers staar */
         if (!this.fane.nulstillet) {
             c.fillStyle = "#ff8a7d";
-            c.font = font(13 * s + 1, "700");
-            c.fillText("ikke nulstillet", dx + 10 * s, dy + 74 * s);
+            c.font = font(13 * fd * s + 1, "700");
+            c.fillText("ikke nulstillet", dx + 10 * s, dy + 74 * fd * s);
         } else {
             c.fillStyle = "#7fd6f0";
-            c.font = font(15 * s + 1, "700");
-            c.fillText(v.T, dx + 10 * s, dy + 74 * s);
+            c.font = font(15 * fd * s + 1, "700");
+            c.fillText(v.T, dx + 10 * s, dy + 74 * fd * s);
         }
         c.restore();
 

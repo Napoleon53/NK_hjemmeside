@@ -111,3 +111,18 @@ fra 1100 × 620 til 1600 × 950, og at skemaet og rammerne kan være der.
 ## Listerne låser titlerne op i takt (21. nov. 2026)
 
 Flaskerne på Syreskalaen og Den ukendte syre og trinlisterne på Regn på syren og Den ukendte syre viser kun titlen på det løste og det, eleven er ved; det kommende står som et nummer eller bogstav med en grå streg (`aabenOpgave`, `aabenFlaske`, `aabenTrin`). Syrerne på Regn på syren er valg af stof og står altid. Selvtesten: ALT OK (57 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Syreflasken på fane 1 og pH-metret og kolben A på fane 3 er nu ChatGPT-tegninger (WebP i
+`bil/`). Prompter, originaler og `vaerktoej/proces.py` ligger i
+`~/NK_Undervisning/animationsforslag/titrering-figurer/`, fælles for sc7.4, sb6.1, sb6.2 og
+sb6.5. Indtil et billede er hentet, tegnes den gamle SVG fra `sprites/`.
+
+- `T.sprite` i `js/tegning.js` prøver først `bilSprite`. Væsken tegnes af koden bag glasset:
+  i kolben fra 0,635 af højden med den halve indre bredde 113,5 + 0,5565 · (y - 460) pixel
+  (højst 445, indre bund y 1120 af 1152), i flasken fra 0,37 af højden.
+- Flaskens etiket er ChatGPT-flaskens egen tomme etiket; koden tegner de to streger lidt lavere
+  end før (`ey = y + 67k`). Navnet står i skiltet ved siden af som før.
+- pH-metret tegnes 142 enheder bredt med displayets midte, hvor det gamle display var;
+  pH-værdien skrives stadig af koden.

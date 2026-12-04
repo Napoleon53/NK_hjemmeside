@@ -166,3 +166,14 @@ og animationen gør nu det samme:
 * Teorien bag knappen Teori skriver [B] = [H₃O⁺] og [S] = cₛ − [H₃O⁺] som bogen.
 
 Selvtesten (ALT OK, 56 påstande) læser [H₃O⁺] i alle former, afviser x og prøver knappen.
+
+## Figurrunde 4. dec. 2026
+
+De små Erlenmeyerkolber ved skemaerne er nu en ChatGPT-tegning (`bil/kolbe_lys.webp`), den
+samme som kolben A i sb6.1. Prompter, originaler og `vaerktoej/proces.py` ligger i
+`~/NK_Undervisning/animationsforslag/titrering-figurer/`, fælles for sc7.4, sb6.1, sb6.2 og
+sb6.5. Indtil billedet er hentet, tegnes den gamle SVG fra `sprites/`.
+
+- `T.sprite` i `js/tegning.js` prøver først `bilSprite`. Væsken tegnes af koden bag glasset
+  fra 0,635 af højden med den halve indre bredde 113,5 + 0,5565 · (y - 460) pixel (højst 445,
+  indre bund y 1120 af 1152).
