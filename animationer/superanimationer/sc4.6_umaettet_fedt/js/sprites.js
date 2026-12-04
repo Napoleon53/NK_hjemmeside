@@ -49,14 +49,18 @@
                       som i SVG'en, saa vaesken fra glas.js passer. Glasset
                       gaar fra x 4,9 til 52,5, kanten er i y 14 og bunden
                       yderst i y 222. Bruges ogsaa til reagensglas_aaben
-                      (uden prop). ChatGPT-glasset har ingen prop; indtil der
-                      er en ChatGPT-prop, tegnes SVG'ens prop af koden
-                      (tegnProp) lige bag glasset.
+                      (uden prop). ChatGPT-glasset har ingen prop; proppen
+                      er sit eget billede (prop) og tegnes lige bag glasset,
+                      saa glassets kant ligger uden om den.
+         prop         (60 x 230) som proppen i SVG'en: toppen 42 bred i y 2
+                      (x 9-51), bunden i y 38. Er den ikke hentet, tegnes
+                      SVG'ens prop af koden (tegnProp).
          pipette      (30 x 132) spidsen i (15, 131), gummibolden fra y 3.
                       ind er glassets inderside [y, venstre, hoejre] fra y 70
                       til spidsen; der tegner koden bromvandet (som SVG'en). */
     var BIL_MAAL = {
         reagensglas: { x: 4.89, y: 14, b: 47.58, h: 208 },
+        prop: { x: 9, y: 2, b: 42, h: 36.04 },
         pipette: { x: 7.21, y: 3, b: 15.76, h: 128,
                    ind: [[70, 11.2, 19.25], [96, 11.2, 19.2], [98, 11.72, 18.45], [102, 12.43, 17.92], [106, 13.14, 17.04],
                          [110, 13.85, 16.5], [114, 14.38, 15.8], [118, 14.73, 15.71], [128, 14.73, 15.62]] }
@@ -85,8 +89,13 @@
         return im && im.complete && im.naturalWidth > 0 ? im : null;
     }
 
-    /* Proppen fra reagensglas.svg i spritets enheder (y 2-38) */
+    /* Proppen i spritets enheder (y 2-38): ChatGPT-proppen, ellers proppen fra reagensglas.svg */
     function tegnProp(ctx) {
+        var im = bil("prop"), r = BIL_MAAL.prop;
+        if (im) {
+            ctx.drawImage(im, r.x, r.y, r.b, r.h);
+            return;
+        }
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(9, 4);

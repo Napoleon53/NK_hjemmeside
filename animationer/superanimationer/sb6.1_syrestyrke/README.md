@@ -119,10 +119,13 @@ Syreflasken på fane 1 og pH-metret og kolben A på fane 3 er nu ChatGPT-tegning
 `~/NK_Undervisning/animationsforslag/titrering-figurer/`, fælles for sc7.4, sb6.1, sb6.2 og
 sb6.5. Indtil et billede er hentet, tegnes den gamle SVG fra `sprites/`.
 
+- Kolben er `bil/kolbe_lys2.webp` og flasken `bil/flaske2.webp` (kl. 12.50, tykkere glas
+  med mere dybde end de første udgaver, der lignede stregtegninger).
 - `T.sprite` i `js/tegning.js` prøver først `bilSprite`. Væsken tegnes af koden bag glasset:
-  i kolben fra 0,635 af højden med den halve indre bredde 113,5 + 0,5565 · (y - 460) pixel
-  (højst 445, indre bund y 1120 af 1152), i flasken fra 0,37 af højden.
+  i kolben fra y 720 med den halve indre bredde 106 + 0,41 · (y - 331) pixel (højst 389,
+  indre bund y 1112 af 1161, halsens midte x 451), i flasken fra 0,40 til 0,94 af højden og
+  mellem de tykke vægge (x 0,11-0,89).
 - Flaskens etiket er ChatGPT-flaskens egen tomme etiket; koden tegner de to streger lidt lavere
-  end før (`ey = y + 67k`). Navnet står i skiltet ved siden af som før.
+  end før (`ey = y + 69k`, midt på etiketten, der går fra 0,554 til 0,895 af højden). Navnet står i skiltet ved siden af som før.
 - pH-metret tegnes 142 enheder bredt med displayets midte, hvor det gamle display var;
   pH-værdien skrives stadig af koden.

@@ -464,6 +464,10 @@ function koerTest(W) {
         paastand("hver ChatGPT-figur har den gamle tegning som reserve", sp.every(function (n) { return I.findes(n); }), sp.filter(function (n) { return !I.findes(n); }).join(" "));
         var mangler = sp.filter(function (n) { return !I.spriteKlar(n); });
         paastand("alle ChatGPT-figurerne er hentet fra bil/", mangler.length === 0, mangler.join(" "));
+        var stigeNavne = {};
+        Object.keys(D.STIGER).forEach(function (k) { D.STIGER[k].maerker.forEach(function (e) { stigeNavne[e.i] = true; }); });
+        var udenFigur = Object.keys(stigeNavne).filter(function (n) { return n !== "atom" && n !== "h2o" && !I.spriteKlar(n); });
+        paastand("alle kendte ting på stigen undtagen carbonatomet og vandmolekylet er hentede ChatGPT-figurer (" + Object.keys(stigeNavne).length + " ting)", udenFigur.length === 0, udenFigur.join(" "));
         paastand("de seks vingummibamser til søjlen med slik er hentet", I.bamser().length === 6 && I.bamser().every(function (n) { return !!I.billede(n); }));
         var m = I.maal("saek");
         paastand("sækken fyldes fra bunden op til rebet, og bunden står, hvor den gamle sæks bund stod", m.sprite && m.bund > m.hals && Math.abs(m.bund - 42) <= 2 && m.hals > -40 && m.hals < -20, JSON.stringify(m));

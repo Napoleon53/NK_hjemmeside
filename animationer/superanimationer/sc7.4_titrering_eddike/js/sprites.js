@@ -49,11 +49,12 @@
 
     /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -------------------
        Stativ, burette, klemme, hanens greb, kolbe og omroerer er sc6.3's
-       godkendte tegninger (skaaret i dele), eddikeflasken er ny. Prompterne og
+       godkendte tegninger (skaaret i dele), eddikeflasken er ny (eddike2,
+       den lave, brede udgave fra kl. 12.50). Prompterne og
        originalerne ligger i ~/NK_Undervisning/animationsforslag/titrering-figurer/.
        Indtil et billede er hentet, tegner tegning.js den gamle SVG. */
     var BIL = {};
-    var BILLEDER = ["buret", "klemme", "stang", "stang_top", "fod", "greb", "greb_lys", "kolbe", "omroerer", "eddike"];
+    var BILLEDER = ["buret", "klemme", "stang", "stang_top", "fod", "greb", "greb_lys", "kolbe", "omroerer", "eddike2"];
     NK.Bil = {
         NAVNE: BILLEDER,
         start: function () {

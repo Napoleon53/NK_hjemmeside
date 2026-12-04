@@ -45,11 +45,21 @@
        indersiden x 12-48 og bunden inderst y 218 som i SVG'en, saa vaesken
        fra glas.js passer. Glasset gaar fra x 4,9 til 52,5, kanten er i y 14,
        og bunden yderst i y 222.
-       ChatGPT-glasset har ingen prop. Indtil der er en ChatGPT-prop, tegnes
-       SVG'ens prop af koden (tegnProp) lige bag glasset, saa glassets kant
-       ligger uden om den. */
+       ChatGPT-glasset har ingen prop. Proppen er sit eget ChatGPT-billede
+       (prop) og tegnes lige bag glasset, saa glassets kant ligger uden om
+       den. BIL_MAAL.prop er som proppen i SVG'en: toppen 42 bred i y 2
+       (x 9-51), bunden i y 38. Er den ikke hentet, tegnes SVG'ens prop af
+       koden (tegnProp).
+       traeklods er klodsen, glasset staar i (js/glas.js, tegnHolder):
+       forhold er hoejden / bredden, hulB hullets bredde / bredden, og hulY
+       der, hvor traeklods_forkant begynder (hullets midterlinje), / hoejden.
+       Forkanten er klodsen derfra og ned med hullets forreste halvdel
+       skaaret ud; den tegnes oven paa glasset, saa glasset staar i hullet. */
     var BIL_MAAL = {
-        reagensglas: { x: 4.89, y: 14, b: 47.58, h: 208 }
+        reagensglas: { x: 4.89, y: 14, b: 47.58, h: 208 },
+        prop: { x: 9, y: 2, b: 42, h: 36.04 },
+        traeklods: { forhold: 0.1629, hulB: 0.4808, hulY: 0.1333 },
+        traeklods_forkant: {}
     };
     var BIL = {};
 
@@ -69,8 +79,13 @@
         return im && im.complete && im.naturalWidth > 0 ? im : null;
     }
 
-    /* Proppen fra reagensglas.svg i spritets enheder (y 2-38) */
+    /* Proppen i spritets enheder (y 2-38): ChatGPT-proppen, ellers proppen fra reagensglas.svg */
     function tegnProp(ctx) {
+        var im = bil("prop"), r = BIL_MAAL.prop;
+        if (im) {
+            ctx.drawImage(im, r.x, r.y, r.b, r.h);
+            return;
+        }
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(9, 4);
@@ -125,6 +140,9 @@
 
         /* Er ChatGPT-figuren hentet? */
         bil: function (navn) { return !!bil(navn); },
+
+        /* ChatGPT-billedet selv, hvis det er hentet, ellers null (traeklodsen) */
+        bilBillede: function (navn) { return bil(navn); },
 
         klar: function (navn) {
             var p = lager[navn];

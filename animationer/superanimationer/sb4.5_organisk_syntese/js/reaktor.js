@@ -47,7 +47,7 @@
     sprite.src = "sprites/reaktor.svg";
 
     /* ----- Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ (som sc8.7) --------
-       Apparatet (bil/apparat.webp), flaskerne paa lageret og i butikken
+       Apparatet (bil/apparat_e.webp), flaskerne paa lageret og i butikken
        (bil/flaske_*.webp) og butikkens facade (bil/butik.webp). Indtil et
        billede er hentet, bruges den gamle tegning: sprites/reaktor.svg og
        CSS-flaskerne. Naar flaskerne eller facaden er hentet, faar <body>
@@ -63,7 +63,7 @@
         return b;
     }
     function klar(im) { return !!im && im.complete && im.naturalWidth > 0; }
-    var apparat = bil("apparat");
+    var apparat = bil("apparat_e");   /* reaktor_e: stor kolbe, kort koeler */
     /* Klassen kommer, naar den foerste flaske (alkoholernes) er hentet */
     bil("flaske_blaa", "bil-flasker");
     ["flaske_orange", "flaske_lilla", "flaske_groen", "flaske_graa"].forEach(function (n) { bil(n); });
@@ -83,13 +83,13 @@
          plade   den keramiske plade, der gloeder
          lampe   den slukkede lampe paa fronten */
     var GEO_BIL = {
-        b: 230.5, h: 440,
-        kolbe: { x: 127.8, y: 309.8, r: 52.1 },
-        hals: { x0: 120.0, x1: 137.5, y0: 240.7, y1: 257.4 },
-        koeler: { x: 127.8, y0: 7.5, y1: 199.6 },
-        bad: { x0: 41.0, x1: 211.6, kant: 309.6, bund: 380.4, e: 5.4, vaeg: 3.6, y0: 327.3 },
-        plade: { x0: 20.7, x1: 217.6, y0: 385.5, y1: 400.5 },
-        lampe: { x: 40.4, y: 419.9, r: 4.8 }
+        b: 222.6, h: 440,
+        kolbe: { x: 117.5, y: 283.0, r: 69.5 },
+        hals: { x0: 113.0, x1: 126.3, y0: 197.5, y1: 214.5 },
+        koeler: { x: 119.7, y0: 7.3, y1: 144.7 },
+        bad: { x0: 28.0, x1: 209.8, kant: 294.8, bund: 379.1, e: 6.3, vaeg: 3.2, y0: 315.9 },
+        plade: { x0: 19.5, x1: 217.7, y0: 386.0, y1: 394.2 },
+        lampe: { x: 36.1, y: 415.0, r: 4.5 }
     };
 
     /* De maal, der gaelder lige nu: billedets, naar det er hentet */

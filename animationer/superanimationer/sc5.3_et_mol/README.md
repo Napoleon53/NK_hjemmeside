@@ -150,8 +150,8 @@ Niels: "Her er der spandene til mol til tvivlsomme. Fx Tæl i mol. Det er ikke s
 * **Æggebakken** (`aeggebakke`, begge faner). En papbakke med 12 brune æg og låget åbent bagved, 100 bred fra -32 til 28,6, så tallet over og "1 dusin" under ikke rammes.
 * **De otte ting, der gættes på.** Papirarket, vingummibamsen, timeglasset, sandkornet, dråben, fodbolden og muldvarpen er ChatGPT-figurer, også som kendte ting på stigen. Carbonatomet er stadig tegnet (kemi, R22). Søjlerne med fodbolde, muldvarpe og slik er stablet af små figurer (`stabel` i `js/stige.js`; slikket af seks farver vingummibamser, `bamse_0` til `bamse_5`). De andre søjler er tegnet som før.
 * **Fane 2 i øvrigt.** Ægget i sækken og de tre mennesker i opgave 6 er ChatGPT-figurer. Vandmolekylerne og atomerne er tegnet som før (kemi).
-* De andre kendte ting på stigen (Rundetårn, Månen, badebolden osv.) er tegnet som før. Prompterne til dem (`prompt_stige_*.txt`, fire gitre og et med reserver) ligger klar i figurmappen, men ChatGPT-kvoten var brugt op 4. dec. kl. 7.15.
+* **De andre kendte ting på stigen** (33 stk., fra virus og Rundetårn til Andromeda og Big Bang) er også ChatGPT-figurer, lavet 4. dec. ca. kl. 12.50 i fem gitre (`prompt_stige_*.txt`). Kun carbonatomet og vandmolekylet er tegnet (kemi). Størrelsen i ikonets kasse står i `STIGE_PAS` i `js/ikoner.js`. Kalenderens blad er blankt i billedet, og koden skriver 365 midt på det (`SPRITE.kalender.tekst`).
 * Lyset bag en kendt ting, når søjlen kommer forbi, er et blødt lys i stedet for en flad gul skive, som lignede en plade bag de nye figurer (`tegnMaerker` i `js/stige.js`; samme farve, størrelse og tid).
 
-Selvtesten har fået afsnit 9 om figurerne (ALT OK, 197 påstande; 188 før).
+Selvtesten har fået afsnit 9 om figurerne (ALT OK, 198 påstande; 188 før). Den tjekker også, at alle kendte ting på stigen undtagen carbonatomet og vandmolekylet er hentede ChatGPT-figurer.
 

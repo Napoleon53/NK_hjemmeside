@@ -71,7 +71,9 @@
        224-560, midten 560-620 (strakt) og knappen 620-1030. */
     var OMR = { x0: 224, y0: 953, s: 0.65, plade: 967, bund: 1222, v: 560, h: 620, x1: 1030, y1: 1224 };
     /* Eddikeflasken: etikettens cremefarvede felt mellem de roede baand */
-    var EDD = { etTop: 0.521, etBund: 0.812, vaeske: 0.27 };
+    /* eddike2 (627 x 1423): etikettens cremefarvede felt, eddikens overflade, vaeskens
+       sider og bund og hjoernerne, alt som broek af billedets bredde b og hoejde h */
+    var EDD = { etTop: 0.5285, etBund: 0.7955, vaeske: 0.34, vx: 0.035, vb: 0.93, vbund: 0.95, vr: 0.07 };
 
     function bil() { return !!(NK.Bil && NK.Bil.klar.apply(null, arguments)); }
     function im(n) { return NK.Bil.im(n); }
@@ -601,23 +603,24 @@
         }
         var eb, y, ialt = 0;
         linjer.forEach(function (l) { ialt += l.px * 1.15; });
-        if (bil("eddike")) {
+        if (bil("eddike2")) {
             /* ChatGPT-flasken: eddiken tegnes bag plastikken, teksten paa
                etikettens cremefarvede felt */
-            var e = im("eddike");
+            var e = im("eddike2");
             b = h * e.naturalWidth / e.naturalHeight;
             x0 = cx - b / 2;
             y0 = bund - h;
             ctx.save();
             ctx.fillStyle = "rgba(243, 239, 216, 0.32)";
-            NK.rundtRekt(ctx, x0 + b * 0.075, y0 + h * EDD.vaeske, b * 0.85, h * (0.985 - EDD.vaeske), b * 0.12);
+            NK.rundtRekt(ctx, x0 + b * EDD.vx, y0 + h * EDD.vaeske, b * EDD.vb, h * (EDD.vbund - EDD.vaeske), b * EDD.vr);
             ctx.fill();
             ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-            ctx.fillRect(x0 + b * 0.09, y0 + h * EDD.vaeske, b * 0.82, Math.max(1, h * 0.006));
+            ctx.fillRect(x0 + b * (EDD.vx + 0.02), y0 + h * EDD.vaeske, b * (EDD.vb - 0.04), Math.max(1, h * 0.006));
             ctx.restore();
             ctx.drawImage(e, x0, y0, b, h);
             eb = b;
-            y = y0 + (EDD.etTop + EDD.etBund) / 2 * h - ialt / 2;
+            /* Bogstaverne (ikke linjernes luft) midt paa det cremefarvede felt */
+            y = y0 + (EDD.etTop + EDD.etBund) / 2 * h - ialt / 2 + (linjer.length ? linjer[0].px * 0.15 : 0);
         } else {
             NK.Sprites.tegn(ctx, "eddike", x0, y0, b, h);
             eb = (m.etiketH - m.etiketV) * k;

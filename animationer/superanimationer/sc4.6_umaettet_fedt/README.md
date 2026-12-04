@@ -208,4 +208,5 @@ Reagensglassene (med og uden prop) og pipetten i fane 2 og 3 er nu ChatGPT-figur
 * `js/sprites.js` tegner billederne i stedet for SVG'erne, når de er hentet (ellers SVG'erne som før). `BIL_FOR` siger, at både `reagensglas` og `reagensglas_aaben` bruger glasbilledet, og at kun det første får prop.
 * `BIL_MAAL.reagensglas` = x 4,89, y 14, b 47,58, h 208 i SVG'ens enheder (60 x 230): indersiden x 12-48 og bunden inderst y 218 som i SVG'en, så heptanen og vandet fra `js/glas.js` passer. Kanten står i y 14 (pipettens spids er stadig ved y 16).
 * `BIL_MAAL.pipette` = x 7,21, y 3, b 15,76, h 128 i `pipette.svg`'s enheder (30 x 132), spidsen i (15, 131). `ind` er glassets inderside [y, venstre, højre] fra y 70 til spidsen; der tegner koden bromvandet bag glasset (`tegnPipetteVaeske`). Klemmet, når der drypper, og klikfeltet er uændrede. Gummibolden er nu rød som i sc3.5 (før sort).
-* Proppen er stadig den gamle, tegnet af koden (`tegnProp`) lige bag glasset; en ChatGPT-prop er skrevet som prompt (`prompt_prop.txt`), men ikke lavet endnu (ChatGPT ramte grænsen).
+
+Kl. 13 samme dag (ChatGPT virkede igen): proppen er nu også en ChatGPT-figur, `bil/prop.webp` (original `prop2`). `tegnProp` i `js/sprites.js` tegner den lige bag glasset: `BIL_MAAL.prop` = x 9, y 2, b 42, h 36,04 (samme plads som SVG'ens prop). Er den ikke hentet, tegnes den gamle prop af koden.

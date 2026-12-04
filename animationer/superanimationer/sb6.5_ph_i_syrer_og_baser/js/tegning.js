@@ -182,17 +182,18 @@
        ~/NK_Undervisning/animationsforslag/titrering-figurer/. Vaesken tegnes
        stadig her bag glasset, og tal og tekst oven paa. Indtil et billede er
        hentet, tegnes den gamle SVG. Maalene er i originalernes pixels:
-         kolbe_lys  970 x 1152: halsens midte x 484,5; keglens indre halve
-                    bredde 113,5 + 0,5565 * (y - 460), hoejst 445; indre bund 1120.
+         kolbe_lys2 891 x 1161 (kl. 12.50, mere dybde i glasset): halsens midte
+                    x 451, indre halve bredde 106 til y 331; keglens indre halve
+                    bredde 106 + 0,41 * (y - 331), hoejst 389; indre bund 1112.
                     Tegnes i kassens hoejde (b * 170 / 150), midt i kassen.
-         flaske     700 x 1482: indre vaegge x 0,027-0,977, indre bund 0,978,
-                    den tomme etiket x 0,089-0,913 og y 0,528-0,886.
+         flaske2    702 x 1444 (kl. 12.50, tykt glas): indre vaegge x 0,11-0,89,
+                    indre bund 0,94, den tomme etiket i hele bredden og y 0,554-0,895.
                     Tegnes i kassens hoejde (b * 130 / 80), midt i kassen.
          phmeter    1282 x 1014: stikket foroven (raekke 0-55), displayet
                     x 100-1180 og y 183-570. Tegnes 142/150 af kassens bredde,
                     loeftet, saa displayets midte er i samme hoejde som foer. */
     var BIL = {};
-    ["kolbe_lys"].forEach(function (n) {
+    ["kolbe_lys2"].forEach(function (n) {
         var im = new Image();
         im.src = "bil/" + n + ".webp";
         BIL[n] = im;
@@ -211,22 +212,22 @@
 
     function bilSprite(ctx, navn, x, y, b) {
         var h, q, im;
-        if (navn === "kolbe" && bilKlar("kolbe_lys")) {
-            im = BIL.kolbe_lys;
+        if (navn === "kolbe" && bilKlar("kolbe_lys2")) {
+            im = BIL.kolbe_lys2;
             h = b * 170 / 150;
-            q = h / 1152;
-            var cx = x + b / 2, top = y, ys = 0.635 * 1152;
-            var hw = function (Y) { return Math.min(113.5 + 0.5565 * (Y - 460), 445) * q; };
+            q = h / 1161;
+            var cx = x + b / 2, top = y, ys = 720;
+            var hw = function (Y) { return Math.min(106 + 0.41 * (Y - 331), 389) * q; };
             ctx.save();
             ctx.beginPath();
             ctx.moveTo(cx - hw(ys), top + ys * q);
             ctx.lineTo(cx + hw(ys), top + ys * q);
-            ctx.lineTo(cx + hw(1056), top + 1056 * q);
-            ctx.quadraticCurveTo(cx + 445 * q, top + 1120 * q, cx + 400 * q, top + 1120 * q);
-            ctx.lineTo(cx - 400 * q, top + 1120 * q);
-            ctx.quadraticCurveTo(cx - 445 * q, top + 1120 * q, cx - hw(1056), top + 1056 * q);
+            ctx.lineTo(cx + hw(1050), top + 1050 * q);
+            ctx.quadraticCurveTo(cx + 389 * q, top + 1112 * q, cx + 300 * q, top + 1112 * q);
+            ctx.lineTo(cx - 300 * q, top + 1112 * q);
+            ctx.quadraticCurveTo(cx - 389 * q, top + 1112 * q, cx - hw(1050), top + 1050 * q);
             ctx.closePath();
-            ctx.fillStyle = glasVaeske(ctx, cx - hw(1056), cx + hw(1056));
+            ctx.fillStyle = glasVaeske(ctx, cx - hw(1050), cx + hw(1050));
             ctx.fill();
             ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
             ctx.lineWidth = Math.max(1, 1.4 * b / 150);
@@ -235,22 +236,22 @@
             ctx.lineTo(cx + hw(ys) - 2, top + ys * q);
             ctx.stroke();
             ctx.restore();
-            ctx.drawImage(im, cx - 970 * q / 2, top, 970 * q, h);
+            ctx.drawImage(im, cx - 451 * q, top, 891 * q, h);
             return true;
         }
-        if (navn === "flaske" && bilKlar("flaske")) {
-            im = BIL.flaske;
+        if (navn === "flaske" && bilKlar("flaske2")) {
+            im = BIL.flaske2;
             h = b * 130 / 80;
-            var w = h * 700 / 1482, fx = x + (b - w) / 2;
+            var w = h * 702 / 1444, fx = x + (b - w) / 2;
             ctx.save();
             ctx.fillStyle = glasVaeske(ctx, fx, fx + w);
-            NK.rundtRekt(ctx, fx + 0.03 * w, y + 0.37 * h, 0.94 * w, 0.605 * h, 0.08 * w);
+            NK.rundtRekt(ctx, fx + 0.11 * w, y + 0.40 * h, 0.78 * w, 0.54 * h, 0.06 * w);
             ctx.fill();
             ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
             ctx.lineWidth = Math.max(1, 1.2 * b / 80);
             ctx.beginPath();
-            ctx.moveTo(fx + 0.04 * w, y + 0.37 * h);
-            ctx.lineTo(fx + 0.96 * w, y + 0.37 * h);
+            ctx.moveTo(fx + 0.12 * w, y + 0.40 * h);
+            ctx.lineTo(fx + 0.88 * w, y + 0.40 * h);
             ctx.stroke();
             ctx.restore();
             ctx.drawImage(im, fx, y, w, h);

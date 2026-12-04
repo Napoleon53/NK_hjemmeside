@@ -334,4 +334,5 @@ T11 er godkendt 28. nov. 2026.
 Reagensglasset i fane 3 er nu ChatGPT-figuren `bil/reagensglas.webp`, det samme glas som i sc3.5 (`reagensglas3`), gjort kortere, så det passer til `sprites/reagensglas.svg`. Prompterne, originalerne og `vaerktoej/proces.py`, der har skåret og målt figurerne, ligger i den fælles mappe `~/NK_Undervisning/animationsforslag/reagensglas-figurer/` (sammen med glassene til sc4.4, sc4.6, sc4.7, sb4.4 og sb7.8); originalerne selv er sc3.5's i `~/NK_Undervisning/animationsforslag/sc3.5-figurer/billeder/`.
 
 * `js/sprites.js` tegner billedet i stedet for SVG'en, når det er hentet (ellers SVG'en som før). `BIL_MAAL.reagensglas` = x 4,89, y 14, b 47,58, h 208 i SVG'ens enheder (60 x 230): indersiden x 12-48 og bunden inderst y 218 som i SVG'en, så lagene fra `js/instrument.js` passer.
-* Proppen er stadig den gamle, tegnet af koden (`tegnProp`) lige bag glasset; en ChatGPT-prop er skrevet som prompt, men ikke lavet endnu (ChatGPT ramte grænsen).
+
+Kl. 13 samme dag (ChatGPT virkede igen): proppen er nu også en ChatGPT-figur, `bil/prop.webp` (original `prop2`). `tegnProp` i `js/sprites.js` tegner den lige bag glasset: `BIL_MAAL.prop` = x 9, y 2, b 42, h 36,04 (samme plads som SVG'ens prop). Er den ikke hentet, tegnes den gamle prop af koden.

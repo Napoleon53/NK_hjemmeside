@@ -140,8 +140,24 @@
         return pt.x >= m.x0 + f.x - 8 && pt.x <= m.x0 + f.x + this.b + 8 && pt.y >= m.y0 + f.y - 4 && pt.y <= this.bund + 6;
     };
 
-    /* Klodsen, glasset staar i. Den bliver staaende, naar glasset loeftes. */
-    P.tegnHolder = function (ctx) {
+    /* Klodsen, glasset staar i. Den bliver staaende, naar glasset loeftes.
+       del: "hel" (hele klodsen bag et loeftet glas), "bag" (klodsen bag
+       glasset) eller "forkant" (foran glasset, saa glasset staar i hullet).
+       Siden figurrunden 4. dec. 2026 er klodsen ChatGPT-traeklodsen
+       (bil/traeklods.webp og traeklods_forkant.webp, maal i NK.Sprites.
+       BIL_MAAL.traeklods), KLODS_B glasbredder bred, saa hullet er lidt
+       bredere end glasset. Er den ikke hentet, tegnes den gamle klods som
+       foer: ved "hel" og ved "forkant" (foran glasset). */
+    var KLODS_B = 1.56;
+    P.tegnHolder = function (ctx, del) {
+        var S = NK.Sprites, hel = S.bilBillede ? S.bilBillede("traeklods") : null, fk = hel ? S.bilBillede("traeklods_forkant") : null;
+        if (hel && fk) {
+            var K = S.BIL_MAAL.traeklods, kb = this.b * KLODS_B, kh = kb * K.forhold, ky = this.bund - kh;
+            if (del === "forkant") ctx.drawImage(fk, this.x - kb / 2, ky + kh * K.hulY, kb, kh * (1 - K.hulY));
+            else ctx.drawImage(hel, this.x - kb / 2, ky, kb, kh);
+            return;
+        }
+        if (del === "bag") return;
         var b = this.b * 1.5, h = Math.max(14, this.b * 0.3);
         ctx.save();
         NK.rundtRekt(ctx, this.x - b / 2, this.bund - h, b, h, 4);

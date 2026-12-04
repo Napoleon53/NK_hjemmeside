@@ -76,10 +76,10 @@
     function klar(im) { return !!im && im.complete && im.naturalWidth > 0; }
     var BILMAAL = {
         kuvette: { v: 0.0988, hj: 0.0988, t: 0.0519, bu: 0.0519 },
-        spektro20: { display: [0.07, 0.2898, 0.5511, 0.6645], aabning: [0.7411, 0.0327, 0.8067, 0.0893],
-                     rum: [0.5889, 0.0022, 0.96, 0.1634], skilt: [0.0511, 0.7495, 0.3722, 0.8671],
-                     panel: [0.6111, 0.2832, 0.9578, 0.8693] },
-        stativ: { hulV: 0.2143, hulH: 0.7857, hulBund: 0.3431 },
+        spektro20: { display: [0.0722, 0.2937, 0.5544, 0.6436], aabning: [0.7378, 0.0173, 0.8178, 0.121],
+                     rum: [0.5911, 0.0022, 0.9533, 0.1469], skilt: [0.0489, 0.7387, 0.3744, 0.8575],
+                     panel: [0.6133, 0.2916, 0.9633, 0.8596] },
+        stativ: { hulV: 0.1436, hulH: 0.8564, hulBund: 0.4328 },
         sodavand: { etiket: [0.0204, 0.6188, 0.949, 0.7937], vTop: 0.4 },
         draabeflaske: { etiket: [0.025, 0.4542, 0.975, 0.875] }
     };
@@ -908,7 +908,10 @@
             var kx = ix + (m.knapX + 10) * s, ky = iy + (m.knapY + 12) * s;
             c.save();
             c.fillStyle = "#3b414c";
-            c.font = font(12 * s + 1, "700");
+            /* ordet skrumper, saa det bliver inde i panelet (font() har mindst 12 px) */
+            c.font = "700 12px " + SKRIFT;
+            var fbl = Math.min(12 * s + 1, 12 * (m.knapB - 20) * s / c.measureText("Bølgelængde").width);
+            c.font = "700 " + fbl.toFixed(1) + "px " + SKRIFT;
             c.textAlign = "left";
             c.fillText("Bølgelængde", kx, ky + 8 * s);
             NK.rundtRekt(c, kx, ky + 18 * s, (m.knapB - 20) * s, 38 * s, 5 * s);

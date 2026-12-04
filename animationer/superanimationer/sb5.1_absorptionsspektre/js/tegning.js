@@ -38,8 +38,8 @@
         reagensglas: { v: 0.1778, roer: 0.878, bu: 0.0065, top: 0.03, bund: 0.065 }
     };
     ["lampe", "kuvette", "reagensglas"].forEach(bil);
-    /* Øjet: oeje.webp var for fotoagtigt (4. dec. 2026); det tegnede øje bruges, til oeje2 er lavet. */
-    var BRUG_OEJE_BIL = false;
+    /* Øjet: det første oeje.webp var for fotoagtigt; nu er det en tegnet lærebogsfigur (oeje2). */
+    var BRUG_OEJE_BIL = true;
     Tg.bilKlar = function (navn) { return klar(bil(navn)); };
 
     /* Kuvetten i ni stykker: vaeggene, kanten og bunden beholder formen, og

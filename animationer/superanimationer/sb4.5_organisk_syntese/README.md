@@ -103,7 +103,7 @@ springer animationen over.
 index.html          siden: toplinjen, scenen, panelet, butikken, esterkortet og teorien
 css/stil.css        grundlaget fra sc1.4 plus alt det, der er særligt for fabrikken
 bil/                ChatGPT-figurerne (figurrunden 4. dec. 2026): apparatet, flaskerne og døren
-sprites/reaktor.svg det gamle apparat, som bruges, til bil/apparat.webp er hentet
+sprites/reaktor.svg det gamle apparat, som bruges, til bil/apparat_e.webp er hentet
 js/kerne.js         fælles hjælpere (som sc1.4)
 js/data.js          stofferne, priserne, duftene, kunderne, ordrerne og spillets tal
 js/kemi.js          reglerne, ruterne og navnets to dele
@@ -176,15 +176,17 @@ Niels: "Her kan udstyret tilsvarende godt upgraderes". Tegningerne er skiftet ud
 (regel R27), lavet med `codex exec`. Prompter, originaler og `vaerktoej/proces.py` (skærer til, måler
 og gemmer som WebP i `bil/`) ligger i `~/NK_Undervisning/animationsforslag/sb4.5-figurer/`.
 
-- **Apparatet** (`bil/apparat.webp`, original `reaktor_d`): kuglekøler med slanger, rundkolbe,
+- **Apparatet** (`bil/apparat_e.webp`, original `reaktor_e`): kuglekøler med slanger, stor rundkolbe,
   krystalliserskål som vandbad, varmeplade med knap og lampe, stativ med to klemmer. Koden tegner
-  stadig væsken i kolben, boblerne, H⁺, vandet i skålen, dampen, dråberne (nu bag glasset), gløden
-  på pladen og den røde lampe oven på. Målene står i `GEO_BIL` i `js/reaktor.js` (kasse 230,5 × 440;
-  kolbens midte 127,8; 309,8 og indre radius 52,1; vandet ved y 327,3; pladen y 385,5 til 400,5;
-  lampen 40,4; 419,9) og i `vaerktoej/maal.json`. Indtil billedet er hentet, tegnes
-  `sprites/reaktor.svg` som før (`GEO_SVG`).
-- **Større apparat:** kolbens spalte er 212 px (før 168), og fra 1500 × 900 er den 290 px, og
-  reaktoren er højst 580 px høj. I 1229 × 552 er apparatet lige så højt som før.
+  stadig væsken i kolben, boblerne, H⁺, vandet i skålen, dampen, dråberne (bag glasset), gløden
+  på pladen og den røde lampe oven på. Målene står i `GEO_BIL` i `js/reaktor.js` (kasse 222,6 × 440;
+  kolbens midte 117,5; 283,0 og indre radius 69,5; vandet ved y 315,9; pladen y 386,0 til 394,2;
+  lampen 36,1; 415,0) og i `vaerktoej/maal.json`. Skålens vægge er målt i hånden (`SKAAL` i
+  `proces.py`), fordi et lysglimt og slangen bag skålen snyder målingen. Indtil billedet er hentet,
+  tegnes `sprites/reaktor.svg` som før (`GEO_SVG`).
+- **Større apparat:** kolbens spalte er 212 px (før 168). Fra 1500 × 900 er den 290 px, og
+  reaktoren er højst 580 px høj. Kolben er større end i den gamle tegning: ca. 131 px i diameter
+  mod 103 px i 1536 × 690 og ca. 88 mod 73 px i 1229 × 552.
 - **Flaskerne** på lageret og i butikken (`bil/flaske_blaa`, `_orange`, `_lilla`, `_groen`, `_graa`):
   brune glasflasker med tom etiket; låget har stofklassens farve. På lageret står navnet og
   formlen under flasken (R21). Hylden er 66 px høj, tom eller ej, og to rækker kan ses.
@@ -192,7 +194,7 @@ og gemmer som WebP i `bil/`) ligger i `~/NK_Undervisning/animationsforslag/sb4.5
   det tomme bræt. Vinduets nederste hylde er skåret ud i `proces.py`, så brættet er højt nok.
 - Klasserne `bil-flasker` og `bil-butik` på `<body>` slår CSS-billederne til, når de er hentet
   (`css/stil.css`, afsnittet FIGURRUNDE); uden dem vises de gamle CSS-flasker og den gamle dør.
-- Afvist: `reaktor_a` og `reaktor_b` (for brede til spalten, mindre kolbe) og `reaktor_c` (grå dis i
-  kolben og skålen). `prompt_reaktor_e.txt` (samme apparat med større kolbe og kortere køler) er
-  skrevet, men ikke kørt, fordi ChatGPT-kvoten var brugt op.
+- Afvist: `reaktor_a` og `reaktor_b` (for brede til spalten, mindre kolbe), `reaktor_c` (grå dis i
+  kolben og skålen) og `reaktor_d` (var online kort tid 4. dec., men kolben var mindre end i den
+  gamle tegning). `reaktor_e` er lavet ud fra `reaktor_d` med `-i`.
 

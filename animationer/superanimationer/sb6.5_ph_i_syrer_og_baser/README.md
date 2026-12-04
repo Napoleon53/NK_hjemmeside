@@ -169,11 +169,13 @@ Selvtesten (ALT OK, 56 påstande) læser [H₃O⁺] i alle former, afviser x og 
 
 ## Figurrunde 4. dec. 2026
 
-De små Erlenmeyerkolber ved skemaerne er nu en ChatGPT-tegning (`bil/kolbe_lys.webp`), den
-samme som kolben A i sb6.1. Prompter, originaler og `vaerktoej/proces.py` ligger i
+De små Erlenmeyerkolber ved skemaerne er nu en ChatGPT-tegning (`bil/kolbe_lys2.webp`),
+den samme som kolben A i sb6.1. Prompter, originaler og `vaerktoej/proces.py` ligger i
 `~/NK_Undervisning/animationsforslag/titrering-figurer/`, fælles for sc7.4, sb6.1, sb6.2 og
 sb6.5. Indtil billedet er hentet, tegnes den gamle SVG fra `sprites/`.
 
+- Kolben er `bil/kolbe_lys2.webp` (kl. 12.50, tykkere glas
+  med mere dybde end de første udgaver, der lignede stregtegninger).
 - `T.sprite` i `js/tegning.js` prøver først `bilSprite`. Væsken tegnes af koden bag glasset
-  fra 0,635 af højden med den halve indre bredde 113,5 + 0,5565 · (y - 460) pixel (højst 445,
-  indre bund y 1120 af 1152).
+  fra y 720 med den halve indre bredde 106 + 0,41 · (y - 331) pixel (højst 389, indre bund
+  y 1112 af 1161, halsens midte x 451).

@@ -211,9 +211,10 @@
 
         this.glas.forEach(function (g, i) {
             var ude = g.rystes() || Math.abs(g.dy) > 1;
-            if (ude) g.tegnHolder(ctx);
+            /* Klodsen: bag et loeftet glas, ellers bag og foran glasset (glasset staar i hullet) */
+            g.tegnHolder(ctx, ude ? "hel" : "bag");
             g.tegn(ctx, { peg: peger === i, om: om.indexOf(i) >= 0, tid: mig.tid, bogstav: D.GLAS[i].b });
-            if (!ude) g.tegnHolder(ctx);
+            if (!ude) g.tegnHolder(ctx, "forkant");
             /* Navnet staar under glasset, naar eleven har fundet ud af, hvad der er i */
             var navn = mig.glasNavn(i);
             NK.tekst(ctx, navn || "Glas " + D.GLAS[i].b, g.x, lay.yBord + 25, { font: Tg.font(navn ? "700" : "600", 14.5), justering: "center", farve: navn ? (mig.status[i].loest ? "#9af0c0" : "#f2f3f5") : "#9aa3ae" });

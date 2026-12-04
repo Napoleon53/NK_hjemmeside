@@ -276,7 +276,8 @@ i `FEEDBACK_EMNER` i `animationer/samling_alt.html` er stadig "Eddikesyre-titrer
 
 Stativ, klemme, burette, hanens greb, kolbe og magnetomrører er nu sc6.3's godkendte
 ChatGPT-tegninger (Mohr-titreringen), skåret i dele. Eddikeflasken er en ny ChatGPT-tegning
-med tom etiket. Prompter, originaler og `vaerktoej/proces.py` (der laver alle WebP-filerne i
+med tom etiket (`bil/eddike2.webp`, en lav, bred 1 L-flaske fra kl. 12.50; den første, smalle
+flaske gjorde teksten for lille). Prompter, originaler og `vaerktoej/proces.py` (der laver alle WebP-filerne i
 `bil/`) ligger i `~/NK_Undervisning/animationsforslag/titrering-figurer/`, fælles for
 sc7.4, sb6.1, sb6.2 og sb6.5.
 
@@ -290,7 +291,9 @@ sc7.4, sb6.1, sb6.2 og sb6.5.
   og knappen ikke bliver skæve.
 - Hanens greb står nu lodret, når hanen er lukket, og vandret, når den er helt åben (som i
   sc6.3). Før var det omvendt. Skyderen og klikket på hanen virker som før.
-- Eddikeflaskens tekst skrives af koden midt på den tomme etiket (`EDD.etTop` 0,521 til
-  `EDD.etBund` 0,812 af højden).
+- Eddikeflaskens tekst skrives af koden midt på den tomme etiket (`EDD.etTop` 0,5285 til
+  `EDD.etBund` 0,7955 af højden), og eddiken bag plastikken går fra 0,34 til 0,95 af højden.
+  Plastikken inde i flasken er gjort mere gennemsigtig i `proces.py`, så eddiken kan ses.
+  Klikfeltet (bredde 70/150 af højden) passer til den nye flaske (0,44 af højden).
 - Sprøjteflasken er ikke skiftet.
 - `_selvtest.html` har fået én påstand mere: at billederne i `bil/` er indlæst (153 i alt).

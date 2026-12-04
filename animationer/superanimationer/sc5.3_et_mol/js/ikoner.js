@@ -991,6 +991,23 @@
         aeg: { pas: 76 }
     };
 
+    /* Stigens andre kendte ting (figurrunden 4. dec. 2026, anden omgang):
+       alle undtagen carbonatomet og vandmolekylet (kemi, R22). Tallet er
+       pas; brede ting (skibet, zeppelineren) faar lidt mere, saa de ikke
+       bliver for tynde. */
+    var STIGE_PAS = {
+        virus: 84, bakterie: 92, menneske: 90, taarn: 92, bjerg: 92, iss: 96,
+        maane: 84, sol: 86, pluto: 80, stjerne: 92, galakse: 92, andromeda: 96,
+        terning: 80, ske: 92, badebold: 84, badekar: 94, sandkasse: 94, klasse: 92,
+        bassin: 96, zeppeliner: 98, soe: 94, dannebrog: 90, hav: 92, verdenshav: 84,
+        jord: 84, stopur: 86, ur: 84, doegn: 84, kalender: 84, vikingeskib: 98,
+        pyramide: 90, dino: 96, bigbang: 92
+    };
+    Object.keys(STIGE_PAS).forEach(function (n) { SPRITE[n] = { pas: STIGE_PAS[n] }; });
+    /* Kalenderens blad er blankt i billedet (maalt: 0,33 til 0,96 af hoejden,
+       midten 0,645); koden skriver 365 midt paa det */
+    SPRITE.kalender.tekst = ["365", 12, 28];
+
     function tegnSprite(c, sp, im) {
         var w = im.naturalWidth, h = im.naturalHeight;
         if (sp.skygge) skygge(c, sp.skygge[0], sp.skygge[1], sp.skygge[2], sp.skygge[3]);
@@ -998,6 +1015,8 @@
             var k = sp.pas / Math.max(w, h);
             c.drawImage(im, -w * k / 2, (sp.dy || 0) - h * k / 2, w * k, h * k);
         } else c.drawImage(im, sp.x0, sp.y0, sp.b, sp.b * h / w);
+        /* Tekst, koden skriver paa billedet (kalenderens 365 paa det blanke blad) */
+        if (sp.tekst) NK.tekst(c, sp.tekst[0], 0, sp.tekst[1], { font: "800 " + sp.tekst[2] + "px 'Segoe UI', sans-serif", justering: "center", linje: "middle", farve: "#222831" });
     }
     Object.keys(SPRITE).forEach(bil);
     /* Seks farver vingummibamser til soejlen med slik paa stigen (js/stige.js) */
