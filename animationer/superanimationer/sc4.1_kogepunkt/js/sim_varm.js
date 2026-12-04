@@ -195,13 +195,16 @@
         lay.hylde = { x0: x0, x1: x1, top: luft, y: lay.planker[2], bund: lay.planker[2] + lay.skiltBund };
 
         /* Kammeret under reolen. Glasset stikker op af loftet, og ballonen
-           skal kunne fyldes over det */
+           skal kunne fyldes over det. Kammerets og glassets maal kommer fra
+           figurerne (Tg.kammerHoejde, figurrunde 4. dec. 2026). Paa en stor
+           skaerm maa kammeret vokse lidt (loftet var 0.8), saa langt som
+           reolen og kolonnen giver plads */
         var rum = lay.bordY - lay.hylde.bund - 10;
-        var sk = NK.klamp(Math.min(rum / 420, vB * 0.72 / 240, 0.8), 0.18, 0.8);
-        var kx = x1 - 120 * sk - 4;
-        lay.kammer = Tg.kammerMaal(kx, lay.bordY, 300 * sk);
+        var sk = NK.klamp(Math.min(rum / Tg.kammerHoejde(1.6), vB * 0.72 / Tg.KAMMER_B, 0.95), 0.18, 0.95);
+        var kx = x1 - Tg.KAMMER_B / 2 * sk - 4;
+        lay.kammer = Tg.kammerMaal(kx, lay.bordY, Tg.KAMMER_H * sk);
         var K = lay.kammer;
-        lay.glas = Tg.glasMaal(kx, K.y + 214 * sk, 250 * sk);
+        lay.glas = K.glas();
         var aeB = Math.min(72 * NK.klamp(sk, 0.6, 1), K.x - x0 - 8);
         lay.aeske = aeB >= 30 ? { x: K.x - 6 - aeB, y: lay.bordY - aeB * 0.55, b: aeB, h: aeB * 0.55 } : null;
         lay.kop = { x: x0 + 22, y: lay.bordY };
@@ -577,8 +580,12 @@
         var overBallon = this.over && this.over.slags === "ballon";
         var frost = NK.klamp((-this.termo.T - 40) / 120, 0, 1);
         if (iKammer) {
-            /* Samme skarpe glas som paa hylden, men med ballonen i stedet for proppen */
-            Tg.proppetGlas(ctx, G, mk, this.tid, { lys: this.over && this.over.slags === "glas" ? 1 : 0, frost: frost, udenProp: true });
+            var lysG = this.over && this.over.slags === "glas" ? 1 : 0;
+            /* ChatGPT-glasset som paa fane 3 (figurrunde 4. dec. 2026). Er det
+               ikke hentet, samme skarpe glas som paa hylden med ballonen i
+               stedet for proppen */
+            if (S.bilKlar("reagensglas")) Tg.glas(ctx, G, mk, this.tid, { lys: lysG, frost: frost, udenBallon: true });
+            else Tg.proppetGlas(ctx, G, mk, this.tid, { lys: lysG, frost: frost, udenProp: true });
         }
         Tg.kammerFront(ctx, K, this.termo.T, { lys: this.over && this.over.slags === "kammer" ? 1 : 0 });
         if (iKammer) {

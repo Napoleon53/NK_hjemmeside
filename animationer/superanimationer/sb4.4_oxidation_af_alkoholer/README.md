@@ -311,3 +311,12 @@ felterne er låst, mens kortet venter.
 ## Listerne låser titlerne op i takt (21. nov. 2026)
 
 Alkoholerne (fane 1) og trinene i forsøget (fane 3) viser kun titlen på de klarede og den, eleven er ved; de kommende står som et nummer med en grå streg, og en låst alkohol kan ikke klikkes (`aabenSerie` i `js/sim_oxtal.js`, `aabenTrin` i `js/sim_forsoeg.js`; har eleven gennemført en runde før, står alle trin). Fane 2 har kun numre under niveauerne og er uændret. Selvtesten: ALT OK (129 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Reagensglassene i fane 2 og 3 er nu ChatGPT-figuren `bil/reagensglas.webp`, det samme glas som i sc3.5 (`reagensglas3`), gjort kortere, så det passer til `sprites/reagensglas_*.svg` (60 x 200). Prompterne, originalerne og `vaerktoej/proces.py`, der har skåret og målt figurerne, ligger i den fælles mappe `~/NK_Undervisning/animationsforslag/reagensglas-figurer/` (sammen med glassene til sc4.4, sc4.6, sc4.7, sb4.4 og sb7.8); originalerne selv er sc3.5's i `~/NK_Undervisning/animationsforslag/sc3.5-figurer/billeder/`.
+
+* `BIL_MAAL` = x 6,29, y 4,09, b 44,94, h 188,69 i SVG'ernes enheder: indersiden x 13-47 og bunden inderst y 189 som i SVG'erne.
+* Fane 2 (`js/sim_produkt.js`): væsken tegnes nu af koden (`tegnVaeske`) med SVG'ernes farver (orange, grøn, violet, farveløs, tabellen `VAESKE`), og farveskiftet er den samme overtoning som før; glasset tegnes oven på.
+* Fane 3 (`js/sim_forsoeg.js`): `tegnRor` tegner væsken og bundfaldet som før og glasbilledet i stedet for `reagensglas_tom.svg`.
+* Er billedet ikke hentet, tegnes SVG'erne som før.

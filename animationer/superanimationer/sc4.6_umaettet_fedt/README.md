@@ -200,3 +200,12 @@ Kemibogens afsnit 4.6 kan få en Prøv selv-linje hertil.
 ## Opgavelisten låser titlerne op (21. nov. 2026)
 
 Listen viser kun titlen på de løste opgaver og den, eleven er ved; de kommende står som et nummer med en grå streg og kan ikke klikkes, til de er nået (`aabenOpgave` i `js/fane.js`).
+
+## Figurrunde 4. dec. 2026
+
+Reagensglassene (med og uden prop) og pipetten i fane 2 og 3 er nu ChatGPT-figurerne `bil/reagensglas.webp` og `bil/pipette.webp`, de samme som i sc3.5 (`reagensglas3` og `pipette`); glasset er gjort kortere, så det passer til `sprites/reagensglas.svg`. Prompterne, originalerne og `vaerktoej/proces.py`, der har skåret og målt figurerne, ligger i den fælles mappe `~/NK_Undervisning/animationsforslag/reagensglas-figurer/` (sammen med glassene til sc4.4, sc4.6, sc4.7, sb4.4 og sb7.8); originalerne selv er sc3.5's i `~/NK_Undervisning/animationsforslag/sc3.5-figurer/billeder/`.
+
+* `js/sprites.js` tegner billederne i stedet for SVG'erne, når de er hentet (ellers SVG'erne som før). `BIL_FOR` siger, at både `reagensglas` og `reagensglas_aaben` bruger glasbilledet, og at kun det første får prop.
+* `BIL_MAAL.reagensglas` = x 4,89, y 14, b 47,58, h 208 i SVG'ens enheder (60 x 230): indersiden x 12-48 og bunden inderst y 218 som i SVG'en, så heptanen og vandet fra `js/glas.js` passer. Kanten står i y 14 (pipettens spids er stadig ved y 16).
+* `BIL_MAAL.pipette` = x 7,21, y 3, b 15,76, h 128 i `pipette.svg`'s enheder (30 x 132), spidsen i (15, 131). `ind` er glassets inderside [y, venstre, højre] fra y 70 til spidsen; der tegner koden bromvandet bag glasset (`tegnPipetteVaeske`). Klemmet, når der drypper, og klikfeltet er uændrede. Gummibolden er nu rød som i sc3.5 (før sort).
+* Proppen er stadig den gamle, tegnet af koden (`tegnProp`) lige bag glasset; en ChatGPT-prop er skrevet som prompt (`prompt_prop.txt`), men ikke lavet endnu (ChatGPT ramte grænsen).

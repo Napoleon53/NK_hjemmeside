@@ -8,6 +8,10 @@
    MAAL er de koordinater, der staar i kommentaren oeverst i hver
    SVG-fil. Aendres en fil, skal tallene her foelge med. _sprites.html
    viser dem alle alene.
+
+   Siden figurrunden 4. dec. 2026 tegnes reagensglasset med ChatGPT-
+   figuren i bil/ (BIL_MAAL nedenfor); SVG'en er reserven, til billedet
+   er hentet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -31,6 +35,73 @@
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
     });
 
+    /* ----- ChatGPT-figurerne (figurrunde 4. dec. 2026) ------------------------
+       Reagensglasset er det samme som i sc3.5 (bil/reagensglas.webp), saa
+       alle reagensglas paa siden er ens. Prompterne og originalerne ligger i
+       NK_Undervisning/animationsforslag/reagensglas-figurer/ (og sc3.5-
+       figurer/) sammen med vaerktoej/proces.py, der har skaaret og maalt det.
+       Er billedet hentet, tegner NK.Sprites.tegn det i stedet for SVG'en;
+       indtil da tegnes SVG'en som foer.
+
+       BIL_MAAL er billedets plads (x, y, b, h) i SVG'ens enheder (60 x 230):
+       indersiden x 12-48 og bunden inderst y 218 som i SVG'en, saa vaesken
+       fra instrument.js passer. Glasset gaar fra x 4,9 til 52,5, kanten er i y 14,
+       og bunden yderst i y 222.
+       ChatGPT-glasset har ingen prop. Indtil der er en ChatGPT-prop, tegnes
+       SVG'ens prop af koden (tegnProp) lige bag glasset, saa glassets kant
+       ligger uden om den. */
+    var BIL_MAAL = {
+        reagensglas: { x: 4.89, y: 14, b: 47.58, h: 208 }
+    };
+    var BIL = {};
+
+    function hentBil(navn) {
+        if (BIL[navn]) return;
+        var im = new Image();
+        im.addEventListener("error", function () {
+            if (window.console) console.warn("sc4.7: kunne ikke indlaese bil/" + navn + ".webp (den gamle figur bruges)");
+        });
+        im.src = "bil/" + navn + ".webp";
+        BIL[navn] = im;
+    }
+
+    /* Billedet, hvis det er hentet, ellers null */
+    function bil(navn) {
+        var im = BIL[navn];
+        return im && im.complete && im.naturalWidth > 0 ? im : null;
+    }
+
+    /* Proppen fra reagensglas.svg i spritets enheder (y 2-38) */
+    function tegnProp(ctx) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(9, 4);
+        ctx.quadraticCurveTo(9, 2, 11, 2);
+        ctx.lineTo(49, 2);
+        ctx.quadraticCurveTo(51, 2, 51, 4);
+        ctx.lineTo(47.5, 36);
+        ctx.quadraticCurveTo(47.3, 38, 45.5, 38);
+        ctx.lineTo(14.5, 38);
+        ctx.quadraticCurveTo(12.7, 38, 12.5, 36);
+        ctx.closePath();
+        var g = ctx.createLinearGradient(9, 0, 51, 0);
+        g.addColorStop(0, "#9a6f45");
+        g.addColorStop(0.45, "#c9996a");
+        g.addColorStop(1, "#8a6240");
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#6d4c2f";
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(13, 10); ctx.lineTo(47, 10);
+        ctx.moveTo(14, 19); ctx.lineTo(46, 19);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(109, 76, 47, 0.35)";
+        ctx.stroke();
+        ctx.restore();
+    }
+
     function indlaes(navn, f) {
         var sti = MAPPE + f.fil;
         var post = { img: new Image(), klar: false };
@@ -45,12 +116,17 @@
     NK.Sprites = {
         FILER: FILER,
         MAAL: MAAL,
+        BIL_MAAL: BIL_MAAL,
 
         start: function () {
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            Object.keys(BIL_MAAL).forEach(hentBil);
         },
+
+        /* Er ChatGPT-figuren hentet? */
+        bil: function (navn) { return !!bil(navn); },
 
         klar: function (navn) {
             var p = lager[navn];
@@ -58,12 +134,27 @@
         },
 
         /* Tegner spritet med oeverste venstre hjoerne i (x, y). Uden h
-           foelger hoejden af filens eget forhold. */
+           foelger hoejden af filens eget forhold. Er ChatGPT-figuren hentet,
+           tegnes den (og proppen) i stedet for SVG'en. */
         tegn: function (ctx, navn, x, y, b, h) {
             var p = lager[navn], f = FILER[navn];
-            if (!p || !p.klar || !f) return false;
+            if (!f) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
+            var im = bil(navn), r = BIL_MAAL[navn];
+            if (im && r) {
+                var sx = b / f.b, sy = h / f.h;
+                if (navn === "reagensglas") {
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.scale(sx, sy);
+                    tegnProp(ctx);
+                    ctx.restore();
+                }
+                ctx.drawImage(im, x + r.x * sx, y + r.y * sy, r.b * sx, r.h * sy);
+                return true;
+            }
+            if (!p || !p.klar) return false;
             ctx.drawImage(p.img, x, y, b, h);
             return true;
         }

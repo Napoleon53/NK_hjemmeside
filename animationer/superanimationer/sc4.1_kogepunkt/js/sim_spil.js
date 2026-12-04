@@ -248,11 +248,14 @@
         var rh = Math.round(NK.klamp(H * 0.07, 38, 58));
         lay.forkl = { x: kant, y: luft + 24, b: vB, h: 3 * rh, rh: rh };
         var rum = lay.bordY - (lay.forkl.y + lay.forkl.h) - 10;
-        var sk = NK.klamp(Math.min(rum / 420, vB * 0.8 / 240, 0.85), 0.18, 0.85);
-        var kx = kant + vB - 120 * sk - 4;
-        lay.kammer = Tg.kammerMaal(kx, lay.bordY, 300 * sk);
+        /* Kammerets og glassets maal kommer fra figurerne (Tg.kammerHoejde,
+           figurrunde 4. dec. 2026). Paa en stor skaerm maa kammeret vokse
+           lidt (foer 80 % af kolonnen og hoejst 0.85) */
+        var sk = NK.klamp(Math.min(rum / Tg.kammerHoejde(1.6), vB * 0.9 / Tg.KAMMER_B, 1), 0.18, 1);
+        var kx = kant + vB - Tg.KAMMER_B / 2 * sk - 4;
+        lay.kammer = Tg.kammerMaal(kx, lay.bordY, Tg.KAMMER_H * sk);
         var K = lay.kammer;
-        lay.glas = Tg.glasMaal(kx, K.y + 214 * sk, 250 * sk);
+        lay.glas = K.glas();
         lay.kop = { x: kant + 22, y: lay.bordY };
         lay.termo = Tg.termoMaal(W - kant - 58, lay.bordY - 2, lay.bordY - 2 - (luft + 10), D.T_VARM);
         var zx0 = kant + vB + 18, zx1 = lay.termo.x - 60;

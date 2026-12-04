@@ -507,16 +507,40 @@
     };
 
     /* ----- Et reagensglas med aeggehvide. hvid: 0 klar, 1 helt hvid og fast -------------- */
+    /* Figurrunden 4. dec. 2026: glasset er ChatGPT-figuren bil/reagensglas.webp
+       (samme glas som i sc3.5, kortere; prompterne og originalerne ligger i
+       NK_Undervisning/animationsforslag/reagensglas-figurer/). Aeggehviden
+       tegnes stadig af koden, inden i glasset, og glasset oven paa.
+       BIL_MAAL er i enheder, hvor kassen (x, y, b, h) er 60 x 216 (h = 3,6 b):
+       billedets plads (x, y, b, h), indersiden indV-indH og bunden inderst
+       indBund. Billedet er flyttet 1,66 til venstre, saa indersiden staar midt
+       i kassen (luppens ring og ordet aeggehvide staar i midten).
+       Er billedet ikke hentet, tegnes glasset af koden som foer. */
+    var BIL_GLAS = new Image();
+    BIL_GLAS.src = "bil/reagensglas.webp";
+    var BIL_MAAL = { x: -1.66, y: 0, b: 60, h: 216.11, indV: 7.3, indH: 52.7, indBund: 211.06 };
+
     T.glas = function (ctx, x, y, b, h, hvid) {
+        var bilKlar = BIL_GLAS.complete && BIL_GLAS.naturalWidth > 0;
         var r = b / 2, bund = y + h - r;
         var fy = y + h * 0.28;          /* vaeskens overflade */
+        /* Indersiden, vaesken fylder: x0-x1, og bunden er en halv ellipse om (cx, cy) */
+        var x0 = x + 3, x1 = x + b - 3, cx = x + r, cy = bund, rx = r - 3, ry = r - 3;
+        if (bilKlar) {
+            var kx = b / 60, ky = h / 216;
+            x0 = x + BIL_MAAL.indV * kx;
+            x1 = x + BIL_MAAL.indH * kx;
+            rx = (x1 - x0) / 2;
+            ry = rx * ky / kx;
+            cy = y + BIL_MAAL.indBund * ky - ry;
+        }
         ctx.save();
         /* Vaesken */
         ctx.beginPath();
-        ctx.moveTo(x + 3, fy);
-        ctx.lineTo(x + 3, bund);
-        ctx.arc(x + r, bund, r - 3, Math.PI, 0, true);
-        ctx.lineTo(x + b - 3, fy);
+        ctx.moveTo(x0, fy);
+        ctx.lineTo(x0, cy);
+        ctx.ellipse(cx, cy, rx, ry, 0, Math.PI, 0, true);
+        ctx.lineTo(x1, fy);
         ctx.closePath();
         var w = NK.klamp(hvid, 0, 1);
         /* Klar aeggehvide er svagt gul og gennemsigtig; kogt er hvid og uigennemsigtig
@@ -543,8 +567,13 @@
         /* Overfladen */
         ctx.strokeStyle = "rgba(160, 150, 110, 0.5)";
         ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(x + 4, fy); ctx.lineTo(x + b - 4, fy); ctx.stroke();
-        /* Glasset */
+        ctx.beginPath(); ctx.moveTo(x0 + 1, fy); ctx.lineTo(x1 - 1, fy); ctx.stroke();
+        /* Glasset: ChatGPT-figuren, ellers tegnet af koden */
+        if (bilKlar) {
+            ctx.drawImage(BIL_GLAS, x + BIL_MAAL.x * b / 60, y + BIL_MAAL.y * h / 216, BIL_MAAL.b * b / 60, BIL_MAAL.h * h / 216);
+            ctx.restore();
+            return;
+        }
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x, bund);

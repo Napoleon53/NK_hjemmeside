@@ -245,12 +245,14 @@ Niels: "Godt arbejde." Rettet efter hans tre kommentarer (REGELSAET 58-59):
 ```
 index.html          markup for de tre faner, teorien og rundvisningen
 css/stil.css        alt udseende (grundlaget er sc5.2's). NB: decimaltal med PUNKTUM i CSS
+bil/                ChatGPT-figurerne: temperaturkammeret og reagensglasset (som sb3.2)
 sprites/            reagensglasset, temperaturkammeret, termometeret (langt og smalt),
-                    tændstikæsken og vandbadet (langt og lavt)
+                    tændstikæsken og vandbadet (langt og lavt); kammeret og glasset
+                    her er reserven, til billederne i bil/ er hentet
 js/kerne.js         NK-navnerum, hævet og sænket skrift, hukommelse, lærred (som sc5.2)
 js/data.js          stofferne, målene, spørgsmålet, blandingerne og replikkerne
 js/model.js         formerne, det bedste par og proeven: tilstandene og fysikken
-js/sprites.js       indlæser SVG-filerne; MAAL har koordinaterne i dem
+js/sprites.js       indlæser billederne og SVG-filerne; MAAL har koordinaterne i dem
 js/tegning.js       rummet, reolen, glasset med ballon, kammeret, termometeret,
                     vandbadet, zoomvinduet, parret, tændstikken og kurven
 js/termostat.js     temperaturen, som eleven trækker i termometeret
@@ -323,3 +325,15 @@ og lægger elevens gemte fremskridt tilbage bagefter. Sidst kørt 4. november
 
 I menuen fra 26. sept. 2026 som c4.1 i `kemi-c-filer/samling_c4.html`. Den gamle
 ligger i `kemi-c-filer/arkiv/c4.1_alkaner_kogepunkt_oldversion.html`.
+
+## Figurrunde 4. dec. 2026
+
+Temperaturkammeret skulle ligne varmeblokken i sb3.2 (Intermolekylære bindinger).
+
+* **ChatGPT-figurer (R27):** Temperaturkammeret (`bil/kammer.webp`, med dør, hængsler, håndtag, krave på toppen og tomt display) og reagensglasset (`bil/reagensglas.webp`). Det er de samme filer som i sb3.2, kopieret hertil. Der er ikke lavet nye billeder. `NK.Sprites.tegn` i `js/sprites.js` tegner billedet, når det er hentet, og ellers den gamle SVG-fil i `sprites/` i samme kasse. Rummet bag ruden er skåret ud af billedet, så animationen stadig tegner kulden, varmen, varmetråden og rimen. Væsken, boblerne, ballonen og tallene i displayet tegnes som før af animationen.
+* **Hvor:** Kammeret og glasset i det på fane 1 og 3 og de tre glas i vandbadet på fane 2. På fane 1 er glasset i kammeret nu ChatGPT-glasset (før det skarpe hyldeglas uden prop); er billedet ikke hentet, tegnes hyldeglasset som før. Glassene på hylden og glassene, der flyver mellem hylden og kammeret, er de skarpe glas med prop fra runde T9b (R21). Vandbadet er stadig den tegnede SVG-fil.
+* **Tallene**, der binder koden til billederne, står i `MAAL` i `js/sprites.js` og er målt af `proces.py` til sb3.2. Kammeret er 240 × 303,9 enheder, rummet bag ruden x 26,3-208,6 og y 37,1-225,3, displayet x 71,9-167,9 og y 242,3-271,9, glasset står med bunden i y 219 og er 240 højt (`K.glas()` i `js/tegning.js`). Glasset er 45,31 × 200 enheder med indersiden x 6,32-38,99 fra y 4,44, bundens halvcirkel med midte i y 180,11 og radius 16,34 og randen (ballonen) i y 2,22. `T.glasMaal(x, y, h)` har nu glassets ydre bund i y.
+* **Størrelsen:** Layoutet er det samme. Højden til kammer, glas og fuld ballon kommer fra figurerne (`Tg.kammerHoejde(1.6)`, før tallet 420). På 1229 × 552 og 1536 × 690 er der ikke plads til et større kammer under reolen og forklaringen. På en stor skærm må kammeret vokse lidt. Loftet er 0,95 på fane 1 (før 0,8) og 1 på fane 3 (før 0,85, og 90 % af kolonnen i stedet for 80 %). Ved 1920 × 1080 er det ca. 15 % større.
+* **Displayet:** Teksten gøres mindre, hvis "−200 °C" ellers ikke kan være i et lille kammer.
+* **Selvtesten:** To nye påstande. Kammeret og glasset er ChatGPT-figurerne fra `bil/`. Glasset står i kammerets rum, og kammeret med glas og fuld ballon rører hverken reolen, forklaringen, tændstikæsken eller zoomvinduet i 1229 × 552, 1536 × 690 og 1920 × 1080. ALT OK (184 påstande, før 182).
+* Prompterne, ChatGPT's originaler og `proces.py` ligger i `~/NK_Undervisning/animationsforslag/sb3.2_intermolekylaere_bindinger-figurer/`.

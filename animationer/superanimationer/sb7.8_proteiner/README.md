@@ -197,3 +197,10 @@ stod. Kortets grønne knap går altid fremad; Begynd forfra står i panelet.
 Trinlisterne låser titlerne op i takt: kun de løste trin og det, eleven er ved, har titel, og de
 kommende er et nummer med en grå streg (`trinLi` og `trinNaaet` i `js/fane.js`). Selvtesten
 afsnit 7 tjekker det (ALT OK, 87 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Reagensglasset med æggehvide i fane 3 er nu ChatGPT-figuren `bil/reagensglas.webp`, det samme glas som i sc3.5 (`reagensglas3`), gjort kort og bredt, så det fylder glassets kasse (b x 3,6 b). Prompterne, originalerne og `vaerktoej/proces.py`, der har skåret og målt figurerne, ligger i den fælles mappe `~/NK_Undervisning/animationsforslag/reagensglas-figurer/` (sammen med glassene til sc4.4, sc4.6, sc4.7, sb4.4 og sb7.8); originalerne selv er sc3.5's i `~/NK_Undervisning/animationsforslag/sc3.5-figurer/billeder/`.
+
+* `T.glas` i `js/tegning.js` tegner æggehviden som før, men inden i glassets målte inderside, og glasbilledet oven på. `BIL_MAAL` er i enheder, hvor kassen er 60 x 216: billedet x −1,66, y 0, b 60, h 216,11 (flyttet lidt til venstre, så indersiden står midt i kassen), indersiden x 7,3-52,7 og bunden inderst y 211,06.
+* Er billedet ikke hentet, tegnes glasset af koden som før.

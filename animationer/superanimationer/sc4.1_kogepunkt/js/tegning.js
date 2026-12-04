@@ -6,6 +6,10 @@
    zoomvinduet med molekylerne, parret, der viser beroeringen, taendstikken
    og kurven i panelet. Funktionerne tegner én ting et bestemt sted og
    husker intet selv; fanerne bestemmer, hvor tingene staar.
+
+   Figurrunde 4. dec. 2026: kammeret og reagensglasset er ChatGPT-figurer
+   (som i sb3.2, se js/sprites.js). Rummet bag ruden, vaesken, boblerne,
+   rimen, ballonen og tallene i displayet tegnes stadig her.
    ===================================================================== */
 (function () {
     "use strict";
@@ -150,10 +154,10 @@
     };
 
     /* ----- Reagensglasset --------------------------------------------------------
-       (x, y): midten af glassets bund. h: glassets hoejde i px. */
+       (x, y): midten af glassets ydre bund. h: glassets hoejde i px. */
     T.glasMaal = function (x, y, h) {
         var M = MAAL.reagensglas, s = h / M.h;
-        var vx = x - M.b / 2 * s, vy = y - 190 * s;
+        var vx = x - M.b / 2 * s, vy = y - M.ydreBund * s;
         return {
             s: s, x: x, bund: y, venstre: vx, top: vy, b: M.b * s, h: M.h * s,
             mund: { x: x, y: vy + M.mundY * s },
@@ -464,17 +468,31 @@
 
     /* ----- Temperaturkammeret ------------------------------------------------------
        K: { x, y, s } oeverste venstre hjoerne og skala. Rummet bag ruden
-       tegnes foer glasset, rammen og displayet efter. */
+       tegnes foer glasset, rammen og displayet efter.
+       xMidte, bundY: midten af kammerets bund. hoejde: kammerets hoejde i px. */
     T.kammerMaal = function (xMidte, bundY, hoejde) {
         var M = MAAL.kammer, s = hoejde / M.h;
         var x = xMidte - M.b / 2 * s, y = bundY - M.bund * s;
         return {
-            x: x, y: y, s: s, b: M.b * s, h: M.h * s,
+            x: x, y: y, s: s, b: M.b * s, h: M.h * s, xMidte: xMidte,
             rum: { x: x + M.rumV * s, y: y + M.rumTop * s, b: (M.rumH - M.rumV) * s, h: (M.rumBund - M.rumTop) * s },
             loft: y + M.loft * s,
             disp: { x: x + M.dispV * s, y: y + M.dispTop * s, b: (M.dispH - M.dispV) * s, h: (M.dispBund - M.dispTop) * s },
-            bund: bundY
+            bund: bundY,
+            /* Glasset staar paa bunden af rummet og stikker op gennem kraven */
+            glas: function () { return T.glasMaal(xMidte, y + M.glasBund * s, M.glasH * s); }
         };
+    };
+
+    /* Til layoutet (alt i kammerets enheder, hvor kammeret er KAMMER_B bredt):
+       KAMMER_H er spritets hoejde, og kammerHoejde(fyld) hele figurens
+       hoejde fra bordet til toppen af ballonen ved fyld (som sb3.2). */
+    T.KAMMER_B = MAAL.kammer.b;
+    T.KAMMER_H = MAAL.kammer.h;
+    T.kammerHoejde = function (fyld) {
+        var K = T.kammerMaal(0, 0, MAAL.kammer.h), G = K.glas();
+        var B = T.ballonMaal(G.mund.x, G.mund.y, G.s, fyld);
+        return -(B.y - B.r * 1.1);
     };
 
     T.kammerBag = function (ctx, K, temp, tid) {
@@ -542,16 +560,24 @@
         ctx.fillStyle = "#ff6a4d";
         ctx.shadowColor = "rgba(255, 90, 60, 0.7)";
         ctx.shadowBlur = 6;
-        ctx.font = "700 " + Math.round(d.h * 0.62) + "px " + DISPLAY;
+        /* Temperaturen skal kunne vaere i displayet, ogsaa "−200 °C" i et lille kammer */
+        var dTekst = D.grader(Math.round(temp), 0) + " °C", dPx = Math.max(8, Math.round(d.h * 0.62));
+        ctx.font = "700 " + dPx + "px " + DISPLAY;
+        var dB = ctx.measureText(dTekst).width;
+        if (dB > d.b * 0.9) {
+            dPx = Math.max(8, Math.floor(dPx * d.b * 0.9 / dB));
+            ctx.font = "700 " + dPx + "px " + DISPLAY;
+        }
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(D.grader(Math.round(temp), 0) + " °C", d.x + d.b / 2, d.y + d.h / 2 + 1);
+        ctx.fillText(dTekst, d.x + d.b / 2, d.y + d.h / 2 + 1);
         ctx.restore();
         if (v.lys) {
             ctx.save();
             ctx.strokeStyle = "rgba(242, 197, 61, " + NK.klamp(v.lys, 0, 1) + ")";
             ctx.lineWidth = 2;
-            NK.rundtRekt(ctx, K.x - 3, K.y + 18 * s, K.b + 6, K.h - 18 * s + 3, 10 * s);
+            var kt = MAAL.kammer.loft - 4;
+            NK.rundtRekt(ctx, K.x - 3, K.y + kt * s, K.b + 6, (MAAL.kammer.bund - kt) * s + 3, 10 * s);
             ctx.stroke();
             ctx.restore();
         }

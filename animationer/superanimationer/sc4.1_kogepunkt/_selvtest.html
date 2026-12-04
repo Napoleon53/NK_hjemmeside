@@ -78,6 +78,8 @@ function koerTest(W) {
     var sprites = ["reagensglas", "kammer", "termometer", "taendstikaeske", "vandbad", "kaffekop", "laererKrop", "laererHoved", "laererArm"];
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
     paastand("alle " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
+    /* Figurrunde 4. dec. 2026: kammeret og glasset er ChatGPT-figurer i bil/ */
+    paastand("kammeret og reagensglasset er ChatGPT-figurerne fra bil/", NK.Sprites.bilKlar("kammer") && NK.Sprites.bilKlar("reagensglas"));
     var V = NK.sims["fane-varm"], F = NK.sims["fane-form"], S = NK.sims["fane-spil"];
     paastand("teorien er lukket fra start", !d.getElementById("teori").classList.contains("vis"));
 
@@ -710,6 +712,38 @@ function koerTest(W) {
         });
         paastand("layoutet holder ved " + st[0] + " × " + st[1], problemer.length === 0, problemer.slice(0, 3).join("; "));
     });
+
+    /* Figurrunde 4. dec. 2026: kammeret og glasset er ChatGPT-figurer, og
+       kammeret maa vokse lidt paa en stor skaerm. Glasset staar i kammerets
+       rum, og kammeret med glas og fuld ballon roerer hverken reolen,
+       forklaringen, taendstikaesken eller zoomvinduet (R3). */
+    var fig = [];
+    [[1229, 552], [1536, 690], [1920, 1080]].forEach(function (st) {
+        ramme.style.width = st[0] + "px";
+        ramme.style.height = st[1] + "px";
+        ["fane-varm", "fane-spil"].forEach(function (id) {
+            klik('[data-fane="' + id + '"]');
+            var sim = NK.sims[id];
+            sim.tilpas();
+            var lay = sim.lay, K = lay.kammer, G = lay.glas, r = K.rum, navn = id + " " + st[0] + " × " + st[1] + ": ";
+            var B = NK.Tegn.ballonMaal(G.mund.x, G.mund.y, G.s, 1.6);
+            if (G.x < r.x || G.x > r.x + r.b || G.bund < r.y || G.bund > r.y + r.h) fig.push(navn + "glasset står ikke i kammeret");
+            var x0 = Math.min(K.x, B.x - B.r), x1 = Math.max(K.x + K.b, B.x + B.r), y0 = B.y - B.r * 1.1;
+            var f = { x: x0, y: y0, b: x1 - x0, h: K.bund - y0 };
+            function over(a, navn2) {
+                if (a && f.x < a.x + a.b - 1 && f.x + f.b > a.x + 1 && f.y < a.y + a.h - 1 && f.y + f.h > a.y + 1) fig.push(navn + "kammeret rører " + navn2);
+            }
+            if (f.x < -1 || f.y < -1 || f.x + f.b > lay.W + 1 || f.y + f.h > lay.H + 1) fig.push(navn + "kammeret er uden for");
+            over(lay.zoom, "zoomvinduet");
+            if (id === "fane-varm") {
+                over({ x: lay.hylde.x0, y: lay.hylde.top, b: lay.hylde.x1 - lay.hylde.x0, h: lay.hylde.bund - lay.hylde.top }, "reolen");
+                over(lay.aeske, "tændstikæsken");
+            } else {
+                over(lay.forkl, "forklaringen af stofferne");
+            }
+        });
+    });
+    paastand("kammeret med glas og fuld ballon står frit i 1229 × 552, 1536 × 690 og 1920 × 1080", fig.length === 0, fig.slice(0, 3).join("; "));
     ramme.style.width = "";
     ramme.style.height = "";
     klik('[data-fane="fane-varm"]');

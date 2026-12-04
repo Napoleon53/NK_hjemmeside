@@ -61,6 +61,16 @@
     var TOM = new Image();
     TOM.src = "sprites/reagensglas_tom.svg";
 
+    /* Figurrunden 4. dec. 2026: glasset er ChatGPT-figuren bil/reagensglas.webp
+       (samme glas som i sc3.5 og fane 2; prompterne og originalerne ligger i
+       NK_Undervisning/animationsforslag/reagensglas-figurer/). BIL_MAAL er
+       billedets plads (x, y, b, h) i reagensglas_tom.svg's enheder (60 x 200):
+       indersiden x 13-47 og bunden inderst y 189 som i SVG'en, saa vaesken og
+       bundfaldet fra tegnRor passer. Er billedet ikke hentet, tegnes SVG'en. */
+    var BIL_GLAS = new Image();
+    BIL_GLAS.src = "bil/reagensglas.webp";
+    var BIL_MAAL = { x: 6.29, y: 4.09, b: 44.94, h: 188.69 };
+
     function hex(f) { return [parseInt(f.slice(1, 3), 16), parseInt(f.slice(3, 5), 16), parseInt(f.slice(5, 7), 16)]; }
     function bland(a, b, t) {
         var x = hex(a), y = hex(b);
@@ -799,7 +809,8 @@
             });
         }
         ctx.restore();
-        if (TOM.complete && TOM.naturalWidth) ctx.drawImage(TOM, r.x, r.y, r.b, r.h);
+        if (BIL_GLAS.complete && BIL_GLAS.naturalWidth) ctx.drawImage(BIL_GLAS, r.x + BIL_MAAL.x * sx, r.y + BIL_MAAL.y * sy, BIL_MAAL.b * sx, BIL_MAAL.h * sy);
+        else if (TOM.complete && TOM.naturalWidth) ctx.drawImage(TOM, r.x, r.y, r.b, r.h);
     };
 
     /* Et glas: bogstavet, reagensglasset, pH-papiret, farverne og pladsen til

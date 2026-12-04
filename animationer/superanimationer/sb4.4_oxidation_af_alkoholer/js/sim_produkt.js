@@ -40,6 +40,55 @@
         GLAS[f].src = "sprites/reagensglas_" + f + ".svg";
     });
 
+    /* Figurrunden 4. dec. 2026: glasset er ChatGPT-figuren bil/reagensglas.webp
+       (samme glas som i sc3.5 og fane 3; prompterne og originalerne ligger i
+       NK_Undervisning/animationsforslag/reagensglas-figurer/). Vaesken tegnes
+       af koden med SVG'ernes farver (VAESKE), saa farveskiftet stadig er
+       koden. BIL_MAAL er billedets plads (x, y, b, h) i SVG'ernes enheder
+       (60 x 200): indersiden x 13-47 og bunden inderst y 189 som i SVG'erne.
+       Er billedet ikke hentet, tegnes SVG'erne som foer. */
+    var BIL_GLAS = new Image();
+    BIL_GLAS.src = "bil/reagensglas.webp";
+    var BIL_MAAL = { x: 6.29, y: 4.09, b: 44.94, h: 188.69 };
+    /* kant, midte, uigennemsigtighed og overfladen (farve, uigennemsigtighed) */
+    var VAESKE = {
+        orange: ["#e0670f", "#f7a43a", 1, "#f7a43a", 0.9],
+        groen: ["#2f7d5a", "#5fae86", 1, "#5fae86", 0.9],
+        violet: ["#6a1b8a", "#a43fc8", 1, "#a43fc8", 0.9],
+        farveloes: ["#f3d9ea", "#fbeef6", 0.75, "#fbeef6", 0.7]
+    };
+
+    /* Vaesken i glasset som i SVG'erne: de nederste 55 % (fra y 92) */
+    function tegnVaeske(ctx, x, y, b, h, f, alfa) {
+        var v = VAESKE[f];
+        if (!v) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(b / 60, h / 200);
+        ctx.globalAlpha *= alfa;
+        var g = ctx.createLinearGradient(13, 0, 47, 0);
+        g.addColorStop(0, v[0]);
+        g.addColorStop(0.45, v[1]);
+        g.addColorStop(1, v[0]);
+        ctx.save();
+        ctx.globalAlpha *= v[2];
+        ctx.beginPath();
+        ctx.moveTo(13, 92);
+        ctx.lineTo(47, 92);
+        ctx.lineTo(47, 172);
+        ctx.arc(30, 172, 17, 0, Math.PI);
+        ctx.closePath();
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.restore();
+        ctx.globalAlpha *= v[4];
+        ctx.beginPath();
+        ctx.ellipse(30, 92, 17, 3.2, 0, 0, Math.PI * 2);
+        ctx.fillStyle = v[3];
+        ctx.fill();
+        ctx.restore();
+    }
+
     /* Raekkerne i tabellen "Det har du fundet" */
     var RAEKKER = [
         { id: "primaer-mild", type: "primaer", maade: "mild", tekst: "Primær, mild", klasse: "aldehyd" },
@@ -451,7 +500,12 @@
         var gh = Math.min(k.pil.h * 0.56, 120), gb = gh * 0.3, gx = (x0 + x1) / 2 - gb / 2, gy = py - 10 - gh;
         var skift = this.opg.produkt ? this.glasT : 0, mid = D.MIDLER[this.opg.o.middel];
         var gFra = GLAS[mid.glasFra], gTil = GLAS[mid.glasTil];
-        if (gFra.complete && gFra.naturalWidth) {
+        if (BIL_GLAS.complete && BIL_GLAS.naturalWidth) {
+            /* ChatGPT-glasset: vaesken foer (og efter) og glasset oven paa */
+            tegnVaeske(ctx, gx, gy, gb, gh, mid.glasFra, 1);
+            if (skift > 0) tegnVaeske(ctx, gx, gy, gb, gh, mid.glasTil, skift);
+            ctx.drawImage(BIL_GLAS, gx + BIL_MAAL.x * gb / 60, gy + BIL_MAAL.y * gh / 200, BIL_MAAL.b * gb / 60, BIL_MAAL.h * gh / 200);
+        } else if (gFra.complete && gFra.naturalWidth) {
             ctx.drawImage(gFra, gx, gy, gb, gh);
             if (skift > 0 && gTil.complete) {
                 ctx.save();
