@@ -16,8 +16,16 @@
 
    Pilene: den orange gaar fra antallet foer indgrebet til antallet lige
    efter (indgreb), og den blaa ved siden af gaar den modsatte vej og er
-   altid kortere (modvirker). Den blaa kommer foerst, naar eleven har
-   svaret (R13).
+   altid kortere (modvirker). Niels 4. dec. 2026 (T26b): den blaa vokser
+   frem, mens eleven klikker, ét saet molekyler ad gangen, saa Le
+   Chateliers princip kan ses, mens det sker. Retningspilen ("mod højre")
+   kommer stadig foerst, naar eleven har svaret (R13).
+
+   Klik igen (Niels 4. dec. 2026): mens reaktionstrinet staar aabent, er
+   skiltet "ikke i ligevægt" stort og gult, og efter hvert klik, der ikke
+   naaede ligevaegt, staar boblen "Klik igen" ved beholderen (motoren
+   viser kun "Klik" foerste gang). Naar der er ligevaegt, er skiltet stort
+   og groent et oejeblik.
    ===================================================================== */
 (function () {
     "use strict";
@@ -77,7 +85,9 @@
         this.vis = {};          /* hvilke apparater der staar fremme */
         this.pile = null;
         this.fri = false;
+        this.fremhaev = 0;      /* 0-1: hvor stort og gult skiltet "ikke i ligevægt" er */
         this.nulN({});
+        this.reakNu = false; this.reakKlik = 0; this.reakStatus = null; this.ligVist = 0;
     }
     var P = SimSoejler.prototype;
     NK.SimSoejler = SimSoejler;
@@ -99,7 +109,11 @@
         this.vis[o.app] = true;
         this.pile = { ind: o.ind.s, n0: this.kopi(), n1: null, n2: null, mod: false, retning: 0, alle: false };
         this.seIgenN = null;
+        this.nulReak();
     };
+    /* Reaktionstrinet: aabent (reakNu), antal klik, og hvordan det sidste endte ("igen" eller "lig") */
+    P.nulReak = function () { this.reakNu = false; this.reakKlik = 0; this.reakStatus = null; this.ligVist = 0; };
+    P.reaktionStart = function () { this.nulReak(); this.reakNu = !this.lig(); };
     P.friStart = function () {
         this.opg = null;
         this.fri = true;
@@ -108,6 +122,7 @@
         this.film = null;
         this.vis = this.navn === "modvirk" ? { flaske: true, hane: true } : { lunger: true, muskel: true };
         this.pile = null;
+        this.nulReak();
     };
 
     /* ----- Kemien ------------------------------------------------------------------------- */
@@ -229,7 +244,16 @@
     }
 
     P.klikKar = function () {
-        if (this.reager()) this.harReageret = true;
+        if (this.reager()) { this.harReageret = true; if (this.reakNu) this.reakKlik++; }
+    };
+    /* Antallet af stof s lige nu, ogsaa midt i filmen: det molekyle, der forlader
+       soejlen, eller det, der saetter sig, taeller med en broekdel (den blaa pil) */
+    P.antalNu = function (s) {
+        var f = this.film, n = this.n[s];
+        if (!f) return n;
+        f.fra.forEach(function (d) { if (d.s === s) n += 1 - NK.blod(Math.min(1, f.t / A_TID)); });
+        f.til.forEach(function (d) { if (d.s === s) n += NK.blod(Math.max(0, Math.min(1, (f.t - A_TID - B_TID) / C_TID))); });
+        return n;
     };
 
     /* ----- Opdatering ----------------------------------------------------------------------- */
@@ -254,8 +278,17 @@
                 f.til.forEach(function (d) { mig.n[d.s]++; });
                 this.film = null;
                 if (this.pile && this.pile.n1 && this.retning() === 0) this.pile.n2 = this.kopi();
+                if (this.reakNu) {
+                    this.reakStatus = this.retning() === 0 ? "lig" : "igen";
+                    if (this.reakStatus === "lig") { this.reakNu = false; this.ligVist = 1.6; }
+                }
             }
         }
+        /* Skiltet "ikke i ligevægt" vokser og skrumper blødt */
+        if (this.ligVist > 0) this.ligVist -= dt;
+        var maal = this.reakNu || this.ligVist > 0 ? 1 : 0;
+        this.fremhaev += (maal - this.fremhaev) * Math.min(1, dt * 6);
+        if (Math.abs(maal - this.fremhaev) < 0.002) this.fremhaev = maal;
     };
 
     /* ----- Det, kortet kan bruge ------------------------------------------------------------- */
@@ -278,6 +311,7 @@
         this.pile.n2 = this.kopi();
         this.pile.mod = true;
         this.visRetning();
+        this.nulReak();
     };
     P.springIndgreb = function () {
         var o = this.opg;
@@ -292,6 +326,7 @@
         this.film = null;
         while ((r = this.retning()) !== 0 && g++ < 20) C.stoffer.forEach(function (s) { mig.n[s] += C.side[s] * r; });
         this.pile.n2 = this.kopi();
+        if (this.reakNu) { this.reakNu = false; this.reakStatus = "lig"; this.ligVist = 1.6; }
     };
     /* Se igen: reaktionen fra lige efter indgrebet, med alle saet efter hinanden */
     P.seIgenReaktion = function () {
@@ -300,6 +335,7 @@
         this.film = null;
         this.flyv = [];
         this.autoReager = true;
+        this.reakNu = false;
     };
     P.seIgenIndgreb = function () {
         var o = this.opg;
@@ -307,6 +343,7 @@
         this.film = null;
         this.flyv = [];
         this.pile.n1 = null;
+        this.reakNu = false;
         this.indgreb(o.ind.s, o.ind.d);
     };
 
@@ -341,7 +378,32 @@
         this.tegnFlyv(ctx);
         this.tegnFilm(ctx);
         this.tegnLig(ctx);
+        if (this.reakNu && this.reakKlik > 0 && !this.iGang() && this.retning() !== 0) this.tegnKlikIgen(ctx, tid);
         void C;
+    };
+
+    /* "Klik igen" i samme gule boble som motorens "Klik" (motoren viser den kun foerste gang) */
+    P.tegnKlikIgen = function (ctx, tid) {
+        var s = this.sted("kar"), m = s.luft, side = s.side, tekst = "Klik igen", hop = Math.sin((tid || this.tid) * 4) * 2.5;
+        ctx.save();
+        ctx.font = "600 17px Lexend, 'Segoe UI', sans-serif";
+        var b = ctx.measureText(tekst).width + 26, h = 32, x, y;
+        if (side === "hoejre") { x = s.x + s.b + m + 14 + hop; y = s.y + s.h / 2 - h / 2; }
+        else { x = s.x + s.b / 2 - b / 2; y = s.y + s.h + m + 4 + hop; }     /* lidt hoejere end motorens, saa den gaar fri af Se igen */
+        x = Math.max(4, Math.min(1200 - b - 4, x));
+        ctx.fillStyle = "#ffdf6b";
+        ctx.beginPath();
+        if (side === "hoejre") { ctx.moveTo(x - 10, y + h / 2); ctx.lineTo(x + 2, y + 8); ctx.lineTo(x + 2, y + h - 8); }
+        else { var px = s.x + s.b / 2; ctx.moveTo(px, y - 10); ctx.lineTo(px - 9, y + 2); ctx.lineTo(px + 9, y + 2); }
+        ctx.closePath();
+        ctx.fill();
+        H.rundt(ctx, x, y, b, h, 8);
+        ctx.fill();
+        ctx.fillStyle = "#33290a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tekst, x + b / 2, y + h / 2 + 1);
+        ctx.restore();
     };
 
     P.tegnKar = function (ctx, lys) {
@@ -452,16 +514,31 @@
 
     /* "i ligevægt" eller "ikke i ligevægt" over midten af beholderen */
     P.tegnLig = function (ctx) {
-        var C = this.C;
-        if (this.iGang() && !this.film) return;
+        var C = this.C, f = this.fremhaev;
+        if (this.flyv.length) return;
         var lig = this.retning() === 0;
         if (this.film) lig = false;
-        H.pille(ctx, lig ? "i ligevægt" : "ikke i ligevægt", C.midt.x, C.ligY, 16, lig ? "#dcf2ee" : "#3a3328", lig ? F.GROEN : "#f0c48a", lig ? null : "#8a6a3a");
+        if (f < 0.01) {
+            H.pille(ctx, lig ? "i ligevægt" : "ikke i ligevægt", C.midt.x, C.ligY, 16, lig ? "#dcf2ee" : "#3a3328", lig ? F.GROEN : "#f0c48a", lig ? null : "#8a6a3a");
+            return;
+        }
+        /* Reaktionstrinet: stort og gult, mens der mangler klik; stort og groent, naar der er ligevaegt */
+        var px = 16 + 3 * f, tekst = lig ? "i ligevægt" : (this.reakKlik > 0 ? "ikke i ligevægt endnu" : "ikke i ligevægt");
+        /* Skubbes til hoejre, hvis det stoeder ind i "indgreb" (fane 2: pilene ved O₂ staar under midten) */
+        var x = C.midt.x, bb = H.bredde(ctx, tekst, px, "600") + px * 1.1, hh = px * 1.65, r = this._indRekt;
+        if (r && r.y < C.ligY + hh / 2 + 4 && r.y + r.h > C.ligY - hh / 2 - 4 && r.x < x + bb / 2 + 8 && r.x + r.b > x - bb / 2 - 8) x = r.x + r.b + 10 + bb / 2;
+        ctx.save();
+        ctx.shadowColor = lig ? "rgba(63, 191, 160, " + (0.55 * f) + ")" : "rgba(242, 197, 61, " + ((0.45 + 0.2 * Math.sin(this.tid * 3)) * f) + ")";
+        ctx.shadowBlur = 16 * f;
+        if (lig) H.pille(ctx, tekst, x, C.ligY, px, "#dcf2ee", F.GROEN, F.GROEN);
+        else H.pille(ctx, tekst, x, C.ligY, px, "#ffdf6b", "#33290a", "#c9961a");
+        ctx.restore();
     };
 
     /* Den orange og den blaa pil ved det stof, indgrebet handler om */
     P.tegnPile = function (ctx) {
         var p = this.pile, C = this.C;
+        this._indRekt = null;
         if (!p || !p.ind) return;
         var s = p.ind, side = C.pilSide[s], x0 = C.x[s] + side * (H.maal(s).b * C.k + 16);
         var x1 = x0 + side * 44;
@@ -470,14 +547,20 @@
         var ya = this.niveau(s, a), yb = this.niveau(s, b);
         H.lodretPil(ctx, x0, ya, yb, F.ORANGE, 12);
         /* "indgreb" over den oeverste ende af den orange pil (der staar ingen molekyler) */
-        if (p.n1) H.pille(ctx, "indgreb", x0 + side * 6, Math.min(ya, yb) - 17, 13, "#fdeedd", F.ORANGE_M);
-        if (p.mod && p.n2) {
-            var yc = this.niveau(s, p.n2[s]);
+        if (p.n1) this._indRekt = H.pille(ctx, "indgreb", x0 + side * 6, Math.min(ya, yb) - 17, 13, "#fdeedd", F.ORANGE_M);
+        if (p.n1) {
+            /* Den blaa vokser med reaktionen: fra antallet lige efter indgrebet til antallet nu */
+            var yc = this.niveau(s, this.antalNu(s)), l = Math.abs(yc - yb);
             H.lodretPil(ctx, x1, yb, yc, F.BLAA, 12);
-            /* "modvirker" ved spidsen af den blaa pil, ude til siden for den orange */
-            var ym = yc + (yc < yb ? -16 : 16);
-            if (Math.abs(ym - (Math.min(ya, yb) - 17)) < 24) ym = yc + (yc < yb ? 16 : -16);
-            H.pille(ctx, "modvirker", x1 + side * 10, ym, 12, F.BLAA_L, F.BLAA_M);
+            if (l > 6) {
+                /* "modvirker" ved spidsen af den blaa pil, ude til siden for den orange */
+                var ym = yc + (yc < yb ? -16 : 16);
+                if (Math.abs(ym - (Math.min(ya, yb) - 17)) < 24) ym = yc + (yc < yb ? 16 : -16);
+                ctx.save();
+                ctx.globalAlpha *= Math.min(1, (l - 6) / 12);
+                H.pille(ctx, "modvirker", x1 + side * 10, ym, 12, F.BLAA_L, F.BLAA_M);
+                ctx.restore();
+            }
         }
         if (p.retning) {
             /* Fane 1: under ⇌ i skemaet (soejlerne staar for taet inde i beholderen). Fane 2: midt i blodet. */

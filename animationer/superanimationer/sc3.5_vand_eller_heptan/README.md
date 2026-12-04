@@ -221,12 +221,42 @@ kontrollerer det.
 * I søjlen tæller alle C-atomer, også C'et i COOH og C=O.
 * Emulsionen skiller sig hurtigere ad end i et rigtigt glas, så man ikke skal vente.
 
+## Figurrunde 4. dec. 2026
+
+Brugerens ønske: "Her kan reagensglas-stativet godt upgraderes lidt." Stativet,
+de to reagensglas, prøveglasset (et lille bægerglas), pipetten og spatlen er nu
+detaljerede ChatGPT-figurer (R27) i `bil/` (WebP med gennemsigtig baggrund).
+SVG'erne i `sprites/` tegnes kun, indtil billederne er hentet. Væskerne, kornene,
+dråberne, etiketten på prøveglasset og væsken i pipetten tegnes stadig af koden.
+Bordet, fliserne og kortet med formlen er ikke ændret.
+
+Prompterne, ChatGPT's originaler og `vaerktoej/proces.py`, der skærer og måler
+billederne, ligger i `~/NK_Undervisning/animationsforslag/sc3.5-figurer/`.
+
+`NK.Sprites.tegn` tegner billedet i stedet for SVG'en med samme navn. Pladsen står i
+`BIL_MAAL` i `js/sprites.js` i SVG'ens enheder (x, y, b, h), så det, koden tegner, passer:
+
+* **Reagensglasset:** indersiden x 9-51 og bunden inderst y 351 som i `js/glas.js`.
+  Væggen er tykkere end før, så glasset går fra x 0,7 til 56,2 og ned til y 355,7.
+* **Stativet:** hullernes midte i x 70 og 170, foden på bordet i y 230, og skålene i
+  foden i y 209,7 lige under glassenes bund. `stativ_forkant.webp` er pladen foran
+  hullerne med hullerne skåret ud; den tegnes oven på glassene, så de står i hullerne.
+* **Pipetten:** spidsen i (15, 170). `ind` er glassets inderside, hvor
+  `tegnPipVaeske` i `js/bord.js` tegner væsken med stoffets farve.
+* **Spatlen:** skeens midte i (16, 12), hvor kornene tegnes.
+* **Prøveglasset:** indersiden x 11-79 og bunden inderst y 103. Etiketten tegnes af
+  `T.proeveglas` i `js/tegning.js` på samme sted som før (x 15-75, y 52-80).
+
+Selvtesten har seks nye påstande: billederne er hentet, pladserne passer med
+væsken og stativet, og scenen tegner billederne (spatlen kun ved faste stoffer).
+
 ## Filer
 
 ```
 index.html             toplinje, to faner, teori og rundvisning
 css/stil.css           alt udseende (fælles del som sc5.2). NB: decimaltal med PUNKTUM i CSS
-sprites/reagensglas.svg    glasset; indholdet tegnes bag det
+bil/                   ChatGPT-figurerne (figurrunde 4. dec. 2026); pladsen står i BIL_MAAL i js/sprites.js
+sprites/reagensglas.svg    glasset; indholdet tegnes bag det (reserve for bil/)
 sprites/stativ.svg         stativet bag glassene
 sprites/stativ_forkant.svg pladens forkant, tegnes oven på glassene
 sprites/pipette.svg        pasteurpipette med gummisut
@@ -234,7 +264,7 @@ sprites/spatel.svg         spatel til de faste stoffer
 sprites/proeveglas.svg     glasset med stoffet og etiketten
 js/kerne.js            NK-navnerum, lærred, tekst (samme som sc5.2)
 js/data.js             stofferne, deres formler som tekst, replikkerne
-js/sprites.js          indlæser sprites; målene står i MAAL
+js/sprites.js          indlæser sprites og bil/; målene står i MAAL og BIL_MAAL
 js/molekyle.js         læser og tegner strukturformlerne, finder de polære grupper
 js/glas.js             reagensglasset: modellen og tegningen af indholdet
 js/tegning.js          rummet, bordet, kortet, søjlen, prøveglasset, mærkaterne

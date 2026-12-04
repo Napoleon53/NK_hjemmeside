@@ -1,5 +1,6 @@
 /* =====================================================================
-   sprites.js - indlaeser SVG-sprites fra mappen sprites/
+   sprites.js - indlaeser SVG-sprites fra mappen sprites/ og ChatGPT-
+   figurerne fra bil/ (figurrunde 4. dec. 2026, se BIL nedenfor)
 
    Sprites hentes med <img>, ikke med fetch, saa de ogsaa virker, naar
    siden aabnes direkte fra harddisken (file://). Er en fil ikke klar
@@ -52,6 +53,38 @@
         post.img.src = sti;
     }
 
+    /* ----- ChatGPT-figurerne (figurrunde 4. dec. 2026) --------------------------
+       Billederne i bil/ er tegnet af ChatGPT og lagt i samme kasse som
+       SVG-filen med samme navn, saa tallene i MAAL passer til begge. De er
+       de samme i sc5.1, sc5.2, sc5.4 og sc5.6 (prompter, originaler og
+       proces.py: ~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/).
+       Er billedet hentet, tegner tegn() det i stedet for SVG-filen; ellers
+       tegnes SVG-filen som hidtil. BIL_MAAL har de tal, der kun gaelder
+       billedet (displayets vindue, knapperne, etiketten). EKSTRA er billeder
+       uden SVG-fil; de tegnes med tegnBil(). */
+    var BIL_MAPPE = "bil/";
+    var BIL = { vaegt: "vaegt", skaal_fod: "skaal_fod", skaal_arm: "skaal_arm", skaal_skaal: "skaal_skaal", flaske: "flaske" };
+    var EKSTRA = [];
+    var BIL_MAAL = {
+        vaegt: { dispV: 72, dispH: 168.5, dispTop: 63, dispBund: 89, knapV: [48.7, 76.1], knapH: [191.1, 76.1],
+                 knapPx: 7, tekstY: 101, tekst: "Max 600 g   d = 0,01 g" },
+        skaal_fod: { skalaY: 243 }
+    };
+    var billeder = {}, blandet = {};
+
+    function hentBil(fil) {
+        if (!billeder[fil]) {
+            billeder[fil] = new Image();
+            billeder[fil].src = BIL_MAPPE + fil + ".webp";
+        }
+        return billeder[fil];
+    }
+
+    function bilErKlar(fil) {
+        var im = billeder[fil];
+        return !!(im && im.complete && im.naturalWidth > 0);
+    }
+
     NK.Sprites = {
         FILER: FILER,
         MAAL: MAAL,
@@ -60,6 +93,10 @@
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            for (var n in BIL) {
+                if (Object.prototype.hasOwnProperty.call(BIL, n)) hentBil(BIL[n]);
+            }
+            EKSTRA.forEach(hentBil);
         },
 
         klar: function (navn) {
@@ -67,15 +104,45 @@
             return !!(p && p.klar);
         },
 
+        /* Er ChatGPT-billedet til SVG-filen navn hentet? */
+        bilKlar: function (navn) {
+            return !!BIL[navn] && bilErKlar(BIL[navn]);
+        },
+
+        /* MAAL for navn. Tegnes billedet, gaelder dets egne tal i BIL_MAAL. */
+        maal: function (navn) {
+            if (!BIL_MAAL[navn] || !NK.Sprites.bilKlar(navn)) return MAAL[navn];
+            if (!blandet[navn]) {
+                var ud = {}, k;
+                for (k in MAAL[navn]) ud[k] = MAAL[navn][k];
+                for (k in BIL_MAAL[navn]) ud[k] = BIL_MAAL[navn][k];
+                blandet[navn] = ud;
+            }
+            return blandet[navn];
+        },
+
+        /* Billedet fil (uden SVG-fil), eller null, hvis det ikke er hentet */
+        billede: function (fil) {
+            return bilErKlar(fil) ? billeder[fil] : null;
+        },
+
+        /* Tegner billedet fil i (x, y, b, h). Giver false, hvis det ikke er hentet. */
+        tegnBil: function (ctx, fil, x, y, b, h) {
+            if (!bilErKlar(fil)) return false;
+            ctx.drawImage(billeder[fil], x, y, b, h);
+            return true;
+        },
+
         /* Tegner spritet med oeverste venstre hjoerne i (x, y). Uden h
            foelger hoejden af filens eget forhold; uden b bruges filens
            egen stoerrelse. */
         tegn: function (ctx, navn, x, y, b, h) {
             var p = lager[navn], f = FILER[navn];
-            if (!p || !p.klar || !f) return false;
+            var bil = BIL[navn] && bilErKlar(BIL[navn]);
+            if (!f || (!bil && (!p || !p.klar))) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
-            ctx.drawImage(p.img, x, y, b, h);
+            ctx.drawImage(bil ? billeder[BIL[navn]] : p.img, x, y, b, h);
             return true;
         },
 

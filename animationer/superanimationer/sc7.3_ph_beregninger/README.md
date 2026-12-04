@@ -9,6 +9,28 @@ så den virker fra harddisken.
 
 Ny 25. sept. 2026. I menuen fra 26. sept. 2026.
 
+## Figurrunde 4. dec. 2026: ChatGPT-figurer (R27)
+
+Niels om de tegnede figurer: "billige og trælse". Tingene på bordet er nu detaljerede ChatGPT-figurer (lavet med `codex exec`) i rolig lærebogsstil. Opgaver, tekster og layout er uændrede. Den gamle SVG i `sprites/` tegnes stadig, til billedet er hentet, og for de stoffer, der endnu ikke har et billede.
+
+| Figur i `bil/` | Bruges |
+|---|---|
+| `citron`, `cola`, `kaffe`, `maelk`, `natron`, `afloebsrens` | stoffet på bordet på fane 1 og 2 (de samme billeder som i sc7.2, gemt større) |
+| `phmeter`, `elektrode` | pH-metret og elektroden (de samme som i sc7.2); tallene i displayet og ledningen tegnes af koden |
+| `flaske` | flasken på fane 3: en reagensflaske med klar væske og blank etiket; formlen og koncentrationen skrives af koden |
+
+Prompterne og `vaerktoej/proces.py` ligger i `~/NK_Undervisning/animationsforslag/sc7.3-figurer/`. **pH-metret, elektroden og de seks hverdagsting ligger i `sc7.2-figurer/billeder/`**; `proces.py` henter dem derfra.
+
+**Mangler:** Mavesaft, øl, regnvand, blod, sæbevand og klorin har stadig de gamle SVG'er, fordi ChatGPT-grænsen var nået. Prompterne er færdige i `sc7.3-figurer/prompts/`. Når billederne er lavet, køres `proces.py`, og navnene skrives på listen `BILLEDER` i `js/sprites.js`; deres størrelser står allerede i `STOF_BIL`.
+
+**Tal, der binder koden til billederne** (`js/tegning.js`):
+
+* `PHM`: displayets vindue i pH-metret som brøkdele af billedet: venstre 0,178, højre 0,826, top 0,225, bund 0,407. Tallene måles nu i den skrift, de tegnes med, så "--,--" ikke længere stikker ud af displayet.
+* `FLASKE`: etiketten går fra 0,062 til 0,936 af bredden og fra 0,549 til 0,841 af højden; halsen (hvor snoren til kortet sidder) ligger ved 0,18. Flasken er 0,98 af den gamle højde.
+* `STOF_BIL`: stoffets højde i forhold til kassen; brede figurer begrænses af kassens bredde.
+
+Selvtest ALT OK (214 påstande) før og efter. Påstanden "fane 3: syrer og baser kan løses hele vejen til pH" fejler af og til, uafhængigt af figurerne: de otte opgaver trækkes tilfældigt, og en gang blev det otte baser.
+
 ## Bestillingen
 
 1. **Pointen:** pH og [H₃O⁺] er det samme tal skrevet på to måder,

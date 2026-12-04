@@ -44,6 +44,26 @@
     FILER.trefod_bag = { fil: "trefod_bag.svg", b: MAAL.trefod.b, h: MAAL.trefod.h };
     FILER.trefod_for = { fil: "trefod_for.svg", b: MAAL.trefod.b, h: MAAL.trefod.h };
 
+    /* ChatGPT-figurerne (figurrunde 4. dec. 2026) i bil/. Tallene er spritets
+       egne pixel (maalt paa originalerne, se README og
+       animationsforslag/braender-figurer/vaerktoej/proces.py). Er et billede
+       ikke hentet endnu, tegnes SVG'en ovenfor som hidtil.
+       braender: roerets munding (mundX, mundY), luftkraven (kraveY, kraveH,
+       kraveB), slangestudsens spids (slangeX, slangeY), bunden y bund.
+       trefod: midten x, det forreste roer i y roerY (x roerV-roerH), benene
+       paa y bund. digel: randen udvendig (randY, randRx), aabningen (indY,
+       indRx, indRy), bunden y bund. natron: glasset x v-hoe, den tomme
+       etiket y etiketTop-etiketBund, bunden y bund. */
+    var BIL = {
+        braender: { b: 315, h: 758, mundX: 168, mundY: 9.4, roerB: 67.7, kraveY: 517.3, kraveH: 89.7, kraveB: 90.8,
+                    slangeX: 5.5, slangeY: 612.7, fodB: 286, bund: 754.6 },
+        trefod: { b: 696, h: 710, midtX: 349.7, ringY: 98, roerY: 129, roerV: 160.6, roerH: 538.8, bund: 706.2 },
+        digel: { b: 335, h: 325, midtX: 167.4, randY: 38.2, randRx: 164.9, indY: 34.2, indRx: 147.6, indRy: 24.8, bund: 323.3 },
+        natron: { b: 224, h: 380, v: 2.1, hoe: 220.8, etiketX: 112.5, etiketTop: 153.9, etiketBund: 310.8, etiketB: 210, bund: 378 }
+    };
+    var BILLEDER = ["braender", "trefod_bag", "trefod_for", "digel", "natron"];
+    var bilLager = {};
+
     /* Har en post sin egen mappe, hentes filen derfra. */
     function indlaes(navn, f) {
         var sti = (f.mappe || MAPPE) + f.fil;
@@ -60,10 +80,23 @@
         FILER: FILER,
         MAAL: MAAL,
 
+        BIL: BIL,
+
         start: function () {
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            BILLEDER.forEach(function (n) {
+                if (bilLager[n]) return;
+                bilLager[n] = new Image();
+                bilLager[n].src = "bil/" + n + ".webp";
+            });
+        },
+
+        /* ChatGPT-billedet, naar det er hentet, ellers null */
+        bil: function (navn) {
+            var im = bilLager[navn];
+            return im && im.complete && im.naturalWidth > 0 ? im : null;
         },
 
         klar: function (navn) {

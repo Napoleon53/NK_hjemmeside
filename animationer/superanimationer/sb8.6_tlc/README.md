@@ -181,3 +181,9 @@ Felterne, regnestykket og afkrydsningsboksene har egne regler sidst i
 Opgavelisten låser titlerne op i takt: kun de løste opgaver og den, eleven er ved, har titel, og de
 kommende er et nummer med en grå streg, der ikke kan klikkes (`aabenOpgave` og `visListe` i
 `js/fane.js`). Selvtesten tjekker det til sidst (ALT OK, 218 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Flaskerne med løbevæske er en ny ChatGPT-figur (R27), `bil/flaske.webp`: en klar glasflaske med skruelåg og en tom papiretiket. Væsken tegnes bag glasset fra 43 % af højden, og navnet skrives på etiketten (`Tg.flaske` i `js/tegning.js`, målene i `FLASKE`). Er navnet for langt til etiketten ved små skærme, tegnes den bredere etiket ovenpå (`Tg.flaskeTegnet`, som også er reserven, til billedet er hentet). Prompterne og originalerne ligger i `~/NK_Undervisning/animationsforslag/sb8.6-figurer/`.
+
+Mangler (ChatGPT-grænsen blev ramt): karret, låget og linealen. Prompterne er klar (`prompt_kar.txt`, `prompt_kar2.txt`, `prompt_laag.txt`, `prompt_lineal.txt`, `prompt_flaske2.txt`) og køres med `vaerktoej/koer_manglende.sh`. TLC-pladen og UV-kassen tegnes stadig af koden. Selvtesten: ALT OK (218), som før.

@@ -232,3 +232,16 @@ knap går altid fremad; Begynd forfra står i panelet.
 ## Listerne låser titlerne op i takt (21. nov. 2026)
 
 Reaktionerne og trinene på Ukendte stoffer viser kun titlen på det løste og det, eleven er ved; det kommende står som et nummer med en grå streg og kan ikke klikkes (`aabenOpgave` i `js/sim_reaktion.js`, `aabenTrin` i `js/sim_ukendt.js`). Hvad viser testene? har kun numre og er uændret. Selvtesten: ALT OK (151 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Brugeren: "Her kan reagensglas-stativet godt upgraderes lidt." Glassene, vandbadet, stativet og pipetten er nu ChatGPT-figurer (R27) i `bil/`. Prompterne, originalerne og `proces.py`, der skærer dem til, ligger i `~/NK_Undervisning/animationsforslag/sb4.11-figurer/`. Alle tegnes i `js/glas.js`; de gamle SVG-figurer i `sprites/` bliver tegnet, til billederne er hentet (og bruges stadig i teorien).
+
+* **Reagensglasset** (`reagensglas.webp`): tykt glas med rund kant. Glassets ramme er stadig 60 × 200 enheder: kanten i 6, yderbunden i 189, væsken fra 92. Hulrummet, som væsken, bundfaldet og sølvspejlet fylder, står i tabellen `GLAS` (billedets pixel) og regnes om i `glasMaal()`.
+* **Bægerglasset** (`baegerglas.webp`) er vandbadet ved Tollens' test: 92 enheder bredt, bunden i 193, vandet i 100 (`BAEGER`). Vandet tegnes af koden bag og foran glasset og kommer og går som før.
+* **Træstativet** (`stativ.webp` og `stativ_for.webp`): ChatGPT tegnede et stativ med fire huller. Koden bygger et stativ med et hul under hvert glas af stykker af det (gavl, hul, strakt hyldestykke, hul ... gavl), hylden og bundbrættet med 0,45 enhed pr. pixel og det åbne stykke strakt i højden (`STATIV`). Hullernes midtlinje ligger i glassets enhed 50 og fordybningerne i bunden i 189. `stativ_for.webp` er hyldens forkant med hullerne skåret ud; den tegnes oven på glassene, så de står i hullerne. I `stativ.webp` er hullerne fyldt med træ, så det mørke hul ikke ses gennem glassenes tomme top. Stativet går 13,75 enheder ned under glassets ramme (`NK.Glas.STATIV_UNDER`), og teksterne under glassene er rykket lige så meget ned.
+* **Plastpipetten** (`pipette.webp`); stoffet i stilken tegnes af koden.
+* Fane 1 har nu et stativ med to huller, og Tollens' glas står i bægerglasset i stativet. På fane 3 står alle tolv glas i ét langt stativ, og glassene med Tollens' reagens får hver sit lille bægerglas, mens testen kører.
+* Tegneordenen på fane 1 og 3: rammerne og navnene, stativet, glassene og pipetterne, hyldens forkant og til sidst teksterne.
+* Størrelserne: på en stor skærm må glassene blive lidt større (fane 1 op til 290 i stedet for 240, fane 3 op til 200 i stedet for 170). På 1229 × 552 får glassene på fane 3 lidt mere af tavlen (op til 58 %), så resultaterne og stofklassen ikke længere går ind under stofkortene; glassene er 56 px høje, og stofkortene er lidt lavere.
+* Selvtesten: ALT OK (153 påstande; to nye om stativet).

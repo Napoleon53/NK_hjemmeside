@@ -235,3 +235,11 @@ en kort tekst og ingen knapper (`skjulIndsend` og `skjulHint`).
 ## Listerne låser titlerne op i takt (21. nov. 2026)
 
 Reaktionerne (fane 1) og trinene i skilletragten (fane 3) viser kun titlen på de løste og den, eleven er ved; de kommende står som et nummer med en grå streg, og en låst reaktion kan ikke klikkes (`aabenOpgave` i `js/sim_kond.js`, `aabenTrin` i `js/sim_rens.js`; har eleven renset en ester før, står alle trin). Fane 2 har kun numre under niveauerne og er uændret. Selvtesten: 184 påstande, kun den kendte fejl om til_panelet.js.
+
+## Figurrunde 4. dec. 2026
+
+Skilletragten og kolben på fane 3 er nye ChatGPT-figurer (R27) i `bil/`: `skilletragt.webp` og `skilletragt_aaben.webp` (samme tragt med hanens greb set fra kanten, mens vandfasen tappes af) og `kolbe.webp` (Erlenmeyerkolben). Tragten er fælles med `sb8.4`: original og måling i `~/NK_Undervisning/animationsforslag/sb8.4-figurer/`; kolben og `vaerktoej/proces.py` i `~/NK_Undervisning/animationsforslag/sb4.2-figurer/`.
+
+* Lagene tegnes først og glasset ovenpå. Profilen `TRAGT.r` er målt række for række i billedet og står i `BIL_TRAGT` i `js/sim_rens.js` som brøkdele af billedets højde. Billedet står fra y = 8 (proppens top) til y = 422 (rørets spids); hulrummet går fra y = 74 til 324, tragten er bredest ved y = 135, og hanen sidder ved y = 356. Rumfangene (`RUM`) regnes af den nye profil.
+* Mens vandfasen tappes af, løber vandet i røret og ned i kolben. Kolben står fra y = 428 til 497; væsken klippes til hulrummet `KOLBE.hul`.
+* Indtil billederne er hentet, tegnes den gamle figur. Kolben har tyndt glas; en ny udgave er skrevet (`prompts/prompt_kolbe2.txt`). Selvtesten: ALT OK (184), som før.

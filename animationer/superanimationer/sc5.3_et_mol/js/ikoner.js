@@ -6,6 +6,10 @@
    koden ikke skal regne med s. Stilen er brugerens (feedback om figurer,
    der ikke maa ligne Paint): lys fra oven til venstre, blod skygge,
    en tynd moerk kant.
+
+   Fra figurrunden 4. dec. 2026 tegnes saekken, aeggebakken og de fleste
+   hverdagsting som ChatGPT-figurer fra bil/ (se SPRITE nederst); den
+   tegnede figur er reserve, til billedet er hentet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -949,10 +953,86 @@
         figur(0, 4, 1.1, "#64b5f6");
     };
 
+    /* ----- ChatGPT-figurerne (figurrunde 4. dec. 2026) ------------------------
+       Saekken, aeggebakken, menneskene, aegget og syv af de otte ting, der
+       gaettes paa (alle undtagen carbonatomet), er ChatGPT-figurer i bil/ med
+       gennemsigtig baggrund (regel R27). Prompterne og originalerne ligger i
+       NK_Undervisning/animationsforslag/sc5.3-figurer/. Indtil billedet er
+       hentet, tegnes den gamle figur ovenfor.
+       Tallene er ikonets egne enheder (kassen fra -50 til 50): billedet
+       tegnes fra (x0, y0) med bredden b, og hoejden foelger billedet. De
+       smaa ting har i stedet pas: billedet passes ind i et kvadrat med
+       siden pas og midten i (0, dy), saa de er lige store paa stigen.
+       skygge er en blød skygge under tingen (x, y, rx, ry), som de gamle
+       figurer havde. */
+    var BIL = {};
+    function bil(navn) {
+        var b = BIL[navn];
+        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        return b;
+    }
+    function klar(im) { return !!im && im.complete && im.naturalWidth > 0; }
+
+    var SPRITE = {
+        /* bund er saekkens bund og hals rebet om halsen, maalt i billedet
+           (1,0 og 0,2 af hoejden, 380 x 418 px); fane 2 fylder saekken
+           mellem dem */
+        saek: { x0: -42, y0: -49.4, b: 84, skygge: [0, 42, 38, 5], bund: 43, hals: -31 },
+        /* 680 x 412 px: bakken fylder kassens bredde fra -32 til 28,6 */
+        aeggebakke: { x0: -50, y0: -32, b: 100 },
+        mennesker: { pas: 84, skygge: [0, 40, 30, 4] },
+        ark: { pas: 86 },
+        bamse: { pas: 86 },
+        timeglas: { pas: 90 },
+        sandkorn: { pas: 72 },
+        draabe: { pas: 84 },
+        fodbold: { pas: 86 },
+        muldvarp: { pas: 90 },
+        aeg: { pas: 76 }
+    };
+
+    function tegnSprite(c, sp, im) {
+        var w = im.naturalWidth, h = im.naturalHeight;
+        if (sp.skygge) skygge(c, sp.skygge[0], sp.skygge[1], sp.skygge[2], sp.skygge[3]);
+        if (sp.pas) {
+            var k = sp.pas / Math.max(w, h);
+            c.drawImage(im, -w * k / 2, (sp.dy || 0) - h * k / 2, w * k, h * k);
+        } else c.drawImage(im, sp.x0, sp.y0, sp.b, sp.b * h / w);
+    }
+    Object.keys(SPRITE).forEach(bil);
+    /* Seks farver vingummibamser til soejlen med slik paa stigen (js/stige.js) */
+    var BAMSER = ["bamse_0", "bamse_1", "bamse_2", "bamse_3", "bamse_4", "bamse_5"];
+    BAMSER.forEach(bil);
+
     /* ----- Tegn et ikon ------------------------------------------------------ */
     NK.Ikon = {
         findes: function (navn) { return !!T[navn]; },
         navne: function () { return Object.keys(T); },
+        /* Ikonerne, der har en ChatGPT-figur, og om den er hentet (selvtesten) */
+        sprites: function () { return Object.keys(SPRITE); },
+        spriteKlar: function (navn) { return !!SPRITE[navn] && klar(bil(navn)); },
+        /* Billedet selv, naar det er hentet (ellers null): soejlerne paa
+           stigen stabler fodbolde, muldvarpe og bamser af det */
+        billede: function (navn) {
+            if (!SPRITE[navn] && BAMSER.indexOf(navn) < 0) return null;
+            var im = bil(navn);
+            return klar(im) ? im : null;
+        },
+        bamser: function () { return BAMSER.slice(); },
+        /* Kassen, billedet tegnes i, i ikonets enheder (selvtesten) */
+        kasse: function (navn) {
+            var sp = SPRITE[navn], im = sp ? bil(navn) : null;
+            if (!sp || !klar(im)) return null;
+            var w = im.naturalWidth, h = im.naturalHeight;
+            if (sp.pas) { var k = sp.pas / Math.max(w, h); return { x0: -w * k / 2, y0: (sp.dy || 0) - h * k / 2, b: w * k, h: h * k }; }
+            return { x0: sp.x0, y0: sp.y0, b: sp.b, h: sp.b * h / w };
+        },
+        /* Saekkens bund og hals i ikonets enheder: fane 2 fylder den mellem dem */
+        maal: function (navn) {
+            var sp = SPRITE[navn];
+            if (sp && sp.bund !== undefined && klar(bil(navn))) return { bund: sp.bund, hals: sp.hals, sprite: true };
+            return { bund: 42, hals: -38, sprite: false };
+        },
         tegn: function (ctx, navn, x, y, s) {
             var f = T[navn];
             if (!f || s < 2) return;
@@ -960,7 +1040,9 @@
             ctx.translate(x, y);
             ctx.scale(s / 100, s / 100);
             ctx.lineJoin = "round";
-            f(ctx);
+            var sp = SPRITE[navn], im = sp ? bil(navn) : null;
+            if (sp && klar(im)) tegnSprite(ctx, sp, im);
+            else f(ctx);
             ctx.restore();
         }
     };

@@ -132,3 +132,12 @@ Kemibogens B8.4.
 Trinlisterne og ekstraopgaverne låser titlerne op i takt: kun de løste og den, eleven er ved, har
 titel, og de kommende er et nummer med en grå streg (`trinLi` i `js/fane.js`, `visEkstraPanel` i
 `js/ekstra.js`). Selvtesten afsnit 8 tjekker det (ALT OK, 116 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Skilletragten, stativet og bægerglasset er nye ChatGPT-figurer (R27) i `bil/`: `skilletragt.webp` (pæreformet tragt med glasprop og teflonhane), `stativ_fod.webp`, `stativ_stang.webp`, `ringklemme.webp` (muffe, arm og ring) og `baegerglas.webp`. Prompterne og originalerne ligger i `~/NK_Undervisning/animationsforslag/sb8.4-figurer/` (`prompts/`, `billeder/`, `vaerktoej/proces.py`). Tragten er fælles med `sb4.2`; målingen af den står i `vaerktoej/skilletragt.py`.
+
+* Lagene tegnes først og glasset ovenpå. Tragtens profil `TR.r` er målt række for række i billedet og står i `BIL_TRAGT` i `js/scene.js` som brøkdele af billedets højde. Billedet står fra v = 4 (proppens top) til v = 430 (rørets spids); hulrummet går fra v = 72 til 330, og grænsen mellem lagene (lige store rumfang) ligger ved v = 164.
+* Stativet sættes sammen af delene (`stativ`, `klemme` og `baegerglas` i `js/scene.js`): stangen ved u = −24,5 (dér, hvor den sidder i foden), ringen ved v = 292 lige uden om glasset, og bægerglasset (76 bredt) står på foden. Ringens bageste halvdel tegnes før tragten og den forreste efter.
+* Indtil billederne er hentet, tegnes den gamle figur (nu efter den nye profil).
+* Bægerglasset har tyndt glas; en ny udgave med tykkere glas er skrevet (`prompts/prompt_baegerglas2.txt`) og laves, når ChatGPT kan igen. Selvtesten: ALT OK (116), som før.

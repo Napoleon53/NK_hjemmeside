@@ -89,6 +89,24 @@ function koerTest(W) {
     var sprites = ["reagensglas", "stativ", "stativ_forkant", "pipette", "spatel", "proeveglas", "kaffekop", "laererKrop", "laererHoved", "laererArm"];
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
     paastand("alle " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
+    /* Figurrunden 4. dec. 2026: ChatGPT-figurerne i bil/ og deres plads i spritenes enheder */
+    var bilNavne = ["reagensglas", "stativ", "stativ_forkant", "pipette", "spatel", "proeveglas"];
+    var bilMangler = bilNavne.filter(function (n) { return !NK.Sprites.bil(n); });
+    paastand("alle " + bilNavne.length + " ChatGPT-figurer i bil/ er hentet", bilMangler.length === 0, "mangler: " + bilMangler.join(", "));
+    var BM = NK.Sprites.BIL_MAAL;
+    paastand("ChatGPT-glasset dækker væsken (inderside x 9-51 og bund y 351 i glas.js), og kanten står, hvor den gamle stod",
+        BM.reagensglas.x < 9 && BM.reagensglas.x + BM.reagensglas.b > 51 && Math.abs(BM.reagensglas.y - 4) < 2 &&
+        BM.reagensglas.y + BM.reagensglas.h > NK.Glas.BUND + 2 && BM.reagensglas.y + BM.reagensglas.h < NK.Glas.BUND + 8,
+        JSON.stringify(BM.reagensglas));
+    /* Glasset staar 145 enheder over stativets top (bord.js); skaalene i foden er i stativets y 209,7 */
+    var glasBund = BM.reagensglas.y + BM.reagensglas.h - 145;
+    paastand("ChatGPT-stativet står på bordet (y 230), og glassenes bund står i skålene i foden (y 209-212)",
+        Math.abs(BM.stativ.y + BM.stativ.h - 230) < 0.5 && BM.stativ.x < 0 && BM.stativ.x + BM.stativ.b > 240 &&
+        glasBund > 209 && glasBund < 212, JSON.stringify(BM.stativ) + " glasBund " + glasBund);
+    paastand("ChatGPT-pipetten har spidsen i ankeret (15, 170), og væsken i den er inden for glasset",
+        Math.abs(BM.pipette.y + BM.pipette.h - 170) < 0.5 && BM.pipette.ind.every(function (r) {
+            return r[1] < r[2] && r[1] > BM.pipette.x && r[2] < BM.pipette.x + BM.pipette.b;
+        }), JSON.stringify(BM.pipette.ind));
     var F = NK.sims["fane-forsoeg"], G = NK.sims["fane-gaet"];
     paastand("Kemichael er koblet på begge faner", !!(F.laerer && G.laerer));
 
@@ -314,6 +332,17 @@ function koerTest(W) {
 
     overskrift("5. Fane 1: forsøget, polært eller upolært og de polære grupper");
     paastand("to tomme glas og en pipette", F.glas[0].tom() && F.glas[1].tom() && F.redskab() === "pipette");
+    function bilTegnet(sim) {
+        var navne = {};
+        fang(sim.L.ctx, "drawImage", sim).forEach(function (a) {
+            var m = /bil\/(\w+)\.webp/.exec((a[0] && a[0].src) || "");
+            if (m) navne[m[1]] = true;
+        });
+        return navne;
+    }
+    var bt = bilTegnet(F);
+    paastand("scenen tegner ChatGPT-figurerne: glassene, stativet med forkanten, prøveglasset og pipetten",
+        bt.reagensglas && bt.stativ && bt.stativ_forkant && bt.proeveglas && bt.pipette && !bt.spatel, Object.keys(bt).join(", "));
     paastand("tekstboksen siger, hvad man skal", /Træk pipetten/.test(tbLinje("forsoeg")));
     /* Med musen: grib pipetten, træk den over vandglasset og slip */
     var c = F.L.canvas, r = c.getBoundingClientRect();
@@ -395,6 +424,8 @@ function koerTest(W) {
     /* Iod: ingen polaere grupper */
     F.vaelgStof("iod");
     paastand("et fast stof giver spatlen", F.redskab() === "spatel");
+    bt = bilTegnet(F);
+    paastand("med et fast stof tegnes ChatGPT-spatlen og ingen pipette", bt.spatel && !bt.pipette && bt.proeveglas, Object.keys(bt).join(", "));
     testBegge(F);
     paastand("iod: forsøget som én sætning", F.fase === "pol" && /^Diiod opløses i heptan, men næsten ikke i vand\. /.test(tbHele("forsoeg")));
     svar("forsoeg", F, "upolaert");

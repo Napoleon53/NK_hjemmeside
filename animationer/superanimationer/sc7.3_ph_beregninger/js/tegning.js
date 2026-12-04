@@ -239,6 +239,13 @@
     /* ----- Hverdagsstofferne (som sc7.2) ---------------------------------------- */
     T.stofBredde = function (h) { return h * 100 / 120; };
 
+    /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ (de seks første er
+       de samme som i sc7.2). Tallet er figurens hoejde i forhold til kassens
+       hoejde h; brede figurer begraenses af kassens bredde. */
+    var STOF_BIL = { citron: 0.72, cola: 0.9, kaffe: 0.84, maelk: 1, natron: 0.86, afloebsrens: 1,
+        mavesaft: 0.92, oel: 1, regnvand: 1, blod: 0.96, saebevand: 0.86, klorin: 1 };
+    T.STOF_BIL = STOF_BIL;
+
     T.stof = function (ctx, id, cx, bund, h, v) {
         v = v || {};
         var b = T.stofBredde(h);
@@ -252,7 +259,17 @@
             ctx.fillStyle = g;
             ctx.fillRect(cx - h * 0.7, bund - h * 1.1, h * 1.4, h * 1.2);
         }
-        NK.Sprites.tegn(ctx, id, cx - b / 2, top, b, h);
+        var im = STOF_BIL[id] ? NK.Sprites.bil(id) : null;
+        if (im) {
+            /* Figuren staar paa bordet med en blød skygge under sig */
+            var bh = h * STOF_BIL[id], bb = bh * im.width / im.height;
+            if (bb > b * 1.12) { bb = b * 1.12; bh = bb * im.height / im.width; }
+            ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+            ctx.beginPath();
+            ctx.ellipse(cx, bund - 1, bb * 0.46, Math.max(2, h * 0.03), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.drawImage(im, cx - bb / 2, bund - bh, bb, bh);
+        } else NK.Sprites.tegn(ctx, id, cx - b / 2, top, b, h);
         ctx.restore();
     };
 
@@ -265,9 +282,15 @@
         });
     };
 
-    /* ----- pH-metret og elektroden (som sc7.2) ------------------------------------- */
+    /* ----- pH-metret og elektroden (som sc7.2) -------------------------------------
+       Figurrunde 4. dec. 2026: pH-metret og elektroden fra ChatGPT (de samme
+       billeder som i sc7.2). Displayets vindue (venstre, hoejre, top, bund) og
+       stikket foroven er maalt i billedet som broekdele af bredden og hoejden. */
+    var PHM = { dV: 0.178, dH: 0.826, dT: 0.225, dB: 0.407, stikX: 0.5, stikY: 0.01 };
     T.phmeter = function (ctx, x, bund, h, tekst, v) {
         v = v || {};
+        var im = NK.Sprites.bil("phmeter");
+        if (im) return T.phmeterBil(ctx, im, x, bund, h, tekst, v);
         var m = MAAL.phmeter, k = h / m.h, b = m.b * k;
         var x0 = x - b / 2, y0 = bund - h;
         NK.Sprites.tegn(ctx, "phmeter", x0, y0, b, h);
@@ -289,6 +312,38 @@
         return { x: x0 + m.ledning.x * k, y: y0 + m.ledning.y * k };
     };
 
+    T.phmeterBil = function (ctx, im, x, bund, h, tekst, v) {
+        var b = h * im.width / im.height, x0 = x - b / 2, y0 = bund - h;
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+        ctx.beginPath();
+        ctx.ellipse(x, bund - 1, b * 0.46, Math.max(2, h * 0.025), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(im, x0, y0, b, h);
+        /* Tallene i displayet */
+        var dx0 = x0 + PHM.dV * b, dx1 = x0 + PHM.dH * b, dy0 = y0 + PHM.dT * h, dy1 = y0 + PHM.dB * h;
+        ctx.fillStyle = "#1f2a1c";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        /* Skriften maales i den skrift, der tegnes med, saa "--,--" ikke stikker ud */
+        var s = (dy1 - dy0) * 0.7;
+        ctx.font = "700 " + s + "px Consolas, 'Courier New', monospace";
+        var tb = ctx.measureText(tekst).width;
+        if (tb > (dx1 - dx0) * 0.88) {
+            s = Math.max(8, s * (dx1 - dx0) * 0.88 / tb);
+            ctx.font = "700 " + s + "px Consolas, 'Courier New', monospace";
+        }
+        ctx.fillText(tekst, (dx0 + dx1) / 2, (dy0 + dy1) / 2 + 1);
+        if (v.lys) {
+            ctx.strokeStyle = "rgba(242, 197, 61, " + (0.4 + 0.5 * v.lys) + ")";
+            ctx.lineWidth = 3;
+            NK.rundtRekt(ctx, x0 - 3, y0 - 3, b + 6, h + 6, b * 0.16);
+            ctx.stroke();
+        }
+        ctx.restore();
+        return { x: x0 + PHM.stikX * b, y: y0 + PHM.stikY * h };
+    };
+
     T.elektrode = function (ctx, fra, x, y, l) {
         var top = y - l;
         ctx.save();
@@ -299,6 +354,14 @@
         ctx.moveTo(fra.x, fra.y);
         ctx.bezierCurveTo(fra.x, fra.y - 60, x, top - 70, x, top);
         ctx.stroke();
+        var im = NK.Sprites.bil("elektrode");
+        if (im) {
+            /* ChatGPT's elektrode: toppen ved ledningen, kuglen i (x, y) */
+            var eb = l * im.width / im.height;
+            ctx.drawImage(im, x - eb / 2, top, eb, l);
+            ctx.restore();
+            return;
+        }
         ctx.fillStyle = "#2a2d33";
         NK.rundtRekt(ctx, x - 4, top - 4, 8, l * 0.28 + 4, 3);
         ctx.fill();
@@ -317,10 +380,46 @@
 
     /* ----- Reagensflasken (som sc7.2) ---------------------------------------------
        Bunden i (cx, bund), bredden b. linjer: etikettens tekst [{ t, px, vaegt }] */
+    /* Figurrunde 4. dec. 2026: reagensflasken fra ChatGPT med en blank
+       etiket og klar vaeske (samme for alle syrer og baser). Etiketten
+       (venstre, hoejre, top, bund) og halsen er maalt i billedet som
+       broekdele af bredden og hoejden. */
+    var FLASKE = { eV: 0.062, eH: 0.936, eT: 0.549, eB: 0.841, hals: 0.18 };
     T.flaske = function (ctx, cx, bund, b, linjer, farve, v) {
         v = v || {};
         var m = MAAL.flaske, k = b / m.b, h = m.h * k;
         var x0 = cx - b / 2, y0 = bund - m.bund * k;
+        var im = NK.Sprites.bil("flaske");
+        if (im) {
+            var fh = h * 0.98, fb = fh * im.width / im.height, fx = cx - fb / 2, fy = bund - fh;
+            ctx.save();
+            if (v.lys) {
+                ctx.strokeStyle = "rgba(242, 197, 61, " + (0.45 + 0.5 * v.lys) + ")";
+                ctx.lineWidth = 3;
+                NK.rundtRekt(ctx, fx - 5, fy + fh * 0.2, fb + 10, fh * 0.8 + 4, 12 * k);
+                ctx.stroke();
+            }
+            ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+            ctx.beginPath();
+            ctx.ellipse(cx, bund - 1, fb * 0.46, Math.max(2, fh * 0.025), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.drawImage(im, fx, fy, fb, fh);
+            /* Teksten paa etiketten */
+            var ex = fx + (FLASKE.eV + FLASKE.eH) / 2 * fb, eb = (FLASKE.eH - FLASKE.eV) * fb * 0.86;
+            var sum = 0;
+            linjer.forEach(function (l) { sum += l.px * 1.2; });
+            var ly = fy + (FLASKE.eT + FLASKE.eB) / 2 * fh - sum / 2;
+            linjer.forEach(function (l) {
+                ctx.fillStyle = l.farve || "#1c1f26";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "top";
+                NK.passendeSkrift(ctx, l.t, eb, l.px, 8, l.vaegt || "700");
+                ctx.fillText(l.t, ex, ly);
+                ly += l.px * 1.2;
+            });
+            ctx.restore();
+            return { x: fx, y: fy, b: fb, h: fh, halsY: fy + FLASKE.hals * fh };
+        }
         ctx.save();
         if (v.lys) {
             ctx.strokeStyle = "rgba(242, 197, 61, " + (0.45 + 0.5 * v.lys) + ")";

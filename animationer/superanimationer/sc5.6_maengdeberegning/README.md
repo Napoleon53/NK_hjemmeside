@@ -295,3 +295,15 @@ Desuden er animationen ret sårbar overfor scrolling."
   1229 × 552, 1024 × 460 og 768 × 384. ALT OK (164 påstande).
 
 Venter på Niels' feedback.
+
+## Figurrunde 4. dec. 2026
+
+Nye ChatGPT-figurer (R27):
+
+- Vægten (fane 1): `bil/vaegt.webp`. Cifrene står i displayets vindue x 72-168,5, y 63-89 i kassen 240 x 130.
+- Krukkerne (fane 1): `bil/krukke.webp` med blank etiket i x 8,7-91,2, y 54,8-106,5.
+- Skålvægten (fane 2): `bil/skaal_fod.webp`, `bil/skaal_arm.webp`, `bil/skaal_skaal.webp`. Viseren går til skalaY 243 (+ 8).
+- Sækkene med 1 mol (fane 1 og 3): `bil/saek.webp`, bleget jute, der farves med stoffets farve. Gasserne har stadig den lyse, klare pose, og de stiplede omrids tegnes som før.
+- Ikke lavet endnu (ChatGPT's grænse): vejebåden. Prompten ligger klar.
+
+Spritene kommer fra den fælles mappe `~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/` (prompter, originaler og `proces.py`) og er de samme i sc5.1, sc5.2, sc5.4 og sc5.6. De er lagt i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge; de tal, der kun gælder billederne (displayets vindue, knapperne, etiketten, skalaen), står i `BIL_MAAL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Tal, tekst, indhold og molekyler tegnes stadig af animationen.

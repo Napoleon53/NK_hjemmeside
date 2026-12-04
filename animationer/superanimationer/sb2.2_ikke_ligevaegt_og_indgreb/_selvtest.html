@@ -279,7 +279,23 @@ function test(W) {
         m.trinNr = j; m.nytTrin(); m.opdater(0.05); return m;
     }
     var g1 = gaaTil("modvirk", 0, 2);
-    paastand("fane 1: den blå pil står der ikke, før eleven har svaret", !!g1.sim.pile.n2 && !g1.sim.pile.mod && !g1.sim.pile.retning);
+    paastand("fane 1: retningspilen (mod højre) står der ikke, før eleven har svaret", !!g1.sim.pile.n2 && !g1.sim.pile.retning);
+    /* T26b (Niels 4. dec. 2026): den blaa pil vokser, mens eleven klikker, og "Klik igen" er tydeligt */
+    var r1 = gaaTil("modvirk", 0, 1), s1 = r1.sim, t1 = r1.trin();
+    paastand("fane 1/tilCO: reaktionstrinet er åbent, før der er klikket", s1.reakNu && s1.reakKlik === 0 && !s1.lig() && s1.antalNu("CO") === 5);
+    paastand("fane 1/tilCO: kortet beder om at klikke, til der er ligevægt", /til der står i ligevægt/.test(af(t1.spm, s1)));
+    s1.klik("kar"); s1.opdater(0.3);
+    var midt = s1.antalNu("CO");
+    paastand("fane 1/tilCO: den blå pil vokser midt i det første klik", midt > 4 && midt < 5, midt);
+    for (var w = 0; w < 100 && s1.iGang(); w++) s1.opdater(0.05);
+    paastand("fane 1/tilCO: efter første klik står der 'ikke i ligevægt endnu' og 'igen'", s1.reakStatus === "igen" && !s1.lig() && /ikke ligevægt endnu.*igen/.test(af(t1.spm, s1)) && s1.antalNu("CO") === 4, af(t1.spm, s1));
+    paastand("fane 1/tilCO: skiltet er stort og gult efter første klik", s1.fremhaev > 0.95 && s1.reakNu && s1.reakKlik === 1);
+    paastand("fane 1/tilCO: motoren har ikke løst trinet efter første klik", !t1.maal(s1));
+    s1.klik("kar");
+    for (w = 0; w < 100 && s1.iGang(); w++) s1.opdater(0.05);
+    paastand("fane 1/tilCO: efter andet klik er der ligevægt, og trinet er løst", s1.reakStatus === "lig" && !s1.reakNu && s1.lig() && t1.maal(s1) && s1.antalNu("CO") === 3);
+    for (w = 0; w < 80; w++) s1.opdater(0.05);
+    paastand("fane 1/tilCO: det store skilt skrumper igen bagefter", s1.fremhaev < 0.01);
     var g3 = gaaTil("yk", 0, 1);
     paastand("fane 3: teksten 'Y er mindre end K' står der ikke før svaret", !g3.sim.tekst[0]);
     g3 = gaaTil("yk", 3, 1);

@@ -278,3 +278,14 @@ ligger i `kemi-c-filer/arkiv/c5.3_opgaver_masse_til_stofmængde_oldversion.html`
 ## Opgavelisten låser titlerne op (21. nov. 2026)
 
 Listen viser kun titlen på de løste opgaver og den, eleven er ved; de kommende står som et nummer med en grå streg og kan ikke klikkes, til de er nået (`aabenOpgave` i `js/fane.js`).
+
+## Figurrunde 4. dec. 2026
+
+Nye ChatGPT-figurer (R27):
+
+- Vægten (fane 2): `bil/vaegt.webp`. Cifrene står i displayets vindue x 72-168,5, y 63-89 i kassen 240 x 130.
+- Krukken (fane 2): `bil/krukke.webp` med blank etiket i x 8,7-91,2, y 54,8-106,5; krukken uden etiket (det ukendte pulver) er `bil/krukke_uden.webp`.
+- Poserne med 1 mol: `bil/saek.webp`, bleget jute, der farves med stoffets farve (multiply, ét lille lærred pr. farve; hvidt pulver får papirfarven som før). De stiplede poser tegnes som før.
+- Ikke lavet endnu (ChatGPT's grænse): vejebåden. Prompten ligger klar.
+
+Spritene kommer fra den fælles mappe `~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/` (prompter, originaler og `proces.py`) og er de samme i sc5.1, sc5.2, sc5.4 og sc5.6. De er lagt i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge; de tal, der kun gælder billederne (displayets vindue, knapperne, etiketten, skalaen), står i `BIL_MAAL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Tal, tekst, indhold og molekyler tegnes stadig af animationen.

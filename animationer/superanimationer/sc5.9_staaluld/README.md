@@ -327,3 +327,23 @@ Variabelnavne og filnavne (`ilt`, `iltflaske`, `D.UDEN_ILT`) er uændrede.
 ## Opgavelisten låser titlerne op (21. nov. 2026)
 
 Listen viser kun titlen på de løste opgaver og den, eleven er ved; de kommende står som et nummer med en grå streg og kan ikke klikkes, til de er nået (`aabenOpgave` i `js/fane.js`).
+
+## Figurrunde 4. dec. 2026
+
+Bunsenbrænderen (den samme som i `sc4.3` og `sc5.8`) og stålulden er
+ChatGPT-figurer i `bil/`. Prompter og originaler ligger i den fælles mappe
+`~/NK_Undervisning/animationsforslag/braender-figurer/`. SVG'en og de tegnede
+tråde er reserve, til billederne er hentet.
+
+* Tallene står i `BIL` i `js/sprites.js`. Brænderen tegnes i sin egen ramme
+  (grebet i 0, 0), så mundingen og bunden står, hvor SVG'ens gjorde; den
+  drejes med, når den holdes vandret, og slangen går fra billedets studs
+  (`slangePunkt`). Luftkraven står åben (flammen er altid blå).
+* Stålulden: den tætte del af billedet (x 22,1-428,7, y 19-222,4) er 2,1 rx
+  bred og står med bunden i cy + 0,85 ry. Det brændte bliver sort med
+  `source-atop` i et lag for sig (en ellipse om tændpunktet med radius
+  p · maks), og kun trådene i den glødende front tegnes ovenpå som før, så
+  gnisterne og gløden virker uændret.
+* Mangler (ChatGPT-grænsen 4. dec.): iltflasken. Prompten
+  `prompt_iltflaske.txt` er klar. Vægten er den gamle SVG (en fælles vægt
+  kommer fra en anden runde).

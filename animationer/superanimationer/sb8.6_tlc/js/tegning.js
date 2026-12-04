@@ -250,13 +250,77 @@
 
     /* ----- Flasken med løbevæske ------------------------------------------------
        (x, y) er flaskens oeverste venstre hjoerne, b dens bredde. Etiketten
-       har to linjer: navnet stort og forklaringen smaat. */
+       har to linjer: navnet stort og forklaringen smaat.
+       Figurrunden 4. dec. 2026 (R27): flasken er en ChatGPT-tegning med en tom etiket
+       (bil/flaske.webp; prompten ligger i NK_Undervisning/animationsforslag/sb8.6-figurer).
+       Væsken tegnes bag glasset i kroppen, og navnet skrives paa etiketten. FLASKE er
+       maalene i billedet som broekdele (proces.py): krop = hulrummets venstre kant, skulder,
+       hoejre kant og bund; etiket = venstre, top, hoejre og bund. Er navnet for langt til
+       etiketten, tegnes den gamle, bredere etiket ovenpaa. */
+    var BIL = {};
+    function bil(navn) {
+        var im = BIL[navn];
+        if (!im) { im = BIL[navn] = new Image(); im.src = "bil/" + navn + ".webp"; }
+        return im.complete && im.naturalWidth > 0 ? im : null;
+    }
+    Tg.bil = bil;
+    ["flaske"].forEach(bil);
+    var FLASKE = { forhold: 0.4459, krop: [0.0952, 0.3048, 0.9217, 0.9767], etiket: [0.0061, 0.5329, 0.9923, 0.7938] };
+
     Tg.flaske = function (ctx, x, y, b, navn, under, opt) {
+        opt = opt || {};
+        var im = bil("flaske");
+        if (!im) return Tg.flaskeTegnet(ctx, x, y, b, navn, under, opt);
+        var s = b / 100, h = 210 * s, fb = h * FLASKE.forhold, fx = x + (b - fb) / 2, K = FLASKE.krop, E = FLASKE.etiket;
+        ctx.save();
+        if (opt.svag) ctx.globalAlpha = 0.45;
+        /* Væsken bag glasset: fra 43 % af hoejden ned til bunden af hulrummet */
+        var vx = fx + (K[0] - 0.03) * fb, vb = (K[2] - K[0] + 0.06) * fb, vy = y + 0.43 * h, vh = y + K[3] * h - vy;   /* lidt ind under glassets vaeg */
+        var g = ctx.createLinearGradient(0, vy, 0, vy + vh);
+        g.addColorStop(0, "rgba(190, 220, 242, 0.32)");
+        g.addColorStop(1, "rgba(150, 190, 222, 0.48)");
+        ctx.fillStyle = g;
+        NK.rundtRekt(ctx, vx, vy, vb, vh, 8 * s);
+        ctx.fill();
+        ctx.drawImage(im, fx, y, fb, h);
+        /* Etiketten: navnet paa den tomme etiket; valgt giver gul kant */
+        var ex = fx + E[0] * fb, ey = y + E[1] * h, eb = (E[2] - E[0]) * fb, eh = (E[3] - E[1]) * h;
+        var tb = eb * 0.84;
+        var fs = NK.passendeSkrift(ctx, navn, tb, Math.max(11, 17 * s), 9, "800");
+        if (ctx.measureText(navn).width > tb + 0.5) {
+            ctx.restore();
+            return Tg.flaskeTegnet(ctx, x, y, b, navn, under, opt, true);
+        }
+        if (opt.valgt) {
+            ctx.fillStyle = "rgba(255, 236, 160, 0.55)";
+            ctx.strokeStyle = "#f2c53d";
+            ctx.lineWidth = 2;
+            NK.rundtRekt(ctx, ex + 1, ey + 1, eb - 2, eh - 2, 3);
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.fillStyle = "#23262c";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(navn, ex + eb / 2, ey + eh * (under ? 0.38 : 0.5));
+        if (under) {
+            NK.passendeSkrift(ctx, under, tb, Math.max(9, fs * 0.62), 8, "600");
+            ctx.fillStyle = "#5b5f67";
+            ctx.fillText(under, ex + eb / 2, ey + eh * 0.74);
+        }
+        ctx.restore();
+        return { x: x, y: y, b: b, h: h };
+    };
+
+    /* Den gamle flaske (SVG-spritet og en etiket tegnet med kode). Med kunEtiket er
+       ChatGPT-flasken allerede tegnet, og kun den bredere etiket kommer ovenpaa. */
+    Tg.flaskeTegnet = function (ctx, x, y, b, navn, under, opt, kunEtiket) {
         opt = opt || {};
         var s = b / 100, h = 210 * s;
         ctx.save();
         if (opt.svag) ctx.globalAlpha = 0.45;
         /* Væsken bag glasset */
+        if (!kunEtiket) {
         var g = ctx.createLinearGradient(0, y + 90 * s, 0, y + 204 * s);
         g.addColorStop(0, "rgba(190, 220, 242, 0.32)");
         g.addColorStop(1, "rgba(150, 190, 222, 0.48)");
@@ -264,13 +328,14 @@
         NK.rundtRekt(ctx, x + 9 * s, y + 90 * s, 82 * s, 114 * s, 6 * s);
         ctx.fill();
         S().tegn(ctx, "flaske_klar", x, y, b, h);
+        }
         /* Etiketten: bredere end flasken, hvis navnet ellers bliver for smaat */
         var eb = 72 * s, eh = 54 * s;
         ctx.font = "800 10px 'Segoe UI', sans-serif";
         eb = Math.min(Math.max(eb, ctx.measureText(navn).width + 8), b * 1.2);
         var ex = x + b / 2 - eb / 2, ey = y + 112 * s;
-        ctx.fillStyle = opt.valgt ? "#fff6d6" : "#f4f1e8";
-        ctx.strokeStyle = opt.valgt ? "#f2c53d" : "#b9b3a2";
+        ctx.fillStyle = opt.valgt ? "#fff6d6" : (kunEtiket ? "#efe8dc" : "#f4f1e8");   /* som ChatGPT-etiketten */
+        ctx.strokeStyle = opt.valgt ? "#f2c53d" : (kunEtiket ? "#cfc6b4" : "#b9b3a2");
         ctx.lineWidth = opt.valgt ? 2 : 1;
         NK.rundtRekt(ctx, ex, ey, eb, eh, 3);
         ctx.fill();

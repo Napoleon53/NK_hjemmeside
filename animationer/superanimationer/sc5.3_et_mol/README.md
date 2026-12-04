@@ -71,6 +71,7 @@ Påskeæg: tre klik på linjen "1 mol" i panelet fortæller om moldagen (23/10 k
 | `js/app.js` | faner, tastatur, teori, påskeægget |
 | `_selvtest.html` | selvtesten (161 påstande, ALT OK 23. okt. 2026) |
 | `_skaerm.html` | hjælpeside til skærmbilleder |
+| `bil/` | ChatGPT-figurerne (WebP), se "Figurrunde 4. dec. 2026" |
 
 Ret tal og tekster i `js/data.js`, og kør `_selvtest.html` bagefter (gennem en
 lokal server med roden i `animationer/`). Den tjekker blandt andet, at det
@@ -140,3 +141,17 @@ det, at kortet bliver på spørgsmålet, at det holder sig i `kortZone()` fra
 ## Opgavelisten låser titlerne op (21. nov. 2026)
 
 Listen viser kun titlen på de løste opgaver og den, eleven er ved; de kommende står som et nummer med en grå streg og kan ikke klikkes, til de er nået (`aabenGaet` og `aabenOpgave` i `js/sim_gaet.js` og `js/sim_tael.js`; Start forfra låser dem igen).
+
+## Figurrunde 4. dec. 2026
+
+Niels: "Her er der spandene til mol til tvivlsomme. Fx Tæl i mol. Det er ikke slemt, men det kunne godt upgraderes lidt." De tegnede figurer er skiftet ud med ChatGPT-figurer med gennemsigtig baggrund (regel R27). Den gamle tegning i `js/ikoner.js` er reserve, til billedet er hentet. Prompterne, originalerne og `proces.py`, der laver WebP-filerne i `bil/`, ligger i `~/NK_Undervisning/animationsforslag/sc5.3-figurer/`.
+
+* **Sækken** (`saek`, begge faner). En fyldt jutesæk bundet med reb, uden tryk; "1 mol", "?" og molekylet tegnes stadig af koden ovenpå. Fane 2 fylder sækken nedefra som før. Den tomme sæk er den samme figur med 30 % dækkeevne, og den fyldte del klippes fra bunden op til rebet. Tallene står i `SPRITE.saek` i `js/ikoner.js`. Bunden er 43 og rebet -31 i ikonets enheder (billedet 84 bredt fra -49,4), og `NK.Ikon.maal("saek")` giver dem til `saek()` i `js/sim_tael.js`. Bunden står, hvor den gamle sæks bund stod, så navnene under sækkene ikke rammes.
+* **Æggebakken** (`aeggebakke`, begge faner). En papbakke med 12 brune æg og låget åbent bagved, 100 bred fra -32 til 28,6, så tallet over og "1 dusin" under ikke rammes.
+* **De otte ting, der gættes på.** Papirarket, vingummibamsen, timeglasset, sandkornet, dråben, fodbolden og muldvarpen er ChatGPT-figurer, også som kendte ting på stigen. Carbonatomet er stadig tegnet (kemi, R22). Søjlerne med fodbolde, muldvarpe og slik er stablet af små figurer (`stabel` i `js/stige.js`; slikket af seks farver vingummibamser, `bamse_0` til `bamse_5`). De andre søjler er tegnet som før.
+* **Fane 2 i øvrigt.** Ægget i sækken og de tre mennesker i opgave 6 er ChatGPT-figurer. Vandmolekylerne og atomerne er tegnet som før (kemi).
+* De andre kendte ting på stigen (Rundetårn, Månen, badebolden osv.) er tegnet som før. Prompterne til dem (`prompt_stige_*.txt`, fire gitre og et med reserver) ligger klar i figurmappen, men ChatGPT-kvoten var brugt op 4. dec. kl. 7.15.
+* Lyset bag en kendt ting, når søjlen kommer forbi, er et blødt lys i stedet for en flad gul skive, som lignede en plade bag de nye figurer (`tegnMaerker` i `js/stige.js`; samme farve, størrelse og tid).
+
+Selvtesten har fået afsnit 9 om figurerne (ALT OK, 197 påstande; 188 før).
+

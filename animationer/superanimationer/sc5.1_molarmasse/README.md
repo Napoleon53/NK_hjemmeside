@@ -239,3 +239,14 @@ Reglen står i `../README.md` under "Kemichael præsenterer hvert rum".
 
 I menuen fra 26. sept. 2026 som c5.1 i `kemi-c-filer/samling_c5.html`. Den gamle
 ligger i `kemi-c-filer/arkiv/c5.1_opgave_molarmasse_oldversion.html`.
+
+## Figurrunde 4. dec. 2026
+
+Nye ChatGPT-figurer (R27):
+
+- Vægten (fane 1): `bil/vaegt.webp`. Cifrene står i displayets vindue x 72-168,5, y 63-89 i kassen 240 x 130; "T", "I/O" og "Max 600 g  d = 0,01 g" tegnes af koden.
+- Skålvægten (fane 2): `bil/skaal_fod.webp`, `bil/skaal_arm.webp`, `bil/skaal_skaal.webp`. Viseren går til skalaY 243 (+ 8).
+- Den brune flaske (fane 3): `bil/flaske.webp`. Den brune fyldning tegnes ikke, når billedet er hentet; etiketten og "?" tegnes som før.
+- Ikke lavet endnu (ChatGPT's grænse): bægerglasset, vejebåden og korktavlen. Prompterne ligger klar.
+
+Spritene kommer fra den fælles mappe `~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/` (prompter, originaler og `proces.py`) og er de samme i sc5.1, sc5.2, sc5.4 og sc5.6. De er lagt i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge; de tal, der kun gælder billederne (displayets vindue, knapperne, etiketten, skalaen), står i `BIL_MAAL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Tal, tekst, indhold og molekyler tegnes stadig af animationen.

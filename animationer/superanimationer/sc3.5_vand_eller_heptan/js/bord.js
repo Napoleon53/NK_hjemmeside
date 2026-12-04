@@ -48,6 +48,29 @@
     var FORMEL_MIN = 90;          /* under det viger soejlen for formlen */
     var FORMEL_NOK = 90;          /* under det bruges det smalle layout */
 
+    /* Vaesken i pipetten (pipettens enheder): glassets inderside fra
+       S.BIL_MAAL.pipette.ind, lys som i den gamle SVG og med stoffets farve */
+    function tegnPipVaeske(ctx, s) {
+        var ind = S.BIL_MAAL.pipette.ind;
+        ctx.beginPath();
+        ind.forEach(function (r, i) { if (i === 0) ctx.moveTo(r[1], r[0]); else ctx.lineTo(r[1], r[0]); });
+        for (var i = ind.length - 1; i >= 0; i--) ctx.lineTo(ind[i][2], ind[i][0]);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(207, 227, 243, 0.55)";
+        ctx.fill();
+        if (s && s.tint) {
+            var t = s.tint;
+            ctx.fillStyle = "rgba(" + t[0] + "," + t[1] + "," + t[2] + "," + Math.min(0.6, t[3] * 2.6) + ")";
+            ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.moveTo(ind[0][1], ind[0][0]);
+        ctx.lineTo(ind[0][2], ind[0][0]);
+        ctx.strokeStyle = "rgba(95, 113, 130, 0.6)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    }
+
     /* Kortets hoved (navn og formel): samme maal som T.kort i js/tegning.js */
     function hovedHoejde(b) { return 26 + 0.8 * NK.klamp(b * 0.045, 15, 20); }
 
@@ -501,8 +524,11 @@
         P.tegnPip = function (ctx) {
             var navn = this.redskab(), p = this.pipPos(), k = this.lay.k;
             var mf = S.MAAL[navn];
-            S.tegnPositur(ctx, navn, p, mf.anker, 1, k);
             var s = D.stof(this.stof);
+            /* ChatGPT-pipetten er tom; vaesken i den nederste del tegnes her
+               bag glasset (i SVG'en var den tegnet i filen) */
+            var vaeske = navn === "pipette" && S.bil("pipette") ? function (c) { tegnPipVaeske(c, s); } : null;
+            S.tegnPositur(ctx, navn, p, mf.anker, 1, k, vaeske);
             var fuld = this.pip.tilstand !== "hjem" && !(this.pip.tilstand === "dryp" && this.pip.t > 0.25);
             if (navn === "spatel" && s && fuld) {
                 ctx.save();

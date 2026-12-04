@@ -25,8 +25,17 @@
             seIgen: function (s) { s.seIgenIndgreb(); },
             hint: hint, svarTekst: svarTekst };
     }
+    /* Efter et klik, der ikke naaede ligevaegt, siger kortet "igen" (Niels 4. dec. 2026:
+       "det er ikke tydeligt nok, at man skal trykke 2 gange"). Scenen har samtidig det
+       store gule skilt og boblen "Klik igen" (sim_soejler.js). */
     function reaktion(spm, navn, efter) {
-        return { type: "handling", spm: spm, el: "kar", boble: "Klik",
+        return { type: "handling", el: "kar", boble: "Klik",
+            spm: function (s) {
+                if (s.reakStatus === "igen") return "Der er ikke ligevægt endnu. Klik på " + navn + " igen.";
+                if (s.reakStatus === "lig") return "Nu er der ligevægt.";
+                return spm;
+            },
+            start: function (s) { s.reaktionStart(); },
             maal: function (s) { return !!s.pile && !!s.pile.n1 && s.lig(); },
             goer: function (s) { s.springReaktion(); },
             seIgen: function (s) { s.seIgenReaktion(); },

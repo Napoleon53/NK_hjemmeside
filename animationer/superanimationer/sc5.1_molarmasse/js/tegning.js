@@ -378,6 +378,24 @@
         return p;
     };
 
+    /* Knappernes tegn og teksten under displayet. ChatGPT's vaegt (bil/vaegt.webp,
+       figurrunde 4. dec. 2026) har ingen tekst, saa den tegnes her. */
+    function vaegtTekst(ctx, x0, y0, k) {
+        var Mb = NK.Sprites.maal("vaegt");
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#dfe4ea";
+        ctx.font = font("700", Mb.knapPx * k);
+        ctx.fillText("T", x0 + Mb.knapV[0] * k, y0 + Mb.knapV[1] * k + 0.5);
+        ctx.font = font("700", Mb.knapPx * 0.78 * k);
+        ctx.fillText("I/O", x0 + Mb.knapH[0] * k, y0 + Mb.knapH[1] * k + 0.5);
+        ctx.fillStyle = "#aeb6c0";
+        ctx.font = font("600", 6.5 * k);
+        ctx.fillText(Mb.tekst, x0 + 120 * k, y0 + Mb.tekstY * k);
+        ctx.restore();
+    }
+
     /* ----- Vaegten --------------------------------------------------------------
        (x, y): midten af bunden. b: bredden. tekst: det, displayet viser.
        v.lys: displayet lyser op (et nyt tal). Giver skaalens overflade. */
@@ -386,7 +404,10 @@
         var M = MAAL.vaegt, k = b / M.b, h = M.h * k;
         var x0 = x - b / 2, y0 = y - M.bund * k;
         NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
-        var dx = x0 + M.dispV * k, dy = y0 + M.dispTop * k, db = (M.dispH - M.dispV) * k, dh = (M.dispBund - M.dispTop) * k;
+        if (NK.Sprites.bilKlar("vaegt")) vaegtTekst(ctx, x0, y0, k);
+        /* Displayets vindue: ChatGPT's vaegt har sit eget (Sprites.maal) */
+        var Md = NK.Sprites.maal("vaegt");
+        var dx = x0 + Md.dispV * k, dy = y0 + Md.dispTop * k, db = (Md.dispH - Md.dispV) * k, dh = (Md.dispBund - Md.dispTop) * k;
         ctx.save();
         ctx.fillStyle = v.lys ? "rgba(125, 240, 192, " + (0.1 + 0.12 * v.lys) + ")" : "rgba(125, 240, 192, 0.06)";
         ctx.fillRect(dx + 2, dy + 2, db - 4, dh - 4);
@@ -543,7 +564,8 @@
         var Mf = MAAL.skaal_fod, k = lay.k;
         NK.Sprites.tegn(ctx, "skaal_fod", lay.x - Mf.aegX * k, lay.y - Mf.aegY * k, Mf.b * k, Mf.h * k);
         /* Viseren drejer med armen */
-        var l = (Mf.skalaY - Mf.aegY + 8) * k;
+        /* ChatGPT's fod (figurrunde 4. dec. 2026) har skalaen lidt lavere */
+        var l = (NK.Sprites.maal("skaal_fod").skalaY - Mf.aegY + 8) * k;
         ctx.save();
         ctx.strokeStyle = "#2b2114";
         ctx.lineWidth = Math.max(1.5, 2.2 * k);
@@ -578,8 +600,9 @@
         ctx.beginPath();
         ctx.ellipse(x, y - 1, b * 0.44, Math.max(2, 4 * k), 0, 0, Math.PI * 2);
         ctx.fill();
-        /* Det brune glas */
+        /* Det brune glas. ChatGPT's flaske (figurrunde 4. dec. 2026) er selv brun. */
         ctx.save();
+        if (NK.Sprites.bilKlar("flaske")) ctx.globalAlpha = 0;
         ctx.beginPath();
         ctx.moveTo(x0 + 38 * k, y0 + 36 * k);
         ctx.lineTo(x0 + 38 * k, y0 + 42 * k);

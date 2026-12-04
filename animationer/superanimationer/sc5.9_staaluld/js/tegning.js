@@ -304,6 +304,7 @@
         var maks = 0.01;
         this.t.forEach(function (f) { f.thr = Math.hypot(f.mx - u, f.my - v); maks = Math.max(maks, f.thr); });
         this.t.forEach(function (f, i) { f.thr = NK.klamp(f.thr / maks, 0, 1) * 0.985 + 0.005 * (i % 3); });
+        this.maks = maks;
         this.taendt = true;
         this.u = u;
         this.v = v;
@@ -339,6 +340,17 @@
         ctx.fill();
         if (v.lys) T.skaer(ctx, cx, cy, rx * 1.3, ry * 1.4);
         var brandt = uld.taendt ? NK.klamp(p * 1.1, 0, 1) : 0;
+        var im = NK.Sprites.bil("staaluld");
+        if (im) {
+            /* ChatGPT-ulden; det braendte bliver sort, og kun den gloedende front
+               tegnes som traade ovenpaa */
+            uldBil(ctx, im, uld, cx, cy, rx, ry, p);
+            ctx.lineCap = "round";
+            uld.glo = [];
+            if (uld.taendt && sluk > 0) uldFront(ctx, uld, cx, cy, rx, ry, p, sluk, bw, tid, ilt);
+            ctx.restore();
+            return;
+        }
         ctx.fillStyle = bland("#6c737c", "#2a2e36", brandt);
         ctx.globalAlpha = 0.55;
         ctx.beginPath();
@@ -346,7 +358,6 @@
         ctx.fill();
         ctx.globalAlpha = 1;
         ctx.lineCap = "round";
-        var glo = [];
         function streg(f) {
             ctx.beginPath();
             ctx.moveTo(cx + f.x0 * rx, cy + f.y0 * ry);
@@ -363,32 +374,77 @@
             }
             streg(f);
         });
-        if (uld.taendt && sluk > 0) {
-            ctx.globalCompositeOperation = "lighter";
-            uld.t.forEach(function (f) {
-                var d = p - f.thr;
-                if (d < 0 || d > BAAND) return;
-                var q = (1 - d / BAAND) * sluk;
-                var blink = 0.75 + 0.25 * Math.sin(tid * 23 + f.flimmer * 7);
-                /* Med ekstra ilt braender det hvidere */
-                var kerne = ilt > 0.05 ? bland("#ffb347", "#fff6d8", NK.klamp(q * blink, 0, 1)) :
-                    bland("#ff5a14", "#ffe39a", NK.klamp(q * blink, 0, 1));
-                ctx.globalAlpha = 0.35 * q;
-                ctx.strokeStyle = "#ff7a1a";
-                ctx.lineWidth = f.w * bw * 4;
-                streg(f);
-                ctx.globalAlpha = NK.klamp(q * blink + 0.2, 0, 1);
-                ctx.strokeStyle = kerne;
-                ctx.lineWidth = f.w * bw * 1.2;
-                streg(f);
-                glo.push({ x: cx + f.mx * rx, y: cy + f.my * ry, q: q });
-            });
-            ctx.globalCompositeOperation = "source-over";
-            ctx.globalAlpha = 1;
-        }
-        uld.glo = glo;
+        if (uld.taendt && sluk > 0) uldFront(ctx, uld, cx, cy, rx, ry, p, sluk, bw, tid, ilt);
+        else uld.glo = [];
         ctx.restore();
     };
+
+    /* De gloedende traade i fronten (lagt oven paa med "lighter") */
+    function uldFront(ctx, uld, cx, cy, rx, ry, p, sluk, bw, tid, ilt) {
+        var glo = [];
+        function streg(f) {
+            ctx.beginPath();
+            ctx.moveTo(cx + f.x0 * rx, cy + f.y0 * ry);
+            ctx.quadraticCurveTo(cx + f.cx * rx, cy + f.cy * ry, cx + f.x1 * rx, cy + f.y1 * ry);
+            ctx.stroke();
+        }
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.globalCompositeOperation = "lighter";
+        uld.t.forEach(function (f) {
+            var d = p - f.thr;
+            if (d < 0 || d > BAAND) return;
+            var q = (1 - d / BAAND) * sluk;
+            var blink = 0.75 + 0.25 * Math.sin(tid * 23 + f.flimmer * 7);
+            /* Med ekstra ilt braender det hvidere */
+            var kerne = ilt > 0.05 ? bland("#ffb347", "#fff6d8", NK.klamp(q * blink, 0, 1)) :
+                bland("#ff5a14", "#ffe39a", NK.klamp(q * blink, 0, 1));
+            ctx.globalAlpha = 0.35 * q;
+            ctx.strokeStyle = "#ff7a1a";
+            ctx.lineWidth = f.w * bw * 4;
+            streg(f);
+            ctx.globalAlpha = NK.klamp(q * blink + 0.2, 0, 1);
+            ctx.strokeStyle = kerne;
+            ctx.lineWidth = f.w * bw * 1.2;
+            streg(f);
+            glo.push({ x: cx + f.mx * rx, y: cy + f.my * ry, q: q });
+        });
+        uld.glo = glo;
+        ctx.restore();
+    }
+
+    /* Staalulden som ChatGPT-figur. Den taette del af klumpen ligger i
+       ellipsen (cx, cy, rx, ry), bunden lidt nede i den. Det braendte (alt
+       inden for p * maks fra der, flammen roerte) bliver sort med
+       "source-atop", saa kun ulden bliver moerk. */
+    var uldLaer = null;
+    function uldBil(ctx, im, uld, cx, cy, rx, ry, p) {
+        var B = NK.Sprites.BIL.staaluld, s = 2.1 * rx / (B.kerneX1 - B.kerneX0);
+        var w = B.b * s, h = B.h * s;
+        var x0 = cx - (B.kerneX0 + B.kerneX1) / 2 * s, y0 = cy + ry * 0.85 - B.kerneY1 * s;
+        if (!uld.taendt || p <= 0.001) { ctx.drawImage(im, x0, y0, w, h); return; }
+        var o = 2, L = uldLaer || (uldLaer = document.createElement("canvas"));
+        var lw = Math.ceil(w * o), lh = Math.ceil(h * o);
+        if (L.width !== lw || L.height !== lh) { L.width = lw; L.height = lh; }
+        var c = L.getContext("2d");
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, lw, lh);
+        c.globalCompositeOperation = "source-over";
+        c.drawImage(im, 0, 0, lw, lh);
+        c.globalCompositeOperation = "source-atop";
+        /* Ellipsen om taendpunktet i lagets koordinater */
+        var ux = (cx + uld.u * rx - x0) * o, uy = (cy + uld.v * ry - y0) * o;
+        var R = Math.max(0.01, p * (uld.maks || 2) / 0.985) * rx * o, kant = 0.12 * (uld.maks || 2) * rx * o;
+        c.translate(ux, uy);
+        c.scale(1, ry / rx);
+        var g = c.createRadialGradient(0, 0, 0, 0, 0, R + kant);
+        g.addColorStop(0, "rgba(30, 32, 38, 0.8)");
+        g.addColorStop(R / (R + kant), "rgba(30, 32, 38, 0.8)");
+        g.addColorStop(1, "rgba(30, 32, 38, 0)");
+        c.fillStyle = g;
+        c.fillRect(-lw * 3, -lh * 3 * rx / ry, lw * 6, lh * 6 * rx / ry);
+        ctx.drawImage(L, x0, y0, w, h);
+    }
 
     /* Et varmt skaer om den gloedende front (tegnes under ulden) */
     T.gloed = function (ctx, uld, styrke) {
@@ -488,10 +544,52 @@
         return lx >= 4 && lx <= M.b - 4 && ly >= 8 && ly <= M.h;
     };
 
+    /* ----- Braenderen som ChatGPT-figur (den samme i sc4.3, sc5.8 og sc5.9) --------------
+       I braenderens egen ramme (grebet i (0, 0), staaende): spritet tegnes, saa
+       roerets munding og bunden staar som i SVG'en. Giver skalaen, luftkraven
+       og slangestudsens spids i rammen. */
+    function braenderGeo(h) {
+        var M = MAAL.bunsen, B = NK.Sprites.BIL.braender, k = h / M.h;
+        var my = (M.mundY - M.grebY) * k, bund = (M.bund - M.grebY) * k;
+        var s = (bund - my) / (B.bund - B.mundY), x0 = (M.mundX - M.grebX) * k - B.mundX * s, y0 = my - B.mundY * s;
+        return { s: s, x0: x0, y0: y0, b: B.b * s, h: B.h * s, fodB: B.fodB * s, bund: bund,
+                 krave: { x: x0 + B.mundX * s, y: y0 + B.kraveY * s, b: B.kraveB * s, h: B.kraveH * s },
+                 slange: { x: x0 + B.slangeX * s, y: y0 + B.slangeY * s } };
+    }
+
+    /* Hullet i luftkraven: en mørk aabning, der er bredere, jo mere luft */
+    function lufthul(ctx, K, aab) {
+        var hw = K.b * (0.04 + 0.2 * NK.klamp(aab, 0, 1)), hh = K.h * 0.2;
+        ctx.save();
+        NK.rundtRekt(ctx, K.x - hw, K.y - hh, 2 * hw, 2 * hh, Math.min(hw, hh));
+        var g = ctx.createLinearGradient(0, K.y - hh, 0, K.y + hh);
+        g.addColorStop(0, "#050506");
+        g.addColorStop(1, "#24211c");
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.lineWidth = Math.max(0.8, K.h * 0.025);
+        ctx.strokeStyle = "rgba(70, 50, 20, 0.9)";
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 236, 190, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(K.x - hw * 0.8, K.y + hh + ctx.lineWidth);
+        ctx.lineTo(K.x + hw * 0.8, K.y + hh + ctx.lineWidth);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    /* Slangestudsens spids i SVG-rammens tal (saa bunsenPunkt kan bruges) */
+    function slangePunkt(h) {
+        var M = MAAL.bunsen;
+        if (!NK.Sprites.bil("braender")) return { x: M.slangeX, y: M.slangeY };
+        var G = braenderGeo(h), k = h / M.h;
+        return { x: M.grebX + G.slange.x / k, y: M.grebY + G.slange.y / k };
+    }
+
     /* Gasslangen fra braenderen hen over bordet og ud ad venstre kant */
     T.gasslange = function (ctx, gx, gy, h, v, bordY) {
-        var M = MAAL.bunsen, k = h / M.h;
-        var e = bunsenPunkt(gx, gy, h, v, M.slangeX, M.slangeY);
+        var M = MAAL.bunsen, k = h / M.h, sp = slangePunkt(h);
+        var e = bunsenPunkt(gx, gy, h, v, sp.x, sp.y);
         ctx.save();
         ctx.lineCap = "round";
         ctx.strokeStyle = "#b5452e";
@@ -547,7 +645,30 @@
         if (lys) T.skaer(ctx, gx, gy, M.b * k * 0.9, h * 0.6);
         ctx.translate(gx, gy);
         ctx.rotate(v || 0);
-        NK.Sprites.tegn(ctx, "bunsen", -M.grebX * k, -M.grebY * k, M.b * k, h);
+        var im = NK.Sprites.bil("braender");
+        if (im) {
+            /* ChatGPT-braenderen; flammen er altid blaa, saa luftkraven staar
+               aaben. Slangen er trukket et stykke ind over studsen. */
+            var G = braenderGeo(h), sl = G.slange, lw = 7 * k;
+            if (Math.abs(v || 0) < 0.02) {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+                ctx.beginPath();
+                ctx.ellipse(G.krave.x, G.bund - 1, G.fodB * 0.52, Math.max(2, G.fodB * 0.05), 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.drawImage(im, G.x0, G.y0, G.b, G.h);
+            lufthul(ctx, G.krave, 0.75);
+            ctx.lineCap = "round";
+            ctx.strokeStyle = "#b5452e";
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(sl.x, sl.y);
+            ctx.lineTo(sl.x + 40 * G.s, sl.y);
+            ctx.stroke();
+            ctx.strokeStyle = "rgba(224, 122, 95, 0.6)";
+            ctx.lineWidth = 2 * k;
+            ctx.stroke();
+        } else NK.Sprites.tegn(ctx, "bunsen", -M.grebX * k, -M.grebY * k, M.b * k, h);
         ctx.restore();
         var m = T.bunsenMund(gx, gy, h, v || 0);
         T.flamme(ctx, m.x, m.y, h, v || 0, t || 0);

@@ -114,6 +114,10 @@ function koerTest(W) {
     var sprites = ["vaegt", "vejebaad", "pulverglas", "kaffekop", "laererKrop", "laererHoved", "laererArm"];
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
     paastand("alle " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
+    /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ tegnes i stedet for de tegnede */
+    var bilMangler = ["vaegt", "pulverglas"].filter(function (n) { return !NK.Sprites.bilKlar(n); })
+        .concat([].filter(function (n) { return !NK.Sprites.billede(n); }));
+    paastand("ChatGPT-figurerne i bil/ er hentet", bilMangler.length === 0, "mangler: " + bilMangler.join(", "));
     var V = NK.sims["fane-vaegt"], A = NK.sims["fane-atomer"], F = NK.sims["fane-afvej"];
     paastand("Kemichael er koblet på alle tre faner", !!(V.laerer && A.laerer && F.laerer));
 

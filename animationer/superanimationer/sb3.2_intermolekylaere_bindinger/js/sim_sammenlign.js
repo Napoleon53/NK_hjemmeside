@@ -209,11 +209,12 @@
         var top = lay.top + etiket;
         var r = Math.max(50, Math.min(colB / 2 - 14, (lay.bordY - top - 140) / 2));
         var kamH = lay.bordY - (top + 2 * r) - 12;
-        var sk = NK.klamp(Math.min(kamH / 418, colB * 0.5 / 240), 0.2, 0.6);
+        /* Kammerets hoejde med glas og fuld ballon kommer fra figurerne (Tg.kammerHoejde) */
+        var sk = NK.klamp(Math.min(kamH / Tg.kammerHoejde(1.6), colB * 0.5 / Tg.KAMMER_B), 0.2, 0.6);
         lay.kol = {};
         ["a", "b"].forEach(function (k, n) {
             var cx = x0 + colB * (n + 0.5);
-            var K = Tg.kammerMaal(cx, lay.bordY, 300 * sk);
+            var K = Tg.kammerMaal(cx, lay.bordY, Tg.KAMMER_H * sk);
             var G = K.glas();
             lay.kol[k] = {
                 kammer: K, glas: G,

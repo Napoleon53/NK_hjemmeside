@@ -332,3 +332,14 @@ Niels: eleven skal klikke på et molekyle, der bevæger sig, og det ville være 
 ## Ingen halvrigtige svar (30. nov. 2026)
 
 Niels: svarmulighederne skal være væsentligt forskellige, og der skal helst ikke være halvrigtige svar ("O og H binder stærkere end C og H" sammen med hydrogenbindinger). Svarene på Sammenlign og gættet i opgave 4 er rettet: de forkerte svar er nu forkerte i sig selv og ikke sande udsagn, der kun er en del af forklaringen.
+
+## Figurrunde 4. dec. 2026
+
+Niels: "Her kan makrofiguren godt være en lille smule større.. og lidt mere detaljeret (dog uden at ødelægge animationen)."
+
+* **ChatGPT-figurer (R27):** temperaturkammeret (`bil/kammer.webp`, et varme- og kølekammer med dør, hængsler, håndtag, krave på toppen og tomt display) og reagensglasset (`bil/reagensglas.webp`). `NK.Sprites.tegn` i `js/sprites.js` tegner billedet, når det er hentet, og ellers den gamle SVG-fil i `sprites/` i samme kasse. Rummet bag ruden er skåret ud af billedet, så animationen stadig tegner kulden, varmen og varmetråden bag ruden. Væsken, boblerne, frosten, ballonen og tallene i displayet tegnes som før af animationen. Ballonen er "proppen": den er tegnet af koden, fordi den fyldes med damp.
+* **Tallene**, der binder koden til billederne, står i `MAAL` i `js/sprites.js` (målt af `proces.py`): kammeret er 240 × 303,9 enheder, rummet bag ruden x 26,3-208,6 og y 37,1-225,3, displayet x 71,9-167,9 og y 242,3-271,9, glasset står med bunden i y 219 og er 240 højt. Glasset er 45,31 × 200 enheder med indersiden x 6,32-38,99 fra y 4,44, bundens halvcirkel med midte i y 180,11 og radius 16,34, randen (ballonen) i y 2,22.
+* **Større på fane 1:** kammeret er ca. 30 % større (`skMaal` i `js/sim_ethanol.js`: 53 % af højden under kortet). Er der ikke plads under forklaringen, står kammeret på bordet lige til højre for forklaringen og kontakten, så glasset og ballonen går op ved siden af dem. Det retter også 1229 × 552, hvor kammeret før var helt lille og kontakten dækkede det. Fane 2 har samme størrelse som før: der er ingen plads under lupperne, uden at de bliver mindre.
+* **Displayet:** teksten gøres mindre, hvis den ellers ikke kan være i displayet ("−100 °C" i et lille kammer).
+* **Selvtesten:** kravet "forklaringen eller kontakten rører ballonen" måler nu glasset med ballonen og kammeret som kasser (før kun højden, da kammeret altid stod under forklaringen); står kammeret under forklaringen, er kravet det samme som før. Ny påstand: kammeret er større end før og rører intet i 1229 × 552, 1536 × 690 og 1920 × 1080. ALT OK (102 påstande).
+* Prompterne, ChatGPT's originaler og `proces.py` ligger i `~/NK_Undervisning/animationsforslag/sb3.2_intermolekylaere_bindinger-figurer/`.

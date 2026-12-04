@@ -822,7 +822,9 @@ kbd {
 .reaktor {
     flex: 0 0 auto;
     display: grid;
-    grid-template-columns: 168px 164px;
+    /* Kolbens spalte passer til ChatGPT-apparatet (bredde/hoejde 0,52,
+       figurrunden 4. dec. 2026); foer 168px til det smallere SVG-apparat */
+    grid-template-columns: 212px 164px;
     grid-template-rows: minmax(0, 1fr);
     gap: 10px;
     height: 100%;
@@ -1583,4 +1585,70 @@ html body.papirkort.papirkort .scenekort .sk-trin { color: var(--pk-tekst-svag);
 
 @media (max-height: 760px) {
     .scene > .scenekort { margin-top: 7px; min-height: 0; }
+}
+
+/* =====================================================================
+   FIGURRUNDE 4. DEC. 2026: CHATGPT-FLASKERNE OG BUTIKKENS FACADE
+   Billederne ligger i bil/. js/reaktor.js saetter klassen bil-flasker
+   eller bil-butik paa <body>, naar de er hentet; indtil da gaelder
+   CSS-tegningerne ovenfor. Flaskerne har en tom etiket; navnet og
+   formlen staar under flasken (regel R21: smaa glas paa en hylde har
+   navnet under sig). Laagets farve viser stofklassen som foer.
+   ===================================================================== */
+.k-alkohol { --fl-bil: url("../bil/flaske_blaa.webp"); }
+.k-syre    { --fl-bil: url("../bil/flaske_orange.webp"); }
+.k-ox      { --fl-bil: url("../bil/flaske_lilla.webp"); }
+.k-ester   { --fl-bil: url("../bil/flaske_groen.webp"); }
+
+.fl-bil, .vf-bil { display: none; }
+
+/* Lageret */
+.bil-flasker .flaske { min-width: 0; padding: 2px 6px 1px; border-radius: 8px; color: var(--tekst); }
+.bil-flasker .flaske .fl-prop { display: none; }
+.bil-flasker .flaske .fl-bil {
+    display: block;
+    width: 20px;
+    height: 34px;
+    margin-bottom: 1px;
+    background: var(--fl-bil, url("../bil/flaske_graa.webp")) center bottom / contain no-repeat;
+}
+.bil-flasker .flaske .fl-krop { height: auto; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; }
+.bil-flasker .flaske .sk-navn { line-height: 1.15; }
+.bil-flasker .flaske .sk-formel { color: var(--tekst-svag); line-height: 1.1; }
+.bil-flasker .flaske.valgt { background-color: rgba(242, 197, 61, 0.16); box-shadow: inset 0 0 0 2px var(--gul); }
+.bil-flasker .flaske.valgt .fl-krop { background: none; }
+.bil-flasker .flaske .sk-antal { top: 0; right: auto; left: calc(50% + 9px); }
+/* En flaske med navnet under er ca. 66 px hoej (CSS-flaskerne 55 px): hylden
+   har samme hoejde, tom eller ej, saa kolben og tavlen ikke hopper, og to
+   raekker kan stadig ses */
+.bil-flasker .hylde { min-height: 66px; max-height: 138px; }
+
+/* Butikken */
+.bil-flasker .vare-flaske > i { display: none; }
+.bil-flasker .vare-flaske > i.vf-bil {
+    display: block;
+    width: 29px;
+    height: 48px;
+    background: var(--fl-bil, url("../bil/flaske_graa.webp")) center bottom / contain no-repeat;
+}
+
+/* Butikkens doer: facaden med markisen og vinduet; navnet og dagens
+   tilbud staar paa det tomme braet forneden */
+.bil-butik .butikknap,
+.bil-butik .butikknap:hover {
+    justify-content: flex-end;
+    padding: 0 6px 6px;
+    background: #4a2f1f url("../bil/butik.webp") center bottom / cover no-repeat;
+}
+.bil-butik .butikknap:hover { filter: brightness(1.1); }
+.bil-butik .butikknap .markise, .bil-butik .butikknap .bk-ikon { display: none; }
+.bil-butik .bk-navn, .bil-butik .bk-tilbud { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+
+@media (max-height: 760px) {
+    .bil-flasker .vare-flaske > i.vf-bil { width: 25px; height: 42px; }
+}
+
+/* Paa en stor skaerm er der plads til et stoerre apparat ved siden af tavlen */
+@media (min-width: 1500px) and (min-height: 900px) {
+    .reaktor { grid-template-columns: 290px 164px; max-height: 580px; }
 }

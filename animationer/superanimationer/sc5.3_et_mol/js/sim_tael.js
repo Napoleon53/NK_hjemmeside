@@ -368,14 +368,20 @@
         NK.Ikon.tegn(c, "aeggebakke", x, y, s * 1.8);
     }
 
-    /* En saek, der er fyldt f (0 til 1). Den tomme del er bleg. */
+    /* En saek, der er fyldt f (0 til 1). Den tomme del er bleg. Saekken
+       fyldes fra bunden op til rebet om halsen (NK.Ikon.maal, maalt i
+       ChatGPT-saekken), og en fuld saek tegnes hel. */
     function saek(c, x, y, s, f, tekst, ikon) {
-        c.save();
-        c.globalAlpha = 0.28;
-        NK.Ikon.tegn(c, "saek", x, y, s);
-        c.restore();
-        if (f > 0) {
-            var bundY = y + s * 0.42, hoej = s * 0.8 * NK.klamp(f, 0, 1);
+        var m = NK.Ikon.maal("saek");
+        if (f < 1 || !m.sprite) {
+            c.save();
+            c.globalAlpha = m.sprite ? 0.3 : 0.28;
+            NK.Ikon.tegn(c, "saek", x, y, s);
+            c.restore();
+        }
+        if (f >= 1 && m.sprite) NK.Ikon.tegn(c, "saek", x, y, s);
+        else if (f > 0) {
+            var bundY = y + s * m.bund / 100, hoej = s * (m.bund - m.hals) / 100 * NK.klamp(f, 0, 1);
             c.save();
             c.beginPath();
             c.rect(x - s, bundY - hoej, s * 2, hoej + s * 0.2);

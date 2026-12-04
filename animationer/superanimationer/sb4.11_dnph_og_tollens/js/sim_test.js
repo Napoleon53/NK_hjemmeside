@@ -275,7 +275,12 @@
         this.saetAnker("tavle", t.x, t.y, t.b, t.h);
         var pad = 18, molB = Math.round(t.b * 0.44);
         var glasB = t.b - molB - 2 * pad;
-        var gh = Math.min(t.h * 0.6, 240), gb = gh * 0.3;
+        /* Glassene staar i traestativet, der stikker STATIV_UNDER enheder ned
+           under glassets ramme; teksterne under glassene rykker lige saa
+           meget ned og skal stadig vaere paa tavlen. Paa en stor skaerm maa
+           glassene blive lidt stoerre (290 i stedet for 240) (figurrunde 4. dec. 2026) */
+        var f = 1 + G.STATIV_UNDER / 200;
+        var gh = Math.min(t.h * 0.6, 290, (t.h - 115) / f), gb = gh * 0.3;
         var kolB = glasB / 2;
         this.kasser = {
             mol: { x: t.x + pad, y: t.y + 24, b: molB - 10, h: t.h - 110 },
@@ -330,16 +335,24 @@
             NK.tekst(ctx, kl ? kl.navn : o.res.klasse, nx, ny + 24, { font: "700 15px " + FONT, farve: kl ? kl.blaek : BLAEK, justering: "center", linje: "middle" });
         }
 
-        /* De to glas */
-        k.kol.forEach(function (kol) { mig.tegnKolonne(ctx, kol, puls); });
+        /* De to glas: foerst kolonnerne, saa stativet, glassene og hyldens
+           forkant foran dem, og til sidst pipetterne og teksterne */
+        var rammer = k.kol.map(function (kol) { return kol.glas; });
+        k.kol.forEach(function (kol) { mig.tegnKolonne(ctx, kol, puls, "ramme"); });
+        var kant = { x0: tv.x + 6, x1: tv.x + tv.b - 6 };
+        G.stativ(ctx, rammer, "bag", kant);
+        k.kol.forEach(function (kol) { mig.tegnKolonne(ctx, kol, puls, "glas"); });
+        G.stativ(ctx, rammer, "for", kant);
+        k.kol.forEach(function (kol) { mig.tegnKolonne(ctx, kol, puls, "tekst"); });
         this.tegnSejr(ctx, tv);
     };
 
     /* En kolonne: testens navn, glasset og resultatet under det. Det glas, kortet
-       spoerger om, har en gul ramme */
-    P.tegnKolonne = function (ctx, kol, puls) {
+       spoerger om, har en gul ramme. lag: "ramme" (rammen og navnet), "glas"
+       (glasset og pipetten) eller "tekst" (resultatet) */
+    P.tegnKolonne = function (ctx, kol, puls, lag) {
         var test = kol.test, aktiv = this.fase === test && !this.groen, g = kol.glas;
-        if (aktiv) {
+        if (lag === "ramme" && aktiv) {
             ctx.save();
             NK.rundtRekt(ctx, kol.x, kol.y, kol.b, kol.h, 14);
             ctx.fillStyle = "rgba(242, 197, 61, 0.10)";
@@ -349,13 +362,19 @@
             ctx.stroke();
             ctx.restore();
         }
-        NK.tekst(ctx, D.TEST[test].glas, kol.x + kol.b / 2, kol.y + 24, { font: "800 17px " + FONT, farve: aktiv ? "#8a6200" : BLAEK, justering: "center", linje: "middle" });
+        if (lag === "ramme") {
+            NK.tekst(ctx, D.TEST[test].glas, kol.x + kol.b / 2, kol.y + 24, { font: "800 17px " + FONT, farve: aktiv ? "#8a6200" : BLAEK, justering: "center", linje: "middle" });
+            return;
+        }
         var res = { dnph: this.opg.res.dnph, tollens: this.opg.res.tollens, farve: this.opg.res.farve };
         var t = this.testT[test];
-        var til = G.tilstand(test, res, t === null ? -1 : t);
-        G.tegn(ctx, g, til);
-        G.pipette(ctx, g, t);
-        var ty = g.y + g.h + 26, tekst = "?", farve = "#a3abb6";
+        if (lag === "glas") {
+            G.tegn(ctx, g, G.tilstand(test, res, t === null ? -1 : t));
+            G.pipette(ctx, g, t);
+            return;
+        }
+        var under = Math.max(0, G.stativBund(g) - (g.y + g.h) - 2);
+        var ty = g.y + g.h + 26 + under, tekst = "?", farve = "#a3abb6";
         if (t !== null && t > 1.0) {
             tekst = test === "dnph" ? K.dnphTekst({ dnph: res.dnph, farve: res.farve }) : K.tollensTekst(res);
             farve = (test === "dnph" ? res.dnph : res.tollens) ? TEAL : "#5d6878";

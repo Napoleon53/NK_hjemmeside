@@ -210,8 +210,16 @@
             ctx.lineWidth = 1.5;
             ctx.beginPath(); ctx.moveTo(mig.sporX + 26, e.y); ctx.lineTo(x - s / 2 - 4, e.y); ctx.stroke();
             if (glod > 0) {
-                ctx.fillStyle = "rgba(255, 223, 107, " + (glod * 0.45).toFixed(3) + ")";
-                ctx.beginPath(); ctx.arc(x, e.y, s * (0.62 + (1 - glod) * 0.4), 0, Math.PI * 2); ctx.fill();
+                /* Et blødt lys bag tingen, naar soejlen kommer forbi (figurrunden
+                   4. dec. 2026: den flade gule skive lignede en plade bag
+                   ChatGPT-figurerne). Samme farve, stoerrelse og tid som foer. */
+                var r = s * (0.62 + (1 - glod) * 0.4);
+                var lys = ctx.createRadialGradient(x, e.y, r * 0.15, x, e.y, r);
+                lys.addColorStop(0, "rgba(255, 223, 107, " + (glod * 0.6).toFixed(3) + ")");
+                lys.addColorStop(0.6, "rgba(255, 223, 107, " + (glod * 0.3).toFixed(3) + ")");
+                lys.addColorStop(1, "rgba(255, 223, 107, 0)");
+                ctx.fillStyle = lys;
+                ctx.beginPath(); ctx.arc(x, e.y, r, 0, Math.PI * 2); ctx.fill();
             }
             NK.Ikon.tegn(ctx, m.i, x, e.y, s);
             if (!t.navn) return;
@@ -265,6 +273,13 @@
             for (y = y0 - 13; y > y1 - 13; y -= 24) kugleLille(ctx, x, y, 11, "#b3bac3", "#3a4048");
             break;
         case "fodbold":
+            /* ChatGPT-fodboldene (figurrunde 4. dec. 2026), stablet i
+               forskudte raekker; den tegnede soejle er reserve */
+            if (NK.Ikon.billede("fodbold")) {
+                ctx.fillStyle = "#1c2028"; ctx.fillRect(L0, y1, b, y0 - y1);
+                stabel(ctx, [NK.Ikon.billede("fodbold")], L0, b, y0, y1, 2, 13, false);
+                break;
+            }
             ctx.fillStyle = "#f2f3f5"; ctx.fillRect(L0, y1, b, y0 - y1);
             ctx.fillStyle = "#1e232a";
             for (i = 0; (y0 - i * 12) > y1 - 12; i++) {
@@ -273,6 +288,12 @@
             break;
         case "slik":
             ctx.fillStyle = "#2a1a22"; ctx.fillRect(L0, y1, b, y0 - y1);
+            /* Seks farver ChatGPT-vingummibamser, tre pr. raekke */
+            var bamser = NK.Ikon.bamser().map(NK.Ikon.billede).filter(Boolean);
+            if (bamser.length === 6) {
+                stabel(ctx, bamser, L0, b, y0, y1, 3, 11, false);
+                break;
+            }
             var SLIK = ["#e53935", "#fdd835", "#43a047", "#fb8c00", "#ffffff", "#8e24aa"];
             for (i = 0; (y0 - i * 10) > y1 - 10; i++) {
                 ctx.fillStyle = SLIK[Math.floor(hash(i, 8) * SLIK.length)];
@@ -289,6 +310,11 @@
             break;
         case "muldvarp":
             ctx.fillStyle = vandretG(ctx, L0, b, "#7b6a5c", "#3a2e27"); ctx.fillRect(L0, y1, b, y0 - y1);
+            /* ChatGPT-muldvarpene, hver anden vendt den anden vej */
+            if (NK.Ikon.billede("muldvarp")) {
+                stabel(ctx, [NK.Ikon.billede("muldvarp")], L0, b, y0, y1, 2, 12, true);
+                break;
+            }
             ctx.strokeStyle = "rgba(30, 22, 18, 0.55)";
             ctx.lineWidth = 1;
             for (i = 0; (y0 - i * 6) > y1; i++) {
@@ -312,6 +338,29 @@
         ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
         ctx.stroke();
     };
+
+    /* Smaa billeder stablet i soejlen nedefra: n pr. raekke, hver anden
+       raekke forskudt en halv plads, raekkerne dy px fra hinanden. Den
+       oeverste raekke tegnes foerst, saa de nederste ligger foran.
+       billeder er en liste; hvert stk. faar et fast "tilfaeldigt" billede,
+       og spejl vender hvert andet stk. */
+    function stabel(ctx, billeder, L0, b, y0, y1, n, dy, spejl) {
+        var d = b / n, raekker = Math.ceil((y0 - y1) / dy) + 1;
+        for (var i = raekker - 1; i >= 0; i--) {
+            var y = y0 - i * dy - dy * 0.55;
+            var forskudt = i % 2 === 1, kMax = forskudt ? n : n - 0.5;
+            for (var k = forskudt ? 0 : 0.5; k <= kMax + 0.01; k++) {
+                var im = billeder[Math.floor(hash(i, k * 2 + 3) * billeder.length) % billeder.length];
+                var w = d * 1.08, h = w * im.naturalHeight / im.naturalWidth;
+                var x = L0 + k * d;
+                ctx.save();
+                ctx.translate(x, y);
+                if (spejl && (i + Math.floor(k)) % 2 === 1) ctx.scale(-1, 1);
+                ctx.drawImage(im, -w / 2, -h / 2, w, h);
+                ctx.restore();
+            }
+        }
+    }
 
     function vandretG(ctx, x, b, a, c) {
         var g = ctx.createLinearGradient(x, 0, x + b, 0);

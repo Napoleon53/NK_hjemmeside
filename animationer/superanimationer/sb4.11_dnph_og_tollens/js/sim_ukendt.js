@@ -407,15 +407,26 @@
         this.lay = this.tavleLayout();
         var t = this.lay.tavle, pad = 14;
         var h1 = Math.round(t.h * 0.52), kb = (t.b - 2 * pad) / 6;
-        var gh = NK.klamp(h1 - 120, 70, 170), gb = gh * 0.3;
+        /* Glassene staar i traestativet, der stikker STATIV_UNDER enheder ned
+           under glassets ramme; teksterne under glassene rykker lige saa
+           meget ned (figurrunde 4. dec. 2026). Paa en lav skaerm faar
+           glassene lidt mere af tavlen, saa teksterne ikke gaar ind under
+           stofkortene, og paa en stor skaerm maa glassene blive lidt
+           stoerre (200 i stedet for 170) */
+        var f = 1 + G.STATIV_UNDER / 200;
+        if ((h1 - 112) / f < 70) h1 = Math.min(Math.round(t.h * 0.58), Math.round(112 + 70 * f));
+        var gh = NK.klamp((h1 - 112) / f, 56, 200), gb = gh * 0.3;
         /* Glassenes midte ligger d til hver side, saa teksterne under dem har plads */
         var dd = Math.max(gb * 0.8, kb * 0.24);
         this.kol = [];
         for (var i = 0; i < 6; i++) {
             var x = t.x + pad + i * kb;
-            this.kol.push({ x: x + 3, y: t.y + 8, b: kb - 6, h: h1 - 10, gh: gh, gb: gb, d: dd,
+            var kk = { x: x + 3, y: t.y + 8, b: kb - 6, h: h1 - 10, gh: gh, gb: gb, d: dd,
                 dnph: { x: x + kb / 2 - dd - gb / 2, y: t.y + 50, b: gb, h: gh },
-                tollens: { x: x + kb / 2 + dd - gb / 2, y: t.y + 50, b: gb, h: gh } });
+                tollens: { x: x + kb / 2 + dd - gb / 2, y: t.y + 50, b: gb, h: gh } };
+            /* under: saa meget rykker teksterne ned under stativet */
+            kk.under = Math.max(0, G.stativBund(kk.dnph) - (kk.dnph.y + gh) - 2);
+            this.kol.push(kk);
         }
         var by = t.y + h1 + 8, bh = t.h - h1 - 16;
         this.stofR = { x: t.x + pad, y: by, b: t.b - 2 * pad, h: bh };
@@ -444,7 +455,16 @@
         NK.Tavle.tegn(ctx, lay);
         if (!this.kol) return;
         var puls = 0.5 + 0.5 * Math.sin(this.tid * 4);
-        this.kol.forEach(function (k, i) { mig.tegnFlaske(ctx, k, i, puls); });
+        /* Foerst rammerne og navnene, saa stativet, glassene og hyldens
+           forkant foran dem, og til sidst teksterne under glassene */
+        var rammer = [];
+        this.kol.forEach(function (k) { rammer.push(k.dnph, k.tollens); });
+        this.kol.forEach(function (k, i) { mig.tegnFlaske(ctx, k, i, puls, "ramme"); });
+        var kant = { x0: tv.x + 6, x1: tv.x + tv.b - 6 };
+        G.stativ(ctx, rammer, "bag", kant);
+        this.kol.forEach(function (k, i) { mig.tegnFlaske(ctx, k, i, puls, "glas"); });
+        G.stativ(ctx, rammer, "for", kant);
+        this.kol.forEach(function (k, i) { mig.tegnFlaske(ctx, k, i, puls, "tekst"); });
         ctx.save();
         ctx.strokeStyle = "#dfe3e8";
         ctx.lineWidth = 1.5;
@@ -468,10 +488,12 @@
         return false;
     };
 
-    P.tegnFlaske = function (ctx, k, i, puls) {
+    /* lag: "ramme" (rammerne og navnene), "glas" (glassene og pipetterne)
+       eller "tekst" (resultaterne og stofklassen under glassene) */
+    P.tegnFlaske = function (ctx, k, i, puls, lag) {
         var fr = this.fremhaev(i), valgt = this.fase === "find" && this.valgt !== null && this.findValg()[this.valgt] === i && !this.groen;
         var over = this.overGlas === i;
-        if (fr || valgt || over) {
+        if (lag === "ramme" && (fr || valgt || over)) {
             ctx.save();
             NK.rundtRekt(ctx, k.x, k.y, k.b, k.h, 12);
             ctx.fillStyle = valgt ? "rgba(242, 197, 61, 0.22)" : "rgba(242, 197, 61, 0.08)";
@@ -482,17 +504,30 @@
             ctx.restore();
         }
         var cx = k.x + k.b / 2;
-        NK.tekst(ctx, "Flaske " + D.BOGSTAVER[i], cx, k.y + 18, { font: "800 16px " + FONT, farve: fr ? "#8a6200" : BLAEK, justering: "center", linje: "middle" });
+        if (lag === "ramme") NK.tekst(ctx, "Flaske " + D.BOGSTAVER[i], cx, k.y + 18, { font: "800 16px " + FONT, farve: fr ? "#8a6200" : BLAEK, justering: "center", linje: "middle" });
         var res = this.res[i], t = this.glasT(i), mig = this;
         var ramme = this.hintRamme(i);
         ["dnph", "tollens"].forEach(function (test) {
             var g = k[test];
+            if (lag === "glas") {
+                G.tegn(ctx, g, G.tilstand(test, res, t));
+                G.pipette(ctx, g, t);
+                return;
+            }
+            if (lag === "tekst") {
+                if (t > 1.2) {
+                    var tekst = test === "dnph" ? K.dnphTekst(res) : K.tollensTekst(res);
+                    var ja = test === "dnph" ? res.dnph : res.tollens;
+                    mig.toLinjer(ctx, tekst, g.x + g.b / 2, g.y + g.h + 12 + k.under, ja ? TEAL : "#5d6878", 2 * k.d - 4);
+                }
+                return;
+            }
             /* Hintet saetter en gul ramme om glasset, det handler om */
             if (ramme[test]) {
                 /* Rammen er lige saa bred som teksten under glasset */
                 var hb = k.d - 2;
                 ctx.save();
-                NK.rundtRekt(ctx, g.x + g.b / 2 - hb, g.y - 20, 2 * hb, g.h + 50, 8);
+                NK.rundtRekt(ctx, g.x + g.b / 2 - hb, g.y - 20, 2 * hb, g.h + 50 + k.under, 8);
                 ctx.fillStyle = "rgba(242, 197, 61, 0.14)";
                 ctx.fill();
                 ctx.strokeStyle = GUL;
@@ -502,18 +537,12 @@
             }
             var lt = test === "dnph" ? "DNPH" : "Tollens", lf = NK.passendeSkrift(ctx, lt, 2 * k.d - 4, 11, 8.5, "700");
             NK.tekst(ctx, lt, g.x + g.b / 2, g.y - 9, { font: "700 " + lf + "px " + FONT, farve: "#5d6878", justering: "center", linje: "middle" });
-            G.tegn(ctx, g, G.tilstand(test, res, t));
-            G.pipette(ctx, g, t);
-            if (t > 1.2) {
-                var tekst = test === "dnph" ? K.dnphTekst(res) : K.tollensTekst(res);
-                var ja = test === "dnph" ? res.dnph : res.tollens;
-                mig.toLinjer(ctx, tekst, g.x + g.b / 2, g.y + g.h + 12, ja ? TEAL : "#5d6878", 2 * k.d - 4);
-            }
         });
+        if (lag !== "tekst") return;
         /* Stofklassen, naar den er fundet. Naar runden er slut, glider navnet
            ind paa stofklassens plads i samme farve (under den er der ikke
            plads paa en lille skaerm) */
-        var y = k.dnph.y + k.gh + 50;
+        var y = k.dnph.y + k.gh + 50 + k.under;
         var kl = this.klasseKendt[i], a = this.afsloerA(i);
         var farve = !kl || kl === "ingen" ? "#5d6878" : D.KLASSER[kl].blaek;
         if (kl && a < 1) {

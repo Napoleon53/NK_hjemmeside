@@ -42,17 +42,39 @@
     var ORG = [246, 231, 168], VAND = [191, 227, 247], BLAND = [214, 226, 205];
 
     /* ----- Skilletragten (enheder: 200 bred, 500 hoej) ------------------------------
-       r(y): den indvendige halve bredde. Halsen ender ved y = 58, den runde
-       skulder er bredest ved y = 140, og keglen ender i hanen ved y = 318. */
+       r(y): den indvendige halve bredde. Siden figurrunden 4. dec. 2026 er den maalt
+       raekke for raekke i ChatGPT-tegningen af tragten (bil/skilletragt.webp), saa lagene
+       fylder praecis glassets inderside. Billedet staar fra proppens top (y = 8) til roerets
+       spids (y = 422). Hulrummet gaar fra halsen (y = 74) til hanen (y = 324), tragten er
+       bredest ved y = 135, og hanen sidder ved y = 356. */
+    /* BIL_TRAGT: maalene i billedet som broekdele af dets hoejde (vaerktoej/skilletragt.py i
+       NK_Undervisning/animationsforslag/sb8.4-figurer; tragten er faelles med sb8.4). r er
+       hulrummets halve bredde i skridt paa dy fra top til bund, akse midterlinjen, hane
+       hanens midte og roer roerets kanter under hanen. */
+    var BIL_TRAGT = { akse: 0.2009, top: 0.1593, bund: 0.7641, dy: 0.005, hane: 0.8403, roer: [0.1876, 0.2145], forhold: 0.4028,
+        r: [.0134, .0217, .039, .0462, .0569, .0672, .0803, .0907, .0997, .1072, .1155, .1228, .1286, .1348, .14, .1459, .1503, .1545, .1586, .1621,
+            .1655, .1679, .171, .1738, .1766, .1786, .1845, .1855, .1866, .1886, .1897, .1903, .1907, .191, .191, .1907, .1907, .19, .1893, .1883,
+            .1872, .1862, .1845, .1834, .1817, .1803, .1786, .1766, .1748, .1731, .171, .1693, .1672, .1652, .1634, .161, .1593, .1569, .1548, .1528,
+            .1507, .149, .1462, .1441, .1417, .14, .1372, .1355, .1331, .131, .129, .1269, .1245, .1221, .12, .1176, .1155, .1134, .1114, .1086,
+            .1066, .1041, .1017, .0993, .0969, .0948, .0928, .09, .0872, .0852, .0828, .0803, .0779, .0755, .0731, .0703, .0686, .0659, .0634, .061,
+            .059, .0562, .0541, .051, .0493, .0469, .0438, .0417, .039, .0369, .0341, .0317, .0297, .0272, .0245, .0217, .0193, .0172, .0148, .01,
+            .0076] };
+    var BT = BIL_TRAGT, BT_Y0 = 8, BT_H = 414;          /* billedet i tragtens enheder: top og hoejde */
     var TRAGT = {
-        b: 200, h: 500, midt: 100, top: 58, skulder: 140, bund: 318,
+        b: 200, h: 500, midt: 100, top: Math.ceil(BT_Y0 + BT.top * BT_H), bund: Math.floor(BT_Y0 + BT.bund * BT_H),
         r: function (y) {
-            if (y < 58) return 11;
-            if (y <= 140) return 11 + 70 * Math.sin((y - 58) / 82 * Math.PI / 2);
-            if (y <= 318) return 4 + 77 * Math.pow(1 - (y - 140) / 178, 1.15);
-            return 4;
+            var i = NK.klamp(((y - BT_Y0) / BT_H - BT.top) / BT.dy, 0, BT.r.length - 1);
+            var i0 = Math.floor(i), i1 = Math.min(BT.r.length - 1, i0 + 1);
+            return (BT.r[i0] + (BT.r[i1] - BT.r[i0]) * (i - i0)) * BT_H;
         }
     };
+    BT.x0 = TRAGT.midt - BT.akse * BT_H;                /* billedets venstre kant */
+    BT.b = BT.forhold * BT_H;                           /* og dets bredde */
+    /* Kolben under hanen (Erlenmeyerkolben, ChatGPT): fra y = 428 til 497. KOLBE.hul er
+       hulrummets venstre kant som broekdele af billedet (y, x); det er spejlet om midten. */
+    var KOLBE = { top: 428, bund: 497, forhold: 0.9547, indBund: 0.9837,
+        hul: [[0.0245, 0.4055], [0.2239, 0.4055], [0.9483, 0.0142], [0.9737, 0.0228]] };
+
     /* Rumfanget fra y til bunden (i enheder, som drejet om aksen) */
     var RUM = (function () {
         var tab = {}, sum = 0;
@@ -72,6 +94,19 @@
         return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
     }
     function rgba(c, a) { return "rgba(" + c[0] + ", " + c[1] + ", " + c[2] + ", " + a + ")"; }
+
+    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026, R27) ----------------
+       Skilletragten (med lukket og aaben hane) og kolben under den. Prompterne og
+       originalerne ligger i NK_Undervisning/animationsforslag/sb8.4-figurer (tragten) og
+       sb4.2-figurer (kolben). Lagene tegnes foerst og glasset ovenpaa. Indtil et billede er
+       hentet, tegnes den gamle figur. */
+    var BIL = {};
+    function bil(navn) {
+        var b = BIL[navn];
+        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        return b.complete && b.naturalWidth > 0 ? b : null;
+    }
+    ["skilletragt", "skilletragt_aaben", "kolbe"].forEach(bil);
 
     var ANIM = { vand: 4.6, base: 3.4, tap: 1.8 };
 
@@ -511,62 +546,76 @@
         void mig;
         ctx.restore();
 
-        /* Glasset: kant, glans og hals */
-        ctx.save();
-        ctx.beginPath();
-        for (var y3 = TRAGT.top; y3 <= TRAGT.bund; y3 += 2) ctx.lineTo(X(TRAGT.midt - TRAGT.r(y3) - 2.5), Y(y3));
-        ctx.lineTo(X(TRAGT.midt - 6.5), Y(TRAGT.bund + 6));
-        ctx.moveTo(X(TRAGT.midt + 6.5), Y(TRAGT.bund + 6));
-        for (var y4 = TRAGT.bund; y4 >= TRAGT.top; y4 -= 2) ctx.lineTo(X(TRAGT.midt + TRAGT.r(y4) + 2.5), Y(y4));
-        ctx.strokeStyle = "#7d8a99";
-        ctx.lineWidth = Math.max(1.6, 3 * s);
-        ctx.lineJoin = "round";
-        ctx.stroke();
-        /* Halsen og proppen */
-        ctx.fillStyle = "rgba(220, 232, 242, 0.55)";
-        ctx.strokeStyle = "#7d8a99";
-        ctx.lineWidth = Math.max(1.4, 2.4 * s);
-        NK.rundtRekt(ctx, X(86), Y(30), 28 * s, 30 * s, 3 * s);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#c9d2dc";
-        NK.rundtRekt(ctx, X(83), Y(8), 34 * s, 26 * s, 5 * s);
-        ctx.fill();
-        ctx.stroke();
-        /* Glansen paa skulderen */
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-        ctx.lineWidth = Math.max(2, 5 * s);
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        for (var y5 = 96; y5 <= 190; y5 += 3) ctx.lineTo(X(TRAGT.midt - TRAGT.r(y5) + 14), Y(y5));
-        ctx.stroke();
-        /* Hanen (blaa som i bogens figur) og roeret */
-        ctx.fillStyle = "rgba(220, 232, 242, 0.7)";
-        ctx.strokeStyle = "#7d8a99";
-        ctx.lineWidth = Math.max(1.4, 2.4 * s);
-        NK.rundtRekt(ctx, X(94), Y(TRAGT.bund + 4), 12 * s, 100 * s, 3 * s);
-        ctx.fill();
-        ctx.stroke();
-        if (this.anim && this.anim.tapStart && this.vVand > 1) {
-            ctx.fillStyle = rgba(VAND, 0.95);
-            ctx.fillRect(X(97), Y(TRAGT.bund + 6), 6 * s, 98 * s);
+        /* Glasset: ChatGPT-tegningen oven paa lagene. Mens vandfasen tappes af, er hanen
+           aaben (grebet set fra kanten), og vandet loeber i roeret og ned i kolben. */
+        var aabenNu = this.anim && this.anim.tapStart && this.vVand > 1;
+        var im = (aabenNu && bil("skilletragt_aaben")) || bil("skilletragt");
+        if (im) {
+            ctx.drawImage(im, X(BT.x0), Y(BT_Y0), BT.b * s, BT_H * s);
+            if (aabenNu) {
+                var rb = (BT.roer[1] - BT.roer[0]) * BT_H;
+                ctx.fillStyle = rgba(lerpFarve(VAND, [120, 170, 210], 0.35), 0.9);
+                ctx.fillRect(X(TRAGT.midt - rb * 0.22), Y(TRAGT.bund), rb * 0.44 * s, (BT_Y0 + BT_H - 4 - TRAGT.bund) * s);
+                ctx.fillRect(X(TRAGT.midt - rb * 0.12), Y(BT_Y0 + BT_H - 4), rb * 0.24 * s, (KOLBE.bund - 6 - (BT_Y0 + BT_H - 4)) * s);
+            }
+        } else {
+            /* Den gamle tegning: kant, glans og hals */
+            ctx.save();
+            ctx.beginPath();
+            for (var y3 = TRAGT.top; y3 <= TRAGT.bund; y3 += 2) ctx.lineTo(X(TRAGT.midt - TRAGT.r(y3) - 2.5), Y(y3));
+            ctx.lineTo(X(TRAGT.midt - 6.5), Y(TRAGT.bund + 6));
+            ctx.moveTo(X(TRAGT.midt + 6.5), Y(TRAGT.bund + 6));
+            for (var y4 = TRAGT.bund; y4 >= TRAGT.top; y4 -= 2) ctx.lineTo(X(TRAGT.midt + TRAGT.r(y4) + 2.5), Y(y4));
+            ctx.strokeStyle = "#7d8a99";
+            ctx.lineWidth = Math.max(1.6, 3 * s);
+            ctx.lineJoin = "round";
+            ctx.stroke();
+            /* Halsen og proppen */
+            ctx.fillStyle = "rgba(220, 232, 242, 0.55)";
+            ctx.strokeStyle = "#7d8a99";
+            ctx.lineWidth = Math.max(1.4, 2.4 * s);
+            NK.rundtRekt(ctx, X(86), Y(30), 28 * s, 30 * s, 3 * s);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#c9d2dc";
+            NK.rundtRekt(ctx, X(83), Y(8), 34 * s, 26 * s, 5 * s);
+            ctx.fill();
+            ctx.stroke();
+            /* Glansen paa skulderen */
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.lineWidth = Math.max(2, 5 * s);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            for (var y5 = 96; y5 <= 190; y5 += 3) ctx.lineTo(X(TRAGT.midt - TRAGT.r(y5) + 14), Y(y5));
+            ctx.stroke();
+            /* Hanen (blaa som i bogens figur) og roeret */
+            ctx.fillStyle = "rgba(220, 232, 242, 0.7)";
+            ctx.strokeStyle = "#7d8a99";
+            ctx.lineWidth = Math.max(1.4, 2.4 * s);
+            NK.rundtRekt(ctx, X(94), Y(TRAGT.bund + 4), 12 * s, 100 * s, 3 * s);
+            ctx.fill();
+            ctx.stroke();
+            if (this.anim && this.anim.tapStart && this.vVand > 1) {
+                ctx.fillStyle = rgba(VAND, 0.95);
+                ctx.fillRect(X(97), Y(TRAGT.bund + 6), 6 * s, 98 * s);
+            }
+            ctx.beginPath();
+            ctx.arc(X(100), Y(TRAGT.bund + 24), 10 * s, 0, Math.PI * 2);
+            ctx.fillStyle = "#e9eef3";
+            ctx.fill();
+            ctx.stroke();
+            var aaben = this.anim && this.anim.tapStart && this.vVand > 1;
+            ctx.fillStyle = "#2f7fc1";
+            ctx.strokeStyle = "#1d5a8c";
+            ctx.save();
+            ctx.translate(X(100), Y(TRAGT.bund + 24));
+            ctx.rotate(aaben ? Math.PI / 2 : 0);
+            NK.rundtRekt(ctx, 0, -5 * s, 40 * s, 10 * s, 4 * s);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+            ctx.restore();
         }
-        ctx.beginPath();
-        ctx.arc(X(100), Y(TRAGT.bund + 24), 10 * s, 0, Math.PI * 2);
-        ctx.fillStyle = "#e9eef3";
-        ctx.fill();
-        ctx.stroke();
-        var aaben = this.anim && this.anim.tapStart && this.vVand > 1;
-        ctx.fillStyle = "#2f7fc1";
-        ctx.strokeStyle = "#1d5a8c";
-        ctx.save();
-        ctx.translate(X(100), Y(TRAGT.bund + 24));
-        ctx.rotate(aaben ? Math.PI / 2 : 0);
-        NK.rundtRekt(ctx, 0, -5 * s, 40 * s, 10 * s, 4 * s);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-        ctx.restore();
         ctx.restore();
 
         /* Kolben under tragten, som vandfasen tappes ned i */
@@ -574,6 +623,28 @@
     };
 
     P.tegnKolbe = function (ctx, X, Y, s) {
+        var fyld = NK.klamp(this.tappet / 2, 0, 1);
+        var im = bil("kolbe");
+        if (im) {
+            /* ChatGPT-kolben: vaesken klippes til hulrummet (KOLBE.hul), og glasset laegges ovenpaa */
+            var kh = KOLBE.bund - KOLBE.top, kb = kh * KOLBE.forhold, kx = TRAGT.midt - kb / 2;
+            if (fyld > 0) {
+                var yB = KOLBE.top + KOLBE.indBund * kh, h = 10 + 26 * fyld;
+                ctx.save();
+                ctx.beginPath();
+                KOLBE.hul.forEach(function (p) { ctx.lineTo(X(kx + p[1] * kb), Y(KOLBE.top + p[0] * kh)); });
+                KOLBE.hul.slice().reverse().forEach(function (p) { ctx.lineTo(X(kx + (1 - p[1]) * kb), Y(KOLBE.top + p[0] * kh)); });
+                ctx.closePath();
+                ctx.clip();
+                ctx.fillStyle = rgba(VAND, 0.95);
+                ctx.fillRect(X(kx), Y(yB - h), kb * s, (h + 2) * s);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+                ctx.fillRect(X(kx), Y(yB - h), kb * s, 1.2 * s);
+                ctx.restore();
+            }
+            ctx.drawImage(im, X(kx), Y(KOLBE.top), kb * s, kh * s);
+            return;
+        }
         var top = 432, bund = 496, hals = 9, bredde = 46;
         function kant() {
             ctx.beginPath();
@@ -584,8 +655,7 @@
             ctx.lineTo(X(100 + hals), Y(top + 14));
             ctx.lineTo(X(100 + hals), Y(top));
         }
-        /* Vaesken i kolben */
-        var fyld = NK.klamp(this.tappet / 2, 0, 1);
+        /* Den gamle tegning. Vaesken i kolben */
         if (fyld > 0) {
             ctx.save();
             kant();

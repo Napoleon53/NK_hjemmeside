@@ -115,8 +115,10 @@
     };
 
     /* ----- Reolerne ---------------------------------------------------------------- */
+    /* vf-bil er ChatGPT-flasken (css/stil.css, klassen bil-flasker); de fire
+       kasser er den gamle tegning, der vises, til billedet er hentet */
     function flaske(klasse) {
-        return '<span class="vare-flaske k-' + klasse + '" aria-hidden="true"><i class="vf-prop"></i><i class="vf-hals"></i><i class="vf-krop"><i class="vf-etiket"></i></i></span>';
+        return '<span class="vare-flaske k-' + klasse + '" aria-hidden="true"><i class="vf-prop"></i><i class="vf-hals"></i><i class="vf-krop"><i class="vf-etiket"></i></i><i class="vf-bil"></i></span>';
     }
 
     P.vis = function () {

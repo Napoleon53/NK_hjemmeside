@@ -73,7 +73,7 @@
        (x, y): midten af glassets bund. h: glassets hoejde i px. */
     T.glasMaal = function (x, y, h) {
         var M = MAAL.reagensglas, s = h / M.h;
-        var vx = x - M.b / 2 * s, vy = y - 190 * s;
+        var vx = x - M.b / 2 * s, vy = y - M.ydreBund * s;
         return {
             s: s, x: x, bund: y, venstre: vx, top: vy, b: M.b * s, h: M.h * s,
             mund: { x: x, y: vy + M.mundY * s },
@@ -229,9 +229,24 @@
             loft: y + M.loft * s,
             disp: { x: x + M.dispV * s, y: y + M.dispTop * s, b: (M.dispH - M.dispV) * s, h: (M.dispBund - M.dispTop) * s },
             bund: bundY,
-            /* Glasset staar paa bunden af rummet og stikker op gennem loftet */
-            glas: function () { return T.glasMaal(xMidte, y + 214 * s, 250 * s); }
+            /* Glasset staar paa bunden af rummet og stikker op gennem kraven */
+            glas: function () { return T.glasMaal(xMidte, y + M.glasBund * s, M.glasH * s); }
         };
+    };
+
+    /* Til layoutet (alt i kammerets enheder, hvor kammeret er KAMMER_B bredt):
+       KAMMER_H er spritets hoejde, KAMMER_KROP hoejden fra bordet til
+       kammerets top (kraven), KAMMER_TOP den halve bredde af glasset og
+       ballonen over kammeret, og kammerHoejde(fyld) hele figurens hoejde
+       fra bordet til toppen af ballonen ved fyld. */
+    T.KAMMER_B = MAAL.kammer.b;
+    T.KAMMER_H = MAAL.kammer.h;
+    T.KAMMER_KROP = MAAL.kammer.bund;
+    T.KAMMER_TOP = 44;
+    T.kammerHoejde = function (fyld) {
+        var K = T.kammerMaal(0, 0, MAAL.kammer.h), G = K.glas();
+        var B = T.ballonMaal(G.mund.x, G.mund.y, G.s, fyld);
+        return -(B.y - B.r * 1.1);
     };
 
     T.kammerBag = function (ctx, K, temp) {
@@ -293,16 +308,24 @@
         ctx.fillStyle = "#ff6a4d";
         ctx.shadowColor = "rgba(255, 90, 60, 0.7)";
         ctx.shadowBlur = 6;
-        ctx.font = "700 " + Math.max(12, Math.round(d.h * 0.62)) + "px " + DISPLAY;
+        /* Temperaturen skal kunne vaere i displayet, ogsaa "−100 °C" i et lille kammer */
+        var dTekst = D.grader(Math.round(temp), 0) + " °C", dPx = Math.max(12, Math.round(d.h * 0.62));
+        ctx.font = "700 " + dPx + "px " + DISPLAY;
+        var dB = ctx.measureText(dTekst).width;
+        if (dB > d.b * 0.9) {
+            dPx = Math.max(8, Math.floor(dPx * d.b * 0.9 / dB));
+            ctx.font = "700 " + dPx + "px " + DISPLAY;
+        }
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(D.grader(Math.round(temp), 0) + " °C", d.x + d.b / 2, d.y + d.h / 2 + 1);
+        ctx.fillText(dTekst, d.x + d.b / 2, d.y + d.h / 2 + 1);
         ctx.restore();
         if (v.lys) {
             ctx.save();
             ctx.strokeStyle = "rgba(242, 197, 61, " + NK.klamp(v.lys, 0, 1) + ")";
             ctx.lineWidth = 2.5;
-            NK.rundtRekt(ctx, K.x - 3, K.y + 18 * s, K.b + 6, K.h - 18 * s + 3, 10 * s);
+            var kt = MAAL.kammer.loft - 4;
+            NK.rundtRekt(ctx, K.x - 3, K.y + kt * s, K.b + 6, (MAAL.kammer.bund - kt) * s + 3, 10 * s);
             ctx.stroke();
             ctx.restore();
         }

@@ -9,6 +9,12 @@
    sc4.1 (Alkaners kogepunkt) og kopieret hertil, saa eleverne kender
    dem fra C-niveau. MAAL er de koordinater, der staar i kommentaren
    oeverst i hver SVG-fil. Aendres en fil, skal tallene her foelge med.
+
+   Figurrunde 4. dec. 2026 (regel R27): kammeret og reagensglasset er nu
+   ChatGPT-figurer, bil/kammer.webp og bil/reagensglas.webp. tegn() tegner
+   billedet, naar det er hentet, og ellers SVG-filen som foer, i samme
+   kasse. MAAL.kammer og MAAL.reagensglas er derfor maalt i billederne
+   (se BIL nedenfor); SVG-filerne er kun reserven og passer ikke helt.
    ===================================================================== */
 (function () {
     "use strict";
@@ -18,15 +24,31 @@
 
     var MAPPE = "sprites/";
 
+    /* Tallene er maalt i ChatGPT-figurerne af proces.py i
+       ~/NK_Undervisning/animationsforslag/sb3.2_intermolekylaere_bindinger-figurer/
+       (4. dec. 2026). SVG-filernes egne tal (sc4.1) staar i kommentaren
+       oeverst i hver SVG-fil. */
     var MAAL = {
-        /* Reagensglasset: det indre og mundingen, hvor ballonen sidder */
-        reagensglas: { b: 60, h: 200, indV: 12, indH: 48, indTop: 14, bundMidte: 170, bundR: 18, mundY: 7, mundV: 8, mundH: 52 },
-        /* Kammeret: rummet bag ruden, hullet i loftet og displayet */
-        kammer: { b: 240, h: 300, rumV: 30, rumH: 210, rumTop: 46, rumBund: 222, hulV: 98, hulH: 142, loft: 22,
-                  dispV: 60, dispH: 180, dispTop: 238, dispBund: 268, bund: 296 },
+        /* Reagensglasset (bil/reagensglas.webp, 200 hoejt): det indre (vaegge,
+           randens underkant, bundens halvcirkel), randens midte, hvor ballonen
+           sidder (mundY), og glassets ydre bund (ydreBund) */
+        reagensglas: { b: 45.31, h: 200, indV: 6.32, indH: 38.99, indTop: 4.44, bundMidte: 180.11, bundR: 16.34,
+                       mundY: 2.22, mundV: 0, mundH: 45.31, ydreBund: 200 },
+        /* Kammeret (bil/kammer.webp, 240 bredt): rummet bag ruden (aabningen i
+           billedet, 1,5 enheder stoerre hele vejen rundt, saa gummilisten
+           daekker kanten), kraven paa toppen (hul), kroppens top (loft),
+           displayet og bunden af foedderne. Glasset staar med den ydre bund i
+           glasBund og er glasH hoejt, saa det stikker op gennem kraven. */
+        kammer: { b: 240, h: 303.9, rumV: 26.3, rumH: 208.6, rumTop: 37.1, rumBund: 225.3, hulV: 97.4, hulH: 142.8, loft: 16.4,
+                  dispV: 71.9, dispH: 167.9, dispTop: 242.3, dispBund: 271.9, bund: 303.9, glasBund: 219, glasH: 240 },
         /* Termometeret: soejlen og skalaen */
         termometer: { b: 36, h: 480, soejleV: 16, soejleH: 20, soejleBund: 456, skalaTop: 16, skalaBund: 432, kugleY: 460 }
     };
+
+    /* ChatGPT-figurerne (WebP). Hentes med <img> som SVG-filerne */
+    var BIL_MAPPE = "bil/";
+    var BIL = { kammer: null, reagensglas: null };
+    function bilKlar(im) { return !!(im && im.complete && im.naturalWidth > 0); }
 
     var FILER = {};
     Object.keys(MAAL).forEach(function (navn) {
@@ -52,19 +74,30 @@
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            Object.keys(BIL).forEach(function (navn) {
+                if (BIL[navn]) return;
+                BIL[navn] = new Image();
+                BIL[navn].src = BIL_MAPPE + navn + ".webp";
+            });
         },
 
         klar: function (navn) {
             var p = lager[navn];
-            return !!(p && p.klar);
+            return bilKlar(BIL[navn]) || !!(p && p.klar);
         },
 
-        /* Tegner spritet med oeverste venstre hjoerne i (x, y) */
+        /* Er ChatGPT-figuren hentet? */
+        bilKlar: function (navn) { return bilKlar(BIL[navn]); },
+
+        /* Tegner spritet med oeverste venstre hjoerne i (x, y): ChatGPT-figuren,
+           naar den er hentet, ellers SVG-filen */
         tegn: function (ctx, navn, x, y, b, h) {
-            var p = lager[navn], f = FILER[navn];
-            if (!p || !p.klar || !f) return false;
+            var p = lager[navn], f = FILER[navn], im = BIL[navn];
+            if (!f) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
+            if (bilKlar(im)) { ctx.drawImage(im, x, y, b, h); return true; }
+            if (!p || !p.klar) return false;
             ctx.drawImage(p.img, x, y, b, h);
             return true;
         }

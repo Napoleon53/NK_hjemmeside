@@ -25,27 +25,98 @@
     var F = D.FARVE;
 
     /* ----- Skilletragten ----------------------------------------------------------
-       Profilen r(v) er den indvendige halve bredde. Halsen ender ved v = 64,
-       skulderen er bredest ved v = 150, og keglen ender ved hanen (v = 334).
-       Lagene har samme rumfang, saa graensen ligger lige under skulderen. */
+       Profilen r(v) er den indvendige halve bredde. Siden figurrunden 4. dec. 2026 er den
+       maalt raekke for raekke i ChatGPT-tegningen af tragten (bil/skilletragt.webp), saa
+       lagene fylder praecis glassets inderside. Billedet staar fra proppens top (v = 4)
+       til roerets spids (v = 430); hulrummet gaar fra halsen (v = 72) til hanen (v = 330),
+       og tragten er bredest ved v = 140. Lagene har samme rumfang, saa graensen ligger
+       lige under det bredeste sted. */
     var TR = { midt: 100, top: 64, skulder: 150, bund: 334, over: 96, U0: -62, B: 262, H: 486 };
+    /* BIL_TRAGT: maalene i billedet som broekdele af dets hoejde (vaerktoej/skilletragt.py
+       i NK_Undervisning/animationsforslag/sb8.4-figurer). r er hulrummets halve bredde i
+       skridt paa dy fra top til bund; akse er midterlinjen, hane hanens midte. */
+    var BIL_TRAGT = { akse: 0.2009, top: 0.1593, bund: 0.7641, dy: 0.005, hane: 0.8403, forhold: 0.4028,
+        r: [.0134, .0217, .039, .0462, .0569, .0672, .0803, .0907, .0997, .1072, .1155, .1228, .1286, .1348, .14, .1459, .1503, .1545, .1586, .1621,
+            .1655, .1679, .171, .1738, .1766, .1786, .1845, .1855, .1866, .1886, .1897, .1903, .1907, .191, .191, .1907, .1907, .19, .1893, .1883,
+            .1872, .1862, .1845, .1834, .1817, .1803, .1786, .1766, .1748, .1731, .171, .1693, .1672, .1652, .1634, .161, .1593, .1569, .1548, .1528,
+            .1507, .149, .1462, .1441, .1417, .14, .1372, .1355, .1331, .131, .129, .1269, .1245, .1221, .12, .1176, .1155, .1134, .1114, .1086,
+            .1066, .1041, .1017, .0993, .0969, .0948, .0928, .09, .0872, .0852, .0828, .0803, .0779, .0755, .0731, .0703, .0686, .0659, .0634, .061,
+            .059, .0562, .0541, .051, .0493, .0469, .0438, .0417, .039, .0369, .0341, .0317, .0297, .0272, .0245, .0217, .0193, .0172, .0148, .01,
+            .0076] };
+    var BT = BIL_TRAGT, BT_V0 = 4, BT_H = 426;          /* billedet i tragtens enheder: top og hoejde */
+    BT.u0 = TR.midt - BT.akse * BT_H;                   /* billedets venstre kant */
+    BT.b = BT.forhold * BT_H;                           /* og dets bredde */
+    TR.top = BT_V0 + BT.top * BT_H;
+    TR.bund = BT_V0 + BT.bund * BT_H;
     TR.r = function (v) {
-        if (v < TR.top) return 12;
-        if (v <= TR.skulder) return 12 + 74 * Math.sin((v - TR.top) / (TR.skulder - TR.top) * Math.PI / 2);
-        if (v <= TR.bund) return 5 + 81 * Math.pow(1 - (v - TR.skulder) / (TR.bund - TR.skulder), 1.2);
-        return 5;
+        var i = NK.klamp(((v - BT_V0) / BT_H - BT.top) / BT.dy, 0, BT.r.length - 1);
+        var i0 = Math.floor(i), i1 = Math.min(BT.r.length - 1, i0 + 1);
+        return (BT.r[i0] + (BT.r[i1] - BT.r[i0]) * (i - i0)) * BT_H;
     };
     (function () {
         var rum = {}, sum = 0, v;
-        for (v = TR.bund; v >= TR.top; v--) { var r = TR.r(v); sum += r * r; rum[v] = sum; }
+        for (v = Math.floor(TR.bund); v >= TR.top; v--) { var r = TR.r(v); sum += r * r; rum[v] = sum; }
         var halv = rum[TR.over] / 2;
-        for (v = TR.bund; v >= TR.top; v--) if (rum[v] >= halv) { TR.graense = v; break; }
+        for (v = Math.floor(TR.bund); v >= TR.top; v--) if (rum[v] >= halv) { TR.graense = v; break; }
     })();
     S.TRAGT = TR;
 
     var OCT = [243, 226, 166], VAND = [207, 228, 245], BLAND = [226, 230, 205];
     function blandFarve(a, b, t) { return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]; }
     function rgb(c, a) { return "rgba(" + c[0] + ", " + c[1] + ", " + c[2] + ", " + (a === undefined ? 1 : a) + ")"; }
+
+    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026, R27) ----------------
+       Skilletragten, stativets fod og stang, ringklemmen og baegerglasset. Prompterne og
+       originalerne ligger i NK_Undervisning/animationsforslag/sb8.4-figurer. Lagene tegnes
+       foerst og glasset ovenpaa. Indtil et billede er hentet, tegnes den gamle figur. */
+    var BIL = {};
+    function bil(navn) {
+        var b = BIL[navn];
+        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        return b.complete && b.naturalWidth > 0 ? b : null;
+    }
+    ["skilletragt", "stativ_fod", "stativ_stang", "ringklemme", "baegerglas"].forEach(bil);
+    /* Ringklemmen: muffen til venstre, armen og ringen til hoejre, som broekdele af billedet
+       (vaerktoej/proces.py). Ringen ligger om keglen ved v = 292 og tegnes i to halvdele:
+       den bageste foer tragten og den forreste efter, saa tragten staar i ringen. */
+    var KL = { muffeCx: 0.1083, armX0: 0.1786, armX1: 0.5655, ringX0: 0.5667, ringCy: 0.4269, traad: 0.1308, vR: 292, uStang: -24.5 };   /* uStang: dér, hvor stangen sidder i foden (15,9 % inde) */
+    function klemme(ctx, X, Y, s, del) {
+        var im = bil("ringklemme");
+        if (!im) return false;
+        var W = im.naturalWidth, H = im.naturalHeight;
+        var ringB = (1 - KL.ringX0) * W, indre = ringB / 2 - KL.traad * H;
+        var c = (TR.r(KL.vR) + 6) / indre;                    /* enheder pr. pixel i billedet */
+        var y0 = Y(KL.vR - KL.ringCy * H * c), hh = H * c * s;
+        var rx = X(TR.midt - ringB / 2 * c), rb = ringB * c * s;
+        if (del === "bag") {
+            var mx = X(KL.uStang - KL.muffeCx * W * c), mb = KL.armX0 * W * c * s;
+            ctx.drawImage(im, 0, 0, KL.armX0 * W, H, mx, y0, mb, hh);
+            ctx.drawImage(im, KL.armX0 * W, 0, (KL.armX1 - KL.armX0) * W, H, mx + mb - 1, y0, rx - mx - mb + 2, hh);
+            ctx.drawImage(im, KL.ringX0 * W, 0, ringB, KL.ringCy * H, rx, y0, rb, KL.ringCy * hh);
+        } else {
+            ctx.drawImage(im, KL.ringX0 * W, KL.ringCy * H, ringB, (1 - KL.ringCy) * H, rx, y0 + KL.ringCy * hh, rb, (1 - KL.ringCy) * hh);
+        }
+        return true;
+    }
+    /* Stangen (strakt fra v = 14 ned i foden) og foden (v = 464 til 486, strakt i bredden) */
+    function stativ(ctx, X, Y, s) {
+        var fod = bil("stativ_fod"), stang = bil("stativ_stang");
+        if (!fod || !stang) return false;
+        var sb = 11.5 * stang.naturalWidth / (stang.naturalWidth - 5);
+        ctx.drawImage(stang, X(KL.uStang - sb / 2), Y(14), sb * s, 454 * s);
+        ctx.drawImage(fod, X(-62), Y(464), 236 * s, 22 * s);
+        return true;
+    }
+    /* Baegerglasset under hanen: 76 bredt og staar paa foden. Tegnes efter tragten, saa
+       roerets spids staar inde i glasset. */
+    var BG = { b: 76, bund: 467 };
+    function baegerglas(ctx, X, Y, s) {
+        var im = bil("baegerglas");
+        if (!im) return false;
+        var h = BG.b * im.naturalHeight / im.naturalWidth;
+        ctx.drawImage(im, X(TR.midt - BG.b / 2), Y(BG.bund - h), BG.b * s, h * s);
+        return true;
+    }
 
     /* Kassen til en hoejde og bredde */
     S.tragtKasse = function (x, y, b, h) {
@@ -70,7 +141,9 @@
         function X(u) { return XU(k, u); }
         function Y(v) { return YV(k, v); }
 
-        /* Stativet: fod, stang og klemme */
+        /* Stativet: fod, stang og klemme (den gamle tegning, til billederne er hentet) */
+        var medBil = !!bil("skilletragt");
+        if (!stativ(ctx, X, Y, s)) {
         ctx.save();
         var gf = ctx.createLinearGradient(0, Y(468), 0, Y(486));
         gf.addColorStop(0, "#59606b");
@@ -85,8 +158,10 @@
         ctx.fillStyle = gs;
         ctx.fillRect(X(-46), Y(14), 11 * s, 456 * s);
         ctx.restore();
+        }
 
         /* Baegerglasset under hanen */
+        if (!bil("baegerglas")) {
         ctx.save();
         ctx.strokeStyle = "#8b98a7";
         ctx.lineWidth = Math.max(1.4, 2.6 * s);
@@ -101,9 +176,11 @@
         ctx.fill();
         ctx.stroke();
         ctx.restore();
+        }
 
         /* Klemmen: arm fra stangen og en ring om keglen */
-        var vR = 292, rR = TR.r(vR) + 7;
+        var vR = KL.vR, rR = TR.r(vR) + 7, medKlemme = klemme(ctx, X, Y, s, "bag");
+        if (!medKlemme) {
         ctx.save();
         ctx.fillStyle = "#3b4048";
         NK.rundtRekt(ctx, X(-52), Y(vR - 13), 24 * s, 26 * s, 4 * s);
@@ -111,6 +188,7 @@
         ctx.fillStyle = "#9aa2ad";
         ctx.fillRect(X(-28), Y(vR - 3), (TR.midt - rR + 28) * s, 6 * s);
         ctx.restore();
+        }
 
         /* Selve tragten, drejet om midten, naar den rystes */
         var cx = X(TR.midt), cy = Y(200);
@@ -159,7 +237,9 @@
         ctx.beginPath(); ctx.moveTo(X(0), Y(TR.over)); ctx.lineTo(X(200), Y(TR.over)); ctx.stroke();
         ctx.restore();
 
-        /* Glasset: kanten og glansen */
+        /* Glasset: ChatGPT-tegningen oven paa lagene (eller den gamle kant, glans, prop og hane) */
+        if (medBil) ctx.drawImage(bil("skilletragt"), X(BT.u0), Y(BT_V0), BT.b * s, BT_H * s);
+        else {
         ctx.save();
         ctx.strokeStyle = "#6f7d8c";
         ctx.lineWidth = Math.max(1.6, 3 * s);
@@ -201,6 +281,7 @@
         NK.rundtRekt(ctx, X(100), Y(TR.bund + 21), 42 * s, 10 * s, 4 * s);
         ctx.fill(); ctx.stroke();
         ctx.restore();
+        }
 
         /* Navnene paa lagene */
         if (m < 0.5) {
@@ -222,7 +303,8 @@
         }
         ctx.restore();
 
-        /* Ringen i klemmen foran glasset */
+        /* Ringen i klemmen foran glasset, og baegerglasset foran roerets spids */
+        if (!medKlemme || !klemme(ctx, X, Y, s, "for")) {
         ctx.save();
         ctx.strokeStyle = "#7f8792";
         ctx.lineWidth = Math.max(1.6, 3 * s);
@@ -230,6 +312,8 @@
         ctx.ellipse(X(TR.midt), Y(vR), rR * s, 5 * s, 0, 0, Math.PI);
         ctx.stroke();
         ctx.restore();
+        }
+        baegerglas(ctx, X, Y, s);
 
         /* Den lille cirkel ved graensen, som luppen forstoerrer */
         if (opt.lupPunkt !== false && m < 0.3) {

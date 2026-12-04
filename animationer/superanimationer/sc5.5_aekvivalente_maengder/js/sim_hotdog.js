@@ -1110,7 +1110,7 @@
                 }
                 Tg.agurkglas(ctx, b.x, b.y, b.h, n);
             } else {
-                Tg.beholder(ctx, b.navn, b.x, b.y, b.h, { lys: lys });
+                Tg.beholder(ctx, b.navn, b.x, b.y, b.h, { lys: lys, bil: id === "bolle" ? "kurv_bolle" : null });
                 if (b.navn === "gryde") Tg.damp(ctx, b.x, b.y - b.h * 0.95, b.b, mig.tid);
                 if (b.navn === "stegeplade") Tg.damp(ctx, b.x, b.y - b.h * 0.55, b.b * 0.8, mig.tid * 1.3);
             }

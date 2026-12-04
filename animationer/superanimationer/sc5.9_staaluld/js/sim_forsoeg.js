@@ -659,7 +659,8 @@
         /* Under gaettet tegnes intet om, naar billederne er indlaest: scenen
            staar stille under kortet */
         if (f === "valg" && this.tegnet) return;
-        this.tegnet = ["vaegt", "bunsen", "iltflaske", "lup"].every(function (n) { return NK.Sprites.klar(n); });
+        this.tegnet = ["vaegt", "bunsen", "iltflaske", "lup"].every(function (n) { return NK.Sprites.klar(n); }) &&
+            NK.Sprites.bilFaerdig();
         var t = this.tid, k = this.klump, over = this.over;
         this.L.ryd();
         Tg.rum(ctx, lay.W, lay.Hs, lay.bordY + 12);

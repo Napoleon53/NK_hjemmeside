@@ -259,22 +259,45 @@
         sig.style.width = Math.round(vB) + "px";
         this.lay = lay;
         this.placerKontakt();
-        /* Kammeret faar pladsen under kontakten, ogsaa naar kontakten er skjult,
-           saa intet flytter sig, naar den kommer frem */
-        var sigBund = lay.top + (sig.offsetHeight || 150) + 10 + (this.kontakt.offsetHeight || 46) + 8;
-        var rum = lay.bordY - sigBund - 12;
-        var sk = NK.klamp(Math.min(rum / 420, vB * 0.92 / 240), 0.22, 0.8);
-        lay.kammer = Tg.kammerMaal(kant + vB / 2, lay.bordY, 300 * sk);
-        var G = lay.kammer.glas();
-        lay.glas = G;
-        lay.zoomFra = { x: G.ind.x0 + 2, y: G.ind.bund - G.fuld * 0.55, b: G.ind.x1 - G.ind.x0 - 4, h: G.fuld * 0.4 };
-
         /* Luppen i midten */
         var x0 = kant + vB + 26, x1 = lay.termo.x - 74;
         /* Plads under luppen til skiltet (Væske, Koger, Kun damp) */
         var top = lay.top + 24, bund = lay.bordY - 22;
         var r = Math.max(60, Math.min((x1 - x0) / 2, (bund - top) / 2));
         lay.lup = { x: (x0 + x1) / 2, y: top + (bund - top) / 2, r: r };
+
+        /* Kammeret med glasset (makrofiguren). Det faar pladsen under kontakten,
+           ogsaa naar kontakten er skjult, saa intet flytter sig, naar den kommer
+           frem. Figurrunde 4. dec. 2026 (Niels: "makrofiguren godt vaere en
+           lille smule stoerre"): kammeret maa vaere ca. 30 % stoerre end foer
+           (skMaal). Er der ikke plads til det under forklaringen, staar det paa
+           bordet lige til hoejre for forklaringen og kontakten, saa glasset og
+           ballonen kan gaa op ved siden af dem, og luppen roeres ikke. */
+        var H1 = Tg.kammerHoejde(1.6);
+        var kontH = this.kontakt.offsetHeight || 46;
+        var sigBund = lay.top + (sig.offsetHeight || 150) + 10 + kontH + 8;
+        var rum = lay.bordY - sigBund - 12;
+        var skU = Math.min(rum / H1, vB * 0.92 / Tg.KAMMER_B);
+        var skMaal = NK.klamp((lay.bordY - lay.top) * 0.53 / H1, 0.22, 1);
+        var sk = NK.klamp(Math.min(skU, skMaal), 0.22, 1), kx = kant + vB / 2;
+        if (skU < skMaal) {
+            /* Ved siden af forklaringen: glasset og ballonen (halv bredde
+               Tg.KAMMER_TOP) til hoejre for kolonnen, kammeret til venstre for
+               luppens kvadrat. Enten staar kammerets krop under kontakten og
+               gaar ind under den (skT), eller hele kammeret staar til hoejre
+               for kolonnen (skF). Det stoerste vinder. */
+            var kolH = kant + vB + 6, lupV = lay.lup.x - r - 10;
+            var kontBund = lay.top + (sig.offsetHeight || 150) + 10 + Math.max(kontH, 60) + 6;
+            var halv = Tg.KAMMER_B / 2, kropH = Tg.KAMMER_KROP, lodret = (lay.bordY - lay.top - 4) / H1;
+            var skT = Math.min(skMaal, lodret, (lupV - kolH) / (Tg.KAMMER_TOP + halv), (lay.bordY - kontBund) / kropH);
+            var skF = Math.min(skMaal, lodret, (lupV - kolH) / (2 * halv));
+            var skB = Math.max(skT, skF), kxB = skT >= skF ? kolH + Tg.KAMMER_TOP * skT : kolH + halv * skF;
+            if (skB > sk) { sk = skB; kx = kxB; }
+        }
+        lay.kammer = Tg.kammerMaal(kx, lay.bordY, Tg.KAMMER_H * sk);
+        var G = lay.kammer.glas();
+        lay.glas = G;
+        lay.zoomFra = { x: G.ind.x0 + 2, y: G.ind.bund - G.fuld * 0.55, b: G.ind.x1 - G.ind.x0 - 4, h: G.fuld * 0.4 };
 
         this.saetAnker("lup", lay.lup.x - r, lay.lup.y - r, 2 * r, 2 * r);
         this.saetAnker("kammer", lay.kammer.x, G.top - 40 * sk, lay.kammer.b, lay.bordY - G.top + 40 * sk);

@@ -34,8 +34,9 @@ ikke set det endnu.
   `~/NK_Undervisning/animationsforslag/sb2.2-figurer/`.
 * **Fane 1 og 2:** et klik på beholderen (eller blodet) lader ét sæt molekyler reagere, og
   atomerne kan følges. Retningen er kemiens (den, der bringer *Y* nærmere *K*). Orange pil er
-  indgrebet, blå pil er det, reaktionen gør ("modvirker"), og den blå kommer først, når eleven
-  har svaret (R13). Retningspilen står under ⇌ på fane 1 og midt i blodet på fane 2.
+  indgrebet, blå pil er det, reaktionen gør ("modvirker"). Den blå vokser frem, mens eleven
+  klikker (T26b nedenfor). Retningspilen ("mod højre") kommer først, når eleven har svaret
+  (R13); den står under ⇌ på fane 1 og midt i blodet på fane 2.
 * **Fane 3 (Y og K)** er bogens tallinje (figuren `indgreb-tallinje.svg` i B2.3) med én række
   pr. øjeblik: "Lige efter blandingen" eller "Før indgrebet", "Lige efter indgrebet" og
   "Bagefter". Brøken står med produkterne grønne over og reaktanterne blå under som i bogens
@@ -46,6 +47,32 @@ ikke set det endnu.
   2 SO₂ + O₂ ⇌ 2 SO₃ med eksponenter og enheden M⁻¹ (andre tal end opgave B2.3.3).
 * Intet spil (R26 er frivillig). "Hvilken vej?" på tid kunne være et spil på fane 3.
 * Selvtest ALT OK (138 påstande), også start med gemte og ødelagte fremskridt.
+
+## Runde T26b (4. dec. 2026): modvirker-pilen og Klik igen
+
+Niels: "Jeg kunne godt tænke mig.. at der måske også kom en pil, der viste "modvirker", når man
+klikker.. Så man helt visuelt bedre kan se Le Chateliers princip i aktion." Og: "det er faktisk
+lidt uklart, at man skal trykke flere gange for at se ligevægten [...] så der skal nok være en
+større highlight af at, den endnu ikke er i ligevægt.. tryk igen".
+
+* **Den blå pil vokser med reaktionen** på fane 1 og 2: fra antallet lige efter indgrebet til
+  antallet nu, blødt med molekylet, der forlader søjlen eller sætter sig (`antalNu`). Etiketten
+  "modvirker" toner frem ved spidsen. Se igen viser den vokse igen.
+* **Klik igen.** Motoren viser kun boblen "Klik" før første klik. Mens reaktionstrinet er åbent,
+  er skiltet i beholderen stort og gult ("ikke i ligevægt", efter et klik "ikke i ligevægt
+  endnu"), animationen tegner selv boblen "Klik igen" ved beholderen, og kortet skifter til
+  "Der er ikke ligevægt endnu. Klik på beholderen igen." Ved ligevægt er skiltet stort og grønt
+  et øjeblik og skrumper så blødt. Skiltet skubbes til højre, hvis det støder ind i "indgreb".
+* To klik kræves i Tilsæt CO, I lungerne og I musklen; resten kræver ét.
+* Spørgsmålene "Hvad gjorde reaktionen ved indgrebet?" (Fjern H₂) og "Hvad gør en ligevægt..."
+  (Le Chateliers princip) er blevet lettere, fordi ordet "modvirker" nu står i scenen. Uændret.
+* `faelles/` urørt. Selvtest ALT OK (146 påstande, 8 nye om pilen og Klik igen). ?v=t26b på
+  `data.js` og `sim_soejler.js`.
+
+Niels 4. dec. 2026: "Jeg synes den er god og færdig." Godkendt. Om de lette spørgsmål: "Det er
+okay at fane 1 er komisk nem.. det er jo også for at give svage elever en succes, og for at vise
+princippet.. Fane 1 er mere en slags animation til undervisningen, mens de øvrige faner er mere
+træning.. Det er fint med denne progression"
 
 ## De fire faner
 
@@ -91,7 +118,7 @@ Genveje: 1 til 4 skifter fane, R begynder opgaven forfra, H viser rundt, T åbne
 ## Selvtest
 
 `_selvtest.html` gennem en lokal server med `animationer/` som rod. 3. dec. 2026 (T26): ALT OK
-(138 påstande). Den kontrollerer kemien (alle tal ender i *Y* = *K*), loftet og sproget, at alle
+(138 påstande); 4. dec. 2026 (T26b): ALT OK (146). Den kontrollerer kemien (alle tal ender i *Y* = *K*), loftet og sproget, at alle
 opgaver kan løses (rigtigt, med forkerte svar og med Vis svaret), at svaret ikke står i scenen
 før (R13), at kun det, kortet beder om, kan klikkes, og kortet og arket i fire skærme.
 

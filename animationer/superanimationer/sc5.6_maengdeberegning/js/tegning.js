@@ -122,6 +122,16 @@
        v.fremhaev: 0-1, etiketten lyser (hint). v.lys: musen er over den. */
     T.krukkeBredde = function (h) { return h * MAAL.pulverglas.b / MAAL.pulverglas.h; };
 
+    /* Etikettens felt paa krukken. ChatGPT's krukke (bil/krukke.webp, figurrunde
+       4. dec. 2026) har sin egen hvide etiket, og teksten skal staa paa den. */
+    function etiketFelt(x0, y0, k) {
+        var M = NK.Sprites.maal("pulverglas");
+        if (NK.Sprites.bilKlar("pulverglas")) {
+            return { x: x0 + M.etiketV * k, y: y0 + M.etiketTop * k, b: (M.etiketH - M.etiketV) * k, h: (M.etiketBund - M.etiketTop) * k };
+        }
+        return { x: x0 + 9 * k, y: y0 + M.etiketTop * k, b: 82 * k, h: (M.etiketBund - M.etiketTop) * k };
+    }
+
     T.krukke = function (ctx, x, y, h, st, v) {
         v = v || {};
         var M = MAAL.pulverglas, k = h / M.h, b = M.b * k;
@@ -164,17 +174,20 @@
         ctx.restore();
         NK.Sprites.tegn(ctx, "pulverglas", x0, y0, b, h);
         /* Etiketten: formlen, navnet og molarmassen */
-        var e = { x: x0 + 9 * k, y: y0 + M.etiketTop * k, b: 82 * k, h: (M.etiketBund - M.etiketTop) * k };
+        var e = etiketFelt(x0, y0, k);
         ctx.fillStyle = "#fbfbf7";
         NK.rundtRekt(ctx, e.x, e.y, e.b, e.h, 3 * k);
-        ctx.fill();
+        /* ChatGPT's krukke har selv den hvide etiket; saa tegnes kun striben og teksten */
+        if (!NK.Sprites.bilKlar("pulverglas")) ctx.fill();
         if (v.fremhaev) {
             ctx.fillStyle = "rgba(242, 197, 61, " + (0.45 * v.fremhaev) + ")";
             ctx.fill();
         }
-        ctx.strokeStyle = v.fremhaev ? "rgba(242, 197, 61, 0.95)" : "rgba(0, 0, 0, 0.25)";
-        ctx.lineWidth = v.fremhaev ? 2.5 : 1;
-        ctx.stroke();
+        if (v.fremhaev || !NK.Sprites.bilKlar("pulverglas")) {
+            ctx.strokeStyle = v.fremhaev ? "rgba(242, 197, 61, 0.95)" : "rgba(0, 0, 0, 0.25)";
+            ctx.lineWidth = v.fremhaev ? 2.5 : 1;
+            ctx.stroke();
+        }
         ctx.fillStyle = lys(st.farve) ? nuance(st.farve, -0.35) : st.farve;
         ctx.fillRect(e.x + 1, e.y + 1, e.b - 2, Math.max(3, e.h * 0.1));
         ctx.textAlign = "center";
@@ -195,6 +208,24 @@
         return { x: x0, y: y0, b: b, h: h, etiket: e };
     };
 
+    /* Knappernes tegn og teksten under displayet. ChatGPT's vaegt (bil/vaegt.webp,
+       figurrunde 4. dec. 2026) har ingen tekst, saa den tegnes her. */
+    function vaegtTekst(ctx, x0, y0, k) {
+        var Mb = NK.Sprites.maal("vaegt");
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#dfe4ea";
+        ctx.font = font("700", Mb.knapPx * k);
+        ctx.fillText("T", x0 + Mb.knapV[0] * k, y0 + Mb.knapV[1] * k + 0.5);
+        ctx.font = font("700", Mb.knapPx * 0.78 * k);
+        ctx.fillText("I/O", x0 + Mb.knapH[0] * k, y0 + Mb.knapH[1] * k + 0.5);
+        ctx.fillStyle = "#aeb6c0";
+        ctx.font = font("600", 6.5 * k);
+        ctx.fillText(Mb.tekst, x0 + 120 * k, y0 + Mb.tekstY * k);
+        ctx.restore();
+    }
+
     /* ----- Vaegten (som sc5.1 og sc5.2) -----------------------------------------------
        (x, y): midten af bunden. b: bredden. tekst: det, displayet viser.
        v.lys: displayet lyser op. Giver skaalens overflade. */
@@ -205,7 +236,10 @@
         var M = MAAL.vaegt, k = b / M.b, h = M.h * k;
         var x0 = x - b / 2, y0 = y - M.bund * k;
         NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
-        var dx = x0 + M.dispV * k, dy = y0 + M.dispTop * k, db = (M.dispH - M.dispV) * k, dh = (M.dispBund - M.dispTop) * k;
+        if (NK.Sprites.bilKlar("vaegt")) vaegtTekst(ctx, x0, y0, k);
+        /* Displayets vindue: ChatGPT's vaegt har sit eget (Sprites.maal) */
+        var Md = NK.Sprites.maal("vaegt");
+        var dx = x0 + Md.dispV * k, dy = y0 + Md.dispTop * k, db = (Md.dispH - Md.dispV) * k, dh = (Md.dispBund - Md.dispTop) * k;
         ctx.save();
         ctx.fillStyle = v.lys ? "rgba(125, 240, 192, " + (0.1 + 0.12 * v.lys) + ")" : "rgba(125, 240, 192, 0.06)";
         ctx.fillRect(dx + 2, dy + 2, db - 4, dh - 4);
@@ -271,6 +305,29 @@
        s: hoejden af en hel pose i px. v.andel: 0,5 er en halv pose (mindre,
        med "0,5 mol" paa). v.etiket: en anden tekst end "1 mol" (fx massen). v.alfa, v.rest (orange stiplet ring: til overs),
        v.lys (gul ring), v.skaev (lidt drejet). Giver posens rektangel. */
+    /* ChatGPT's saek (bil/saek.webp, figurrunde 4. dec. 2026) er bleget jute.
+       Den farves med stoffets farve (multiply) i et lille laerred pr. farve,
+       saa poserne har samme farver som foer. Giver null, til billedet er hentet. */
+    var saekLager = {};
+    function saekFarvet(farve) {
+        var im = NK.Sprites.billede("saek");
+        if (!im) return null;
+        if (!saekLager[farve]) {
+            var c = document.createElement("canvas");
+            c.width = im.naturalWidth;
+            c.height = im.naturalHeight;
+            var g = c.getContext("2d");
+            g.drawImage(im, 0, 0);
+            g.globalCompositeOperation = "multiply";
+            g.fillStyle = farve;
+            g.fillRect(0, 0, c.width, c.height);
+            g.globalCompositeOperation = "destination-in";
+            g.drawImage(im, 0, 0);
+            saekLager[farve] = c;
+        }
+        return saekLager[farve];
+    }
+
     T.pose = function (ctx, x, y, s, st, v) {
         v = v || {};
         var andel = v.andel === undefined ? 1 : v.andel;
@@ -310,8 +367,13 @@
         ctx.beginPath();
         ctx.ellipse(0, -1, b * 0.46, Math.max(1.5, h * 0.05), 0, 0, Math.PI * 2);
         ctx.fill();
-        /* Saekken */
+        /* Saekken: ChatGPT's jutesaek i stoffets farve; gasserne har stadig en lys, klar pose */
         var hals = -h * 0.8, top = -h;
+        var saek = gas ? null : saekFarvet(st.farve);
+        if (saek) {
+            var sb = h * saek.width / saek.height;
+            ctx.drawImage(saek, -sb / 2, -h, sb, h);
+        } else {
         ctx.beginPath();
         ctx.moveTo(-b * 0.2, hals);
         ctx.bezierCurveTo(-b * 0.62, hals + h * 0.12, -b * 0.56, -h * 0.05, -b * 0.4, 0);
@@ -344,11 +406,17 @@
         ctx.moveTo(-b * 0.21, hals + 1);
         ctx.lineTo(b * 0.21, hals + 1);
         ctx.stroke();
+        }
         /* Formlen og maengden */
         var moerk = gas || lys(st.farve);
         ctx.fillStyle = moerk ? "#1c1f26" : "#ffffff";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
+        if (saek) {
+            /* Lidt skygge om skriften, saa den kan laeses paa jutens vaevning */
+            ctx.shadowColor = moerk ? "rgba(255, 255, 255, 0.6)" : "rgba(0, 0, 0, 0.6)";
+            ctx.shadowBlur = 3;
+        }
         var fpx = NK.passendeSkrift(ctx, st.formel, b * 0.8, NK.klamp(h * 0.3, 10, 20), 8, "800");
         /* Er posen stor nok, staar massen ogsaa paa den (v.masse, fx "55,85 g") */
         var tre = !!v.masse && h >= 62;
@@ -363,6 +431,7 @@
                 ctx.fillText(v.masse, 0, -h * 0.15);
             }
         }
+        ctx.shadowColor = "transparent";
         /* Ringene */
         if (v.rest || v.lys) {
             ctx.strokeStyle = v.rest ? "rgba(230, 137, 42, 0.95)" : "rgba(242, 197, 61, " + (0.5 + 0.5 * NK.klamp(v.lys, 0, 1)) + ")";
@@ -568,7 +637,8 @@
     T.skaalvaegtFod = function (ctx, lay, vinkel) {
         var Mf = MAAL.skaal_fod, k = lay.k;
         NK.Sprites.tegn(ctx, "skaal_fod", lay.x - Mf.aegX * k, lay.y - Mf.aegY * k, Mf.b * k, Mf.h * k);
-        var l = (Mf.skalaY - Mf.aegY + 8) * k;
+        /* ChatGPT's fod (figurrunde 4. dec. 2026) har skalaen lidt lavere */
+        var l = (NK.Sprites.maal("skaal_fod").skalaY - Mf.aegY + 8) * k;
         ctx.save();
         ctx.strokeStyle = "#2b2114";
         ctx.lineWidth = Math.max(1.5, 2.2 * k);

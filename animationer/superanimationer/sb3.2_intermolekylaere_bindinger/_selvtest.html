@@ -578,6 +578,15 @@ function koerTest(W) {
     var maal = [[1100, 700], [1300, 820], [1500, 900], [1600, 950]];
     var lFejl = [], kFejl = [];
     function over(a, b) { return a.x < b.x + b.b && b.x < a.x + a.b && a.y < b.y + b.h && b.y < a.y + a.h; }
+    /* Makrofiguren som to kasser: glasset med ballonen over kammeret
+       (halv bredde Tg.KAMMER_TOP i kammerets enheder) og kammeret selv.
+       Roerer en af dem kassen k (med 4 px luft)? */
+    function makroRoerer(k, K, G, ballonTop, bordY) {
+        var k4 = { x: k.x - 4, y: k.y - 4, b: k.b + 8, h: k.h + 8 }, hv = NK.Tegn.KAMMER_TOP * K.s;
+        var glas = { x: G.mund.x - hv, y: ballonTop, b: 2 * hv, h: K.y - ballonTop };
+        var krop = { x: K.x, y: K.y, b: K.b, h: bordY - K.y };
+        return over(k4, glas) || over(k4, krop);
+    }
     /* Kortets hoejde med hver af teksterne i den nederste raekke (det laengste
        hint, den laengste forklaring) maa ikke vaere hoejere end pladsen, der
        er sat af til det */
@@ -623,7 +632,11 @@ function koerTest(W) {
         var sig = E.signatur.getBoundingClientRect(), ko = E.kontakt.getBoundingClientRect(), sc = d.querySelector("#fane-e .scene").getBoundingClientRect();
         var sigK = { x: sig.left - sc.left, y: sig.top - sc.top, b: sig.width, h: ko.bottom - sig.top };
         if (sigK.y < top - 2) lFejl.push(n + " forklaringen under kortet");
-        if (sigK.y + sigK.h > ballonTop - 4) lFejl.push(n + " forklaringen eller kontakten rører ballonen");
+        /* Figurrunde 4. dec. 2026: kammeret kan staa ved siden af forklaringen.
+           Glasset med ballonen over kammeret og kammeret selv maa ikke komme
+           naermere end 4 px paa forklaringen og kontakten. Staar kammeret under
+           forklaringen, er det samme krav som foer (ballonens top under kontakten). */
+        if (makroRoerer(sigK, K, G, ballonTop, l.bordY)) lFejl.push(n + " forklaringen eller kontakten rører ballonen eller kammeret");
         if (sigK.x + sigK.b > Lp.x - Lp.r * 0.7) lFejl.push(n + " forklaringen rører luppen");
         if (l.termo.x - 60 < Lp.x + Lp.r) lFejl.push(n + " termometeret rører luppen");
 
@@ -677,6 +690,38 @@ function koerTest(W) {
     });
     paastand("kortet er aldrig højere end pladsen over luppen, heller ikke med det længste hint eller den længste forklaring", kFejl.length === 0, kFejl.slice(0, 4).join(", "));
     paastand("luppen, kammeret, termometeret, tavlen og kortene kan være der under kortet fra 1100 × 700 til 1600 × 950", lFejl.length === 0, lFejl.slice(0, 5).join(", "));
+
+    /* Figurrunde 4. dec. 2026 (Niels: "makrofiguren godt være en lille smule
+       større"): kammeret med glasset paa Ethanol i de tre skaermstoerrelser fra
+       R3. Det roerer hverken forklaringen, kontakten, luppen, termometeret
+       eller kortets plads, og det er stoerre end foer: mindst 20 % paa Niels'
+       skaerm (1536 × 690), og aldrig mindre end foer (den gamle regel:
+       pladsen under kontakten / 420, hoejst 0,8). */
+    var mFejl = [];
+    [[1229, 552, 1], [1536, 690, 1.2], [1920, 1080, 1]].forEach(function (m) {
+        var n = m[0] + "×" + m[1];
+        ramme.style.width = m[0] + "px";
+        ramme.style.height = m[1] + "px";
+        NK.visFane("fane-e");
+        E.vaelg(3); E.valgKlik(0);
+        E.tilpas(); E.layout();
+        var l = E.lay, Lp = l.lup, K = l.kammer, G = l.glas, top = E.top();
+        var Bm = NK.Tegn.ballonMaal(G.mund.x, G.mund.y, G.s, 1.6), ballonTop = Bm.y - Bm.r * 1.1;
+        var sig = E.signatur.getBoundingClientRect(), ko = E.kontakt.getBoundingClientRect(), sc = d.querySelector("#fane-e .scene").getBoundingClientRect();
+        var sigK = { x: sig.left - sc.left, y: sig.top - sc.top, b: sig.width, h: ko.bottom - sig.top };
+        if (ko.height < 10) mFejl.push(n + " kontakten er ikke fremme");
+        if (makroRoerer(sigK, K, G, ballonTop, l.bordY)) mFejl.push(n + " kammeret rører forklaringen eller kontakten");
+        var lupK = { x: Lp.x - Lp.r, y: Lp.y - Lp.r, b: 2 * Lp.r, h: 2 * Lp.r };
+        if (makroRoerer(lupK, K, G, ballonTop, l.bordY)) mFejl.push(n + " kammeret rører luppen");
+        var TM = l.termo, termK = { x: TM.venstre - 30, y: TM.top, b: TM.b + 74, h: TM.h };
+        if (makroRoerer(termK, K, G, ballonTop, l.bordY)) mFejl.push(n + " kammeret rører termometeret");
+        if (ballonTop < top) mFejl.push(n + " ballonen er under kortet");
+        if (K.x < 0) mFejl.push(n + " kammeret er uden for scenen");
+        var gammel = NK.klamp(Math.min((l.bordY - (top + sig.height + 10 + (ko.height || 46) + 8) - 12) / 420, l.vB * 0.92 / 240), 0.22, 0.8);
+        if (K.s < gammel * m[2] - 1e-6) mFejl.push(n + " kammeret er " + K.s.toFixed(3) + ", før " + gammel.toFixed(3));
+    });
+    E.vaelg(0);
+    paastand("kammeret med glasset er større end før og rører intet i 1229 × 552, 1536 × 690 og 1920 × 1080 (figurrunde 4. dec. 2026)", mFejl.length === 0, mFejl.slice(0, 5).join(", "));
     ramme.style.width = "1300px";
     ramme.style.height = "820px";
     var smaa = [];

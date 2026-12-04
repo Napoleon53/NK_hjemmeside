@@ -271,3 +271,13 @@ krøllet. På fane 3 var antallet af atomer irrelevant; fanen skulle blive i mol
 
 I menuen fra 26. sept. 2026 som c5.2 i `kemi-c-filer/samling_c5.html`. Den gamle
 ligger i `kemi-c-filer/arkiv/c5.2_stofmængde_molarmasse_atomer_oldversion.html`.
+
+## Figurrunde 4. dec. 2026
+
+Nye ChatGPT-figurer (R27):
+
+- Vægten (alle faner): `bil/vaegt.webp`. Cifrene står i displayets vindue x 72-168,5, y 63-89 i kassen 240 x 130; "T", "I/O" og "Max 2200 g  d = 0,01 g" tegnes af koden.
+- Krukkerne (fane 1 og 3): `bil/krukke.webp` med blank hvid etiket i x 8,7-91,2, y 54,8-106,5 (kassen 100 x 130). Koden tegner striben og teksten på den. Låget slutter i y 21 (bruges, når låget tages af på fane 3).
+- Ikke lavet endnu (ChatGPT's grænse): hylden og vejebåden. Prompterne ligger klar.
+
+Spritene kommer fra den fælles mappe `~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/` (prompter, originaler og `proces.py`) og er de samme i sc5.1, sc5.2, sc5.4 og sc5.6. De er lagt i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge; de tal, der kun gælder billederne (displayets vindue, knapperne, etiketten, skalaen), står i `BIL_MAAL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Tal, tekst, indhold og molekyler tegnes stadig af animationen.

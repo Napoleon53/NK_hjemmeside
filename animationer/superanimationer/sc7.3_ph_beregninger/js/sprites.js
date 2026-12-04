@@ -57,6 +57,17 @@
         post.img.src = sti;
     }
 
+    /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ (WebP). Den gamle
+       SVG tegnes, til billedet er hentet (regel R27). Kun billederne i
+       BILLEDER hentes; et nyt billede skal skrives paa listen. */
+    var BIL = {};
+    var BILLEDER = ["citron", "cola", "kaffe", "maelk", "natron", "afloebsrens", "phmeter", "elektrode", "flaske"];
+    function bil(navn) {
+        var b = BIL[navn];
+        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        return b;
+    }
+
     NK.Sprites = {
         FILER: FILER,
         MAAL: MAAL,
@@ -65,6 +76,14 @@
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            BILLEDER.forEach(bil);
+        },
+
+        /* Billedet fra bil/, eller null, til det er hentet */
+        bil: function (navn) {
+            if (BILLEDER.indexOf(navn) < 0) return null;
+            var im = bil(navn);
+            return im.complete && im.naturalWidth > 0 ? im : null;
         },
 
         klar: function (navn) {

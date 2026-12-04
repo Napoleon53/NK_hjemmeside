@@ -30,20 +30,70 @@
     var D = NK.Data;
     var K = NK.Kemi;
 
-    /* Spritets maal (se kommentaren i sprites/reaktor.svg) */
-    var GEO = {
+    /* Det gamle sprits maal (se kommentaren i sprites/reaktor.svg) */
+    var GEO_SVG = {
         b: 200, h: 440,
         kolbe: { x: 100, y: 319, r: 61 },
         hals: { x0: 91, x1: 109, y0: 214, y1: 262 },
         koeler: { x: 100, y0: 10, y1: 196 },
         bad: { x0: 26, x1: 174, y0: 322, y1: 394 },
-        plade: { x0: 18, x1: 182, y: 398 }
+        plade: { x0: 18, x1: 182, y: 398 },
+        lampe: { x: 40, y: 418, r: 4.5 }
     };
 
     var sprite = new Image();
     var spriteKlar = false;
     sprite.onload = function () { spriteKlar = true; };
     sprite.src = "sprites/reaktor.svg";
+
+    /* ----- Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ (som sc8.7) --------
+       Apparatet (bil/apparat.webp), flaskerne paa lageret og i butikken
+       (bil/flaske_*.webp) og butikkens facade (bil/butik.webp). Indtil et
+       billede er hentet, bruges den gamle tegning: sprites/reaktor.svg og
+       CSS-flaskerne. Naar flaskerne eller facaden er hentet, faar <body>
+       klassen bil-flasker eller bil-butik, og css/stil.css skifter til dem. */
+    var BIL = {};
+    function bil(navn, klasse) {
+        var b = BIL[navn];
+        if (!b) {
+            b = BIL[navn] = new Image();
+            if (klasse) b.onload = function () { if (document.body) document.body.classList.add(klasse); };
+            b.src = "bil/" + navn + ".webp";
+        }
+        return b;
+    }
+    function klar(im) { return !!im && im.complete && im.naturalWidth > 0; }
+    var apparat = bil("apparat");
+    /* Klassen kommer, naar den foerste flaske (alkoholernes) er hentet */
+    bil("flaske_blaa", "bil-flasker");
+    ["flaske_orange", "flaske_lilla", "flaske_groen", "flaske_graa"].forEach(function (n) { bil(n); });
+    bil("butik", "bil-butik");
+
+    /* Apparatets maal, maalt i billedet af vaerktoej/proces.py (maal.json i
+       ~/NK_Undervisning/animationsforslag/sb4.5-figurer/) og omregnet til en
+       kasse paa samme hoejde (440) som det gamle sprite. Vaesken, vandet i
+       badet, boblerne, dampen, draaberne, gloeden og lampen tegnes af koden
+       inden i, bag og oven paa billedet efter disse tal.
+         kolbe   kuglens midte og indre radius
+         hals    halsens indre kanal (dampen begynder ved y1)
+         koeler  det inderste roer: draaberne falder fra y0, kappens bund er y1
+         bad     skaalens indervaegge x0-x1; kant og bund er midten af de to
+                 ellipser (halv hoejde e), vandet staar ved y0; vaeg er
+                 kolbens glas, som vandet holder sig fra
+         plade   den keramiske plade, der gloeder
+         lampe   den slukkede lampe paa fronten */
+    var GEO_BIL = {
+        b: 230.5, h: 440,
+        kolbe: { x: 127.8, y: 309.8, r: 52.1 },
+        hals: { x0: 120.0, x1: 137.5, y0: 240.7, y1: 257.4 },
+        koeler: { x: 127.8, y0: 7.5, y1: 199.6 },
+        bad: { x0: 41.0, x1: 211.6, kant: 309.6, bund: 380.4, e: 5.4, vaeg: 3.6, y0: 327.3 },
+        plade: { x0: 20.7, x1: 217.6, y0: 385.5, y1: 400.5 },
+        lampe: { x: 40.4, y: 419.9, r: 4.8 }
+    };
+
+    /* De maal, der gaelder lige nu: billedets, naar det er hentet */
+    function geo() { return GEO_BIL && klar(apparat) ? GEO_BIL : GEO_SVG; }
 
     function Reaktor(navn, ejer) {
         this.navn = navn;
@@ -136,7 +186,8 @@
             f.className = "flaske k-" + s.klasse;
             f.setAttribute("data-id", id);
             f.title = "Læg " + s.navn + " i kolben";
-            f.innerHTML = '<span class="fl-prop"></span><span class="fl-krop">' +
+            /* fl-bil er ChatGPT-flasken (css/stil.css, klassen bil-flasker) */
+            f.innerHTML = '<span class="fl-prop"></span><span class="fl-bil" aria-hidden="true"></span><span class="fl-krop">' +
                 '<span class="sk-navn">' + NK.html(s.navn) + "</span>" +
                 '<span class="sk-formel">' + (s.ikon && !s.hylde ? s.ikon + " " : "") + NK.html(s.formel || "") + "</span></span>" +
                 '<span class="sk-antal" hidden></span>';
@@ -318,7 +369,7 @@
     };
 
     P.draabe = function (farve, forsinkelse) {
-        this.draaber.push({ y: GEO.koeler.y0, v: 0, farve: farve, vent: forsinkelse || 0 });
+        this.draaber.push({ y: geo().koeler.y0, v: 0, farve: farve, vent: forsinkelse || 0 });
     };
 
     P.reager = function (u) {
@@ -475,6 +526,7 @@
         this.tavle.opdater(dt);
 
         /* Draaberne falder ned gennem koeleren */
+        var GEO = geo();
         var bund = GEO.kolbe.y + GEO.kolbe.r - this.niveau * GEO.kolbe.r * 1.6;
         this.draaber = this.draaber.filter(function (d) {
             if (d.vent > 0) { d.vent -= dt; return true; }
@@ -520,22 +572,46 @@
     P.tegn = function () {
         var L = this.L, ctx = L.ctx, W = L.b, H = L.h;
         ctx.clearRect(0, 0, W, H);
+        var GEO = geo(), med = GEO === GEO_BIL;   /* med = ChatGPT-apparatet */
         var k = Math.min(W / GEO.b, H / GEO.h);
         var x0 = (W - GEO.b * k) / 2, y0 = H - GEO.h * k;
         ctx.save();
         ctx.translate(x0, y0);
         ctx.scale(k, k);
 
-        /* Vandbadet */
-        var bad = GEO.bad;
+        /* Vandbadet: vandet i skaalen, uden om kolben */
+        var bad = GEO.bad, kb = GEO.kolbe;
         ctx.fillStyle = this.bet.varme ? "rgba(140, 190, 230, 0.26)" : "rgba(120, 180, 230, 0.18)";
         ctx.beginPath();
-        ctx.rect(bad.x0, bad.y0, bad.x1 - bad.x0, bad.y1 - bad.y0);
-        ctx.arc(GEO.kolbe.x, GEO.kolbe.y, GEO.kolbe.r + 3, 0, Math.PI * 2, true);
-        ctx.fill("evenodd");
+        if (med) {
+            /* Skaalen er set lidt oppefra: vandets overflade og skaalens bund
+               er ellipser. Vandet fylder bag overfladen, ned ad vaeggen og langs
+               bundens forkant, men ikke inde i kolben (klippet vaek) */
+            var bx = (bad.x0 + bad.x1) / 2, brx = (bad.x1 - bad.x0) / 2;
+            ctx.save();
+            ctx.rect(0, 0, GEO.b, GEO.h);
+            ctx.moveTo(kb.x + kb.r + bad.vaeg, kb.y);
+            ctx.arc(kb.x, kb.y, kb.r + bad.vaeg, 0, Math.PI * 2, true);
+            ctx.clip("evenodd");
+            ctx.beginPath();
+            ctx.ellipse(bx, bad.y0, brx, bad.e, 0, Math.PI, Math.PI * 2);
+            ctx.lineTo(bad.x1, bad.bund);
+            ctx.ellipse(bx, bad.bund, brx, bad.e, 0, 0, Math.PI);
+            ctx.closePath();
+            ctx.fill();
+            /* Overfladen lidt lysere */
+            ctx.beginPath();
+            ctx.ellipse(bx, bad.y0, brx, bad.e, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(200, 230, 250, 0.14)";
+            ctx.fill();
+            ctx.restore();
+        } else {
+            ctx.rect(bad.x0, bad.y0, bad.x1 - bad.x0, bad.y1 - bad.y0);
+            ctx.arc(GEO.kolbe.x, GEO.kolbe.y, GEO.kolbe.r + 3, 0, Math.PI * 2, true);
+            ctx.fill("evenodd");
+        }
 
         /* Vaesken i kolben */
-        var kb = GEO.kolbe;
         if (this.niveau > 0.01) {
             var top = kb.y + kb.r - this.niveau * kb.r * 1.6;
             ctx.save();
@@ -572,8 +648,8 @@
             ctx.fill();
         });
 
-        /* Varmepladen gloeder */
-        if (this.bet.varme) {
+        /* Varmepladen gloeder (den gamle tegning: bag spritet) */
+        if (this.bet.varme && !med) {
             var pl = GEO.plade;
             var g = ctx.createLinearGradient(0, pl.y - 8, 0, pl.y + 4);
             g.addColorStop(0, "rgba(255, 110, 40, 0)");
@@ -582,7 +658,14 @@
             ctx.fillRect(pl.x0, pl.y - 8, pl.x1 - pl.x0, 12);
         }
 
-        if (spriteKlar) ctx.drawImage(sprite, 0, 0, GEO.b, GEO.h);
+        /* Med ChatGPT-apparatet falder draaberne bag glasset, saa slibningen og
+           klemmen daekker dem som i virkeligheden */
+        if (med) this.tegnDraaber(ctx, GEO);
+
+        if (med) {
+            ctx.drawImage(apparat, 0, 0, GEO.b, GEO.h);
+            if (this.bet.varme) this.tegnVarme(ctx, GEO);
+        } else if (spriteKlar) ctx.drawImage(sprite, 0, 0, GEO.b, GEO.h);
         else {
             ctx.strokeStyle = "rgba(230,243,251,0.8)";
             ctx.lineWidth = 3;
@@ -591,20 +674,23 @@
             ctx.stroke();
         }
 
-        /* Lampen paa pladen */
-        ctx.beginPath();
-        ctx.arc(40, 418, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = this.bet.varme ? "#ff5a3c" : "#3a3f4a";
-        ctx.fill();
+        /* Lampen paa pladen (i ChatGPT-apparatet tegnes den kun, naar den lyser) */
+        var la = GEO.lampe;
+        if (!med || this.bet.varme) {
+            ctx.beginPath();
+            ctx.arc(la.x, la.y, la.r, 0, Math.PI * 2);
+            ctx.fillStyle = this.bet.varme ? "#ff5a3c" : "#3a3f4a";
+            ctx.fill();
+            if (med) {
+                ctx.beginPath();
+                ctx.arc(la.x - la.r * 0.3, la.y - la.r * 0.35, la.r * 0.35, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(255, 220, 200, 0.8)";
+                ctx.fill();
+            }
+        }
 
         /* Draaberne */
-        this.draaber.forEach(function (d) {
-            if (d.vent > 0) return;
-            ctx.beginPath();
-            ctx.ellipse(GEO.koeler.x, d.y, 2.6, 3.6, 0, 0, Math.PI * 2);
-            ctx.fillStyle = d.farve;
-            ctx.fill();
-        });
+        if (!med) this.tegnDraaber(ctx, GEO);
 
         /* Duften stiger op af koeleren */
         if (this.duft) {
@@ -612,7 +698,7 @@
             ctx.globalAlpha = NK.klamp(Math.min(u * 5, (1 - u) * 2.5), 0, 1);
             ctx.textAlign = "center";
             ctx.font = "30px 'Segoe UI Emoji', 'Segoe UI', sans-serif";
-            if (this.duft.ikon) ctx.fillText(this.duft.ikon, GEO.koeler.x, 40 - u * 30);
+            if (this.duft.ikon) ctx.fillText(this.duft.ikon, GEO.koeler.x, GEO.koeler.y0 + 30 - u * 30);
             ctx.globalAlpha = 1;
         }
         ctx.restore();
@@ -620,6 +706,36 @@
         this.tavle.tegn();
     };
 
+    /* Varmepladen gloeder: oven paa ChatGPT-apparatet, paa den keramiske
+       plade under skaalen og som et svagt varmt skaer lige over den */
+    P.tegnVarme = function (ctx, GEO) {
+        var pl = GEO.plade, h = pl.y1 - pl.y0;
+        /* Det varme skaer over pladen */
+        var g = ctx.createLinearGradient(0, pl.y0 - 12, 0, pl.y0);
+        g.addColorStop(0, "rgba(255, 110, 40, 0)");
+        g.addColorStop(1, "rgba(255, 110, 40, 0.22)");
+        ctx.fillStyle = g;
+        ctx.fillRect(pl.x0 + 4, pl.y0 - 12, pl.x1 - pl.x0 - 8, 12);
+        /* Pladen selv: roedest paa oversiden, svagere paa forkanten */
+        g = ctx.createLinearGradient(0, pl.y0, 0, pl.y1);
+        g.addColorStop(0, "rgba(255, 80, 30, 0.42)");
+        g.addColorStop(0.55, "rgba(255, 90, 30, 0.32)");
+        g.addColorStop(1, "rgba(255, 90, 30, 0.12)");
+        ctx.fillStyle = g;
+        ctx.fillRect(pl.x0, pl.y0, pl.x1 - pl.x0, h);
+    };
+
+    P.tegnDraaber = function (ctx, GEO) {
+        this.draaber.forEach(function (d) {
+            if (d.vent > 0) return;
+            ctx.beginPath();
+            ctx.ellipse(GEO.koeler.x, d.y, 2.6, 3.6, 0, 0, Math.PI * 2);
+            ctx.fillStyle = d.farve;
+            ctx.fill();
+        });
+    };
+
     NK.Reaktor = Reaktor;
-    NK.Reaktor.GEO = GEO;
+    NK.Reaktor.GEO = GEO_SVG;
+    NK.Reaktor.geo = geo;
 }());

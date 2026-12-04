@@ -181,6 +181,13 @@ function koerTest(W) {
     var gt = G.tilstand("tollens", { tollens: "meget" }, 20), gt0 = G.tilstand("tollens", { tollens: null }, 20);
     paastand("sølvspejl i glasset med et aldehyd og intet uden", gt.spejl > 0.9 && gt0.spejl === 0);
     paastand("glassene er færdige efter VARIGHED", gt.faerdig && !G.tilstand("tollens", { tollens: "meget" }, 1).faerdig);
+    /* Figurrunde 4. dec. 2026: glassene står i træstativet */
+    var rS = { x: 0, y: 100, b: 60, h: 200 };
+    paastand("træstativet går lidt ned under glasset, men ikke meget", G.STATIV_UNDER > 0 && G.STATIV_UNDER < 30 && Math.abs(G.stativBund(rS) - (300 + G.STATIV_UNDER)) < 0.01, G.STATIV_UNDER);
+    u3.layout();
+    paastand("teksterne under glassene på Ukendte stoffer står under træstativet", u3.kol.every(function (k) {
+        return k.dnph.y + k.gh + 12 + k.under - 6 >= G.stativBund(k.dnph) && k.tollens.y === k.dnph.y && k.tollens.h === k.dnph.h;
+    }));
 
     /* ================================================================= */
     overskrift("4. Fane 1: Hvad viser testene?");

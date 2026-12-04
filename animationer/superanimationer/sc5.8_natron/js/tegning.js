@@ -147,17 +147,104 @@
         };
     };
 
+    /* Trefoden som ChatGPT-figur i to lag (bag og for, samme maal): det
+       forreste roer i trekanten staar i g.roerY og benene paa bordet. */
+    function trefodBil(ctx, g, navn) {
+        var im = NK.Sprites.bil(navn);
+        if (!im) return false;
+        var B = NK.Sprites.BIL.trefod, M = MAAL.trefod;
+        var s = (M.bund - M.roerY) * g.k / (B.bund - B.roerY);
+        ctx.drawImage(im, g.x - B.midtX * s, g.roerY - B.roerY * s, B.b * s, B.h * s);
+        return true;
+    }
+
     T.trefodBag = function (ctx, g) {
+        if (trefodBil(ctx, g, "trefod_bag")) return;
         NK.Sprites.tegn(ctx, "trefod_bag", g.x - g.b / 2, g.top, g.b, MAAL.trefod.h * g.k);
     };
 
     T.trefodFor = function (ctx, g) {
+        if (trefodBil(ctx, g, "trefod_for")) return;
         NK.Sprites.tegn(ctx, "trefod_for", g.x - g.b / 2, g.top, g.b, MAAL.trefod.h * g.k);
+    };
+
+    /* ----- Braenderen som ChatGPT-figur (den samme i sc4.3, sc5.8 og sc5.9) --------------
+       Spritet tegnes, saa roerets munding staar i (mx, my) og bunden paa y
+       bund. Luftkravens hul (aab 0-1), slangen og skyggen tegnes af koden. */
+    T.braenderGeo = function (mx, my, bund) {
+        var B = NK.Sprites.BIL.braender, s = (bund - my) / (B.bund - B.mundY);
+        var x0 = mx - B.mundX * s, y0 = my - B.mundY * s;
+        return { s: s, x0: x0, y0: y0, b: B.b * s, h: B.h * s, mx: mx, my: my, bund: bund, fodB: B.fodB * s,
+                 krave: { x: mx, y: y0 + B.kraveY * s, b: B.kraveB * s, h: B.kraveH * s },
+                 slange: { x: x0 + B.slangeX * s, y: y0 + B.slangeY * s } };
+    };
+
+    /* Hullet i luftkraven: en mørk aabning, der er bredere, jo mere luft */
+    T.lufthul = function (ctx, K, aab) {
+        var hw = K.b * (0.04 + 0.2 * NK.klamp(aab, 0, 1)), hh = K.h * 0.2;
+        ctx.save();
+        NK.rundtRekt(ctx, K.x - hw, K.y - hh, 2 * hw, 2 * hh, Math.min(hw, hh));
+        var g = ctx.createLinearGradient(0, K.y - hh, 0, K.y + hh);
+        g.addColorStop(0, "#050506");
+        g.addColorStop(1, "#24211c");
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.lineWidth = Math.max(0.8, K.h * 0.025);
+        ctx.strokeStyle = "rgba(70, 50, 20, 0.9)";
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 236, 190, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(K.x - hw * 0.8, K.y + hh + ctx.lineWidth);
+        ctx.lineTo(K.x + hw * 0.8, K.y + hh + ctx.lineWidth);
+        ctx.stroke();
+        ctx.restore();
+    };
+
+    /* Gasslangen: et kort stykke roed gummislange fra studsen ned paa bordet */
+    T.braenderSlange = function (ctx, G) {
+        var p = G.slange, s = G.s, lw = 26 * s;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(p.x + 40 * s, p.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.bezierCurveTo(p.x - 30 * s, p.y, p.x - 34 * s, G.bund - 40 * s, p.x - 30 * s, G.bund - lw / 2);
+        ctx.strokeStyle = "#7a2a18";
+        ctx.lineWidth = lw + 2;
+        ctx.stroke();
+        ctx.strokeStyle = "#b5452e";
+        ctx.lineWidth = lw;
+        ctx.stroke();
+        ctx.translate(0, -lw * 0.22);
+        ctx.strokeStyle = "rgba(240, 150, 120, 0.45)";
+        ctx.lineWidth = lw * 0.25;
+        ctx.stroke();
+        ctx.restore();
+    };
+
+    /* Skygge, spritet, hullet i kraven (aab null: tegnes for sig) og slangen */
+    T.braenderBil = function (ctx, im, G, aab) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(G.mx, G.bund - 1, G.fodB * 0.52, Math.max(2, G.fodB * 0.05), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.drawImage(im, G.x0, G.y0, G.b, G.h);
+        if (aab !== null) T.lufthul(ctx, G.krave, aab);
+        T.braenderSlange(ctx, G);
+        return G;
     };
 
     T.braender = function (ctx, g, lys) {
         var b = g.braender;
         if (lys) T.skaer(ctx, b.x, b.top + b.h * 0.6, b.b * 0.9, b.h * 0.5);
+        var im = NK.Sprites.bil("braender");
+        if (im) {
+            /* Flammen er altid blaa her, saa luftkraven staar aaben */
+            T.braenderBil(ctx, im, T.braenderGeo(b.x, b.mund, b.top + MAAL.bunsen.bund * b.k), 0.75);
+            return;
+        }
         NK.Sprites.tegn(ctx, "bunsen", b.x - b.b / 2, b.top, b.b, b.h);
     };
 
@@ -211,8 +298,28 @@
         var M = MAAL.digel, k = b / M.b, h = M.h * k;
         var x0 = x - b / 2, y0 = bund - M.bund * k;
         var rand = { x: x, y: y0 + M.randY * k, rx: M.indRx * k, ry: M.indRy * k, b: b, top: y0 };
+        var im = NK.Sprites.bil("digel");
         if (v.lys) T.skaer(ctx, x, y0 + h * 0.5, b * 0.8, h * 0.75);
-        NK.Sprites.tegn(ctx, "digel", x0, y0, b, h);
+        if (im) {
+            /* ChatGPT-diglen: randen er lige saa bred som SVG'ens (40 af 90), og
+               bunden staar samme sted. Pulveret ligger i aabningen. */
+            var B = NK.Sprites.BIL.digel, s = (b * 40 / 90) / B.randRx;
+            var bx = x - B.midtX * s, by = bund - B.bund * s;
+            rand = { x: x, y: by + B.indY * s, rx: B.indRx * s, ry: B.indRy * s, b: b, top: by };
+            ctx.drawImage(im, bx, by, B.b * s, B.h * s);
+            /* Diglens nummer med blyant paa siden */
+            var my = by + (B.randY + (B.bund - B.randY) * 0.7) * s, fs = Math.max(8, b * 0.12);
+            ctx.save();
+            ctx.globalAlpha = 0.8;
+            ctx.fillStyle = "#3e6fb0";
+            ctx.font = "700 " + fs + "px " + SKRIFT;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("3", x, my);
+            ctx.globalAlpha = 0.55;
+            ctx.fillRect(x - b * 0.12, my + fs * 0.35, b * 0.24, Math.max(1, b * 0.012));
+            ctx.restore();
+        } else NK.Sprites.tegn(ctx, "digel", x0, y0, b, h);
         /* Pulveret: en flade inde i aabningen, der synker lidt, naar
            massen bliver mindre */
         var fyld = NK.klamp(v.fyld === undefined ? 1 : v.fyld, 0, 1);
@@ -357,6 +464,38 @@
     /* ----- Natronglasset (pynt paa fane 1; et klik siger, hvad natron er) ----------------- */
     T.glas = function (ctx, cx, y, b, lys) {
         var M = MAAL.natron, h = M.h * b / M.b;
+        var im = NK.Sprites.bil("natron");
+        if (im) {
+            /* ChatGPT-glasset: lige saa bredt som SVG'ens laag (70 af 80), bunden
+               paa bordet. Etiketten er tom, saa navnet skrives her. */
+            var B = NK.Sprites.BIL.natron, s = (b * 70 / 80) / (B.hoe - B.v);
+            var bh = B.bund * s, x0 = cx - (B.v + B.hoe) / 2 * s, y0 = y - bh;
+            if (lys) T.skaer(ctx, cx, y - bh * 0.5, b * 0.7, bh * 0.6);
+            ctx.save();
+            ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+            ctx.beginPath();
+            ctx.ellipse(cx, y - 1, b * 0.42, Math.max(2, b * 0.04), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            ctx.drawImage(im, x0, y0, B.b * s, B.h * s);
+            var et = y0 + B.etiketTop * s, eh = (B.etiketBund - B.etiketTop) * s, ex = x0 + B.etiketX * s;
+            ctx.save();
+            ctx.fillStyle = "#d9534f";
+            ctx.fillRect(ex - B.etiketB * s * 0.46, et + eh * 0.06, B.etiketB * s * 0.92, eh * 0.11);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#2a2f36";
+            ctx.font = "800 " + (eh * 0.24).toFixed(1) + "px " + SKRIFT;
+            ctx.fillText("Natron", ex, et + eh * 0.38);
+            ctx.fillStyle = "#3a4250";
+            ctx.font = "700 " + (eh * 0.18).toFixed(1) + "px " + SKRIFT;
+            ctx.fillText("NaHCO₃", ex, et + eh * 0.62);
+            ctx.fillStyle = "#6a7280";
+            ctx.font = "600 " + (eh * 0.12).toFixed(1) + "px " + SKRIFT;
+            ctx.fillText("84,01 g/mol", ex, et + eh * 0.82);
+            ctx.restore();
+            return { x: cx - b / 2, y: y0, b: b, h: bh };
+        }
         if (lys) T.skaer(ctx, cx, y - h * 0.5, b * 0.7, h * 0.6);
         NK.Sprites.tegn(ctx, "natron", cx - b / 2, y - M.bund * b / M.b, b, h);
         return { x: cx - b / 2, y: y - h, b: b, h: h };

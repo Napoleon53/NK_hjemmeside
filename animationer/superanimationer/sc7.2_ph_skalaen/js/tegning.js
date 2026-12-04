@@ -180,6 +180,12 @@
        v.alfa: gennemsigtighed */
     T.stofBredde = function (h) { return h * 100 / 120; };
 
+    /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/. Tallet er figurens
+       hoejde i forhold til kassens hoejde h, saa tingene faar rigtige
+       stoerrelsesforhold (en citron er lavere end en maelkekarton). */
+    var STOF_BIL = { citron: 0.6, cola: 0.8, kaffe: 0.74, maelk: 1, natron: 0.8, afloebsrens: 0.98 };
+    T.STOF_BIL = STOF_BIL;
+
     T.stof = function (ctx, id, cx, bund, h, v) {
         v = v || {};
         var b = T.stofBredde(h);
@@ -193,7 +199,17 @@
             ctx.fillStyle = g;
             ctx.fillRect(cx - h * 0.7, bund - h * 1.1, h * 1.4, h * 1.2);
         }
-        NK.Sprites.tegn(ctx, id, cx - b / 2, top, b, h);
+        var im = STOF_BIL[id] ? NK.Sprites.bil(id) : null;
+        if (im) {
+            /* Figuren staar paa bordet med en blød skygge under sig */
+            var bh = h * STOF_BIL[id], bb = bh * im.width / im.height;
+            if (bb > b * 1.12) { bb = b * 1.12; bh = bb * im.height / im.width; }
+            ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+            ctx.beginPath();
+            ctx.ellipse(cx, bund - 1, bb * 0.46, Math.max(2, h * 0.035), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.drawImage(im, cx - bb / 2, bund - bh, bb, bh);
+        } else NK.Sprites.tegn(ctx, id, cx - b / 2, top, b, h);
         ctx.restore();
     };
 
@@ -209,8 +225,14 @@
     /* ----- pH-metret og elektroden ---------------------------------------------------
        Metret staar med bunden i (x, bund) (midten) og hoejden h. tekst staar i
        displayet. Returnerer, hvor ledningen gaar ud. */
+    /* Figurrunde 4. dec. 2026: pH-metret og elektroden fra ChatGPT.
+       Displayets vindue (venstre, hoejre, top, bund) og stikket foroven er
+       maalt i billedet som broekdele af bredden og hoejden. */
+    var PHM = { dV: 0.178, dH: 0.826, dT: 0.225, dB: 0.407, stikX: 0.5, stikY: 0.01 };
     T.phmeter = function (ctx, x, bund, h, tekst, v) {
         v = v || {};
+        var im = NK.Sprites.bil("phmeter");
+        if (im) return T.phmeterBil(ctx, im, x, bund, h, tekst, v);
         var m = MAAL.phmeter, k = h / m.h, b = m.b * k;
         var x0 = x - b / 2, y0 = bund - h;
         NK.Sprites.tegn(ctx, "phmeter", x0, y0, b, h);
@@ -232,6 +254,38 @@
         return { x: x0 + m.ledning.x * k, y: y0 + m.ledning.y * k };
     };
 
+    T.phmeterBil = function (ctx, im, x, bund, h, tekst, v) {
+        var b = h * im.width / im.height, x0 = x - b / 2, y0 = bund - h;
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+        ctx.beginPath();
+        ctx.ellipse(x, bund - 1, b * 0.46, Math.max(2, h * 0.025), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(im, x0, y0, b, h);
+        /* Tallene i displayet */
+        var dx0 = x0 + PHM.dV * b, dx1 = x0 + PHM.dH * b, dy0 = y0 + PHM.dT * h, dy1 = y0 + PHM.dB * h;
+        ctx.fillStyle = "#1f2a1c";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        /* Skriften maales i den skrift, der tegnes med, saa "--,--" ikke stikker ud */
+        var s = (dy1 - dy0) * 0.7;
+        ctx.font = "700 " + s + "px Consolas, 'Courier New', monospace";
+        var tb = ctx.measureText(tekst).width;
+        if (tb > (dx1 - dx0) * 0.88) {
+            s = Math.max(8, s * (dx1 - dx0) * 0.88 / tb);
+            ctx.font = "700 " + s + "px Consolas, 'Courier New', monospace";
+        }
+        ctx.fillText(tekst, (dx0 + dx1) / 2, (dy0 + dy1) / 2 + 1);
+        if (v.lys) {
+            ctx.strokeStyle = "rgba(242, 197, 61, " + (0.4 + 0.5 * v.lys) + ")";
+            ctx.lineWidth = 3;
+            NK.rundtRekt(ctx, x0 - 3, y0 - 3, b + 6, h + 6, b * 0.16);
+            ctx.stroke();
+        }
+        ctx.restore();
+        return { x: x0 + PHM.stikX * b, y: y0 + PHM.stikY * h };
+    };
+
     /* Elektroden: et glasroer med en kugle forneden i (x, y), og ledningen
        fra metret hen til toppen af den. l: elektrodens laengde */
     T.elektrode = function (ctx, fra, x, y, l) {
@@ -244,6 +298,14 @@
         ctx.moveTo(fra.x, fra.y);
         ctx.bezierCurveTo(fra.x, fra.y - 60, x, top - 70, x, top);
         ctx.stroke();
+        var im = NK.Sprites.bil("elektrode");
+        if (im) {
+            /* ChatGPT's elektrode: toppen ved ledningen, kuglen i (x, y) */
+            var eb = l * im.width / im.height;
+            ctx.drawImage(im, x - eb / 2, top, eb, l);
+            ctx.restore();
+            return;
+        }
         ctx.fillStyle = "#2a2d33";
         NK.rundtRekt(ctx, x - 4, top - 4, 8, l * 0.28 + 4, 3);
         ctx.fill();
@@ -263,10 +325,67 @@
     /* ----- Glasudstyr --------------------------------------------------------------- */
     /* Baegerglas med bunden i (cx, bund) og bredden b. fyld: mL (0-150).
        farve: vaeskens farve (css), v.lys: glorie */
+    /* Figurrunde 4. dec. 2026: baegerglasset fra ChatGPT. Glasset er GLAS.b
+       af bredden b bredt; det indre (venstre, hoejre, bund) er maalt i
+       billedet som broekdele. Vaesken tegnes foerst og glasset ovenpaa, og
+       100 mL er stadig 0,6 b hoejt (som foer), saa kegler og skilte passer. */
+    var GLAS = { b: 0.88, iV: 0.110, iH: 0.931, iB: 0.960 };
     T.baegerglas = function (ctx, cx, bund, b, fyld, farve, v) {
         v = v || {};
         var m = MAAL.baegerglas, k = b / m.b, h = m.h * k;
         var x0 = cx - b / 2, y0 = bund - (m.bund + 1) * k;
+        var im = NK.Sprites.bil("baegerglas");
+        if (im) {
+            var gb = b * GLAS.b, gh = gb * im.height / im.width, gx = cx - gb / 2, gy = bund - gh;
+            var iv = gx + GLAS.iV * gb, ih = gx + GLAS.iH * gb, ib = gy + GLAS.iB * gh;
+            if (v.lys) {
+                ctx.save();
+                ctx.strokeStyle = "rgba(242, 197, 61, " + (0.45 + 0.5 * v.lys) + ")";
+                ctx.lineWidth = 3;
+                NK.rundtRekt(ctx, gx - 4, gy - 4, gb + 8, gh + 8, 10 * k);
+                ctx.stroke();
+                ctx.restore();
+            }
+            if (fyld > 0) {
+                var vh2 = fyld * m.pr100mL / 100 * k;
+                ctx.save();
+                ctx.fillStyle = farve;
+                NK.rundtRekt(ctx, iv - 1, ib - vh2, ih - iv + 2, vh2 + 1, Math.max(2, 5 * k));
+                ctx.fill();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+                ctx.fillRect(iv, ib - vh2, ih - iv, Math.max(1.5, 3 * k));
+                ctx.restore();
+            }
+            ctx.drawImage(im, gx, gy, gb, gh);
+            /* Skalastregerne (hver 25 mL) og tallene, naar glasset er stort nok */
+            if (b >= 50) {
+                ctx.save();
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+                ctx.lineWidth = Math.max(1, 1.6 * k);
+                for (var ml = 25; ml <= 150; ml += 25) {
+                    var sy = Math.round(ib - ml * m.pr100mL / 100 * k) + 0.5, lang = ml % 50 === 0;
+                    ctx.beginPath();
+                    ctx.moveTo(iv + 2 * k, sy);
+                    ctx.lineTo(iv + (lang ? 22 : 12) * k, sy);
+                    ctx.stroke();
+                    if (lang && b >= 110) {
+                        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+                        ctx.font = font("700", Math.round(11 * k * 1.1));
+                        ctx.textAlign = "left";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(String(ml), iv + 27 * k, sy);
+                    }
+                }
+                if (b >= 110) {
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+                    ctx.font = font("600", Math.round(9 * k * 1.1));
+                    ctx.textAlign = "left";
+                    ctx.fillText("mL", iv + 4 * k, ib - 162 * m.pr100mL / 100 * k);
+                }
+                ctx.restore();
+            }
+            return { x: x0, y: y0, b: b, h: h, k: k };
+        }
         if (v.lys) {
             ctx.save();
             ctx.strokeStyle = "rgba(242, 197, 61, " + (0.45 + 0.5 * v.lys) + ")";

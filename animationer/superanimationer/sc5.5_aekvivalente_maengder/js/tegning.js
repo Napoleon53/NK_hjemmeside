@@ -494,7 +494,10 @@
         return { x: x0, y: y0, b: b, h: M.h * k };
     };
 
-    /* En beholder (gryden eller kurven) med bunden i (x, y) og hoejden h */
+    /* En beholder (gryden eller kurven) med bunden i (x, y) og hoejden h.
+       Figurrunde 4. dec. 2026: ChatGPT-figuren tegnes, naar den er hentet.
+       Den passes ind i den gamle figurs kasse med bunden paa disken. v.bil:
+       et andet billede end navn (kurven med boller hedder kurv_bolle). */
     T.beholder = function (ctx, navn, x, y, h, v) {
         v = v || {};
         var M = MAAL[navn], k = h / M.h, b = M.b * k;
@@ -510,7 +513,12 @@
             NK.rundtRekt(ctx, x0 - 4, y0 - 4, b + 8, M.bund * k + 8, 12);
             ctx.stroke();
         }
-        NK.Sprites.tegn(ctx, navn, x0, y0, b, M.h * k);
+        var im = NK.Sprites.bil(v.bil || navn);
+        if (im) {
+            var bh = M.bund * k, bb = bh * im.width / im.height;
+            if (bb > b) { bb = b; bh = bb * im.height / im.width; }
+            ctx.drawImage(im, x - bb / 2, y - bh, bb, bh);
+        } else NK.Sprites.tegn(ctx, navn, x0, y0, b, M.h * k);
         ctx.restore();
         return { x: x0, y: y0, b: b, h: M.bund * k };
     };

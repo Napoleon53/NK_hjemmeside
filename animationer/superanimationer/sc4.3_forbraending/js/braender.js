@@ -111,7 +111,12 @@
         g.top = yBord - b.bund * k;                  /* spritets oeverste kant */
         g.rekt = { x: x - b.b / 2 * k, y: g.top, b: b.b * k, h: b.h * k };
         g.mund = { x: x, y: g.top + b.mundY * k };
-        g.krave = { x: x - b.kraveB / 2 * k, y: g.top + (b.kraveY - b.kraveH / 2) * k, b: b.kraveB * k, h: b.kraveH * k };
+        /* Braenderen som ChatGPT-figur (figurrunde 4. dec. 2026): mundingen og
+           bunden staar som i SVG'en, og luftkraven er der, hvor den sidder paa
+           billedet. SVG'en (reserven) faar sin krave tegnet samme sted. */
+        g.bil = Tg.braenderGeo(x, g.mund.y, yBord);
+        var KB = g.bil.krave;
+        g.krave = { x: KB.x - KB.b / 2, y: KB.y - KB.h / 2, b: KB.b, h: KB.h };
         g.roer = { x: x - 8 * k, y: g.mund.y, b: 16 * k, h: (b.bund - b.mundY - 22) * k };
         /* Flammen: hoejde for en gul og en blaa flamme */
         g.hGul = 168 * k;
@@ -284,8 +289,15 @@
 
     /* Luftkraven med hullet. Hullet er stoerre, jo mere luft der kommer ind, og
        naar braenderen er taendt, viser to blaa pile luften, der suges ind. */
-    P.tegnKrave = function (ctx) {
+    P.tegnKrave = function (ctx, bil) {
         var g = this.g, R = g.krave, k = g.k, aab = this.luftVis / (D.LUFT.length - 1);
+        if (bil) Tg.lufthul(ctx, g.bil.krave, aab);
+        else this.tegnSvgKrave(ctx, R, k, aab);
+        this.tegnLuftPile(ctx, R, k, aab);
+    };
+
+    /* Kraven til SVG-braenderen (reserven, til billedet er hentet) */
+    P.tegnSvgKrave = function (ctx, R, k, aab) {
         ctx.save();
         var gr = ctx.createLinearGradient(R.x, 0, R.x + R.b, 0);
         gr.addColorStop(0, "#7b5d24");
@@ -308,7 +320,10 @@
         ctx.fillStyle = "#141414";
         ctx.fill();
         ctx.restore();
-        /* luften, der suges ind */
+    };
+
+    /* Luften, der suges ind gennem hullet */
+    P.tegnLuftPile = function (ctx, R, k, aab) {
         if (this.taendt && aab > 0.05) {
             ctx.save();
             ctx.strokeStyle = "rgba(120, 175, 255, " + (0.35 + 0.55 * aab) + ")";
@@ -423,9 +438,15 @@
     };
 
     P.tegnBraender = function (ctx) {
-        var g = this.g;
+        var g = this.g, im = NK.Sprites.bil("braender");
+        if (im) {
+            /* ChatGPT-braenderen; hullet i kraven aabner sig med luftVis */
+            Tg.braenderBil(ctx, im, g.bil, null);
+            this.tegnKrave(ctx, true);
+            return;
+        }
         NK.Sprites.tegn(ctx, "braender", g.rekt.x, g.rekt.y, g.rekt.b, g.rekt.h);
-        this.tegnKrave(ctx);
+        this.tegnKrave(ctx, false);
     };
 
     NK.Braender = Braender;

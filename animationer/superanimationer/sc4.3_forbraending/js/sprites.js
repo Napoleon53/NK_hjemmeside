@@ -25,6 +25,19 @@
         ske: { b: 170, h: 44, skaalX: 28, skaalY: 20, skaalRx: 22, skaalRy: 10 }
     };
 
+    /* ChatGPT-figurerne (figurrunde 4. dec. 2026) i bil/. Tallene er spritets
+       egne pixel (maalt paa originalen, se README og
+       animationsforslag/braender-figurer/vaerktoej/proces.py). Braenderen er
+       den samme som i sc5.8 og sc5.9: roerets munding (mundX, mundY),
+       luftkraven med midten i kraveY (kraveH hoej, kraveB bred), slange-
+       studsens spids (slangeX, slangeY) og bunden paa y bund. Er billedet
+       ikke hentet endnu, tegnes SVG'en som hidtil. */
+    var BIL = {
+        braender: { b: 315, h: 758, mundX: 168, mundY: 9.4, roerB: 67.7, kraveY: 517.3, kraveH: 89.7, kraveB: 90.8,
+                    slangeX: 5.5, slangeY: 612.7, fodB: 286, bund: 754.6 }
+    };
+    var bilLager = {};
+
     var FILER = {};
     Object.keys(MAAL).forEach(function (navn) {
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
@@ -45,10 +58,23 @@
         FILER: FILER,
         MAAL: MAAL,
 
+        BIL: BIL,
+
         start: function () {
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            Object.keys(BIL).forEach(function (n) {
+                if (bilLager[n]) return;
+                bilLager[n] = new Image();
+                bilLager[n].src = "bil/" + n + ".webp";
+            });
+        },
+
+        /* ChatGPT-billedet, naar det er hentet, ellers null */
+        bil: function (navn) {
+            var im = bilLager[navn];
+            return im && im.complete && im.naturalWidth > 0 ? im : null;
         },
 
         klar: function (navn) {

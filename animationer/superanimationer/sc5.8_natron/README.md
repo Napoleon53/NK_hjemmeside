@@ -403,3 +403,23 @@ forslag som i t12".
   påstande) 28. nov. 2026.
 
 Niels 28. nov. 2026: "Super indtil videre, så er animation T13 færdig." T13 godkendt.
+
+## Figurrunde 4. dec. 2026
+
+Brænderen (den samme som i `sc4.3` og `sc5.9`), trefoden med
+porcelænstrekanten (to lag: `trefod_bag` og `trefod_for`), diglen og
+natronglasset er ChatGPT-figurer i `bil/`. Prompter og originaler ligger i den
+fælles mappe `~/NK_Undervisning/animationsforslag/braender-figurer/`
+(`proces.py` skærer trefoden i to lag: det forreste lag er alt fra
+trekantens forreste rør og ned, uden det bageste ben). SVG'erne i `sprites/`
+er reserve, til billederne er hentet.
+
+* Tallene står i `BIL` i `js/sprites.js` (spritets egne pixel). Trefoden
+  tegnes, så det forreste rør (y 129) og benene (y 706,2) står, hvor
+  SVG'ens gjorde. Diglens rand (rx 164,9) er lige så bred som SVG'ens, og
+  bunden står samme sted; pulveret ligger i åbningen (midte y 34,2, rx 147,6,
+  ry 24,8). Glasset er lige så bredt som SVG'ens låg, og navnet, formlen og
+  molarmassen skrives på den tomme etiket (y 153,9-310,8).
+* Diglens nummer 3, pulveret, gløden, dampen, kornene, flammen, hullet i
+  luftkraven og gasslangen tegnes stadig af koden. Vægten og tangen er de
+  gamle SVG'er (en fælles vægt kommer fra en anden runde).

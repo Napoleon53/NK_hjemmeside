@@ -226,3 +226,22 @@ det.
 ## Opgavelisten låser titlerne op (21. nov. 2026)
 
 Listen viser kun titlen på de løste opgaver og den, eleven er ved; de kommende står som et nummer med en grå streg og kan ikke klikkes, til de er nået (`aabenOpgave` i `js/fane.js`).
+
+## Figurrunde 4. dec. 2026
+
+Bunsenbrænderen er en ChatGPT-figur (`bil/braender.webp`), den samme som i
+`sc5.8` og `sc5.9`. Prompter og originaler ligger i den fælles mappe
+`~/NK_Undervisning/animationsforslag/braender-figurer/` (`prompts/`,
+`billeder/`, `vaerktoej/proces.py`). SVG'en `sprites/braender.svg` er reserve,
+til billedet er hentet.
+
+* Tallene står i `BIL.braender` i `js/sprites.js` (spritets egne pixel):
+  mundingen (168; 9,4), luftkravens midte y 517,3 (89,7 høj, 90,8 bred),
+  slangestudsens spids (5,5; 612,7), bunden y 754,6. Spritet tegnes, så
+  mundingen og bunden står, hvor SVG'ens gjorde (`Tg.braenderGeo`), og
+  luftkraven (`g.krave`) regnes nu fra billedet, så knappen, stangen og
+  luftpilene sidder ved kraven.
+* Hullet i kraven (`Tg.lufthul`, bredere jo mere luft), flammen, soden,
+  gasslangen og skyggen tegnes stadig af koden.
+* Mangler (ChatGPT-grænsen 4. dec.): stativet med muffen og skeen. Prompterne
+  `prompt_stativ.txt` og `prompt_ske.txt` er klar.

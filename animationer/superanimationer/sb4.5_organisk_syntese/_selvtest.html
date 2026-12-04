@@ -29,7 +29,7 @@
    esterkortet kun viser det, eleven har lavet, at tavlen, layoutet og
    butikken kan være der i fire skærmstørrelser, at en flaske kan trækkes
    hen på kolben, at sproget holder reglerne, og at skriften ikke er for
-   lille.
+   lille, og at ChatGPT-figurerne i bil/ er hentet og passer.
 
    iframen skal åbnes gennem en lokal server (rod: animationer/, fordi
    molekylemotoren ligger i ../../molekylemotor/). Testen gemmer elevens
@@ -546,6 +546,23 @@ function koerTest(W) {
     paastand("arbejdsfladen er det nederste i scenen", sidst.classList.contains("arbejde"), sidst.className);
     paastand("kortet viser ordren med etiketten Ordre og næste skridt", kortEl.querySelector(".sk-chip").textContent === "Ordre" &&
         /Neglesalonen vil have ethyl\(ethanoat\)/.test(tekst("fb-opgave")) && /butikken/.test(tekst("fb-opgave")), tekst("fb-opgave"));
+
+    /* ------------------------------------------------------------------ */
+    overskrift("10. ChatGPT-figurerne (figurrunden 4. dec. 2026)");
+    var G = NK.Reaktor.geo(), kb = G.kolbe, bd = G.bad;
+    paastand("apparatet, flaskerne og butikkens facade er hentet fra bil/ og bruges", G !== NK.Reaktor.GEO && G.b > 200 &&
+        d.body.classList.contains("bil-flasker") && d.body.classList.contains("bil-butik"), d.body.className + " " + G.b);
+    paastand("kolben ligger inde i billedet, og vandet står i skålen under kanten og over bunden",
+        kb.x - kb.r > 0 && kb.x + kb.r < G.b && kb.y - kb.r > G.hals.y0 && G.hals.y1 <= kb.y - kb.r + 2 &&
+        bd.x0 < kb.x - kb.r && bd.x1 > kb.x + kb.r && bd.y0 > bd.kant && bd.y0 < bd.bund && kb.y + kb.r < bd.bund &&
+        G.koeler.y0 < G.koeler.y1 && G.koeler.y1 < G.hals.y0 && G.plade.y0 > bd.bund && G.lampe.y > G.plade.y1 && G.lampe.y < G.h, JSON.stringify(G));
+    S.lager.ethanol = 1; R.bygHylde();
+    var fl = d.querySelector("#fb-hylde .flaske[data-id=ethanol]");
+    var flBil = fl && fl.querySelector(".fl-bil"), flNavn = fl && fl.querySelector(".sk-navn");
+    var flBg = flBil ? W.getComputedStyle(flBil).backgroundImage : "";
+    paastand("flasken på lageret er ChatGPT-flasken med blåt låg, og navnet står under den (R21)", !!flBil && /flaske_blaa\.webp/.test(flBg) &&
+        flBil.getBoundingClientRect().height >= 30 && flNavn.getBoundingClientRect().top >= flBil.getBoundingClientRect().bottom - 1, flBg);
+    S.lager.ethanol = 0; R.bygHylde();
 
     /* Ryd op */
     d.getElementById("butik").classList.remove("vis");

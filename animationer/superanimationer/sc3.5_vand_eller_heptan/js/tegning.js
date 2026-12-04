@@ -214,6 +214,16 @@
             ctx.restore();
         }
         NK.Sprites.tegn(ctx, "proeveglas", 0, 0, M.b, M.h);
+        /* ChatGPT-figuren har ingen etiket (i SVG'en er den en del af filen),
+           saa den tegnes her paa glasset */
+        if (NK.Sprites.bil("proeveglas")) {
+            NK.rundtRekt(ctx, M.etiketV, M.etiketTop, M.etiketH - M.etiketV, M.etiketBund - M.etiketTop, 2.5);
+            ctx.fillStyle = "#fbfbf7";
+            ctx.fill();
+            ctx.strokeStyle = "#8a8f96";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
         if (stof) {
             var bl = M.etiketH - M.etiketV - 6;
             ctx.scale(1 / k, 1 / k);

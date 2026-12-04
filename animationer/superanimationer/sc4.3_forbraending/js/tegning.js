@@ -19,6 +19,74 @@
     T.font = font;
 
     T.GUL = "#f2c53d";
+
+    /* ----- Braenderen som ChatGPT-figur (den samme i sc4.3, sc5.8 og sc5.9) --------------
+       Spritet tegnes, saa roerets munding staar i (mx, my) og bunden paa y
+       bund. Luftkravens hul (aab 0-1), slangen og skyggen tegnes af koden. */
+    T.braenderGeo = function (mx, my, bund) {
+        var B = NK.Sprites.BIL.braender, s = (bund - my) / (B.bund - B.mundY);
+        var x0 = mx - B.mundX * s, y0 = my - B.mundY * s;
+        return { s: s, x0: x0, y0: y0, b: B.b * s, h: B.h * s, mx: mx, my: my, bund: bund, fodB: B.fodB * s,
+                 krave: { x: mx, y: y0 + B.kraveY * s, b: B.kraveB * s, h: B.kraveH * s },
+                 slange: { x: x0 + B.slangeX * s, y: y0 + B.slangeY * s } };
+    };
+
+    /* Hullet i luftkraven: en mørk aabning, der er bredere, jo mere luft */
+    T.lufthul = function (ctx, K, aab) {
+        var hw = K.b * (0.04 + 0.2 * NK.klamp(aab, 0, 1)), hh = K.h * 0.2;
+        ctx.save();
+        NK.rundtRekt(ctx, K.x - hw, K.y - hh, 2 * hw, 2 * hh, Math.min(hw, hh));
+        var g = ctx.createLinearGradient(0, K.y - hh, 0, K.y + hh);
+        g.addColorStop(0, "#050506");
+        g.addColorStop(1, "#24211c");
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.lineWidth = Math.max(0.8, K.h * 0.025);
+        ctx.strokeStyle = "rgba(70, 50, 20, 0.9)";
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 236, 190, 0.45)";
+        ctx.beginPath();
+        ctx.moveTo(K.x - hw * 0.8, K.y + hh + ctx.lineWidth);
+        ctx.lineTo(K.x + hw * 0.8, K.y + hh + ctx.lineWidth);
+        ctx.stroke();
+        ctx.restore();
+    };
+
+    /* Gasslangen: et kort stykke roed gummislange fra studsen ned paa bordet */
+    T.braenderSlange = function (ctx, G) {
+        var p = G.slange, s = G.s, lw = 26 * s;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(p.x + 40 * s, p.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.bezierCurveTo(p.x - 30 * s, p.y, p.x - 34 * s, G.bund - 40 * s, p.x - 30 * s, G.bund - lw / 2);
+        ctx.strokeStyle = "#7a2a18";
+        ctx.lineWidth = lw + 2;
+        ctx.stroke();
+        ctx.strokeStyle = "#b5452e";
+        ctx.lineWidth = lw;
+        ctx.stroke();
+        ctx.translate(0, -lw * 0.22);
+        ctx.strokeStyle = "rgba(240, 150, 120, 0.45)";
+        ctx.lineWidth = lw * 0.25;
+        ctx.stroke();
+        ctx.restore();
+    };
+
+    /* Skygge, spritet, hullet i kraven (aab null: tegnes for sig) og slangen */
+    T.braenderBil = function (ctx, im, G, aab) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(G.mx, G.bund - 1, G.fodB * 0.52, Math.max(2, G.fodB * 0.05), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.drawImage(im, G.x0, G.y0, G.b, G.h);
+        if (aab !== null) T.lufthul(ctx, G.krave, aab);
+        T.braenderSlange(ctx, G);
+        return G;
+    };
     T.BLAEK = "#1f2430";         /* skriften paa den lyse tavle */
 
     /* ----- Atomerne -------------------------------------------------------------------

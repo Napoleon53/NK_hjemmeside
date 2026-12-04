@@ -26,6 +26,26 @@ Alle tre faner kører på den fælles motor `../faelles/opgavemotor.js` og har i
 * `js/skort.js` og `js/laerer.js` er slettet; `js/hj.js` (arket og hjælperne) og `css/stil.css` er sc6.3's. `js/kemi.js`, `js/lup.js`, `js/tegning.js`, `js/sprites.js` og `sprites/` er de gamle.
 * Selvtest ALT OK (89 påstande), også i 1229 x 552, 1536 x 690 og 1920 x 1080.
 
+## Figurrunde 4. dec. 2026: ChatGPT-figurer (R27)
+
+Niels om de tegnede figurer: "billige og trælse". Tingene på bordet og glassene er nu detaljerede ChatGPT-figurer (lavet med `codex exec`) i rolig lærebogsstil. Opgaver, tekster, layout og farverne på væskerne er uændrede. Den gamle SVG i `sprites/` tegnes stadig, til billedet er hentet.
+
+| Figur i `bil/` | Bruges på |
+|---|---|
+| `citron`, `cola`, `kaffe`, `maelk`, `natron`, `afloebsrens` | fane 1: bordet og de små billeder under skalaen (ingen tekst eller mærker; colaen er en rød dåse uden skrift, afløbsrensen har faresymbolet for ætsende) |
+| `phmeter`, `elektrode` | fane 1: pH-metret og elektroden; tallene i displayet og ledningen tegnes stadig af koden |
+| `baegerglas` | glasset med rent vand (fane 1), fane 2 og glassene på fane 3; væsken og skalastregerne (hver 25 mL, tal ved 50, 100 og 150 i store glas) tegnes af koden |
+
+Prompter, originaler og `vaerktoej/proces.py` ligger i `~/NK_Undervisning/animationsforslag/sc7.2-figurer/`. Billedet `phmeter2` (grå udgave) blev ikke brugt.
+
+**Tal, der binder koden til billederne** (`js/tegning.js`, målt af `proces.py`):
+
+* `PHM`: displayets vindue i pH-metret som brøkdele af billedet: venstre 0,178, højre 0,826, top 0,225, bund 0,407. Stikket til ledningen sidder øverst i midten. Tallene måles nu i den skrift, de tegnes med, så "--,-" ikke stikker ud af displayet.
+* `GLAS`: bægerglasset er 0,88 af bredden `b` bredt; det indre går fra 0,110 til 0,931 af bredden, og bunden indeni ligger ved 0,960 af højden. Væsken tegnes først og glasset ovenpå. 100 mL er stadig 0,6 `b` højt som før, så luppens kegle og pH-skiltene på fane 3 passer.
+* `STOF_BIL`: tingenes højde i forhold til kassen (citron 0,6, cola 0,8, kaffe 0,74, mælk 1, natron 0,8, afløbsrens 0,98), så de får rigtige størrelsesforhold. Kassen, man klikker på, er den samme som før.
+
+Selvtest ALT OK (89 påstande) før og efter.
+
 ## Bestillingen
 
 1. **Pointen:** ét pH-trin er en faktor ti. Jo lavere pH, jo flere H₃O⁺ og jo

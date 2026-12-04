@@ -6,6 +6,14 @@ henter kun filer inde fra sig selv, bortset fra Kemichael
 (`../../v2/kemichael/kemichael.js` og de fælles filer i `../kemichael/`). Ingen `fetch` og ingen moduler, så den
 virker fra harddisken.
 
+## Figurrunde 4. dec. 2026: ChatGPT-figurer (R27), kun gryden
+
+Niels om de tegnede figurer: "billige og trælse". Gryden med pølserne på fane 1 er nu en detaljeret ChatGPT-figur (`bil/gryde.webp`, lavet med `codex exec`). Den passes ind i den gamle figurs kasse med bunden på disken (`Tg.beholder` i `js/tegning.js`), og dampen tegnes stadig af koden. Den gamle SVG tegnes, til billedet er hentet.
+
+**Mangler:** Resten af pølsevognen (brættet, kurvene, agurkeglasset, klokken, stegepladen, osten og de små ting, der tælles) og kammeret og kasserne på fane 2, fordi ChatGPT-grænsen var nået. Prompterne er færdige i `~/NK_Undervisning/animationsforslag/sc5.5-figurer/prompts/`, og README'en dér siger, hvordan hver skal bygges ind. Bollerne bruger allerede billedet `kurv_bolle` i stedet for `kurv`, når det findes (`js/sim_hotdog.js`). Et nyt billede skal skrives på listen `BILLEDER` i `js/sprites.js`.
+
+Selvtest ALT OK (198 påstande) før og efter.
+
 ## Bestillingen
 
 1. **Pointen:** koefficienterne i et afstemt reaktionsskema er forholdet

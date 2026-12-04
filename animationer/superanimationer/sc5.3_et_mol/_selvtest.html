@@ -453,6 +453,30 @@ function koerTest(W) {
         G.nulstil();
         NK.visFane("fane-g");
     })();
+
+    /* ================================================================ */
+    overskrift("9. ChatGPT-figurerne (figurrunde 4. dec. 2026)");
+    (function () {
+        var I = NK.Ikon, sp = I.sprites();
+        paastand("sækken, æggebakken, menneskene og ægget er ChatGPT-figurer", ["saek", "aeggebakke", "mennesker", "aeg"].every(function (n) { return sp.indexOf(n) >= 0; }), sp.join(" "));
+        var otte = D.GAET.map(function (g) { return g.top; });
+        paastand("syv af de otte ting øverst på søjlen er ChatGPT-figurer, carbonatomet er stadig tegnet", otte.filter(function (n) { return sp.indexOf(n) >= 0; }).length === 7 && sp.indexOf("atom") < 0, otte.filter(function (n) { return sp.indexOf(n) < 0; }).join(" "));
+        paastand("hver ChatGPT-figur har den gamle tegning som reserve", sp.every(function (n) { return I.findes(n); }), sp.filter(function (n) { return !I.findes(n); }).join(" "));
+        var mangler = sp.filter(function (n) { return !I.spriteKlar(n); });
+        paastand("alle ChatGPT-figurerne er hentet fra bil/", mangler.length === 0, mangler.join(" "));
+        paastand("de seks vingummibamser til søjlen med slik er hentet", I.bamser().length === 6 && I.bamser().every(function (n) { return !!I.billede(n); }));
+        var m = I.maal("saek");
+        paastand("sækken fyldes fra bunden op til rebet, og bunden står, hvor den gamle sæks bund stod", m.sprite && m.bund > m.hals && Math.abs(m.bund - 42) <= 2 && m.hals > -40 && m.hals < -20, JSON.stringify(m));
+        var bk = I.kasse("aeggebakke");
+        paastand("æggebakken holder sig mellem tallet over den og navnet under den", !!bk && bk.y0 >= -34 && bk.y0 + bk.h <= 31 && bk.b <= 100, JSON.stringify(bk));
+        var sk = I.kasse("saek");
+        paastand("ChatGPT-sækken er ikke bredere eller højere end den gamle", !!sk && sk.b <= 90 && sk.y0 >= -50 && sk.y0 + sk.h <= 44, JSON.stringify(sk));
+        NK.visFane("fane-t");
+        T.vaelg(3); T.svarValg(2); T.indsendKlik(); koerF(T, 1.2);
+        paastand("fane 2 kan tegnes med ChatGPT-sækkene, mens den halve sæk fyldes", (function () { try { T.tegn(); return true; } catch (e) { return false; } })() && T.fase === "loest");
+        T.nulstil();
+        NK.visFane("fane-g");
+    })();
 }
 </script>
 </body>
