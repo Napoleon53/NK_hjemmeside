@@ -63,9 +63,16 @@
        billedet (displayets vindue, knapperne, etiketten). EKSTRA er billeder
        uden SVG-fil; de tegnes med tegnBil(). */
     var BIL_MAPPE = "bil/";
-    var BIL = { vaegt: "vaegt", skaal_fod: "skaal_fod", skaal_arm: "skaal_arm", skaal_skaal: "skaal_skaal", flaske: "flaske" };
-    var EKSTRA = [];
+    var BIL = { vaegt: "vaegt", skaal_fod: "skaal_fod", skaal_arm: "skaal_arm", skaal_skaal: "skaal_skaal", flaske: "flaske",
+                vejebaad: "vejebaad", baegerglas: "baegerglas" };
+    var EKSTRA = ["vejebaad_for", "kork"];
     var BIL_MAAL = {
+        /* Vejebaaden er en dybere bakke: kassen er 44 hoej, og bunken staar paa bundens
+           forkant (y 27). vejebaad_for er kun forkanten og tegnes oven paa bunken. */
+        vejebaad: { h: 44, bund: 43.4, indV: 21.3, indH: 96.8, indBund: 24.5, forkant: 27 },
+        /* Baegerglasset er set lidt oppefra: bunden og randen er ellipser (ry), og
+           stregerne tegnes af tegning.js. 1 enhed pr. mL, saa 150 mL er under randen. */
+        baegerglas: { indV: 29.6, indH: 170.4, bund: 211.9, randY: 32.8, mlY: 1, ryBund: 9.5, ryRand: 13.6, randMidt: 19.2 },
         vaegt: { dispV: 72, dispH: 168.5, dispTop: 63, dispBund: 89, knapV: [48.7, 76.1], knapH: [191.1, 76.1],
                  knapPx: 7, tekstY: 101, tekst: "Max 600 g   d = 0,01 g" },
         skaal_fod: { skalaY: 243 }

@@ -691,7 +691,7 @@
 
         /* Iltflasken og slangen */
         Tg.flaske(ctx, lay.flGeo, over === "flaske");
-        Tg.slange(ctx, lay.flGeo.udtag, lay.dyse, this.iltVis, t, NK.klamp(lay.fl.h / 220, 0.6, 1.2));
+        Tg.slange(ctx, Tg.flaskeUdtag(lay.flGeo), lay.dyse, this.iltVis, t, NK.klamp(lay.fl.h / 220, 0.6, 1.2));
         Tg.etiket(ctx, "Dioxygen", lay.fl.x, ety, px);
 
         /* Gnisterne */

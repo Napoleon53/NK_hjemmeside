@@ -34,7 +34,17 @@
        ikke hentet endnu, tegnes SVG'en som hidtil. */
     var BIL = {
         braender: { b: 315, h: 758, mundX: 168, mundY: 9.4, roerB: 67.7, kraveY: 517.3, kraveH: 89.7, kraveB: 90.8,
-                    slangeX: 5.5, slangeY: 612.7, fodB: 286, bund: 754.6 }
+                    slangeX: 5.5, slangeY: 612.7, fodB: 286, bund: 754.6 },
+        /* Stativet i tre dele, saa stangen kan straekkes til opstillingens hoejde.
+           stativ_fod: stangens midte i stangX, fodpladen fra v til hoe og fra top
+           til bund. stativ_stang: stangen (stangB bred) med toppen i y top.
+           stativ_muffe: om stangen (stangX) med midten i midtY, skruen til hoejre. */
+        stativ_fod: { b: 255, h: 38, stangX: 175.2, v: 2.4, hoe: 252.4, top: 3.2, bund: 35.6 },
+        stativ_stang: { b: 21, h: 498, midtX: 10.4, stangB: 14.4, top: 2 },
+        stativ_muffe: { b: 70, h: 43, stangX: 22, midtY: 21.4 },
+        /* Skeen: skaalens rand med midten i (skaalX, skaalY), aabningen indvendig
+           skaalRx og skaalRy, skaftets ende (endeX, endeY), skaalens bund y bund */
+        ske: { b: 476, h: 50, skaalX: 79.8, skaalY: 18.5, skaalRx: 70, skaalRy: 13.3, endeX: 473.5, endeY: 22.4, bund: 46.9 }
     };
     var bilLager = {};
 

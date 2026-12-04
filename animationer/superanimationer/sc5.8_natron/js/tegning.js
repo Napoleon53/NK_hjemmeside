@@ -93,6 +93,24 @@
     /* ----- Vaegten (som sc5.5) ----------------------------------------------------------- */
     T.vaegtHoejde = function (b) { return MAAL.vaegt.h * b / MAAL.vaegt.b; };
 
+    /* Knappernes tegn og teksten under displayet (som sc5.1). ChatGPT's vaegt
+       (figurrunde 4. dec. 2026) har ingen tekst, saa den tegnes her. */
+    function vaegtTekst(ctx, x0, y0, k) {
+        var Mb = NK.Sprites.BIL.vaegt;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#dfe4ea";
+        ctx.font = font("700", Mb.knapPx * k);
+        ctx.fillText("T", x0 + Mb.knapV[0] * k, y0 + Mb.knapV[1] * k + 0.5);
+        ctx.font = font("700", Mb.knapPx * 0.78 * k);
+        ctx.fillText("I/O", x0 + Mb.knapH[0] * k, y0 + Mb.knapH[1] * k + 0.5);
+        ctx.fillStyle = "#aeb6c0";
+        ctx.font = font("600", 6.5 * k);
+        ctx.fillText(Mb.tekst, x0 + 120 * k, y0 + Mb.tekstY * k);
+        ctx.restore();
+    }
+
     /* Giver skaalens midte og displayet. v.lys: gul ramme, v.roed: roed skrift */
     T.vaegt = function (ctx, x, y, b, tekst, v) {
         v = v || {};
@@ -106,8 +124,16 @@
             ctx.stroke();
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
+        /* Den faelles ChatGPT-vaegt fra sc5.1 (bil/vaegt.webp) i samme kasse som
+           SVG'en; dens display og knapper staar i BIL.vaegt */
+        var im = NK.Sprites.bil("vaegt");
+        if (im) {
+            ctx.drawImage(im, x0, y0, b, h);
+            vaegtTekst(ctx, x0, y0, k);
+            M = NK.Sprites.BIL.vaegt;
+        } else NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
         var dx = x0 + M.dispV * k, dy = y0 + M.dispTop * k, db = (M.dispH - M.dispV) * k, dh = (M.dispBund - M.dispTop) * k;
+        M = MAAL.vaegt;
         ctx.save();
         ctx.fillStyle = "rgba(125, 240, 192, 0.06)";
         ctx.fillRect(dx + 2, dy + 2, db - 4, dh - 4);
@@ -389,7 +415,14 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(vinkel || 0);
-        NK.Sprites.tegn(ctx, "tang", -M.kaebeX * k, -M.kaebeY * k, b, M.h * k);
+        /* ChatGPT-tangen (figurrunde 4. dec. 2026), spejlvendt, saa kaebernes
+           spids sidder i (x, y) og grebene ender, hvor SVG'ens greb ender */
+        var im = NK.Sprites.bil("tang");
+        if (im) {
+            var B = NK.Sprites.BIL.tang, s = (176 - M.kaebeX) * k / (B.spidsX - B.grebX);
+            ctx.scale(-1, 1);
+            ctx.drawImage(im, -B.spidsX * s, -B.midtY * s, B.b * s, B.h * s);
+        } else NK.Sprites.tegn(ctx, "tang", -M.kaebeX * k, -M.kaebeY * k, b, M.h * k);
         ctx.restore();
     };
 

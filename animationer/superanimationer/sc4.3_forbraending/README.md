@@ -243,5 +243,16 @@ til billedet er hentet.
   luftpilene sidder ved kraven.
 * Hullet i kraven (`Tg.lufthul`, bredere jo mere luft), flammen, soden,
   gasslangen og skyggen tegnes stadig af koden.
-* Mangler (ChatGPT-grænsen 4. dec.): stativet med muffen og skeen. Prompterne
-  `prompt_stativ.txt` og `prompt_ske.txt` er klar.
+* Stativet er tre ChatGPT-billeder fra samme original (`stativ.png`), så
+  stangen kan strækkes til opstillingens højde: `stativ_fod` (fodpladen med
+  stangens midte i x 175,2), `stativ_stang` (stangen uden muffen, 14,4 px
+  tyk, strækkes fra toppen ned til foden) og `stativ_muffe` (midte y 21,4,
+  skruen til højre). Stangen er 3,8 k tyk, og foden og muffen følger samme
+  skala. Armen fra skaftet ind i muffen tegnes stadig af koden, nu i højde
+  med skaftets ende.
+* Skeen (`bil/ske.webp`): skålens midte (79,8; 18,5), skaftets ende
+  (473,5; 22,4). Skaftet er lige så langt som SVG'ens (`g.skaftL`), så
+  armen og stativet står, hvor de stod. Soden lægges på skålen med
+  `source-atop` i et lag for sig, så kun skeen bliver sort (tykkest under
+  skålen og tyndere mod skaftet). `sprites/ske.svg` og den tegnede stang er
+  reserve, til billederne er hentet.

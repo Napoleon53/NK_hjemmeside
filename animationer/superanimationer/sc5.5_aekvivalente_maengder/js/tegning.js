@@ -48,6 +48,50 @@
     }
     T.froe = froe;
 
+    /* ----- Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ ------------------
+       NK.Sprites.bil(navn) giver billedet, eller null, til det er hentet; saa
+       tegnes den gamle SVG. Maalene er broekdele af billedet og er maalt af
+       proces.py i ~/NK_Undervisning/animationsforslag/sc5.5-figurer/vaerktoej. */
+    var BIL = NK.Sprites.bil;
+    var FIG = {
+        braet: { kant: 0.07 },                                   /* hjoernet (af hoejden), der ikke straekkes */
+        agurkglas: { iV: 0.074, iH: 0.924, iT: 0.147, iB: 0.905 }, /* glassets indre */
+        kammer: { sokkel: 0.84 },                                 /* soklens top */
+        kasse: { kant: 0.135, top: 0.3, bund: 0.9 },              /* forkantens top; stykket 0,3-0,9 straekkes */
+        /* Tingene set oppefra tegnes i billedets eget forhold, men poelsen
+           lidt tykkere end billedet, saa den kan ses i lille stoerrelse */
+        hoejde: { poelse: 0.21 }
+    };
+    T.FIG = FIG;
+
+    /* En ting set oppefra fra ChatGPT med midten i (x, y), bredden w og drejet v */
+    function tingBil(ctx, id, x, y, w, v) {
+        var im = BIL(id);
+        if (!im) return false;
+        var h = w * (FIG.hoejde[id] || im.height / im.width);
+        ctx.save();
+        ctx.translate(x, y);
+        if (v) ctx.rotate(v);
+        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+        ctx.restore();
+        return true;
+    }
+
+    /* Et billede i ni stykker: hjoernerne faar kanten kd (px), kanterne
+       straekkes paa langs, og midten straekkes begge veje. ks: kanten i billedet */
+    function niStykker(ctx, im, x, y, b, h, ks, kd) {
+        var W = im.width, H = im.height;
+        var sx = [0, ks, W - ks, W], sy = [0, ks, H - ks, H];
+        var dx = [x, x + kd, x + b - kd, x + b], dy = [y, y + kd, y + h - kd, y + h];
+        for (var i = 0; i < 3; i++) {
+            for (var j = 0; j < 3; j++) {
+                /* en halv pixel overlap, saa der ikke kommer sprækker */
+                ctx.drawImage(im, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j],
+                    dx[i] - (i ? 0.5 : 0), dy[j] - (j ? 0.5 : 0), dx[i + 1] - dx[i] + (i ? 0.5 : 0), dy[j + 1] - dy[j] + (j ? 0.5 : 0));
+            }
+        }
+    }
+
     /* ----- Rummet og bordet (som sc5.2) -------------------------------------- */
     T.rum = function (ctx, W, H, gulvY) {
         var g = ctx.createLinearGradient(0, 0, 0, gulvY);
@@ -188,7 +232,7 @@
             else ctx.ellipse(x + 2, y + h * 0.35, w * 0.47, h * 0.4, 0, 0, Math.PI * 2);
             ctx.fill();
         }
-        NK.Sprites.tegnMidt(ctx, id, x, y, w, v.v || 0);
+        if (!tingBil(ctx, id, x, y, w, v.v || 0)) NK.Sprites.tegnMidt(ctx, id, x, y, w, v.v || 0);
         function ramme(pad) {
             ctx.beginPath();
             if (d.rund) ctx.arc(x, y, w / 2 + pad, 0, Math.PI * 2);
@@ -369,6 +413,20 @@
         ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
         NK.rundtRekt(ctx, r.x + 4, r.y + 6, r.b, r.h, 12);
         ctx.fill();
+        var im = BIL("braet");
+        if (im) {
+            /* ChatGPT's bræt i ni stykker, saa det kan faa skaermens maal */
+            var ks = Math.round(im.height * FIG.braet.kant);
+            niStykker(ctx, im, r.x, r.y, r.b, r.h, ks, Math.min(ks * r.h / im.height * 1.2, r.h * 0.12));
+            if (v.lys) {
+                ctx.strokeStyle = "rgba(242, 197, 61, " + (0.5 + 0.5 * v.lys) + ")";
+                ctx.lineWidth = 3;
+                NK.rundtRekt(ctx, r.x, r.y, r.b, r.h, 12);
+                ctx.stroke();
+            }
+            ctx.restore();
+            return;
+        }
         var g = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
         g.addColorStop(0, "#d6a867");
         g.addColorStop(1, "#b98545");
@@ -457,6 +515,8 @@
         v = v || {};
         var M = MAAL.agurkglas, k = h / M.h, b = M.b * k;
         var x0 = x - b / 2, y0 = y - M.bund * k;
+        var im = BIL("agurkglas");
+        if (im) return T.agurkglasBil(ctx, im, x, y, M.bund * k, antal, { x: x0, y: y0, b: b, h: M.h * k });
         ctx.save();
         var iv = x0 + M.indV * k, ih = x0 + M.indH * k, it = y0 + M.indTop * k, ib = y0 + M.indBund * k;
         /* Lagen og skiverne bag glasset */
@@ -492,6 +552,47 @@
         ctx.fillText("Agurker", e.x + e.b / 2, e.y + e.h / 2);
         ctx.restore();
         return { x: x0, y: y0, b: b, h: M.h * k };
+    };
+
+    /* ChatGPT's tomme glas: lagen og skiverne tegnes i glassets indre (maalt i
+       FIG.agurkglas), glasset ovenpaa og etiketten "Agurker" til sidst. Glasset
+       staar med bunden i (x, y) og er gh hoejt. ud: den gamle figurs kasse. */
+    T.agurkglasBil = function (ctx, im, x, y, gh, antal, ud) {
+        var F = FIG.agurkglas, gb = gh * im.width / im.height, gx = x - gb / 2, gy = y - gh;
+        var iv = gx + F.iV * gb, ih = gx + F.iH * gb, it = gy + F.iT * gh, ib = gy + F.iB * gh, bw = ih - iv;
+        ctx.save();
+        if (antal > 0) {
+            ctx.fillStyle = "rgba(196, 214, 120, 0.35)";
+            NK.rundtRekt(ctx, iv, it + (ib - it) * 0.12, bw, (ib - it) * 0.88, bw * 0.1);
+            ctx.fill();
+        }
+        var f = froe(11);
+        for (var i = 0; i < Math.min(antal, 14); i++) {
+            var rk = Math.floor(i / 3), sx = iv + bw * (0.2 + (i % 3) * 0.3) + (f() - 0.5) * bw * 0.12;
+            var sy = ib - bw * 0.14 - rk * bw * 0.2;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate((f() - 0.5) * 1.4);
+            ctx.scale(1, 0.45 + f() * 0.5);
+            if (!tingBil(ctx, "agurk", 0, 0, bw * 0.3)) NK.Sprites.tegnMidt(ctx, "agurk", 0, 0, bw * 0.3);
+            ctx.restore();
+        }
+        ctx.drawImage(im, gx, gy, gb, gh);
+        /* Etiketten midt paa glasset */
+        var e = { x: iv + bw * 0.06, y: gy + gh * 0.45, b: bw * 0.88, h: gh * 0.24 };
+        ctx.fillStyle = "#f4eed8";
+        NK.rundtRekt(ctx, e.x, e.y, e.b, e.h, 3);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(60, 122, 42, 0.8)";
+        ctx.lineWidth = Math.max(1, gh * 0.012);
+        ctx.stroke();
+        ctx.fillStyle = "#2f5e22";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        NK.passendeSkrift(ctx, "Agurker", e.b * 0.9, NK.klamp(e.h * 0.45, 9, 16), 7, "700");
+        ctx.fillText("Agurker", e.x + e.b / 2, e.y + e.h / 2);
+        ctx.restore();
+        return ud;
     };
 
     /* En beholder (gryden eller kurven) med bunden i (x, y) og hoejden h.
@@ -536,7 +637,17 @@
             ctx.ellipse(x, y - h * 0.45, b * 0.62, h * 0.62, 0, 0, Math.PI * 2);
             ctx.stroke();
         }
-        NK.Sprites.tegn(ctx, "klokke", x - b / 2, y - M.bund * k + hop, b, h);
+        var im = BIL("klokke");
+        if (im) {
+            /* ChatGPT's klokke i den gamle figurs kasse, bunden paa disken */
+            var kh = M.bund * k, kb = kh * im.width / im.height;
+            if (kb > b) { kb = b; kh = kb * im.height / im.width; }
+            ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+            ctx.beginPath();
+            ctx.ellipse(x, y - 1, kb * 0.46, Math.max(2, kh * 0.06), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.drawImage(im, x - kb / 2, y - kh + hop, kb, kh);
+        } else NK.Sprites.tegn(ctx, "klokke", x - b / 2, y - M.bund * k + hop, b, h);
         if (v.ding) {
             ctx.strokeStyle = "rgba(242, 197, 61, " + (1 - v.ding) + ")";
             ctx.lineWidth = 2.5;
@@ -655,9 +766,28 @@
         ctx.beginPath();
         ctx.ellipse(x, y - 1, b * 0.5, 5, 0, 0, Math.PI * 2);
         ctx.fill();
+        var im = BIL("kasse");
+        /* ChatGPT's kasse: forkantens top ligger, hvor den gamle forside
+           begyndte (y0). Det jaevne stykke midt paa forsiden straekkes, saa
+           kassen faar den gamle hoejde. */
+        var kk = im ? b / im.width : 0, F = FIG.kasse;
+        var kTop = im ? y0 - F.kant * im.height * kk : 0;
+        function kasseBil(fraY) {
+            var W = im.width, H = im.height, s0 = F.top * H, s1 = F.bund * H;
+            var d0 = kTop + s0 * kk, d1 = y - (H - s1) * kk;
+            [[0, s0, kTop, d0], [s0, s1, d0, d1], [s1, H, d1, y]].forEach(function (d) {
+                var a = Math.max(d[2], fraY), u = (a - d[2]) / (d[3] - d[2]);
+                if (d[3] - a < 0.5) return;
+                var ky = d[0] + (d[1] - d[0]) * u;
+                ctx.drawImage(im, 0, ky, W, d[1] - ky, x0, a, b, d[3] - a);
+            });
+        }
         /* Bagkanten og figurerne */
-        ctx.fillStyle = "#2c3340";
-        ctx.fillRect(x0 + 4, y0 - h * 0.12, b - 8, h * 0.2);
+        if (im) kasseBil(-1e9);
+        else {
+            ctx.fillStyle = "#2c3340";
+            ctx.fillRect(x0 + 4, y0 - h * 0.12, b - 8, h * 0.2);
+        }
         if (!v.tom) {
             var figY = y0 + h * 0.02;
             [[-0.26, 0.2], [0.24, 2.1], [0, 1.0]].forEach(function (p, i) {
@@ -665,18 +795,29 @@
                 T.figur(ctx, st, enhed, fx, fy, m, p[1]);
             });
         }
-        /* Forsiden */
-        var g = ctx.createLinearGradient(0, y0, 0, y);
-        g.addColorStop(0, "#4a5566");
-        g.addColorStop(1, "#343c4a");
-        ctx.fillStyle = g;
-        NK.rundtRekt(ctx, x0, y0, b, h, 6);
-        ctx.fill();
-        ctx.strokeStyle = v.lys ? "rgba(242, 197, 61, " + (0.5 + 0.5 * v.lys) + ")" : "rgba(0, 0, 0, 0.45)";
-        ctx.lineWidth = v.lys ? 3 : 1.5;
-        ctx.stroke();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-        ctx.fillRect(x0 + 4, y0 + 3, b - 8, 2);
+        if (im) {
+            /* Forsiden igen oven paa figurerne, fra forkantens top og ned */
+            kasseBil(y0);
+            if (v.lys) {
+                ctx.strokeStyle = "rgba(242, 197, 61, " + (0.5 + 0.5 * v.lys) + ")";
+                ctx.lineWidth = 3;
+                NK.rundtRekt(ctx, x0, y0, b, h, 6);
+                ctx.stroke();
+            }
+        } else {
+            /* Forsiden */
+            var g = ctx.createLinearGradient(0, y0, 0, y);
+            g.addColorStop(0, "#4a5566");
+            g.addColorStop(1, "#343c4a");
+            ctx.fillStyle = g;
+            NK.rundtRekt(ctx, x0, y0, b, h, 6);
+            ctx.fill();
+            ctx.strokeStyle = v.lys ? "rgba(242, 197, 61, " + (0.5 + 0.5 * v.lys) + ")" : "rgba(0, 0, 0, 0.45)";
+            ctx.lineWidth = v.lys ? 3 : 1.5;
+            ctx.stroke();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+            ctx.fillRect(x0 + 4, y0 + 3, b - 8, 2);
+        }
         /* Etiketten med formlen */
         var eb = b * 0.78, eh = h * 0.56, ex = x - eb / 2, ey = y0 + h * 0.28;
         ctx.fillStyle = "#f4f1e8";
@@ -721,7 +862,11 @@
             ind: ind, knap: knap, x: x0, y: y0, b: b, h: h,
             /* Glasset og soklen tegnes efter molekylerne (tegnKammerForan) */
             foran: function (ctx2) {
-                NK.Sprites.tegn(ctx2, "kammer", x0, y0, b, h);
+                /* ChatGPT's kammer er naesten 6 : 5 som den gamle figur og
+                   tegnes i dens kasse; soklen begynder ved FIG.kammer.sokkel */
+                var im = BIL("kammer");
+                if (im) ctx2.drawImage(im, x0, y0, b, h);
+                else NK.Sprites.tegn(ctx2, "kammer", x0, y0, b, h);
                 ctx2.save();
                 var lys = v.knapLys || 0;
                 ctx2.fillStyle = v.knapAktiv === false ? "#555a64" : (v.knapOver ? "#e0584a" : "#c63b2f");

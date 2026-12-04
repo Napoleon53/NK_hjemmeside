@@ -62,12 +62,13 @@
 
     /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ (WebP). Den gamle
        SVG tegnes, til billedet er hentet (regel R27). Kun billederne i
-       BILLEDER hentes; et nyt billede skal skrives paa listen. */
+       BILLEDER hentes; et nyt billede skal skrives paa listen. ?v= skiftes,
+       naar et billede faar nyt indhold under samme navn. */
     var BIL = {};
     var BILLEDER = ["citron", "cola", "kaffe", "maelk", "natron", "afloebsrens", "phmeter", "elektrode", "baegerglas"];
     function bil(navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp?v=4dec2"; }
         return b;
     }
 

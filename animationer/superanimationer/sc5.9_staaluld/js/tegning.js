@@ -217,6 +217,24 @@
     /* ----- Vaegten (som sc5.5) ----------------------------------------------------------- */
     T.vaegtHoejde = function (b) { return MAAL.vaegt.h * b / MAAL.vaegt.b; };
 
+    /* Knappernes tegn og teksten under displayet (som sc5.1). ChatGPT's vaegt
+       (figurrunde 4. dec. 2026) har ingen tekst, saa den tegnes her. */
+    function vaegtTekst(ctx, x0, y0, k) {
+        var Mb = NK.Sprites.BIL.vaegt;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#dfe4ea";
+        ctx.font = font("700", Mb.knapPx * k);
+        ctx.fillText("T", x0 + Mb.knapV[0] * k, y0 + Mb.knapV[1] * k + 0.5);
+        ctx.font = font("700", Mb.knapPx * 0.78 * k);
+        ctx.fillText("I/O", x0 + Mb.knapH[0] * k, y0 + Mb.knapH[1] * k + 0.5);
+        ctx.fillStyle = "#aeb6c0";
+        ctx.font = font("600", 6.5 * k);
+        ctx.fillText(Mb.tekst, x0 + 120 * k, y0 + Mb.tekstY * k);
+        ctx.restore();
+    }
+
     T.vaegt = function (ctx, x, y, b, tekst, v) {
         v = v || {};
         var M = MAAL.vaegt, k = b / M.b, h = M.h * k;
@@ -229,8 +247,16 @@
             ctx.stroke();
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
+        /* Den faelles ChatGPT-vaegt fra sc5.1 (bil/vaegt.webp) i samme kasse som
+           SVG'en; dens display og knapper staar i BIL.vaegt */
+        var im = NK.Sprites.bil("vaegt");
+        if (im) {
+            ctx.drawImage(im, x0, y0, b, h);
+            vaegtTekst(ctx, x0, y0, k);
+            M = NK.Sprites.BIL.vaegt;
+        } else NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
         var dx = x0 + M.dispV * k, dy = y0 + M.dispTop * k, db = (M.dispH - M.dispV) * k, dh = (M.dispBund - M.dispTop) * k;
+        M = MAAL.vaegt;
         ctx.save();
         ctx.fillStyle = "rgba(125, 240, 192, 0.06)";
         ctx.fillRect(dx + 2, dy + 2, db - 4, dh - 4);
@@ -684,9 +710,48 @@
                  hjul: { x: x0 + M.hjulX * k, y: y0 + M.hjulY * k } };
     };
 
+    /* ChatGPT-flasken (figurrunde 4. dec. 2026) i SVG'ens ramme: haandhjulets
+       top paa y 6 og bunden paa y 218, kroppen om x 40. Giver billedets
+       oeverste venstre hjoerne og skalaen (skaermpixel pr. billedpixel). */
+    function flaskeBil(g) {
+        var B = NK.Sprites.BIL.iltflaske, M = MAAL.iltflaske;
+        var s = (M.bund - 6) / (B.bund - B.top) * g.k;
+        return { s: s, x0: g.x - B.midtX * s, y0: g.y0 + M.bund * g.k - B.bund * s };
+    }
+
+    /* Udtaget, hvor slangen sidder: paa billedet, naar det er hentet */
+    T.flaskeUdtag = function (g) {
+        if (!NK.Sprites.bil("iltflaske")) return g.udtag;
+        var B = NK.Sprites.BIL.iltflaske, f = flaskeBil(g);
+        return { x: f.x0 + (B.udtagX + 2) * f.s, y: f.y0 + B.udtagY * f.s };
+    };
+
     T.flaske = function (ctx, g, lys) {
         if (lys) T.skaer(ctx, g.x, g.y0 + g.h * 0.45, g.b * 0.9, g.h * 0.55);
-        NK.Sprites.tegn(ctx, "iltflaske", g.x0, g.y0, g.b, g.h);
+        var im = NK.Sprites.bil("iltflaske");
+        if (!im) { NK.Sprites.tegn(ctx, "iltflaske", g.x0, g.y0, g.b, g.h); return; }
+        var B = NK.Sprites.BIL.iltflaske, f = flaskeBil(g), k = g.k;
+        var bund = f.y0 + B.bund * f.s;
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(g.x, bund - 0.5 * k, 30 * k, 3 * k, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.fill();
+        ctx.drawImage(im, f.x0, f.y0, B.b * f.s, B.h * f.s);
+        /* Etiketten: O₂ og DIOXYGEN som paa SVG'en */
+        var ex = f.x0 + B.etiketX * f.s, em = f.y0 + (B.etiketTop + B.etiketBund) / 2 * f.s;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#1d2330";
+        ctx.font = "800 " + (17 * k).toFixed(1) + "px 'Segoe UI', sans-serif";
+        ctx.fillText("O₂", ex, em + 4 * k);
+        var px = 7 * k, maks = 32 * k;
+        ctx.font = "700 " + px.toFixed(1) + "px 'Segoe UI', sans-serif";
+        var bt = ctx.measureText("DIOXYGEN").width;
+        if (bt > maks) { px *= maks / bt; ctx.font = "700 " + px.toFixed(1) + "px 'Segoe UI', sans-serif"; }
+        ctx.fillStyle = "#4a5261";
+        ctx.fillText("DIOXYGEN", ex, em + 16 * k);
+        ctx.restore();
     };
 
     /* Slangen fra udtaget til dysen ved ulden. aaben: 0-1, mens der

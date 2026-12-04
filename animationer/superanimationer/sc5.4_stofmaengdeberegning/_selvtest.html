@@ -107,8 +107,8 @@ function koerTest(W) {
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
     paastand("alle " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
     /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ tegnes i stedet for de tegnede */
-    var bilMangler = ["vaegt", "pulverglas"].filter(function (n) { return !NK.Sprites.bilKlar(n); })
-        .concat(["krukke_uden", "saek"].filter(function (n) { return !NK.Sprites.billede(n); }));
+    var bilMangler = ["vaegt", "pulverglas", "vejebaad"].filter(function (n) { return !NK.Sprites.bilKlar(n); })
+        .concat(["krukke_uden", "saek", "vejebaad_for"].filter(function (n) { return !NK.Sprites.billede(n); }));
     paastand("ChatGPT-figurerne i bil/ er hentet", bilMangler.length === 0, "mangler: " + bilMangler.join(", "));
     var A = NK.sims["fane-formel"], B = NK.sims["fane-vaegt"], C = NK.sims["fane-hurtig"];
     paastand("Kemichael er ikke med (brugerens valg 9. okt. 2026)", !NK.RoligLaerer && !NK.Kemichael && !A.k && !d.querySelector(".kboble, .kknap"));

@@ -242,4 +242,4 @@ Skilletragten og kolben på fane 3 er nye ChatGPT-figurer (R27) i `bil/`: `skill
 
 * Lagene tegnes først og glasset ovenpå. Profilen `TRAGT.r` er målt række for række i billedet og står i `BIL_TRAGT` i `js/sim_rens.js` som brøkdele af billedets højde. Billedet står fra y = 8 (proppens top) til y = 422 (rørets spids); hulrummet går fra y = 74 til 324, tragten er bredest ved y = 135, og hanen sidder ved y = 356. Rumfangene (`RUM`) regnes af den nye profil.
 * Mens vandfasen tappes af, løber vandet i røret og ned i kolben. Kolben står fra y = 428 til 497; væsken klippes til hulrummet `KOLBE.hul`.
-* Indtil billederne er hentet, tegnes den gamle figur. Kolben har tyndt glas; en ny udgave er skrevet (`prompts/prompt_kolbe2.txt`). Selvtesten: ALT OK (184), som før.
+* Indtil billederne er hentet, tegnes den gamle figur. Kolben er udgaven med tykt glas og tyk bund (originalen `kolbe2.png`); `KOLBE.hul` og `KOLBE.indBund` er målt i den. Selvtesten: ALT OK (184), som før.

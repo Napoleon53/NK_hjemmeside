@@ -183,10 +183,29 @@
     };
 
     /* ----- Hylden paa vaeggen --------------------------------------------------- */
+    /* HYLDE_FORKANT: hvor braettets forkant begynder i bil/hylde.webp, i
+       broekdel af hoejden (proces.py). Forkanten gaar fra y til y + 10 som
+       den tegnede hylde; oversiden ligger lige over y. */
+    var HYLDE_FORKANT = 0.276;
     T.hylde = function (ctx, x0, x1, y) {
         ctx.save();
         ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
         ctx.fillRect(x0 + 4, y + 10, x1 - x0, 5);
+        var braet = NK.Sprites.billede("hylde"), konsol = NK.Sprites.billede("konsol");
+        if (braet && konsol) {
+            /* Konsollerne under braettet, den hoejre spejlet */
+            var kh = 26, kb = kh * konsol.naturalWidth / konsol.naturalHeight;
+            ctx.drawImage(konsol, x0 + 14, y + 9, kb, kh);
+            ctx.save();
+            ctx.translate(x1 - 14, y + 9);
+            ctx.scale(-1, 1);
+            ctx.drawImage(konsol, 0, 0, kb, kh);
+            ctx.restore();
+            var bh = 10 / (1 - HYLDE_FORKANT);
+            ctx.drawImage(braet, x0, y - HYLDE_FORKANT * bh, x1 - x0, bh);
+            ctx.restore();
+            return;
+        }
         /* Konsollerne */
         ctx.fillStyle = "#4a4f5c";
         [x0 + 24, x1 - 24].forEach(function (kx) {
@@ -468,14 +487,18 @@
        (x, y): midten af skaalen. bb: baadens bredde. t: 0-1, hvor meget
        der er haeldt i. hoejde: bunkens hoejde i px ved t = 1. */
     T.bunke = function (ctx, x, y, bb, st, t, hoejde, nr) {
-        var M = MAAL.vejebaad, k = bb / M.b, h = M.h * k;
+        var M = NK.Sprites.maal("vejebaad"), k = bb / M.b, h = M.h * k;
         var x0 = x - bb / 2, y0 = y - M.bund * k;
         var bundY = y0 + M.indBund * k + 4 * k;
         var hh = hoejde * Math.sqrt(NK.klamp(t, 0, 1));
         var ix0 = x0 + (M.indV + 4) * k, ix1 = x0 + (M.indH - 4) * k;
         var bredde = (ix1 - ix0) * (0.45 + 0.55 * Math.sqrt(NK.klamp(t, 0, 1)));
         var a0 = x - bredde / 2, a1 = x + bredde / 2;
+        /* ChatGPT-bakken: hele bakken bag bunken og forkanten foran den.
+           SVG-baaden (reserven) ligger kun foran bunken. */
+        var bil = NK.Sprites.bilKlar("vejebaad");
         ctx.save();
+        if (bil) NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
         if (hh > 0.5) {
             var g = ctx.createLinearGradient(0, bundY - hh, 0, bundY);
             g.addColorStop(0, nuance(st.farve, 0.12));
@@ -499,7 +522,8 @@
             }
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
+        if (bil) NK.Sprites.tegnBil(ctx, "vejebaad_for", x0, y0, bb, h);
+        else NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
         ctx.restore();
         return { x: x0, y: bundY - hh, b: bb, h: y - (bundY - hh), top: bundY - hh };
     };

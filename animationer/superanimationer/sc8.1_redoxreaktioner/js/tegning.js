@@ -324,8 +324,43 @@
     };
 
     /* ----- Makroniveauet paa fane 1 ------------------------------------------------- */
+    /* ChatGPT-figurerne (figurrunde 4. dec. 2026) i bil/: digeltangen og
+       porcelaensskaalen. Tallene er billedets egne pixel (se README og
+       animationsforslag/braender-figurer/vaerktoej/proces.py). Billederne
+       hentes med det samme; indtil de er klar, tegnes de gamle figurer.
+       tang: vandret med kaeberne til hoejre, grebenes ender i x grebX,
+       kaebernes spids i x spidsX, aksen i y midtY. skaal: randen med midten i
+       (midtX, randY) og radius randRx og randRy, foden paa y bund. */
+    var BIL = {
+        tang: { b: 432, h: 50, grebX: 2.1, spidsX: 430.5, midtY: 24.8 },
+        skaal: { b: 535, h: 144, midtX: 267.2, randY: 37, randRx: 264.8, randRy: 34.2, bund: 141.2 }
+    };
+    var bilLager = {};
+    Object.keys(BIL).forEach(function (n) {
+        bilLager[n] = new Image();
+        bilLager[n].src = "bil/" + n + ".webp";
+    });
+    /* Billedet, naar det er hentet, ellers null */
+    function bil(navn) {
+        var im = bilLager[navn];
+        return im && im.complete && im.naturalWidth > 0 ? im : null;
+    }
+    T.BIL = BIL;
+    T.bil = bil;
+
     /* Tangen: to sorte stænger med et led, som i bogens figur. spids: hvor den holder */
     T.tang = function (ctx, hx, hy, sx, sy, s) {
+        var im = bil("tang");
+        if (im) {
+            /* Billedet drejes, saa grebene ender i (hx, hy) og spidsen er i (sx, sy) */
+            var B = BIL.tang, L = Math.hypot(sx - hx, sy - hy), k = L / (B.spidsX - B.grebX);
+            ctx.save();
+            ctx.translate(hx, hy);
+            ctx.rotate(Math.atan2(sy - hy, sx - hx));
+            ctx.drawImage(im, -B.grebX * k, -B.midtY * k, B.b * k, B.h * k);
+            ctx.restore();
+            return;
+        }
         ctx.save();
         ctx.lineCap = "round";
         var dx = sx - hx, dy = sy - hy, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
@@ -372,7 +407,21 @@
     /* Skaalen af porcelaen paa bordet, med det hvide pulver (mgo: 0-1) */
     T.skaal = function (ctx, cx, y, b, mgo) {
         var h = b * 0.17;
+        var im = bil("skaal");
         ctx.save();
+        if (im) {
+            /* Billedet: randen er b bred, og foden staar paa bordet. Pulveret
+               tegnes som hidtil og ligger nede i skaalen */
+            var B = BIL.skaal, k = b / 2 / B.randRx, x0 = cx - B.midtX * k, y0 = y - B.bund * k;
+            ctx.beginPath();
+            ctx.ellipse(cx, y + 1, b * 0.36, b * 0.03, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+            ctx.fill();
+            ctx.drawImage(im, x0, y0, B.b * k, B.h * k);
+            if (mgo > 0.01) pulver(ctx, cx, y0 + B.randY * k + B.randRy * k * 0.15, b, h, mgo);
+            ctx.restore();
+            return;
+        }
         ctx.beginPath();
         ctx.ellipse(cx, y + 2, b * 0.48, h * 0.25, 0, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
@@ -400,23 +449,26 @@
         ctx.fill();
         ctx.stroke();
         /* pulveret */
-        if (mgo > 0.01) {
-            var pb = b * (0.18 + 0.2 * mgo), ph = h * (0.2 + 0.75 * mgo);
-            ctx.beginPath();
-            ctx.ellipse(cx, y - h + h * 0.05, pb, h * 0.2, 0, 0, Math.PI);
-            ctx.lineTo(cx - pb, y - h + h * 0.05);
-            ctx.quadraticCurveTo(cx, y - h - ph * 1.6, cx + pb, y - h + h * 0.05);
-            var pg = ctx.createLinearGradient(cx, y - h - ph, cx, y - h);
-            pg.addColorStop(0, "#ffffff");
-            pg.addColorStop(1, "#e8ebef");
-            ctx.fillStyle = pg;
-            ctx.fill();
-            ctx.strokeStyle = "rgba(150, 158, 170, 0.6)";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-        }
+        if (mgo > 0.01) pulver(ctx, cx, y - h + h * 0.05, b, h, mgo);
         ctx.restore();
     };
+
+    /* Det hvide pulver af magnesiumoxid: en lille bunke med foden i yp */
+    function pulver(ctx, cx, yp, b, h, mgo) {
+        var pb = b * (0.18 + 0.2 * mgo), ph = h * (0.2 + 0.75 * mgo);
+        ctx.beginPath();
+        ctx.ellipse(cx, yp, pb, h * 0.2, 0, 0, Math.PI);
+        ctx.lineTo(cx - pb, yp);
+        ctx.quadraticCurveTo(cx, yp - h * 0.05 - ph * 1.6, cx + pb, yp);
+        var pg = ctx.createLinearGradient(cx, yp - h * 0.05 - ph, cx, yp - h * 0.05);
+        pg.addColorStop(0, "#ffffff");
+        pg.addColorStop(1, "#e8ebef");
+        ctx.fillStyle = pg;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(150, 158, 170, 0.6)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    }
 
     /* Lyset fra det braendende magnesium: et skarpt, hvidt lys med gule straaler */
     T.lys = function (ctx, x, y, r, styrke, tid) {

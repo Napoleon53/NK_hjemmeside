@@ -36,11 +36,11 @@ Niels om de tegnede figurer: "billige og trælse". Tingene på bordet og glassen
 | `phmeter`, `elektrode` | fane 1: pH-metret og elektroden; tallene i displayet og ledningen tegnes stadig af koden |
 | `baegerglas` | glasset med rent vand (fane 1), fane 2 og glassene på fane 3; væsken og skalastregerne (hver 25 mL, tal ved 50, 100 og 150 i store glas) tegnes af koden |
 
-Prompter, originaler og `vaerktoej/proces.py` ligger i `~/NK_Undervisning/animationsforslag/sc7.2-figurer/`. Billedet `phmeter2` (grå udgave) blev ikke brugt.
+Prompter, originaler og `vaerktoej/proces.py` ligger i `~/NK_Undervisning/animationsforslag/sc7.2-figurer/`. Billederne `phmeter` og `phmeter2` blev ikke brugt; `proces.py` gemmer `phmeter3` som `bil/phmeter.webp`. Billederne hentes med `?v=4dec2`, så browseren ikke viser det gamle pH-meter fra cachen; skift tallet, hvis et billede får nyt indhold under samme navn.
 
 **Tal, der binder koden til billederne** (`js/tegning.js`, målt af `proces.py`):
 
-* `PHM`: displayets vindue i pH-metret som brøkdele af billedet: venstre 0,178, højre 0,826, top 0,225, bund 0,407. Stikket til ledningen sidder øverst i midten. Tallene måles nu i den skrift, de tegnes med, så "--,-" ikke stikker ud af displayet.
+* `PHM`: displayets vindue i pH-metret som brøkdele af billedet: venstre 0,121, højre 0,881, top 0,178, bund 0,473. Om eftermiddagen kom et nyt pH-meter (`phmeter3` i `sc7.2-figurer/billeder/`) med et stort, tomt display, fordi tallene var for små. Tallene starter ved 0,7 af displayets højde og gøres kun mindre, hvis de ellers bliver bredere end 0,88 af displayet. Stikket til ledningen sidder øverst i midten. Tallene måles i den skrift, de tegnes med, så "--,--" ikke stikker ud af displayet.
 * `GLAS`: bægerglasset er 0,88 af bredden `b` bredt; det indre går fra 0,110 til 0,931 af bredden, og bunden indeni ligger ved 0,960 af højden. Væsken tegnes først og glasset ovenpå. 100 mL er stadig 0,6 `b` højt som før, så luppens kegle og pH-skiltene på fane 3 passer.
 * `STOF_BIL`: tingenes højde i forhold til kassen (citron 0,6, cola 0,8, kaffe 0,74, mælk 1, natron 0,8, afløbsrens 0,98), så de får rigtige størrelsesforhold. Kassen, man klikker på, er den samme som før.
 

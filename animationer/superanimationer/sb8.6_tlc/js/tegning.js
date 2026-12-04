@@ -194,22 +194,73 @@
         return "#" + c.map(function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join("");
     };
 
+    /* ChatGPT-billederne i bil/ (figurrunden 4. dec. 2026). bil(navn) giver billedet,
+       naar det er hentet, ellers null, og saa tegnes den gamle figur. */
+    var BIL = {};
+    function bil(navn) {
+        var im = BIL[navn];
+        if (!im) { im = BIL[navn] = new Image(); im.src = "bil/" + navn + ".webp"; }
+        return im.complete && im.naturalWidth > 0 ? im : null;
+    }
+    Tg.bil = bil;
+    ["flaske", "kar", "laag", "laag_knop", "lineal"].forEach(bil);
+
     /* ----- Karret --------------------------------------------------------------
-       K = { x, y, b, h }: spritets rektangel. Indersiden og randen i px. */
+       K = { x, y, b, h }: spritets rektangel. Indersiden og randen i px.
+       Figurrunden 4. dec. 2026 (R27): karret og laaget er ChatGPT-tegninger (bil/kar.webp,
+       bil/laag.webp og bil/laag_knop.webp; prompterne ligger i NK_Undervisning/
+       animationsforslag/sb8.6-figurer, og proces.py maaler dem). KAR er maalene som
+       broekdele af billedet: randens midte og forreste kant, den indre rands halve hoejde,
+       bundens midte (dér staar pladen) og forreste kant, glassets indre kanter og de tre
+       lodrette dele. Karret fylder K; kanterne tegnes i ret skala, og midten strakkes i
+       bredden. Er billederne ikke hentet, tegnes de gamle SVG-sprites. */
+    var KAR = { b: 1008, h: 1310, randC: 0.0496, randFor: 0.0985, indreRy: 0.0313, bundC: 0.9336, bundFor: 0.9664,
+        x0: 0.0446, x1: 0.9643, venstre: 0.0496, hoejre: 0.9593 };
+    /* LAAG: hoejde, fladens midte og halve hoejde, kantens tykkelse og knoppen, alt som
+       broekdele af laagets bredde. Laaget er vredet, saa fladen har karrets perspektiv. */
+    var LAAG = { forhold: 0.1898, c: 0.1009, ry: 0.0636, tyk: 0.0215, knopX: -0.045, knopY: -0.0577, knopB: 0.088, knopH: 0.0609 };
+
+    /* Karrets skala (px i skaermen pr. px i billedet) og kanternes bredde */
+    function karMaal(K) {
+        var u = K.h / KAR.h;
+        return { u: u, v: KAR.venstre * KAR.b * u, h: (1 - KAR.hoejre) * KAR.b * u };
+    }
+
     Tg.karInde = function (K) {
+        if (bil("kar")) {
+            var m = karMaal(K);
+            return {
+                x0: K.x + KAR.x0 * KAR.b * m.u, x1: K.x + K.b - (1 - KAR.x1) * KAR.b * m.u,
+                bund: K.y + KAR.bundC * K.h, rand: K.y + KAR.randC * K.h,
+                randRy: KAR.indreRy * K.h, randYdre: (KAR.randFor - KAR.randC) * K.h
+            };
+        }
         return {
             x0: K.x + K.b * 18 / 240, x1: K.x + K.b * 222 / 240,
             bund: K.y + K.h * 284 / 300, rand: K.y + K.h * 24 / 300,
-            randRy: K.h * 9 / 300
+            randRy: K.h * 9 / 300, randYdre: K.h * 12 / 300
         };
     };
 
+    /* Karret i tre lodrette dele: venstre kant, midten (strakt) og hoejre kant */
+    function karBil(ctx, K, im) {
+        var m = karMaal(K), iw = im.naturalWidth, ih = im.naturalHeight;
+        var sv = KAR.venstre * iw, sh = KAR.hoejre * iw;
+        ctx.drawImage(im, 0, 0, sv, ih, K.x, K.y, m.v, K.h);
+        ctx.drawImage(im, sv, 0, sh - sv, ih, K.x + m.v, K.y, K.b - m.v - m.h, K.h);
+        ctx.drawImage(im, sh, 0, iw - sh, ih, K.x + K.b - m.h, K.y, m.h, K.h);
+    }
+
     Tg.karBag = function (ctx, K) {
-        S().tegn(ctx, "kar_bag", K.x, K.y, K.b, K.h);
+        var im = bil("kar");
+        if (!im) return S().tegn(ctx, "kar_bag", K.x, K.y, K.b, K.h);
+        karBil(ctx, K, im);
     };
 
-    /* Løbevæsken i bunden af karret: dybde i px over bunden */
+    /* Løbevæsken i bunden af karret: dybde i px over bunden. I ChatGPT-karret er væsken
+       en cylinder: fra bundens ellipse op til overfladens ellipse. */
     Tg.karVaeske = function (ctx, K, dybde, farve) {
+        K.dybde = Math.max(0, dybde);
         if (dybde <= 0) return;
         var I = Tg.karInde(K);
         var yv = I.bund - dybde;
@@ -218,6 +269,21 @@
         g.addColorStop(0, farve || "rgba(178, 212, 238, 0.42)");
         g.addColorStop(1, "rgba(140, 182, 214, 0.55)");
         ctx.fillStyle = g;
+        if (bil("kar")) {
+            var cx = (I.x0 + I.x1) / 2, rx = (I.x1 - I.x0) / 2, ry = I.randRy;
+            ctx.beginPath();
+            ctx.ellipse(cx, yv, rx, ry, 0, Math.PI, Math.PI * 2);
+            ctx.lineTo(I.x1, I.bund);
+            ctx.ellipse(cx, I.bund, rx, ry, 0, 0, Math.PI);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "rgba(205, 228, 246, 0.35)";
+            ctx.beginPath();
+            ctx.ellipse(cx, yv, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            return;
+        }
         NK.rundtRekt(ctx, I.x0, yv, I.x1 - I.x0, dybde, 3);
         ctx.fill();
         ctx.strokeStyle = "rgba(225, 240, 252, 0.75)";
@@ -228,15 +294,64 @@
         ctx.restore();
     };
 
+    /* Forsiden: det af karret, der er foran pladen. I ChatGPT-karret er det den forreste
+       rand, vaeggene og den forreste del af bunden (samme billede, klippet). Den forreste
+       halvdel af løbevæsken laegges svagt over pladen, saa pladen staar i væsken. */
     Tg.karFor = function (ctx, K) {
-        S().tegn(ctx, "kar_for", K.x, K.y, K.b, K.h);
+        var im = bil("kar");
+        if (!im) return S().tegn(ctx, "kar_for", K.x, K.y, K.b, K.h);
+        var I = Tg.karInde(K), cx = (I.x0 + I.x1) / 2, rx = (I.x1 - I.x0) / 2, ry = I.randRy;
+        ctx.save();
+        if (K.dybde > 0) {
+            var yv = I.bund - K.dybde;
+            ctx.fillStyle = "rgba(160, 200, 230, 0.22)";
+            ctx.beginPath();
+            ctx.moveTo(I.x0, yv);
+            ctx.lineTo(I.x1, yv);
+            ctx.lineTo(I.x1, I.bund);
+            ctx.ellipse(cx, I.bund, rx, ry, 0, 0, Math.PI);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "rgba(225, 240, 252, 0.8)";
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.ellipse(cx, yv, rx, ry, 0, 0, Math.PI);
+            ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.rect(K.x - 2, I.rand, K.b + 4, I.randYdre + 3);
+        ctx.rect(K.x - 2, I.rand, I.x0 - K.x + 3, K.h);
+        ctx.rect(I.x1 - 1, I.rand, K.x + K.b - I.x1 + 3, K.h);
+        ctx.rect(K.x - 2, I.bund, K.b + 4, K.y + K.h - I.bund + 2);
+        ctx.clip();
+        karBil(ctx, K, im);
+        ctx.restore();
     };
 
     /* Laaget: paa (0) eller taget af (1). Paa vej paa kommer det ned ovenfra
-       og bliver tydeligere; taget af tegnes det ikke. */
+       og bliver tydeligere; taget af tegnes det ikke. ChatGPT-laaget ligger paa randen
+       og er 3 % bredere end karret; knoppen tegnes i ret skala midt paa fladen. */
     Tg.laag = function (ctx, K, loeft) {
-        var b = K.b * 252 / 240, h = K.h * 34 / 300;
         var u = NK.klamp(loeft || 0, 0, 1);
+        var im = bil("laag"), kn = bil("laag_knop");
+        if (im && kn && bil("kar")) {
+            var I = Tg.karInde(K), lb = K.b * 1.03, lx = K.x + (K.b - lb) / 2;
+            var sv = I.randYdre * 1.03 / (LAAG.ry * lb);           /* fladen faar randens hoejde */
+            var lh = LAAG.forhold * lb * sv;
+            var yc = I.rand - LAAG.tyk * lb * sv - u * K.h * 0.22;   /* fladens midte */
+            var ly = yc - LAAG.c * lb * sv;
+            var ky = yc + LAAG.knopY * lb;
+            if (u < 1) {
+                ctx.save();
+                ctx.globalAlpha = 1 - u;
+                ctx.drawImage(im, lx, ly, lb, lh);
+                ctx.drawImage(kn, K.x + K.b / 2 + LAAG.knopX * lb, ky, LAAG.knopB * lb, LAAG.knopH * lb);
+                ctx.restore();
+            }
+            var top = Math.min(ly, ky);
+            return { x: lx, y: top, b: lb, h: ly + lh - top, af: u >= 1 };
+        }
+        var b = K.b * 252 / 240, h = K.h * 34 / 300;
         var x = K.x - K.b * 6 / 240;
         var y = K.y + K.h * 24 / 300 - h * 30 / 34 - u * K.h * 0.22;
         if (u < 1) {
@@ -257,15 +372,7 @@
        maalene i billedet som broekdele (proces.py): krop = hulrummets venstre kant, skulder,
        hoejre kant og bund; etiket = venstre, top, hoejre og bund. Er navnet for langt til
        etiketten, tegnes den gamle, bredere etiket ovenpaa. */
-    var BIL = {};
-    function bil(navn) {
-        var im = BIL[navn];
-        if (!im) { im = BIL[navn] = new Image(); im.src = "bil/" + navn + ".webp"; }
-        return im.complete && im.naturalWidth > 0 ? im : null;
-    }
-    Tg.bil = bil;
-    ["flaske"].forEach(bil);
-    var FLASKE = { forhold: 0.4459, krop: [0.0952, 0.3048, 0.9217, 0.9767], etiket: [0.0061, 0.5329, 0.9923, 0.7938] };
+    var FLASKE = { forhold: 0.4587, krop: [0.0772, 0.3199, 0.9198, 0.966], etiket: [0.0091, 0.5385, 0.9894, 0.8105] };
 
     Tg.flaske = function (ctx, x, y, b, navn, under, opt) {
         opt = opt || {};
@@ -424,24 +531,39 @@
        stregerne, som peger ind mod pladen til hoejre. */
     Tg.LINEAL_B = 40;
 
+    /* LINEAL: ChatGPT-linealen af trae (bil/lineal.webp). top og bund er de afrundede
+       enders hoejde som broekdele af bredden; midten strakkes i laengden. Stregerne og
+       tallene tegnes ovenpaa med kode. */
+    var LINEAL = { top: 0.1595, bund: 0.1718 };
+
     Tg.lineal = function (ctx, x, yNul, s, fra, til, opt) {
         opt = opt || {};
         var b = Tg.LINEAL_B * (opt.skala || 1);
         var yTop = yNul - til * s, yBund = yNul - fra * s;
         ctx.save();
-        var g = ctx.createLinearGradient(x, 0, x + b, 0);
-        g.addColorStop(0, "#f3e7c4");
-        g.addColorStop(1, "#e6d6a8");
-        ctx.fillStyle = g;
         ctx.shadowColor = "rgba(0,0,0,0.35)";
         ctx.shadowBlur = 6;
         ctx.shadowOffsetY = 2;
-        NK.rundtRekt(ctx, x, yTop - 8, b, yBund - yTop + 16, 3);
-        ctx.fill();
-        ctx.shadowColor = "transparent";
-        ctx.strokeStyle = "#b39f66";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        var im = bil("lineal");
+        if (im) {
+            var iw = im.naturalWidth, ih = im.naturalHeight, y0 = yTop - 8, lh = yBund - yTop + 16;
+            var et = LINEAL.top * iw, eb = LINEAL.bund * iw, k = b / iw;
+            ctx.drawImage(im, 0, 0, iw, et, x, y0, b, et * k);
+            ctx.drawImage(im, 0, et, iw, ih - et - eb, x, y0 + et * k, b, lh - (et + eb) * k);
+            ctx.drawImage(im, 0, ih - eb, iw, eb, x, y0 + lh - eb * k, b, eb * k);
+            ctx.shadowColor = "transparent";
+        } else {
+            var g = ctx.createLinearGradient(x, 0, x + b, 0);
+            g.addColorStop(0, "#f3e7c4");
+            g.addColorStop(1, "#e6d6a8");
+            ctx.fillStyle = g;
+            NK.rundtRekt(ctx, x, yTop - 8, b, yBund - yTop + 16, 3);
+            ctx.fill();
+            ctx.shadowColor = "transparent";
+            ctx.strokeStyle = "#b39f66";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
         ctx.strokeStyle = "#3a3324";
         ctx.fillStyle = "#3a3324";
         ctx.textAlign = "right";

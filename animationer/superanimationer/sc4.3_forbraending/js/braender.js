@@ -391,10 +391,116 @@
         ctx.restore();
     };
 
-    /* Stativet med muffen og armen, der holder skeen */
+    /* Stativet med muffen og armen, der holder skeen. Er ChatGPT-figurerne
+       (figurrunde 4. dec. 2026) hentet, er stativet og skeen billeder: foden,
+       stangen (straekt til opstillingens hoejde) og muffen, og skeen med
+       skaftets ende ved armen.
+       Ellers tegnes de som hidtil. */
     P.tegnSke = function (ctx) {
         var g = this.g, k = g.k, s = SP.ske, p = this.skeSted(), ks = g.ks;
         var endeX = p.x + g.skaftL;
+        var imK = NK.Sprites.bil("ske"), imF = NK.Sprites.bil("stativ_fod"),
+            imS = NK.Sprites.bil("stativ_stang"), imM = NK.Sprites.bil("stativ_muffe");
+        if (imF && imS && imM) this.tegnStativBil(ctx, imF, imS, imM, endeX, imK);
+        else this.tegnStativ(ctx, endeX);
+        if (imK) { this.tegnSkeBil(ctx, imK, p); return; }
+        /* skeen */
+        var x0 = p.x - s.skaalX * ks, y0 = p.y - s.skaalY * ks;
+        NK.Sprites.tegn(ctx, "ske", x0, y0, s.b * ks, s.h * ks);
+        /* soden i skaalen */
+        if (this.ske.sod > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, this.ske.sod * 1.15);
+            var sg = ctx.createRadialGradient(p.x - 4 * ks, p.y - 2 * ks, 1, p.x, p.y, s.skaalRx * ks);
+            sg.addColorStop(0, "#0d0d0d");
+            sg.addColorStop(0.75, "#1c1c1c");
+            sg.addColorStop(1, "rgba(30, 30, 30, 0.6)");
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y + 1 * ks, s.skaalRx * ks * 1.05, s.skaalRy * ks * 1.35, 0, 0, Math.PI * 2);
+            ctx.fillStyle = sg;
+            ctx.fill();
+            ctx.restore();
+        }
+    };
+
+    /* Skeens skala i billedet: skaftet fra skaalens midte til enden er g.skaftL langt */
+    P.skeBilSkala = function () {
+        var B = NK.Sprites.BIL.ske;
+        return this.g.skaftL / (B.endeX - B.skaalX);
+    };
+
+    /* Armens hoejde: ved skaftets ende paa billedet, ellers som hidtil */
+    P.armY = function (bil) {
+        var B = NK.Sprites.BIL.ske;
+        return bil ? this.g.skeY + (B.endeY - B.skaalY) * this.skeBilSkala() : this.g.skeY + 3.3 * this.g.k;
+    };
+
+    /* Den tegnede arm fra skaftets ende til stangen */
+    function arm(ctx, x0, x1, y, h) {
+        var ga = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2);
+        ga.addColorStop(0, "#c9ced4");
+        ga.addColorStop(0.45, "#eef1f4");
+        ga.addColorStop(1, "#6c727a");
+        ctx.fillStyle = ga;
+        ctx.fillRect(x0, y - h / 2, x1 - x0, h);
+    }
+
+    /* Stativet som billeder: foden staar paa bordet, stangen straekkes fra
+       toppen ned til foden, og muffen sidder, hvor armen gaar ind */
+    P.tegnStativBil = function (ctx, imF, imS, imM, endeX, skeBil) {
+        var g = this.g, k = g.k, B = NK.Sprites.BIL, F = B.stativ_fod, S = B.stativ_stang, M = B.stativ_muffe;
+        var sx = g.stativX, top = g.skeY - 26 * k;
+        var f = 3.8 * k / S.stangB;                       /* stangen er 3,8 k tyk */
+        var y0 = g.yBord - F.bund * f;
+        /* skyggen paa bordet */
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(sx + ((F.v + F.hoe) / 2 - F.stangX) * f, g.yBord, (F.hoe - F.v) / 2 * f * 1.02, 2.2 * k, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+        ctx.fill();
+        ctx.restore();
+        var yb = y0 + (F.top + 1) * f, vy = (yb - top) / (S.h - S.top);
+        ctx.drawImage(imS, sx - S.midtX * f, top - S.top * vy, S.b * f, S.h * vy);
+        ctx.drawImage(imF, sx - F.stangX * f, y0, F.b * f, F.h * f);
+        var ay = this.armY(skeBil);
+        arm(ctx, endeX - 2 * k, sx, ay, 3.4 * k);
+        ctx.drawImage(imM, sx - M.stangX * f, ay - M.midtY * f, M.b * f, M.h * f);
+    };
+
+    /* Skeen som billede: skaalens midte i p, soden lagt paa skaalens bund
+       med "source-atop" i et lag for sig, saa kun skeen bliver sort */
+    var skeLag = null;
+    P.tegnSkeBil = function (ctx, im, p) {
+        var B = NK.Sprites.BIL.ske, sk = this.skeBilSkala();
+        var w = B.b * sk, h = B.h * sk, x0 = p.x - B.skaalX * sk, y0 = p.y - B.skaalY * sk;
+        var sod = Math.min(1, this.ske.sod * 1.15);
+        if (sod <= 0.01) { ctx.drawImage(im, x0, y0, w, h); return; }
+        var o = 3, L = skeLag || (skeLag = document.createElement("canvas"));
+        var lw = Math.ceil(w * o), lh = Math.ceil(h * o);
+        if (L.width !== lw || L.height !== lh) { L.width = lw; L.height = lh; }
+        var c = L.getContext("2d");
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, lw, lh);
+        c.globalCompositeOperation = "source-over";
+        c.drawImage(im, 0, 0, lw, lh);
+        c.globalCompositeOperation = "source-atop";
+        /* Soden daekker hele skaalen, inde i den og under den, og tynder ud
+           mod skaftet */
+        var rx = (B.skaalX - 2) * sk * o * 1.08, ux = B.skaalX * sk * o, uy = (B.skaalY + B.bund) / 2 * sk * o;
+        c.translate(ux, uy);
+        c.scale(1, 0.4);
+        var sg = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+        sg.addColorStop(0, "rgba(13, 13, 13, " + (0.96 * sod).toFixed(3) + ")");
+        sg.addColorStop(0.8, "rgba(20, 20, 20, " + (0.92 * sod).toFixed(3) + ")");
+        sg.addColorStop(1, "rgba(30, 30, 30, 0)");
+        c.fillStyle = sg;
+        c.fillRect(-lw * 3, -lh * 8, lw * 6, lh * 16);
+        ctx.drawImage(L, x0, y0, w, h);
+    };
+
+    /* Stativet og armen som tegning (reserven) */
+    P.tegnStativ = function (ctx, endeX) {
+        var g = this.g, k = g.k;
         ctx.save();
         /* stativet: fod, stang og muffe */
         var sx = g.stativX, top = g.skeY - 26 * k;
@@ -418,23 +524,6 @@
         ctx.arc(sx + 9 * k, g.skeY + 4 * k, 3 * k, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-        /* skeen */
-        var x0 = p.x - s.skaalX * ks, y0 = p.y - s.skaalY * ks;
-        NK.Sprites.tegn(ctx, "ske", x0, y0, s.b * ks, s.h * ks);
-        /* soden i skaalen */
-        if (this.ske.sod > 0.01) {
-            ctx.save();
-            ctx.globalAlpha = Math.min(1, this.ske.sod * 1.15);
-            var sg = ctx.createRadialGradient(p.x - 4 * ks, p.y - 2 * ks, 1, p.x, p.y, s.skaalRx * ks);
-            sg.addColorStop(0, "#0d0d0d");
-            sg.addColorStop(0.75, "#1c1c1c");
-            sg.addColorStop(1, "rgba(30, 30, 30, 0.6)");
-            ctx.beginPath();
-            ctx.ellipse(p.x, p.y + 1 * ks, s.skaalRx * ks * 1.05, s.skaalRy * ks * 1.35, 0, 0, Math.PI * 2);
-            ctx.fillStyle = sg;
-            ctx.fill();
-            ctx.restore();
-        }
     };
 
     P.tegnBraender = function (ctx) {

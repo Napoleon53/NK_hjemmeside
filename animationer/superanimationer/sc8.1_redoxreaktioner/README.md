@@ -190,6 +190,21 @@ omnummereret"). Link-koderne er de samme, og nøglerne i browserens lager hedder
 stadig `nk-sc8.0-...`. Kemibogens afsnit 8.1 kan få en Prøv selv-linje, når
 brugeren beder om det.
 
+## Figurrunde 4. dec. 2026
+
+Digeltangen og porcelænsskålen på fane 1 er ChatGPT-figurer i `bil/` (tangen er
+den samme som i `sc5.8`). Prompter og originaler ligger i den fælles mappe
+`~/NK_Undervisning/animationsforslag/braender-figurer/` (`prompt_tang.txt`,
+`prompt_skaal.txt`, `vaerktoej/proces.py`). Billederne hentes i `js/tegning.js`
+(`T.BIL`, `T.bil`); indtil de er klar, tegnes de gamle figurer.
+
+* Tangen (grebene i x 2,1, spidsen i x 430,5, aksen i y 24,8) drejes, så grebene
+  ender i `tang.h` og spidsen i `tang.s`, som før. Magnesiumbåndet tegnes stadig
+  af koden mellem kæberne.
+* Skålen: randen (midte 267,2; 37, rx 264,8) er `skaal.b` bred, og foden står på
+  bordet. Lyset, røgen og det hvide pulver tegnes stadig af koden; pulveret
+  ligger nede i skålens åbning.
+
 ## Selvtest
 
 `_selvtest.html` (gennem en lokal server): teksternes længde og sprog,

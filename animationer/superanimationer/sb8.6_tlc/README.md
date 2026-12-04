@@ -184,6 +184,11 @@ kommende er et nummer med en grå streg, der ikke kan klikkes (`aabenOpgave` og 
 
 ## Figurrunde 4. dec. 2026
 
-Flaskerne med løbevæske er en ny ChatGPT-figur (R27), `bil/flaske.webp`: en klar glasflaske med skruelåg og en tom papiretiket. Væsken tegnes bag glasset fra 43 % af højden, og navnet skrives på etiketten (`Tg.flaske` i `js/tegning.js`, målene i `FLASKE`). Er navnet for langt til etiketten ved små skærme, tegnes den bredere etiket ovenpå (`Tg.flaskeTegnet`, som også er reserven, til billedet er hentet). Prompterne og originalerne ligger i `~/NK_Undervisning/animationsforslag/sb8.6-figurer/`.
+Flaskerne med løbevæske er en ny ChatGPT-figur (R27), `bil/flaske.webp`: en klar glasflaske med blåt skruelåg og en tom papiretiket (originalen `flaske2.png`; `flaske.png` med sort låg havde et ternet mønster i glasset). Væsken tegnes bag glasset fra 43 % af højden, og navnet skrives på etiketten (`Tg.flaske` i `js/tegning.js`, målene i `FLASKE`). Er navnet for langt til etiketten ved små skærme, tegnes den bredere etiket ovenpå (`Tg.flaskeTegnet`, som også er reserven, til billedet er hentet). Prompterne og originalerne ligger i `~/NK_Undervisning/animationsforslag/sb8.6-figurer/`.
 
-Mangler (ChatGPT-grænsen blev ramt): karret, låget og linealen. Prompterne er klar (`prompt_kar.txt`, `prompt_kar2.txt`, `prompt_laag.txt`, `prompt_lineal.txt`, `prompt_flaske2.txt`) og køres med `vaerktoej/koer_manglende.sh`. TLC-pladen og UV-kassen tegnes stadig af koden. Selvtesten: ALT OK (218), som før.
+Karret, låget og linealen er også ChatGPT-figurer (`bil/kar.webp`, `bil/laag.webp`, `bil/laag_knop.webp` og `bil/lineal.webp`; målene i `KAR`, `LAAG` og `LINEAL` i `js/tegning.js`):
+
+* Karret (originalen `kar2.png`) fylder K og tegnes i tre lodrette dele, så kanterne har ret skala, og midten strækkes til de brede plader på fane 3. `Tg.karInde` giver randen og bunden fra billedet (pladen står på bundens midte). Løbevæsken er en cylinder mellem bundens og overfladens ellipse. `Tg.karFor` tegner samme billede igen, klippet til den forreste rand, væggene og bunden foran pladen, og lægger den forreste halvdel af væsken svagt over pladen, så pladen står i væsken.
+* Låget er vredet i `proces.py`, så fladen har karrets perspektiv (kun den gennemsigtige flade strækkes, kanterne ikke). Knoppen er skåret fra og tegnes i ret skala midt på fladen. Låget ligger på randen og er 3 % bredere end karret.
+* Linealen er en træstrimmel i tre dele (de afrundede ender og den strakte midte); stregerne og tallene tegnes ovenpå af koden, også i luppen.
+* Indtil billederne er hentet, tegnes de gamle SVG-sprites. TLC-pladen, pletterne og UV-kassen tegnes stadig af koden. Selvtesten: ALT OK (218), som før.

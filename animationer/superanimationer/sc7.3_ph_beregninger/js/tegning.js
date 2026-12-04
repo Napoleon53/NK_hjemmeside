@@ -286,7 +286,7 @@
        Figurrunde 4. dec. 2026: pH-metret og elektroden fra ChatGPT (de samme
        billeder som i sc7.2). Displayets vindue (venstre, hoejre, top, bund) og
        stikket foroven er maalt i billedet som broekdele af bredden og hoejden. */
-    var PHM = { dV: 0.178, dH: 0.826, dT: 0.225, dB: 0.407, stikX: 0.5, stikY: 0.01 };
+    var PHM = { dV: 0.121, dH: 0.881, dT: 0.178, dB: 0.473, stikX: 0.5, stikY: 0.01 };
     T.phmeter = function (ctx, x, bund, h, tekst, v) {
         v = v || {};
         var im = NK.Sprites.bil("phmeter");

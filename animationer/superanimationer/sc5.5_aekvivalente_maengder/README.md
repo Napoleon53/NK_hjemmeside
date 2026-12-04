@@ -6,11 +6,29 @@ henter kun filer inde fra sig selv, bortset fra Kemichael
 (`../../v2/kemichael/kemichael.js` og de fælles filer i `../kemichael/`). Ingen `fetch` og ingen moduler, så den
 virker fra harddisken.
 
-## Figurrunde 4. dec. 2026: ChatGPT-figurer (R27), kun gryden
+## Figurrunde 4. dec. 2026: ChatGPT-figurer (R27)
 
-Niels om de tegnede figurer: "billige og trælse". Gryden med pølserne på fane 1 er nu en detaljeret ChatGPT-figur (`bil/gryde.webp`, lavet med `codex exec`). Den passes ind i den gamle figurs kasse med bunden på disken (`Tg.beholder` i `js/tegning.js`), og dampen tegnes stadig af koden. Den gamle SVG tegnes, til billedet er hentet.
+Niels om de tegnede figurer: "billige og trælse". Pølsevognen på fane 1 og kammeret og kasserne på fane 2 er nu detaljerede ChatGPT-figurer (lavet med `codex exec`) i rolig lærebogsstil. Opgaver, tekster, layout og klikfelter er uændrede. Den gamle SVG tegnes stadig, til billedet er hentet. Papirsedlerne (opskriften, ordren og reaktionsskemaet), tallene, dampen, de færdige hotdogs og burgere og molekylerne tegnes stadig af koden.
 
-**Mangler:** Resten af pølsevognen (brættet, kurvene, agurkeglasset, klokken, stegepladen, osten og de små ting, der tælles) og kammeret og kasserne på fane 2, fordi ChatGPT-grænsen var nået. Prompterne er færdige i `~/NK_Undervisning/animationsforslag/sc5.5-figurer/prompts/`, og README'en dér siger, hvordan hver skal bygges ind. Bollerne bruger allerede billedet `kurv_bolle` i stedet for `kurv`, når det findes (`js/sim_hotdog.js`). Et nyt billede skal skrives på listen `BILLEDER` i `js/sprites.js`.
+| Figur i `bil/` | Bruges |
+|---|---|
+| `gryde`, `kurv`, `kurv_bolle`, `stegeplade`, `ostepakke` | beholderne på disken (`Tg.beholder`); billedet passes ind i den gamle figurs kasse med bunden på disken. Bollerne bruger `kurv_bolle` (`js/sim_hotdog.js`) |
+| `agurkglas` | agurkeglasset: lagen og skiverne tegnes først inde i glasset, så glasset ovenpå; etiketten "Agurker" skrives af koden. Et tomt glas (ordre 2) er helt tomt, også uden lage |
+| `braet` | brættet, tegnet i ni stykker, så hjørnerne ikke strækkes, når brættet er bredt |
+| `klokke` | klokken; den hopper og lyser som før |
+| `poelse`, `broed`, `agurk`, `bolle`, `boef`, `ost` | de små ting på brættet og i opskriften (`Tg.ting`), skåret ud af ét billede (`ting.png`) |
+| `kammer` | reaktionskammeret på fane 2: glaskasse på metalsokkel; Start-knappen tegnes af koden på soklen |
+| `kasse` | de to kasser med molekyler; kassen strækkes på højden, og forkanten tegnes igen oven på molekylerne, så de ligger i kassen. Formlen på skiltet skrives af koden |
+
+Prompter, originaler og `vaerktoej/proces.py` ligger i `~/NK_Undervisning/animationsforslag/sc5.5-figurer/`. Et nyt billede skal skrives på listen `BILLEDER` i `js/sprites.js`. Billederne hentes med `?v=4dec2`; skift tallet, hvis et billede får nyt indhold under samme navn.
+
+**Tal, der binder koden til billederne** (`FIG` i `js/tegning.js`, målt af `proces.py`):
+
+* `braet.kant`: hjørnerne og kanten er 0,07 af billedets højde.
+* `agurkglas`: glassets indre går fra 0,074 til 0,924 af bredden og fra 0,147 til 0,905 af højden.
+* `kammer.sokkel`: soklen begynder ved 0,84 af højden; billedet fylder den gamle figurs kasse.
+* `kasse`: forkanten er 0,135 af højden; stykket fra 0,3 til 0,9 strækkes, resten bevarer formen.
+* `hoejde.poelse`: pølsen tegnes 0,21 af bredden høj (de andre ting har billedets eget forhold).
 
 Selvtest ALT OK (198 påstande) før og efter.
 

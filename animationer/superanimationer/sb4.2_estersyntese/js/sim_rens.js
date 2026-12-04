@@ -70,10 +70,10 @@
     };
     BT.x0 = TRAGT.midt - BT.akse * BT_H;                /* billedets venstre kant */
     BT.b = BT.forhold * BT_H;                           /* og dets bredde */
-    /* Kolben under hanen (Erlenmeyerkolben, ChatGPT): fra y = 428 til 497. KOLBE.hul er
+    /* Kolben under hanen (Erlenmeyerkolben med tykt glas, ChatGPT kolbe2): fra y = 428 til 497. KOLBE.hul er
        hulrummets venstre kant som broekdele af billedet (y, x); det er spejlet om midten. */
-    var KOLBE = { top: 428, bund: 497, forhold: 0.9547, indBund: 0.9837,
-        hul: [[0.0245, 0.4055], [0.2239, 0.4055], [0.9483, 0.0142], [0.9737, 0.0228]] };
+    var KOLBE = { top: 428, bund: 497, forhold: 0.9252, indBund: 0.9472,
+        hul: [[0.03, 0.4078], [0.2498, 0.4078], [0.9235, 0.0447], [0.9472, 0.033]] };
 
     /* Rumfanget fra y til bunden (i enheder, som drejet om aksen) */
     var RUM = (function () {

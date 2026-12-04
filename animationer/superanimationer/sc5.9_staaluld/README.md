@@ -344,6 +344,11 @@ tråde er reserve, til billederne er hentet.
   `source-atop` i et lag for sig (en ellipse om tændpunktet med radius
   p · maks), og kun trådene i den glødende front tegnes ovenpå som før, så
   gnisterne og gløden virker uændret.
-* Mangler (ChatGPT-grænsen 4. dec.): iltflasken. Prompten
-  `prompt_iltflaske.txt` er klar. Vægten er den gamle SVG (en fælles vægt
-  kommer fra en anden runde).
+* Iltflasken (`bil/iltflaske.webp`) står i SVG'ens ramme: håndhjulets top
+  på y 6 og bunden på y 218, kroppen om x 40. Slangen går fra billedets
+  udtag (`Tg.flaskeUdtag`, spidsen i 3,8; 80,6), og "O₂" og "DIOXYGEN"
+  skrives med kode på den tomme etiket (y 313,7-448,6), som på SVG'en.
+* Vægten er den fælles ChatGPT-vægt fra `sc5.1` (`bil/vaegt.webp`) i SVG'ens
+  kasse 240 × 130; displayet, knapperne og teksten står i `BIL.vaegt` og
+  tegnes med `vaegtTekst()` som i `sc5.1`. `sprites/iltflaske.svg` og
+  `sprites/vaegt.svg` er reserve, til billederne er hentet.

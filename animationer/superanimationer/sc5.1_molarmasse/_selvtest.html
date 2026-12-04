@@ -111,8 +111,8 @@ function koerTest(W) {
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
     paastand("alle " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
     /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ tegnes i stedet for de tegnede */
-    var bilMangler = ["vaegt", "skaal_fod", "skaal_arm", "skaal_skaal", "flaske"].filter(function (n) { return !NK.Sprites.bilKlar(n); })
-        .concat([].filter(function (n) { return !NK.Sprites.billede(n); }));
+    var bilMangler = ["vaegt", "skaal_fod", "skaal_arm", "skaal_skaal", "flaske", "vejebaad", "baegerglas"].filter(function (n) { return !NK.Sprites.bilKlar(n); })
+        .concat(["vejebaad_for", "kork"].filter(function (n) { return !NK.Sprites.billede(n); }));
     paastand("ChatGPT-figurerne i bil/ er hentet", bilMangler.length === 0, "mangler: " + bilMangler.join(", "));
     var V = NK.sims["fane-vaegt"], S = NK.sims["fane-skaal"], U = NK.sims["fane-ukendt"];
     paastand("Kemichael er koblet på alle tre faner", !!(V.laerer && S.laerer && U.laerer));

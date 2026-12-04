@@ -61,9 +61,13 @@
        billedet (displayets vindue, knapperne, etiketten). EKSTRA er billeder
        uden SVG-fil; de tegnes med tegnBil(). */
     var BIL_MAPPE = "bil/";
-    var BIL = { vaegt: "vaegt", pulverglas: "krukke", skaal_fod: "skaal_fod", skaal_arm: "skaal_arm", skaal_skaal: "skaal_skaal" };
-    var EKSTRA = ["saek"];
+    var BIL = { vaegt: "vaegt", pulverglas: "krukke", skaal_fod: "skaal_fod", skaal_arm: "skaal_arm", skaal_skaal: "skaal_skaal",
+                vejebaad: "vejebaad" };
+    var EKSTRA = ["saek", "vejebaad_for"];
     var BIL_MAAL = {
+        /* Vejebaaden er en dybere bakke: kassen er 44 hoej, og bunken staar paa bundens
+           forkant (y 27). vejebaad_for er kun forkanten og tegnes oven paa bunken. */
+        vejebaad: { h: 44, bund: 43.4, indV: 21.3, indH: 96.8, indBund: 24.5, forkant: 27 },
         vaegt: { dispV: 72, dispH: 168.5, dispTop: 63, dispBund: 89, knapV: [48.7, 76.1], knapH: [191.1, 76.1],
                  knapPx: 7, tekstY: 101, tekst: "Max 2200 g   d = 0,01 g" },
         pulverglas: { etiketV: 8.7, etiketH: 91.2, etiketTop: 54.8, etiketBund: 106.5, laagBund: 21 },

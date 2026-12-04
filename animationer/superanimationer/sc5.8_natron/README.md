@@ -421,5 +421,13 @@ er reserve, til billederne er hentet.
   ry 24,8). Glasset er lige så bredt som SVG'ens låg, og navnet, formlen og
   molarmassen skrives på den tomme etiket (y 153,9-310,8).
 * Diglens nummer 3, pulveret, gløden, dampen, kornene, flammen, hullet i
-  luftkraven og gasslangen tegnes stadig af koden. Vægten og tangen er de
-  gamle SVG'er (en fælles vægt kommer fra en anden runde).
+  luftkraven og gasslangen tegnes stadig af koden.
+* Vægten er den fælles ChatGPT-vægt fra `sc5.1` (`bil/vaegt.webp`, 960 × 520)
+  i SVG'ens kasse 240 × 130; displayets vindue, knapperne og teksten
+  "Max 2200 g   d = 0,01 g" står i `BIL.vaegt` og tegnes med `vaegtTekst()`
+  som i `sc5.1`. Skålen står samme sted som før (y 13, 156 bred).
+* Digeltangen (`bil/tang.webp`, den samme som i `sc8.1`): grebene ender i
+  x 2,1, kæbernes spids i x 430,5, aksen i y 24,8. Den spejlvendes, så
+  spidsen sidder ved diglens rand, hvor SVG'ens kæber sad, og grebene ender,
+  hvor SVG'ens greb endte. `sprites/vaegt.svg` og `sprites/tang.svg` er
+  reserve.

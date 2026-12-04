@@ -41,9 +41,19 @@
        slangeY), bunden paa y bund. staaluld: den taette del af klumpen
        (kerneX0-kerneX1, kerneY0-kerneY1). */
     var BIL = {
+        /* Den faelles vaegt fra sc5.1 (bil/vaegt.webp, 960 x 520) i SVG'ens kasse
+           240 x 130: displayets vindue, knapperne og tekstlinjen */
+        vaegt: { dispV: 72, dispH: 168.5, dispTop: 63, dispBund: 89, knapV: [48.7, 76.1], knapH: [191.1, 76.1],
+                 knapPx: 7, tekstY: 101, tekst: "Max 2200 g   d = 0,01 g" },
         braender: { b: 315, h: 758, mundX: 168, mundY: 9.4, roerB: 67.7, kraveY: 517.3, kraveH: 89.7, kraveB: 90.8,
                     slangeX: 5.5, slangeY: 612.7, fodB: 286, bund: 754.6 },
-        staaluld: { b: 448, h: 228, kerneX0: 22.1, kerneY0: 19, kerneX1: 428.7, kerneY1: 222.4 }
+        staaluld: { b: 448, h: 228, kerneX0: 22.1, kerneY0: 19, kerneX1: 428.7, kerneY1: 222.4 },
+        /* Iltflasken: kroppens midte i midtX, fra haandhjulets top (y top) til
+           bunden (y bund). Udtagets spids (udtagX, udtagY), hjulet (hjulX, hjulY)
+           og den tomme etiket (midte etiketX, etiketB bred, etiketTop-etiketBund),
+           hvor O₂ og DIOXYGEN skrives med kode. */
+        iltflaske: { b: 174, h: 617, midtX: 94.3, top: 3.4, bund: 613.2, udtagX: 3.8, udtagY: 80.6, hjulX: 96.6, hjulY: 18.5,
+                     etiketX: 94.7, etiketB: 112.1, etiketTop: 313.7, etiketBund: 448.6 }
     };
     var bilLager = {};
 

@@ -444,8 +444,10 @@
        (x, y): midten af det, det staar paa. b: vaegtskaalens bredde.
        t: 0-1, hvor langt det er kommet frem. */
 
-    /* Vaeske i baegerglas. Hoejden foelger rumfanget (1,2 enheder pr. mL). */
+    /* Vaeske i baegerglas. Hoejden foelger rumfanget (M.mlY enheder pr. mL:
+       1,2 i SVG-glasset, 1 i ChatGPT-glasset). */
     T.baeger = function (ctx, x, y, bb, st, t, mL) {
+        if (NK.Sprites.bilKlar("baegerglas")) return baegerBil(ctx, x, y, bb, st, t, mL);
         var M = MAAL.baegerglas, k = bb / M.b, h = M.h * k;
         var x0 = x - bb / 2, y0 = y - h + 2 * k;
         var fyld = NK.klamp(mL * M.mlY * t, 0, M.bund - M.randY - 8);
@@ -467,14 +469,99 @@
         return { x: x0, y: y0, b: bb, h: h };
     };
 
+    /* ChatGPT-glasset er set lidt oppefra. Vaesken har en ellipse som bund og
+       som overflade, og glasset ligger ovenpaa. Stregerne og tallene (50, 100,
+       150 mL) tegnes her paa glassets forside, saa de foelger ellipsen. */
+    function baegerBil(ctx, x, y, bb, st, t, mL) {
+        var M = NK.Sprites.maal("baegerglas"), k = bb / M.b, h = M.h * k;
+        var x0 = x - bb / 2, y0 = y - h + 2 * k;
+        var cx = x0 + (M.indV + M.indH) / 2 * k, rx = (M.indH - M.indV) / 2 * k;
+        var bund = y0 + M.bund * k;
+        /* ellipsens hoejde ved hoejden yy: fra bunden op til randen */
+        function ry(yy) {
+            var u = NK.klamp((bund - yy) / ((M.bund - M.randMidt) * k), 0, 1);
+            return (M.ryBund + (M.ryRand - M.ryBund) * u) * k;
+        }
+        /* y paa glassets forside ved x, i hoejden yy */
+        function forside(xx, yy) {
+            var u = NK.klamp((xx - cx) / rx, -1, 1);
+            return yy + ry(yy) * Math.sqrt(1 - u * u);
+        }
+        var fyld = NK.klamp(mL * M.mlY * t, 0, M.bund - M.randY - 8);
+        ctx.save();
+        if (fyld > 0.5) {
+            var top = bund - fyld * k, rt = ry(top), rb = M.ryBund * k;
+            var g = ctx.createLinearGradient(0, top - rt, 0, bund + rb);
+            g.addColorStop(0, rgba(st.farve, 0.42));
+            g.addColorStop(1, rgba(st.farve, 0.62));
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(cx + rx, top);
+            ctx.lineTo(cx + rx, bund);
+            ctx.ellipse(cx, bund, rx, rb, 0, 0, Math.PI);
+            ctx.lineTo(cx - rx, top);
+            ctx.ellipse(cx, top, rx, rt, 0, Math.PI, 2 * Math.PI);
+            ctx.closePath();
+            ctx.fill();
+            /* Overfladen */
+            ctx.beginPath();
+            ctx.ellipse(cx, top, rx, rt, 0, 0, 2 * Math.PI);
+            ctx.fillStyle = rgba(st.farve, 0.35);
+            ctx.fill();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(cx, top, rx, rt, 0, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+            ctx.lineWidth = Math.max(1, 1.4 * k);
+            ctx.stroke();
+        }
+        NK.Sprites.tegn(ctx, "baegerglas", x0, y0, bb, h);
+
+        /* Inddelingen: lange streger ved 50, 100 og 150 mL, korte midt imellem */
+        var xa = cx - rx * 0.66;
+        ctx.lineCap = "round";
+        [25, 50, 75, 100, 125, 150].forEach(function (v) {
+            var yy = bund - v * M.mlY * k, lang = v % 50 === 0;
+            var xb = xa + rx * (lang ? 0.2 : 0.1);
+            ctx.beginPath();
+            for (var i = 0; i <= 6; i++) {
+                var xx = xa + (xb - xa) * i / 6;
+                if (i === 0) ctx.moveTo(xx, forside(xx, yy)); else ctx.lineTo(xx, forside(xx, yy));
+            }
+            ctx.strokeStyle = lang ? "rgba(238, 246, 252, 0.9)" : "rgba(238, 246, 252, 0.55)";
+            ctx.lineWidth = Math.max(1, (lang ? 1.8 : 1.2) * k);
+            ctx.stroke();
+        });
+        var px = Math.max(7, 12 * k);
+        ctx.fillStyle = "rgba(238, 246, 252, 0.9)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = font("600", px);
+        [50, 100, 150].forEach(function (v) {
+            var yy = bund - v * M.mlY * k, xt = xa + rx * 0.25;
+            ctx.fillText(String(v), xt, forside(xt, yy));
+        });
+        var yml = bund - 150 * M.mlY * k - px * 1.3, xm = xa + rx * 0.25;
+        ctx.font = font("600", Math.max(7, 10 * k));
+        ctx.fillStyle = "rgba(238, 246, 252, 0.65)";
+        ctx.fillText("mL", xm, forside(xm, yml));
+        ctx.restore();
+        return { x: x0, y: y0, b: bb, h: h };
+    }
+
     /* Pulver i en vejebaad. hoejde: bunkens hoejde i px ved t = 1. */
     T.pulver = function (ctx, x, y, bb, st, t, hoejde, nr) {
-        var M = MAAL.vejebaad, k = bb / M.b, h = M.h * k;
+        var M = NK.Sprites.maal("vejebaad"), k = bb / M.b, h = M.h * k;
         var x0 = x - bb / 2, y0 = y - M.bund * k;
         var bundY = y0 + M.indBund * k + 4 * k;
         var hh = hoejde * NK.blod(t);
         var ix0 = x0 + (M.indV + 4) * k, ix1 = x0 + (M.indH - 4) * k;
+        /* ChatGPT-bakken: hele bakken bag bunken og forkanten foran den.
+           SVG-baaden (reserven) ligger kun foran bunken. */
+        var bil = NK.Sprites.bilKlar("vejebaad");
         ctx.save();
+        if (bil) NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
         if (hh > 0.5) {
             var g = ctx.createLinearGradient(0, bundY - hh, 0, bundY);
             g.addColorStop(0, nuance(st.farve, 0.05));
@@ -496,7 +583,8 @@
             }
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
+        if (bil) NK.Sprites.tegnBil(ctx, "vejebaad_for", x0, y0, bb, h);
+        else NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
         ctx.restore();
         return { x: x0, y: bundY - hh, b: bb, h: y - (bundY - hh) };
     };
@@ -744,10 +832,29 @@
     };
 
     /* ----- Opslagstavlen af kork -------------------------------------------- */
+    /* KORK_RAMME: rammens bredde i px i bil/kork.webp (proces.py). Rammen
+       tegnes 8 px bred paa skaermen; korken i midten straekkes. Det indre
+       felt, der gives tilbage, er det samme som foer (6 px inde). */
+    var KORK_RAMME = 20, KORK_SKAERM = 8;
     T.kork = function (ctx, x, y, b, h) {
         ctx.save();
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         ctx.fillRect(x + 4, y + 5, b, h);
+        var im = NK.Sprites.billede("kork");
+        if (im) {
+            /* Ni felter: hjoernerne i fast stoerrelse, kanterne og midten straekkes */
+            var R = KORK_RAMME + 4, r = KORK_SKAERM * R / KORK_RAMME;
+            var sx = [0, R, im.naturalWidth - R, im.naturalWidth], sy = [0, R, im.naturalHeight - R, im.naturalHeight];
+            var dx = [x, x + r, x + b - r, x + b], dy = [y, y + r, y + h - r, y + h];
+            for (var i = 0; i < 3; i++) {
+                for (var j = 0; j < 3; j++) {
+                    ctx.drawImage(im, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j],
+                        dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+                }
+            }
+            ctx.restore();
+            return { x: x + 6, y: y + 6, b: b - 12, h: h - 12 };
+        }
         ctx.fillStyle = "#5a3d25";
         NK.rundtRekt(ctx, x, y, b, h, 4);
         ctx.fill();

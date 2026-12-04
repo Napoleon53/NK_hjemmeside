@@ -304,6 +304,6 @@ Nye ChatGPT-figurer (R27):
 - Krukkerne (fane 1): `bil/krukke.webp` med blank etiket i x 8,7-91,2, y 54,8-106,5.
 - Skålvægten (fane 2): `bil/skaal_fod.webp`, `bil/skaal_arm.webp`, `bil/skaal_skaal.webp`. Viseren går til skalaY 243 (+ 8).
 - Sækkene med 1 mol (fane 1 og 3): `bil/saek.webp`, bleget jute, der farves med stoffets farve. Gasserne har stadig den lyse, klare pose, og de stiplede omrids tegnes som før.
-- Ikke lavet endnu (ChatGPT's grænse): vejebåden. Prompten ligger klar.
+- Vejebåden (fane 1): `bil/vejebaad.webp` (hele bakken) og `bil/vejebaad_for.webp` (kun forkanten). Bakken tegnes først, så bunken og til sidst forkanten. Kassen er 120 x 44 (bakken står på y 43,4), og bunken står på bundens forkant i y 27 (`BIL_MAAL.vejebaad`).
 
-Spritene kommer fra den fælles mappe `~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/` (prompter, originaler og `proces.py`) og er de samme i sc5.1, sc5.2, sc5.4 og sc5.6. De er lagt i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge; de tal, der kun gælder billederne (displayets vindue, knapperne, etiketten, skalaen), står i `BIL_MAAL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Tal, tekst, indhold og molekyler tegnes stadig af animationen.
+Spritene kommer fra den fælles mappe `~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/` (prompter, originaler og `proces.py`) og er de samme i sc5.1, sc5.2, sc5.4 og sc5.6. De er lagt i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge; de tal, der kun gælder billederne (displayets vindue, knapperne, etiketten, skalaen, vejebåden), står i `BIL_MAAL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Tal, tekst, indhold og molekyler tegnes stadig af animationen.

@@ -297,7 +297,7 @@
     };
 
     T.bunke = function (ctx, x, y, bb, st, t, hoejde, nr) {
-        var M = MAAL.vejebaad, k = bb / M.b, h = M.h * k;
+        var M = NK.Sprites.maal("vejebaad"), k = bb / M.b, h = M.h * k;
         var x0 = x - bb / 2, y0 = y - M.bund * k;
         var bundY = y0 + M.indBund * k + 4 * k;
         var tt = Math.sqrt(NK.klamp(t, 0, 1.6));
@@ -305,7 +305,11 @@
         var ix0 = x0 + (M.indV + 4) * k, ix1 = x0 + (M.indH - 4) * k;
         var bredde = (ix1 - ix0) * NK.klamp(0.45 + 0.55 * tt, 0, 1.1);
         var a0 = x - bredde / 2, a1 = x + bredde / 2;
+        /* ChatGPT-bakken: hele bakken bag bunken og forkanten foran den.
+           SVG-baaden (reserven) ligger kun foran bunken. */
+        var bil = NK.Sprites.bilKlar("vejebaad");
         ctx.save();
+        if (bil) NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
         if (hh > 0.5) {
             var g = ctx.createLinearGradient(0, bundY - hh, 0, bundY);
             g.addColorStop(0, nuance(st.pulver, 0.12));
@@ -329,7 +333,8 @@
             }
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
+        if (bil) NK.Sprites.tegnBil(ctx, "vejebaad_for", x0, y0, bb, h);
+        else NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
         ctx.restore();
     };
 

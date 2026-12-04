@@ -55,13 +55,20 @@
        indRx, indRy), bunden y bund. natron: glasset x v-hoe, den tomme
        etiket y etiketTop-etiketBund, bunden y bund. */
     var BIL = {
+        /* Den faelles vaegt fra sc5.1 (bil/vaegt.webp, 960 x 520) i SVG'ens kasse
+           240 x 130: displayets vindue, knapperne og tekstlinjen */
+        vaegt: { dispV: 72, dispH: 168.5, dispTop: 63, dispBund: 89, knapV: [48.7, 76.1], knapH: [191.1, 76.1],
+                 knapPx: 7, tekstY: 101, tekst: "Max 2200 g   d = 0,01 g" },
         braender: { b: 315, h: 758, mundX: 168, mundY: 9.4, roerB: 67.7, kraveY: 517.3, kraveH: 89.7, kraveB: 90.8,
                     slangeX: 5.5, slangeY: 612.7, fodB: 286, bund: 754.6 },
         trefod: { b: 696, h: 710, midtX: 349.7, ringY: 98, roerY: 129, roerV: 160.6, roerH: 538.8, bund: 706.2 },
         digel: { b: 335, h: 325, midtX: 167.4, randY: 38.2, randRx: 164.9, indY: 34.2, indRx: 147.6, indRy: 24.8, bund: 323.3 },
-        natron: { b: 224, h: 380, v: 2.1, hoe: 220.8, etiketX: 112.5, etiketTop: 153.9, etiketBund: 310.8, etiketB: 210, bund: 378 }
+        natron: { b: 224, h: 380, v: 2.1, hoe: 220.8, etiketX: 112.5, etiketTop: 153.9, etiketBund: 310.8, etiketB: 210, bund: 378 },
+        /* Digeltangen (den samme som i sc8.1), vandret med kaeberne til hoejre:
+           grebenes ender i x grebX, kaebernes spids i x spidsX, aksen i y midtY */
+        tang: { b: 432, h: 50, grebX: 2.1, spidsX: 430.5, midtY: 24.8 }
     };
-    var BILLEDER = ["braender", "trefod_bag", "trefod_for", "digel", "natron"];
+    var BILLEDER = ["braender", "trefod_bag", "trefod_for", "digel", "natron", "vaegt", "tang"];
     var bilLager = {};
 
     /* Har en post sin egen mappe, hentes filen derfra. */

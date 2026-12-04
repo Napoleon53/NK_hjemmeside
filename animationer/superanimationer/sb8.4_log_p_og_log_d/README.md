@@ -140,4 +140,4 @@ Skilletragten, stativet og bægerglasset er nye ChatGPT-figurer (R27) i `bil/`: 
 * Lagene tegnes først og glasset ovenpå. Tragtens profil `TR.r` er målt række for række i billedet og står i `BIL_TRAGT` i `js/scene.js` som brøkdele af billedets højde. Billedet står fra v = 4 (proppens top) til v = 430 (rørets spids); hulrummet går fra v = 72 til 330, og grænsen mellem lagene (lige store rumfang) ligger ved v = 164.
 * Stativet sættes sammen af delene (`stativ`, `klemme` og `baegerglas` i `js/scene.js`): stangen ved u = −24,5 (dér, hvor den sidder i foden), ringen ved v = 292 lige uden om glasset, og bægerglasset (76 bredt) står på foden. Ringens bageste halvdel tegnes før tragten og den forreste efter.
 * Indtil billederne er hentet, tegnes den gamle figur (nu efter den nye profil).
-* Bægerglasset har tyndt glas; en ny udgave med tykkere glas er skrevet (`prompts/prompt_baegerglas2.txt`) og laves, når ChatGPT kan igen. Selvtesten: ALT OK (116), som før.
+* Bægerglasset er udgaven med tykt glas og tyk bund (originalen `baegerglas2.png`). Selvtesten: ALT OK (116), som før.
