@@ -12,8 +12,15 @@
     var NK = window.NK;
     var T = {};
     var SKRIFT = "'Segoe UI', sans-serif";
-    var MU = NK.Sprites.MAAL.urglas;
-    var MF = NK.Sprites.MAAL.draabeflaske;
+    var S = NK.Sprites;
+    var MU0 = S.MAAL.urglas;
+    var MF = S.MAAL.draabeflaske;
+    var BM = S.BILMAAL;
+
+    /* Urglassets maal: ChatGPT-glasset (bil/urglas.webp), naar det er hentet,
+       ellers SVG-glasset. Begge er 220 brede og hviler i y 72. */
+    function mu() { return S.bilKlar("urglas") ? BM.urglas : MU0; }
+    T.urglasMaal = mu;
 
     function font(vaegt, px) { return vaegt + " " + px + "px " + SKRIFT; }
     T.font = font;
@@ -68,6 +75,26 @@
     /* ----- Klinken under urglasset --------------------------------------------------- */
     T.klinke = function (ctx, cx, y, b, lys) {
         var hb = b * 1.08, h = b * 0.15, x = cx - hb / 2, r = b * 0.05;
+        if (S.bilKlar("klinke")) {
+            /* ChatGPT-klinken, trykket lidt sammen i hoejden (samme vinkel som
+               urglasset); glasset staar lidt bag midten af fladen */
+            var K = BM.klinke, bh = hb * K.h / K.w * 0.6, top = y - bh * K.flade / K.h * 0.55;
+            ctx.save();
+            if (lys > 0.01) {
+                ctx.fillStyle = "rgba(242, 197, 61, " + (0.28 * lys).toFixed(3) + ")";
+                NK.rundtRekt(ctx, x - 7, top - 7, hb + 14, bh + 14, r + 7);
+                ctx.fill();
+            }
+            ctx.drawImage(S.BIL.klinke, x, top, hb, bh);
+            if (lys > 0.01) {
+                ctx.strokeStyle = "rgba(242, 197, 61, " + (0.95 * lys).toFixed(3) + ")";
+                ctx.lineWidth = 2.5;
+                NK.rundtRekt(ctx, x - 3, top - 3, hb + 6, bh + 6, r + 3);
+                ctx.stroke();
+            }
+            ctx.restore();
+            return;
+        }
         ctx.save();
         if (lys > 0.01) {
             ctx.fillStyle = "rgba(242, 197, 61, " + (0.28 * lys).toFixed(3) + ")";
@@ -97,26 +124,33 @@
        v: { farve, blob, bundfald, bundA, bobler, fro }
          blob: { x, y, r, farve } i glassets egne enheder (sprite-koordinater)
     */
-    function vaeskeSti(ctx) {
+    function vaeskeSti(ctx, M) {
+        var kx = M.vrx * 0.83;
         ctx.beginPath();
-        ctx.ellipse(MU.cx, MU.vy, MU.vrx, MU.vry, 0, Math.PI, 2 * Math.PI);
-        ctx.quadraticCurveTo(180, 60, 110, 63);
-        ctx.quadraticCurveTo(40, 60, MU.cx - MU.vrx, MU.vy);
+        ctx.ellipse(M.cx, M.vy, M.vrx, M.vry, 0, Math.PI, 2 * Math.PI);
+        ctx.quadraticCurveTo(M.cx + kx, M.bundInd - 3, M.cx, M.bundInd);
+        ctx.quadraticCurveTo(M.cx - kx, M.bundInd - 3, M.cx - M.vrx, M.vy);
         ctx.closePath();
     }
 
     T.urglasGeo = function (cx, bund, b) {
-        var s = b / MU.b;
-        /* skaal: glassets bund indvendigt, hvor en draabe lander i et tomt glas */
-        return { cx: cx, bund: bund, b: b, s: s, x: cx - MU.cx * s, y: bund - MU.bund * s,
-                 overflade: bund - (MU.bund - MU.vy) * s, skaal: bund - (MU.bund - 58) * s,
-                 rx: MU.vrx * s, ry: MU.vry * s };
+        var s = b / MU0.b;
+        /* skaal: glassets bund indvendigt, hvor en draabe lander i et tomt glas.
+           overflade, skaal, rx og ry regnes, naar de bruges, saa de foelger
+           glasset, ogsaa hvis billedet kommer efter layoutet */
+        var g = { cx: cx, bund: bund, b: b, s: s, x: cx - MU0.cx * s, y: bund - MU0.bund * s };
+        Object.defineProperty(g, "overflade", { enumerable: true, get: function () { var M = mu(); return bund - (M.bund - M.vy) * s; } });
+        Object.defineProperty(g, "skaal", { enumerable: true, get: function () { var M = mu(); return bund - (M.bund - M.skaal) * s; } });
+        Object.defineProperty(g, "rx", { enumerable: true, get: function () { return mu().vrx * s; } });
+        Object.defineProperty(g, "ry", { enumerable: true, get: function () { return mu().vry * s; } });
+        return g;
     };
 
     /* Et punkt i glassets egne enheder lavet om til laerredet og tilbage */
     T.iGlas = function (g, px, py) { return { x: (px - g.x) / g.s, y: (py - g.y) / g.s }; };
 
     T.urglas = function (ctx, g, v) {
+        var MU = mu();
         ctx.save();
         ctx.translate(g.x, g.y);
         ctx.scale(g.s, g.s);
@@ -126,7 +160,7 @@
         var pyt = tomt && v.blob && v.blob.r > 0.5 ? v.blob : null;
         if (pyt) {
             ctx.save();
-            vaeskeSti(ctx);
+            vaeskeSti(ctx, MU);
             ctx.clip();
             ctx.beginPath();
             ctx.ellipse(pyt.x, pyt.y, pyt.r, pyt.r * 0.42, 0, 0, Math.PI * 2);
@@ -138,7 +172,7 @@
         }
         if (!tomt) {
             ctx.save();
-            vaeskeSti(ctx);
+            vaeskeSti(ctx, MU);
             ctx.clip();
             /* Klinken skinner igennem: farverne ses mod hvidt, saa en naesten
                farveloes oploesning ikke ser graa ud */
@@ -165,7 +199,7 @@
                 }
             }
             /* Dybde: lidt moerkere nederst, lysere overflade */
-            var gr = ctx.createLinearGradient(0, MU.vy - MU.vry, 0, 63);
+            var gr = ctx.createLinearGradient(0, MU.vy - MU.vry, 0, MU.bundInd);
             gr.addColorStop(0, "rgba(255, 255, 255, 0.16)");
             gr.addColorStop(0.45, "rgba(255, 255, 255, 0)");
             gr.addColorStop(1, "rgba(0, 0, 0, 0.16)");
@@ -177,7 +211,7 @@
                 ctx.fillStyle = v.bundfald;
                 ctx.globalAlpha = v.bundA;
                 for (var n = 0; n < 70; n++) {
-                    var px = 34 + r() * 152, py = MU.vy - 6 + Math.pow(r(), 0.6) * 30;
+                    var px = MU.cx - MU.vrx * 0.905 + r() * MU.vrx * 1.81, py = MU.vy - 6 + Math.pow(r(), 0.6) * (MU.bundInd - MU.vy - 3);
                     ctx.beginPath();
                     ctx.arc(px, py, 0.9 + r() * 1.8, 0, Math.PI * 2);
                     ctx.fill();
@@ -203,7 +237,8 @@
                 ctx.stroke();
             });
         }
-        NK.Sprites.tegn(ctx, "urglas", 0, 0, MU.b, MU.h);
+        if (MU.bil) ctx.drawImage(S.BIL.urglas, MU.bil.x, MU.bil.y, MU.bil.b, MU.bil.h);
+        else NK.Sprites.tegn(ctx, "urglas", 0, 0, MU.b, MU.h);
         ctx.restore();
     };
 
@@ -218,15 +253,27 @@
         ctx.rotate(rot);
         ctx.scale(s, s);
         ctx.translate(-MF.tud.x, -MF.tud.y);
+        /* ChatGPT-flasken staar i samme kasse (128 hoej, tuden midt foroven),
+           men er smallere; etiketten skrives under den roede streg */
+        var BF = BM.draabeflaske, bil = S.bilKlar("draabeflaske");
+        var bk = MF.h / BF.h, bx = MF.tud.x - BF.w * bk / 2;
+        function figur() {
+            if (bil) ctx.drawImage(S.BIL.draabeflaske, bx, 0, BF.w * bk, MF.h);
+            else NK.Sprites.tegn(ctx, "draabeflaske", 0, 0, MF.b, MF.h);
+        }
         if (lys > 0.01) {
             ctx.save();
             ctx.shadowColor = "rgba(242, 197, 61, " + (0.9 * lys).toFixed(3) + ")";
             ctx.shadowBlur = 14 / s;
-            NK.Sprites.tegn(ctx, "draabeflaske", 0, 0, MF.b, MF.h);
+            figur();
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "draabeflaske", 0, 0, MF.b, MF.h);
+        figur();
         var e = MF.etiket;
+        if (bil) {
+            var E = BF.etiket;
+            e = { x: bx + E.x0 * bk, b: (E.x1 - E.x0) * bk, y: (E.y0 + (E.y1 - E.y0) * 0.08) * bk, h: (E.y1 - E.y0) * 0.92 * bk };
+        }
         ctx.fillStyle = "#1f2328";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -281,6 +328,21 @@
     T.lupRamme = function (ctx, cx, cy, r) {
         var v = Math.PI / 4, a = r + 4, l = r * 0.6;
         var c = Math.cos(v), s = Math.sin(v);
+        if (S.bilKlar("lup")) {
+            /* ChatGPT-luppen: ringens indre radius passer til linsen, et svagt
+               glimt i glasset tegnes stadig her */
+            var L = BM.lup, k = r / L.indre;
+            ctx.save();
+            ctx.drawImage(S.BIL.lup, cx - L.cx * k, cy - L.cy * k, L.w * k, L.h * k);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * 0.8, Math.PI * 1.08, Math.PI * 1.42);
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
         ctx.save();
         ctx.lineCap = "round";
         ctx.strokeStyle = "#aab3bf";

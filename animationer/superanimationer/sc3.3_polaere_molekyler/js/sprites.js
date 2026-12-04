@@ -35,6 +35,47 @@
         uldklud:         { fil: "uldklud.svg", b: 150, h: 56 }
     };
 
+    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -----------------
+       Vasken, de to stave og uldkluden paa fane 3 er tegnet af ChatGPT og
+       ligger som WebP i bil/. SVG'erne bruges, indtil billederne er hentet.
+       Billederne har andre forhold end SVG'erne, saa BILMAAL siger, hvordan
+       de laegges i SVG'ernes rektangel (prompter i
+       ~/NK_Undervisning/animationsforslag/diverse-figurer/):
+         vask: billedet (900 x 255) skaeres i tre baand, der straekkes hver for
+               sig: bagkanten og bunden (y 0-66) gaar op over rektanglet
+               (y -10 til 9), forkanten (66-82) ligger i y 9-16, saa straalen
+               forsvinder bag den i scenens y 466 som foer, og forsiden
+               (82-255) fylder resten ned til bordet.
+         stavene: samme laengde og hoejde som SVG'ernes stav.
+         uldklud: lidt bredere end rektanglet, med eget forhold, paa bunden. */
+    var BILMAAL = {
+        vask: { baand: [[0, 66, -10, 9], [66, 82, 9, 16], [82, 255, 16, 84]] },
+        plastikstav: { hoejde: 1 },
+        glasstav: { hoejde: 1 },
+        uldklud: { bredde: 1.04 }
+    };
+    var BIL = {};
+    function bilKlar(navn) {
+        var im = BIL[navn];
+        return !!(im && im.complete && im.naturalWidth > 0);
+    }
+    function tegnBil(ctx, navn, x, y, b, h) {
+        var im = BIL[navn], M = BILMAAL[navn], f = FILER[navn];
+        var iw = im.naturalWidth, ih = im.naturalHeight;
+        if (M.baand) {
+            var k = h / f.h;
+            M.baand.forEach(function (bd) {
+                var sy = bd[0] * ih / 255, sh = (bd[1] - bd[0]) * ih / 255;
+                ctx.drawImage(im, 0, sy, iw, sh, x, y + bd[2] * k, b, (bd[3] - bd[2]) * k);
+            });
+        } else if (M.hoejde) {
+            ctx.drawImage(im, x, y + h * (1 - M.hoejde) / 2, b, h * M.hoejde);
+        } else {
+            var bb = b * M.bredde, hh = bb * ih / iw;
+            ctx.drawImage(im, x - (bb - b) / 2, y + h - hh, bb, hh);
+        }
+    }
+
     /* Ankerpunkter i spritets egne enheder. */
     NK.ANKER = {
         elektronpar: { x: 32, y: 108, top: 3 }    /* spids ved atomet, top af wolken */
@@ -60,6 +101,11 @@
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn)) indlaes(navn, FILER[navn]);
             }
+            Object.keys(BILMAAL).forEach(function (n) {
+                if (BIL[n]) return;
+                BIL[n] = new Image();
+                BIL[n].src = "bil/" + n + ".webp";
+            });
         },
 
         klar: function (navn) {
@@ -83,6 +129,10 @@
             if (!f) return false;
             b = b === undefined ? f.b : b;
             h = h === undefined ? f.h : h;
+            if (bilKlar(navn)) {
+                tegnBil(ctx, navn, x, y, b, h);
+                return true;
+            }
             if (p && p.klar) {
                 ctx.drawImage(p.img, x, y, b, h);
                 return true;

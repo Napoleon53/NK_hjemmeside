@@ -379,3 +379,11 @@ highscore, fordi man ikke er et menneske ;)"
   står i `ADRESSE` i `js/topliste.js` (Niels' webapp "Highscores til spil",
   udrullet 22. nov. 2026, version 2; "Hvem har adgang" skal være Alle).
   Kan listen ikke hentes, viser arket det og ellers kun elevens egen rekord.
+
+## Figurrunde 4. dec. 2026
+
+Glassene, etiketmaskinen og papkassen (fane 2) er ChatGPT-figurer i `bil/`. Glasset er den tomme krukke fra sc5.4 (`bil/krukke.webp`, samme forhold som `pulverglas.svg`, så stoffet og etiketten ligger, hvor de altid har ligget). Etiketmaskinen (`bil/etiketmaskine.webp`) og kassen (`bil/kasse.webp`) er nye. SVG'erne bruges, indtil billederne er hentet. Prompter og originaler: `~/NK_Undervisning/animationsforslag/diverse-figurer/` (`prompt_etiketmaskine`, `prompt_papkasse`).
+
+`BILMAAL` i `js/sprites.js` har billedernes mål i SVG'ernes enheder, og `NK.Sprites.maal(navn)` giver dem, når billedet er hentet: maskinens display (x 29-212, y 23-59), tasterne (3 x 10 fra (29, 72), 16,9 x 14,2 med 1,7 imellem; de lyser op dér, hvor billedets taster er) og spalten (x 16, y 25-57), hvor etiketten kommer ud. Kassens forside har kanten i y 34 som før; flapperne går lidt ud over kassen, og mærkatets tekst står lige på billedets hvide papir.
+
+Selvtesten: 315 påstande, ALT OK (som før).

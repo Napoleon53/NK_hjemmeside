@@ -362,14 +362,19 @@
 
     T.vindue = function (ctx, V, tid) {
         NK.Sprites.tegn(ctx, "vindue", V.x, V.top, V.b, V.h);
-        /* Solen straaler en smule */
+        /* Solen straaler en smule. I ChatGPT-vinduet sidder solen et andet sted */
+        var sol = V.sol;
+        if (NK.Sprites.bilKlar("vindue")) {
+            var BM = NK.Sprites.BILMAAL.vindue;
+            sol = { x: V.x + BM.solX * V.s, y: V.karmY - (MAAL.vindue.karmY - BM.solY) * V.s };
+        }
         var r = 46 * V.s * (1 + 0.06 * Math.sin(tid * 2));
-        var g = ctx.createRadialGradient(V.sol.x, V.sol.y, r * 0.2, V.sol.x, V.sol.y, r * 1.5);
+        var g = ctx.createRadialGradient(sol.x, sol.y, r * 0.2, sol.x, sol.y, r * 1.5);
         g.addColorStop(0, "rgba(255, 244, 168, 0.45)");
         g.addColorStop(1, "rgba(255, 224, 102, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(V.sol.x, V.sol.y, r * 1.5, 0, Math.PI * 2);
+        ctx.arc(sol.x, sol.y, r * 1.5, 0, Math.PI * 2);
         ctx.fill();
     };
 

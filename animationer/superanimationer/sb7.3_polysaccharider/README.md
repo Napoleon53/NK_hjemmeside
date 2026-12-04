@@ -175,3 +175,16 @@ stod. Kortets grønne knap går altid fremad; Begynd forfra står i panelet.
 Opgavelisten og trinlisterne låser titlerne op i takt: kun de løste og den, eleven er ved, har
 titel, og de kommende er et nummer med en grå streg, der ikke kan klikkes (`opgAaben` og `trinLi`
 i `js/fane.js`). Selvtesten afsnit 7 tjekker det (ALT OK, 78 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Kartoffelskiven, vattet og skålen i fane 3 er ChatGPT-figurer i `bil/` (`kartoffel.webp`,
+`vat.webp`, `skaal.webp`). De tegnes af `T.kartoffel`, `T.vat` og `T.skaal` i `js/tegning.js`;
+de gamle tegnede figurer bruges, indtil billederne er hentet. `BILMAAL` øverst i `js/tegning.js`
+har målene: Kartoflens flade har midten i 41 % af billedets højde (billedet tegnes lidt højere,
+så navnet under er frit), vattet er højst så højt som de gamle totter, og væsken i skålen er en
+ellipse om (50 %, 43 %), som animationen stadig farver (lys for stivelse, blålig for vat).
+Iodpletten og lupperne er uændrede. Prompter og originaler:
+`~/NK_Undervisning/animationsforslag/diverse-figurer/`.
+
+Selvtesten: 78 påstande, ALT OK (som før).

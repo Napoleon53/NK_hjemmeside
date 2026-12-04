@@ -369,3 +369,16 @@ Sidst kørt 21. november 2026: ALT OK (225 påstande).
 
 I menuen fra 26. sept. 2026 som c5.6 i `kemi-c-filer/samling_c5.html`. Den gamle
 ligger i `kemi-c-filer/arkiv/c5.6_idealgasligning_simulation_oldversion.html`.
+
+## Figurrunde 4. dec. 2026
+
+Nye ChatGPT-figurer (R27) i `bil/`:
+
+- Cylinderglasset: `bil/glas.webp` (495 x 812). Glasset skal have mange højder, så det tegnes i ni felter med `NK.Sprites.tegnGlas`. Hjørnerne har fast skala, og væggene strækkes. Glassets mål står i `BIL.glas` (indersiden x 40,5-454,5, indvendig bund y 765). Stoppene, låsen og rimen tegnes af koden som før.
+- Stemplet: `bil/stempel.webp` (235 x 376), tegnet i tre felter med `NK.Sprites.tegnStempel`. Skiven strækkes til cylinderens bredde, og stangen og håndtaget bevarer formen. Målene står i `BIL.stempel`.
+- Manometeret: `bil/manometer.webp` i kassen 120 x 150. Skalaen, viseren og tallene tegnes af koden.
+- Varmepladen: `bil/varmeplade.webp` (fra bægerglas-figurerne) i kassen 260 x 60. Displayet med K og °C tegnes i et mørkt vindue af koden.
+- Gasflasken: `bil/gasflaske.webp` i kassen 70 x 200. Dysen sidder i `BIL.gasflaske.dyseX/dyseY` (64,2; 22,8), og etiketten "GAS" tegnes af koden i x 9,6-60,4, y 91-147,4.
+- Loddet: `bil/lod.webp` i kassen 80 x 28. Teksten "1 bar" tegnes af koden (`BIL.lod.tekst`).
+
+Er et billede ikke hentet, tegnes den gamle SVG eller tegning som før. Prompterne, originalerne og `vaerktoej/proces.py sc57` ligger i `~/NK_Undervisning/animationsforslag/gas-figurer/`. Selvtesten gav ALT OK (225 påstande) før og efter.

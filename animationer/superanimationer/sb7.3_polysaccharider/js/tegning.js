@@ -37,6 +37,40 @@
     T.BRUN = "#b46a1f";        /* kaeden mellem sekskanterne */
     T.FORKERT = "#d9534f";
 
+    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) ------------------
+       Kartoffelskiven, vattet og skaalen er tegnet af ChatGPT og ligger som
+       WebP i bil/ (prompten i ~/NK_Undervisning/animationsforslag/diverse-figurer/).
+       De tegnede figurer nedenfor bruges, indtil billederne er hentet.
+       BILMAAL er maalt i billederne (broekdele af bredden og hoejden):
+         kartoffel: fladen fylder 0-83 % af hoejden, midten i 41 %; billedet
+                    tegnes lidt hoejere og smallere, saa navnet under er frit
+         skaal: kantens midte i 40 % (ogsaa lidt hoejere), vaesken en ellipse om (50 %, 43 %) med
+                radier 43 % af bredden og 34 % af hoejden */
+    var BIL = {};
+    var BILMAAL = {
+        kartoffel: { midte: 0.46, bredde: 0.96 },
+        vat: { bredde: 1.18 },
+        skaal: { midte: 0.44, bredde: 0.96, vy: 0.43, vrx: 0.43, vry: 0.34 }
+    };
+    Object.keys(BILMAAL).forEach(function (n) {
+        var im = new Image();
+        im.src = "bil/" + n + ".webp";
+        BIL[n] = im;
+    });
+    function klar(n) { var im = BIL[n]; return !!(im && im.complete && im.naturalWidth > 0); }
+    /* Billedet n med bredden b og midten af fladen i (x, y), med en bloed skygge
+       som de tegnede figurer */
+    function tegnBil(ctx, n, x, y, b, midte) {
+        var im = BIL[n], h = b * im.naturalHeight / im.naturalWidth;
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+        ctx.drawImage(im, x - b / 2, y - h * midte, b, h);
+        ctx.restore();
+        return { x: x - b / 2, y: y - h * midte, b: b, h: h };
+    }
+
     /* ----- Tavlen (som molekylemotorens whiteboard) -------------------------- */
     T.tavle = function (ctx, lay) {
         var W = lay.W, H = lay.H, t = lay.tavle, b = lay.bakke;
@@ -306,6 +340,7 @@
     /* En skive kartoffel set lidt fra oven: lys flade og en tynd skal */
     T.kartoffel = function (ctx, x, y, b, h) {
         if (b < 12 || h < 12) return;
+        if (klar("kartoffel")) { tegnBil(ctx, "kartoffel", x, y, b * BILMAAL.kartoffel.bredde, BILMAAL.kartoffel.midte); return; }
         ctx.save();
         ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
         ctx.shadowBlur = 8;
@@ -329,6 +364,8 @@
 
     /* Vat: en hvid, blød tot */
     T.vat = function (ctx, x, y, b, h) {
+        /* Billedet maa ikke vaere hoejere end de tegnede totter (ca. 0,85 h) */
+        if (klar("vat")) { tegnBil(ctx, "vat", x, y, Math.min(b * BILMAAL.vat.bredde, h * 1.3), 0.5); return; }
         var kl = [[-0.32, 0.1, 0.26], [-0.1, -0.12, 0.3], [0.16, -0.05, 0.28], [0.34, 0.12, 0.22], [0.02, 0.18, 0.28], [-0.24, 0.24, 0.2], [0.22, 0.26, 0.2]];
         ctx.save();
         ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
@@ -353,6 +390,23 @@
     /* En lille skaal set lidt fra oven; indhold "stivelse" (maelkehvid vaeske) eller "vat" */
     T.skaal = function (ctx, x, y, b, h, indhold) {
         if (b < 14 || h < 12) return;
+        if (klar("skaal")) {
+            var M = BILMAAL.skaal, r = tegnBil(ctx, "skaal", x, y, b * M.bredde, M.midte);
+            var vy = r.y + r.h * M.vy, vrx = r.b * M.vrx, vry = r.h * M.vry;
+            ctx.save();
+            ctx.beginPath(); ctx.ellipse(x, vy, vrx, vry, 0, 0, Math.PI * 2);
+            var gb = ctx.createLinearGradient(0, vy - vry, 0, vy + vry);
+            gb.addColorStop(0, indhold === "stivelse" ? "rgba(243, 241, 234, 0.9)" : "rgba(233, 241, 247, 0.85)");
+            gb.addColorStop(1, indhold === "stivelse" ? "rgba(226, 221, 207, 0.9)" : "rgba(214, 227, 238, 0.85)");
+            ctx.fillStyle = gb;
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+            if (indhold === "vat") T.vat(ctx, x, vy, b * 0.62, h * 0.62);
+            return;
+        }
         ctx.save();
         ctx.shadowColor = "rgba(0, 0, 0, 0.2)";
         ctx.shadowBlur = 8;

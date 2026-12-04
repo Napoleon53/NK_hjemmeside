@@ -41,6 +41,36 @@
         lup: { b: 140, h: 140, midtX: 52, midtY: 52, r: 38 }
     };
 
+    /* ----- ChatGPT-figurerne (figurrunde 4. dec. 2026) --------------------------
+       Billederne i bil/ er tegnet af ChatGPT (prompter, originaler og proces.py:
+       ~/NK_Undervisning/animationsforslag/gas-figurer/). Lighteren, haetten,
+       karret, maaleglasset og stativet er foldet ind i samme kasse som SVG-filen
+       med samme navn, saa tallene i MAAL passer til begge. x0, y0, b og h er
+       billedets kasse i SVG'ens enheder, naar den er stoerre end SVG'ens (glassets
+       fod og vaegge, stativets stang og skrue stikker ud). Er billedet hentet,
+       tegner tegn() det i stedet for SVG-filen; ellers tegnes SVG-filen som hidtil.
+       vaegt er den faelles vaegt fra sc5.1 (som sc5.9): displayets vindue, knapperne
+       og tekstlinjen. kar: indervaeggene (x, y)-(x, y) og indersidens bund, som
+       vandet i karret foelger. rulle og ark (koekkenrullen) har ingen SVG-fil;
+       de tegnes af tegning.js med bil(). */
+    var BIL = {
+        lighter: {},
+        haette: {},
+        kar: { vaegV: [12.2, 13.1, 22.9, 232.6], vaegH: [307.5, 13.1, 297.1, 232.6], indBund: 236.2 },
+        maaleglas: { x0: -25, y0: -10, b: 102, h: 340 },
+        stativ: { x0: -6, y0: -12, b: 296, h: 454 },
+        vaegt: { dispV: 72, dispH: 168.5, dispTop: 63, dispBund: 89, knapV: [48.7, 76.1], knapH: [191.1, 76.1],
+                 knapPx: 7, tekstY: 101, tekst: "Max 2200 g   d = 0,01 g" },
+        rulle: {},
+        ark: {}
+    };
+    var bilLager = {};
+
+    function bilKlar(navn) {
+        var im = bilLager[navn];
+        return !!(im && im.complete && im.naturalWidth > 0);
+    }
+
     var FILER = {};
     Object.keys(MAAL).forEach(function (navn) {
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
@@ -62,10 +92,22 @@
         FILER: FILER,
         MAAL: MAAL,
 
+        BIL: BIL,
+
         start: function () {
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            Object.keys(BIL).forEach(function (n) {
+                if (bilLager[n]) return;
+                bilLager[n] = new Image();
+                bilLager[n].src = "bil/" + n + ".webp";
+            });
+        },
+
+        /* ChatGPT-billedet, naar det er hentet, ellers null */
+        bil: function (navn) {
+            return bilKlar(navn) ? bilLager[navn] : null;
         },
 
         klar: function (navn) {
@@ -81,6 +123,14 @@
             if (!p || !p.klar || !f) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
+            var bb = BIL[navn];
+            if (bb && navn !== "vaegt" && bilKlar(navn)) {
+                /* ChatGPT-billedet i SVG'ens kasse (eller den stoerre kasse i BIL) */
+                var sx = b / f.b, sy = h / f.h;
+                ctx.drawImage(bilLager[navn], x + (bb.x0 || 0) * sx, y + (bb.y0 || 0) * sy,
+                              (bb.b || f.b) * sx, (bb.h || f.h) * sy);
+                return true;
+            }
             ctx.drawImage(p.img, x, y, b, h);
             return true;
         },

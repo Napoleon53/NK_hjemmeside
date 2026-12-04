@@ -32,6 +32,36 @@
         kasse: { b: 170, h: 130, kantY: 34, aabningV: 12, aabningH: 158, maerkeX: 85, maerkeY: 80 }
     };
 
+    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -----------------
+       Glasset (den tomme krukke fra sc5.4), etiketmaskinen og papkassen er
+       tegnet af ChatGPT og ligger som WebP i bil/. SVG'erne bruges, indtil
+       billederne er hentet. BILMAAL har de samme felter som MAAL, maalt i
+       billederne og regnet om til SVG'ens enheder (se
+       ~/NK_Undervisning/animationsforslag/diverse-figurer/vaerktoej/proces.py).
+       bil: rektanglet, billedet tegnes i (kan gaa lidt uden for kassen). */
+    var BILMAAL = {
+        /* Krukken er 400 x 520 (samme forhold som pulverglasset): laaget y 2-21,
+           kroppen x 8-92 fra y 37; det indre og etiketten er som i SVG'en */
+        pulverglas: { bil: "krukke", x: 0, y: 0, b: 100, h: 130 },
+        /* Etiketmaskinen 1532 x 943 strakt til 240 x 150: displayet x 29-212,
+           y 23-59, tasterne 3 x 10 fra (29, 72), spalten ved x 16 */
+        etiketmaskine: { bil: "etiketmaskine", x: 0, y: 0, b: 240, h: 150,
+                         M: { b: 240, h: 150, lcdV: 29.1, lcdH: 211.7, lcdTop: 23.2, lcdBund: 59,
+                              tastV: 29, tastTop: 71.9, tastB: 16.9, tastH: 14.2, tastMellem: 1.7, tastSoejler: 10, tastRaekker: 3,
+                              slidsX: 16.4, slidsTop: 25.4, slidsBund: 57.3 } },
+        /* Papkassen: forsiden x 10-160 med kanten i y 34; flapperne gaar ud over
+           kassen. Maerkatet (det hvide papir) har midte i (83.6, 82.3) */
+        kasse: { bil: "kasse", x: -7.06, y: -13.8, b: 185.4, h: 143.8,
+                 M: { b: 170, h: 130, kantY: 34, aabningV: 12, aabningH: 158, maerkeX: 83.6, maerkeY: 82.3, lige: true } }
+    };
+    var BIL = {};
+    Object.keys(BILMAAL).forEach(function (n) {
+        var im = new Image();
+        im.src = "bil/" + BILMAAL[n].bil + ".webp";
+        BIL[n] = im;
+    });
+    function bilKlar(n) { var im = BIL[n]; return !!(im && im.complete && im.naturalWidth > 0); }
+
     var FILER = {};
     Object.keys(MAAL).forEach(function (navn) {
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
@@ -73,7 +103,19 @@
         /* Tegner spritet med oeverste venstre hjoerne i (x, y). Uden h
            foelger hoejden af filens eget forhold; uden b bruges filens
            egen stoerrelse. */
+        /* Maalene for navn: billedets, naar det er hentet, ellers SVG'ens */
+        maal: function (navn) {
+            var B = BILMAAL[navn];
+            return B && B.M && bilKlar(navn) ? B.M : MAAL[navn];
+        },
+
         tegn: function (ctx, navn, x, y, b, h) {
+            var B = BILMAAL[navn];
+            if (B && bilKlar(navn)) {
+                var f0 = FILER[navn], kx = b / f0.b, ky = (h === undefined ? b * f0.h / f0.b : h) / f0.h;
+                ctx.drawImage(BIL[navn], x + B.x * kx, y + B.y * ky, B.b * kx, B.h * ky);
+                return true;
+            }
             var p = lager[navn], f = FILER[navn];
             if (!p || !p.klar || !f) return false;
             if (b === undefined) b = f.b;

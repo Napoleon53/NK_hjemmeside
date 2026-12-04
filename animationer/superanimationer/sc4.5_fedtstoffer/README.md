@@ -505,3 +505,16 @@ Ja, siden 24. september 2026. Fra 26. sept. 2026 er den c4.4 (knappen
 `FEEDBACK_EMNER`), fordi C4 (dengang C6) blev omnummereret uden huller; mappen hedder stadig
 sc4.5. Et gammelt link med `?emne=c4.6` åbner nu Substitution i benzin. Den
 gamle ligger i `kemi-c-filer/arkiv/c4.6_typer_fedtstof_oldversion.html`.
+
+## Figurrunde 4. dec. 2026
+
+Køleskabet og vinduet på fane 2 er ChatGPT-figurer i `bil/` (`koeleskab.webp`, `vindue.webp`).
+De har samme forhold og samme rum som `sprites/koeleskab.svg` og `sprites/vindue.svg`, så
+`NK.Sprites.tegn` tegner dem i samme rektangel, og `MAAL` gælder stadig: Fryserens bund,
+køleskabets glashylde og vindueskarmen er der, hvor glassene altid har stået. SVG'erne bruges,
+indtil billederne er hentet. Kun solen sidder et andet sted i billedet, så solens glød i
+`T.vindue` bruger `BILMAAL.vindue` (solen i (169,5, 66,3)). Fryseren er ikke længere mørk med
+stjerner, men lyseblå og tom; skiltet siger stadig −18 °C. Glassene er uændrede. Prompter og
+originaler: `~/NK_Undervisning/animationsforslag/diverse-figurer/`.
+
+Selvtesten: ALT OK (156 ok-linjer, som før).

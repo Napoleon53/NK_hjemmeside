@@ -291,3 +291,13 @@ på `sc1.2_grundstofudstilling/index.html`). Delte links via
 `samling_alt.html?emne=c1.2` går hertil. Den gamle ligger i
 `kemi-c-filer/arkiv/c1.2_grundstoffer_oldversion.html`, og i `FEEDBACK_EMNER` i
 `animationer/samling_alt.html` hedder den `'Grundstofudstillingen'`.
+
+## Figurrunde 4. dec. 2026
+
+Tavlen (alle tre faner), kassen med prøverne og flasken på fane 2 er ChatGPT-figurer i `bil/` (`tavle`, `kasse`, `flaske`; flasken er sc6.1's med blank etiket). De gamle tegninger bruges, indtil billederne er hentet. Prompter og originaler: `~/NK_Undervisning/animationsforslag/diverse-figurer/` (`prompt_tavle`, `prompt_traekasse`). Prøverne selv (ampul, akrylkube, glas med olie) er stadig SVG'er: ChatGPT's udkast (`billeder/proever.png`) var kun omrids og blev ikke brugt.
+
+* Tavlen tegnes i ni stykker, så rammen er 7 px uanset tavlens størrelse (som før), og det indre, koden skriver på, er det samme.
+* Kassen tegnes i tre stykker på tværs (enderne strækkes ikke i bredden) og to på langs: billedets bagvæg over forsidens kant og forsiden under, lagt på 66 % af højden som før, så prøverne står samme sted. Forsiden tegnes igen oven på prøverne.
+* Flasken tegnes i sit eget forhold midt i `MAAL.flaske`; etiketten (x 11-89, y 73-120) skrives oven på billedets blanke etiket.
+
+Selvtesten: 242 påstande holder som før; den ene gamle fejl "layoutet holder ved 700 × 600" (rummene er kun 18 px) var der også før runden.

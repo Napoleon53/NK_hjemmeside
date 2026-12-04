@@ -252,3 +252,16 @@ En opgave åbner, når alle før den er løst (Vis svaret tæller), når den er 
 `animationer/kemi-c-filer/samling_c5.html` som c5.9 (27. sept. 2026),
 navnet "Forsøg: Lightergas" i `FEEDBACK_EMNER` i `samling_alt.html`. Den
 gamle c5.9 ligger i `kemi-c-filer/arkiv/c5.9_eksperiment_lightergas_oldversion.html`.
+
+## Figurrunde 4. dec. 2026
+
+Nye ChatGPT-figurer (R27) i `bil/`:
+
+- Lighteren: `bil/lighter.webp` (64 x 180) og hætten `bil/haette.webp` (28 x 34). Tanken er gjort halvt gennemsigtig, så gassen, som koden tegner, ses bag plasten.
+- Karret: `bil/kar.webp` (320 x 250). Vandet følger glassets vægge, `BIL.kar.vaegV` og `vaegH` (x 12,2-22,9 og 297,1-307,5), og bunden `indBund` 236,2.
+- Måleglasset: `bil/maaleglas.webp` i en større kasse (x0 -25, y0 -10, 102 x 340), så foden og randen kan stikke ud. Indersiden er stadig x 9-51 som i `MAAL.maaleglas`, så vandet, stregerne og luppen passer.
+- Stativet: `bil/stativ.webp` (x0 -6, y0 -12, 296 x 454). Klemmen sidder i `MAAL.stativ.klemX/klemY` som før.
+- Papiret: `bil/rulle.webp` og `bil/ark.webp`. Den våde plet og klikfeltet tegnes af koden.
+- Vægten: `bil/vaegt.webp` er den samme som i sc5.1. Displayet er x 72-168,5, y 63-89, og cifrene og "Max 2200 g   d = 0,01 g" tegnes af koden.
+
+Billederne er foldet ind i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge. Tallene, der kun gælder billederne, står i `BIL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Prompterne, originalerne og `vaerktoej/proces.py sc510` ligger i `~/NK_Undervisning/animationsforslag/gas-figurer/`. Selvtesten gav ALT OK (122 påstande) før og efter.

@@ -14,6 +14,7 @@
     var D = NK.Data;
     var T = {};
     var MAAL = NK.Sprites.MAAL;
+    var S = NK.Sprites;
     var SKRIFT = "'Segoe UI', sans-serif";
 
     function font(vaegt, px) { return vaegt + " " + px + "px " + SKRIFT; }
@@ -643,8 +644,26 @@
     };
 
     /* ----- Kassen med proeverne -------------------------------------------- */
+    /* ChatGPT-kassen i tre stykker paa tvaers (enderne strækkes ikke i
+       bredden) og to paa langs: bagvaeggen over forsidens kant (y + 0,66 h)
+       og forsiden under den, saa proeverne staar, hvor de altid har staaet.
+       kunFor: kun forsiden (tegnes oven paa proeverne). */
+    function kasseBil(ctx, x, y, b, h, kunFor) {
+        var im = S.BIL.kasse, K = S.BILMAAL.kasse, W = im.naturalWidth, H = im.naturalHeight;
+        var e = W * K.ende, f = H * K.for;
+        var ed = Math.min(b * 0.2, e * h / H);
+        var dele = kunFor ? [[f, H, y + h * 0.66, y + h]] : [[0, f, y, y + h * 0.66], [f, H, y + h * 0.66, y + h]];
+        dele.forEach(function (d) {
+            var sh = d[1] - d[0], dh = d[3] - d[2];
+            ctx.drawImage(im, 0, d[0], e, sh, x, d[2], ed, dh);
+            ctx.drawImage(im, e, d[0], W - 2 * e, sh, x + ed, d[2], b - 2 * ed, dh);
+            ctx.drawImage(im, W - e, d[0], e, sh, x + b - ed, d[2], ed, dh);
+        });
+    }
+
     /* Bagsiden og bunden. (x, y) er oeverste venstre hjoerne. */
     T.kasseBag = function (ctx, x, y, b, h) {
+        if (S.bilKlar("kasse")) { kasseBil(ctx, x, y, b, h, false); return; }
         ctx.fillStyle = "#5a3f25";
         ctx.fillRect(x + 4, y, b - 8, h);
         ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
@@ -657,7 +676,9 @@
     T.kasseFor = function (ctx, x, y, b, h, tekst) {
         var top = y + h * 0.66;
         var ph = (y + h - top) / 2;
-        for (var i = 0; i < 2; i++) {
+        var bil = S.bilKlar("kasse");
+        if (bil) kasseBil(ctx, x, y, b, h, true);
+        for (var i = 0; i < 2 && !bil; i++) {
             var py = top + i * ph;
             var gp = ctx.createLinearGradient(0, py, 0, py + ph);
             gp.addColorStop(0, "#b98a55");
@@ -673,9 +694,11 @@
                 ctx.fill();
             });
         }
-        ctx.fillStyle = "#6d4a28";
-        ctx.fillRect(x, top - 2, 6, y + h - top + 2);
-        ctx.fillRect(x + b - 6, top - 2, 6, y + h - top + 2);
+        if (!bil) {
+            ctx.fillStyle = "#6d4a28";
+            ctx.fillRect(x, top - 2, 6, y + h - top + 2);
+            ctx.fillRect(x + b - 6, top - 2, 6, y + h - top + 2);
+        }
         if (tekst) {
             ctx.save();
             ctx.fillStyle = "rgba(40, 24, 10, 0.72)";
@@ -759,6 +782,22 @@
         ctx.save();
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         ctx.fillRect(x + 4, y + 5, b, h);
+        if (S.bilKlar("tavle")) {
+            /* ChatGPT-tavlen i ni stykker: rammen er 7 px som foer (forneden lidt
+               mere med kridtrenden), skiferen strækkes */
+            var im = S.BIL.tavle, M = S.BILMAAL.tavle, W = im.naturalWidth, H = im.naturalHeight;
+            var sv = W * M.v, sh = W * M.h, st = H * M.top, sb = H * M.bund;
+            var k = 7 / st, dv = sv * k, dh = sh * k, dt = 7, db = sb * k;
+            var sx = [0, sv, W - sh, W], dx = [x, x + dv, x + b - dh, x + b];
+            var sy = [0, st, H - sb, H], dy = [y, y + dt, y + h - db, y + h];
+            for (var i = 0; i < 3; i++) {
+                for (var j = 0; j < 3; j++) {
+                    ctx.drawImage(im, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+                }
+            }
+            ctx.restore();
+            return { x: x + 7, y: y + 7, b: b - 14, h: h - 14 };
+        }
         ctx.fillStyle = "#6b4a2e";
         NK.rundtRekt(ctx, x, y, b, h, 4);
         ctx.fill();
@@ -883,9 +922,16 @@
             }
         }
         ctx.restore();
-        NK.Sprites.tegn(ctx, "flaske", x0, y0, b, h);
+        /* ChatGPT-flasken (sc6.1's) er lidt smallere og staar midt i kassen;
+           etiketten skrives oven paa dens blanke etiket */
+        var E = M;
+        if (S.bilKlar("flaske")) {
+            var fb = h * S.BIL.flaske.naturalWidth / S.BIL.flaske.naturalHeight;
+            ctx.drawImage(S.BIL.flaske, x - fb / 2, y0, fb, h);
+            E = S.BILMAAL.flaske;
+        } else NK.Sprites.tegn(ctx, "flaske", x0, y0, b, h);
         /* Etiketten */
-        var ex = x0 + M.etiketV * k, ey = y0 + M.etiketTop * k, eb = (M.etiketH - M.etiketV) * k, eh = (M.etiketBund - M.etiketTop) * k;
+        var ex = x0 + E.etiketV * k, ey = y0 + E.etiketTop * k, eb = (E.etiketH - E.etiketV) * k, eh = (E.etiketBund - E.etiketTop) * k;
         ctx.fillStyle = "#fbfbf7";
         ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
         ctx.lineWidth = 1;

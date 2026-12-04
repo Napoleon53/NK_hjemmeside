@@ -95,8 +95,16 @@
             ctx.restore();
         }
 
-        /* Stemplet */
+        /* Stemplet (ChatGPT's staalskive, figurrunde 4. dec. 2026, ellers den gamle tegning) */
         var sh = s.stempelH;
+        if (NK.Sprites.tegnStempel(ctx, ind.x + 1, pY - sh, ind.b - 2, sh)) {
+            if (s.lys && s.lys.stempel) {
+                ctx.strokeStyle = "#f2c53d";
+                ctx.lineWidth = 2;
+                NK.rundtRekt(ctx, ind.x + 1, pY - sh, ind.b - 2, sh, 3);
+                ctx.stroke();
+            }
+        } else {
         var st = ctx.createLinearGradient(0, pY - sh, 0, pY);
         st.addColorStop(0, "#c9ced6");
         st.addColorStop(0.5, "#9aa1ab");
@@ -110,6 +118,7 @@
         ctx.fillStyle = "rgba(20, 22, 26, 0.55)";
         ctx.fillRect(ind.x + 2, pY - sh * 0.72, ind.b - 4, 2);
         ctx.fillRect(ind.x + 2, pY - sh * 0.36, ind.b - 4, 2);
+        }
 
         /* Lodderne paa stemplet */
         var lodB = s.lodB, lodH = lodB * MAAL.lod.h / MAAL.lod.b;
@@ -123,7 +132,12 @@
             ctx.fill();
         }
 
-        /* Glasvaeggene */
+        /* Glasvaeggene: ChatGPT's glas i ni felter (figurrunde 4. dec. 2026), med
+           inderkanterne paa gassens kanter og bunden klemt ned i foden */
+        var A = NK.Sprites.BIL.glas;
+        var fGlas = ind.b / (A.indH - A.indV);
+        if (!NK.Sprites.tegnGlas(ctx, ind.x, ind.x + ind.b, g.y - 4, ind.bund, fGlas,
+                                 Math.min(fGlas, (g.bund + 3) / (A.H - A.indBund)))) {
         var vg = ctx.createLinearGradient(g.x, 0, g.x + g.vaeg, 0);
         vg.addColorStop(0, "rgba(215, 232, 250, 0.55)");
         vg.addColorStop(1, "rgba(170, 200, 235, 0.18)");
@@ -143,6 +157,7 @@
         ctx.fillStyle = "rgba(220, 235, 250, 0.75)";
         ctx.fillRect(g.x - 3, g.y - 3, g.vaeg + 6, 4);
         ctx.fillRect(g.x + g.b - g.vaeg - 3, g.y - 3, g.vaeg + 6, 4);
+        }
 
         /* Stoppet: to knaster lige under kanten */
         ctx.fillStyle = s.vedStop ? "#e6892a" : "#5d646e";
@@ -357,8 +372,17 @@
             NK.rundtRekt(ctx, p.x, p.y, p.b, p.h, 3);
             ctx.fill();
         }
-        /* Displayet med temperaturen */
+        /* Displayet med temperaturen. ChatGPT's varmeplade har et bredt, moerkt panel
+           uden display, saa displayets vindue tegnes her. */
         var d = st.disp;
+        if (NK.Sprites.bil("varmeplade")) {
+            ctx.fillStyle = "#0b1110";
+            NK.rundtRekt(ctx, d.x + 2, d.y + 2, d.b - 4, d.h - 4, 3);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
         ctx.fillStyle = s.tekstFarve || "#7ee0a8";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -389,6 +413,13 @@
     /* ----- Gasflasken, slangen og hanen ------------------------------------------------ */
     Tg.flaskeStr = function (fl) {
         var M = MAAL.gasflaske, k = fl.h / M.h;
+        /* ChatGPT's gasflaske har udtaget og etiketten lidt andre steder (BIL.gasflaske) */
+        if (NK.Sprites.bil("gasflaske")) {
+            var B = NK.Sprites.BIL.gasflaske, ny = {}, n;
+            for (n in M) ny[n] = M[n];
+            for (n in B) ny[n] = B[n];
+            M = ny;
+        }
         return { k: k, b: M.b * k, dyse: { x: fl.x + M.dyseX * k, y: fl.y + M.dyseY * k },
                  hjul: { x: fl.x + M.hjulX * k, y: fl.y + M.hjulY * k },
                  etiket: { x: fl.x + M.etiketV * k, y: fl.y + M.etiketTop * k, b: (M.etiketH - M.etiketV) * k, h: (M.etiketBund - M.etiketTop) * k } };

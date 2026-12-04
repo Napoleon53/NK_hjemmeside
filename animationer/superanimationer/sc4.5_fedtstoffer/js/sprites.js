@@ -32,6 +32,23 @@
                 laagTop: 1, laagBund: 13, etiketTop: 44, etiketBund: 62, bund: 82 }
     };
 
+    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -----------------
+       Koeleskabet og vinduet er tegnet af ChatGPT og ligger som WebP i bil/.
+       De har samme forhold og samme rum som SVG'erne, saa de tegnes i samme
+       rektangel (MAAL gaelder stadig). SVG'erne bruges, indtil billederne er
+       hentet. Kun solen sidder et andet sted i billedet (BILMAAL). Prompter:
+       ~/NK_Undervisning/animationsforslag/diverse-figurer/. */
+    var BILMAAL = {
+        koeleskab: {},
+        /* Solen i billedet, i vinduets enheder (240 x 340) */
+        vindue: { solX: 169.5, solY: 66.3 }
+    };
+    var BIL = {};
+    function bilKlar(navn) {
+        var im = BIL[navn];
+        return !!(im && im.complete && im.naturalWidth > 0);
+    }
+
     var FILER = {};
     Object.keys(MAAL).forEach(function (navn) {
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
@@ -52,11 +69,18 @@
     NK.Sprites = {
         FILER: FILER,
         MAAL: MAAL,
+        BILMAAL: BILMAAL,
+        bilKlar: bilKlar,
 
         start: function () {
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            Object.keys(BILMAAL).forEach(function (n) {
+                if (BIL[n]) return;
+                BIL[n] = new Image();
+                BIL[n].src = "bil/" + n + ".webp";
+            });
         },
 
         klar: function (navn) {
@@ -72,7 +96,7 @@
             if (!p || !p.klar || !f) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
-            ctx.drawImage(p.img, x, y, b, h);
+            ctx.drawImage(bilKlar(navn) ? BIL[navn] : p.img, x, y, b, h);
             return true;
         },
 

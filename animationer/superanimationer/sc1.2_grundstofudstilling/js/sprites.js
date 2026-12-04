@@ -32,6 +32,30 @@
                   etiketV: 18, etiketH: 82, etiketTop: 78, etiketBund: 128 }
     };
 
+    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -----------------
+       Tavlen, kassen med proeverne og flasken paa fane 2 er tegnet af ChatGPT
+       (flasken er sc6.1's) og ligger som WebP i bil/. De gamle tegninger
+       bruges, indtil billederne er hentet. Maalene er brøkdele af billedet,
+       maalt med ~/NK_Undervisning/animationsforslag/diverse-figurer/vaerktoej/proces.py. */
+    var BILMAAL = {
+        /* Tavlen: rammen er 3,2 % af bredden i siderne, 7,1 % af hoejden foroven
+           og 7,9 % forneden (med kridtrenden); den tegnes i ni stykker */
+        tavle: { v: 55 / 1710, h: 55 / 1710, top: 58 / 815, bund: 64 / 815 },
+        /* Kassen: forsiden begynder i 50 % af hoejden; enderne (7,4 % af bredden
+           i hver side) strækkes ikke i bredden */
+        kasse: { for: 338 / 677, ende: 160 / 2155 },
+        /* Flasken (360 x 560) tegnes 150 hoej midt i MAAL.flaske; etiketten
+           x 10-90, y 72-121 i flaskens enheder, det indre som i SVG'en */
+        flaske: { etiketV: 11, etiketH: 89, etiketTop: 73, etiketBund: 120 }
+    };
+    var BIL = {};
+    Object.keys(BILMAAL).forEach(function (n) {
+        var im = new Image();
+        im.src = "bil/" + n + ".webp";
+        BIL[n] = im;
+    });
+    function bilKlar(n) { var im = BIL[n]; return !!(im && im.complete && im.naturalWidth > 0); }
+
     var FILER = {};
     Object.keys(MAAL).forEach(function (navn) {
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
@@ -52,6 +76,9 @@
     NK.Sprites = {
         FILER: FILER,
         MAAL: MAAL,
+        BILMAAL: BILMAAL,
+        BIL: BIL,
+        bilKlar: bilKlar,
 
         start: function () {
             for (var navn in FILER) {

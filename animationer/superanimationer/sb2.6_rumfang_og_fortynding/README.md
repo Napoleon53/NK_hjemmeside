@@ -225,3 +225,12 @@ I menuen fra 20. november 2026 (brugeren: "du må gerne sætte den i menuen"):
 
 Brugerens regel 21. nov. 2026: Listen viser kun titlen på de løste opgaver og den, eleven er ved. De kommende står som et nummer med en grå streg og kan ikke klikkes, før alle opgaver før dem er løst (Vis svaret tæller som løst).
 Koden er `aabenOpgave`, `bygListe` og `visListe` i `js/fane.js` og `.hl-streg` i `css/stil.css`. Selvtesten prøver det og gav ALT OK (97 påstande).
+
+## Figurrunde 4. dec. 2026
+
+Nye ChatGPT-figurer (R27) i `bil/`, hentet af den nye fil `js/bil.js` (`NK.Bil`):
+
+- Cylinderen (fane 1): `bil/glas.webp` og `bil/stempel.webp` er de samme som i sc5.7. Glasset tegnes i ni felter (`NK.Bil.tegnGlas`) med hjørneskalaen 0,6 · bredde / 414 (mellem 0,4 og 0,75). Stemplet tegnes i tre felter (`NK.Bil.tegnStempel`). Håndtagets klikfelt er det samme som før.
+- Bægerglasset (fane 2): `bil/baeger.webp` er det godkendte glas fra sc6.3, tegnet i ni felter med skalaen 0,75 · bredde / 300 (mellem 0,6 og 1). Stregerne og tallene for 25-100 mL er rykket væggens tykkelse ud, så de står uden for glasset.
+
+Gassen, væsken, molekylerne og ionerne tegnes af koden som før. Er et billede ikke hentet, tegnes cylinderen og glasset med de gamle streger. Prompterne og `vaerktoej/proces.py sb26` ligger i `~/NK_Undervisning/animationsforslag/gas-figurer/`. Selvtesten gav ALT OK (97 påstande) før og efter.

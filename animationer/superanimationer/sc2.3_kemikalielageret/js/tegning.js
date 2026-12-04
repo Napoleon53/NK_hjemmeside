@@ -424,7 +424,7 @@
     /* Displayets, spraekkens og tasternes placering, naar maskinen staar
        med oeverste venstre hjoerne i (x, y) og er b bred */
     T.maskineMaal = function (x, y, b) {
-        var M = MAAL.etiketmaskine, k = b / M.b;
+        var M = NK.Sprites.maal("etiketmaskine"), k = b / M.b;
         return {
             k: k, h: M.h * k,
             lcd: { x: x + M.lcdV * k, y: y + M.lcdTop * k, b: (M.lcdH - M.lcdV) * k, h: (M.lcdBund - M.lcdTop) * k },
@@ -439,7 +439,7 @@
        v.udenTekst  displayet tegnes, men teksten skrives af et HTML-felt */
     T.maskine = function (ctx, x, y, b, v) {
         v = v || {};
-        var M = MAAL.etiketmaskine, m = T.maskineMaal(x, y, b), k = m.k;
+        var M = NK.Sprites.maal("etiketmaskine"), m = T.maskineMaal(x, y, b), k = m.k;
         if (!NK.Sprites.tegn(ctx, "etiketmaskine", x, y, b, m.h)) {
             ctx.fillStyle = "#e0a526";
             NK.rundtRekt(ctx, x + 8 * k, y + 8 * k, 224 * k, 132 * k, 18 * k);
@@ -689,7 +689,7 @@
     /* Kassen med oeverste venstre hjoerne i (x, y). Giver kanten tilbage,
        saa et glas, der falder ned i den, kan klippes dér. */
     T.kasse = function (ctx, x, y, b, tekst) {
-        var M = MAAL.kasse, k = b / M.b;
+        var M = NK.Sprites.maal("kasse"), k = b / M.b;
         if (!NK.Sprites.tegn(ctx, "kasse", x, y, b, M.h * k)) {
             ctx.fillStyle = "#b8864f";
             ctx.fillRect(x + 10 * k, y + 34 * k, 150 * k, 92 * k);
@@ -697,7 +697,7 @@
         if (tekst) {
             ctx.save();
             ctx.translate(x + M.maerkeX * k, y + M.maerkeY * k);
-            ctx.rotate(-0.035);
+            if (!M.lige) ctx.rotate(-0.035);
             ctx.fillStyle = "#3a3020";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";

@@ -258,3 +258,17 @@ start-forfra kan man også have et fri-leg-felt".
 * Kortet i fri leg (og efter sidste opgave) har et rødt kryds, der lukker det
   (Niels: "det er bare rart at kunne lukke en besked når man leger"). En kort
   besked, fx om metallerne på fane 1, åbner det igen. Niels: "great succes".
+
+## Figurrunde 4. dec. 2026
+
+Vasken, plastikstaven, glasstaven og uldkluden på fane 3 (og i tegneserien) er ChatGPT-figurer
+i `bil/` (`vask.webp`, `plastikstav.webp`, `glasstav.webp`, `uldklud.webp`). `NK.Sprites.tegn`
+tegner dem i SVG'ernes rektangler, så `MAAL` i `js/vand_tegning.js` gælder stadig; SVG'erne
+bruges, indtil billederne er hentet. Vaskens billede er højere end SVG'en, så `BILMAAL` i
+`js/sprites.js` skærer det i tre bånd: Bagkanten og bunden går 10 enheder op over det gamle
+rektangel, forkanten ligger i scenens y 465-472, så strålen forsvinder bag den i y 466 som før,
+og forsiden fylder resten ned til bordet. Uldkluden ligger på bordet med sit eget forhold.
+Hanerne (`haner.svg`) og skiltene er uændrede. Prompter og originaler:
+`~/NK_Undervisning/animationsforslag/diverse-figurer/`.
+
+Selvtesten: 87 påstande, ALT OK (som før).

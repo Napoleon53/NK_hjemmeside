@@ -343,3 +343,14 @@ I menuen fra 26. sept. 2026 som c8.4 i `kemi-c-filer/samling_c8.html` (nr. 4,
 fordi c8.2 og c8.3 blev til én knap; mappen hedder stadig sc8.4). Den gamle
 ligger i
 `kemi-c-filer/arkiv/c8.5_kaliumpermanganat_oxidationstal_oldversion.html`.
+
+## Figurrunde 4. dec. 2026
+
+Urglasset, klinken under det, de fire dråbeflasker og luppen er ChatGPT-figurer i `bil/` (`urglas`, `klinke`, `draabeflaske`, `lup`). SVG'erne i `sprites/` og de tegnede figurer bruges, indtil billederne er hentet. Prompter og originaler: `~/NK_Undervisning/animationsforslag/diverse-figurer/` (`prompt_urglas_klinke`, `prompt_draabeflaske`, `prompt_lup`; `vaerktoej/proces.py` skærer dem til). Tallene står i `BILMAAL` i `js/sprites.js`:
+
+* Urglasset tegnes 212 bredt i SVG'ens enheder (220 x 84) med bunden i y 72. Det er fladere end SVG'en, så væsken har sine egne mål, når billedet er hentet: overfladen (110, 38) rx 86 ry 15, det laveste punkt y 69, og en dråbe i et tomt glas lander i y 64. `T.urglasMaal()` giver de mål, der gælder; boblerne og bundfaldet følger dem, og `overflade`/`skaal` regnes, når de bruges.
+* Klinken er trykket 40 % sammen i højden, så den passer til urglassets vinkel; glasset står lidt bag midten af fladen.
+* Dråbeflasken står i samme kasse (128 høj, tuden midt foroven), men er smallere. Teksten skrives på billedets etiket under den røde streg.
+* Luppens ring er skaleret, så den indre radius er linsens radius; partiklerne tegnes stadig i koden, og skaftet er lidt længere end før.
+
+Selvtesten: 403 påstande, ALT OK (som før).

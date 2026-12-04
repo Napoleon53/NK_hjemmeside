@@ -469,6 +469,16 @@
             ctx.restore();
         }
         ctx.save();
+        /* ChatGPT's glas og staalstempel (figurrunde 4. dec. 2026, js/bil.js): glassets
+           inderkanter paa gassens kanter, randen lige over C.top og bunden under gassen */
+        var B = NK.Bil, sh0 = 15, st0 = sY - sh0;
+        if (B && B.bil("glas") && B.bil("stempel")) {
+            var fG = NK.klamp(0.6 * C.b / (B.BIL.glas.indH - B.BIL.glas.indV), 0.4, 0.75);
+            B.tegnGlas(ctx, "glas", x0, x1, C.top - 3, C.bund, fG);
+            B.tegnStempel(ctx, x0 + 1, st0, C.b - 2, sh0, { b: 10, h: T.STANG, hb: 88, hh: 12 });
+            ctx.restore();
+            return { haandtag: { x: x0 + C.b / 2 - 50, y: st0 - T.STANG - 18, b: 100, h: T.STANG + 24 } };
+        }
         /* Glasset: to vaegge og en rund bund */
         ctx.lineWidth = 3.4;
         ctx.strokeStyle = "rgba(196, 214, 228, 0.9)";
@@ -544,6 +554,13 @@
             ctx.restore();
         }
         ctx.save();
+        /* ChatGPT's baegerglas fra sc6.3 (figurrunde 4. dec. 2026, js/bil.js) med tuden
+           til venstre; stregerne og tallene tegnes stadig herunder */
+        var B = NK.Bil, medBil = !!(B && B.bil("baeger")), fB = NK.klamp(0.75 * G.b / 300, 0.6, 1);
+        /* Stregerne begynder ved glassets yderside (ved den gamle tegning ved x1 + 2) */
+        var ud = medBil ? (B.BIL.baeger.ydH - B.BIL.baeger.indH) * fB : 0;
+        if (medBil) B.tegnGlas(ctx, "baeger", x0, x1, G.top - 3, G.bund, fB);
+        if (!medBil) {
         ctx.lineWidth = 3.4;
         ctx.strokeStyle = "rgba(196, 214, 228, 0.9)";
         ctx.lineCap = "round";
@@ -561,6 +578,7 @@
         ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
         ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(x0 + 7, G.top + 12); ctx.lineTo(x0 + 7, G.bund - 14); ctx.stroke();
+        }
         /* Stregerne for hver 25 mL med tal */
         ctx.lineWidth = 1.6;
         ctx.strokeStyle = "rgba(220, 230, 240, 0.75)";
@@ -571,8 +589,8 @@
         for (var ml = 25; ml <= 100; ml += 25) {
             var y = G.bund - ml * mlPx / 25;
             if (y < G.top + 4) break;
-            ctx.beginPath(); ctx.moveTo(x1 + 2, y); ctx.lineTo(x1 + 12, y); ctx.stroke();
-            ctx.fillText(ml + " mL", x1 + 16, y);
+            ctx.beginPath(); ctx.moveTo(x1 + 2 + ud, y); ctx.lineTo(x1 + 12 + ud, y); ctx.stroke();
+            ctx.fillText(ml + " mL", x1 + 16 + ud, y);
         }
         ctx.restore();
     };

@@ -139,6 +139,24 @@
     /* ----- Vaegten (som sc5.11) --------------------------------------------------- */
     T.vaegtHoejde = function (b) { return MAAL.vaegt.h * b / MAAL.vaegt.b; };
 
+    /* Knappernes tegn og teksten under displayet (som sc5.1 og sc5.9). ChatGPT's
+       vaegt (figurrunde 4. dec. 2026) har ingen tekst, saa den tegnes her. */
+    function vaegtTekst(ctx, x0, y0, k) {
+        var Mb = NK.Sprites.BIL.vaegt;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#dfe4ea";
+        ctx.font = font("700", Mb.knapPx * k);
+        ctx.fillText("T", x0 + Mb.knapV[0] * k, y0 + Mb.knapV[1] * k + 0.5);
+        ctx.font = font("700", Mb.knapPx * 0.78 * k);
+        ctx.fillText("I/O", x0 + Mb.knapH[0] * k, y0 + Mb.knapH[1] * k + 0.5);
+        ctx.fillStyle = "#aeb6c0";
+        ctx.font = font("600", 6.5 * k);
+        ctx.fillText(Mb.tekst, x0 + 120 * k, y0 + Mb.tekstY * k);
+        ctx.restore();
+    }
+
     T.vaegt = function (ctx, x, y, b, tekst, v) {
         v = v || {};
         var M = MAAL.vaegt, k = b / M.b, h = M.h * k;
@@ -151,8 +169,16 @@
             ctx.stroke();
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
+        /* Den faelles ChatGPT-vaegt fra sc5.1 (bil/vaegt.webp) i samme kasse som
+           SVG'en; dens display og knapper staar i BIL.vaegt */
+        var im = NK.Sprites.bil("vaegt");
+        if (im) {
+            ctx.drawImage(im, x0, y0, b, h);
+            vaegtTekst(ctx, x0, y0, k);
+            M = NK.Sprites.BIL.vaegt;
+        } else NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
         var dx = x0 + M.dispV * k, dy = y0 + M.dispTop * k, db = (M.dispH - M.dispV) * k, dh = (M.dispBund - M.dispTop) * k;
+        M = MAAL.vaegt;
         ctx.save();
         ctx.fillStyle = "rgba(125, 240, 192, 0.06)";
         ctx.fillRect(dx + 2, dy + 2, db - 4, dh - 4);
@@ -418,6 +444,28 @@
        (x, y): arkets midte paa bordet. b: arkets bredde. vaad: 0-1 */
     T.papir = function (ctx, x, y, b, vaad, lys) {
         var rx = x + b * 0.18, rb = b * 0.5, rh = b * 0.86;
+        /* ChatGPT's koekkenrulle og ark (figurrunde 4. dec. 2026): rullen er lige saa
+           hoej som foer og faar billedets forhold; arket ligger fladt paa bordet */
+        var imR = NK.Sprites.bil("rulle"), imA = NK.Sprites.bil("ark");
+        if (imR && imA) {
+            var rb2 = rh * imR.naturalWidth / imR.naturalHeight, ah = b * imA.naturalHeight / imA.naturalWidth;
+            ctx.save();
+            ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+            ctx.beginPath();
+            ctx.ellipse(rx, y, rb2 * 0.55, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.drawImage(imR, rx - rb2 / 2, y - rh, rb2, rh);
+            if (lys) T.skaer(ctx, x, y - 8, b * 0.7, 26, 0.35);
+            ctx.drawImage(imA, x - b / 2, y - ah + 1, b, ah);
+            if (vaad > 0.01) {
+                ctx.fillStyle = "rgba(150, 175, 200, " + (0.55 * NK.klamp(vaad, 0, 1)).toFixed(3) + ")";
+                ctx.beginPath();
+                ctx.ellipse(x - 4, y - ah * 0.45, b * 0.24, ah * 0.3, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+            return { x0: x - b / 2, x1: x + b / 2, rulle: { x0: rx - rb2 / 2, x1: rx + rb2 / 2, y0: y - rh, y1: y } };
+        }
         ctx.save();
         /* Rullen */
         var gr = ctx.createLinearGradient(rx - rb / 2, 0, rx + rb / 2, 0);
@@ -561,6 +609,14 @@
         function P(u, w) { return [k.x0 + u * k.s, k.y0 + w * k.s]; }
         var vv = (geo.vandY - k.y0) / k.s, ind = 8 + (vv - 10) / 222 * 6;
         var a = P(ind, vv), b = P(320 - ind, vv), c = P(306, 232), c2 = P(306, 240), d = P(296, 240), e = P(24, 240), e2 = P(14, 240), f = P(14, 232);
+        if (NK.Sprites.bil("kar")) {
+            /* ChatGPT's kar (figurrunde 4. dec. 2026): vandet foelger dets indervaegge */
+            var KB = NK.Sprites.BIL.kar, bu = KB.indBund;
+            var vx = function (V, w) { return V[0] + (w - V[1]) * (V[2] - V[0]) / (V[3] - V[1]); };
+            a = P(vx(KB.vaegV, vv), vv); b = P(vx(KB.vaegH, vv), vv);
+            c = P(vx(KB.vaegH, bu - 8), bu - 8); c2 = P(vx(KB.vaegH, bu), bu); d = P(vx(KB.vaegH, bu) - 8, bu);
+            e = P(vx(KB.vaegV, bu) + 8, bu); e2 = P(vx(KB.vaegV, bu), bu); f = P(vx(KB.vaegV, bu - 8), bu - 8);
+        }
         ctx.beginPath();
         ctx.moveTo(a[0], a[1]);
         ctx.lineTo(b[0], b[1]);

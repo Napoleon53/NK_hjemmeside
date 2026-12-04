@@ -224,8 +224,8 @@
                 gl.gas = Math.max(0, gl.gas - dt);
                 var rate = gl.gas > 0 ? 3 + gl.gas * 1.6 : 0;
                 if (Math.random() < rate * dt) {
-                    var v = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random());
-                    gl.bobler.push({ x: 110 + Math.cos(v) * 70 * rr, y: 30 + Math.sin(v) * 10 * rr, r: 1.5 + Math.random() * 2.5, t: 0, liv: 0.5 + Math.random() * 0.6 });
+                    var v = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()), M = T.urglasMaal();
+                    gl.bobler.push({ x: M.cx + Math.cos(v) * M.vrx * 0.83 * rr, y: M.vy + Math.sin(v) * M.vry * 0.77 * rr, r: 1.5 + Math.random() * 2.5, t: 0, liv: 0.5 + Math.random() * 0.6 });
                 }
                 gl.bobler = gl.bobler.filter(function (bb) { bb.t += dt; return bb.t < bb.liv; });
             }
