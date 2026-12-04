@@ -34,7 +34,7 @@
 
     /* De to spil: knappen i panelet og det, kortet Sådan siger */
     var SPIL = {
-        opraab: { knap: "opraab-knap", start: "Start opråbet", igen: "Spil igen", titel: "Opråb",
+        opraab: { knap: "opraab-knap", start: "Start spillet", igen: "Spil igen", titel: "Find grundstoffet",
             saadan: "Tavlen siger et grundstof. Klik på det i udstillingen, før kridtstregen er væk. Blinker et rum, vælger du navnet på tavlen. En fejl koster et liv." },
         hvem: { knap: "opraab-hvem", start: "Hvem er jeg?", igen: "Hvem er jeg? igen", titel: "Hvem er jeg?",
             saadan: "Tavlen fortæller noget om et grundstof. Klik på det i udstillingen, før kridtstregen er væk. Svarer du forkert, kommer gåden igen senere. Find alle 20 grundstoffer." }

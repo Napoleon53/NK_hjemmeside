@@ -440,7 +440,7 @@
     P.alleLoest = function () { return this.antalLoest() === D.FORMLER.length; };
 
     P.videreTekst = function () {
-        return this.alleLoest() ? "Videre til Opråbet →" : "Næste flaske →";
+        return this.alleLoest() ? "Videre til Find grundstoffet →" : "Næste flaske →";
     };
 
     P.kortData = function () {

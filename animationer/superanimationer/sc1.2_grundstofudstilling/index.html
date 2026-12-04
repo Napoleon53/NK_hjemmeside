@@ -19,7 +19,7 @@
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
         <button class="faneknap aktiv" data-fane="fane-montre" role="tab" aria-selected="true"><span class="nr">1</span>Udstillingen</button>
         <button class="faneknap" data-fane="fane-formler" role="tab" aria-selected="false"><span class="nr">2</span>Formlerne</button>
-        <button class="faneknap" data-fane="fane-opraab" role="tab" aria-selected="false"><span class="nr">3</span>Opråbet</button>
+        <button class="faneknap" data-fane="fane-opraab" role="tab" aria-selected="false"><span class="nr">3</span>Find grundstoffet</button>
     </div>
 
     <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
@@ -128,7 +128,7 @@
 <!-- FANE 3: OPRAABET                                                   -->
 <!-- De fire svar ligger oven paa tavlen (js/sim_opraab.js)             -->
 <!-- ================================================================= -->
-<section class="fane" id="fane-opraab" role="tabpanel" aria-label="Opråbet">
+<section class="fane" id="fane-opraab" role="tabpanel" aria-label="Find grundstoffet">
     <div class="scene">
         <canvas id="opraab-laerred"></canvas>
         <div class="valg" id="opraab-valg" hidden></div>
@@ -149,7 +149,7 @@
             <div class="talraekke" id="opraab-liv-raekke"><span>Liv</span><span class="tal roed" id="opraab-liv">♥♥♥</span></div>
             <!-- To spil: Opraabet og tillaegsoevelsen Hvem er jeg? (js/sim_opraab.js) -->
             <div class="knapper" style="margin-top:10px;">
-                <button class="knap stor blaa banker" id="opraab-knap" type="button"><span>Start opråbet</span><span class="tegn">▶</span></button>
+                <button class="knap stor blaa banker" id="opraab-knap" type="button"><span>Start spillet</span><span class="tegn">▶</span></button>
                 <button class="knap stor" id="opraab-hvem" type="button"><span>Hvem er jeg?</span><span class="tegn">▶</span></button>
             </div>
         </div>
@@ -210,7 +210,7 @@
 </div>
 
 <script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
+<script src="js/data.js?v=opr4dec"></script>
 <script src="js/tjek.js"></script>
 <script src="js/sprites.js?v=fig4dec2"></script>
 <script src="../../v2/kemichael/kemichael.js"></script>
@@ -221,10 +221,10 @@
 <script src="js/kort.js"></script>
 <script src="../kemichael/praesentation.js"></script>
 <script src="js/sim_montre.js"></script>
-<script src="js/sim_formler.js"></script>
-<script src="js/sim_opraab.js"></script>
+<script src="js/sim_formler.js?v=opr4dec"></script>
+<script src="js/sim_opraab.js?v=opr4dec"></script>
 <script src="js/laerer.js"></script>
-<script src="js/rundvisning.js"></script>
+<script src="js/rundvisning.js?v=opr4dec"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

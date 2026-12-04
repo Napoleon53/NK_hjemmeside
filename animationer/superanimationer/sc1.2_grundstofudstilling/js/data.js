@@ -475,7 +475,7 @@
           sel: "#opraab-anker-montre" },
         { tekst: "Tavlen siger, hvilket grundstof du skal finde, og kridtstregen på tavlen viser, hvor lang tid du har. Et hurtigt svar giver flere point, og en stime af rigtige svar ganger pointene op. Du mister et liv, hvis du svarer forkert eller ikke når at svare, og efter tre mistede liv er spillet slut.",
           sel: ["#opraab-anker-tavle", "#opraab-kort"] },
-        { tekst: "Du starter spillet med knappen Start opråbet. Knappen Hvem er jeg? starter en ekstra runde med 20 gåder om grundstoffer, som du kender fra hverdagen.",
+        { tekst: "Du starter spillet med knappen Start spillet. Knappen Hvem er jeg? starter en ekstra runde med 20 gåder om grundstoffer, som du kender fra hverdagen.",
           sel: ["#opraab-knap", "#opraab-hvem"] }
     ];
 

@@ -24,7 +24,7 @@
             { sel: "#montre-anker-tavle", titel: "Tavlen", tekst: "Atommodellen tegnes, mens du skriver elektronstrukturen. Elektroner, der ikke er plads til, bliver røde." },
             { sel: "#montre-anker-navne", titel: "Navnetavlen", tekst: "Klik på navnetavlen for at slå grundstoffernes navne op." },
             { sel: "#montre-fremskridt", titel: "Perioderne", tekst: "En prøve, du løser uden at se svaret, får en stjerne. Klik på en periode for at tage dens næste prøve." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "I fanen Formlerne tæller du atomerne i et stof, og i fanen Opråbet finder du grundstofferne i udstillingen på tid." }
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "I fanen Formlerne tæller du atomerne i et stof, og i fanen Find grundstoffet finder du grundstofferne i udstillingen på tid." }
         ],
         "fane-formler": [
             { sel: "#formler-anker-flaske", titel: "Flasken", tekst: "Flasken viser stoffet og dets formel. Formlen fortæller, hvilke grundstoffer stoffet er lavet af, og hvor mange atomer der er af hvert." },
@@ -33,7 +33,7 @@
             { sel: "#formler-anker-raekke", titel: "Flaskerne", tekst: "Klik på en flaske for at skifte stof." }
         ],
         "fane-opraab": [
-            { sel: "#opraab-anker-tavle", titel: "Tavlen", tekst: "Her står opråbet: et navn, en elektronstruktur eller et spørgsmål om det rum, der blinker. Kridtstregen viser, hvor lang tid du har." },
+            { sel: "#opraab-anker-tavle", titel: "Tavlen", tekst: "Her står opgaven: et navn, en elektronstruktur eller et spørgsmål om det rum, der blinker. Kridtstregen viser, hvor lang tid du har." },
             { sel: "#opraab-anker-montre", titel: "Udstillingen", tekst: "Klik på det grundstof, tavlen siger." },
             { sel: "#opraab-kort", titel: "Point", tekst: "Hurtige svar giver flere point, og en stime af rigtige svar ganger pointene op. Et forkert svar eller en tid, der løber ud, koster et liv." },
             { sel: "#opraab-hvem", titel: "Hvem er jeg?", tekst: "En ekstra runde med 20 gåder om grundstoffer, du kender. Der er ingen liv, og en gåde, du svarer forkert på, kommer igen senere." }
