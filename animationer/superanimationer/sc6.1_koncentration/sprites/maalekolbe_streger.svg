@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="260" viewBox="0 0 120 260">
+  <!-- Maalekolbens maerke (figurrunde 4. dec. 2026). Kolben er bil/maalekolbe.webp
+       (ChatGPT, halsen x 53-67); denne fil tegnes oven paa den, i samme ramme.
+       Maerket staar ved y 60 som i maalekolbe.svg. -->
+<path d="M51.5 60 H68.5" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.8"/>
+<path d="M54 62.2 Q60 65 66 62.2" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1"/>
+</svg>

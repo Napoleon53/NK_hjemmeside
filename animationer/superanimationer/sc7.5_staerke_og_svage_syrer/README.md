@@ -437,6 +437,6 @@ En opgave åbner, når alle før den er løst (Vis svaret tæller), når den er 
 
 ## Figurrunde 4. dec. 2026
 
-Bægerglassene er nu sc6.3's godkendte ChatGPT-glas (`bil/baegerglas.webp`) i den gamle ramme på 200 x 240, så indersiden ligger, hvor `MAAL.baegerglas` siger. Stregerne og tallene ligger i `sprites/baegerglas_streger.svg` og tegnes oven på. Kalken, boblerne og etiketterne tegnes som før. Skålen med kalk og kalkstykket venter på nye ChatGPT-billeder (prompterne `prompt_urglas.txt` og `prompt_kalk.txt` er skrevet).
+Bægerglassene er nu sc6.3's godkendte ChatGPT-glas (`bil/baegerglas.webp`) i den gamle ramme på 200 x 240, så indersiden ligger, hvor `MAAL.baegerglas` siger. Stregerne og tallene ligger i `sprites/baegerglas_streger.svg` og tegnes oven på. Kalken, boblerne og etiketterne tegnes som før. Anden runde samme dag: Kalkstykket (`bil/kalk.webp`, 44 x 30) og urglasset med fem stykker kalk (`bil/kalkskaal.webp`, 150 x 64) er også ChatGPT-tegninger i de gamle rammer; boblerne tegnes som før.
 
 Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.

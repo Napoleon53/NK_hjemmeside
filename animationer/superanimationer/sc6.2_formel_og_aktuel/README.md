@@ -62,6 +62,6 @@ _sprites.html         udviklerværktøj: tegningerne alene
 
 ## Figurrunde 4. dec. 2026
 
-Glasset på 1 L er nu sc6.3's godkendte ChatGPT-glas (`bil/glas1l.webp`, 180 x 240), foldet ind, så indersiden ligger, hvor `MAAL.glas1l` siger (x 22-158, y 18-222). Stregerne ligger i `sprites/glas1l_streger.svg` og tegnes oven på. Indtil billedet er hentet, tegnes `sprites/glas1l.svg`. Målekolben, flasken og krukken med ske venter på nye ChatGPT-billeder (de samme som i sc6.1). De store glas på fane 3 tegnes stadig af koden.
+Glasset på 1 L er nu sc6.3's godkendte ChatGPT-glas (`bil/glas1l.webp`, 180 x 240), foldet ind, så indersiden ligger, hvor `MAAL.glas1l` siger (x 22-158, y 18-222). Stregerne ligger i `sprites/glas1l_streger.svg` og tegnes oven på. Indtil billedet er hentet, tegnes `sprites/glas1l.svg`. Anden runde samme dag: Målekolben, flasken, krukken og skeen er de samme ChatGPT-tegninger som i sc6.1 (`bil/maalekolbe.webp`, `bil/flaske.webp`, `bil/pulverglas.webp`, `bil/spatel.webp`). Væsken i målekolben klippes til `MAAL.maalekolbe.indre` (boblens inderside målt i billedet); mærket ligger i `sprites/maalekolbe_streger.svg`. De store glas på fane 3 tegnes stadig af koden.
 
 Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.

@@ -21,12 +21,18 @@
        Hvert billede har samme ramme som SVG'en, og glassets inderside er
        foldet ind, saa den ligger praecis, hvor MAAL siger (se
        ~/NK_Undervisning/animationsforslag/baegerglas-figurer/vaerktoej/proces.py).
-       over: stregerne og tallene (og karrets sokkel og hane) som SVG oven paa
-       billedet. Indtil billedet og stregerne er hentet, tegnes SVG'en som foer. */
+       over: stregerne og tallene (maalekolbens maerke) som SVG oven paa
+       billedet. Indtil billedet og stregerne er hentet, tegnes SVG'en som foer.
+       Anden runde (samme dag): karret med hane og sokkel, maalekolben, flasken,
+       krukken og spatlen er ogsaa ChatGPT-tegninger. */
     var BIL = {
         baegerglas: { over: "baegerglas_streger.svg" },
         glas1l: { over: "glas1l_streger.svg" },
-        kar: { over: "kar_streger.svg" }
+        kar: { over: "kar_streger.svg" },
+        maalekolbe: { over: "maalekolbe_streger.svg" },
+        flaske: {},
+        pulverglas: {},
+        spatel: {}
     };
 
     function hentBil(post, navn, b) {
@@ -47,13 +53,17 @@
 
     var MAAL = {
         /* Karret paa fane 1: det indre, rumfangsskalaen, hanens tud og haandtag */
-        kar: { b: 300, h: 360, indV: 30, indH: 230, indTop: 20, indBund: 290, indR: 12, prL: 240,
+        /* (indR var 12 i SVG'en; ChatGPT-karret fra figurrunde 4. dec. har naesten skarpe hjoerner) */
+        kar: { b: 300, h: 360, indV: 30, indH: 230, indTop: 20, indBund: 290, indR: 4, prL: 240,
                tudX: 281, tudY: 300, hanX: 262, hanY: 244, sokkel: 300, bund: 360 },
         /* Vandhanen: tuden og knappen */
         vandhane: { b: 140, h: 220, tudX: 22, tudY: 214, knapX: 108, knapY: 128 },
         /* Maalekolben: halsen, boblen og maerket */
         maalekolbe: { b: 120, h: 260, halsV: 54, halsH: 66, halsTop: 10, halsBund: 150, bobleX: 60, bobleY: 202,
-                      bobleR: 48, bundY: 248, maerke: 60, tekstY: 214, bund: 256 },
+                      bobleR: 48, bundY: 248, maerke: 60, tekstY: 214, bund: 256,
+                      /* Figurrunde 4. dec.: boblens inderside i bil/maalekolbe.webp, [y, halv bredde] fra
+                         halsen til bunden (maalt i billedet). Vaesken klippes til den; SVG'en havde cirklen. */
+                      indre: [[146,6],[150,6.9],[154,10.5],[158,17.3],[162,25.5],[166,31.1],[170,36.3],[174,40.5],[178,43.2],[182,45.3],[186,47.1],[190,48.5],[194,49.3],[198,50.0],[202,50.1],[206,50.1],[210,49.7],[214,49.2],[218,48.6],[222,47.8],[226,47.0],[230,45.8],[234,44.6],[238,43.3],[242,41.8],[246,40.1],[248,39.5]] },
         /* Fuldpipetten: stilken, maerket, boblen og spidsen */
         pipette: { b: 40, h: 260, stilkV: 18, stilkH: 22, maerke: 44, bobleX: 20, bobleY: 124, bobleRx: 11, bobleRy: 34,
                    nedreTop: 158, spids: 254 },

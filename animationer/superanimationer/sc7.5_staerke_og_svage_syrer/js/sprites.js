@@ -24,7 +24,9 @@
        over: stregerne og tallene (og karrets sokkel og hane) som SVG oven paa
        billedet. Indtil billedet og stregerne er hentet, tegnes SVG'en som foer. */
     var BIL = {
-        baegerglas: { over: "baegerglas_streger.svg" }
+        baegerglas: { over: "baegerglas_streger.svg" },
+        kalk: { over: null },
+        kalkskaal: { over: null }
     };
 
     function hentBil(post, navn, b) {

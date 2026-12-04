@@ -22,6 +22,24 @@
     function font(vaegt, px) { return vaegt + " " + px + "px " + SKRIFT; }
     T.font = font;
 
+    /* ----- Figurrunde 4. dec. 2026: ChatGPT-tegninger ---------------------------------
+       Stængerne, holderen og stativet er tegnet af ChatGPT (bil/*.webp, lavet med
+       ~/NK_Undervisning/animationsforslag/baegerglas-figurer/vaerktoej/proces.py).
+       Koden tegner stadig formen (omrids, taering, lag, huller); billedet laegges ind
+       i den. Indtil et billede er hentet, tegnes figuren som foer. */
+    var BIL = {};
+    ["staenger", "holder", "stativ"].forEach(function (navn) {
+        BIL[navn] = new Image();
+        BIL[navn].src = "bil/" + navn + ".webp";
+    });
+    function bil(navn) {
+        var b = BIL[navn];
+        return b && b.complete && b.naturalWidth > 0 ? b : null;
+    }
+    /* staenger.webp: stængerne side om side, plads 56 x 480 og stangen 48 x 480
+       (4 tomme pixel i hver side). Al, Pb og Au er Mg, Fe og Ag farvet med T.METAL. */
+    var STANG_NR = { Mg: 0, Al: 1, Zn: 2, Fe: 3, Pb: 4, Cu: 5, Ag: 6, Au: 7 };
+
     /* ----- Farverne ---------------------------------------------------------------
        Metallerne: [lys, mellem, moerk] til stængerne og atomerne i luppen */
     T.METAL = {
@@ -268,7 +286,16 @@
         } else {
             NK.rundtRekt(ctx, x0, s.top, s.b, s.l, 2.5);
         }
-        ctx.fill();
+        var sb = bil("staenger"), nr = STANG_NR[s.metal];
+        if (sb && nr !== undefined) {
+            /* ChatGPT-stangen klippet til omridset (ogsaa den taerede stang) */
+            ctx.save();
+            ctx.clip();
+            ctx.drawImage(sb, nr * 56 + 4, 0, 48, 480, x0, s.top, s.b, s.l);
+            ctx.restore();
+        } else {
+            ctx.fill();
+        }
         ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
         ctx.lineWidth = 1;
         ctx.stroke();
@@ -377,17 +404,23 @@
     /* ----- Holderen til stængerne (fane 1) ------------------------------------------ */
     T.holder = function (ctx, h) {
         ctx.save();
-        var g = ctx.createLinearGradient(0, h.y, 0, h.y + h.h);
-        g.addColorStop(0, "#9b7a52");
-        g.addColorStop(1, "#6e5436");
-        ctx.fillStyle = g;
-        NK.rundtRekt(ctx, h.x, h.y, h.b, h.h, 4);
-        ctx.fill();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
-        ctx.fillRect(h.x + 3, h.y + 1, h.b - 6, 2);
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        var hb = bil("holder");
+        if (hb) {
+            /* Traeklodsen (holder.webp, 600 x 76) strakt til holderen */
+            ctx.drawImage(hb, h.x, h.y, h.b, h.h);
+        } else {
+            var g = ctx.createLinearGradient(0, h.y, 0, h.y + h.h);
+            g.addColorStop(0, "#9b7a52");
+            g.addColorStop(1, "#6e5436");
+            ctx.fillStyle = g;
+            NK.rundtRekt(ctx, h.x, h.y, h.b, h.h, 4);
+            ctx.fill();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+            ctx.fillRect(h.x + 3, h.y + 1, h.b - 6, 2);
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
         ctx.fillStyle = "#2a1f13";
         h.huller.forEach(function (x) {
             ctx.beginPath();
@@ -416,7 +449,37 @@
     };
 
     /* ----- Stativet paa fane 3: stang, arm og en klemme om metalstangen -------------- */
+    /* stativ.webp er ChatGPT-stativet (1254 x 1254) i halv stoerrelse. Tallene herunder
+       er det store billedes pixels: stangen x 252-293 (midte 272,5) med den runde top
+       y 39-80, foden x 90-800, y 1130-1240, muffen x 160-326, y 412-524 (midte 274,5; 468),
+       armen y 452-485, klemmen x 940-1112, y 396-530 med kaebernes midte (1075, 465).
+       ST: skaermpixel pr. billedpixel, saa stangen bliver 8 bred som foer. */
+    var ST = 8 / 41;
+    function stativDel(ctx, b, sx, sy, sb, sh, x, y, w, h) {
+        ctx.drawImage(b, sx / 2, sy / 2, sb / 2, sh / 2, x, y, w, h);
+    }
+    function stativBil(ctx, st, b) {
+        var fodH = 110 * 120 / 710;
+        /* Foden, 120 bred som foer, med stangen samme sted (x - 40 til x + 80) */
+        stativDel(ctx, b, 90, 1130, 710, 110, st.x - 40, st.bund - fodH, 120, fodH);
+        /* Stangen: den runde top og saa den lige stang strakt ned til foden */
+        var top = 41 * ST;
+        stativDel(ctx, b, 252, 39, 41, 41, st.x - 4, st.top, 8, top);
+        stativDel(ctx, b, 252, 80, 41, 320, st.x - 4, st.top + top, 8, st.bund - fodH * 0.85 - st.top - top);
+        /* Armen fra muffen hen til klemmen */
+        var armV = st.x + (326 - 274.5) * ST - 2, armH = st.tilX - (1075 - 950) * ST;
+        if (armH > armV) stativDel(ctx, b, 340, 452, 590, 33, armV, st.armY - (468 - 452) * ST, armH - armV, 33 * ST);
+        stativDel(ctx, b, 160, 412, 166, 112, st.x - (274.5 - 160) * ST, st.armY - (468 - 412) * ST, 166 * ST, 112 * ST);
+        /* Klemmen uden skruens greb foroven (y 360-395), saa den ikke daekker stangens skilt */
+        stativDel(ctx, b, 940, 396, 172, 134, st.tilX - (1075 - 940) * ST, st.armY - (465 - 396) * ST, 172 * ST, 134 * ST);
+    }
+
     T.stativ = function (ctx, st) {
+        var b = bil("stativ");
+        if (b) {
+            stativBil(ctx, st, b);
+            return;
+        }
         ctx.save();
         ctx.fillStyle = "#3a3f48";
         NK.rundtRekt(ctx, st.x - 40, st.bund - 9, 120, 9, 3);

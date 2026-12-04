@@ -684,6 +684,21 @@
                  boble: { x: cx, y: y0 + M.bobleY * k, r: M.bobleR * k }, bund: y0 + M.bundY * k };
     };
 
+    /* Boblens inderside som sti (med uret, som rektanglet for halsen, saa de
+       laegges sammen i klippet). MAAL.maalekolbe.indre er maalt i ChatGPT-kolben
+       (figurrunde 4. dec. 2026); uden den er boblen en cirkel som i SVG'en. */
+    function kolbeBoble(ctx, g) {
+        var M = MAAL.maalekolbe, k = g.k, L = M.indre, i;
+        if (!L) {
+            ctx.arc(g.boble.x, g.boble.y, g.boble.r, 0, Math.PI * 2);
+            return;
+        }
+        ctx.moveTo(g.cx - L[0][1] * k, g.y0 + L[0][0] * k);
+        for (i = 0; i < L.length; i++) ctx.lineTo(g.cx + L[i][1] * k, g.y0 + L[i][0] * k);
+        for (i = L.length - 1; i >= 0; i--) ctx.lineTo(g.cx - L[i][1] * k, g.y0 + L[i][0] * k);
+        ctx.closePath();
+    }
+
     function kolbeNiveau(g, f) {
         var M = MAAL.maalekolbe, k = g.k;
         var yb = M.bundY, yh = M.halsBund, ym = M.maerke;
@@ -707,7 +722,7 @@
             ctx.save();
             ctx.beginPath();
             ctx.rect(g.x0 + M.halsV * k, g.y0 + M.halsTop * k, (M.halsH - M.halsV) * k, (M.halsBund - M.halsTop + 20) * k);
-            ctx.arc(g.boble.x, g.boble.y, g.boble.r, 0, Math.PI * 2);
+            kolbeBoble(ctx, g);
             ctx.clip();
             ctx.beginPath();
             ctx.rect(g.x0, g.y0, g.b, g.bund - g.y0);

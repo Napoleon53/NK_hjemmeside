@@ -24,10 +24,14 @@
        Hvert billede har samme ramme som SVG'en, og glassets inderside er
        foldet ind, saa den ligger praecis, hvor MAAL siger (se
        ~/NK_Undervisning/animationsforslag/baegerglas-figurer/vaerktoej/proces.py).
-       over: stregerne og tallene (og karrets sokkel og hane) som SVG oven paa
+       over: stregerne og tallene (og varmepladens fatninger og tegn) som SVG oven paa
        billedet. Indtil billedet og stregerne er hentet, tegnes SVG'en som foer. */
     var BIL = {
-        baegerglas: { over: "baegerglas_streger.svg" }
+        baegerglas: { over: "baegerglas_streger.svg" },
+        varmeplade: { over: "varmeplade_over.svg" },
+        termometer: { over: "termometer_streger.svg" },
+        spatel: { over: null },
+        pulverglas: { over: null }
     };
 
     function hentBil(post, navn, b) {

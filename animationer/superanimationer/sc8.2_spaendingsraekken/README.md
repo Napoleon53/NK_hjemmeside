@@ -298,6 +298,6 @@ ligger i `kemi-c-filer/arkiv/c8.1_eksperiment_spændingsrækken_oldversion.html`
 
 ## Figurrunde 4. dec. 2026
 
-Bægerglassene er nu sc6.3's godkendte ChatGPT-glas (`bil/baegerglas.webp`) i den gamle ramme på 200 x 240, så indersiden ligger, hvor `MAAL.baegerglas` siger. Stregerne og tallene ligger i `sprites/baegerglas_streger.svg` og tegnes oven på. Stængerne, træklodsen og stativet venter på nye ChatGPT-billeder (prompterne `prompt_metalstaenger.txt`, `prompt_holder.txt` og `prompt_stativ.txt` er skrevet).
+Bægerglassene er nu sc6.3's godkendte ChatGPT-glas (`bil/baegerglas.webp`) i den gamle ramme på 200 x 240, så indersiden ligger, hvor `MAAL.baegerglas` siger. Stregerne og tallene ligger i `sprites/baegerglas_streger.svg` og tegnes oven på. Anden runde samme dag: Stængerne (`bil/staenger.webp`), træklodsen (`bil/holder.webp`) og stativet (`bil/stativ.webp`) er ChatGPT-tegninger, lagt ind i `js/tegning.js` (`T.stang`, `T.holder`, `T.stativ`). Koden tegner stadig stangens omrids, tæringen, laget, klemmen og skiltet; billedet klippes til omridset. Al, Pb og Au findes ikke på ChatGPT-billedet og er Mg, Fe og Ag farvet med `T.METAL`. Stativets dele (fod, stang, muffe, arm, klemme) klippes ud af ét billede; tallene står i kommentaren over `T.stativ`. Indtil billederne er hentet, tegnes figurerne som før.
 
 Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.

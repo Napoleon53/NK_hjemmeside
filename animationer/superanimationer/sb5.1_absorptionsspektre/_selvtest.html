@@ -236,8 +236,11 @@ async function koerTest(W) {
     /* Fotonerne: det absorberede lys stopper i kuvetten */
     FA.vaelg(iK);
     FA.saetTop(526);
+    /* vent, til kurven er gledet på plads, så svaret tæller */
+    for (k = 0; k < 600 && FA.trin !== "farve"; k++) { FA.opdaterScene(1 / 60); }
     FA.svarFarve("Lilla");
-    for (k = 0; k < 120; k++) { FA.opdaterScene(1 / 60); }
+    /* 6 s: fotonerne er langsommere siden 28. nov. og skal naa frem til kuvetten */
+    for (k = 0; k < 360; k++) { FA.opdaterScene(1 / 60); }
     var stop = FA.fotoner.filter(function (p) { return p.stop !== null; });
     var groenStop = stop.filter(function (p) { return p.l > 510 && p.l < 560; }).length;
     var roedStop = stop.filter(function (p) { return p.l > 640; }).length;
