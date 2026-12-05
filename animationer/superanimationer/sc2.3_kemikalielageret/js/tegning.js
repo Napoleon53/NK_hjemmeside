@@ -158,7 +158,7 @@
         var e = T.etiketRekt(x, y, h, v.bredEtiket !== undefined ? v.bredEtiket : h < 110);
         var medTekst = v.tekst !== undefined ? v.tekst : true;
         if (v.etiket === "ny") T.nyEtiket(ctx, e.x, e.y, e.b, e.h, st, { tekst: medTekst });
-        else if (v.etiket !== "ingen") T.gammelEtiket(ctx, e.x, e.y, e.b, e.h, st, { tekst: medTekst, retning: v.retning || st.retning, opgave: v.opgave });
+        else if (v.etiket !== "ingen") T.gammelEtiket(ctx, e.x, e.y, e.b, e.h, st, { tekst: medTekst, retning: v.retning || st.retning, opgave: v.opgave, stor: v.stor });
 
         if (st.fare && v.fare !== false) T.faremaerke(ctx, st.fare, x, y0 + 41 * k, 9 * k);
         if (v.stjerne) T.stjerne(ctx, x + b * 0.36, y0 + 3 * k, Math.max(6, 9 * k), v.stjerne);
@@ -206,8 +206,18 @@
             var krav = delt ? -0.5 : (bedst && bedst.px < LAESBAR ? 0 : 1.5);
             if (!bedst || px > bedst.px + krav) bedst = { linjer: linjer, px: px };
         });
+        /* Kan navnet stadig ikke laeses, deles den lange negative ion ved
+           forstavelsen: kalium / per- / manganat */
+        var for_ = FORSTAVELSE[an];
+        if (delt && bedst.px < LAESBAR && for_) {
+            var tre = [st.katIon.saltdel, for_ + "-", an.slice(for_.length)];
+            var px3 = faelles(ctx, tre, b, stoerst, mindst, vaegt);
+            if (maxH) px3 = Math.min(px3, maxH / (tre.length * 1.1));
+            if (px3 > bedst.px) bedst = { linjer: tre, px: px3 };
+        }
         return bedst;
     }
+    var FORSTAVELSE = { permanganat: "per", hypochlorit: "hypo", thiosulfat: "thio" };
 
     /* Teksten paa en etiket: navnet foroven, formlen forneden.
        o.navn / o.formel: hvilke af delene der staar paa etiketten.
@@ -262,7 +272,8 @@
             if (o.opgave && o.navnBund) {
                 midtNavn = (y + band + o.navnBund) / 2;
                 navnH = (o.navnBund - y - band) * 0.95;
-                navnStr = NK.klamp(h * 0.24, OPGAVE_PX, 18);
+                /* Glasset paa lagerets bord (stor) maa have stoerre skrift */
+                navnStr = o.stor ? NK.klamp(h * 0.32, OPGAVE_PX, 30) : NK.klamp(h * 0.24, OPGAVE_PX, 18);
             }
             var nl = navnLinjer(ctx, st, bi, navnStr, 6, vaegt, navnH, !!o.opgave);
             if (nl.px >= LAESBAR || o.opgave) {
@@ -274,6 +285,7 @@
         }
         if (o.formel) {
             if (o.opgave) formelStr = Math.max(formelStr, OPGAVE_PX + 2);
+            if (o.stor) formelStr = NK.klamp(h * 0.36, OPGAVE_PX + 2, 42);
             fpx = Math.min(faelles(ctx, [st.formelTekst], bi, formelStr, 6, "700"), (h - band) * 0.42);
             if (fpx >= LAESBAR - 1 || o.opgave) {
                 ctx.font = font("700", fpx);
@@ -299,14 +311,28 @@
         ctx.restore();
     };
 
+    /* Skriften til navnet paa den revne etiket paa samlebaandet, naar
+       papiret slutter ved navnBund (samme maal som i etiketTekst) */
+    function opgaveNavnPx(ctx, st, x, y, b, h, navnBund) {
+        var band = Math.max(2, h * 0.08);
+        return navnLinjer(ctx, st, b * 0.9, NK.klamp(h * 0.24, OPGAVE_PX, 18), 6, "italic 600",
+            (navnBund - y - band) * 0.95, true).px;
+    }
+
     /* Den gamle etiket: gulnet papir, hvor den ene halvdel er revet af */
     T.gammelEtiket = function (ctx, x, y, b, h, st, v) {
         v = v || {};
         var r = froe(st.nr + 11);
         var mangler = v.retning === "navn" ? "navn" : "formel";
         /* Paa samlebaandet er navnet opgaven og faar mere af papiret */
-        var revY = y + h * (mangler === "formel" ? (v.opgave ? 0.72 : 0.58) : 0.46);
+        var revF = mangler === "formel" ? (v.opgave ? 0.72 : 0.58) : 0.46;
         var tak = Math.max(2.5, h * 0.06);
+        /* Et langt navn (natriumhydrogencarbonat, kaliumpermanganat) paa
+           et lille glas: rivekanten rykker ned, til navnet kan laeses */
+        if (mangler === "formel" && v.opgave && v.tekst !== false) {
+            while (revF < 0.9 && opgaveNavnPx(ctx, st, x, y, b, h, y + h * revF - tak) < LAESBAR) revF += 0.03;
+        }
+        var revY = y + h * revF;
 
         ctx.save();
         ctx.translate(x + b / 2, y + h / 2);
@@ -363,7 +389,7 @@
             etiketTekst(ctx, st, x, y, b, h, {
                 navn: mangler !== "navn", formel: mangler !== "formel",
                 farve: "#3a3020", navnVaegt: "italic 600",
-                opgave: !!v.opgave, navnBund: revY - tak
+                opgave: !!v.opgave, stor: !!v.stor, navnBund: revY - tak
             });
         }
         ctx.restore();
@@ -701,11 +727,23 @@
             ctx.fillStyle = "#3a3020";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            NK.passendeSkrift(ctx, tekst[0], 84 * k, 15 * k, 9, "700");
-            ctx.fillText(tekst[0], 0, tekst[1] ? -6 * k : 0);
-            if (tekst[1]) {
-                NK.passendeSkrift(ctx, tekst[1], 84 * k, 11 * k, 8, "italic 600");
-                ctx.fillText(tekst[1], 0, 9 * k);
+            if (tekst.length === 3) {
+                /* To linjer med fed skrift og en lille under (SORTERES /
+                   SNART / skrevet i 2009) */
+                var px = Math.min(NK.passendeSkrift(ctx, tekst[0], 84 * k, 13 * k, 8, "700"),
+                    NK.passendeSkrift(ctx, tekst[1], 84 * k, 13 * k, 8, "700"));
+                ctx.font = "700 " + px + "px 'Segoe UI', sans-serif";
+                ctx.fillText(tekst[0], 0, -11 * k);
+                ctx.fillText(tekst[1], 0, 1.5 * k);
+                NK.passendeSkrift(ctx, tekst[2], 84 * k, 9.5 * k, 7, "italic 600");
+                ctx.fillText(tekst[2], 0, 13 * k);
+            } else {
+                NK.passendeSkrift(ctx, tekst[0], 84 * k, 15 * k, 9, "700");
+                ctx.fillText(tekst[0], 0, tekst[1] ? -6 * k : 0);
+                if (tekst[1]) {
+                    NK.passendeSkrift(ctx, tekst[1], 84 * k, 11 * k, 8, "italic 600");
+                    ctx.fillText(tekst[1], 0, 9 * k);
+                }
             }
             ctx.restore();
         }

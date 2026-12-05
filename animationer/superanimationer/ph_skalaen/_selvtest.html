@@ -38,7 +38,7 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-var NOEGLER = ["nk-sc7.2-skala2", "nk-sc7.2-lup2", "nk-sc7.2-fortynd2"];
+var NOEGLER = ["nk-sc7.2-skala2", "nk-sc7.2-lup3", "nk-sc7.2-fortynd2"];
 var FANER = ["skala", "lup", "fortynd"];
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
@@ -77,6 +77,10 @@ function test(W) {
     paastand("pH 5: luppen er zoomet én gang ind og viser 100 H₃O⁺", Math.round(lup.antal("h3o")) === 100 && lup.z === K.ZOOM_NEUTRAL - 1);
     ml.sim.hop(12);
     paastand("pH 12: næsten kun OH⁻", lup.antal("oh") >= 99 && lup.antal("h3o") < 1);
+    paastand("H₂O pr. H₃O⁺: 555 millioner ved pH 7, 555.000 ved pH 4 og 555 ved pH 1 (1.000 gange)", K.prH2O(K.h3o(7)) === "555 millioner H₂O" && K.prH2O(K.h3o(4)) === "555.000 H₂O" && K.prH2O(K.h3o(1)) === "555 H₂O", K.prH2O(K.h3o(7)) + " / " + K.prH2O(K.h3o(4)) + " / " + K.prH2O(K.h3o(1)));
+    paastand("luppen skriver aldrig 0 ioner", K.antalTekst(0.001) === "under 1");
+    ml.aabn(0, true); ml.opdater(0.05);
+    paastand("fane 2: tælleren viser H₂O pr. H₃O⁺ og pr. OH⁻ fra start", /555 millioner H₂O[\s\S]*555 millioner H₂O/.test(ml.sim.ark.e.textContent));
     var mfo = M.fortynd; NK.visFane("fane-fortynd"); mfo.aabn(0, true);
     var sf = mfo.sim;
     sf.klik("fortyndS"); for (var w = 0; w < 400 && sf.iGang(); w++) mfo.opdater(0.05);

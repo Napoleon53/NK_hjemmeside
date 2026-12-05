@@ -1,110 +1,130 @@
 # sb5.1 Absorptionsspektre
 
-En superanimation i sin egen mappe. Åbn **`index.html`**. Mappen henter kun
-filer inde fra sig selv og virker også, når den åbnes direkte fra harddisken.
+En superanimation i sin egen mappe. Åbn **`index.html`**. Fra 5. dec. 2026
+(runde T28) kører den på den fælles opgavemotor `../faelles/opgavemotor.js`
+med spillet fra `../faelles/highscore.js`. Der er ingen Kemichael: al tekst
+står på ét kort øverst i scenen, hjælpen er den gule knap på kortet, og intet
+løses uden **Indsend svar** eller et klik eller træk i scenen.
 
-Den afløser `animationer/kemi-b-filer/b9_1.Absorbtionsspektrum.html` (B9 knap 1),
-men er **ikke i menuen** endnu. Den gamle står urørt i menuen, til brugeren
-siger til.
+Den afløser `animationer/kemi-b-filer/b9_1.Absorbtionsspektrum.html`. Nummeret
+er afsnittets i Kemibogen B: B5.1 Lys og farver. Spektret og λmax er fra B5.2,
+og konjugeringen og de chromofore grupper er fra B5.1's "Hvorfor er
+farvestoffer farvede?" og temaerne T7.1-T7.3.
+
+**Pointen i én sætning:** Et stof har farve, fordi det absorberer en del af
+det hvide lys, og vi ser komplementærfarven; jo flere konjugerede
+dobbeltbindinger, jo længere bølgelængde absorberer stoffet.
 
 ## Bestillingen (2. oktober 2026)
 
 Brugeren: "Kan du lave b.9.1 om til en superanimation? (bemærk at lambert
 beers lov beskrives i b.9.3, men inkluder til gengæld gerne konjugerede
-dobbeltbindinger og chromofore grupper". Bestillingen er skrevet af Claude
-uden at spørge, som ved sb2.1.
+dobbeltbindinger og chromofore grupper". Lambert-Beers lov, koncentrationer,
+standardkurver og ε hører til naboerne `sb5.2`, `sb5.3` og `sb5.4`.
 
-1. **Pointen:** Et stof har farve, fordi chromoforen absorberer en del af det
-   hvide lys, og vi ser resten. Jo flere konjugerede dobbeltbindinger, jo
-   længere bølgelængde bliver absorberet.
-2. **Afløser b9.1.** Med fra den gamle: de fem stoffer (klorofyl a,
-   β-caroten, kaliumpermanganat, kobber(II)sulfat og reduceret cytochrom c)
-   med navn, formel og beskrivelse, grafen fra 400 til 700 nm med
-   regnbuen under aksen, musen over grafen (bølgelængde, absorbans og
-   lysets farve), farveknapperne ("Gæt farvenuancen"), kuvetten med hvidt
-   lys, hvor fotonerne bliver absorberet eller slipper igennem (den gamle
-   fane 2), teorien om bølgelængder og komplementærfarver, og de bedste
-   spørgsmål fra quizzen. Taget ud: afsnittet om Beer-Lamberts lov,
-   partikelfyrværkeriet, sejrsskærmen og præsentationen (afløst af `?`).
-   Nyt: farvecirklen, Byg farven, fane 2 og fane 3.
-3. **Naboerne:** b9.3 ejer Lambert-Beers lov (en anden session bygger
-   sb9.3), b9.2 og b9.4 ejer forsøgene med Breezer og nitrit (en anden
-   session samler dem i sb9.4), og b9.5 ejer regneopgaverne. Her er ingen
-   koncentrationer, ingen standardkurver og ingen ε. Azogruppen i fane 3
-   vises kun som struktur og farve.
-4. **Loftet:** tre faner. Fane 1 har 4 + 5 opgaver, fane 2 har 4 + 4, og
-   fane 3 har 8 molekyler. Quizzen har 6 spørgsmål. Kæden i fane 2 har
-   højst 14 konjugerede dobbeltbindinger.
-5. **Layoutet:** scene plus panel. Fra 6. nov. 2026 står opgaven, svarene
-   og hjælpen på papirkortet øverst i scenen (se Papirkortet nedenfor).
-   Panelet har oplysningerne om stoffet og listen.
+## Runde T28 (5. dec. 2026): bygget om på opgavemotoren
 
-Kemichael er ikke med. Hjælpen står på papirkortet med hint i tre trin.
+Brugeren 5. dec. 2026: "Du må gerne begynde på den næste animation i
+animationsgennemgange til generation 3". Det er T28 i gennemgangen efter
+`../REGELSAET.md` (R1-R29). Hele animationen er bygget om på opgavemotoren,
+og første udkast er lagt ind uden et forslag først. Bogens afsnit B5.1, B5.2,
+opgaverne til B5.1 og temaerne T7.1-T7.3 er læst (R28).
 
-## Fane 1: Farven
+### Fanerne
 
-Øverst sender en lampe hvidt lys (fotoner i alle farver) gennem en kuvette
-til et øje, og til højre står farvecirklen. Nederst er absorptionsspektret.
-Arealet under kurven er farvet med lyset ved hver bølgelængde, så man kan
-se, hvilke farver der bliver absorberet.
+Alle fire faner er af slagsen **Forsøg og begreb** (`../REGELSAET.md`).
 
-* **Byg farven** (4 opgaver): én top, der kan trækkes (eller flyttes med
-  et klik på grafen eller piletasterne). Kuvetten, prøven under øjet og
-  farvecirklen følger med. Målet er gul, blå, lilla og rød. Opgaven dømmes,
-  når toppen slippes.
-* **Stofferne** (de fem fra den gamle): kuvetten er dækket, og lampen er
-  slukket. Trin 1: klik på toppen af kurven (en lille top hos cytochrom c
-  får sin egen besked). Trin 2: vælg farven blandt seks knapper i scenen.
-  Først da tænder lampen. Et forkert svar giver en besked efter fejlen:
-  farven på det absorberede lys ("Vi ser det lys, der slipper igennem"),
-  ellers en henvisning til farvecirklen. Kortet siger til sidst, at et
-  spektrofotometer måler ved toppen.
+1. **Lys og farver** (fuldt stilladseret, R12: kun valg mellem tre og klik).
+   Opgave 1 er bogens figur `lys-spektrum`: lommelygten sender hvidt lys
+   gennem et prisme, og eleven svarer på, hvad hvidt lys består af, hvilken
+   farve 650 nm har, hvad 350 nm hedder (ultraviolet), og hvilket lys der har
+   mest energi. Opgave 2 er figuren `lys-absorption`: rød saft absorberer
+   violet, blåt og grønt lys, og gult, orange og rødt når frem til øjet.
+   Opgave 3 er figuren `farvecirkel`: permanganat absorberer grønt lys,
+   eleven klikker på det grønne lys i ringen, og pilen tværs over viser lilla.
+   Opgave 4 er bogens eksempel med kobber(II)sulfat i bogens tre trin
+   (orange og rødt absorberes, blå og blågrøn står over for, opløsningen er
+   turkis).
+2. **Spektret.** Et spektrofotometer (lampe, kuvette og detektor) måler
+   spektret, når eleven klikker på det (R12). Opgave 1 er bogens E129 fra
+   B5.2: λmax = 504 nm (valg), lys ved 504 nm er blågrønt i farvecirklen, og
+   pilen gennem midten ender i rød. Opgave 2 er E133 fra opgaverne til B5.1:
+   eleven aflæser λmax = 630 nm i et felt, lys ved 630 nm er rødt, og E133 er
+   blå. Opgave 3 er den grønne sodavand med E102 og E133 fra samme opgave: to
+   toppe, begge ender af spektret absorberes, og sodavanden er grøn. Opgave 4
+   "Byg farven": eleven svarer først på, hvilket lys en gul opløsning
+   absorberer, og trækker så toppen derhen (R9: målet er kendt, før der
+   trækkes). Det samme for blå, og til sidst vælger eleven, hvor toppen skal
+   stå for en rød opløsning. Grebet på toppen er der kun, når den må trækkes. Opgave 5 er spillet
+   "Ram farven på tid" (R26): ti runder, eleven klikker i spektret der, hvor
+   toppen skal stå, så opløsningen får farven på kortet. Listen
+   `sb5.1-farve` venter i `.claude/highscore/NAESTE.md`. Fri leg: træk toppen.
+3. **Konjugeringen.** Opgave 1 begynder med et klik (R12): klik på
+   enkeltbindingen mellem de to dobbeltbindinger i buta-1,3-dien (den grønne
+   stribe viser det konjugerede system), tæl de to enkeltbindinger i
+   penta-1,4-dien, og afgør, hvilket stof der er konjugeret. Opgave 2 er
+   bogens figur `konjugering`: + giver kæden én dobbeltbinding mere, og pilen
+   på bjælken "Absorberer mest ved" glider fra 217 nm til 258 nm. Eleven gør
+   kæden længere, til stoffet i bægerglasset får farve. Det er en handling
+   uden "✓ Rigtigt" (R10), og + låses ved 8. Så spørger kortet, hvilket lys
+   kæden med 8 absorberer (violet, 413 nm), og kæden med 11 er orange (470 nm). Opgave 3 er opgave B5.1.11 og blegningen
+   i T7.3: lycopen har 13 dobbeltbindinger, eleven klikker på de to i
+   enderne, der ikke er konjugerede, tæller de 11 i et felt, adderer dibrom,
+   til lycopen er farveløst, og svarer på hvorfor (rækkerne er for korte).
+   Fri leg: kæden med + og −.
+4. **Chromoforen** (T7.2). Eleven klikker på de chromofore grupper
+   (benzenringe og grupper med en dobbeltbinding som C=C, C=O og N=N); et
+   klik i en ring giver hele ringen. Stilben er trinvis (grupperne, 7
+   konjugerede, farveløs), smørgult har azogruppen N=N og hjælpegruppen
+   N(CH₃)₂ (gul), og indigo er i ét stykke (grupperne og farven, blå). To
+   udfordringer (R29), begge frivillige: β-caroten, hvor en elev har talt 9
+   konjugerede dobbeltbindinger og glemt de to i ringene (eleven klikker på
+   dem og skriver 11), og E129, hvor eleven finder en sulfonatgruppe SO₃⁻, der
+   gør stoffet opløseligt i vand, og familien (azofarvestoffer).
 
-Farvecirklen er farvetonerne med rød øverst. Hver bølgelængde står på sin
-farvetone, så det absorberede lys (kryds) og den farve, vi ser (prik), står
-over for hinanden. Linjen tværs over kommer frem i hint 2 og efter svaret.
+Fane 3 og 4 har ingen graf, men bjælken "Absorberer mest ved" med UV og
+synligt lys fra bogens figur `konjugering`. Den svage pil viser, hvor stoffet
+absorberede før.
 
-## Fane 2: Konjugeringen
+### Ny i den fælles motor
 
-Tavlen har molekylet som zigzagformel med en gul skygge over de konjugerede
-dobbeltbindinger. Grafen går fra 150 nm, med UV skraveret, og glasset viser
-farven.
+`frivillig: true` på en opgave betyder, at fanen er gennemført uden den
+(`alle()` i `../faelles/opgavemotor.js`). Det bruges til spillet (R26) og
+udfordringerne (R29), som reglerne siger skal være frivillige.
 
-| Opgave | Hvad eleven gør |
-|--------|-----------------|
-| Gæt først | Butadien (217 nm): gæt, hvor toppen flytter hen med én dobbeltbinding mere, og tryk +. Et forkert gæt løser opgaven uden stjerne. |
-| Giv den farve | Fra 3 til 8 konjugerede (413 nm, gul). |
-| Gør den orange | Fra 8 til 11 (470 nm). |
-| Gør den rød | Fra 11 til 13 (497 nm). |
-| Find chromoforen | Klik på de 11 konjugerede blandt lycopens 13 dobbeltbindinger. De to i enderne giver Ikke endnu. |
-| Gør den gul | Klik på en dobbeltbinding, så Br₂ flyver ned og adderes. Gul, når det længste stykke har 8 til 10. |
-| Gør den farveløs | Ét dibrommolekyle: det længste stykke må højst have 7. |
-| Tomatregnbuen | Gæt rækkefølgen af farverne, hæld bromvand i, og se lagene komme frem i 9 sekunder. Musen over glasset viser et molekyle og spektret fra laget. |
+### Figurerne (R27)
 
-Ét dibrommolekyle ad gangen: et klik på en anden dobbeltbinding adderer
-dibrom dér i stedet, og et klik på den bromerede binding fjerner det.
+Nye ChatGPT-figurer i `bil/`: lommelygten, prismet, drikkeglasset med saften,
+tomaten og et måleglas. Prompterne, originalerne, logbøgerne og
+`vaerktoej/proces.py` ligger i `~/NK_Undervisning/animationsforslag/sb5.1-figurer/`.
+Lampen, kuvetten og øjet er fra figurrunden 4. dec., detektoren er fra
+`sb5.2`, bægerglasset fra `sc2.1` og dråbeflasken fra `sb5.3`. Måleglasset og
+dråbeflasken bruges ikke lige nu (de hørte til tomatregnbuen, se nedenfor).
+Væskerne, strålerne, farvecirklen, graferne og molekylerne tegnes af koden.
 
-## Fane 3: Chromoforen
+Glassenes farve på fane 2-4 er en fast farve efter navnet fra farve.js
+(`H.GLASFARVE` i `js/hj.js`). Modellen gav ellers et gyldent glas for kæden
+med 11, som hedder orange, og et turkis glas for E133, som hedder blå; på
+fane 1 hedder netop den farve turkis.
 
-Otte molekyler i tre grupper. Trin 1: markér chromoforen, dvs. klik på
-dobbeltbindingerne i det største konjugerede system (C=O og N=N tæller med).
-En dobbeltbinding i et mindre system eller uden for det markerede får en
-besked. Trin 2: vælg farven blandt Farveløs, Gul, Orange, Rød, Lilla og Blå.
-Først da kommer spektret og glasset frem.
+### Afvigelser og mine valg (ikke brugerens)
 
-| Molekyle | Konjugerede | λmax | Farven |
-|----------|-------------|------|--------|
-| Hexa-1,3,5-trien | 3 | 258 nm | farveløs |
-| Penta-1,4-dien | 1 (CH₂ i midten) | 178 nm | farveløs |
-| Benzen | 3 | 204 og 254 nm | farveløs |
-| Stilben | 7 | 295 nm | farveløs |
-| Smørgult (4-(dimethylamino)azobenzen) | 7 med N=N | 408 nm | gul |
-| β-caroten | 11, to i ringene | 451 nm | gul |
-| Indigo | 9 med to C=O | 606 nm | blå |
-| Allura rød (E129) | 9 med N=N | 504 nm | rød |
-
-Stilben og smørgult er bevidst sat ved siden af hinanden: samme antal
-konjugerede, men N=N og N(CH₃)₂ flytter toppen ind i det synlige lys.
+* Den gamle quiz og tomatregnbuen (lagene i tomatsaft med bromvand) er
+  taget ud. Lycopen og dibrom på fane 3 viser blegningen ét molekyle ad
+  gangen.
+* Lycopen i glasset ved tomaten er orange, fordi kæden med 11 er orange i
+  bogens T7.1. Tomater er røde, fordi lycopen sidder som krystaller i
+  frugten. Det står ikke i animationen.
+* Farvecirklen bruger bogens placering af bølgelængderne. E133's pil går fra
+  midt i det orange og røde lys og ender i blå.
+* Spillet bruger gul, rød, lilla og blå. Orange er ikke med, fordi en top kun
+  giver orange i et smalt område på ca. 20 nm.
+* Glassene på fane 1 har bogens farver. På fane 2-4 giver spektret navnet,
+  og glasset får den faste farve for navnet.
+* Fane 1 og 4 har ingen fri leg, fordi der ikke er noget at lege med ud over
+  opgaverne (R18).
+* Farverne er hele pointen, så R4's krav om forskel i lyshed kan ikke
+  holdes. Navnene står altid ved farverne.
 
 ## Farvemodellen (`js/farve.js`)
 
@@ -127,9 +147,7 @@ navne:
 | Blå | 190 til 285 |
 | Lilla | 285 til 345 |
 
-Selvtesten tjekker, at modellen giver komplementærfarverne fra tabellen
-(blåt absorberet giver gul, blågrønt rød, grønt lilla, orange og rødt blå),
-og at ingen opgave ligger tættere end 2 grader eller 2 i C på en grænse.
+Selvtesten tjekker, at modellen giver opgavernes svar (se Selvtest nedenfor).
 
 ### Polyenerne
 
@@ -143,131 +161,68 @@ carotenoiderne i hexan), og toppen er 0,15 · n høj, fordi ε vokser med
 længden. Resultatet: farveløs til 7, gul fra 8 (tommelfingerreglen i
 brugerens eget materiale), orange ved 11 og 12, rød ved 13.
 
-## Forenklinger
-
-* Båndene er gausskurver. Polyenerne har alle den samme form, og et
-  molekyle med flere systemer har summen af systemernes spektre.
-* Farven er det gennemskinnede lys ved den koncentration, grafen viser.
-  Kun tomatsaften i regnbuen er koncentreret: ca. 100 mg lycopen pr. liter
-  giver ca. 20 gange absorbansen på grafen (ε ca. 1,85 · 10⁵ L/(mol · cm)).
-  Grafen viser saften fortyndet 20 gange.
-* **β-caroten opløst i hexan er gul**, ikke orange som i den gamle. Toppen
-  slutter ved 500 nm, så grønt lys slipper igennem. Orange giver en
-  forklaring om krystallerne i gulerødder.
-* **Lycopen i hexan er orange.** Tomater er røde, fordi lycopen sidder som
-  krystaller i frugten. Det står ikke i animationen, ud over at tomatsaften
-  er mere koncentreret.
-* Brom adderes 1,2 til én dobbeltbinding, og alle dobbeltbindinger er lige
-  reaktive. Bromvandets egen farve er ikke med. I det rigtige forsøg ses
-  ofte også grønne og blå lag; de skyldes andre stoffer end de korte
-  kæder og er ikke med.
-* Chromoforen er det største system af konjugerede dobbeltbindinger. Frie
-  elektronpar på N og O tæller ikke med, men hjælpen siger, at N=N og
-  grupper som N(CH₃)₂ flytter toppen mod længere bølgelængde.
-* Penta-1,4-dien: hver af de to dobbeltbindinger er en chromofor for sig.
-  Et klik på den ene er hele svaret.
-
-## Påskeæg
-
-Et klik på øjet i fane 1: det blinker, og linjen siger, at øjet kun har tre
-slags tappe.
+Fra T28: glasset og kuvetten på fane 2-4 viser den faste farve for navnet
+(se Figurerne ovenfor), mens navnet stadig regnes af spektret.
 
 ## Filer
 
 ```
-index.html         toplinje, de tre faner, teori, quiz og rundvisning
-css/stil.css       udseende (grundlaget er sb2.1 og sc1.4; nederst scenen som
-                   lærred, knapperne i scenen og panelets tekster). NB:
-                   decimaltal med PUNKTUM i CSS
-js/kerne.js        NK-navnerum, hævet og sænket skrift (som sb2.1)
-js/farve.js        farvemodellen: CIE, sRGB, CIELAB, navnene, lysets farve,
-                   farvecirklen og polyenerne
-js/data.js         stofferne, opgaverne, molekylerne i fane 3 og quizzen
-js/molekyle.js     zigzagformlerne (egen tegning, fordi flere molekyler har
-                   to eller sammensatte ringe), konjugeringen og brom
-js/tegning.js      grafen, kuvetten, glasset, lampen, øjet, farvecirklen og
-                   tavlen
-js/fane.js         det fælles: listen, papirkortet, Indsend svar og hintknappen
-js/sim_farve.js    fane 1
-js/sim_konj.js     fane 2 med tomatregnbuen
-js/sim_chrom.js    fane 3
-js/quiz.js         quizzen (som sb2.1)
-js/rundvisning.js  rundvisningen bag ?
-js/app.js          faneskift, tastatur og løkken
-_selvtest.html     udviklerværktøj, se nedenfor
+index.html            toplinje, de fire faner, teori og rundvisning
+css/stil.css          udseende (NB: decimaltal med PUNKTUM i CSS)
+js/kerne.js           NK-navnerum, hævet og sænket skrift
+js/farve.js           farvemodellen: CIE, sRGB, CIELAB, navnene og polyenerne
+js/hj.js              tegningen: figurerne i bil/, strålerne, skalaen,
+                      farvecirklen, grafen, bjælken og glassenes farver
+js/molekyle.js        zigzagformlerne, konjugeringen og dibrom
+js/data.js            tabelværdierne for farvestofferne på fane 4 (D.CH)
+js/data_lys.js        opgaverne på fane 1
+js/data_spektrum.js   opgaverne på fane 2 og spillet
+js/data_konj.js       opgaverne på fane 3
+js/data_chrom.js      opgaverne på fane 4
+js/sim_lys.js         scenen på fane 1
+js/sim_spektrum.js    scenen på fane 2
+js/sim_mol.js         scenen på fane 3 og 4 (molekylerne, kæden, bjælken, glasset)
+js/rundvisning.js     rundvisningen bag ?
+js/app.js             faneskift, tastatur og løkken
+_selvtest.html        udviklerværktøj, se nedenfor
 ```
-
-Et nyt stof i fane 1 er ét objekt i `D.FA` (spektret, toppens område, λmax,
-farven og beskederne). Et nyt molekyle i fane 3 er en funktion i `BYG` i
-`js/molekyle.js` og ét objekt i `D.CH`. Farven skrives i data, men regnes af
-spektret, og selvtesten siger til, hvis de ikke passer.
 
 ## Genveje
 
-<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane · <kbd>←</kbd> <kbd>→</kbd> flyt
-toppen · <kbd>+</kbd> <kbd>−</kbd> kæden · <kbd>Enter</kbd> næste opgave, når
-den er løst · <kbd>R</kbd> forfra · <kbd>H</kbd> rundvisning · <kbd>T</kbd>
-teori · <kbd>Q</kbd> quiz · <kbd>Esc</kbd> luk. Direkte links: `#farve`,
-`#konjugering`, `#chromofor` og `#quiz`.
-
-## Papirkortet (6. nov. 2026)
-
-Alle tre faner har papirkortet øverst midt i scenen (`.scenekort`, `body.papirkort`,
-`../faelles/papirkort.css` og `papirkort.js`). Statuslinjen, opgavelinjen og
-knapperne under grafen til gæt og farver er væk. Kortet har opgaven, gæt- og
-farvesvarene, hint, beskeden ved forkert svar og forklaringen. Panelet har
-oplysningerne om stoffet, opgavelisten og Start forfra.
-
-- Indsend svar bedømmer alt. Et træk i toppen, et klik på grafen, + og − i
-  kæden, markeringer i molekylet og bromen bedømmes ikke af sig selv.
-  Enter er Indsend svar.
-- Et gæt (Gæt først, Tomatregnbuen) vælges på kortet uden Indsend. Forsøget
-  bagefter viser svaret, og kortet bliver på gættet med det rigtige svar
-  grønt og et forkert gæt rødt.
-- Trin 1 og trin 2 (Find toppen og Vælg farven, Markér chromoforen og Vælg
-  farven): et rigtigt trin 1 bliver på kortet med Næste.
-- Efter et rigtigt svar er forsøget låst, og kortet blinker ved et klik.
-- `kortZone()` pr. fane: Farven 196/194, Konjugeringen 206/192, Chromoforen
-  196/194 px (almindelig/lav skærm). Selvtesten måler kortet med det længste
-  hint, en lang fejlbesked og forklaringen i fire skærmstørrelser.
-- Svarene i Gæt først og Tomatregnbuen blev kortet til én linje.
-
-Molekylenavne (6. nov. 2026): Br₂ hedder dibrom overalt, hvor stoffet menes
-(adderes, dibrommolekyle, mest dibrom). "Bromvand" og "bromeret" bliver.
+<kbd>1</kbd>-<kbd>4</kbd> fane · <kbd>Enter</kbd> Indsend svar · <kbd>R</kbd>
+forfra · <kbd>H</kbd> rundvisning · <kbd>T</kbd> teori · <kbd>Esc</kbd> luk.
+Direkte links: `#lys` og `#farvecirklen` (fane 1), `#farve` og `#spektrum`
+(fane 2), `#konjugering` og `#lycopen` (fane 3) og `#chromofor` (fane 4). De
+gamle `#farve`, `#konjugering`, `#chromofor` og `#quiz` virker stadig.
 
 ## Selvtest
 
-`_selvtest.html` skal åbnes gennem en lokal server (iframen afvises på
-file://). Den tjekker farvemodellen (CIE, komplementærfarverne, tabelværdierne
-for polyenerne og farven af hver kæde), at hvert svar er det, modellen
-regner, at toppen ligger ved λmax fra teksten, at alle opgaver kan løses med
-rigtige museklik og træk, hinttrappen og Vis svaret, fotonerne, brom på hver
-af lycopens 11 dobbeltbindinger, regnbuens lag, antallet af konjugerede i de
-otte molekyler, quizzen, sproget (ingen tankestreger, ASCII-ord eller
-Lambert-Beer, dibrom) og layoutet fra 1100 × 700 til 1600 × 950. Fra 6. nov.
-2026 også papirkortet: kortet i scenen, Indsend svar grå uden valg, at valg,
-træk og klik ikke bedømmer af sig selv, at kortet bliver med Næste, låsen,
-at kortet holder sig i kortZone, og at alle opgaver kan løses med hintknappen.
-Sidst kørt: ALT OK (106 påstande), 6. november 2026.
+`_selvtest.html` køres med `node .claude/spoergsmaal-og-start/selvtest.mjs
+sb5.1_absorptionsspektre`. Den tjekker, at farve.js giver opgavernes svar
+(E129 rød med top ved 504 nm, E133 blå ved 630 nm, sodavanden grøn, toppene i
+Byg farven og spillet), farvecirklens pile, bogens tal for kæderne (217, 334,
+413 og 470 nm; farveløs til 7, gul ved 8 og orange ved 11), lycopens 13 og 11
+dobbeltbindinger, dibrom midt i rækken, de chromofore grupper i stilben,
+indigo og β-caroten, loftet og sproget, at alle opgaver kan løses med
+rigtige klik og træk i scenen, forkerte svar, hint og Vis svaret, at svaret
+ikke står i scenen før (R13), forkerte klik i molekylerne, trækket i Byg
+farven, spillet, at spillet og udfordringerne er frivillige, fri leg, kortet
+i fire skærme og en genindlæsning med ødelagt gemt fremskridt.
+Sidst kørt: ALT OK (196 påstande), 5. december 2026.
 
 ## I menuen
 
-I menuen fra 3. nov. 2026 som nr. 1 i `kemi-b-filer/samling_b9.html` (koden `b9.1`). Den gamle ligger i `kemi-c-filer/arkiv/b9_1.Absorbtionsspektrum_oldversion.html`.
+I animationspanelet som B5 nr. 1 "Absorptionsspektre" med koden `b5.1`
+(`animationer/panel/menu.js`, siden `kemi-b-filer/samling_b9.html`). Den gamle
+ligger i `kemi-c-filer/arkiv/b9_1.Absorbtionsspektrum_oldversion.html`.
 
-### Sådan kom den i menuen
+## Udgaven fra 2. okt. til 4. dec. 2026 (afløst)
 
-Når brugeren siger til:
-
-* `kemi-b-filer/samling_b9.html`, knap 1 `data-emne="b9.1"`, skal pege på
-  `../superanimationer/sb5.1_absorptionsspektre/index.html`. Beskrivelsen kan
-  blive "Se hvorfor opløsninger har farve, hvad konjugerede dobbeltbindinger
-  gør ved spektret, og find chromoforen i farvestoffer."
-* Den gamle flyttes med `git mv` til
-  `kemi-c-filer/arkiv/b9_1.Absorbtionsspektrum_oldversion.html`.
-* `FEEDBACK_EMNER` i `samling_alt_b.html` er uændret: knappen hedder stadig
-  "Absorptionsspektre" og har nummer 1.
-* Kolonnen "I menuen" i superanimationernes README rettes.
-
-## Figurrunde 4. dec. 2026
-
-Lampen, kuvetten, øjet og reagensglasset er ChatGPT-figurer i `bil/` (`lampe`, `kuvette`, `oeje`, `reagensglas`). Prompterne og originalerne ligger i den fælles mappe for sb5.1-sb5.4: `~/NK_Undervisning/animationsforslag/spektro-figurer/`. Farvecirklen, graferne og molekylerne er uændrede. I `js/tegning.js` står de målte tal i `BILMAAL`: Kuvetten tegnes i ni stykker (vægge 9,9 % af bredden, kant og bund 5,2 % af højden), og væsken fylder det indre fra 16 % af højden. Reagensglasset tegnes i tre stykker (kanten, røret og den runde bund); væggene er 17,8 % af billedets bredde, røret er 87,8 % af bredden, og væsken klippes til det indre med en halvcirkel i bunden. Lampens linse sidder i 43,9 % af højden. Øjet er en tegnet lærebogsfigur (`oeje2` i den fælles mappe); det første øje lignede et foto og blev ikke brugt. `BRUG_OEJE_BIL` i `js/tegning.js` slår billedet fra. Øjet trykkes sammen i højden, når det blinker. Den gamle tegning bruges, indtil billedet er hentet. Selvtesten: 106 påstande, ALT OK (fotontesten fejler af og til, også før runden).
+Den første udgave havde tre faner med et panel ved siden af scenen: Farven
+(Byg farven og fem stoffer fra den gamle b9.1 med kuvetten dækket),
+Konjugeringen (polyenet fra 3 til 13, lycopen, brom og tomatregnbuen) og
+Chromoforen (otte molekyler, hvor eleven markerede det største konjugerede
+system og valgte farven), en quiz med seks spørgsmål og sit eget scenekort
+(`js/fane.js`). Papirkortet kom 6. nov., og lampen, kuvetten og øjet fra
+figurrunden 4. dec. Beskrivelsen af den kode står i denne fil i git til og
+med 4. dec. 2026.

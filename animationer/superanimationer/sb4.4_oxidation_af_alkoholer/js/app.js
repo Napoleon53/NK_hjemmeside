@@ -1,13 +1,8 @@
 /* =====================================================================
-   app.js - de to faner, teorien, tastaturgenveje og tegneloekken
+   app.js - binder de tre faner sammen (sb2.2's app.js, T27 5. dec. 2026)
 
-   Kun den aktive fane opdateres og tegnes. Der er ingen laerer: hjaelpen
-   er den gule knap paa kortet.
-
-   Man kan linke direkte til en fane:
-     index.html#oxidationstal   fane 1
-     index.html#dannes          fane 2
-     index.html#ukendte         fane 3
+   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
+   Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
@@ -15,7 +10,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-o", "fane-p", "fane-u"];
+    var faner = ["fane-ox", "fane-typer", "fane-forsoeg"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -35,14 +30,18 @@
         if (sims[id]) {
             sims[id].tilpas();
             sims[id].layout();
+            sims[id].fokus();
         }
     }
+    /* Fanerne kan selv gaa videre til den naeste (knappen efter sidste opgave) */
     NK.visFane = visFane;
 
     /* ----- Overlays ---------------------------------------------------- */
     function lukAlle() {
         var aabne = document.querySelectorAll(".overlay.vis");
         for (var i = 0; i < aabne.length; i++) aabne[i].classList.remove("vis");
+        var sim = sims[aktivFane];
+        if (sim && sim.fokus) sim.fokus();
     }
 
     function aabnTeori() {
@@ -52,17 +51,19 @@
 
     /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
+        /* Naeste billede bestilles foerst, saa en fejl i én fane ikke stopper tegningen paa alle (3. dec. 2026) */
+        window.requestAnimationFrame(loekke);
         var dt = (tidsstempel - sidsteTid) / 1000;
         sidsteTid = tidsstempel;
         if (!isFinite(dt) || dt < 0) dt = 0;
         if (dt > 0.1) dt = 0.1;                    /* undgaa spring efter faneskift */
+
         var sim = sims[aktivFane];
         if (sim) {
             sim.tilpas();
             sim.opdater(dt * NK.tid.skala);
             sim.tegn();
         }
-        window.requestAnimationFrame(loekke);
     }
 
     /* ----- Tastatur ------------------------------------------------------ */
@@ -75,8 +76,7 @@
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        var aaben = NK.Rundvisning.aktiv() || document.querySelector(".overlay.vis");
-        if (aaben) {
+        if (NK.Rundvisning.aktiv() || document.querySelector(".overlay.vis")) {
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
@@ -84,21 +84,28 @@
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
-        /* Enter: Indsend svar (eller kortets groenne knap), men ikke paa andre knapper */
-        if (e.key === "Enter" && sim) {
-            var paaKnap = e.target && e.target.closest && e.target.closest("button, a");
-            if (paaKnap && !paaKnap.closest(".scenekort")) return;
+        if ((e.key === "Enter" || e.key === " ") && sim && sim.enter) {
+            if (e.target && e.target.tagName === "BUTTON") return;
             e.preventDefault();
-            if (sim.groen) sim.videreKlik(); else sim.indsendKlik();
+            sim.enter();
+            return;
         }
+        /* Et tal uden for feltet: skriv i feltet i stedet */
+        if (e.key.length === 1 && sim) sim.fokus();
     }
 
     /* ----- Opstart --------------------------------------------------------- */
     function start() {
-        sims["fane-o"] = new NK.SimOxtal();
-        sims["fane-p"] = new NK.SimProdukt();
-        sims["fane-u"] = new NK.SimForsoeg();
-        NK.sims = sims;              /* saa fanerne kan pilles ved fra konsollen og selvtesten */
+
+
+        var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-ox"] = new M({ fane: "ox", sim: new NK.SimOx(), opgaver: D.OX_OPG, gem: "nk-sb4.4-ox27", fri: null,
+            naeste: { id: "fane-typer", navn: "fane 2" }, beskriv: "Strukturformlerne for ethanol, ethanal og ethansyre med alle atomer, elektronparrene i bindingerne og oxidationstallet under hver formel" });
+        if (NK.SimTyper) sims["fane-typer"] = new M({ fane: "typer", sim: new NK.SimTyper(), opgaver: D.TYPE_OPG, gem: "nk-sb4.4-typer27", fri: null,
+            naeste: { id: "fane-forsoeg", navn: "fane 3" }, beskriv: "Tre rækker med en primær, en sekundær og en tertiær alkohol og det, de oxideres til, og et reagensglas med en dråbeflaske med dichromat" });
+        if (NK.SimForsoeg) sims["fane-forsoeg"] = new M({ fane: "forsoeg", sim: new NK.SimForsoeg(), opgaver: D.FORS_OPG, gem: "nk-sb4.4-forsoeg27", fri: null,
+            beskriv: "Tre reagensglas A, B og C i et stativ, en dråbeflaske med permanganat, et varmebad, indikatorpapir og tre kort med alkoholerne" });
+        NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
@@ -118,23 +125,14 @@
         NK.el("teoriknap").addEventListener("click", aabnTeori);
 
         document.addEventListener("keydown", tastatur);
-        window.addEventListener("resize", function () { var s = sims[aktivFane]; if (s) { s.tilpas(); s.layout(); } });
 
-        /* Hver fane begynder ved det foerste, der ikke er klaret */
-        faner.forEach(function (id) {
-            var s = sims[id];
-            s.tilpas();
-            s.nr = -1;
-            var n = s.naesteUloeste();
-            s.vaelg(n >= 0 ? n : 0);
-        });
-
+        /* Man kan linke direkte til en fane med  index.html#blod  (de gamle adresser virker stadig) */
         var oenske = "";
         try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
-        var HASH = { oxidationstal: "fane-o", oxidationstallet: "fane-o", "1": "fane-o",
-                     dannes: "fane-p", produkt: "fane-p", produktet: "fane-p", "2": "fane-p",
-                     ukendte: "fane-u", forsoeg: "fane-u", "forsøg": "fane-u", permanganat: "fane-u", "3": "fane-u" };
-        visFane(HASH[oenske] || faner[0]);
+        var HASH = { ox: "fane-ox", oxidationstal: "fane-ox", oxidationstallet: "fane-ox", "1": "fane-ox",
+                     typer: "fane-typer", dannes: "fane-typer", produkt: "fane-typer", produktet: "fane-typer", "2": "fane-typer",
+                     ukendte: "fane-forsoeg", forsoeg: "fane-forsoeg", "forsøg": "fane-forsoeg", permanganat: "fane-forsoeg", "3": "fane-forsoeg" };
+        visFane(HASH[oenske] && sims[HASH[oenske]] ? HASH[oenske] : faner[0]);
 
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;

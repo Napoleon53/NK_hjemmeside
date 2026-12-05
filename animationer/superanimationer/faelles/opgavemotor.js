@@ -22,14 +22,16 @@
    i en <section class="fane" id="fane-kar"><div class="scene"></div>.
 
    En opgave: { id, navn, tal: [..] (varianter, kan mangles),
-                trin: [...], faerdig: function (sim) {} (alt fremme) }
+                trin: [...], faerdig: function (sim) {} (alt fremme),
+                frivillig: true (en udfordring, R29: fanen er klaret uden den; T28 5. dec. 2026) }
    Et trin (felterne kan vaere funktioner af sim):
      type     "valg" | "felt" | "handling" | "spil" (faelles/highscore.js)
      indl     kort indledning (helst ingen), spm spoergsmaalet/handlingen
      hint     tre hint
      slut     én saetning om det, scenen viser (det groenne kort)
      efter    det, scenen viser, naar svaret er rigtigt
-     til      id paa det sted (sim.sted), svaret flyver hen til
+     til      id paa det sted (sim.sted), svaret flyver hen til. Kun naar svaret
+              udfylder et "?" dér (R13, Niels 5. dec. 2026); ellers udelades det
      film     en bevaegelse, der begynder bagefter (sim.iGang() til den er slut)
      seIgen   viser bevaegelsen én gang til
      start    naar trinet aabner
@@ -244,7 +246,7 @@
     };
     P.alle = function () {
         var s = this.status;
-        return this.opg.every(function (o) { return !!s[o.id]; });
+        return this.opg.every(function (o) { return o.frivillig || !!s[o.id]; });
     };
     P.foerste = function () {
         for (var i = 0; i < this.opg.length; i++) if (!this.status[this.opg[i].id]) return i;
@@ -481,7 +483,7 @@
     };
 
     P.bliv = function () {
-        var o = this.opgave(), sidste = this.trinNr >= o.trin.length - 1;
+        var o = this.opgave(), sidste = this.trinNr >= o.trin.length - 1, varAlle = this.alle();
         this.filmKoerer = false;
         this.tilstand = "bliv";
         if (sidste) {
@@ -490,12 +492,13 @@
             this.gem();
         }
         this.visAlt();
-        if (this.opt.fejr && !this.vistTrin) this.fejr(sidste && !this.vist);
+        if (this.opt.fejr && !this.vistTrin) this.fejr(sidste && !varAlle && this.alle());
     };
 
     /* Fejringen (opt.fejr, Niels 5. dec. 2026: "lidt konfetti og fejring undervejs ... ikke
-       overdrevent"): kortet hopper let ved hvert rigtigt svar, og en hel opgave, eleven selv
-       har loest, faar en kort byge konfetti fra kortet. Ingen konfetti med Rolig fart. */
+       overdrevent"): kortet hopper let ved hvert rigtigt svar. Konfetti kun én gang, naar
+       hele fanen er klaret (Niels samme dag: "Der er for konfetti.. det har taget overhånd").
+       Ingen konfetti med Rolig fart. */
     P.fejr = function (stor) {
         var k = this.kort;
         k.classList.remove("om-fejr");
@@ -509,10 +512,10 @@
         b.style.left = (r.left / z + r.width / z / 2) + "px";
         b.style.top = (r.top / z + r.height / z * 0.7) + "px";
         var farver = ["#f2c53d", "#3fae72", "#3d9ee0", "#e05446", "#9b6bd6", "#ffffff"];
-        for (var i = 0; i < 70; i++) {
+        for (var i = 0; i < 40; i++) {
             var e = document.createElement("i");
             e.style.background = farver[i % farver.length];
-            e.style.setProperty("--dx", Math.round((Math.random() - 0.5) * 760) + "px");
+            e.style.setProperty("--dx", Math.round((Math.random() - 0.5) * 560) + "px");
             e.style.setProperty("--op", Math.round(-60 - Math.random() * 140) + "px");
             e.style.setProperty("--ned", Math.round(220 + Math.random() * 380) + "px");
             e.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 1080) + "deg");
@@ -835,20 +838,34 @@
         return { x: (x - this.x0) / this.k, y: (y - this.y0) / this.k };
     };
 
+    /* Et klik paa boblen "Klik" eller inden for den gule ramme taeller som et klik paa
+       tingen (Niels 5. dec. 2026: "når der er klik-elementer, så skal et klik på selve
+       klikteksten også tælle"). Ikke for ting, der traekkes: Dem griber man selv. */
+    P.hvadHer = function (pt) {
+        var id = this.sim.hvad(pt), o = this.oKasser;
+        if (this.tillad(id) || !o || !this.tillad(o.id)) return id;
+        if (this.sim.traekkes && this.sim.traekkes(o.id)) return id;
+        for (var i = 0; i < o.k.length; i++) {
+            var q = o.k[i];
+            if (pt.x >= q.x && pt.x <= q.x + q.b && pt.y >= q.y && pt.y <= q.y + q.h) return o.id;
+        }
+        return id;
+    };
+
     P.kobl = function () {
         var mig = this, c = this.canvas;
         this.greb = null;
         c.addEventListener("pointermove", function (e) {
             var pt = mig.punkt(e);
             if (mig.greb) { mig.sim.flyt(mig.greb, pt); return; }
-            var id = mig.sim.hvad(pt), ok = mig.tillad(id) && !mig.sim.iGang();
+            var id = mig.hvadHer(pt), ok = mig.tillad(id) && !mig.sim.iGang();
             mig.over = ok ? id : null;
             c.style.cursor = ok ? (mig.sim.traekkes && mig.sim.traekkes(id) ? "grab" : "pointer") : "default";
         });
         c.addEventListener("pointerleave", function () { mig.over = null; });
         c.addEventListener("pointerdown", function (e) {
             if (e.button !== undefined && e.button !== 0) return;
-            var pt = mig.punkt(e), id = mig.sim.hvad(pt);
+            var pt = mig.punkt(e), id = mig.hvadHer(pt);
             if (mig.sim.iGang() || mig.tilstand === "film") return;
             if (!mig.tillad(id)) {
                 if ((mig.tilstand === "trin" && !mig.iSpil()) || mig.tilstand === "bliv" || mig.tilstand === "bord") mig.blink();
@@ -1018,11 +1035,14 @@
 
     /* Den gule ramme om det, der skal bruges, og boblen med pil */
     P.tegnOpfordring = function (ctx) {
+        this.oKasser = null;
         var o = this.opfordring();
         if (!o) return;
         var s = this.sim.sted(o.id);
         if (!s) return;
         var m = s.luft === undefined ? 6 : s.luft;
+        /* Rammen og boblen kan klikkes som selve tingen (Niels 5. dec. 2026, R20) */
+        this.oKasser = { id: o.id, k: [{ x: s.x - m, y: s.y - m, b: s.b + 2 * m, h: s.h + 2 * m }] };
         ctx.save();
         ctx.strokeStyle = "rgba(242, 197, 61, 0.95)";
         ctx.lineWidth = 3.5;
@@ -1056,6 +1076,7 @@
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(o.tekst, x + b / 2, y + h / 2 + 1);
+            this.oKasser.k.push({ x: x - 12, y: y - 12, b: b + 24, h: h + 24 });
         }
         ctx.restore();
     };

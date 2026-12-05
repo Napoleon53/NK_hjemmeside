@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<title>Selvtest: Ioner</title>
+<style>
+    body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
+    pre { margin:0; line-height:1.4; white-space:pre-wrap; }
+    .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; }
+    iframe { position:fixed; left:0; top:0; width:1536px; height:690px; opacity:0.001; pointer-events:none; border:0; }
+</style>
+</head>
+<body>
+<pre id="ud">Kører …</pre>
+<iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
+<script>
+/* =====================================================================
+   Udviklerværktøj. Indgår ikke i animationen og kan slettes.
+
+   Ny 5. dec. 2026 (sc2.2's selvtest som forlæg). Tjekker kemien,
+   loftet og sproget, at alle opgaver kan løses rigtigt, ved forkerte
+   svar og ved Vis svaret, at svaret ikke står i scenen før (R13), start
+   med gemte og ødelagte fremskridt, og at kortet er på plads i fire
+   skærme. Lægger elevens gemte fremskridt tilbage bagefter.
+   ===================================================================== */
+var linjer = [], fejl = 0, antal = 0;
+function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
+function paastand(navn, sand, note) {
+    antal++;
+    if (sand) skriv("  ok    " + navn, "ok");
+    else { fejl++; skriv("  FEJL  " + navn + (note !== undefined ? "   (" + note + ")" : ""), "fejl"); }
+}
+function overskrift(t) { skriv("\n" + t, "h"); }
+function vis() {
+    skriv("\n" + antal + " påstande");
+    skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
+    document.getElementById("ud").innerHTML = linjer.join("\n");
+}
+var NOEGLER = ["nk-ioner-atom1", "nk-ioner-gruppe1", "nk-ioner-hverdag1"];
+var FANER = ["atom", "gruppe", "hverdag"];
+var gemt = {};
+window.addEventListener("load", function () { setTimeout(koer, 1500); });
+
+function koer() {
+    var W = document.getElementById("ramme").contentWindow;
+    NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); });
+    try { test(W); } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
+    /* Start med gemte og ødelagte fremskridt fra et tidligere besøg */
+    var r = document.getElementById("ramme");
+    W.localStorage.setItem(NOEGLER[0], JSON.stringify({ na: "stjerne", cl: "loest" }));
+    W.localStorage.setItem(NOEGLER[1], "{ødelagt");
+    W.localStorage.setItem(NOEGLER[2], JSON.stringify({ cornflakes: "stjerne", maelk: "stjerne", tandpasta: "loest", stoerrelse: "stjerne" }));
+    r.onload = function () {
+        setTimeout(function () {
+            var W2 = r.contentWindow;
+            overskrift("8. Start med gemte og ødelagte fremskridt");
+            try {
+                var ok = FANER.every(function (f) { W2.NK.visFane("fane-" + f); var m = W2.NK.sims["fane-" + f]; m.opdater(0.05); m.tegn(); return !!m.opgave(); });
+                paastand("alle faner åbner og tegner med gemte og ødelagte fremskridt", ok);
+                var m3 = W2.NK.sims["fane-hverdag"];
+                paastand("fane 3 åbner i den første uløste opgave (udfordringen)", m3.opgave().id === "udfordring", m3.opgave().id);
+            } catch (e) { paastand("ingen undtagelse ved start med gemte fremskridt", false, e.message); }
+            NOEGLER.forEach(function (n) { if (gemt[n] === null) W2.localStorage.removeItem(n); else W2.localStorage.setItem(n, gemt[n]); });
+            vis();
+        }, 1500);
+    };
+    NOEGLER.forEach(function (n) { if (n !== NOEGLER[1] && n !== NOEGLER[0] && n !== NOEGLER[2]) W.localStorage.removeItem(n); });
+    r.src = "index.html?alene&ingenNet&igen";
+}
+
+var ASCII_ORD = /\b(foer|faerdig|naeste|gaa|staa|paa|foerst|hoejre|stoerrelse|stoerre)\b/i;
+
+function test(W) {
+    var NK = W.NK, D = NK.Data, H = NK.Hj, d = W.document, M = {};
+    FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
+    var lister = { atom: D.ATOM_OPG, gruppe: D.GRUPPE_OPG, hverdag: D.HVERDAG_OPG };
+    function af(v, s) { return typeof v === "function" ? v(s) : v; }
+    function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
+    function til(m, hvad, maks) { for (var t = 0; t < (maks || 60); t += 0.05) { m.opdater(0.05); if (m.tilstand === hvad) return true; } return false; }
+    function stille(m) { for (var w = 0; w < 2000 && m.sim.iGang(); w++) m.opdater(0.05); }
+
+    overskrift("1. Kemien");
+    paastand("36 grundstoffer med navn, hovedgruppe og periode", H.ELEM.length === 36 && H.el("Fe").g === 0 && H.el("S").g === 6 && H.el("K").p === 4);
+    paastand("skallerne: Na (2, 8, 1), Cl (2, 8, 7), K (2, 8, 8, 1)", H.skaller(11).join() === "2,8,1" && H.skaller(17).join() === "2,8,7" && H.skaller(19).join() === "2,8,8,1");
+    var forv = { na: ["Na⁺", 1, "Natriumion"], cl: ["Cl⁻", -1, "Chloridion"], mg: ["Mg²⁺", 2, "Magnesiumion"], o: ["O²⁻", -2, "Oxidion"] };
+    NK.visFane("fane-atom");
+    D.ATOM_OPG.forEach(function (o, i) {
+        M.atom.aabn(i, true); o.faerdig(M.atom.sim);
+        var s = M.atom.sim, f = forv[o.id];
+        paastand("fane 1/" + o.id + ": færdig er ionen " + f[0] + " (" + f[2] + ") med 8 i yderste skal", s.ionTekst() === f[0] && s.q() === f[1] && s.ionNavn() === f[2] && s.iYderst() === 8, s.tilstandTekst() + " " + s.ionNavn() + " " + s.iYderst());
+        var rigtig = o.trin.filter(function (t) { return t.type === "valg" && t.til === "navn"; })[0].svar.filter(function (x) { return x.ok; })[0].t;
+        paastand("fane 1/" + o.id + ": det rigtige svar er " + f[0], rigtig === f[0], rigtig);
+    });
+    /* Hovedgruppens regel: ionerne i fane 2 og fane 3 passer med hovedgruppen */
+    function regel(sym) { var e = H.el(sym); return e.g <= 3 ? e.g : e.g - 8; }
+    var regelFejl = [];
+    [["K", "K⁺"], ["S", "S²⁻"], ["Mg", "Mg²⁺"], ["Al", "Al³⁺"], ["N", "N³⁻"], ["F", "F⁻"], ["Na", "Na⁺"], ["Ca", "Ca²⁺"]].forEach(function (x) {
+        if (H.ion(x[0], regel(x[0])) !== x[1]) regelFejl.push(x[1]);
+    });
+    paastand("ladningen følger hovedgruppen for K, S, Mg, Al, N, F, Na, Ca", !regelFejl.length, regelFejl.join());
+    var mg = M.gruppe;
+    NK.visFane("fane-gruppe");
+    mg.aabn(4, true); D.GRUPPE_OPG[4].faerdig(mg.sim);
+    paastand("fane 2: efter alle opgaver er alle otte søjler i tabellen fyldt", [1, 2, 3, 4, 5, 6, 7, 8].every(function (g) { var c = mg.sim.col[g]; return c.e && c.vil && c.q; }), mg.sim.tilstandTekst());
+    paastand("fane 2: eksemplerne er K⁺, Mg²⁺, Al³⁺, N³⁻, S²⁻ og F⁻", ["K⁺", "Mg²⁺", "Al³⁺", "", "N³⁻", "S²⁻", "F⁻", ""].join() === [1, 2, 3, 4, 5, 6, 7, 8].map(function (g) { return mg.sim.col[g].eks.join(" "); }).join(), mg.sim.tilstandTekst());
+
+    overskrift("2. Loftet, svarmulighederne og sproget (R2, R6-R8, R14)");
+    var tekster = [];
+    FANER.forEach(function (fn) {
+        paastand(fn + ": højst 5 opgaver", lister[fn].length <= 5);
+        lister[fn].forEach(function (o, oi) {
+            paastand(fn + "/" + o.id + ": højst 6 trin, og den kan åbnes færdig", o.trin.length <= 6 && typeof o.faerdig === "function");
+            NK.visFane("fane-" + fn);
+            M[fn].aabn(oi, true);
+            tekster.push(o.navn);
+            o.trin.forEach(function (t, i) {
+                var s = M[fn].sim;
+                var h = af(t.hint, s) || [];
+                if (h.length !== 3) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": tre hint", false, h.length);
+                if (t.type === "valg") {
+                    var ok = t.svar.filter(function (x) { return x.ok; }).length;
+                    var fo = t.svar.every(function (x) { return x.ok || !!af(x.forkl, s); });
+                    var korte = t.svar.every(function (x) { return af(x.t, s).length <= 36; });
+                    var ens = {}; t.svar.forEach(function (x) { ens[af(x.t, s)] = 1; });
+                    var forklEns = {}; t.svar.forEach(function (x) { if (!x.ok) forklEns[af(x.forkl, s)] = 1; });
+                    if (t.svar.length !== 3 || ok !== 1 || !fo || !korte || Object.keys(ens).length !== 3 || Object.keys(forklEns).length !== 2) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": tre korte, forskellige svar, ét rigtigt, hver sin forklaring", false, JSON.stringify(t.svar.map(function (x) { return af(x.t, s); })));
+                }
+                if (!af(t.slut, s) && (t.type !== "handling" || t.erSvar)) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": en forklaring på det grønne kort", false);
+                [t.indl, t.spm, t.slut, t.svarTekst, t.pre].concat(h.map(function (x) { return af(x, s); }), (t.svar || []).map(function (x) { return af(x.t, s); }), (t.svar || []).map(function (x) { return af(x.forkl, s); })).forEach(function (x) {
+                    x = af(x, s); if (x) tekster.push(x);
+                });
+            });
+        });
+    });
+    paastand(tekster.length + " tekster er læst", tekster.length > 150, tekster.length);
+    [["ingen tankestreger", /[–—]/], ["ingen ord uden æ, ø og å", ASCII_ORD], ["ingen dobbelte mellemrum", / {2}/],
+     ["intet 'ikke endnu' eller 'desværre'", /desværre|ikke endnu/i], ["intet kolon i teksterne (R7)", /[a-zæøå]: \S/],
+     ["ikke 'afgivne elektroner'", /afgivne elektroner/i], ["intet påhængt ', og det'", /, og (det|der) /],
+     ["intet talesprog (altså, husk, nu kan du)", /\baltså\b|\bhusk\b|nu kan du/i], ["ingen skråstreg", /\S\/\S/], ["ingen Na¹⁺ eller 1+", /¹⁺|¹⁻|1\+/]].forEach(function (r) {
+        var ramt = tekster.filter(function (x) { return r[1].test(x); });
+        paastand(r[0], !ramt.length, ramt[0]);
+    });
+    var spm = tekster.filter(function (x) { return /\?$/.test(x); });
+    paastand("intet spørgsmål er over 100 tegn", spm.every(function (x) { return x.length <= 100; }), spm.filter(function (x) { return x.length > 100; })[0]);
+    paastand("bogens ord: afgive, optage, yderste skal, hovedgruppe, undergruppe, ædelgas, samlede ladning", ["afgive", "optage", "yderste skal", "hovedgruppe", "undergruppe", "ædelgas", "samlede ladning"].every(function (o) { return tekster.join(" ").toLowerCase().indexOf(o) >= 0; }));
+
+    /* ----- Løs et trin, som en elev ville ------------------------------------------- */
+    function svar(m, rigtigt) {
+        var t = m.trin(), i;
+        if (t.type !== "handling") stille(m);
+        if (t.type === "valg") {
+            for (i = 0; i < t.svar.length; i++) if (!!t.svar[i].ok === rigtigt && !m.forkerte[i]) break;
+            m.vaelg(i); m.indsend();
+        } else if (t.type === "felt") {
+            m.udkast = rigtigt ? m.facitTekst(t) : "987654"; m.indsend();
+        } else if (t.erSvar && t.klik) {
+            if (rigtigt) t.goer(m.sim);
+            else t.klik(m.sim, m.sim.valgt === "H" ? "pt-He" : "pt-H");
+        } else {
+            for (var k2 = 0; k2 < 60 && m.tilstand === "trin" && m.trin() === t; k2++) {
+                var o = m.opfordring();
+                if (!o) { frem(m, 0.3); continue; }
+                if (!m.tillad(o.id)) { frem(m, 0.3); continue; }
+                m.brugt[o.id] = true;
+                if (t.klik) t.klik(m.sim, o.id); else m.sim.klik(o.id, null);
+                stille(m);
+                frem(m, 0.8);
+            }
+        }
+    }
+    overskrift("3. Alle opgaver løses rigtigt (✓ Rigtigt, forklaring, Næste)");
+    FANER.forEach(function (fn) {
+        var m = M[fn], fejlHer = [];
+        NK.visFane("fane-" + fn);
+        m.status = {};
+        m.aabn(0, true);
+        lister[fn].forEach(function (o, i) {
+            o.trin.forEach(function (t, j) {
+                if (j === 0 && m.tilstand !== "trin") m.aabn(i);
+                if (m.nr !== i || m.trinNr !== j || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " er ikke åben (" + m.nr + " " + m.trinNr + " " + m.tilstand + ")");
+                if (t.type !== "handling") {
+                    if (["e-ud", "e-ind", "pt-K", "ting-cornflakes", "ting-maelk", "na-atom", "cl-atom"].some(function (x) { return m.tillad(x); })) fejlHer.push(o.id + "/" + (j + 1) + " scenen er ikke låst");
+                    if (m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " opfordring under et spørgsmål");
+                    if (!m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " Næste før svaret");
+                } else if (!t.erSvar && !m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " ingen opfordring");
+                svar(m, true);
+                if (t.type === "handling" && !t.erSvar) {
+                    if (j === o.trin.length - 1) fejlHer.push(o.id + " slutter med en handling");
+                    if (m.trinNr !== j + 1 || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " går ikke selv videre (" + m.trinNr + " " + m.tilstand + ")");
+                    if (/Rigtigt/.test(m.kort.textContent)) fejlHer.push(o.id + "/" + (j + 1) + " siger Rigtigt efter en handling");
+                    return;
+                }
+                if (m.tilstand !== "bliv" && !til(m, "bliv")) { fejlHer.push(o.id + "/" + (j + 1) + " bliver ikke grøn (" + m.tilstand + ")"); return; }
+                if (m.eBesked.textContent.indexOf("✓ Rigtigt") !== 0 || m.eBesked.textContent.length < 25) fejlHer.push(o.id + "/" + (j + 1) + " mangler ✓ Rigtigt og forklaring (" + m.eBesked.textContent.slice(0, 40) + ")");
+                if (m.kVidere.hidden && !(fn === FANER[FANER.length - 1] && i === lister[fn].length - 1 && j === o.trin.length - 1)) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
+                if (i < lister[fn].length - 1 || j < o.trin.length - 1) m.videre();
+            });
+        });
+        paastand(fn + ": alle trin i alle opgaver", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
+        paastand(fn + ": alle opgaver har en stjerne", lister[fn].every(function (o) { return m.status[o.id] === "stjerne"; }), JSON.stringify(m.status));
+        lister[fn].forEach(function (o, i) {
+            m.aabn(i);
+            if (m.tilstand !== "bliv") paastand(fn + "/" + o.id + ": en løst opgave åbner grøn", false, m.tilstand);
+        });
+    });
+
+    overskrift("4. Forkerte svar, hint og Vis svaret");
+    FANER.forEach(function (fn) {
+        var m = M[fn], fejlHer = [];
+        NK.visFane("fane-" + fn);
+        m.status = {};
+        m.aabn(0, true);
+        lister[fn].forEach(function (o, i) {
+            o.trin.forEach(function (t, j) {
+                if (j === 0 && m.tilstand !== "trin") m.aabn(i);
+                if (t.type !== "handling") {
+                    svar(m, false);
+                    if (m.tilstand !== "trin" || m.besked.kl !== "skidt") fejlHer.push(o.id + "/" + (j + 1) + " et forkert svar bliver ikke afvist");
+                } else if (t.erSvar) {
+                    svar(m, false); frem(m, 1);
+                    if (m.tilstand !== "trin" || m.besked.kl !== "skidt") fejlHer.push(o.id + "/" + (j + 1) + " et klik på det forkerte grundstof bliver ikke afvist (" + m.besked.kl + ")");
+                }
+                for (var k3 = 0; k3 < 4; k3++) m.hjaelpKlik();
+                if (t.type === "handling" && !t.erSvar) {
+                    for (var w = 0; w < 2000 && m.trin() === t; w++) m.opdater(0.05);
+                    if (m.trinNr !== j + 1) fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret gør ikke handlingen");
+                    return;
+                }
+                if (m.tilstand !== "bliv" && !til(m, "bliv", 90)) { fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret virker ikke (" + m.tilstand + ")"); return; }
+                if (m.eBesked.textContent.indexOf("Svaret") !== 0) fejlHer.push(o.id + "/" + (j + 1) + " siger ikke Svaret (" + m.eBesked.textContent.slice(0, 30) + ")");
+                if (i < lister[fn].length - 1 || j < o.trin.length - 1) m.videre();
+            });
+        });
+        paastand(fn + ": alle trin med fejl, tre hint og Vis svaret", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
+        paastand(fn + ": ingen stjerner, når svaret er vist", lister[fn].every(function (o) { return m.status[o.id] === "loest"; }), JSON.stringify(m.status));
+    });
+
+    overskrift("5. Svaret står ikke i scenen før (R13), og fane 1 er stilladseret (R12)");
+    paastand("fane 1 er fuldt stilladseret: ingen felter, og hver opgave slutter med et valg", D.ATOM_OPG.every(function (o) { return o.trin[o.trin.length - 1].type === "valg" && o.trin.every(function (t) { return t.type !== "felt"; }); }));
+    paastand("ingen opgave på nogen fane slutter med en handling", FANER.every(function (fn) { return lister[fn].every(function (o) { return o.trin[o.trin.length - 1].type !== "handling"; }); }));
+    paastand("første opgave på hver fane begynder med en handling (R12)", FANER.every(function (fn) { return lister[fn][0].trin[0].type === "handling"; }));
+    paastand("stilladset aftager på fane 2: opgave 1 har flest trin pr. grundstof", D.GRUPPE_OPG[0].trin.length > D.GRUPPE_OPG[1].trin.length && D.GRUPPE_OPG[2].trin.length / 4 < D.GRUPPE_OPG[1].trin.length);
+    paastand("sidste fane slutter med en udfordring (R29)", D.HVERDAG_OPG[D.HVERDAG_OPG.length - 1].navn === "Udfordring");
+    function gaaTil(fn, i, j) {
+        var m = M[fn]; NK.visFane("fane-" + fn); m.status = {}; m.aabn(i, true);
+        var o = m.opg[i];
+        for (var k = 0; k < j; k++) {
+            var t = o.trin[k]; m.trinNr = k; m.nytTrin();
+            if (t.start) t.start(m.sim);
+            if (t.goer) t.goer(m.sim);
+            stille(m);
+            if (t.efter) t.efter(m.sim);
+        }
+        m.trinNr = j; m.nytTrin(); m.opdater(0.05); return m;
+    }
+    var g = gaaTil("atom", 0, 0);
+    paastand("fane 1/na: kun den yderste elektron kan klikkes, og den har gul ramme", g.tillad("e-ud") && !g.tillad("e-ind") && g.opfordring() && g.opfordring().id === "e-ud");
+    g = gaaTil("atom", 0, 1);
+    paastand("fane 1/na: antallet af elektroner og den samlede ladning er ? før svaret", g.sim.spm === "e" && !g.sim.vis.eAntal && !g.sim.vis.ladning && g.sim.antalE() === 10);
+    g = gaaTil("atom", 0, 3);
+    paastand("fane 1/na: Na⁺ står ikke under atomet før svaret", !g.sim.vis.navn && g.sim.spm === "navn");
+    g = gaaTil("atom", 3, 0);
+    paastand("fane 1/o: de orange elektroner er skjult, til eleven har svaret, at oxygen optager", g.sim.pulje.every(function (p) { return !p.vist; }) && g.sim.hvad({ x: 478, y: 92 }) === null);
+    g = gaaTil("atom", 3, 1);
+    paastand("fane 1/o: de orange elektroner er fremme i handlingen", g.sim.pulje.every(function (p) { return p.vist; }) && g.tillad("e-ind"));
+    g = gaaTil("atom", 2, 1);
+    g.sim.klik("e-ud", null); stille(g); frem(g, 0.2);
+    paastand("fane 1/mg: efter én elektron venter handlingen på den anden", g.tilstand === "trin" && g.trinNr === 1 && g.sim.kanAfgive());
+    g = gaaTil("gruppe", 0, 0);
+    paastand("fane 2/k: kortet har ? og kalium er ikke markeret i det periodiske system", g.sim.kortSpm && g.sim.valgt === null && g.tillad("pt-K") && g.tillad("pt-Na"));
+    g.trin().klik(g.sim, "pt-Na"); frem(g, 0.3);
+    paastand("fane 2/k: et klik på Na giver en forklaring", g.besked.kl === "skidt" && /natrium/.test(g.eBesked.textContent), g.eBesked.textContent);
+    g = gaaTil("gruppe", 0, 1);
+    paastand("fane 2/k: tabellen er tom, og cellen har ?", !g.sim.col[1].e && g.sim.spm && g.sim.spm.g === 1);
+    g = gaaTil("gruppe", 2, 0);
+    paastand("fane 2/fire: søjle 1 og 6 er fyldt fra før, søjle 2 er ikke", g.sim.col[1].q && g.sim.col[6].q && !g.sim.col[2].q && g.sim.spm.g === 2);
+    g = gaaTil("hverdag", 0, 1);
+    paastand("fane 3/cornflakes: kuglerne i luppen har ? før svaret", g.sim.lup === "cornflakes" && !g.sim.lupVist.cornflakes);
+    g = gaaTil("hverdag", 3, 1);
+    paastand("fane 3/størrelse: chloratomet er ikke blevet til en ion endnu", g.sim.na === "ion" && g.sim.cl === "atom" && !g.sim.naSvar);
+    g = gaaTil("hverdag", 4, 0);
+    paastand("fane 3/udfordring: ionen er ukendt før svaret", !g.sim.ukVist && !g.sim.ukAtom);
+
+    overskrift("7. Kortet i fire skærme (R3, R6)");
+    var ramme = document.getElementById("ramme");
+    [[1229, 552], [1536, 690], [1920, 1080], [1024, 460]].forEach(function (gg) {
+        ramme.style.width = gg[0] + "px";
+        ramme.style.height = gg[1] + "px";
+        void ramme.offsetHeight;
+        W.dispatchEvent(new W.Event("resize"));
+        var hoejst = 0, hvor = "", hvor3 = "", linjerMaks = 0;
+        FANER.forEach(function (fn) {
+            NK.visFane("fane-" + fn);
+            var m2 = M[fn];
+            m2.status = {};
+            m2.tilpas(); m2.layout();
+            function maal(navn) {
+                var h = m2.kort.offsetHeight, s = m2.kort.querySelector(".sk-spm");
+                if (h > hoejst) { hoejst = h; hvor = fn + "/" + navn; }
+                if (s) {
+                    var lin = Math.round(s.offsetHeight / 26);
+                    if (lin > linjerMaks) { linjerMaks = lin; hvor3 = fn + "/" + navn; }
+                }
+            }
+            lister[fn].forEach(function (o, i) {
+                m2.aabn(i, true);
+                o.trin.forEach(function (t, j) {
+                    var navn = o.id + "-" + (j + 1), s = m2.sim;
+                    m2.trinNr = j; m2.nytTrin(); m2.opdater(0.05); maal(navn);
+                    (af(t.hint, s) || []).forEach(function (h, q) { m2.hjaelp = q + 1; m2.sig("<b>Hint 3 af 3.</b> " + NK.Opgavemotor.rig(af(h, s)), "hint"); maal(navn + " hint"); });
+                    (t.svar || []).forEach(function (x) { if (!x.ok) { m2.fejl(af(x.forkl, s)); maal(navn + " fejl"); } });
+                    if (t.type === "valg") m2.valgt = t.svar.map(function (x) { return !!x.ok; }).indexOf(true);
+                    m2.besked = { h: "", kl: "" };
+                    if (t.goer && t.type === "handling") { t.goer(s); stille(m2); }
+                    if (t.efter) t.efter(s);
+                    m2.tilstand = "bliv"; m2.vis(); s.opdater(0.01); maal(navn + " rigtigt");
+                });
+            });
+        });
+        paastand(gg.join(" x ") + ": kortet er højst 168 px (" + hoejst + " ved " + hvor + ")", hoejst <= 168 || gg[0] < 1100, hoejst);
+        paastand(gg.join(" x ") + ": spørgsmålet fylder højst to linjer (" + linjerMaks + " ved " + hvor3 + ")", linjerMaks <= 2, linjerMaks);
+        paastand(gg.join(" x ") + ": siden kan ikke scrolles", d.documentElement.scrollHeight <= d.documentElement.clientHeight + 1 && d.documentElement.scrollWidth <= d.documentElement.clientWidth + 1);
+    });
+    ramme.style.width = "1536px"; ramme.style.height = "690px";
+    W.dispatchEvent(new W.Event("resize"));
+}
+</script>
+</body>
+</html>

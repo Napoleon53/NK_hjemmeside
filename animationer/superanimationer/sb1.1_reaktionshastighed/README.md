@@ -158,3 +158,12 @@ siger højst én). Niels valgte "Fjern fane 3".
 - Hastighedsudtrykket med eksponent 0, 1 og 2 kan senere blive en fane i sb1.4.
   Lad i så fald eleven selv vælge, hvad der ændres, og vis, hvordan hastigheden
   bliver målt.
+
+## Runde T22e (5. dec. 2026): godkendt med to rettelser
+
+Niels: "b1.1 er også okay" med to rettelser på fane 2:
+
+* **Fortyndet og koncentreret** (opgave 2, før "Fortyndet og ufortyndet"): Det højre glas hedder koncentreret klorin og har fire gange så mange ClO⁻ (24 mod 6). Partiklerne bevæger sig med fart 10 i stedet for 52, og sammenstødene tælles i 20 s i stedet for 12 s (`K_E2`, `FART_E2`, `MAAL_E2` i `js/sim_stoed.js`). Det giver ca. 10 og 40 sammenstød, ca. 2 i sekundet i det koncentrerede glas, så et menneske kan følge dem. Svarene hedder "Koncentreret klorin" og "Fortyndet klorin".
+* **Klump og pulver** (opgave 3): "lidt meget mg ... normalvis tilsætter man jo h+ i overskud". Klumpen er 6 × 4 = 24 Mg-atomer (før 36), og pulveret er tolv korn med to atomer. Der hældes 60 H⁺ i (`N_HP`), og 24 Mg bruger 48, så saltsyren er i overskud (før 36 Mg og 40 H⁺). `P_MG` er sat ned fra 0,3 til 0,07, så forsøget går roligt: ca. 10 og 15 H₂ på 12 s. Alle afprøvede startværdier giver mindst 1,5 gange så mange H₂ fra pulveret.
+
+Selvtest ALT OK (78).

@@ -11,7 +11,11 @@
 
    T24c (Niels): uret går i almindelig tid, hældningen er roligere, og
    krydset ligger på papiret under væsken. Det bliver sløret og svagere,
-   mens væsken bliver mælket, og er helt dækket, når svovlet når 1500 µM.
+   mens væsken bliver mælket, og er helt dækket, når [S₂O₃²⁻] er faldet 2,0 mM.
+
+   5. dec. 2026: Et glas kan være færdigt fra start (g.faerdig: krydset er væk og
+   tiden står under det). Så hældes der kun i de andre, og uret måler kun dem
+   (Niels: et fjerde glas ved 50 °C ved siden af de tre fra før).
 
    Figurerne er ChatGPT's (bil/, R27): baegerglas_oppefra, maaleglas og
    stopur. Papiret, krydset, væsken, uklarheden, viseren og tallene
@@ -41,16 +45,16 @@
     }
     var P = Kaploeb.prototype;
 
-    /* g: { glas: [{ c, h, T, navn, linje2 }], fart } */
+    /* g: { glas: [{ c, h, T, navn, linje2, faerdig }], pos (pladser i stedet for o.glas), fart } */
     P.nulstil = function (g) {
         var o = this.o, mig = this;
-        var pos = o.glas.slice(0, g.glas.length);
+        var pos = (g.pos || o.glas).slice(0, g.glas.length);
         this.urPos = o.ur;
         this.koe.tom();
         this.glas = pos.map(function (p, i) {
             var d = g.glas[i] || {};
             return { i: i, x: p.x, y: p.y, b: p.b || o.b, V: 45, c: d.c || 0.10, h: d.h || 0.10, T: d.T === undefined ? 20 : d.T,
-                     navn: d.navn || "", linje2: d.linje2 || "", r: null, tid: null };
+                     navn: d.navn || "", linje2: d.linje2 || "", r: null, tid: null, faerdig: !!d.faerdig };
         });
         this.maale = this.glas.map(function (gl) {
             var k = gl.b / o.b;
@@ -64,18 +68,28 @@
         this.ur = { t: 0, gaar: false, stoppet: false, fart: g.fart || 1 };
         this.straaler = null;
         this.maksDt = 0;
+        /* De færdige glas: krydset er væk, tiden står under dem, og måleglasset er tomt */
+        this.glas.forEach(function (gl, i) {
+            if (!gl.faerdig) return;
+            var v = K.v(gl.c, gl.h, gl.T);
+            gl.r = { v: v, dt: K.S_KRYDS / v };
+            gl.tid = gl.r.dt;
+            gl.V = 50;
+            mig.maale[i].V = 0; mig.maale[i].tom = true;
+        });
     };
+    P.nye = function () { return this.glas.filter(function (g) { return !g.faerdig; }); };
 
     P.iGang = function () { return this.koe.gang(); };
 
     /* ----- Reaktionerne og uret --------------------------------------------------------------- */
     P.start = function () {
-        this.glas.forEach(function (g) {
+        this.nye().forEach(function (g) {
             var v = K.v(g.c, g.h, g.T);
             g.r = { v: v, dt: K.S_KRYDS / v };
             g.tid = null;
         });
-        this.maksDt = Math.max.apply(null, this.glas.map(function (g) { return g.r.dt; }));
+        this.maksDt = Math.max.apply(null, this.nye().map(function (g) { return g.r.dt; }));
         this.t = 0;
         this.startet = true;
         this.ur = { t: 0, gaar: true, stoppet: false, fart: this.ur.fart };
@@ -83,6 +97,7 @@
     /* Svovlet i glas i i forhold til det, der skjuler krydset (1 = krydset er væk) */
     P.f = function (i) {
         var g = this.glas[i];
+        if (g.faerdig) return 1.5;
         return g.r ? g.r.v * Math.min(this.t, g.r.dt * 1.5) / K.S_KRYDS : 0;
     };
     P.alleVaek = function () { return this.startet && this.glas.every(function (g) { return g.tid !== null; }); };
@@ -125,28 +140,29 @@
         if (this.startet || this.koe.gang()) return false;
         var mig = this;
         if (straks) {
-            this.maale.forEach(function (m) { mig.glas[m.i].V += m.V; m.V = 0; m.tom = true; });
+            this.maale.forEach(function (m) { if (m.tom) return; mig.glas[m.i].V += m.V; m.V = 0; m.tom = true; });
             this.start();
             return true;
         }
-        var fra = this.maale.map(function (m) { return { x: m.hjem.x, y: m.hjem.y, a: 0 }; });
-        var til = this.maale.map(function (m) { var g = mig.glas[m.i], r = mig.rand(g); return { x: g.x + r.rx * 0.35, y: r.y - r.ry * 0.2 - 8, a: -2.0 }; });
+        var aktive = this.maale.filter(function (m) { return !m.tom; });
+        var fra = aktive.map(function (m) { return { x: m.hjem.x, y: m.hjem.y, a: 0 }; });
+        var til = aktive.map(function (m) { var g = mig.glas[m.i], r = mig.rand(g); return { x: g.x + r.rx * 0.35, y: r.y - r.ry * 0.2 - 8, a: -2.0 }; });
         this.koe.paa(0.8, function (u) {
-            mig.maale.forEach(function (m, i) { m.pose = { x: lerp(fra[i].x, til[i].x, u), y: lerp(fra[i].y, til[i].y, u) - Math.sin(u * Math.PI) * 26, a: lerp(0, til[i].a, u) }; });
+            aktive.forEach(function (m, i) { m.pose = { x: lerp(fra[i].x, til[i].x, u), y: lerp(fra[i].y, til[i].y, u) - Math.sin(u * Math.PI) * 26, a: lerp(0, til[i].a, u) }; });
         }).paa(1.2, function (u) {
             mig.straaler = [];
-            mig.maale.forEach(function (m, i) {
+            aktive.forEach(function (m, i) {
                 var g = mig.glas[m.i];
                 m.V = 5 * (1 - u);
                 g.V = 45 + 5 * u;
                 if (u < 0.96) mig.straaler.push({ x: til[i].x - 2, y0: til[i].y + 4, y1: mig.overflade(g).y });
             });
         }, function () {
-            mig.maale.forEach(function (m) { m.V = 0; m.tom = true; mig.glas[m.i].V = 50; });
+            aktive.forEach(function (m) { m.V = 0; m.tom = true; mig.glas[m.i].V = 50; });
             mig.straaler = null;
         }, function () { mig.start(); })
             .paa(0.7, function (u) {
-                mig.maale.forEach(function (m, i) { m.pose = { x: lerp(til[i].x, fra[i].x, u), y: lerp(til[i].y, fra[i].y, u) - Math.sin(u * Math.PI) * 18, a: lerp(til[i].a, 0, u) }; });
+                aktive.forEach(function (m, i) { m.pose = { x: lerp(til[i].x, fra[i].x, u), y: lerp(til[i].y, fra[i].y, u) - Math.sin(u * Math.PI) * 18, a: lerp(til[i].a, 0, u) }; });
             });
         return true;
     };
@@ -159,7 +175,7 @@
     P.sted = function (id) {
         var mig = this;
         /* Den gule ramme og boblen står ved det første måleglas; et klik på et hvilket som helst af dem hælder i alle tre */
-        if (id === "syre") return this.mgSted(this.maale[0]);
+        if (id === "syre") return this.mgSted(this.maale.filter(function (m) { return !m.tom; })[0] || this.maale[0]);
         var mg = /^syre(\d)$/.exec(id || "");
         if (mg) return this.mgSted(this.maale[+mg[1]]);
         if (id === "ur") { var u = this.urPos, uh = u.b * UR.r; return { x: u.x - UR.cx * u.b, y: u.y - UR.cy * uh, b: u.b, h: uh, luft: 4 }; }
@@ -175,7 +191,7 @@
     P.mgSted = function (m) { var s = this.mgMaal(m); return { x: m.x - s.b / 2 - 6, y: m.y - s.h - 4, b: s.b + 12, h: s.h + 8, luft: 4, side: "over" }; };
     P.hvad = function (pt, ider) {
         for (var i = 0; i < ider.length; i++) {
-            if (ider[i] === "syre") { for (var k = 0; k < this.maale.length; k++) if (H.inden(pt, this.sted("syre" + k), 2)) return "syre"; continue; }
+            if (ider[i] === "syre") { for (var k = 0; k < this.maale.length; k++) if (!this.maale[k].tom && H.inden(pt, this.sted("syre" + k), 2)) return "syre"; continue; }
             if (H.inden(pt, this.sted(ider[i]), 2)) return ider[i];
         }
         return null;
@@ -192,7 +208,7 @@
             ctx.save();
             ctx.strokeStyle = "rgba(242, 197, 61, 0.9)";
             ctx.lineWidth = 4;
-            this.maale.forEach(function (m) { var q = mig.mgMaal(m); rundt(ctx, m.x - q.b / 2 - 5, m.y - q.h - 5, q.b + 10, q.h + 10, 8); ctx.stroke(); });
+            this.maale.forEach(function (m) { if (m.tom) return; var q = mig.mgMaal(m); rundt(ctx, m.x - q.b / 2 - 5, m.y - q.h - 5, q.b + 10, q.h + 10, 8); ctx.stroke(); });
             ctx.restore();
         }
         this.tegnUr(ctx);
@@ -325,14 +341,16 @@
         this.underSted = this.underSted || [];
         var liste = this.under ? this.under(g.i) : [];
         if (!liste.length) { this.underSted[g.i] = null; return; }
-        var y = g.y + g.b * 0.3 + 26, ramme = {}, bred = 0;
-        liste.forEach(function (e, k) {
-            var rr = H.etiket(ctx, e.tekst, g.x, y + k * 32, 17, e.spm);
+        var y = g.y + g.b * 0.3 + 26, ramme = {}, bred = 0, yy = y;
+        liste.forEach(function (e) {
+            var ekstra = (String(e.tekst).split("\n").length - 1) * 17 * 1.2;   /* etiketter med to linjer */
+            var rr = H.etiket(ctx, e.tekst, g.x, yy + ekstra / 2, 17, e.spm);
             if (e.id) ramme[e.id] = rr;
             if (rr) bred = Math.max(bred, rr.b);
+            yy += 32 + ekstra;
         });
         bred = bred || 120;
-        this.underSted[g.i] = { x: g.x - bred / 2, y: y - 14, b: bred, h: 28 + 32 * (liste.length - 1) };
+        this.underSted[g.i] = { x: g.x - bred / 2, y: y - 14, b: bred, h: yy - y - 4 };
         this.etiketSted = this.etiketSted || {};
         for (var k in ramme) this.etiketSted[k] = ramme[k];
     };

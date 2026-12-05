@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../faelles/rolig.js?v=n2" data-start="normal"></script>
+<script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ionernes navne</title>
+<link rel="stylesheet" href="css/stil.css?v=n2">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=n2">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1>Ionernes navne</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-rute" role="tab" aria-selected="true"><span class="nr">1</span>Fra formel til navn</button>
+        <button class="faneknap" data-fane="fane-sammensat" role="tab" aria-selected="false"><span class="nr">2</span>Sammensatte ioner</button>
+        <button class="faneknap" data-fane="fane-etiket" role="tab" aria-selected="false"><span class="nr">3</span>Fra navn til formel</button>
+        <button class="faneknap" data-fane="fane-spil" role="tab" aria-selected="false"><span class="nr">4</span>Navnespillet</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- Ny 5. dec. 2026: ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget bygges af ../faelles/opgavemotor.js i hver .scene.
+     Scenerne staar i js/sim_rute.js, js/sim_sammensat.js, js/sim_etiket.js og
+     js/sim_spil.js, og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-rute" role="tabpanel" aria-label="Fra formel til navn"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-sammensat" role="tabpanel" aria-label="Sammensatte ioner"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-etiket" role="tabpanel" aria-label="Fra navn til formel"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-spil" role="tabpanel" aria-label="Navnespillet"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Ionernes navne</h2>
+        <p>En positiv ion hedder metallets navn efterfulgt af ordet ion. Står metallet i hovedgruppe 1, 2 eller 3, danner det kun én slags ion. Metaller fra undergrupperne danner flere slags ioner, og ladningen står som et romertal i en parentes.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Positive ioner</span>
+            Na⁺ hedder natriumion, og Mg²⁺ hedder magnesiumion. Fe²⁺ hedder jern(II)ion, og Fe³⁺ hedder jern(III)ion.
+        </div>
+        <p>Navnet på en negativ ion bygger på ikke-metallets navn og ender på -id. Cl⁻ hedder chlorid, og S²⁻ hedder sulfid efter det latinske sulfur.</p>
+        <p>De seks sammensatte ioner er hydroxid OH⁻, nitrat NO₃⁻, carbonat CO₃²⁻, sulfat SO₄²⁻, phosphat PO₄³⁻ og ammonium NH₄⁺. Ladningen gælder for hele ionen.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/2-2-ioners-navne.html" target="_blank" rel="noopener">2.2 Ioners navne</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- Det periodiske system, som eleven selv kan aabne (js/periodisk.js) -->
+<div class="overlay" id="periodisk">
+    <div class="overlay-boks pt-ark">
+        <div class="pt-hoved"><h2>Det periodiske system</h2><button class="knap blaa" type="button" data-luk>Luk</button></div>
+        <div class="pt-indhold"></div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js?v=n2"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js?v=n2"></script>
+<script src="js/hj.js?v=n2"></script>
+<script src="js/data.js?v=n2"></script>
+<script src="../faelles/highscore.js?v=n2"></script>
+<script src="js/periodisk.js?v=n2"></script>
+<script src="js/sim_rute.js?v=n2"></script>
+<script src="js/sim_sammensat.js?v=n2"></script>
+<script src="js/sim_etiket.js?v=n2"></script>
+<script src="js/sim_spil.js?v=n2"></script>
+<script src="js/rundvisning.js?v=n2"></script>
+<script src="js/app.js?v=n2"></script>
+</body>
+</html>

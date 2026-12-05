@@ -19,7 +19,7 @@
 
    Ny 3. dec. 2026 (runde T22/T23): hele animationen kører på
    ../faelles/opgavemotor.js. Testen tjekker modellen (kurven halveres hvert
-   minut, flere sammenstød i den ufortyndede klorin, flere H₂ fra pulveret,
+   minut, flere sammenstød i den koncentrerede klorin, flere H₂ fra pulveret (24 Mg, 60 H⁺),
    tabellerne på fane 3 passer med eksponenterne), loftet og sproget, at alle
    opgaver kan løses rigtigt, ved forkerte svar og ved Vis svaret, at svaret
    ikke står på arket før, og at kortet og arket er på plads i fire skærme.
@@ -77,7 +77,7 @@ function test(W) {
     var h1 = "";
     ["helt", "klik"].forEach(function (vej) {
         var e2 = forsoeg("e2", vej === "klik"), mg2 = forsoeg("mg2", vej === "klik");
-        paastand("sammenstød (" + vej + "): flere i den ufortyndede klorin end i den fortyndede", e2[1] > e2[0] * 1.2 && e2[0] > 0, e2.join(" / "));
+        paastand("sammenstød (" + vej + "): flere i den koncentrerede klorin end i den fortyndede", e2[1] > e2[0] * 2 && e2[0] > 0, e2.join(" / "));
         paastand("magnesium (" + vej + "): flere H₂ fra pulveret end fra klumpen", mg2[1] > mg2[0] * 1.2 && mg2[0] > 0, mg2.join(" / "));
         if (vej === "helt") h1 = e2.join("/") + " " + mg2.join("/");
         else paastand("klik og 'helt' giver de samme tal", h1 === e2.join("/") + " " + mg2.join("/"), h1 + " | " + e2.join("/") + " " + mg2.join("/"));

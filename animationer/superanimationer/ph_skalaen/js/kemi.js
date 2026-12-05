@@ -142,9 +142,11 @@
     }
     K.potens = potens;
 
-    /* Antallet af ioner i luppen: 0, 7, 1.000, 10⁵ */
+    /* Antallet af ioner i luppen: under 1, 7, 1.000, 10⁵. Aldrig "0": Der er altid lidt
+       af begge ioner, men under én i luppens rum (Niels 5. dec. 2026: "OH⁻ 0 ... giver
+       ikke rigtig mening fagligt") */
     K.antalTekst = function (n) {
-        if (n < 0.5) return "0";
+        if (n < 0.5) return "under 1";
         if (n < 1e4) return K.tusind(n);
         return potens(n);
     };
@@ -178,6 +180,33 @@
         var e = Math.floor(log10(f)) - 1;
         return K.tusind(Math.round(f / Math.pow(10, e)) * Math.pow(10, e));
     };
+
+    /* ----- Vandmolekyler pr. ion (Niels 5. dec. 2026) ------------------------------
+       Et glas vand har 55,5 mol H₂O pr. liter (1000 g / 18,02 g/mol). Ved pH 7 er der
+       1 H₃O⁺ pr. 555 millioner H₂O, ved pH 4 1 pr. 555.000 og ved pH 1 1 pr. 555, så
+       pH 1 har 1.000 gange så mange H₃O⁺ som pH 4. Forenkling: Vandets koncentration
+       regnes som i rent vand ved alle pH. I 10 M saltsyre (pH −1) er der faktisk
+       nærmere 1 H₃O⁺ pr. 3-4 H₂O. */
+    K.H2O = 55.5;
+    var ORD = [[1e15, "billiard", "billiarder"], [1e12, "billion", "billioner"], [1e9, "milliard", "milliarder"], [1e6, "million", "millioner"]];
+    /* Et tal med tre betydende cifre: 5,55 · 555 · 555.000 · 5,55 millioner */
+    K.tre = function (r) {
+        if (r < 1000) return NK.betydende(r, 3);
+        if (r < 1e6 * 0.9995) {
+            var e = Math.floor(log10(r)) - 2;
+            return K.tusind(Math.round(r / Math.pow(10, e)) * Math.pow(10, e));
+        }
+        for (var i = 0; i < ORD.length; i++) {
+            if (r >= ORD[i][0] * 0.9995 || i === ORD.length - 1) {
+                var m = NK.betydende(r / ORD[i][0], 3);
+                if (m === "1000" || m === "1.000") { i--; m = "1"; }
+                return m + " " + (m === "1" || m === "1,00" ? ORD[i][1] : ORD[i][2]);
+            }
+        }
+        return "";
+    };
+    /* "555 millioner H₂O": hvor mange H₂O der er pr. ion med koncentrationen c */
+    K.prH2O = function (c) { return K.tre(K.H2O / c) + " H₂O"; };
 
     /* Hvor mange gange flere H₃O⁺ eller OH⁻ end i rent vand */
     K.modVand = function (ph) {

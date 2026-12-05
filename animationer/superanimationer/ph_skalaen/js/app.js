@@ -102,7 +102,7 @@
         NK.Sprites.start();
         sims["fane-skala"] = new M({ fane: "skala", sim: new NK.SimSkala(), opgaver: D.SKALA_OPG, gem: "nk-sc7.2-skala2", fri: D.SKALA_FRI,
             naeste: { id: "fane-lup", navn: "fane 2" }, beskriv: "pH-skalaen fra −1 til 15, syv stoffer på et bord og et pH-meter med elektrode" });
-        sims["fane-lup"] = new M({ fane: "lup", sim: new NK.SimLup(), opgaver: D.LUP_OPG, gem: "nk-sc7.2-lup2", fri: D.LUP_FRI,
+        sims["fane-lup"] = new M({ fane: "lup", sim: new NK.SimLup(), opgaver: D.LUP_OPG, gem: "nk-sc7.2-lup3", fri: D.LUP_FRI,
             naeste: { id: "fane-fortynd", navn: "fane 3" }, beskriv: "pH-skalaen med et mærke, et bægerglas med universalindikator og en lup med H₃O⁺ og OH⁻" });
         sims["fane-fortynd"] = new M({ fane: "fortynd", sim: new NK.SimFortynd(), opgaver: D.FORT_OPG, gem: "nk-sc7.2-fortynd2", fri: D.FORT_FRI,
             beskriv: "pH-skalaen med glas fortyndet saltsyre og natriumhydroxid under deres pH og en lup" });

@@ -1,6 +1,11 @@
 /* =====================================================================
    kemi.js - modellen: oxidationstallet, oxidationen og produktet
 
+   Runde T27 (5. dec. 2026): den samme model som i udgaven fra 3. nov. 2026;
+   kun fane 3's skemaer som tekst og pH-beregningen er taget ud (pH er
+   Niels' valgte tal i D.FORSOEG_PH). Selvtesten bruger modellen til at
+   tjekke tallene i opgaverne.
+
    Alt, eleven ser, regnes her ud af molekylet:
      * oxidationstallet for et carbonatom: hver binding giver elektronparret
        til det mest elektronegative atom (D.EN). En binding til H giver
@@ -208,39 +213,6 @@
         return cache[navn];
     };
 
-    /* ----- Fane 3: forsoeget med permanganat ----------------------------------- */
-
-    /* Et skema som tekst. mangler: vis "?" i stedet for antallet af OH⁻ */
-    K.skemaDele = function (type) {
-        var sk = D.FORSOEG.skemaer[type];
-        function side(l) { return l.map(function (x) { return { n: x[0], stof: x[1] }; }); }
-        return { venstre: side(sk.venstre), hoejre: side(sk.hoejre) };
-    };
-
-    /* Er skemaet afstemt? Giver { atomer: {..}, ladning: [v, h], ok } */
-    K.afstemt = function (type) {
-        var sk = D.FORSOEG.skemaer[type], S = D.FORSOEG.STOFFER, t = {}, q = [0, 0];
-        [sk.venstre, sk.hoejre].forEach(function (l, i) {
-            l.forEach(function (x) {
-                var st = S[x[1]];
-                Object.keys(st).forEach(function (e) {
-                    if (e === "q") { q[i] += x[0] * st.q; return; }
-                    t[e] = (t[e] || 0) + (i === 0 ? 1 : -1) * x[0] * st[e];
-                });
-            });
-        });
-        var ok = q[0] === q[1] && Object.keys(t).every(function (e) { return t[e] === 0; });
-        return { atomer: t, ladning: q, ok: ok };
-    };
-
-    K.ohPrMnO4 = function (type) {
-        if (type === "tertiaer") return 0;
-        var sk = D.FORSOEG.skemaer[type], oh = 0, mn = 0;
-        sk.hoejre.forEach(function (x) { if (x[1] === "OH⁻") oh = x[0]; });
-        sk.venstre.forEach(function (x) { if (x[1] === "MnO₄⁻") mn = x[0]; });
-        return oh / mn;
-    };
-
     /* ----- Afstemningen trin for trin (bogens fem trin, C-bogens afsnit 8.4) -----
        Alt regnes af molekylerne: oxidationstallet for carbonatomet med den
        funktionelle gruppe, mangans oxidationstal, koefficienterne,
@@ -311,52 +283,6 @@
         a.oV = a.kAlk * tA.O + 4 * a.kMn;
         a.oH = a.kAlk * tP.O + 2 * a.kMn + a.oh + a.h2o;
         return a;
-    };
-
-    /* Bundfaldet af MnO₂ paa fane 3: lige saa meget, som skemaet siger, at
-       alkoholen bruger MnO₄⁻ (4 for 3 propan-1-ol, 2 for 3 propan-2-ol). Giver
-       en brøkdel af vaeskens hoejde */
-    K.bundfald = function (type) {
-        if (type === "tertiaer") return 0;
-        var a = K.afstem(type);
-        return 0.2 * a.kMn / a.kAlk;
-    };
-
-    /* Den fulde strukturformel med alle H til fane 3: motorens struktur90, og
-       carbonatomet med OH-gruppen og dets hydrogenatomer */
-    K.fuldStruktur = function (navn) {
-        var tung = NK.NavnLaeser.laes(navn).mol, res = NK.Navn.analyser(tung);
-        var mol = NK.Layout.struktur90(tung, res), c = null;
-        mol.atomer.forEach(function (at) {
-            if (c !== null || at.el !== "C") return;
-            mol.naboer(at.id).forEach(function (n) {
-                if (mol.atom(n).el === "O" && mol.binding(at.id, n).orden === 1 && K.hPaa(mol, n).length) c = at.id;
-            });
-        });
-        return { mol: mol, c: c, h: K.hPaa(mol, c) };
-    };
-
-    /* pH efter forsoeget: al permanganaten reagerer, og OH⁻ kommer fra skemaet */
-    K.forsoegPH = function (type) {
-        var f = D.FORSOEG, n = f.nMnO4 * K.ohPrMnO4(type);
-        if (n <= 0) return 7;
-        return 14 + Math.log(n / f.volumen) / Math.LN10;
-    };
-
-    /* ----- Forklaringerne ------------------------------------------------------ */
-
-    function bindinger(n, hvad) {
-        return (n === 1 ? "1 binding" : n + " bindinger") + " til " + hvad;
-    }
-
-    /* Regnestykket som i bogens figur: "2 bindinger til H: −2, 1 binding til O: +1".
-       En dobbeltbinding taeller som 2 bindinger */
-    K.regnestykke = function (mol, cId) {
-        var t = K.optael(mol, cId), dele = [];
-        if (t.H) dele.push(bindinger(t.H, "H") + ": " + D.fortegn(-t.H));
-        if (t.O) dele.push(bindinger(t.O, "O") + ": " + D.fortegn(t.O));
-        if (t.C) dele.push(bindinger(t.C, "C") + ": 0");
-        return dele.join(", ");
     };
 
     /* Et forkert oxidationstal: hvad gik galt? */

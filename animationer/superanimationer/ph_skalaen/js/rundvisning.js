@@ -28,7 +28,7 @@
         ],
         "fane-fortynd": [
             { sel: "#fortynd-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal fortynde, og spørger bagefter om det, du ser." },
-            { sel: "#fortynd-laerred", titel: "Glassene", tekst: "Hvert glas står under sin pH. Knapperne på bordkanten laver et nyt glas med 1 mL fra glasset før og 9 mL vand. Luppen viser det nyeste glas." },
+            { sel: "#fortynd-laerred", titel: "Glassene", tekst: "Hvert glas står under sin pH. Knappen Fortynd ved det nyeste glas laver et nyt glas med 1 mL fra glasset før og 9 mL vand. Luppen viser det nyeste glas." },
             { sel: "#fane-fortynd .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ]
     };

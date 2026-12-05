@@ -174,6 +174,8 @@
     P.tegn = function (ctx, tid, over) {
         var mig = this, m = this.maaling;
         Tg.skala(ctx, S, { px: 14, ord: true });
+        /* Diskret: pH 7 er neutral ved 25 °C (Niels 5. dec. 2026) */
+        H.tekst(ctx, "ved 25 °C", Tg.skalaX(S, 7), S.y + S.h + 38, 12, "#9aa3ad", "center", "500");
         /* Ikonerne paa skalaen */
         D.STOFFER.forEach(function (s) {
             if (!mig.malt[s.id]) return;

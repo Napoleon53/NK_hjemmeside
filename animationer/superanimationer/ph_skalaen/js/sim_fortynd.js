@@ -3,7 +3,7 @@
 
    Runde T19 (3. dec. 2026). Skalaen staar oeverst, og hvert glas staar
    paa bordet lige under sin pH med en stiplet streg op til skalaen. Knappen
-   Fortynd 10 gange under saltsyren og under natriumhydroxiden laver et nyt
+   Fortynd ved det nyeste glas med saltsyre og med natriumhydroxid laver et nyt
    glas: 1 mL fra glasset før og 9 mL vand. Det nye glas glider fra det
    gamle hen under sin nye pH, og luppen viser det: først 10 gange færre
    ioner i samme rum, saa zoomer den ud. Taet ved 7 rykker glassene til
@@ -16,7 +16,7 @@
     var NK = window.NK, K = NK.Kemi, Tg = NK.Tegn, H = NK.Hj;
     var BORD = 346, S = { x0: 60, x1: 1140, y: 24, h: 30 };
     var GB = 58, L = { cx: 766, cy: 178, R: 84 };
-    var KNAP = { S: { x: 96, y: 356, b: 220, h: 34 }, B: { x: 850, y: 356, b: 280, h: 34 } };
+    var KNAP_B = 104, KNAP_H = 34;
     var GLID = 0.9;
     var C0 = 0.1;
 
@@ -30,7 +30,7 @@
     }
     var P = SimFortynd.prototype;
 
-    P.byg = function (lag) { this.ark = new H.Ark(lag, 874, 96, 306); };
+    P.byg = function (lag) { this.ark = new H.Ark(lag, 862, 96, 330); };
 
     function model(serie, k) {
         var c = C0 * Math.pow(10, -k);
@@ -132,16 +132,34 @@
         return { x: p.x - GB / 2, y: p.bund - h, b: GB, h: h };
     };
 
+    /* Knappen Fortynd staar ved siden af det nyeste glas i serien, dér hvor oejnene er
+       (Niels 5. dec. 2026: knappen paa bordkanten var "gemt et sted, hvor mennesker ikke
+       kigger"). Syrens knap til hoejre for glasset, basens til venstre. Den er skjult,
+       mens glasset glider, og mens kortet stiller et spoergsmaal (R20). */
+    P.knap = function (serie) {
+        var n = this.antal(serie), g = this.glas[serie][n];
+        if (!g || g.t < GLID) return null;
+        var id = "fortynd" + serie, m = this.motor;
+        if (m && !m.tillad(id)) return null;
+        var p = this.plads(serie, n), y = BORD - GB * 0.6 - KNAP_H / 2;
+        var x = serie === "S" ? p.x + GB / 2 + 12 : p.x - GB / 2 - 12 - KNAP_B;
+        x = Math.max(4, Math.min(1196 - KNAP_B, x));
+        return { x: x, y: y, b: KNAP_B, h: KNAP_H };
+    };
     P.hvad = function (pt) {
-        if (H.inden(pt, KNAP.S, 2)) return "fortyndS";
-        if (H.inden(pt, KNAP.B, 2)) return "fortyndB";
+        var kS = this.knap("S"), kB = this.knap("B");
+        if (kS && H.inden(pt, kS, 2)) return "fortyndS";
+        if (kB && H.inden(pt, kB, 2)) return "fortyndB";
         var ud = null, mig = this;
         ["S", "B"].forEach(function (s) { mig.glas[s].forEach(function (g) { if (!ud && H.inden(pt, mig.glasKasse(g), 2)) ud = "glas-" + s + "-" + g.k; }); });
         return ud;
     };
     P.sted = function (id) {
-        if (id === "fortyndS") { var a = KNAP.S; return { x: a.x, y: a.y, b: a.b, h: a.h, luft: 4, side: "hoejre" }; }
-        if (id === "fortyndB") { var b = KNAP.B; return { x: b.x, y: b.y, b: b.b, h: b.h, luft: 4, side: "venstre" }; }
+        if (id === "fortyndS" || id === "fortyndB") {
+            var serie = id.slice(-1), k = this.knap(serie);
+            if (!k) return null;
+            return { x: k.x, y: k.y, b: k.b, h: k.h, luft: 4, side: serie === "S" ? "hoejre" : "venstre" };
+        }
         return this.motor.domSted(this.ark.find(id));
     };
 
@@ -161,17 +179,23 @@
         this.ark.saet(this.arkHTML());
     };
 
+    /* Arket begynder med taelleren for det glas, luppen viser: vandmolekyler pr. H₃O⁺ og
+       pr. OH⁻ (Niels 5. dec. 2026: "H₃O⁺ 100 OH⁻ 0" under luppen gav ikke mening fagligt).
+       Den ion, der er flest af, staar fedt. */
     P.arkHTML = function () {
-        if (!this.arkR.length) return "";
         var h = "", tal = H.tal, v = this.valgt, g = v ? this.glas[v.serie][v.k] : null;
-        h = '<table class="skala-tabel">';
+        h = '<table class="skala-tabel taet">';
+        if (g) {
+            var fH = g.h3o >= g.oh * 0.9999, fO = g.oh >= g.h3o * 0.9999;
+            h += '<tr><td colspan="2">I glasset med pH ' + K.phTekst(g.ph, 2) + "</td></tr>";
+            h += "<tr" + (fH ? "" : ' class="svag"') + "><td>1 H₃O⁺ pr.</td><td>" + K.prH2O(g.h3o) + "</td></tr>";
+            h += "<tr" + (fO ? "" : ' class="svag"') + "><td>1 OH⁻ pr.</td><td>" + K.prH2O(g.oh) + "</td></tr>";
+        }
         this.arkR.forEach(function (k) {
             var r = k.replace(/\?$/, ""), spm = /\?$/.test(k);
-            if (r === "fortynd") h += "<tr><td>Hvert nyt glas</td><td>1 mL + 9 mL vand</td></tr>";
-            else if (r === "trin") h += "<tr><td>10 gange fortyndet</td><td>pH ét trin mod 7</td></tr>";
-            else if (r === "gange") h += "<tr><td>Fra pH 1 til pH 5</td><td>" + tal("n", "10.000", spm, "gange") + " gange</td></tr>";
-            else if (r === "syv") h += "<tr><td>Meget fortyndet syre</td><td>pH nærmer sig 7</td></tr>";
-            else if (r === "base") h += "<tr><td>Fortyndet base</td><td>pH ét trin mod 7</td></tr>";
+            /* Kun regnestykket i opgave 2 (5. dec. 2026): De andre linjer gentog forklaringerne,
+               og arket blev saa hoejt, at det daekkede knappen ved natriumhydroxiden */
+            if (r === "gange") h += "<tr><td>Fra pH 1 til pH 5</td><td>" + tal("n", "10.000", spm, "gange") + " gange</td></tr>";
         });
         void g;
         return h + "</table>";
@@ -221,12 +245,11 @@
             var g = this.glas[v.serie][v.k], p = this.sted0(g);
             Tg.zoomKegle(ctx, p.x, p.bund - GB * 0.5, L.cx, L.cy, L.R);
             this.lup.tegn(ctx, L.cx, L.cy, L.R, tid, { farve: K.farveCss(g.ph, 0.1), lys: 0 });
-            var nH = this.lup.antal("h3o"), nO = this.lup.antal("oh");
-            H.tekst(ctx, "H₃O⁺ " + K.antalTekst(nH) + "   OH⁻ " + K.antalTekst(nO), L.cx, L.cy + L.R + 14, 14, "#dde3ea", "center", "700");
         }
-        /* Knapperne paa bordkanten */
-        this.tegnKnap(ctx, KNAP.S, "Fortynd saltsyren", over === "fortyndS", this.antal("S") < 9);
-        this.tegnKnap(ctx, KNAP.B, "Fortynd natriumhydroxiden", over === "fortyndB", this.antal("B") < 9);
+        /* Knapperne ved det nyeste glas */
+        var kS = this.knap("S"), kB = this.knap("B");
+        if (kS) this.tegnKnap(ctx, kS, "Fortynd", over === "fortyndS", this.antal("S") < 9);
+        if (kB) this.tegnKnap(ctx, kB, "Fortynd", over === "fortyndB", this.antal("B") < 9);
     };
 
     NK.SimFortynd = SimFortynd;

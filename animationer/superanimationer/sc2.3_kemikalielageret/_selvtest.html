@@ -47,7 +47,7 @@ window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
 function koer() {
     var W = document.getElementById("ramme").contentWindow;
-    var noegler = ["nk-spil-navn", "nk-sc2.3-lager", "nk-sc2.3-baand", "nk-sc2.3-svaer", "nk-sc2.3-intro", "nk-sc2.3-intro2"], gemt = {};
+    var noegler = ["nk-spil-navn", "nk-sc2.3-lager", "nk-sc2.3-levering", "nk-sc2.3-baand", "nk-sc2.3-svaer", "nk-sc2.3-intro", "nk-sc2.3-intro2"], gemt = {};
     try { noegler.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); }); } catch (e) { /* ingen hukommelse */ }
     try { koerTest(W); }
     catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
@@ -81,10 +81,18 @@ function koerTest(W) {
     if (NK.indstil.svaer) svaerKnap.click();
     paastand("testen starter uden sværere ioner", !NK.indstil.svaer && !svaerKnap.checked);
 
-    overskrift("2. De 30 stoffer og de 11 sværere");
-    var grund = D.aktive(false), svaere = D.STOFFER.filter(function (s) { return s.svaer; });
-    paastand("41 stoffer: 30 i grundsættet og 11 sværere", D.STOFFER.length === 41 && grund.length === 30 && svaere.length === 11 &&
-        D.SVAER_ANTAL === 11 && D.SVAER_ANTAL_ORD === "elleve");
+    overskrift("2. Lageret: 89 stoffer med ioner fra kemi C og 39 med ioner fra kemi B");
+    /* 5. dec. 2026: lageret er udbygget. De 30 i grundsaettet og de 11
+       sværere er den foerste levering paa reolen. */
+    var grund = D.lager(false), svaere = D.STOFFER.filter(function (s) { return s.svaer; });
+    paastand("128 stoffer: 89 med ioner fra kemi C og 39 med ioner fra kemi B", D.STOFFER.length === 128 && grund.length === 89 &&
+        svaere.length === 39 && D.lager(true).length === 128, D.STOFFER.length + " / " + grund.length + " / " + svaere.length);
+    paastand("den første levering: 30 stoffer i grundsættet, og kontakten bytter 11", D.aktive(false).length === 30 &&
+        D.aktive(false).every(function (s) { return !s.svaer; }) && D.aktive(true).filter(function (s) { return s.svaer; }).length === 11 &&
+        D.SVAER_ANTAL === 11);
+    paastand("hver hylde har mindst 20 stoffer med ioner fra kemi C", [0, 1, 2].every(function (h) {
+        return grund.filter(function (s) { return s.hylde === h; }).length >= 20;
+    }), [0, 1, 2].map(function (h) { return grund.filter(function (s) { return s.hylde === h; }).length; }).join(" "));
     [false, true].forEach(function (sv) {
         var saet = D.aktive(sv);
         paastand((sv ? "med" : "uden") + " sværere ioner: 10 glas på hver hylde, ét på hver plads", saet.length === 30 &&
@@ -101,23 +109,39 @@ function koerTest(W) {
             if (i.sammensat ? seks.indexOf(i.id) < 0 : tilladt.indexOf(i.formel) < 0) udenfor.push(s.formel + ": " + i.tekst);
         });
     });
-    paastand("grundsættet bruger kun grundstof 1-20, Br, I, Ba, Fe, Cu, Ag, Zn og de seks sammensatte ioner", udenfor.length === 0, udenfor.join(", "));
-    var svaereIoner = ["HCO3", "MnO4", "S2O3", "CrO4", "Cr2O7"];
-    paastand("hvert sværere stof har Be, Sr, Sn, Pb, Hg eller en af de fem sværere sammensatte ioner", svaere.every(function (s) {
-        return ["Be", "Sr", "Sn", "Pb", "Hg"].indexOf(s.katIon.formel) >= 0 || svaereIoner.indexOf(s.anIon.id) >= 0;
+    paastand("stofferne med ioner fra kemi C bruger kun grundstof 1-20, Br, I, Ba, Fe, Cu, Ag, Zn og de seks sammensatte ioner", udenfor.length === 0, udenfor.join(", "));
+    var svaereIoner = ["NO2", "HCO3", "MnO4", "ClO", "ClO3", "CN", "SO3", "S2O3", "C2O4", "CrO4", "Cr2O7"];
+    var svaereKat = ["Be", "Sr", "Mn", "Cr", "Co", "Ni", "Sn", "Pb", "Hg"];
+    paastand("hvert stof med ioner fra kemi B har Be, Sr, Mn, Cr, Co, Ni, Sn, Pb, Hg eller en af de elleve sammensatte ioner fra kemi B",
+        svaere.every(function (s) {
+            return svaereKat.indexOf(s.katIon.formel) >= 0 || svaereIoner.indexOf(s.anIon.id) >= 0;
+        }));
+    paastand("hver sammensat ion og hver metalion fra kemi B bruges af mindst ét stof", svaereIoner.every(function (id) {
+        return svaere.some(function (s) { return s.anIon.id === id; });
+    }) && ["Sn4", "Mn2", "Mn4", "Cr3", "Co2", "Ni2", "Pb2", "Pb4", "Sn2", "Hg2"].every(function (id) {
+        return svaere.some(function (s) { return s.katIon.id === id; });
     }));
+    paastand("chromat står på tre glas: K₂CrO₄, PbCrO₄ og Ag₂CrO₄ (Niels 5. dec. 2026)", ["K2CrO4", "PbCrO4", "Ag2CrO4"].every(function (id) {
+        return D.stof(id) && D.stof(id).svaer && D.stof(id).anIon.id === "CrO4";
+    }));
+    paastand("Mn, Cr, Co og Ni er markeret med flere ladninger", ["Mn", "Cr", "Co", "Ni"].every(function (x) { return D.FLERE_LADNINGER.indexOf(x) >= 0; }));
     paastand("beryllium er kun med sværere ioner", grund.every(function (s) { return s.katIon.formel !== "Be"; }) &&
         svaere.some(function (s) { return s.id === "BeO"; }));
     paastand("MnO₄⁻, S₂O₃²⁻, CrO₄²⁻ og Cr₂O₇²⁻ bruges af et sværere stof hver", ["MnO4", "S2O3", "CrO4", "Cr2O7"].every(function (id) {
         return svaere.some(function (s) { return s.anIon.id === id; });
     }));
-    paastand("plakaten har de fem sværere sammensatte ioner kun med sværere ioner", D.plakatIoner(false).length === 6 &&
-        D.plakatIoner(true).length === 11 && svaereIoner.every(function (id) {
+    paastand("plakaten har de elleve sammensatte ioner fra kemi B kun med kontakten slået til", D.plakatIoner(false).length === 6 &&
+        D.plakatIoner(true).length === 17 && svaereIoner.every(function (id) {
             return D.plakatIoner(false).indexOf(id) < 0 && D.plakatIoner(true).indexOf(id) >= 0;
         }));
     var farer = D.STOFFER.filter(function (s) { return s.fare; });
     paastand("faremærkerne er kun dødningehovedet og udråbstegnet, og hvert navngivet stof findes",
-        farer.every(function (s) { return s.fare === "giftig" || s.fare === "sundhedsskadelig"; }) && farer.length === 19);
+        farer.every(function (s) { return s.fare === "giftig" || s.fare === "sundhedsskadelig"; }) &&
+        Object.keys(D.FARE).every(function (k) { return !!D.stof(k); }) && farer.length === Object.keys(D.FARE).length,
+        farer.length + " / " + Object.keys(D.FARE).filter(function (k) { return !D.stof(k); }).join(", "));
+    paastand("fx NaCN og HgS er giftige, KOH og CaO sundhedsskadelige, AgNO₃ og CaCO₃ uden mærke",
+        D.stof("NaCN").fare === "giftig" && D.stof("HgS").fare === "giftig" && D.stof("KOH").fare === "sundhedsskadelig" &&
+        D.stof("CaO").fare === "sundhedsskadelig" && D.stof("AgNO3").fare === null && D.stof("CaCO3").fare === null);
     paastand("fx K₂Cr₂O₇, BeO og HgO er giftige, KMnO₄ og CuSO₄ sundhedsskadelige, NaOH, MgCl₂ og Na₂S₂O₃ uden mærke",
         D.stof("K2Cr2O7").fare === "giftig" && D.stof("BeO").fare === "giftig" && D.stof("HgO").fare === "giftig" &&
         D.stof("KMnO4").fare === "sundhedsskadelig" && D.stof("CuSO4").fare === "sundhedsskadelig" &&
@@ -501,7 +525,7 @@ function koerTest(W) {
     paastand("Hvad hedder CuCl₂? kommer til sidst, og glasset bliver løst", L.status[11].loest);
     L.status[1].loest = false;
 
-    overskrift("9c. Tre svar til alle 41 stoffer");
+    overskrift("9c. Tre svar til alle stoffer på lageret");
     (function () {
         var mangler = [], gem = L.opg;
         D.STOFFER.forEach(function (st) {
@@ -521,7 +545,7 @@ function koerTest(W) {
             });
         });
         L.opg = gem;
-        paastand("hvert felt i alle 41 stoffer kan få tre forskellige svar med præcis ét rigtigt", mangler.length === 0, mangler.slice(0, 4).join("; "));
+        paastand("hvert felt i alle " + D.STOFFER.length + " stoffer kan få tre forskellige svar med præcis ét rigtigt", mangler.length === 0, mangler.slice(0, 4).join("; "));
     }());
     L.vaelg(0, true);
 
@@ -563,12 +587,15 @@ function koerTest(W) {
     paastand("sværere ioner: elleve glas er byttet ud og står uløste", NK.indstil.svaer && L.antalLoest() === 19 &&
         L.stoffer[8].id === "BeO" && L.stoffer[17].id === "PbO2" && L.stoffer[21].id === "KMnO4" &&
         L.stoffer[23].id === "NaHCO3" && L.stoffer[26].id === "K2Cr2O7", L.antalLoest());
-    paastand("kontakten fortæller, at det er elleve glas", /Elleve glas/.test(sk.textContent) &&
-        /^Elleve glas/.test(d.getElementById("svaer-kontakt").title));
-    paastand("sværere ioner huskes i browseren", W.localStorage.getItem("nk-sc2.3-svaer") === "true");
+    paastand("kontakten hedder Sværere ioner og fortæller, at reolen har fået glas med sværere ioner",
+        /Sværere ioner/.test(d.getElementById("svaer-kontakt").textContent) && /glas med sværere ioner/.test(sk.textContent) &&
+        /^Reolen og samlebåndet får også glas med sværere ioner/.test(d.getElementById("svaer-kontakt").title));
+    paastand("de to kontakter følger hinanden", d.getElementById("svaer-knap-ark").checked === true);
+    paastand("sværere ioner huskes ikke i browseren (slået fra, når siden åbnes)", W.localStorage.getItem("nk-sc2.3-svaer") === null);
     paastand("samlebåndet trækker også sværere stoffer", (function () {
-        B.nivNr = 1; B.pose = [];
-        for (var n = 0; n < 10; n++) { if (B.traek().st.svaer) return true; }
+        /* Et blandet niveau: niveau 1-2 har kun de lette salte (5. dec. 2026) */
+        B.nivNr = 6; B.pose = []; B.sete = {};
+        for (var n = 0; n < 40; n++) { if (B.traek().st.svaer) return true; }
         return false;
     }()));
     B.nivNr = 0; B.pose = [];
@@ -580,13 +607,66 @@ function koerTest(W) {
         !!L.el.oev.closest(".scene") && !!sk.querySelector("[data-videre]") && !/Øv glasset/.test(sk.textContent));
     L.el.oev.click();
     paastand("Øv glasset igen giver en tom opgave", !L.opg.gennemsyn && L.opg.k === 0 && L.aktivtFelt().status === "aktiv");
-    var nk = L.el.nulstil, foerNul = L.antalLoest();
-    paastand("Sæt alle glas tilbage står i scenen under plakaterne og ikke på kortet", !!nk.closest(".scene") && !sk.contains(nk) &&
-        parseFloat(nk.style.top) > L.lay.plakater.ioner.y + L.lay.plakater.ioner.h);
+    /* Ny levering af glas (5. dec. 2026) */
+    overskrift("9d. Ny levering af glas");
+    var nk = L.el.nulstil;
+    function reolIder() { return L.stoffer.map(function (s) { return s.id; }); }
+    function hyldeOk() {
+        return [0, 1, 2].every(function (h) {
+            var paa = L.stoffer.filter(function (s) { return s.hylde === h; });
+            var sv = paa.map(function (s) { return D.svaerhed(s); });
+            return paa.length === 10 && paa.map(function (s) { return s.pladsPaaHylde; }).join() === "0,1,2,3,4,5,6,7,8,9" &&
+                sv.every(function (v, j) { return j === 0 || v >= sv[j - 1]; });
+        });
+    }
+    (function () {
+        var kt = d.getElementById("svaer-kontakt"), m = L.lay.maskine;
+        var kx = parseFloat(kt.style.left), ky = parseFloat(kt.style.top), kb = kt.offsetWidth, kh = kt.offsetHeight;
+        var overMaskine = ky < L.lay.bordY && ky + kh > m.y && kx + kb / 2 > m.x && kx - kb / 2 < m.x + m.b;
+        paastand("Sværere ioner står i scenen under Ny levering, ikke oven på etiketmaskinen og inden for scenen (på skuffepladen)",
+            !!kt.closest(".scene") && ky > parseFloat(nk.style.top) && !overMaskine && kx + kb / 2 <= L.lay.W && ky + kh <= L.lay.H, Math.round(kx) + ", " + Math.round(ky));
+    }());
+    paastand("Ny levering af glas står i scenen under plakaterne og ikke på kortet", !!nk.closest(".scene") && !sk.contains(nk) &&
+        parseFloat(nk.style.top) > L.lay.plakater.ioner.y + L.lay.plakater.ioner.h && /^Ny levering af glas$/.test(nk.textContent));
+    L.status[29].loest = false;
+    L.vaelg(29, true);
+    var vagtL = 0;
+    while (!L.opg.faerdig && vagtL++ < 10) svar(rigtigtSvar(L.aktivtFelt()));
+    var vid = sk.querySelector("[data-videre]");
+    paastand("efter det sidste glas på reolen siger kortets knap Ny levering af glas", L.alleLoest() && !!vid && /Ny levering af glas/.test(vid.textContent));
+    var foerLev = reolIder();
+    vid.click();
+    var efterLev = reolIder();
+    paastand("ny levering: 30 andre glas, ti på hver hylde, og ingen af dem er løst", efterLev.length === 30 && L.antalLoest() === 0 &&
+        efterLev.every(function (id) { return foerLev.indexOf(id) < 0; }) && L.stoffer.every(function (s) { return !s.svaer; }));
+    paastand("på hver hylde står de lette først, og glas 1 har tre svar", hyldeOk() && L.valgt === 0 && L.opg.valg === true);
+    paastand("kortet siger, at reolen har fået 30 nye glas", /30 nye glas/.test(sk.textContent));
+    paastand("leveringen huskes i browseren", (JSON.parse(W.localStorage.getItem("nk-sc2.3-levering") || "{}").C || []).join() === efterLev.join());
+    L.vaelg(0, true);
+    vagtL = 0;
+    while (!L.opg.faerdig && vagtL++ < 10) svar(rigtigtSvar(L.aktivtFelt()));
     nk.click();
-    paastand("første klik spørger Sikker? og sætter intet tilbage", /Sikker/.test(nk.textContent) && L.antalLoest() === foerNul);
+    paastand("i gang med reolen: første klik spørger Sikker? og skifter intet", /Sikker/.test(nk.textContent) && reolIder().join() === efterLev.join());
     nk.click();
-    paastand("andet klik sætter alle glas tilbage", L.antalLoest() === 0 && /Sæt alle glas tilbage/.test(nk.textContent));
+    var tredjeLev = reolIder();
+    paastand("andet klik giver en ny levering", tredjeLev.join() !== efterLev.join() && L.antalLoest() === 0 && /^Ny levering af glas$/.test(nk.textContent) && hyldeOk());
+    svaerKnap.click();
+    paastand("med ioner fra kemi B står den første levering med de elleve glas på reolen", NK.indstil.svaer && L.stoffer[26].id === "K2Cr2O7");
+    nk.click(); if (/Sikker/.test(nk.textContent)) nk.click();
+    var bAntal = [0, 1, 2].map(function (h) { return L.stoffer.filter(function (s) { return s.hylde === h && s.svaer; }).length; });
+    var bMulige = [0, 1, 2].map(function (h) { return D.STOFFER.filter(function (s) { return s.hylde === h && s.svaer; }).length; });
+    paastand("ny levering med ioner fra kemi B: mindst fem glas med ioner fra kemi B på hver hylde (eller alle, der er)",
+        bAntal.every(function (v, h) { return v >= Math.min(5, bMulige[h]); }) && hyldeOk(), bAntal.join() + " af " + bMulige.join());
+    svaerKnap.click();
+    paastand("slået fra igen står den sidste levering med ioner fra kemi C på reolen", !NK.indstil.svaer && reolIder().join() === tredjeLev.join());
+    /* Mange leveringer i traek: ingen fejl, og hylderne er altid fyldt */
+    var mangeOk = true;
+    for (var nl = 0; nl < 12; nl++) { L.nyLevering(); if (!hyldeOk()) mangeOk = false; }
+    NK.indstil.svaer = true; L.brugSaet();
+    for (nl = 0; nl < 12; nl++) { L.nyLevering(); if (!hyldeOk()) mangeOk = false; }
+    NK.indstil.svaer = false; L.brugSaet(); L.layout();
+    paastand("24 leveringer i træk, med og uden ioner fra kemi B: hylderne er altid fyldt og sorteret", mangeOk);
+    L.nulstilAlt();
 
     overskrift("10. Samlebåndet");
     d.querySelector('.faneknap[data-fane="fane-baand"]').click();
@@ -658,6 +738,125 @@ function koerTest(W) {
     sendtData = null; B.sendListe();
     paastand("et resultat sendes kun én gang", sendtData === null);
 
+    /* Spring over (5. dec. 2026): man behoever ikke skrive sit navn */
+    B.sendt = false; B.visArk();
+    paastand("ved navnefeltet står Spring over ved siden af Sæt på listen",
+        !!ark.querySelector(".bd-spring") && ark.querySelector(".bd-spring").parentNode === ark.querySelector(".bd-saet").parentNode &&
+        /Spring over/.test(ark.querySelector(".bd-spring").textContent));
+    ark.querySelector(".bd-spring").click();
+    paastand("Spring over fjerner navnefeltet, sender intet og lader Spil igen stå",
+        !ark.querySelector(".bd-navn") && sendtData === null && B.sendt === "sprunget" && /kommer ikke på listen/.test(ark.textContent) &&
+        !!ark.querySelector(".bd-start") && B.tilstand === "slut");
+    B.sendListe();
+    paastand("og resultatet kan heller ikke sendes bagefter", sendtData === null);
+    B.sendt = "fejl"; B.visArk();
+    ark.querySelector(".bd-navn").value = "Testnavn";
+    ark.querySelector(".bd-saet").click();
+    paastand("kunne resultatet ikke sendes, kan man prøve igen", !!sendtData && B.sendt === "sendt");
+    sendtData = null;
+
+    /* Langsomt tempo (5. dec. 2026): halv fart, ingen point, stimen taeller */
+    B.nulstil();
+    var lKnap = d.getElementById("langsom-knap-ark");
+    paastand("Langsomt tempo står på arket ved siden af Sværere ioner og er slået fra",
+        !!lKnap && !lKnap.checked && !NK.indstil.langsom && d.getElementById("langsom-kontakt-ark").nextElementSibling === d.getElementById("svaer-kontakt-ark"));
+    lKnap.click();
+    paastand("slås Langsomt tempo til, forklarer arket det, og panelet viser stime i stedet for point",
+        NK.indstil.langsom && /halvt så hurtigt/.test(ark.textContent) && d.getElementById("baand-overskrift").textContent === "Stime" &&
+        d.getElementById("langsom-knap-ark").checked);
+    var rekordFoer = B.rekord;
+    B.start();
+    var lv = 0;
+    while (!B.forreste() && lv++ < 600) B.opdater(1 / 60);
+    var lg1 = B.forreste();
+    paastand("i langsomt tempo kører båndet halvt så hurtigt", B.langsom && lg1.tid === 2 * 20, lg1.tid);
+    var lTid = B.spilTid;
+    B.input.value = lg1.retning === "formel" ? lg1.st.formel : lg1.st.navn;
+    B.tjek();
+    paastand("et rigtigt svar giver ingen point, men stimen tæller", B.point === 0 && B.stime === 1 && B.bedsteStime === 1 &&
+        !B.floats.some(function (f) { return /^\+/.test(f.tekst); }));
+    for (lv = 0; lv < 3; lv++) B.opdater(1 / 60);
+    var lg2 = B.forreste();
+    paastand("er båndet tomt, kommer det næste glas med det samme", !!lg2 && lg2 !== lg1, B.glas.length);
+    paastand("kortet viser Langsomt tempo og stimen i stedet for point", /Langsomt tempo/.test(d.getElementById("baand-skort").textContent) &&
+        /stime 1/.test(d.getElementById("baand-skort").textContent) && !/point/.test(d.getElementById("baand-skort").textContent));
+    B.input.value = "forkert"; B.tjek();
+    paastand("et forkert svar nulstiller stimen, men den bedste stime huskes", B.stime === 0 && B.bedsteStime === 1);
+    B.afslut ? B.afslut() : d.getElementById("baand-afslut").click();
+    paastand("i langsomt tempo: ingen rekord, intet navnefelt, og arket siger, at der ingen point er",
+        B.tilstand === "slut" && B.rekord === rekordFoer && !ark.querySelector(".bd-navn") && /ingen point/.test(ark.textContent) &&
+        /Bedste stime: 1/.test(ark.textContent));
+    sendtData = null; B.sendListe();
+    paastand("et resultat i langsomt tempo sendes ikke", sendtData === null);
+    d.getElementById("langsom-knap-ark").click();
+    paastand("og Langsomt tempo slås fra igen", !NK.indstil.langsom);
+    B.start();
+    paastand("et nyt spil uden Langsomt tempo har fuld fart og point igen", !B.langsom && B.tempo() === 1);
+    B.nulstil();
+
+    /* Sværere ioner ved siden af Start/Spil igen paa arket og 50 % bonus (5. dec. 2026) */
+    function sKontakt() { return d.getElementById("svaer-kontakt-ark"); }
+    function sKnapB() { return d.getElementById("svaer-knap-ark"); }
+    paastand("toplinjen og panelet har ingen kontakt; Sværere ioner står på arket ved siden af Spil igen",
+        !d.querySelector("header .kontakt") && !d.querySelector(".panel .kontakt") && !!sKontakt() && /Sværere ioner/.test(sKontakt().textContent) &&
+        sKontakt().parentNode === ark.querySelector(".bd-start").parentNode && sKontakt().nextElementSibling === ark.querySelector(".bd-start"));
+    function etRigtigt() {
+        var v = 0;
+        while (!B.forreste() && v++ < 600) B.opdater(1 / 60);
+        var gg = B.forreste();
+        B.input.value = gg.retning === "formel" ? gg.st.formel : gg.st.navn;
+        B.tjek();
+    }
+    B.start();
+    etRigtigt();
+    var udenBonus = B.point;
+    paastand("uden sværere ioner er der ingen bonus", udenBonus > 0 && !B.floats.some(function (f) { return f.bonus; }));
+    paastand("under spillet er arket med kontakten væk", ark.hidden);
+    paastand("kontakten på lageret kan stadig slås til og fra", !d.getElementById("svaer-knap").disabled);
+    d.getElementById("svaer-knap").click();
+    var trukket = [], traek0 = B.traek;
+    B.traek = function () { var x = traek0.apply(B, arguments); trukket.push(x.st || x); return x; };
+    B.pose = [];
+    for (t = 0; t < 60 * 30; t++) { B.opdater(1 / 60); if (B.forreste()) { B.input.value = B.forreste().retning === "formel" ? B.forreste().st.formel : B.forreste().st.navn; B.tjek(); } }
+    B.traek = traek0;
+    paastand("men spillet, der er i gang, får ikke sværere ioner af det",
+        NK.indstil.svaer && !B.svaerSpil && trukket.length > 0 && !trukket.some(function (st) { return st.svaer; }) && B.floats.every(function (f) { return !f.bonus; }),
+        trukket.length + " glas");
+    d.getElementById("svaer-knap").click();
+    B.knap();
+    paastand("også når spillet holder pause, er kontakten væk", B.tilstand === "pause" && ark.hidden);
+    B.nulstil();
+    paastand("når båndet står stille, står kontakten der igen", !ark.hidden && !!sKontakt() && !sKnapB().checked);
+    sKnapB().click();
+    paastand("kontakten på arket slår sværere ioner til begge steder", NK.indstil.svaer && d.getElementById("svaer-knap").checked && sKnapB().checked);
+    B.start();
+    etRigtigt();
+    var bonusF = B.floats.filter(function (f) { return f.bonus; })[0];
+    paastand("med sværere ioner giver et rigtigt svar 50 % bonus, der popper op", B.point === udenBonus + Math.round(udenBonus * 0.5) &&
+        !!bonusF && /^\+\d+ bonus$/.test(bonusF.tekst), B.point + " / " + udenBonus);
+    B.nulstil();
+    sKnapB().click();
+    paastand("og slås fra igen", !NK.indstil.svaer && !d.getElementById("svaer-knap").checked);
+    L.nulstilAlt();
+
+    /* Afslut spillet (5. dec. 2026) */
+    var afslutKnap = d.getElementById("baand-afslut");
+    paastand("Afslut spillet er skjult, når spillet er slut", afslutKnap.hidden);
+    B.start();
+    for (t = 0; t < 60; t++) B.opdater(1 / 60);
+    paastand("Afslut spillet står i panelet under spillet", !afslutKnap.hidden && !!afslutKnap.closest(".panel") && /Afslut spillet/.test(afslutKnap.textContent));
+    B.knap();
+    paastand("Afslut spillet står der også, når spillet holder pause", B.tilstand === "pause" && !afslutKnap.hidden);
+    B.knap();
+    B.point = 1; B.rigtigeIalt = 1;
+    afslutKnap.click();
+    paastand("Afslut spillet stopper båndet og viser arket med resultatet, navnefeltet og listen", B.tilstand === "slut" && B.afsluttet &&
+        !ark.hidden && !!ark.querySelector(".bd-navn") && ark.querySelectorAll(".bd-liste").length === 2 && /1 point/.test(ark.textContent) && afslutKnap.hidden);
+    paastand("et afsluttet spil uden rekord giver ingen replik fra Kemichael", !!B.ventSlut && !D.SLUT_REPLIK[B.ventSlut.art], B.ventSlut && B.ventSlut.art);
+    B.start();
+    paastand("Spil igen nulstiller Afslut spillet", !B.afsluttet && !afslutKnap.hidden);
+    B.nulstil();
+
     /* Taktens: en spiller, der svarer rigtigt med det samme, naar niveau 13
        efter ca. seks minutter, og det umenneskelige niveau er ti glas paa
        ti sekunder */
@@ -686,12 +885,41 @@ function koerTest(W) {
     NK.Topliste.findes = gemT.findes; NK.Topliste.hent = gemT.hent; NK.Topliste.send = gemT.send;
     B.nulstil(); B.liste = null; B.hentListe(); B.visArk();
     B.rekord = point;
-    var nivF = [0, 1, 2, 3, 6, 12].map(function (n) { B.nivNr = n; return B.traek(); });
-    paastand("hylde 3 bruger stoffets egen retning, og fra niveau 4 blandes retningerne",
-        nivF[2].retning === nivF[2].st.retning && ["formel", "navn"].indexOf(nivF[4].retning) >= 0);
+    var nivF = [0, 1, 2, 3, 4, 5, 12].map(function (n) { B.nivNr = n; return B.traek(); });
+    paastand("sammensatte ioner (niveau 5) bruger stoffets egen retning, og fra niveau 6 blandes retningerne",
+        nivF[4].retning === nivF[4].st.retning && nivF[4].st.hylde === 2 && ["formel", "navn"].indexOf(nivF[5].retning) >= 0);
+    B.nivNr = 12; B.visPanel();
+    paastand("der er stadig 13 niveauer, og niveau 13 er det umenneskelige", /^13 · Umenneskeligt/.test(d.getElementById("baand-niveau").textContent),
+        d.getElementById("baand-niveau").textContent);
+    /* 5. dec. 2026: niveau 1-2 er lette salte, niveau 3 oxid, nitrid og Al³⁺ */
+    var LET_M = ["Li", "Na", "K", "Rb", "Cs", "Be", "Mg", "Ca", "Sr", "Ba"], HAL = ["F", "Cl", "Br", "I"];
+    function erLet(st) { return LET_M.indexOf(st.katIon.id) >= 0 && HAL.indexOf(st.anIon.id) >= 0; }
+    paastand("stofferne fra bogen findes på lageret", D.I_BOGEN.every(function (id) { return !!D.stof(id); }), D.I_BOGEN.filter(function (id) { return !D.stof(id); }).join(" "));
+    var lette = [], foerste = {};
+    for (var fs = 0; fs < 30; fs++) {
+        B.nulstilSpil(); B.nivNr = 0;
+        var f0 = B.traek().st;
+        foerste[f0.id] = true;
+    }
+    paastand("det første glas er et let salt fra bogen (KCl, KI eller NaF)",
+        Object.keys(foerste).every(function (id) { return ["KCl", "KI", "NaF"].indexOf(id) >= 0; }), Object.keys(foerste).join(" "));
+    B.nulstilSpil();
+    [0, 1].forEach(function (n) { B.nivNr = n; for (var j = 0; j < 6; j++) lette.push(B.traek()); });
+    paastand("niveau 1-2: kun hovedgruppe 1 og 2 med fluorid, chlorid, bromid eller iodid",
+        lette.every(function (g) { return erLet(g.st); }), lette.map(function (g) { return g.st.id; }).join(" "));
+    paastand("niveau 1 er formlen, niveau 2 er navnet", lette.slice(0, 6).every(function (g) { return g.retning === "formel"; }) &&
+        lette.slice(6).every(function (g) { return g.retning === "navn"; }));
+    paastand("de tolv første glas er tolv forskellige stoffer",
+        Object.keys(lette.reduce(function (o, g) { o[g.st.id] = 1; return o; }, {})).length === 12);
+    B.nivNr = 2; var tre = []; for (var j3 = 0; j3 < 12; j3++) tre.push(B.traek().st);
+    paastand("niveau 3: oxid, sulfid, nitrid, phosphid og Al³⁺, ingen af de lette",
+        tre.every(function (st) { return st.hylde === 0 && !erLet(st); }) && tre.some(function (st) { return st.katIon.id === "Al"; }),
+        tre.map(function (st) { return st.id; }).join(" "));
+    B.nivNr = 3; paastand("niveau 4 er navne med romertal (den midterste hylde)", B.traek().st.hylde === 1);
+    B.nivNr = 0; B.visPanel();
     /* 19. nov. 2026: de lette foerst, store glas og navnet altid paa etiketten */
-    [0, 1, 2].forEach(function (n) {
-        B.nivNr = n; B.pose = []; B.sidste = null;
+    [0, 1, 2, 3, 4].forEach(function (n) {
+        B.nivNr = n; B.pose = []; B.sidste = null; B.sete = {};
         var raekke = [];
         for (var j = 0; j < 10; j++) { var st = B.traek().st; raekke.push(st.p + st.n); }
         paastand("niveau " + (n + 1) + " begynder med de lette stoffer (få ioner i formlen)",
@@ -704,6 +932,7 @@ function koerTest(W) {
         B.lay.baandY + 22 <= B.lay.maskine.y && B.lay.baandY - B.lay.glasH - 32 >= B.lay.hyldeY + 17);
     B.L.b = 0;
     B.tilpas();
+    var etiketFejl = [];
     paastand("samlebåndet: den revne etiket har altid tekst, også på det mindste glas (100 px)", (function () {
         var c = d.createElement("canvas"); c.width = 300; c.height = 300;
         var ctx = c.getContext("2d"), gem = ctx.fillText, n = 0, mindst = 99;
@@ -712,15 +941,15 @@ function koerTest(W) {
             mindst = Math.min(mindst, parseFloat(/([0-9.]+)px/.exec(ctx.font)[1]));
             return gem.apply(ctx, arguments);
         };
-        var alle = D.aktive(false).every(function (st) {
-            return ["formel", "navn"].every(function (ret) {
-                n = 0;
+        D.STOFFER.forEach(function (st) {
+            ["formel", "navn"].forEach(function (ret) {
+                n = 0; mindst = 99;
                 NK.Tegn.glas(ctx, 150, 250, 100, st, { retning: ret, bredEtiket: true, opgave: true });
-                return n > 0;
+                if (n === 0 || mindst < 10) etiketFejl.push(st.id + " " + ret + " " + (n ? mindst.toFixed(1) + " px" : "ingen tekst"));
             });
         });
-        return alle && mindst >= 10;
-    }()));
+        return etiketFejl.length === 0;
+    }()), etiketFejl.join("; "));
     B.nulstil();
     d.querySelector('.faneknap[data-fane="fane-lager"]').click();
 
@@ -738,6 +967,16 @@ function koerTest(W) {
             if (fo.length > lang.forkl.length) { lang.forkl = fo; lang.forklSt = s; }
         });
         alleBeskeder.forEach(function (b) { if (b.length > lang.fejl.length) lang.fejl = b; });
+        /* Stoffet med den laengste forklaring staar paa reolen (plads 5 paa
+           sin hylde), og kontakten staar, som stoffet kraever */
+        (function () {
+            var sv = !!lang.forklSt.svaer, ids = D.foersteLevering(sv);
+            if (ids.indexOf(lang.forklSt.id) < 0) ids[lang.forklSt.hylde * 10 + 5] = lang.forklSt.id;
+            NK.indstil.svaer = sv;
+            L.lev = {}; L.lev[sv ? "B" : "C"] = ids;
+            L.brugSaet();
+            lang.forklSt = L.stoffer.filter(function (s) { return s.id === lang.forklSt.id; })[0];
+        }());
         [[1400, 860], [1280, 640]].forEach(function (m) {
             ramme.style.width = m[0] + "px"; ramme.style.height = m[1] + "px";
             L.L.b = 0; L.tilpas();
@@ -777,6 +1016,7 @@ function koerTest(W) {
             d.querySelector('.faneknap[data-fane="fane-lager"]').click();
         });
         ramme.style.width = gemB; ramme.style.height = gemH;
+        NK.indstil.svaer = false;
         L.L.b = 0; L.tilpas();
         L.nulstilAlt();
     }());
@@ -802,11 +1042,36 @@ function koerTest(W) {
         paastand(m[0] + " x " + m[1] + ": reolen og plakaterne står samlet (højst 24 px imellem) og i midten",
             pl.pt.x - (lay.reol.x + lay.reol.b) <= 24 && Math.abs(lay.reol.x - (m[0] - (pl.pt.x + pl.pt.b))) <= Math.max(12, m[0] * 0.02),
             Math.round(lay.reol.x) + " / " + Math.round(m[0] - pl.pt.x - pl.pt.b));
+        (function () {
+            var kt = d.getElementById("svaer-kontakt"), mm = lay.maskine;
+            var kx = parseFloat(kt.style.left), ky = parseFloat(kt.style.top), kb = kt.offsetWidth || 150, kh = kt.offsetHeight || 32;
+            var over = ky < lay.bordY && ky + kh > mm.y && kx + kb / 2 > mm.x && kx - kb / 2 < mm.x + mm.b;
+            paastand(m[0] + " x " + m[1] + ": Sværere ioner står på skuffepladen under bordet, inden for scenen",
+                !over && ky >= lay.bordY + 6 && ky + kh <= lay.H && kx + kb / 2 <= m[0] && kx - kb / 2 >= 0,
+                Math.round(kx) + ", " + Math.round(ky) + "+" + kh + " (bord " + Math.round(lay.bordY) + ", H " + Math.round(lay.H) + ")");
+        }());
         paastand(m[0] + " x " + m[1] + ": det store glas, maskinen og koppen står under reolen og plakaterne",
             lay.stor.x - NK.Tegn.glasBredde(lay.storH) / 2 >= lay.reol.x - 1 && lay.kop.x <= pl.pt.x + pl.pt.b + 1);
         if (m[0] >= 980) {
-            paastand(m[0] + " x " + m[1] + ": glassene på hylden er store nok til, at formlen kan læses", lay.lilleH >= (m[0] >= 1500 ? 110 : 75),
+            paastand(m[0] + " x " + m[1] + ": glassene på hylden er store nok til, at formlen kan læses", lay.lilleH >= (m[0] >= 1500 ? 95 : 70),
                 Math.round(lay.lilleH));
+            /* 5. dec. 2026: glasset paa bordet, som eleven arbejder paa, er
+               tydeligt stoerre end glassene paa hylden */
+            paastand(m[0] + " x " + m[1] + ": glasset på bordet er mindst 1,3 gange så højt som glassene på hylden",
+                lay.storH >= 1.3 * lay.lilleH, Math.round(lay.storH) + " / " + Math.round(lay.lilleH));
+        }
+        /* 5. dec. 2026: paa en stor skaerm har hvert glas paa lageret tekst
+           paa den gamle etiket, ogsaa de lange navne */
+        if (m[0] >= 1900) {
+            var tomme = [], cv = d.createElement("canvas"); cv.width = 300; cv.height = 300;
+            var cx2 = cv.getContext("2d"), gemF = cx2.fillText, antal = 0;
+            cx2.fillText = function () { antal++; return gemF.apply(cx2, arguments); };
+            D.STOFFER.forEach(function (st) {
+                antal = 0;
+                NK.Tegn.glas(cx2, 150, 250, lay.lilleH, st, { etiket: "gammel" });
+                if (!antal) tomme.push(st.id);
+            });
+            paastand(m[0] + " x " + m[1] + ": alle " + D.STOFFER.length + " stoffer har tekst på den gamle etiket på hylden", tomme.length === 0, tomme.join(", "));
         }
     });
     L.L.b = 0;

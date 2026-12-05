@@ -1,10 +1,11 @@
 # sb4.4 Oxidation af alkoholer
 
-En superanimation i sin egen mappe. Åbn **`index.html`**. Den henter
-molekylemotoren fra `../../molekylemotor/` (molekylet, navngivningen,
-navnelæseren, tegningen og tavlen) og virker også, når den åbnes direkte fra
-harddisken. Der er ingen Kemichael: al tekst står på ét kort øverst i scenen,
-hjælpen er den gule knap på kortet, og intet løses uden **Indsend svar**.
+En superanimation i sin egen mappe. Åbn **`index.html`**. Fra 5. dec. 2026
+(runde T27) kører den på den fælles opgavemotor `../faelles/opgavemotor.js`
+med spillet fra `../faelles/highscore.js`, og den henter molekylemotoren fra
+`../../molekylemotor/` (molekylet, navnelæseren og zigzagformlerne). Der er
+ingen Kemichael: al tekst står på ét kort øverst i scenen, hjælpen er den gule
+knap på kortet, og intet løses uden **Indsend svar**.
 
 Den afløser `animationer/kemi-b-filer/b5.3_oxidation_alkohol_til_syre.html`
 (B4 knap 4, koden `b5oxid`). Nummeret er afsnittets i Kemibogen B: B4.3
@@ -99,224 +100,191 @@ er 3 alkoholmolekyler, der med 2 MnO₄⁻ giver 2 OH⁻.
 5. **Layoutet:** scene plus panel. Scenen er scenekortet øverst og et
    whiteboard under det.
 
-## Fanerne
+**Godkendt 5. dec. 2026** (Niels: "sb4.4 er også godkendt").
 
-**1 Oxidationstallet** (`js/sim_oxtal.js`). Strukturformlen med alle H som i
-bogens figur b4-oxidationstal, men med lige lange bindinger (også til H) og
-et stort molekyle, så elektronparrene tydeligt flytter sig. Elektronparrene
-står på alle bindinger og glider over til det mest elektronegative atom
-(mellem to C bliver parret i midten). Atomerne har altid grundstoffets
-farve (H blå, C sort, O rød), den samme som deres elektroner og EN-tal. Navnet, oxidationstallet og regnestykket står til venstre for
-formlen. Hvert trin har ét spørgsmål, oxidationstallet for det markerede
-carbonatom (syv romertal på kortet), og så en knap: kortet siger, hvad
-oxidationsmidlet gør, og hvad der dannes ("Ethanol bliver oxideret til
-ethanal, et aldehyd"), og eleven trykker Oxidér. Når oxidationen er sket,
-kommer næste spørgsmål af sig selv. De hydrogenatomer, der
-forlader molekylet, får en gul ring og glider væk: ved en OH-gruppe
-forsvinder også OH-gruppens H, og C−O bliver til C=O; ved C=O kommer et O
-ind mellem C og H. Har carbonatomet ingen H, slutter serien, så snart
-oxidationstallet er fundet. Panelet har de tre
-alkoholer, trappen fra +III til −III, hvor hvert stof kommer op ud for sit
-oxidationstal, og kontakterne "Vis elektronparrene i bindingerne" og "Vis
-elektronegativiteten ved atomerne". Det første hint slår elektronparrene
-til.
+## Runde T27 (5. dec. 2026): bygget om på opgavemotoren
 
-Når oxidationstallet er fundet, får alle atomer deres oxidationstal med
-romertal, og elektronparrene slås til, hvis de ikke allerede er det. Det
-markerede carbonatoms tal er større og har samme farve som tallet ved
-navnet. Tallene står helt inde ved atomets bogstav; afstanden regnes af
-bogstavets og tallets størrelse. Ved et carbonatom eller et O med to bindinger står oxidationstallet
-skråt oppe til højre og EN-tallet skråt nede til højre, som i sc8.2 (et
-andet hjørne, hvis der er en binding). Ved et endeatom (H, =O) står
-oxidationstallet lige ud for atomet i bindingens forlængelse og EN-tallet
-skråt bag atomet, så tallene aldrig kommer ind mellem to atomer. Efter
-Oxidér er tallene skjult, til eleven har fundet det nye stofs
-oxidationstal, og navnet ved formlen er det nye stofs.
+Brugeren 5. dec. 2026: "Kan du ikke tage den næste animation, i
+animationsgennemgange?" Det er T27 i gennemgangen efter `../REGELSAET.md`
+(R1-R27). Hele animationen er bygget om på `../faelles/opgavemotor.js` som
+sb2.2 (T26), og første udkast er lagt ind uden et forslag først. Brugerens
+rettelser fra november er taget med, hvor de stadig passer: pH 10, 8 og 7,
+afstemningen i C-bogens trin med stigning og fald under skemaet, eleven
+skriver selv koefficienterne for C og Mn, og 3 alkoholmolekyler med 2 MnO₄⁻
+giver 2 OH⁻.
 
-Fjerde runde på fane 1 (3. nov. 2026 om aftenen, brugerens ord): tallene
-ved bindingerne (−1 ved H, +1 ved O, 0 ved C) var "lidt off": "talværdier
-som vi normalt ikke sætter på, og som kan være svære at gennemskue
-tilhørsforhold til". I stedet "oxidationstal på alle atomerne ... samtidig
-med at elektronernes fordeling vises på alle bindinger". Regnestykket med
-bindingerne står stadig ved navnet og på kortet, som i bogens figur.
+### Fanerne
 
-Femte runde samme aften: "hydrogen får farven blå, carbon får sort og
-oxygen får rød" (før var C grå, og farverne kom kun med kontakterne),
-oxidationstallet "endnu tættere på stamatomet", og "slå klikkene lidt
-sammen": efter oxidationen går det direkte videre til næste spørgsmål, og
-teksten om, hvad der dannes, står på kortet før Oxidér.
+1. **Oxidationstallet** (fuldt stilladseret, R12: kun valg mellem tre og ét
+   klik på pilen). Bogens figur `b4-oxidationstal` gjort levende: ethanol,
+   ethanal og ethansyre med alle atomer side om side på et ark.
+   Oxidationstallet findes ad elektronegativitetsvejen fra C-bogens 8.3 (se
+   "Fane 1 ad elektronegativitetsvejen" nedenfor). Opgave 1: med
+   elektronegativiteten i en boks på arket afgør eleven, hvor elektronparret
+   ligger i C−H (parrene rykker hen til C), hvor mange elektroner carbonatomet
+   med OH-gruppen har delvist optaget fra hydrogen (2), hvor parret ligger i
+   C−O (det rykker hen til O), hvor mange det har delvist afgivet til oxygen
+   (1), og oxidationstallet (−I). Opgave 2: klik på pilen "oxidation"; en
+   kopi glider over, de to H, der forsvinder, får gule ringe, og C−O bliver
+   til C=O. Carbonatomet har afgivet 2 elektroner, ethanal har +I, og
+   oxidationstallet steg 2. Opgave 3: den anden oxidation, hvor et O kommer
+   ind mellem C og H, hvor carbonatomet har afgivet 3 elektroner, giver +III, og ethansyre kan
+   ikke oxideres videre på samme måde. Under hvert molekyle står et
+   elektronregnskab i lidt mindre skrift ("2 e⁻ delvist optaget fra H −2",
+   "1 e⁻ delvist afgivet til O +1", "oxidationstal −I"; Niels: "delvist" skal med,
+   så det ikke forveksles med ioner) med "?", til eleven har svaret.
+2. **Hvad dannes?** Bogens figur `b4-oxidation-oversigt` bygges op på et ark,
+   én række ad gangen (R13). Ved siden af står et reagensglas med alkoholen
+   og en dråbeflaske med kaliumdichromat i sur opløsning: orange dichromat
+   bliver til grønne chrom(III)ioner, når det oxiderer alkoholen (B4.2 og
+   B4.3). Opgave 1 begynder med at dryppe (R12), så kommer farveskiftet,
+   antallet af carbonatomer, som carbonatomet med OH-gruppen er bundet til
+   (typen), antallet af H på det og stofklassen. Opgave 2 drypper igen:
+   propanal bliver til propansyre, og propan-1-ol er oxideret to gange.
+   Opgave 3: propan-2-ol bliver til propanon, og de nye dråber forbliver
+   orange. Opgave 4: 2-methylpropan-2-ol forbliver orange. Opgave 5 er
+   spillet "Sortér alkoholerne på tid" (R26): 14 nye alkoholer, ti runder,
+   eleven klikker på den række på arket, alkoholen hører til. Listen
+   `sb4.4-typer` venter i `.claude/highscore/NAESTE.md`.
+3. **Ukendte alkoholer.** Øvelse B4.2 i bogen: glas A, B og C med
+   propan-2-ol, propan-1-ol og 2-methylpropan-2-ol, kaliumpermanganat,
+   varmebad og indikatorpapir. Opgave 1: dryp, varmebadet ("5 minutter"),
+   hvilket glas er stadig violet, og hvilken alkohol er i glas C (kortet med
+   navnet sættes på glasset). Opgave 2 er fanens ene skift (R14): badet og
+   flasken går væk, og indikatorpapir og pipette kommer frem. pH 10, 8 og 7;
+   hvilken ion dannes (OH⁻); hvorfor er pH lavere i glas B (alkoholen danner
+   en syre, der afgiver sin hydron til OH⁻); og eleven trækker propan-1-ol og
+   propan-2-ol hen på de rigtige glas. Et forkert træk glider tilbage med en
+   forklaring. Opgave 3 er øvelsens efterbehandling, spørgsmål 2: skemaet for
+   propan-2-ol og permanganat i glas A afstemmes i C-bogens trin (8.4):
+   oxidationstallene 0 → +II og +VII → +IV med "↑ 2" og "↓ 3" under skemaet,
+   koefficienterne 3 og 2 i felter, ladningen −2 på begge sider med 2 OH⁻ og
+   til sidst 2 H₂O.
 
-**2 Hvad dannes?** (`js/sim_produkt.js`). Ti alkoholer som zigzagformler.
-Først typen (primær, sekundær, tertiær), så produktet: fire formler nederst
-på tavlen i fast rækkefølge (aldehyd, keton, carboxylsyre, Ingen reaktion),
-alle med alkoholens carbonskelet. Svarene kommer først frem, når typen er
-fundet. Primære alkoholer oxideres mildt med dichromat (aldehydet
-destilleres fra) eller kraftigt med permanganat i overskud. De sekundære og
-tertiære har hver sit oxidationsmiddel (`middel` i data.js). Glasset over
-pilen skifter farve, når der sker en oxidation: dichromat fra orange til
-grønt, permanganat fra violet til farveløst (begge i sur opløsning, som i
-bogen). Tabellen Det har du fundet i panelet fyldes ud, når eleven har løst
-en opgave af hver slags.
+### Figurerne (R27)
 
-**3 Ukendte alkoholer** (`js/sim_forsoeg.js`). Xperiment 24: glas A, B og C
-med propan-1-ol, propan-2-ol og 2-methylpropan-2-ol i tilfældig rækkefølge.
-Glassene står øverst på tavlen hele tiden. Udfør forsøget: glassene bliver
-violette, står i vandbadet, de to, der oxideres, bliver brunsorte, og MnO₂
-falder til bunds som korn. Den primære giver dobbelt så meget bundfald som
-den sekundære (`K.bundfald`: 4 MnO₄⁻ for 3 propan-1-ol mod 2 for 3
-propan-2-ol). Så måles pH: tertiær 7, primær 8 og sekundær 10
-(`D.FORSOEG_PH`, brugerens valg af pædagogiske grunde; i praksis ender den
-primære ofte omkring 6).
+Nye ChatGPT-figurer i `bil/`: træstativet med tre huller (`stativ3`),
+varmebadet (bægerglas med vand), dråbeflasken og pipetten. Prompterne,
+originalerne, logbøgerne og `vaerktoej/proces.py`, der har skåret og målt
+figurerne, ligger i `~/NK_Undervisning/animationsforslag/sb4.4-figurer/`;
+målene står også i `bil/maal.json` (koden bruger tallene direkte).
+Reagensglasset er det fra figurrunden 4. dec. (`reagensglas-figurer`), og
+træklodsen under reagensglasset på fane 2 er den fra `addition_og_plastik`.
+Væskerne, bundfaldet, etiketterne (K₂Cr₂O₇ (sur) og KMnO₄) og
+indikatorpapiret tegnes af koden.
 
-Under glassene arbejdes der med én alkohol ad gangen i rækkefølgen tertiær,
-sekundær, primær. Den, der arbejdes med, står som overskrift ("Den tertiære
-alkohol: 2-methylpropan-2-ol"), og de andre venter som små kort til højre.
-Hver alkohol går gennem tre felter fra venstre mod højre:
+### Forenklinger og mine valg (ikke brugerens)
 
-1. **Molekylet:** strukturformlen med alle H. Hvor mange hydrogenatomer
-   sidder på carbonatomet med OH-gruppen?
-2. **Reaktionen:** hvad sker der med permanganat (ingen reaktion, en keton,
-   en carboxylsyre)? For den sekundære og den primære afstemmes skemaet
-   derefter i bogens trin (C-bogens afsnit 8.4): oxidationstallet for
-   carbonatomet, mangan (kun første gang), stigning og fald, ladningen med
-   OH⁻ og hydrogen med H₂O; oxygen er et tjek. Skemaet tegnes som bogens
-   figurer med oxidationstal, en orange og en blå pil og grønblå
-   koefficienter, og stigning og fald står lige under reaktionspilen.
-   Koefficienterne foran alkoholen og MnO₄⁻ skriver eleven selv i to felter
-   i skemaet; produkternes koefficienter og tallene i pilene regner med,
-   mens der skrives. Ladningen står under hver side, før OH⁻ sættes ind.
-   Under afstemningen bliver de andre felter smalle, og når skemaet er
-   afstemt, bliver det stående ved siden af Forventet (for den primære med
-   propan-2-ol nedenunder til sammenligning).
-3. **Forventet:** et lille glas, som det burde se ud, og pH (violet og pH 7;
-   bundfald og pH stiger tydeligt; mere bundfald og pH næsten uændret).
-
-Så vælges glasset, der passer (på kortet eller ved at klikke på glasset), og
-kortet glider op i glasset.
-
-Et rigtigt svar står ikke på kortet (der står allerede det næste
-spørgsmål), men ved det, der blev sat ind: i afstemningen som en grøn linje
-nederst i reaktionsfeltet, mens det nye lyser grønt; ellers lyser feltet
-eller kortet ved glasset grønt et øjeblik. Det sidste glas er givet: når forventningen til
-propan-1-ol er rigtig, glider den selv op. Felter, der er klaret, står som
-en kort opsummering. Næste runde blander glassene og springer molekylet,
-reaktionen og afstemningen over.
-
-## Filerne
-
-```
-index.html          siden, teorien og rundvisningen
-css/stil.css        kopieret fra sb3.3; det nye står nederst under SB4.3
-js/kerne.js         fælles hjælpere (som sb3.3)
-js/data.js          elektronegativiteten, alkoholerne på fane 1 (atomerne
-                    og deres placering), opgaverne på fane 2 og teksterne
-js/kemi.js          modellen: oxidationstallet, oxidationen, typen og
-                    produktet, og forklaringerne til forkerte svar
-js/fane.js          scenekortet, hjælpeknappen, Indsend svar, musen og
-                    konfettien (fra sb3.3, med flere faner)
-js/sim_oxtal.js     fane 1
-js/sim_produkt.js   fane 2
-js/sim_forsoeg.js   fane 3
-js/rundvisning.js   rundvisningen (kun TURE er ny)
-js/app.js           faneskift, tastatur og tegneløkken
-sprites/            reagensglasset med alkohol, orange og grønt dichromat,
-                    violet og farveløst permanganat og brunsort MnO₂
-_selvtest.html      selvtesten (kræver en lokal server, se nedenfor)
-```
-
-## Det, man kan rette i
-
-* **En ny alkohol på fane 2:** en linje i `D.OPGAVER` i `js/data.js` med
-  alkoholens navn, mild eller kraftig (kun primære), niveauet og de fire svar
-  i rækkefølgen aldehyd, keton, carboxylsyre, null. Selvtesten tjekker, at
-  modellen giver svaret, og at motoren navngiver alle fire.
-* **En ny serie på fane 1:** atomerne med placering og bindingerne i
-  `D.SERIER`. Bindinger til H er 0,62 lange som i motorens strukturformel.
-* **Elektronegativiteten:** `D.EN` (H 2,1, C 2,5, O 3,5 som i sc8.2).
-* **Forsøget på fane 3:** mængderne, alkoholerne og skemaerne i `D.FORSOEG`,
-  trinene i panelet i `D.FORSOEG_TRIN`. Spørgsmålene står i `P.spm` i
-  `js/sim_forsoeg.js`, fordi tallene i dem kommer fra modellen. Selvtesten
-  tjekker, at trinene giver skemaerne i `D.FORSOEG`.
-
-## Forenklinger
-
-* Oxidationen af aldehydet tegnes, som om et O sættes ind mellem C og H.
-  Det er bogens billede ("mister et hydrogenatom og får en binding mere til
-  oxygen"), ikke mekanismen.
-* Oxidationsmidlet tegnes ikke som molekyler. På fane 2 er det kun et glas,
-  der skifter farve.
-* Mild oxidation er altid dichromat og kraftig altid permanganat (brugerens
-  valg). Kemisk er begge kraftige oxidationsmidler; det er betingelserne,
-  der afgør, om aldehydet når at blive oxideret videre.
-* pH på fane 3 er valgt (7, 8 og 10), ikke regnet: skemaerne forklarer
-  rækkefølgen (3 alkoholmolekyler giver 2 OH⁻ med 2 MnO₄⁻ eller 1 OH⁻ med
-  4 MnO₄⁻), men regnede man med, at al permanganaten reagerer, fik man pH
-  11-12. Bundfaldets mængde følger skemaet, selv om alkoholen er i
-  overskud i forsøget.
-* Methanol er ikke med. Methansyre har stadig et H på carbonatomet og kan
-  oxideres videre til carbondioxid, og det ligger uden for bogen.
+* Fane 2 bruger dichromat (orange til grøn) og fane 3 permanganat (som
+  øvelsen). Den gamle udgaves "mild" og "kraftig" oxidation er væk: en
+  primær alkohol oxideres i to dryp, først til aldehydet og så til syren.
+* **Glas A og B får lige meget brunsten.** Øvelsen siger, at permanganaten
+  bruges op i begge glas. Brugerens ønske 3. nov. om, at den primære er
+  mørkere med mere bundfald, er ikke med i denne runde.
+* pH 10, 8 og 7 er brugerens valgte tal (3. nov.), ikke regnet.
+* Glassene kommer i varmebadet med en kort overtoning, fordi der ikke er plads
+  til at løfte dem over bægerglassets kant.
+* Arket med skemaet i opgave 3 på fane 3 dækker glas C.
+* Oxidationen af aldehydet tegnes, som om et O sættes ind mellem C og H. Det
+  er bogens billede, ikke mekanismen.
+* Methanol er ikke med i spillet: methansyre kan oxideres videre til
+  carbondioxid, og det ligger uden for bogen.
 * Ingen ringe og ingen phenoler.
-* Mild oxidation betyder, at aldehydet destilleres fra (bogens tekst). Ved en
-  sekundær alkohol gør det ingen forskel, så der står intet om måden.
 
-## Det, der var mine valg (ikke brugerens)
+### Filerne
 
-* To faner, og at fane 1 har tre alkoholer (én af hver type), så bogens to
-  dele af afsnittet (oxidationstal og typer) hænger sammen.
-* At eleven klikker på hydrogenatomet, frem for at trykke på en knap
-  "Oxidér": det er det, bogen siger sker.
-* De ti alkoholer på fane 2, deres niveauer og de forkerte svar.
-* Reagensglasset på fane 2 (ét glas uden flasker og uden hældning, så det
-  ikke er et forsøg), og hvilket oxidationsmiddel de sekundære og tertiære
-  alkoholer får.
-* Fane 3: at mangans oxidationstal kun spørges om ved den første reaktion,
-  at trin 5 (oxygen) er et tjek uden spørgsmål, at det sidste glas gives,
-  når de to andre er fundet, rækkefølgen tertiær, sekundær, primær, og
-  vandbadet som en blå flade.
+```
+index.html            siden, teorien og rundvisningen
+css/stil.css          sidens udseende (kortet og knapperne er fælles)
+js/kerne.js           fælles hjælpere
+js/data.js            de faste tal: elektronegativiteten, de tre molekyler
+                      på fane 1, rækkerne og spillets alkoholer på fane 2,
+                      glassene, pH og afstemningen på fane 3
+js/kemi.js            modellen: oxidationstallet af elektronegativiteten,
+                      typen, produktet og afstemningen (selvtesten bruger den)
+js/hj.js              tegnehjælpere: papir, skilte, pile, reagensglasset med
+                      væske og bånd, figurerne fra bil/
+js/data_ox.js         opgaverne på fane 1     js/sim_ox.js       scenen
+js/data_typer.js      opgaverne på fane 2     js/sim_typer.js    scenen
+js/data_forsoeg.js    opgaverne på fane 3     js/sim_forsoeg.js  scenen
+js/rundvisning.js     rundvisningen (?-knappen)
+js/app.js             fanerne og motorerne (gemmes som nk-sb4.4-*27)
+bil/                  figurerne (R27)
+_selvtest.html        selvtesten
+```
 
-## Selvtest
+Den gamle kode (`js/fane.js`, `js/sim_oxtal.js`, `js/sim_produkt.js` og
+`sprites/`) er slettet; den ligger i git til og med 4. dec. 2026.
 
-`_selvtest.html` skal åbnes gennem en lokal server med mappen `animationer/`
-som rod (motoren hentes fra `../../molekylemotor/`). Den tjekker modellen mod
-bogens tal, at motoren navngiver alle svar, at skemaerne på fane 3 er
-afstemt, og at pH falder fra sekundær over primær til tertiær, at alle tre
-faner kan gennemføres,
-at forkerte svar får den rigtige forklaring og koster stjernen, at intet
-løses uden Indsend svar, at teksterne er uden tankestreger og ASCII-dansk, og
-at kortet aldrig dækker whiteboardet fra 1100 × 620 til 1600 × 950.
-3. nov. 2026: ALT OK (121).
+### Selvtest
+
+`_selvtest.html` køres gennem en lokal server med hjemmesidens rod som rod
+(`node .claude/spoergsmaal-og-start/selvtest.mjs sb4.4_oxidation_af_alkoholer`).
+Den tjekker, at modellen giver opgavernes svar (oxidationstallene,
+typerne, produkterne, afstemningen og pH-rækkefølgen), loftet og sproget, at
+alle opgaver kan løses rigtigt, med forkerte svar og med Vis svaret, spillet,
+at svaret ikke står i scenen før (R13), trækket på fane 3, kortets højde i fire
+skærme og at siden starter med ødelagt gemt fremskridt.
+5. dec. 2026: ALT OK (143). Efter sprogrunden samme dag: ALT OK (143), og efter
+elektronegativitetsvejen på fane 1: ALT OK (146). Er et
+kort for højt, lister testen nu alle trin, hvor det sker, og ikke kun det højeste.
+
+### Sprogrunden (5. dec. 2026, samme aften)
+
+Niels efter første udkast: "teksten er blevet for kort ... det bliver for
+indforstået", "vi er kommet over i talesprog igen", "Jeg ønsker kort og skarpt
+sprog. 'hvad tæller de 2 bindinger' er alt for uskarpt". Alle tekster i de tre
+faner er skrevet om (spørgsmål, svar, hint, forklaringer, beskederne ved et
+forkert træk, spillets regel og rundvisningen på fane 1):
+
+* Spørgsmålene nævner selv det, de handler om: "carbonatomet med OH-gruppen",
+  "carbonatomet i aldehydgruppen/carboxylgruppen/carbonylgruppen" (B4.3) i stedet
+  for "det markerede carbonatom", og alkoholens navn på fane 2.
+* Bindingerne blev spurgt om som bidrag til oxidationstallet ("Hvad bidrager de
+  2 bindinger til H med til oxidationstallet?"). Det er afløst af
+  elektronegativitetsvejen, se næste afsnit.
+* Talesprog er væk: "altså", "Husk", "Så var ... blevet", "rykket hen til",
+  "væk", "noget nyt", "for koldt", "Dryp" (nu "Tilsæt ... til") og "passer".
+* Kortets højde (168 px) sætter grænsen: Et spørgsmål på én linje er højst ca. 67
+  tegn og kan have en forklaring på to linjer. Spørgsmål med alkoholens navn på
+  fane 2 fylder to linjer og har derfor forklaringer på én linje. Stofnavne deles
+  ikke ved bindestregerne (`hel()` i `data_typer.js` sætter et usynligt
+  ordsamlertegn ind).
+
+### Fane 1 ad elektronegativitetsvejen (5. dec. 2026, tredje udkast)
+
+Niels om andet udkast: "jeg synes ikke at fane 1, animation 1 kommer særligt
+heldigt ind på tildeling af oxidationstal. Jeg vil næsten foretrække, at man går
+elektronegativitetsvejen, og så bagefter vurderer hvor mange elektroner, som
+C-atomer har delvis afgivet... og så kan man tælle op. Ellers skal man gå vejen
+med de 3 regler ... Lige nu er vi på en helt ny vej, som ikke er helt skarp og
+nok ret forvirrende for de fleste elever."
+
+Valgt: elektronegativitetsvejen, fordi de tre regler kun giver gennemsnittet for
+to carbonatomer i samme molekyle. Ordene er C-bogens 8.3 ("delvist afgivet",
+"delvist optaget", "Et positivt oxidationstal er et udtryk for, at et atom har
+afgivet elektroner"). Ethanol går hele vejen i fem trin (C−H-parret, elektroner
+optaget fra H, C−O-parret, elektroner afgivet til O, oxidationstallet). Ethanal og
+ethansyre spørger kun om elektronerne til oxygen og om oxidationstallet. Hver
+prik i et elektronpar har sit atoms farve, så eleven kan se, at carbonatomet kun
+har afgivet sin egen elektron. Ved en dobbeltbinding står hvert par langs bindingen, så de to par ses som 2 x 2
+(Niels), ved en enkeltbinding på tværs af stregen. Boksen med elektronegativiteten (H 2,1, C 2,5,
+O 3,5) står øverst til venstre fra første trin. Fane 3's afstemning og teorien
+bruger samme ord. B4.3 i bogen tæller stadig bindinger ("Hver binding til
+hydrogen tæller −1"); det er ikke rettet.
 
 ## I menuen
 
-I menuen fra 3. nov. 2026 som nr. 4 "Oxidation af alkoholer" i `kemi-b-filer/samling_b4,5,6.html` (koden `b5oxid`, også i `FEEDBACK_EMNER`). Den gamle `kemi-b-filer/b5.3_oxidation_alkohol_til_syre.html` er ikke flyttet til arkivet, fordi den byggede Kemibogen B på kemibogen.dk (B4.3 og slides til B4) linker direkte til den. Bogens kilde linker nu til denne mappe, så den gamle kan arkiveres, når bogen er bygget og lagt ud igen.
+I animationspanelet som B4 nr. 4 "Oxidation af alkoholer" med koden `b4.4`
+(`animationer/panel/menu.js`; den gamle kode `b5oxid` sendes videre). Den gamle
+`kemi-b-filer/b5.3_oxidation_alkohol_til_syre.html` er ikke flyttet til
+arkivet, fordi den byggede Kemibogen B kan linke direkte til den.
 
-## Papirkortet (3. nov. 2026)
+## Udgaven fra 3. nov. til 4. dec. 2026 (afløst)
 
-Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
-og `../faelles/papirkort.js` er indlæst, og `<body class="papirkort">`. På fane 1 og 2
-bliver kortet på spørgsmålet efter et rigtigt svar: svaret er grønt, forklaringen
-står under svarene, og Næste trin eller Næste spørgsmål står, hvor Indsend svar stod.
-Efter Oxidér venter kortet ikke: næste spørgsmål kommer, så snart oxidationen er sket
-(kortet sagde forinden, hvad der dannes). Typen på fane 2 (svarene om produktet kommer først efter Næste). Teknik: `groen`
-med `spm`, `svarNr`, `kortChip`, `maerke` og `naeste` (det, knappen gør) i `visKort`
-og `videreKlik` i `js/fane.js`; sætningen om at trykke Indsend svar fjernes, når
-svaret er givet. Fane 3 bliver også på spørgsmålet (brugerens valg samme aften,
-der afløste løsningen med rigtigt på tavlen): forklaringen står på kortet, og
-først når eleven trykker Næste spørgsmål, kommer svaret ind på tavlen og lyser
-grønt (`naesteSpm` i `js/sim_forsoeg.js`; boblen og den grønne linje i
-reaktionsfeltet har `stille`, så de ikke gentager forklaringen). Koefficient-
-felterne er låst, mens kortet venter.
-
-
-## Listerne låser titlerne op i takt (21. nov. 2026)
-
-Alkoholerne (fane 1) og trinene i forsøget (fane 3) viser kun titlen på de klarede og den, eleven er ved; de kommende står som et nummer med en grå streg, og en låst alkohol kan ikke klikkes (`aabenSerie` i `js/sim_oxtal.js`, `aabenTrin` i `js/sim_forsoeg.js`; har eleven gennemført en runde før, står alle trin). Fane 2 har kun numre under niveauerne og er uændret. Selvtesten: ALT OK (129 påstande).
-
-## Figurrunde 4. dec. 2026
-
-Reagensglassene i fane 2 og 3 er nu ChatGPT-figuren `bil/reagensglas.webp`, det samme glas som i sc3.5 (`reagensglas3`), gjort kortere, så det passer til `sprites/reagensglas_*.svg` (60 x 200). Prompterne, originalerne og `vaerktoej/proces.py`, der har skåret og målt figurerne, ligger i den fælles mappe `~/NK_Undervisning/animationsforslag/reagensglas-figurer/` (sammen med glassene til sc4.4, sc4.6, sc4.7, sb4.4 og sb7.8); originalerne selv er sc3.5's i `~/NK_Undervisning/animationsforslag/sc3.5-figurer/billeder/`.
-
-* `BIL_MAAL` = x 6,29, y 4,09, b 44,94, h 188,69 i SVG'ernes enheder: indersiden x 13-47 og bunden inderst y 189 som i SVG'erne.
-* Fane 2 (`js/sim_produkt.js`): væsken tegnes nu af koden (`tegnVaeske`) med SVG'ernes farver (orange, grøn, violet, farveløs, tabellen `VAESKE`), og farveskiftet er den samme overtoning som før; glasset tegnes oven på.
-* Fane 3 (`js/sim_forsoeg.js`): `tegnRor` tegner væsken og bundfaldet som før og glasbilledet i stedet for `reagensglas_tom.svg`.
-* Er billedet ikke hentet, tegnes SVG'erne som før.
+Den første udgave havde sit eget scenekort (`js/fane.js`), et panel ved siden
+af scenen, fane 1 med tre alkoholer og en trappe fra +III til −III, fane 2
+med ti alkoholer og fire formler at vælge imellem, og fane 3 "fra molekyle til
+glas" med SVG-glas. Papirkortet kom 3. nov., de låste titler 21. nov. og
+ChatGPT-reagensglasset 4. dec. Beskrivelsen af den kode står i denne fil i git
+til og med 4. dec. 2026.

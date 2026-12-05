@@ -3,18 +3,21 @@
 
        S₂O₃²⁻(aq) + 2 H⁺(aq) → S(s) + SO₂(aq) + H₂O(l)      (som Kemibogen B1.2)
 
-   Krydset forsvinder, naar der er dannet S_KRYDS = 1500 µM svovl i 50 mL.
-   Det er den samme maengde hver gang, saa reaktionshastigheden er
-   v = 1500 µM / Δt (bogens tabel: 0,10 M 20 s 75 µM/s, 0,20 M 10 s
-   150 µM/s, 0,40 M 5 s 300 µM/s).
+   Krydset forsvinder, naar [S₂O₃²⁻] er faldet med S_KRYDS = 2000 µM (der er
+   dannet lige saa meget svovl). Det er det samme fald hver gang, saa
+   reaktionshastigheden er v = 2,0 mM / Δt: 0,10 M 20 s 0,10 mM/s, 0,20 M 10 s
+   0,20 mM/s, 0,40 M 5 s 0,40 mM/s. Bogens B1.2 er rettet til de samme tal
+   (Niels 5. dec. 2026: "måske skal tallene også være lidt nemmere at regne
+   med", og samme aften: mM i stedet for µM, "nu hvor vi faktisk har så store tal").
 
    Hastigheden (fra den gamle model.js, 24. sept. 2026):
        v = k · [S₂O₃²⁻] · [H⁺] / ([H⁺] + KS)
    Foerste orden i thiosulfat og kun en lille afhaengighed af syren, naar
-   der er syre nok. k foelger Arrhenius med EA = 50 kJ/mol, saa hastigheden
-   omtrent fordobles pr. 10 °C (× 1,97 fra 20 til 30 °C).
+   der er syre nok. k foelger Arrhenius med EA = 50 kJ/mol, saa tiderne er
+   20,0, 10,2, 5,4 og 3,0 s ved 20, 30, 40 og 50 °C: ca. en fordobling pr. 10 °C,
+   som bogens tommelfingerregel siger, men ikke praecis.
 
-   Kun ca. 1 % af thiosulfatet er brugt, naar krydset forsvinder, saa
+   Kun ca. 2 % af thiosulfatet (0,10 M) er brugt, naar krydset forsvinder, saa
    hastigheden regnes konstant: svovlet er v · t. Forenklingerne staar i
    README'en.
    ===================================================================== */
@@ -29,8 +32,8 @@
         EA: 50000,         /* J/mol */
         R: 8.314,
         T_REF: 20,         /* °C */
-        K_REF: 9.0e-4,     /* s⁻¹: 0,10 M og 0,10 M ved 20 °C giver 75 µM/s og 20 s */
-        S_KRYDS: 1500,     /* µM svovl, naar krydset er vaek */
+        K_REF: 1.2e-3,     /* s⁻¹: 0,10 M og 0,10 M ved 20 °C giver 100 µM/s og 20 s */
+        S_KRYDS: 2000,     /* µM, som [S₂O₃²⁻] er faldet med, naar krydset er vaek */
         V_REF: 50          /* mL i glasset */
     };
 
@@ -41,6 +44,8 @@
                  c: v > 0 ? K.C_THIO * vThio / v : 0, h: v > 0 ? K.C_SYRE * vSyre / v : 0 };
     };
 
+    /* Arrhenius med EA = 50 kJ/mol: ca. 2 gange pr. 10 °C, men ikke præcis
+       (1,97, 1,88 og 1,81). Niels 5. dec. 2026: tydeligt, at det er en grov tommelfingerregel */
     K.k = function (T) {
         return K.K_REF * Math.exp(-K.EA / K.R * (1 / (T + 273.15) - 1 / (K.T_REF + 273.15)));
     };
@@ -59,8 +64,8 @@
 
     /* Et tal med komma: (0.1, 2) -> "0,10" */
     K.k2 = function (v, n) { return (v < 0 ? "−" : "") + Math.abs(v).toFixed(n === undefined ? 1 : n).replace(".", ","); };
-    /* Hastigheden fra en maalt tid, afrundet som i bogen (75, 150, 300 µM/s) */
-    K.vFra = function (dt) { return Math.round(K.S_KRYDS / dt); };
+    /* Hastigheden fra en maalt tid i mM/s, afrundet til to decimaler (0,10, 0,20, 0,40 mM/s) */
+    K.vFra = function (dt) { return Math.round(K.S_KRYDS / dt / 10) / 100; };
 
     NK.Kemi = K;
 }());

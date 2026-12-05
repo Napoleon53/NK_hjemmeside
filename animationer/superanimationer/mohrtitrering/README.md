@@ -83,3 +83,7 @@ Mappen `sprites/` og `_sprites.html` er væk; alt tegnes i `js/tegning.js`.
 ## I menuen
 
 Ja (`data-emne="c6.3"` i `../../panel/menu.js`). Den gamle animation ligger i `../../kemi-c-filer/arkiv/c6.5_eksperiment_mohrtitrering_oldversion.html`.
+
+## Godkendt 5. dec. 2026
+
+Niels: "Mohrtitreringen er god. Jeg undrer mig lidt over at det demineraliseret vand er gult." Bægerglasset på fane 3 fik indikatorens farve, også med demineraliseret vand i (opgave 1, Mere vand). Nu er vandet klart i samme farve som strålen (`glasF` i `js/sim_fejl.js`). Selvtest ALT OK (160).

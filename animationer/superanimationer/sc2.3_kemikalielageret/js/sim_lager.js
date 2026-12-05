@@ -28,6 +28,10 @@
     var Tj = NK.Tjek;
 
     var NOEGLE = "nk-sc2.3-lager";
+    /* Leveringerne paa reolen: { C: [30 formler], B: [30 formler] } for
+       kontakten slaaet fra og til. Mangler en, staar den foerste levering
+       paa reolen (5. dec. 2026). */
+    var LEV_NOEGLE = "nk-sc2.3-levering";
     var FLYV_TID = 0.55;        /* glasset ned paa bordet og op igen (s) */
     var POP_MELLEM = 0.13;      /* mellem hver ny kugle i regnskabet (s) */
 
@@ -102,7 +106,7 @@
                 return p;
             }
             return [i.navn + "ion", i.grundnavn || i.navn.replace(/at$/, "it"), i.navn.replace(/at$/, "id"),
-                i.navn.replace(/id$/, "at"), i.navn.replace(/at$/, "it")];
+                i.navn.replace(/id$/, "at"), i.navn.replace(/at$/, "it"), i.navn.replace(/it$/, "at"), i.navn.replace(/it$/, "id")];
         }
         if (f.slags === "formel") {
             return [bygFormel(k, a, st.n, st.p), bygFormel(k, a, 1, 1), bygFormel(k, a, st.p, st.n, true),
@@ -151,9 +155,10 @@
     function SimLager() {
         this.L = new NK.Laerred(NK.el("lager-laerred"));
         this.tid = 0;
-        /* Fremskridtet huskes pr. stof for alle 41, saa intet gaar tabt,
-           naar Sværere ioner slaas til eller fra */
+        /* Fremskridtet huskes pr. stof for hele lageret, saa intet gaar
+           tabt, naar kontakten Ioner fra kemi B slaas til eller fra */
         var gemt = NK.hent(NOEGLE, {});
+        this.lev = NK.hent(LEV_NOEGLE, {}) || {};
         this.statusAlle = {};
         var mig = this;
         D.STOFFER.forEach(function (st) {
@@ -194,12 +199,44 @@
         NK.gem(NOEGLE, ud);
     };
 
-    /* De 30 glas paa reolen efter kontakten Sværere ioner. status[i] er
-       det samme objekt som statusAlle[id], saa aendringer huskes. */
+    /* De 30 glas paa reolen: den levering, der hoerer til kontakten Ioner
+       fra kemi B. status[i] er det samme objekt som statusAlle[id], saa
+       aendringer huskes. */
     P.brugSaet = function () {
-        var mig = this;
-        this.stoffer = D.aktive(NK.indstil.svaer);
+        var mig = this, svaer = !!NK.indstil.svaer;
+        var reol = D.reol(this.lev[svaer ? "B" : "C"]);
+        if (!reol || (!svaer && reol.some(function (st) { return st.svaer; }))) reol = D.reol(D.foersteLevering(svaer));
+        this.stoffer = reol;
         this.status = this.stoffer.map(function (st) { return mig.statusAlle[st.id]; });
+    };
+
+    /* Ny levering af glas (5. dec. 2026, Niels: "udbygge lageret, saa man
+       kan moede forskellige ioner"): 30 andre glas fra lageret, alle med
+       den halve etiket. Leveringen huskes, saa reolen er den samme naeste
+       gang. */
+    P.nyLevering = function () {
+        var mig = this, svaer = !!NK.indstil.svaer;
+        var nu = this.stoffer.map(function (st) { return st.id; });
+        var ider = D.nyLevering(svaer, function (id) { return mig.statusAlle[id].loest; }, nu);
+        ider.forEach(function (id) { mig.statusAlle[id].loest = false; mig.statusAlle[id].stjerne = false; });
+        this.lev[svaer ? "B" : "C"] = ider;
+        NK.gem(LEV_NOEGLE, this.lev);
+        this.gem();
+        this.rost = {};
+        this.brugSaet();
+        if (this.lay) this.layout();
+        this.retur = null;
+        this.flyv = null;
+        this.opg = null;
+        this.valgt = -1;
+        this.over = null;
+        this.vaelg(0, true);
+        this.besked("Reolen har fået 30 nye glas fra lageret.", "peger");
+    };
+
+    /* Er alle glas paa reolen loest? */
+    P.alleLoest = function () {
+        return this.antalLoest() === this.stoffer.length;
     };
 
     /* Kontakten er slaaet til eller fra: reolen skifter sæt, og glasset
@@ -215,8 +252,8 @@
         this.vaelg(plads, true);
         this.over = null;
         this.besked(NK.indstil.svaer
-            ? D.stort(D.SVAER_ANTAL_ORD) + " glas har fået sværere ioner. De nye sammensatte ioner står på plakaten."
-            : "Reolen har igen de almindelige ioner.", "peger");
+            ? "Reolen har fået glas med sværere ioner. De nye sammensatte ioner står på plakaten."
+            : "Reolen har igen kun de almindelige ioner.", "peger");
     };
 
     P.antalLoest = function (hylde) {
@@ -252,7 +289,9 @@
         var lay = {};
         lay.W = W;
         lay.H = H;
-        lay.bordY = Math.round(H * 0.87);
+        /* Skuffepladen under bordet er lidt lavere end foer (5. dec. 2026),
+           saa glasset paa bordet faar mere plads */
+        lay.bordY = Math.round(H - NK.klamp(H * 0.1, 56, 104));
 
         /* Reolen er saa bred og hoej, som bordet og plakaterne tillader,
            saa glassene paa hylderne bliver store nok til, at etiketten kan
@@ -269,7 +308,9 @@
         var luft = lay.skiltUnder + 5;
         /* Papirkortet tager toppen, saa reolen maa gaa lidt laengere ned
            end foer kortet (H * 0.62 og storMin 150; nu hoejst 130) */
-        var storMin = NK.klamp(H * 0.2, 100, 130);
+        /* 5. dec. 2026 (brugeren: teksten paa glasset paa bordet er for lille):
+           glasset paa bordet og ionkuglerne er stoerre, og reolen er lavere */
+        var storMin = NK.klamp(H * 0.32 - 80, 130, 380);
         var rhMax = Math.min(H * 0.70 - ry, lay.bordY - storMin - 34 - ry);
         var pb = NK.klamp(W * 0.17, 140, 240);
         var mellemrum = NK.klamp(W * 0.015, 12, 24);
@@ -306,7 +347,7 @@
         /* Arbejdsbordet: det store glas, kuglerne og etiketmaskinen, samlet
            under reolen */
         var gx = rx, gb = rx + gruppe <= W ? gruppe : W - rx;
-        lay.storH = NK.klamp(Math.min(H * 0.3, gb * 0.3, lay.bordY - (ry + rh + 34)), 100, 290);
+        lay.storH = NK.klamp(Math.min(H * 0.32, gb * 0.3, lay.bordY - (ry + rh + 34)), 100, 400);
         lay.stor = { x: gx + Math.max(gb * 0.13, Tg.glasBredde(lay.storH) / 2 + 12), y: lay.bordY };
         var mb = NK.klamp(gb * 0.25, 130, 300);
         var mh = mb * 150 / 240;
@@ -341,10 +382,19 @@
 
         /* Knapperne i scenen: Saet alle glas tilbage under plakaterne, Oev
            glasset igen midt paa den tomme plads ved glasset paa bordet */
-        var nk = this.el && this.el.nulstil, ok = this.el && this.el.oev;
+        var nk = this.el && this.el.nulstil, ok = this.el && this.el.oev, sv = this.el && this.el.svaer;
         if (nk) {
             nk.style.left = Math.round(px + pb / 2) + "px";
             nk.style.top = Math.round(lay.plakater.ioner.y + lay.plakater.ioner.h + 14) + "px";
+        }
+        /* Sværere ioner paa skuffepladen under bordet, under plakaterne:
+           dér er der altid fri plads */
+        if (sv) {
+            var svB = sv.offsetWidth || 150, svH = sv.offsetHeight || 32;
+            var svX = Math.min(px + pb / 2, lay.W - svB / 2 - 8);
+            var svY = lay.bordY + 6 + Math.max(4, (lay.H - lay.bordY - 6 - svH) / 2);
+            sv.style.left = Math.round(svX) + "px";
+            sv.style.top = Math.round(svY) + "px";
         }
         if (ok) {
             ok.style.left = Math.round((lay.ionOmr.x0 + lay.ionOmr.x1) / 2) + "px";
@@ -376,7 +426,8 @@
         this.el = {
             skort: NK.el("lager-skort"),
             oev: NK.el("lager-oev"),
-            nulstil: NK.el("lager-nulstil")
+            nulstil: NK.el("lager-nulstil"),
+            svaer: NK.el("svaer-kontakt")
         };
         this.el.oev.addEventListener("click", function () {
             mig.el.oev.blur();
@@ -413,20 +464,25 @@
         inp.addEventListener("blur", function () { mig.fokuseret = false; });
         this.felt = inp;
 
+        /* Ny levering af glas. Er eleven i gang med reolen (nogle glas
+           loest, men ikke alle), spoerger knappen foerst. */
         this.nulstilSikker = 0;
         this.el.nulstil.addEventListener("click", function () {
-            if (mig.nulstilSikker > 0) {
+            mig.el.nulstil.blur();
+            var n = mig.antalLoest();
+            if (mig.nulstilSikker > 0 || n === 0 || mig.alleLoest()) {
                 mig.nulstilSikker = 0;
-                mig.nulstilAlt();
+                mig.nyLevering();
             } else {
                 mig.nulstilSikker = 3;
             }
             mig.visNulstil();
         });
+        this.visNulstil();
     };
 
     P.visNulstil = function () {
-        NK.saetHTML("lager-nulstil", this.nulstilSikker > 0 ? "↺ Sikker? Klik igen" : "↺ Sæt alle glas tilbage");
+        NK.saetHTML("lager-nulstil", this.nulstilSikker > 0 ? "Sikker? Klik igen" : "Ny levering af glas");
     };
 
     /* ----- Opgaven ------------------------------------------------------------ */
@@ -599,7 +655,7 @@
                     ? "Glasset med " + NK.html(D.kendt(st)) + " har allerede fået en ny etiket."
                     : this.indledning(st)) + "</p>" +
                 (this.beskedK === "peger" && this.beskedH ? '<p class="sk-trin">' + this.beskedH + "</p>" : "") +
-                NK.Papir.bliv(forkl, maerke, "Næste glas →", vist);
+                NK.Papir.bliv(forkl, maerke, !o.gennemsyn && this.alleLoest() ? "Ny levering af glas →" : "Næste glas →", vist);
         } else {
             var f = this.aktivtFelt();
             kl = "scenekort opgave";
@@ -669,6 +725,9 @@
 
     /* Kortets groenne knap gaar altid fremad (brugeren 3. nov. 2026) */
     P.videre = function () {
+        /* Det sidste glas paa reolen er loest: kortets knap giver en ny
+           levering (den gaar stadig fremad, ikke forfra) */
+        if (this.opg && this.opg.faerdig && !this.opg.gennemsyn && this.alleLoest()) { this.nyLevering(); return; }
         this.vaelg(this.naesteUloeste(this.valgt));
     };
 
@@ -784,10 +843,15 @@
         this.nyOpgave(false);
     };
 
+    /* Alt glemt og den foerste levering paa reolen (bruges af selvtesten) */
     P.nulstilAlt = function () {
         var s = this.statusAlle;
         Object.keys(s).forEach(function (id) { s[id].loest = false; s[id].stjerne = false; });
         this.rost = {};
+        this.lev = {};
+        NK.gem(LEV_NOEGLE, this.lev);
+        this.brugSaet();
+        if (this.lay) this.layout();
         this.gem();
         this.valgt = -1;
         this.opg = null;
@@ -842,7 +906,7 @@
 
     P.kugleR = function () {
         var o = this.lay.ionOmr;
-        return NK.klamp(Math.min((o.x1 - o.x0 - 60) / 6.6, (o.y1 - o.y0) / 4.6), 12, 27);
+        return NK.klamp(Math.min((o.x1 - o.x0 - 60) / 6.6, (o.y1 - o.y0) / 4.6), 12, 46);
     };
 
     /* Afstanden mellem kuglerne. Er der lidt plads, rykker de sammen, saa
@@ -1036,6 +1100,11 @@
             var ny = o.faerdig && (!this.regn || this.regn.fase === "faerdig");
             Tg.glas(ctx, bp.x, bp.y, bp.h, o.st, {
                 etiket: ny ? "ny" : "gammel",
+                /* Den brede etiket fra samlebaandet: navnet eller formlen
+                   paa glasset paa bordet staar stort (5. dec. 2026) */
+                bredEtiket: !ny,
+                opgave: !ny,
+                stor: !ny,
                 fyld: 0.6,
                 stjerne: ny && this.status[this.valgt].stjerne ? 1 : 0
             });
@@ -1103,7 +1172,7 @@
             ctx.save();
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
-            ctx.font = "600 " + Math.round(NK.klamp(r * 0.62, 13, 16)) + "px 'Segoe UI', sans-serif";
+            ctx.font = "600 " + Math.round(NK.klamp(r * 0.6, 13, 21)) + "px 'Segoe UI', sans-serif";
             ctx.fillStyle = "#e6e9ee";
             o0.felter.forEach(function (f) {
                 if (f.slags !== "ionnavn" || (f.status !== "ok" && f.status !== "svar")) return;
@@ -1124,7 +1193,7 @@
             var sx = this.kuglePlads(st.katIon, Math.max(st.p, st.n) - 1, Math.max(st.p, st.n)).x + r + 10;
             ctx.textBaseline = "middle";
             ctx.textAlign = "left";
-            ctx.font = "700 " + Math.round(NK.klamp(r * 0.8, 13, 19)) + "px 'Segoe UI', sans-serif";
+            ctx.font = "700 " + Math.round(NK.klamp(r * 0.75, 13, 25)) + "px 'Segoe UI', sans-serif";
             var yk = this.kuglePlads(st.katIon, 0, 1).y, ya = this.kuglePlads(st.anIon, 0, 1).y;
             ctx.fillStyle = "#f7a79d";
             ctx.fillText(NK.fortegn(st.p * st.katIon.q), sx, yk);

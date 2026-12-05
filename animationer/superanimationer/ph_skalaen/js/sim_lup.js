@@ -5,8 +5,8 @@
    skalaen med pH-maerket, som eleven trækker, og en stor lup med
    ionerne: 1 prik = 1 ion, røde er H₃O⁺, blaa er OH⁻. Luppen zoomer selv
    (js/lup.js): bliver der over 100 af den ion, der er flest af, zoomer den
-   ind paa et 10 gange mindre rum. Arket til hoejre samler "ét trin er 10
-   gange" linje for linje.
+   ind paa et 10 gange mindre rum. Arket til hoejre er en taeller: hvor mange
+   H₂O der er pr. H₃O⁺ og pr. OH⁻ (5. dec. 2026).
    ===================================================================== */
 (function () {
     "use strict";
@@ -103,16 +103,20 @@
         this.ark.saet(this.arkHTML());
     };
 
+    /* Taelleren (Niels 5. dec. 2026, afloeser arket med "ét trin ned" osv.): hvor mange
+       vandmolekyler der er pr. H₃O⁺ og pr. OH⁻ i glasset ved maerkets pH. Den ion, der er
+       flest af, staar fedt. "p4" husker pH 4 til sammenligningen med pH 1. */
     P.arkHTML = function () {
-        if (!this.arkR.length) return "";
-        var h = '<table class="skala-tabel">';
-        this.arkR.forEach(function (k) {
-            if (k === "vand") h += '<tr><td colspan="2">I luppen er 1 prik 1 ion</td></tr><tr><td>Rent vand, pH 7</td><td>10 H₃O⁺ og 10 OH⁻</td></tr>';
-            else if (k === "et") h += "<tr><td>Ét trin ned</td><td>10 gange så mange H₃O⁺</td></tr>";
-            else if (k === "to") h += "<tr><td>To trin ned</td><td>10 · 10 = 100 gange</td></tr>";
-            else if (k === "fem") h += "<tr><td>Fem trin ned</td><td>100.000 gange</td></tr>";
-            else if (k === "basisk") h += "<tr><td>Fem trin op</td><td>100.000 gange så mange OH⁻</td></tr>";
-        });
+        var ph = this.ph, h = '<table class="skala-tabel">';
+        function blok(p, kunH) {
+            var fH = p <= 7.0001, fO = p >= 6.9999;
+            var r = '<tr><td colspan="2">I glasset ved pH ' + K.phTekst(p, 1) + "</td></tr>";
+            r += '<tr' + (fH ? "" : ' class="svag"') + "><td>1 H₃O⁺ pr.</td><td>" + K.prH2O(K.h3o(p)) + "</td></tr>";
+            if (!kunH) r += '<tr' + (fO ? "" : ' class="svag"') + "><td>1 OH⁻ pr.</td><td>" + K.prH2O(K.oh(p)) + "</td></tr>";
+            return r;
+        }
+        if (this.arkR.indexOf("p4") >= 0) h += blok(4, true);
+        h += blok(ph);
         return h + "</table>";
     };
 

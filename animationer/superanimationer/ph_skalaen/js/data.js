@@ -136,8 +136,21 @@
                        "fem", "Fra pH 7 til pH 2 er der fem trin. Det giver 10 · 10 · 10 · 10 · 10 = 100.000 gange så mange H₃O⁺.",
                        ["Tæl trinene fra pH 7 til pH 2.", "Der er fem trin, og hvert trin ganger med 10.", "Skriv et 1-tal med fem nuller."])],
           faerdig: function (s) { s.hop(2); s.saetArk(["vand", "et", "to", "fem"]); } },
-        { id: "basisk", navn: "Basisk", ph0: 2, ark: ["vand", "et", "to", "fem"],
-          trin: [traek(12, 2),
+        { id: "tusind", navn: "pH 4 og pH 1", ph0: 2, ark: [],
+          trin: [traek(4, 2),
+                 (function () {
+                     var t = traek(1, 4), st = t.start;
+                     t.start = function (s) { st(s); s.tilfoejArk("p4"); };
+                     return t;
+                 }()),
+                 gange("Hvor mange gange så mange H₃O⁺ er der ved pH 1 som ved pH 4?", "1.000 gange",
+                       { t: "3 gange", forkl: "pH faldt tre trin, og hvert trin ganger med 10. Det er 10 · 10 · 10." },
+                       { t: "4 gange", forkl: "pH er ikke et antal. Sammenlign 555.000 H₂O pr. H₃O⁺ ved pH 4 med 555 H₂O pr. H₃O⁺ ved pH 1." },
+                       "p4", "Ved pH 4 er der 1 H₃O⁺ pr. 555.000 H₂O og ved pH 1 1 H₃O⁺ pr. 555 H₂O. Det er 1.000 gange så mange H₃O⁺.",
+                       ["Sammenlign tallene for H₃O⁺ ved pH 4 og ved pH 1.", "555.000 er 1.000 gange så meget som 555.", "Fra pH 4 til pH 1 er der tre trin, og hvert trin ganger med 10."])],
+          faerdig: function (s) { s.hop(1); s.saetArk(["p4"]); } },
+        { id: "basisk", navn: "Basisk", ph0: 1, ark: [],
+          trin: [traek(12, 1),
                  { type: "valg", spm: "Hvilken ion er der flest af ved pH 12?", fastOrden: true,
                    svar: [{ t: "OH⁻", ok: true },
                           { t: "H₃O⁺", forkl: "Luppen viser næsten kun blå ioner. Det er OH⁻." },
@@ -149,11 +162,11 @@
                        { t: "50 gange", forkl: "Fem trin er ikke 5 · 10. Hvert trin ganger med 10." },
                        "basisk", "Fra pH 7 til pH 12 er der fem trin. Hvert trin op giver 10 gange så mange OH⁻ og 10 gange færre H₃O⁺.",
                        ["Tæl trinene fra pH 7 til pH 12.", "Hvert trin op giver 10 gange så mange OH⁻.", "Fem trin er 10 · 10 · 10 · 10 · 10."])],
-          faerdig: function (s) { s.hop(12); s.saetArk(["vand", "et", "to", "fem", "basisk"]); } }
+          faerdig: function (s) { s.hop(12); s.saetArk([]); } }
     ];
     D.LUP_FRI = {
         pause: "Træk pH-mærket, hvorhen du vil. Luppen zoomer selv ind, når der bliver over 100 af én slags ion.",
-        alle: "Du har klaret alle 4 opgaver. Træk pH-mærket, hvorhen du vil, og se ionerne i luppen."
+        alle: "Du har klaret alle 5 opgaver. Træk pH-mærket, hvorhen du vil, og se ionerne i luppen og vandmolekylerne pr. ion."
     };
 
     /* =====================================================================
@@ -167,12 +180,12 @@
             maal: function (s) { return s.antal(serie) >= til && !s.iGang(); },
             goer: function (s) { s.fortyndTil(serie, til); },
             seIgen: function (s) { s.seIgen(serie); },
-            hint: hint || ["Knappen står på bordkanten under " + navn + ".", "Hver fortynding giver et nyt glas med 1 mL fra glasset før og 9 mL vand.", "Klik på Fortynd " + navn + "."],
+            hint: hint || ["Knappen Fortynd står ved det sidste glas med " + navn + ".", "Hver fortynding giver et nyt glas med 1 mL fra glasset før og 9 mL vand.", "Klik på Fortynd ved " + navn + "."],
             svarTekst: "Der fortyndes 10 gange." };
     }
     D.FORT_OPG = [
         { id: "syre", navn: "Saltsyren", S: 0, B: 0, ark: ["fortynd"],
-          trin: [fortynd("S", 1, "Fortynd saltsyren 10 gange. Klik på Fortynd saltsyren."),
+          trin: [fortynd("S", 1, "Fortynd saltsyren 10 gange. Klik på Fortynd ved saltsyren."),
                  { type: "valg", spm: "Hvad skete der med pH, da saltsyren blev fortyndet 10 gange?", fastOrden: true,
                    start: function (s) { s.lysGlas = "S"; },
                    svar: [{ t: "pH steg med 1", ok: true },
@@ -183,7 +196,7 @@
                    slut: "pH steg fra 1 til 2. 10 gange færre H₃O⁺ er ét trin op ad skalaen." }],
           faerdig: function (s) { s.hop(1, 0); s.saetArk(["fortynd", "trin"]); } },
         { id: "fem", navn: "Til pH 5", S: 1, B: 0, ark: ["trin"],
-          trin: [fortynd("S", 4, "Fortynd saltsyren, til pH er 5.", ["Hver fortynding er ét trin op ad skalaen.", "Fra pH 2 til pH 5 er der tre trin.", "Klik på Fortynd saltsyren tre gange."]),
+          trin: [fortynd("S", 4, "Fortynd saltsyren, til pH er 5.", ["Hver fortynding er ét trin op ad skalaen.", "Fra pH 2 til pH 5 er der tre trin.", "Klik på Fortynd tre gange."]),
                  { type: "felt", spm: "Hvor mange gange er saltsyren med pH 1 fortyndet i alt?", til: "gange",
                    pre: "fortyndet", enhed: "gange", facit: 10000, facitTekst: "10.000", tol: 0.001,
                    fejl: function (v) {
@@ -199,7 +212,7 @@
                    slut: "Fire fortyndinger er 10 · 10 · 10 · 10 = 10.000 gange. pH steg fire trin fra 1 til 5." }],
           faerdig: function (s) { s.hop(4, 0); s.saetArk(["trin", "gange"]); } },
         { id: "syv", navn: "Bliver den basisk?", S: 4, B: 0, ark: ["trin"],
-          trin: [fortynd("S", 7, "Fortynd saltsyren tre gange mere.", ["Hver fortynding giver et nyt glas.", "Hold øje med, hvor de nye glas står på skalaen.", "Klik på Fortynd saltsyren tre gange."]),
+          trin: [fortynd("S", 7, "Fortynd saltsyren med en faktor 1.000 igen.", ["Hver fortynding er 10 gange.", "10 · 10 · 10 = 1.000, så der skal fortyndes tre gange.", "Klik på Fortynd tre gange, og hold øje med, hvor de nye glas står på skalaen."]),
                  { type: "valg", spm: "Hvad sker der med pH, når saltsyren fortyndes mere og mere?", fastOrden: true,
                    start: function (s) { s.lysGlas = "S"; },
                    svar: [{ t: "pH nærmer sig 7", ok: true },
@@ -210,7 +223,7 @@
                    slut: "pH nærmer sig 7 uden at komme over. Jo mere vand, jo mere ligner opløsningen rent vand." }],
           faerdig: function (s) { s.hop(7, 0); s.saetArk(["trin", "syv"]); } },
         { id: "base", navn: "Natriumhydroxiden", S: 7, B: 0, ark: ["syv"],
-          trin: [fortynd("B", 1, "Fortynd natriumhydroxiden 10 gange. Klik på Fortynd natriumhydroxiden."),
+          trin: [fortynd("B", 1, "Fortynd natriumhydroxiden 10 gange. Klik på Fortynd ved natriumhydroxiden."),
                  { type: "valg", spm: "Hvad skete der med pH, da natriumhydroxiden blev fortyndet?", fastOrden: true,
                    start: function (s) { s.lysGlas = "B"; },
                    svar: [{ t: "pH faldt med 1", ok: true },

@@ -185,7 +185,9 @@
         px = px || 18;
         ctx.save();
         ctx.font = font(px, "600");
-        var b = ctx.measureText(tekst).width + px * 0.9, h = px * 1.55;
+        /* "\n" giver flere linjer i samme etiket (5. dec. 2026: fire glas er for smalle til én lang linje) */
+        var linjer = String(tekst).split("\n"), lh = px * 1.2;
+        var b = Math.max.apply(null, linjer.map(function (l) { return ctx.measureText(l).width; })) + px * 0.9, h = px * 1.55 + lh * (linjer.length - 1);
         ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
         rundt(ctx, x - b / 2 + 2, y - h / 2 + 3, b, h, 5);
         ctx.fill();
@@ -200,7 +202,7 @@
         ctx.fillStyle = ok ? "#1f6b43" : "#14181f";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(tekst, x, y + 1);
+        linjer.forEach(function (l, k) { ctx.fillText(l, x, y + 1 + (k - (linjer.length - 1) / 2) * lh); });
         ctx.restore();
         return { x: x - b / 2, y: y - h / 2, b: b, h: h };
     };

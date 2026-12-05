@@ -19,7 +19,7 @@
 
    Ny 3. dec. 2026 (runde T24b, kapløbet): hele animationen kører på
    ../faelles/opgavemotor.js. Testen tjekker modellen (bogens 20, 10 og 5 s
-   og 75, 150 og 300 µM/s, fordobling pr. 10 °C, fortyndingen), kapløbet
+   og 0,10, 0,20 og 0,40 mM/s (2,0 mM, 5. dec. 2026), fordobling pr. 10 °C, fortyndingen), kapløbet
    (rækkefølgen, tiderne og ca. 5 s), loftet og sproget, at alle
    opgaver kan løses rigtigt, ved forkerte svar og ved Vis svaret, at svaret
    ikke står på arket før, og at kortet og arket er på plads i fire skærme.
@@ -65,7 +65,8 @@ function test(W) {
     overskrift("1. Modellen: bogens tal, temperaturen og fortyndingen");
     paastand("0,10, 0,20 og 0,40 M thiosulfat giver 20, 10 og 5 s", naer(K.dt(0.10, 0.10, 20), 20, 0.05) && naer(K.dt(0.20, 0.10, 20), 10, 0.03) && naer(K.dt(0.40, 0.10, 20), 5, 0.02),
         [0.10, 0.20, 0.40].map(function (c) { return K.dt(c, 0.10, 20).toFixed(2); }).join(" / "));
-    paastand("og 75, 150 og 300 µM/s", K.vFra(20) === 75 && K.vFra(10) === 150 && K.vFra(5) === 300);
+    paastand("og 0,10, 0,20 og 0,40 mM/s", K.vFra(20) === 0.1 && K.vFra(10) === 0.2 && K.vFra(5) === 0.4);
+    paastand("20, 30, 40 og 50 °C giver 20,0, 10,2, 5,4 og 3,0 s (ca. halveret, ikke præcis)", [20, 30, 40, 50].map(function (T) { return K.k2(K.dt(0.10, 0.10, T), 1); }).join(" / ") === "20,0 / 10,2 / 5,4 / 3,0", [20, 30, 40, 50].map(function (T) { return K.dt(0.10, 0.10, T).toFixed(2); }).join(" / "));
     var f10 = K.v(0.10, 0.10, 30) / K.v(0.10, 0.10, 20), f20 = K.v(0.10, 0.10, 20) / K.v(0.10, 0.10, 10);
     paastand("reaktionshastigheden omtrent fordobles pr. 10 °C (1,8-2,2)", f10 > 1.8 && f10 < 2.2 && f20 > 1.8 && f20 < 2.3, f10.toFixed(2) + " og " + f20.toFixed(2));
     var bl = K.blanding(10, 5, 35), bl2 = K.blanding(10, 15, 25);
@@ -91,11 +92,11 @@ function test(W) {
     }
     var k1 = kap("konc", 0);
     paastand("koncentration: glas 3, 2 og 1 i den rækkefølge med 5,0, 10,0 og 20,0 s", k1.orden.join("") === "210" && k1.tider.join(" / ") === "20,0 / 10,0 / 5,0", k1.orden.join("") + " " + k1.tider.join(" / "));
-    paastand("koncentration: uret går i almindelig tid og stopper selv på 20,0 s, og tiderne står under glassene", k1.ur === "20,0" && M.konc.sim.F.ur.fart === 1 && k1.sek > 20 && k1.sek < 22.5 && k1.under[0] === "Væk efter 20,0 s", k1.ur + " efter " + k1.sek.toFixed(1) + " s; " + k1.under.join(" | "));
+    paastand("koncentration: uret går i almindelig tid og stopper selv på 20,0 s, og tiderne står under glassene", k1.ur === "20,0" && M.konc.sim.F.ur.fart === 1 && k1.sek > 20 && k1.sek < 22.5 && k1.under[0] === "Krydset er væk efter 20,0 s", k1.ur + " efter " + k1.sek.toFixed(1) + " s; " + k1.under.join(" | "));
     var k2 = kap("temp", 0);
     paastand("temperatur: 40, 30 og 20 °C i den rækkefølge med ca. 5, 10 og 20 s", k2.orden.join("") === "210" && k2.tider[0] === "20,0" && Math.abs(parseFloat(k2.tider[1].replace(",", ".")) - 10) < 0.6, k2.tider.join(" / "));
     var k3 = kap("temp", 1);
-    paastand("køleskabet: 10 °C tager ca. 40 s, også i almindelig tid", Math.abs(parseFloat(k3.tider[0].replace(",", ".")) - 40) < 2 && M.temp.sim.F.ur.fart === 1 && k3.sek > 41 && k3.sek < 44, k3.tider.join(" / ") + " på " + k3.sek.toFixed(1) + " s");
+    paastand("50 °C: fire glas, de tre fra før er færdige, og kun det fjerde hældes i og tager 3,0 s", k3.n === 4 && k3.tider.join(" / ") === "20,0 / 10,2 / 5,4 / 3,0" && k3.sek > 3 && k3.sek < 5 && M.temp.sim.F.maale.filter(function (m) { return m.V > 0; }).length === 0, k3.tider.join(" / ") + " på " + k3.sek.toFixed(1) + " s");
 
     overskrift("3. Loftet, svarmulighederne og sproget (R6-R8, R14)");
     var tekster = [];

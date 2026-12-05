@@ -5,7 +5,7 @@
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="c2.3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kemikalielageret</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=lager5dec5">
 <link rel="stylesheet" href="../faelles/papirkort.css">
 <link rel="stylesheet" href="../kemichael/praesentation.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
@@ -20,15 +20,6 @@
         <button class="faneknap aktiv" data-fane="fane-lager" role="tab" aria-selected="true"><span class="nr">1</span>Lageret</button>
         <button class="faneknap" data-fane="fane-baand" role="tab" aria-selected="false"><span class="nr">2</span>Samlebåndet</button>
     </div>
-
-    <!-- Tilvalg: elleve glas faar sværere ioner (Be, Sr, Sn, Pb, Hg og
-         fem sammensatte ioner: HCO3-, MnO4-, S2O3 2-, CrO4 2-, Cr2O7 2-).
-         Gaelder begge faner og huskes i browseren (js/app.js). -->
-    <label class="kontakt" id="svaer-kontakt">
-        <input type="checkbox" id="svaer-knap">
-        <span class="kontakt-spor" aria-hidden="true"><span class="kontakt-knop"></span></span>
-        <span class="kontakt-tekst">Sværere ioner</span>
-    </label>
 
     <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
 </header>
@@ -50,7 +41,18 @@
         <div class="anker" id="lager-anker-plakater"></div>
         <!-- Knapperne til at begynde forfra staar i scenen, aldrig paa kortet
              (22. nov. 2026, T7: der er intet panel paa lageret) -->
-        <button class="scene-knap" id="lager-nulstil" type="button">↺ Sæt alle glas tilbage</button>
+        <button class="scene-knap" id="lager-nulstil" type="button">Ny levering af glas</button>
+        <!-- Kontakten Sværere ioner: reolen og samlebaandet faar ogsaa glas
+             med ioner fra kemi B (Be, Sr, Mn, Cr, Co, Ni, Sn, Pb, Hg og elleve
+             sammensatte ioner, bl.a. CrO4 2-). Stod i toplinjen til 5. dec.
+             2026 (Niels: "for godt gemt"); nu i scenen under Ny levering og i
+             panelet paa samlebaandet. De to kontakter er den samme indstilling
+             (js/app.js), og den huskes i browseren. -->
+        <label class="kontakt scene-kontakt" id="svaer-kontakt">
+            <input type="checkbox" id="svaer-knap" class="svaer-knap">
+            <span class="kontakt-spor" aria-hidden="true"><span class="kontakt-knop"></span></span>
+            <span class="kontakt-tekst">Sværere ioner</span>
+        </label>
         <button class="scene-knap" id="lager-oev" type="button" hidden>↺ Øv glasset igen</button>
     </div>
 </section>
@@ -80,17 +82,20 @@
 
     <aside class="panel">
         <div class="kort maaling">
-            <h2>Point <span class="taeller">rekord <b id="baand-rekord">0</b></span></h2>
+            <h2><span id="baand-overskrift">Point</span> <span class="taeller"><span id="baand-rekord-ord">rekord</span> <b id="baand-rekord">0</b></span></h2>
             <div class="storttal" id="baand-point">0</div>
             <div class="talraekke"><span>Niveau</span><span class="tal" id="baand-niveau">1</span></div>
-            <div class="talraekke"><span>Stime</span><span class="tal gul" id="baand-stime">×1</span></div>
+            <div class="talraekke" id="baand-stime-raekke"><span>Stime</span><span class="tal gul" id="baand-stime">×1</span></div>
             <div class="talraekke"><span>Liv</span><span class="tal roed" id="baand-liv">♥♥♥</span></div>
             <button class="knap stor blaa banker" id="baand-knap" type="button" style="margin-top:10px;"><span>Start samlebåndet</span><span class="tegn">▶</span></button>
+            <!-- Afslut spillet (5. dec. 2026, Niels: "en afslut spil knap.. saa man
+                 kan komme direkte til highscore"): stopper baandet og viser arket -->
+            <button class="knap nulstil" id="baand-afslut" type="button" hidden><span>Afslut spillet</span><span class="tegn">■</span></button>
         </div>
 
         <div class="kort">
             <h2>Sådan</h2>
-            <p class="note" style="margin-top:0;">Skriv den halvdel af etiketten, der mangler på det forreste glas, og tryk Enter. Et glas, der når kassen, koster et liv. Glassene kommer hurtigere og hurtigere. Plakaterne på væggen kan slås op, men båndet kører imens.</p>
+            <p class="note" style="margin-top:0;">Skriv den halvdel af etiketten, der mangler på det forreste glas, og tryk Enter. Et glas, der når kassen, koster et liv. Glassene kommer hurtigere og hurtigere. Plakaterne på væggen kan slås op, men båndet kører imens. Afslut spillet stopper båndet, så du kan sætte dit resultat på listen.</p>
         </div>
 
         <div class="kort" id="baand-kasse-kort" hidden>
@@ -164,20 +169,20 @@
 </div>
 
 <script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
-<script src="js/tjek.js"></script>
+<script src="js/data.js?v=lager5dec7"></script>
+<script src="js/tjek.js?v=lager5dec2"></script>
 <script src="../faelles/papirkort.js"></script>
 <script src="js/sprites.js?v=fig4dec2"></script>
 <script src="../../v2/kemichael/kemichael.js"></script>
 <script src="../kemichael/superanimation.js"></script>
 <script src="../kemichael/praesentation.js"></script>
-<script src="js/tegning.js?v=fig4dec2"></script>
-<script src="js/opslag.js"></script>
-<script src="js/sim_lager.js"></script>
+<script src="js/tegning.js?v=lager5dec3"></script>
+<script src="js/opslag.js?v=lager5dec2"></script>
+<script src="js/sim_lager.js?v=lager5dec3"></script>
 <script src="js/topliste.js"></script>
-<script src="js/sim_baand.js"></script>
+<script src="js/sim_baand.js?v=lager5dec7"></script>
 <script src="js/laerer.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="js/rundvisning.js?v=lager5dec7"></script>
+<script src="js/app.js?v=lager5dec6"></script>
 </body>
 </html>

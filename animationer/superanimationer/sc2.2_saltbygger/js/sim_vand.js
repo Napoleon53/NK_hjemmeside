@@ -35,7 +35,7 @@
         this.fri = false;
         this.plade = !!o.plade;
         this.etiketBaeger = o.plade ? { formel: null } : null;
-        this.saetSalt(o.salt || ["Na", "Cl"], o.lille);
+        this.saetSalt(o.salt || ["Na", "Cl"]);
         this.fase = "tom";
         this.t = 0;
         this.krukkeVis = !o.plade;
@@ -50,9 +50,9 @@
         this.krukkeVis = false;
     };
 
-    P.saetSalt = function (s, lille) {
+    P.saetSalt = function (s) {
         this.salt = I.salt(s[0], s[1]);
-        this.gitter = NK.lavGitter(this.salt, lille);
+        this.gitter = NK.lavGitter(this.salt);
         var mig = this, rnd = H.froe(7 + s[0].length * 13 + s[1].length * 31);
         var bundY = LUP.y + LUP.r - 22;
         this.ioner = this.gitter.punkter.map(function (p) {
@@ -141,7 +141,7 @@
         this.ioner.forEach(function (a) { a.fri = 1; a.x = a.fx; a.y = a.fy; });
     };
     P.springInddamp = function () {
-        this.fase = "inddampet"; this.vand = 0.12;
+        this.fase = "inddampet"; this.vand = 0;
         this.ioner.forEach(function (a) { a.fri = 0; a.x = a.kx; a.y = a.ky; });
     };
 
@@ -160,7 +160,7 @@
             if (faerdig && this.t > 1) { this.fase = "oploest"; this.t = 0; }
         }
         if (this.fase === "fordamp") {
-            this.vand = Math.max(0.12, 1 - this.t / 3);
+            this.vand = Math.max(0, 1 - this.t / 3);
             var alle = true;
             this.ioner.forEach(function (a) {
                 var start = 0.4 + (mig.antalEnheder - 1 - a.enhed) * 0.12;
@@ -233,25 +233,28 @@
         /* Vandet (bag glasset) */
         var oploest = this.fase === "oploest" || this.fase === "roer" ? (this.loesnet / this.antalEnheder) : (this.fase === "fordamp" ? this.vand : 0);
         var farve = this.salt.farve;
-        ctx.save();
-        var gr = ctx.createLinearGradient(0, lvl, 0, g.bund);
-        gr.addColorStop(0, "rgba(140, 190, 235, 0.30)");
-        gr.addColorStop(1, "rgba(90, 150, 215, 0.42)");
-        ctx.fillStyle = gr;
-        ctx.fillRect(g.x0 + 2, lvl, g.x1 - g.x0 - 4, g.bund - lvl);
-        if (farve && oploest > 0) {
-            ctx.globalAlpha = 0.45 * oploest;
-            ctx.fillStyle = farve;
+        /* Når vandet er fordampet, er der intet vand tilbage (Niels 5. dec. 2026) */
+        if (this.vand > 0.005) {
+            ctx.save();
+            var gr = ctx.createLinearGradient(0, lvl, 0, g.bund);
+            gr.addColorStop(0, "rgba(140, 190, 235, 0.30)");
+            gr.addColorStop(1, "rgba(90, 150, 215, 0.42)");
+            ctx.fillStyle = gr;
             ctx.fillRect(g.x0 + 2, lvl, g.x1 - g.x0 - 4, g.bund - lvl);
-            ctx.globalAlpha = 1;
+            if (farve && oploest > 0) {
+                ctx.globalAlpha = 0.45 * oploest;
+                ctx.fillStyle = farve;
+                ctx.fillRect(g.x0 + 2, lvl, g.x1 - g.x0 - 4, g.bund - lvl);
+                ctx.globalAlpha = 1;
+            }
+            ctx.strokeStyle = "rgba(200, 230, 255, 0.55)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(g.x0 + 2, lvl);
+            ctx.lineTo(g.x1 - 2, lvl);
+            ctx.stroke();
+            ctx.restore();
         }
-        ctx.strokeStyle = "rgba(200, 230, 255, 0.55)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(g.x0 + 2, lvl);
-        ctx.lineTo(g.x1 - 2, lvl);
-        ctx.stroke();
-        ctx.restore();
         /* Saltet paa bunden: hele bunken, mindre og mindre, mens det gaar i opløsning */
         var rest = 0;
         if (this.fase === "krystal") rest = 1;

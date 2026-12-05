@@ -146,16 +146,25 @@
         NK.el("hjaelpknap").addEventListener("click", function () { lukAlle(); NK.Rundvisning.start(aktivFane); });
 
         /* Sværere ioner: reolen skifter sæt, og samlebaandet trækker fra
-           det nye sæt fra naeste glas */
-        var svaerKnap = NK.el("svaer-knap");
-        svaerKnap.checked = NK.indstil.svaer;
-        NK.el("svaer-kontakt").title = NK.Data.stort(NK.Data.SVAER_ANTAL_ORD) + " glas får sværere ioner: " + NK.Data.SVAER_IONER;
-        svaerKnap.addEventListener("change", function () {
-            NK.indstil.svaer = svaerKnap.checked;
-            NK.gem("nk-sc2.3-svaer", NK.indstil.svaer);
+           det nye sæt, naar det startes. To kontakter (paa lageret og paa
+           samlebaandets ark ved Start/Spil igen), én indstilling. */
+        NK.SVAER_TITEL = "Reolen og samlebåndet får også glas med sværere ioner: " + NK.Data.SVAER_IONER;
+        NK.saetSvaer = function (til) {
+            NK.indstil.svaer = !!til;
+            var alle = document.querySelectorAll(".svaer-knap");
+            for (var j = 0; j < alle.length; j++) alle[j].checked = NK.indstil.svaer;
             sims["fane-lager"].skiftSaet();
-            svaerKnap.blur();
-        });
+            sims["fane-baand"].visPanel();
+        };
+        var svaerKnap = NK.el("svaer-knap");
+        if (svaerKnap) {
+            svaerKnap.checked = NK.indstil.svaer;
+            svaerKnap.parentNode.title = NK.SVAER_TITEL;
+            svaerKnap.addEventListener("change", function () {
+                NK.saetSvaer(svaerKnap.checked);
+                svaerKnap.blur();
+            });
+        }
 
         document.addEventListener("keydown", tastatur);
 

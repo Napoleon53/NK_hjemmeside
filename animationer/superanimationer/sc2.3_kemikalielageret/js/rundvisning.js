@@ -17,12 +17,12 @@
 
     var TURE = {
         "fane-lager": [
-            { sel: "#lager-anker-reol", titel: "Reolen", tekst: "Tredive glas har mistet halvdelen af etiketten. Klik på et glas for at tage det ned på bordet." },
+            { sel: "#lager-anker-reol", titel: "Reolen", tekst: "Tredive glas fra lageret har mistet halvdelen af etiketten. Klik på et glas for at tage det ned på bordet." },
             { sel: "#lager-skort", titel: "Opgaven", tekst: "Kortet stiller ét spørgsmål ad gangen, først om ionerne og så om formlen eller navnet. Skriv svaret i feltet på kortet, og tryk Indsend svar eller Enter." },
             { sel: "#lager-anker-bord", titel: "Arbejdsbordet", tekst: "De ioner, du finder, lægger sig ved glasset. Er svaret rigtigt, printer etiketmaskinen en ny etiket." },
             { sel: "#lager-anker-plakater", titel: "Plakaterne", tekst: "Plakaterne viser det periodiske system og de sammensatte ioner. Klik på en plakat for at se den i stort format." },
-            { sel: "#lager-nulstil", titel: "Forfra", tekst: "Et glas, du løser uden at se svaret, får en stjerne. Knappen sætter alle glas tilbage på reolen med den gamle etiket." },
-            { sel: "#svaer-kontakt", titel: "Sværere ioner", tekst: "Slå kontakten til, så elleve glas får sværere ioner, bl.a. Be²⁺, Hg²⁺, MnO₄⁻ og S₂O₃²⁻. De sværere ioner kommer også på samlebåndet." },
+            { sel: "#lager-nulstil", titel: "Ny levering", tekst: "Et glas, du løser uden at se svaret, får en stjerne. Knappen sætter 30 andre glas fra lageret på reolen." },
+            { sel: "#svaer-kontakt", titel: "Sværere ioner", tekst: "Slå kontakten til, så reolen og samlebåndet også får glas med sværere ioner, bl.a. Pb²⁺, Mn²⁺, CrO₄²⁻ og MnO₄⁻." },
             { sel: ".faneknapper", titel: "Samlebåndet", tekst: "Fanen Samlebåndet har de samme stoffer, men på tid." }
         ],
         "fane-baand": [
@@ -31,7 +31,9 @@
             { sel: "#baand-lcd", titel: "Etiketmaskinen", tekst: "Skriv den halvdel af etiketten, der mangler på det forreste glas, og tryk Enter." },
             { sel: "#baand-anker-kasse", titel: "Kassen", tekst: "Et glas, der når kassen, koster et liv. Efter tre mistede liv er spillet slut." },
             { sel: "#baand-anker-plakater", titel: "Plakaterne", tekst: "Plakaterne er de samme som på lageret. Klik på en plakat for at slå op, men båndet kører imens." },
-            { sel: "#baand-knap", titel: "Start", tekst: "Hvert femte rigtige svar giver et nyt niveau. Til sidst kører båndet hurtigere." }
+            { sel: "#baand-knap", titel: "Start", tekst: "Hvert femte rigtige svar giver et nyt niveau. Til sidst kører båndet hurtigere. Afslut spillet stopper båndet, så du kan sætte dit resultat på listen." },
+            { sel: "#langsom-kontakt-ark", titel: "Langsomt tempo", tekst: "Båndet kører halvt så hurtigt, og et nyt glas kommer, så snart du har svaret rigtigt. Der er ingen point og ingen plads på listen, men stimen tæller." },
+            { sel: "#svaer-kontakt-ark", titel: "Sværere ioner", tekst: "Slå kontakten til, før båndet starter, så glassene også har sværere ioner, bl.a. Pb²⁺, Mn²⁺, CrO₄²⁻ og MnO₄⁻." }
         ]
     };
 

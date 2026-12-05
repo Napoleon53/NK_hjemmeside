@@ -115,7 +115,37 @@
             phosphat: "Phosphat er PO₄³⁻. Her er der kun phosphor.",
             phosphorid: "Tæt på. Phosphor bliver til phosphid."
         },
-        Cl: { chlorat: "Chlorat er ClO₃⁻. Her er der kun chlor." },
+        NO2: {
+            nitrat: "Nitrat er NO₃⁻. NO₂⁻ har ét oxygen mindre og hedder nitrit.",
+            nitrid: "Nitrid er N³⁻. I NO₂⁻ er der også oxygen."
+        },
+        SO3: {
+            sulfat: "Sulfat er SO₄²⁻. SO₃²⁻ har ét oxygen mindre og hedder sulfit.",
+            sulfid: "Sulfid er S²⁻. I SO₃²⁻ er der også oxygen."
+        },
+        ClO: {
+            chlorid: "Chlorid er Cl⁻. I ClO⁻ er der også oxygen.",
+            chlorat: "Chlorat er ClO₃⁻. ClO⁻ har kun ét oxygen og hedder hypochlorit.",
+            chlorit: "Chlorit er ClO₂⁻. ClO⁻ hedder hypochlorit.",
+            klorin: "Klorin er hverdagsnavnet for en opløsning. Ionen hedder hypochlorit."
+        },
+        ClO3: {
+            chlorid: "Chlorid er Cl⁻. I ClO₃⁻ er der også oxygen.",
+            hypochlorit: "Hypochlorit er ClO⁻. ClO₃⁻ har tre oxygen og hedder chlorat.",
+            chlorit: "Chlorit er ClO₂⁻. ClO₃⁻ har ét oxygen mere og hedder chlorat.",
+            perchlorat: "Perchlorat er ClO₄⁻. ClO₃⁻ har ét oxygen mindre og hedder chlorat."
+        },
+        CN: {
+            cyanat: "Cyanat er OCN⁻. CN⁻ har intet oxygen og hedder cyanid.",
+            carbonnitrid: "Tæt på, men ionen har sit eget navn. Find den på plakaten."
+        },
+        C2O4: {
+            carbonat: "Carbonat er CO₃²⁻. C₂O₄²⁻ har to C og hedder oxalat."
+        },
+        Cl: {
+            chlorat: "Chlorat er ClO₃⁻. Her er der kun chlor.",
+            hypochlorit: "Hypochlorit er ClO⁻. Her er der kun chlor."
+        },
         Br: { bromat: "Bromat er BrO₃⁻. Her er der kun brom." },
         I: { iodat: "Iodat er IO₃⁻. Her er der kun iod." }
     };
@@ -140,7 +170,16 @@
         CaCl2: { vejsalt: "Vejsalt står der på sækken." },
         MgO: { magnesia: "Magnesia står der på pakken fra apoteket." },
         KMnO4: { hypermangan: "Hypermangan står der på den gamle flaske fra apoteket." },
-        Na2S2O3: { fixersalt: "Fixersalt står der på posen i mørkekammeret." }
+        Na2S2O3: { fixersalt: "Fixersalt står der på posen i mørkekammeret." },
+        CaCO3: { kalk: "Kalk står der på sækken.", kridt: "Kridt står der på æsken.", marmor: "Marmor er en sten.", kalksten: "Kalksten er en bjergart." },
+        CaSO4: { gips: "Gips står der på sækken." },
+        Na2SO4: { glaubersalt: "Glaubersalt er det gamle navn." },
+        AgNO3: { lapis: "Lapis står der på stiften.", helvedessten: "Helvedessten er det gamle navn." },
+        HgS: { cinnober: "Cinnober står der på farvetuben." },
+        PbS: { blyglans: "Blyglans er mineralets navn." },
+        Cu2S: { kobberglans: "Kobberglans er mineralets navn." },
+        FeCO3: { siderit: "Siderit er mineralets navn." },
+        SnO2: { tinsten: "Tinsten er mineralets navn." }
     };
 
     /* Formler, som ikke er et af lagerets stoffer */

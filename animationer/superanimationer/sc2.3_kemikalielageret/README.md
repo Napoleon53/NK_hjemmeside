@@ -16,9 +16,10 @@ moduler, så den virker fra harddisken.
 3. **Naboerne:** `sc2.2_saltbygger` ejer lynlåsen og at bygge et salt med musen,
    `c2.1` ejer opløsningen, `c2.4` fældningen og `sc1.1` elektronoverførslen, der
    giver ionerne deres ladning. Intet af det kopieres herind.
-4. **Loftet:** 2 faner. 30 stoffer ad gangen (41 i alt med de 11 sværere), de
-   samme på begge faner. På scenen højst 30 glas, 2 plakater, etiketmaskinen og
-   Kemichael.
+4. **Loftet:** 2 faner. 30 glas ad gangen på reolen; lageret har 128 stoffer
+   (89 med ioner fra kemi C og 39 med ioner fra kemi B, 5. dec. 2026).
+   Samlebåndet trækker fra hele lageret. På scenen højst 30 glas, 2 plakater,
+   etiketmaskinen og Kemichael.
 5. **Layoutet:** scene plus panel. Fane 1: scenen er lageret (reol, arbejdsbord,
    etiketmaskine), panelet er opgavekortet. Fane 2: scenen er samlebåndet med
    etiketmaskinen som tastatur, panelet er point og start.
@@ -68,16 +69,39 @@ De tre første niveauer begynder med de lette stoffer: få ioner i formlen
 først (KI, MgO), så 1:2 og 2:1, og Al₂O₃, Li₃N og Ca₃P₂ til sidst. Det
 blandede niveau trækker helt tilfældigt.
 
-**Sværere ioner.** Kontakten i toplinjen er slået fra som udgangspunkt. Så
-holder glassene sig til det, kompendiet til kapitel 2 bruger: hovedgrupperne
+**Leveringer (5. dec. 2026).** Reolen er en levering på 30 glas fra lageret.
+Den første levering er de 30 glas, der altid har stået der. Er alle 30 løst,
+siger kortets knap *Ny levering af glas →*, og knappen *Ny levering af glas*
+under plakaterne gør det samme når som helst (Sikker? kun, når eleven er i
+gang med reolen). En ny levering er 30 andre glas: først stoffer, der ikke
+står på reolen nu, og som eleven ikke har løst. På hver hylde står de lette
+først. Leveringen huskes i browseren (`nk-sc2.3-levering`, én for C og én for
+B). Med Sværere ioner er mindst fem glas på hver hylde stoffer med ioner fra
+kemi B (på hylden *Skriv formlen* kun de to, der er: BeO og SrCl₂).
+
+**Sværere ioner** (ionerne fra kemi B). Kontakten er slået fra som
+udgangspunkt. Til 5. dec. 2026 stod den i toplinjen, hvor den var "for godt
+gemt" (brugeren); nu står den på lageret på skuffepladen under bordet under
+plakaterne og på samlebåndet i panelet lige under Start/Spil igen. De to
+kontakter er den samme indstilling. På samlebåndet er den låst, mens båndet
+kører eller holder pause. Med Sværere ioner giver hvert rigtigt svar på
+samlebåndet 50 % bonuspoint. Det står med vilje ingen steder; bonussen popper
+op i orange under pointene ("+15 bonus"). Begge slags spil står på samme
+highscoreliste. Så holder glassene sig til det,
+kompendiet til kapitel 2 bruger: hovedgrupperne
 blandt de første 20 grundstoffer plus Br, I og Ba, metalionerne Fe, Cu, Ag og Zn
 og de seks vigtige sammensatte ioner (OH⁻, NO₃⁻, SO₄²⁻, CO₃²⁻, PO₄³⁻, NH₄⁺).
 Slås den til, bytter elleve glas plads med sværere stoffer: SrCl₂ for CaCl₂,
 BeO for MgO, PbO₂ for CuO, SnF₂ for Ag₂S, HgO for FeCl₂, KMnO₄ for NH₄Cl,
 Na₂S₂O₃ for K₂CO₃, NaHCO₃ for KNO₃, K₂CrO₄ for BaSO₄, Pb(NO₃)₂ for CuSO₄ og
-K₂Cr₂O₇ for Al₂(SO₄)₃. HCO₃⁻, MnO₄⁻, S₂O₃²⁻, CrO₄²⁻ og Cr₂O₇²⁻ kommer på
-plakaten, og samlebåndet trækker fra det samme sæt. Kontakten og fremskridtet
-huskes for alle 41 stoffer, så intet går tabt ved at slå den til og fra.
+K₂Cr₂O₇ for Al₂(SO₄)₃. Det er den første levering med ioner fra kemi B; de
+næste leveringer og samlebåndet trækker fra alle 128 stoffer. De elleve
+sammensatte ioner fra kemi B (NO₂⁻, HCO₃⁻, MnO₄⁻, ClO⁻, ClO₃⁻, CN⁻, SO₃²⁻,
+S₂O₃²⁻, C₂O₄²⁻, CrO₄²⁻ og Cr₂O₇²⁻) kommer på plakaten, der så står i to
+kolonner. Metalionerne fra kemi B er Be²⁺, Sr²⁺, Mn²⁺, Mn⁴⁺, Cr³⁺, Co²⁺, Ni²⁺,
+Sn²⁺, Sn⁴⁺, Pb²⁺, Pb⁴⁺ og Hg²⁺. Chromat står på K₂CrO₄, PbCrO₄ (chromgult) og
+Ag₂CrO₄ (Mohr-titreringen). Kontakten og fremskridtet huskes for alle 128
+stoffer, så intet går tabt ved at slå den til og fra.
 
 Beryllium står blandt de første 20 grundstoffer, men er en sværere ion
 (brugerens valg 27. sept. 2026), så BeO er flyttet bag kontakten, og MgO
@@ -172,7 +196,7 @@ css/stil.css        alt udseende. NB: decimaltal med PUNKTUM i CSS
 sprites/            pulverglas, etiketmaskine og kasse (SVG)
 sprites/ghs/        to GHS-piktogrammer; kilde og licens i KILDE.md
 js/kerne.js         NK-navnerum, hævet og sænket skrift, formler, hukommelse, lærred
-js/data.js          grundstofferne, ionerne, de 41 stoffer, faremærkerne, trinene og hjælpen
+js/data.js          grundstofferne, ionerne, de 128 stoffer, leveringerne, faremærkerne, trinene og hjælpen
 js/tjek.js          tjek af ion, ionnavn, formel og navn; beskederne ved fejl
 js/sprites.js       indlæser SVG-filerne; MAAL har koordinaterne i dem
 js/tegning.js       glas, etiketter, ionkugler, etiketmaskine, reol, plakater, bånd, kasse
@@ -190,11 +214,17 @@ _selvtest.html      udviklerværktøj, indgår ikke i animationen
 **Stofferne** står i `S` i `js/data.js`: positiv ion, negativ ion, retning,
 hylde, farve, form og fakta-linjen. Formlen, navnet, trinene og hjælpen regnes
 ud af ionerne. En ny ion skrives i listen over ioner lige over. Hver hylde skal
-have ti glas. De sværere står i `SVAER` med pladsen på hylden som sidste tal;
-de tager den plads, når kontakten er slået til. Skal der flere sværere stoffer
-til, tilføjes de dér, og `D.SVAER_IONER` rettes, så kontaktens forklaring passer
-(antallet i teksterne regnes selv ud). En ny sammensat ion skal også i
-`D.PLAKAT_IONER` og, hvis den kun hører til de sværere, i `PLAKAT_SVAER`.
+have ti glas. `S` er den første levering. Dem med ioner fra kemi B i den
+første levering står i `SVAER` med pladsen på hylden som sidste tal; de tager
+den plads, når kontakten er slået til. Resten af lageret står i `EKSTRA_C`
+(kun kompendiets ioner) og `EKSTRA_B` (mindst én ion fra kemi B), uden plads;
+de kommer på reolen med en ny levering og på samlebåndet. Et nyt stof skrives
+bare dér. Kommer der en ny ion fra kemi B, rettes `D.SVAER_IONER`, så
+kontaktens forklaring passer. En ny sammensat ion skal også i
+`D.PLAKAT_IONER` og, hvis den kun hører til kemi B, i `PLAKAT_SVAER`.
+Fakta-linjen er højst 70 tegn og slutter med punktum. Et langt navn med
+retningen `formel` (navnet står på etiketten) skal kunne stå på hyldens etiket
+ved 1920 × 1080; selvtesten siger til.
 
 **Faremærkerne** står i `FARE` i `js/data.js` med stoffets formel som nøgle.
 
@@ -210,12 +240,13 @@ gangen.
 
 **Kemichaels replikker** står nederst i `js/data.js`.
 
-**`_selvtest.html`** åbner index.html i en iframe og tjekker, at alle 41 formler
+**`_selvtest.html`** åbner index.html i en iframe og tjekker, at alle 128 formler
 går op med de mindste tal og har parentes de rigtige steder, at alle rigtige svar
 godkendes (også med hævet skrift og mellemrum), at grundsættet kun bruger
-kompendiets ioner, at beryllium og de fem sværere sammensatte ioner kun er med
-bag kontakten, at kontakten bytter de elleve glas og kan slås fra igen uden
-tab, at faremærkerne kun er de to piktogrammer, at over 50 typiske fejl giver
+kompendiets ioner, at beryllium og de elleve sammensatte ioner fra kemi B kun er
+med bag kontakten, at kontakten bytter de elleve glas og kan slås fra igen uden
+tab, at en ny levering giver 30 andre glas med de lette først og huskes, at
+Afslut spillet viser arket med listen, at faremærkerne kun er de to piktogrammer, at over 50 typiske fejl giver
 den rigtige besked, at der er hint og svar til alle 165 felter, at sproget
 holder reglerne, at begge faner kan gennemføres, at løste glas på hylden har
 formlen på etiketten, at samlebåndets hylde har plads til otte glas, at
@@ -223,7 +254,7 @@ præsentationen virker på begge faner (den fælles test fra
 `../kemichael/praesentation.js`), at tilbuddet står i panelet på
 samlebåndet, at niveau 1-3 begynder med de lette stoffer, at glassene på
 båndet er mindst 130 px på en skærm på 1366 × 768, at den revne etiket på
-båndet altid har tekst, og at layoutet holder
+båndet altid har tekst (alle 128 stoffer), og at layoutet holder
 fra 520 × 480 til 1500 × 900, og at papirkortet virker og holder sig i kortZone
 ved 1400 × 860 og 1280 × 640. Den kræver en lokal server eller Chrome med
 `--allow-file-access-from-files`. Den lægger elevens gemte fremskridt tilbage
@@ -387,3 +418,122 @@ Glassene, etiketmaskinen og papkassen (fane 2) er ChatGPT-figurer i `bil/`. Glas
 `BILMAAL` i `js/sprites.js` har billedernes mål i SVG'ernes enheder, og `NK.Sprites.maal(navn)` giver dem, når billedet er hentet: maskinens display (x 29-212, y 23-59), tasterne (3 x 10 fra (29, 72), 16,9 x 14,2 med 1,7 imellem; de lyser op dér, hvor billedets taster er) og spalten (x 16, y 25-57), hvor etiketten kommer ud. Kassens forside har kanten i y 34 som før; flapperne går lidt ud over kassen, og mærkatets tekst står lige på billedets hvide papir.
 
 Selvtesten: 315 påstande, ALT OK (som før).
+
+## Udbygget lager (5. dec. 2026)
+
+Brugeren: "man møder mange af de samme salte. Kan du ikke udbygge lageret, så
+man kan møde forskellige ioner ... en knap, hvor man udbygger ionerne til
+B-niveau ... hvori chromat skal ligge. Jeg savner også en afslut spil knap,
+så man kan komme direkte til highscore."
+
+* **Lageret har 128 stoffer.** 89 med ioner fra kemi C (de 30 + 59 nye, fx KCl,
+  CaF₂, Mg₃N₂, CuI, Ag₂O, ZnS, Ca(OH)₂, NH₄NO₃, CaCO₃, Fe₂(SO₄)₃ og Zn₃(PO₄)₂) og
+  39 med ioner fra kemi B (de 11 + 28 nye, fx MnO₂, Cr₂O₃, CoCl₂, NiCl₂, PbI₂,
+  HgS, NaNO₂, NaClO, KClO₃, NaCN, CaC₂O₄, PbCrO₄, Ag₂CrO₄ og (NH₄)₂Cr₂O₇).
+  NaCl er bevidst ikke med (påskeægget "Det står i et andet skab").
+* **Leveringer** på reolen, se Lageret. Knappen *Sæt alle glas tilbage* er
+  blevet til *Ny levering af glas*.
+* **Samlebåndet** trækker fra hele lageret (C eller C + B), ikke kun fra reolen.
+* **Kontakten** hedder stadig *Sværere ioner* og er flyttet ned i scenen og
+  panelet; den giver 50 % bonus på samlebåndet (se Sværere ioner).
+* **Kassen** på samlebåndet har mærkatet "SORTERES / SNART / skrevet i 2009"
+  (før "UKENDT / siden 2009"), så eleverne kan se, at det er sarkastisk.
+* **Afslut spillet** står i panelet under Pause, mens båndet kører eller holder
+  pause. Det stopper spillet og viser arket med resultatet, navnefeltet og
+  listen. Samme highscoreliste som før for både C og B (en liste for B kræver
+  en ny liste i Apps Script).
+* **Lange navne på små glas.** På båndet rykker rivekanten ned, til navnet kan
+  læses, og natrium / hydrogen- / carbonat og kalium / per- / manganat deles
+  på tre linjer, når det er nødvendigt (`FORSTAVELSE` i `js/tegning.js`).
+* **Faremærkerne** for de nye stoffer er et bedste skøn ud fra CLP og
+  sikkerhedsdatablade, som de gamle.
+* De nye ioner ClO⁻, ClO₃⁻, NO₂⁻, SO₃²⁻, CN⁻ og C₂O₄²⁻ har forvekslinger i
+  `js/tjek.js` (nitrit for nitrat, sulfit for sulfat, hypochlorit for chlorid).
+* Rettet: uden adresse til listen tegnede arket ikke forfra, når listen ikke
+  fandtes (selvtestens ene fejl fra før).
+
+Selvtesten: 439 påstande, ALT OK.
+
+### Større glas på bordet (5. dec. 2026)
+
+Brugeren: teksten på lageret er "lidt for småt ... den aktuelle flaske og ioner
+må gerne være større ... måske skal hylderne rykkes lidt op". Reolen er lavere
+(`storMin` = H · 0,32 − 80, mellem 130 og 380), skuffepladen under bordet er
+lidt lavere (`bordY`), og glasset på bordet må blive op til 400 px. Det har den
+brede etiket fra samlebåndet (`bredEtiket`, `opgave`) og `stor: true`, så
+navnet må blive op til 30 px og formlen op til 42 px. Ionkuglerne må blive op
+til radius 46, ionnavnet under kuglen op til 21 px og summerne op til 25 px.
+Hyldeglassene er ca. 10 % mindre på mellemstore skærme (1536 × 864: 81 px mod
+89 px før; glasset på bordet 178 px mod 130 px). Selvtesten kræver nu, at
+glasset på bordet er mindst 1,3 gange så højt som hyldeglassene; grænsen for
+hyldeglassene er sænket til 95 / 70 px. 442 påstande, ALT OK (?v=lager5dec3).
+
+### Sværere ioner vælges før spillet (5. dec. 2026)
+
+Brugeren: en kontakt, der ikke kan slås til og fra undervejs, "giver ikke
+mening"; den skal kun være der, når man starter spillet (en slags hardcore
+mode). Kontakten i panelet er nu skjult, mens båndet kører eller holder pause,
+og står under Start/Spil igen, når båndet står stille. Kontakten på lageret kan
+altid slås til og fra; et spil, der er i gang, trækker stadig fra det sæt, det
+blev startet med (`svaerSpil` i `traek`), og bonussen følger også det. ?v=lager5dec4,
+selvtest 444 påstande, ALT OK.
+
+### Sværere ioner ved Spil igen, og Spring over (5. dec. 2026)
+
+Brugeren: kontakten skal være "ved siden af spil igen", og man skal kunne
+"skippe highscore, hvis man ikke har lyst til at taste sit navn ind".
+Kontakten er flyttet fra panelet ind på arket over båndet, lige til venstre for
+Start samlebåndet / Spil igen (`knapper()` i sim_baand.js, lys udgave
+`.ark-kontakt`). Arket er kun fremme, når båndet står stille, så kontakten kan
+ikke slås til under et spil. Begge kontakter bruger `NK.saetSvaer` (app.js).
+Ved navnefeltet står Spring over ved siden af Sæt på listen: feltet forsvinder,
+og der står "Resultatet kommer ikke på listen." Rettet samtidig: kunne et
+resultat ikke sendes, kunne man ikke prøve igen. ?v=lager5dec5, selvtest 448
+påstande, ALT OK.
+
+### Lette første niveauer, Sværere ioner slået fra (5. dec. 2026)
+
+Brugeren: "Sværere ioner skal default være slået fra", og de første to niveauer
+skal være nemme forbindelser med de almindelige ioner, der går nemt op, gerne
+dem, bogen nævner mest; næste niveau Al³⁺ og ikke-metallerne med "lidt
+uregelmæssige ionnavne", "så bliver man ikke ydmyget ved første glas".
+
+* Sværere ioner huskes ikke længere og er slået fra, hver gang siden åbnes.
+* Niveauerne: 1 Skriv formlen og 2 Skriv navnet med metaller fra hovedgruppe 1
+  og 2 og fluorid, chlorid, bromid eller iodid (`let_` i sim_baand.js); 3 "Oxid,
+  nitrid og Al³⁺" (resten af den øverste hylde); 4 "Navne med romertal"; 5
+  Sammensatte ioner; 6-12 blandet; 13 umenneskeligt. Blandet-niveauerne er
+  syv i stedet for ni (5,8 s til 2,7 s), så en perfekt spiller stadig når
+  niveau 13 efter 6-7 minutter.
+* Blandt lige lette stoffer kommer dem, kemibogen C nævner flere gange, først
+  (`I_BOGEN`: KCl, KI, NaF, MgCl₂, CaCl₂, MgO, CaO, Na₂O, Al₂O₃, AlCl₃; optalt i
+  kapitler og opgaver). Det første glas er altid KCl, KI eller NaF.
+* Et stof, der har været med i spillet, kommer sidst i posen (`sete`), så de
+  tolv første glas er tolv forskellige stoffer.
+
+?v=lager5dec6, selvtest ALT OK.
+
+### Langsomt tempo (5. dec. 2026)
+
+Brugeren: "en skilpaddemode ... I langsomt tempo går båndet i ½ hastighed, og
+hastigheden accelererer også kun med ½ progression. Hvis man ... har ramt den
+rigtige, så kommer den ny med det samme ... I langsomt tempo får man ikke
+points, men der bliver talt streaks.. så man kommer ikke på highscore".
+
+* Kontakten Langsomt tempo står på arket til venstre for Sværere ioner og er
+  slået fra, når siden åbnes (`NK.indstil.langsom`, huskes ikke). Valget gælder
+  hele spillet (`this.langsom`, sat i `start`).
+* `tempo()` er 2 i langsomt tempo: `tid` og `hvert` fordobles på hvert niveau,
+  så farten er halv, også når den stiger.
+* Et rigtigt svar giver ingen point; stimen tæller, og `bedsteStime` huskes i
+  spillet ("Stime 5", "Stime 10" popper op). Er båndet tomt efter et rigtigt
+  svar, kommer det næste glas med det samme.
+* Panelet viser Stime / bedste i stedet for Point / rekord, kortet viser
+  "Langsomt tempo · stime · liv · bedste stime". Ved slut: "Bedste stime: N
+  rigtige i træk", ingen rekord, intet navnefelt, intet sendes. Klares niveau
+  13, er spillet "klaret" (ingen robot).
+* Rettet en test, der kunne fejle tilfældigt: "samlebåndet trækker også sværere
+  stoffer" bruger nu et blandet niveau, fordi niveau 1-2 kun har lette salte.
+
+?v=lager5dec7, selvtest ALT OK.
+

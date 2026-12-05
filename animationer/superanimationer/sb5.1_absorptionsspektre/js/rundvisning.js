@@ -2,11 +2,12 @@
    rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
-   kort tekst. Samme kode som i sc1.4; kun TURE er ny.
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny (sb5.1 T28, 5. dec. 2026).
 
    Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
-   plads (saetAnker i fane.js og sim_*.js).
+   plads. I sb2.2 (T26) peger rundvisningen kun paa kortet, laerredet og hintet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -14,28 +15,32 @@
     var NK = window.NK;
 
     var TURE = {
-        "fane-fa": [
-            { sel: "#fa-skort", titel: "Kortet", tekst: "Opgaven står på kortet øverst. Svar i scenen eller på kortet, og tryk Indsend svar. Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#fa-anker-lys", titel: "Lyset", tekst: "Lampen sender hvidt lys gennem kuvetten. Noget af lyset bliver absorberet i kuvetten, og øjet ser resten." },
-            { sel: "#fa-anker-graf", titel: "Spektret", tekst: "Grafen viser absorbansen som funktion af bølgelængden. Det farvede areal under kurven viser det lys, stoffet absorberer. Hold musen over grafen for at se tallene." },
-            { sel: "#fa-anker-cirkel", titel: "Farvecirklen", tekst: "Vi ser den farve, der står over for det absorberede lys. Krydset markerer det absorberede lys." },
-            { sel: "#fa-opgaver", titel: "Opgaverne", tekst: "Først bygger du selv farven, og derefter finder du farven på fem rigtige stoffer. En opgave, du løser i første forsøg uden at se svaret, får en stjerne. Start forfra begynder opgaven forfra." },
-            { sel: "#quizknap", titel: "Quizzen", tekst: "Seks spørgsmål om farver, spektre og chromoforer." }
+        "fane-lys": [
+            { sel: "#lys-skort", titel: "Opgaven", tekst: "Kortet stiller ét spørgsmål ad gangen. Vælg et svar, og tryk på Indsend svar. Skal du gøre noget i scenen, har tingen en gul ramme." },
+            { sel: "#lys-laerred", titel: "Lyset", tekst: "Lommelygten sender hvidt lys gennem et prisme eller et glas. De seks stråler er farverne i det hvide lys. Til højre står farvecirklen med bølgelængderne inde i ringen." },
+            { sel: "#fane-lys .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#lys-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],
-        "fane-ko": [
-            { sel: "#ko-skort", titel: "Kortet", tekst: "Opgaven står på kortet øverst. Et gæt vælger du på kortet. Ellers løser du opgaven i scenen og trykker Indsend svar. Giv et hint giver ét hint ad gangen." },
-            { sel: "#ko-anker-tavle", titel: "Molekylet", tekst: "Den gule skygge viser de konjugerede dobbeltbindinger. I opgaverne under Tomaten kan du klikke på dobbeltbindingerne." },
-            { sel: "#ko-anker-graf", titel: "Spektret", tekst: "Grafen begynder ved 150 nm. Til venstre for 400 nm er UV-lys, som øjet ikke kan se. Kun en top i det synlige område giver farve." },
-            { sel: "#ko-anker-glas", titel: "Glasset", tekst: "Glasset viser opløsningens farve, beregnet ud fra spektret." },
-            { sel: "#ko-opgaver", titel: "Opgaverne", tekst: "Fire opgaver med kæden og fire med lycopen fra tomater." }
+        "fane-spektrum": [
+            { sel: "#spektrum-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
+            { sel: "#spektrum-laerred", titel: "Spektret", tekst: "Arket viser absorbansen som funktion af bølgelængden. Regnbuen under aksen viser lysets farve. Spektrofotometeret måler spektret, og farvecirklen viser farven." },
+            { sel: "#fane-spektrum .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#spektrum-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er et spil på tid, hvor du skal ramme en farve. Fri leg lader dig trække toppen frit." }
         ],
-        "fane-ch": [
-            { sel: "#ch-skort", titel: "Kortet", tekst: "Opgaven står på kortet øverst. Markér chromoforen i molekylet, og tryk Indsend svar. Derefter vælger du farven på kortet." },
-            { sel: "#ch-anker-tavle", titel: "Molekylet", tekst: "Klik på dobbeltbindingerne i chromoforen. C=O og N=N tæller med. Klik igen for at fjerne en markering." },
-            { sel: "#ch-anker-graf", titel: "Spektret og glasset", tekst: "Spektret og glasset kommer frem, når du har valgt farven." },
-            { sel: "#ch-opgaver", titel: "Opgaverne", tekst: "Otte stoffer fra let til svær. Nogle er farveløse, og andre er farvestoffer." }
+        "fane-konj": [
+            { sel: "#konj-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
+            { sel: "#konj-laerred", titel: "Molekylet", tekst: "Den grønne stribe viser de konjugerede dobbeltbindinger. Bjælken under molekylet viser, ved hvilken bølgelængde stoffet absorberer mest, og bægerglasset viser farven." },
+            { sel: "#fane-konj .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#konj-raekke", titel: "Opgaverne", tekst: "Fri leg lader dig gøre kæden længere og kortere." }
+        ],
+        "fane-chrom": [
+            { sel: "#chrom-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
+            { sel: "#chrom-laerred", titel: "Farvestoffet", tekst: "Klik på bindingerne i molekylet. De chromofore grupper bliver grønne. Bjælken viser, ved hvilken bølgelængde stoffet absorberer mest." },
+            { sel: "#fane-chrom .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#chrom-raekke", titel: "Opgaverne", tekst: "De to sidste opgaver er udfordringer. Fanen er klaret uden dem." }
         ]
     };
+
     var trin = [];
     var trinNr = 0;
     var erAktiv = false;

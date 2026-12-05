@@ -3,7 +3,7 @@
 
    Bogens B1.2: to partikler reagerer kun, når de støder sammen, og en
    højere koncentration giver flere sammenstød pr. sekund. Magnesium som
-   én klump og som ni små korn i saltsyre.
+   én klump og som tolv små korn i saltsyre.
 
    To glas med partikler, der bevæger sig i ret linje og støder elastisk
    (todimensionalt, samme fart hele tiden). Fysikken regnes i faste skridt
@@ -13,7 +13,7 @@
    Glassenes indhold (slags):
      "e"     brilliant blue (E) og ClO⁻; et sammenstød giver produktet
              med sandsynligheden P_E
-     "mg"    H⁺ og magnesiumatomer i en klump (6 × 6) eller ni korn (2 × 2);
+     "mg"    H⁺ og magnesiumatomer i en klump (6 × 4) eller tolv korn (2 × 1);
              et H⁺, der rammer et Mg-atom, reagerer med sandsynligheden P_MG,
              og der dannes H₂ (to H⁺ forbruges)
    ===================================================================== */
@@ -22,12 +22,21 @@
 
     var NK = window.NK, H = NK.Hj;
     var BORD = 384, SKRIDT = 1 / 120;
-    var FART = 52, P_E = 0.3, P_MG = 0.3;
+    var FART = 52, P_E = 0.3, P_MG = 0.07;   /* P_MG var 0,3 med 36 Mg og 40 H⁺ */
+    /* Saltsyren er i overskud (Niels 5. dec. 2026: "der er lidt meget mg.. og der er ikke plads
+       til syre... normalvis tilsætter man jo h+ i overskud"): 24 Mg-atomer bruger 48 H⁺, og der
+       hældes 60 i. Før var det 36 Mg og 40 H⁺. */
+    var N_HP = 60;
     var R = { E: 18, P: 18, ClO: 16, Hp: 13, Mg: 14, Mg2: 14 };
     var GLAS = [{ x: 64, y: 40, b: 470, h: 338 }, { x: 666, y: 40, b: 470, h: 338 }];
     var FLASKE = { x: 600, y: BORD };
     var MAAL = 12;                         /* sekunder, der tælles i */
-    var N_FORT = 8, N_E2 = 12;             /* ClO⁻ i den fortyndede klorin og E133, der hældes i */
+    var N_FORT = 6, N_E2 = 12;             /* ClO⁻ i den fortyndede klorin og E133, der hældes i */
+    /* Fortyndet og koncentreret klorin (Niels 5. dec. 2026: koncentreret i stedet for ufortyndet,
+       "synligt højere (måske 4 gange højere)", og så langsomt, at et menneske kan følge
+       sammenstødene): fire gange så mange ClO⁻, langsomme partikler og 20 s at tælle i.
+       Det giver ca. 10 og 40 sammenstød, ca. 2 i sekundet i det koncentrerede glas. */
+    var K_E2 = 4, FART_E2 = 10, MAAL_E2 = 20;
     var P_E2 = 0.12;
     /* Afprøvede startværdier til fri leg (selvtesten tjekker, at de alle giver det rigtige billede) */
     var FRI_FROE = { e1: [1234], e2: [9, 13, 10, 31, 26], mg1: [1234], mg2: [34, 52, 123, 150, 145] };
@@ -80,8 +89,8 @@
                 x = I.x + r + rnd() * (I.b - 2 * r);
                 y = I.y + r + rnd() * (I.h - 2 * r);
             } while (!this.ledig(x, y, r) && ++tries < 300);
-            var v = retning(rnd);
-            this.p.push({ s: slags, x: x, y: ind ? I.y - 30 - rnd() * 60 : y, ty: y, ind: !!ind, vx: v.x * FART, vy: v.y * FART, r: r, a: 1 });
+            var v = retning(rnd), f = this.fart || FART;
+            this.p.push({ s: slags, x: x, y: ind ? I.y - 30 - rnd() * 60 : y, ty: y, ind: !!ind, vx: v.x * f, vy: v.y * f, r: r, a: 1 });
         }
     };
     Glas.prototype.midt = function () { var G = this.G, I = H.inderside("glas_bredt", G.x, G.y, G.b, G.h); return { x: I.x + I.b / 2, y: I.y + I.h * 0.08 + I.h * 0.92 / 2 }; };
@@ -89,14 +98,14 @@
         var M = this.midt(), cx = M.x, cy = M.y, I = this.indre(), cx0  = cx, d = 2 * R.Mg, mig = this;
         this.mg = [];
         if (!korn) {
-            for (var i = 0; i < 6; i++) for (var j = 0; j < 6; j++)
-                this.mg.push({ x: cx + (i - 2.5) * d, y: cy + (j - 2.5) * d, lys: 0, a: 1 });
+            for (var i = 0; i < 6; i++) for (var j = 0; j < 4; j++)
+                this.mg.push({ x: cx + (i - 2.5) * d, y: cy + (j - 1.5) * d, lys: 0, a: 1 });
         } else {
-            [-1, 0, 1].forEach(function (gx) {
+            [-1.5, -0.5, 0.5, 1.5].forEach(function (gx) {
                 [-1, 0, 1].forEach(function (gy) {
-                    var kx = cx + gx * 140, ky = cy + gy * 96;
-                    for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++)
-                        mig.mg.push({ x: kx + (i - 0.5) * d, y: ky + (j - 0.5) * d, lys: 0, a: 1 });
+                    var kx = cx + gx * 100, ky = cy + gy * 88;
+                    for (var i = 0; i < 2; i++)
+                        mig.mg.push({ x: kx + (i - 0.5) * d, y: ky, lys: 0, a: 1 });
                 });
             });
         }
@@ -211,7 +220,7 @@
 
     /* Opstillingerne:
          e1   ét glas med brilliant blue; der hældes klorin i
-         e2   fortyndet og ufortyndet klorin; der hældes brilliant blue i begge
+         e2   fortyndet og koncentreret klorin; der hældes brilliant blue i begge
          mg1  ét glas med en klump magnesium; der hældes saltsyre i
          mg2  en klump og en klump, der skal knuses; saltsyre i begge */
     /* Startværdien for tilfældighederne pr. opstilling (FROE); selvtesten prøver mange andre */
@@ -228,11 +237,11 @@
         this.g = [new Glas(0), new Glas(1)];
         var g0 = this.g[0], g1 = this.g[1];
         g0.rnd = froe(frø + 1); g1.rnd = froe(frø + 2);
-        /* I forsøget med fortyndet og ufortyndet klorin giver færre sammenstød en reaktion, så
+        /* I forsøget med fortyndet og koncentreret klorin giver færre sammenstød en reaktion, så
            brilliant blue ikke bliver brugt op undervejs, og sammenstødene følger koncentrationen */
-        if (op === "e2") { g0.pE = P_E2; g1.pE = P_E2; }
+        if (op === "e2") { g0.pE = P_E2; g1.pE = P_E2; g0.fart = FART_E2; g1.fart = FART_E2; }
         if (op === "e1") { g0.tilfoej("E", 12, g0.rnd); g1.vist = false; }
-        else if (op === "e2") { g0.tilfoej("ClO", N_FORT, g0.rnd); g1.tilfoej("ClO", 2 * N_FORT, g1.rnd); }
+        else if (op === "e2") { g0.tilfoej("ClO", N_FORT, g0.rnd); g1.tilfoej("ClO", K_E2 * N_FORT, g1.rnd); }
         else if (op === "mg1") { g0.klump(false); g0.fyld = 0; g1.vist = false; }
         else { g0.klump(false); g1.klump(false); g0.fyld = 0; g1.fyld = 0; }
     };
@@ -259,11 +268,11 @@
     P.indhold = function (i) {
         var g = this.g[i];
         g.stille = false;
-        g.vindue = this.op === "e1" || this.op === "mg1" ? 4 : MAAL;
+        g.vindue = this.op === "e1" || this.op === "mg1" ? 4 : this.op === "e2" ? MAAL_E2 : MAAL;
         g.taeller = true; g.stoed = 0; g.dannet = 0;
         if (this.op === "e1") g.tilfoej("ClO", 12, g.rnd, true);
         else if (this.op === "e2") g.tilfoej("E", N_E2, g.rnd, true);
-        else { g.fyld = 0.92; g.tilfoej("Hp", 40, g.rnd, true); }
+        else { g.fyld = 0.92; g.tilfoej("Hp", N_HP, g.rnd, true); }
     };
     P.knusKlump = function () {
         if (this.iGang() || this.knust || this.op !== "mg2") return;
@@ -387,7 +396,7 @@
 
     P.navn = function (i) {
         if (this.op === "e1") return "brilliant blue";
-        if (this.op === "e2") return i === 0 ? "fortyndet klorin" : "ufortyndet klorin";
+        if (this.op === "e2") return i === 0 ? "fortyndet klorin" : "koncentreret klorin";
         if (this.op === "mg1") return "magnesiumklump";
         return i === 0 ? "magnesiumklump" : (this.knust ? "magnesiumpulver" : "magnesiumklump");
     };
@@ -446,6 +455,7 @@
     };
 
     SimStoed.MAAL = MAAL;
+    SimStoed.MAAL_E2 = MAAL_E2;
     SimStoed.FROE = FROE;
     SimStoed.FRI_FROE = FRI_FROE;
     /* Til selvtesten: sæt antallet af partikler og sandsynlighederne */

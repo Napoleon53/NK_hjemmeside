@@ -1,12 +1,34 @@
-# Regelsættet for superanimationerne
+# Generation 3-opskriften
 
-Gælder, når en superanimation bygges, bygges om eller gennemgås. Samlet 1. dec. 2026 efter Niels' ja: 75 regler blev til 25, modstrid er afgjort, og tjeklisten står til sidst. Niels' ord, datoerne og eksemplerne står i `REGELSAET_BILAG.md` under de gamle numre.
+Opskriften gælder, når en superanimation bygges, bygges om eller gennemgås. Den hed før "Regelsættet for superanimationerne". 1. dec. 2026 blev 75 regler samlet til R1-R25, og 5. dec. 2026 blev de gennemgået igen og blev til denne opskrift (Niels: "gennemgår alle reglerne en mere gang, og kalder det en generations 3-opskrift"). Niels' ord, datoerne og eksemplerne står i `REGELSAET_BILAG.md`.
 
-**Numrene.** De nye regler hedder R1 til R27 og er faste (R26 kom til 1. dec. 2026, R27 3. dec. 2026). README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
+**Numrene.** Reglerne hedder R1 til R29 og er faste. R26 kom til 1. dec., R27 3. dec., R28 og R29 5. dec. 2026. README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
 
-Målgruppen er den svage elev på 16-18 år, der klikker, før den læser.
+**Opskrift, ikke dogme.** Reglerne er en opskrift, ikke et dogme. Ved hver regel tænkes der over, om den giver mening i netop denne animation, eller om den bliver påtaget. Giver den ikke mening, droppes den, og det står i README'en og nævnes, når udkastet vises. Eksempel: `sb1.4` har ingen udfordring (R29), fordi kapløbet ikke har en færdighed, der kan gøres svær, og det er fint. Niels 5. dec. 2026: "jeg synes nemlig ikke vores regler skal være dogmatiske.. der skal være plads til at du tænker over om det overhovedet giver mening eller bliver påtaget (husk det).. den store ulempe ved regler, er at det nogle gange forhindrer dig i at tage gode valg."
 
-## Tre slags faner
+Målgruppen er den svage elev på 16-18 år, der klikker, før den læser. Den stærke elev skal også udfordres (R29).
+
+## Tre generationer af animationer
+
+Niels 5. dec. 2026: "jeg er begyndt at se mine animationer i 3 generationer".
+
+1. **Første generation** er én HTML-fil, ofte med én fane. Den viser noget.
+2. **Anden generation** er superanimationerne: én mappe med flere faner og mere komplekse sammenhænge. Eleven udforsker.
+3. **Tredje generation** følger denne opskrift. Eleven bygger forståelsen op ved at svare, og figuren vokser med hvert svar. Kendetegnene er bogens metode og ord (R28), en fane 1 uden indledning, som er let at forstå (R12), dele, der dukker op, når de bruges (R13), skarp og kort tekst (R6, R7), Indsend svar og et stort "✓ Rigtigt" (R9, R10), nye ChatGPT-figurer (R27), en udfordring til sidst (R29), en highscore, hvor der er en færdighed at øve (R26), og den fælles opgavemotor (`faelles/opgavemotor.js`).
+
+En animation er løftet til tredje generation, når den er gennemgået efter dette ark, og det står i dens README og i rækkefølgen sidst i arket.
+
+## Fanernes forløb
+
+Animationen går fra det lette til det svære, og stilladset bliver mindre undervejs:
+
+| Hvor | Hvad eleven gør | Stilladset |
+|---|---|---|
+| **Fane 1** | ser princippet ske, gerne bogens figur gjort levende | fuldt: små trin, kun valg mellem tre (R12) |
+| **De midterste faner** | bruger princippet på nye eksempler og regner | første opgave i trin, derefter færre trin og felter til tal (R12) |
+| **Sidste fane** | bruger princippet, hvor animationen ikke har vist vejen | mindst: udfordringen (R29), evt. en highscore (R26) |
+
+Hver fane er en af tre slags. Slagsen skrives i animationens README for hver fane.
 
 | Slags | Eksempler | Hvad der gælder |
 |---|---|---|
@@ -14,27 +36,29 @@ Målgruppen er den svage elev på 16-18 år, der klikker, før den læser.
 | **Regning** | Mængdeberegningsskemaet, Hypoteserne, Målekolben | Alle regler. "Grafikken først" (R4) er skemaet eller udregningen med "?" i den tomme plads. Træk (R11) og Fri leg (R18) er frivillige. |
 | **Træning og spil** | navngivning, Afstem uden kugler, Samlebåndet, Find fejlen | Loftet (R14) og Fri leg (R18) gælder ikke. I et spil er klikket svaret (R9). Trin kun i en gennemgang, der kan springes over. |
 
-Slagsen skrives i animationens README for hver fane.
+## Bogen
+
+**R28. Bogen først.** Animationen bygger på sit afsnit i Kemibogen, og afsnittet læses, før der bygges. Bygger afsnittet på et C-afsnit, læses det også. Metoden, fagordene, eksemplerne, tallene og figurerne er bogens, og animationen opfinder aldrig en tredje vej. Afviger animationen fra bogen eller fra et ønske, Niels har givet før, vælges det ikke i stilhed: Afvigelsen nævnes, når udkastet vises, med et forslag om, hvad der skal rettes, bogen eller animationen. Eksempel: Første udkast af `sb4.4` fandt oxidationstallet på en ny måde, som hverken var B4.3's (hver binding til hydrogen tæller −1) eller C-bogens 8.3 (elektronegativiteten). (Niels 5. dec. 2026)
 
 ## Skærmen
 
-**R1. To steder at kigge.** Kortet øverst i midten spørger og har svarene. Scenen viser det, spørgsmålet handler om. Tavlen er en del af scenen. Svar, knapper og tal står aldrig i et panel; betjeningen sidder på apparaterne. (1, 2, 29)
+**R1. To steder at kigge.** Kortet øverst i midten spørger og har svarene. Scenen viser det, spørgsmålet handler om. Tavlen er en del af scenen. Svar, knapper og tal står aldrig i et panel. Betjeningen sidder på apparaterne. (1, 2, 29)
 
-**R2. Opgaverækken.** Op til 10 opgaver står i en smal række øverst med nummer og et kort navn, og "↺ Start forfra" yderst til højre. Har fanen flere end 10, står listen i et panel på 300 px, som kun har listen. Mønster for rækken: `sc5.8` fane 1. Mønster for panelet: `sc1.4` fane 2 (24 reaktioner). (3)
+**R2. Opgaverækken.** Opgaverne står i en smal række øverst med nummer og et kort navn, og "↺ Start forfra" står yderst til højre. Loftet er 5 opgaver (R14), men en træningsfane kan have op til 10 i rækken. Har en træningsfane flere end 10, står listen i et panel på 300 px, som kun har listen. Mønster for rækken: `natron` fane 1. Mønster for panelet: `afstemning` fane 2 (24 reaktioner). (3)
 
 **R3. Én helhed, der står stille.** Kortet har en fast plads, og scenen hopper, zoomer og skifter aldrig størrelse, fordi kortet skifter. Figuren er stor og samlet, også på en stor skærm, og der er ingen store tomme huller. Zoom og små vinduer skalerer alt som én helhed (`faelles/skala.js`), intet overlapper, og siden kan ikke scrolles. Tjekkes altid i **1229 x 552**, **1536 x 690** (Niels' skærm) og **1920 x 1080**. (4, 32, 47, 50, 73)
 
-**R4. Kan gennemføres uden at læse.** Grafikken stiller spørgsmålet først: en tom plads med "?" og gul ramme dér, hvor svaret skal være, én genkendelig ting som målestok, og samme skilt, farve og tal i scenen og i skemaet. Prøven: Dæk kortets tekst til. Kan eleven se, hvad der mangler, og hvad der skal gøres nu? Teksten er hjælp, ikke vejen ind. (71)
+**R4. Kan gennemføres uden at læse.** Grafikken stiller spørgsmålet først: en tom plads med "?" og gul ramme dér, hvor svaret skal være, én genkendelig ting som målestok, og samme skilt, farve og tal i scenen og i skemaet. Farver, eleven skal skelne imellem, er også forskellige i lyshed (orange mod mørkegrøn), så farveblinde elever kan følge med. Prøven: Dæk kortets tekst til. Kan eleven se, hvad der mangler, og hvad der skal gøres nu? Teksten er hjælp, ikke vejen ind. (71)
 
 **R5. Intet sker, mens eleven kigger et andet sted.** En bevægelse, der sker én gang, begynder dér, hvor øjnene er, og fører dem videre, én ting ad gangen. Bedst: Eleven sætter den selv i gang med et klik på tingen, ét skridt pr. klik. Ellers begynder den ved det, eleven lige har klikket på eller skrevet. Hvert skridt varer ca. et sekund, resultatet bliver stående, og en stille knap **Se igen** viser det én gang til. Et dobbeltklik springer aldrig noget over. (72)
 
 ## Spørgsmålet og svaret
 
-**R6. Stort, kort og kan stå alene.** Spørgsmålet (eller handlingen) står halvfedt på sin egen linje i tydeligt større skrift og fylder **højst to linjer**, også i 1229 x 552. Kan eleven svare på det alene? Skal eleven tælle på tegningen, siger kortet det ("Tæl de hele CaCl₂ i luppen"), og det, der skal tælles i, har gul kant. Betingelsen (hvilket glas, før eller efter) står i det. Indledning og spørgsmål slås sammen, når det kan lade sig gøre. Tal, der står på etiketter i scenen, gentages ikke. Ingen beskeder om skærmen ("Glasset er skjult"). (5, 5a, 6, 65)
+**R6. Stort, kort og kan stå alene.** Spørgsmålet (eller handlingen) står halvfedt på sin egen linje i tydeligt større skrift og fylder **højst to linjer**, også i 1229 x 552. Kan eleven svare på det alene? Skal eleven tælle på tegningen, siger kortet det ("Tæl de hele CaCl₂ i luppen"), og det, der skal tælles i, har gul kant. Betingelsen (hvilket glas, før eller efter) står i spørgsmålet. Indledning og spørgsmål slås sammen, når det kan lade sig gøre. Tal, der står på etiketter i scenen, gentages ikke. Ingen beskeder om skærmen ("Glasset er skjult"). **Er der ikke plads, deles trinnet i to, eller forklaringen kortes. Emnet skæres aldrig væk for at spare plads** (Niels 5. dec. 2026: "teksten er blevet for kort ... det bliver for indforstået"). (5, 5a, 6, 65)
 
-**R7. Konkret sprog og rigtig kemi.** Ordet kommer før symbolet: "absorbansen (A)". Aldrig "c" alene, men "koncentrationen af NOCl". Kemibogens sprog: intet talesprog (ikke "Kom én dråbe mere i", "svømmer frit" eller "løb ud", men "Tilsæt én dråbe" og "de Cl⁻, der ikke har reageret"), ingen tankestreger, ingen indskudte sætninger, intet påhængt ", og ...", stort efter kolon, og helst intet kolon (heller ikke i boblerne: "Klik her", "Hæld"). Procent er ikke en enhed, men 1/100: Regn 5,00 g · 0,90 % = 0,0450 g og skriv aldrig "del med 100 %". Intet, der lærer eleven noget forkert som bivirkning. Sammenhængen mellem salt og ion (eller reaktant og produkt) forklares med **antalsforholdet** ("Hver CaCl₂ giver to Cl⁻"). Koefficienter er fine i et reaktionsskema, men der står aldrig, at man skal gange med koefficienten for at finde en stofmængde eller koncentration. (7, 9, 10, 34, 43)
+**R7. Skarpt sprog og rigtig kemi.** Skarpt betyder, at spørgsmålet selv nævner stoffet eller atomet ("carbonatomet med OH-gruppen"), størrelsen ("oxidationstallet", "antallet af elektroner") og bruger bogens fagord og verber ("afgive", "optage", "tilsætte"). Uskarpt: "Hvad tæller de 2 bindinger?" Skarpt: "Hvor mange elektroner har carbonatomet delvist optaget fra hydrogen?" Uskarpt: "Fortynd saltsyren tre gange mere." Skarpt: "Fortynd saltsyren med en faktor 1.000 igen." Prøven: Kunne spørgsmålet stå blandt bogens opgaver? Ordet kommer før symbolet: "absorbansen (A)". Aldrig "c" alene, men "koncentrationen af NOCl". Intet talesprog (ikke "Kom én dråbe mere i", "svømmer frit", "altså" eller "Husk", men "Tilsæt én dråbe" og "de Cl⁻, der ikke har reageret"), ingen tankestreger, ingen indskudte sætninger, intet påhængt ", og ...", stort efter kolon, og helst intet kolon (heller ikke i boblerne: "Klik her", "Hæld"). Procent er ikke en enhed, men 1/100: Regn 5,00 g · 0,90 % = 0,0450 g, og skriv aldrig "del med 100 %". Intet, der lærer eleven noget forkert som bivirkning. Sammenhængen mellem salt og ion (eller reaktant og produkt) forklares med **antalsforholdet** ("Hver CaCl₂ giver to Cl⁻"). Koefficienter er fine i et reaktionsskema, men der står aldrig, at man skal gange med koefficienten for at finde en stofmængde eller koncentration. (7, 9, 10, 34, 43)
 
-**R8. Svarmulighederne.** Tre, korte (to-fire ord) og samme slags ting som spørgsmålet. De forkerte er fejl, elever faktisk laver, og hver har sin egen korte forklaring. Intet forkert svar må være halvrigtigt, den svage elevs måde at sige det rigtige på eller noget, andre lærebøger regner for rigtigt. På fane 1 og i første opgave på de andre faner vælger eleven; senere skriver eleven tallet i et felt i kortet. Formler vælges altid blandt tre. (8, 14, 54, 70)
+**R8. Svarmulighederne.** Tre, korte (to-fire ord) og samme slags ting som spørgsmålet. De forkerte er fejl, elever faktisk laver, og hver har sin egen korte forklaring. Intet forkert svar må være halvrigtigt, den svage elevs måde at sige det rigtige på eller noget, andre lærebøger regner for rigtigt. På fane 1 og i første opgave på de andre faner vælger eleven. Senere skriver eleven tallet i et felt i kortet. Formler vælges altid blandt tre. (8, 14, 54, 70)
 
 **R9. Hvornår der skal trykkes Indsend svar.**
 
@@ -42,75 +66,77 @@ Slagsen skrives i animationens README for hver fane.
 |---|---|
 | vælger et svar eller skriver et tal | når der trykkes Indsend svar (eller Enter) |
 | trækker noget hen på sin plads | straks, når det slippes |
-| når et mål i scenen (en skyder, et rumfang) | af sig selv efter ½-1 sekund, når eleven selv ved, hvad målet er; Indsend svar er reserve |
-| gætter | straks; gættet er gratis |
+| når et mål i scenen (en skyder, et rumfang) | af sig selv efter ½-1 sekund, når eleven selv ved, hvad målet er. Indsend svar er reserve |
+| gætter | straks. Gættet er gratis |
 | spiller på tid | klikket er svaret |
 
 En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække tilfældigt. Er det let at ramme tilfældigt, skal eleven først svare på, hvad målet er. Stjerne kun i første forsøg. (33, 39, 67; `CLAUDE.md` 24. okt.)
 
-**R10. Rigtigt kan ikke overses, og det gives kun for et svar.** Har eleven svaret (valgt, skrevet et tal, trukket noget hen på sin plads eller bygget noget), bliver kortet grønt med et stort "✓ Rigtigt". **En handling, der kun er en besked ("Hæld vand i karret", "Klik på glasset"), giver aldrig "✓ Rigtigt".** Når scenen står stille, går kortet selv videre til spørgsmålet om det, eleven har gjort, og blinker én gang, så øjnene følger med. Det, handlingen har ændret, står som "?" til eleven har svaret, og **Se igen** kan bruges imens. Ingen opgave slutter med en handling. Bevæger noget sig, kommer kun "✓ Rigtigt" straks; forklaringen (én sætning om det, scenen viser) og **Næste** kommer, når scenen står stille. Efter et svar trykker eleven altid selv Næste, før der kommer noget nyt. Start forfra står aldrig, hvor Næste står. Rødt bruges kun om noget forkert. (66, 33, 39)
+**R10. Rigtigt kan ikke overses, og det gives kun for et svar.** Har eleven svaret (valgt, skrevet et tal, trukket noget hen på sin plads eller bygget noget), bliver kortet grønt med et stort "✓ Rigtigt". **En handling, der kun er en besked ("Hæld vand i karret", "Klik på glasset"), giver aldrig "✓ Rigtigt".** Når scenen står stille, går kortet selv videre til spørgsmålet om det, eleven har gjort, og blinker én gang, så øjnene følger med. Det, handlingen har ændret, står som "?", til eleven har svaret, og **Se igen** kan bruges imens. Ingen opgave slutter med en handling. Bevæger noget sig, kommer kun "✓ Rigtigt" straks. Forklaringen (én sætning om det, scenen viser) og **Næste** kommer, når scenen står stille. Efter et svar trykker eleven altid selv Næste, før der kommer noget nyt. Start forfra står aldrig, hvor Næste står. Rødt bruges kun om noget forkert. (66, 33, 39)
 
-**R11. Svar med hænderne.** Hellere træk, byg og hæld end et "hvorfor"-spørgsmål med lange svar. Træk kun, når trækket viser noget i scenen; er svaret bare tekst, er det knapper. Et forkert træk glider roligt tilbage med en kort forklaring. (67)
+**R11. Svar med hænderne.** Hellere træk, byg og hæld end et "hvorfor"-spørgsmål med lange svar. Træk kun, når trækket viser noget i scenen. Er svaret bare tekst, er det knapper. Et forkert træk glider roligt tilbage med en kort forklaring. (67)
 
 ## Stilladseringen
 
-**R12. Fane 1 er fuldt stilladseret.** Hver opgave på fane 1, også den sidste, går i små trin ("Trin 2 af 5"), og hvert svar er et valg mellem tre. Et trin må aldrig kræve to tanker på én gang: Skal 0,60 L 0,50 M laves, spørges der først om 1,00 L, så om 0,60 L, så om skefuldene, og hvert svar får noget frem i scenen og på arket, *før* det næste spørgsmål. På de andre faner er den første opgave trinvis og begynder med én konkret handling, og der må eleven skrive tal. Er trinene mest vejledning, hedder de en gennemgang og kan springes over. Er opgaven løst før, er alt fremme fra start. (11, 12, 16, 52)
+**R12. Fane 1 er fuldt stilladseret, og stilladset bliver mindre.** Hver opgave på fane 1, også den sidste, går i små trin ("Trin 2 af 5"), og hvert svar er et valg mellem tre. Fane 1 må gerne være komisk nem, for den skal kun vise princippet. Et trin må aldrig kræve to tanker på én gang: Skal 0,60 L 0,50 M laves, spørges der først om 1,00 L, så om 0,60 L, så om skefuldene, og hvert svar får noget frem i scenen og på arket, *før* det næste spørgsmål. På de andre faner er den første opgave trinvis og begynder med én konkret handling, og der må eleven skrive tal. Derefter bliver trinene færre fane for fane, så eleven til sidst løser en opgave i ét stykke (R29). Er trinene mest vejledning, hedder de en gennemgang og kan springes over. Er opgaven løst før, er alt fremme fra start. (11, 12, 16, 52)
 
-**R13. Delene dukker op, når de bruges.** Det, der ikke bruges endnu, er væk. Det gælder også glas, forsøg, rækker i tabeller og linjer på arket: Forsøg 3 og rækken til det kommer først frem i det trin, der bruger dem (Niels 3. dec. 2026: "det er god skik først at afsløre elementer når man kommer dertil, Husk også dette"). Kun **den næste** plads vises, som et stiplet omrids **uden navn** med "?". Den må ikke fylde mere end det, der er i brug. Svaret står aldrig i scenen, før eleven har svaret ("Y = ?"). Et skift fra ét forsøg til det næste er tydeligt: Det færdige forsøg siger selv "færdigt", det næste kommer frem, og kortet begynder med "Forsøg 1 er færdigt." Mønster: `sb1.1` fane 3. (13, 38, 17)
+**R13. Delene dukker op, når de bruges.** Det, der ikke bruges endnu, er væk. Det gælder også glas, forsøg, rækker i tabeller og linjer på arket: Forsøg 3 og rækken til det kommer først frem i det trin, der bruger dem (Niels 3. dec. 2026: "det er god skik først at afsløre elementer når man kommer dertil, Husk også dette"). Kun **den næste** plads vises, som et stiplet omrids **uden navn** med "?". Den må ikke fylde mere end det, der er i brug. Svaret står aldrig i scenen, før eleven har svaret ("Y = ?"). **Svaret flyver kun ned i scenen, hvor det udfylder et "?"** (et felt i skemaet, en linje på arket, en etiket). Er der intet "?" at udfylde, bliver svaret på kortet; det flyver aldrig hen til et tilfældigt glas (Niels 5. dec. 2026, "husk det"). Et skift fra ét forsøg til det næste er tydeligt: Det færdige forsøg siger selv "færdigt", det næste kommer frem, og kortet begynder med "Forsøg 1 er færdigt." (13, 38, 17)
 
-**R14. Loftet.** Højst **5 opgaver** pr. fane og **6 trin** pr. opgave. Hvert eksempel viser noget nyt. Det, der ikke er plads til, kan stå i Fri leg. Højst ét skift af reaktion eller opstilling pr. fane, og skiftet begynder med et roligt trin om det nye. (42, 51, 61)
+**R14. Loftet.** Højst **5 opgaver** pr. fane og **6 trin** pr. opgave. Udfordringen (R29) og spillet (R26) tæller med. Hvert eksempel viser noget nyt. Det, der ikke er plads til, kan stå i Fri leg. Højst ét skift af reaktion eller opstilling pr. fane, og skiftet begynder med et roligt trin om det nye. (42, 51, 61)
 
-**R15. Gør først, forklar bagefter.** Eleven gør handlingen, ser hvad der sker, og får så spørgsmålet om det. Et gæt bruges kun, når det handler om noget, scenen viser lige nu, og som eleven kan vide fra hverdagen. (64, 15)
+**R15. Gør først, forklar bagefter.** Eleven gør handlingen, ser, hvad der sker, og får så spørgsmålet om det. Et gæt bruges kun, når det handler om noget, scenen viser lige nu, og som eleven kan vide fra hverdagen. (64, 15)
 
 **R16. Regning ét felt ad gangen.** En ny størrelse vises konkret, før den bruges i en formel. Skemaer fyldes ét felt ad gangen. Figurer, der ikke bruges i regningen, foldes ind. (35, 36)
 
-**R17. Hjælp og lås.** Hvert trin har tre hint og så Vis svaret. Scenen er låst, mens kortet spørger; et klik får kortet til at blinke. (15)
+**R17. Hjælp og lås.** Hvert trin har tre hint og så Vis svaret. Scenen er låst, mens kortet spørger. Et klik på scenen får kortet til at blinke. (15)
 
 ## Opgaver, faner og klik
 
 **R18. Mission først, fri leg ved siden af.** Fanen begynder i opgave 1 uden indledning. Det, der ikke kan vælges, er skjult. Knappen **Fri leg** ved Start forfra giver adgang til alt, hvor der er noget at lege med, og "Tilbage til opgaverne" fører tilbage. (57)
 
-**R26. En highscore, når der er en færdighed at øve.** Et kort spil på tid (ca. ti runder) som sidste opgave på en af de senere faner, aldrig på fane 1, når animationen har en færdighed, det giver mening at øve på tid (at titrere til omslaget, at ramme en koncentration). Er der ingen, udelades spillet (Niels 3. dec. 2026: "reglen om highscore må gerne blødes op"). Eleven bruger det, animationen har lært, med klik i scenen, og klikket er svaret (R9). Point for rigtigt og for fart, en rekord og en top 10. Spillet er frivilligt: Resten af animationen kan gennemføres uden. Fælles kode: `faelles/highscore.js` (trintypen "spil"). Mønster: `sc6.1` fane 4 "Ram koncentrationen". En ny liste skrives i `.claude/highscore/NAESTE.md`, til Niels lægger en ny version af scriptet op; indtil da vises kun elevens egen rekord.
+**R29. Udfordringen til sidst.** Den sidste fane slutter som regel med en til tre opgaver, der kræver ægte forståelse. Eleven bruger princippet, hvor animationen ikke har vist vejen: et stof, eleven ikke har set (en alkohol med to OH-grupper), en baglæns opgave ("Glasset blev grønt, og der dannedes en keton. Hvilken alkohol var det?") eller en løsning med én typisk elevfejl, som eleven klikker på. Eleven svarer stadig med valg, felter og klik i scenen, så det svære ligger i tanken og ikke i teksten. Opgaverne hedder "Udfordring" i opgaverækken og er frivillige: Fanen er gennemført uden dem (`frivillig: true` på opgaven i `faelles/opgavemotor.js`, fra `sb5.1`). Stilladset er det mindste i animationen, men hint og Vis svaret findes stadig (R17), og udfordringen holder sig inden for bogens stof (R28). Spillet (R26) øver en færdighed på tid, og udfordringen tester forståelsen. De kan stå på samme fane. Mangler animationen en udfordring, der giver mening, udelades den. (Niels 5. dec. 2026)
 
-**R19. Titler låses op i takt.** Kommende opgaver er et nummer. Titler og fanenavne er sigende; et fagord er fint ("Mængdeberegningsskemaet"). Gamle #-adresser virker stadig. Undtagelse: ting på en reol må tages frit. (17, 18, 46)
+**R26. En highscore, når der er en færdighed at øve.** Et kort spil på tid (ca. ti runder) som sidste opgave på en af de senere faner, aldrig på fane 1, når animationen har en færdighed, det giver mening at øve på tid (at titrere til omslaget, at ramme en koncentration). Er der ingen, udelades spillet (Niels 3. dec. 2026: "reglen om highscore må gerne blødes op"). Eleven bruger det, animationen har lært, med klik i scenen, og klikket er svaret (R9). Point for rigtigt og for fart, en rekord og en top 10. Spillet er frivilligt: Resten af animationen kan gennemføres uden (`frivillig: true` på opgaven). Fælles kode: `faelles/highscore.js` (trintypen "spil"). Mønster: `koncentration` fane 4 "Ram koncentrationen". En ny liste skrives i `.claude/highscore/NAESTE.md`, til Niels lægger en ny version af scriptet op. Indtil da vises kun elevens egen rekord.
 
-**R20. Klik-opfordringer kun ved en handling.** Under et spørgsmål er der intet i scenen, der ligner en knap. Beder kortet om en handling, har præcis den ting gul ramme og en boble med pil, tæt på det, der sker. Boblen dækker aldrig tekst og forsvinder ved første klik. Kan en skyder ikke rammes på 10 sekunder, viser en gul markering målet. (19, 19a, 20, 21, 44)
+**R19. Titler låses op i takt.** Kommende opgaver er et nummer. Titler og fanenavne er sigende, og et fagord er fint ("Mængdeberegningsskemaet"). Gamle #-adresser virker stadig. Undtagelse: Ting på en reol må tages frit. (17, 18, 46)
+
+**R20. Klik-opfordringer kun ved en handling.** Under et spørgsmål er der intet i scenen, der ligner en knap. Beder kortet om en handling, har præcis den ting gul ramme og en boble med pil, tæt på det, der sker. Rammen går uden om både tingen og dens navneskilt. Boblen dækker aldrig tekst og forsvinder ved første klik. **Et klik på boblen eller inden for den gule ramme tæller som et klik på tingen** (`hvadHer` i `faelles/opgavemotor.js`; Niels 5. dec. 2026, "husk det"). En knap står ved det, den virker på, og ikke på bordkanten, hvor ingen kigger. Kan en skyder ikke rammes på 10 sekunder, viser en gul markering målet. (19, 19a, 20, 21, 44)
 
 ## Makro og mikro
 
 **R21. Glassene.** Tykt glas, synlig væske, store skalastreger. Glas i forsøget har en etiket **på** glasset med store sorte bogstaver. Små glas på en hylde er skarpe, har prop og navnet **under** sig. Et niveau, eleven skal bruge senere, står som en stiplet linje. (22, 23, 59)
 
-**R22. Mikrofiguren.** Hældes glas sammen, eller skal glas sammenlignes, tegnes partiklerne direkte i store glas som i bogens figurer (`sc6.2` fane 3) og ikke i lupper over små glas. Ellers en lup: stor, med kegle fra glasset, højst ca. 20 partikler og ingen forklaring af farverne ved siden af. Tegningen vælges sådan:
+**R22. Mikrofiguren.** Hældes glas sammen, eller skal glas sammenlignes, tegnes partiklerne direkte i store glas som i bogens figurer (`formel_og_aktuel` fane 3) og ikke i lupper over små glas. Ellers en lup: stor, med kegle fra glasset, højst ca. 20 partikler og ingen forklaring af farverne ved siden af. Tegningen vælges sådan:
 
 | Partiklerne | Tegnes |
 |---|---|
 | ioner | én blank kugle pr. ion med formlen inde i (mindst 13,5 px), antal efter koncentrationen |
 | mange molekyler i bevægelse (ligevægt, gas) | én rolig farve pr. stof, atomsymboler på, samme farver i skemaet |
-| få, store molekyler, hvor formen er pointen | bogens kuglemodeller (grå C, hvid H, rød O); kun det, der skal ses, får en særlig farve |
+| få, store molekyler, hvor formen er pointen | bogens kuglemodeller (grå C, hvid H, rød O). Kun det, der skal ses, får en særlig farve |
 
-Polære molekyler viser δ+ og δ−. Hydrogenbindinger er tynde og fint stiplede fra H til O. Det faste er en tæt blok, det flydende har luft imellem. (24, 25, 45, 56, 60, 62, 68)
+Der står aldrig "0" af en ion: Der er altid lidt af både H₃O⁺ og OH⁻. Er der under én i luppens rum, står der "under 1", eller tallet gives som vandmolekyler pr. ion ("1 H₃O⁺ pr. 555 H₂O", mønster: `ph_skalaen`). Polære molekyler viser δ+ og δ−. Hydrogenbindinger er tynde og fint stiplede fra H til O. Det faste er en tæt blok, og det flydende har luft imellem. Partikler må ikke have samme farve som væsken, de står i. Mængderne følger forsøget: Det, der tilsættes i overskud i laboratoriet (fx saltsyre til magnesium), er også i overskud på tegningen. Sammenstød går så langsomt, at et menneske kan følge dem. (24, 25, 45, 56, 60, 62, 68)
 
-**R27. Nye ChatGPT-figurer ved hver gennemgang.** Når en animation gennemgås eller bygges om, laves nye, detaljerede figurer med ChatGPT (`codex exec`) af de ting, eleven ser i scenen: glas, flasker, beholdere og apparater. De laves med gennemsigtig baggrund, gemmes som WebP i animationens `bil/`, og den tegnede figur bliver som reserve, til billedet er hentet. Væsker, farver, partikler og tal tegnes stadig af animationen oven på eller inden i figuren, så de kan ændre sig. Prompter og originaler ligger i `~/NK_Undervisning/animationsforslag/<mappe>-figurer/`. Mønster: `sc8.7` og `sb1.1`. Partikler i mikrofiguren tegnes som hidtil (R22). (Niels 3. dec. 2026: "husk det")
+**R27. Nye ChatGPT-figurer ved hver gennemgang.** Når en animation gennemgås eller bygges om, laves nye, detaljerede figurer med ChatGPT (`codex exec`) af de ting, eleven ser i scenen: glas, flasker, beholdere og apparater. De laves med gennemsigtig baggrund, gemmes som WebP i animationens `bil/`, og den tegnede figur bliver som reserve, til billedet er hentet. Væsker, farver, partikler og tal tegnes stadig af animationen oven på eller inden i figuren, så de kan ændre sig. Prompter og originaler ligger i `~/NK_Undervisning/animationsforslag/<mappe>-figurer/`. Mønster: `korrosion` og `sb1.1`. Partikler i mikrofiguren tegnes som hidtil (R22). (Niels 3. dec. 2026: "husk det")
 
 **R23. Rolig bevægelse.** Små partikler bevæger sig langsomt uden blink. Store molekyler har en fast plads og vugger højst. Et molekyle, eleven skal studere, drejer ikke af sig selv. Bevæger noget sig hele tiden, har fanen knappen Rolig fart (`faelles/rolig.js`). (26, 53, 63, 69)
 
 ## Tavle, skrift og hjælp
 
-**R24. Tavlen.** Et roligt, lyst papir, der vokser linje for linje. Hver linje har et navn i ord og så regnestykket med enheder; den linje, kortet spørger om, har "?" og gul ramme. Loven eller reaktionsskemaet står stort lige ved kortet. Skemaets øverste række er reaktionsskemaet med + og ⇌, og en række siger kun det, der passer nu. Tal, eleven skal bruge, kan altid ses. Ingen versaler som overskrifter, ingen kraftigt fed skrift, ingen rullebjælke. (27, 28, 30, 37, 40, 41, 48, 49, 55)
+**R24. Tavlen.** Et roligt, lyst papir, der vokser linje for linje. Hver linje har et navn i ord og så regnestykket med enheder. Den linje, kortet spørger om, har "?" og gul ramme. Loven eller reaktionsskemaet står stort lige ved kortet. Skemaets øverste række er reaktionsskemaet med + og ⇌, og en række siger kun det, der passer nu. Tal, eleven skal bruge, kan altid ses. Overskrifterne på arket kan læses alene ("Forsøg 1: kobber i saltvand", ikke "Kobber først"). Ingen versaler som overskrifter, ingen kraftigt fed skrift, ingen rullebjælke. (27, 28, 30, 37, 40, 41, 48, 49, 55)
 
-**R25. Teori og Kemichael.** Teorien er et kort, lyst ark (`faelles/teori.css`) med formlen, højst ét eksempel og et link til afsnittet i Kemibogen. Kemichaels "Start præsentation" fjernes, når fanen gennemgås. Han kommer højst på slutkortet eller ved noget vildt og siger noget, en kemilærer kan stå inde for. (31, 58)
+**R25. Teori og Kemichael.** Teorien er et kort, lyst ark (`faelles/teori.css`) med formlen, højst ét eksempel og et link til afsnittet i Kemibogen. Teorien bruger samme metode og ord som afsnittet (R28). Kemichaels "Start præsentation" fjernes, når fanen gennemgås. Han kommer højst på slutkortet eller ved noget vildt og siger noget, en kemilærer kan stå inde for. (31, 58)
 
 ## Arbejdsgangen
 
 Hele animationen tages ad gangen, alle faner i samme omgang.
 
-1. Læs dette ark. Tag skærmbilleder af hver fane (`.claude/spoergsmaal-og-start/skud.mjs`), og se dem.
-2. Skriv en kort liste over, hvad der ændres på hver fane, og vis Niels den. Siger han "begynd", bygges et første udkast med det samme.
-3. Lav nye, detaljerede ChatGPT-figurer til scenen (R27). Byg. Kør selvtesten (`node .claude/spoergsmaal-og-start/selvtest.mjs <mappe>`), tilføj påstande for det nye, og lemp ingen grænser.
-4. Gå tjeklisten igennem på skærmbilleder af hvert trin i de tre størrelser.
-5. Vis Niels animationen på en ny port (`python3 .claude/spoergsmaal-og-start/server.py <port>` og `xdg-open`).
-6. Skriv i animationens README, hvad der er ændret og hvorfor, og tekstrettelser i `.claude/spoergsmaal-og-start/ret/`.
-7. Siger Niels noget, der gælder flere animationer, rettes den regel, det hører under, og hans ord skrives i bilaget.
+1. **Læs.** Læs denne opskrift og bogens afsnit (R28). Tag skærmbilleder af hver fane (`.claude/spoergsmaal-og-start/skud.mjs`), og se dem. Tjek naboanimationerne og bogens henvisninger, så to animationer ikke viser det samme.
+2. **Byg første udkast med det samme**, når Niels beder om næste animation. Niels 5. dec. 2026: "det gør ikke noget med et lidt skævt 1. udkast, men det er bedst hvis der ikke er alt for meget at rette op på." Kun et stort valg (en fane fjernes, en metode, bogen ikke bruger) spørges der om først, kort og med en anbefaling.
+3. **Figurer og kode.** Lav nye ChatGPT-figurer (R27). Byg på `faelles/opgavemotor.js` i en kopi i scratchpad, så en synkronisering i en anden chat ikke tager halvfærdigt arbejde med, og læg den ind, når alt er grønt. Kør selvtesten (`node .claude/spoergsmaal-og-start/selvtest.mjs <mappe>`), også med gemte og ødelagte fremskridt fra et tidligere besøg. Tilføj påstande for det nye, og lemp ingen grænser.
+4. **Tjek.** Gå tjeklisten igennem på skærmbilleder af hvert trin i de tre størrelser. Læs alle kortets tekster i rækkefølge med R6, R7 og R28 for øje.
+5. **Vis.** Vis Niels animationen på en ny port (`python3 .claude/spoergsmaal-og-start/server.py <port>` og `xdg-open`). Beskeden er kort: hvad der er nyt, afvigelser fra bogen og højst tre åbne spørgsmål. Intet tekstark.
+6. **Skriv ned.** Skriv i animationens README, hvad der er ændret og hvorfor. Ret rækkefølgen sidst i dette ark.
+7. **Lær.** Siger Niels noget, der gælder flere animationer, rettes den regel, det hører under, og hans ord skrives i bilaget.
 
 ## Tjeklisten
 
@@ -118,6 +144,7 @@ Hvert trin, på skærmbilledet:
 
 - [ ] Dæk kortets tekst til: Kan jeg se, hvad der mangler, og hvad der skal gøres? (R4)
 - [ ] Er spørgsmålet stort, højst to linjer og til at forstå alene? (R6)
+- [ ] Nævner spørgsmålet selv stoffet og størrelsen med bogens ord og uden talesprog? (R7)
 - [ ] Står svaret ingen steder, før der er svaret? (R13)
 - [ ] Er kun det fremme, opgaven er nået til (glas, forsøg, rækker i tabellen)? (R13)
 - [ ] Kan intet klikkes under et spørgsmål, og er der kun én opfordring under en handling? (R20)
@@ -127,10 +154,109 @@ Hvert trin, på skærmbilledet:
 
 Hver fane:
 
+- [ ] Følger metoden, ordene og eksemplerne bogens afsnit, og er hver afvigelse nævnt for Niels? (R28)
 - [ ] Intet panel, højst 5 opgaver og 6 trin (R1, R2, R14)
 - [ ] Ingen fejl i 1229 x 552, 1536 x 690 og 1920 x 1080 (R3)
 - [ ] Fane 1: hver opgave i små trin, kun valg, også den sidste (R12)
+- [ ] Er stilladset mindre end på fanen før? (R12)
+- [ ] Sidste fane: en udfordring, der kræver forståelse, hvis der er en, der giver mening (R29)
 - [ ] En af de senere faner slutter med en highscore, hvis der er en færdighed at øve (R26)
 - [ ] Opgaven kan ikke løses ved at klikke, til tallet passer (R9)
 - [ ] Teori-ark, Rolig fart og ingen præsentation (R23, R25)
 - [ ] Glas, flasker og apparater er nye ChatGPT-figurer (R27)
+
+## Rækkefølgen
+
+Status 5. dec. 2026. De fleste animationer er stadig anden generation. Listen rettes, hver gang en animation er løftet (arbejdsgangen, trin 6). T-numrene er de gamle fanenumre fra `.claude/spoergsmaal-og-start/NAESTE_CHAT.md`.
+
+**Løftet til tredje generation** (bygget om på opgavemotoren 1.-5. dec. 2026):
+
+| Animation | Status |
+|---|---|
+| `koncentration` (T14-T16) | godkendt |
+| `formel_og_aktuel` (T17, T35) | godkendt |
+| `korrosion` (T20, T21, T39) | godkendt |
+| `sb2.2_ikke_ligevaegt_og_indgreb` (T26) | godkendt |
+| `mohrtitrering` (T18) | godkendt |
+| `ph_skalaen` (T19, T37) | godkendt |
+| `sb1.1_reaktionshastighed` (T22, T23) | godkendt 5. dec. efter runde T22e (koncentreret klorin, Mg med syre i overskud) |
+| `sb1.4_thiosulfat` (T24, T25) | godkendt 5. dec. efter runde T24e-T24g (2,0 mM, fjerde glas ved 50 °C, ca.-fordobling, ingen udfordring, se "Opskrift, ikke dogme"). Bogens B1.2 er rettet til de samme tal |
+| `sc2.2_saltbygger` (T44) | godkendt |
+| `sb4.4_oxidation_af_alkoholer` (T27) | godkendt 5. dec. |
+| `sb5.1_absorptionsspektre` (T28) | første udkast 5. dec., venter på feedback. Fire faner (Lys og farver, Spektret, Konjugeringen, Chromoforen), spil "Ram farven på tid" og to udfordringer på fane 4 |
+| `ioner` (ny, C 2.1 og 2.2) | Ioner og Ionernes navne bygget 5. dec. og samme dag samlet til én animation med fire faner efter Niels' ønske; i menuen som C2 nr. 1, med udfordring og highscore |
+
+Ingen af de første ti har en udfordring endnu (R29). Den lægges ind, næste gang animationen er på bordet.
+
+**Næste i rækken.** Først de animationer, gennemgangen 21. nov. udpegede som de mest trængende, så dem, hvor én fane blev løftet 21.-28. nov. før opgavemotoren, og til sidst resten i menuens rækkefølge, kemi C før kemi B.
+
+| Nr. | Animation | Generation nu |
+|---|---|---|
+| 1 | `sb5.3_spektrofotometri` (T29) | 2 |
+| 2 | `sb6.2_titreringssimulator` (T30) | 2 |
+| 3 | `sb8.4_log_p_og_log_d` (T31, T43) | 2 |
+| 4 | `sc2.1_salt_i_vand` (T6, T32) | 2, fane 2 løftet |
+| 5 | `alkoholer_og_syrer` (T11, T33) | 2, fane 3 løftet |
+| 6 | `lightergas` (T34) | 2 |
+| 7 | `syrebasereaktioner` (T36) | 2 |
+| 8 | `spaendingsraekken` (T38) | 2 |
+| 9 | `sb3.1_navngivning` (T40) | 2 |
+| 10 | `sb4.5_organisk_syntese` (T41) | 2 |
+| 11 | `sb7.7_aminosyrer` (T42) | 2 |
+| 12 | `idealgasligningen` (T1) | 2, én fane løftet |
+| 13 | `sb2.4_ligevaegtsberegninger` (T3) | 2, fane 1 løftet |
+| 14 | `sb5.2_lambert_beer` (T4) | 2, fane 1 løftet |
+| 15 | `afstemning` (T5) | 2, fane 1 løftet |
+| 16 | `sc2.3_kemikalielageret` (T7) | 2, fane 1 løftet |
+| 17 | `polaere_molekyler` (T8) | 2, fane 1 løftet |
+| 18 | `kogepunkt` (T9) | 2, fane 1 løftet |
+| 19 | `fedtstoffer` (T10) | 2, fane 2 løftet |
+| 20 | `maengdeberegning` (T12) | 2, fane 1 løftet |
+| 21 | `natron` (T13) | 2, fane 1 og 2 løftet |
+| 22 | `grundstofudstilling` | 2 |
+| 23 | `atombygger` | 2 |
+| 24 | `sc2.4_faeldningsreaktioner` | 2 |
+| 25 | `elektronprikformler` | 2 |
+| 26 | `rumlig_opbygning` | 2 |
+| 27 | `blandbarhed` | 2 |
+| 28 | `vand_eller_heptan` | 2 |
+| 29 | `zigzagformler` | 2 |
+| 30 | `forbraending` | 2 |
+| 31 | `addition_og_plastik` | 2 |
+| 32 | `umaettet_fedt` | 2 |
+| 33 | `betydende_cifre` | 2 |
+| 34 | `molarmasse` | 2 |
+| 35 | `stofmaengde` | 2 |
+| 36 | `et_mol` | 2 |
+| 37 | `stofmaengdeberegning` | 2 |
+| 38 | `aekvivalente_maengder` | 2 |
+| 39 | `staaluld` | 2 |
+| 40 | `staerke_og_svage_syrer` | 2 |
+| 41 | `ph_beregninger` | 2 |
+| 42 | `titrering_eddike` | 2 |
+| 43 | `redoxreaktioner` | 2 |
+| 44 | `oxidationstal` | 2 |
+| 45 | `redoxafstemning` | 2 |
+| 46 | `kaliumpermanganat` | 2 |
+| 47 | `sb1.2_energiprofilen` | 2 |
+| 48 | `sb2.1_ligevaegtsloven` | 2 |
+| 49 | `sb2.6_rumfang_og_fortynding` | 2 |
+| 50 | `sb3.2_intermolekylaere_bindinger` | 2 |
+| 51 | `sb3.3_isomerjagten` | 2 |
+| 52 | `sb3.4_geometrisk_isomeri` | 2 |
+| 53 | `sb3.5_spejlbilledeisomeri` | 2 |
+| 54 | `sb4.1_organiske_navne` | 2 |
+| 55 | `sb4.2_estersyntese` | 2 |
+| 56 | `sb4.11_dnph_og_tollens` | 2 |
+| 57 | `sb4.7_syntesemester` | 2 |
+| 58 | `sb5.4_spektroskopiopgaver` | 2 |
+| 59 | `sb6.1_syrestyrke` | 2 |
+| 60 | `sb6.5_ph_i_syrer_og_baser` | 2 |
+| 61 | `sb7.2_ringslutning` | 2 |
+| 62 | `sb7.3_polysaccharider` | 2 |
+| 63 | `sb7.8_proteiner` | 2 |
+| 64 | `sb8.6_tlc` | 2 |
+
+**Første generation i menuen**, som skal bygges som nye superanimationer eller lægges ind i en anden: `kemi-b-filer/b1.3_katalyse_h2o2.html` (B1 Katalyse), `kemi-b-filer/b2.2_indgreb_i_ligevaegte.html` (B2 Indgreb i ligevægte, overlapper `sb2.2`) og `kemi-b-filer/b2.5_ligevægt_simulation.html` (B2 Ligevægtssimulation). Spørg Niels, før de bygges.
+
+**Uden for gennemgangen:** spillene, Byg figuren og Tegnebrættet (træning og spil, egen opskrift i deres README'er) og laboratorieforsøgene i den frosne `v2/superlab/`.

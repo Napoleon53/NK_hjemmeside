@@ -99,9 +99,9 @@
 
 
         var M = NK.Opgavemotor, D = NK.Data;
-        sims["fane-konc"] = new M({ fane: "konc", sim: new NK.SimKap("konc"), opgaver: D.KONC_OPG, gem: "nk-sb1.4-konc3", fri: D.KONC_FRI,
+        sims["fane-konc"] = new M({ fane: "konc", sim: new NK.SimKap("konc"), opgaver: D.KONC_OPG, gem: "nk-sb1.4-konc4", fri: D.KONC_FRI,
             naeste: { id: "fane-temp", navn: "fane 2" }, beskriv: "Tre bægerglas med thiosulfat set skråt oppefra på hver sit papir med et kryds, et måleglas med saltsyre ved hvert glas og et stopur" });
-        sims["fane-temp"] = new M({ fane: "temp", sim: new NK.SimKap("temp"), opgaver: D.TEMP_OPG, gem: "nk-sb1.4-temp3", fri: null,
+        sims["fane-temp"] = new M({ fane: "temp", sim: new NK.SimKap("temp"), opgaver: D.TEMP_OPG, gem: "nk-sb1.4-temp4", fri: null,
             beskriv: "Tre bægerglas med thiosulfat ved forskellige temperaturer, hver med et termometer, på papir med et kryds, og et stopur" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 

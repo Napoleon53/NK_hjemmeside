@@ -2,11 +2,12 @@
    rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
-   kort tekst. Samme kode som i sc1.4, sc8.6, sc7.5, sc4.4 og sb4.8; kun TURE er ny.
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny (sb4.4 T27, 5. dec. 2026).
 
    Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
-   plads (saetAnker i fane.js og sim_*.js).
+   plads. I sb2.2 (T26) peger rundvisningen kun paa kortet, laerredet og hintet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -14,26 +15,25 @@
     var NK = window.NK;
 
     var TURE = {
-        "fane-o": [
-            { sel: "#o-skort", titel: "Kortet øverst", tekst: "Al tekst står her: spørgsmålet, svarene og forklaringen. Vælg et svar, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#o-anker-tavle", titel: "Formlen", tekst: "Det markerede carbonatom er det, der bliver oxideret. Er det gult, spørger kortet om det. Når du har fundet oxidationstallet, får alle atomer deres oxidationstal. Tryk så Oxidér på kortet, og se, hvilke hydrogenatomer der forsvinder." },
-            { sel: "#o-serier", titel: "Alkoholerne", tekst: "En primær, en sekundær og en tertiær alkohol. Klik på en af dem for at begynde forfra med den." },
-            { sel: "#o-trappekort", titel: "Oxidationstallet", tekst: "Hvert stof bliver placeret ud for sit oxidationstal, når du har fundet det. Så kan du se, hvor meget oxidationstallet stiger ved hver oxidation." },
-            { sel: "#o-visning", titel: "Elektronerne", tekst: "Elektronparrene viser, hvilket atom der trækker elektronerne i hver binding til sig. Mellem to carbonatomer bliver parret i midten. Elektronegativiteten står ved atomerne." }
+        "fane-ox": [
+            { sel: "#ox-skort", titel: "Opgaven", tekst: "Kortet stiller ét spørgsmål ad gangen. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#ox-laerred", titel: "Arket", tekst: "Strukturformlerne viser alle atomer og elektronparrene i bindingerne. Carbonatomet med OH-gruppen har en grøn ring. Under hver formel står de elektroner, carbonatomet har afgivet og optaget, og oxidationstallet. Det, kortet spørger om, har en gul ramme." },
+            { sel: "#fane-ox .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#ox-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],
-        "fane-p": [
-            { sel: "#p-skort", titel: "Kortet øverst", tekst: "Kortet spørger først om typen af alkohol og derefter om produktet. Vælg, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#p-anker-valg", titel: "Svarene", tekst: "Klik på det stof, alkoholen bliver til, eller på Ingen reaktion. Svarene kan vælges, når typen er fundet." },
-            { sel: "#p-opgaver", titel: "Opgaverne", tekst: "Klik på et nummer for at vælge en opgave. En løst opgave får et flueben og en stjerne, hvis den blev løst i første forsøg." },
-            { sel: "#p-fundkort", titel: "Det har du fundet", tekst: "Tabellen fyldes ud, når du har løst en opgave af hver slags." }
+        "fane-typer": [
+            { sel: "#typer-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
+            { sel: "#typer-laerred", titel: "Arket og glasset", tekst: "Arket til venstre får én række for hver slags alkohol. Til højre står alkoholen i et reagensglas og en dråbeflaske med kaliumdichromat. Det, du skal klikke på, har en gul ramme." },
+            { sel: "#fane-typer .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#typer-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er et spil på tid, hvor nye alkoholer skal sorteres i rækkerne." }
         ],
-        "fane-u": [
-            { sel: "#u-skort", titel: "Kortet øverst", tekst: "Ét spørgsmål ad gangen. Vælg et svar, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#u-anker-glas", titel: "Glassene", tekst: "Efter forsøget står farven, bundfaldet og pH ved hvert glas, og glassene bliver stående. Når kortet spørger om et glas, kan du også klikke på det." },
-            { sel: "#u-anker-skema", titel: "Én alkohol ad gangen", tekst: "Den alkohol, du arbejder med, står som overskrift; de andre venter til højre. Tre felter fra venstre mod højre: molekylet, reaktionen og det, du forventer at se. Til sidst finder du glasset, og kortet glider op i det." },
-            { sel: "#u-trin", titel: "Trinene", tekst: "Teorien skal kun laves første gang. Bagefter begynder en ny runde ved forsøget med glassene blandet om." }
+        "fane-forsoeg": [
+            { sel: "#forsoeg-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
+            { sel: "#forsoeg-laerred", titel: "Forsøget", tekst: "Glas A, B og C indeholder hver sin alkohol. Farven efter varmebadet og pH afslører, hvilken alkohol der er i hvert glas." },
+            { sel: "#fane-forsoeg .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
         ]
     };
+
     var trin = [];
     var trinNr = 0;
     var erAktiv = false;

@@ -58,7 +58,7 @@
 
     /* Metaller, der kan danne ioner med forskellig ladning. Sn og Pb
        staar i hovedgruppe 4, men ladningen kan heller ikke aflaeses. */
-    D.FLERE_LADNINGER = ["Fe", "Cu", "Sn", "Pb", "Hg"];
+    D.FLERE_LADNINGER = ["Fe", "Cu", "Sn", "Pb", "Hg", "Mn", "Cr", "Co", "Ni"];
 
     /* ----- Ionerne ---------------------------------------------------
        formel      med almindelige tal ("SO4"); vises med NK.formel
@@ -95,6 +95,13 @@
     ion({ id: "Pb4", formel: "Pb", q: 4, stamme: "bly", variabel: true });
     ion({ id: "Sn2", formel: "Sn", q: 2, stamme: "tin", variabel: true });
     ion({ id: "Hg2", formel: "Hg", q: 2, stamme: "kviksølv", variabel: true });
+    /* Kun med ioner fra kemi B (5. dec. 2026) */
+    ion({ id: "Sn4", formel: "Sn", q: 4, stamme: "tin", variabel: true });
+    ion({ id: "Mn2", formel: "Mn", q: 2, stamme: "mangan", variabel: true });
+    ion({ id: "Mn4", formel: "Mn", q: 4, stamme: "mangan", variabel: true });
+    ion({ id: "Cr3", formel: "Cr", q: 3, stamme: "chrom", variabel: true });
+    ion({ id: "Co2", formel: "Co", q: 2, stamme: "cobalt", variabel: true });
+    ion({ id: "Ni2", formel: "Ni", q: 2, stamme: "nikkel", variabel: true });
     ion({ id: "Ag", formel: "Ag", q: 1, stamme: "sølv", enkelt: true });
     ion({ id: "Zn", formel: "Zn", q: 2, stamme: "zink", enkelt: true });
 
@@ -116,12 +123,18 @@
     ion({ id: "CO3", formel: "CO3", q: -2, navn: "carbonat", sammensat: true });
     ion({ id: "PO4", formel: "PO4", q: -3, navn: "phosphat", sammensat: true });
 
-    /* Kun med Sværere ioner: dem, der bruges på B-niveau (redox, Mohr,
-       thiosulfat og syre) */
+    /* Kun med ioner fra kemi B: dem, der bruges på B-niveau (redox, Mohr,
+       thiosulfat og syre, fødevarer, vand og fyrværkeri) */
     ion({ id: "MnO4", formel: "MnO4", q: -1, navn: "permanganat", sammensat: true });
     ion({ id: "S2O3", formel: "S2O3", q: -2, navn: "thiosulfat", sammensat: true });
     ion({ id: "CrO4", formel: "CrO4", q: -2, navn: "chromat", sammensat: true });
     ion({ id: "Cr2O7", formel: "Cr2O7", q: -2, navn: "dichromat", sammensat: true });
+    ion({ id: "NO2", formel: "NO2", q: -1, navn: "nitrit", sammensat: true });
+    ion({ id: "ClO", formel: "ClO", q: -1, navn: "hypochlorit", sammensat: true });
+    ion({ id: "ClO3", formel: "ClO3", q: -1, navn: "chlorat", sammensat: true });
+    ion({ id: "CN", formel: "CN", q: -1, navn: "cyanid", sammensat: true });
+    ion({ id: "SO3", formel: "SO3", q: -2, navn: "sulfit", sammensat: true });
+    ion({ id: "C2O4", formel: "C2O4", q: -2, navn: "oxalat", sammensat: true });
 
     /* Det, der kan regnes ud af hver ion */
     Object.keys(IONER).forEach(function (id) {
@@ -151,16 +164,22 @@
 
     /* De sammensatte ioner paa plakaten, i den raekkefoelge de staar der
        (efter ladning). Kompendiets seks vigtige staar der altid; resten
-       kommer kun med, naar Sværere ioner er slaaet til. */
-    D.PLAKAT_IONER = ["NH4", "OH", "NO3", "HCO3", "MnO4", "SO4", "CO3", "S2O3", "CrO4", "Cr2O7", "PO4"];
-    var PLAKAT_SVAER = ["HCO3", "MnO4", "S2O3", "CrO4", "Cr2O7"];
+       kommer kun med, naar kontakten Ioner fra kemi B er slaaet til. */
+    D.PLAKAT_IONER = ["NH4", "OH", "NO3", "NO2", "HCO3", "MnO4", "ClO", "ClO3", "CN",
+        "SO4", "SO3", "CO3", "S2O3", "C2O4", "CrO4", "Cr2O7", "PO4"];
+    var PLAKAT_SVAER = ["NO2", "HCO3", "MnO4", "ClO", "ClO3", "CN", "SO3", "S2O3", "C2O4", "CrO4", "Cr2O7"];
     D.plakatIoner = function (svaer) {
         return D.PLAKAT_IONER.filter(function (id) { return svaer || PLAKAT_SVAER.indexOf(id) < 0; });
     };
 
-    /* Kontakten Sværere ioner. Huskes i browseren. */
+    /* Kontakten Ioner fra kemi B (hed Sværere ioner til 5. dec. 2026).
+       Huskes i browseren under den gamle noegle. */
     NK.indstil = NK.indstil || {};
-    NK.indstil.svaer = !!NK.hent("nk-sc2.3-svaer", false);
+    /* Sværere ioner er altid slaaet fra, naar siden aabnes, og huskes
+       ikke (brugeren 5. dec. 2026: "skal default være slået fra") */
+    NK.indstil.svaer = false;
+    /* Langsomt tempo paa samlebaandet: ogsaa slaaet fra ved start */
+    NK.indstil.langsom = false;
 
     /* ----- Hylderne ---------------------------------------------------- */
     D.HYLDER = [
@@ -231,8 +250,112 @@
         ["K", "Cr2O7", "formel", 2, "#e2621e", "krystal", "Orange kaliumdichromat blev grøn i gamle alkoholtestere.", 6]
     ];
 
-    /* Det, kontakten Sværere ioner tilføjer, med ord til knappens forklaring */
-    D.SVAER_IONER = "Be²⁺, Sr²⁺, Sn²⁺, Pb²⁺, Pb⁴⁺, Hg²⁺, HCO₃⁻, MnO₄⁻, S₂O₃²⁻, CrO₄²⁻ og Cr₂O₇²⁻";
+    /* ----- Resten af lageret (5. dec. 2026) ------------------------------
+       Niels: "man møder mange af de samme salte. Kan du ikke udbygge
+       lageret, så man kan møde forskellige ioner". De 30 ovenfor er den
+       foerste levering paa reolen; resten staar paa lageret og kommer
+       frem med knappen Ny levering af glas og paa samlebaandet.
+       EKSTRA_C bruger kun grundsaettets ioner. EKSTRA_B er med, naar
+       kontakten Ioner fra kemi B er slaaet til, og har mindst én ion,
+       der ikke er med i grundsaettet. Samme kolonner som S. */
+    var EKSTRA_C = [
+        ["K", "Cl", "formel", 0, "#f6f6f3", "krystal", "Kaliumchlorid erstatter noget af køkkensaltet i diætsalt."],
+        ["Na", "F", "formel", 0, "#f5f5f2", "pulver", "Natriumfluorid er fluoren i mange tandpastaer."],
+        ["Ca", "F", "formel", 0, "#efedf3", "krystal", "Calciumfluorid findes i naturen som mineralet flusspat."],
+        ["Li", "F", "formel", 0, "#f4f4f1", "pulver", "Lithiumfluorid i dosimetre måler, hvor meget stråling man har fået."],
+        ["Na", "Br", "formel", 0, "#f6f6f3", "krystal", "Natriumbromid giver et middel, der dræber bakterier i spabade."],
+        ["K", "Br", "formel", 0, "#f5f5f2", "krystal", "Kaliumbromid var beroligende medicin i 1800-tallet."],
+        ["Ca", "O", "formel", 0, "#f1f0ea", "pulver", "Calciumoxid (brændt kalk) dannes, når kalksten varmes kraftigt."],
+        ["Li", "O", "formel", 0, "#f4f4f0", "pulver", "Lithiumoxid indgår i glaskeramikken i kogeplader."],
+        ["Ba", "Cl", "formel", 0, "#f6f6f3", "krystal", "Bariumchlorid påviser sulfat, som fælder ud som bariumsulfat."],
+        ["Na", "S", "formel", 0, "#eee3b6", "krystal", "Natriumsulfid fjerner hårene fra dyrehuder i garverier."],
+        ["Mg", "N", "formel", 0, "#d8cf98", "pulver", "Magnesiumnitrid dannes, når magnesium brænder i luft."],
+        ["Al", "N", "formel", 0, "#e9e9e6", "pulver", "Aluminiumnitrid er keramik, der leder varmen væk fra elektronik."],
+        ["Al", "P", "formel", 0, "#6d6852", "pulver", "Aluminiumphosphid giver en giftig gas mod skadedyr i kornlagre."],
+        ["Al", "Cl", "formel", 0, "#f2f0e4", "pulver", "Aluminiumchlorid er det aktive stof i nogle midler mod sved."],
+        ["Li", "Cl", "formel", 0, "#f6f6f3", "krystal", "Lithiumchlorid trækker vand ud af luften i affugtere."],
+
+        ["Fe2", "S", "navn", 1, "#2f2b28", "pulver", "Jern(II)sulfid dannes, når jernpulver og svovl varmes sammen."],
+        ["Fe3", "Br", "navn", 1, "#5a2e1e", "krystal", "Jern(III)bromid er katalysator, når benzen reagerer med dibrom."],
+        ["Cu1", "Cl", "navn", 1, "#f1f1e9", "pulver", "Kobber(I)chlorid giver det blå lys i noget fyrværkeri."],
+        ["Cu1", "I", "navn", 1, "#f2f1ea", "pulver", "Kobber(I)iodid tilsættes salt i nogle lande som kilde til iod."],
+        ["Cu1", "S", "navn", 1, "#2a2a2e", "pulver", "Kobber(I)sulfid findes i naturen som kobbermalmen kobberglans."],
+        ["Cu2", "S", "navn", 1, "#1e2434", "pulver", "Kobber(II)sulfid findes i naturen som det blåsorte mineral covellin."],
+        ["Ag", "Cl", "navn", 1, "#f4f4f2", "pulver", "Hvidt sølv(I)chlorid bliver violet i sollys."],
+        ["Ag", "I", "navn", 1, "#efe4a2", "pulver", "Sølv(I)iodid spredes i skyer for at få dem til at give regn."],
+        ["Ag", "O", "navn", 1, "#3a2e26", "pulver", "Sølv(I)oxid sidder i de små knapbatterier i ure."],
+        ["Zn", "S", "navn", 1, "#f3f2e4", "pulver", "Zink(II)sulfid får selvlysende legetøj til at lyse i mørke."],
+        ["Zn", "Cl", "navn", 1, "#f5f5f1", "krystal", "Zink(II)chlorid renser metallet, før man lodder."],
+        ["Zn", "P", "navn", 1, "#4a4a4c", "pulver", "Zink(II)phosphid er gift mod rotter og mus."],
+
+        ["K", "OH", "navn", 2, "#f5f5f2", "piller", "Kaliumhydroxid koges med fedt til blød sæbe."],
+        ["Ca", "OH", "formel", 2, "#f4f4f0", "pulver", "Calciumhydroxid opløst i vand er kalkvand, der påviser CO₂."],
+        ["Mg", "OH", "navn", 2, "#f4f4f1", "pulver", "Magnesiumhydroxid i plast gør plasten sværere at antænde."],
+        ["Al", "OH", "formel", 2, "#f3f3f0", "pulver", "Aluminiumhydroxid udvindes af bauxit på vejen til aluminium."],
+        ["Na", "NO3", "formel", 2, "#f6f6f3", "krystal", "Natriumnitrat (chilesalpeter) blev hentet i Chile som gødning."],
+        ["Ca", "NO3", "navn", 2, "#f4f4f0", "krystal", "Calciumnitrat er gødning mod råd i bunden af tomater."],
+        ["NH4", "NO3", "formel", 2, "#f6f6f2", "krystal", "Ammoniumnitrat er gødning og eksploderede i Beirut i 2020."],
+        ["Ba", "NO3", "navn", 2, "#f6f6f3", "krystal", "Bariumnitrat giver det grønne lys i fyrværkeri."],
+        ["Ag", "NO3", "navn", 2, "#f6f6f4", "krystal", "Sølv(I)nitrat i en lapisstift ætser vorter væk."],
+        ["Cu2", "NO3", "formel", 2, "#3d86a8", "krystal", "Kobber(II)nitrat dannes, når kobber opløses i salpetersyre."],
+        ["Fe3", "NO3", "navn", 2, "#d9c6d6", "krystal", "Jern(III)nitrat ætser mønstre i sølvsmykker."],
+        ["Na", "CO3", "formel", 2, "#f6f6f3", "pulver", "Natriumcarbonat (soda) gør hårdt vand blødt."],
+        ["Ca", "CO3", "navn", 2, "#f3f2ec", "pulver", "Calciumcarbonat er kalksten, kridt og marmor."],
+        ["Mg", "CO3", "formel", 2, "#f6f6f4", "pulver", "Magnesiumcarbonat er det hvide pulver på klatreres hænder."],
+        ["Li", "CO3", "navn", 2, "#f5f5f2", "pulver", "Lithiumcarbonat er medicin mod bipolar lidelse."],
+        ["NH4", "CO3", "formel", 2, "#f6f6f2", "krystal", "Ammoniumcarbonat var lugtesalt, der vækkede folk, der var besvimet."],
+        ["Ba", "CO3", "navn", 2, "#f5f5f2", "pulver", "Bariumcarbonat har været brugt som rottegift."],
+        ["Fe2", "CO3", "navn", 2, "#b39a72", "pulver", "Jern(II)carbonat findes i naturen som jernmalmen siderit."],
+        ["Cu2", "OH", "navn", 2, "#6fa8dc", "pulver", "Kobber(II)hydroxid fælder ud som et lyseblåt bundfald."],
+        ["Fe2", "OH", "formel", 2, "#6b8f5a", "pulver", "Grønt jern(II)hydroxid bliver brunt i luften."],
+        ["Na", "SO4", "navn", 2, "#f6f6f3", "krystal", "Natriumsulfat (glaubersalt) fylder i vaskepulver."],
+        ["Mg", "SO4", "formel", 2, "#f6f6f4", "krystal", "Magnesiumsulfat (epsomsalt) kommes i fodbad."],
+        ["Ca", "SO4", "navn", 2, "#f4f3ee", "pulver", "Calciumsulfat er gips."],
+        ["K", "SO4", "formel", 2, "#f5f5f2", "krystal", "Kaliumsulfat er gødning med både kalium og svovl."],
+        ["Fe2", "SO4", "navn", 2, "#d9e6cf", "krystal", "Jern(II)sulfat dræber mos i plænen."],
+        ["Fe3", "SO4", "formel", 2, "#e8d9a0", "pulver", "Jern(III)sulfat fjerner phosphat fra spildevand."],
+        ["Zn", "SO4", "navn", 2, "#f5f5f2", "krystal", "Zink(II)sulfat er zinken i nogle kosttilskud."],
+        ["Na", "PO4", "formel", 2, "#f6f6f3", "krystal", "Natriumphosphat har været brugt til at vaske vægge før maling."],
+        ["Al", "PO4", "navn", 2, "#f4f4f1", "pulver", "Aluminiumphosphat er hjælpestof i nogle vacciner."],
+        ["Fe3", "PO4", "navn", 2, "#e9dcc0", "pulver", "Jern(III)phosphat er sneglegift, som må bruges i økologiske haver."],
+        ["Zn", "PO4", "formel", 2, "#f2f1ec", "pulver", "Zink(II)phosphat er cementen, tandlægen sætter kroner fast med."],
+        ["Zn", "CO3", "formel", 2, "#eeebe2", "pulver", "Zink(II)carbonat findes i naturen som mineralet smithsonit."]
+    ];
+
+    var EKSTRA_B = [
+        ["Mn4", "O", "navn", 1, "#26231f", "pulver", "Mangan(IV)oxid er det sorte pulver i alkaliske batterier."],
+        ["Mn2", "Cl", "navn", 1, "#f1d3da", "krystal", "Mangan(II)chlorid er lyserødt som mange stoffer med Mn²⁺."],
+        ["Cr3", "O", "navn", 1, "#3f7a3a", "pulver", "Chrom(III)oxid er det grønne pigment chromoxidgrønt."],
+        ["Co2", "Cl", "navn", 1, "#3a5fb0", "pulver", "Cobalt(II)chlorid er blåt, når det er tørt, og lyserødt med vand."],
+        ["Ni2", "Cl", "navn", 1, "#c9a63a", "pulver", "Nikkel(II)chlorid er gult uden vand og grønt med vand."],
+        ["Pb2", "I", "navn", 1, "#f2c12e", "krystal", "Bly(II)iodid danner gyldne krystaller, når en varm opløsning køler."],
+        ["Pb2", "S", "navn", 1, "#4b4e55", "krystal", "Bly(II)sulfid findes i naturen som mineralet blyglans."],
+        ["Pb2", "O", "navn", 1, "#e8b43c", "pulver", "Bly(II)oxid gør krystalglas tungt og funklende."],
+        ["Sn4", "O", "navn", 1, "#e8e6de", "pulver", "Tin(IV)oxid findes i naturen som tinsten, den vigtigste tinmalm."],
+        ["Sn2", "Cl", "navn", 1, "#f4f4f0", "krystal", "Tin(II)chlorid bruges, når glas skal have sølv på til et spejl."],
+        ["Hg2", "Cl", "navn", 1, "#f6f6f4", "krystal", "Kviksølv(II)chlorid blev brugt til at konservere udstoppede dyr."],
+        ["Hg2", "S", "navn", 1, "#c8321e", "pulver", "Kviksølv(II)sulfid er det røde pigment cinnober."],
+
+        ["Na", "NO2", "navn", 2, "#f2efd8", "krystal", "Natriumnitrit (E250) giver skinke og spegepølse den røde farve."],
+        ["Na", "ClO", "formel", 2, "#eef2d8", "krystal", "Natriumhypochlorit er det blegende stof i klorin."],
+        ["Ca", "ClO", "navn", 2, "#f2f2ec", "pulver", "Calciumhypochlorit er klortabletter til svømmebassiner."],
+        ["K", "ClO3", "navn", 2, "#f6f6f3", "krystal", "Kaliumchlorat sidder i hovedet på tændstikker."],
+        ["Na", "SO3", "formel", 2, "#f5f5f2", "pulver", "Natriumsulfit er konserveringsmidlet E221."],
+        ["Na", "CN", "navn", 2, "#f6f6f4", "pulver", "Natriumcyanid opløser guldet ud af knust malm i guldminer."],
+        ["Ca", "C2O4", "formel", 2, "#f4f3ee", "pulver", "Calciumoxalat er det stof, nyresten oftest består af."],
+        ["Pb2", "CrO4", "navn", 2, "#f3c51a", "pulver", "Bly(II)chromat er det gule pigment chromgult."],
+        ["Ag", "CrO4", "formel", 2, "#9a3a24", "pulver", "Rødbrunt sølv(I)chromat viser, at en Mohr-titrering er færdig."],
+        ["NH4", "Cr2O7", "navn", 2, "#e56a1c", "krystal", "Ammoniumdichromat brænder som en lille vulkan."],
+        ["K", "HCO3", "navn", 2, "#f6f6f3", "pulver", "Kaliumhydrogencarbonat er hævemiddel i bagepulver uden natrium."],
+        ["Mn2", "SO4", "navn", 2, "#f2dfe2", "krystal", "Mangan(II)sulfat giver planter mangan i gødning."],
+        ["Ni2", "SO4", "formel", 2, "#d8c04a", "krystal", "Nikkel(II)sulfat bruges, når metal skal have et lag nikkel."],
+        ["Cr3", "SO4", "navn", 2, "#6a3d6e", "pulver", "Chrom(III)sulfat garver det meste af verdens læder."],
+        ["Pb2", "SO4", "navn", 2, "#f4f4f1", "pulver", "Bly(II)sulfat dannes på pladerne, når et bilbatteri aflades."],
+        ["Sr", "NO3", "navn", 2, "#f6f6f3", "krystal", "Strontiumnitrat giver det røde lys i nødblus og fyrværkeri."]
+    ];
+
+    /* Det, kontakten Ioner fra kemi B tilføjer, med ord til knappens forklaring */
+    D.SVAER_IONER = "Be²⁺, Sr²⁺, Mn²⁺, Cr³⁺, Co²⁺, Ni²⁺, Sn²⁺, Pb²⁺, Hg²⁺, NO₂⁻, HCO₃⁻, MnO₄⁻, ClO⁻, CN⁻, SO₃²⁻, S₂O₃²⁻, C₂O₄²⁻, CrO₄²⁻, Cr₂O₇²⁻ m.fl.";
     var TALORD = ["nul", "ét", "to", "tre", "fire", "fem", "seks", "syv", "otte", "ni", "ti", "elleve", "tolv"];
     D.SVAER_ANTAL = SVAER.length;
     D.SVAER_ANTAL_ORD = TALORD[SVAER.length] || String(SVAER.length);
@@ -253,9 +376,28 @@
         BaF2: "sundhedsskadelig", CaCl2: "sundhedsskadelig", Cu2O: "sundhedsskadelig",
         FeCl3: "sundhedsskadelig", FeCl2: "sundhedsskadelig", NH4Cl: "sundhedsskadelig",
         K2CO3: "sundhedsskadelig", CuSO4: "sundhedsskadelig", PbO2: "sundhedsskadelig",
-        "Pb(NO3)2": "sundhedsskadelig", KMnO4: "sundhedsskadelig", K2CrO4: "sundhedsskadelig"
+        "Pb(NO3)2": "sundhedsskadelig", KMnO4: "sundhedsskadelig", K2CrO4: "sundhedsskadelig",
+
+        /* Resten af lageret (5. dec. 2026). Uden maerke: de ufarlige og dem,
+           der kun er aetsende, brandnaerende, miljoefarlige eller kun har
+           GHS08 (fx KOH er aetsende og sundhedsskadelig, NaOH kun aetsende) */
+        NaF: "giftig", LiF: "giftig", BaCl2: "giftig", Na2S: "giftig", AlP: "giftig", Zn3P2: "giftig",
+        MnCl2: "giftig", NiCl2: "giftig", HgCl2: "giftig", HgS: "giftig", NaNO2: "giftig", NaCN: "giftig",
+        "(NH4)2Cr2O7": "giftig",
+        CaO: "sundhedsskadelig", LiCl: "sundhedsskadelig", CuCl: "sundhedsskadelig", CuI: "sundhedsskadelig",
+        ZnCl2: "sundhedsskadelig", KOH: "sundhedsskadelig", "Ca(OH)2": "sundhedsskadelig",
+        NaNO3: "sundhedsskadelig", "Ca(NO3)2": "sundhedsskadelig", NH4NO3: "sundhedsskadelig",
+        "Ba(NO3)2": "sundhedsskadelig", "Cu(NO3)2": "sundhedsskadelig", "Fe(NO3)3": "sundhedsskadelig",
+        Na2CO3: "sundhedsskadelig", Li2CO3: "sundhedsskadelig", "(NH4)2CO3": "sundhedsskadelig",
+        BaCO3: "sundhedsskadelig", "Cu(OH)2": "sundhedsskadelig", FeSO4: "sundhedsskadelig",
+        "Fe2(SO4)3": "sundhedsskadelig", ZnSO4: "sundhedsskadelig", Na3PO4: "sundhedsskadelig",
+        MnO2: "sundhedsskadelig", CoCl2: "sundhedsskadelig", PbI2: "sundhedsskadelig", PbS: "sundhedsskadelig",
+        PbO: "sundhedsskadelig", SnCl2: "sundhedsskadelig", "Ca(ClO)2": "sundhedsskadelig",
+        KClO3: "sundhedsskadelig", CaC2O4: "sundhedsskadelig", Ag2CrO4: "sundhedsskadelig",
+        NiSO4: "sundhedsskadelig", PbSO4: "sundhedsskadelig"
     };
     D.FARE_NAVN = { giftig: "Akut giftig", sundhedsskadelig: "Sundhedsskadelig" };
+    D.FARE = FARE;
 
     /* Én del af formlen: ionen og antallet. En sammensat ion, der er
        flere af, kommer i parentes; et ettal skrives ikke. */
@@ -289,17 +431,31 @@
         return st;
     }
 
-    /* Alle 41 stoffer: grundsaettet foerst, saa de sværere */
+    /* Alle stoffer: grundsaettet foerst, saa de sværere, saa resten af
+       lageret. svaer: stoffet er kun med, naar kontakten Ioner fra kemi B
+       er slaaet til. pladsPaaHylde er pladsen i den foerste levering. */
     D.STOFFER = S.map(function (r, nr) { return lavStof(r, nr, nr % 10, false); })
         .concat(SVAER.map(function (r, i) { return lavStof(r, S.length + i, r[7], true); }));
+    EKSTRA_C.forEach(function (r) { D.STOFFER.push(lavStof(r, D.STOFFER.length, -1, false)); });
+    EKSTRA_B.forEach(function (r) { D.STOFFER.push(lavStof(r, D.STOFFER.length, -1, true)); });
 
-    /* De 30 glas paa reolen, i pladsernes raekkefoelge. Med sværere ioner
-       tager de sværere stoffer deres pladser. */
+    /* Hele lageret med eller uden ioner fra kemi B (samlebaandet og
+       Ny levering af glas traekker herfra) */
+    D.lager = function (svaer) {
+        return D.STOFFER.filter(function (st) { return svaer || !st.svaer; });
+    };
+
+    /* Hvor svaert et stof er: antallet af ioner i formlen. KI og MgO (2)
+       er lettere end MgCl2 (3), og Al2O3 og Ca3(PO4)2 (5) er svaerest. */
+    D.svaerhed = function (st) { return st.p + st.n; };
+
+    /* Den foerste levering paa reolen, i pladsernes raekkefoelge. Med ioner
+       fra kemi B tager de elleve sværere stoffer deres pladser. */
     D.aktive = function (svaer) {
-        var ud = D.STOFFER.filter(function (st) { return !st.svaer; });
+        var ud = D.STOFFER.filter(function (st) { return !st.svaer && st.pladsPaaHylde >= 0; });
         if (svaer) {
             D.STOFFER.forEach(function (st) {
-                if (!st.svaer) return;
+                if (!st.svaer || st.pladsPaaHylde < 0) return;
                 for (var i = 0; i < ud.length; i++) {
                     if (ud[i].hylde === st.hylde && ud[i].pladsPaaHylde === st.pladsPaaHylde) ud[i] = st;
                 }
@@ -311,6 +467,62 @@
     D.stof = function (id) {
         for (var i = 0; i < D.STOFFER.length; i++) if (D.STOFFER[i].id === id) return D.STOFFER[i];
         return null;
+    };
+
+    /* ----- Leveringer paa reolen -----------------------------------------
+       En levering er 30 stoffer, ti paa hver hylde, skrevet som en liste
+       af formler (hylde 0, saa 1, saa 2). Reolens glas er nye objekter med
+       stoffet som prototype, saa det samme stof kan staa paa forskellige
+       pladser i to leveringer. Er listen ugyldig, gives null. */
+    D.reol = function (ider) {
+        if (!ider || ider.length !== 30) return null;
+        var ud = [], plads = [0, 0, 0];
+        for (var i = 0; i < ider.length; i++) {
+            var st = D.stof(ider[i]);
+            if (!st) return null;
+            var g = Object.create(st);
+            g.pladsPaaHylde = plads[st.hylde]++;
+            ud.push(g);
+        }
+        if (plads.join() !== "10,10,10") return null;
+        return ud.sort(function (a, b) { return a.hylde - b.hylde || a.pladsPaaHylde - b.pladsPaaHylde; });
+    };
+
+    /* Formlerne i den foerste levering, hylde for hylde */
+    D.foersteLevering = function (svaer) {
+        return D.aktive(svaer).slice().sort(function (a, b) {
+            return a.hylde - b.hylde || a.pladsPaaHylde - b.pladsPaaHylde;
+        }).map(function (st) { return st.id; });
+    };
+
+    /* En ny levering: ti glas paa hver hylde fra hele lageret. Foerst
+       stoffer, der ikke staar paa reolen nu, og som eleven ikke har
+       loest; med ioner fra kemi B er halvdelen af glassene (eller saa
+       mange, der er) stoffer med ioner fra kemi B. Paa hver hylde staar de
+       lette foerst, saa det foerste glas med de tre svar er det letteste.
+       loest(id) siger, om eleven har loest stoffet; nu er formlerne paa
+       reolen. tilfaeldig kan skiftes ud i selvtesten. */
+    D.nyLevering = function (svaer, loest, nu, tilfaeldig) {
+        var r = tilfaeldig || Math.random;
+        nu = nu || [];
+        function point(st) {
+            return (nu.indexOf(st.id) >= 0 ? 2 : 0) + (loest && loest(st.id) ? 1 : 0) + r() * 0.5;
+        }
+        var ud = [];
+        [0, 1, 2].forEach(function (h) {
+            var alle = D.lager(svaer).filter(function (st) { return st.hylde === h; })
+                .map(function (st) { return { st: st, p: point(st) }; })
+                .sort(function (a, b) { return a.p - b.p; });
+            var valgt = [];
+            if (svaer) {
+                alle.filter(function (x) { return x.st.svaer; }).slice(0, 5).forEach(function (x) { valgt.push(x); });
+            }
+            alle.forEach(function (x) { if (valgt.length < 10 && valgt.indexOf(x) < 0) valgt.push(x); });
+            valgt.map(function (x) { return { st: x.st, s: D.svaerhed(x.st) + r() * 0.5 }; })
+                .sort(function (a, b) { return a.s - b.s; })
+                .forEach(function (x) { ud.push(x.st.id); });
+        });
+        return ud;
     };
 
     /* Den halvdel af etiketten, der er tilbage, naar man skal skrive
@@ -485,7 +697,7 @@
        naar spillet paa samlebaandet er slut med ny rekord eller helt uden
        rigtige svar (brugerens regel 4. nov. 2026). Rosen af en enkelt
        hylde og replikkerne efter et almindeligt spil er taget ud. */
-    D.LAGER_FAERDIGT = "Alle 30 glas på lageret har nu en etiket. Det eneste sted uden etiketter er mit kontor.";
+    D.LAGER_FAERDIGT = "Alle 30 glas på reolen har nu en etiket. Det eneste sted uden etiketter er mit kontor.";
 
     D.SLUT_REPLIK = {
         ingen: "Alle glassene endte i kassen. Kassen har heldigvis plads nok, og det har den haft siden 2009.",

@@ -57,23 +57,12 @@
 
     /* Krystallen for et salt. Punkterne har side, r, x (0 = midten) og
        y (0 = krystallens underkant, vokser opad), maalt i enheder. */
-    /* Lille krystal til 1 : 2 (Niels 5. dec. 2026: "lidt mange ioner at tælle"):
-       to rækker med en negativ ion på hver side af den positive, 2 + 4 ioner */
-    function lilleTreer(hyppig, sjaelden) {
-        var ud = [], j;
-        for (j = 0; j < 2; j++) {
-            ud.push({ side: hyppig, gx: 0, gy: j }, { side: sjaelden, gx: 1, gy: j }, { side: hyppig, gx: 2, gy: j });
-        }
-        return ud;
-    }
-
-    NK.lavGitter = function (salt, lille) {
+    NK.lavGitter = function (salt) {
         var p = salt.p, n = salt.n;
         var hyppig = p >= n ? "kat" : "an", sjaelden = hyppig === "kat" ? "an" : "kat";
         var stor = Math.max(p, n), lil = Math.min(p, n);
         var pladser;
-        if (lille && stor === 2 * lil) pladser = lilleTreer(hyppig, sjaelden);
-        else if (stor === lil) pladser = skakbraet(4, 3, "kat", "an", false);
+        if (stor === lil) pladser = skakbraet(4, 3, "kat", "an", false);
         else if (stor === 2 * lil) pladser = netMedHuller(4, 3, hyppig, sjaelden);
         else if (stor === 3 * lil) pladser = netMedHuller(3, 2, hyppig, sjaelden);
         else pladser = skakbraet(6, 3, hyppig, sjaelden, true);

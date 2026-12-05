@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../faelles/rolig.js?v=i1" data-start="normal"></script>
+<script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ioner</title>
+<link rel="stylesheet" href="css/stil.css?v=i1">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=i1">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1>Ioner</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-atom" role="tab" aria-selected="true"><span class="nr">1</span>Fra atom til ion</button>
+        <button class="faneknap" data-fane="fane-gruppe" role="tab" aria-selected="false"><span class="nr">2</span>Hovedgruppen</button>
+        <button class="faneknap" data-fane="fane-hverdag" role="tab" aria-selected="false"><span class="nr">3</span>Grundstof eller ion?</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- Ny 5. dec. 2026: ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget bygges af ../faelles/opgavemotor.js i hver .scene.
+     Scenerne staar i js/sim_atom.js, js/sim_gruppe.js og js/sim_hverdag.js,
+     og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-atom" role="tabpanel" aria-label="Fra atom til ion"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-gruppe" role="tabpanel" aria-label="Hovedgruppen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-hverdag" role="tabpanel" aria-label="Grundstof eller ion?"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Ioner</h2>
+        <p>En ion er et atom, der har afgivet eller optaget elektroner og derfor har en ladning. Ladningen er antallet af protoner minus antallet af elektroner. Protonerne bliver i kernen.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Natrium og chlor</span>
+            Natrium i hovedgruppe 1 afgiver 1 elektron og bliver til Na⁺. Chlor i hovedgruppe 7 optager 1 elektron og bliver til Cl⁻. Begge får 8 elektroner i yderste skal.
+        </div>
+        <p>Metaller afgiver elektroner og bliver til positive ioner, og ikke-metaller bliver til negative ioner. I hovedgrupperne kan ladningen forudsiges ud fra hovedgruppens nummer. Undergruppernes metaller kan danne flere ioner, for eksempel Fe²⁺ og Fe³⁺.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/2-1-ioner.html" target="_blank" rel="noopener">2.1 Ioner</a> og <a href="https://kemibogen.dk/c/kapitler/2-2-ioners-navne.html" target="_blank" rel="noopener">2.2 Ioners navne</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js?v=i1"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js?v=i2"></script>
+<script src="js/hj.js?v=i1"></script>
+<script src="js/data.js?v=i1"></script>
+<script src="js/sim_atom.js?v=i1"></script>
+<script src="js/sim_gruppe.js?v=i1"></script>
+<script src="js/sim_hverdag.js?v=i1"></script>
+<script src="js/rundvisning.js?v=i1"></script>
+<script src="js/app.js?v=i1"></script>
+</body>
+</html>

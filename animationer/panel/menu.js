@@ -36,6 +36,8 @@ window.PANEL_MENU = {
   { kode: 'C2', navn: 'Ionforbindelser', side: 'kemi-c-filer/samling_c2.html',
     beskrivelse: 'Se hvordan ioner danner salte, byg og navngiv ionforbindelser, og afstem fældningsreaktioner.',
     animationer: [
+      { emne: 'ioner', navn: 'Ioner', sti: 'superanimationer/ioner/index.html',
+        beskrivelse: 'Se atomer afgive og optage elektroner, forudsig ladningen ud fra hovedgruppen, og giv ionerne navne. Find ionerne i ting fra hverdagen, og øv navnene på tid.' },
       { emne: 'c2.1', navn: 'Salt i vand', sti: 'superanimationer/sc2.1_salt_i_vand/index.html',
         beskrivelse: 'Opløs et salt i vand, og se ionerne forlade krystallen én for én. Find ud af, hvor meget der kan opløses.' },
       { emne: 'c2.2', navn: 'Saltbyggeren', sti: 'superanimationer/sc2.2_saltbygger/index.html',
@@ -257,7 +259,7 @@ window.PANEL_MENU = {
       { emne: 'b4.3', navn: 'DNPH og Tollens\' test', sti: 'superanimationer/sb4.11_dnph_og_tollens/index.html',
         beskrivelse: 'Forudsig DNPH og Tollens\' test for ti stoffer, se de to reaktioner, og find indholdet i seks ukendte flasker.' },
       { emne: 'b4.4', navn: 'Oxidation af alkoholer', sti: 'superanimationer/sb4.4_oxidation_af_alkoholer/index.html',
-        beskrivelse: 'Find oxidationstallet, når en alkohol oxideres, forudsig hvad primære, sekundære og tertiære alkoholer bliver til, og find de tre ukendte alkoholer i glassene med permanganat.' },
+        beskrivelse: 'Følg oxidationstallet fra ethanol til ethansyre, dryp dichromat i primære, sekundære og tertiære alkoholer, og find de tre ukendte alkoholer med permanganat, varmebad og pH.' },
       { emne: 'b4.5', navn: 'Organisk syntese', sti: 'superanimationer/sb4.5_organisk_syntese/index.html',
         beskrivelse: 'Driv en fabrik: køb alkoholer og syrer i butikken, lav de estere, kunderne bestiller, og lav syren selv ved at oxidere en alkohol. Tavlen viser, hvilke atomer der bliver til vand.' },
       { emne: 'b4.6', navn: 'Tegnebræt', sti: 'superanimationer/tegnebraet/index.html',
@@ -271,7 +273,7 @@ window.PANEL_MENU = {
     beskrivelse: 'Absorptionsspektre, Lambert-Beers lov og standardkurver med farvestof i sodavand og nitrit i vand.',
     animationer: [
       { emne: 'b5.1', navn: 'Absorptionsspektre', sti: 'superanimationer/sb5.1_absorptionsspektre/index.html',
-        beskrivelse: 'Se hvorfor opløsninger har farve, hvad konjugerede dobbeltbindinger gør ved spektret, og find chromoforen i farvestoffer.' },
+        beskrivelse: 'Se hvorfor opløsninger har farve, aflæs λₘₐₓ på spektret af farvestoffer i sodavand, og find konjugerede dobbeltbindinger og chromofore grupper.' },
       { emne: 'b5.2', navn: 'Lambert-Beers lov', sti: 'superanimationer/sb5.2_lambert_beer/index.html',
         beskrivelse: 'Se lyset blive absorberet i kuvetten, mål en standardkurve i spektrofotometret, og regn med Lambert-Beers lov.' },
       { emne: 'b5.3', navn: 'Spektrofotometri', sti: 'superanimationer/sb5.3_spektrofotometri/index.html',

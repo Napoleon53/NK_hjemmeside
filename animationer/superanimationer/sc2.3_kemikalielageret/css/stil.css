@@ -138,7 +138,8 @@ body {
 
 .ikonknap:hover { background-color: var(--panel-3); color: var(--tekst); }
 
-/* Kontakten Sværere ioner i toplinjen */
+/* Kontakten Sværere ioner: i scenen paa lageret og i panelet paa
+   samlebaandet (5. dec. 2026) */
 .kontakt {
     display: flex;
     align-items: center;
@@ -183,6 +184,14 @@ body {
 .kontakt input:checked + .kontakt-spor .kontakt-knop { left: 16px; background-color: #ffffff; }
 .kontakt input:focus-visible + .kontakt-spor { outline: 2px solid var(--gul); outline-offset: 2px; }
 .kontakt:has(input:checked) { color: var(--tekst); border-color: var(--orange); }
+.scene-kontakt {
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, 0);
+    background-color: rgba(24, 24, 32, 0.88);
+    font-size: 0.84rem;
+}
+.scene-kontakt:hover { background-color: rgba(40, 40, 52, 0.95); }
 
 /* ---------------------------------------------------------------------
    HOVEDLAYOUT
@@ -668,6 +677,16 @@ main { flex: 1; position: relative; min-height: 0; }
     padding: 7px 12px;
 }
 
+/* Med ioner fra kemi B: 17 ioner i to kolonner, kolonne for kolonne */
+.ion-tabel.to {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(9, auto);
+    grid-auto-flow: column;
+    gap: 5px 10px;
+}
+.ion-tabel.to .ionraekke { padding: 5px 12px; }
+
 .ionraekke.fremhaev { border-color: var(--gul); background-color: rgba(242, 197, 61, 0.14); }
 .ion-f { font-size: 1.15rem; font-weight: 700; }
 .ion-f.plus { color: var(--plus-lys); }
@@ -1012,7 +1031,15 @@ html body.papirkort.papirkort .scenekort .bd-tal .bd-rekord.slaaet { color: var(
 }
 .bd-ark .knap:hover:not(:disabled) { background-color: #3389c4; }
 .bd-ark .knap.ikke-klar { background-color: #c9cdd3; color: #ffffff; }
-.bd-ark .bd-knapper { display: flex; justify-content: flex-end; margin-top: 10px; }
+.bd-ark .bd-knapper { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+.bd-ark .knap.sekundaer { background-color: transparent; color: #3a4150; box-shadow: inset 0 0 0 1.5px #c9c3b2; }
+.bd-ark .knap.sekundaer:hover:not(:disabled) { background-color: #f2efe6; }
+/* Sværere ioner ved siden af Start/Spil igen paa det lyse ark */
+.bd-ark .ark-kontakt { border-color: #c9c3b2; color: #3a4150; padding: 6px 12px; font-size: 0.9rem; }
+.bd-ark .ark-kontakt:hover { background-color: #f2efe6; color: #1d2433; }
+.bd-ark .ark-kontakt .kontakt-spor { background-color: #c9cdd3; }
+.bd-ark .ark-kontakt .kontakt-knop { background-color: #ffffff; }
+.bd-ark .ark-kontakt:has(input:checked) { color: #1d2433; border-color: var(--orange); }
 
 .bd-ark .bd-lister { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
 .bd-ark .bd-liste h4 { margin: 0 0 4px; font-size: 0.9rem; font-weight: 600; color: #3a4150; }

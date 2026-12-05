@@ -87,8 +87,11 @@ Niels: "Skide gode opgraderinger!!" og seks punkter, alle rettet:
 
 Selvtest ALT OK (124 påstande); skærmbilleder i 1229x552, 1536x690 og 1920x1080.
 
-Bagefter: "Det ukendte salt" på fane 2 har kun 2 Mg²⁺ og 4 NO₃⁻ i luppen (`lille: true` på
-opgaven, `NK.lavGitter(salt, lille)`), fordi 6 + 12 ioner var for mange at tælle.
+Bagefter, "Det ukendte salt" på fane 2: Niels prøvede 2 Mg²⁺ og 4 NO₃⁻, men foretrak 6 og
+12 igen. I stedet er rækkefølgen vendt: 1) Hvor mange NO₃⁻ for hver Mg²⁺, 2) Hvilket salt
+(formlen flyver op på glasset), 3) Hvad sker der med ionerne, når vandet fordamper? Det
+rigtige svar ("De samler sig i et iongitter") sætter fordampningen i gang som `film`;
+varmepladen klikkes ikke længere. Vandet forsvinder helt fra glasset (før stod 12 % tilbage).
 
 **Idé til senere (Niels'):** en blød gennemgang af de andre animationer, hvor kortets tekst
 bliver forvirrende efter et rigtigt svar, og hvor `fejr: true` kunne slås til.

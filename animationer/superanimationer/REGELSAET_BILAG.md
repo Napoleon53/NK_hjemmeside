@@ -1,6 +1,6 @@
 # Bilag til regelsættet: de gamle regler med Niels' ord
 
-**Gælder ikke alene.** 1. dec. 2026 blev de 75 regler samlet til R1-R25 i `REGELSAET.md`, som vinder, hvis de to er uenige. Her står de gamle regler ordret med Niels' citater, datoer og eksempler, så README'ernes henvisninger ("regel 19a") stadig kan slås op. Ny feedback skrives også her, under den regel den hører til, og regelarket rettes.
+**Gælder ikke alene.** 1. dec. 2026 blev de 75 regler samlet til R1-R25 i `REGELSAET.md` (fra 5. dec. 2026 generation 3-opskriften, R1-R29), som vinder, hvis de to er uenige. Her står de gamle regler ordret med Niels' citater, datoer og eksempler, så README'ernes henvisninger ("regel 19a") stadig kan slås op. Ny feedback skrives også her, under den regel den hører til, og regelarket rettes.
 
 ## Det blev ændret 1. dec. 2026
 
@@ -57,6 +57,30 @@ Niels om listen over modstrid og forslagene: "Det er fint. Lav disse regelændri
 * **3. dec. 2026 om sb1.1 (runde T22b):**
   * R13: "jeg synes stadig i fane 3, at det må være lidt tydeligt når man skifter forsøg. Måske komme med en Forsøg færdigt.. klar til næste forsøg. Måske i opgave 2 i fane 3.. så skal 3. glas og 3. række i tabellen først afsløres når man kommer dertil (det er god skik først at afsløre elementer når man kommer dertil, Husk også dette)". Forsøgene kommer frem ét ad gangen, et færdigt forsøg får etiketten "færdigt", og kortet begynder med "Forsøg 1 er færdigt."
   * R18 og R26: Nej til fri leg på fane 2 og nej til en highscore i sb1.1.
+* **5. dec. 2026 om sb4.4 (runde T27b og T27c):**
+  * R6 og R7: "teksten er blevet for kort ... det bliver for indforstået", "vi er kommet over i talesprog igen", "Jeg ønsker kort og skarpt sprog. 'hvad tæller de 2 bindinger' er alt for uskarpt".
+  * R28 (ny): "jeg synes ikke at fane 1, animation 1 kommer særligt heldigt ind på tildeling af oxidationstal ... Lige nu er vi på en helt ny vej, som ikke er helt skarp og nok ret forvirrende for de fleste elever." Første udkast havde fundet en tredje metode, der hverken var B-bogens (bindinger tæller ±1) eller C-bogens (elektronegativiteten). Niels om regelsættet samme aften: "din seneste animationsgennemgang af b4.4. viste at du kom til at bevæge dig lidt væk fra kemibogen, og desuden blev sproget for uskarpt.. er det en svaghed i regelsættet som har medført dette?"
+* **5. dec. 2026 om ph_skalaen (runde T19b):**
+  * R20: "i fane 3 er fortyndknappen gemt et sted, hvor mennesker ikke kigger.. Helt generelt så synes jeg også, at når der er klik-elementer, så skal et klik på selve klikteksten også tælle (husk det)".
+  * R22: "i fane 3 står der også H₃O⁺ 100 OH⁻ 0.. men det giver ikke rigtig mening fagligt.. her vil jeg også foretrække, at der stod forholdet mellem H₃O⁺ og H₂O". Om fane 2: "Jeg forstår simpelthen ikke hvordan man viser at pH 1 er 1000 gange mere surt end pH 4 ... måske skal der i steder være en counter der fortæller forholdet mellem H₂O og H₃O⁺ ioner".
+  * R7: "der står også 'fortynd saltsyren 3 gange mere', det falder nok ind under vores nye regel om uskarpt sprog.. jeg ville foretrække, at der står 'fortynd saltsyren med en faktor 1000 igen'".
+  * Fane 1: "Skriv lige i fane 1 at der er tale om 25 °C (bare diskret, men så det fremgår i forhold til den krakilske lærer)."
+* **5. dec. 2026 om sb1.1 (runde T22e), "b1.1 er også okay":**
+  * R7 og R22: "den med fortyndet og ufortyndet hm.. måske skal der stå koncentreret.. og her skal koncentrationen være synligt højere (måske 4 gange højere).. det ville være fint, hvis reaktionen går meget meget langsommere.. så alle sammenstøddene ikke kommer på nogle få sekunder.. men at man kunne nå at det som mennekse".
+  * R22: "i den med mg.. så er der lidt meget mg.. og der er ikke plads til syre... normalvis tilsætter man jo h+ i overskud.. så det er måske lidt specielt.. men det er godt at animationen ikke går alt for hurtigt".
+* **5. dec. 2026 om sb1.4 (runde T24e):**
+  * R13 (ny sætning): "Jeg synes også det er lidt træls at svaret altid hopper ned i et tilfældigt glas (husk det.. svaret skal kun hoppe ned, hvis det giver mening)." Svaret flyver kun hen til et "?", det udfylder.
+  * R6 og R28: "Der skal stå koncentration af thiosulfat.. eller [S₂O₃²⁻] Det andet er indforstået." "Der skal nok stå at: 'krydset er væk efter 5,0 sekunder'."
+  * R16: "regneopgaven med 1500/20.. er lidt indforstået.. hvor kommer de 1500 fra? det skal måske påtales.. og måske skal tallene også være lidt nemmere at regne med.. elever er håbløse til tal. når man bliver spurgt om næste glas.. så får man ikke hjælp af nogen mellemregning. undlad koncentrationsberegningenr.. de er ikke centrale her."
+  * R13 og R29: "I det nye kapløp.. skal der nærmere dukke et 4. glas op.. man kan ikke gætte det hvis man ikke har de andre glas til sammenligning. og måske skal det være ved 50 grader.. så man ikke skal vente i 40 sekunder yderlgiere."
+* **5. dec. 2026, sb1.4 godkendt (runde T24f):**
+  * R8: "lige nu spørger den om hvor der bliver dannet flest.. men der bliver nok dannet lige mange, hvis man venter lang nok tid.. måske skal der bare stå hurtigst." Svaret er nu "Partiklerne støder oftest sammen". "Hurtigst" blev fravalgt, fordi det kan læses som hurtigere partikler, og det er temperaturens forklaring på fane 2.
+  * Opskrift, ikke dogme (ny, øverst i arket): "Der er ikke nogen udfordring i denne animation, men det er som sådan også fint nok.. jeg synes nemlig ikke vores regler skal være dogmatiske.. der skal være plads til at du tænker over om det overhovedet giver mening eller bliver påtaget (husk det).. den store ulempe ved regler, er at det nogle gange forhindrer dig i at tage gode valg.." Samme besked: "sb4.4 er også godkendt".
+* **5. dec. 2026, regelsættet bliver til generation 3-opskriften:**
+  * Generationerne: "1. generation var blot en enkelt htmlfil ... 2. generation blev kaldt superanimationer ... 3. Generation er ved at blive skabt i 'animationsgennemgangen'": forbedrede billeder, "Ingen introduktion, men en meget nem og letforståelig første fane", elementer fra Byg figuren, så "større animationer bliver fremvist løbende i takt med at man besvarer spørgsmål", highscore, hvor det giver mening, og tekst, der er "skarp og præcis, men der vil aldrig være meget lange tekstforklaringer, som får eleven til at trykke i vildskab".
+  * R29 (ny): "Skal det være sådan at den sidste fane ofte indeholder en mulighed for at udfordre (ikke nødvendigvis highscore, men så opgaver, som forudsætter ægte forståelse?)".
+  * Opskriften: "det ville være rart, hvis du gennemgår alle reglerne en mere gang, og kalder det en generations 3-opskrift ... godt hvis du stadig har listen med rækkefølgen inde i regelsættet ... langt de fleste animationer ... har brug for en opgradering til generation 3".
+  * Arbejdsgangen: "Du behøver ikke lave et tekstark før du viser mig noget.. jeg har lidt travlt, og jeg vil helst undgå at læse for meget, og det gør ikke noget med et lidt skævt 1. udkast, men det er bedst hvis der ikke er alt for meget at rette op på."
 
 ---
 

@@ -104,6 +104,19 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   bliver selv grønt efter ½-1 sekund, når eleven først har svaret på, hvad målet
   er, og i et spil er klikket svaret. Eleven trykker altid selv Næste. Mønster:
   `animationer/superanimationer/sb3.2_intermolekylaere_bindinger/js/fane.js`.
+- Et klik på klik-boblen ("Klik", "Træk") eller inden for den gule ramme tæller som
+  et klik på selve tingen (brugeren 5. dec. 2026, "husk det"). I animationerne på
+  `faelles/opgavemotor.js` sker det af sig selv (`hvadHer`); animationer med egen
+  boble rettes, når de løftes til generation 3. En knap står ved det, den virker
+  på, ikke på bordkanten (REGELSAET R20).
+- Opskriften og reglerne er ikke dogmer. Ved hver regel tænkes der over, om den giver
+  mening i netop denne animation eller bliver påtaget; ellers droppes den, og det
+  nævnes (brugeren 5. dec. 2026, "husk det": "den store ulempe ved regler, er at det
+  nogle gange forhindrer dig i at tage gode valg"). Eksempel: sb1.4 har ingen udfordring.
+- Svaret flyver kun ned i scenen ("hopper ned"), når det udfylder et "?" dér: et
+  felt i skemaet, en linje på arket, en etiket. Ellers bliver det på kortet, aldrig
+  hen til et tilfældigt glas (brugeren 5. dec. 2026, "husk det"; REGELSAET R13).
+  I `faelles/opgavemotor.js` er det trinnets felt `til`.
 - "Start forfra" står aldrig samme sted som "Næste opgave" (brugeren 3. nov.
   2026, "husk det"). Det grønne korts knap går altid fremad (næste opgave,
   næste fane); at begynde forfra ligger på en knap et andet sted, fx i
@@ -130,8 +143,8 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   `animationer/superanimationer/README.md` først. Afsnittet "Bestillingen, før
   der skrives kode" er bindende.
 - Skal en superanimation bygges, bygges om eller gennemgås, så læs også
-  `animationer/superanimationer/REGELSAET.md` (27 regler, R1-R27, og en tjekliste;
-  samlet 1. dec. 2026 efter brugerens ja). Brugerens ord og de gamle numre står i
+  `animationer/superanimationer/REGELSAET.md`, generation 3-opskriften (R1-R29, en tjekliste og rækkefølgen af animationer, der mangler at blive løftet;
+  samlet 1. dec. og gennemgået 5. dec. 2026 efter brugerens ja). Brugerens ord og de gamle numre står i
   `REGELSAET_BILAG.md`. Hvor regelsættet siger noget andet end README'en eller
   denne fil, vinder regelsættet. Hele animationen tages ad gangen.
   Brugeren 3. dec. 2026 ("husk det"): En gennemgang laver altid nye, detaljerede

@@ -264,11 +264,13 @@
         H.tekst(ctx, bt, XB, BORD + 15, 15, "#dfe6ee", "center", "500");
         /* Straalen fra bægerglasset */
         var st = this.glasSted();
+        /* Demineraliseret vand er klart (samme farve som strålen); prøverne har indikatoren i sig */
+        var glasF = o && o.id === "vand" ? [200, 225, 246] : Tg.IND[this.kB.ind()].vaeske;
         if (st.haeld !== undefined && st.haeld < 0.97) {
-            var r = Tg.baeger(ctx, st.x, st.y, GH, this.glasFyld, Tg.IND[this.kB.ind()].vaeske, null, st.vinkel);
+            var r = Tg.baeger(ctx, st.x, st.y, GH, this.glasFyld, glasF, null, st.vinkel);
             if (r) Tg.straale(ctx, r.tud.x, r.tud.y, this.kB.niveau() - 2, 4.5, tid);
         } else if (this.glasFyld > 0 || this.haeld) {
-            Tg.baeger(ctx, st.x, st.y, GH, this.glasFyld, Tg.IND[this.kB.ind()].vaeske, st.vinkel ? null : o.baeger, st.vinkel, over === "baeger");
+            Tg.baeger(ctx, st.x, st.y, GH, this.glasFyld, glasF, st.vinkel ? null : o.baeger, st.vinkel, over === "baeger");
         }
         void mig;
     };

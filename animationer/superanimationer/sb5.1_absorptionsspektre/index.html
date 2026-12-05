@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt_b.html" data-emne="b5.1"></script>
 <script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Absorptionsspektre</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=t28">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -15,129 +17,30 @@
 <body class="papirkort">
 
 <header class="top">
-    <h1><span class="ikon">◐</span> Absorptionsspektre</h1>
+    <h1>Absorptionsspektre</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-fa" role="tab" aria-selected="true"><span class="nr">1</span>Farven</button>
-        <button class="faneknap" data-fane="fane-ko" role="tab" aria-selected="false"><span class="nr">2</span>Konjugeringen</button>
-        <button class="faneknap" data-fane="fane-ch" role="tab" aria-selected="false"><span class="nr">3</span>Chromoforen</button>
+        <button class="faneknap aktiv" data-fane="fane-lys" role="tab" aria-selected="true"><span class="nr">1</span>Lys og farver</button>
+        <button class="faneknap" data-fane="fane-spektrum" role="tab" aria-selected="false"><span class="nr">2</span>Spektret</button>
+        <button class="faneknap" data-fane="fane-konj" role="tab" aria-selected="false"><span class="nr">3</span>Konjugeringen</button>
+        <button class="faneknap" data-fane="fane-chrom" role="tab" aria-selected="false"><span class="nr">4</span>Chromoforen</button>
     </div>
 
-    <button class="ikonknap tekstknap quizknap" id="quizknap" type="button" title="Seks spørgsmål (Q)">Quiz</button>
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
     <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
 </header>
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: FARVEN (js/sim_farve.js)                                   -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-fa" role="tabpanel" aria-label="Farven">
-    <div class="scene">
-        <canvas id="fa-laerred"></canvas>
-        <!-- Papirkortet oeverst midt i scenen (4. nov. 2026): opgaven, svarene, hint,
-             beskeden ved et forkert svar, forklaringen og knapperne. Ingen statuslinje nederst. -->
-        <div class="scenekort opgave" id="fa-skort">
-            <div class="sk-ind" id="fa-ind" aria-live="polite"></div>
-            <div class="sk-bund tom" id="fa-status">
-                <p class="st-tekst" id="fa-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="fa-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="fa-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <div class="anker" id="fa-anker-lys"></div>
-        <div class="anker" id="fa-anker-cirkel"></div>
-        <div class="anker" id="fa-anker-graf"></div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort opgavekort" id="fa-kort">
-            <h2><span id="fa-titel">Opgave</span><span class="taeller">opgave <b id="fa-nr">1</b>/<span id="fa-antal">9</span></span></h2>
-            <div id="fa-prompt"></div>
-        </div>
-
-        <div class="kort" id="fa-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="fa-loest">0</b>/9</span></h2>
-            <div class="opg-liste" id="fa-liste"></div>
-            <p class="faerdig-tekst" id="fa-faerdig"></p>
-            <div class="forfra-raekke"><button class="forfraknap" id="fa-forfra" type="button" title="Samme opgave forfra (R)">Start forfra ↺</button></div>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: KONJUGERINGEN (js/sim_konj.js)                             -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-ko" role="tabpanel" aria-label="Konjugeringen">
-    <div class="scene">
-        <canvas id="ko-laerred"></canvas>
-        <!-- Papirkortet oeverst midt i scenen (4. nov. 2026): opgaven, svarene, hint,
-             beskeden ved et forkert svar, forklaringen og knapperne. Ingen statuslinje nederst. -->
-        <div class="scenekort opgave" id="ko-skort">
-            <div class="sk-ind" id="ko-ind" aria-live="polite"></div>
-            <div class="sk-bund tom" id="ko-status">
-                <p class="st-tekst" id="ko-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="ko-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="ko-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <div class="anker" id="ko-anker-tavle"></div>
-        <div class="anker" id="ko-anker-graf"></div>
-        <div class="anker" id="ko-anker-glas"></div>
-        <div class="scene-valg" id="ko-valg"></div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort opgavekort" id="ko-kort">
-            <h2><span id="ko-titel">Opgave</span><span class="taeller">opgave <b id="ko-nr">1</b>/<span id="ko-antal">8</span></span></h2>
-            <div id="ko-prompt"></div>
-        </div>
-
-        <div class="kort" id="ko-opgaver">
-            <h2>Opgaverne <span class="taeller">løst <b id="ko-loest">0</b>/8</span></h2>
-            <div class="opg-liste" id="ko-liste"></div>
-            <p class="faerdig-tekst" id="ko-faerdig"></p>
-            <div class="forfra-raekke"><button class="forfraknap" id="ko-forfra" type="button" title="Samme opgave forfra (R)">Start forfra ↺</button></div>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: CHROMOFOREN (js/sim_chrom.js)                              -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-ch" role="tabpanel" aria-label="Chromoforen">
-    <div class="scene">
-        <canvas id="ch-laerred"></canvas>
-        <!-- Papirkortet oeverst midt i scenen (4. nov. 2026): opgaven, svarene, hint,
-             beskeden ved et forkert svar, forklaringen og knapperne. Ingen statuslinje nederst. -->
-        <div class="scenekort opgave" id="ch-skort">
-            <div class="sk-ind" id="ch-ind" aria-live="polite"></div>
-            <div class="sk-bund tom" id="ch-status">
-                <p class="st-tekst" id="ch-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="ch-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="ch-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <div class="anker" id="ch-anker-tavle"></div>
-        <div class="anker" id="ch-anker-graf"></div>
-        <div class="scene-valg" id="ch-valg"></div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort opgavekort" id="ch-kort">
-            <h2><span id="ch-titel">Opgave</span><span class="taeller">molekyle <b id="ch-nr">1</b>/<span id="ch-antal">8</span></span></h2>
-            <div id="ch-prompt"></div>
-        </div>
-
-        <div class="kort" id="ch-opgaver">
-            <h2>Molekylerne <span class="taeller">løst <b id="ch-loest">0</b>/8</span></h2>
-            <div class="opg-liste" id="ch-liste"></div>
-            <p class="faerdig-tekst" id="ch-faerdig"></p>
-            <div class="forfra-raekke"><button class="forfraknap" id="ch-forfra" type="button" title="Samme molekyle forfra (R)">Start forfra ↺</button></div>
-        </div>
-    </aside>
-</section>
+<!-- Runde T28 (5. dec. 2026): ingen paneler, ingen quiz og ingen Kemichael.
+     Opgaveraekken, kortet, laerredet og laget bygges af ../faelles/opgavemotor.js
+     i hver .scene. Scenerne staar i js/sim_lys.js (fane 1), js/sim_spektrum.js
+     (fane 2) og js/sim_mol.js (fane 3 og 4), og opgaverne i js/data_lys.js,
+     js/data_spektrum.js, js/data_konj.js og js/data_chrom.js. -->
+<section class="fane uden-panel aktiv" id="fane-lys" role="tabpanel" aria-label="Lys og farver"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-spektrum" role="tabpanel" aria-label="Spektret"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-konj" role="tabpanel" aria-label="Konjugeringen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-chrom" role="tabpanel" aria-label="Chromoforen"><div class="scene"></div></section>
 
 </main>
 
@@ -146,26 +49,19 @@
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
-        <h2>Absorptionsspektre og farver</h2>
-        <p>Et stof har farve, når det absorberer synligt lys mellem ca. 400 og 700 nm. Vi ser komplementærfarven til det absorberede lys. Bølgelængden med den største absorbans kaldes λ<sub>max</sub>.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Absorberet lys → farven, vi ser</span>violet og blåt → gul &nbsp;·&nbsp; blågrønt → rød &nbsp;·&nbsp; grønt → lilla &nbsp;·&nbsp; orange og rødt → blå</div>
-        <p>To dobbeltbindinger er konjugerede, når der er præcis én enkeltbinding imellem dem. Jo længere det konjugerede system er, jo længere bølgelængde absorberes. Fra ca. 8 konjugerede dobbeltbindinger er stoffet farvet.</p>
-        <p>Den del af molekylet, der absorberer lyset, er chromoforen. Adderes dibrom til en dobbeltbinding, deles chromoforen i kortere stykker, og farven kan forsvinde.</p>
-        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b5-1-lys-og-farver.html" target="_blank" rel="noopener">B5.1 Lys og farver</a></p>
-        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>←</kbd> <kbd>→</kbd> flyt toppen &nbsp;·&nbsp; <kbd>+</kbd> <kbd>−</kbd> kæden &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Q</kbd> quiz &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <h2>Lys og farver</h2>
+        <p>Synligt lys har bølgelængder fra 400 nm til 700 nm. Et farvet stof absorberer en del af lyset, og vi ser det lys, der er tilbage. Stoffets farve er komplementærfarven til det absorberede lys. Komplementærfarverne står over for hinanden i farvecirklen.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Det absorberede lys og den farve, vi ser</span>
+            violet og blåt lys → gul &nbsp;·&nbsp; blågrønt lys → rød &nbsp;·&nbsp; grønt lys → lilla &nbsp;·&nbsp; orange og rødt lys → blå
         </div>
-    </div>
-</div>
-
-<!-- ================================================================= -->
-<!-- QUIZZEN (js/quiz.js)                                               -->
-<!-- ================================================================= -->
-<div class="overlay" id="quiz">
-    <div class="overlay-boks">
-        <h2>Quiz: Absorptionsspektre</h2>
-        <div id="quiz-indhold"></div>
+        <p>Et absorptionsspektrum viser absorbansen som funktion af bølgelængden. Den bølgelængde, hvor absorbansen er størst, kaldes λ<sub>max</sub>.</p>
+        <p>To dobbeltbindinger er konjugerede, når der er præcis én enkeltbinding imellem dem. Jo længere rækken af konjugerede dobbeltbindinger er, jo længere er bølgelængden af det lys, stoffet absorberer. Med omkring 8 konjugerede dobbeltbindinger er stoffet farvet. Rækken kan bestå af chromofore grupper, der er benzenringe og grupper med en dobbeltbinding som C=C, C=O og N=N.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b5-1-lys-og-farver.html" target="_blank" rel="noopener">B5.1 Lys og farver</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
     </div>
 </div>
 
@@ -189,18 +85,22 @@
     </div>
 </div>
 
-<script src="js/kerne.js"></script>
-<script src="js/farve.js"></script>
-<script src="js/data.js"></script>
-<script src="js/molekyle.js"></script>
-<script src="js/tegning.js?v=fig4dec2"></script>
+<script src="js/kerne.js?v=t28"></script>
+<script src="js/farve.js?v=t28"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/fane.js"></script>
-<script src="js/sim_farve.js"></script>
-<script src="js/sim_konj.js"></script>
-<script src="js/sim_chrom.js"></script>
-<script src="js/quiz.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28"></script>
+<script src="../faelles/highscore.js"></script>
+<script src="js/data.js?v=t28"></script>
+<script src="js/molekyle.js?v=t28"></script>
+<script src="js/hj.js?v=t28"></script>
+<script src="js/data_lys.js?v=t28"></script>
+<script src="js/data_spektrum.js?v=t28"></script>
+<script src="js/data_konj.js?v=t28"></script>
+<script src="js/data_chrom.js?v=t28"></script>
+<script src="js/sim_lys.js?v=t28"></script>
+<script src="js/sim_spektrum.js?v=t28"></script>
+<script src="js/sim_mol.js?v=t28"></script>
+<script src="js/rundvisning.js?v=t28"></script>
+<script src="js/app.js?v=t28"></script>
 </body>
 </html>

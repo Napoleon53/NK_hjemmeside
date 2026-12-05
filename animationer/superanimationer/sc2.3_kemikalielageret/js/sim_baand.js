@@ -1,7 +1,9 @@
 /* =====================================================================
    sim_baand.js - fane 2: samlebaandet
 
-   De samme 30 stoffer som paa lageret, men paa tid. Glassene kører
+   Stofferne fra hele lageret (D.lager, 5. dec. 2026; foer kun de 30 paa
+   reolen), men paa tid. Afslut spillet i panelet stopper baandet, saa
+   resultatet kan komme paa listen med det samme. Glassene kører
    ind fra venstre med halvdelen af etiketten. Man skriver den anden
    halvdel paa etiketmaskinen og trykker Enter: svaret gaelder altid det
    forreste glas. Rigtigt: maskinen printer etiketten, og glasset ryger
@@ -12,8 +14,8 @@
    samme som paa lageret (js/tjek.js), saa fejlen stadig bliver
    forklaret.
 
-   Niveauerne foelger hylderne: foerst formler, saa navne, saa de
-   sammensatte ioner, og derefter det hele blandet i begge retninger og
+   Niveauerne: foerst lette salte (formel, saa navn), saa oxid, nitrid
+   og Al³⁺, saa romertal, saa de sammensatte ioner, og derefter det hele blandet i begge retninger og
    hurtigere og hurtigere. Rekorden huskes i browseren.
 
    Mere spil (22. nov. 2026, Niels: "lidt mere gamification til del 2
@@ -52,17 +54,42 @@
     function blandet(hvert, tid) {
         return { navn: "Det hele blandet", hylde: null, retning: "begge", hvert: hvert, tid: tid, max: 4, antal: 7 };
     }
+    /* 5. dec. 2026 (brugeren: de foerste to niveauer skal vaere nemme
+       forbindelser med de almindelige ioner, der gaar nemt op, "så man
+       bliver ikke ydmyget ved første glas"; saa Al³⁺ og ikke-metallerne
+       med lidt uregelmaessige ionnavne): niveau 1-2 er metaller fra
+       hovedgruppe 1 og 2 med fluorid, chlorid, bromid og iodid, niveau 3
+       resten af hylde 1 (oxid, sulfid, nitrid, phosphid og Al³⁺), saa
+       romertal og sammensatte ioner. Der er stadig 13 niveauer, saa
+       blandet-niveauerne er et mindre. */
     var NIVEAUER = [
-        { navn: "Skriv formlen", hylde: 0, retning: "formel", hvert: 6.5, tid: 20, max: 2, antal: 6 },
-        { navn: "Skriv navnet", hylde: 1, retning: "navn", hvert: 6.5, tid: 21, max: 2, antal: 6 },
+        { navn: "Skriv formlen", valg: "let", retning: "formel", hvert: 6.5, tid: 20, max: 2, antal: 6 },
+        { navn: "Skriv navnet", valg: "let", retning: "navn", hvert: 6.5, tid: 21, max: 2, antal: 6 },
+        { navn: "Oxid, nitrid og Al³⁺", valg: "resten", hylde: 0, retning: "formel", hvert: 6.5, tid: 20, max: 2, antal: 6 },
+        { navn: "Navne med romertal", hylde: 1, retning: "navn", hvert: 6.5, tid: 21, max: 2, antal: 6 },
         { navn: "Sammensatte ioner", hylde: 2, retning: null, hvert: 6.5, tid: 21, max: 2, antal: 6 },
-        blandet(6.5, 19), blandet(5.8, 17), blandet(5.2, 15.5), blandet(4.6, 14), blandet(4.1, 12.5),
-        blandet(3.7, 11), blandet(3.3, 10), blandet(3.0, 9), blandet(2.7, 8),
+        blandet(5.8, 17), blandet(5.0, 15), blandet(4.4, 13.5), blandet(3.9, 12),
+        blandet(3.4, 10.5), blandet(3.0, 9), blandet(2.7, 8),
         { navn: "Umenneskeligt hurtigt", hylde: null, retning: "begge", hvert: 1.0, tid: 3.2, max: 5, antal: 10, umenneskeligt: true }
     ];
     var SIDSTE = NIVEAUER.length - 1;
 
     function niveau(n) { return NIVEAUER[Math.min(n, SIDSTE)]; }
+
+    /* De lette: et metal fra hovedgruppe 1 eller 2 og en halogenid-ion.
+       Ladningerne gaar nemt op, og ionnavnene foelger grundstoffets navn. */
+    var LETTE_METALLER = ["Li", "Na", "K", "Rb", "Cs", "Be", "Mg", "Ca", "Sr", "Ba"];
+    var HALOGENID = ["F", "Cl", "Br", "I"];
+    function let_(st) { return LETTE_METALLER.indexOf(st.katIon.id) >= 0 && HALOGENID.indexOf(st.anIon.id) >= 0; }
+    /* Stoffer, kemibogen C naevner flere gange: de kommer foerst blandt
+       lige lette stoffer (NaCl er bevidst ikke paa lageret) */
+    var I_BOGEN = ["KCl", "KI", "NaF", "MgCl2", "CaCl2", "MgO", "CaO", "Na2O", "Al2O3", "AlCl3"];
+    D.I_BOGEN = I_BOGEN;
+    function iNiveau(n, st) {
+        if (n.valg === "let") return let_(st);
+        if (n.valg === "resten") return st.hylde === 0 && !let_(st);
+        return n.hylde === null || st.hylde === n.hylde;
+    }
 
     function SimBaand() {
         this.L = new NK.Laerred(NK.el("baand-laerred"));
@@ -102,12 +129,19 @@
         this.iKassen = [];
         this.pose = [];
         this.sidste = null;
+        this.sete = {};
         this.floats = [];
         this.banner = null;
         this.nyRekord = false;
         this.rekordSlaaet = false;
         this.robot = false;
         this.sendt = false;
+        this.afsluttet = false;
+        this.svaerSpil = false;
+        this.langsom = false;
+        this.bedsteStime = 0;
+        this.klaret = false;
+        this.bonusIalt = 0;
         this.egen = null;
         this.sidenSidst = 99;       /* det foerste glas kommer med det samme */
         this.venter = 0;
@@ -218,8 +252,15 @@
 
     /* ----- Panelet ------------------------------------------------------------- */
     P.visPanel = function () {
-        NK.saetTekst("baand-point", String(this.point));
-        NK.saetTekst("baand-rekord", String(this.rekord));
+        /* Langsomt tempo: ingen point, saa panelet viser stimen og den
+           bedste stime i spillet */
+        var lg = this.langsomVist();
+        NK.saetTekst("baand-overskrift", lg ? "Stime" : "Point");
+        NK.saetTekst("baand-rekord-ord", lg ? "bedste" : "rekord");
+        NK.saetTekst("baand-point", String(lg ? this.stime : this.point));
+        NK.saetTekst("baand-rekord", String(lg ? this.bedsteStime : this.rekord));
+        var sr = NK.el("baand-stime-raekke");
+        if (sr) sr.hidden = lg;
         NK.saetTekst("baand-niveau", (this.nivNr + 1) + " · " + niveau(this.nivNr).navn);
         NK.saetTekst("baand-stime", "×" + this.gange());
         var hjerter = "";
@@ -231,6 +272,8 @@
             (this.tilstand === "koerer" ? "❚❚" : "▶") + "</span>");
         knap.classList.toggle("banker", this.tilstand === "klar" || this.tilstand === "slut");
         knap.classList.toggle("blaa", this.tilstand !== "koerer");
+        var afslut = NK.el("baand-afslut");
+        if (afslut) afslut.hidden = !(this.tilstand === "koerer" || this.tilstand === "pause");
         this.visSkort();
         this.visArk();
     };
@@ -267,6 +310,7 @@
         } else if (this.tilstand === "slut") {
             chip = "Spillet er slut";
             tekst = this.robot ? "Det umenneskelige niveau er klaret med " + this.point + " point. Tryk Spil igen for at spille igen."
+                : this.langsom ? "Samlebåndet er stoppet. Den bedste stime var " + this.bedsteStime + " rigtige i træk. Tryk Spil igen for at spille igen."
                 : "Samlebåndet er stoppet med " + this.point + " point. Tryk Spil igen for at spille igen.";
         } else {
             /* Under spillet staar tallene i stedet for opgaven, som
@@ -290,6 +334,12 @@
         var hjerter = "";
         for (var i = 0; i < LIV; i++) hjerter += i < this.liv ? "♥" : "♡";
         var g = this.gange();
+        if (this.langsom) {
+            return '<span class="bd-tal"><span class="bd-point">Langsomt tempo</span>' +
+                '<span class="bd-stime' + (this.stime >= 3 ? " varm" : "") + '">stime ' + this.stime + "</span>" +
+                '<span class="bd-liv" aria-label="' + this.liv + ' liv">' + hjerter + "</span>" +
+                '<span class="bd-rekord">bedste stime ' + this.bedsteStime + "</span></span>";
+        }
         return '<span class="bd-tal"><span class="bd-point">' + this.point + " point</span>" +
             '<span class="bd-stime' + (g > 1 ? " varm" : "") + '">stime ' + this.stime + (g > 1 ? " · ×" + g : "") + "</span>" +
             '<span class="bd-liv" aria-label="' + this.liv + ' liv">' + hjerter + "</span>" +
@@ -303,6 +353,15 @@
         b.classList.toggle("klar", klar);
         b.classList.toggle("ikke-klar", !klar);
     };
+
+    /* Panelet viser langsomt tempo under og efter et langsomt spil, og
+       foer start, naar kontakten er slaaet til */
+    P.langsomVist = function () {
+        return this.tilstand === "klar" ? !!NK.indstil.langsom : this.langsom;
+    };
+
+    /* Langsomt tempo: baandet koerer halvt saa hurtigt paa hvert niveau */
+    P.tempo = function () { return this.langsom ? 2 : 1; };
 
     P.gange = function () {
         return Math.min(5, 1 + Math.floor(this.stime / 3));
@@ -320,6 +379,8 @@
     P.start = function () {
         this.springIntro();
         this.nulstilSpil();
+        this.svaerSpil = !!NK.indstil.svaer;
+        this.langsom = !!NK.indstil.langsom;
         this.tilstand = "koerer";
         this.visBanner();
         this.visPanel();
@@ -331,13 +392,20 @@
         this.visPanel();
     };
 
+    /* Afslut spillet: baandet stopper, og arket med resultatet og
+       highscorelisten kommer frem, som naar det sidste liv er brugt */
+    P.afslut = function () {
+        if (this.tilstand !== "koerer" && this.tilstand !== "pause") return;
+        this.afsluttet = true;
+        this.slut();
+    };
+
     P.visBanner = function () {
         this.banner = { tekst: "Niveau " + (this.nivNr + 1) + " · " + niveau(this.nivNr).navn, t: 0 };
     };
 
-    /* Hvor svaert et stof er: antallet af ioner i formlen. KI og MgO (2)
-       er lettere end MgCl2 (3), og Al2O3 og Ca3(PO4)2 (5) er svaerest. */
-    function svaerhed(st) { return st.p + st.n; }
+    /* Hvor svaert et stof er: antallet af ioner i formlen (D.svaerhed) */
+    var svaerhed = D.svaerhed;
 
     /* Naeste stof: fra en blandet pose, saa alle kommer, foer nogen
        kommer igen. Paa de tre foerste niveauer kommer de lette foerst
@@ -345,18 +413,27 @@
        tilfaeldig. Det blandede niveau traekker helt tilfaeldigt. */
     P.traek = function () {
         var n = niveau(this.nivNr);
-        var svaer = NK.indstil.svaer;
+        /* Under spillet: det valg, spillet blev startet med */
+        var svaer = this.tilstand === "koerer" || this.tilstand === "pause" ? this.svaerSpil : !!NK.indstil.svaer;
         if (!this.pose.length || this.pose.niv !== this.nivNr || this.pose.svaer !== svaer) {
-            var liste = D.aktive(svaer).filter(function (st) { return n.hylde === null || st.hylde === n.hylde; });
-            this.pose = NK.bland(liste);
-            /* pop tager fra enden, saa de lette skal staa sidst */
-            if (n.hylde !== null) this.pose.sort(function (a, b) { return svaerhed(b) - svaerhed(a); });
+            var liste = D.lager(svaer).filter(function (st) { return iNiveau(n, st); });
+            /* pop tager fra enden, saa de lette skal staa sidst. Lige lette
+               stoffer: dem fra bogen foerst, ellers tilfaeldigt. Et stof,
+               der allerede har vaeret med i spillet, kommer sidst. */
+            var sete = this.sete, blandes = n.hylde === null && !n.valg;
+            var noegle = {};
+            liste.forEach(function (st) {
+                noegle[st.id] = (blandes ? 0 : svaerhed(st) + (I_BOGEN.indexOf(st.id) >= 0 ? 0 : 0.5)) +
+                    Math.random() * 0.45 + (sete[st.id] ? 100 : 0);
+            });
+            this.pose = liste.sort(function (a, b) { return noegle[b.id] - noegle[a.id]; });
             this.pose.niv = this.nivNr;
             this.pose.svaer = svaer;
             if (this.pose.length > 1 && this.pose[this.pose.length - 1] === this.sidste) this.pose.unshift(this.pose.pop());
         }
         var st = this.pose.pop();
         this.sidste = st;
+        this.sete[st.id] = true;
         var retning = n.retning === "begge" ? (Math.random() < 0.5 ? "formel" : "navn") : (n.retning || st.retning);
         return { st: st, retning: retning };
     };
@@ -390,6 +467,17 @@
     P.rigtigt = function (g, note) {
         var lay = this.lay;
         this.stime++;
+        this.bedsteStime = Math.max(this.bedsteStime, this.stime);
+        if (this.langsom) {
+            /* Langsomt tempo (brugeren 5. dec. 2026): ingen point, men
+               stimen taeller, og er baandet tomt, kommer det naeste glas
+               med det samme */
+            if (this.stime % 5 === 0) this.floats.push({ tekst: "Stime " + this.stime, x: g.x, y: lay.baandY - lay.glasH - 14, t: 0 });
+            var andre = this.glas.some(function (x) { return x !== g && x.status === "paa"; });
+            if (!andre) this.sidenSidst = 99;
+            this.loestGlas(g, note);
+            return;
+        }
         /* Et glas er mere vaerd paa et hoejere niveau, stimen ganger op
            til fem, og et hurtigt svar giver op til 5 point ekstra */
         var bonus = Math.round(5 * NK.klamp(1 - (g.x - lay.x0) / (lay.x1 - lay.x0), 0, 1));
@@ -397,6 +485,14 @@
         var faaet = (10 + 5 * Math.min(this.nivNr, SIDSTE)) * gange + bonus;
         this.point += faaet;
         this.floats.push({ tekst: "+" + faaet, x: g.x, y: lay.baandY - lay.glasH - 14, t: 0 });
+        /* Sværere ioner giver 50 % bonus (Niels 5. dec. 2026). Det staar
+           ingen steder; bonussen popper op lidt efter pointene. */
+        if (this.svaerSpil) {
+            var ekstra = Math.round(faaet * 0.5);
+            this.point += ekstra;
+            this.bonusIalt += ekstra;
+            this.floats.push({ tekst: "+" + ekstra + " bonus", x: g.x, y: lay.baandY - lay.glasH + 10, t: -0.25, lille: true, bonus: true });
+        }
         if (gange > 1 && this.stime % 3 === 0 && this.stime <= 12) {
             this.floats.push({ tekst: "Stime ×" + gange, x: g.x, y: lay.baandY - lay.glasH - 40, t: -0.2, lille: true });
         }
@@ -404,6 +500,11 @@
             this.rekordSlaaet = true;
             this.banner = { tekst: "Ny rekord", t: 0 };
         }
+        this.loestGlas(g, note);
+    };
+
+    /* Glasset er loest: op paa hylden, og naeste niveau efter antal rigtige */
+    P.loestGlas = function (g, note) {
         g.status = "loest";
         g.t = 0;
         g.fraX = g.x;
@@ -412,8 +513,10 @@
         this.rigtigeINiveau++;
         if (this.rigtigeINiveau >= niveau(this.nivNr).antal) {
             if (this.nivNr >= SIDSTE) {
-                /* Ti etiketter paa ti sekunder: det kan intet menneske */
-                this.robot = true;
+                /* Ti etiketter paa ti sekunder: det kan intet menneske. I
+                   langsomt tempo er det tyve sekunder, og spillet er klaret. */
+                if (this.langsom) this.klaret = true;
+                else this.robot = true;
                 this.slut();
                 return;
             }
@@ -447,14 +550,16 @@
     P.slut = function () {
         this.tilstand = "slut";
         this.slutTid = 0;
-        var ny = !this.robot && this.point > this.rekord;
+        var ny = !this.robot && !this.langsom && this.point > this.rekord;
         if (ny) {
             this.rekord = this.point;
             NK.gem(NOEGLE, { rekord: this.rekord });
         }
         this.nyRekord = ny && this.point > 0;
         this.besked("", "");
-        var art = this.robot ? "robot" : this.nyRekord ? "rekord" : (this.rigtigeIalt === 0 ? "ingen" : (this.rigtigeIalt < 6 ? "faa" : "mange"));
+        /* Et spil, eleven selv har afsluttet, faar kun en replik ved ny rekord */
+        var art = this.robot ? "robot" : this.nyRekord ? "rekord" : this.afsluttet ? "afsluttet" :
+            (this.rigtigeIalt === 0 ? "ingen" : (this.rigtigeIalt < 6 ? "faa" : "mange"));
         this.ventSlut = { t: 1.4, art: art };
         if (this.input) { this.input.value = ""; this.input.blur(); }
         this.visPanel();
@@ -466,7 +571,7 @@
     /* ----- Arket med resultatet og toplisten -------------------------------- */
     P.hentListe = function () {
         var mig = this;
-        if (!NK.Topliste.findes()) { this.listeStatus = "ingen"; return; }
+        if (!NK.Topliste.findes()) { this.listeStatus = "ingen"; this.visArk(); return; }
         if (!this.liste) this.listeStatus = "henter";
         NK.Topliste.hent().then(function (l) {
             if (l) { mig.liste = l; mig.listeStatus = "ok"; } else if (!mig.liste) mig.listeStatus = "fejl";
@@ -477,7 +582,7 @@
     P.sendListe = function () {
         var mig = this, felt = this.ark.querySelector(".bd-navn");
         var navn = NK.Topliste.rens(felt ? felt.value : "");
-        if (!navn || this.sendt || this.robot || this.point <= 0 || this.tilstand !== "slut") return;
+        if (!navn || (this.sendt && this.sendt !== "fejl") || this.robot || this.langsom || this.point <= 0 || this.tilstand !== "slut") return;
         NK.Topliste.navn(navn);
         this.sendt = "sender";
         this.egen = { navn: navn, point: this.point };
@@ -522,14 +627,20 @@
             html = "<h3>Samlebåndet</h3>" +
                 '<p class="bd-tekst">Glassene kommer hurtigere og hurtigere. Hvert glas på et højere niveau giver flere point, og en stime af rigtige svar ganger op til fem.' +
                 (this.rekord > 0 ? " Din rekord er " + this.rekord + " point." : "") + "</p>" +
-                this.listeHTML() +
-                '<div class="bd-knapper"><button type="button" class="knap bd-start">Start samlebåndet ▶</button></div>';
+                (NK.indstil.langsom ? '<p class="bd-tekst">I langsomt tempo kører båndet halvt så hurtigt, og et nyt glas kommer, så snart båndet er tomt. ' +
+                    "Der er ingen point, men stimen tæller.</p>" : "") +
+                this.listeHTML() + knapper("Start samlebåndet ▶");
         } else if (this.tilstand === "slut" && this.robot) {
             html = "<h3>Det umenneskelige niveau er klaret</h3>" +
                 '<p class="bd-tekst">Du har skrevet ti etiketter på ti sekunder. Det kan intet menneske, og highscorelisten er kun for mennesker. ' +
                 "Resultatet på " + this.point + " point kommer derfor ikke på listen.</p>" +
-                this.listeHTML() +
-                '<div class="bd-knapper"><button type="button" class="knap bd-start">Spil igen ▶</button></div>';
+                this.listeHTML() + knapper("Spil igen ▶");
+        } else if (this.tilstand === "slut" && this.langsom) {
+            html = "<h3>" + (this.klaret ? "Alle 13 niveauer er klaret" : "Bedste stime: " + this.bedsteStime + " rigtige i træk") + "</h3>" +
+                '<p class="bd-under">Langsomt tempo · niveau ' + (this.nivNr + 1) + " · " + tid(this.spilTid) + " · " + this.rigtigeIalt + " rigtige" +
+                (this.klaret ? " · bedste stime " + this.bedsteStime : "") + "</p>" +
+                '<p class="bd-tekst">I langsomt tempo er der ingen point, så resultatet kommer ikke på listen.</p>' +
+                this.listeHTML() + knapper("Spil igen ▶");
         } else if (this.tilstand === "slut") {
             var under = "Niveau " + (this.nivNr + 1) + " · " + tid(this.spilTid) + " · " + this.rigtigeIalt + " rigtige";
             var menneske = this.nivNr >= SIDSTE
@@ -538,6 +649,8 @@
             if (NK.Topliste.findes() && this.point > 0) {
                 if (this.sendt === "sendt") {
                     send = '<p class="bd-note groen">Du står på listen som ' + NK.html(this.egen.navn) + ".</p>";
+                } else if (this.sendt === "sprunget") {
+                    send = '<p class="bd-note">Resultatet kommer ikke på listen.</p>';
                 } else if (this.sendt === "sender") {
                     send = '<p class="bd-note">Sender ...</p>';
                 } else {
@@ -546,13 +659,13 @@
                     send = '<div class="bd-send"><label for="bd-navn">Dit navn på listen</label>' +
                         '<input type="text" id="bd-navn" class="bd-navn" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Fornavn eller kaldenavn" value="' +
                         NK.html(vaerdi) + '">' +
-                        '<button type="button" class="knap bd-saet' + (NK.Topliste.rens(vaerdi) ? "" : " ikke-klar") + '">Sæt på listen</button></div>' +
+                        '<button type="button" class="knap bd-saet' + (NK.Topliste.rens(vaerdi) ? "" : " ikke-klar") + '">Sæt på listen</button>' +
+                        '<button type="button" class="knap sekundaer bd-spring">Spring over</button></div>' +
                         (this.sendt === "fejl" ? '<p class="bd-note">Resultatet kunne ikke sendes. Prøv igen.</p>' : "");
                 }
             }
             html = "<h3>" + (this.nyRekord ? "Ny rekord: " : "Slut: ") + this.point + " point</h3>" +
-                '<p class="bd-under">' + under + "</p>" + menneske + send + this.listeHTML() +
-                '<div class="bd-knapper"><button type="button" class="knap bd-start">Spil igen ▶</button></div>';
+                '<p class="bd-under">' + under + "</p>" + menneske + send + this.listeHTML() + knapper("Spil igen ▶");
         }
         if (e.dataset.html !== html) {
             /* Feltet beholder markoeren, naar arket tegnes om */
@@ -564,6 +677,30 @@
         }
         this.arkSkjul(!vis);
     };
+
+    /* Spring over: resultatet kommer ikke paa listen, og feltet forsvinder */
+    P.springListe = function () {
+        if (this.tilstand !== "slut" || (this.sendt && this.sendt !== "fejl")) return;
+        this.sendt = "sprunget";
+        this.visArk();
+        var start = this.ark.querySelector(".bd-start");
+        if (start) start.focus();
+    };
+
+    /* Knapperne nederst paa arket: Sværere ioner (vaelges foer spillet,
+       brugeren 5. dec. 2026: "ved siden af spil igen") og Start/Spil igen */
+    function knapper(startTekst) {
+        return '<div class="bd-knapper">' +
+            '<label class="kontakt ark-kontakt" id="langsom-kontakt-ark" title="Båndet kører halvt så hurtigt. Ingen point, men stimen tæller.">' +
+            '<input type="checkbox" id="langsom-knap-ark" class="langsom-knap"' + (NK.indstil.langsom ? " checked" : "") + ">" +
+            '<span class="kontakt-spor" aria-hidden="true"><span class="kontakt-knop"></span></span>' +
+            '<span class="kontakt-tekst">Langsomt tempo</span></label>' +
+            '<label class="kontakt ark-kontakt" id="svaer-kontakt-ark" title="' + NK.html("Reolen og samlebåndet får også glas med sværere ioner: " + D.SVAER_IONER) + '">' +
+            '<input type="checkbox" id="svaer-knap-ark" class="svaer-knap"' + (NK.indstil.svaer ? " checked" : "") + ">" +
+            '<span class="kontakt-spor" aria-hidden="true"><span class="kontakt-knop"></span></span>' +
+            '<span class="kontakt-tekst">Sværere ioner</span></label>' +
+            '<button type="button" class="knap bd-start">' + startTekst + "</button></div>";
+    }
 
     P.arkSkjul = function (skjul) {
         if (!this.ark) return;
@@ -579,6 +716,17 @@
             if (!t) return;
             if (t.classList.contains("bd-start")) { mig.knap(); return; }
             if (t.classList.contains("bd-saet")) mig.sendListe();
+            if (t.classList.contains("bd-spring")) mig.springListe();
+        });
+        /* Sværere ioner ved siden af Start/Spil igen */
+        e.addEventListener("change", function (ev) {
+            if (ev.target.classList.contains("langsom-knap")) {
+                NK.indstil.langsom = ev.target.checked;
+                mig.visPanel();
+                return;
+            }
+            if (!ev.target.classList.contains("svaer-knap")) return;
+            NK.saetSvaer(ev.target.checked);
         });
         e.addEventListener("input", function (ev) {
             if (!ev.target.classList.contains("bd-navn")) return;
@@ -612,14 +760,15 @@
             /* Baandet koerer med det niveau, der er nu. Hvert glas beholder
                den fart, det kom ind med, saa et nyt niveau ikke skubber de
                glas i kassen, der allerede er paa vej. */
-            this.fase += vej / n.tid * dt;
+            var f = this.tempo();
+            this.fase += vej / (n.tid * f) * dt;
             var paa = this.glas.filter(function (g) { return g.status === "paa"; });
             var bagerst = null;
             paa.forEach(function (g) { if (!bagerst || g.x < bagerst.x) bagerst = g; });
-            if (this.venter <= 0 && this.sidenSidst >= n.hvert && paa.length < n.max &&
+            if (this.venter <= 0 && this.sidenSidst >= n.hvert * f && paa.length < n.max &&
                 (!bagerst || bagerst.x > lay.x0 + lay.glasB * 1.15)) {
                 var ny = this.traek();
-                this.glas.push({ st: ny.st, retning: ny.retning, x: lay.x0 - lay.glasB / 2, status: "paa", t: 0, ryst: 0, tid: n.tid });
+                this.glas.push({ st: ny.st, retning: ny.retning, x: lay.x0 - lay.glasB / 2, status: "paa", t: 0, ryst: 0, tid: n.tid * f });
                 this.sidenSidst = 0;
             }
             this.glas.forEach(function (g) {
@@ -695,7 +844,7 @@
         ctx.fillRect(lay.kasse.x + 22 * kk, lay.kasseBund - 4, 8, lay.bordY - lay.kasseBund + 4);
         ctx.fillRect(lay.kasse.x + lay.kasse.b - 30 * kk, lay.kasseBund - 4, 8, lay.bordY - lay.kasseBund + 4);
         var kant = Tg.kasse(ctx, lay.kasse.x, lay.kasse.y, lay.kasse.b,
-            [this.iKassen.length ? "UKENDT (" + this.iKassen.length + ")" : "UKENDT", "siden 2009"]);
+            ["SORTERES", this.iKassen.length ? "SNART (" + this.iKassen.length + ")" : "SNART", "skrevet i 2009"]);
 
         Tg.baand(ctx, lay.x0, lay.x1, lay.baandY, this.fase, lay.bordY);
 
@@ -755,7 +904,7 @@
             if (f.t < 0) return;
             NK.tekst(ctx, f.tekst, f.x, f.y - f.t * 40, {
                 justering: "center", font: f.lille ? "700 16px 'Segoe UI', sans-serif" : "800 20px 'Segoe UI', sans-serif",
-                farve: "rgba(242, 197, 61, " + a + ")", kant: true, kantFarve: "rgba(10, 10, 16, " + (0.8 * a) + ")"
+                farve: (f.bonus ? "rgba(255, 150, 60, " : "rgba(242, 197, 61, ") + a + ")", kant: true, kantFarve: "rgba(10, 10, 16, " + (0.8 * a) + ")"
             });
         });
 
@@ -863,6 +1012,7 @@
         this.input.addEventListener("focus", function () { mig.fokuseret = true; });
         this.input.addEventListener("blur", function () { mig.fokuseret = false; });
         NK.el("baand-knap").addEventListener("click", function () { mig.knap(); });
+        NK.el("baand-afslut").addEventListener("click", function () { NK.el("baand-afslut").blur(); mig.afslut(); });
     };
 
     /* Det, musen er over: laereren eller en af plakaterne */

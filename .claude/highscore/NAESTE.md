@@ -17,6 +17,14 @@ Spillene viser selv listerne, når scriptet kender dem.
   `'sc6.2': { navn: 'Find flasken (sc6.2)', maks: 1000, pointPrSekund: 150 },`
 - sc6.3 fane 3, opgave 5 "Titrer på tid" (2. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
   `'sc6.3': { navn: 'Titrer på tid (sc6.3)', maks: 1000, pointPrSekund: 150 },`
+- sb4.4 fane 2, opgave 5 "Sortér alkoholerne på tid" (5. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+  `'sb4.4-typer': { navn: 'Sortér alkoholerne (sb4.4)', maks: 1000, pointPrSekund: 150 },`
+- sb5.1 fane 2, opgave 5 "Ram farven på tid" (5. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+  `'sb5.1-farve': { navn: 'Ram farven (sb5.1)', maks: 1000, pointPrSekund: 150 },`
+- ioner (`superanimationer/ioner`, Ioner og Ionernes navne samlet) fane 4, opgave 5 "Navne på tid" (5. dec. 2026): ti runder,
+  højst 100 point hver, niveau = antal rigtige. Afløser listen `ioners_navne`, som aldrig kom i scriptet.
+  I menuen som C2 nr. 1 fra 5. dec. 2026.
+  `'ioner': { navn: 'Ionernes navne (C2)', maks: 1000, pointPrSekund: 150 },`
 - Kemihammeren, fagordsudgaven (2. dec. 2026, Niels: "Hvis man tager hele kapitlet ... så skal der også være en highscore til hvert
   kapitel"): rekorden med et helt kapitels fagord, én liste pr. kapitel i C og B (16). Point som kategorierne, niveau = antal rigtige + 1.
   `'spil10-c1': { navn: 'Kemihammeren fagord C1 Atomer (spil10)', maks: 300000, pointPrSekund: 1500 },`

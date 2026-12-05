@@ -67,12 +67,16 @@
         bygIoner();
     }
 
-    /* Ionplakaten bygges forfra hver gang, for HCO3- er kun med, naar
-       Sværere ioner er slaaet til */
+    /* Ionplakaten bygges forfra hver gang, for de elleve sammensatte
+       ioner fra kemi B er kun med, naar kontakten er slaaet til. Saa staar
+       de 17 ioner i to kolonner, saa plakaten kan vaere paa en lille skaerm. */
     function bygIoner() {
         var tabel = NK.el("ion-tabel");
+        var ioner = D.plakatIoner(NK.indstil.svaer);
         tabel.innerHTML = "";
-        D.plakatIoner(NK.indstil.svaer).forEach(function (id) {
+        tabel.classList.toggle("to", ioner.length > 8);
+        tabel.parentNode.classList.toggle("smal", ioner.length <= 8);
+        ioner.forEach(function (id) {
             var ion = D.ion(id);
             var r = document.createElement("div");
             r.className = "ionraekke";

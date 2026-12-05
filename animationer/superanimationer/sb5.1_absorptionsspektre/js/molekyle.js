@@ -331,7 +331,7 @@
         });
 
         /* Etiketterne */
-        ctx.font = "700 " + fs + "px 'Segoe UI', sans-serif";
+        ctx.font = (opt.lyst ? "600 " : "700 ") + fs + "px Lexend, 'Segoe UI', sans-serif";
         ctx.textBaseline = "middle";
         A.forEach(function (a, i) {
             if (!a.lbl) return;
@@ -344,7 +344,9 @@
             if (e.ank === "venstre") x0 = p.x - wb / 2;
             else if (e.ank === "hoejre") x0 = p.x + wb / 2 - w;
             else x0 = p.x - w / 2;
-            var tf = a.br ? "#f0a35c" : (opt.lysAtom && opt.lysAtom[i] ? "#f2c53d" : (a.lbl === "O" || a.lbl === "OH" ? "#ff9d94" : (a.lbl.charAt(0) === "N" ? "#9fd3f7" : farve)));
+            var tf = opt.lyst
+                ? (opt.atomFarve && opt.atomFarve[i] ? opt.atomFarve[i] : (a.br ? "#9a4a12" : (a.lbl === "O" || a.lbl === "OH" ? "#b4232a" : (a.lbl.charAt(0) === "N" ? "#1f5fa8" : (a.lbl.charAt(0) === "S" ? "#7a5a00" : farve)))))
+                : (a.br ? "#f0a35c" : (opt.lysAtom && opt.lysAtom[i] ? "#f2c53d" : (a.lbl === "O" || a.lbl === "OH" ? "#ff9d94" : (a.lbl.charAt(0) === "N" ? "#9fd3f7" : farve))));
             ctx.fillStyle = tf;
             ctx.textAlign = "left";
             ctx.fillText(e.tekst, x0, p.y + fs * 0.04);
@@ -388,6 +390,28 @@
         return bedst;
     }
 
+    /* Det atom med etiket, der er naermest punktet (eller null). Hele etiketten taeller
+       ("N(CH₃)₂" er bred), saa der regnes med etikettens kasse. */
+    function atomVed(mol, vis, pt) {
+        var fs = Math.max(11, vis.s * 0.5), bedst = null, bedstD = 1e9;
+        mol.atomer.forEach(function (a, i) {
+            if (!a.lbl) return;
+            var k = etiketKasse(mol, vis, i, fs);
+            var dx = Math.max(k.x - pt.x, 0, pt.x - (k.x + k.b)), dy = Math.max(k.y - pt.y, 0, pt.y - (k.y + k.h));
+            var d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 8 && d < bedstD) { bedstD = d; bedst = i; }
+        });
+        return bedst;
+    }
+    /* Etikettens kasse i pixels (omtrent: 0,62 · fs pr. tegn) */
+    function etiketKasse(mol, vis, i, fs) {
+        fs = fs || Math.max(11, vis.s * 0.5);
+        var a = mol.atomer[i], p = P(vis, a), e = etiket(mol, i);
+        var w = Math.max(1, e.tekst.length) * fs * 0.62, wb = fs * 0.62;
+        var x0 = e.ank === "venstre" ? p.x - wb / 2 : (e.ank === "hoejre" ? p.x + wb / 2 - w : p.x - w / 2);
+        return { x: x0 - 3, y: p.y - fs * 0.62, b: w + 6, h: fs * 1.24 };
+    }
+
     /* Midten af en binding i pixels */
     function midt(mol, vis, bi) {
         var b = mol.bindinger[bi];
@@ -405,6 +429,13 @@
         var ordner = [];
         for (var k = 0; k < 2 * n - 1; k++) ordner.push(k % 2 === 0 ? 2 : 1);
         m.kaede(a, -30, 30, ordner);
+        return m;
+    };
+
+    /* CH2=CH-CH=CH2 */
+    BYG.butadien = function () {
+        var m = new Mol();
+        m.kaede(m.atom(0, 0), -30, 30, [2, 1, 2]);
         return m;
     };
 
@@ -550,6 +581,8 @@
         P: P,
         tegn: tegn,
         bindingVed: bindingVed,
+        atomVed: atomVed,
+        etiketKasse: etiketKasse,
         midt: midt
     };
 }());

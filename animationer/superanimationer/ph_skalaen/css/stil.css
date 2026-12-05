@@ -1415,3 +1415,5 @@ html body.papirkort.papirkort .scenekort.loest.svar .sk-slut-tekst > .sk-tekst {
 .skala-tabel td:first-child { color: #4a4f57; }
 .skala-tabel td:last-child { font-weight: 600; text-align: right; }
 .skala-tabel td[colspan] { text-align: left; font-weight: 600; color: #1c1f26; }
+.skala-tabel tr.svag td:last-child { font-weight: 400; color: #4a4f57; }
+.skala-tabel.taet td { padding: 3px 4px; }

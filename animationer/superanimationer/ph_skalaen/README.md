@@ -311,3 +311,15 @@ linjen under scenen gælder den gamle udgave; nu gælder dette:
 I menuen fra 26. sept. 2026 som c7.2 i `kemi-c-filer/samling_c7.html` (navnet
 "pH-skalaen"). Den gamle ligger i
 `kemi-c-filer/arkiv/c7.2_ph_skalaen_oldversion.html`.
+
+## Runde T19b (5. dec. 2026)
+
+Niels: "pH skala er også god." Rettet efter hans punkter:
+
+* **Fane 1:** "ved 25 °C" står diskret under 7-tallet på skalaen ("så det fremgår i forhold til den krakilske lærer").
+* **Fane 2:** Arket med "ét trin ned" og "10 gange så mange" er afløst af en tæller: hvor mange H₂O der er pr. H₃O⁺ og pr. OH⁻ ved mærkets pH (`K.prH2O` i `js/kemi.js`). Vand er 55,5 mol/L, så pH 7 giver 1 pr. 555 millioner, pH 4 1 pr. 555.000 og pH 1 1 pr. 555. Forenkling: Vandets koncentration regnes som i rent vand ved alle pH (i 10 M saltsyre er der nærmere 1 H₃O⁺ pr. 3-4 H₂O). Ny opgave 4 "pH 4 og pH 1": træk til pH 4 (tælleren husker tallet), træk til pH 1, og "Hvor mange gange så mange H₃O⁺ er der ved pH 1 som ved pH 4?" (1.000 gange). Basisk er nu opgave 5. Gemt fremskridt hedder `nk-sc7.2-lup3`.
+* **Fane 2 og 3:** Luppen skriver aldrig "0" ioner, men "under 1". Fane 3 viser ikke længere "H₃O⁺ 100 OH⁻ 0" under luppen; arket har i stedet tælleren for det glas, luppen viser. Arkets gamle linjer ("Hvert nyt glas", "pH ét trin mod 7") er væk; kun regnestykket med "?" i opgave 2 er tilbage.
+* **Fane 3:** Knappen Fortynd står ved siden af det nyeste glas (syren til højre, basen til venstre) og er skjult, mens kortet spørger. Opgave 3 siger "Fortynd saltsyren med en faktor 1.000 igen."
+* **Alle animationer på motoren:** Et klik på boblen "Klik" eller inden for den gule ramme tæller som et klik på tingen (`hvadHer` i `../faelles/opgavemotor.js`).
+
+Selvtest ALT OK (93), også for de ni andre animationer på motoren.
