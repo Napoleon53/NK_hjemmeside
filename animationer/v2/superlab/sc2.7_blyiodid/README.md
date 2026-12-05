@@ -59,7 +59,7 @@ temperatur.
   gangen: n(Pb(NO₃)₂), [Pb²⁺], n(KI), [I⁻] og Kₒ. Hvert trin er et regnestykke
   med størrelsen til venstre, formlen og elevens egne tal sat ind med rigtig
   brøkstreg. Et trin tjekkes mod elevens svar i trinnet før, så en afrunding
-  ikke giver fejl senere. Mønsteret er det samme som i `sc8.6_jern_i_staaluld`.
+  ikke giver fejl senere. Mønsteret er det samme som i `jern_i_staaluld`.
 * **Bundfaldet følger opløselighedsproduktet.** Kₒ(T) = 4 · s(T)³, hvor
   s(T) = 0,044 · e^(0,0223 · T) g pr. 100 mL er regnet om til mol/L. Det passer
   med tabelværdierne 0,044 g ved 0 °C, 0,069 g ved 20 °C og 0,41 g ved 100 °C

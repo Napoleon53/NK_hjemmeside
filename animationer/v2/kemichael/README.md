@@ -265,7 +265,7 @@ tæller oprydningerne i det forsøg, der kører nu, `K.oprydningsTekst()` giver
 teksten, og `K.tegneserieFigur(ctx, valg)` tegner ham i ruden. Valgene er `x`,
 `gulv`, `skala` (0,46 passer til en rude på 214 px), `arm`, `udtryk` og
 `haand(ctx, hd)`, som tegner det, han holder, fx køkkenrullen. Mønster:
-`../superlab/sc4.8_substitution/js/tegneserie.js`.
+`../superlab/substitution/js/tegneserie.js`.
 
 ## Filer
 
