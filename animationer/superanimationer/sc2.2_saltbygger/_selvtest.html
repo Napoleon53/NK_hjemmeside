@@ -92,7 +92,7 @@ function test(W) {
     mb.sim.tegnKrukke(mb.ctx || d.createElement("canvas").getContext("2d"), null);
     paastand("Fri leg: beskeden om det mindste forhold kommer frem", /mindste forhold/.test(mb.sim.besked), mb.sim.besked);
     for (var q = 0; q < 6; q++) mb.sim.friKlik("kilde-an");
-    paastand("Fri leg: rækken kan højst have 8 minusser", mb.sim.enheder("an") <= 8 && /plads/.test(mb.sim.besked), mb.sim.enheder("an"));
+    paastand("Fri leg: rækken kan højst have 7 minusser", mb.sim.enheder("an") <= 7 && /plads/.test(mb.sim.besked), mb.sim.enheder("an"));
     mb.tilbage && mb.tilbage();
 
     /* Opgavernes faerdige tilstand: ladningerne gaar lige op, og etiketten passer */
@@ -300,6 +300,12 @@ function test(W) {
     paastand("fane 1/cacl2: byggetrinet åbner med én af hver, og begge ioner kan klikkes", g.sim.landet("kat") === 1 && g.sim.landet("an") === 1 && g.tillad("kilde-kat") && g.tillad("kilde-an"));
     g.trin().klik(g.sim, "kilde-kat"); stille(g);
     paastand("fane 1/cacl2: et klik på Ca²⁺ glider tilbage og giver en forklaring", g.sim.landet("kat") === 1 && g.besked.kl === "skidt" && /minus, der mangler/.test(g.eBesked.textContent), g.eBesked.textContent);
+    g = gaaTil("bord", 0, 2);
+    paastand("fane 1/cacl2: kortet siger 'går ikke lige op' under byggeriet", /ikke lige op/.test(af(g.trin().spm, g.sim)));
+    g.trin().klik(g.sim, "kilde-an"); stille(g); til(g, "bliv");
+    paastand("fane 1/cacl2: når ladningerne går lige op, siger kortet det (Niels 5. dec.)", g.tilstand === "bliv" && /Nu går ladningerne lige op/.test(g.kort.textContent) && !/ikke lige op/.test(g.kort.textContent), g.kort.textContent.slice(0, 80));
+    paastand("fane 1/cacl2: kortet hopper ved det rigtige svar (fejringen)", g.kort.classList.contains("om-fejr"));
+    paastand("fane 1/cacl2: skiltet 'neutral' hopper, da ladningerne gik lige op", g.sim.popT !== null || g.sim._lig === true);
     g = gaaTil("bord", 0, 3);
     paastand("fane 1/cacl2: formlen står ikke på krukken før svaret", g.sim.etiket.formel === null && g.sim.etiket.spmF);
     g = gaaTil("bord", 1, 3);
@@ -312,7 +318,10 @@ function test(W) {
     paastand("fane 2/ukendt: bægerglasset har ingen formel før svaret", g.sim.etiketBaeger && g.sim.etiketBaeger.formel === null);
     g = gaaTil("ukendt", 0, 0);
     paastand("fane 3: ingen klodser på arket, før formlen er delt", !g.sim.delt && g.sim.antal("kat") === 0);
-    g = gaaTil("ukendt", 0, 2);
+    g = gaaTil("ukendt", 0, 1);
+    paastand("fane 3/cuno3: kortet spørger, hvor mange kobberioner formlen viser, og rækken har ? og gul ramme", /Hvor mange kobberioner/.test(af(g.trin().spm, g.sim)) && g.sim.antalSpm && !g.sim.antalVis);
+    g = gaaTil("ukendt", 0, 3);
+    paastand("fane 3/cuno3: trækket siger 'én kobberion', og skiltet '1 ion' står ved rækken", /én kobberion/.test(af(g.trin().spm, g.sim)) && g.sim.antalVis && g.sim.antal("kat") === 1);
     paastand("fane 3/cuno3: kobberionen har ? og ingen ladning før trækket", !g.sim.uk.vist && g.sim.uk.aktiv && g.tillad("uk"));
     g.sim.grib("uk", { x: X0 + 20, y: 120 });
     paastand("fane 3/cuno3: klodsen springer ikke, når den gribes midt på", g.sim.uk.q === 1 && Math.abs(g.sim.uk.w - U) < 1e-9, g.sim.uk.w);
@@ -321,7 +330,8 @@ function test(W) {
     paastand("fane 3/cuno3: et træk til +1 bliver ikke godkendt", g.tilstand === "trin" && !g.trin().maal(g.sim));
     traek(g, 2); til(g, "bliv");
     paastand("fane 3/cuno3: et træk til +2 giver ✓ Rigtigt", g.tilstand === "bliv" && /Rigtigt/.test(g.eBesked.textContent));
-    g = gaaTil("ukendt", 0, 3);
+    paastand("fane 3/cuno3: efter trækket siger kortet, at ladningerne går lige op", /Nu går ladningerne lige op/.test(g.kort.textContent));
+    g = gaaTil("ukendt", 0, 4);
     paastand("fane 3/cuno3: navnet står ikke på krukken før svaret", g.sim.etiket.navn === null && g.sim.etiket.spmN);
     g = gaaTil("ukendt", 3, 3);
     paastand("fane 3/k2cro4: Ba²⁺ venter, og BaCrO₄ står ikke på arket før svaret", g.sim.kat.id === "Ba" && g.sim.formelPlads && !g.sim.formelPlads.formel);

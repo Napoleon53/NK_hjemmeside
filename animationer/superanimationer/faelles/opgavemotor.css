@@ -137,3 +137,16 @@ html body.papirkort.papirkort .om-kort .sk-luk:hover { background-color: rgba(19
 .om-top li { padding: 1px 0; }
 .om-top li span { display: inline-block; max-width: 6.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .om-top li b { float: right; font-weight: 600; color: #1a5a94; }
+
+/* Fejringen (opt.fejr, 5. dec. 2026): kortet hopper let, og en hel opgave giver lidt konfetti */
+html body .om-scene .om-kort.om-fejr { animation: om-hop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 1; }
+@keyframes om-hop { 0% { scale: 1; } 35% { scale: 1.035; } 100% { scale: 1; } }   /* scale, saa kortets egen skalering (transform) bliver */
+.om-konfetti { position: fixed; width: 0; height: 0; z-index: 60; pointer-events: none; }
+.om-konfetti i { position: absolute; left: -4px; top: -6px; width: 8px; height: 12px; border-radius: 2px; opacity: 0;
+    animation: om-konfetti 2.4s linear forwards; }
+@keyframes om-konfetti {
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    28%  { transform: translate(calc(var(--dx) * 0.75), var(--op)) rotate(calc(var(--rot) * 0.35)); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    80%  { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--ned)) rotate(var(--rot)); opacity: 0; }
+}

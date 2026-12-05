@@ -217,15 +217,17 @@
             ctx.arc(x, y, r + 4, 0, Math.PI * 2);
             ctx.stroke();
         }
-        var t = ion.formel, px = r * (t.length > 2 ? 0.7 : 0.92);
-        px = Math.max(13.5, Math.min(px, 1.7 * r / Math.max(1, H.formelBredde(ctx, t, px, "700") / px)));
+        /* Ladningen staar paa kuglen (Niels 5. dec. 2026: "forvirrende at der ikke er tegnet
+           ioner på"), saa det ses, at det er ioner og ikke atomer */
+        var t = NK.Ioner.ionTekst(ion), px = r * (ion.formel.length > 2 ? 0.66 : 0.86);
+        px = Math.max(13.5, Math.min(px, 1.8 * r / Math.max(1, H.formelBredde(ctx, t, px, "700") / px)));
         H.formel(ctx, t, x, y + px * 0.02, px, "#ffffff", "center", "700");
         ctx.restore();
     };
 
     /* ----- ChatGPT-figurerne i bil/ (R27) ---------------------------------------------------
-       Kilder: NK_Undervisning/animationsforslag/sc2.2-figurer (saltbunke, glasstav) og
-       figurrunden 4. dec. 2026 (bægerglas, pulverglas, spatel, varmeplade fra sc2.1). */
+       Kilder: NK_Undervisning/animationsforslag/sc2.2-figurer (saltbunke, glasstav,
+       varmeplade) og figurrunden 4. dec. 2026 (bægerglas, pulverglas og spatel fra sc2.1). */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];

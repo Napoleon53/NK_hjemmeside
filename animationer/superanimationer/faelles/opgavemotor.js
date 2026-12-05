@@ -17,7 +17,8 @@
    Brug:
      new NK.Opgavemotor({ fane: "kar", sim: sim, opgaver: [...],
          gem: "nk-sc6.1-kar2", naeste: { id: "fane-glas", navn: "..." },
-         fri: { pause: "...", alle: "..." } | null })
+         fri: { pause: "...", alle: "..." } | null,
+         fejr: true (frivillig, 5. dec. 2026) })
    i en <section class="fane" id="fane-kar"><div class="scene"></div>.
 
    En opgave: { id, navn, tal: [..] (varianter, kan mangles),
@@ -489,6 +490,37 @@
             this.gem();
         }
         this.visAlt();
+        if (this.opt.fejr && !this.vistTrin) this.fejr(sidste && !this.vist);
+    };
+
+    /* Fejringen (opt.fejr, Niels 5. dec. 2026: "lidt konfetti og fejring undervejs ... ikke
+       overdrevent"): kortet hopper let ved hvert rigtigt svar, og en hel opgave, eleven selv
+       har loest, faar en kort byge konfetti fra kortet. Ingen konfetti med Rolig fart. */
+    P.fejr = function (stor) {
+        var k = this.kort;
+        k.classList.remove("om-fejr");
+        void k.offsetWidth;
+        k.classList.add("om-fejr");
+        window.setTimeout(function () { k.classList.remove("om-fejr"); }, 800);
+        if (!stor || window.NK_ROLIG) return;
+        var r = k.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        var b = document.createElement("div");
+        b.className = "om-konfetti";
+        b.style.left = (r.left / z + r.width / z / 2) + "px";
+        b.style.top = (r.top / z + r.height / z * 0.7) + "px";
+        var farver = ["#f2c53d", "#3fae72", "#3d9ee0", "#e05446", "#9b6bd6", "#ffffff"];
+        for (var i = 0; i < 70; i++) {
+            var e = document.createElement("i");
+            e.style.background = farver[i % farver.length];
+            e.style.setProperty("--dx", Math.round((Math.random() - 0.5) * 760) + "px");
+            e.style.setProperty("--op", Math.round(-60 - Math.random() * 140) + "px");
+            e.style.setProperty("--ned", Math.round(220 + Math.random() * 380) + "px");
+            e.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 1080) + "deg");
+            e.style.animationDelay = Math.round(Math.random() * 220) + "ms";
+            b.appendChild(e);
+        }
+        document.body.appendChild(b);
+        window.setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 3000);
     };
 
     P.videre = function () {

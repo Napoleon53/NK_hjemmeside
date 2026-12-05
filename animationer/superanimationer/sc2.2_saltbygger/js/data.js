@@ -33,8 +33,11 @@
     }
     /* Byg, til ladningerne gaar lige op: et svar med haenderne (R11). Et klik paa
        den forkerte ion glider tilbage med en forklaring. */
+    /* Naar ladningerne gaar lige op, siger kortet det (Niels 5. dec. 2026: "Ladningerne går
+       ikke lige op" maa ikke blive staaende over det grønne svar) */
     function byg(spm, hint, slut) {
-        return { type: "handling", erSvar: true, spm: spm, el: null, tillad: ["kilde-kat", "kilde-an"],
+        return { type: "handling", erSvar: true, el: null, tillad: ["kilde-kat", "kilde-an"],
+            spm: function (s) { return s.lige() ? "Nu går ladningerne lige op. Saltet er neutralt." : spm; },
             start: function (s) { s.bygNu = true; },
             klik: function (s, id) { s.byggeKlik(id); },
             maal: function (s) { return s.lige(); },
@@ -73,7 +76,7 @@
                  laeg("an", 1, "Læg en Cl⁻ under calciumionen.", "Cl⁻", "til venstre under Ca²⁺"),
                  byg("Ladningerne går ikke lige op. Klik på den ion, der mangler.",
                      ["Ét plus på Ca²⁺ lyser gult. Det har ingen partner.", "Hvert plus skal have et minus som partner.", "Klik på Cl⁻."],
-                     "To Cl⁻ opvejer +2 fra én Ca²⁺. Nu går ladningerne lige op."),
+                     "To Cl⁻ opvejer +2 fra én Ca²⁺."),
                  formel("Hvad er formlen for calciumchlorid?",
                         ["CaCl₂", { t: "CaCl", forkl: "CaCl ville betyde én Cl⁻ for hver Ca²⁺. Der ligger to Cl⁻ på arket." },
                                   { t: "Ca₂Cl", forkl: "Ca₂Cl ville betyde to Ca²⁺. Det lille tal står efter den ion, der er to af." }],
@@ -92,8 +95,8 @@
                  laeg("an", 1, "Læg en O²⁻ under aluminiumionen.", "O²⁻", "til venstre under Al³⁺"),
                  byg("Ladningerne går ikke lige op. Læg ioner på bordet, til de går lige op.",
                      ["Tænderne uden partner lyser gult.", "Den korteste række skal have en ion mere.", "Det ender med to Al³⁺ og tre O²⁻."],
-                     "Nu går ladningerne lige op. Den korteste række fik en ion mere hver gang."),
-                 { type: "valg", spm: "Hvor stor er den positive ladning i alt?", til: "sum-kat",
+                     "Den korteste række fik en ion mere hver gang."),
+                 { type: "valg", spm: "Hvor stor er ladningen på de to Al³⁺ tilsammen?", til: "sum-kat",
                    svar: [{ t: "+6", ok: true },
                           { t: "+3", forkl: "+3 er ladningen på én Al³⁺. Der ligger to Al³⁺ på arket." },
                           { t: "+5", forkl: "Tallene i formlen lægges ikke sammen. Hver Al³⁺ har +3, og to Al³⁺ giver +6." }],
@@ -179,7 +182,7 @@
                  { type: "valg", spm: "Hvilke partikler er der i vandet nu?",
                    svar: [{ t: "Na⁺ og Cl⁻", ok: true },
                           { t: "NaCl", forkl: "NaCl er formlen for saltet. I vandet er ionerne gået fra hinanden." },
-                          { t: "Na og Cl", forkl: "Na og Cl er atomer uden ladning. Kuglerne i luppen er ioner med ladning." }],
+                          { t: "Na og Cl", forkl: "Na og Cl er atomer uden ladning. Kuglerne i luppen har ladning." }],
                    start: lys(true), efter: sluk,
                    hint: ["Se i luppen.", "Hver kugle er én ion.", "Kuglerne sidder ikke længere sammen i krystallen."],
                    slut: "Ionerne har forladt krystallen og bevæger sig frit mellem vandmolekylerne." }],
@@ -192,7 +195,7 @@
                           { t: "Ca²⁺ og Cl₂²⁻", forkl: "Ionen Cl₂²⁻ findes ikke. Hver CaCl₂ giver to Cl⁻, som bevæger sig hver for sig." },
                           { t: "Ca og Cl₂", forkl: "Ca og Cl₂ er grundstofferne. I vandet er der ioner med ladning." }],
                    start: lys(true), efter: sluk,
-                   hint: ["Se i luppen.", "Der står Ca på de røde kugler og Cl på de blå.", "Hver blå kugle er én ion."],
+                   hint: ["Se i luppen.", "Der står Ca²⁺ på de røde kugler og Cl⁻ på de blå.", "Hver blå kugle er én ion."],
                    slut: "I vandet er der Ca²⁺ og Cl⁻. Hver Cl⁻ bevæger sig for sig selv." },
                  { type: "felt", spm: "Der er opløst 6 CaCl₂. Hvor mange Cl⁻ er der i luppen?", pre: "Antal Cl⁻", enhed: "", facit: 12, tol: 0,
                    start: lys("an"), efter: sluk,
@@ -210,10 +213,10 @@
           trin: [tilsaet("natriumsulfat"), roer(),
                  { type: "valg", spm: "Hvad skete der med SO₄²⁻ i vandet?",
                    svar: [{ t: "SO₄²⁻ holdt sammen", ok: true },
-                          { t: "Den gik i S²⁻ og O²⁻", forkl: "En sammensat ion holder sammen i vandet. Kuglerne med SO₄ er hele." },
-                          { t: "Den gik i S og O", forkl: "Atomerne i en sammensat ion bliver sammen. Kuglerne med SO₄ er hele." }],
+                          { t: "Den gik i S²⁻ og O²⁻", forkl: "En sammensat ion holder sammen i vandet. Kuglerne med SO₄²⁻ er hele." },
+                          { t: "Den gik i S og O", forkl: "Atomerne i en sammensat ion bliver sammen. Kuglerne med SO₄²⁻ er hele." }],
                    start: lys("an"), efter: sluk,
-                   hint: ["Se på de blå kugler i luppen.", "Der står SO₄ på hver blå kugle.", "En sammensat ion opfører sig som én partikel."],
+                   hint: ["Se på de blå kugler i luppen.", "Der står SO₄²⁻ på hver blå kugle.", "En sammensat ion opfører sig som én partikel."],
                    slut: "En sammensat ion holder sammen, når saltet opløses. Det er Na⁺ og SO₄²⁻, der går fra hinanden." },
                  { type: "valg", spm: "Hvor mange ioner giver én Na₂SO₄?",
                    svar: [{ t: "3", ok: true },
@@ -260,16 +263,26 @@
             hint: ["Krukken står til højre.", "Formlen står på etiketten.", "Klik på krukken."],
             svarTekst: "Ionerne ligger på arket." };
     }
-    function sumFelt(side, facit, fejl, hint, slut) {
-        return { type: "felt", spm: "Hvor stor er den " + (side === "an" ? "negative" : "positive") + " ladning i alt?",
-            pre: "Ladning i alt", enhed: "", facit: facit, tol: 0, til: "sum-" + side,
+    /* Hvor mange af den ukendte ion viser formlen? (Niels 5. dec. 2026: det skal være tydeligt,
+       at Cu(NO₃)₂ kun har én kobberion, for der findes også Cu⁺) */
+    function antal(spm, svar, hint, slut) {
+        return { type: "valg", spm: spm, fastOrden: true,         /* tallene i rækkefølge */
+            svar: [svar[0], svar[1], svar[2]],
+            start: function (s) { s.antalSpm = true; },
+            efter: function (s) { s.antalSpm = false; s.antalVis = true; },
+            hint: hint, slut: slut };
+    }
+    function sumFelt(side, spm, facit, fejl, hint, slut) {
+        return { type: "felt", spm: spm,
+            pre: "Ladning", enhed: "", facit: facit, tol: 0, til: "sum-" + side,
             facitTekst: NK.fortegn(facit),
             start: function (s) { s.sumSpm = side; },
             efter: function (s) { s.sumSpm = null; s.sumVis[side] = true; },
             fejl: fejl, hint: hint, slut: slut };
     }
     function traek(spm, hint, svarTekst, slut, efter) {
-        return { type: "handling", erSvar: true, spm: spm, el: "uk", boble: "Træk",
+        return { type: "handling", erSvar: true, el: "uk", boble: "Træk",
+            spm: function (s) { return s.ukLige() ? "Nu går ladningerne lige op." : spm; },
             start: function (s) { s.uk.aktiv = true; },
             maal: function (s) { return s.ukLige(); },
             goer: function (s) { s.springTraek(); },
@@ -288,13 +301,20 @@
         return function (s) {
             s.springDel(); s.springTraek(); s.vandt = true;
             s.sumVis[side] = true;
+            s.antalVis = true;
             if (navnTekst) s.etiket.navn = navnTekst;
         };
     }
     D.UKENDT_OPG = [
         { id: "cuno3", navn: "Kobberionen", salt: ["Cu", "NO3"], ukendt: "kat",
           trin: [del("Cu(NO₃)₂"),
-                 { type: "valg", spm: "Hvor stor er den negative ladning i alt?", til: "sum-an",
+                 antal("Hvor mange kobberioner viser formlen Cu(NO₃)₂?",
+                       [{ t: "1", ok: true },
+                        { t: "2", forkl: "2-tallet står efter parentesen. Det er antallet af NO₃⁻." },
+                        { t: "3", forkl: "3-tallet er antallet af O-atomer i én NO₃⁻." }],
+                       ["Se på formlen på krukken.", "Et lille tal står efter det, det tæller.", "Der står intet tal efter Cu."],
+                       "Der står intet tal efter Cu, så der er én kobberion. Den ene ion skal opveje hele den negative ladning."),
+                 { type: "valg", spm: "Hvor stor er ladningen på de to NO₃⁻ tilsammen?", til: "sum-an",
                    svar: [{ t: "−2", ok: true },
                           { t: "−1", forkl: "−1 er ladningen på én NO₃⁻. Der er to NO₃⁻." },
                           { t: "−6", forkl: "3-tallet i NO₃⁻ er antallet af O-atomer. Det er ikke en ladning." }],
@@ -302,7 +322,7 @@
                    efter: function (s) { s.sumSpm = null; s.sumVis.an = true; },
                    hint: ["Se på de blå klodser.", "Hver NO₃⁻ har ét minus.", "Der er to NO₃⁻."],
                    slut: "To NO₃⁻ giver −2. Kobberionen skal opveje −2." },
-                 traek("Træk i kobberionen, til ladningerne går lige op.",
+                 traek("Der er én kobberion. Træk i den, til ladningerne går lige op.",
                        ["Kobberionen er den røde klods med ?.", "Træk i det gule greb, til den røde række er lige så lang som den blå.", "Kobberionen skal have to plusser."],
                        "Kobberionen har ladningen +2.",
                        "Kobberionen er Cu²⁺. Én Cu²⁺ opvejer −2 fra to NO₃⁻."),
@@ -315,14 +335,20 @@
 
         { id: "sno2", navn: "Tinionen", salt: ["Sn4", "O"], ukendt: "kat",
           trin: [del("SnO₂"),
-                 sumFelt("an", -4, function (v) {
+                 antal("Hvor mange tinioner viser formlen SnO₂?",
+                       [{ t: "1", ok: true },
+                        { t: "2", forkl: "2-tallet står efter O. Det er antallet af O²⁻." },
+                        { t: "4", forkl: "Ladningen står ikke i formlen. Der står intet tal efter Sn." }],
+                       ["Se på formlen på krukken.", "Et lille tal står efter det, det tæller.", "Der står intet tal efter Sn."],
+                       "Der står intet tal efter Sn, så der er én tinion."),
+                 sumFelt("an", "Hvor stor er ladningen på de to O²⁻ tilsammen?", -4, function (v) {
                          if (v === 4) return "Ladningen fra O²⁻ er negativ. Skriv −4.";
                          if (v === -2) return "−2 er ladningen på én O²⁻. Der er to O²⁻.";
                          return "Tæl minusserne i den blå række, og skriv tallet med minus foran.";
                      },
                      ["Se på de blå klodser.", "Hver O²⁻ har to minusser.", "Der er to O²⁻, og ladningen er negativ."],
                      "To O²⁻ giver −4. Tinionen skal opveje −4."),
-                 traek("Træk i tinionen, til ladningerne går lige op.",
+                 traek("Der er én tinion. Træk i den, til ladningerne går lige op.",
                        ["Tinionen er den røde klods med ?.", "Træk i det gule greb, til den røde række er lige så lang som den blå.", "Tinionen skal have fire plusser."],
                        "Tinionen har ladningen +4.",
                        "Tinionen er Sn⁴⁺. 2-tallet i SnO₂ er antallet af O²⁻ og ikke ladningen på tin."),
@@ -335,7 +361,13 @@
 
         { id: "fe2o3", navn: "Jernionerne", salt: ["Fe3", "O"], ukendt: "kat",
           trin: [del("Fe₂O₃"),
-                 sumFelt("an", -6, function (v) {
+                 antal("Hvor mange jernioner viser formlen Fe₂O₃?",
+                       [{ t: "1", forkl: "2-tallet efter Fe er antallet af jernioner." },
+                        { t: "2", ok: true },
+                        { t: "3", forkl: "3-tallet står efter O. Det er antallet af O²⁻." }],
+                       ["Se på formlen på krukken.", "Et lille tal står efter det, det tæller.", "Se på tallet efter Fe."],
+                       "2-tallet efter Fe betyder to jernioner. De to jernioner deler den negative ladning."),
+                 sumFelt("an", "Hvor stor er ladningen på de tre O²⁻ tilsammen?", -6, function (v) {
                          if (v === 6) return "Ladningen fra O²⁻ er negativ. Skriv −6.";
                          if (v === -2) return "−2 er ladningen på én O²⁻. Der er tre O²⁻.";
                          if (v === -3) return "3 er antallet af O²⁻. Hver O²⁻ har to minusser.";
@@ -343,7 +375,7 @@
                      },
                      ["Se på de blå klodser.", "Hver O²⁻ har to minusser.", "Der er tre O²⁻."],
                      "Tre O²⁻ giver −6. De to jernioner skal tilsammen opveje −6."),
-                 traek("Træk i jernionerne, til ladningerne går lige op.",
+                 traek("Der er to jernioner. Træk i dem, til ladningerne går lige op.",
                        ["De to røde klodser med ? er jernionerne.", "De to jernioner deler −6.", "Hver jernion skal have tre plusser."],
                        "Hver jernion har ladningen +3.",
                        "Hver jernion er Fe³⁺. To Fe³⁺ giver +6."),
@@ -356,7 +388,7 @@
 
         { id: "k2cro4", navn: "Den ukendte ion", salt: ["K", "CrO4"], ukendt: "an",
           trin: [del("K₂CrO₄"),
-                 { type: "valg", spm: "Hvor stor er den positive ladning i alt?", til: "sum-kat",
+                 { type: "valg", spm: "Hvor stor er ladningen på de to K⁺ tilsammen?", til: "sum-kat",
                    svar: [{ t: "+2", ok: true },
                           { t: "+1", forkl: "+1 er ladningen på én K⁺. Der er to K⁺." },
                           { t: "−2", forkl: "Kaliumionerne er positive. Den positive ladning i alt er +2." }],
@@ -377,6 +409,6 @@
                    efter: function (s) { s.bariumInd(); },
                    hint: ["Barium står i hovedgruppe 2 og danner Ba²⁺.", "Chromat er CrO₄²⁻.", "+2 og −2 går lige op."],
                    slut: "Ba²⁺ og CrO₄²⁻ går lige op én til én. Bariumchromat er BaCrO₄." }],
-          faerdig: function (s) { faerdigUk("kat", "kaliumchromat")(s); s.tilBarium(); s.bariumInd(); s.alleLand(); } }
+          faerdig: function (s) { faerdigUk("kat", "kaliumchromat")(s); s.antalVis = false; s.tilBarium(); s.bariumInd(); s.alleLand(); } }
     ];
 }());

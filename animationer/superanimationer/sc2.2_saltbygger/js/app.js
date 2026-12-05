@@ -99,11 +99,11 @@
 
 
         var M = NK.Opgavemotor, D = NK.Data;
-        sims["fane-bord"] = new M({ fane: "bord", sim: new NK.SimBord("byg"), opgaver: D.BORD_OPG, gem: "nk-sc2.2-bord44", fri: D.BORD_FRI,
+        sims["fane-bord"] = new M({ fane: "bord", sim: new NK.SimBord("byg"), opgaver: D.BORD_OPG, gem: "nk-sc2.2-bord44", fri: D.BORD_FRI, fejr: true,
             naeste: { id: "fane-vand", navn: "fane 2" }, beskriv: "Et ark med ladningsklodser: røde positive ioner foroven og blå negative ioner forneden, og en krukke med saltet" });
-        sims["fane-vand"] = new M({ fane: "vand", sim: new NK.SimVand(), opgaver: D.VAND_OPG, gem: "nk-sc2.2-vand44", fri: D.VAND_FRI,
+        sims["fane-vand"] = new M({ fane: "vand", sim: new NK.SimVand(), opgaver: D.VAND_OPG, gem: "nk-sc2.2-vand44", fri: D.VAND_FRI, fejr: true,
             naeste: { id: "fane-ukendt", navn: "fane 3" }, beskriv: "En krukke med salt, et bægerglas med vand og en lup med ionerne" });
-        sims["fane-ukendt"] = new M({ fane: "ukendt", sim: new NK.SimBord("ukendt"), opgaver: D.UKENDT_OPG, gem: "nk-sc2.2-ukendt44", fri: null,
+        sims["fane-ukendt"] = new M({ fane: "ukendt", sim: new NK.SimBord("ukendt"), opgaver: D.UKENDT_OPG, gem: "nk-sc2.2-ukendt44", fri: null, fejr: true,
             beskriv: "En krukke med en formel og et ark med ladningsklodser, hvor den ene ion har ukendt ladning" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 

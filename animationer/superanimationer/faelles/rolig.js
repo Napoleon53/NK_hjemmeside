@@ -16,7 +16,8 @@
    fart ud fra det ur, så alt, der bevæger sig, går med en fjerdedel af
    farten, uden at animationens egen kode skal rettes. setTimeout og
    Date.now er urørte. Glød på lærredet (shadowBlur) slukkes også.
-   Valget huskes i browseren og gælder alle animationer med knappen.
+   Valget huskes i browseren og gælder alle animationer med knappen,
+   undtagen dem med data-start="normal" (se nederst).
    <html> får klassen rolig-fart og window.NK_ROLIG, hvis en animation
    selv vil gøre mere.
    ===================================================================== */
@@ -101,7 +102,11 @@
         saet(!!window.NK_ROLIG);
     }
 
-    saet(laes());
+    /* <script src="../faelles/rolig.js" data-start="normal">: animationen starter altid i
+       almindelig fart, selv om Rolig fart er valgt i en anden animation (Niels 5. dec. 2026
+       om sc2.2: "Denne animation må gerne starte i almindeligt tempo"). Knappen virker som foer. */
+    var mig = document.currentScript;
+    saet(mig && mig.getAttribute('data-start') === 'normal' ? false : laes());
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', indsaet);
     else indsaet();
 })();

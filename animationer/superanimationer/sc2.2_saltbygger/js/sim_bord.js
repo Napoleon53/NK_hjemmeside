@@ -19,17 +19,20 @@
     "use strict";
 
     var NK = window.NK, H = NK.Hj, I = NK.Ioner, F = H.F;
-    var U = 62, KH = 70, X0 = 300;
+    var U = 62, KH = 70, X0 = 350;
     var RY = { kat: 98, an: 98 + KH + 14 };
     var ZIP = RY.kat + KH + 7;
     var PAPIR = { x: 20, y: 16, b: 880, h: 332 };
-    var KILDE = 64;                     /* kildens venstre kant */
+    /* Puljerne (Niels 5. dec. 2026: "længere mellem puljen af Ca²⁺ og Cl⁻"): til venstre for en
+       stiplet skillelinje, den positive højere oppe og den negative længere nede end rækkerne */
+    var KILDE = 44;                     /* puljens venstre kant mindst */
+    var POOL = { hoejre: 290, y: { kat: 62, an: 218 }, skel: 320 };
     var KRUKKE = { x: 958, y: 146, b: 178, h: 226 };
-    var BADGE = { x: 852, y: ZIP };
-    var SUMX = 690;
-    var MAKS = 8;                       /* enheder pr. raekke */
+    var BADGE = { x: 862, y: ZIP };
+    var SUMX = 728;
+    var MAKS = 7;                       /* enheder pr. raekke */
     var FLYV = 0.6;
-    var CHIP = { b: 64, h: 38, g: 7, y: { kat: 34, an: RY.an + KH + 22 } };
+    var CHIP = { b: 62, h: 38, g: 6, y: { kat: 34, an: RY.an + KH + 22 } };
 
     function SimBord(slags) {
         this.slags = slags;             /* "byg" eller "ukendt" */
@@ -64,6 +67,10 @@
         this.delt = false;
         this.greb = null;
         this.vandt = false;
+        this._lig = undefined;          /* første billede husker kun, om der er lige op */
+        this.popT = null;
+        this.antalSpm = false;          /* fane 3: hvor mange af den ukendte ion? */
+        this.antalVis = false;
         var f = I.forhold(this.kat, this.an);
         this.p = f.p; this.n = f.n;
         if (this.slags === "ukendt") {
@@ -116,7 +123,7 @@
     P.slotXY = function (side, i) { return { x: X0 + i * this.bredde(side) * U, y: RY[side] }; };
     P.kildeXY = function (side) {
         var b = this.q(side) * U;
-        return { x: Math.max(KILDE, 270 - b), y: RY[side] };
+        return { x: Math.max(KILDE, POOL.hoejre - b), y: POOL.y[side] };
     };
     P.krukkeXY = function () { var e = H.etiketKasse(KRUKKE); return { x: e.x + e.b / 2 - 40, y: e.y }; };
     P.pos = function (k) {
@@ -199,7 +206,7 @@
     P.chipKasse = function (side, i) {
         var liste = side === "kat" ? I.FRI_KAT : I.FRI_AN;
         var bAlle = liste.length * (CHIP.b + CHIP.g) - CHIP.g;
-        return { x: (PAPIR.x + 250 + PAPIR.x + PAPIR.b) / 2 - bAlle / 2 + i * (CHIP.b + CHIP.g), y: CHIP.y[side], b: CHIP.b, h: CHIP.h };
+        return { x: (POOL.skel + 10 + PAPIR.x + PAPIR.b) / 2 - bAlle / 2 + i * (CHIP.b + CHIP.g), y: CHIP.y[side], b: CHIP.b, h: CHIP.h };
     };
     P.friKlik = function (id) {
         var m = /^chip-(kat|an)-(.+)$/.exec(id);
@@ -252,6 +259,12 @@
             return k.t < 1;
         });
         if (this.film > 0) this.film = Math.max(0, this.film - dt);
+        /* Skiltet hopper og lyser grønt, i det øjeblik ladningerne går lige op (Niels 5. dec.
+           2026: "tydligere når man har løst en delopgave") */
+        var lig = this.lige() && (!this.uk || this.uk.vist) && !this.greb;
+        if (lig && this._lig === false) this.popT = 0;
+        this._lig = lig;
+        if (this.popT !== null && this.popT !== undefined) { this.popT += dt; if (this.popT > 1.2) this.popT = null; }
         void mig;
     };
 
@@ -286,13 +299,13 @@
         var e = H.etiketKasse(KRUKKE);
         if (id === "kilde-kat") { var a = this.kildeKasse("kat"); return { x: a.x + 6, y: a.y + 6, b: a.b - 10, h: a.h - 12, side: "over" }; }
         if (id === "kilde-an") { var b = this.kildeKasse("an"); return { x: b.x + 6, y: b.y + 6, b: b.b - 10, h: b.h - 12, side: "under" }; }
-        if (id === "kilder") return { x: 60, y: RY.kat, b: 212, h: RY.an + KH - RY.kat };
+        if (id === "kilder") return { x: POOL.hoejre - 2 * U, y: POOL.y.kat, b: 2 * U, h: POOL.y.an + KH - POOL.y.kat };
         if (id === "krukke") return { x: KRUKKE.x + 10, y: KRUKKE.y, b: KRUKKE.b - 20, h: KRUKKE.h, side: "over" };
         if (id === "etiket") return { x: e.x + e.b / 2 - 44, y: e.y + e.h * 0.36 - 19, b: 88, h: 38 };
         if (id === "etiket-navn") return { x: e.x + 8, y: e.y + e.h * 0.76 - 15, b: e.b - 16, h: 30 };
         if (id === "sum-kat" || id === "sum-an") {
             var s = id.slice(4);
-            return { x: SUMX, y: RY[s] + KH / 2 - 18, b: 96, h: 36 };
+            return { x: SUMX, y: RY[s] + KH / 2 - 18, b: 80, h: 36 };
         }
         if (id === "uk" && this.uk) {
             var r = this.radKasse(this.uk.side);
@@ -327,6 +340,19 @@
                 });
             });
         });
+        /* Fane 3: antallet af den ukendte ion, foerst som "?" og gul ramme, saa som skilt */
+        if (this.uk && this.delt && (this.antalSpm || this.antalVis)) {
+            var ar = this.radKasse(this.uk.side), ay = ar.y + KH / 2, an = this.antal(this.uk.side);
+            if (this.antalSpm) {
+                ctx.save();
+                ctx.strokeStyle = "rgba(242, 197, 61, 0.95)";
+                ctx.lineWidth = 3.5;
+                H.rundt(ctx, ar.x - 4, ar.y - 5, ar.b + 8, ar.h + 10, 11);
+                ctx.stroke();
+                ctx.restore();
+                H.spm(ctx, X0 - 92, ay - 18, 70, 36, 22);
+            } else H.skilt(ctx, an + (an === 1 ? " ion" : " ioner"), X0 - 57, ay, 17, this.uk.side);
+        }
         /* Grebet paa den ukendte ion (fane 3) */
         if (this.uk && this.uk.aktiv && this.delt && !this.vandt) {
             var r = this.radKasse(this.uk.side), gx = r.x + r.b - 3, gy = r.y + KH / 2;
@@ -402,17 +428,27 @@
         var mig = this;
         ["kat", "an"].forEach(function (side) {
             var y = RY[side] + KH / 2;
-            if (mig.sumSpm === side) H.spm(ctx, SUMX, y - 18, 96, 36, 22);
+            if (mig.sumSpm === side) H.spm(ctx, SUMX, y - 18, 80, 36, 22);
             else if (mig.sumVis[side]) {
-                var t = (side === "kat" ? "+" : "−") + (side === "kat" ? mig.plus() : mig.minus()) + " i alt";
-                H.skilt(ctx, t, SUMX + 48, y, 18, side);
+                var t = (side === "kat" ? "+" : "−") + (side === "kat" ? mig.plus() : mig.minus());
+                H.skilt(ctx, t, SUMX + 40, y, 20, side);
             }
         });
         if (this.uk && !this.uk.vist) return;
         if (!this.landet("kat") && !this.landet("an")) return;
         if (this.iGang() && !this.greb) return;
         var d = this.plus() - this.minus(), ok = d === 0 && this.landet("kat") > 0 && this.landet("an") > 0;
-        var x = BADGE.x, y = BADGE.y, r = 27;
+        var x = BADGE.x, y = BADGE.y, r = 27, pop = ok && this.popT !== null && this.popT !== undefined ? this.popT : null;
+        if (pop !== null) {
+            r *= 1 + 0.32 * Math.sin(Math.PI * Math.min(1, pop / 0.7));
+            ctx.save();
+            ctx.strokeStyle = "rgba(31, 157, 107, " + (0.55 * (1 - pop / 1.2)).toFixed(2) + ")";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(x, y, 27 + pop * 46, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
         ctx.save();
         ctx.fillStyle = ok ? F.GROEN_L : (d > 0 ? F.KAT : (d < 0 ? F.AN : "#eeeae0"));
         ctx.beginPath();
@@ -422,17 +458,30 @@
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.restore();
-        H.tekst(ctx, NK.fortegn(d), x, y + 1, 21, ok ? F.GROEN : (d > 0 ? F.KAT_T : F.AN_T), "center", "700");
+        H.tekst(ctx, NK.fortegn(d), x, y + 1, Math.round(21 * r / 27), ok ? F.GROEN : (d > 0 ? F.KAT_T : F.AN_T), "center", "700");
         H.tekst(ctx, ok ? "neutral" : "i alt", x, y + r + 14, 14, ok ? F.GROEN : F.MAT, "center", "600");
     };
 
     P.tegnKilder = function (ctx, over) {
         var mig = this;
+        if (!this.kilderVis && !this.kilderSpm) return;
+        /* Skillelinjen mellem puljerne og arket, hvor saltet bygges */
+        ctx.save();
+        ctx.setLineDash([5, 7]);
+        ctx.strokeStyle = "rgba(95, 90, 76, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(POOL.skel, PAPIR.y + 22);
+        ctx.lineTo(POOL.skel, PAPIR.y + PAPIR.h - 22);
+        ctx.stroke();
+        ctx.restore();
         ["kat", "an"].forEach(function (side) {
             var ion = side === "kat" ? mig.kat : mig.an, p = mig.kildeXY(side), b = mig.q(side) * U;
             if (mig.kildeKun && mig.kildeKun !== side) return;
+            var lx = POOL.hoejre - Math.max(b, 2 * U) / 2, ly = POOL.y[side] + KH + 22;
+            H.tekst(ctx, side === "kat" ? "Positive ioner" : "Negative ioner", lx, ly, 15, F.MAT, "center", "600");
             if (!mig.kilderVis) {
-                if (mig.kilderSpm) H.stiplet(ctx, 270 - 2 * U + 3, RY[side], 2 * U - 6, KH);
+                if (mig.kilderSpm) H.stiplet(ctx, POOL.hoejre - 2 * U + 3, POOL.y[side], 2 * U - 6, KH);
                 return;
             }
             /* En lille stak: to klodser bag den forreste */

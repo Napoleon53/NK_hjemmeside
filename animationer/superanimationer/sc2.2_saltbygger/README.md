@@ -62,6 +62,34 @@ Kemichael, hylder, 27 ukendte ioner) ligger i git før 4. dec. 2026 kl. 19
 * Selvtest ALT OK (117 påstande), også klik og træk med musen, start med gemte og ødelagte
   fremskridt og fire skærmstørrelser.
 
+## Runde T44b (5. dec. 2026): Niels' seks punkter
+
+Niels: "Skide gode opgraderinger!!" og seks punkter, alle rettet:
+
+1. **Normalt tempo fra start.** `faelles/rolig.js` læser nu `data-start="normal"` på sit
+   script-tag. Så starter animationen med Rolig fart slået fra, selvom den er husket fra
+   en anden animation. Knappen virker som før.
+2. **Puljerne står hver for sig.** Ca²⁺-klodserne står øverst og Cl⁻-klodserne nederst i en
+   venstre spalte med "Positive ioner" og "Negative ioner" under sig og en stiplet streg
+   mellem puljerne og saltet.
+3. **Teksten følger med, og løste delopgaver fejres.** Kortets spørgsmål skifter til "Nu går
+   ladningerne lige op. Saltet er neutralt.", når saltet er færdigt (også i fane 3). Ny
+   frivillig `fejr: true` i opgavemotoren: kortet hopper kort ved hvert rigtigt svar, og
+   der kommer konfetti, når en hel opgave er løst (ikke med Rolig fart). Skiltet "0
+   neutral" popper med en grøn ring.
+4. **"Positiv ladning i alt" er omformuleret** til fx "Hvor stor er ladningen på de to Al³⁺
+   tilsammen?". Summen står som "+6" og "−6" ved rækkerne.
+5. **Ladningen står på kuglerne** i luppen i fane 2 (Na⁺, Cl⁻, SO₄²⁻ osv.), før og efter.
+6. **Formlen viser én kobberion.** Fane 3 har et nyt trin før summen: "Hvor mange
+   kobberioner viser formlen Cu(NO₃)₂?" (1, 2, 3). Derefter står skiltet "1 ion" ved
+   klodsen, og trækket siger "Der er én kobberion. Træk i den …". Samme for Sn og Fe
+   (to jernioner).
+
+Selvtest ALT OK (124 påstande); skærmbilleder i 1229x552, 1536x690 og 1920x1080.
+
+**Idé til senere (Niels'):** en blød gennemgang af de andre animationer, hvor kortets tekst
+bliver forvirrende efter et rigtigt svar, og hvor `fejr: true` kunne slås til.
+
 ## Forenklinger
 
 * **Todimensionalt gitter** i luppen (`js/gitter.js`, uændret fra den gamle udgave): et
