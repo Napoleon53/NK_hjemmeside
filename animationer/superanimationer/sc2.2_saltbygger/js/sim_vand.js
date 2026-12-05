@@ -35,7 +35,7 @@
         this.fri = false;
         this.plade = !!o.plade;
         this.etiketBaeger = o.plade ? { formel: null } : null;
-        this.saetSalt(o.salt || ["Na", "Cl"]);
+        this.saetSalt(o.salt || ["Na", "Cl"], o.lille);
         this.fase = "tom";
         this.t = 0;
         this.krukkeVis = !o.plade;
@@ -50,9 +50,9 @@
         this.krukkeVis = false;
     };
 
-    P.saetSalt = function (s) {
+    P.saetSalt = function (s, lille) {
         this.salt = I.salt(s[0], s[1]);
-        this.gitter = NK.lavGitter(this.salt);
+        this.gitter = NK.lavGitter(this.salt, lille);
         var mig = this, rnd = H.froe(7 + s[0].length * 13 + s[1].length * 31);
         var bundY = LUP.y + LUP.r - 22;
         this.ioner = this.gitter.punkter.map(function (p) {

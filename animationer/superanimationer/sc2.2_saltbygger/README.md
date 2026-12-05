@@ -87,6 +87,9 @@ Niels: "Skide gode opgraderinger!!" og seks punkter, alle rettet:
 
 Selvtest ALT OK (124 påstande); skærmbilleder i 1229x552, 1536x690 og 1920x1080.
 
+Bagefter: "Det ukendte salt" på fane 2 har kun 2 Mg²⁺ og 4 NO₃⁻ i luppen (`lille: true` på
+opgaven, `NK.lavGitter(salt, lille)`), fordi 6 + 12 ioner var for mange at tælle.
+
 **Idé til senere (Niels'):** en blød gennemgang af de andre animationer, hvor kortets tekst
 bliver forvirrende efter et rigtigt svar, og hvor `fejr: true` kunne slås til.
 
