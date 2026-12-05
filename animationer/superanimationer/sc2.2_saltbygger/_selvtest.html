@@ -13,6 +13,7 @@
 <body>
 <pre id="ud">Kører …</pre>
 <iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
+<script src="../faelles/_selvtest_t28.js"></script>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
@@ -56,6 +57,8 @@ function test(W) {
     var NK = W.NK, D = NK.Data, I = NK.Ioner, d = W.document, M = {};
     FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
     var lister = { bord: D.BORD_OPG, vand: D.VAND_OPG, ukendt: D.UKENDT_OPG };
+    /* Næste opgave: en frivillig opgave (udfordringen) åbnes med kortets anden knap */
+    function frem2(m, fn, i) { var n = lister[fn][i + 1]; if (n && n.frivillig && m.alle()) m.anden(); else m.videre(); }
     function af(v, s) { return typeof v === "function" ? v(s) : v; }
     function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
     function til(m, hvad, maks) { for (var t = 0; t < (maks || 60); t += 0.05) { m.opdater(0.05); if (m.tilstand === hvad) return true; } return false; }
@@ -228,8 +231,9 @@ function test(W) {
                 }
                 if (m.tilstand !== "bliv" && !til(m, "bliv")) { fejlHer.push(o.id + "/" + (j + 1) + " bliver ikke grøn (" + m.tilstand + ")"); return; }
                 if (m.eBesked.textContent.indexOf("✓ Rigtigt") !== 0 || m.eBesked.textContent.length < 25) fejlHer.push(o.id + "/" + (j + 1) + " mangler ✓ Rigtigt og forklaring");
-                if (m.kVidere.hidden && !(fn === FANER[FANER.length - 1] && i === lister[fn].length - 1 && j === o.trin.length - 1)) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
-                if (i < lister[fn].length - 1 || j < o.trin.length - 1) m.videre();
+                var sidsteObl = fn === FANER[FANER.length - 1] && j === o.trin.length - 1 && !lister[fn].slice(i + 1).some(function (x) { return !x.frivillig; });
+                if (m.kVidere.hidden && !sidsteObl) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
+                if (j < o.trin.length - 1) m.videre(); else if (i < lister[fn].length - 1) frem2(m, fn, i);
             });
         });
         paastand(fn + ": alle trin i alle opgaver", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
@@ -271,7 +275,7 @@ function test(W) {
                 }
                 if (m.tilstand !== "bliv" && !til(m, "bliv", 90)) { fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret virker ikke (" + m.tilstand + ")"); return; }
                 if (m.eBesked.textContent.indexOf("Svaret") !== 0) fejlHer.push(o.id + "/" + (j + 1) + " siger ikke Svaret (" + m.eBesked.textContent.slice(0, 30) + ")");
-                if (i < lister[fn].length - 1 || j < o.trin.length - 1) m.videre();
+                if (j < o.trin.length - 1) m.videre(); else if (i < lister[fn].length - 1) frem2(m, fn, i);
             });
         });
         paastand(fn + ": alle trin med fejl, tre hint og Vis svaret", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
@@ -393,6 +397,11 @@ function test(W) {
     });
     ramme.style.width = "1536px"; ramme.style.height = "690px";
     W.dispatchEvent(new W.Event("resize"));
+
+    /* Spørgsmålsloftet, slutfejringen og Nulstil alt (T28c, ../faelles/_selvtest_t28.js) */
+    /* Talt 5. dec. 2026: fane 1 har 13 lette spørgsmål. Den ukendte ion er en frivillig
+       udfordring (Niels: "reducer gerne bare nu"), saa fane 3 har 12 */
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER, loft: { bord: 13 } }, paastand, overskrift);
 }
 </script>
 </body>

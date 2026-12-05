@@ -25,11 +25,11 @@
             { sel: "#spektrum-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
             { sel: "#spektrum-laerred", titel: "Spektret", tekst: "Arket viser absorbansen som funktion af bølgelængden. Regnbuen under aksen viser lysets farve. Spektrofotometeret måler spektret, og farvecirklen viser farven." },
             { sel: "#fane-spektrum .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#spektrum-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er et spil på tid, hvor du skal ramme en farve. Fri leg lader dig trække toppen frit." }
+            { sel: "#spektrum-raekke", titel: "Opgaverne", tekst: "Byg farven er en ekstraopgave. Den låses op, når fanens andre opgaver er løst. Fri leg lader dig trække toppen frit." }
         ],
         "fane-konj": [
             { sel: "#konj-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
-            { sel: "#konj-laerred", titel: "Molekylet", tekst: "Den grønne stribe viser de konjugerede dobbeltbindinger. Bjælken under molekylet viser, ved hvilken bølgelængde stoffet absorberer mest, og bægerglasset viser farven." },
+            { sel: "#konj-laerred", titel: "Molekylet", tekst: "Den grønne stribe viser de konjugerede dobbeltbindinger. Bjælken under molekylet viser, ved hvilken bølgelængde stoffet absorberer mest, og bægerglasset viser farven. Farvecirklen under glasset viser farven lige over for det absorberede lys." },
             { sel: "#fane-konj .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
             { sel: "#konj-raekke", titel: "Opgaverne", tekst: "Fri leg lader dig gøre kæden længere og kortere." }
         ],
@@ -37,7 +37,7 @@
             { sel: "#chrom-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
             { sel: "#chrom-laerred", titel: "Farvestoffet", tekst: "Klik på bindingerne i molekylet. De chromofore grupper bliver grønne. Bjælken viser, ved hvilken bølgelængde stoffet absorberer mest." },
             { sel: "#fane-chrom .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#chrom-raekke", titel: "Opgaverne", tekst: "De to sidste opgaver er udfordringer. Fanen er klaret uden dem." }
+            { sel: "#chrom-raekke", titel: "Opgaverne", tekst: "De to sidste opgaver er udfordringer. De låses op, når fanens andre opgaver er løst, og fanen er klaret uden dem." }
         ]
     };
 

@@ -10,6 +10,9 @@
    eksemplet med chips er bogens (2,00 g chips, 0,0500 M, 9,60 mL, 1,40 %).
    Sammenhængen mellem Ag⁺ og Cl⁻ er et antalsforhold (1 : 1).
 
+   Runde T28c (5. dec. 2026): spillet Titrer paa tid har sin egen fane 4
+   (D.SPIL_OPG, R26).
+
    Tekst: *n* er kursiv, {a|b} en broek.
    ===================================================================== */
 (function () {
@@ -469,18 +472,22 @@
         { id: "spild", navn: "Spildt prøve",
           B: { N: 5, Ve: 5 * CL, vand: 42, spild: true, tekst: "2,00 g chips, men lidt er spildt" },
           baeger: ["2,00 g chips", "25 mL vand"],
-          trin: [] },
+          trin: [] }
+    ];
+    /* Fane 4: highscoren Titrer paa tid paa sin egen fane (R26, T28c) */
+    D.SPIL_OPG = [
         { id: "spil", navn: "Titrer på tid", spil: true,
           trin: [
               { type: "spil", start: function (s) { s.spilKlar(); },
                 spil: { liste: "sc6.3", titel: "Titrer på tid", runder: 10, bonusTid: 14,
-                        regel: "Åbn hanen, og luk den, når der kommer lyserøde skyer. Tilsæt derefter én dråbe ad gangen. Klik på kolben ved omslaget.",
+                        regel: "Åbn hanen, og luk den, når der kommer farvede skyer. Tilsæt derefter én dråbe ad gangen. Klik på kolben ved omslaget.",
                         tillad: ["hane", "draabe", "kolbe"],
                         ny: function (s, nr) { s.spilNy(nr); },
                         spm: function (s) { return "Titrer prøve " + s.spil.nr + ". Klik på kolben ved omslaget."; } } }
           ],
           faerdig: function (s) { s.spilKlar(); } }
     ];
+
     var F = {};
     D.FEJL.forEach(function (o) { F[o.id] = o; });
     F.vand.trin = [haeldTrin(F.vand), titrerTrinB(),

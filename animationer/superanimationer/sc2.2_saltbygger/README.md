@@ -5,6 +5,25 @@ filer inde fra sig selv og fra `../faelles/` og virker også, når den åbnes di
 harddisken. Den står i menuen som `c2.2` (`panel/menu.js`) og hører til afsnit 2.3
 Ionforbindelser i Kemibogen C.
 
+## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Slutfejring (R30).** Når alle faner er klaret, kommer et fyrværkeri i
+  flammefarver og et slutkort med fire punkter under "Det kan du nu" (`M.slut`
+  i `js/app.js`). Med Rolig fart kommer kun kortet.
+* **Nulstil alt (R31)** står yderst til højre i toplinjen. Den kom af sig
+  selv fra `../faelles/opgavemotor.js`.
+* **Spørgsmålsloftet (R14)** er talt af `../faelles/_selvtest_t28.js`, som
+  selvtesten kører til sidst.
+* **Den ukendte ion er en frivillig udfordring (R29)**, så fane 3 har 12
+  spørgsmål i stedet for 15. Niels: "Nej reducer gerne bare nu. Det er fint at
+  efterlade 1-2 opgaver som frivillige udfordringer." Fane 1 har 13 lette
+  spørgsmål.
+
+Selvtest ALT OK (151 påstande), 5. dec. 2026 (T28c).
+
 ## Bestillingen
 
 1. **Pointen:** et salt består af hele ioner i det mindste forhold, hvor ladningerne går lige op.

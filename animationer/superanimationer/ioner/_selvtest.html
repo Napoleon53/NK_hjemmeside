@@ -13,6 +13,7 @@
 <body>
 <pre id="ud">Kører …</pre>
 <iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
+<script src="../faelles/_selvtest_t28.js"></script>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
@@ -25,6 +26,11 @@
    system, spillet på tid, start med gemte og ødelagte fremskridt, og at
    kortet er på plads i fire skærme. Lægger elevens gemte fremskridt
    tilbage bagefter.
+
+   Runde T28c (5. dec. 2026): spillet på tid har sin egen fane 5,
+   Highscore, og udfordringen på fane 4 er frivillig. Highscorefanen,
+   slutfejringen og Nulstil alt tjekkes af ../faelles/_selvtest_t28.js
+   (sidst i testen).
    ===================================================================== */
 var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
@@ -39,7 +45,7 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-var NOEGLER = ["nk-ioner2-atom", "nk-ioner2-gruppe", "nk-ioner2-navne", "nk-ioner2-hverdag"];
+var NOEGLER = ["nk-ioner2-atom", "nk-ioner2-gruppe", "nk-ioner2-navne", "nk-ioner2-hverdag", "nk-ioner2-spil", "nk-rekord-ioner"];
 var FANER = ["atom", "gruppe", "navne", "hverdag"];
 var gemt = {};
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
@@ -62,7 +68,7 @@ function koer() {
                 var ok = FANER.every(function (f) { W2.NK.visFane("fane-" + f); var m = W2.NK.sims["fane-" + f]; m.opdater(0.05); m.tegn(); return !!m.opgave(); });
                 paastand("alle faner åbner og tegner med gemte og ødelagte fremskridt", ok);
                 var m4 = W2.NK.sims["fane-hverdag"];
-                paastand("fane 4 åbner i den første uløste opgave (udfordringen) og på hylden", m4.opgave().id === "udfordring" && m4.sim.akt === m4.sim.scener.hylde, m4.opgave().id);
+                paastand("fane 4 åbner i den sidste løste opgave, når kun den frivillige udfordring mangler, og på hylden", m4.opgave().id === "sammensat" && m4.sim.akt === m4.sim.scener.hylde, m4.opgave().id);
             } catch (e) { paastand("ingen undtagelse ved start med gemte fremskridt", false, e.message); }
             NOEGLER.forEach(function (n) { if (gemt[n] === null) W2.localStorage.removeItem(n); else W2.localStorage.setItem(n, gemt[n]); });
             vis();
@@ -77,6 +83,9 @@ function test(W) {
     var NK = W.NK, D = NK.Data, H = NK.Hj, d = W.document, M = {};
     FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
     var lister = { atom: D.ATOM_OPG, gruppe: D.GRUPPE_OPG, navne: D.RUTE_OPG, hverdag: D.HVERDAG_OPG };
+    M.spil = NK.sims["fane-spil"];
+    /* Næste opgave: en frivillig opgave (udfordringen) åbnes med kortets anden knap */
+    function frem2(m, fn, i) { var n = lister[fn][i + 1]; if (n && n.frivillig && m.alle()) m.anden(); else m.videre(); }
     /* Spillet testes for sig (afsnit 7); de andre afsnit tager opgaverne uden spil */
     var uden = {}; FANER.forEach(function (f) { uden[f] = lister[f].filter(function (o) { return o.trin[0].type !== "spil"; }); });
     function af(v, s) { return typeof v === "function" ? v(s) : v; }
@@ -204,7 +213,7 @@ function test(W) {
         });
     });
     paastand(tekster.length + " tekster er læst", tekster.length > 300, tekster.length);
-    var spilOpg = D.HVERDAG_OPG[D.HVERDAG_OPG.length - 1].trin[0].spil;
+    var spilOpg = D.SPIL_OPG[0].trin[0].spil;
     tekster = tekster.concat(NK.SimSpil.LISTE.map(function (l) { return l.hvorfor || ""; }), [spilOpg.regel, spilOpg.titel]);
     [["ingen tankestreger", /[–—]/], ["ingen ord uden æ, ø og å", ASCII_ORD], ["ingen dobbelte mellemrum", / {2}/],
      ["intet 'ikke endnu' eller 'desværre'", /desværre|ikke endnu/i], ["intet kolon i teksterne (R7)", /[a-zæøå]: \S/],
@@ -269,7 +278,7 @@ function test(W) {
                 if (m.tilstand !== "bliv" && !til(m, "bliv")) { fejlHer.push(o.id + "/" + (j + 1) + " bliver ikke grøn (" + m.tilstand + ")"); return; }
                 if (m.eBesked.textContent.indexOf("✓ Rigtigt") !== 0 || m.eBesked.textContent.length < 25) fejlHer.push(o.id + "/" + (j + 1) + " mangler ✓ Rigtigt og forklaring (" + m.eBesked.textContent.slice(0, 40) + ")");
                 if (m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
-                if (i < uden[fn].length - 1 || j < o.trin.length - 1) m.videre();
+                if (j < o.trin.length - 1) m.videre(); else if (i < uden[fn].length - 1) frem2(m, fn, i);
             });
         });
         paastand(fn + ": alle trin i alle opgaver", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
@@ -304,7 +313,7 @@ function test(W) {
                 }
                 if (m.tilstand !== "bliv" && !til(m, "bliv", 90)) { fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret virker ikke (" + m.tilstand + ")"); return; }
                 if (m.eBesked.textContent.indexOf("Svaret") !== 0) fejlHer.push(o.id + "/" + (j + 1) + " siger ikke Svaret (" + m.eBesked.textContent.slice(0, 30) + ")");
-                if (i < uden[fn].length - 1 || j < o.trin.length - 1) m.videre();
+                if (j < o.trin.length - 1) m.videre(); else if (i < uden[fn].length - 1) frem2(m, fn, i);
             });
         });
         paastand(fn + ": alle trin med fejl, tre hint og Vis svaret", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
@@ -317,8 +326,8 @@ function test(W) {
     paastand("første opgave på fane 1, 2 og 4 begynder med en handling (R12)", ["atom", "gruppe", "hverdag"].every(function (fn) { return lister[fn][0].trin[0].type === "handling"; }));
     paastand("rutediagrammet på fane 3 er fuldt stilladseret: kun valg mellem tre", ruter.every(function (o) { return o.trin.every(function (t) { return t.type === "valg" && t.svar.length === 3; }); }));
     paastand("stilladset aftager på fane 2: opgave 1 har flest trin pr. grundstof", D.GRUPPE_OPG[0].trin.length > D.GRUPPE_OPG[1].trin.length && D.GRUPPE_OPG[2].trin.length / 4 < D.GRUPPE_OPG[1].trin.length);
-    paastand("fane 3 slutter med Find fejlen, fane 4 med Udfordring og et spil på tid (R26, R29)", D.RUTE_OPG[D.RUTE_OPG.length - 1].navn === "Find fejlen" &&
-        D.HVERDAG_OPG[D.HVERDAG_OPG.length - 2].navn === "Udfordring" && D.HVERDAG_OPG[D.HVERDAG_OPG.length - 1].trin[0].type === "spil");
+    paastand("fane 3 slutter med Find fejlen, fane 4 med en frivillig Udfordring, og spillet har sin egen fane (R26, R29)", D.RUTE_OPG[D.RUTE_OPG.length - 1].navn === "Find fejlen" &&
+        D.HVERDAG_OPG[D.HVERDAG_OPG.length - 1].navn === "Udfordring" && D.HVERDAG_OPG[D.HVERDAG_OPG.length - 1].frivillig && D.SPIL_OPG.length === 1 && D.SPIL_OPG[0].trin[0].type === "spil");
     paastand("ionens størrelse er sidste opgave på fane 1", D.ATOM_OPG[D.ATOM_OPG.length - 1].id === "stoerrelse" && D.ATOM_OPG.length === 5);
     var tb = []; D.RUTE_OPG[D.RUTE_OPG.length - 1].trin.forEach(function (t) { tb.push(t.spm, t.slut); (t.svar || []).forEach(function (x) { tb.push(x.forkl || ""); }); (t.hint || []).forEach(function (h) { tb.push(h); }); });
     paastand("bly: ingen tekst om bly nævner hovedgruppe 4", !/hovedgruppe 4/i.test(tb.join(" ")));
@@ -409,8 +418,8 @@ function test(W) {
     D.HVERDAG_OPG[3].faerdig(hy);
     var alleKendt = Object.keys(NK.SimHylde.VARER).every(function (n) { return (NK.SimHylde.VARER[n].ioner || []).every(function (f) { return hy.kendt[f]; }); });
     paastand("fane 4: til sidst er alle ioner i alle varer navngivet", alleKendt);
-    g = gaaTil("hverdag", 4, 0);
-    paastand("fane 4/spil: scenen er spillet, og hylden med plakaten er skjult", g.sim.akt === g.sim.scener.spil && !synlig("#fane-hverdag .pt-plakat"));
+    g = gaaTil("spil", 0, 0);
+    paastand("Highscore: scenen er spillet, og plakaten er skjult", g.sim.akt === g.sim.scener.spil && !synlig("#fane-hverdag .pt-plakat") && !synlig("#fane-spil .pt-plakat"));
 
     overskrift("6b. Det periodiske system");
     var PT = NK.Periodisk, el = function (s) { return PT.E.filter(function (e) { return e.s === s; })[0]; };
@@ -431,8 +440,8 @@ function test(W) {
     ov.querySelector("[data-luk]").click();
 
     overskrift("7. Spillet på tid (R26)");
-    var ms = M.hverdag, nrSpil = D.HVERDAG_OPG.length - 1; NK.visFane("fane-hverdag"); ms.status = {}; ms.aabn(nrSpil, true);
-    paastand("spillet åbner med Start spillet", ms.spil && ms.spil.knapTekst() === "Start spillet", ms.spil && ms.spil.knapTekst());
+    var ms = M.spil, nrSpil = 0; NK.visFane("fane-spil"); ms.status = {}; ms.aabn(nrSpil, true);
+    paastand("spillet åbner med Spil på tid", ms.spil && ms.spil.knapTekst() === "Spil på tid", ms.spil && ms.spil.knapTekst());
     ms.spil.knap();
     var runder = [], rundeFejl = [];
     for (var r = 0; r < 10 && ms.spil.fase === "spil"; r++) {
@@ -498,6 +507,13 @@ function test(W) {
     });
     ramme.style.width = "1536px"; ramme.style.height = "690px";
     W.dispatchEvent(new W.Event("resize"));
+
+    /* Highscorefanen, slutfejringen og Nulstil alt (T28c) */
+    lister.spil = D.SPIL_OPG;
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER.concat(["spil"]),
+        runde: function (m, ok) {
+        var rr = m.sim.runde; m.sim.klik("svar-" + rr.svar.map(function (x) { return x.ok; }).indexOf(ok));
+    } }, paastand, overskrift);
 }
 </script>
 </body>

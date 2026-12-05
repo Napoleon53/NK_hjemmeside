@@ -13,6 +13,7 @@
 <body>
 <pre id="ud">Kører …</pre>
 <iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
+<script src="../faelles/_selvtest_t28.js"></script>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
@@ -27,6 +28,10 @@
    skaerme. Til sidst genindlaeses siden med oedelagt gemt fremskridt.
    Elevens gemte fremskridt laegges tilbage bagefter (sb2.2's selvtest som
    forlaeg).
+
+   Runde T28c (5. dec. 2026): spillet har sin egen fane 4, Highscore.
+   Highscorefanen, slutfejringen og Nulstil alt tjekkes af
+   ../faelles/_selvtest_t28.js (sidst i testen).
    ===================================================================== */
 var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
@@ -41,8 +46,8 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-var NOEGLER = ["nk-sb4.4-ox27", "nk-sb4.4-typer27", "nk-sb4.4-forsoeg27", "nk-rekord-sb4.4-typer"];
-var FANER = ["ox", "typer", "forsoeg"];
+var NOEGLER = ["nk-sb4.4-ox27", "nk-sb4.4-typer27", "nk-sb4.4-forsoeg27", "nk-sb4.4-spil", "nk-rekord-sb4.4-typer"];
+var FANER = ["ox", "typer", "forsoeg", "spil"];
 var gemt = {};
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
@@ -61,7 +66,7 @@ function koer() {
             var W2 = R.contentWindow;
             try {
                 var NK2 = W2.NK;
-                paastand("alle tre faner er bygget", !!NK2 && FANER.every(function (f) { return NK2.sims && NK2.sims["fane-" + f]; }));
+                paastand("alle fire faner er bygget", !!NK2 && FANER.every(function (f) { return NK2.sims && NK2.sims["fane-" + f]; }));
                 FANER.forEach(function (f) {
                     var m = NK2.sims["fane-" + f];
                     NK2.visFane("fane-" + f);
@@ -83,7 +88,7 @@ var ASCII_ORD = /\b(foer|faerdig|naeste|gaa|staa|paa|foerst|hoejre|maale\w*|oplo
 function test(W) {
     var NK = W.NK, D = NK.Data, K = NK.Kemi, d = W.document, M = {};
     FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
-    var lister = { ox: D.OX_OPG, typer: D.TYPE_OPG, forsoeg: D.FORS_OPG };
+    var lister = { ox: D.OX_OPG, typer: D.TYPE_OPG, forsoeg: D.FORS_OPG, spil: D.SPIL_OPG };
     function af(v, s) { return typeof v === "function" ? v(s) : v; }
     function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
     function til(m, hvad, maks) { for (var t = 0; t < (maks || 60); t += 0.05) { m.opdater(0.05); if (m.tilstand === hvad) return true; } return false; }
@@ -191,7 +196,7 @@ function test(W) {
         });
     });
     /* Spillets domme og traekkets fejltekster */
-    var ms = M.typer, ss = ms.sim, motorS = ss.motor;
+    var ms = M.spil, ss = ms.sim, motorS = ss.motor;
     ss.motor = null;
     ss.spilKlar();
     D.SPIL_ALK.forEach(function (n) {
@@ -317,7 +322,7 @@ function test(W) {
         paastand(fn + ": alle opgaver har en stjerne", lister[fn].every(function (o) { return m.status[o.id] === "stjerne"; }), JSON.stringify(m.status));
         lister[fn].forEach(function (o, i) {
             m.aabn(i);
-            if (erSpil(o)) { paastand(fn + ": spillet åbner med startkortet", m.spil && m.spil.fase === "start" && m.kVidere.textContent === "Start spillet", m.kVidere.textContent); return; }
+            if (erSpil(o)) { paastand(fn + ": spillet åbner med startkortet", m.spil && m.spil.fase === "start" && m.kVidere.textContent === "Spil på tid", m.kVidere.textContent); return; }
             if (m.tilstand !== "bliv") paastand(fn + "/" + o.id + ": en løst opgave åbner grøn", false, m.tilstand);
         });
     });
@@ -434,10 +439,10 @@ function test(W) {
     paastand("med begge kort på plads er svaret rigtigt", g.tilstand === "bliv" && g.eBesked.textContent.indexOf("✓ Rigtigt") === 0, g.tilstand);
 
     overskrift("8. Spillet Sortér alkoholerne på tid (R26)");
-    var mt = M.typer, SPILNR = D.TYPE_OPG.length - 1;
-    NK.visFane("fane-typer");
+    var mt = M.spil, SPILNR = 0;
+    NK.visFane("fane-spil");
     mt.status = {}; mt.aabn(SPILNR, true);
-    paastand("spillet er sidste opgave på fane 2", mt.trin().type === "spil" && !!mt.spil);
+    paastand("spillet er den eneste opgave på fanen Highscore, og arket har alle tre rækker", D.SPIL_OPG.length === 1 && mt.trin().type === "spil" && !!mt.spil && mt.sim.rows.every(function (x) { return x.vis; }) && !mt.sim.lab);
     paastand("intet kan klikkes, før spillet er startet", !mt.tillad("r0") && !mt.tillad("flaske"));
     mt.videre();
     paastand("efter Start spillet kan de tre rækker klikkes", mt.tillad("r0") && mt.tillad("r1") && mt.tillad("r2") && !!mt.sim.spil.alk);
@@ -504,6 +509,14 @@ function test(W) {
     });
     ramme.style.width = "1536px"; ramme.style.height = "690px";
     W.dispatchEvent(new W.Event("resize"));
+
+    /* Highscorefanen, slutfejringen og Nulstil alt (T28c) */
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER,
+        /* Talt 5. dec. 2026: 13 lette valg paa fane 1 og 2 er "ca. 12" (godkendt samme dag) */
+        loft: { ox: 13, typer: 13 }, runde: function (m, ok) {
+        var s = m.sim, rk = D.RAEKKER.map(function (x) { return x.type; }).indexOf(s.spil.alk.type);
+        s.klik("r" + (ok ? rk : (rk + 1) % 3)); frem(m, 0.4);
+    } }, paastand, overskrift);
 }
 </script>
 </body>

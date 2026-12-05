@@ -9,6 +9,12 @@
    en elev har glemt dobbeltbindingerne i ringene, og E129, hvor eleven
    finder sulfonatgruppen og familien. Tallene for toppene staar i D.CH.
 
+   Runde T28b (5. dec. 2026): farvecirklen kommer frem under glasset ved
+   spoergsmaalet om farven (sim.cirkelVis). E129's spoergsmaal bruger bogens
+   saetning fra T7.2 ("Den ændrer næsten ikke farven, men dens ladning gør
+   farvestoffet opløseligt i vand"), saa OH ikke ogsaa er et svar (Niels:
+   "man kunne godt tro at man skulle trykke på den polære OH-gruppe").
+
    Scenen staar i sim_mol.js.
    ===================================================================== */
 (function () {
@@ -42,9 +48,9 @@
     /* Farven: pilen paa bjaelken og "?" ved glasset */
     function farve(navn, svar, hint, slut) {
         return { type: "valg", spm: "Hvilken farve har " + navn + "?",
-            start: function (s) { s.regel = null; s.visBar(); s.glasVis = true; s.glasSpm = true; },
+            start: function (s) { s.regel = null; s.visBar(); s.glasVis = true; s.glasSpm = true; s.cirkelVis = true; s.cirkelSvar = false; },
             svar: svar, hint: hint, til: "farve", flyvTekst: function (s) { return s.navn() === "farveløs" ? "farveløs" : "ser " + s.navn() + " ud"; },
-            efter: function (s) { s.glasSpm = false; }, slut: slut };
+            efter: function (s) { s.glasSpm = false; s.visCirkelSvar(); }, slut: slut };
     }
 
     D.CHROM_OPG = [
@@ -68,7 +74,7 @@
                   ["Pilen på bjælken viser, hvor stilben absorberer mest.", "295 nm ligger til venstre for 400 nm.", "Et stof, der kun absorberer ultraviolet lys, er farveløst."],
                   "Stilben absorberer ultraviolet lys ved 295 nm og er farveløst. 7 konjugerede dobbeltbindinger er ikke nok til farve.")
           ],
-          faerdig: function (s) { s.alleGrupper(0); s.antal = "7 konjugerede dobbeltbindinger"; s.visBar(); s.glasVis = true; } },
+          faerdig: function (s) { s.alleGrupper(0); s.antal = "7 konjugerede dobbeltbindinger"; s.visBar(); s.glasVis = true; s.cirkelVis = s.cirkelSvar = true; } },
 
         /* ----- 2. Smørgult: azogruppen og en hjælpegruppe (T7.2) ------------------------------ */
         { id: "smoergult", navn: "Smørgult",
@@ -113,7 +119,7 @@
               var mo = s.mols[0];
               s.alleGrupper(0);
               mo.m.atomer.forEach(function (a, i) { if (a.lbl === "N(CH₃)₂") mo.atomer[i] = "#e07b12"; });
-              s.visBar(); s.glasVis = true;
+              s.visBar(); s.glasVis = true; s.cirkelVis = s.cirkelSvar = true;
           } },
 
         /* ----- 3. Indigo i ét stykke ----------------------------------------------------------- */
@@ -128,10 +134,10 @@
                   ["Pilen på bjælken viser, hvor indigo absorberer mest.", "Lys ved 606 nm er orange.", "Vi ser farven lige over for orange i farvecirklen."],
                   "Indigo absorberer orange lys ved 606 nm og er blåt. Indigo farver cowboybukser blå.")
           ],
-          faerdig: function (s) { s.alleGrupper(0); s.visBar(); s.glasVis = true; } },
+          faerdig: function (s) { s.alleGrupper(0); s.visBar(); s.glasVis = true; s.cirkelVis = s.cirkelSvar = true; } },
 
         /* ----- 4. Udfordring: β-caroten, en elev har glemt ringene (R29) ------------------------ */
-        { id: "betacaroten", navn: "Udfordring", frivillig: true,
+        { id: "betacaroten", navn: "Udfordring", frivillig: true, knap: "Udfordring →",
           trin: [
               { type: "handling", erSvar: true, spm: "En elev har talt 9 konjugerede dobbeltbindinger i β-caroten. Klik på dem, eleven har glemt.", el: "mol0", boble: "Klik",
                 start: function (s) {
@@ -178,18 +184,18 @@
           } },
 
         /* ----- 5. Udfordring: E129, et farvestof, eleven ikke har set (R29) ----------------------- */
-        { id: "e129", navn: "Udfordring", frivillig: true,
+        { id: "e129", navn: "Udfordring", frivillig: true, knap: "Udfordring →",
           trin: [
-              { type: "handling", erSvar: true, spm: "Klik på en af de grupper, der gør E129 opløseligt i vand.", el: "mol0", boble: "Klik",
+              { type: "handling", erSvar: true, spm: "Klik på en gruppe i E129, der næsten ikke ændrer farven, men gør stoffet opløseligt i vand.", el: "mol0", boble: "Klik",
                 start: function (s) {
                     s.glasVis = true;
                     s.regel = function (s2, h) {
                         var mo = s2.mols[0];
-                        if (h.ai === undefined) return "Det er en del af E129's chromofor. Klik på en af grupperne med bogstaver.";
+                        if (h.ai === undefined) return "Det er en del af E129's chromofor, og den bestemmer farven. Klik på en af grupperne med bogstaver.";
                         var l = mo.m.atomer[h.ai].lbl;
                         if (l === "SO₃⁻") { mo.atomer[h.ai] = "#1f5fa8"; s2.ok.so3 = true; return "ok"; }
-                        if (l === "OH" || l === "OCH₃") return l + " er en hjælpegruppe. Den ændrer farven, men har ingen ladning.";
-                        if (l === "N") return "Det N sidder i azogruppen N=N, som er en chromofor gruppe.";
+                        if (l === "OH" || l === "OCH₃") return l + " er en hjælpegruppe. En hjælpegruppe ændrer farven.";
+                        if (l === "N") return "Det N sidder i azogruppen N=N, som er en chromofor gruppe. Den bestemmer farven.";
                         return "Find en gruppe med en ladning.";
                     };
                 },
@@ -199,7 +205,7 @@
                     mo.m.atomer.forEach(function (a, i) { if (a.lbl === "SO₃⁻") mo.atomer[i] = "#1f5fa8"; });
                     s.ok.so3 = true;
                 },
-                hint: ["Ioner og grupper med en ladning kan opløses i vand.", "Se efter en gruppe med en ladning.", "Sulfonatgruppen SO₃⁻ har ladningen 1−."],
+                hint: ["OH og OCH₃ er hjælpegrupper, og de ændrer farven.", "En gruppe med en ladning gør et farvestof opløseligt i vand.", "Sulfonatgruppen SO₃⁻ har ladningen 1−."],
                 svarTekst: "SO₃⁻ gør E129 opløseligt i vand.",
                 slut: "Sulfonatgruppen SO₃⁻ ændrer næsten ikke farven, men ladningen gør E129 opløseligt i vand." },
               { type: "valg", spm: "Hvilken familie af farvestoffer hører E129 til?",

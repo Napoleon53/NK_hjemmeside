@@ -1,248 +1,218 @@
 # sb5.3 Spektrofotometri
 
-En superanimation i sin egen mappe. Åbn **`index.html`**. Mappen henter kun
-filer inde fra sig selv og virker også, når den åbnes direkte fra harddisken.
+En superanimation i sin egen mappe. Åbn **`index.html`**. Fra 5. dec. 2026
+(runde T29) kører den på den fælles opgavemotor `../faelles/opgavemotor.js`.
+Der er ingen Kemichael: al tekst står på ét kort øverst i scenen, hjælpen er
+den gule knap på kortet, og intet løses uden **Indsend svar** eller et klik i
+scenen.
 
-Den samler `animationer/kemi-b-filer/b9.2_forsøg_breezer.html` og
-`b9.4_nitritforsøg.html` i én animation, men er **ikke i menuen** endnu. De
-gamle står urørt i menuen, til brugeren siger til.
+Nummeret er afsnittets i Kemibogen B: B5.3 Standardkurven. Fane 1-3 følger
+bogens afsnit og dets eksempler med E129 i sodavand. Fane 4 er temaet T8.4
+(nitrit i vand) med T7.5 (den grønne sodavand) som udfordring.
 
-## Bestillingen (2. oktober 2026)
+**Pointen i én sætning:** Standardopløsninger med kendte koncentrationer giver
+en standardkurve, og med standardkurvens ligning findes koncentrationen i en
+prøve ud fra prøvens absorbans.
 
-Brugeren: "Både b9.2 og b9.4 er forsøg med spektroskopi. Måske bør de samles
-i en enkelt animation? Kan du lave en stilladseret udgave, hvor disse samles
-i b.9.4 med 2 faner - en nem (sodavand) og en middel (nitrit-forsøg) og en
-svær (sodavand med 2 farvestoffer)." Der står 2 faner, men tre er nævnt, så
-der er tre. Resten af bestillingen er skrevet af Claude uden at spørge.
+## Runde T29b (5. dec. 2026, sent): fane 3 med flere hjælpespørgsmål
 
-1. **Pointen:** En standardrække med kendte koncentrationer giver en ret
-   linje A = a · c, og med den findes en ukendt koncentration ud fra
-   absorbansen. Er der to farvede stoffer, lægges deres absorbanser sammen.
-2. **Afløser b9.2 og b9.4.** Med fra b9.2: blindprøven først, standardrækken
-   med fem røde standarder, displayet med A og T, mikroniveauet med fotoner,
-   der bliver opsuget, og tælleren Ind/Ud, grafen med punkterne og linjen,
-   hældningen (ε i den gamle) som et regnestykke, prøven som en gul stiplet
-   linje, aflæsning på grafen, c = A / a og fortyndingen. Med fra b9.4:
-   stamopløsningen 50,0 µM, standard 1 til 6 med 0 til 10 mL i 50 mL,
-   sulfanilamid og koblingsreagens, ventetiden på 10 minutter, mikroniveauet
-   med nitrit, diazoniumion og azofarvestof (kun azofarvestoffet er farvet),
-   tabellen, fortyndingsformlen med brøkstreg, drikkevand og spildevand, og
-   quizzen (seks spørgsmål, skrevet om, så de forkerte svar er de fejl, elever
-   laver). Taget ud: Præsentér-rundturen og Sådan virker det (afløst af `?`),
-   beregneren, der regnede for eleven (afløst af regnestykket i tre bidder),
-   og de låste procedureknapper. Nyt: fane 3 med to farvestoffer, statuslinjen
-   med hinttrappen, Ny prøve, grænseværdien for nitrit i drikkevand,
-   påskeægget og realistiske ε-værdier.
-3. **Naboerne:** sb9.1 ejer spektrene, farven og valget af bølgelængde (her
-   er bølgelængden givet). sb9.3 ejer Lambert-Beers lov med ε og l og bruger
-   også a for hældningen. b9.5 ejer eksamensopgaverne.
-4. **Loftet:** tre faner, ét forsøg i hver. Fane 1: blindprøve, 5 standarder,
-   1 prøve, 7 trin. Fane 2: 6 standarder, 2 vandprøver, 2 reagenser, 7 trin.
-   Fane 3: blindprøve, 4 gule og 4 blå standarder, 1 prøve, 2 bølgelængder,
-   4 trin. Hver fane har 2 eller 3 prøver til Ny prøve. Quizzen har 8
-   spørgsmål.
-5. **Layoutet:** scene plus panel. Scenen: papirkortet øverst (fra 6. nov.
-   2026, før opgavelinjen), til venstre spektrofotometeret med zoomboblen
-   under, til højre grafen (to på fane 3), nederst stativet med kuvetterne
-   (statuslinjen er væk). Panelet (480 px):
-   spørgsmålet, trinene med regnestykket i det aktive trin, og tabellen med
-   målingerne.
+Brugeren om første udkast: "ellers en god animation". Ønskerne:
 
-Kemichael er ikke med. Hjælpen står på papirkortet.
+* **Fane 2 uden V_før.** "Jeg synes vi går lidt ud af et sidespor med
+  V-før fortyndingerne ... Drop den sidste række spørgsmål her." Opgaven
+  "Hvor meget stamopløsning?" er slettet. Fanen har Standard 1 og Standard 3.
+* **Fane 3 med flere hjælpespørgsmål.** "Fane 3 er vigtig.. den hjælper
+  elever, der hvor de synes det er svært. Så her må til gengæld gerne være
+  flere hjælpespørgsmål". Fanen har nu 14 spørgsmål (loftet er hævet for
+  fanen i selvtesten) i stadig 5 opgaver (R14):
+  1. Regnearkets ligning: Lineær regression, "Hvad er på y-aksen?", "Hvad
+     er på x-aksen?" og hældningen. y og x skrives ikke på arket ("undgå at
+     opskrive Y og x"); arket bygger `? = a · ? + b` op til `A = a · [E129] + b`.
+     Regnearkets ligning står kun på grafen, som regnearket skriver den.
+  2. Enhederne og skæringen: enheden for A (ingen, skrives 1), enheden for
+     koncentrationen i øvelsen (µM), enheden for hældningen (µM⁻¹), enheden
+     for b (ingen) og hvorfor b er tæt på 0.
+  3. Sodavanden: hvor 0,350 skal stå i ligningen, isolér [E129], beregn.
+     Den gamle opgave "En ny sodavand" er blevet til Nye tal på denne opgave.
+  4. Ekstinktionskoefficienten: "hjælp også gerne med at forstå hvorfor
+     ε = a/l". Arket stiller A = a · [E129] + b over A = ε · l · [E129], og
+     eleven svarer på, hvad a svarer til, før ε = a / l.
+* **Aktuel koncentration.** "hvorfor bruger vi egentlig formel koncentration
+  i denne øvelse? Er det ikke bare aktuelt? Jeg er med på at det er formelt i
+  nitrit-opgaven". E129, E133 og E102 reagerer ikke, så animationen skriver
+  [E129], [E133] og [E102]. Nitrit er stadig c(NO₂⁻), og fortyndingsformlen
+  på fane 2 bruger stadig c_før og c_efter. Bogens B5.3 skriver c(E129).
+* **A = 0,350 fremhævet** i ekstraopgaven ("det står skjult med gråt"):
+  egen linje på arket, farvet tal i regnestykket og skilt på y-aksen. Skiltet
+  står også i opgaven om sodavanden.
+* **Nitrit:** massekoncentrationen stod uden for scenen og står nu på to
+  linjer. Et klik på en af standarderne måler alle fem efter hinanden ("uden
+  5 kliks"), og et punkt kommer først frem, når dets måling er færdig.
+* **Bogen** (brugeren: "Gør som du anbefaler ved alle 3"): "Prøv selv" i B5.3
+  peger på denne animation og fane 3 (`#ligningen`) i stedet for `sb5.2`, T8.4
+  nævner brøndvandet i stedet for "fire vandprøver", og T7.5 linker med
+  `#groen` direkte til udfordringen. Intet mikroniveau for nitrit.
+* **Rettet samtidig:** Tallet 15 på førsteaksen skjules under skiltet
+  "13,0 µM", og målekolbens navn står til venstre for halsen, så
+  sprøjteflasken ikke dækker det.
+* **Selvtesten** målte ikke arkene på nitritfanen: den så efter et skjult ark
+  før tegningen, så et ark, der en gang var skjult, blev aldrig målt igen.
+  Rettet, og selvtesten tjekker nu, at arkene på fane 2-4 bliver målt.
+  ALT OK (219 påstande).
 
-Grænsen til laboratoriet: forsøgene følges trin for trin, men der hældes
-ikke, og der er ingen uheld. Spektrofotometeret er modellen, eleven skruer på,
-og alle tre faner handler om den samme sammenhæng mellem A og c.
+Afsnittet om T29 nedenfor beskriver første udkast.
 
-## Stilladset
+## Runde T29 (5. dec. 2026): bygget om på opgavemotoren
 
-| | Fane 1 Sodavand (let) | Fane 2 Nitrit (middel) | Fane 3 To farvestoffer (svær) |
-|--|--|--|--|
-| Trin | 7 små trin | 7 trin | 4 store trin |
-| Standardernes c | givet | eleven regner dem (fortynding) | givet |
-| Standardkurven | tegnes, eleven regner hældningen | tegnes med ligningen, når c er regnet | tegnes med ligningen for hver bølgelængde |
-| Prøvens c | aflæses på grafen, så regnes den | regnes med ligningen | eleven finder selv vejen |
-| Regnestykket | formel, tal og resultat hver gang | formel, tal og resultat første gang, derefter kun resultatet | kun resultaterne |
+Brugeren 5. dec. 2026: "Kan du ikke køre animationsgennemgangen for den næste
+animation. Jeg har netop godkendt b5.1". Det er T29 i gennemgangen efter
+`../REGELSAET.md` (R1-R31). Hele animationen er bygget om på opgavemotoren,
+og første udkast er lagt ind uden et forslag først. Bogens B5.3, opgaverne
+til B5.3 og temaerne T7.5 og T8.4 er læst (R28).
 
-## Fane 1: Sodavand
+### Fanerne
 
-Blindprøven nulstiller. Måles en standard før, er tallet 0,042 for højt, og
-punktet står rødt. Fem standarder (5,0 til 25,0 µM) giver punkterne, og
-kurven tegnes. Eleven regner a = A / c ud fra et punkt (begge tal skal komme
-fra samme standard), måler sodavanden, aflæser c på grafen (et forkert tal
-tegnes som en rød linje, og linjen siger, hvor kurven ligger ved det tal),
-regner c = A / a og til sidst koncentrationen i flasken med fortyndingen.
+1. **Standardrækken** (Forsøg og begreb, fuldt stilladseret, R12: kun valg
+   mellem tre og klik). Bogens figur `standardraekke` gjort levende med
+   SPEKTRO 20, stativet og kuvetterne. Opgave 1 Blindprøven (sæt den i, hvad
+   indeholder den), opgave 2 Standard 1 (mål den, hvor står punktet), opgave 3
+   Standard 2 til 5 (mål dem, punkterne ligger på en ret linje, grafen hedder
+   en standardkurve) og opgave 4 Sodavanden (A = 0,350, den røde linje på
+   grafen giver 13,0 µM). Fri leg: mål en vilkårlig kuvette.
+2. **Standardopløsningerne** (Regning). Bogens eksempel "Koncentrationen i
+   standard 1": en flaske med stamopløsning (100 µM E129), en pipette, en
+   målekolbe og en sprøjteflaske med vand. Opgave 1 Standard 1: eleven
+   pipetterer 5,00 mL, fylder op til mærket, svarer på, hvor meget opløsning
+   der er i målekolben (100,0 mL, ikke 105,0 mL), og beregner c_efter = 5,00
+   µM med fortyndingsformlen på arket. Opgave 2 Standard 3: 15,0 mL giver
+   15,0 µM, og tabellen viser, at standard 5 skal have 25,0 mL. Opgave 3 Hvor
+   meget stamopløsning? (opgave B5.3.3 vendt om) med Nye tal: eleven vælger
+   formlen for V_før og regner (8,00 µM i 50,0 mL, 12,0 µM i 50,0 mL, 2,50 µM
+   i 100,0 mL).
+3. **Ligningen** (Regning). Bogens eksempel "Bestemmelse af E129 i
+   sodavand" i bogens trin. Opgave 1 Regnearket: knappen Lineær regression
+   tegner linjen og regnearkets ligning y = 0,0260x + 0,012, eleven finder
+   hældningen og dens enhed µM⁻¹. Opgave 2 Sodavanden: isolér c, og beregn
+   13,0 µM (linjen tegnes på grafen). Opgave 3 Ekstinktionskoefficienten: ε =
+   a / l = 2,60 · 10⁴ M⁻¹ · cm⁻¹. Opgave 4 En ny sodavand med Nye tal (A =
+   0,480, 0,298 og 0,558). Ekstraopgaven "Standardkurven i mg/L" (frivillig
+   og låst, til de fire er klaret) er bogens figur `sodavand-gamma-graf`:
+   hældningen 0,0524 (mg/L)⁻¹ og 6,45 mg/L.
+4. **Nitrit** (Forsøg og begreb). Temaet T8.4 med bogens tal: A = 0,0500
+   µM⁻¹ · c ved 540 nm, fem standarder fra 2,0 til 16,0 µM. Opgave 1 Farven:
+   brøndvandet er farveløst og giver A = 0, eleven tilsætter sulfanilamid og
+   koblingsreagens (kuvetten bliver rød), og én nitrition giver ét molekyle
+   farvestof. Opgave 2 Standardkurven: blindprøven med reagenser, de fem
+   standarder og ligningen. Opgave 3 Brøndvandet: 10,0 mL fortyndet til 25,0
+   mL har A = 0,130, så 2,60 µM i kuvetten, 6,50 µM i brønden og 0,299 mg/L,
+   og det er over grænseværdien 0,10 mg/L. Udfordringen Åvandet: A = 1,85 er
+   uden for standardkurven, så prøven fortyndes mere (2,00 mL til 25,0 mL, A =
+   0,410, 103 µM). Udfordringen Den grønne sodavand (T7.5): kuvetten måles ved
+   630 nm (kun E133, 5,0 µM) og ved 427 nm (kun E102, 20 µM).
 
-Påskeægget: flasken med ufortyndet sodavand kan også måles. A ligger langt
-over standardkurven, og linjen siger, at det er derfor, sodavanden fortyndes.
+Slutkortet "Det kan du nu" kommer, når fane 1-4 er klaret (R30), og peger på
+ekstraopgaven på fane 3 og udfordringerne på fane 4. Nulstil alt står yderst
+til højre i toplinjen (R31).
 
-## Fane 2: Nitrit
+### Afvigelser fra den gamle animation
 
-Kuvetterne er farveløse, til begge reagenser er tilsat (klik eller træk
-flaskerne hen til stativet), og uret har gået 10 minutter. Zoomboblen viser
-nitrit (blå ring) blive til diazoniumion (lilla ring) og azofarvestof (rødt).
-Måles en kuvette for tidligt, er A for lille, og den skal måles igen.
-Standard 1 er blindprøven med reagenser. Eleven regner c i standard 2 med
-formel og tal, og standard 3 til 6 kun som resultater. Hvert punkt kommer på
-grafen, når både c og A er kendt. Til sidst c = A / a for de to vandprøver,
-og forklaringen sammenligner drikkevandet med grænseværdien 0,10 mg/L.
+* Fane 3 bruger bogens regression med skæringen b, så c = (A − b) / a. Den
+  gamle regnede a = A / c ud fra ét punkt.
+* Nitrit følger T8.4: hældningen 0,0500 µM⁻¹, fem standarder og brøndvandet.
+  Den gamle havde 0,0463, seks standarder med 0-10 mL i 50 mL og to
+  vandprøver.
+* De to farvestoffer var en hel fane. Nu er det en udfordring på fane 4 med
+  T7.5's tal, og eleven regner kun hver koncentration for sig (630 nm kun
+  E133, 427 nm kun E102). At absorbanserne lægges sammen, er ikke med.
+* Taget ud: mikroniveauet med fotoner og med nitrit → diazoniumion →
+  azofarvestof, påskeægget med ufortyndet sodavand, ventetiden på 10
+  minutter, quizzen og trækket af kuvetter op i holderen (nu et klik).
+* Ny: fane 2 Standardopløsningerne og fane 3 Ligningen fra B5.3's eksempler.
 
-## Fane 3: To farvestoffer
+### Regler, der er sprunget over
 
-Spektrofotometeret har to knapper, 427 nm og 630 nm. Alle standarder måles
-ved begge. Graferne viser det ene farvestof hver med en kurve for hver
-bølgelængde: det gule opsuger kun ved 427 nm, det blå mest ved 630 nm og lidt
-ved 427 nm. c(blå) findes ved 630 nm. c(gul) kræver, at det blås bidrag ved
-427 nm trækkes fra. Når det er løst, viser grafen A₄₂₇ som en stablet søjle
-med det gules og det blås del.
+* **Ingen highscore (R26).** Som i `sb5.1` er der ikke en færdighed her, der
+  er værd at øve på tid.
+* **Træk (R11).** Alt sker med klik. Kuvetterne bliver ikke trukket op i
+  holderen, for trækket lærer ikke noget om standardkurven.
 
-## Beskederne
+### Figurer (R27)
 
-Typiske fejl får hver sin besked (alt i `js/forsoeg.js`):
-
-| Fejlen | Beskeden |
-|--------|----------|
-| målt før nulstillingen | Instrumentet var ikke nulstillet, så tallet er 0,042 for højt. |
-| målt før farven (fane 2) | Nitrit er farveløs … / Farven er ikke færdig endnu … |
-| brøken vendt | Brøken er vendt. a er A pr. µM … |
-| A · c eller A · a | A = a · c. For at få c alene skal A deles med a, ikke ganges. |
-| lille a for stort A | Lille a er hældningen. Absorbansen skrives med stort A. |
-| A og c fra to standarder | A og c skal komme fra den samme standard. |
-| c i M | Skriv c i µM, som i tabellen. |
-| rumfangene byttet om | Rumfangene er byttet om … |
-| V_vand i stedet for V_efter | Del med hele rumfanget efter fortyndingen, 50,0 mL, ikke kun vandet. |
-| rumfang i L | Skriv begge rumfang i mL. Så går enhederne ud. |
-| den anden prøves A | Det er drikkevandets absorbans. Brug spildevandets … |
-| c(blå) af A₄₂₇ | Ved 427 nm opsuger begge farvestoffer … |
-| c(gul) uden at trække fra | For meget. … Træk det blås bidrag fra først. |
-| det blå lagt til | Det blås bidrag skal trækkes fra, ikke lægges til. |
-| A₆₃₀ trukket fra | A₆₃₀ er ikke det blås bidrag ved 427 nm … |
-| kommaet forkert | Kommaet står forkert. |
-
-Hintet er en trappe: to eller tre trin pr. bid, det sidste giver halvdelen af
-svaret, og knappen giver derefter svaret på den bid, eleven er ved. Bruges Vis
-svaret, får fanen ingen stjerne.
-
-## Tallene og forenklingerne
-
-* a = ε · l med l = 1,00 cm, i µM⁻¹. ε er afrundede litteraturværdier:
-  E129 (allurarødt) 2,6 · 10⁴ ved 504 nm, E102 (tartrazin) 2,7 · 10⁴ ved
-  427 nm, E133 (brillantblåt) 1,3 · 10⁵ ved 630 nm, alle i L/(mol · cm).
-  E133's absorbans ved 427 nm er sat til 5 % af toppen (den lille top ved
-  410 nm), og E102 opsuger intet ved 630 nm.
-* Griess-farvestoffet: ε ≈ 5,0 · 10⁴ L/(mol · cm) ved 540 nm. Reagenserne
-  fortynder 50 mL til 54 mL, så hældningen pr. µM nitrit i kolben er 0,0463.
-  Kurven laves direkte med c(NO₂⁻) i kolben, og fortyndingen fra reagenserne
-  er med i hældningen.
-* Fane 2 har en lille, fast målestøj (højst 0,005), så kurven er en
-  regression gennem (0, 0). Fane 1 og 3 har ingen støj.
-* Blindprøven nulstiller ved begge bølgelængder på én gang (fane 3).
-* Ufortyndet giver baggrunden 0,042 (kuvetten og vandet) ved alle
-  bølgelængder.
-* Grænseværdien for nitrit i drikkevand ved taphanen er 0,10 mg/L
-  (M(NO₂⁻) = 46,01 g/mol, dvs. 2,17 µM).
-* Svaret godtages inden for 1,2 til 2 % (afrunding), aflæsningen inden for
-  1 µM.
+Nye ChatGPT-figurer i `bil/`: `pipette`, `maalekolbe` med masken
+`maalekolbe_inde`, `flaske` med masken `flaske_inde` og `sproejteflaske`.
+SPEKTRO 20, kuvetten, stativet, sodavanden og dråbeflasken er fra
+figurrunden 4. dec. Prompterne, originalerne og
+værktøjet står i `~/NK_Undervisning/animationsforslag/sb5.3-figurer/`.
+Maskerne skal have en alfakanal (`vaerktoej/proces.py` gemmer dem som RGBA).
+En gråtonemaske, der er gjort til RGBA, er helt uigennemsigtig, og væsken
+bliver en firkant.
 
 ## Filer
 
 ```
-index.html         toplinjen, de tre faner, teorien, quizzen og rundvisningen
-css/stil.css       udseendet (grundlaget er sb2.1; nederst lærredet, trinene,
-                   regnestykket, resultatfelterne og tabellen). NB: decimaltal
-                   med PUNKTUM i CSS
-sprites/           spektrofotometer, kuvette, dråbeflaske og sodavandsflaske
-                   (målene står øverst i hver fil og i MAAL i js/scene.js)
-js/kerne.js        NK-navnerum (som sb2.1)
-js/data.js         stofferne (ε), de tre forsøg med kuvetter, prøver, grafer
-                   og trin med tekster og hint, og quizzen
-js/model.js        Lambert-Beers lov, farven på væsken, regressionen, elevens
-                   tal og bogstaver og dommen over en formel
-js/scene.js        lærredet: instrumentet, zoomboblen, graferne, stativet,
-                   træk og slip
-js/regning.js      regnestykket (formel, tal, resultat) og resultatfelterne
-js/forsoeg.js      motoren for én fane: målingerne, trinene, tabellen,
-                   papirkortet, hinttrappen og alle beskederne
-js/quiz.js         quizzen
-js/rundvisning.js  rundvisningen bag ?
-js/app.js          faneskift, tastatur og løkken
-_selvtest.html     udviklerværktøj, se nedenfor
+index.html            toplinje, de fire faner, teori og rundvisning
+css/stil.css          udseende (NB: decimaltal med PUNKTUM i CSS)
+js/kerne.js           NK-navnerum, hævet og sænket skrift
+js/hj.js              tegningen: figurerne i bil/, spektrofotometret,
+                      stativet, kuvetterne, grafen og arket (H.Ark, H.linje)
+js/sim_lab.js         scenen på fane 1 og 4 (NK.SimLab("raekke"/"nitrit"))
+js/sim_fortynd.js     scenen på fane 2 (pipette, målekolbe, sprøjteflaske)
+js/sim_ligning.js     scenen på fane 3 (standardkurven og knappen)
+js/data_raekke.js     opgaverne på fane 1
+js/data_fortynd.js    opgaverne på fane 2
+js/data_ligning.js    opgaverne på fane 3
+js/data_nitrit.js     opgaverne på fane 4
+js/rundvisning.js     rundvisningen bag ?
+js/app.js             faneskift, slutfejringen, tastatur og løkken
+_selvtest.html        udviklerværktøj, se nedenfor
 ```
 
-En ny prøve er ét objekt i `proever` for fanen i `js/data.js`. Et nyt
-farvestof er ét objekt i `D.STOFFER` med a ved hver bølgelængde.
+`H.linje(navn, regn)` kører selv `rig` på navnet. Navnet skal derfor gives
+som rå tekst med `*c*`, ikke som `rig("*c*")`, ellers står `<i>` på skærmen.
+
+Fremskridtet gemmes under `nk-sb5.3-raekke29`, `-fortynd29`, `-ligning29` og
+`-nitrit29`. De gamle nøgler bruges ikke.
 
 ## Genveje
 
-<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane · <kbd>Enter</kbd> Indsend svar eller Næste ·
-<kbd>R</kbd> forfra · <kbd>H</kbd> rundvisning · <kbd>T</kbd> teori ·
-<kbd>Q</kbd> quiz · <kbd>Esc</kbd> luk. Direkte links: `#sodavand`, `#nitrit`,
-`#farvestoffer` og `#quiz`.
-
-## Papirkortet (6. nov. 2026)
-
-Alle tre faner har papirkortet øverst midt i scenen (`.scenekort` i en
-`.kortzone` på 176 px, 164 px på lave skærme; `body.papirkort`,
-`../faelles/papirkort.css` og `papirkort.js`). Opgavelinjen og statuslinjen
-er væk, og Start forfra står i panelet under trinene.
-
-- Kortet viser "Trin n af N", trinets opgave med fed og næste skridt.
-  Beskederne (målt, nulstillet, hint, fejl) står i kortets nederste række.
-- Felterne til regnestykkerne bliver i panelet, men Tjek-knapperne er
-  væk: Indsend svar står på kortet (grå, til der står noget i felterne),
-  og Enter i et felt er Indsend svar. Måletrin og reagenstrin har ingen
-  Indsend; de er løst, når alt er målt.
-- Et rigtigt trin, en rigtig bid af et regnestykke og Vis svaret bliver på
-  kortet med Næste (gult ved Vis svaret). Næste fører videre; imens er
-  forsøget låst, og kortet blinker ved et klik på en kuvette, flaske eller
-  knap. Et klik på instrumentet, zoomboblen eller grafen forklarer stadig.
-- Når prøven er færdig, bliver kortet stående med svaret på spørgsmålet og
-  knappen Ny prøve eller Videre til næste fane.
-
-Molekylenavne: ingen at rette (kun ionen NO₂⁻).
+<kbd>1</kbd>-<kbd>4</kbd> fane · <kbd>Enter</kbd> Indsend svar · <kbd>R</kbd>
+forfra · <kbd>H</kbd> rundvisning · <kbd>T</kbd> teori · <kbd>Esc</kbd> luk.
+Direkte links: `#standardkurven` og `#sodavand` (fane 1), `#fortynding` og
+`#standarder` (fane 2), `#ligningen` og `#ekstinktion` (fane 3) og `#nitrit`
+(fane 4). `#groen` (og `#grøn` og `#farvestoffer`) åbner udfordringen med den
+grønne sodavand direkte, selv om den ellers er låst; bogens tema T7.5 linker
+dertil. De gamle `#sodavand`, `#nitrit`, `#let`, `#middel`, `#svaer` og
+`#quiz` virker stadig.
 
 ## Selvtest
 
-`_selvtest.html` skal åbnes gennem en lokal server (iframen afvises på
-file://). Den tjekker modellen (absorbanserne, summen ved 427 nm, farverne,
-hældningerne), elevens tal og bogstaver, alle tre forsøg selv og med Vis
-svaret, de typiske fejl, Ny prøve, påskeægget, træk og slip med rigtige
-pointer-hændelser, quizzen, sproget og layoutet fra 1100 × 700 til
-1600 × 950. Fra 6. nov. 2026 også papirkortet: kortet i scenen, Indsend
-svar grå uden input, Enter, Næste, låsen og at kortet holder sig i zonen.
-Sidst kørt: ALT OK (122 påstande), 6. november 2026.
+`_selvtest.html` køres med `node .claude/spoergsmaal-og-start/selvtest.mjs
+sb5.3_spektrofotometri`. Den tjekker bogens tal (standarderne, regressionen,
+13,0 µM, ε, 6,45 mg/L, nitritkurven, brøndvandet, åvandet og den grønne
+sodavand), loftet og sproget, at alle opgaver kan løses med rigtige klik i
+scenen, forkerte svar, hint og Vis svaret, at svaret ikke står i scenen før
+(R13), forkerte klik, at ekstraopgaven og udfordringerne er låst og
+frivillige, at der ingen highscore er, fri leg på fane 1, talindlæsningen
+("2,60e4", "2,60·10^4", "26.000"), slutfejringen og Nulstil alt, kortet og
+arkene i fire skærme og en genindlæsning med ødelagt gemt fremskridt. Til
+sidst tæller `../faelles/_selvtest_t28.js` spørgsmålene (R14).
+Sidst kørt: ALT OK (219 påstande), 5. december 2026 (runde T29b).
 
 ## I menuen
 
-I menuen fra 3. nov. 2026 som nr. 3 i `kemi-b-filer/samling_b9.html` (koden `b9.4`). Breezer-knappen er fjernet, og knapperne er omnummereret 1-4 uden hul; `?emne=b9.2` åbner denne animation (`gamleNumre` i samlingsfilen). De gamle ligger i `kemi-c-filer/arkiv/` som `b9.2_forsøg_breezer_oldversion.html` og `b9.4_nitritforsøg_oldversion.html`.
+I animationspanelet som B5 nr. 3 "Spektrofotometri" med koden `b5.3`
+(`animationer/panel/menu.js`). `?emne=b9.2` og `?emne=b9.4` åbner den stadig.
+De gamle `b9.2_forsøg_breezer.html` og `b9.4_nitritforsøg.html` ligger i
+`kemi-c-filer/arkiv/` med `_oldversion` i navnet.
 
-### Sådan kom den i menuen
+## Udgaven fra 2. okt. til 4. dec. 2026 (afløst)
 
-Når brugeren siger til:
-
-* `kemi-b-filer/samling_b9.html`, knap 4 `data-emne="b9.4"`, skal pege på
-  `../superanimationer/sb5.3_spektrofotometri/index.html`, og beskrivelsen
-  skal nævne sodavand, nitrit og to farvestoffer.
-* Knap 2 (b9.2, Breezer-forsøg) fjernes, og knapperne efter den beholder
-  deres numre eller omnummereres efter brugerens valg.
-* De gamle flyttes med `git mv` til `kemi-c-filer/arkiv/` som
-  `b9.2_forsøg_breezer_oldversion.html` og `b9.4_nitritforsøg_oldversion.html`.
-* `FEEDBACK_EMNER` i `samling_alt_b.html` rettes, så b9.2 ikke står der mere.
-* Kolonnen "I menuen" i superanimationernes README rettes.
-
-## Trinlisten låser titlerne op i takt (21. nov. 2026)
-
-Trinlisten under Spørgsmålet viser kun titlen på de klarede trin og det aktive; de kommende står som et nummer med en grå streg (`bygTrinliste` i `js/forsoeg.js`). Fanerne (Let, Middel, Svær) er uændrede. Selvtesten: ALT OK (127 påstande).
-
-## Figurrunde 4. dec. 2026
-
-SPEKTRO 20, kuvetterne, stativet, sodavandsflasken og de to dråbeflasker er ChatGPT-figurer i `bil/` (`spektro20`, `kuvette`, `stativ_v`/`stativ_m`/`stativ_h`, `sodavand` med masken `sodavand_inde`, `draabeflaske`). SVG'erne i `sprites/` bruges, indtil billederne er hentet. Prompterne og originalerne ligger i `~/NK_Undervisning/animationsforslag/spektro-figurer/`. Tallene står i `BILMAAL` øverst i `js/scene.js`:
-
-* Når `spektro20.webp` er hentet, får `MAAL.spektrofotometer` billedets mål i de samme enheder (380 bredt, bunden på 210), og scenen lægges om: displayvinduet, panelet til bølgelængden, hullet til kuvetten (midt på x 296), navneskiltet (teksten SPEKTRO 20 skrives af koden) og lyset hen over kuvetterummet. Teksten i displayet følger vinduets højde. Kuvetten i holderen er 0,68 i stedet for 0,95 af instrumentets skala, så den passer i hullet. Ordet Bølgelængde skrumper, så det bliver inde i panelet.
-* Kuvetten tegnes i ni stykker (vægge 9,9 % af bredden, kant og bund 5,2 % af højden); væsken fylder det indre fra `MAAL.kuvette.vTop`.
-* Stativet er en venstre ende, ét stykke pr. kuvette og en højre ende. Hullet i hvert stykke strækkes til kuvettens bredde, og stykket foran hullerne (fra 43,3 % af højden) tegnes igen oven på kuvetterne.
-* Sodavanden tegnes gennem masken fra skulderen (40 % af flaskens højde); E129 skrives på billedets etiket (61,9-79,4 %). SULF og KOBL skrives på dråbeflaskernes etiket (45,4-87,5 %), med en skrift, der passer i bredden.
-
-Instrumentet og stativet er anden udgave (`spektro202` og `stativ2` i den fælles mappe, lavet om eftermiddagen): Kuvetten står nede i et dybere hul i låget, og stativets huller er større.
-
-Selvtesten: 127 påstande, ALT OK. På 1229 x 552 er fane 3 trang (graferne og zoomboblen), og teksten i det lille display løber ud over vinduet, men begge dele var der også før runden.
+Den første udgave samlede b9.2 (Breezer) og b9.4 (nitrit) i tre faner efter
+sværhedsgrad: Sodavand (let), Nitrit (middel) og To farvestoffer (svær). Den
+havde zoomboblen med fotoner, mikroniveauet for nitritreaktionen, kuvetter,
+der blev trukket op i holderen, et regnestykke i tre bidder som sc6.1,
+statuslinjen med hinttrappen, Ny prøve, påskeægget med ufortyndet sodavand og
+fra 6. nov. papirkortet. Figurrunden 4. dec. gav SPEKTRO 20, kuvetten,
+stativet, sodavanden og dråbeflaskerne. Koden (`js/data.js`, `forsoeg.js`,
+`model.js`, `quiz.js`, `regning.js`, `scene.js`, `sprites/`) og beskrivelsen
+af den står i git til og med commit d3d4de99.

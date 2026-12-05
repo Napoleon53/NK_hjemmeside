@@ -2,7 +2,7 @@
 
 Opskriften gælder, når en superanimation bygges, bygges om eller gennemgås. Den hed før "Regelsættet for superanimationerne". 1. dec. 2026 blev 75 regler samlet til R1-R25, og 5. dec. 2026 blev de gennemgået igen og blev til denne opskrift (Niels: "gennemgår alle reglerne en mere gang, og kalder det en generations 3-opskrift"). Niels' ord, datoerne og eksemplerne står i `REGELSAET_BILAG.md`.
 
-**Numrene.** Reglerne hedder R1 til R29 og er faste. R26 kom til 1. dec., R27 3. dec., R28 og R29 5. dec. 2026. README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
+**Numrene.** Reglerne hedder R1 til R31 og er faste. R26 kom til 1. dec., R27 3. dec., R28 til R31 5. dec. 2026. README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
 
 **Opskrift, ikke dogme.** Reglerne er en opskrift, ikke et dogme. Ved hver regel tænkes der over, om den giver mening i netop denne animation, eller om den bliver påtaget. Giver den ikke mening, droppes den, og det står i README'en og nævnes, når udkastet vises. Eksempel: `sb1.4` har ingen udfordring (R29), fordi kapløbet ikke har en færdighed, der kan gøres svær, og det er fint. Niels 5. dec. 2026: "jeg synes nemlig ikke vores regler skal være dogmatiske.. der skal være plads til at du tænker over om det overhovedet giver mening eller bliver påtaget (husk det).. den store ulempe ved regler, er at det nogle gange forhindrer dig i at tage gode valg."
 
@@ -14,7 +14,7 @@ Niels 5. dec. 2026: "jeg er begyndt at se mine animationer i 3 generationer".
 
 1. **Første generation** er én HTML-fil, ofte med én fane. Den viser noget.
 2. **Anden generation** er superanimationerne: én mappe med flere faner og mere komplekse sammenhænge. Eleven udforsker.
-3. **Tredje generation** følger denne opskrift. Eleven bygger forståelsen op ved at svare, og figuren vokser med hvert svar. Kendetegnene er bogens metode og ord (R28), en fane 1 uden indledning, som er let at forstå (R12), dele, der dukker op, når de bruges (R13), skarp og kort tekst (R6, R7), Indsend svar og et stort "✓ Rigtigt" (R9, R10), nye ChatGPT-figurer (R27), en udfordring til sidst (R29), en highscore, hvor der er en færdighed at øve (R26), og den fælles opgavemotor (`faelles/opgavemotor.js`).
+3. **Tredje generation** følger denne opskrift. Eleven bygger forståelsen op ved at svare, og figuren vokser med hvert svar. Kendetegnene er bogens metode og ord (R28), en fane 1 uden indledning, som er let at forstå (R12), dele, der dukker op, når de bruges (R13), skarp og kort tekst (R6, R7), Indsend svar og et stort "✓ Rigtigt" (R9, R10), højst ca. 12 spørgsmål pr. fane og resten som ekstraopgaver (R14), nye ChatGPT-figurer (R27), en udfordring til sidst (R29), en highscore på sin egen fane med Øv uden tid, hvor der er en færdighed at øve (R26), en slutfejring (R30), knappen Nulstil alt (R31) og den fælles opgavemotor (`faelles/opgavemotor.js`).
 
 En animation er løftet til tredje generation, når den er gennemgået efter dette ark, og det står i dens README og i rækkefølgen sidst i arket.
 
@@ -26,7 +26,10 @@ Animationen går fra det lette til det svære, og stilladset bliver mindre under
 |---|---|---|
 | **Fane 1** | ser princippet ske, gerne bogens figur gjort levende | fuldt: små trin, kun valg mellem tre (R12) |
 | **De midterste faner** | bruger princippet på nye eksempler og regner | første opgave i trin, derefter færre trin og felter til tal (R12) |
-| **Sidste fane** | bruger princippet, hvor animationen ikke har vist vejen | mindst: udfordringen (R29), evt. en highscore (R26) |
+| **Sidste faglige fane** | bruger princippet, hvor animationen ikke har vist vejen | mindst: udfordringen (R29) |
+| **Highscorefanen** (hvis der er en) | øver en færdighed på tid eller uden tid | intet: klikket er svaret (R26) |
+
+Når alle faglige faner er klaret, kommer slutfejringen (R30).
 
 Hver fane er en af tre slags. Slagsen skrives i animationens README for hver fane.
 
@@ -82,7 +85,7 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **R13. Delene dukker op, når de bruges.** Det, der ikke bruges endnu, er væk. Det gælder også glas, forsøg, rækker i tabeller og linjer på arket: Forsøg 3 og rækken til det kommer først frem i det trin, der bruger dem (Niels 3. dec. 2026: "det er god skik først at afsløre elementer når man kommer dertil, Husk også dette"). Kun **den næste** plads vises, som et stiplet omrids **uden navn** med "?". Den må ikke fylde mere end det, der er i brug. Svaret står aldrig i scenen, før eleven har svaret ("Y = ?"). **Svaret flyver kun ned i scenen, hvor det udfylder et "?"** (et felt i skemaet, en linje på arket, en etiket). Er der intet "?" at udfylde, bliver svaret på kortet; det flyver aldrig hen til et tilfældigt glas (Niels 5. dec. 2026, "husk det"). Et skift fra ét forsøg til det næste er tydeligt: Det færdige forsøg siger selv "færdigt", det næste kommer frem, og kortet begynder med "Forsøg 1 er færdigt." (13, 38, 17)
 
-**R14. Loftet.** Højst **5 opgaver** pr. fane og **6 trin** pr. opgave. Udfordringen (R29) og spillet (R26) tæller med. Hvert eksempel viser noget nyt. Det, der ikke er plads til, kan stå i Fri leg. Højst ét skift af reaktion eller opstilling pr. fane, og skiftet begynder med et roligt trin om det nye. (42, 51, 61)
+**R14. Loftet.** Højst **5 opgaver** pr. fane og **6 trin** pr. opgave. Udfordringerne (R29) tæller med i de 5 opgaver. Det obligatoriske program på en fane stiller højst ca. **12 spørgsmål**, færre, når svarene kræver regning eller aflæsning. Et spørgsmål er et trin, hvor eleven svarer; en handling som "Hæld" eller "Mål" tæller ikke. Hvert eksempel viser noget nyt. Det, der ikke er plads til, bliver en **ekstraopgave**: en selvstændig opgave sidst i rækken med "+" og stiplet kant, som er låst, til de obligatoriske opgaver er klaret, og som er frivillig (`frivillig: true` i `faelles/opgavemotor.js`). Kortet tilbyder den med "Ekstraopgave →" ved siden af "Videre til ...". Ellers kan det stå i Fri leg. Højst ét skift af reaktion eller opstilling pr. fane, og skiftet begynder med et roligt trin om det nye. Målestok fra `sb5.1`: Fane 1 med 11 lette valg var god, fane 2 med 11 aflæsninger og et spil på ti runder var for meget. Niels 5. dec. 2026: "man mister lidt gejsten og koncentrationen ... man kunne jo eventuelt blot få nogle af spørgsmålene, som mere selvstændige ekstraopgaver, som er tilgængelig når man er færdigt med det obligatoriske program, husk dette". Niels samme dag: "Det er fint at efterlade 1-2 opgaver som frivillige udfordringer." Mønster: `sb5.1` fane 2 (7 spørgsmål og 3 målinger, Byg farven som ekstraopgave) og `ioner` fane 2 (Carbon og neon og Jern som udfordringer). (42, 51, 61)
 
 **R15. Gør først, forklar bagefter.** Eleven gør handlingen, ser, hvad der sker, og får så spørgsmålet om det. Et gæt bruges kun, når det handler om noget, scenen viser lige nu, og som eleven kan vide fra hverdagen. (64, 15)
 
@@ -94,13 +97,17 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **R18. Mission først, fri leg ved siden af.** Fanen begynder i opgave 1 uden indledning. Det, der ikke kan vælges, er skjult. Knappen **Fri leg** ved Start forfra giver adgang til alt, hvor der er noget at lege med, og "Tilbage til opgaverne" fører tilbage. (57)
 
-**R29. Udfordringen til sidst.** Den sidste fane slutter som regel med en til tre opgaver, der kræver ægte forståelse. Eleven bruger princippet, hvor animationen ikke har vist vejen: et stof, eleven ikke har set (en alkohol med to OH-grupper), en baglæns opgave ("Glasset blev grønt, og der dannedes en keton. Hvilken alkohol var det?") eller en løsning med én typisk elevfejl, som eleven klikker på. Eleven svarer stadig med valg, felter og klik i scenen, så det svære ligger i tanken og ikke i teksten. Opgaverne hedder "Udfordring" i opgaverækken og er frivillige: Fanen er gennemført uden dem (`frivillig: true` på opgaven i `faelles/opgavemotor.js`, fra `sb5.1`). Stilladset er det mindste i animationen, men hint og Vis svaret findes stadig (R17), og udfordringen holder sig inden for bogens stof (R28). Spillet (R26) øver en færdighed på tid, og udfordringen tester forståelsen. De kan stå på samme fane. Mangler animationen en udfordring, der giver mening, udelades den. (Niels 5. dec. 2026)
+**R29. Udfordringen til sidst.** Den sidste fane slutter som regel med en til tre opgaver, der kræver ægte forståelse. Eleven bruger princippet, hvor animationen ikke har vist vejen: et stof, eleven ikke har set (en alkohol med to OH-grupper), en baglæns opgave ("Glasset blev grønt, og der dannedes en keton. Hvilken alkohol var det?") eller en løsning med én typisk elevfejl, som eleven klikker på. Eleven svarer stadig med valg, felter og klik i scenen, så det svære ligger i tanken og ikke i teksten. Opgaverne hedder "Udfordring" i opgaverækken og er frivillige: Fanen er gennemført uden dem (`frivillig: true` og `knap: "Udfordring →"` på opgaven i `faelles/opgavemotor.js`, fra `sb5.1`). Som ekstraopgaverne (R14) er de låst, til fanens obligatoriske opgaver er klaret. Stilladset er det mindste i animationen, men hint og Vis svaret findes stadig (R17), og udfordringen holder sig inden for bogens stof (R28). Spillet (R26) øver en færdighed på sin egen fane, og udfordringen tester forståelsen. Mangler animationen en udfordring, der giver mening, udelades den. (Niels 5. dec. 2026)
 
-**R26. En highscore, når der er en færdighed at øve.** Et kort spil på tid (ca. ti runder) som sidste opgave på en af de senere faner, aldrig på fane 1, når animationen har en færdighed, det giver mening at øve på tid (at titrere til omslaget, at ramme en koncentration). Er der ingen, udelades spillet (Niels 3. dec. 2026: "reglen om highscore må gerne blødes op"). Eleven bruger det, animationen har lært, med klik i scenen, og klikket er svaret (R9). Point for rigtigt og for fart, en rekord og en top 10. Spillet er frivilligt: Resten af animationen kan gennemføres uden (`frivillig: true` på opgaven). Fælles kode: `faelles/highscore.js` (trintypen "spil"). Mønster: `koncentration` fane 4 "Ram koncentrationen". En ny liste skrives i `.claude/highscore/NAESTE.md`, til Niels lægger en ny version af scriptet op. Indtil da vises kun elevens egen rekord.
+**R26. En highscore på sin egen fane, når der er en færdighed at øve.** Et kort spil (ca. ti runder), når animationen har en færdighed, det giver mening at øve (at titrere til omslaget, at ramme en koncentration). Er der ingen, udelades spillet (Niels 3. dec. 2026: "reglen om highscore må gerne blødes op"). Spillet står aldrig gemt inde i en fane med opgaver, men på sin egen fane sidst i animationen, som hedder "Highscore" og kun har spillet (`spilfane: true` i `faelles/opgavemotor.js`). Spillets navn står på startkortet; i toplinjen er der ikke plads til det. Den sidste faglige fane peger videre til den. Eleven bruger det, animationen har lært, med klik i scenen, og klikket er svaret (R9). Der er altid to måder at spille på, og begge kommer af sig selv fra `faelles/highscore.js` (trintypen "spil"). **Spil på tid** giver point for rigtigt og for fart, en rekord og en top 10. **Øv uden tid** har intet tidspres, viser forklaringen efter hvert svar, venter på Næste og kommer aldrig på listen. Spillet er frivilligt og tæller ikke med i slutfejringen (R30). Niels 5. dec. 2026: "highscoren aldrig må være gemt inde i en fane. Den skal have sin egen fane (og det skal altid være muligt at lave en softcore-udgave, hvor man ikke spiller med samme tidspres (måske endda ingen tidspres), men hvor man så ikke kan komme på highscores (husk dette)". Viser det sig, at færdigheden ikke er værd at øve, slettes spillet, også når det er bygget. Niels 5. dec. 2026 om `sb5.1`: "jeg synes egentlig ikke den færdighed der trænes i denne highscore-fane 5 er det værd. Så jeg synes bare at vi skal slette fane 5". Mønster: `koncentration` fane 5 "Highscore" med Ram koncentrationen. En ny liste skrives i `.claude/highscore/NAESTE.md`, til Niels lægger en ny version af scriptet op. Indtil da vises kun elevens egen rekord.
 
 **R19. Titler låses op i takt.** Kommende opgaver er et nummer. Titler og fanenavne er sigende, og et fagord er fint ("Mængdeberegningsskemaet"). Gamle #-adresser virker stadig. Undtagelse: Ting på en reol må tages frit. (17, 18, 46)
 
 **R20. Klik-opfordringer kun ved en handling.** Under et spørgsmål er der intet i scenen, der ligner en knap. Beder kortet om en handling, har præcis den ting gul ramme og en boble med pil, tæt på det, der sker. Rammen går uden om både tingen og dens navneskilt. Boblen dækker aldrig tekst og forsvinder ved første klik. **Et klik på boblen eller inden for den gule ramme tæller som et klik på tingen** (`hvadHer` i `faelles/opgavemotor.js`; Niels 5. dec. 2026, "husk det"). En knap står ved det, den virker på, og ikke på bordkanten, hvor ingen kigger. Kan en skyder ikke rammes på 10 sekunder, viser en gul markering målet. (19, 19a, 20, 21, 44)
+
+**R30. Slutfejring og afsluttende besked.** Når eleven har klaret alle de faglige faner, fyres et kort fyrværkeri af i flammefarver, og bagefter kommer et lyst slutkort med "Du har klaret hele animationen", en liste "Det kan du nu" med tre-fire punkter i bogens ord, én sætning om, hvad eleven kan prøve nu, og knapperne "Highscore →" (når animationen har en highscore) og "Luk". Ekstraopgaver, udfordringer og spillet tæller ikke med. Det sker én gang, og med Rolig fart kommer kun kortet. Konfettien ved en klaret fane bliver som før. Animationen skriver det som ét kald i sin `app.js`: `NK.Opgavemotor.slut({ navn, punkter, tekst, knap })`. Niels 5. dec. 2026: "Lav gerne slutfejring (måske ikke bare alm konfetti) og afsluttende besked, når man har klaret alt i en animation (husk det)." Mønster: `koncentration` (med Highscore →) og `sb5.1` (uden).
+
+**R31. Nulstil alt.** Yderst til højre i toplinjen står knappen "Nulstil alt". Den spørger først ("Nulstil alt?" med Fortryd og Nulstil alt), sætter så alle opgaver på alle faner tilbage til start, sletter stjernerne og går til fane 1. Rekorderne i highscoren og elevens navn bliver. Knappen kommer af sig selv fra `faelles/opgavemotor.js` i alle animationer på motoren. Er der ikke plads til fanerne i toplinjen, rykker motoren dem lidt tættere sammen. "Start forfra" i opgaverækken nulstiller som før kun fanen. Niels 5. dec. 2026: "en mulighed for at genstarte alt i animationen.. måske skal den ligge helt oppe i højre hjørne.. "Nulstil alt". Det skal være en generel regel".
 
 ## Makro og mikro
 
@@ -155,15 +162,20 @@ Hvert trin, på skærmbilledet:
 Hver fane:
 
 - [ ] Følger metoden, ordene og eksemplerne bogens afsnit, og er hver afvigelse nævnt for Niels? (R28)
-- [ ] Intet panel, højst 5 opgaver og 6 trin (R1, R2, R14)
+- [ ] Intet panel, højst 5 opgaver, 6 trin og ca. 12 spørgsmål; resten er ekstraopgaver (R1, R2, R14)
 - [ ] Ingen fejl i 1229 x 552, 1536 x 690 og 1920 x 1080 (R3)
 - [ ] Fane 1: hver opgave i små trin, kun valg, også den sidste (R12)
 - [ ] Er stilladset mindre end på fanen før? (R12)
 - [ ] Sidste fane: en udfordring, der kræver forståelse, hvis der er en, der giver mening (R29)
-- [ ] En af de senere faner slutter med en highscore, hvis der er en færdighed at øve (R26)
 - [ ] Opgaven kan ikke løses ved at klikke, til tallet passer (R9)
 - [ ] Teori-ark, Rolig fart og ingen præsentation (R23, R25)
 - [ ] Glas, flasker og apparater er nye ChatGPT-figurer (R27)
+
+Hele animationen:
+
+- [ ] Highscoren har sin egen fane sidst med Spil på tid og Øv uden tid, hvis der er en færdighed at øve (R26)
+- [ ] Slutkort med "Det kan du nu", når alle faglige faner er klaret (R30)
+- [ ] Nulstil alt i toplinjen, og fanerne kan være der i 1229 x 552 (R31)
 
 ## Rækkefølgen
 
@@ -183,79 +195,86 @@ Status 5. dec. 2026. De fleste animationer er stadig anden generation. Listen re
 | `sb1.4_thiosulfat` (T24, T25) | godkendt 5. dec. efter runde T24e-T24g (2,0 mM, fjerde glas ved 50 °C, ca.-fordobling, ingen udfordring, se "Opskrift, ikke dogme"). Bogens B1.2 er rettet til de samme tal |
 | `sc2.2_saltbygger` (T44) | godkendt |
 | `sb4.4_oxidation_af_alkoholer` (T27) | godkendt 5. dec. |
-| `sb5.1_absorptionsspektre` (T28) | første udkast 5. dec., venter på feedback. Fire faner (Lys og farver, Spektret, Konjugeringen, Chromoforen), spil "Ram farven på tid" og to udfordringer på fane 4 |
+| `sb5.1_absorptionsspektre` (T28) | godkendt 5. dec. efter runde T28c, hvor highscorefanen Ram farven blev slettet. Fire faner (Lys og farver, Spektret, Konjugeringen, Chromoforen). Første animation med ekstraopgave, slutfejring og Nulstil alt |
+| `sb5.3_spektrofotometri` (T29) | bygget 5. dec. om aftenen, runde T29b samme aften efter Niels' feedback ("ellers en god animation"): fane 2 uden V_før, fane 3 med 14 hjælpespørgsmål (akserne, enhederne, skæringen b og a = ε · l), aktuel koncentration [E129]; venter på Niels' tilbagemelding. Fire faner efter B5.3 og T8.4 (Standardrækken, Standardopløsningerne, Ligningen, Nitrit), ekstraopgave på fane 3, udfordringerne Åvandet og Den grønne sodavand (T7.5) på fane 4, ingen highscore |
+| `sb6.2_titreringssimulator` (T30) | bygget 5.-6. dec. som første udkast, mens Niels var væk; venter på Niels' tilbagemelding. Tre faner efter B6.6 (Titrerkurven, Ukendt syre, Indikatoren), udfordringen Syre X på fane 3, ingen highscore. Den gamle simulator ligger i `simulator/` |
 | `ioner` (ny, C 2.1 og 2.2) | Ioner og Ionernes navne bygget 5. dec. og samme dag samlet til én animation med fire faner efter Niels' ønske; i menuen som C2 nr. 1, med udfordring og highscore |
 
 Ingen af de første ti har en udfordring endnu (R29). Den lægges ind, næste gang animationen er på bordet.
+
+Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom efter de fleste af animationerne ovenfor. Runde T28c samme aften (Niels: "ret gerne de andre allerede nu") bragte alle 12 på højde:
+
+- Nulstil alt (R31) og slutfejringen (R30) er i alle 12.
+- Highscoren har sin egen fane "Highscore" med Øv uden tid i `koncentration` (fane 5), `formel_og_aktuel` (4), `mohrtitrering` (4), `ioner` (5) og `sb4.4` (4). `sb5.1` har ingen highscore.
+- Spørgsmålene er talt (R14) af `faelles/_selvtest_t28.js` i hver selvtest. Ekstraopgaver blev det til i `koncentration` ("Fra masse til koncentration" på fane 3) og `formel_og_aktuel` ("Aluminiumsulfat" på fane 1, "Fra masse til ion" på fane 2 og "Husk antalsforholdet" på fane 3, hvor "To salte i ét glas" er udfordring), og i `ioner` (fane 1 "Ionens størrelse"; udfordringerne "Carbon og neon" og "Jern" på fane 2, "Find fejlen" på fane 3 og "Udfordring" på fane 4) og `sc2.2` (udfordringen "Den ukendte ion" på fane 3). Niels: "reducer gerne bare nu. Det er fint at efterlade 1-2 opgaver som frivillige udfordringer."
+- Lidt over ca. 12 er accepteret på fanerne med lette valg: `koncentration` fane 1 (14), `formel_og_aktuel` fane 1 (13), `sb4.4` fane 1 og 2 (13) og `sc2.2` fane 1 (13).
 
 **Næste i rækken.** Først de animationer, gennemgangen 21. nov. udpegede som de mest trængende, så dem, hvor én fane blev løftet 21.-28. nov. før opgavemotoren, og til sidst resten i menuens rækkefølge, kemi C før kemi B.
 
 | Nr. | Animation | Generation nu |
 |---|---|---|
-| 1 | `sb5.3_spektrofotometri` (T29) | 2 |
-| 2 | `sb6.2_titreringssimulator` (T30) | 2 |
-| 3 | `sb8.4_log_p_og_log_d` (T31, T43) | 2 |
-| 4 | `sc2.1_salt_i_vand` (T6, T32) | 2, fane 2 løftet |
-| 5 | `alkoholer_og_syrer` (T11, T33) | 2, fane 3 løftet |
-| 6 | `lightergas` (T34) | 2 |
-| 7 | `syrebasereaktioner` (T36) | 2 |
-| 8 | `spaendingsraekken` (T38) | 2 |
-| 9 | `sb3.1_navngivning` (T40) | 2 |
-| 10 | `sb4.5_organisk_syntese` (T41) | 2 |
-| 11 | `sb7.7_aminosyrer` (T42) | 2 |
-| 12 | `idealgasligningen` (T1) | 2, én fane løftet |
-| 13 | `sb2.4_ligevaegtsberegninger` (T3) | 2, fane 1 løftet |
-| 14 | `sb5.2_lambert_beer` (T4) | 2, fane 1 løftet |
-| 15 | `afstemning` (T5) | 2, fane 1 løftet |
-| 16 | `sc2.3_kemikalielageret` (T7) | 2, fane 1 løftet |
-| 17 | `polaere_molekyler` (T8) | 2, fane 1 løftet |
-| 18 | `kogepunkt` (T9) | 2, fane 1 løftet |
-| 19 | `fedtstoffer` (T10) | 2, fane 2 løftet |
-| 20 | `maengdeberegning` (T12) | 2, fane 1 løftet |
-| 21 | `natron` (T13) | 2, fane 1 og 2 løftet |
-| 22 | `grundstofudstilling` | 2 |
-| 23 | `atombygger` | 2 |
-| 24 | `sc2.4_faeldningsreaktioner` | 2 |
-| 25 | `elektronprikformler` | 2 |
-| 26 | `rumlig_opbygning` | 2 |
-| 27 | `blandbarhed` | 2 |
-| 28 | `vand_eller_heptan` | 2 |
-| 29 | `zigzagformler` | 2 |
-| 30 | `forbraending` | 2 |
-| 31 | `addition_og_plastik` | 2 |
-| 32 | `umaettet_fedt` | 2 |
-| 33 | `betydende_cifre` | 2 |
-| 34 | `molarmasse` | 2 |
-| 35 | `stofmaengde` | 2 |
-| 36 | `et_mol` | 2 |
-| 37 | `stofmaengdeberegning` | 2 |
-| 38 | `aekvivalente_maengder` | 2 |
-| 39 | `staaluld` | 2 |
-| 40 | `staerke_og_svage_syrer` | 2 |
-| 41 | `ph_beregninger` | 2 |
-| 42 | `titrering_eddike` | 2 |
-| 43 | `redoxreaktioner` | 2 |
-| 44 | `oxidationstal` | 2 |
-| 45 | `redoxafstemning` | 2 |
-| 46 | `kaliumpermanganat` | 2 |
-| 47 | `sb1.2_energiprofilen` | 2 |
-| 48 | `sb2.1_ligevaegtsloven` | 2 |
-| 49 | `sb2.6_rumfang_og_fortynding` | 2 |
-| 50 | `sb3.2_intermolekylaere_bindinger` | 2 |
-| 51 | `sb3.3_isomerjagten` | 2 |
-| 52 | `sb3.4_geometrisk_isomeri` | 2 |
-| 53 | `sb3.5_spejlbilledeisomeri` | 2 |
-| 54 | `sb4.1_organiske_navne` | 2 |
-| 55 | `sb4.2_estersyntese` | 2 |
-| 56 | `sb4.11_dnph_og_tollens` | 2 |
-| 57 | `sb4.7_syntesemester` | 2 |
-| 58 | `sb5.4_spektroskopiopgaver` | 2 |
-| 59 | `sb6.1_syrestyrke` | 2 |
-| 60 | `sb6.5_ph_i_syrer_og_baser` | 2 |
-| 61 | `sb7.2_ringslutning` | 2 |
-| 62 | `sb7.3_polysaccharider` | 2 |
-| 63 | `sb7.8_proteiner` | 2 |
-| 64 | `sb8.6_tlc` | 2 |
+| 2 | `sb8.4_log_p_og_log_d` (T31, T43) | 2 |
+| 3 | `sc2.1_salt_i_vand` (T6, T32) | 2, fane 2 løftet |
+| 4 | `alkoholer_og_syrer` (T11, T33) | 2, fane 3 løftet |
+| 5 | `lightergas` (T34) | 2 |
+| 6 | `syrebasereaktioner` (T36) | 2 |
+| 7 | `spaendingsraekken` (T38) | 2 |
+| 8 | `sb3.1_navngivning` (T40) | 2 |
+| 9 | `sb4.5_organisk_syntese` (T41) | 2 |
+| 10 | `sb7.7_aminosyrer` (T42) | 2 |
+| 11 | `idealgasligningen` (T1) | 2, én fane løftet |
+| 12 | `sb2.4_ligevaegtsberegninger` (T3) | 2, fane 1 løftet |
+| 13 | `sb5.2_lambert_beer` (T4) | 2, fane 1 løftet |
+| 14 | `afstemning` (T5) | 2, fane 1 løftet |
+| 15 | `sc2.3_kemikalielageret` (T7) | 2, fane 1 løftet |
+| 16 | `polaere_molekyler` (T8) | 2, fane 1 løftet |
+| 17 | `kogepunkt` (T9) | 2, fane 1 løftet |
+| 18 | `fedtstoffer` (T10) | 2, fane 2 løftet |
+| 19 | `maengdeberegning` (T12) | 2, fane 1 løftet |
+| 20 | `natron` (T13) | 2, fane 1 og 2 løftet |
+| 21 | `grundstofudstilling` | 2 |
+| 22 | `atombygger` | 2 |
+| 23 | `sc2.4_faeldningsreaktioner` | 2 |
+| 24 | `elektronprikformler` | 2 |
+| 25 | `rumlig_opbygning` | 2 |
+| 26 | `blandbarhed` | 2 |
+| 27 | `vand_eller_heptan` | 2 |
+| 28 | `zigzagformler` | 2 |
+| 29 | `forbraending` | 2 |
+| 30 | `addition_og_plastik` | 2 |
+| 31 | `umaettet_fedt` | 2 |
+| 32 | `betydende_cifre` | 2 |
+| 33 | `molarmasse` | 2 |
+| 34 | `stofmaengde` | 2 |
+| 35 | `et_mol` | 2 |
+| 36 | `stofmaengdeberegning` | 2 |
+| 37 | `aekvivalente_maengder` | 2 |
+| 38 | `staaluld` | 2 |
+| 39 | `staerke_og_svage_syrer` | 2 |
+| 40 | `ph_beregninger` | 2 |
+| 41 | `titrering_eddike` | 2 |
+| 42 | `redoxreaktioner` | 2 |
+| 43 | `oxidationstal` | 2 |
+| 44 | `redoxafstemning` | 2 |
+| 45 | `kaliumpermanganat` | 2 |
+| 46 | `sb1.2_energiprofilen` | 2 |
+| 47 | `sb2.1_ligevaegtsloven` | 2 |
+| 48 | `sb2.6_rumfang_og_fortynding` | 2 |
+| 49 | `sb3.2_intermolekylaere_bindinger` | 2 |
+| 50 | `sb3.3_isomerjagten` | 2 |
+| 51 | `sb3.4_geometrisk_isomeri` | 2 |
+| 52 | `sb3.5_spejlbilledeisomeri` | 2 |
+| 53 | `sb4.1_organiske_navne` | 2 |
+| 54 | `sb4.2_estersyntese` | 2 |
+| 55 | `sb4.11_dnph_og_tollens` | 2 |
+| 56 | `sb4.7_syntesemester` | 2 |
+| 57 | `sb5.4_spektroskopiopgaver` | 2 |
+| 58 | `sb6.1_syrestyrke` | 2 |
+| 59 | `sb6.5_ph_i_syrer_og_baser` | 2 |
+| 60 | `sb7.2_ringslutning` | 2 |
+| 61 | `sb7.3_polysaccharider` | 2 |
+| 62 | `sb7.8_proteiner` | 2 |
+| 63 | `sb8.6_tlc` | 2 |
 
 **Første generation i menuen**, som skal bygges som nye superanimationer eller lægges ind i en anden: `kemi-b-filer/b1.3_katalyse_h2o2.html` (B1 Katalyse), `kemi-b-filer/b2.2_indgreb_i_ligevaegte.html` (B2 Indgreb i ligevægte, overlapper `sb2.2`) og `kemi-b-filer/b2.5_ligevægt_simulation.html` (B2 Ligevægtssimulation). Spørg Niels, før de bygges.
 

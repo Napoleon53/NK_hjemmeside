@@ -7,7 +7,8 @@
    opløsning (B4.2 og B4.3): orange dichromat bliver til groenne
    chrom(III)ioner, naar det oxiderer alkoholen. Pointen fra fane 1 gaar
    igen: antallet af H paa carbonatomet med OH-gruppen afgoer, hvor mange
-   gange alkoholen kan oxideres. Opgave 5 er et spil paa tid (R26).
+   gange alkoholen kan oxideres. Spillet paa tid (R26) staar i D.SPIL_OPG og
+   har sin egen fane 4, Highscore (T28c).
 
    Sprogrunden samme dag: hvert spoergsmaal naevner selv alkoholen og
    carbonatomet, "Tilsæt" i stedet for "Dryp", og bogens ord om
@@ -163,9 +164,12 @@
                 efter: function (s) { s.vis(2, "slut", 2); },
                 slut: "Carbonatomet med OH-gruppen har intet hydrogenatom, så en tertiær alkohol oxideres ikke." }
           ],
-          faerdig: function (s) { s.faerdig(3); } },
+          faerdig: function (s) { s.faerdig(3); } }
+    ];
 
-        /* ----- 5. Spillet: nye alkoholer i bogens tre raekker (R26) ------------------------- */
+    /* Highscorefanen (R26, T28c 5. dec. 2026): spillet paa tid har sin egen fane 4 */
+    D.SPIL_OPG = [
+        /* Spillet: nye alkoholer i bogens tre raekker (R26) */
         { id: "spil", navn: "Highscore",
           trin: [
               { type: "spil", start: function (s) { s.spilKlar(); },

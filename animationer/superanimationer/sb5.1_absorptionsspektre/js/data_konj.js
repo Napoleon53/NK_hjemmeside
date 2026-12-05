@@ -8,6 +8,10 @@
    glider fra 217 nm til 413 nm (gul) og 470 nm (orange). Opgave 3 er
    lycopen og dibrom fra opgave B5.1.11 og blegningen i T7.3.
 
+   Runde T28b (5. dec. 2026): farvecirklen kommer frem under glasset, naar
+   opgave 2 spoerger om lyset (sim.cirkelVis), og lycopens spoergsmaal siger
+   "de 2 dobbeltbindinger, der ikke er konjugerede med resten" (Niels).
+
    Scenen staar i sim_mol.js.
    ===================================================================== */
 (function () {
@@ -78,26 +82,28 @@
                 hint: ["Stoffet får farve, når kæden absorberer synligt lys.", "Synligt lys begynder ved 400 nm på bjælken.", "Klik på +, til pilen er inde i det synlige lys."],
                 svarTekst: "Stoffet har fået farve." },
               { type: "valg", spm: "Hvilket lys absorberer kæden med 8 konjugerede dobbeltbindinger?",
+                start: function (s) { s.cirkelVis = true; s.cirkelSvar = false; },
+                efter: function (s) { s.visCirkelSvar(); },
                 svar: [{ t: "Violet lys", ok: true },
                        { t: "Ultraviolet lys", forkl: "Pilen står lige til højre for 400 nm. Det er synligt lys." },
                        { t: "Gult lys", forkl: "Det gule lys slipper igennem stoffet. Se på farven under pilen på bjælken." }],
                 hint: ["Pilen på bjælken viser, hvor kæden absorberer mest.", "Pilen står ved 413 nm.", "Lys lige over 400 nm er violet."],
                 slut: "Kæden absorberer violet lys ved 413 nm. Derfor er stoffet gult." },
               { type: "valg", spm: "Hvilken farve har kæden med 11 konjugerede dobbeltbindinger?",
-                start: function (s) { s.pm = false; s.bar.foer = s.lmax(); s.saetKaede(11); s.glasSpm = true; },
+                start: function (s) { s.pm = false; s.bar.foer = s.lmax(); s.saetKaede(11); s.glasSpm = true; s.cirkelVis = true; s.cirkelSvar = false; },
                 svar: [{ t: "Orange", ok: true },
                        { t: "Gul", forkl: "Kæden med 8 er gul. Med 11 ligger toppen ved 470 nm i det blå lys." },
                        { t: "Blå", forkl: "Kæden absorberer blåt lys. Vi ser komplementærfarven til blå." }],
                 hint: ["Pilen på bjælken står ved 470 nm.", "Lys ved 470 nm er blåt.", "Vi ser farven lige over for blå i farvecirklen."],
-                til: "farve", flyvTekst: "orange", efter: function (s) { s.glasSpm = false; },
+                til: "farve", flyvTekst: "orange", efter: function (s) { s.glasSpm = false; s.visCirkelSvar(); },
                 slut: "Kæden absorberer blåt lys ved 470 nm og er orange. Lycopen i tomater har også 11 konjugerede dobbeltbindinger." }
           ],
-          faerdig: function (s) { s.visBar(); s.saetKaede(11, true); s.bar.l = s.lmax(); s.glasVis = true; } },
+          faerdig: function (s) { s.visBar(); s.saetKaede(11, true); s.bar.l = s.lmax(); s.glasVis = true; s.cirkelVis = s.cirkelSvar = true; } },
 
         /* ----- 3. Lycopen og dibrom (opgave B5.1.11) ----------------------------------------- */
         { id: "lycopen", navn: "Lycopen og dibrom",
           trin: [
-              { type: "handling", erSvar: true, spm: "Lycopen har 13 dobbeltbindinger. Klik på de to, der ikke er konjugerede.", el: "mol0", boble: "Klik",
+              { type: "handling", erSvar: true, spm: "Lycopen har 13 dobbeltbindinger. Klik på de 2 dobbeltbindinger, der ikke er konjugerede med resten.", el: "mol0", boble: "Klik",
                 start: function (s) {
                     s.glasVis = true;
                     s.regel = function (s2, h) {

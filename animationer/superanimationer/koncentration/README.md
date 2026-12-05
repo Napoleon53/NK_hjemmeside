@@ -2,6 +2,21 @@
 
 Superanimation om stofmængdekoncentration: c = n / V. Mere stof giver en højere koncentration, mere vand en lavere, og ved fortynding er stofmængden den samme. Hører til Kemibogen C 6.1. Åbn `index.html`. Ingen `fetch` og ingen moduler, så den virker fra harddisken. Link-kode `c6.1`; direkte links `#kar`, `#glas`, `#kolbe` og `#fortynd`.
 
+## Runde T28c (5. dec. 2026): highscore på egen fane, slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Highscoren har sin egen fane 5, "Highscore" (R26).** Ram koncentrationen
+  er flyttet fra fane 4 og har **Spil på tid** og **Øv uden tid**. Fane 4
+  peger videre til den. Listen `sc6.1` og rekorden er de samme som før.
+* **Ekstraopgave (R14).** "Fra masse til koncentration" står sidst på fane 3
+  med "+" og er frivillig, så fanen har 12 spørgsmål. Fane 1 har 14 lette
+  valg; det er accepteret, fordi fane 1 må være komisk nem.
+* **Slutfejring (R30)** med knappen "Highscore →" og **Nulstil alt (R31)**.
+
+Selvtest ALT OK (181 påstande), 5. dec. 2026 (T28c).
+
 ## Runde T14 (1. dec. 2026): hele animationen bygget om
 
 Niels: "Det er fint. Lav disse regelændringer og begynd på den næste animation" (T14, T15, T16 og Målekolben i samme omgang, efter `../REGELSAET.md` R1-R25). Niels 1. dec. om første udkast: "Det er gennemgående rigtig godt. Men der er også nogle rettelser." (se Runde T14b nedenfor). Den gamle udgave (paneler, formler i felter, 24 opgaver) ligger i git før 1. dec. 2026 kl. 20.50 (commit `4551bdab`).

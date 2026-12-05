@@ -242,7 +242,7 @@
                      "Fluor står i hovedgruppe 7, optager 1 elektron og danner F⁻.")],
           faerdig: function (s) { s.vaelg("F"); [[2, "Mg²⁺"], [3, "Al³⁺"], [5, "N³⁻"], [7, "F⁻"]].forEach(function (x) { s.fyldSoejle(x[0], [x[1]]); }); } },
 
-        { id: "c-ne", navn: "Carbon og neon", foer: FOER[2],
+        { id: "c-ne", navn: "Carbon og neon", frivillig: true, knap: "Udfordring →", foer: FOER[2],
           trin: [{ type: "valg", spm: "Carbonatomet har 4 elektroner i yderste skal. Hvad gør carbonatomet?", til: "celle-4-vil",
                    svar: [{ t: "deler elektroner", ok: true },
                           { t: "afgiver 4 elektroner", forkl: "Det sker sjældent, for 4 elektroner er mange at afgive. Carbon deler i stedet elektroner med andre atomer." },
@@ -261,7 +261,7 @@
                    slut: "Neon er en ædelgas og har allerede 8 elektroner i yderste skal. Ædelgasserne danner ingen ioner." }],
           faerdig: function (s) { s.vaelg("Ne"); s.fyldSoejle(4, []); s.fyldSoejle(8, []); } },
 
-        { id: "fe", navn: "Jern", foer: FOER[3],
+        { id: "fe", navn: "Jern", frivillig: true, knap: "Udfordring →", foer: FOER[3],
           trin: [find("Fe", "jern", ["Symbolet for jern er Fe.", "Jern står i en undergruppe.", "Fe står i periode 4 mellem hovedgruppe 2 og 3."],
                       "Jern, Fe, står i en undergruppe. Ædelgasreglen kan ikke bruges på undergruppernes metaller."),
                  { type: "valg", spm: "Hvilke ioner danner jern?", til: "kort-ion",
@@ -278,7 +278,7 @@
     /* Ionens stoerrelse var opgave 4 paa Ioners fane 3. I den samlede animation er den
        sidste opgave paa fane 1, fordi den bygger paa skallerne (scenen "kugler" i js/flere.js). */
     D.ATOM_OPG.push(
-        { id: "stoerrelse", navn: "Ionens størrelse", scene: "kugler", slags: "kugler",
+        { id: "stoerrelse", navn: "Ionens størrelse", frivillig: true, scene: "kugler", slags: "kugler",
           trin: [{ type: "handling", spm: "Klik på natriumatomet, så det afgiver sin yderste elektron.", el: "na-atom", boble: "Klik",
                    maal: function (s) { return s.na === "ion"; }, goer: function (s) { s.klik("na-atom"); },
                    hint: ["Natriumatomet er den grå kugle til venstre.", "Natrium afgiver 1 elektron.", "Klik på natriumatomet."] },

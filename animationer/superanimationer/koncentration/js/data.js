@@ -5,6 +5,10 @@
    R1-R25. Alt, en laerer kan have lyst til at rette i, staar her. Felterne
    i et trin er forklaret oeverst i ../faelles/opgavemotor.js.
 
+   Runde T28c (5. dec. 2026): spillet Ram koncentrationen har sin egen
+   fane 5 (D.SPIL_OPG, R26), og Fra masse til koncentration er en
+   ekstraopgave sidst paa fane 3 (R14).
+
    Tekst: *c* er kursiv, {n|V} en broek, V_før saenket skrift.
    Ordet er volumen som i Kemibogen C 6.1 (foer: rumfang).
    ===================================================================== */
@@ -469,34 +473,6 @@
           ],
           faerdig: function (s) { s.etiket = "c"; s.saetArk(["cGivet", "V", "n"], null); } },
 
-        { id: "mc", navn: "Fra masse til koncentration", stof: "NaCl", ting: ["krukke", "vaegt", "kolbe"],
-          tal: [{ m: 14.61, V: 250 }, { m: 29.22, V: 500 }, { m: 5.84, V: 100 }],
-          trin: [
-              formelTrin("Hvilken formel giver stofmængden (*n*) ud fra massen på vægten?", "n", F_nm,
-                  ["Massen står på vægten, og molarmassen står på krukken.", "Molarmassen er massen af 1 mol.", "g divideret med g/mol giver mol."],
-                  "Stofmængden er massen divideret med molarmassen.",
-                  function (s) { s.saetArk(["nm?"], "n"); }, function (s) { s.etiket = "spm"; s.vaegtM = s.t.m; s.saetArk(["nmF"], "n"); }),
-              { type: "felt", spm: "Hvor stor er stofmængden af NaCl på vægten?", til: "n",
-                pre: "*n* =", enhed: "mol", facit: function (s) { return s.f.n; }, facitTekst: function (s) { return bet(s.f.n); },
-                forkert: "Divider massen med molarmassen.",
-                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "*n* = {" + to(s.t.m) + " g|" + to(s.st().Mv) + " g/mol}"; }],
-                efter: function (s) { s.saetArk(["nm"], null); },
-                film: function (s) { s.heldIKolben(); },
-                seIgen: function (s) { s.igen(); },
-                slut: "Stoffet er hældt i målekolben og opløst, og der er fyldt op til mærket." },
-              formelTrin("Hvilken formel giver koncentrationen (*c*) af NaCl i kolben?", "c", F_c,
-                  ["Koncentrationen er stofmængden pr. liter.", "Enheden er mol/L.", "mol divideres med L."],
-                  "Koncentrationen er stofmængden divideret med volumenet.",
-                  function (s) { s.saetArk(["nm", "c?"], "c"); }, function (s) { s.saetArk(["nm", "cF"], "c"); }),
-              { type: "felt", spm: "Hvad er koncentrationen af NaCl i kolben?", til: "c",
-                pre: "*c* =", enhed: "M", facit: function (s) { return s.f.c; }, facitTekst: function (s) { return bet(s.f.c); },
-                fejl: function (v, s) { return fejl1000(v, s.f.c); }, forkert: "Divider stofmængden med volumenet i liter.",
-                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "*c* = {" + bet(s.f.n) + " mol|" + L(s.t.V) + " L}"; }],
-                efter: function (s) { s.etiket = "c"; s.saetArk(["nm", "c"], null); },
-                slut: "Etiketten på målekolben viser koncentrationen." }
-          ],
-          faerdig: function (s) { s.straks(); s.etiket = "c"; s.saetArk(["nm", "c"], null); } },
-
         { id: "m", navn: "Hvor meget skal afvejes?", stof: "KMnO4", ting: ["krukke", "vaegt", "kolbe"],
           tal: [{ c: 0.0200, V: 250 }, { c: 0.0100, V: 500 }, { c: 0.0500, V: 100 }],
           trin: [
@@ -562,7 +538,36 @@
                 efter: function (s) { s.etiket = "c"; },
                 slut: "Etiketten viser formlen og koncentrationen. Opløsningen er færdig." }
           ],
-          faerdig: function (s) { s.straks(); s.etiket = "c"; s.saetArk([], null); } }
+          faerdig: function (s) { s.straks(); s.etiket = "c"; s.saetArk([], null); } },
+
+        /* Ekstraopgave (R14, T28c): fanen har 12 spoergsmaal uden den */
+        { id: "mc", navn: "Fra masse til koncentration", frivillig: true, stof: "NaCl", ting: ["krukke", "vaegt", "kolbe"],
+          tal: [{ m: 14.61, V: 250 }, { m: 29.22, V: 500 }, { m: 5.84, V: 100 }],
+          trin: [
+              formelTrin("Hvilken formel giver stofmængden (*n*) ud fra massen på vægten?", "n", F_nm,
+                  ["Massen står på vægten, og molarmassen står på krukken.", "Molarmassen er massen af 1 mol.", "g divideret med g/mol giver mol."],
+                  "Stofmængden er massen divideret med molarmassen.",
+                  function (s) { s.saetArk(["nm?"], "n"); }, function (s) { s.etiket = "spm"; s.vaegtM = s.t.m; s.saetArk(["nmF"], "n"); }),
+              { type: "felt", spm: "Hvor stor er stofmængden af NaCl på vægten?", til: "n",
+                pre: "*n* =", enhed: "mol", facit: function (s) { return s.f.n; }, facitTekst: function (s) { return bet(s.f.n); },
+                forkert: "Divider massen med molarmassen.",
+                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "*n* = {" + to(s.t.m) + " g|" + to(s.st().Mv) + " g/mol}"; }],
+                efter: function (s) { s.saetArk(["nm"], null); },
+                film: function (s) { s.heldIKolben(); },
+                seIgen: function (s) { s.igen(); },
+                slut: "Stoffet er hældt i målekolben og opløst, og der er fyldt op til mærket." },
+              formelTrin("Hvilken formel giver koncentrationen (*c*) af NaCl i kolben?", "c", F_c,
+                  ["Koncentrationen er stofmængden pr. liter.", "Enheden er mol/L.", "mol divideres med L."],
+                  "Koncentrationen er stofmængden divideret med volumenet.",
+                  function (s) { s.saetArk(["nm", "c?"], "c"); }, function (s) { s.saetArk(["nm", "cF"], "c"); }),
+              { type: "felt", spm: "Hvad er koncentrationen af NaCl i kolben?", til: "c",
+                pre: "*c* =", enhed: "M", facit: function (s) { return s.f.c; }, facitTekst: function (s) { return bet(s.f.c); },
+                fejl: function (v, s) { return fejl1000(v, s.f.c); }, forkert: "Divider stofmængden med volumenet i liter.",
+                hint: ["Tallene står i brøken på arket.", "Tast brøken ind på lommeregneren.", function (s) { return "*c* = {" + bet(s.f.n) + " mol|" + L(s.t.V) + " L}"; }],
+                efter: function (s) { s.etiket = "c"; s.saetArk(["nm", "c"], null); },
+                slut: "Etiketten på målekolben viser koncentrationen." }
+          ],
+          faerdig: function (s) { s.straks(); s.etiket = "c"; s.saetArk(["nm", "c"], null); } }
     ];
 
     /* =====================================================================
@@ -691,8 +696,12 @@
                 film: function (s) { s.alt(); }, seIgen: function (s) { s.igen(); },
                 slut: function (s) { return "Der kom " + bet(s.f.vand) + " mL vand i, og koncentrationen er nu " + bet(s.t.c2) + " M."; } }
           ],
-          faerdig: function (s) { s.vis = { glas: 1, sproejte: 1, maal: "ok", skilte: 1, linje: 1 }; s.straks(); s.saetArk(["lov", "c", "vand"], null); } },
+          faerdig: function (s) { s.vis = { glas: 1, sproejte: 1, maal: "ok", skilte: 1, linje: 1 }; s.straks(); s.saetArk(["lov", "c", "vand"], null); } }
+    ];
 
+
+    /* Fane 5: highscoren Ram koncentrationen paa sin egen fane (R26, T28c) */
+    D.SPIL_OPG = [
         { id: "spil", navn: "Ram koncentrationen", V1: 10, V2: 100,
           trin: [
               { type: "spil", start: function (s) { s.spilKlar(); },

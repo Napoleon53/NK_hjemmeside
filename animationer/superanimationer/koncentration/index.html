@@ -9,7 +9,7 @@
 <title>Koncentration</title>
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
-<link rel="stylesheet" href="../faelles/opgavemotor.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -24,6 +24,7 @@
         <button class="faneknap" data-fane="fane-glas" role="tab" aria-selected="false"><span class="nr">2</span>Stofmængde eller koncentration?</button>
         <button class="faneknap" data-fane="fane-kolbe" role="tab" aria-selected="false"><span class="nr">3</span>Regn på opløsninger</button>
         <button class="faneknap" data-fane="fane-fortynd" role="tab" aria-selected="false"><span class="nr">4</span>Fortynding</button>
+        <button class="faneknap" data-fane="fane-spil" role="tab" aria-selected="false"><span class="nr">5</span>Highscore</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
@@ -34,12 +35,13 @@
 
 <!-- Runde T14 (1. dec. 2026): ingen paneler. Opgaveraekken, kortet, laerredet og
      laget til arket bygges af ../faelles/opgavemotor.js i hver .scene. Scenerne
-     staar i js/sim_kar.js, sim_glas.js, sim_kolbe.js og sim_fortynd.js, og
-     opgaverne i js/data.js. -->
+     staar i js/sim_kar.js, sim_glas.js, sim_kolbe.js og sim_fortynd.js (fane 4
+     og 5), og opgaverne i js/data.js. Fane 5 er highscoren (T28c). -->
 <section class="fane uden-panel aktiv" id="fane-kar" role="tabpanel" aria-label="Stof og vand"><div class="scene"></div></section>
 <section class="fane uden-panel" id="fane-glas" role="tabpanel" aria-label="Stofmængde eller koncentration?"><div class="scene"></div></section>
 <section class="fane uden-panel" id="fane-kolbe" role="tabpanel" aria-label="Regn på opløsninger"><div class="scene"></div></section>
 <section class="fane uden-panel" id="fane-fortynd" role="tabpanel" aria-label="Fortynding"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-spil" role="tabpanel" aria-label="Highscore"><div class="scene"></div></section>
 
 </main>
 
@@ -57,7 +59,7 @@
         <h3 class="teori-hoved">Fortynding</h3>
         <p>Når der hældes vand i, er stofmængden den samme før og efter. Derfor er <i>c</i><sub>før</sub> · <i>V</i><sub>før</sub> = <i>c</i><sub>efter</sub> · <i>V</i><sub>efter</sub>.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/6-1-koncentration.html" target="_blank" rel="noopener">6.1 Koncentration</a></p>
-        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>5</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper">
             <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
@@ -85,18 +87,18 @@
 </div>
 
 <script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
+<script src="js/data.js?v=t28c"></script>
 <script src="js/sprites.js?v=fig4dec2"></script>
 <script src="js/tegning.js?v=fig4dec2"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="../faelles/opgavemotor.js?v=klik5dec"></script>
-<script src="../faelles/highscore.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="../faelles/highscore.js?v=t28c"></script>
 <script src="js/hj.js"></script>
 <script src="js/sim_kar.js"></script>
 <script src="js/sim_glas.js"></script>
 <script src="js/sim_kolbe.js"></script>
 <script src="js/sim_fortynd.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="js/rundvisning.js?v=t28c"></script>
+<script src="js/app.js?v=t28d"></script>
 </body>
 </html>

@@ -12,6 +12,14 @@
    data_chrom.js). Farven regnes af spektret: kaederne og lycopen af de
    konjugerede systemer (polyenernes toppe i js/farve.js), de andre
    molekyler af tabelvaerdierne i D.CH.
+
+   Runde T28b (5. dec. 2026, Niels: "det er lidt svært at gætte om det er
+   orange eller gul med 11 bindinger. Måske skal man lige have adgang til
+   en farvecirkel her. (også fane 4)"): I scenerne med et spoergsmaal om
+   farven staar baegerglasset hoejere og mindre, og farvecirklen fra fane 1
+   staar under det. Den kommer frem i det trin, der spoerger om lyset
+   eller farven (R13). Under spoergsmaalet er den uden markeringer, og
+   efter svaret viser den det absorberede lys og farven lige over for.
    ===================================================================== */
 (function () {
     "use strict";
@@ -21,6 +29,10 @@
     var ARK = { x: 14, y: 8, b: 812, h: 384 };
     var ARK_FULD = { x: 14, y: 8, b: 1172, h: 384 };
     var GLAS = { cx: 1012, y: 74, h: 196 };
+    /* Scener med farvecirklen: glasset oeverst og cirklen paa et lille ark under det */
+    var GLAS_C = { cx: 1012, y: 6, h: 150 };
+    var PAPIR_C = { x: 836, y: 226, b: 352, h: 166 };
+    var CIRKEL_C = { cx: 952, cy: 309, R: 52, r: 35 };
     var STRIBE = "rgba(52, 168, 98, 0.34)";
     var VALGT = "rgba(52, 168, 98, 0.55)";
     var GRAA = "rgba(120, 128, 140, 0.35)";
@@ -33,13 +45,13 @@
         konj: [
             { mols: [{ id: "butadien", navn: "buta-1,3-dien", r: { x: 330, y: 44, b: 520, h: 140 }, maks: 76 },
                      { id: "pentadien", navn: "penta-1,4-dien", r: { x: 330, y: 214, b: 520, h: 140 }, maks: 76 }], fuld: true },
-            { kaede: 2, glas: "kaede" },
+            { kaede: 2, glas: "kaede", cirkel: true },
             { mols: [{ id: "lycopen", navn: "lycopen", r: { x: 36, y: 54, b: 768, h: 170 }, maks: 40 }], glas: "lycopen", tomat: true }
         ],
         chrom: [
-            { mols: [{ id: "stilben", navn: "stilben", ch: "stilben", r: { x: 60, y: 44, b: 720, h: 210 }, maks: 58 }], glas: "ch", antalY: 226 },
-            { mols: [{ id: "smoergult", navn: "smørgult", ch: "smoergult", r: { x: 40, y: 44, b: 760, h: 210 }, maks: 54 }], glas: "ch" },
-            { mols: [{ id: "indigo", navn: "indigo", ch: "indigo", r: { x: 60, y: 40, b: 720, h: 220 }, maks: 58 }], glas: "ch" },
+            { mols: [{ id: "stilben", navn: "stilben", ch: "stilben", r: { x: 60, y: 44, b: 720, h: 210 }, maks: 58 }], glas: "ch", antalY: 226, cirkel: true },
+            { mols: [{ id: "smoergult", navn: "smørgult", ch: "smoergult", r: { x: 40, y: 44, b: 760, h: 210 }, maks: 54 }], glas: "ch", cirkel: true },
+            { mols: [{ id: "indigo", navn: "indigo", ch: "indigo", r: { x: 60, y: 40, b: 720, h: 220 }, maks: 58 }], glas: "ch", cirkel: true },
             { mols: [{ id: "betacaroten", navn: "β-caroten", ch: "betacaroten", r: { x: 40, y: 60, b: 1120, h: 250 }, maks: 46 }], fuld: true },
             { mols: [{ id: "allura", navn: "E129", ch: "allura", r: { x: 50, y: 34, b: 740, h: 240 }, maks: 48 }], glas: "ch" }
         ]
@@ -105,6 +117,18 @@
         this.fejl = null;           /* { mi, bi, ai, t } det forkerte klik, roedt et sekund */
         this.ok = {};               /* det, trinets klik har fundet */
         this.status = [null, null]; /* skiltene til hoejre for molekylerne paa opgave 1 (fane 3) */
+        this.cirkelVis = false;     /* farvecirklen under glasset (scener med cirkel: true) */
+        this.cirkelSvar = false;    /* cirklen viser det absorberede lys og farven lige over for */
+        this.cirkelPil = 1;
+    };
+    P.glasSted = function () { return this.sc.cirkel ? GLAS_C : GLAS; };
+    /* Efter svaret: den hvide ramme om det absorberede lys, og pilen gaar over til farven */
+    P.visCirkelSvar = function () {
+        var s = this;
+        this.cirkelVis = true;
+        this.cirkelSvar = true;
+        this.cirkelPil = 0;
+        this.koe.paa(0.9, function (u) { s.cirkelPil = u; });
     };
 
     P.nyMol = function (o) {
@@ -251,6 +275,7 @@
         this.visBar();
         this.saetKaede(8, true);
         this.glasVis = true;
+        this.cirkelVis = true;
     };
 
     /* ----- Hvor tingene staar ------------------------------------------------------------ */
@@ -263,7 +288,7 @@
         if (id === "plus" || id === "minus") { var k = KNAP[id]; return { x: k.x, y: k.y, b: k.b, h: k.h, side: "under" }; }
         var m = /^mol(\d)$/.exec(id || "");
         if (m) { var r = this.ramme(+m[1]); return r ? { x: r.x, y: r.y, b: r.b, h: r.h, side: "under" } : null; }
-        if (id === "farve") return { x: GLAS.cx - 70, y: GLAS.y + GLAS.h + 44, b: 140, h: 28 };
+        if (id === "farve") { var gs = this.glasSted(); return { x: gs.cx - 70, y: gs.y + gs.h + 44, b: 140, h: 28 }; }
         if (id === "antal") return { x: 300, y: this.sc.antalY || 262, b: 240, h: 30 };
         if (id === "lmax" && this.bar) { var bs = this.barSted(); return { x: bs.x, y: bs.y - 44, b: bs.b, h: 30 }; }
         return null;
@@ -296,6 +321,26 @@
         }
         if (this.bar) this.tegnBar(ctx);
         if (sc.glas && this.glasVis) this.tegnGlas(ctx);
+        if (sc.cirkel && (this.cirkelVis || H.fri(this))) this.tegnCirkel(ctx);
+    };
+
+    /* Farvecirklen fra fane 1 under glasset. Under spoergsmaalet er den uden markeringer (R13). */
+    P.tegnCirkel = function (ctx) {
+        H.papir(ctx, PAPIR_C.x, PAPIR_C.y, PAPIR_C.b, PAPIR_C.h);
+        var l = this.bar ? this.bar.l : this.lmax(), kr = null, prik = null, pil = null;
+        if ((this.cirkelSvar || H.fri(this)) && l >= 400 && this.navn() !== "farveløs") {
+            var v = H.tone(l);
+            kr = { fra: v - 20, til: v + 20 };
+            pil = { fra: v, til: v + 180, t: H.fri(this) ? 1 : this.cirkelPil };
+            if (pil.t >= 0.999) prik = (v + 180) % 360;
+        }
+        H.cirkel(ctx, CIRKEL_C, { kryds: kr ? [kr] : [], pil: pil, prik: prik, nm: false, navne: true });
+        var tx = PAPIR_C.x + PAPIR_C.b - 16;
+        H.tekst(ctx, "Farvecirklen", tx, PAPIR_C.y + 26, 17, F.TEKST, "right", "700");
+        if (kr) {
+            H.tekst(ctx, "Den hvide ramme er", tx, PAPIR_C.y + 74, 14, F.MAT, "right", "500");
+            H.tekst(ctx, "det absorberede lys.", tx, PAPIR_C.y + 93, 14, F.MAT, "right", "500");
+        }
     };
 
     P.tegnMol = function (ctx, mo, mi, over) {
@@ -417,12 +462,12 @@
     P.tegnGlas = function (ctx) {
         var sc = this.sc, mo = this.mols[0];
         if (sc.tomat) H.figur(ctx, "tomat", 852, 196, 96, 96 * H.MAAL.tomat.h / H.MAAL.tomat.b);
-        var navn = this.navn(), farve = this.glasSpm ? null : H.glasFarve(this.toppe());
-        H.glas(ctx, "baegerglas", GLAS.cx, GLAS.y, GLAS.h, { farve: farve || "#9aa3ad", alfa: this.glasSpm ? 0.6 : (navn === "farveløs" ? 0.8 : 0.9), niveau: 0.62 });
-        var y = GLAS.y + GLAS.h + 18;
-        H.skilt(ctx, mo ? (mo.o.id === "polyen" ? "kæden" : mo.navn) : "", GLAS.cx, y, 16);
-        if (this.glasSpm) H.spm(ctx, GLAS.cx, y + 30, 16, 56);
-        else if (sc.glas !== "lycopen" || navn === "farveløs") H.skilt(ctx, navn === "farveløs" ? "farveløs" : "ser " + navn + " ud", GLAS.cx, y + 30, 16, "god");
+        var navn = this.navn(), farve = this.glasSpm ? null : H.glasFarve(this.toppe()), G = this.glasSted();
+        H.glas(ctx, "baegerglas", G.cx, G.y, G.h, { farve: farve || "#9aa3ad", alfa: this.glasSpm ? 0.6 : (navn === "farveløs" ? 0.8 : 0.9), niveau: 0.62 });
+        var y = G.y + G.h + 18;
+        H.skilt(ctx, mo ? (mo.o.id === "polyen" ? "kæden" : mo.navn) : "", G.cx, y, 16);
+        if (this.glasSpm) H.spm(ctx, G.cx, y + 30, 16, 56);
+        else if (sc.glas !== "lycopen" || navn === "farveløs") H.skilt(ctx, navn === "farveløs" ? "farveløs" : "ser " + navn + " ud", G.cx, y + 30, 16, "god");
     };
 
     P.STRIBE = STRIBE; P.VALGT = VALGT; P.GRAA = GRAA; P.GUL = GUL; P.ORANGE = ORANGE;

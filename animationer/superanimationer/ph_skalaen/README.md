@@ -5,6 +5,21 @@ Mappen henter kun filer inde fra sig selv, bortset fra Kemichael
 (`../../v2/kemichael/kemichael.js` og `../kemichael/`). Ingen `fetch` og ingen moduler, så den
 virker fra harddisken.
 
+## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Slutfejring (R30).** Når alle faner er klaret, kommer et fyrværkeri i
+  flammefarver og et slutkort med fire punkter under "Det kan du nu" (`M.slut`
+  i `js/app.js`). Med Rolig fart kommer kun kortet.
+* **Nulstil alt (R31)** står yderst til højre i toplinjen. Den kom af sig
+  selv fra `../faelles/opgavemotor.js`.
+* **Spørgsmålsloftet (R14)** er talt af `../faelles/_selvtest_t28.js`, som
+  selvtesten kører til sidst.
+
+Selvtest ALT OK (110 påstande), 5. dec. 2026 (T28c).
+
 ## Runde T19 (3. dec. 2026): hele animationen bygget om
 
 Niels om sc6.3 samme nat: "Når du er færdig med denne animation, må du forresten gerne køre udkastet til næste animation ... Bare tag den næste på listen." T19 (Fortyndingen) og T37 (Luppen) er taget i samme omgang med fane 1 efter `../REGELSAET.md` R1-R26. Første udkast, som Niels ikke har set. Den gamle udgave (paneler, tolv stoffer på to hylder med gæt, Kemichaels præsentation og påskeæg, kravlegården på fane 3) ligger i git før 3. dec. 2026 og beskrives nedenfor under "Bestillingen" og frem.

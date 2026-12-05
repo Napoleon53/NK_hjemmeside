@@ -11,17 +11,15 @@ Spillene viser selv listerne, når scriptet kender dem.
 
 ## Venter
 
-- sc6.1 fane 4, opgave 5 "Ram koncentrationen" (1. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+- sc6.1 (`koncentration`) fanen Highscore (fane 5) "Ram koncentrationen" (1. dec. 2026, egen fane fra 5. dec.): ti runder, højst 100 point hver, niveau = antal rigtige.
   `'sc6.1': { navn: 'Ram koncentrationen (sc6.1)', maks: 1000, pointPrSekund: 150 },`
-- sc6.2 fane 2, opgave 5 "Find flasken" (1. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+- sc6.2 (`formel_og_aktuel`) fanen Highscore (fane 4) "Find flasken" (1. dec. 2026, egen fane fra 5. dec.): ti runder, højst 100 point hver, niveau = antal rigtige.
   `'sc6.2': { navn: 'Find flasken (sc6.2)', maks: 1000, pointPrSekund: 150 },`
-- sc6.3 fane 3, opgave 5 "Titrer på tid" (2. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+- sc6.3 (`mohrtitrering`) fanen Highscore (fane 4) "Titrer på tid" (2. dec. 2026, egen fane fra 5. dec.): ti runder, højst 100 point hver, niveau = antal rigtige.
   `'sc6.3': { navn: 'Titrer på tid (sc6.3)', maks: 1000, pointPrSekund: 150 },`
-- sb4.4 fane 2, opgave 5 "Sortér alkoholerne på tid" (5. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
+- sb4.4 fanen Highscore (fane 4) "Sortér alkoholerne på tid" (5. dec. 2026, egen fane samme dag): ti runder, højst 100 point hver, niveau = antal rigtige.
   `'sb4.4-typer': { navn: 'Sortér alkoholerne (sb4.4)', maks: 1000, pointPrSekund: 150 },`
-- sb5.1 fane 2, opgave 5 "Ram farven på tid" (5. dec. 2026): ti runder, højst 100 point hver, niveau = antal rigtige.
-  `'sb5.1-farve': { navn: 'Ram farven (sb5.1)', maks: 1000, pointPrSekund: 150 },`
-- ioner (`superanimationer/ioner`, Ioner og Ionernes navne samlet) fane 4, opgave 5 "Navne på tid" (5. dec. 2026): ti runder,
+- ioner (`superanimationer/ioner`, Ioner og Ionernes navne samlet) fanen Highscore (fane 5) "Navne på tid" (5. dec. 2026): ti runder,
   højst 100 point hver, niveau = antal rigtige. Afløser listen `ioners_navne`, som aldrig kom i scriptet.
   I menuen som C2 nr. 1 fra 5. dec. 2026.
   `'ioner': { navn: 'Ionernes navne (C2)', maks: 1000, pointPrSekund: 150 },`

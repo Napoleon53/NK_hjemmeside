@@ -9,6 +9,11 @@
    formel og aktuel koncentration, formelenhed, reaktionsskema og volumen.
    Sammenhængen mellem salt og ion er et antalsforhold ("hver CaCl₂ giver
    to Cl⁻") og aldrig en koefficient (Niels 1. dec. 2026).
+
+   Runde T28c (5. dec. 2026): spillet Find flasken har sin egen fane 4
+   (D.SPIL_OPG, R26). Spørgsmålsloftet (R14): Aluminiumsulfat, Fra masse
+   til ion og Husk antalsforholdet er ekstraopgaver, og To salte i ét glas
+   er en udfordring (R29).
    ===================================================================== */
 (function () {
     "use strict";
@@ -244,7 +249,32 @@
                      "Hver Na₂SO₄ gav én SO₄²⁻. Derfor er [SO₄²⁻] = *c*(Na₂SO₄) = 0,30 M.")
           ] },
 
-        { id: "al2so43", navn: "Aluminiumsulfat", salt: "Al2(SO4)3", skefulde: 2, akt: ["Al", "SO4"], visSalt: true,
+        { id: "sukker", navn: "Sukker", salt: "C12H22O11", skefulde: 2, akt: ["sukker"], visSalt: true,
+          trin: [
+              haeld(2, "sukker", "Kom to skefulde sukker i vandet."),
+              roer("sukkeret"),
+              { type: "valg", spm: "Hvad er der i vandet, når sukker er opløst?", til: "skema", fastOrden: true,
+                start: function (s) { s.saetSkema("hoejre"); },
+                svar: [{ t: "Hele sukkermolekyler", ok: true },
+                       { t: "Ioner", forkl: "Kuglerne i luppen har ingen ladning. Sukker består af molekyler." },
+                       { t: "C, H og O hver for sig", forkl: "Hver kugle i luppen viser stadig hele formlen C₁₂H₂₂O₁₁." }],
+                hint: ["Se på kuglerne i luppen.", "Hver kugle viser stadig hele formlen C₁₂H₂₂O₁₁.", "Hvert molekyle er helt. Molekylerne har kun sluppet hinanden."],
+                efter: function (s) { s.saetSkema("fuldt"); },
+                slut: "Hvert sukkermolekyle er helt. Molekylerne har kun sluppet hinanden." },
+              { type: "valg", spm: "Hvad er den aktuelle koncentration af sukker i opløsningen?", til: "s-sukker", fastOrden: true,
+                start: function (s) { s.spoerg("sukker"); },
+                svar: [{ t: "0 M", forkl: "[NaCl] var 0 M, fordi ionerne slap hinanden. Sukkermolekylerne er hele." },
+                       { t: "0,20 M", ok: true },
+                       { t: "0,40 M", forkl: "Hver kugle svarer til 0,10 M. Tæl sukkermolekylerne i luppen." }],
+                hint: ["Tæl sukkermolekylerne i luppen.", "Hvert molekyle svarer til 0,10 M.", "0,10 M + 0,10 M"],
+                efter: function (s) { s.svaret("sukker"); },
+                film: function (s) { s.stabl(["sukker"]); },
+                seIgen: function (s) { s.stabl(["sukker"]); },
+                slut: "Sukker deler sig ikke. Derfor er den aktuelle koncentration lige så stor som den formelle." }
+          ] },
+
+        /* Ekstraopgave (R14, T28c): fanen har 13 spoergsmaal uden den */
+        { id: "al2so43", navn: "Aluminiumsulfat", frivillig: true, salt: "Al2(SO4)3", skefulde: 2, akt: ["Al", "SO4"], visSalt: true,
           trin: [
               haeld(2, "aluminiumsulfat", "Kom to skefulde aluminiumsulfat i vandet."),
               { type: "valg", spm: "Hvilke ioner er der i én Al₂(SO₄)₃?", til: "skema", fastOrden: true,
@@ -272,30 +302,6 @@
                              { t: "0,60 M", ok: true }],
                      ["Tæl kuglerne med SO₄²⁻ i luppen.", "Hver Al₂(SO₄)₃ gav tre SO₄²⁻.", "3 · 0,20 M"],
                      "Hver Al₂(SO₄)₃ gav tre SO₄²⁻. Derfor er [SO₄²⁻] = 3 · 0,20 M = 0,60 M.")
-          ] },
-
-        { id: "sukker", navn: "Sukker", salt: "C12H22O11", skefulde: 2, akt: ["sukker"], visSalt: true,
-          trin: [
-              haeld(2, "sukker", "Kom to skefulde sukker i vandet."),
-              roer("sukkeret"),
-              { type: "valg", spm: "Hvad er der i vandet, når sukker er opløst?", til: "skema", fastOrden: true,
-                start: function (s) { s.saetSkema("hoejre"); },
-                svar: [{ t: "Hele sukkermolekyler", ok: true },
-                       { t: "Ioner", forkl: "Kuglerne i luppen har ingen ladning. Sukker består af molekyler." },
-                       { t: "C, H og O hver for sig", forkl: "Hver kugle i luppen viser stadig hele formlen C₁₂H₂₂O₁₁." }],
-                hint: ["Se på kuglerne i luppen.", "Hver kugle viser stadig hele formlen C₁₂H₂₂O₁₁.", "Hvert molekyle er helt. Molekylerne har kun sluppet hinanden."],
-                efter: function (s) { s.saetSkema("fuldt"); },
-                slut: "Hvert sukkermolekyle er helt. Molekylerne har kun sluppet hinanden." },
-              { type: "valg", spm: "Hvad er den aktuelle koncentration af sukker i opløsningen?", til: "s-sukker", fastOrden: true,
-                start: function (s) { s.spoerg("sukker"); },
-                svar: [{ t: "0 M", forkl: "[NaCl] var 0 M, fordi ionerne slap hinanden. Sukkermolekylerne er hele." },
-                       { t: "0,20 M", ok: true },
-                       { t: "0,40 M", forkl: "Hver kugle svarer til 0,10 M. Tæl sukkermolekylerne i luppen." }],
-                hint: ["Tæl sukkermolekylerne i luppen.", "Hvert molekyle svarer til 0,10 M.", "0,10 M + 0,10 M"],
-                efter: function (s) { s.svaret("sukker"); },
-                film: function (s) { s.stabl(["sukker"]); },
-                seIgen: function (s) { s.stabl(["sukker"]); },
-                slut: "Sukker deler sig ikke. Derfor er den aktuelle koncentration lige så stor som den formelle." }
           ] }
     ];
     D.OPL.forEach(function (o) { o.faerdig = function (s) { s.faerdig(); }; });
@@ -426,7 +432,8 @@
           ],
           faerdig: function (s) { s.visLup = true; s.etiketC = true; s.saetArk(["skema", "cs", "anden"], null); } },
 
-        { id: "masse", navn: "Fra masse til ion", ting: "kolbe",
+        /* Ekstraopgave (R14, T28c): fanen har 10 spoergsmaal uden den */
+        { id: "masse", navn: "Fra masse til ion", frivillig: true, ting: "kolbe",
           tal: [{ salt: "MgCl2", m: 4.76, V: 250, ion: "an" }, { salt: "CaCl2", m: 5.55, V: 500, ion: "an" }, { salt: "K2SO4", m: 8.71, V: 250, ion: "kat" }, { salt: "Na2SO4", m: 7.10, V: 500, ion: "kat" }],
           trin: [
               formelTrin("Hvilken formel giver stofmængden (*n*) ud fra massen på vægten?", "n", F_nm,
@@ -464,8 +471,10 @@
                 efter: function (s) { s.saetArk(["n", "c", "skema", "ion"], null); },
                 slut: function (s) { return "Vejen er masse, stofmængde, formel koncentration og til sidst [" + t(s.st[s.t.ion]) + "]."; } }
           ],
-          faerdig: function (s) { s.straks(); s.saetArk(["n", "c", "skema", "ion"], null); } },
-
+          faerdig: function (s) { s.straks(); s.saetArk(["n", "c", "skema", "ion"], null); } }
+    ];
+    /* Fane 4: highscoren Find flasken paa sin egen fane (R26, T28c) */
+    D.SPIL_OPG = [
         { id: "spil", navn: "Find flasken", ting: "spil",
           trin: [
               { type: "spil", start: function (s) { s.spilKlar(); },
@@ -477,6 +486,7 @@
           ],
           faerdig: function (s) { s.spilKlar(); } }
     ];
+
     /* Trinnet om ionerne gaar igen i opgaven med massen */
     (function () {
         var fra = ionerTrin(), til = D.REGN[3].trin[4];
@@ -602,7 +612,8 @@
           ],
           faerdig: function (s) { s.straks(); s.saetArk(["nA", "nB", "V", "c"], null); } },
 
-        { id: "koef", navn: "Husk antalsforholdet",
+        /* Ekstraopgave og udfordring (R14, R29, T28c): fanen har 9 spoergsmaal uden dem */
+        { id: "koef", navn: "Husk antalsforholdet", frivillig: true,
           tal: [{ A: "CaCl2", cA: 0.200, VA: 100, B: "NaCl", cB: 0.100, VB: 200 }, { A: "AlCl3", cA: 0.100, VA: 100, B: "KCl", cB: 0.300, VB: 100 },
                 { A: "MgCl2", cA: 0.100, VA: 200, B: "NaCl", cB: 0.300, VB: 100 }, { A: "CaCl2", cA: 0.150, VA: 200, B: "KCl", cB: 0.200, VB: 100 }],
           trin: [
@@ -622,7 +633,7 @@
           ],
           faerdig: function (s) { s.straks(); s.saetArk(["nA", "nB", "V", "c"], null); } },
 
-        { id: "salte", navn: "To salte i ét glas", vaegte: true,
+        { id: "salte", navn: "To salte i ét glas", frivillig: true, knap: "Udfordring →", vaegte: true,
           tal: [{ A: "CaCl2", mA: 2.22, B: "AlCl3", mB: 2.67, V: 200 }, { A: "MgCl2", mA: 1.90, B: "KCl", mB: 2.98, V: 200 }, { A: "CaCl2", mA: 1.11, B: "NaCl", mB: 2.34, V: 200 }],
           trin: [
               nSalt(0), nSalt(1), nCl(0), nCl(1),

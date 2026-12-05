@@ -16,6 +16,21 @@ et hydrogenatom, så dets oxidationstal stiger med 2, og antallet af
 hydrogenatomer på det carbonatom afgør, hvor mange gange alkoholen kan
 oxideres.
 
+## Runde T28c (5. dec. 2026): highscore på egen fane, slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Highscoren har sin egen fane 4, "Highscore" (R26).** Sortér alkoholerne
+  på tid er flyttet fra fane 2 og har **Spil på tid** og **Øv uden tid**.
+  Fane 3 peger videre til den. Arket har alle tre rækker fra start
+  (`SimTyper.nulstil` ser, at opgaven er et spil). Listen `sb4.4-typer` og
+  rekorden er de samme som før.
+* **Spørgsmålsloftet (R14):** Fane 1 og 2 har 13 lette valg; det er "ca. 12".
+* **Slutfejring (R30)** med knappen "Highscore →" og **Nulstil alt (R31)**.
+
+Selvtest ALT OK (190 påstande), 5. dec. 2026 (T28c).
+
 ## Bestillingen (3. november 2026)
 
 Brugeren spurgte, om B4-animationerne var de nyeste, fordi de så slidte ud.

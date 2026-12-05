@@ -20,7 +20,7 @@
             { sel: "#atom-laerred", titel: "Atomet og regnskabet", tekst: "Til venstre er atomet med kernen og elektronerne i skaller. Til højre er ladningsregnskabet med én rød kugle pr. proton og én blå kugle pr. elektron." },
             { sel: "#fane-atom .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
             { sel: "#atom-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "Fane 2 forudsiger ionens ladning ud fra hovedgruppen. Fane 3 giver ionerne navne, og fane 4 finder ionerne i hverdagen." }
+            { sel: ".faneknapper", titel: "De andre faner", tekst: "Fane 2 forudsiger ionens ladning ud fra hovedgruppen. Fane 3 giver ionerne navne, og fane 4 finder ionerne i hverdagen. Fane 5 er highscoren." }
         ],
         "fane-gruppe": [
             { sel: "#gruppe-skort", titel: "Opgaven", tekst: "Kortet spørger, og svaret kommer frem i tabellen." },
@@ -38,6 +38,10 @@
             { sel: "#hverdag-laerred", titel: "Hylden, luppen og skemaet", tekst: "Klik på en vare på hylden. Luppen viser ionerne i den, og skemaet til højre samler ionernes navne og formler." },
             { sel: "#fane-hverdag .pt-plakat", titel: "Det periodiske system", tekst: "Klik på plakaten for at se det periodiske system med navne, hovedgrupper og trappen." },
             { sel: "#fane-hverdag .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
+        ],
+        "fane-spil": [
+            { sel: "#spil-skort", titel: "Spillet", tekst: "Klik på det rigtige navn eller den rigtige formel. Spil på tid giver point og en plads på listen. Øv uden tid har intet tidspres." },
+            { sel: "#spil-laerred", titel: "Ionerne", tekst: "Hver anden runde går den anden vej: fra formel til navn eller fra navn til formel." }
         ]
     };
 

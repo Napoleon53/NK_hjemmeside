@@ -9,7 +9,7 @@
 
    Et klik paa spektrofotometeret maaler spektret fra 400 til 700 nm: en
    lodret streg gaar hen over arket, og lyset gennem kuvetten har farven
-   ved bølgelængden. I Byg farven og spillet er der én top, som eleven
+   ved bølgelængden. I Byg farven er der én top, som eleven
    traekker eller klikker paa plads. Opløsningens farve regnes af spektret
    (js/farve.js), saa glasset og skiltet altid passer til kurven.
    ===================================================================== */
@@ -67,7 +67,6 @@
         this.navneSkjul = null;
         this.top = { l: 650 };
         this.greb = null;
-        this.spil = null;
         if (this.stof === STOF.byg) { this.maalt = true; this.farveVist = true; this.cirkel = 1; }
     };
 
@@ -77,7 +76,6 @@
     P.byg = function () { return this.stof === STOF.byg; };
     P.toppe = function () {
         if (!this.byg()) return this.stof.toppe;
-        if (this.spil && !this.spil.dom) return [];
         return [{ c: this.top.l, w: TOP.w, h: TOP.h }];
     };
     P.A = function () { return H.A(this.toppe()); };
@@ -124,42 +122,11 @@
     };
     P.slip = function () { this.greb = null; };
 
-    /* ----- Spillet Ram farven (R26) --------------------------------------------------------
-       Kun farver, hvor pladsen lige over for i farvecirklen ligger inde i modellens omraade
-       (orange er kun 20 nm bred og ligger i kanten, saa den er ikke med). */
-    var MAAL_FARVER = ["gul", "rød", "lilla", "blå"];
-    P.spilKlar = function () {
-        this.nulstil(4);
-        this.kryds = null; this.prik = null;
-        this.spil = { maal: null, dom: null };
-    };
-    P.spilNy = function (nr) {
-        if (!this.spil) this.spilKlar();
-        var sp = this.spil, valg = MAAL_FARVER.filter(function (f) { return f !== sp.maal; });
-        sp.maal = valg[Math.floor(Math.random() * valg.length)];
-        sp.dom = null;
-        this.kryds = null; this.prik = null;
-        void nr;
-    };
-    P.spilKlik = function (pt) {
-        var sp = this.spil;
-        if (!sp || sp.dom || !this.g) return;
-        this.top.l = Math.round(NK.klamp(this.g.x2l(pt.x), 385, 715));
-        sp.dom = "?";
-        var navn = this.navn(), ok = navn === sp.maal;
-        sp.dom = ok ? "ok" : "nej";
-        var tekst = "Toppen ved " + this.top.l + " nm gør opløsningen " + navn + ".";
-        if (!ok) tekst += " En " + sp.maal + " opløsning absorberer lyset lige over for " + sp.maal + " i farvecirklen.";
-        if (navn === "farveløs") tekst = "Toppen ved " + this.top.l + " nm ligger i kanten af det synlige lys, så opløsningen er næsten farveløs.";
-        if (this.motor) this.motor.spilSvar(ok, tekst);
-    };
-
     /* Fri leg: én top, der kan traekkes */
     P.friStart = function () { this.nulstil(3); };
 
     P.klik = function (id, pt) {
         if (id === "spektro") { this.maalSpektret(); return; }
-        if (id === "graf") { this.spilKlik(pt); return; }
     };
 
     /* ----- Hvor tingene staar ------------------------------------------------------------ */
@@ -175,7 +142,6 @@
     P.hvad = function (pt) {
         if (H.inden(pt, SPEKTRO, 4)) return "spektro";
         if (this.g && this.byg()) {
-            if (this.spil) return this.g.inde(pt) ? "graf" : null;
             var hx = this.g.l2x(this.top.l), hy = this.g.a2y(TOP.h);
             if (Math.abs(pt.x - hx) < 22 && Math.abs(pt.y - hy) < 22) return "top";
             if (this.g.inde(pt)) return "top";
@@ -185,15 +151,15 @@
 
     /* ----- Tegningen --------------------------------------------------------------------- */
     P.tegn = function (ctx, tid, over) {
-        var st = this.stof, byg = this.byg(), sp = this.spil;
+        var st = this.stof, byg = this.byg();
         var kurver = [];
         if (this.maalt || this.scan !== null) kurver.push({ A: this.A(), til: this.scan !== null ? this.scan : 700 });
-        var visTop = byg && !(sp && !sp.dom);
+        var visTop = byg;
         this.g = H.graf(ctx, ARK, { ymax: 1.5, kurver: kurver, scan: this.scan, skjult: !kurver.length && !byg,
             lmax: this.lmax && st.lmax ? { l: st.lmax } : null,
             titel: "Absorptionsspektrum for " + (byg ? "opløsningen" : st.navn),
             /* Grebet paa toppen staar der kun, naar toppen maa traekkes (R20) */
-            haandtag: visTop && !sp && (!this.motor || this.motor.tillad("top")) ? { l: this.top.l, A: TOP.h, over: over === "top" || !!this.greb } : null });
+            haandtag: visTop && (!this.motor || this.motor.tillad("top")) ? { l: this.top.l, A: TOP.h, over: over === "top" || !!this.greb } : null });
         var g = this.g;
         if (this.lmax && st.lmax) {
             var xm = g.l2x(st.lmax), y = this.lmaxY();
@@ -205,13 +171,6 @@
         if (st.navne && this.maalt) st.navne.forEach(function (n) {
             H.skilt(ctx, n.t, g.l2x(n.l), g.a2y(n.A) - 22, 15);
         });
-        if (sp && !sp.dom) H.tekst(ctx, "Klik der, hvor toppen skal stå", (g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2, 22, "rgba(29, 36, 51, 0.35)", "center", "600");
-        if (sp && sp.dom) {
-            var x = g.l2x(this.top.l);
-            /* Skiltet staar ved siden af toppen, saa det ikke daekker aksens titel */
-            var hoejre = this.top.l < 620;
-            H.skilt(ctx, this.top.l + " nm", x + (hoejre ? 58 : -58), g.a2y(TOP.h) + 6, 15, sp.dom === "ok" ? "god" : null);
-        }
         this.tegnApparat(ctx, over);
         /* Farvecirklen */
         if (this.cirkel) {
@@ -229,7 +188,7 @@
     };
 
     P.tegnApparat = function (ctx, over) {
-        var st = this.stof, byg = this.byg(), sp = this.spil;
+        var st = this.stof, byg = this.byg();
         H.tekst(ctx, "Spektrofotometer", SPEKTRO.x + SPEKTRO.b / 2, SPEKTRO.y - 16, 15, "#e9eef4", "center", "600");
         if (over === "spektro") {
             ctx.save();
@@ -250,13 +209,12 @@
         H.skilt(ctx, st.navn, KUV.cx, yl, 15);
         var y2 = yl + 28;
         if (this.farveSpm) H.spm(ctx, KUV.cx, y2, 15, 54);
-        else if (byg && !(sp && !sp.dom)) H.skilt(ctx, "ser " + this.navn() + " ud", KUV.cx, y2, 15, "god");
+        else if (byg) H.skilt(ctx, "ser " + this.navn() + " ud", KUV.cx, y2, 15, "god");
         else if (!byg && this.farveVist) H.skilt(ctx, "ser " + st.farve + " ud", KUV.cx, y2, 15, "god");
     };
     function kasse(c, x, y, b, h) { c.fillStyle = "#3a3f49"; H.rundt(c, x, y, b, h, 6); c.fill(); }
 
     P.STOF = STOF;
-    P.MAAL_FARVER = MAAL_FARVER;
     P.TOP = TOP;
     NK.SimSpektrum = Sim;
 }());

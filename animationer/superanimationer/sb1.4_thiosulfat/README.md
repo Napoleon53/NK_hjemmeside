@@ -39,6 +39,21 @@ tydeligt grov ("lave lidt mere disclaimer med at skrive ca."): svarene siger
 "ca.", modellen er igen Arrhenius (20,0, 10,2, 5,4 og 3,0 s), forudsigelsen ved
 50 °C er ca. 2,7 s, og eleven ser bagefter, at krydset var væk efter 3,0 s.
 
+## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Slutfejring (R30).** Når alle faner er klaret, kommer et fyrværkeri i
+  flammefarver og et slutkort med fire punkter under "Det kan du nu" (`M.slut`
+  i `js/app.js`). Med Rolig fart kommer kun kortet.
+* **Nulstil alt (R31)** står yderst til højre i toplinjen. Den kom af sig
+  selv fra `../faelles/opgavemotor.js`.
+* **Spørgsmålsloftet (R14)** er talt af `../faelles/_selvtest_t28.js`, som
+  selvtesten kører til sidst.
+
+Selvtest ALT OK (86 påstande), 5. dec. 2026 (T28c).
+
 ## Kapløbet
 
 Tre bægerglas står side om side på hver sit papir med et kryds og ses skråt

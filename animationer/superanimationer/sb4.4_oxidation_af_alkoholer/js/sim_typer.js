@@ -136,7 +136,9 @@
 
     function glas(navn) { return { navn: navn, top: 134, c: FARVE.alk, l: FARVE.alkL, a: 0.42, band: 0, bc: FARVE.or, bl: FARVE.orL }; }
 
-    P.nulstil = function (nr) {
+    P.nulstil = function (nr, tal, o) {
+        /* Spillet har sin egen fane (T28c) og faar arket med alle tre raekker */
+        if (o && o.trin && o.trin[0].type === "spil") nr = 4;
         this.koe.tom();
         this.lys = null;
         this.draaber = null;

@@ -4,6 +4,27 @@ Superanimation til Kemibogen C 2.1 "Ioner" og 2.2 "Ioners navne": fra atom til i
 
 **I menuen** som C2 nr. 1 (`emne: 'ioner'`, kemiformler.dk/a/ioner) fra 5. dec. 2026. Den afløser `ioner` og `ioners_navne`, som blev bygget samme dag og aldrig kom i menuen. De ligger i `../../kemi-c-filer/arkiv/ioner_oldversion/` og `ioners_navne_oldversion/` (stierne til `../faelles/` virker ikke dér). Den samlede blev bygget i mappen `ioner_samlet` og omdøbt til `ioner`, da Niels sagde ja.
 
+## Runde T28c (5. dec. 2026): highscore på egen fane, slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Highscoren har sin egen fane 5, "Highscore" (R26).** Navne på tid er
+  flyttet fra fane 4 og har **Spil på tid** og **Øv uden tid**. Fane 4
+  peger videre til den. Listen `ioner` og rekorden er de samme som før, og
+  `#spil` og `#highscore` åbner den nye fane.
+* **Udfordringen er frivillig (R29).** Den står sidst på fane 4 og tilbydes
+  med "Udfordring →".
+* **Spørgsmålsloftet (R14).** Fane 1-3 havde 14, 15 og 13 lette valg. Niels:
+  "Nej reducer gerne bare nu. Det er fint at efterlade 1-2 opgaver som
+  frivillige udfordringer." Nu er "Ionens størrelse" ekstraopgave på fane 1
+  (12 spørgsmål), "Carbon og neon" og "Jern" udfordringer på fane 2 (11) og
+  "Find fejlen" udfordring på fane 3 (10). De står sidst i rækken med "+" og
+  er låst, til fanens obligatoriske opgaver er klaret.
+* **Slutfejring (R30)** med knappen "Highscore →" og **Nulstil alt (R31)**.
+
+Selvtest ALT OK (211 påstande), 5. dec. 2026 (T28c).
+
 ## Bestillingen
 
 Niels 5. dec. 2026 om de to nye animationer Ioner og Ionernes navne: "det er som om, vi reducerer vores animationsfaner til små miniopgaver. Jeg ved ikke om man kunne samle nogle af opgaverne i en fane.. og så slå begge animationer sammen til 1 animation." Bagefter: "Saml animationer til en animation, og forsøg at salvage så meget som muligt, men hav fokus på at strukturen er logisk i den nye udgave".

@@ -2,6 +2,22 @@
 
 Superanimation til Kemibogen C 6.3 Titrering: sølv(I)ioner fra en burette fælder chloridionerne i en prøve, indikatoren viser omslaget, og forbruget giver saltindholdet. Åbn `index.html`. Indikatoren vælges i toplinjen (dichlorfluorescein fra start, kaliumchromat som Mohr brugte) eller med tasten <kbd>I</kbd>.
 
+## Runde T28c (5. dec. 2026): highscore på egen fane, slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Highscoren har sin egen fane 4, "Highscore" (R26).** Titrer på tid er
+  flyttet fra fane 3 og har **Spil på tid** og **Øv uden tid**. Fane 3
+  peger videre til den. Listen `sc6.3` og rekorden er de samme som før.
+  Spillets regel siger nu "farvede skyer", så den passer til begge
+  indikatorer.
+* **Spørgsmålsloftet (R14):** Alle faner er under ca. 12; bordet på fane 2
+  tælles som den største af prøverne.
+* **Slutfejring (R30)** med knappen "Highscore →" og **Nulstil alt (R31)**.
+
+Selvtest ALT OK (202 påstande), 5. dec. 2026 (T28c).
+
 ## Runde T18c (3. dec. 2026): procent uden at dele med 100 %, og den kendte opløsning
 
 Niels: "jeg bryder mig ikke om din måde at regne med procent. Skriv gerne blot 5 g ∙ 0,90 % = ikke del med 100%" og "% er ikke en enhed.. blot en forkortelser for 1/100". Om saltvandet: "bør det ikke være tydligere, at hele øvelsen handler om at, man kan beregne på hvor meget sølvnitrat man skal bruge, hvis man titrerer på en kendt opløsning".

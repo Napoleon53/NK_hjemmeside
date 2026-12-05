@@ -10,7 +10,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-ox", "fane-typer", "fane-forsoeg"];
+    var faner = ["fane-ox", "fane-typer", "fane-forsoeg", "fane-spil"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -80,7 +80,7 @@
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (/^[1-4]$/.test(e.key)) { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
@@ -104,7 +104,18 @@
         if (NK.SimTyper) sims["fane-typer"] = new M({ fane: "typer", sim: new NK.SimTyper(), opgaver: D.TYPE_OPG, gem: "nk-sb4.4-typer27", fri: null,
             naeste: { id: "fane-forsoeg", navn: "fane 3" }, beskriv: "Tre rækker med en primær, en sekundær og en tertiær alkohol og det, de oxideres til, og et reagensglas med en dråbeflaske med dichromat" });
         if (NK.SimForsoeg) sims["fane-forsoeg"] = new M({ fane: "forsoeg", sim: new NK.SimForsoeg(), opgaver: D.FORS_OPG, gem: "nk-sb4.4-forsoeg27", fri: null,
-            beskriv: "Tre reagensglas A, B og C i et stativ, en dråbeflaske med permanganat, et varmebad, indikatorpapir og tre kort med alkoholerne" });
+            naeste: { id: "fane-spil", navn: "Highscore" }, beskriv: "Tre reagensglas A, B og C i et stativ, en dråbeflaske med permanganat, et varmebad, indikatorpapir og tre kort med alkoholerne" });
+        /* Highscoren har sin egen fane (R26, T28c 5. dec. 2026) */
+        if (NK.SimTyper) sims["fane-spil"] = new M({ fane: "spil", sim: new NK.SimTyper(), opgaver: D.SPIL_OPG, gem: "nk-sb4.4-spil", fri: null, spilfane: true,
+            beskriv: "Bogens ark med en primær, en sekundær og en tertiær alkohol og navnet på en ny alkohol, der skal sorteres i den rigtige række" });
+        /* Slutfejringen, naar fane 1-3 er klaret (R30, T28c) */
+        M.slut({ navn: "Oxidation af alkoholer",
+            punkter: ["Finde oxidationstallet for carbonatomet i ethanol, ethanal og ethansyre",
+                      "Afgøre, om en alkohol er primær, sekundær eller tertiær",
+                      "Forudsige, hvad en alkohol kan oxideres til",
+                      "Finde ukendte alkoholer med permanganat, varmebad og pH"],
+            tekst: "Prøv highscoren Sortér alkoholerne på tid.",
+            knap: { id: "fane-spil", navn: "Highscore" } });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
@@ -131,7 +142,8 @@
         try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
         var HASH = { ox: "fane-ox", oxidationstal: "fane-ox", oxidationstallet: "fane-ox", "1": "fane-ox",
                      typer: "fane-typer", dannes: "fane-typer", produkt: "fane-typer", produktet: "fane-typer", "2": "fane-typer",
-                     ukendte: "fane-forsoeg", forsoeg: "fane-forsoeg", "forsøg": "fane-forsoeg", permanganat: "fane-forsoeg", "3": "fane-forsoeg" };
+                     ukendte: "fane-forsoeg", forsoeg: "fane-forsoeg", "forsøg": "fane-forsoeg", permanganat: "fane-forsoeg", "3": "fane-forsoeg",
+                     spil: "fane-spil", highscore: "fane-spil", "4": "fane-spil" };
         visFane(HASH[oenske] && sims[HASH[oenske]] ? HASH[oenske] : faner[0]);
 
         window.requestAnimationFrame(function (ts) {

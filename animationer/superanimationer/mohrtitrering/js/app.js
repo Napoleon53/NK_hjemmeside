@@ -1,5 +1,8 @@
 /* =====================================================================
-   app.js - binder de tre faner sammen (sc6.2's app.js, T18 2. dec. 2026)
+   app.js - binder de fire faner sammen (sc6.2's app.js, T18 2. dec. 2026)
+
+   Runde T28c (5. dec. 2026): fane 4 er highscoren Titrer paa tid paa sin
+   egen fane (R26), og slutfejringen kommer, naar fane 1-3 er klaret (R30).
 
    Faneskift, teorien, tastaturgenveje, valget af indikator og
    tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
@@ -11,7 +14,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-tit", "fane-ber", "fane-fejl"];
+    var faner = ["fane-tit", "fane-ber", "fane-fejl", "fane-spil"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -113,7 +116,7 @@
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (/^[1-4]$/.test(e.key)) { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "i" || e.key === "I") { saetIndikator(NK.indikator === "dcf" ? "chromat" : "dcf"); return; }
@@ -140,8 +143,19 @@
         sims["fane-ber"] = new M({ fane: "ber", sim: new NK.SimBer(), opgaver: D.BER, gem: "nk-sc6.3-ber3", bord: D.BORD,
             naeste: { id: "fane-fejl", navn: "fane 3" }, beskriv: "En prøve, en burette og en titreret kolbe, og et ark med beregningen i fire trin" });
         sims["fane-fejl"] = new M({ fane: "fejl", sim: new NK.SimFejl(), opgaver: D.FEJL, gem: "nk-sc6.3-fejl3",
-            beskriv: "To titreringer ved siden af hinanden, kolbe A og kolbe B, og en tabel med forbruget" });
+            naeste: { id: "fane-spil", navn: "Highscore" }, beskriv: "To titreringer ved siden af hinanden, kolbe A og kolbe B, og en tabel med forbruget" });
+        sims["fane-spil"] = new M({ fane: "spil", sim: new NK.SimFejl(), opgaver: D.SPIL_OPG, gem: "nk-sc6.3-spil", fri: null, spilfane: true,
+            beskriv: "Spillet Titrer på tid: en burette over en kolbe, hvor eleven titrerer til omslaget og klikker på kolben" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
+
+        /* Slutfejringen, naar fane 1-3 er klaret (R30, T28c) */
+        M.slut({ navn: "Mohrtitrering",
+            punkter: ["Titrere en prøve med sølv(I)nitrat til omslaget",
+                      "Aflæse forbruget på buretten",
+                      "Beregne indholdet af chlorid i en prøve med bogens fire trin",
+                      "Afgøre, hvilke fejl der ændrer forbruget"],
+            tekst: "Prøv highscoren Titrer på tid, eller løs flere prøver fra bordet på fane 2.",
+            knap: { id: "fane-spil", navn: "Highscore" } });
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
@@ -165,7 +179,7 @@
         document.addEventListener("keydown", tastatur);
 
         /* Man kan linke direkte til en fane med  index.html#beregning  (de gamle adresser virker stadig) */
-        var GAMLE = { titrering: "tit", beregning: "ber", fejlkilder: "fejl", kolber: "fejl", forbrug: "fejl" };
+        var GAMLE = { titrering: "tit", beregning: "ber", fejlkilder: "fejl", kolber: "fejl", forbrug: "fejl", highscore: "spil" };
         var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
         oenske = GAMLE[oenske] || oenske;
         visFane(sims["fane-" + oenske] ? "fane-" + oenske : faner[0]);

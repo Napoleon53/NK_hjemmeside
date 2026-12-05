@@ -1,274 +1,164 @@
 /* =====================================================================
-   sim_kurve.js - fane 2: Kurven
+   sim_kurve.js - fane 1: Titrerkurven (forsoeg og begreb, runde T30)
 
-   Den beregnede titrerkurve i fuld stoerrelse, med ækvivalenspunkter,
-   halvtitrerpunkter, den afledte og indikatorens omslagsinterval.
-
-   Man kan gemme en kurve, skifte opstilling og laegge den nye oven i -
-   det er den hurtigste maade at se, hvad koncentration og syrestyrke
-   betyder for springet.
+   Bogens figur b6-titrerkurve (B6.6) gjort levende: 25,0 mL 0,100 M
+   ethansyre titreres med 0,100 M natriumhydroxid i fire skridt (0, 12,5,
+   25,0 og 30,0 mL). Kurven tegnes, mens hanen loeber, og punkterne 1-4
+   kommer frem med pH som i bogen. Luppen ved baegerglasset viser
+   partiklerne som piller med formlen indeni (R22): 8 CH₃COOH foer start,
+   4 + 4 i halvaekvivalenspunktet, 8 CH₃COO⁻ i aekvivalenspunktet og 8
+   CH₃COO⁻ + 2 OH⁻ ved 30,0 mL (bogens figur har 2 OH⁻ ved 30 mL).
+   Svarene om omraaderne flyver ned paa skiltet ved hvert punkt (R13).
    ===================================================================== */
 (function () {
     "use strict";
 
-    var NK = window.NK;
-    var Kemi = NK.Kemi;
+    var NK = window.NK, T = NK.Tit, H = NK.Hj;
+    var LUP = { x: 447, y: 262, r: 120 };
+    var GRAF = { x: 580, y: 8, b: 612, h: 384, Vmaks: 40, Vtrin: 5, xtitel: "Tilsat 0,100 M NaOH / mL" };
+    /* Punkterne fra bogen og skiltenes plads (dx, dy fra punktet) */
+    var PUNKT = [
+        { V: 0, nr: 1, tekst: "pH 2,88", dx: 24, dy: 4 },
+        { V: 12.5, nr: 2, tekst: "pH = pKₛ = 4,76", dx: 20, dy: 26 },
+        { V: 25, nr: 3, tekst: "pH 8,73", dx: 22, dy: 0 },
+        { V: 30, nr: 4, tekst: "pH 11,96", dx: 0, dy: 34 }
+    ];
+    var OMR = ["kun den svage syre", "et puffersystem", "kun den svage base", "overskud af OH⁻"];
 
-    var GEMTE_FARVER = ["#e6892a", "#9b6bd6", "#3fae72", "#e05446", "#f2c53d", "#5fd0d6"];
-
-    /* Springets stoerrelse maales som pH-aendringen over 0,1 mL til
-       hver side - altsaa et par draaber, som er den usikkerhed, man
-       reelt har paa et omslag. Groenserne er valgt, saa de rammer det,
-       man ser i laboratoriet: eddikesyre med NaOH giver 3,3 (tydeligt),
-       phosphorsyre 1,0 (svagt), og eddikesyre med ammoniak 0,4 (ingen). */
-    var SPRING_VINDUE = 0.1;
-    var SPRING_TYDELIGT = 2.0;
-    var SPRING_SVAGT = 0.4;
-
-    NK.SimKurve = function () {
-        this.graf = new NK.Kurve(NK.el("kur-laerred"), {});
-        this.teori = null;
-        this.aekv = [];
-        this.halv = [];
-        this.gemte = [];
-        this.markoer = null;
-        this.ops = null;
-
-        this.vis = {
-            aekv: true, halv: true, afledt: false, ind: true, maalt: true
-        };
-
-        this.koblKnapper();
-        this.nyOpstilling("opstilling");
-    };
-
-    NK.SimKurve.prototype.nyOpstilling = function (aarsag) {
-        if (aarsag !== "opstilling") { this.tegnTabel(); return; }
-        var ops = NK.Ops.beregning();
-        this.ops = ops;
-        this.teori = Kemi.kurve(ops, 500);
-        this.aekv = Kemi.aekvivalenspunkter(ops);
-        this.halv = [];
-        for (var i = 0; i < this.aekv.length; i++) {
-            var p = this.aekv[i];
-            if (p.pseudo || p.pKa < 1.5 || p.pKa > 12.5) continue;
-            this.halv.push({ V: p.Vhalv, pH: Kemi.pHVed(ops, p.Vhalv), pKa: p.pKa });
-        }
-        this.markoer = null;
-        this.tegnTabel();
-    };
-
-    NK.SimKurve.prototype.koblKnapper = function () {
-        var mig = this;
-
-        function tjek(id, navn) {
-            var e = NK.el(id);
-            e.addEventListener("change", function () { mig.vis[navn] = e.checked; });
-            mig.vis[navn] = e.checked;
-        }
-        tjek("kur-vis-aekv", "aekv");
-        tjek("kur-vis-halv", "halv");
-        tjek("kur-vis-afledt", "afledt");
-        tjek("kur-vis-ind", "ind");
-        tjek("kur-vis-maalt", "maalt");
-
-        NK.el("kur-gem").addEventListener("click", function () { mig.gem(); });
-        NK.el("kur-ryd").addEventListener("click", function () {
-            mig.gemte.length = 0;
-            mig.tegnListe();
-        });
-
-        var laerred = NK.el("kur-laerred");
-        laerred.addEventListener("mousemove", function (e) {
-            var r = laerred.getBoundingClientRect();
-            var p = mig.graf.fraSkaerm(e.clientX - r.left, e.clientY - r.top);
-            mig.markoer = p ? { V: NK.klamp(p.V, 0, mig.ops.Vmaks) } : null;
-        });
-        laerred.addEventListener("mouseleave", function () { mig.markoer = null; });
-    };
-
-    /* ----- Gemte kurver ---------------------------------------------- */
-    NK.SimKurve.prototype.gem = function () {
-        if (!this.teori) return;
-        this.gemte.push({
-            navn: NK.Ops.proeveTekst() + " → " + NK.Ops.titratorTekst(),
-            farve: GEMTE_FARVER[this.gemte.length % GEMTE_FARVER.length],
-            V: this.teori.V.slice(),
-            pH: this.teori.pH.slice()
-        });
-        this.tegnListe();
-    };
-
-    NK.SimKurve.prototype.tegnListe = function () {
-        var boks = NK.el("kur-liste");
-        boks.innerHTML = "";
-        if (!this.gemte.length) {
-            var tom = document.createElement("div");
-            tom.className = "tom";
-            tom.textContent = "Ingen gemte kurver endnu.";
-            boks.appendChild(tom);
-            return;
-        }
-        var mig = this;
-        for (var i = 0; i < this.gemte.length; i++) {
-            (function (n) {
-                var g = mig.gemte[n];
-                var rad = document.createElement("div");
-                rad.className = "gemtrad";
-
-                var chip = document.createElement("span");
-                chip.className = "chip";
-                chip.style.backgroundColor = g.farve;
-
-                var navn = document.createElement("span");
-                navn.className = "navn";
-                navn.textContent = g.navn;
-                navn.title = g.navn;
-
-                var fjern = document.createElement("button");
-                fjern.className = "fjern";
-                fjern.textContent = "×";
-                fjern.title = "Fjern kurven";
-                fjern.addEventListener("click", function () {
-                    mig.gemte.splice(n, 1);
-                    mig.tegnListe();
-                });
-
-                rad.appendChild(chip);
-                rad.appendChild(navn);
-                rad.appendChild(fjern);
-                boks.appendChild(rad);
-            }(i));
-        }
-    };
-
-    /* ----- Tabellen over aekvivalenspunkter --------------------------- */
-    function bedsteIndikator(pH) {
-        var bedst = null, afstand = 1e9;
-        for (var i = 0; i < Kemi.INDIKATORER.length; i++) {
-            var ind = Kemi.INDIKATORER[i];
-            if (!ind.omraade) continue;
-            if (pH < ind.omraade[0] || pH > ind.omraade[1]) continue;
-            var midt = (ind.omraade[0] + ind.omraade[1]) / 2;
-            if (Math.abs(pH - midt) < afstand) { afstand = Math.abs(pH - midt); bedst = ind; }
-        }
-        return bedst;
+    function SimKurve() {
+        this.bordY = T.BORDY;
+        this.op = new T.Opstilling(T.ops(T.STOF.ethansyre, 0.100, 25.0, T.STOF.naoh, 0.100, 40),
+            T.IND.ingen, { titrator: ["NaOH", "0,100 M"], proeve: ["CH₃COOH", "0,100 M"] });
+        this.graf = new T.Graf(GRAF);
+        this.tid = 0;
+        this.nulstilVis();
     }
+    var P = SimKurve.prototype;
 
-    NK.SimKurve.prototype.spring = function (V) {
-        var a = Kemi.pHVed(this.ops, Math.max(0, V - SPRING_VINDUE));
-        var b = Kemi.pHVed(this.ops, Math.min(this.ops.Vmaks, V + SPRING_VINDUE));
-        return b - a;
+    P.nulstilVis = function () {
+        this.vist = [false, false, false, false];     /* punkterne */
+        this.omr = [false, false, false, false];      /* skiltene er udfyldt */
+        this.spm = -1;                                 /* skiltet med "?" */
+        this.lupVis = false;
+        this.pH0 = false;
+        this.fri = false;
     };
 
-    NK.SimKurve.prototype.tegnTabel = function () {
-        var boks = NK.el("kur-tabel");
-        boks.innerHTML = "";
-        if (!this.aekv.length) {
-            var tom = document.createElement("div");
-            tom.className = "tom";
-            tom.textContent = "Denne titrator kan ikke omsætte noget i glasset.";
-            boks.appendChild(tom);
-            return;
-        }
-        for (var i = 0; i < this.aekv.length; i++) {
-            var p = this.aekv[i];
-            var spring = Math.abs(this.spring(p.V));
-            var dom = "";
-            if (spring >= SPRING_TYDELIGT) dom = "tydeligt spring";
-            else if (spring >= SPRING_SVAGT) dom = "svagt spring";
-            else dom = "intet brugbart spring";
+    /* Hvert opgavenummer begynder med scenen, som den forrige opgave sluttede */
+    P.nulstil = function (nr) {
+        this.nulstilVis();
+        var V = [0, 0, 12.5, 25][nr] || 0;
+        this.op.hop(V);
+        for (var i = 0; i < nr; i++) { this.vist[i] = true; this.omr[i] = true; }
+        this.lupVis = nr > 0;
+        this.pH0 = nr > 0;
+        this.sidst = null;
+    };
+    P.saetOp = function (nr) {
+        /* Opgaven er loest: alt fremme */
+        this.op.hop(PUNKT[nr].V);
+        for (var i = 0; i <= nr; i++) { this.vist[i] = true; this.omr[i] = true; }
+        this.lupVis = true; this.pH0 = true; this.spm = -1;
+    };
+    P.friStart = function () {
+        this.nulstilVis();
+        this.fri = true;
+        this.op.hop(0);
+        this.lupVis = true; this.pH0 = true;
+        this.vist = [true, true, true, true]; this.omr = [true, true, true, true];
+    };
 
-            var ind = bedsteIndikator(p.pH);
-            var rad = document.createElement("div");
-            rad.className = "tabelrad";
+    P.iGang = function () { return this.op.iGang(); };
 
-            var mrke = document.createElement("span");
-            mrke.className = "mrke";
-            mrke.textContent = "Æ" + p.nr;
-
-            var midt = document.createElement("span");
-            var v = document.createElement("b");
-            v.textContent = NK.tal(p.V, 2) + " mL";
-            midt.appendChild(v);
-            var under = document.createElement("span");
-            under.className = "under";
-            under.textContent = (p.pseudo ? "stærk base" : "pKs " + NK.tal(p.pKa, 2)) +
-                " · halvækvivalens ved " + NK.tal(p.Vhalv, 2) + " mL";
-            midt.appendChild(under);
-
-            var hoejre = document.createElement("span");
-            hoejre.className = "vaerdi";
-            hoejre.textContent = "pH " + NK.tal(p.pH, 2);
-            var under2 = document.createElement("span");
-            under2.className = "under";
-            under2.textContent = dom + (ind ? " · " + ind.navn : "");
-            hoejre.appendChild(under2);
-
-            rad.appendChild(mrke);
-            rad.appendChild(midt);
-            rad.appendChild(hoejre);
-            boks.appendChild(rad);
+    /* ----- Handlingerne ---------------------------------------------------------- */
+    P.maalPH = function () { this.pH0 = true; this.lupVis = true; this.vist[0] = true; };
+    P.til = function (V) {
+        this.sidst = { fra: this.op.V(), til: V };
+        this.op.koerTil(V);
+    };
+    P.naaet = function (V) { return Math.abs(this.op.V() - V) < 1e-6 && !this.op.iGang(); };
+    P.seIgen = function () {
+        var s = this.sidst;
+        if (!s || this.op.iGang()) return;
+        this.op.hop(s.fra);
+        this.op.koerTil(s.til);
+    };
+    P.klik = function (id) {
+        if (id === "phmeter") this.maalPH();
+        else if (id === "hane") {
+            if (this.fri) { var V = Math.min(40, Math.round((this.op.V() + 2.5) * 10) / 10); if (this.op.V() >= 40) this.op.hop(0); else this.til(V); }
         }
     };
 
-    /* ----- Tid og tegning -------------------------------------------- */
-    NK.SimKurve.prototype.tilpas = function () {
-        this.graf.tilpas();
+    /* ----- Steder ------------------------------------------------------------------- */
+    P.hvad = function (pt) {
+        if (H.inden(pt, T.HANE, 4)) return "hane";
+        if (H.inden(pt, T.PHMETER, 4)) return "phmeter";
+        return null;
+    };
+    P.sted = function (id) {
+        if (id === "hane") return T.HANE;
+        if (id === "phmeter") return T.PHMETER;
+        var m = /^omr(\d)$/.exec(id);
+        if (m && this.skilte && this.skilte[+m[1]]) return this.skilte[+m[1]];
+        return null;
     };
 
-    NK.SimKurve.prototype.opdater = function () { };
-
-    NK.SimKurve.prototype.nulstil = function () {
-        this.gemte.length = 0;
-        this.tegnListe();
+    /* ----- Hvert billede ------------------------------------------------------------ */
+    P.opdater = function (dt) {
+        this.tid += dt;
+        this.op.opdater(dt);
+        /* Punkterne kommer frem, naar hanen er naaet til dem */
+        for (var i = 1; i < 4; i++) if (!this.vist[i] && this.naaet(PUNKT[i].V)) this.vist[i] = true;
     };
 
-    NK.SimKurve.prototype.tegn = function () {
-        if (!this.teori) return;
-        var ind = NK.Ops.indikator();
-        var lab = NK.sims ? NK.sims["fane-lab"] : null;
-        var i;
+    /* Partiklerne i luppen ved det volumen, der er tilsat nu */
+    P.partikler = function () {
+        var V = this.op.V(), nA = Math.round(8 * Math.min(V, 25) / 25), nOH = V > 25 ? Math.round(8 * (V - 25) / 25) : 0, l = [], i;
+        for (i = 0; i < 8; i++) l.push(i < nA ? ["A", "CH₃COO⁻"] : ["HA", "CH₃COOH"]);
+        for (i = 0; i < Math.min(2, nOH); i++) l.push(["OH", "OH⁻"]);
+        return l;
+    };
 
-        var kurver = [];
-        for (i = 0; i < this.gemte.length; i++) {
-            kurver.push({
-                V: this.gemte[i].V, pH: this.gemte[i].pH,
-                farve: this.gemte[i].farve, bredde: 1.8, svag: true
-            });
+    P.tegn = function (ctx, tid, over) {
+        var g = this.graf, mig = this, i;
+        this.op.tegn(ctx, { udenPH: !this.pH0, haneLys: over === "hane" });
+        if (over === "phmeter") {
+            ctx.save(); ctx.strokeStyle = "rgba(242,197,61,0.5)"; ctx.lineWidth = 2;
+            NK.Opgavemotor.rundt(ctx, T.PHMETER.x, T.PHMETER.y, T.PHMETER.b, T.PHMETER.h, 8); ctx.stroke(); ctx.restore();
         }
-        kurver.push({ V: this.teori.V, pH: this.teori.pH, farve: "#3d9ee0", navn: "beregnet kurve" });
-
-        var punkter = null;
-        if (this.vis.maalt && lab && lab.bord.punkter.length > 1) punkter = lab.bord.punkter;
-
-        var markoer = null;
-        if (this.markoer) {
-            markoer = { V: this.markoer.V, pH: Kemi.pHVed(this.ops, this.markoer.V) };
-            NK.saetTekst("kur-v", NK.tal(markoer.V, 2) + " mL");
-            NK.saetTekst("kur-ph", NK.tal(markoer.pH, 2));
-        } else {
-            NK.saetTekst("kur-v", "–");
-            NK.saetTekst("kur-ph", "–");
+        if (this.lupVis) {
+            H.kegle(ctx, T.LUPFRA.x, T.LUPFRA.y, LUP.x, LUP.y, LUP.r);
+            T.lup(ctx, LUP.x, LUP.y, LUP.r, this.partikler(), this.tid);
         }
-
-        this.graf.tegn({
-            Vmaks: this.ops.Vmaks,
-            kurver: kurver,
-            dpH: this.vis.afledt ? { V: this.teori.V, v: this.teori.dpH } : null,
-            aekv: this.aekv,
-            visAekv: this.vis.aekv,
-            halv: this.halv,
-            visHalv: this.vis.halv,
-            indikator: ind.omraade ? {
-                navn: ind.navn, lav: ind.omraade[0], hoej: ind.omraade[1],
-                farve: NK.Kemi.rgba(Kemi.indikatorFarve(ind, ind.omraade[1] + 1.5), 0.20)
-            } : null,
-            visIndikator: this.vis.ind && !!ind.omraade,
-            punkter: punkter,
-            punktFarve: "#7ee0a8",
-            nu: (lab && lab.bord.V > 0) ? { V: lab.bord.V, pH: lab.bord.pH } : null,
-            markoer: markoer
+        /* Kurven */
+        g.papir(ctx);
+        if (this.pH0) g.kurve(ctx, this.op.bord.punkter);
+        this.skilte = [];
+        PUNKT.forEach(function (p, j) {
+            if (!mig.vist[j]) return;
+            var pH = j === 0 ? 2.88 : (j === 1 ? 4.76 : (j === 2 ? 8.73 : 11.96));
+            if (j === 1) g.stiplet(ctx, p.V, pH, true, true);
+            if (j === 2) g.stiplet(ctx, p.V, pH, true, false);
+            var q = g.punkt(ctx, p.V, pH, mig.spm === j);
+            var x = q.x + p.dx, y = q.y + p.dy;
+            if (j === 3) { x = q.x + 8; y = q.y + 22; }
+            g.nr(ctx, x + 12, y, p.nr);
+            T.papirTekst(ctx, p.tekst, x + 30, y + 1, 16, "#1d2433", "left", "600");
+            /* Skiltet med omraadet under teksten */
+            var sy = y + 26, sx = x;
+            if (mig.omr[j]) mig.skilte[j] = T.papirTekst(ctx, OMR[j], sx + 4, sy, 15, "#0f5f57", "left", "600");
+            else if (mig.spm === j) {
+                H.spmFelt(ctx, sx + 2, sy - 13, 150, 26, 17);
+                mig.skilte[j] = { x: sx + 2, y: sy - 13, b: 150, h: 26 };
+            }
         });
+        if (this.vist[1] || this.vist[2]) {
+            if (this.vist[1]) T.papirTekst(ctx, "12,5 mL", g.X(12.5) + 6, g.py + g.ph - 12, 14, "#1d2433", "left", "500");
+            if (this.vist[2]) T.papirTekst(ctx, "25,0 mL", g.X(25) - 6, g.py + g.ph - 12, 14, "#1d2433", "right", "500");
+        }
+        void i;
     };
+
+    NK.SimKurve = SimKurve;
 }());

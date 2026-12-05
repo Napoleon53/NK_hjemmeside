@@ -108,6 +108,14 @@
             beskriv: "pH-skalaen med glas fortyndet saltsyre og natriumhydroxid under deres pH og en lup" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
+        /* Slutfejringen, naar alle faner er klaret (R30, T28c 5. dec. 2026) */
+        M.slut({ navn: "pH-skalaen",
+            punkter: ["Afgøre ud fra pH, om en opløsning er sur, neutral eller basisk",
+                      "Forklare, at ét trin på pH-skalaen svarer til 10 gange så mange H₃O⁺",
+                      "Forudsige pH, når en syre fortyndes 10 gange ad gangen",
+                      "Forklare, hvorfor en fortyndet syre eller base nærmer sig pH 7"],
+            tekst: "Vil du prøve mere, kan du vælge Fri leg på fanerne." });
+
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
             knap.addEventListener("click", function () { visFane(knap.getAttribute("data-fane")); });

@@ -13,6 +13,7 @@
 <body>
 <pre id="ud">Kører …</pre>
 <iframe id="ramme" src="index.html?alene&amp;ingenNet&amp;indikator=dcf"></iframe>
+<script src="../faelles/_selvtest_t28.js"></script>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
@@ -29,6 +30,10 @@
    spørgsmål, at handlingerne ikke kan overskydes, spillet (R26), begge
    indikatorer, og at kortet og arket er på plads i fire skærme.
    Testen lægger elevens gemte fremskridt tilbage bagefter.
+
+   Runde T28c (5. dec. 2026): highscoren har sin egen fane 4, og
+   slutfejringen og Nulstil alt tjekkes af ../faelles/_selvtest_t28.js
+   (sidst i testen).
    ===================================================================== */
 var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
@@ -43,8 +48,8 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-var NOEGLER = ["nk-sc6.3-tit3", "nk-sc6.3-ber3", "nk-sc6.3-fejl3", "nk-rekord-sc6.3", "nk-sc6.3-indikator"];
-var FANER = ["tit", "ber", "fejl"];
+var NOEGLER = ["nk-sc6.3-tit3", "nk-sc6.3-ber3", "nk-sc6.3-fejl3", "nk-sc6.3-spil", "nk-rekord-sc6.3", "nk-sc6.3-indikator"];
+var FANER = ["tit", "ber", "fejl", "spil"];
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
 function koer() {
@@ -60,7 +65,7 @@ var ASCII_ORD = /\b(maengde\w*|stofmaengde\w*|foer|faerdig|naeste|haeld\w*|gaa|s
 function test(W) {
     var NK = W.NK, D = NK.Data, d = W.document, M = {};
     FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
-    var lister = { tit: D.TIT_OPG, ber: D.BER, fejl: D.FEJL };
+    var lister = { tit: D.TIT_OPG, ber: D.BER, fejl: D.FEJL, spil: D.SPIL_OPG };
     function af(v, s) { return typeof v === "function" ? v(s) : v; }
     function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
     function til(m, hvad, maks) { for (var t = 0; t < (maks || 60); t += 0.05) { m.opdater(0.05); if (m.tilstand === hvad) return true; } return false; }
@@ -296,7 +301,7 @@ function test(W) {
         paastand(fn + ": alle opgaver har en stjerne", lister[fn].every(function (o) { return m.status[o.id] === "stjerne"; }), JSON.stringify(m.status));
         lister[fn].forEach(function (o, i) {
             m.aabn(i);
-            if (o.spil) { paastand("spillet åbner med startkortet", m.spil && m.spil.fase === "start" && m.kVidere.textContent === "Start spillet"); return; }
+            if (o.spil) { paastand("spillet åbner med startkortet", m.spil && m.spil.fase === "start" && m.kVidere.textContent === "Spil på tid"); return; }
             if (m.tilstand !== "bliv") paastand(fn + "/" + o.id + ": en løst opgave åbner grøn", false, m.tilstand);
         });
     });
@@ -359,7 +364,7 @@ function test(W) {
     paastand("fane 1: arket siger 'Forbruget af 0,0500 M AgNO₃'", /Forbruget af 0,0500 M AgNO₃/.test(ark("tit")));
     paastand("fane 1 er fuldt stilladseret: ingen felter, og hver opgave slutter med et valg", D.TIT_OPG.every(function (o) { return o.trin.length >= 2 && o.trin[o.trin.length - 1].type === "valg" && o.trin.every(function (t) { return t.type !== "felt"; }); }));
     paastand("ingen opgave på nogen fane slutter med en handling", FANER.every(function (fn) { return lister[fn].every(function (o) { return o.trin[o.trin.length - 1].type !== "handling"; }); }));
-    paastand("første opgave på hver fane begynder med en handling (R12)", FANER.every(function (fn) { var t0 = lister[fn][0].trin[0]; return t0.type === "handling"; }));
+    paastand("første opgave på hver fane begynder med en handling (R12)", FANER.filter(function (fn) { return fn !== "spil"; }).every(function (fn) { var t0 = lister[fn][0].trin[0]; return t0.type === "handling"; }));
     mb.aabn(0, true);
     paastand("fane 2: arket har kun vejen i fire trin fra start", /n\(AgNO₃\)/.test(ark("ber")) && !/0,000480/.test(ark("ber")));
     mb.trinNr = 2; mb.nytTrin();
@@ -384,9 +389,10 @@ function test(W) {
     paastand("fane 3: først kan kun bægerglasset klikkes", mf.tillad("baeger") && !mf.tillad("haneB") && !mf.tillad("hane"));
 
     overskrift("7b. Spillet Titrer på tid (R26)");
-    var SPILNR = D.FEJL.length - 1;
+    var SPILNR = 0;
+    mf = M.spil; NK.visFane("fane-spil");
     mf.status = {}; mf.aabn(SPILNR, true);
-    paastand("spillet er sidste opgave på fane 3", mf.trin().type === "spil" && !!mf.spil);
+    paastand("spillet er den eneste opgave på fanen Highscore", D.SPIL_OPG.length === 1 && mf.trin().type === "spil" && !!mf.spil);
     paastand("intet kan klikkes, før spillet er startet", !mf.tillad("hane") && !mf.tillad("kolbe"));
     mf.videre();
     paastand("efter Start spillet kan hanen, 1 dråbe og kolben klikkes", mf.tillad("hane") && mf.tillad("draabe") && mf.tillad("kolbe"));
@@ -404,7 +410,7 @@ function test(W) {
     paastand("hanen åben alt for længe stopper runden", mf.spil.fase === "dom" && !mf.spil.dom.ok && !mf.sim.kS.loeber);
     mf.aabn(SPILNR, true); spilHelt(mf, -1);
     paastand("ti rigtige giver 500 til 1000 point og en rekord", mf.spil.fase === "slut" && mf.spil.rigtige === 10 && mf.spil.score >= 500 && mf.spil.score <= 1000 && mf.spil.rekord >= mf.spil.score, mf.spil.score);
-    paastand("opgaven er løst med stjerne", mf.status.spil === "stjerne");
+    mf.status = {}; mf.aabn(SPILNR, true);
 
     overskrift("8. Begge indikatorer");
     NK.saetIndikator("chromat");
@@ -480,6 +486,9 @@ function test(W) {
     });
     ramme.style.width = "1536px"; ramme.style.height = "690px";
     W.dispatchEvent(new W.Event("resize"));
+
+    /* Highscorefanen, slutfejringen og Nulstil alt (T28c) */
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER, runde: function (m, ok) { spilRunde(m, ok ? "ok" : "sent"); } }, paastand, overskrift);
 }
 </script>
 </body>

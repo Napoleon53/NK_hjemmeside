@@ -6,7 +6,8 @@
    mineralvand (fra navn til formel) og sammensatte ioner (sulfat, kridt og
    salmiak med kuglemodellen) paa én hylde, der fyldes op (js/sim_hylde.js).
    Udfordringen (R29) bruger det hele: en ion i kridt ud fra protoner og
-   elektroner, og dens navn. Til sidst spillet paa tid (R26, js/sim_spil.js).
+   elektroner, og dens navn. Spillet paa tid (R26, js/sim_spil.js) har sin egen
+   fane 5, Highscore (T28c), og udfordringen er frivillig (R29).
 
    Teksterne er for det meste Ioners og Ionernes navnes, rettet til hylden.
    ===================================================================== */
@@ -112,7 +113,7 @@
                      "Salmiak indeholder ammonium, NH₄⁺, den eneste positive sammensatte ion.")],
           faerdig: function (s) { s.vis("kridt"); s.vis("salmiak"); s.zoomTil("salmiak", "NH4"); s.svar(4, true, true); s.svar(5, true, true); s.svar(6, true, true); s.film = 0; } },
 
-        { id: "udfordring", navn: "Udfordring", ting: ALLE, tab: [0, 1, 2, 3, 4, 5, 6],
+        { id: "udfordring", navn: "Udfordring", frivillig: true, knap: "Udfordring →", ting: ALLE, tab: [0, 1, 2, 3, 4, 5, 6],
           trin: [raekke(7, false, true, "Kridt indeholder også en ion med 20 protoner og 18 elektroner. Hvilken ion er det?",
                      ["Ca²⁺", { t: "Ar", forkl: "Ionen har 18 elektroner ligesom argon, men argon har 18 protoner. 20 protoner er calcium." },
                               { t: "Ca²⁻", forkl: "Der er 2 protoner mere end elektroner. Ladningen er +2." }],
@@ -125,8 +126,11 @@
                      ["Calcium står i hovedgruppe 2.", "Metallerne i hovedgruppe 1, 2 og 3 får ikke romertal.", "Metallets navn efterfulgt af ion."],
                      "Ca²⁺ hedder calciumion. Kridt består af calciumioner og carbonationer.",
                      function (s) { s.skilt = "Ca²⁺: 20 protoner og 18 elektroner"; s.skiltOk = true; })],
-          faerdig: function (s) { s.aabnLup("kridt"); s.svar(7, true, true); s.skilt = "Ca²⁺: 20 protoner og 18 elektroner"; s.skiltOk = true; s.film = 0; } },
+          faerdig: function (s) { s.aabnLup("kridt"); s.svar(7, true, true); s.skilt = "Ca²⁺: 20 protoner og 18 elektroner"; s.skiltOk = true; s.film = 0; } }
+    ];
 
+    /* Highscorefanen (R26, T28c 5. dec. 2026): spillet paa tid har sin egen fane 5 */
+    D.SPIL_OPG = [
         { id: "spil", navn: "Navne på tid", scene: "spil", slags: "spil",
           trin: [{ type: "spil", start: function (s) { s.spilKlar(); },
                    spil: { liste: "ioner", titel: "Ionernes navne på tid", runder: 10, bonusTid: 10,

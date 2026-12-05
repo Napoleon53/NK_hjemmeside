@@ -105,6 +105,14 @@
             beskriv: "Tre bægerglas med thiosulfat ved forskellige temperaturer, hver med et termometer, på papir med et kryds, og et stopur" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
+        /* Slutfejringen, naar alle faner er klaret (R30, T28c 5. dec. 2026) */
+        M.slut({ navn: "Thiosulfat og syre",
+            punkter: ["Forklare, hvorfor krydset forsvinder, når thiosulfat og saltsyre reagerer",
+                      "Sammenligne reaktionshastigheden ved forskellige koncentrationer af thiosulfat",
+                      "Forklare, hvorfor reaktionen går hurtigere ved en højere temperatur",
+                      "Bruge tommelfingerreglen om en fordobling for hver 10\u00a0°C"],
+            tekst: "Vil du prøve mere, kan du vælge Fri leg på fane 1." });
+
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
             knap.addEventListener("click", function () { visFane(knap.getAttribute("data-fane")); });

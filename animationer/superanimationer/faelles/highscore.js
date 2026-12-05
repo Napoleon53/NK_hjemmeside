@@ -21,6 +21,13 @@
    venter spillet paa Næste. Rekorden huskes i browseren. Top 10 vises
    foerst, naar Apps Scriptet kender spillet. ?ingenNet slaar nettet fra
    (selvtesten saetter NK.ingenNet).
+
+   Øv uden tid (T28b, Niels 5. dec. 2026: "det skal altid være muligt at
+   lave en softcore-udgave, hvor man ikke spiller med samme tidspres ...
+   men hvor man så ikke kan komme på highscores"): Startkortet har to
+   knapper, Spil på tid og Øv uden tid. Uden tid er der ingen tidsbjaelke
+   og ingen point, eleven trykker selv Næste efter hvert svar, og
+   resultatet kommer hverken paa rekorden eller listen.
    ===================================================================== */
 (function () {
     "use strict";
@@ -66,7 +73,8 @@
 
     P.saetListe = function (l) { if (l) { this.liste = l; if (this.m.spil === this) this.m.vis(); } };
 
-    P.start = function () {
+    P.start = function (uden) {
+        this.uden = !!uden;
         this.runde = 0; this.score = 0; this.rigtige = 0; this.sekunder = 0;
         this.nyRekord = false;
         this.naeste();
@@ -86,7 +94,7 @@
         if (this.fase !== "spil") return;
         var p = 0;
         if (ok) {
-            p = 50 + Math.round(50 * Math.max(0, 1 - this.t / this.s.bonusTid));
+            p = this.uden ? 0 : 50 + Math.round(50 * Math.max(0, 1 - this.t / this.s.bonusTid));
             this.score += p;
             this.rigtige++;
         }
@@ -98,6 +106,7 @@
 
     P.slut = function () {
         this.fase = "slut";
+        if (this.uden) { this.m.spilFaerdig(false); return; }
         if (this.score > this.rekord) { this.rekord = this.score; this.nyRekord = true; skriv("nk-rekord-" + this.s.liste, String(this.score)); }
         var mig = this;
         if (this.liste) send(this.s.liste, { point: this.score, niveau: this.rigtige, sekunder: this.sekunder }).then(function (l) { mig.saetListe(l); });
@@ -105,6 +114,7 @@
     };
 
     P.opdater = function (dt) {
+        if (this.uden) return;
         if (this.fase === "spil" && !this.m.sim.iGang()) { this.t += dt; this.sekunder += dt; this.bar(); }
         if (this.fase === "dom" && this.dom.ok && !this.m.sim.iGang()) { this.vent += dt; if (this.vent > 0.9) this.naeste(); }
     };
@@ -114,22 +124,37 @@
         if (e) e.style.width = Math.max(0, 100 * (1 - this.t / this.s.bonusTid)).toFixed(1) + "%";
     };
 
-    /* Knappen paa kortet: Start spillet, Næste (efter en fejl) og Prøv igen */
+    /* Knapperne paa kortet: Spil på tid og Øv uden tid, Næste (efter en fejl, og efter
+       hvert svar uden tid) og bagefter samme slags igen eller den anden slags */
     P.knap = function () {
-        if (this.fase === "start" || this.fase === "slut") this.start();
-        else if (this.fase === "dom" && !this.dom.ok) this.naeste();
+        if (this.fase === "start") this.start(false);
+        else if (this.fase === "slut") this.start(this.uden);
+        else if (this.fase === "dom" && (!this.dom.ok || this.uden)) this.naeste();
+    };
+    P.knap2 = function () {
+        if (this.fase === "start") this.start(true);
+        else if (this.fase === "slut") this.start(!this.uden);
     };
 
     P.knapTekst = function () {
-        if (this.fase === "start") return "Start spillet";
-        if (this.fase === "slut") return "Prøv igen";
-        return this.fase === "dom" && !this.dom.ok ? "Næste →" : "";
+        if (this.fase === "start") return "Spil på tid";
+        if (this.fase === "slut") return this.uden ? "Øv igen" : "Prøv igen";
+        return this.fase === "dom" && (!this.dom.ok || this.uden) ? "Næste →" : "";
+    };
+    P.knap2Tekst = function () {
+        if (this.fase === "start") return "Øv uden tid";
+        if (this.fase === "slut") return this.uden ? "Spil på tid" : "Øv uden tid";
+        return "";
     };
 
-    P.chip = function () { return this.fase === "start" || this.fase === "slut" ? "Highscore" : "Runde " + this.runde + " af " + this.s.runder; };
+    P.chip = function () {
+        if (this.fase === "start") return "Highscore";
+        if (this.fase === "slut") return this.uden ? "Uden tid" : "Highscore";
+        return (this.uden ? "Uden tid · " : "") + "Runde " + this.runde + " af " + this.s.runder;
+    };
     P.spm = function () {
         if (this.fase === "start") return this.s.titel;
-        if (this.fase === "slut") return this.score + " point";
+        if (this.fase === "slut") return this.uden ? this.rigtige + " af " + this.s.runder + " rigtige" : this.score + " point";
         return this.s.spm(this.m.sim);
     };
     P.midt = function () {
@@ -137,12 +162,15 @@
             return '<span class="om-spilfelt">' + (this.liste ? '<label>Navn på listen <input type="text" maxlength="20" class="om-navnefelt" value="' + html(navn()).replace(/"/g, "&quot;") + '"></label>' : "") +
                 (this.rekord ? "<span>Din rekord er " + this.rekord + " point</span>" : "") + "</span>";
         }
+        if (this.fase === "slut" && this.uden) return '<span class="om-spilfelt"><span>Uden tid kommer du ikke på listen.</span></span>';
         if (this.fase === "slut") return '<span class="om-spilfelt"><span>' + this.rigtige + " af " + this.s.runder + " rigtige" + (this.nyRekord ? ". <b>Ny rekord!</b>" : ". Din rekord er " + this.rekord + " point") + "</span></span>";
+        if (this.uden) return '<span class="om-spilfelt"><span class="om-point">' + this.rigtige + (this.rigtige === 1 ? " rigtigt svar" : " rigtige svar") + "</span></span>";
         return '<span class="om-spilfelt"><span class="om-point">' + this.score + " point</span></span>";
     };
     P.besked = function () {
         if (this.fase === "start") return { kl: "peger", h: NK.Opgavemotor.rig(this.s.regel) };
-        if (this.fase === "spil") return { kl: "bar", h: '<div class="om-bar"><span></span></div>' };
+        if (this.fase === "spil") return this.uden ? { kl: "", h: "" } : { kl: "bar", h: '<div class="om-bar"><span></span></div>' };
+        if (this.fase === "dom" && this.dom.ok && this.uden) return { kl: "god stor", h: '<span class="om-rigtigt">✓ Rigtigt</span>' + (this.dom.tekst ? '<span class="om-forkl">' + NK.Opgavemotor.rig(this.dom.tekst) + "</span>" : "") };
         if (this.fase === "dom") return this.dom.ok ? { kl: "god stor", h: '<span class="om-rigtigt">✓ +' + this.dom.p + "</span>" } :
             { kl: "skidt", h: "<b>Ikke rigtigt.</b> " + NK.Opgavemotor.rig(this.dom.tekst || "") };
         return { kl: "", h: "" };

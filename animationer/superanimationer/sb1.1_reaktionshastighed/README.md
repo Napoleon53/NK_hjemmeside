@@ -9,6 +9,21 @@ efter `../REGELSAET.md` (R1-R27).
 Den gamle udgave fra 24. sept. 2026 (bromat og bromid, lineal som tangent,
 skydere for A og B) er afløst; den ligger i git-historikken.
 
+## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Slutfejring (R30).** Når alle faner er klaret, kommer et fyrværkeri i
+  flammefarver og et slutkort med fire punkter under "Det kan du nu" (`M.slut`
+  i `js/app.js`). Med Rolig fart kommer kun kortet.
+* **Nulstil alt (R31)** står yderst til højre i toplinjen. Den kom af sig
+  selv fra `../faelles/opgavemotor.js`.
+* **Spørgsmålsloftet (R14)** er talt af `../faelles/_selvtest_t28.js`, som
+  selvtesten kører til sidst.
+
+Selvtest ALT OK (94 påstande), 5. dec. 2026 (T28c).
+
 ## Bestillingen
 
 1. **Pointen:** reaktionshastigheden er, hvor hurtigt koncentrationen ændrer

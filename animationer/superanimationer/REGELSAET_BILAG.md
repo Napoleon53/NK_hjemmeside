@@ -1,6 +1,6 @@
 # Bilag til regelsættet: de gamle regler med Niels' ord
 
-**Gælder ikke alene.** 1. dec. 2026 blev de 75 regler samlet til R1-R25 i `REGELSAET.md` (fra 5. dec. 2026 generation 3-opskriften, R1-R29), som vinder, hvis de to er uenige. Her står de gamle regler ordret med Niels' citater, datoer og eksempler, så README'ernes henvisninger ("regel 19a") stadig kan slås op. Ny feedback skrives også her, under den regel den hører til, og regelarket rettes.
+**Gælder ikke alene.** 1. dec. 2026 blev de 75 regler samlet til R1-R25 i `REGELSAET.md` (fra 5. dec. 2026 generation 3-opskriften, R1-R31), som vinder, hvis de to er uenige. Her står de gamle regler ordret med Niels' citater, datoer og eksempler, så README'ernes henvisninger ("regel 19a") stadig kan slås op. Ny feedback skrives også her, under den regel den hører til, og regelarket rettes.
 
 ## Det blev ændret 1. dec. 2026
 
@@ -81,6 +81,16 @@ Niels om listen over modstrid og forslagene: "Det er fint. Lav disse regelændri
   * R29 (ny): "Skal det være sådan at den sidste fane ofte indeholder en mulighed for at udfordre (ikke nødvendigvis highscore, men så opgaver, som forudsætter ægte forståelse?)".
   * Opskriften: "det ville være rart, hvis du gennemgår alle reglerne en mere gang, og kalder det en generations 3-opskrift ... godt hvis du stadig har listen med rækkefølgen inde i regelsættet ... langt de fleste animationer ... har brug for en opgradering til generation 3".
   * Arbejdsgangen: "Du behøver ikke lave et tekstark før du viser mig noget.. jeg har lidt travlt, og jeg vil helst undgå at læse for meget, og det gør ikke noget med et lidt skævt 1. udkast, men det er bedst hvis der ikke er alt for meget at rette op på."
+* **5. dec. 2026 om sb5.1 (runde T28b), "Fane 1 er bare god. Good job!":**
+  * R14 (spørgsmålsloftet og ekstraopgaver): "I 2ern synes jeg næsten der er for mange spørgsmål. Det kan godt føles lidt udmattende. Og man er træt når man kommer til highscoren. Måske kan vi tynde ud i nogle spørgsmål. (Måske skal der i animationsreglene være et loft på hvor mange spørgsmål man må blive stillet i en fane.. for man mister lidt gejsten og koncentrationen... og man kunne jo eventuelt blot få nogle af spørgsmålene, som mere selvstændige ekstraopgaver, som er tilgængelig når man er færdigt med det obligatoriske program, husk dette)". Fane 2 gik fra 11 spørgsmål og et spil til 7 spørgsmål, og Byg farven blev ekstraopgave.
+  * R26 (egen fane og Øv uden tid): "Jeg synes også at highscoren aldrig må være gemt inde i en fane. Den skal have sin egen fane (og det skal altid være muligt at lave en softcore-udgave, hvor man ikke spiller med samme tidspres (måske endda ingen tidspres), men hvor man så ikke kan komme på highscores (husk dette)".
+  * R4 og R13 (farvecirklen): "det er lidt svært at gætte om det er orange eller gul med 11 bindinger. Måske skal man lige have adgang til en farvecirkel her. (også fane 4)". Farvecirklen står i de trin på fane 3 og 4, der spørger om farven.
+  * R7 og R8: "I fane 3 kan det godt være lidt uklart hvad der menes med at klikke på de to der ikke er konjugeret.. altså enkeltbindinger er heller ikke konjugeret.. Måske skal spørgesmålet være at man skal klikke på de 2 dobbeltbindinger som ikke er konjugeret med resten." Og: "Ved e129 kunne man godt tro at man skulle trykke på den polære OH-gruppe. Måske skal spørgsmålet ændres." Spørgsmålet beder nu om gruppen, der gør stoffet opløseligt i vand.
+  * R30 (ny): "Lav gerne slutfejring (måske ikke bare alm konfetti) og afsluttende besked, når man har klaret alt i en animation (husk det)."
+  * R31 (ny), samme dag: "Jeg savner forøvrigt også i de nye generation 3 animationer en mulighed for at genstarte alt i animationen.. måske skal den ligge helt oppe i højre hjørne.. "Nulstil alt". Det skal være en generel regel".
+* **5. dec. 2026 om sb5.1 (runde T28c), godkendt:**
+  * R26: "Godt arbejde. jeg synes egentlig ikke den færdighed der trænes i denne highscore-fane 5 er det værd. Så jeg synes bare at vi skal slette fane 5, men så er den godkendt. Men ja ret gerne de andre allerede nu." Highscorefanen Ram farven er slettet, og de andre animationer har fået highscoren på egen fane, slutfejring og spørgsmålsloft (rækkefølgen i REGELSAET.md).
+  * R14, om Ioner (14, 15 og 13 spørgsmål på fane 1-3) og Saltbyggeren (15 på fane 3): "Nej reducer gerne bare nu. Det er fint at efterlade 1-2 opgaver som frivillige udfordringer."
 
 ---
 

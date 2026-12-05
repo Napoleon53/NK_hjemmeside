@@ -103,7 +103,7 @@
     /* Find fejlen afslutter fane 3 paa scenen "liste" (js/sim_spil.js, slags "fejl").
        Bly er blevet et tredje trin, som Niels foreslog i samme omgang. */
     D.RUTE_OPG.push(
-        { id: "fejl", navn: "Find fejlen", scene: "liste", slags: "fejl",
+        { id: "fejl", navn: "Find fejlen", frivillig: true, knap: "Udfordring →", scene: "liste", slags: "fejl",
           trin: [{ type: "handling", erSvar: true, spm: "Klik på linjen med det forkerte navn.",
                    el: null, tillad: ["linje-0", "linje-1", "linje-2", "linje-3"],
                    klik: function (s, id) {

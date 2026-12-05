@@ -13,6 +13,7 @@
 <body>
 <pre id="ud">Kører …</pre>
 <iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
+<script src="../faelles/_selvtest_t28.js"></script>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
@@ -306,6 +307,9 @@ function test(W) {
     });
     ramme.style.width = "1536px"; ramme.style.height = "690px";
     W.dispatchEvent(new W.Event("resize"));
+
+    /* Spørgsmålsloftet, slutfejringen og Nulstil alt (T28c, ../faelles/_selvtest_t28.js) */
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER }, paastand, overskrift);
 }
 </script>
 </body>

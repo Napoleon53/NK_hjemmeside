@@ -107,6 +107,14 @@
             beskriv: "En krukke med en formel og et ark med ladningsklodser, hvor den ene ion har ukendt ladning" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
+        /* Slutfejringen, naar alle faner er klaret (R30, T28c 5. dec. 2026) */
+        M.slut({ navn: "Saltbyggeren",
+            punkter: ["Bygge et salts formel, så ladningerne går lige op",
+                      "Forklare, hvilke ioner et salt giver, når det opløses i vand",
+                      "Forklare, at en sammensat ion holder sammen, når saltet opløses",
+                      "Finde ladningen på en ukendt ion ud fra saltets formel"],
+            tekst: "Vil du prøve mere, kan du løse udfordringen på fane 3 eller vælge Fri leg på fane 1 og 2." });
+
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
             knap.addEventListener("click", function () { visFane(knap.getAttribute("data-fane")); });

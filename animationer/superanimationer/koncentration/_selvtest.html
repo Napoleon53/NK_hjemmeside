@@ -13,6 +13,7 @@
 <body>
 <pre id="ud">Kører …</pre>
 <iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
+<script src="../faelles/_selvtest_t28.js"></script>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
@@ -25,6 +26,10 @@
    den rigtige rækkefølge, at kortet altid er på sin plads med højst to
    linjer spørgsmål, og at arket er inde i scenen, i tre skærme.
    Testen lægger elevens gemte fremskridt tilbage bagefter.
+
+   Runde T28c (5. dec. 2026): highscoren har sin egen fane 5, Fra masse til
+   koncentration er en ekstraopgave, og slutfejringen og Nulstil alt
+   tjekkes af ../faelles/_selvtest_t28.js (sidst i testen).
    ===================================================================== */
 var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
@@ -39,8 +44,8 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-var NOEGLER = ["nk-sc6.1-kar2", "nk-sc6.1-glas2", "nk-sc6.1-kolbe2", "nk-sc6.1-fortynd2", "nk-rekord-sc6.1"];
-var FANER = ["kar", "glas", "kolbe", "fortynd"];
+var NOEGLER = ["nk-sc6.1-kar2", "nk-sc6.1-glas2", "nk-sc6.1-kolbe2", "nk-sc6.1-fortynd2", "nk-sc6.1-spil", "nk-rekord-sc6.1"];
+var FANER = ["kar", "glas", "kolbe", "fortynd", "spil"];
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
 function koer() {
@@ -58,7 +63,9 @@ var MOLAR = { NaCl: 58.44, CuSO4: 159.61, KMnO4: 158.04 };
 function test(W) {
     var NK = W.NK, D = NK.Data, d = W.document, M = {};
     FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
-    var lister = { kar: D.KAR, glas: D.GLAS, kolbe: D.KOLBE, fortynd: D.FORTYND };
+    var lister = { kar: D.KAR, glas: D.GLAS, kolbe: D.KOLBE, fortynd: D.FORTYND, spil: D.SPIL_OPG };
+    /* Videre fra en loest opgave: en ekstraopgave aabnes med den anden knap (R14) */
+    function frem2(m, f, i) { var n = lister[f][i + 1]; if (n && n.frivillig && m.alle()) m.anden(); else m.videre(); }
 
     overskrift("1. Stofferne");
     Object.keys(MOLAR).forEach(function (s) { paastand("M(" + s + ") = " + MOLAR[s], Math.abs(D.stof(s).Mv - MOLAR[s]) < 1e-9); });
@@ -195,7 +202,7 @@ function test(W) {
                     if (!m.sim.iGang()) fejlHer.push(o.id + "/" + (j + 1) + " Se igen gør ikke noget");
                     for (var w = 0; w < 800 && m.sim.iGang(); w++) m.opdater(0.05);
                 }
-                if (i < lister[f].length - 1 || j < o.trin.length - 1) m.videre();
+                if (j < o.trin.length - 1) m.videre(); else if (i < lister[f].length - 1) frem2(m, f, i);
             });
         });
         paastand(f + ": alle trin i alle opgaver", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
@@ -203,7 +210,7 @@ function test(W) {
         /* Åbnet igen: alt er fremme, og kortet er grønt */
         lister[f].forEach(function (o, i) {
             m.aabn(i);
-            if (o.id === "spil") { paastand("spillet åbner med startkortet", m.spil && m.spil.fase === "start" && m.kVidere.textContent === "Start spillet"); return; }
+            if (o.id === "spil") { paastand("spillet åbner med startkortet", m.spil && m.spil.fase === "start" && m.kVidere.textContent === "Spil på tid"); return; }
             if (m.tilstand !== "bliv") paastand(f + "/" + o.id + ": en løst opgave åbner grøn", false, m.tilstand);
         });
     });
@@ -228,7 +235,7 @@ function test(W) {
                 }
                 if (m.tilstand !== "bliv" && !til(m, "bliv", 60)) { fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret virker ikke (" + m.tilstand + ")"); return; }
                 if (m.eBesked.textContent.indexOf("Svaret") !== 0) fejlHer.push(o.id + "/" + (j + 1) + " siger ikke Svaret: " + m.eBesked.textContent.slice(0, 20));
-                if (i < lister[f].length - 1 || j < o.trin.length - 1) m.videre();
+                if (j < o.trin.length - 1) m.videre(); else if (i < lister[f].length - 1) frem2(m, f, i);
             });
         });
         paastand(f + ": alle trin med fejl, tre hint og Vis svaret", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
@@ -264,25 +271,19 @@ function test(W) {
     m.aabn(0, true);
     paastand("vandhanen kan ikke bruges, når kortet beder om en skefuld", !m.tillad("hane") && m.tillad("krukke"));
 
-    overskrift("7b. Spillet (R26)");
-    var fo = M.fortynd;
-    NK.visFane("fane-fortynd");
-    fo.status = {}; fo.aabn(4, true);
-    paastand("spillet er sidste opgave på fane 4", fo.trin().type === "spil" && !!fo.spil);
-    paastand("intet kan klikkes, før spillet er startet", !fo.tillad("sp0") && !fo.tillad("sk0"));
-    fo.videre();
-    paastand("efter Start spillet kan pipetter og kolber klikkes", fo.tillad("sp0") && fo.tillad("sk2"));
+    overskrift("7b. Spillet Ram koncentrationen (R26)");
+    var fo = M.spil;
+    NK.visFane("fane-spil");
+    fo.status = {}; fo.aabn(0, true);
     var mange = {};
     for (k = 0; k < 40; k++) { fo.sim.spilKlar(); for (w = 0; w < 10; w++) { fo.sim.spilNy(w || 0); var mm = fo.sim.spil.maal; mange[mm] = 1; if (![10, 25, 50].some(function (p) { return [100, 250, 500].some(function (q) { return Math.abs(p / q - mm) < 1e-9; }); })) mange.fejl = 1; } }
     paastand("alle mål kan rammes, og alle syv koncentrationer bruges", !mange.fejl && Object.keys(mange).length === 7, Object.keys(mange).join());
-    fo.aabn(4, true); spilHelt(fo, -1);
-    paastand("ti rigtige giver 500 til 1000 point og en rekord", fo.spil.fase === "slut" && fo.spil.rigtige === 10 && fo.spil.score >= 500 && fo.spil.score <= 1000 && fo.spil.rekord >= fo.spil.score, fo.spil.score);
-    paastand("opgaven er løst med stjerne", fo.status.spil === "stjerne");
-    fo.aabn(4, true); spilHelt(fo, 3);
-    paastand("en fejl giver ingen point og venter på Næste", fo.spil.rigtige === 9 && fo.spil.score <= 900);
-    fo.aabn(4, true); fo.spil.saetListe({ uge: [{ navn: "Test <b>", point: 640 }], alle: [{ navn: "Test", point: 640 }] }); fo.vis();
+    fo.aabn(0, true); spilHelt(fo, 3);
+    paastand("en fejl på tid giver ingen point og venter på Næste", fo.spil.rigtige === 9 && fo.spil.score <= 900);
+    fo.aabn(0, true); fo.spil.saetListe({ uge: [{ navn: "Test <b>", point: 640 }], alle: [{ navn: "Test", point: 640 }] }); fo.vis();
     paastand("top 10 vises, når scriptet kender spillet, og navnet er rent", /640/.test(fo.eTop.textContent) && !fo.eTop.querySelector("li span b") && !!fo.kort.querySelector(".om-navnefelt"));
-    fo.aabn(0, true);
+    fo.status = {}; fo.aabn(0, true);
+    M.kolbe.status = {};
 
     overskrift("8. Tal, eleven skriver");
     [["0,25", 0.25], ["0.25", 0.25], [" 0,250 M", 0.25], ["50 mL", 50], ["abc", null], ["", null], ["1,2,3", null]].forEach(function (x) {
@@ -369,9 +370,13 @@ function test(W) {
     paastand("ingen Kemichael og ingen præsentation", !/kemichael|præsentation/i.test(d.documentElement.innerHTML.replace(/Teori/g, "")));
     paastand("teorien er et ark med link til Kemibogen 6.1", !!d.querySelector('.teori-ark a[href*="6-1-koncentration"]'));
     paastand("Rolig fart og skalering er slået til", !!W.NK_SKALA && !!d.querySelector('script[src*="rolig.js"]'));
-    ["kar", "glas", "kolbe", "fortynd"].forEach(function (f) { paastand("#" + f + " findes", !!NK.sims["fane-" + f]); });
+    FANER.forEach(function (f) { paastand("#" + f + " findes", !!NK.sims["fane-" + f]); });
     M.kar.status = {}; M.kar.aabn(0, true);
     paastand("kommende opgaver er låst og uden navn", M.kar.knapper.slice(1).every(function (b) { return b.disabled && b.querySelector(".or-navn").textContent === ""; }));
+
+    /* Highscorefanen, ekstraopgaven, slutfejringen og Nulstil alt (T28c) */
+    W.NK_T28 = null;
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER, runde: spilRunde, loft: { kar: 14 } }, paastand, overskrift);
 }
 </script>
 </body>

@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt_b.html" data-emne="b5.3"></script>
 <script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spektrofotometri</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=t29b">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -15,119 +17,31 @@
 <body class="papirkort">
 
 <header class="top">
-    <h1><span class="ikon">λ</span> Spektrofotometri</h1>
+    <h1>Spektrofotometri</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-let" role="tab" aria-selected="true"><span class="nr">1</span>Sodavand<span class="niveau let">let</span><i class="fk-m"></i></button>
-        <button class="faneknap" data-fane="fane-mid" role="tab" aria-selected="false"><span class="nr">2</span>Nitrit<span class="niveau mid">middel</span><i class="fk-m"></i></button>
-        <button class="faneknap" data-fane="fane-svr" role="tab" aria-selected="false"><span class="nr">3</span>To farvestoffer<span class="niveau svr">svær</span><i class="fk-m"></i></button>
+        <button class="faneknap aktiv" data-fane="fane-raekke" role="tab" aria-selected="true"><span class="nr">1</span>Standardrækken</button>
+        <button class="faneknap" data-fane="fane-fortynd" role="tab" aria-selected="false"><span class="nr">2</span>Standardopløsningerne</button>
+        <button class="faneknap" data-fane="fane-ligning" role="tab" aria-selected="false"><span class="nr">3</span>Ligningen</button>
+        <button class="faneknap" data-fane="fane-nitrit" role="tab" aria-selected="false"><span class="nr">4</span>Nitrit</button>
     </div>
 
-    <button class="ikonknap tekstknap quizknap" id="quizknap" type="button" title="Otte spørgsmål (Q)">Quiz</button>
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
     <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
 </header>
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: ROED SODAVAND (let)                                        -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-let" role="tabpanel" aria-label="Sodavand">
-    <div class="scene">
-        <!-- Papirkortet oeverst midt i scenen (6. nov. 2026): trinet, naeste skridt, hint,
-             beskeden ved et forkert svar, forklaringen og knapperne. Ingen statuslinje nederst. -->
-        <div class="kortzone">
-            <div class="scenekort opgave" id="let-skort">
-                <div class="sk-ind" id="let-ind" aria-live="polite"></div>
-                <div class="sk-bund tom" id="let-status">
-                    <p class="st-tekst" id="let-besked" aria-live="polite"></p>
-                    <button class="knap hjaelp" id="let-knap" type="button">Giv et hint</button>
-                    <button class="knap indsend" id="let-indsend" type="button">Indsend svar</button>
-                </div>
-            </div>
-        </div>
-        <div class="laerred-ramme"><canvas id="let-laerred"></canvas></div>
-    </div>
-    <aside class="panel">
-        <div class="kort opgavekort" id="let-kort">
-            <h2><span>Spørgsmålet</span><span class="taeller" id="let-proevenr"></span></h2>
-            <p class="spoergsmaal" id="let-spm"></p>
-            <ol class="trinliste" id="let-trin"></ol>
-            <div class="forfra-raekke"><button class="forfraknap" id="let-forfra" type="button" title="Hele forsøget forfra (R)">Start forfra ↺</button></div>
-        </div>
-        <div class="kort" id="let-data">
-            <h2>Målingerne <span class="taeller">ved 504 nm</span></h2>
-            <table class="maaletabel" id="let-tabel"></table>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: NITRIT I VAND (middel)                                     -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-mid" role="tabpanel" aria-label="Nitrit">
-    <div class="scene">
-        <!-- Papirkortet oeverst midt i scenen (6. nov. 2026): trinet, naeste skridt, hint,
-             beskeden ved et forkert svar, forklaringen og knapperne. Ingen statuslinje nederst. -->
-        <div class="kortzone">
-            <div class="scenekort opgave" id="mid-skort">
-                <div class="sk-ind" id="mid-ind" aria-live="polite"></div>
-                <div class="sk-bund tom" id="mid-status">
-                    <p class="st-tekst" id="mid-besked" aria-live="polite"></p>
-                    <button class="knap hjaelp" id="mid-knap" type="button">Giv et hint</button>
-                    <button class="knap indsend" id="mid-indsend" type="button">Indsend svar</button>
-                </div>
-            </div>
-        </div>
-        <div class="laerred-ramme"><canvas id="mid-laerred"></canvas></div>
-    </div>
-    <aside class="panel">
-        <div class="kort opgavekort" id="mid-kort">
-            <h2><span>Spørgsmålet</span><span class="taeller" id="mid-proevenr"></span></h2>
-            <p class="spoergsmaal" id="mid-spm"></p>
-            <ol class="trinliste" id="mid-trin"></ol>
-            <div class="forfra-raekke"><button class="forfraknap" id="mid-forfra" type="button" title="Hele forsøget forfra (R)">Start forfra ↺</button></div>
-        </div>
-        <div class="kort" id="mid-data">
-            <h2>Målingerne <span class="taeller">ved 540 nm</span></h2>
-            <table class="maaletabel" id="mid-tabel"></table>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: TO FARVESTOFFER (svaer)                                    -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-svr" role="tabpanel" aria-label="To farvestoffer">
-    <div class="scene">
-        <!-- Papirkortet oeverst midt i scenen (6. nov. 2026): trinet, naeste skridt, hint,
-             beskeden ved et forkert svar, forklaringen og knapperne. Ingen statuslinje nederst. -->
-        <div class="kortzone">
-            <div class="scenekort opgave" id="svr-skort">
-                <div class="sk-ind" id="svr-ind" aria-live="polite"></div>
-                <div class="sk-bund tom" id="svr-status">
-                    <p class="st-tekst" id="svr-besked" aria-live="polite"></p>
-                    <button class="knap hjaelp" id="svr-knap" type="button">Giv et hint</button>
-                    <button class="knap indsend" id="svr-indsend" type="button">Indsend svar</button>
-                </div>
-            </div>
-        </div>
-        <div class="laerred-ramme"><canvas id="svr-laerred"></canvas></div>
-    </div>
-    <aside class="panel">
-        <div class="kort opgavekort" id="svr-kort">
-            <h2><span>Spørgsmålet</span><span class="taeller" id="svr-proevenr"></span></h2>
-            <p class="spoergsmaal" id="svr-spm"></p>
-            <ol class="trinliste" id="svr-trin"></ol>
-            <div class="forfra-raekke"><button class="forfraknap" id="svr-forfra" type="button" title="Hele forsøget forfra (R)">Start forfra ↺</button></div>
-        </div>
-        <div class="kort" id="svr-data">
-            <h2>Målingerne <span class="taeller">ved 427 og 630 nm</span></h2>
-            <table class="maaletabel" id="svr-tabel"></table>
-        </div>
-    </aside>
-</section>
+<!-- Runde T29 (5. dec. 2026): generation 3 (REGELSAET R1-R31). Ingen paneler,
+     ingen quiz, ingen highscore og ingen Kemichael. Opgaveraekken, kortet,
+     laerredet og laget bygges af ../faelles/opgavemotor.js i hver .scene.
+     Scenerne staar i js/sim_lab.js (fane 1 og 4), js/sim_fortynd.js (fane 2)
+     og js/sim_ligning.js (fane 3), og opgaverne i js/data_raekke.js,
+     js/data_fortynd.js, js/data_ligning.js og js/data_nitrit.js. -->
+<section class="fane uden-panel aktiv" id="fane-raekke" role="tabpanel" aria-label="Standardrækken"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-fortynd" role="tabpanel" aria-label="Standardopløsningerne"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-ligning" role="tabpanel" aria-label="Ligningen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-nitrit" role="tabpanel" aria-label="Nitrit"><div class="scene"></div></section>
 
 </main>
 
@@ -136,30 +50,23 @@
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
-        <h2>Spektrofotometri</h2>
-        <p>Spektrofotometeret måler, hvor meget lys med én bølgelængde opløsningen absorberer. Der måles ved den bølgelængde, hvor stoffet absorberer mest.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Lambert-Beers lov</span><i>A</i> = ε · <i>l</i> · <i>c</i></div>
-        <ol class="teori-trin">
-            <li>Nulstil med en blindprøve uden det farvede stof.</li>
-            <li>Mål standarder med kendt koncentration. Punkterne ligger på en ret linje, <i>A</i> = <i>a</i> · <i>c</i>.</li>
-            <li>Mål prøven, og find <i>c</i> = <span class="vbroek"><span><i>A</i></span><span><i>a</i></span></span>.</li>
-        </ol>
-        <p>Er prøven fortyndet, regnes der tilbage med <i>c</i><sub>før</sub> · <i>V</i><sub>før</sub> = <i>c</i><sub>efter</sub> · <i>V</i><sub>efter</sub>. Nitrit er farveløs og omdannes først til et rødt azofarvestof. Med to farvede stoffer lægges absorbanserne sammen.</p>
-        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b5-3-standardkurven.html" target="_blank" rel="noopener">B5.3 Standardkurven</a></p>
-        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar eller Næste &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Q</kbd> quiz &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <h2>Standardkurven</h2>
+        <p>En standardopløsning har en præcist kendt koncentration af det stof, der skal bestemmes. Standardopløsningerne laves ved at fortynde en stamopløsning, og koncentrationen beregnes med fortyndingsformlen.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Fortyndingsformlen</span>
+            <i>c</i><sub>før</sub> · <i>V</i><sub>før</sub> = <i>c</i><sub>efter</sub> · <i>V</i><sub>efter</sub>
         </div>
-    </div>
-</div>
-
-<!-- ================================================================= -->
-<!-- QUIZZEN (js/quiz.js)                                               -->
-<!-- ================================================================= -->
-<div class="overlay" id="quiz">
-    <div class="overlay-boks">
-        <h2>Quiz: Spektrofotometri</h2>
-        <div id="quiz-indhold"></div>
+        <p>Standardkurven viser standardopløsningernes absorbans som funktion af koncentrationen. Spektrofotometeret nulstilles først med en blindprøve. Punkterne ligger på en ret linje <i>A</i> = <i>a</i> · <i>c</i> + <i>b</i>, og hældningens enhed er andenaksens enhed divideret med førsteaksens enhed, for eksempel µM⁻¹.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Prøvens koncentration og ekstinktionskoefficienten</span>
+            <i>c</i> = <span class="vbroek"><span><i>A</i> − <i>b</i></span><span><i>a</i></span></span> &nbsp;·&nbsp; <i>ε</i> = <span class="vbroek"><span><i>a</i></span><span><i>l</i></span></span> &nbsp;·&nbsp; <i>γ</i> = <i>c</i> · <i>M</i>
+        </div>
+        <p>Standardkurven kan kun bruges inden for standardrækken. Er prøvens absorbans for høj, fortyndes prøven mere. Et farveløst stof som nitrit kan måles, når det først er omdannet til et farvestof med reagenser. Hver nitrition giver ét molekyle farvestof.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b5-3-standardkurven.html" target="_blank" rel="noopener">B5.3 Standardkurven</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
     </div>
 </div>
 
@@ -183,15 +90,18 @@
     </div>
 </div>
 
-<script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
-<script src="js/model.js"></script>
-<script src="js/scene.js?v=fig4dec2"></script>
-<script src="js/regning.js"></script>
+<script src="js/kerne.js?v=t29b"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/forsoeg.js"></script>
-<script src="js/quiz.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="js/hj.js?v=t29b"></script>
+<script src="js/sim_lab.js?v=t29b"></script>
+<script src="js/sim_fortynd.js?v=t29b"></script>
+<script src="js/sim_ligning.js?v=t29b"></script>
+<script src="js/data_raekke.js?v=t29b"></script>
+<script src="js/data_fortynd.js?v=t29b"></script>
+<script src="js/data_ligning.js?v=t29b"></script>
+<script src="js/data_nitrit.js?v=t29b"></script>
+<script src="js/rundvisning.js?v=t29b"></script>
+<script src="js/app.js?v=t29b"></script>
 </body>
 </html>

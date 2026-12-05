@@ -1,5 +1,8 @@
 /* =====================================================================
-   app.js - binder de fire faner sammen
+   app.js - binder de fem faner sammen
+
+   Runde T28c (5. dec. 2026): fane 5 er highscoren Ram koncentrationen paa
+   sin egen fane (R26), og slutfejringen kommer, naar fane 1-4 er klaret (R30).
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
    fane opdateres og tegnes. Hver fane er en Opgavemotor med sin egen scene.
@@ -10,7 +13,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-kar", "fane-glas", "fane-kolbe", "fane-fortynd"];
+    var faner = ["fane-kar", "fane-glas", "fane-kolbe", "fane-fortynd", "fane-spil"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -79,7 +82,7 @@
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (/^[1-5]$/.test(e.key)) { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
@@ -105,8 +108,19 @@
         sims["fane-kolbe"] = new M({ fane: "kolbe", sim: new NK.SimKolbe(), opgaver: D.KOLBE, gem: "nk-sc6.1-kolbe2",
             naeste: { id: "fane-fortynd", navn: "fane 4" }, beskriv: "Krukken, vægten og målekolben" });
         sims["fane-fortynd"] = new M({ fane: "fortynd", sim: new NK.SimFortynd(), opgaver: D.FORTYND, gem: "nk-sc6.1-fortynd2",
-            beskriv: "Flasken, pipetten, målekolben og sprøjteflasken" });
+            naeste: { id: "fane-spil", navn: "Highscore" }, beskriv: "Flasken, pipetten, målekolben og sprøjteflasken" });
+        sims["fane-spil"] = new M({ fane: "spil", sim: new NK.SimFortynd(), opgaver: D.SPIL_OPG, gem: "nk-sc6.1-spil", fri: null, spilfane: true,
+            beskriv: "Spillet Ram koncentrationen: Vælg en pipette og en målekolbe, så fortyndingen giver den koncentration, kortet beder om" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
+
+        /* Slutfejringen, naar fane 1-4 er klaret (R30, T28c) */
+        M.slut({ navn: "Koncentration",
+            punkter: ["Forklare forskellen på stofmængde og koncentration",
+                      "Regne mellem koncentration, stofmængde og volumen",
+                      "Lave en opløsning med en bestemt koncentration i en målekolbe",
+                      "Fortynde en opløsning og regne på fortyndingen"],
+            tekst: "Prøv highscoren Ram koncentrationen, eller løs ekstraopgaven på fane 3.",
+            knap: { id: "fane-spil", navn: "Highscore" } });
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
@@ -129,6 +143,7 @@
 
         /* Man kan linke direkte til en fane med  index.html#kolbe  */
         var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+        if (oenske === "highscore") oenske = "spil";
         visFane(sims["fane-" + oenske] ? "fane-" + oenske : faner[0]);
 
         window.requestAnimationFrame(function (ts) {

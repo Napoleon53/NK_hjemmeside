@@ -12,6 +12,21 @@ knap 6 i `kemi-c-filer/samling_c8.html` (c8.6). Forsøget "Jern i ståluld" i
 `../../v2/superlab/jern_i_staaluld/` har samme nummer i mappenavnet fra
 før omnummereringen, men er knap 5 (c8.5) og har intet med denne at gøre.
 
+## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Slutfejring (R30).** Når alle faner er klaret, kommer et fyrværkeri i
+  flammefarver og et slutkort med fire punkter under "Det kan du nu" (`M.slut`
+  i `js/app.js`). Med Rolig fart kommer kun kortet.
+* **Nulstil alt (R31)** står yderst til højre i toplinjen. Den kom af sig
+  selv fra `../faelles/opgavemotor.js`.
+* **Spørgsmålsloftet (R14)** er talt af `../faelles/_selvtest_t28.js`, som
+  selvtesten kører til sidst.
+
+Selvtest ALT OK (118 påstande), 5. dec. 2026 (T28c).
+
 ## Runde T20c (3. dec. 2026): intet ark på fane 1 og 2, roligere skib
 
 Niels om T20b: Arket stod for tæt på kalenderen og var "hverken fugl eller fisk"; han valgte "Væk på fane 1 og 2". Og "når man trykker på skibet så flyver animationen lidt for hurtigt igennem. man når ikke at se hvad der sker".

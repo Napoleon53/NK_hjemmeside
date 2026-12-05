@@ -38,6 +38,10 @@
             { sel: "#bland-laerred", titel: "Forsøget", tekst: "Glas A og glas B hældes sammen. Arket til højre viser beregningen. Feltet med spørgsmålstegn er det, du skal finde." },
             { sel: "#fane-bland .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
             { sel: "#bland-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
+        ],
+        "fane-spil": [
+            { sel: "#spil-skort", titel: "Spillet", tekst: "Sedlen viser en ions aktuelle koncentration. Klik på den flaske, der har den. Spil på tid giver point og en plads på listen. Øv uden tid har intet tidspres." },
+            { sel: "#spil-laerred", titel: "Flaskerne", tekst: "Hver flaske har et salt og saltets formelle koncentration. Brug antalsforholdet i saltets formel." }
         ]
     };
     var trin = [];

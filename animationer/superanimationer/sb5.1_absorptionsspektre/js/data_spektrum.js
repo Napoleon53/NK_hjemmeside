@@ -4,8 +4,12 @@
    Runde T28 (5. dec. 2026). Spektrene og farvecirklen: E129 med bogens
    λmax = 504 nm (B5.2), E133 og den groenne sodavand med E102 og E133
    (bogens opgave til B5.1), Byg farven med én top, der traekkes, naar
-   eleven har svaret paa, hvilket lys der skal absorberes (R9), og
-   spillet Ram farven paa tid (R26).
+   eleven har svaret paa, hvilket lys der skal absorberes (R9).
+
+   Runde T28b (5. dec. 2026, Niels: "næsten for mange spørgsmål ... man er
+   træt når man kommer til highscoren"): E133 har ét trin mindre, og Byg
+   farven er en ekstraopgave (R14). Spillet Ram farven fik sin egen fane 5
+   og blev saa slettet efter Niels' ønske samme nat (T28c).
 
    Scenen staar i sim_spektrum.js.
    ===================================================================== */
@@ -49,7 +53,7 @@
               { type: "valg", spm: "Hvilken farve har lys ved 504 nm i farvecirklen?",
                 start: function (s) { s.cirkel = 1; s.kryds = { fra: s.stof.ring.fra, til: s.stof.ring.til }; },
                 svar: [{ t: "Blågrøn", ok: true },
-                       { t: "Rød", forkl: "Rød står øverst i ringen ved 650 nm. Find 500 nm inde i ringen." },
+                       { t: "Rød", forkl: "Rød står øverst i ringen ved omkring 650 nm. Find 500 nm inde i ringen." },
                        { t: "Violet", forkl: "Violet står til venstre i ringen ved 400 nm. Find 500 nm inde i ringen." }],
                 hint: ["Tallene inde i ringen er bølgelængder i nm.", "Den hvide ramme står ved 500 nm.", "Læs navnet uden for den hvide ramme."],
                 slut: "Lys ved 504 nm er blågrønt. E129 absorberer mest blågrønt lys." },
@@ -79,13 +83,7 @@
                 forkert: "Find det højeste punkt på kurven, og aflæs bølgelængden på aksen lige under det.",
                 hint: ["λₘₐₓ er den bølgelængde, hvor absorbansen er størst.", "Find det højeste punkt på kurven, og gå lodret ned til aksen.", "Toppen står mellem 600 og 650 nm."],
                 til: "lmax", efter: function (s) { s.lmax = 2; },
-                slut: "For E133 er λₘₐₓ = 630 nm." },
-              { type: "valg", spm: "Hvilken farve har lys ved 630 nm?",
-                svar: [{ t: "Rødt", ok: true },
-                       { t: "Blåt", forkl: "Blåt lys har bølgelængder fra 450 til 495 nm. Se på regnbuen under aksen ved 630 nm." },
-                       { t: "Grønt", forkl: "Grønt lys har bølgelængder fra 495 til 570 nm. Se på regnbuen under aksen ved 630 nm." }],
-                hint: ["Regnbuen under aksen viser lysets farve ved hver bølgelængde.", "Find 630 nm under aksen.", "Lys over 620 nm er rødt."],
-                slut: "E133 absorberer rødt lys og også lidt af det orange lys lige ved siden af." },
+                slut: "For E133 er λₘₐₓ = 630 nm. Lys ved 630 nm er rødt." },
               { type: "valg", spm: "Hvilken farve har E133?",
                 start: function (s) { s.visCirkel(); s.navneSkjul = { "blå": true, "blågrøn": true }; },
                 svar: [{ t: "Blå", ok: true },
@@ -119,7 +117,7 @@
           faerdig: function (s) { s.maalt = true; s.visFarve(); } },
 
         /* ----- 4. Byg farven: én top, der traekkes, naar maalet er kendt (R9) -------------------- */
-        { id: "byg", navn: "Byg farven",
+        { id: "byg", navn: "Byg farven", frivillig: true,
           trin: [
               { type: "valg", spm: "Hvilket lys skal en opløsning absorbere for at være gul?",
                 svar: [{ t: "Violet og blåt lys", ok: true },
@@ -147,18 +145,6 @@
                 efter: function (s) { s.top.l = 504; },
                 slut: "En rød opløsning absorberer blågrønt lys omkring 500 nm ligesom E129." }
           ],
-          faerdig: function (s) { s.top.l = 504; } },
-
-        /* ----- 5. Spillet Ram farven (R26) --------------------------------------------------- */
-        { id: "spil", navn: "Highscore", frivillig: true,
-          trin: [
-              { type: "spil", start: function (s) { s.spilKlar(); },
-                spil: { liste: "sb5.1-farve", titel: "Ram farven på tid", runder: 10, bonusTid: 10,
-                        regel: "Klik i spektret der, hvor toppen skal stå, så opløsningen får farven på kortet. Et hurtigt svar giver flere point.",
-                        tillad: ["graf"],
-                        ny: function (s, nr) { s.spilNy(nr); },
-                        spm: function (s) { return "Hvor skal toppen stå, så opløsningen bliver " + s.spil.maal + "?"; } } }
-          ],
-          faerdig: function (s) { s.spilKlar(); } }
+          faerdig: function (s) { s.top.l = 504; } }
     ];
 }());

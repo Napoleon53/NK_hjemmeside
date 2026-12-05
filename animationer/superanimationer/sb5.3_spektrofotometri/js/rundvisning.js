@@ -3,9 +3,11 @@
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
    kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
-   som i sc1.4 og sb2.1; kun TURE er ny.
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny (sb5.1 T28 og sb5.3 T29, 5. dec. 2026).
 
-   Hvert trin er en CSS-selector plus en titel og en kort tekst.
+   Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
+   laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
+   plads. I sb2.2 (T26) peger rundvisningen kun paa kortet, laerredet og hintet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -13,27 +15,32 @@
     var NK = window.NK;
 
     var TURE = {
-        "fane-let": [
-            { sel: "#let-skort", titel: "Kortet", tekst: "Kortet øverst siger, hvilket trin du er ved, og hvad du skal gøre nu. Her står også, hvad der gik galt. Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#let-laerred", titel: "Laboratoriet", tekst: "Træk en kuvette op i spektrofotometeret, eller klik på den. Den gule pil viser den næste kuvette. Zoomboblen viser lyset gennem kuvetten, og grafen til højre får et punkt for hver standard." },
-            { sel: "#let-kort", titel: "Trinene", tekst: "Panelet viser forsøget i små trin. Regnestykkerne skriver du her: først formlen med bogstaver, så tallene, så resultatet. Indsend svar står på kortet, og Enter gør det samme. Start forfra begynder hele forsøget forfra." },
-            { sel: "#let-data", titel: "Målingerne", tekst: "Hver måling kommer i tabellen. Et tal med ! er målt forkert og skal måles igen." },
-            { sel: "#quizknap", titel: "Quizzen", tekst: "Otte spørgsmål om forsøgene." },
-            { sel: ".faneknapper", titel: "Fanerne", tekst: "Fanerne Nitrit og To farvestoffer bruger samme metode med mindre hjælp undervejs." }
+        "fane-raekke": [
+            { sel: "#raekke-skort", titel: "Opgaven", tekst: "Kortet stiller ét spørgsmål ad gangen. Vælg et svar, og tryk på Indsend svar. Skal du gøre noget i scenen, har tingen en gul ramme." },
+            { sel: "#raekke-laerred", titel: "Laboratoriet", tekst: "Klik på en kuvette i stativet, så måler spektrofotometeret dens absorbans. Absorbansen står derefter på stativet, og punktet kommer på standardkurven til højre." },
+            { sel: "#fane-raekke .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#raekke-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. Fri leg lader dig måle kuvetterne frit." }
         ],
-        "fane-mid": [
-            { sel: "#mid-skort", titel: "Kortet", tekst: "Kortet øverst siger, hvilket trin du er ved, og hvad du skal gøre nu. Her står også, hvad der gik galt. Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#mid-laerred", titel: "Laboratoriet", tekst: "Dråbeflaskerne til højre tilsætter reagenserne til alle kuvetterne. Zoomboblen viser, hvad der sker med nitrit. Træk en kuvette op i spektrofotometeret, eller klik på den." },
-            { sel: "#mid-kort", titel: "Trinene", tekst: "Her beregner du standardernes koncentration og koncentrationen af nitrit i vandprøverne." },
-            { sel: "#mid-data", titel: "Målingerne", tekst: "Tabellen viser rumfanget af stamopløsning, c og A for hver kuvette. Et punkt kommer på grafen, når både c og A er kendt." }
+        "fane-fortynd": [
+            { sel: "#fortynd-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
+            { sel: "#fortynd-laerred", titel: "Fortyndingen", tekst: "Pipetten overfører stamopløsning fra flasken til målekolben, og sprøjteflasken fylder op med vand. Arket til højre viser de kendte størrelser og beregningen." },
+            { sel: "#fane-fortynd .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#fortynd-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],
-        "fane-svr": [
-            { sel: "#svr-skort", titel: "Kortet", tekst: "Kortet øverst siger, hvilket trin du er ved, og hvad du skal gøre nu. Her står også, hvad der gik galt. Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#svr-laerred", titel: "Laboratoriet", tekst: "Skift bølgelængde med de to knapper på spektrofotometeret. Der er en graf for hvert farvestof med en kurve for hver bølgelængde." },
-            { sel: "#svr-kort", titel: "Trinene", tekst: "Her er der færre og større trin end på de andre faner. Du skal selv finde fremgangsmåden, men hintene hjælper." },
-            { sel: "#svr-data", titel: "Målingerne", tekst: "Tabellen viser A ved begge bølgelængder for hver kuvette." }
+        "fane-ligning": [
+            { sel: "#ligning-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
+            { sel: "#ligning-laerred", titel: "Standardkurven", tekst: "Knappen Lineær regression lægger linjen gennem punkterne som i et regneark. Arket til højre viser ligningen og beregningerne." },
+            { sel: "#fane-ligning .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#ligning-raekke", titel: "Opgaverne", tekst: "Standardkurven i mg/L er en ekstraopgave. Den låses op, når fanens andre opgaver er løst." }
+        ],
+        "fane-nitrit": [
+            { sel: "#nitrit-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
+            { sel: "#nitrit-laerred", titel: "Nitrit", tekst: "Nitrit er farveløs. Dråbeflaskerne med sulfanilamid og koblingsreagens omdanner nitritten til et rødt farvestof, som spektrofotometeret kan måle." },
+            { sel: "#fane-nitrit .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#nitrit-raekke", titel: "Opgaverne", tekst: "De to sidste opgaver er udfordringer. De låses op, når fanens andre opgaver er løst, og fanen er klaret uden dem." }
         ]
     };
+
     var trin = [];
     var trinNr = 0;
     var erAktiv = false;

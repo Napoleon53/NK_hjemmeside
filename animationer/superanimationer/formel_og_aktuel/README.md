@@ -2,6 +2,22 @@
 
 Superanimation om ionerne i en saltopløsning: Den formelle koncentration *c*(salt) er koncentrationen af det, der er hældt i. En ions aktuelle koncentration [ion] følger af antalsforholdet mellem saltet og ionen i reaktionsskemaet. Hører til Kemibogen C 6.2 (afsnittet "Prøv selv" og to links i kapitlets slides). Åbn `index.html`. Ingen `fetch` og ingen moduler, så den virker fra harddisken. Link-kode `c6.2`; direkte links `#opl`, `#ioner` og `#bland`.
 
+## Runde T28c (5. dec. 2026): highscore på egen fane, slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Highscoren har sin egen fane 4, "Highscore" (R26).** Find flasken er
+  flyttet fra fane 2 og har **Spil på tid** og **Øv uden tid**. Fane 3
+  peger videre til den. Listen `sc6.2` og rekorden er de samme som før.
+* **Ekstraopgaver (R14).** "Aluminiumsulfat" på fane 1, "Fra masse til ion"
+  på fane 2 og "Husk antalsforholdet" på fane 3 er frivillige og står sidst.
+  "To salte i ét glas" er en frivillig udfordring (R29). Fane 1 har 13 lette
+  valg; det er accepteret.
+* **Slutfejring (R30)** med knappen "Highscore →" og **Nulstil alt (R31)**.
+
+Selvtest ALT OK (236 påstande), 5. dec. 2026 (T28c).
+
 ## Runde T17 (1. dec. 2026): hele animationen bygget om
 
 Niels: "Du har netop lavet en fremragende 6.1... du må gerne gå videre til c6.2 nu". T17 (Opløsningen), T35 (Ionerne) og Blandinger er taget i samme omgang efter `../REGELSAET.md` R1-R26. Den gamle udgave (paneler, 15 salte, 13 opgaver) ligger i git før 1. dec. 2026 kl. 22 (commit `a86d1292`) med Niels' ord fra runde 2-5 (21. nov.) i sin README. Runde T17b nedenfor er Niels' første rettelser.

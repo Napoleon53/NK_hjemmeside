@@ -1,8 +1,13 @@
 /* =====================================================================
-   app.js - binder de fire faner sammen
+   app.js - binder de tre faner sammen (sb5.3's app.js, runde T30 5. dec. 2026)
 
-   Faneskift, tidsstyring, tastaturgenveje og tegneloekken. Kun den
-   aktive fane opdateres og tegnes, saa de tre andre koster ingenting.
+   Generation 3 (REGELSAET R1-R31) efter B6.6: Fane 1 Titrerkurven,
+   fane 2 Ukendt syre og fane 3 Indikatoren. Ingen highscore (mohrtitrering
+   har allerede Titrer på tid). Slutfejringen kommer, naar fane 1-3 er
+   klaret (R30).
+
+   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
+   Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
@@ -10,37 +15,9 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-lab", "fane-kurve", "fane-fordeling", "fane-ukendt"];
-    var aktivFane = "fane-lab";
+    var faner = ["fane-kurve", "fane-ukendt", "fane-ind"];
+    var aktivFane = faner[0];
     var sidsteTid = 0;
-
-    /* Under denne bredde er der ikke plads til venstre spalte ved siden
-       af scenen. Stilarket lader den i stedet glide ind OVER scenen, og
-       saa skal den vaere skjult, indtil man selv beder om den. Tallet
-       skal passe med @media-reglen i css/stil.css. */
-    var SMAL = 1120;
-    function erSmal() { return window.innerWidth <= SMAL; }
-
-    var opsOenskes = !erSmal();   /* brugerens eget valg om venstre spalte */
-
-    /* ----- Venstre spalte -------------------------------------------- */
-    function opdaterOps() {
-        /* Den ukendte proeve har sin egen opstilling, som eleven ikke
-           maa kunne kigge i - saa dér findes knappen slet ikke. */
-        var paaUkendt = (aktivFane === "fane-ukendt");
-        var skjul = paaUkendt || !opsOenskes;
-        NK.el("opsaetning").classList.toggle("skjult", skjul);
-
-        var knap = NK.el("opsknap");
-        knap.classList.toggle("vaek", paaUkendt);
-        if (!paaUkendt) {
-            knap.classList.toggle("panel-skjult", !opsOenskes);
-            var tekst = opsOenskes ? "Skjul venstre panel" : "Vis venstre panel";
-            knap.title = tekst;
-            knap.setAttribute("aria-label", tekst);
-            knap.setAttribute("aria-pressed", opsOenskes ? "false" : "true");
-        }
-    }
 
     /* ----- Faner ------------------------------------------------------ */
     function visFane(id) {
@@ -54,32 +31,37 @@
             knapper[i].setAttribute("aria-selected", valgt ? "true" : "false");
         }
         aktivFane = id;
-        opdaterOps();
+        if (NK.Rundvisning) NK.Rundvisning.luk();
         if (sims[id]) {
             sims[id].tilpas();
-            if (sims[id].nyOpstilling && id === "fane-fordeling") sims[id].nyOpstilling("opstilling");
+            sims[id].layout();
+            sims[id].fokus();
         }
     }
+    /* Fanerne kan selv gaa videre til den naeste (knappen efter sidste opgave) */
+    NK.visFane = visFane;
 
-    /* ----- Tidsstyring ------------------------------------------------ */
-    function saetFart(vaerdi, knap) {
-        NK.tid.skala = vaerdi;
-        var knapper = document.querySelectorAll(".tidsknap[data-fart]");
-        for (var i = 0; i < knapper.length; i++) knapper[i].classList.remove("aktiv");
-        if (knap) knap.classList.add("aktiv");
+    /* ----- Overlays ---------------------------------------------------- */
+    function lukAlle() {
+        var aabne = document.querySelectorAll(".overlay.vis");
+        for (var i = 0; i < aabne.length; i++) aabne[i].classList.remove("vis");
+        var sim = sims[aktivFane];
+        if (sim && sim.fokus) sim.fokus();
     }
 
-    /* ----- Hjaelp ------------------------------------------------------ */
-    function visHjaelp(vis) {
-        NK.el("hjaelp").classList.toggle("vis", vis);
+    function aabnTeori() {
+        lukAlle();
+        NK.el("teori").classList.add("vis");
     }
 
-    /* ----- Tegneloekken ------------------------------------------------ */
+    /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
+        /* Naeste billede bestilles foerst, saa en fejl i én fane ikke stopper tegningen paa alle (3. dec. 2026) */
+        window.requestAnimationFrame(loekke);
         var dt = (tidsstempel - sidsteTid) / 1000;
         sidsteTid = tidsstempel;
         if (!isFinite(dt) || dt < 0) dt = 0;
-        if (dt > 0.1) dt = 0.1;                     /* undgaa spring efter faneskift */
+        if (dt > 0.1) dt = 0.1;                    /* undgaa spring efter faneskift */
 
         var sim = sims[aktivFane];
         if (sim) {
@@ -87,92 +69,84 @@
             sim.opdater(dt * NK.tid.skala);
             sim.tegn();
         }
-        window.requestAnimationFrame(loekke);
     }
 
-    /* ----- Opstart ----------------------------------------------------- */
+    /* ----- Tastatur ------------------------------------------------------ */
+    function tastatur(e) {
+        var sim = sims[aktivFane];
+        if (e.key === "Escape") {
+            lukAlle();
+            if (NK.Rundvisning) NK.Rundvisning.luk();
+            return;
+        }
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (NK.Rundvisning.aktiv() || document.querySelector(".overlay.vis")) {
+            if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
+            return;
+        }
+        if (/^[1-3]$/.test(e.key)) { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
+        if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
+        if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
+        if ((e.key === "Enter" || e.key === " ") && sim && sim.enter) {
+            if (e.target && e.target.tagName === "BUTTON") return;
+            e.preventDefault();
+            sim.enter();
+            return;
+        }
+        /* Et tal uden for feltet: skriv i feltet i stedet */
+        if (e.key.length === 1 && sim) sim.fokus();
+    }
+
+    /* ----- Opstart --------------------------------------------------------- */
     function start() {
-        NK.Ops.byg();
 
-        sims["fane-lab"] = new NK.SimLab();
-        sims["fane-kurve"] = new NK.SimKurve();
-        sims["fane-fordeling"] = new NK.SimFordeling();
-        sims["fane-ukendt"] = new NK.SimUkendt();
-        NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen */
 
-        /* Alle faner faar besked, naar opstillingen aendres. */
-        NK.Ops.paaAendring(function (aarsag) {
-            for (var i = 0; i < faner.length; i++) {
-                var s = sims[faner[i]];
-                if (s && s.nyOpstilling && faner[i] !== "fane-ukendt") s.nyOpstilling(aarsag);
-            }
-        });
+        var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-kurve"] = new M({ fane: "kurve", sim: new NK.SimKurve(), opgaver: D.KURVE_OPG, gem: "nk-sb6.2-kurve30", fejr: true,
+            fri: { pause: "Klik på hanen, og tilsæt 2,5 mL natriumhydroxid ad gangen.", alle: "Du har løst opgaverne på fanen. Klik på hanen, og titrer selv." },
+            naeste: { id: "fane-ukendt", navn: "fane 2" }, beskriv: "En burette med 0,100 M natriumhydroxid over et bægerglas med 25,0 mL 0,100 M ethansyre, et pH-meter og en lup. Til højre titrerkurven" });
+        sims["fane-ukendt"] = new M({ fane: "ukendt", sim: new NK.SimUkendt(), opgaver: D.UKENDT_OPG, gem: "nk-sb6.2-ukendt30", fri: null, fejr: true,
+            naeste: { id: "fane-ind", navn: "fane 3" }, beskriv: "En burette med natriumhydroxid over 25,0 mL af en ukendt syre. I midten titrerkurven og til højre et ark med beregningen" });
+        sims["fane-ind"] = new M({ fane: "ind", sim: new NK.SimInd(), opgaver: D.IND_OPG, gem: "nk-sb6.2-ind30", fri: null, fejr: true,
+            beskriv: "En burette over et bægerglas, dråbeflasker med indikator og titrerkurven med indikatorernes omslagsområder" });
+        NK.sims = sims;
+
+        /* Slutfejringen, naar fane 1-3 er klaret (R30) */
+        M.slut({ navn: "Titrering af en svag syre",
+            punkter: ["Beskrive titrerkurvens fire områder for en svag syre",
+                      "Aflæse ækvivalenspunktet og beregne syrens koncentration",
+                      "Aflæse syrens pKₛ i halvækvivalenspunktet",
+                      "Vælge en indikator, hvis omslagsområde ligger i springet"],
+            tekst: "Vil du prøve mere, kan du løse udfordringen på fane 3 eller titrere selv i Fri leg på fane 1." });
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
-            knap.addEventListener("click", function () {
-                visFane(knap.getAttribute("data-fane"));
-            });
+            knap.addEventListener("click", function () { visFane(knap.getAttribute("data-fane")); });
         }
         for (var i = 0; i < knapper.length; i++) bindFane(knapper[i]);
 
-        var fartknapper = document.querySelectorAll(".tidsknap[data-fart]");
-        function bindFart(knap) {
-            knap.addEventListener("click", function () {
-                saetFart(parseFloat(knap.getAttribute("data-fart")), knap);
-            });
+        var lukKnapper = document.querySelectorAll("[data-luk]");
+        for (i = 0; i < lukKnapper.length; i++) lukKnapper[i].addEventListener("click", lukAlle);
+        var overlays = document.querySelectorAll(".overlay");
+        function bindBaggrund(o) {
+            o.addEventListener("click", function (e) { if (e.target === o) lukAlle(); });
         }
-        for (var j = 0; j < fartknapper.length; j++) bindFart(fartknapper[j]);
+        for (i = 0; i < overlays.length; i++) bindBaggrund(overlays[i]);
 
-        NK.el("opsknap").addEventListener("click", function () {
-            opsOenskes = !opsOenskes;
-            opdaterOps();
-        });
+        NK.el("hjaelpknap").addEventListener("click", function () { lukAlle(); NK.Rundvisning.start(aktivFane); });
+        NK.el("teoriknap").addEventListener("click", aabnTeori);
 
-        /* Naar vinduet gaar over eller under graensen, skifter spalten
-           mellem at staa ved siden af scenen og at ligge oven paa den. */
-        var varSmal = erSmal();
-        window.addEventListener("resize", function () {
-            if (erSmal() === varSmal) return;
-            varSmal = erSmal();
-            opsOenskes = !varSmal;
-            opdaterOps();
-        });
+        document.addEventListener("keydown", tastatur);
 
-        NK.el("hjaelpknap").addEventListener("click", function () { visHjaelp(true); });
-        NK.el("hjaelp-luk").addEventListener("click", function () { visHjaelp(false); });
-        NK.el("hjaelp").addEventListener("click", function (e) {
-            if (e.target.id === "hjaelp") visHjaelp(false);
-        });
-
-        document.addEventListener("keydown", function (e) {
-            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-            var sim = sims[aktivFane];
-            if (e.key >= "1" && e.key <= "4") {
-                visFane(faner[parseInt(e.key, 10) - 1]);
-            } else if (e.code === "Space") {
-                e.preventDefault();
-                if (sim && sim.bord) sim.bord.saetHane(!sim.bord.aaben);
-            } else if (e.key === "d" || e.key === "D") {
-                if (sim && sim.bord) sim.bord.draabe();
-            } else if (e.key === "r" || e.key === "R") {
-                if (sim && sim.nulstil) sim.nulstil();
-            } else if (e.key === "?" || e.key === "h" || e.key === "H") {
-                visHjaelp(!NK.el("hjaelp").classList.contains("vis"));
-            } else if (e.key === "Escape") {
-                visHjaelp(false);
-            }
-        });
-
-        /* Alle laerreder maales en gang, saa foerste billede bliver rigtigt. */
-        for (var navn in sims) {
-            if (Object.prototype.hasOwnProperty.call(sims, navn)) sims[navn].tilpas();
-        }
-
-        /* Man kan linke direkte til en fane med fx  index.html#kurve  */
-        var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-        var start_fane = sims["fane-" + oenske] ? "fane-" + oenske : "fane-lab";
-        visFane(start_fane);
+        /* Direkte link til en fane. De gamle adresser virker stadig (R19) */
+        var oenske = "";
+        try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
+        var HASH = { lab: "fane-kurve", kurve: "fane-kurve", titrerkurven: "fane-kurve", "1": "fane-kurve",
+                     ukendt: "fane-ukendt", "2": "fane-ukendt",
+                     fordeling: "fane-ind", indikator: "fane-ind", indikatoren: "fane-ind", "3": "fane-ind" };
+        visFane(HASH[oenske] && sims[HASH[oenske]] ? HASH[oenske] : faner[0]);
 
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;

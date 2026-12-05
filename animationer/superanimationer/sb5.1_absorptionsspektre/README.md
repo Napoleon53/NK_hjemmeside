@@ -22,6 +22,63 @@ beers lov beskrives i b.9.3, men inkluder til gengæld gerne konjugerede
 dobbeltbindinger og chromofore grupper". Lambert-Beers lov, koncentrationer,
 standardkurver og ε hører til naboerne `sb5.2`, `sb5.3` og `sb5.4`.
 
+## Runde T28c (5. dec. 2026): godkendt uden highscore
+
+Brugeren: "Godt arbejde. jeg synes egentlig ikke den færdighed der trænes i
+denne highscore-fane 5 er det værd. Så jeg synes bare at vi skal slette fane
+5, men så er den godkendt."
+
+* Fane 5 med spillet Ram farven er slettet: fanen, spillets data og
+  funktioner, rundvisningen, adresserne `#ramfarven`, `#spil` og
+  `#highscore` og genvejen 5. Animationen har fire faner.
+* Slutkortet har kun knappen "Luk". Teksten peger på ekstraopgaven på fane 2
+  og udfordringerne på fane 4.
+* Listen `sb5.1-farve` er slettet fra `.claude/highscore/NAESTE.md`.
+* Afsnittet om T28b nedenfor beskriver fane 5, som den var.
+
+## Runde T28b (5. dec. 2026): tyndere fane 2, highscore på egen fane, slutfejring
+
+Brugeren om første udkast: "Fane 1 er bare god. Good job!" Resten af
+feedbacken står ordret i `../REGELSAET_BILAG.md`. Fire ønsker blev til
+generelle regler i `../REGELSAET.md` (R14, R26, R30 og R31), og de fælles
+filer har fået det, så de andre animationer kan bruge det.
+
+* **Fane 2 er tyndet ud (R14, nyt spørgsmålsloft på ca. 12).** Fanen havde
+  11 spørgsmål og spillet. Nu har den 7 spørgsmål og 3 målinger: E133's
+  spørgsmål om farven ved 630 nm er væk (kortet siger det i stedet), og Byg
+  farven er en frivillig **ekstraopgave** med "+" i opgaverækken. Den er låst,
+  til de tre obligatoriske opgaver er klaret, og kortet tilbyder den med
+  "Ekstraopgave →".
+* **Highscoren har sin egen fane 5, Ram farven (R26).** Spillet er flyttet fra
+  fane 2. Fane 4 peger videre til den. Der er to knapper: **Spil på tid**
+  (point, rekord og top 10) og **Øv uden tid** (intet tidspres, forklaringen
+  efter hvert svar og ingen liste). Spektrofotometret er skjult, mens top 10
+  står fremme, så de ikke overlapper.
+* **Farvecirklen på fane 3 og 4 (R4, R13).** En lille farvecirkel på papir
+  står under glasset i de trin, der spørger om farven (kæden med 8 og 11,
+  stilben, smørgult og indigo). Under spørgsmålet er den uden markeringer.
+  Efter svaret viser den det absorberede lys med en hvid ramme og pilen over
+  til farven. I fri leg følger den kæden.
+* **Lycopen:** "Klik på de 2 dobbeltbindinger, der ikke er konjugerede med
+  resten." (før: "de to, der ikke er konjugerede", som også kunne være
+  enkeltbindinger).
+* **E129-udfordringen:** "Klik på en gruppe i E129, der næsten ikke ændrer
+  farven, men gør stoffet opløseligt i vand." OH og OCH₃ er nu kaldt
+  hjælpegrupper i hint og forklaringer, så den polære OH-gruppe ikke er et
+  oplagt forkert svar.
+* **Udfordringerne** hedder "Udfordring" i rækken, er låst som
+  ekstraopgaven og tilbydes med "Udfordring →".
+* **Slutfejring (R30).** Når fane 1-4 er klaret, kommer et fyrværkeri i
+  flammefarver og et slutkort "Du har klaret hele animationen" med fire
+  punkter under "Det kan du nu" og knappen "Ram farven →". Med Rolig fart
+  kommer kun kortet.
+* **Nulstil alt (R31)** yderst til højre i toplinjen. Den spørger først og
+  bevarer rekorderne.
+
+Fanernes slags: fane 1-4 er **Forsøg og begreb**, fane 5 er **Træning og
+spil**. Antal spørgsmål i det obligatoriske program: fane 1 11, fane 2 7,
+fane 3 7, fane 4 5 (plus to udfordringer).
+
 ## Runde T28 (5. dec. 2026): bygget om på opgavemotoren
 
 Brugeren 5. dec. 2026: "Du må gerne begynde på den næste animation i
@@ -91,6 +148,13 @@ absorberede før.
 `frivillig: true` på en opgave betyder, at fanen er gennemført uden den
 (`alle()` i `../faelles/opgavemotor.js`). Det bruges til spillet (R26) og
 udfordringerne (R29), som reglerne siger skal være frivillige.
+
+Fra runde T28b er en frivillig opgave låst, til fanens obligatoriske opgaver
+er klaret, og `knap` giver dens navn ("Udfordring →", ellers "Ekstraopgave
+→"). `spilfane: true` giver en fane uden opgaverække til highscoren, og
+`highscore.js` har fået **Øv uden tid**. `NK.Opgavemotor.slut({...})` i
+`js/app.js` giver slutfejringen, og knappen Nulstil alt sættes selv ind i
+toplinjen af alle animationer på motoren.
 
 ### Figurerne (R27)
 
@@ -167,7 +231,7 @@ Fra T28: glasset og kuvetten på fane 2-4 viser den faste farve for navnet
 ## Filer
 
 ```
-index.html            toplinje, de fire faner, teori og rundvisning
+index.html            toplinje, de fem faner, teori og rundvisning
 css/stil.css          udseende (NB: decimaltal med PUNKTUM i CSS)
 js/kerne.js           NK-navnerum, hævet og sænket skrift
 js/farve.js           farvemodellen: CIE, sRGB, CIELAB, navnene og polyenerne
@@ -176,7 +240,7 @@ js/hj.js              tegningen: figurerne i bil/, strålerne, skalaen,
 js/molekyle.js        zigzagformlerne, konjugeringen og dibrom
 js/data.js            tabelværdierne for farvestofferne på fane 4 (D.CH)
 js/data_lys.js        opgaverne på fane 1
-js/data_spektrum.js   opgaverne på fane 2 og spillet
+js/data_spektrum.js   opgaverne på fane 2
 js/data_konj.js       opgaverne på fane 3
 js/data_chrom.js      opgaverne på fane 4
 js/sim_lys.js         scenen på fane 1
@@ -200,15 +264,17 @@ gamle `#farve`, `#konjugering`, `#chromofor` og `#quiz` virker stadig.
 `_selvtest.html` køres med `node .claude/spoergsmaal-og-start/selvtest.mjs
 sb5.1_absorptionsspektre`. Den tjekker, at farve.js giver opgavernes svar
 (E129 rød med top ved 504 nm, E133 blå ved 630 nm, sodavanden grøn, toppene i
-Byg farven og spillet), farvecirklens pile, bogens tal for kæderne (217, 334,
+Byg farven), farvecirklens pile, bogens tal for kæderne (217, 334,
 413 og 470 nm; farveløs til 7, gul ved 8 og orange ved 11), lycopens 13 og 11
 dobbeltbindinger, dibrom midt i rækken, de chromofore grupper i stilben,
 indigo og β-caroten, loftet og sproget, at alle opgaver kan løses med
 rigtige klik og træk i scenen, forkerte svar, hint og Vis svaret, at svaret
 ikke står i scenen før (R13), forkerte klik i molekylerne, trækket i Byg
-farven, spillet, at spillet og udfordringerne er frivillige, fri leg, kortet
-i fire skærme og en genindlæsning med ødelagt gemt fremskridt.
-Sidst kørt: ALT OK (196 påstande), 5. december 2026.
+farven, at ekstraopgaven og udfordringerne er
+låst og frivillige, farvecirklen på fane 3 og 4, slutfejringen og Nulstil
+alt, fri leg, kortet i fire skærme og en genindlæsning med ødelagt gemt
+fremskridt.
+Sidst kørt: ALT OK (230 påstande), 5. december 2026 (runde T28c).
 
 ## I menuen
 

@@ -38,7 +38,11 @@
             { sel: "#fejl-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
             { sel: "#fejl-laerred", titel: "Kolbe A og kolbe B", tekst: "Kolbe A er titreret rigtigt. Du hælder selv bægerglasset i kolbe B og titrerer den. Tabellen til højre sammenligner de to kolber." },
             { sel: "#fane-fejl .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#fejl-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er et spil på tid med en highscore. Det er frivilligt." }
+            { sel: "#fejl-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste opgaven uden at se svaret." }
+        ],
+        "fane-spil": [
+            { sel: "#spil-skort", titel: "Spillet", tekst: "Åbn hanen, og luk den, når der kommer farvede skyer. Tilsæt derefter én dråbe ad gangen, og klik på kolben ved omslaget. Spil på tid giver point og en plads på listen. Øv uden tid har intet tidspres." },
+            { sel: "#spil-laerred", titel: "Buretten og kolben", tekst: "Hver prøve har sit eget forbrug. Omslaget er den første dråbe, der giver farve." }
         ]
     };
     var trin = [];

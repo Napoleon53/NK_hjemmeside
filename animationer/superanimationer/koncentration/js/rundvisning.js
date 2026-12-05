@@ -44,6 +44,10 @@
             { sel: "#fortynd-laerred", titel: "Forsøget", tekst: "Kuglerne er det opløste stof. Der er lige mange før og efter fortyndingen." },
             { sel: "#fane-fortynd .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
             { sel: "#fortynd-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. En stjerne betyder, at du løste den uden fejl og uden at se svaret." }
+        ],
+        "fane-spil": [
+            { sel: "#spil-skort", titel: "Spillet", tekst: "Vælg en pipette og en målekolbe, så fortyndingen giver koncentrationen på kortet. Spil på tid giver point og en plads på listen. Øv uden tid har intet tidspres." },
+            { sel: "#spil-laerred", titel: "Pipetterne og kolberne", tekst: "Opløsningen bliver lige så mange gange tyndere, som kolben er større end pipetten." }
         ]
     };
     var trin = [];

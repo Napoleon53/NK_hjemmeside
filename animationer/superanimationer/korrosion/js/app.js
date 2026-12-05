@@ -107,6 +107,14 @@
             beskriv: "En jernplade i snit med en vanddråbe, luft med dioxygen og dinitrogen og en kalender" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
+        /* Slutfejringen, naar alle faner er klaret (R30, T28c 5. dec. 2026) */
+        M.slut({ navn: "Korrosion",
+            punkter: ["Forklare, at det mest uædle metal korroderer, når to metaller rører hinanden i vand",
+                      "Vælge en offeranode, der beskytter jern",
+                      "Forklare, hvorfor jern kun ruster, når der er både vand og dioxygen",
+                      "Opskrive skemaerne for oxidationen af jern og reduktionen af dioxygen"],
+            tekst: "Vil du prøve mere, kan du vælge Fri leg på fanerne." });
+
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
             knap.addEventListener("click", function () { visFane(knap.getAttribute("data-fane")); });

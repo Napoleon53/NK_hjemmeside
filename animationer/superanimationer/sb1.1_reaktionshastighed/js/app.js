@@ -105,6 +105,14 @@
             beskriv: "Glas med partikler, der støder sammen, og en flaske" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
+        /* Slutfejringen, naar alle faner er klaret (R30, T28c 5. dec. 2026) */
+        M.slut({ navn: "Reaktionshastighed",
+            punkter: ["Aflæse på en graf, hvordan koncentrationen falder med tiden",
+                      "Beregne den gennemsnitlige reaktionshastighed i et tidsrum",
+                      "Bruge reaktionsskemaet til at sammenligne hastighederne for stofferne",
+                      "Forklare reaktionshastigheden med sammenstød mellem partiklerne"],
+            tekst: "Vil du prøve mere, kan du vælge Fri leg på fane 1." });
+
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
             knap.addEventListener("click", function () { visFane(knap.getAttribute("data-fane")); });

@@ -5,6 +5,21 @@ sig selv og fra `../faelles/` og virker også, når den åbnes direkte fra hardd
 menuen som nr. 2 i B2 Ligevægt (`b2.2`) og hører til afsnit B2.3 Ikke-ligevægt og indgreb i
 Kemibogen B.
 
+## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
+
+Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".
+Reglerne står i `../REGELSAET.md`.
+
+* **Slutfejring (R30).** Når alle faner er klaret, kommer et fyrværkeri i
+  flammefarver og et slutkort med fire punkter under "Det kan du nu" (`M.slut`
+  i `js/app.js`). Med Rolig fart kommer kun kortet.
+* **Nulstil alt (R31)** står yderst til højre i toplinjen. Den kom af sig
+  selv fra `../faelles/opgavemotor.js`.
+* **Spørgsmålsloftet (R14)** er talt af `../faelles/_selvtest_t28.js`, som
+  selvtesten kører til sidst.
+
+Selvtest ALT OK (164 påstande), 5. dec. 2026 (T28c).
+
 ## Bestillingerne
 
 * **22. okt. 2026** (første udgave): en animation i tråd med bogens opgaver om ikke-ligevægt

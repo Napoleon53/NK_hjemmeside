@@ -109,6 +109,14 @@
             beskriv: "En beholder med koncentrationerne og et ark med udregningen af Y" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
+        /* Slutfejringen, naar alle faner er klaret (R30, T28c 5. dec. 2026) */
+        M.slut({ navn: "Ikke-ligevægt og indgreb",
+            punkter: ["Forudsige, hvilken vej en ligevægt forskydes efter et indgreb",
+                      "Bruge Le Chateliers princip på dioxygen i blodet",
+                      "Sammenligne reaktionsbrøken *Y* med ligevægtskonstanten *K*",
+                      "Beregne *Y* og afgøre, hvilken vej reaktionen forløber"],
+            tekst: "Vil du prøve mere, kan du vælge Fri leg på fane 1 og 2." });
+
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
             knap.addEventListener("click", function () { visFane(knap.getAttribute("data-fane")); });

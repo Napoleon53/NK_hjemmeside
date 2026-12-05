@@ -25,12 +25,16 @@
             { sel: "#typer-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
             { sel: "#typer-laerred", titel: "Arket og glasset", tekst: "Arket til venstre får én række for hver slags alkohol. Til højre står alkoholen i et reagensglas og en dråbeflaske med kaliumdichromat. Det, du skal klikke på, har en gul ramme." },
             { sel: "#fane-typer .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#typer-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er et spil på tid, hvor nye alkoholer skal sorteres i rækkerne." }
+            { sel: "#typer-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],
         "fane-forsoeg": [
             { sel: "#forsoeg-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
             { sel: "#forsoeg-laerred", titel: "Forsøget", tekst: "Glas A, B og C indeholder hver sin alkohol. Farven efter varmebadet og pH afslører, hvilken alkohol der er i hvert glas." },
             { sel: "#fane-forsoeg .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
+        ],
+        "fane-spil": [
+            { sel: "#spil-skort", titel: "Spillet", tekst: "Til højre står navnet på en ny alkohol. Klik på den række på arket, der har samme type alkohol. Spil på tid giver point og en plads på listen. Øv uden tid har intet tidspres." },
+            { sel: "#spil-laerred", titel: "Arket", tekst: "Arket har en række for hver type alkohol: primær, sekundær og tertiær." }
         ]
     };
 

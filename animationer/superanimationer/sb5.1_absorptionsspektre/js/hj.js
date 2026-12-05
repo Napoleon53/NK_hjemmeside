@@ -457,8 +457,9 @@
             ctx.stroke();
         }
         /* Bølgelængderne inde i ringen */
+        /* I en lille ring staar kun hvert andet tal, saa 600 og 650 ikke staar oven i hinanden (T28b) */
         if (o.nm !== false) {
-            [400, 450, 500, 550, 600, 650].forEach(function (l) {
+            (r < 55 ? [400, 500, 600] : [400, 450, 500, 550, 600, 650]).forEach(function (l) {
                 var v = H.tone(l), p = H.cirkelPunkt(c, v, r), q = H.cirkelPunkt(c, v, r - 6);
                 ctx.strokeStyle = "#556766";
                 ctx.lineWidth = 1.3;

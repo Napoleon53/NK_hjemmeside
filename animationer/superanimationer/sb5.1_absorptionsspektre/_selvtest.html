@@ -28,6 +28,12 @@
    paa plads i fire skaerme. Til sidst genindlaeses siden med oedelagt
    gemt fremskridt. Elevens gemte fremskridt laegges tilbage bagefter
    (sb4.4's selvtest som forlaeg).
+
+   Runde T28b (samme aften): spillet paa sin egen fane 5 med Øv uden tid
+   (R26), ekstraopgaven Byg farven (R14), farvecirklen paa fane 3 og 4
+   og slutfejringen, naar fane 1-4 er klaret (afsnit 8 og 13).
+   Runde T28c: fane 5 med spillet er slettet (Niels: faerdigheden er ikke
+   det vaerd). Afsnit 8 tjekker, at der ingen highscore er.
    ===================================================================== */
 var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
@@ -42,7 +48,7 @@ function vis() {
     skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
-var NOEGLER = ["nk-sb5.1-lys28", "nk-sb5.1-spektrum28", "nk-sb5.1-konj28", "nk-sb5.1-chrom28", "nk-rekord-sb5.1-farve"];
+var NOEGLER = ["nk-sb5.1-lys28", "nk-sb5.1-spektrum28", "nk-sb5.1-konj28", "nk-sb5.1-chrom28"];
 var FANER = ["lys", "spektrum", "konj", "chrom"];
 var gemt = {};
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
@@ -57,7 +63,6 @@ function koer() {
     W.localStorage.setItem("nk-sb5.1-spektrum28", "[1,2");
     W.localStorage.setItem("nk-sb5.1-konj28", JSON.stringify({ status: { kaede: "stjerne", lycopen: "hmm" }, nr: 99 }));
     W.localStorage.setItem("nk-sb5.1-chrom28", "null");
-    W.localStorage.setItem("nk-rekord-sb5.1-farve", "mange");
     var fejlI = [];
     R.onload = function () {
         setTimeout(function () {
@@ -87,12 +92,14 @@ function test(W) {
     var NK = W.NK, D = NK.Data, H = NK.Hj, Fa = NK.Farve, Mo = NK.Mol, d = W.document, M = {};
     FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
     var lister = { lys: D.LYS_OPG, spektrum: D.SPEKTRUM_OPG, konj: D.KONJ_OPG, chrom: D.CHROM_OPG };
+    function fjernSlut() { var l = d.querySelectorAll(".om-slutlag"); for (var q = 0; q < l.length; q++) l[q].parentNode.removeChild(l[q]); }
+    /* Videre fra en loest opgave: en ekstraopgave aabnes med den anden knap (R14) */
+    function frem2(m, fn, i) { var n = lister[fn][i + 1]; if (n && n.frivillig && m.alle()) m.anden(); else m.videre(); }
     function af(v, s) { return typeof v === "function" ? v(s) : v; }
     function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
     function til(m, hvad, maks) { for (var t = 0; t < (maks || 60); t += 0.05) { m.opdater(0.05); if (m.tilstand === hvad) return true; } return false; }
     function ventSim(m) { for (var w = 0; w < 2000 && m.sim.iGang(); w++) m.opdater(0.05); }
     function rigtigt(t) { return t.svar.filter(function (x) { return x.ok; })[0].t; }
-    function erSpil(o) { return o.trin[0].type === "spil"; }
     function opg(fn, id) { return lister[fn].filter(function (o) { return o.id === id; })[0]; }
     var TOPW = NK.SimSpektrum.prototype.TOP.w, TOPH = NK.SimSpektrum.prototype.TOP.h;
     function navnAf(toppe) { return Fa.navn(Fa.farve(toppe)).toLowerCase(); }
@@ -118,7 +125,7 @@ function test(W) {
     var e129 = opg("spektrum", "e129"), e133 = opg("spektrum", "e133"), groen = opg("spektrum", "groen"), byg = opg("spektrum", "byg");
     paastand("fane 2/E129: spektret er rødt (svaret på trin 4 er Rød)", navnAf(STOF.e129.toppe) === "rød" && rigtigt(e129.trin[3]) === "Rød", navnAf(STOF.e129.toppe));
     paastand("fane 2/E129: toppen i spektret står ved bogens 504 nm (±3)", Math.abs(toppunkt(STOF.e129.toppe, 400, 700) - 504) <= 3 && STOF.e129.lmax === 504 && rigtigt(e129.trin[1]) === "504 nm", toppunkt(STOF.e129.toppe, 400, 700));
-    paastand("fane 2/E133: spektret er blåt (svaret på trin 4 er Blå)", navnAf(STOF.e133.toppe) === "blå" && rigtigt(e133.trin[3]) === "Blå", navnAf(STOF.e133.toppe));
+    paastand("fane 2/E133: spektret er blåt (svaret på trin 3 er Blå)", navnAf(STOF.e133.toppe) === "blå" && rigtigt(e133.trin[2]) === "Blå", navnAf(STOF.e133.toppe));
     paastand("fane 2/E133: toppen står ved 630 nm (±3), og feltet har facit 630", Math.abs(toppunkt(STOF.e133.toppe, 400, 700) - 630) <= 3 && e133.trin[1].facit === 630, toppunkt(STOF.e133.toppe, 400, 700));
     paastand("fane 2/E133: den lille top ved 412 nm er under en tiendedel af den store", H.A(STOF.e133.toppe)(412) < 0.15);
     paastand("fane 2/sodavanden: spektret er grønt (svaret er Grøn)", navnAf(STOF.groen.toppe) === "grøn" && rigtigt(groen.trin[2]) === "Grøn", navnAf(STOF.groen.toppe));
@@ -132,10 +139,6 @@ function test(W) {
     paastand("fane 2/Byg farven: en top ved 440 nm er gul, 615 nm blå og 504 nm rød (trækkene og svaret)",
         navnAf([{ c: 440, w: TOPW, h: TOPH }]) === "gul" && navnAf([{ c: 615, w: TOPW, h: TOPH }]) === "blå" && navnAf([{ c: 504, w: TOPW, h: TOPH }]) === "rød" && rigtigt(byg.trin[4]) === "Omkring 500 nm" && rigtigt(byg.trin[0]) === "Violet og blåt lys" && rigtigt(byg.trin[2]) === "Orange og rødt lys");
     paastand("fane 2/Byg farven: forklaringerne passer (430 nm gul, 650 nm blå)", navnAf([{ c: 430, w: TOPW, h: TOPH }]) === "gul" && navnAf([{ c: 650, w: TOPW, h: TOPH }]) === "blå");
-    var bredde = {};
-    ["gul", "rød", "lilla", "blå"].forEach(function (f) { bredde[f] = omraade(f).length; });
-    paastand("spillet: gul, rød, lilla og blå kan hver rammes i mindst 25 nm", Object.keys(bredde).every(function (f) { return bredde[f] >= 25; }), JSON.stringify(bredde));
-    paastand("spillet: orange er ikke med, fordi den er under 25 nm", omraade("orange").length < 25, omraade("orange").length);
 
     var lys = M.lys.sim;
     lys.nulstil(2); var perm = lys.stof; lys.nulstil(3); var kob = lys.stof;
@@ -203,7 +206,6 @@ function test(W) {
             M[fn].aabn(lister[fn].indexOf(o), true);
             o.trin.forEach(function (t, i) {
                 var s = M[fn].sim;
-                if (t.type === "spil") { tekster.push(t.spil.titel, t.spil.regel, t.spil.spm({ spil: { maal: "gul" } })); return; }
                 if (t.start) t.start(s);
                 var h = af(t.hint, s) || [];
                 if (h.length !== 3) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": tre hint", false, h.length);
@@ -223,7 +225,7 @@ function test(W) {
             });
         });
     });
-    /* Reglerne for klik i molekylerne og ringen, og spillets domme */
+    /* Reglerne for klik i molekylerne og ringen */
     function regelTekster(fn, i, j, hits) {
         var m = gaaTil(fn, i, j), s = m.sim, ud = [];
         hits.forEach(function (h) { if (s.regel) { var r = s.regel(s, h); if (r && r !== "ok") ud.push(r); } m.aabn(i, true); gaaTil(fn, i, j); s = m.sim; });
@@ -234,20 +236,6 @@ function test(W) {
         regelTekster("konj", 2, 0, [{ mi: 0 }, { mi: 0, bi: 1 }, { mi: 0, bi: Mo.konjugering(Mo.byg("lycopen")).systemer.filter(function (x) { return x.dob.length === 11; })[0].dob[3] }]),
         regelTekster("chrom", 0, 0, [{ mi: 0 }, { mi: 0, bi: (function () { var b = Mo.byg("stilben").bindinger; for (var q = 0; q < b.length; q++) if (b[q].o === 1 && !b[q].c) return q; return 0; }()) }]),
         regelTekster("chrom", 4, 0, [{ mi: 0 }, { mi: 0, ai: 0 }]));
-    var ss = M.spektrum.sim, motorS = ss.motor, spilFejl = [];
-    ss.spilKlar(); ss.g = ss.g || null;
-    ["gul", "rød", "lilla", "blå"].forEach(function (f) {
-        [omraade(f)[Math.floor(omraade(f).length / 2)], 504, 440, 700].forEach(function (l) {
-            ss.spilNy(0); ss.spil.maal = f; ss.spil.dom = null;
-            var tekst = null, ok = null;
-            ss.motor = { spilSvar: function (o, t) { ok = o; tekst = t; } };
-            ss.spilKlik({ x: ss.g.l2x(l), y: 200 });
-            if (tekst) tekster.push(tekst); else spilFejl.push(f + " " + l + " ingen forklaring");
-            if (ok !== (navnAf([{ c: Math.round(l), w: TOPW, h: TOPH }]) === f)) spilFejl.push(f + " " + l + " forkert dom");
-        });
-    });
-    ss.motor = motorS;
-    paastand("spillet: et klik bedømmes efter farven, med en forklaring", !spilFejl.length, spilFejl[0]);
     paastand(tekster.length + " tekster er læst", tekster.length > 250, tekster.length);
     [["ingen tankestreger", /[–—]/], ["ingen ord uden æ, ø og å", ASCII_ORD], ["ingen dobbelte mellemrum", / {2}/],
      ["intet 'ikke endnu' eller 'desværre'", /desværre|ikke endnu/i], ["intet kolon i teksterne (R7)", /[a-zæøå]: \S/],
@@ -347,16 +335,6 @@ function test(W) {
         var l = omraade(maal);
         return l[Math.floor(l.length / 2)];
     }
-    function spilHelt(m, fejlI) {
-        m.videre();
-        for (var n = 0; n < 10; n++) {
-            var s = m.sim, l = find(s, s.spil.maal);
-            if (n === fejlI) l = s.spil.maal === "gul" ? 615 : 440;
-            s.klik("graf", { x: s.g.l2x(l), y: 200 });
-            frem(m, 0.4);
-            if (n === fejlI) m.videre(); else for (var w = 0; w < 60 && m.spil.fase === "dom"; w++) m.opdater(0.05);
-        }
-    }
     var LAAST = ["lygte", "ring", "spektro", "top", "graf", "plus", "minus", "mol0", "mol1"];
 
     overskrift("4. Alle opgaver løses rigtigt med klik og træk (✓ Rigtigt, forklaring, Næste)");
@@ -368,7 +346,6 @@ function test(W) {
         lister[fn].forEach(function (o, i) {
             o.trin.forEach(function (t, j) {
                 if (j === 0 && m.tilstand === "bord") m.aabn(i);
-                if (t.type === "spil") { spilHelt(m, -1); return; }
                 if (m.nr !== i || m.trinNr !== j || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " er ikke åben");
                 if (t.type !== "handling") {
                     if (LAAST.some(function (x) { return m.tillad(x); })) fejlHer.push(o.id + "/" + (j + 1) + " scenen er ikke låst");
@@ -390,16 +367,20 @@ function test(W) {
                 }
                 if (m.tilstand !== "bliv" && !til(m, "bliv")) { fejlHer.push(o.id + "/" + (j + 1) + " bliver ikke grøn (" + m.tilstand + ")"); return; }
                 if (m.eBesked.textContent.indexOf("✓ Rigtigt") !== 0 || m.eBesked.textContent.length < 25) fejlHer.push(o.id + "/" + (j + 1) + " mangler ✓ Rigtigt og forklaring");
-                var sidst = fn === FANER[FANER.length - 1] && i === lister[fn].length - 1 && j === o.trin.length - 1;
-                if (m.kVidere.hidden && !sidst) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
-                if (i < lister[fn].length - 1 || j < o.trin.length - 1) m.videre();
+                var sidst = fn === "chrom" && i === lister[fn].length - 1 && j === o.trin.length - 1;
+                if (m.kVidere.hidden && m.kAnden.hidden && !sidst) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
+                if (j < o.trin.length - 1) m.videre();
+                else if (i < lister[fn].length - 1) frem2(m, fn, i);
             });
         });
         paastand(fn + ": alle trin i alle opgaver", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
         paastand(fn + ": alle opgaver har en stjerne", lister[fn].every(function (o) { return m.status[o.id] === "stjerne"; }), JSON.stringify(m.status));
+        if (fn === "chrom") {
+            paastand("slutfejringen kom én gang, da fane 4 som den sidste blev klaret", NK.Opgavemotor.fejret === 1 && !!d.querySelector(".om-slutlag"), NK.Opgavemotor.fejret);
+            fjernSlut(); NK.Opgavemotor.fejret = 0;
+        }
         lister[fn].forEach(function (o, i) {
             m.aabn(i);
-            if (erSpil(o)) { paastand(fn + ": spillet åbner med startkortet", m.spil && m.spil.fase === "start" && m.kVidere.textContent === "Start spillet", m.kVidere.textContent); return; }
             if (m.tilstand !== "bliv") paastand(fn + "/" + o.id + ": en løst opgave åbner grøn", false, m.tilstand);
         });
     });
@@ -413,7 +394,6 @@ function test(W) {
         lister[fn].forEach(function (o, i) {
             o.trin.forEach(function (t, j) {
                 if (j === 0 && m.tilstand === "bord") m.aabn(i);
-                if (t.type === "spil") { spilHelt(m, 2); m.status[o.id] = "loest"; return; }
                 if (t.type !== "handling" || t.erSvar) {
                     svar(fn, o, j, m, false);
                     var hd = HANDLING[fn + "/" + o.id + "/" + (j + 1)];
@@ -428,17 +408,19 @@ function test(W) {
                 }
                 if (m.tilstand !== "bliv" && !til(m, "bliv", 90)) { fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret virker ikke (" + m.tilstand + ")"); return; }
                 if (m.eBesked.textContent.indexOf("Svaret") !== 0) fejlHer.push(o.id + "/" + (j + 1) + " siger ikke Svaret");
-                if (i < lister[fn].length - 1 || j < o.trin.length - 1) m.videre();
+                if (j < o.trin.length - 1) m.videre();
+                else if (i < lister[fn].length - 1) frem2(m, fn, i);
             });
         });
         paastand(fn + ": alle trin med fejl, tre hint og Vis svaret", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
         paastand(fn + ": ingen stjerner, når svaret er vist", lister[fn].every(function (o) { return m.status[o.id] === "loest"; }), JSON.stringify(m.status));
     });
+    fjernSlut(); NK.Opgavemotor.fejret = 0;
 
     overskrift("6. Svaret står ikke i scenen før (R13), og fane 1 er stilladseret (R12)");
     paastand("fane 1 er fuldt stilladseret: ingen felter, og hver opgave slutter med et valg", D.LYS_OPG.every(function (o) { return o.trin.length >= 2 && o.trin[o.trin.length - 1].type === "valg" && o.trin.every(function (t) { return t.type === "valg" || t.type === "handling"; }); }));
     paastand("ingen opgave slutter med en handling, der ikke er et svar", FANER.every(function (fn) { return lister[fn].every(function (o) { var t = o.trin[o.trin.length - 1]; return t.type !== "handling" || t.erSvar; }); }));
-    paastand("første opgave på hver fane begynder med en handling (R12)", FANER.every(function (fn) { return lister[fn][0].trin[0].type === "handling"; }));
+    paastand("første opgave på fane 1-4 begynder med en handling (R12)", FANER.every(function (fn) { return lister[fn][0].trin[0].type === "handling"; }));
     var g;
     g = gaaTil("lys", 0, 0);
     paastand("fane 1/hvidt lys: lyset er slukket fra start", !g.sim.lyser() && g.sim.opst === "prisme");
@@ -471,7 +453,7 @@ function test(W) {
     paastand("fane 2/E129: rød er skjult, og kuvetten er grå før svaret", g.sim.navneSkjul && g.sim.navneSkjul["rød"] && !g.sim.farveVist && g.sim.prik === null);
     g = gaaTil("spektrum", 1, 1);
     paastand("fane 2/E133: λmax står som ?", g.sim.lmax === 1);
-    g = gaaTil("spektrum", 1, 3);
+    g = gaaTil("spektrum", 1, 2);
     paastand("fane 2/E133: blå er skjult, og kuvetten er grå før svaret", g.sim.navneSkjul && g.sim.navneSkjul["blå"] && !g.sim.farveVist);
     g = gaaTil("spektrum", 2, 2);
     paastand("fane 2/sodavanden: ? under kuvetten, og kuvetten er grå før svaret", g.sim.farveSpm && !g.sim.farveVist);
@@ -498,6 +480,13 @@ function test(W) {
     paastand("fane 3/kæden: kæden stopper ved 8, og der kommer et spørgsmål uden ✓ Rigtigt", g.sim.n === 8 && g.trinNr === 3 && !/Rigtigt/.test(g.kort.textContent), g.sim.n + " " + g.trinNr);
     g = gaaTil("konj", 1, 4);
     paastand("fane 3/kæden: 11 dobbeltbindinger, og glasset har ? før svaret", g.sim.n === 11 && g.sim.glasSpm && !g.tillad("plus"));
+    paastand("fane 3/kæden: farvecirklen er fremme, men uden ramme og prik før svaret om 11", g.sim.cirkelVis && !g.sim.cirkelSvar);
+    [0, 1, 2].forEach(function (j) { g = gaaTil("konj", 1, j); paastand("fane 3/kæden trin " + (j + 1) + ": ingen farvecirkel endnu (R13)", !g.sim.cirkelVis); });
+    g = gaaTil("konj", 1, 3);
+    paastand("fane 3/kæden trin 4: farvecirklen kommer frem uden markeringer", g.sim.cirkelVis && !g.sim.cirkelSvar);
+    svar("konj", opg("konj", "kaede"), 3, g, true); til(g, "bliv");
+    paastand("fane 3/kæden trin 4: efter svaret viser cirklen det absorberede lys", g.sim.cirkelSvar && g.tilstand === "bliv");
+    paastand("fane 3: glasset står over farvecirklen uden at røre den", (function () { var gs = g.sim.glasSted(); return g.sim.sc.cirkel && gs.y + gs.h + 18 + 30 + 16 < 226; })());
     g = gaaTil("konj", 2, 0);
     paastand("fane 3/lycopen: ingen grå eller grøn stribe før klikkene", !g.sim.mols[0].stribe && !Object.keys(g.sim.mols[0].graa).length);
     g = gaaTil("konj", 2, 1);
@@ -517,6 +506,10 @@ function test(W) {
     paastand("fane 4/smørgult: glasset har ? før svaret", g.sim.glasSpm);
     g = gaaTil("chrom", 2, 1);
     paastand("fane 4/indigo: glasset har ? før svaret", g.sim.glasSpm);
+    paastand("fane 4/indigo: farvecirklen er fremme uden markeringer før svaret", g.sim.cirkelVis && !g.sim.cirkelSvar);
+    [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0]].forEach(function (p) { g = gaaTil("chrom", p[0], p[1]); paastand("fane 4/" + lister.chrom[p[0]].id + " trin " + (p[1] + 1) + ": ingen farvecirkel endnu (R13)", !g.sim.cirkelVis); });
+    g = gaaTil("chrom", 0, 2);
+    paastand("fane 4/stilben: farvecirklen kommer frem ved spørgsmålet om farven", g.sim.cirkelVis && !g.sim.cirkelSvar);
     g = gaaTil("chrom", 3, 1);
     paastand("fane 4/β-caroten: antallet står som ?", g.sim.antal === "?");
 
@@ -551,7 +544,11 @@ function test(W) {
     paastand("fane 4/stilben: den samme ring to gange giver en forklaring", g.besked.kl === "skidt" && g.sim.antalFundet(0) === 1);
     g = gaaTil("chrom", 4, 0);
     g.sim.klik("mol0", atom(g.sim, 0, "OCH₃")); g.opdater(0.05);
-    paastand("fane 4/E129: OCH₃ er en hjælpegruppe uden ladning (forklaring)", g.besked.kl === "skidt" && /hjælpegruppe/.test(g.kort.textContent));
+    paastand("fane 4/E129: OCH₃ er en hjælpegruppe, der ændrer farven (forklaring)", g.besked.kl === "skidt" && /hjælpegruppe/.test(g.kort.textContent) && /farven/.test(g.kort.textContent));
+    g.sim.klik("mol0", atom(g.sim, 0, "OH")); g.opdater(0.05);
+    paastand("fane 4/E129: OH er ikke svaret, fordi den ændrer farven", g.tilstand === "trin" && g.besked.kl === "skidt" && /OH er en hjælpegruppe/.test(g.kort.textContent));
+    paastand("fane 4/E129: spørgsmålet bruger bogens sætning om farven og vandet", /næsten ikke ændrer farven/.test(opg("chrom", "e129").trin[0].spm) && /opløseligt i vand/.test(opg("chrom", "e129").trin[0].spm));
+    paastand("fane 3/lycopen: spørgsmålet siger dobbeltbindinger, der ikke er konjugerede med resten", /de 2 dobbeltbindinger, der ikke er konjugerede med resten/.test(opg("konj", "lycopen").trin[0].spm));
     g = gaaTil("spektrum", 3, 1);
     traekTop(g, 504); frem(g, 1);
     paastand("fane 2/Byg farven: en rød top er ikke svaret på gul", g.tilstand === "trin" && g.sim.navn() === "rød");
@@ -563,32 +560,40 @@ function test(W) {
     paastand("fane 2/Byg farven: toppen kan ikke trækkes ud af spektret", g.sim.top.l >= 385);
     g.sim.slip("top");
 
-    overskrift("8. Spillet Ram farven på tid (R26) og de frivillige opgaver (R29)");
-    var mt = M.spektrum, SPILNR = D.SPEKTRUM_OPG.length - 1;
-    NK.visFane("fane-spektrum");
-    mt.status = {}; mt.aabn(SPILNR, true);
-    paastand("spillet er sidste opgave på fane 2 og frivilligt", mt.trin().type === "spil" && !!mt.spil && D.SPEKTRUM_OPG[SPILNR].frivillig === true);
-    paastand("intet kan klikkes, før spillet er startet", !mt.tillad("graf") && !mt.tillad("spektro") && !mt.tillad("top"));
-    mt.videre();
-    paastand("efter Start spillet kan spektret klikkes, og der er en farve på kortet", mt.tillad("graf") && !mt.tillad("top") && !!mt.sim.spil.maal);
-    paastand("spektret er tomt, før der er klikket", mt.sim.toppe().length === 0);
-    var gentag = 0, set = {};
-    for (var kk = 0; kk < 40; kk++) { var foer = mt.sim.spil.maal; mt.sim.spilNy(kk); set[mt.sim.spil.maal] = 1; if (mt.sim.spil.maal === foer) gentag++; }
-    paastand("de fire farver kommer, og ingen farve kommer to gange i træk", Object.keys(set).length === 4 && !gentag, Object.keys(set).join(" ") + " " + gentag);
-    mt.aabn(SPILNR, true); mt.videre();
-    var fm = mt.sim.spil.maal;
-    mt.sim.klik("graf", { x: mt.sim.g.l2x(fm === "gul" ? 615 : 440), y: 200 }); frem(mt, 0.4);
-    paastand("et klik på den forkerte farve er forkert med en forklaring", mt.spil.fase === "dom" && !mt.spil.dom.ok && /farvecirklen|opløsningen/.test(mt.spil.dom.tekst), mt.spil.dom && mt.spil.dom.tekst);
-    mt.aabn(SPILNR, true); spilHelt(mt, -1);
-    paastand("ti rigtige giver 500 til 1000 point og en rekord", mt.spil.fase === "slut" && mt.spil.rigtige === 10 && mt.spil.score >= 500 && mt.spil.score <= 1000 && mt.spil.rekord >= mt.spil.score, mt.spil.score);
-    paastand("opgaven er løst med stjerne", mt.status.spil === "stjerne");
+    overskrift("8. Ingen highscore (T28c), ekstraopgaven og udfordringerne (R14, R29)");
+    paastand("der er ingen highscore: ingen fane 5 og intet spil på fane 1-4", !D.SPIL_OPG && !d.querySelector('.faneknap[data-fane="fane-spil"]') && !d.getElementById("fane-spil") && !NK.sims["fane-spil"] && FANER.every(function (fn) { return lister[fn].every(function (o) { return o.trin.every(function (t) { return t.type !== "spil"; }); }); }));
+
+    /* Ekstraopgaven Byg farven (R14) */
+    var m2e = M.spektrum, iByg = D.SPEKTRUM_OPG.indexOf(byg);
+    paastand("Byg farven er en ekstraopgave sidst på fane 2", byg.frivillig === true && iByg === D.SPEKTRUM_OPG.length - 1);
+    var nObl2 = D.SPEKTRUM_OPG.filter(function (o) { return !o.frivillig; }).length;
+    paastand("fane 2 har højst 12 svar i det obligatoriske (R14)", D.SPEKTRUM_OPG.filter(function (o) { return !o.frivillig; }).reduce(function (n, o) { return n + o.trin.filter(function (t) { return t.type !== "handling" || t.erSvar; }).length; }, 0) <= 12);
+    NK.visFane("fane-spektrum"); m2e.status = {}; m2e.aabn(0, true);
+    var kb = m2e.knapper[iByg];
+    paastand("ekstraopgaven er låst med + og Ekstra fra start", kb.disabled && kb.classList.contains("ekstra") && kb.classList.contains("laast") && /\+\s*Ekstra/.test(kb.textContent), kb.textContent);
+    D.SPEKTRUM_OPG.forEach(function (o) { if (!o.frivillig) m2e.status[o.id] = "loest"; });
+    m2e.aabn(iByg - 1);
+    paastand("efter den sidste obligatoriske: Ekstraopgave og Videre til fane 3", m2e.tilstand === "bliv" && !m2e.kAnden.hidden && m2e.kAnden.textContent === "Ekstraopgave →" && m2e.kVidere.textContent === "Videre til fane 3 →", m2e.kAnden.textContent + " | " + m2e.kVidere.textContent);
+    paastand("kortet siger, at fanens " + nObl2 + " opgaver er klaret", new RegExp("Du har klaret alle " + nObl2 + " opgaver").test(m2e.kort.textContent));
+    paastand("ekstraopgaven er låst op med sit navn", !kb.disabled && /Byg farven/.test(kb.textContent));
+    m2e.anden();
+    paastand("Ekstraopgave åbner Byg farven", m2e.nr === iByg && m2e.tilstand === "trin");
+    m2e.status = {}; D.SPEKTRUM_OPG.forEach(function (o) { m2e.status[o.id] = "loest"; }); m2e.aabn(iByg);
+    paastand("efter ekstraopgaven: kun Videre til fane 3", m2e.kAnden.hidden && m2e.kVidere.textContent === "Videre til fane 3 →");
+    m2e.status = {}; D.SPEKTRUM_OPG.forEach(function (o) { if (!o.frivillig) m2e.status[o.id] = "loest"; }); m2e.start();
+    paastand("med alt obligatorisk løst åbner fanen ikke selv ekstraopgaven", m2e.nr !== iByg || m2e.erFri(), m2e.nr);
     function alleUden(fn) {
         var m = M[fn]; m.status = {};
         lister[fn].forEach(function (o) { if (!o.frivillig) m.status[o.id] = "loest"; });
         return m.alle();
     }
-    paastand("fane 2 er klaret uden spillet", alleUden("spektrum"));
+    paastand("fane 2 er klaret uden ekstraopgaven", alleUden("spektrum"));
     paastand("fane 4 er klaret uden de to udfordringer", alleUden("chrom") && D.CHROM_OPG.filter(function (o) { return o.frivillig; }).length === 2);
+    var m4 = M.chrom; NK.visFane("fane-chrom"); m4.status = {}; m4.aabn(0, true);
+    paastand("udfordringerne står som + Udfordring, til de er låst op", D.CHROM_OPG.map(function (o, i) { return o.frivillig ? m4.knapper[i] : null; }).filter(Boolean).every(function (k) { return k.disabled && /\+\s*Udfordring/.test(k.textContent); }));
+    alleUden("chrom"); m4.aabn(2);
+    paastand("efter fane 4's sidste opgave: kun knappen Udfordring", !m4.kAnden.hidden && m4.kAnden.textContent === "Udfordring →" && m4.kVidere.hidden, m4.kAnden.textContent + " | " + m4.kVidere.hidden + " " + m4.kVidere.textContent);
+    fjernSlut(); NK.Opgavemotor.fejret = 0;
     M.chrom.status = {};
     paastand("fane 4 er ikke klaret uden stilben", (function () { var m = M.chrom; lister.chrom.forEach(function (o) { if (o.id !== "stilben") m.status[o.id] = "loest"; }); return !m.alle(); })());
     paastand("udfordringerne hedder Udfordring på fane 4", D.CHROM_OPG.filter(function (o) { return o.frivillig; }).every(function (o) { return o.navn === "Udfordring"; }));
@@ -611,6 +616,7 @@ function test(W) {
         paastand("fane 3: kæden stopper ved 14", mk.sim.n === 14);
         for (q = 0; q < 20; q++) mk.sim.klik("minus");
         paastand("fane 3: kæden stopper ved 1", mk.sim.n === 1);
+        paastand("fane 3: i fri leg står farvecirklen under glasset", mk.sim.sc.cirkel && (mk.sim.cirkelVis || mk.erFri()));
     } else paastand("fane 3: fri leg kan startes", false);
 
     overskrift("10. Tal, eleven skriver");
@@ -620,6 +626,50 @@ function test(W) {
     });
     var fe = opg("spektrum", "e133").trin[1];
     paastand("fane 2/E133: 625 og 635 nm godtages, 620 og 640 nm ikke", [625, 635].every(function (v) { return Math.abs(v - fe.facit) <= fe.facit * fe.tol; }) && [620, 640].every(function (v) { return Math.abs(v - fe.facit) > fe.facit * fe.tol; }));
+
+    overskrift("13. Slutfejringen og Nulstil alt");
+    var OM = NK.Opgavemotor;
+    fjernSlut(); OM.fejret = 0;
+    paastand("animationen har et slutkort med fire punkter", !!OM.slutOpt && OM.slutOpt.punkter.length === 4 && !OM.slutOpt.knap && /ekstraopgaven/.test(OM.slutOpt.tekst));
+    ["lys", "spektrum", "konj", "chrom"].forEach(function (fn) { var m = M[fn]; m.status = {}; lister[fn].forEach(function (o) { if (!o.frivillig) m.status[o.id] = "loest"; }); });
+    delete M.chrom.status.indigo;
+    paastand("ikke alt er klaret, før indigo er løst", !OM.altKlaret());
+    var gi = gaaTil("chrom", 2, 1);
+    lister.chrom.forEach(function (o) { if (!o.frivillig && o.id !== "indigo") gi.status[o.id] = "loest"; });
+    ["lys", "spektrum", "konj"].forEach(function (fn) { var m = M[fn]; m.status = {}; lister[fn].forEach(function (o) { if (!o.frivillig) m.status[o.id] = "loest"; }); });
+    W.NK_ROLIG = false;
+    svar("chrom", opg("chrom", "indigo"), 1, gi, true); til(gi, "bliv");
+    var lagS = d.querySelector(".om-slutlag");
+    paastand("den sidste obligatoriske opgave giver fyrværkeri og slutkort", OM.fejret === 1 && !!lagS && !!lagS.querySelector("canvas.om-fyrvaerkeri") && /Du har klaret hele animationen/.test(lagS.textContent) && lagS.querySelectorAll("li").length === 4, OM.fejret);
+    paastand("slutkortet har kun knappen Luk", !!lagS && !lagS.querySelector(".om-slut-ja") && !!lagS.querySelector(".om-slut-luk"));
+    if (lagS) lagS.querySelector(".om-slut-luk").click();
+    paastand("Luk lukker slutkortet", !d.querySelector(".om-slutlag"));
+    var gu = M.chrom; gu.aabn(3, true); gu.hjaelpKlik(); gu.hjaelpKlik(); gu.hjaelpKlik(); gu.hjaelpKlik(); ventSim(gu); frem(gu, 2);
+    gu.videre(); gu.hjaelpKlik(); gu.hjaelpKlik(); gu.hjaelpKlik(); gu.hjaelpKlik(); til(gu, "bliv");
+    paastand("en udfordring bagefter giver ikke en ny slutfejring", OM.fejret === 1 && !d.querySelector(".om-slutlag"), OM.fejret);
+    fjernSlut(); OM.fejret = 0;
+    W.NK_ROLIG = true;
+    M.chrom.status = { stilben: "loest", smoergult: "loest" };
+    gi = gaaTil("chrom", 2, 1);
+    gi.status = { stilben: "loest", smoergult: "loest" };
+    svar("chrom", opg("chrom", "indigo"), 1, gi, true); til(gi, "bliv");
+    lagS = d.querySelector(".om-slutlag");
+    paastand("med Rolig fart kommer kun slutkortet uden fyrværkeri", OM.fejret === 1 && !!lagS && !lagS.querySelector("canvas"));
+    W.NK_ROLIG = false;
+    fjernSlut(); OM.fejret = 0;
+    /* Nulstil alt */
+    var nk = d.getElementById("nulstilknap"), hj = d.getElementById("hjaelpknap");
+    paastand("Nulstil alt står yderst til højre i toplinjen", !!nk && nk.textContent === "Nulstil alt" && hj.nextElementSibling === nk && nk.getBoundingClientRect().left > hj.getBoundingClientRect().left);
+    FANER.forEach(function (fn) { var m = M[fn]; lister[fn].forEach(function (o) { m.status[o.id] = "stjerne"; }); m.gem(); });
+    nk.click();
+    var lagN = d.querySelector(".om-nulstillag");
+    paastand("Nulstil alt spørger først", !!lagN && /Nulstil alt\?/.test(lagN.textContent) && M.lys.status.hvidt === "stjerne");
+    lagN.querySelector(".om-slut-luk").click();
+    paastand("Fortryd lader alt være", !d.querySelector(".om-nulstillag") && M.lys.status.hvidt === "stjerne" && W.localStorage.getItem("nk-sb5.1-chrom28").indexOf("stjerne") > 0);
+    NK.visFane("fane-konj");
+    nk.click(); d.querySelector(".om-nulstillag .om-slut-ja").click();
+    paastand("Nulstil alt sletter fremskridtet på alle fire faner", FANER.every(function (fn) { return !Object.keys(M[fn].status).length && !W.localStorage.getItem("nk-sb5.1-" + fn + "28"); }));
+    paastand("efter Nulstil alt står fane 1 på opgave 1, trin 1", d.getElementById("fane-lys").classList.contains("aktiv") && M.lys.nr === 0 && M.lys.trinNr === 0 && M.lys.tilstand === "trin" && M.konj.nr === 0);
 
     overskrift("11. Kortet i fire skærme (R3, R6)");
     var ramme = document.getElementById("ramme");
@@ -646,7 +696,6 @@ function test(W) {
             lister[fn].forEach(function (o, i) {
                 m2.aabn(i, true);
                 o.trin.forEach(function (t, j) {
-                    if (t.type === "spil") { m2.trinNr = j; m2.nytTrin(); maal("spil start"); m2.videre(); m2.opdater(0.05); maal("spil runde"); return; }
                     var navn = o.id + "-" + (j + 1), s = m2.sim;
                     m2.trinNr = j; m2.nytTrin(); m2.opdater(0.05); maal(navn);
                     (af(t.hint, s) || []).forEach(function (h, q2) { m2.hjaelp = q2 + 1; m2.sig("<b>Hint 3 af 3.</b> " + NK.Opgavemotor.rig(af(h, s)), "hint"); maal(navn + " hint"); });
@@ -658,8 +707,15 @@ function test(W) {
                     if (t.efter) t.efter(s);
                     m2.tilstand = "bliv"; m2.vis(); s.opdater(0.01); maal(navn + " rigtigt");
                 });
-                if (o.faerdig && !erSpil(o)) { m2.aabn(i, true); o.faerdig(m2.sim); m2.sim.opdater(0.01); maal(o.id + " færdig"); }
+                if (o.faerdig) { m2.aabn(i, true); o.faerdig(m2.sim); m2.sim.opdater(0.01); maal(o.id + " færdig"); }
             });
+            /* To knapper: Ekstraopgave (eller Udfordring) og Videre */
+            if (lister[fn].some(function (o) { return o.frivillig; })) {
+                m2.status = {}; lister[fn].forEach(function (o) { if (!o.frivillig) m2.status[o.id] = "loest"; });
+                m2.aabn(m2.sidsteObl()); m2.opdater(0.05); maal("to knapper");
+                fjernSlut();
+                m2.status = {};
+            }
         });
         paastand(gg.join(" x ") + ": kortet er højst 168 px (" + hoejst + " ved " + (over.length ? over.join(" | ") : hvor) + ")", hoejst <= 168 || gg[0] < 1100, hoejst);
         paastand(gg.join(" x ") + ": spørgsmålet fylder højst to linjer (" + linjerMaks + " ved " + hvor3 + ")", linjerMaks <= 2, linjerMaks);

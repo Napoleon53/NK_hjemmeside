@@ -389,7 +389,7 @@
                       "Fe₂O₃ hedder jern(III)oxid. Det er rust.")],
           faerdig: faerdigUk("an", "jern(III)oxid") },
 
-        { id: "k2cro4", navn: "Den ukendte ion", salt: ["K", "CrO4"], ukendt: "an",
+        { id: "k2cro4", navn: "Den ukendte ion", frivillig: true, knap: "Udfordring →", salt: ["K", "CrO4"], ukendt: "an",
           trin: [del("K₂CrO₄"),
                  { type: "valg", spm: "Hvor stor er ladningen på de to K⁺ tilsammen?", til: "sum-kat",
                    svar: [{ t: "+2", ok: true },

@@ -1,6 +1,10 @@
 /* =====================================================================
    app.js - binder de fire faner sammen (sb4.4's app.js, T28 5. dec. 2026)
 
+   T28b samme aften: slutfejringen kommer, naar fane 1-4 er klaret (R30).
+   T28c: fane 5 med highscoren Ram farven er slettet (Niels: faerdigheden
+   er ikke det vaerd).
+
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
    Opgavemotor med sin egen scene.
    ===================================================================== */
@@ -110,6 +114,14 @@
         sims["fane-chrom"] = new M({ fane: "chrom", sim: new NK.SimMol("chrom"), opgaver: D.CHROM_OPG, gem: "nk-sb5.1-chrom28", fri: null, fejr: true,
             beskriv: "Et farvestofs strukturformel, hvor de chromofore grupper kan findes, en bjælke med den bølgelængde, stoffet absorberer mest, og et bægerglas med stoffets farve" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
+
+        /* Slutfejringen, naar fane 1-4 er klaret (T28b) */
+        M.slut({ navn: "Absorptionsspektre",
+            punkter: ["Forklare en opløsnings farve med farvecirklen",
+                      "Aflæse λₘₐₓ på et absorptionsspektrum",
+                      "Finde konjugerede dobbeltbindinger og se, hvordan farven skifter med længden",
+                      "Finde de chromofore grupper og hjælpegrupperne i et farvestof"],
+            tekst: "Vil du prøve mere, kan du løse ekstraopgaven på fane 2 og udfordringerne på fane 4." });
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {

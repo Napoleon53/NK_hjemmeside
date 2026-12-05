@@ -150,3 +150,51 @@ html body .om-scene .om-kort.om-fejr { animation: om-hop 0.6s cubic-bezier(0.3, 
     80%  { opacity: 1; }
     100% { transform: translate(var(--dx), var(--ned)) rotate(var(--rot)); opacity: 0; }
 }
+
+/* ----- Ekstraopgaverne (T28b, R14): "+" og ordet Ekstra sidst i raekken ------------- */
+.om-scene .or-knap.ekstra { border-style: dashed; border-color: #4a4a58; }
+.om-scene .or-knap.ekstra.laast { padding: 0 9px 0 4px; border-color: #3a3a46; }
+.om-scene .or-knap.ekstra.laast .or-navn { color: #6a707b; }
+.om-scene .or-knap.ekstra.valgt { border-style: solid; }
+.om-scene .or-knap.ekstra-foerst { margin-left: 10px; }
+.om-scene .or-opgaver.kompakt .or-knap.ekstra:not(.valgt) .or-navn { display: none; }
+
+/* Den anden knap paa kortet: Ekstraopgave og Øv uden tid (lys, ved siden af den groenne) */
+html body.papirkort.papirkort .om-kort .sk-videre.sk-anden { min-width: 0; border: 1.5px solid var(--pk-groen, #2b7d51); background-color: #ffffff; color: #1f6b44; }
+html body.papirkort.papirkort .om-kort .sk-videre.sk-anden:hover { background-color: #eef7f1; }
+html body.papirkort.papirkort .om-kort .sk-videre.sk-anden.venter { opacity: 0.35; pointer-events: none; }
+
+/* ----- Slutfejringen (T28b): fyrvaerkeri og slutkortet ------------------------------- */
+.overlay.om-slutlag { position: fixed; inset: 0; z-index: 400; display: none; align-items: center; justify-content: center; padding: 20px; background-color: rgba(9, 11, 17, 0.62); }
+.overlay.om-slutlag.vis { display: flex; animation: om-slut-ind 0.4s ease-out 1; }
+@keyframes om-slut-ind { from { background-color: rgba(9, 11, 17, 0); } }
+.om-fyrvaerkeri { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.om-slutkort { position: relative; box-sizing: border-box; width: min(560px, 100%); padding: 22px 30px 24px; border: 1.5px solid #d9d4c6; border-radius: 14px; background-color: #fbfaf6;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); color: #1d2433; font-family: "Lexend", "Segoe UI", sans-serif; transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.om-slutkort.venter { opacity: 0; transform: scale(0.9); pointer-events: none; }
+.om-slutkort .om-slut-chip { margin: 0 0 4px; color: #9a6a00; font-size: 15px; font-weight: 600; }
+.om-slutkort h2 { margin: 0 0 14px; font-size: 27px; line-height: 1.2; font-weight: 600; color: #1f6b44; }
+.om-slutkort .om-slut-kan { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: #3a4150; }
+.om-slutkort ul { margin: 0 0 14px; padding-left: 1.3em; font-size: 17px; line-height: 1.4; }
+.om-slutkort li { margin: 0 0 5px; }
+.om-slutkort li::marker { color: #2b7d51; }
+.om-slutkort .om-slut-tekst { margin: 0 0 16px; font-size: 16px; line-height: 1.45; color: #3a4150; }
+.om-slut-knapper { display: flex; gap: 10px; justify-content: flex-end; }
+.om-slut-knapper button { padding: 10px 20px; border-radius: 8px; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.om-slut-knapper .om-slut-ja { border: 0; background-color: #2b7d51; color: #ffffff; }
+.om-slut-knapper .om-slut-ja:hover { background-color: #33925f; }
+.om-slut-knapper .om-slut-luk { border: 1.5px solid #c9c3b3; background-color: #ffffff; color: #3a4150; }
+.om-slut-knapper .om-slut-luk:hover { border-color: #8f97a3; }
+
+/* ----- Nulstil alt (T28b): knappen yderst til hoejre og det lille kort ------------------ */
+#nulstilknap.om-nulstil { white-space: nowrap; }
+/* Toplinjen, naar fanerne ellers ikke kan vaere der (saettes af opgavemotor.js) */
+header.om-trang { gap: 10px; }
+.om-trang .faneknapper { gap: 5px; }
+.om-trang .faneknap { padding: 7px 10px; gap: 6px; }
+.om-trang .faneknap .nr { width: 17px; height: 17px; font-size: 0.65rem; }
+.om-trang2 .faneknap { white-space: normal; max-width: 13.5em; line-height: 1.15; text-align: left; padding-top: 5px; padding-bottom: 5px; }
+.om-slutkort.om-lille { width: min(440px, 100%); }
+.om-nulstillag .om-slutkort h2 { color: #1d2433; }
+.om-nulstillag .om-slut-knapper .om-slut-ja { background-color: #3a4150; }
+.om-nulstillag .om-slut-knapper .om-slut-ja:hover { background-color: #4d5566; }

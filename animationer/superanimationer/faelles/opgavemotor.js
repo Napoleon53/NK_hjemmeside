@@ -18,12 +18,36 @@
      new NK.Opgavemotor({ fane: "kar", sim: sim, opgaver: [...],
          gem: "nk-sc6.1-kar2", naeste: { id: "fane-glas", navn: "..." },
          fri: { pause: "...", alle: "..." } | null,
-         fejr: true (frivillig, 5. dec. 2026) })
+         fejr: true (frivillig, 5. dec. 2026),
+         spilfane: true (fanen er kun highscoren, R26: ingen opgaveraekke) })
    i en <section class="fane" id="fane-kar"><div class="scene"></div>.
 
    En opgave: { id, navn, tal: [..] (varianter, kan mangles),
                 trin: [...], faerdig: function (sim) {} (alt fremme),
-                frivillig: true (en udfordring, R29: fanen er klaret uden den; T28 5. dec. 2026) }
+                frivillig: true (en ekstraopgave eller udfordring, R14 og R29),
+                knap: "Udfordring →" (knappen til ekstraopgaven, ellers "Ekstraopgave →") }
+
+   Ekstraopgaver (T28b, Niels 5. dec. 2026: "nogle af spørgsmålene, som mere
+   selvstændige ekstraopgaver, som er tilgængelig når man er færdigt med det
+   obligatoriske program"): Opgaver med frivillig: true staar sidst i
+   raekken med "+" og ordet Ekstra. De er laast, til fanens andre opgaver er
+   loest, og kan derefter vaelges frit. Fanen er klaret uden dem. Efter den
+   sidste obligatoriske opgave har kortet to knapper: Ekstraopgave og Videre.
+
+   Slutfejringen (T28b, Niels samme dag: "slutfejring (måske ikke bare alm
+   konfetti) og afsluttende besked, når man har klaret alt i en animation"):
+     NK.Opgavemotor.slut({ navn: "Absorptionsspektre", punkter: ["...", ...],
+         knap: { id: "fane-spil", navn: "Ram farven på tid" } })
+   i app.js. Naar den sidste fane bliver klaret, og alle fanerne paa motoren
+   er klaret (spilfanen taeller ikke), kommer fyrvaerkeri i flammefarver og
+   et slutkort med det, eleven nu kan. Med Rolig fart kun slutkortet.
+
+   Nulstil alt (T28b, Niels samme aften: "en mulighed for at genstarte alt
+   i animationen.. måske skal den ligge helt oppe i højre hjørne.. Det skal
+   være en generel regel"): Motoren saetter knappen "Nulstil alt" yderst
+   til hoejre i toplinjen (efter #hjaelpknap). Efter et ja i et lille kort
+   begynder alle fanerne paa motoren forfra. Rekorderne i highscoren og
+   navnet paa listen bliver.
    Et trin (felterne kan vaere funktioner af sim):
      type     "valg" | "felt" | "handling" | "spil" (faelles/highscore.js)
      indl     kort indledning (helst ingen), spm spoergsmaalet/handlingen
@@ -133,15 +157,208 @@
         this.byg();
         this.sim.lag = this.lag;
         if (this.sim.byg) this.sim.byg(this.lag);
+        ALLE.push(this);
+        Motor.indsaetNulstil();
         window.setTimeout(function () { mig.start(); }, 0);
     }
 
     var P = Motor.prototype;
+    var ALLE = [];                  /* alle motorer paa siden (slutfejringen) */
     Motor.VB = VB;
     Motor.VH = VH;
     Motor.KORT = KORT;
     Motor.rig = rig;
     Motor.laesTal = laesTal;
+
+    /* ----- Slutfejringen: hele animationen er klaret (T28b) ------------------------------ */
+    Motor.slutOpt = null;
+    Motor.slut = function (o) { Motor.slutOpt = o; };
+    Motor.altKlaret = function () {
+        var n = 0;
+        for (var i = 0; i < ALLE.length; i++) {
+            if (ALLE[i].opt.spilfane) continue;
+            if (!ALLE[i].klaret()) return false;
+            n++;
+        }
+        return n > 0;
+    };
+
+    /* Fyrvaerkeri i flammefarver: strontium, natrium, kobber, kalium, barium og calcium */
+    var FLAMME = ["#ff3b3b", "#ffc21a", "#28c98a", "#b07cff", "#c4e23c", "#ff8a2a"];
+    Motor.fyrvaerkeri = function (lag) {
+        var c = document.createElement("canvas"), z = window.NK_SKALA || 1, dpr = (window.devicePixelRatio || 1) * z;
+        c.className = "om-fyrvaerkeri";
+        if (lag) lag.insertBefore(c, lag.firstChild); else document.body.appendChild(c);
+        var W = c.clientWidth || window.innerWidth / z, Hh = c.clientHeight || window.innerHeight / z;
+        c.width = Math.round(W * dpr); c.height = Math.round(Hh * dpr);
+        var ctx = c.getContext("2d");
+        ctx.scale(dpr, dpr);
+        var raketter = [], gnister = [], t = 0, sidst = null, i;
+        var str = Math.max(0.8, Math.min(1.5, Math.min(W / 1200, Hh / 640)));
+        for (i = 0; i < 9; i++) {
+            raketter.push({ start: i * 0.2 + Math.random() * 0.1, x: W * (0.1 + 0.8 * ((i * 0.41 + Math.random() * 0.15) % 1)),
+                y1: Hh * (0.14 + Math.random() * 0.3), farve: FLAMME[i % FLAMME.length], sprunget: false });
+        }
+        function spring(r) {
+            r.sprunget = true;
+            var n = 90;
+            for (var k = 0; k < n; k++) {
+                var v = (k / n) * Math.PI * 2 + Math.random() * 0.1, fart = (150 + Math.random() * 190) * str;
+                gnister.push({ x: r.x, y: r.y1, vx: Math.cos(v) * fart, vy: Math.sin(v) * fart, liv: 1.7 + Math.random() * 0.8, alder: 0, farve: r.farve });
+            }
+        }
+        function trin(ts) {
+            var dt = sidst === null ? 0 : Math.min(0.05, (ts - sidst) / 1000);
+            sidst = ts;
+            t += dt;
+            ctx.clearRect(0, 0, W, Hh);
+            raketter.forEach(function (r) {
+                var u = (t - r.start) / 0.6;
+                if (u < 0 || r.sprunget) return;
+                if (u >= 1) { spring(r); return; }
+                var e = 1 - (1 - u) * (1 - u), y = Hh + 10 + (r.y1 - Hh - 10) * e;
+                ctx.strokeStyle = "rgba(255, 236, 200, 0.85)";
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x, y + 22); ctx.stroke();
+            });
+            gnister.forEach(function (g) {
+                g.alder += dt;
+                if (g.alder > g.liv) return;
+                g.vx *= 0.985; g.vy = g.vy * 0.985 + 120 * dt;
+                var x0 = g.x, y0 = g.y;
+                g.x += g.vx * dt; g.y += g.vy * dt;
+                var a = 1 - g.alder / g.liv;
+                ctx.globalAlpha = Math.max(0, Math.min(1, a * 1.6));
+                ctx.strokeStyle = g.farve;
+                ctx.lineWidth = 2.8 * str;
+                ctx.beginPath(); ctx.moveTo(x0 - g.vx * 0.03, y0 - g.vy * 0.03); ctx.lineTo(g.x, g.y); ctx.stroke();
+            });
+            ctx.globalAlpha = 1;
+            if (t < 4.8) window.requestAnimationFrame(trin);
+            else if (c.parentNode) c.parentNode.removeChild(c);
+        }
+        window.requestAnimationFrame(trin);
+        return c;
+    };
+
+    /* Slutkortet: det, eleven nu kan, og vejen videre. Laget kommer straks med fyrvaerkeriet
+       paa baggrunden, og kortet kommer frem efter vent sekunder. */
+    Motor.slutKort = function (o, vent) {
+        var gl = document.querySelector(".om-slutlag");
+        if (gl && gl.parentNode) gl.parentNode.removeChild(gl);
+        var lag = document.createElement("div");
+        lag.className = "overlay om-slutlag vis";
+        lag.setAttribute("role", "dialog");
+        lag.setAttribute("aria-label", "Du har klaret hele animationen");
+        lag.innerHTML = '<div class="om-slutkort' + (vent ? " venter" : "") + '">' +
+            '<p class="om-slut-chip">' + html(o.navn || "") + "</p>" +
+            "<h2>Du har klaret hele animationen</h2>" +
+            (o.punkter && o.punkter.length ? '<p class="om-slut-kan">Det kan du nu</p><ul>' + o.punkter.map(function (p) { return "<li>" + rig(p) + "</li>"; }).join("") + "</ul>" : "") +
+            (o.tekst ? '<p class="om-slut-tekst">' + rig(o.tekst) + "</p>" : "") +
+            '<div class="om-slut-knapper">' + (o.knap ? '<button type="button" class="om-slut-ja">' + html(o.knap.navn) + " →</button>" : "") +
+            '<button type="button" class="om-slut-luk">Luk</button></div></div>';
+        document.body.appendChild(lag);
+        var kort = lag.querySelector(".om-slutkort");
+        /* Paa en stor skaerm foelger kortet med op i stoerrelse ligesom opgavekortet */
+        var z = window.NK_SKALA || 1, sk = Math.max(1, Math.min(1.45, window.innerWidth / z / 1400, window.innerHeight / z / 740));
+        if (sk > 1) kort.style.scale = sk.toFixed(3);
+        function luk() {
+            lag.classList.remove("vis");
+            document.removeEventListener("keydown", tast, true);
+            if (lag.parentNode) lag.parentNode.removeChild(lag);
+        }
+        function tast(e) {
+            if (!lag.parentNode) { document.removeEventListener("keydown", tast, true); return; }
+            if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); luk(); }
+        }
+        document.addEventListener("keydown", tast, true);
+        lag.addEventListener("click", function (e) { if (e.target === lag || e.target.tagName === "CANVAS") luk(); });
+        lag.querySelector(".om-slut-luk").addEventListener("click", luk);
+        var ja = lag.querySelector(".om-slut-ja");
+        if (ja) ja.addEventListener("click", function () { luk(); if (NK.visFane) NK.visFane(o.knap.id); });
+        window.setTimeout(function () {
+            kort.classList.remove("venter");
+            var k = ja || lag.querySelector(".om-slut-luk");
+            try { k.focus({ preventScroll: true }); } catch (x) { /* intet */ }
+        }, (vent || 0) * 1000);
+        return lag;
+    };
+
+    /* ----- Nulstil alt (T28b): knappen yderst til hoejre i toplinjen ---------------------- */
+    Motor.indsaetNulstil = function () {
+        if (document.getElementById("nulstilknap")) return;
+        var nabo = document.getElementById("hjaelpknap") || document.getElementById("teoriknap");
+        if (!nabo || !nabo.parentNode) return;
+        var k = document.createElement("button");
+        k.type = "button";
+        k.id = "nulstilknap";
+        k.className = (nabo.className || "ikonknap").replace(/\s*\bom-nulstil\b/, "") + " tekstknap om-nulstil";
+        k.textContent = "Nulstil alt";
+        k.title = "Nulstil alt: alle opgaver i animationen begynder forfra";
+        k.addEventListener("click", function () { k.blur(); Motor.spoergNulstil(); });
+        var top = nabo.parentNode;
+        top.insertBefore(k, nabo.nextSibling);
+        /* Kan fanerne ikke vaere i toplinjen, ryger alt lidt taettere sammen (klassen om-trang),
+           og er der stadig ikke plads, maa lange fanenavne gaa over to linjer (om-trang2) */
+        var tjekPlads = function () {
+            var f = top.querySelector("[role=tablist]");
+            if (!f) return;
+            top.classList.remove("om-trang", "om-trang2");
+            var over = function () { return f.scrollWidth > f.clientWidth + 1; };
+            if (over()) top.classList.add("om-trang");
+            if (over()) top.classList.add("om-trang2");
+        };
+        tjekPlads();
+        setTimeout(tjekPlads, 400);
+        window.addEventListener("resize", tjekPlads);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(tjekPlads);
+    };
+    Motor.spoergNulstil = function () {
+        var gl = document.querySelector(".om-slutlag");
+        if (gl && gl.parentNode) gl.parentNode.removeChild(gl);
+        var lag = document.createElement("div");
+        lag.className = "overlay om-slutlag om-nulstillag vis";
+        lag.setAttribute("role", "dialog");
+        lag.setAttribute("aria-label", "Nulstil alt");
+        lag.innerHTML = '<div class="om-slutkort om-lille"><h2>Nulstil alt?</h2>' +
+            '<p class="om-slut-tekst">Alle opgaver i animationen begynder forfra, og stjernerne bliver slettet. Rekorderne i highscoren bliver.</p>' +
+            '<div class="om-slut-knapper"><button type="button" class="om-slut-luk">Fortryd</button><button type="button" class="om-slut-ja">Nulstil alt</button></div></div>';
+        document.body.appendChild(lag);
+        function luk() { document.removeEventListener("keydown", tast, true); if (lag.parentNode) lag.parentNode.removeChild(lag); }
+        function tast(e) {
+            if (!lag.parentNode) { document.removeEventListener("keydown", tast, true); return; }
+            if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); luk(); }
+        }
+        document.addEventListener("keydown", tast, true);
+        lag.addEventListener("click", function (e) { if (e.target === lag) luk(); });
+        lag.querySelector(".om-slut-luk").addEventListener("click", luk);
+        lag.querySelector(".om-slut-ja").addEventListener("click", function () { luk(); Motor.nulstilAlt(); });
+        try { lag.querySelector(".om-slut-luk").focus({ preventScroll: true }); } catch (x) { /* intet */ }
+        return lag;
+    };
+    /* Alle fanerne forfra: fremskridtet slettes, og hver fane aabner sin foerste opgave */
+    Motor.nulstilAlt = function () {
+        ALLE.forEach(function (m) {
+            try { window.localStorage.removeItem(m.opt.gem); } catch (e) { /* privat vindue */ }
+            m.status = {};
+            m.variant = {};
+            m.pause = null;
+            m.lukket = false;
+            m.start();
+        });
+        Motor.fejret = 0;
+        if (ALLE.length && NK.visFane) NK.visFane(ALLE[0].fane.id);
+    };
+
+    /* Fyrvaerkeriet foerst og saa kortet. Med Rolig fart kun kortet. */
+    Motor.slutFejr = function () {
+        var o = Motor.slutOpt;
+        if (!o) return;
+        Motor.fejret = (Motor.fejret || 0) + 1;
+        var rolig = !!window.NK_ROLIG;
+        var lag = Motor.slutKort(o, rolig ? 0.3 : 2.1);
+        if (!rolig) Motor.fyrvaerkeri(lag);
+    };
 
     /* ----- DOM ------------------------------------------------------------- */
     P.byg = function () {
@@ -174,6 +391,8 @@
         r.appendChild(this.kNye);
         r.appendChild(this.kForfra);
         if (this.opt.fri) r.appendChild(this.kFri);
+        /* Highscore-fanen (R26): ingen opgaveraekke, kun Start forfra */
+        if (this.opt.spilfane) { r.classList.add("spilfane"); this.liste.hidden = true; }
         s.appendChild(r);
 
         var k = document.createElement("div");
@@ -190,16 +409,21 @@
         this.kHjaelp = knap("knap hjaelp", "Giv et hint");
         this.kIndsend = knap("knap indsend ikke-klar", "Indsend svar");
         this.kVidere = knap("sk-videre", "Næste →");
+        /* Den anden knap: Ekstraopgave (efter den sidste obligatoriske) og Øv uden tid (spillet) */
+        this.kAnden = knap("sk-videre sk-anden", "");
+        this.kAnden.hidden = true;
         this.kLuk = knap("sk-luk", "✕");
         this.kLuk.setAttribute("aria-label", "Luk kortet");
         this.eKnapper.appendChild(this.kHjaelp);
         this.eKnapper.appendChild(this.kIndsend);
+        this.eKnapper.appendChild(this.kAnden);
         this.eKnapper.appendChild(this.kVidere);
         k.appendChild(this.kLuk);
 
         this.kHjaelp.addEventListener("click", function () { mig.hjaelpKlik(); });
         this.kIndsend.addEventListener("click", function () { mig.indsend(); });
         this.kVidere.addEventListener("click", function () { mig.videre(); });
+        this.kAnden.addEventListener("click", function () { mig.anden(); });
         this.kLuk.addEventListener("click", function () { mig.lukket = true; mig.vis(); });
         this.kForfra.addEventListener("click", function () { mig.forfra(); });
         this.kNye.addEventListener("click", function () { mig.nyeTal(); });
@@ -249,8 +473,21 @@
         return this.opg.every(function (o) { return o.frivillig || !!s[o.id]; });
     };
     P.foerste = function () {
-        for (var i = 0; i < this.opg.length; i++) if (!this.status[this.opg[i].id]) return i;
+        for (var i = 0; i < this.opg.length; i++) if (!this.opg[i].frivillig && !this.status[this.opg[i].id]) return i;
         return 0;
+    };
+    /* Den sidste obligatoriske opgave (ekstraopgaverne staar efter den) */
+    P.sidsteObl = function () {
+        for (var i = this.opg.length - 1; i > 0; i--) if (!this.opg[i].frivillig) return i;
+        return 0;
+    };
+    /* Den foerste ekstraopgave, der ikke er loest (ikke den aabne). -1, hvis der ingen er. */
+    P.naesteEkstra = function () {
+        for (var i = 0; i < this.opg.length; i++) {
+            var o = this.opg[i];
+            if (o.frivillig && !this.status[o.id] && i !== this.nr) return i;
+        }
+        return -1;
     };
 
     /* ----- Bordet: eleven vaelger selv de sidste opgaver -------------------------- */
@@ -282,7 +519,7 @@
         if (this.alle()) {
             if (this.opt.fri) this.friLeg(true);
             else if (this.opt.bord) this.tilBord();
-            else this.aabn(this.opg.length - 1);
+            else this.aabn(this.sidsteObl());
         } else if (this.bordAktiv()) this.tilBord();
         else this.aabn(this.foerste());
     };
@@ -393,7 +630,7 @@
     P.tilbage = function () {
         var p = this.pause;
         this.tilstand = "trin";
-        this.aabn(p ? p.nr : (this.alle() ? this.opg.length - 1 : this.foerste()));
+        this.aabn(p ? p.nr : (this.alle() ? this.sidsteObl() : this.foerste()));
     };
     P.erFri = function () { return this.tilstand === "fri"; };
 
@@ -484,6 +721,7 @@
 
     P.bliv = function () {
         var o = this.opgave(), sidste = this.trinNr >= o.trin.length - 1, varAlle = this.alle();
+        var varAlt = sidste && Motor.slutOpt && Motor.altKlaret();
         this.filmKoerer = false;
         this.tilstand = "bliv";
         if (sidste) {
@@ -492,6 +730,8 @@
             this.gem();
         }
         this.visAlt();
+        /* Hele animationen er lige blevet klaret: fyrvaerkeri og slutkort i stedet for konfetti */
+        if (sidste && Motor.slutOpt && !varAlt && Motor.altKlaret()) { if (this.opt.fejr) this.fejr(false); Motor.slutFejr(); return; }
         if (this.opt.fejr && !this.vistTrin) this.fejr(sidste && !varAlle && this.alle());
     };
 
@@ -545,11 +785,19 @@
             else this.tilBord();
             return;
         }
-        if (this.nr < this.opg.length - 1) { this.aabn(this.nr + 1); return; }
+        if (!o.frivillig && this.nr < this.sidsteObl()) { this.aabn(this.nr + 1); return; }
         if (!this.alle()) { this.aabn(this.foerste()); return; }
         if (this.opt.fri) this.friLeg(true);
         if (this.opt.naeste && NK.visFane) NK.visFane(this.opt.naeste.id);
         void mig;
+    };
+
+    /* Den anden knap: Øv uden tid i spillet, ellers den naeste ekstraopgave */
+    P.anden = function () {
+        if (this.iSpil()) { if (this.spil.knap2) this.spil.knap2(); this.vis(); return; }
+        if (this.tilstand !== "bliv" || this.sim.iGang()) return;
+        var e = this.naesteEkstra();
+        if (e >= 0) this.aabn(e);
     };
 
     /* Se igen: efter et svar med en film, og under spoergsmaalet efter en handling */
@@ -615,17 +863,23 @@
     P.visRaekke = function () {
         var mig = this, foerste = this.foerste(), alle = this.alle(), fri = this.erFri();
         var bord = this.tilstand === "bord", paaBord = this.bordAktiv();
+        var foersteEkstra = true;
         this.opg.forEach(function (o, i) {
-            var b = mig.knapper[i], s = mig.status[o.id];
-            var aaben = !!s || (!fri && !bord && i === mig.nr) || (!alle && i === foerste) || (paaBord && i >= mig.opt.bord.fra);
+            var b = mig.knapper[i], s = mig.status[o.id], ek = !!o.frivillig;
+            var aaben = !!s || (!fri && !bord && i === mig.nr) || (!alle && i === foerste) || (paaBord && i >= mig.opt.bord.fra) || (ek && alle);
             b.classList.toggle("laast", !aaben);
             b.disabled = !aaben;
             b.classList.toggle("valgt", !fri && !bord && i === mig.nr);
             b.classList.toggle("loest", !!s);
             b.classList.toggle("stjerne", s === "stjerne");
-            b.querySelector(".or-nr").textContent = s === "stjerne" ? "★" : (s ? "✓" : String(i + 1));
-            b.querySelector(".or-navn").textContent = aaben ? o.navn : "";
-            b.title = aaben ? o.navn : "Låses op, når de forrige opgaver er løst";
+            /* Ekstraopgaverne (R14): "+" og ordet Ekstra, til de er laast op */
+            b.classList.toggle("ekstra", ek);
+            b.classList.toggle("ekstra-foerst", ek && foersteEkstra);
+            if (ek) foersteEkstra = false;
+            b.querySelector(".or-nr").textContent = s === "stjerne" ? "★" : (s ? "✓" : (ek ? "+" : String(i + 1)));
+            var etiket = ek ? (o.knap ? o.knap.replace(/\s*→\s*$/, "") : "Ekstra") : "";
+            b.querySelector(".or-navn").textContent = aaben ? o.navn : etiket;
+            b.title = aaben ? (ek && !o.knap ? "Ekstraopgave: " : "") + o.navn : (ek ? (o.knap ? etiket : "Ekstraopgave") + ". Den låses op, når fanens andre opgaver er løst" : "Låses op, når de forrige opgaver er løst");
         });
         var o = this.opgave();
         this.kNye.hidden = fri || bord || !o || !o.tal || o.tal.length < 2 || !this.status[o.id];
@@ -680,8 +934,9 @@
             h = '<span class="om-rigtigt">' + (t.type === "handling" && !t.erSvar ? "Opgaven er løst" : (this.vistTrin ? "Svaret" : "✓ Rigtigt")) + "</span>";
             if (bliv) {
                 var o = this.opgave(), slut = af(t.slut, this.sim);
-                var sidst = this.trinNr >= o.trin.length - 1 && (this.opt.bord ? this.alle() : this.nr === this.opg.length - 1) && this.alle();
-                h += '<span class="om-forkl">' + rig(slut || "") + (sidst ? " <b>Du har klaret alle " + this.opg.length + " opgaver.</b>" : "") + "</span>";
+                var sidst = this.trinNr >= o.trin.length - 1 && (this.opt.bord ? this.alle() : (!o.frivillig && this.nr === this.sidsteObl())) && this.alle() && !this.opt.spilfane;
+                var nObl = this.opg.filter(function (x) { return !x.frivillig; }).length;
+                h += '<span class="om-forkl">' + rig(slut || "") + (sidst ? " <b>Du har klaret alle " + nObl + " opgaver.</b>" : "") + "</span>";
             }
         }
         var bk = "om-besked " + kl + (this.eBesked.classList.contains("ryst") ? " ryst" : "");
@@ -746,14 +1001,17 @@
         this.seIgen.hidden = !igen;
         this.seIgen.disabled = this.sim.iGang();
         if (this.iSpil()) {
-            var st = this.spil.knapTekst();
+            var st = this.spil.knapTekst(), st2 = this.spil.knap2Tekst ? this.spil.knap2Tekst() : "";
             this.kHjaelp.hidden = this.kIndsend.hidden = true;
             this.kVidere.hidden = !st;
             this.kVidere.classList.remove("venter");
             if (this.kVidere.textContent !== st) this.kVidere.textContent = st;
-            this.eKnapper.hidden = !st;
+            this.kAnden.hidden = !st2;
+            if (this.kAnden.textContent !== st2) this.kAnden.textContent = st2;
+            this.eKnapper.hidden = !st && !st2;
             return;
         }
+        this.kAnden.hidden = true;
         if (this.tilstand === "bord") {
             var vt = this.opt.naeste ? "Videre til " + this.opt.naeste.navn + " →" : "";
             this.kHjaelp.hidden = this.kIndsend.hidden = true;
@@ -771,9 +1029,17 @@
             if (this.trinNr >= o.trin.length - 1) {
                 tekst = "Næste opgave →";
                 if (this.opt.bord && this.bordAktiv() && !this.alle()) tekst = this.opt.bord.knap || "Til bordet →";
-                if ((this.opt.bord ? true : this.nr === this.opg.length - 1) && this.alle()) {
+                if ((this.opt.bord ? true : (o.frivillig || this.nr >= this.sidsteObl())) && this.alle()) {
                     sidst = true;
                     tekst = this.opt.naeste ? "Videre til " + this.opt.naeste.navn + " →" : (this.opt.fri ? "Fri leg →" : "");
+                    /* Ekstraopgaverne (R14): en knap mere ved siden af Videre */
+                    var ek = this.opt.bord ? -1 : this.naesteEkstra();
+                    if (ek >= 0) {
+                        var kt2 = this.opg[ek].knap || "Ekstraopgave →";
+                        this.kAnden.hidden = false;
+                        if (this.kAnden.textContent !== kt2) this.kAnden.textContent = kt2;
+                        this.kAnden.classList.toggle("venter", this.sim.iGang());
+                    }
                 }
             }
         }
