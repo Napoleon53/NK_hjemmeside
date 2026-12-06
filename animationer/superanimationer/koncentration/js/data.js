@@ -199,7 +199,7 @@
           ],
           faerdig: function (s) { s.n = 0.15; s.V = 300; s.visC = true; s.saetArk(["n", "V", "c"], null); } },
 
-        { id: "lav", navn: "Lav en opløsning", start: { n: 0, V: 300 }, bestil: ["0,60 L", "0,50 M"], maalV: 600,
+        { id: "lav", navn: "Lav en opløsning", frivillig: true, start: { n: 0, V: 300 }, bestil: ["0,60 L", "0,50 M"], maalV: 600,
           trin: [
               { type: "valg", spm: "Sedlen siger 0,50 M. Hvor mange mol skal der være i 1,00 L?", til: "pr1", fastOrden: true,
                 start: function (s) { s.visC = false; s.hel = "spm"; s.saetArk(["pr1"], "pr1"); },

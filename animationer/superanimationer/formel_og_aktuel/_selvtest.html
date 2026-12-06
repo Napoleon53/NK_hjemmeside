@@ -462,7 +462,7 @@ function test(W) {
     paastand("kommende opgaver er låst og uden navn (ekstraopgaverne hedder Ekstra)", M.opl.knapper.slice(1).every(function (b, i) { return b.disabled && b.querySelector(".or-navn").textContent === (D.OPL[i + 1].frivillig ? "Ekstra" : ""); }), M.opl.knapper.map(function (b) { return b.querySelector(".or-navn").textContent; }).join("|"));
 
     /* Highscorefanen, ekstraopgaverne, slutfejringen og Nulstil alt (T28c) */
-    window.NK_T28(W, { M: M, lister: lister, faner: FANER, runde: spilRunde, loft: { opl: 13 } }, paastand, overskrift);
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER, runde: spilRunde }, paastand, overskrift);
 }
 </script>
 </body>

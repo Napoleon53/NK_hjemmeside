@@ -12,11 +12,12 @@ Reglerne står i `../REGELSAET.md`.
   peger videre til den. Listen `sc6.2` og rekorden er de samme som før.
 * **Ekstraopgaver (R14).** "Aluminiumsulfat" på fane 1, "Fra masse til ion"
   på fane 2 og "Husk antalsforholdet" på fane 3 er frivillige og står sidst.
-  "To salte i ét glas" er en frivillig udfordring (R29). Fane 1 har 13 lette
-  valg; det er accepteret.
+  "To salte i ét glas" er en frivillig udfordring (R29). Fane 1 havde 13 lette
+  valg. 6. dec. 2026 (Niels: "du må gerne gøre en opgave frivillig") blev
+  "Sukker" også ekstraopgave, så fane 1 har 11.
 * **Slutfejring (R30)** med knappen "Highscore →" og **Nulstil alt (R31)**.
 
-Selvtest ALT OK (236 påstande), 5. dec. 2026 (T28c).
+Selvtest ALT OK (236 påstande), 6. dec. 2026 (T28c).
 
 ## Runde T17 (1. dec. 2026): hele animationen bygget om
 

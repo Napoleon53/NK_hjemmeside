@@ -249,7 +249,7 @@
                      "Hver Na₂SO₄ gav én SO₄²⁻. Derfor er [SO₄²⁻] = *c*(Na₂SO₄) = 0,30 M.")
           ] },
 
-        { id: "sukker", navn: "Sukker", salt: "C12H22O11", skefulde: 2, akt: ["sukker"], visSalt: true,
+        { id: "sukker", navn: "Sukker", frivillig: true, salt: "C12H22O11", skefulde: 2, akt: ["sukker"], visSalt: true,
           trin: [
               haeld(2, "sukker", "Kom to skefulde sukker i vandet."),
               roer("sukkeret"),

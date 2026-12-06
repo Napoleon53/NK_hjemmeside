@@ -372,11 +372,11 @@ function test(W) {
     paastand("Rolig fart og skalering er slået til", !!W.NK_SKALA && !!d.querySelector('script[src*="rolig.js"]'));
     FANER.forEach(function (f) { paastand("#" + f + " findes", !!NK.sims["fane-" + f]); });
     M.kar.status = {}; M.kar.aabn(0, true);
-    paastand("kommende opgaver er låst og uden navn", M.kar.knapper.slice(1).every(function (b) { return b.disabled && b.querySelector(".or-navn").textContent === ""; }));
+    paastand("kommende opgaver er låst og uden navn (ekstraopgaven hedder Ekstra)", M.kar.knapper.slice(1).every(function (b, i) { return b.disabled && b.querySelector(".or-navn").textContent === (D.KAR[i + 1].frivillig ? "Ekstra" : ""); }));
 
     /* Highscorefanen, ekstraopgaven, slutfejringen og Nulstil alt (T28c) */
     W.NK_T28 = null;
-    window.NK_T28(W, { M: M, lister: lister, faner: FANER, runde: spilRunde, loft: { kar: 14 } }, paastand, overskrift);
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER, runde: spilRunde }, paastand, overskrift);
 }
 </script>
 </body>

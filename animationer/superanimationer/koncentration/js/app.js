@@ -119,7 +119,7 @@
                       "Regne mellem koncentration, stofmængde og volumen",
                       "Lave en opløsning med en bestemt koncentration i en målekolbe",
                       "Fortynde en opløsning og regne på fortyndingen"],
-            tekst: "Prøv highscoren Ram koncentrationen, eller løs ekstraopgaven på fane 3.",
+            tekst: "Prøv highscoren Ram koncentrationen, eller løs ekstraopgaverne på fane 1 og 3.",
             knap: { id: "fane-spil", navn: "Highscore" } });
 
         var knapper = document.querySelectorAll(".faneknap");

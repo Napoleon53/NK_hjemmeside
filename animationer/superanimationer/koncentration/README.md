@@ -10,12 +10,14 @@ Reglerne står i `../REGELSAET.md`.
 * **Highscoren har sin egen fane 5, "Highscore" (R26).** Ram koncentrationen
   er flyttet fra fane 4 og har **Spil på tid** og **Øv uden tid**. Fane 4
   peger videre til den. Listen `sc6.1` og rekorden er de samme som før.
-* **Ekstraopgave (R14).** "Fra masse til koncentration" står sidst på fane 3
-  med "+" og er frivillig, så fanen har 12 spørgsmål. Fane 1 har 14 lette
-  valg; det er accepteret, fordi fane 1 må være komisk nem.
+* **Ekstraopgaver (R14).** "Fra masse til koncentration" står sidst på fane 3
+  med "+" og er frivillig, så fanen har 12 spørgsmål. Fane 1 havde 14 lette
+  valg. 6. dec. 2026 (Niels: "du må gerne gøre en opgave frivillig") blev
+  "Lav en opløsning" ekstraopgave, så fane 1 har 10. Fane 3 øver det samme
+  med målekolben.
 * **Slutfejring (R30)** med knappen "Highscore →" og **Nulstil alt (R31)**.
 
-Selvtest ALT OK (181 påstande), 5. dec. 2026 (T28c).
+Selvtest ALT OK (187 påstande), 6. dec. 2026 (T28c).
 
 ## Runde T14 (1. dec. 2026): hele animationen bygget om
 
