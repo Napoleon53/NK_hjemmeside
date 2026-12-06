@@ -9,6 +9,9 @@
    4 + 4 i halvaekvivalenspunktet, 8 CH₃COO⁻ i aekvivalenspunktet og 8
    CH₃COO⁻ + 2 OH⁻ ved 30,0 mL (bogens figur har 2 OH⁻ ved 30 mL).
    Svarene om omraaderne flyver ned paa skiltet ved hvert punkt (R13).
+   Runde T30b (6. dec.): pH = pKₛ staar ikke ved punkt 2 fra start. Opgaven
+   "Pufferligningen" bygger den op paa et lille ark over kurven:
+   pufferligningen, broeken = 1, log(1) = 0, og til sidst pH = pKₛ.
    ===================================================================== */
 (function () {
     "use strict";
@@ -24,6 +27,11 @@
         { V: 30, nr: 4, tekst: "pH 11,96", dx: 0, dy: 34 }
     ];
     var OMR = ["kun den svage syre", "et puffersystem", "kun den svage base", "overskud af OH⁻"];
+
+    /* Opgaverne: 0 Foer titreringen, 1 Puffersystemet, 2 Pufferligningen,
+       3 Aekvivalenspunktet, 4 Efter aekvivalenspunktet */
+    var V_FRA = [0, 0, 12.5, 12.5, 25], V_TIL = [0, 12.5, 12.5, 25, 30];
+    var N_FRA = [0, 1, 2, 2, 3], N_TIL = [1, 2, 2, 3, 4];
 
     function SimKurve() {
         this.bordY = T.BORDY;
@@ -42,29 +50,41 @@
         this.lupVis = false;
         this.pH0 = false;
         this.fri = false;
+        this.pKs = false;                              /* punkt 2 viser "pH = pKₛ = 4,76" */
+        this.spmPKs = false;                           /* punkt 2 viser "?" */
+        this.puf = 0;                                  /* arket med pufferligningen, trin 0-6 */
+    };
+
+    /* Arket staar oeverst til hoejre paa kurvepapiret, hvor kurven foerst kommer efter 25 mL.
+       Det vises kun i opgaven Pufferligningen */
+    P.byg = function (lag) {
+        this.ark = new H.Ark(lag, this.graf.px + this.graf.pb - 296, this.graf.py + 6, 290);
+        this.ark.e.classList.add("tit-puf");
     };
 
     /* Hvert opgavenummer begynder med scenen, som den forrige opgave sluttede */
     P.nulstil = function (nr) {
         this.nulstilVis();
-        var V = [0, 0, 12.5, 25][nr] || 0;
-        this.op.hop(V);
-        for (var i = 0; i < nr; i++) { this.vist[i] = true; this.omr[i] = true; }
+        this.op.hop(V_FRA[nr] || 0);
+        for (var i = 0; i < N_FRA[nr]; i++) { this.vist[i] = true; this.omr[i] = true; }
         this.lupVis = nr > 0;
         this.pH0 = nr > 0;
+        this.pKs = nr >= 3;
         this.sidst = null;
     };
     P.saetOp = function (nr) {
         /* Opgaven er loest: alt fremme */
-        this.op.hop(PUNKT[nr].V);
-        for (var i = 0; i <= nr; i++) { this.vist[i] = true; this.omr[i] = true; }
+        this.op.hop(V_TIL[nr]);
+        for (var i = 0; i < N_TIL[nr]; i++) { this.vist[i] = true; this.omr[i] = true; }
         this.lupVis = true; this.pH0 = true; this.spm = -1;
+        this.pKs = nr >= 2; this.spmPKs = false;
+        this.puf = nr === 2 ? 6 : 0;
     };
     P.friStart = function () {
         this.nulstilVis();
         this.fri = true;
         this.op.hop(0);
-        this.lupVis = true; this.pH0 = true;
+        this.lupVis = true; this.pH0 = true; this.pKs = true;
         this.vist = [true, true, true, true]; this.omr = [true, true, true, true];
     };
 
@@ -99,14 +119,29 @@
     P.sted = function (id) {
         if (id === "hane") return T.HANE;
         if (id === "phmeter") return T.PHMETER;
+        if (id === "pks") return this.pksSted || null;
+        if (/^puf_/.test(id)) return this.motor.domSted(this.ark.find(id));
         var m = /^omr(\d)$/.exec(id);
         if (m && this.skilte && this.skilte[+m[1]]) return this.skilte[+m[1]];
         return null;
     };
 
     /* ----- Hvert billede ------------------------------------------------------------ */
+    /* Arket over kurven med pufferligningen, linje for linje */
+    P.arkHTML = function () {
+        var p = this.puf, I = H.i, tal = H.tal, h;
+        if (!p) return "";
+        if (p === 1) return H.linje("Ligningen for pH i et puffersystem", tal("p", "", true, "puf_lig"));
+        var regn = ["pH = p" + I("K") + "<sub>s</sub> + log" + H.broek("[CH₃COO⁻]", "[CH₃COOH]")];
+        if (p >= 3) regn.push("pH = 4,76 + log(" + tal("p", "1", p === 3, "puf_b") + ")");
+        if (p >= 5) regn.push("pH = 4,76 + " + tal("p", "0", p === 5, "puf_l") + (p >= 6 ? " = 4,76" : ""));
+        h = H.linje("Pufferligningen for ethansyre (pKₛ = 4,76)", regn);
+        return h;
+    };
+
     P.opdater = function (dt) {
         this.tid += dt;
+        if (this.ark) this.ark.saet(this.arkHTML());
         this.op.opdater(dt);
         /* Punkterne kommer frem, naar hanen er naaet til dem */
         for (var i = 1; i < 4; i++) if (!this.vist[i] && this.naaet(PUNKT[i].V)) this.vist[i] = true;
@@ -138,13 +173,17 @@
         PUNKT.forEach(function (p, j) {
             if (!mig.vist[j]) return;
             var pH = j === 0 ? 2.88 : (j === 1 ? 4.76 : (j === 2 ? 8.73 : 11.96));
+            var tekst = j === 1 && !mig.pKs ? "pH 4,76" : p.tekst;
             if (j === 1) g.stiplet(ctx, p.V, pH, true, true);
             if (j === 2) g.stiplet(ctx, p.V, pH, true, false);
             var q = g.punkt(ctx, p.V, pH, mig.spm === j);
             var x = q.x + p.dx, y = q.y + p.dy;
             if (j === 3) { x = q.x + 8; y = q.y + 22; }
             g.nr(ctx, x + 12, y, p.nr);
-            T.papirTekst(ctx, p.tekst, x + 30, y + 1, 16, "#1d2433", "left", "600");
+            if (j === 1 && mig.spmPKs) {
+                H.spmFelt(ctx, x + 28, y - 13, 150, 26, 17);
+                mig.pksSted = { x: x + 28, y: y - 13, b: 150, h: 26 };
+            } else T.papirTekst(ctx, tekst, x + 30, y + 1, 16, "#1d2433", "left", "600");
             /* Skiltet med omraadet under teksten */
             var sy = y + 26, sx = x;
             if (mig.omr[j]) mig.skilte[j] = T.papirTekst(ctx, OMR[j], sx + 4, sy, 15, "#0f5f57", "left", "600");

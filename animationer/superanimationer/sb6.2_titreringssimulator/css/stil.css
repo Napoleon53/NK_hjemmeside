@@ -1412,3 +1412,14 @@ html body.papirkort.papirkort .scenekort.loest.svar .sk-slut-tekst > .sk-tekst {
 .tit-tabel { border-collapse: collapse; margin-top: 4px; font-size: 17px; }
 .tit-tabel td { padding: 2px 14px 2px 0; }
 .tit-tabel td:nth-child(2n) { text-align: right; font-weight: 600; padding-right: 22px; }
+
+/* Runde T30b: stofmaengden i mol eller mmol, knapperne oeverst paa arket paa fane 2 */
+.tit-enh { display: flex; align-items: center; gap: 6px; margin: -4px 0 10px; font-size: 16px; color: #5b6270; }
+.tit-enh span { margin-right: 4px; }
+.tit-enh button { pointer-events: auto; cursor: pointer; font: 600 16px "Lexend", "Segoe UI", sans-serif; padding: 2px 12px; border: 1.5px solid #c9c2b0; border-radius: 7px; background: #fff; color: #1d2433; }
+.tit-enh button.valgt { background: #1a5a94; border-color: #1a5a94; color: #fff; }
+.tit-enh button:not(.valgt):hover { background: #eef4fb; }
+/* Runde T30b: det lille ark med pufferligningen paa fane 1 */
+.om-ark.tit-puf { font-size: 17px; padding: 10px 14px; }
+.om-ark.tit-puf .om-navn { font-size: 14px; }
+.om-ark.tit-puf .om-regn + .om-regn { margin-top: 3px; }

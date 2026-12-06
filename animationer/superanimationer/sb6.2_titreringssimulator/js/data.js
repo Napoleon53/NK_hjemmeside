@@ -56,6 +56,12 @@
                        { t: "Den afgiver en hydron til CH₃COOH", forkl: "OH⁻ er en base og optager en hydron. Ethansyre afgiver hydronen og bliver til CH₃COO⁻." }],
                 hint: ["OH⁻ er en stærk base.", "En base optager en hydron.", "Luppen viser CH₃COO⁻, men ingen OH⁻."],
                 slut: "CH₃COOH + OH⁻ → CH₃COO⁻ + H₂O. Hver OH⁻ omdanner ét molekyle ethansyre til en ethanoat-ion." },
+              { type: "valg", spm: "Hvor stor en del af ethansyren er omdannet til ethanoat ved 12,5 mL?",
+                svar: [{ t: "Halvdelen", ok: true },
+                       { t: "Det hele", forkl: "Det sker først ved 25,0 mL. Syren og natriumhydroxiden har samme koncentration, så der skal 25,0 mL til de 25,0 mL syre." },
+                       { t: "En fjerdedel", forkl: "Luppen viser 4 CH₃COO⁻ og 4 CH₃COOH. Halvdelen af molekylerne er omdannet." }],
+                hint: ["Se i luppen.", "Tæl CH₃COO⁻ og CH₃COOH.", "Der skal 25,0 mL natriumhydroxid til at omdanne al syren."],
+                slut: "Ved 12,5 mL er halvdelen af ethansyren omdannet. Luppen viser 4 CH₃COO⁻ og 4 CH₃COOH." },
               { type: "valg", spm: "Hvad kaldes en opløsning med både CH₃COOH og CH₃COO⁻?",
                 start: function (s) { s.spm = 1; },
                 svar: [{ t: "Et puffersystem", ok: true },
@@ -65,14 +71,47 @@
                 til: "omr1", flyvTekst: "et puffersystem",
                 efter: function (s) { s.omr[1] = true; s.spm = -1; },
                 slut: "Syren og dens korresponderende base danner et puffersystem, som holder pH næsten konstant. Derfor er kurven næsten vandret her." },
-              { type: "valg", spm: "Halvdelen af ethansyren er omdannet. Hvorfor er pH lig med pKₛ for ethansyre?",
-                svar: [{ t: "Lige meget syre og base", ok: true },
-                       { t: "Al syren er omdannet", forkl: "Det sker først ved 25,0 mL. Ved 12,5 mL er halvdelen af syren omdannet." },
-                       { t: "Opløsningen er neutral", forkl: "pH er 4,76, så opløsningen er sur." }],
-                hint: ["Tæl CH₃COOH og CH₃COO⁻ i luppen.", "Pufferligningen er pH = pKₛ + log(nb / ns).", "log(1) = 0."],
-                slut: "Med lige meget syre og base giver pufferligningen pH = pKₛ + log(1) = 4,76. Punktet hedder halvækvivalenspunktet." }
           ],
           faerdig: function (s) { s.saetOp(1); } },
+
+        { id: "puflig", navn: "Pufferligningen",
+          trin: [
+              { type: "valg", spm: "Hvilken ligning beregner pH i et puffersystem?",
+                start: function (s) { s.puf = 1; },
+                svar: [{ t: "Pufferligningen", ok: true },
+                       { t: "Genvejen for en svag syre", forkl: "Genvejen gælder kun, når der er syren alene. Her er både syren og dens korresponderende base." },
+                       { t: "pH = 14 − pOH", forkl: "Den bruges, når [OH⁻] er kendt. Her er der en svag syre og dens korresponderende base, altså et puffersystem." }],
+                hint: ["Bægerglasset er et puffersystem.", "Der er både CH₃COOH og CH₃COO⁻.", "Ligningen har både syren og basen med."],
+                til: "puf_lig", flyvTekst: "Pufferligningen",
+                efter: function (s) { s.puf = 2; },
+                slut: "I et puffersystem beregnes pH med pufferligningen. Den står nu over kurven." },
+              { type: "valg", spm: "Hvad er brøken {[CH₃COO⁻]|[CH₃COOH]} ved 12,5 mL?", fastOrden: true,
+                start: function (s) { s.puf = 3; },
+                svar: [{ t: "0,5", forkl: "Luppen viser 4 CH₃COO⁻ og 4 CH₃COOH. Brøken er {4|4} = 1." },
+                       { t: "1", ok: true },
+                       { t: "2", forkl: "Luppen viser 4 CH₃COO⁻ og 4 CH₃COOH. Brøken er {4|4} = 1." }],
+                hint: ["Tæl CH₃COO⁻ i luppen.", "Tæl CH₃COOH i luppen.", "Der er lige mange af dem."],
+                til: "puf_b", efter: function (s) { s.puf = 4; },
+                slut: "Halvdelen af ethansyren er omdannet. Der er lige meget CH₃COO⁻ og CH₃COOH, så brøken er 1." },
+              { type: "valg", spm: "Hvad er log(1)?", fastOrden: true,
+                start: function (s) { s.puf = 5; },
+                svar: [{ t: "0", ok: true },
+                       { t: "1", forkl: "log(10) = 1. Men 10⁰ = 1, så log(1) = 0." },
+                       { t: "10", forkl: "log(1) er den potens, 10 skal opløftes i for at give 1. 10⁰ = 1, så log(1) = 0." }],
+                hint: ["log(10) = 1.", "10⁰ = 1.", "Prøv log(1) på lommeregneren."],
+                til: "puf_l", efter: function (s) { s.puf = 6; },
+                slut: "log(1) = 0, så pH = 4,76 + 0 = 4,76." },
+              { type: "valg", spm: "Hvad gælder for pH, når der er lige meget syre og base?",
+                start: function (s) { s.spmPKs = true; },
+                svar: [{ t: "pH = pKₛ", ok: true },
+                       { t: "pH = 7", forkl: "pH er 4,76, så opløsningen er sur. Pufferligningen giver pH = pKₛ + 0." },
+                       { t: "pH = pKₛ + 1", forkl: "log(1) er 0, ikke 1. Pufferligningen giver pH = pKₛ + 0." }],
+                hint: ["Se den sidste linje på arket.", "4,76 er ethansyrens pKₛ.", "pH = pKₛ + 0."],
+                til: "pks", flyvTekst: "pH = pKₛ = 4,76",
+                efter: function (s) { s.spmPKs = false; s.pKs = true; },
+                slut: "Når halvdelen af syren er omdannet, er pH = pKₛ. Punktet hedder halvækvivalenspunktet, og her kan syrens pKₛ aflæses på kurven." }
+          ],
+          faerdig: function (s) { s.saetOp(2); } },
 
         { id: "ae", navn: "Ækvivalenspunktet",
           trin: [
@@ -93,7 +132,7 @@
                 efter: function (s) { s.omr[2] = true; s.spm = -1; },
                 slut: "I ækvivalenspunktet er der kun ethanoat, som er en svag base. Derfor er pH over 7, nemlig 8,73." }
           ],
-          faerdig: function (s) { s.saetOp(2); } },
+          faerdig: function (s) { s.saetOp(3); } },
 
         { id: "efter", navn: "Efter ækvivalenspunktet",
           trin: [
@@ -114,7 +153,7 @@
                 hint: ["Hydroxidionerne fordeles i hele bægerglasset.", "Bægerglasset indeholdt 25,0 mL ethansyre fra start.", "Læg det tilsatte volumen til."],
                 slut: "Det samlede volumen er 25,0 mL + 30,0 mL = 55,0 mL. Det giver [OH⁻] = 0,0091 M og pH 11,96." }
           ],
-          faerdig: function (s) { s.saetOp(3); } }
+          faerdig: function (s) { s.saetOp(4); } }
     ];
 
     /* ===================== Fane 2: Ukendt syre ===================== */
@@ -133,33 +172,44 @@
                 slut: "Ækvivalenspunktet ligger midt på springet ved 18,4 mL natriumhydroxid." },
               { type: "felt", spm: "Beregn stofmængden af hydroxid, der er tilsat i ækvivalenspunktet.",
                 start: function (s) { s.vis(["V", "n"], "n"); },
-                pre: "*n*(OH⁻) =", enhed: "mol", facit: 0.00184, tol: 0.01,
-                fejl: function (v) {
-                    if (naer(v, 1.84)) return "1,84 er stofmængden i mmol. Regn volumenet om til liter, 18,4 mL = 0,0184 L.";
-                    if (naer(v, 0.0184)) return "Gang også med koncentrationen af natriumhydroxid, 0,100 M.";
+                pre: "*n*(OH⁻) =", enhed: function (s) { return s.enh; },
+                facit: function (s) { return s.mmol() ? 1.84 : 0.00184; }, tol: 0.01,
+                fejl: function (v, s) {
+                    if (s.mmol() && naer(v, 0.00184)) return "0,00184 er stofmængden i mol. Feltet er i mmol, så skriv 1,84. Du kan også vælge mol øverst på arket.";
+                    if (!s.mmol() && naer(v, 1.84)) return "1,84 er stofmængden i mmol. Feltet er i mol, så skriv 0,00184. Du kan også vælge mmol øverst på arket.";
+                    if (naer(v, 18.4) || naer(v, 0.0184)) return "Gang også med koncentrationen af natriumhydroxid, 0,100 M.";
                     return "";
                 },
-                hint: ["Brug n = c · V for natriumhydroxid.", "Volumenet skal være i liter, 18,4 mL = 0,0184 L.", "n(OH⁻) = 0,100 M · 0,0184 L."],
+                hint: function (s) {
+                    return ["Brug n = c · V for natriumhydroxid.",
+                        s.mmol() ? "Med mmol skal volumenet være i mL, 18,4 mL." : "Med mol skal volumenet være i liter, 18,4 mL = 0,0184 L.",
+                        s.mmol() ? "n(OH⁻) = 0,100 M · 18,4 mL." : "n(OH⁻) = 0,100 M · 0,0184 L."];
+                },
                 til: "n", efter: function (s) { s.spm = ""; },
-                slut: "Der er tilsat 0,00184 mol hydroxid, når ækvivalenspunktet er nået." },
+                slut: function (s) { return "Der er tilsat " + s.nTekst(0.00184) + " hydroxid, når ækvivalenspunktet er nået."; } },
               { type: "valg", spm: "Hvor stor er stofmængden af syre fra start?", fastOrden: true,
                 start: function (s) { s.vis(["V", "n", "nS"], "nS"); },
-                svar: [{ t: "0,00092 mol", forkl: "Det er det halve. Hver OH⁻ omdanner ét syremolekyle, så antalsforholdet er 1 : 1." },
-                       { t: "0,00184 mol", ok: true },
-                       { t: "0,00368 mol", forkl: "Det er det dobbelte. Hver OH⁻ omdanner ét syremolekyle, så antalsforholdet er 1 : 1." }],
+                svar: [{ t: function (s) { return s.nTekst(0.00092); }, forkl: "Det er det halve. Hver OH⁻ omdanner ét syremolekyle, så antalsforholdet er 1 : 1." },
+                       { t: function (s) { return s.nTekst(0.00184); }, ok: true },
+                       { t: function (s) { return s.nTekst(0.00368); }, forkl: "Det er det dobbelte. Hver OH⁻ omdanner ét syremolekyle, så antalsforholdet er 1 : 1." }],
                 hint: ["I ækvivalenspunktet er syren netop omsat.", "Hver OH⁻ omdanner ét syremolekyle.", "Stofmængden af syre er lig med stofmængden af tilsat hydroxid."],
                 til: "nS", efter: function (s) { s.spm = ""; },
                 slut: "I ækvivalenspunktet er stofmængden af tilsat hydroxid lig med stofmængden af syre fra start." },
               { type: "felt", spm: "Beregn koncentrationen af den ukendte syre.",
                 start: function (s) { s.vis(["V", "n", "nS", "c"], "c"); },
                 pre: "*c*(syre) =", enhed: "M", facit: 0.0736, tol: 0.01,
-                fejl: function (v) {
+                fejl: function (v, s) {
                     if (naer(v, 0.00184 / 0.0434)) return "Brug syrens eget volumen, 25,0 mL. Det er det volumen, syren var opløst i fra start.";
-                    if (naer(v, 73.6)) return "Volumenet skal være i liter, 25,0 mL = 0,0250 L.";
+                    if (naer(v, 73.6)) return s.mmol() ? "Med mmol skal volumenet være i mL, 25,0 mL." : "Volumenet skal være i liter, 25,0 mL = 0,0250 L.";
+                    if (naer(v, 0.0000736)) return "Med mol skal volumenet være i liter, 25,0 mL = 0,0250 L.";
                     if (naer(v, 0.1)) return "0,100 M er koncentrationen af natriumhydroxid. Brug syrens stofmængde og syrens volumen.";
                     return "";
                 },
-                hint: ["Brug c = n / V for syren.", "Syrens volumen er 25,0 mL = 0,0250 L.", "c(syre) = 0,00184 mol / 0,0250 L."],
+                hint: function (s) {
+                    return ["Brug c = {n|V} for syren.",
+                        s.mmol() ? "Med mmol skal volumenet være i mL, 25,0 mL." : "Syrens volumen er 25,0 mL = 0,0250 L.",
+                        s.mmol() ? "c(syre) = {1,84 mmol|25,0 mL}." : "c(syre) = {0,00184 mol|0,0250 L}."];
+                },
                 til: "c", efter: function (s) { s.spm = ""; },
                 slut: "Den ukendte syre har koncentrationen 0,0736 M." }
           ],

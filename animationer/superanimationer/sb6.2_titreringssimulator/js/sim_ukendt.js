@@ -9,6 +9,10 @@
    volumenet i aekvivalenspunktet er 18,4 mL.
    Arket til hoejre vokser linje for linje, og linjen, kortet spoerger
    om, har "?" (R24). Gamle fane 4 "Ukendt prøve" (T30).
+   Runde T30b (6. dec.): eleven vaelger selv, om stofmaengden regnes i mol
+   eller mmol (knapperne oeverst paa arket, valget huskes). Med mmol staar
+   volumenerne i mL. Regnelinjerne staar paa to raekker, saa intet stikker
+   ud af arket.
    ===================================================================== */
 (function () {
     "use strict";
@@ -29,12 +33,33 @@
         this.pHhKurve = Kemi.pHVed(this.ops, VH);
         this.pHae = Kemi.pHVed(this.ops, VAE);
         this.tid = 0;
+        this.enh = "mol";
+        try { if (localStorage.getItem(ENH_NOEGLE) === "mmol") this.enh = "mmol"; } catch (x) { /* privat vindue */ }
         this.nulstilVis();
     }
     var P = SimUkendt.prototype;
     SimUkendt.VAE = VAE; SimUkendt.VH = VH; SimUkendt.C = C;
 
-    P.byg = function (lag) { this.ark = new H.Ark(lag, 796, 8, 396); };
+    var ENH_NOEGLE = "nk-sb6.2-enhed";
+    P.byg = function (lag) {
+        var mig = this;
+        this.ark = new H.Ark(lag, 796, 8, 396);
+        this.ark.e.addEventListener("click", function (e) {
+            var k = e.target.closest ? e.target.closest("[data-enh]") : null;
+            if (k) mig.saetEnh(k.getAttribute("data-enh"));
+        });
+    };
+    /* Stofmaengden i mol eller mmol */
+    P.mmol = function () { return this.enh === "mmol"; };
+    P.saetEnh = function (e) {
+        if (e !== "mol" && e !== "mmol" || e === this.enh) return;
+        this.enh = e;
+        try { localStorage.setItem(ENH_NOEGLE, e); } catch (x) { /* privat vindue */ }
+        if (this.motor) this.motor.vis();
+    };
+    /* Tre betydende cifre: 0,00184 mol eller 1,84 mmol */
+    function cifre3(v) { return NK.tal(v, Math.max(0, 2 - Math.floor(Math.log(Math.abs(v)) / Math.LN10 + 1e-9))); }
+    P.nTekst = function (f) { return this.mmol() ? cifre3(f * 1000) + " mmol" : cifre3(f) + " mol"; };
 
     P.nulstilVis = function () {
         this.ae = false; this.halv = false;
@@ -91,13 +116,18 @@
 
     /* ----- Arket ----------------------------------------------------------------------- */
     P.arkHTML = function () {
-        var h = "", mig = this, I = H.i, tal = H.tal, br = H.broek;
+        var h = "", mig = this, I = H.i, tal = H.tal, br = H.broek, mm = this.mmol();
+        var n = this.nTekst(0.00184), V = mm ? "18,4 mL" : "0,0184 L", V0 = mm ? "25,0 mL" : "0,0250 L";
+        if (this.linjer.indexOf("n") >= 0 || this.linjer.indexOf("nS") >= 0)
+            h += '<div class="tit-enh"><span>Stofmængde i</span>' +
+                '<button type="button" data-enh="mol"' + (mm ? "" : ' class="valgt"') + ">mol</button>" +
+                '<button type="button" data-enh="mmol"' + (mm ? ' class="valgt"' : "") + ">mmol</button></div>";
         this.linjer.forEach(function (k) {
             var spm = mig.spm === k;
             if (k === "V") h += H.linje("Volumenet af NaOH i ækvivalenspunktet", I("V") + "(NaOH) = " + tal("V", "18,4 mL", false));
-            else if (k === "n") h += H.linje("Stofmængden af tilsat hydroxid", I("n") + "(OH⁻) = 0,100 M · 0,0184 L = " + tal("n", "0,00184 mol", spm, "n"));
-            else if (k === "nS") h += H.linje("Stofmængden af syre fra start", I("n") + "(syre) = " + tal("n", "0,00184 mol", spm, "nS"));
-            else if (k === "c") h += H.linje("Syrens koncentration", I("c") + "(syre) = " + (mig.linjer.indexOf("n") >= 0 ? br("0,00184 mol", "0,0250 L") + " = " : "") + tal("c", "0,0736 M", spm, "c"));
+            else if (k === "n") h += H.linje("Stofmængden af tilsat hydroxid", [I("n") + "(OH⁻) = " + I("c") + " · " + I("V"), "= 0,100 M · " + V + " = " + tal("n", n, spm, "n")]);
+            else if (k === "nS") h += H.linje("Stofmængden af syre fra start", I("n") + "(syre) = " + tal("n", n, spm, "nS"));
+            else if (k === "c") h += H.linje("Syrens koncentration", I("c") + "(syre) = " + (mig.linjer.indexOf("n") >= 0 ? br(n, V0) + " = " : "") + tal("c", "0,0736 M", spm, "c"));
             else if (k === "Vh") h += H.linje("Volumenet i halvækvivalenspunktet", I("V") + "<sub>½</sub> = " + br("18,4 mL", "2") + " = " + tal("V", "9,20 mL", spm, "Vh"));
             else if (k === "pKs") h += H.linje("Syrens pKₛ er pH i halvækvivalenspunktet", "p" + I("K") + "<sub>s</sub> = " + tal("p", NK.tal(mig.pHh, 2), spm, "pKs"));
             else if (k === "tabel") {
