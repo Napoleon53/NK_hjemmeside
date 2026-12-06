@@ -196,8 +196,9 @@ Status 5. dec. 2026. De fleste animationer er stadig anden generation. Listen re
 | `sc2.2_saltbygger` (T44) | godkendt |
 | `sb4.4_oxidation_af_alkoholer` (T27) | godkendt 5. dec. |
 | `sb5.1_absorptionsspektre` (T28) | godkendt 5. dec. efter runde T28c, hvor highscorefanen Ram farven blev slettet. Fire faner (Lys og farver, Spektret, Konjugeringen, Chromoforen). Første animation med ekstraopgave, slutfejring og Nulstil alt |
-| `sb5.3_spektrofotometri` (T29) | bygget 5. dec. om aftenen, runde T29b samme aften efter Niels' feedback ("ellers en god animation"): fane 2 uden V_før, fane 3 med 14 hjælpespørgsmål (akserne, enhederne, skæringen b og a = ε · l), aktuel koncentration [E129]; venter på Niels' tilbagemelding. Fire faner efter B5.3 og T8.4 (Standardrækken, Standardopløsningerne, Ligningen, Nitrit), ekstraopgave på fane 3, udfordringerne Åvandet og Den grønne sodavand (T7.5) på fane 4, ingen highscore |
+| `sb5.3_spektrofotometri` (T29) | godkendt 6. dec. efter runde T29b (fane 2 uden V_før, fane 3 med 14 hjælpespørgsmål om akserne, enhederne, skæringen b og a = ε · l, aktuel koncentration [E129]). Fire faner efter B5.3 og T8.4 (Standardrækken, Standardopløsningerne, Ligningen, Nitrit), ekstraopgave på fane 3, udfordringerne Åvandet og Den grønne sodavand (T7.5) på fane 4, ingen highscore |
 | `sb6.2_titreringssimulator` (T30) | bygget 5.-6. dec. som første udkast, mens Niels var væk; runde T30b 6. dec. efter Niels' feedback: pH = pKₛ bygget op i fire små spørgsmål på fane 1 (13 spørgsmål), mol eller mmol efter elevens valg på fane 2; venter på Niels' tilbagemelding. Tre faner efter B6.6 (Titrerkurven, Ukendt syre, Indikatoren), udfordringen Syre X på fane 3, ingen highscore. Den gamle simulator ligger i `simulator/` |
+| `sb8.4_log_p_og_log_d` (T31, T43) | bygget 6. dec. som runde T31; venter på Niels' tilbagemelding. Fire faner efter B8.3 (Log P, Log D, Kurven, Beregn log D): tragt A og B fra opgave B8.3.5, kurven tegnes med pH-knappen, eksemplet med acetylsalicylsyre og tilnærmelsen for amfetamin. Formlen følger bogen på fane 4 (ikke bag en kontakt Svær som i november), udfordringen "Hvornår er log D = 0?" løses med CAS, ingen highscore. Figurerne fra 4. dec. er genbrugt |
 | `ioner` (ny, C 2.1 og 2.2) | Ioner og Ionernes navne bygget 5. dec. og samme dag samlet til én animation med fire faner efter Niels' ønske; i menuen som C2 nr. 1, med udfordring og highscore |
 
 Ingen af de første ti har en udfordring endnu (R29). Den lægges ind, næste gang animationen er på bordet.
@@ -213,7 +214,6 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 
 | Nr. | Animation | Generation nu |
 |---|---|---|
-| 2 | `sb8.4_log_p_og_log_d` (T31, T43) | 2 |
 | 3 | `sc2.1_salt_i_vand` (T6, T32) | 2, fane 2 løftet |
 | 4 | `alkoholer_og_syrer` (T11, T33) | 2, fane 3 løftet |
 | 5 | `lightergas` (T34) | 2 |

@@ -1,6 +1,10 @@
 /* =====================================================================
    struktur.js - strukturformlerne i bogens stil
 
+   Runde T31 (6. dec. 2026): flyttet fra den gamle udgave uden NK.Data og
+   NK.Tegning. Formerne hedder som i bogens B8.2 og B8.3 S og B: For
+   acetylsalicylsyre S (uladet) og B⁻, for amfetamin S⁺ og B (uladet).
+
    Tegnet efter bogens b8-syre-base-former (acetylsalicylsyre som HA og
    A⁻, amfetamin som BH⁺ og B, carboxylgruppen roed, den negative ion blaa
    med gloed, NH₃⁺ roed med gloed), b8-opg-4-strukturer og b8-laegemidler
@@ -11,16 +15,15 @@
    ST.tegn(ctx, id, cx, cy, L, opt)   tegner molekylet midt om (cx, cy)
    ST.str(ctx, id, L)                  bredde og hoejde i pixels
    ST.kort(ctx, k, navn, id, opt)      et lyst kort med navn og formel
-   ST.ligevaegt(ctx, k, stof)          HA ⇌ A⁻ eller BH⁺ ⇌ B med pile
+   ST.ligevaegt(ctx, k, stof)          S ⇌ B⁻ eller S⁺ ⇌ B med pile (bogens S og B, B8.2)
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
-    var D = NK.Data;
-    var T = NK.Tegning;
+    var H = NK.Hj;
     var ST = {};
-    var FONT = T.FONT;
+    var FONT = "Lexend, 'Segoe UI', sans-serif";
     var ROED = "#a93226", BLAA = "#1d4ed8", BLAEK = "#1d2433";
     var S3 = Math.sqrt(3) / 2;
 
@@ -236,11 +239,11 @@
         ctx.lineWidth = opt.kantBredde || 1.5;
         ctx.stroke();
         ctx.restore();
-        NK.tekst(ctx, navn, k.x + k.b / 2, k.y + 17, { font: "800 14px " + FONT, farve: opt.navnFarve || D.FARVE.prik, justering: "center", linje: "middle" });
+        NK.tekst(ctx, navn, k.x + k.b / 2, k.y + 17, { font: "800 14px " + FONT, farve: opt.navnFarve || "#13756b", justering: "center", linje: "middle" });
         var bund = opt.under ? 22 : 8;
         var L = ST.passendeL(ctx, id, k.b - 22, k.h - 34 - bund, opt.maksL || 24);
         ST.tegn(ctx, id, k.x + k.b / 2, k.y + 30 + (k.h - 34 - bund) / 2, L);
-        if (opt.under) T.formel(ctx, opt.under, k.x + k.b / 2, k.y + k.h - 13, 12.5, opt.underFarve || "#3c4a49", "center", 700);
+        if (opt.under) H.formel(ctx, opt.under, k.x + k.b / 2, k.y + k.h - 13, 12.5, opt.underFarve || "#3c4a49", "center", 700);
         return L;
     };
 
@@ -248,8 +251,8 @@
        Som bogens b8-syre-base-former: venstre form, to halve pile med
        "afgiver H⁺" og "optager H⁺", hoejre form og en tekst under hver. */
     var FORMER = {
-        asa: { v: "asaHA", h: "asaA", tv: "HA: uladet", th: "A^-: negativ ion", fv: ROED, fh: BLAA },
-        amf: { v: "amfBH", h: "amfB", tv: "BH^+: positiv ion", th: "B: uladet", fv: ROED, fh: BLAEK },
+        asa: { v: "asaHA", h: "asaA", tv: "S: uladet syreform", th: "B^-: ladet baseform", fv: BLAEK, fh: BLAA },
+        amf: { v: "amfBH", h: "amfB", tv: "S^+: ladet syreform", th: "B: uladet baseform", fv: ROED, fh: BLAEK },
         lid: { en: "lidB", tekst: "Lidocain, B. Den blå N optager H^+ ved lav pH." }
     };
     ST.ligevaegt = function (ctx, k, stofId, opt) {
@@ -268,7 +271,7 @@
             /* Kun én form (lidocain): formlen og en tekst under */
             var Le = ST.passendeL(ctx, f.en, k.b - 24, k.h - 40, 22);
             ST.tegn(ctx, f.en, k.x + k.b / 2, k.y + 8 + (k.h - 34) / 2, Le);
-            T.formel(ctx, f.tekst, k.x + k.b / 2, k.y + k.h - 13, NK.klamp(Le * 0.6, 11, 13), "#3c4a49", "center", 700);
+            H.formel(ctx, f.tekst, k.x + k.b / 2, k.y + k.h - 13, NK.klamp(Le * 0.6, 11, 13), "#3c4a49", "center", 700);
             return;
         }
         var pil = 66, halv = (k.b - pil - 36) / 2, hM = k.h - 34;
@@ -277,8 +280,8 @@
         ST.tegn(ctx, f.v, xv, ym, L);
         ST.tegn(ctx, f.h, xh, ym, L);
         var fsT = NK.klamp(L * 0.6, 11, 13);
-        T.formel(ctx, f.tv, xv, k.y + k.h - 13, fsT, f.fv, "center", 700);
-        T.formel(ctx, f.th, xh, k.y + k.h - 13, fsT, f.fh === BLAEK ? "#3c4a49" : f.fh, "center", 700);
+        H.formel(ctx, f.tv, xv, k.y + k.h - 13, fsT, f.fv, "center", 700);
+        H.formel(ctx, f.th, xh, k.y + k.h - 13, fsT, f.fh === BLAEK ? "#3c4a49" : f.fh, "center", 700);
         /* Ligevaegtspilene */
         var px0 = k.x + k.b / 2 - pil / 2 + 4, px1 = k.x + k.b / 2 + pil / 2 - 4, py = ym;
         ctx.save();
@@ -288,8 +291,8 @@
         ctx.beginPath(); ctx.moveTo(px1, py + 3); ctx.lineTo(px0, py + 3); ctx.lineTo(px0 + 7, py + 8); ctx.stroke();
         ctx.restore();
         var fsP = NK.klamp(L * 0.52, 10.5, 12);
-        T.formel(ctx, "afgiver H^+", (px0 + px1) / 2, py - 16, fsP, "#3c4a49", "center", 700);
-        T.formel(ctx, "optager H^+", (px0 + px1) / 2, py + 17, fsP, "#3c4a49", "center", 700);
+        H.formel(ctx, "afgiver H^+", (px0 + px1) / 2, py - 16, fsP, "#3c4a49", "center", 700);
+        H.formel(ctx, "optager H^+", (px0 + px1) / 2, py + 17, fsP, "#3c4a49", "center", 700);
     };
 
     NK.Struktur = ST;

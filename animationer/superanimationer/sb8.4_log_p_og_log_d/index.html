@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt_b.html" data-emne="b8.1"></script>
+<script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Log P og log D</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=t31">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -14,12 +17,13 @@
 <body class="papirkort">
 
 <header class="top">
-    <h1>Log <i>P</i> og log <i>D</i></h1>
+    <h1>Log P og log D</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-p" role="tab" aria-selected="true"><span class="nr">1</span>Log <i>P</i></button>
-        <button class="faneknap" data-fane="fane-d" role="tab" aria-selected="false"><span class="nr">2</span>Log <i>D</i> og pH</button>
-        <button class="faneknap" data-fane="fane-b" role="tab" aria-selected="false"><span class="nr">3</span>Syre eller base</button>
+        <button class="faneknap aktiv" data-fane="fane-logp" role="tab" aria-selected="true"><span class="nr">1</span>Log P</button>
+        <button class="faneknap" data-fane="fane-logd" role="tab" aria-selected="false"><span class="nr">2</span>Log D</button>
+        <button class="faneknap" data-fane="fane-kurve" role="tab" aria-selected="false"><span class="nr">3</span>Kurven</button>
+        <button class="faneknap" data-fane="fane-regn" role="tab" aria-selected="false"><span class="nr">4</span>Beregn log D</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
@@ -28,156 +32,15 @@
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: LOG P                                                      -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-p" role="tabpanel" aria-label="Log P">
-    <div class="scene">
-        <canvas id="p-laerred"></canvas>
-        <!-- Scenekortet: al tekst staar oeverst midt i scenen (js/fane.js) -->
-        <div class="scenekort" id="p-skort">
-            <div class="sk-ind" id="p-ind"></div>
-            <div class="sk-bund" id="p-status">
-                <p class="st-tekst" id="p-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="p-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="p-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <div class="anker" id="p-anker-tragt"></div>
-        <div class="anker" id="p-anker-lup"></div>
-        <div class="anker" id="p-anker-kasse"></div>
-        <div class="anker" id="p-anker-formler"></div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort" id="p-trinkort">
-            <h2>Trinnene <span class="taeller maerke-tekst" id="p-maerke"></span></h2>
-            <ol class="trinliste" id="p-trin"></ol>
-            <button class="knap igenknap" id="p-forfra" type="button">↺ Begynd forfra</button>
-        </div>
-
-        <div class="kort" id="p-om">
-            <h2>Om luppen</h2>
-            <p class="note-tekst">Luppen forstørrer grænsen mellem de to lag. Den viser lige store rumfang af octan-1-ol og vand, og hver orange kugle er et molekyle af stoffet.</p>
-        </div>
-
-        <div class="kort" id="p-proev" hidden>
-            <h2>Prøv et andet stof</h2>
-            <div class="stofvalg" id="p-stoffer">
-                <button class="knap stofknap" type="button" data-stof="glu">Glucose</button>
-                <button class="knap stofknap" type="button" data-stof="para">Paracetamol</button>
-                <button class="knap stofknap" type="button" data-stof="ibu">Ibuprofen</button>
-            </div>
-            <p class="note-tekst">Vælg et stof, og klik på skilletragten for at ryste den.</p>
-        </div>
-
-        <div class="kort" id="p-ekstrakort">
-            <h2>Ekstraopgaver <span class="taeller maerke-tekst" id="p-ekstramaerke"></span></h2>
-            <p class="note-tekst">Opgaver uden hints. Du kan starte dem når som helst.</p>
-            <ol class="trinliste" id="p-ekstra"></ol>
-            <button class="knap blaa ekstraknap" id="p-ekstraknap" type="button">Start ekstraopgaverne</button>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: LOG D OG PH                                                -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-d" role="tabpanel" aria-label="Log D og pH">
-    <div class="scene">
-        <canvas id="d-laerred"></canvas>
-        <div class="scenekort" id="d-skort">
-            <div class="sk-ind" id="d-ind"></div>
-            <div class="sk-bund" id="d-status">
-                <p class="st-tekst" id="d-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="d-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="d-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <div class="anker" id="d-anker-tragt"></div>
-        <div class="anker" id="d-anker-lup"></div>
-        <div class="anker" id="d-anker-former"></div>
-        <div class="anker" id="d-anker-graf"></div>
-        <div class="anker" id="d-anker-skyder"></div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort" id="d-trinkort">
-            <h2>Trinnene <span class="taeller maerke-tekst" id="d-maerke"></span></h2>
-            <ol class="trinliste" id="d-trin"></ol>
-            <button class="knap igenknap" id="d-forfra" type="button">↺ Begynd forfra</button>
-        </div>
-
-        <div class="kort" id="d-om">
-            <h2>Om stoffet</h2>
-            <p class="note-tekst" id="d-omstof"></p>
-            <p class="note-tekst" id="d-omlup"></p>
-        </div>
-
-
-        <div class="kort" id="d-ekstrakort">
-            <h2>Ekstraopgaver <span class="taeller maerke-tekst" id="d-ekstramaerke"></span></h2>
-            <p class="note-tekst">Opgaver uden hints. Du kan starte dem når som helst.</p>
-            <ol class="trinliste" id="d-ekstra"></ol>
-            <button class="klasseknap svaerknap" id="d-svaer" type="button" aria-pressed="false" style="--klassefarve: #e05446;"><span class="kk-kontakt"><i></i></span><span class="kk-navn">Regn med formlen</span><span class="svaer-maerke">Svær</span></button>
-            <button class="knap blaa ekstraknap" id="d-ekstraknap" type="button">Start ekstraopgaverne</button>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: SYRE ELLER BASE                                            -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-b" role="tabpanel" aria-label="Syre eller base">
-    <div class="scene">
-        <canvas id="b-laerred"></canvas>
-        <div class="scenekort" id="b-skort">
-            <div class="sk-ind" id="b-ind"></div>
-            <div class="sk-bund" id="b-status">
-                <p class="st-tekst" id="b-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="b-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="b-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-        <div class="anker" id="b-anker-tragt"></div>
-        <div class="anker" id="b-anker-lup"></div>
-        <div class="anker" id="b-anker-former"></div>
-        <div class="anker" id="b-anker-graf"></div>
-        <div class="anker" id="b-anker-skyder"></div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort" id="b-trinkort">
-            <h2>Trinnene <span class="taeller maerke-tekst" id="b-maerke"></span></h2>
-            <ol class="trinliste" id="b-trin"></ol>
-            <button class="knap igenknap" id="b-forfra" type="button">↺ Begynd forfra</button>
-        </div>
-
-        <div class="kort" id="b-om">
-            <h2>Om stoffet</h2>
-            <p class="note-tekst" id="b-omstof"></p>
-            <p class="note-tekst" id="b-omlup"></p>
-        </div>
-
-        <div class="kort" id="b-proev" hidden>
-            <h2>Vælg et stof</h2>
-            <div class="stofvalg" id="b-stoffer">
-                <button class="knap stofknap" type="button" data-stof="asa">Acetylsalicylsyre</button>
-                <button class="knap stofknap" type="button" data-stof="amf">Amfetamin</button>
-                <button class="knap stofknap" type="button" data-stof="lid">Lidocain</button>
-            </div>
-            <p class="note-tekst">Træk i skyderen, og tegn stoffets kurve.</p>
-        </div>
-
-        <div class="kort" id="b-ekstrakort">
-            <h2>Ekstraopgaver <span class="taeller maerke-tekst" id="b-ekstramaerke"></span></h2>
-            <p class="note-tekst">Opgaver uden hints. Du kan starte dem når som helst.</p>
-            <ol class="trinliste" id="b-ekstra"></ol>
-            <button class="klasseknap svaerknap" id="b-svaer" type="button" aria-pressed="false" style="--klassefarve: #e05446;"><span class="kk-kontakt"><i></i></span><span class="kk-navn">Regn med formlen</span><span class="svaer-maerke">Svær</span></button>
-            <button class="knap blaa ekstraknap" id="b-ekstraknap" type="button">Start ekstraopgaverne</button>
-        </div>
-    </aside>
-</section>
+<!-- Runde T31 (6. dec. 2026): generation 3 (REGELSAET R1-R31). Ingen paneler,
+     ingen quiz og ingen highscore. Opgaveraekken, kortet, laerredet og laget
+     bygges af ../faelles/opgavemotor.js i hver .scene. Scenerne staar i
+     js/sim_logp.js, js/sim_logd.js, js/sim_kurve.js og js/sim_regn.js, og
+     opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-logp" role="tabpanel" aria-label="Log P"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-logd" role="tabpanel" aria-label="Log D"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-kurve" role="tabpanel" aria-label="Kurven"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-regn" role="tabpanel" aria-label="Beregn log D"><div class="scene"></div></section>
 
 </main>
 
@@ -186,16 +49,22 @@
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
-        <h2>Log <i>P</i> og log <i>D</i></h2>
-        <p>Rystes et stof med octan-1-ol og vand, fordeler det sig mellem de to lag. En positiv log <i>P</i> betyder mest stof i octan-1-ol, og en negativ log <i>P</i> betyder mest stof i vand.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Fordelingskonstanten</span><i>K</i><sub>F</sub> = <span class="vbroek"><span>[stof i octan-1-ol]</span><span>[stof i vand]</span></span> &nbsp;&nbsp;&nbsp; log <i>P</i> = log <i>K</i><sub>F</sub></div>
-        <p>Log <i>P</i> gælder den uladede form. Log <i>D</i> medregner også ionerne i vandlaget og afhænger derfor af pH. Kun den uladede form kan passere en cellemembran.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Log <i>D</i></span>syre: log <i>D</i> = log <i>P</i> − log(1 + 10<sup>pH − p<i>K</i>s</sup>)<br>base: log <i>D</i> = log <i>P</i> − log(1 + 10<sup>p<i>K</i>s − pH</sup>)</div>
-        <p>Genvejen: Ligger pH mindst 1,5 fra p<i>K</i><sub>s</sub> på den side, hvor stoffet er ladet, falder log <i>D</i> med 1 for hver pH-enhed længere væk.</p>
+        <h2>Log P og log D</h2>
+        <p>Et lægemiddel fordeler sig mellem octan-1-ol og vand. Octan-1-ol ligner de fedtlignende molekyler i cellemembranen. Fordelingskonstanten <i>K</i><sub>F</sub> har ingen enhed, og log <i>P</i> er logaritmen til den.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Fordelingskonstanten og log <i>P</i></span>
+            <i>K</i><sub>F</sub> = <span class="vbroek"><span>[stof i octanol]</span><span>[stof i vand]</span></span> &nbsp;·&nbsp; log <i>P</i> = log <i>K</i><sub>F</sub>
+        </div>
+        <p>Log <i>P</i> gælder kun den uladede form. Fordelingsforholdet <i>D</i> medregner også den ladede form i vandlaget, så log <i>D</i> afhænger af pH. Er stoffet uladet, er log <i>D</i> lig med log <i>P</i>.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Log <i>D</i> for en syre og for en base</span>
+            log <i>D</i> = log <i>P</i> − log(1 + 10<sup>pH − p<i>K</i><sub>s</sub></sup>) &nbsp;·&nbsp; log <i>D</i> = log <i>P</i> − log(1 + 10<sup>p<i>K</i><sub>s</sub> − pH</sup>)
+        </div>
+        <p>Er stoffet næsten helt ladet, falder log <i>D</i> med 1, hver gang afstanden mellem pH og p<i>K</i><sub>s</sub> vokser med én pH-enhed. Tilnærmelsen kan bruges, når pH ligger mindst 1,5 fra p<i>K</i><sub>s</sub>.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b8-3-log-p-og-log-d.html" target="_blank" rel="noopener">B8.3 Log P og log D</a></p>
-        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>←</kbd> <kbd>→</kbd> pH &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
@@ -208,7 +77,7 @@
     <div class="rundvisning-spot" id="rv-spot"></div>
     <div class="rundvisning-boks" id="rv-boks">
         <div class="rundvisning-hoved">
-            <span class="rundvisning-tal" id="rv-tal">1/4</span>
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
             <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
         </div>
         <h3 id="rv-titel"></h3>
@@ -220,17 +89,19 @@
     </div>
 </div>
 
-<script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
-<script src="js/tegning.js"></script>
-<script src="js/scene.js?v=fig4dec"></script>
-<script src="js/struktur.js"></script>
+<script src="js/kerne.js?v=t31"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/fane.js"></script>
-<script src="js/ekstra.js"></script>
-<script src="js/sim_logp.js"></script>
-<script src="js/sim_kurve.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="js/hj.js?v=t31"></script>
+<script src="js/model.js?v=t31"></script>
+<script src="js/tragt.js?v=t31"></script>
+<script src="js/struktur.js?v=t31"></script>
+<script src="js/sim_logp.js?v=t31"></script>
+<script src="js/sim_logd.js?v=t31"></script>
+<script src="js/sim_kurve.js?v=t31"></script>
+<script src="js/sim_regn.js?v=t31"></script>
+<script src="js/data.js?v=t31"></script>
+<script src="js/rundvisning.js?v=t31"></script>
+<script src="js/app.js?v=t31"></script>
 </body>
 </html>

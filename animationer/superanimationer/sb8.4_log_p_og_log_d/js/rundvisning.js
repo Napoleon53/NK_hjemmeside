@@ -2,12 +2,12 @@
    rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
-   kort tekst. Samme kode som i sb7.7 (og sb7.3, sb7.2, sb4.11, sb4.3, sc1.4,
-   sc8.6, sc7.5, sc4.4 og sb4.8); kun TURE er ny.
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny (sb5.1 T28, sb5.3 T29 og sb8.4 T31, 6. dec. 2026).
 
    Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
-   plads (saetAnker i fane.js og sim_*.js).
+   plads. I sb2.2 (T26) peger rundvisningen kun paa kortet, laerredet og hintet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -15,33 +15,32 @@
     var NK = window.NK;
 
     var TURE = {
-        "fane-p": [
-            { sel: "#p-skort", titel: "Kortet øverst", tekst: "Al tekst står her. Gør det, kortet siger, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#p-anker-tragt", titel: "Skilletragten", tekst: "Octan-1-ol ligger øverst og vand nederst. Klik på skilletragten for at ryste den." },
-            { sel: "#p-anker-lup", titel: "Luppen", tekst: "Luppen viser lige store rumfang af de to lag. Hver orange kugle er et molekyle af stoffet." },
-            { sel: "#p-anker-formler", titel: "Strukturformlerne", tekst: "Strukturformlen for stoffet i skilletragten. I trin 4 står de to stoffer, stof X kan være." },
-            { sel: "#p-anker-kasse", titel: "Regnestykket", tekst: "Formlen for fordelingskonstanten. Det, du regner ud, bliver skrevet her." },
-            { sel: "#p-trinkort", titel: "Trinnene", tekst: "Fanen har fire trin. Knappen Begynd forfra står nederst i panelet." },
-            { sel: "#p-ekstrakort", titel: "Ekstraopgaverne", tekst: "Tre opgaver uden hints. Start dem, når du er færdig med trinnene." }
+        "fane-logp": [
+            { sel: "#logp-skort", titel: "Opgaven", tekst: "Kortet stiller ét spørgsmål ad gangen. Vælg et svar, og tryk på Indsend svar. Skal du gøre noget i scenen, har tingen en gul ramme." },
+            { sel: "#logp-laerred", titel: "Skilletragten", tekst: "Et klik på skilletragten ryster den. Luppen viser grænsen mellem octan-1-ol og vand forstørret, og arket til højre viser beregningen af log P." },
+            { sel: "#fane-logp .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#logp-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. I Fri leg vælger du selv et stof på log P-skalaen." }
         ],
-        "fane-d": [
-            { sel: "#d-skort", titel: "Kortet øverst", tekst: "Kortet stiller opgaverne. Træk i skyderen, vælg et svar, eller skriv et tal, og tryk Indsend svar." },
-            { sel: "#d-anker-lup", titel: "Luppen", tekst: "Grå kugler er den uladede syre HA, og blå kugler er ionen A⁻. Ionen går ikke over i octan-1-ol." },
-            { sel: "#d-anker-former", titel: "Strukturformlerne", tekst: "Acetylsalicylsyre som den uladede syre HA og som ionen A⁻. Carboxylgruppen afgiver hydronen." },
-            { sel: "#d-anker-graf", titel: "Kurven", tekst: "Kurven viser log D og bliver tegnet dér, hvor skyderen har været. Prikken viser log D ved skyderens pH." },
-            { sel: "#d-anker-skyder", titel: "pH-skyderen", tekst: "Skyderen bestemmer vandlagets pH. Den har samme pH-akse som kurven." },
-            { sel: "#d-ekstrakort", titel: "Ekstraopgaverne", tekst: "Opgaver uden hints. Kontakten Svær tager en opgave med formlen for log D med." }
+        "fane-logd": [
+            { sel: "#logd-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
+            { sel: "#logd-laerred", titel: "To skilletragte", tekst: "Begge tragte indeholder den samme syre. Vandlaget har lav pH i tragt A og høj pH i tragt B. Grå kugler er den uladede syreform S, og blå kugler er den ladede baseform B⁻." },
+            { sel: "#fane-logd .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#logd-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],
-        "fane-b": [
-            { sel: "#b-skort", titel: "Kortet øverst", tekst: "Kortet stiller opgaverne. Træk i skyderen, vælg et svar, eller skriv et tal, og tryk Indsend svar." },
-            { sel: "#b-anker-lup", titel: "Luppen", tekst: "Grå kugler er den uladede base B, og røde kugler er ionen BH⁺. Ionen går ikke over i octan-1-ol." },
-            { sel: "#b-anker-former", titel: "Strukturformlerne", tekst: "Amfetamin som ionen BH⁺ og som den uladede base B. NH₃⁺-gruppen afgiver hydronen." },
-            { sel: "#b-anker-graf", titel: "Kurven", tekst: "Kurven for basen bliver tegnet dér, hvor skyderen har været. Syrens kurve fra fane 2 står svagt bagved." },
-            { sel: "#b-anker-skyder", titel: "pH-skyderen", tekst: "Skyderen bestemmer vandlagets pH. Den har samme pH-akse som kurven." },
-            { sel: "#b-trinkort", titel: "Trinnene", tekst: "Fanen har fire trin. Knappen Begynd forfra står nederst i panelet." },
-            { sel: "#b-ekstrakort", titel: "Ekstraopgaverne", tekst: "Opgaver uden hints. Kontakten Svær tager en opgave med genvejen for log D med." }
+        "fane-kurve": [
+            { sel: "#kurve-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
+            { sel: "#kurve-laerred", titel: "Kurven", tekst: "Træk pH-knappen under grafen. Kurven tegnes, mens luppen viser, hvordan stoffet fordeler sig og skifter form. Et klik på mavesæk, tyndtarm eller blod flytter knappen derhen." },
+            { sel: "#fane-kurve .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#kurve-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. I Fri leg vælger du selv et stof øverst på grafen." }
+        ],
+        "fane-regn": [
+            { sel: "#regn-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
+            { sel: "#regn-laerred", titel: "Beregningen", tekst: "Kortet til venstre viser stoffet med log P og pKₛ. I midten står kroppens tre steder med pH, og arket til højre viser beregningen linje for linje." },
+            { sel: "#fane-regn .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#regn-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er en udfordring. Den låses op, når fanens andre opgaver er løst, og fanen er klaret uden den." }
         ]
     };
+
     var trin = [];
     var trinNr = 0;
     var erAktiv = false;
@@ -50,7 +49,7 @@
         var liste = document.querySelectorAll(sel);
         var ud = [];
         for (var i = 0; i < liste.length; i++) {
-            if (liste[i].offsetWidth > 3 && liste[i].offsetHeight > 3) ud.push(liste[i]);   /* et tomt anker (1 px) springes over */
+            if (liste[i].offsetWidth || liste[i].offsetHeight) ud.push(liste[i]);
         }
         return ud;
     }
@@ -121,7 +120,7 @@
         spot.style.height = (rect.height + pad * 2) + "px";
 
         NK.saetTekst("rv-titel", t.titel);
-        NK.saetHTML("rv-tekst", NK.Data.sub(NK.html(t.tekst)));
+        NK.saetTekst("rv-tekst", t.tekst);
         NK.saetTekst("rv-tal", (trinNr + 1) + "/" + trin.length);
         NK.el("rv-forrige").style.display = trinNr === 0 ? "none" : "";
         NK.saetTekst("rv-naeste", trinNr === trin.length - 1 ? "Afslut" : "Næste →");
