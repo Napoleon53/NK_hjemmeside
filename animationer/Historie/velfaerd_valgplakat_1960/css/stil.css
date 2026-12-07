@@ -557,3 +557,6 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* I historiepanelet (samling_alt_historie.html) ligger menuknappen i hjoernet oeverst til venstre */
+.samling-fuld .top { padding-left: 56px; }

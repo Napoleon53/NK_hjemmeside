@@ -13,13 +13,22 @@
      samling_alt.html?side=kemi-c-filer/samling_c7.html   et kapitel
      samling_alt.html?kapitel=c7       et kapitel (kort form)
      samling_alt.html?niveau=b         kemi B (samling_alt_b.html sender hertil)
+
+   Historiepanelet (samling_alt_historie.html, 7. dec. 2026) bruger samme kode.
+   Dets indhold og indstillinger står i panel/menu_historie.js (window.PANEL_KONFIG).
+   Uden PANEL_KONFIG er det kemipanelet.
    ===================================================================== */
 (function () {
     'use strict';
     var FEEDBACK_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxgfp2af0Zf9QL15s8E6FtsYOCrKh8rRZcjRY_cMh6MCgaEZVfRr2a3CDts29EB6CRQug/exec';
     var D = window.PANEL_MENU;
-    var NIVEAUNAVN = { C: 'Kemi C', B: 'Kemi B' };
-    var NIVEAUMAERKE = { C: '', B: '(beta)' };
+    var K = window.PANEL_KONFIG || {};
+    var KEMI = !window.PANEL_KONFIG;
+    var NIVEAUER = K.niveauer || ['C', 'B'];
+    var NIVEAUNAVN = K.niveaunavn || { C: 'Kemi C', B: 'Kemi B' };
+    var NIVEAUMAERKE = K.niveaumaerke || { C: '', B: '(beta)' };
+    var SIDE = K.side || 'samling_alt.html';
+    function overskrift(n) { return K.titel || 'Animationer til kemi ' + n; }
     var TITEL = document.title;
     var $ = function (id) { return document.getElementById(id); };
 
@@ -27,7 +36,7 @@
         return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
     }
     function kode(kap) { return /^[cb]\d/i.test(kap.kode) ? kap.kode.toUpperCase() : kap.kode.charAt(0).toUpperCase() + kap.kode.slice(1); }
-    function erKapitel(kap) { return /^[cb]\d/i.test(kap.kode); }
+    function erKapitel(kap) { return /^[cb]?\d/i.test(kap.kode); }
     function nr(a, i) { return a.nr || String(i + 1); }
 
     // ---------- Adressen ----------
@@ -35,12 +44,17 @@
         if (!emne) return null;
         emne = emne.toLowerCase();
         var res = null;
-        ['C', 'B'].forEach(function (n) {
+        NIVEAUER.forEach(function (n) {
             D[n].forEach(function (kap, k) {
                 kap.animationer.forEach(function (a, i) { if (!res && a.emne.toLowerCase() === emne) res = { niveau: n, k: k, a: i }; });
             });
         });
         if (res) return res;
+        if (!KEMI) {
+            // Ukendt emne i historie: vis kapitlet (2.3b.7 -> 2.3b)
+            var h = emne.match(/^(\d+\.\d+[a-z]?)/);
+            return h ? kapitelMedKode(NIVEAUER[0], h[1]) : null;
+        }
         // Ukendt emne: vis kapitlet, som det gamle panel gjorde (c7.9 -> C7)
         if (/\.byg$/.test(emne)) return kapitelMedKode(emne.charAt(0) === 'b' ? 'B' : 'C', 'byg');
         var m = emne.match(/^([cb])(\d+)/);
@@ -55,7 +69,7 @@
     }
     function kapitelFraSide(side) {
         var fil = side.split('/').pop().split('?')[0], res = null;
-        ['C', 'B'].forEach(function (n) {
+        NIVEAUER.forEach(function (n) {
             D[n].forEach(function (kap, k) { if (!res && kap.side.split('/').pop() === fil) res = { niveau: n, k: k, a: -1 }; });
         });
         return res;
@@ -161,16 +175,17 @@
         var kap = p.get('kapitel');
         var fund = emne ? find(emne)
             : p.get('side') ? kapitelFraSide(p.get('side'))
-            : kap ? (kapitelMedKode('C', kap) || kapitelMedKode('B', kap)) : null;
-        var niveau = (p.get('niveau') || '').toUpperCase() === 'B' ? 'B' : 'C';
+            : kap ? NIVEAUER.reduce(function (r, n) { return r || kapitelMedKode(n, kap); }, null) : null;
+        var niveau = (p.get('niveau') || '').toUpperCase();
+        if (NIVEAUER.indexOf(niveau) === -1) niveau = NIVEAUER[0];
         if (fund) return { niveau: fund.niveau, k: fund.k, a: fund.a, fane: location.hash };
         return { niveau: niveau, k: -1, a: -1, fane: '' };
     }
     function link(niveau, k, a) {
-        var url = new URL('samling_alt.html', location.href);
+        var url = new URL(SIDE, location.href);
         if (a >= 0) url.search = '?emne=' + encodeURIComponent(D[niveau][k].animationer[a].emne);
         else if (k >= 0) url.search = '?kapitel=' + encodeURIComponent(D[niveau][k].kode.toLowerCase());
-        else if (niveau === 'B') url.search = '?niveau=b';
+        else if (niveau !== NIVEAUER[0]) url.search = '?niveau=' + niveau.toLowerCase();
         return url.href;
     }
 
@@ -182,12 +197,14 @@
     // ---------- Biblioteket ----------
     function tegnNiveau() {
         // Skiftet står kun i biblioteket, ikke over en animation, så et almindeligt klik er nok (28. nov. 2026)
-        $('niveau').innerHTML = ['C', 'B'].map(function (n) {
+        // Har panelet kun ét niveau (historie), står der intet skift
+        $('niveau').style.display = NIVEAUER.length < 2 ? 'none' : '';
+        $('niveau').innerHTML = NIVEAUER.length < 2 ? '' : NIVEAUER.map(function (n) {
             var valgt = n === tilstand.niveau;
             return '<button type="button" class="' + (valgt ? 'valgt' : '') + '" data-n="' + n + '"' + (valgt ? ' aria-current="true"' : '') + '>' +
                 NIVEAUNAVN[n] + (NIVEAUMAERKE[n] ? ' <small>' + NIVEAUMAERKE[n] + '</small>' : '') + '</button>';
         }).join('');
-        $('titel').textContent = 'Animationer til kemi ' + tilstand.niveau;
+        $('titel').textContent = overskrift(tilstand.niveau);
     }
     $('niveau').addEventListener('click', function (e) {
         var b = e.target.closest('button');
@@ -196,7 +213,7 @@
     function tegnBibliotek() {
         $('kapnav').innerHTML = kapitler().map(function (kap, k) {
             return '<li><a href="#kap' + k + '" data-k="' + k + '"><span class="kode">' + esc(kode(kap)) + '</span><span class="navn">' + esc(kap.navn) + '</span></a></li>';
-        }).join('') + '<li>' + novo('paa-lyst') + '</li>';
+        }).join('') + (KEMI ? '<li>' + novo('paa-lyst') + '</li>' : '');
         $('sektioner').innerHTML = kapitler().map(function (kap, k) {
             return '<section class="sektion" id="kap' + k + '" data-k="' + k + '"><h2><span class="kode">' + esc(kode(kap)) + '</span>' + esc(kap.navn) + '</h2>' +
                 '<p class="om">' + esc(kap.beskrivelse) + '</p><div class="fliser">' +
@@ -250,7 +267,7 @@
             antal += synlige;
         });
         $('intet').style.display = antal ? 'none' : 'block';
-        $('intet').textContent = 'Ingen animationer i kemi ' + tilstand.niveau + ' passer til "' + this.value.trim() + '".';
+        $('intet').textContent = 'Ingen animationer' + (NIVEAUER.length > 1 ? ' i ' + NIVEAUNAVN[tilstand.niveau].toLowerCase() : '') + ' passer til "' + this.value.trim() + '".';
     });
 
     // ---------- Skuffen over animationen ----------
@@ -353,7 +370,7 @@
         // På kemiformler.dk kopieres den korte adresse (kemiformler.dk/a/afstemning), som 404.html
         // sender videre til panelet. Kun kemi C har navne som koder (4. dec. 2026).
         var a = tilstand.a >= 0 ? D[tilstand.niveau][tilstand.k].animationer[tilstand.a] : null;
-        if (a && !/^[cb]\d|\./.test(a.emne) && /(^|\.)kemiformler\.dk$/i.test(location.hostname))
+        if (KEMI && a && !/^[cb]\d|\./.test(a.emne) && /(^|\.)kemiformler\.dk$/i.test(location.hostname))
             tekst = 'https://kemiformler.dk/a/' + a.emne;
         function manuelt() { window.prompt('Kopiér linket manuelt (Ctrl+C):', tekst); }
         try {
@@ -372,10 +389,10 @@
     var fb = { niveau: null, liste: null, sidst: null };
     function feedbackKapitler(niveau) {
         var liste = D[niveau].map(function (kap) {
-            return { navn: erKapitel(kap) ? kode(kap) + ': ' + kap.navn : kap.navn,
+            return { navn: (K.feedbackForan || '') + (erKapitel(kap) ? kode(kap) + ': ' + kap.navn : kap.navn),
                      animationer: kap.animationer.map(function (a, i) { return nr(a, i) + '. ' + a.navn; }) };
         });
-        liste.push({ navn: 'Generelt (ikke et bestemt kapitel)', animationer: [] });
+        liste.push({ navn: (K.feedbackForan || '') + 'Generelt (ikke et bestemt kapitel)', animationer: [] });
         return liste;
     }
     function fyldAnimationer() {
@@ -447,8 +464,11 @@
         return '<div class="novo ' + (klasse || '') + '"><span>Udviklet med støtte fra</span>' +
             '<img class="novo-logo" src="' + fil + '" alt="Novo Nordisk Fonden" width="150" height="29"></div>';
     }
-    $('novoFod').innerHTML = novo('paa-lyst');
-    $('novoSkuffe').innerHTML = novo();
+    // Kun kemi-animationerne er udviklet med støtte fra fonden
+    if (KEMI) {
+        $('novoFod').innerHTML = novo('paa-lyst');
+        $('novoSkuffe').innerHTML = novo();
+    }
 
     // ---------- Start ----------
     // Panelet styrer selv, hvor biblioteket står, når man går tilbage
