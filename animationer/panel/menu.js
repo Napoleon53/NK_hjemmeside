@@ -128,8 +128,8 @@ window.PANEL_MENU = {
   { kode: 'C7', navn: 'Syre/Base', side: 'kemi-c-filer/samling_c7.html',
     beskrivelse: 'Se hvordan syrer og baser reagerer, sammenlign stærke og svage syrer, forstå pH-skalaen, og prøv en syre-base-titrering.',
     animationer: [
-      { emne: 'syrebasereaktioner', navn: 'Syre/Base-reaktioner', sti: 'superanimationer/syrebasereaktioner/index.html',
-        beskrivelse: 'Flyt hydronen fra syren over på basens frie elektronpar, og find produkterne og de korresponderende par.' },
+      { emne: 'syrebasereaktioner', navn: 'Syre/base-reaktioner', sti: 'superanimationer/syrebasereaktioner/index.html',
+        beskrivelse: 'Flyt hydronen fra syren over på basens frie elektronpar, og find de korresponderende par og produkterne.' },
       { emne: 'staerke_og_svage_syrer', navn: 'Stærke og svage syrer', sti: 'superanimationer/staerke_og_svage_syrer/index.html',
         beskrivelse: 'Læg kalk i saltsyre og eddikesyre med samme koncentration, tæl molekylerne i luppen, afgør om en ukendt syre er stærk eller svag, og fortynd saltsyren.' },
       { emne: 'ph_skalaen', navn: 'pH-skalaen', sti: 'superanimationer/ph_skalaen/index.html',

@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="syrebasereaktioner"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Syre-base-reaktioner</title>
-<link rel="stylesheet" href="css/stil.css">
+<title>Syre/base-reaktioner</title>
+<link rel="stylesheet" href="css/stil.css?v=20261208b">
 <link rel="stylesheet" href="../faelles/papirkort.css">
-<link rel="stylesheet" href="../kemichael/praesentation.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -15,12 +14,12 @@
 <body class="papirkort">
 
 <header class="top">
-    <h1><span class="ikon">◆</span> Syre-base-reaktioner</h1>
+    <h1><span class="ikon">◆</span> Syre/base-reaktioner</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
         <button class="faneknap aktiv" data-fane="fane-hydron" role="tab" aria-selected="true" title="Hydronen (1)"><span class="nr">1</span>Hydronen</button>
-        <button class="faneknap" data-fane="fane-produkter" role="tab" aria-selected="false" title="Produkterne (2)"><span class="nr">2</span>Produkterne</button>
-        <button class="faneknap" data-fane="fane-par" role="tab" aria-selected="false" title="Parrene (3)"><span class="nr">3</span>Parrene</button>
+        <button class="faneknap" data-fane="fane-par" role="tab" aria-selected="false" title="Parrene (2)"><span class="nr">2</span>Parrene</button>
+        <button class="faneknap" data-fane="fane-produkter" role="tab" aria-selected="false" title="Produkterne (3)"><span class="nr">3</span>Produkterne</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
@@ -37,10 +36,6 @@
         <canvas id="hydron-laerred"></canvas>
         <div class="anker" id="hydron-anker-mol"></div>
         <div class="anker" id="hydron-anker-skema"></div>
-        <div class="tilbud" id="hydron-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
         <div class="scenekort opgave" id="hydron-skort">
             <div class="sk-ind" id="hydron-ind"></div>
@@ -60,7 +55,7 @@
         </div>
 
         <div class="kort maaling" id="hydron-par-kort">
-            <h2>Syre-basepar <span class="taeller" id="hydron-par-tal"></span></h2>
+            <h2>Syre/base-par <span class="taeller" id="hydron-par-tal"></span></h2>
             <div id="hydron-parliste"></div>
         </div>
 
@@ -77,10 +72,6 @@
         <canvas id="prod-laerred"></canvas>
         <div class="anker" id="prod-anker-lign"></div>
         <div class="anker" id="prod-anker-brikker"></div>
-        <div class="tilbud" id="prod-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
         <div class="scenekort opgave" id="prod-skort">
             <div class="sk-ind" id="prod-ind"></div>
@@ -118,10 +109,6 @@
         <canvas id="par-laerred"></canvas>
         <div class="anker" id="par-anker-lign"></div>
         <div class="anker" id="par-anker-brikker"></div>
-        <div class="tilbud" id="par-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet: opgaven, svaret, hint og knapperne staar her (js/skort.js) -->
         <div class="scenekort opgave" id="par-skort">
             <div class="sk-ind" id="par-ind"></div>
@@ -159,11 +146,11 @@
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
         <h2>Syrer og baser</h2>
-        <p>En syre afgiver en hydron, H⁺, og en base optager en hydron. Basen tager imod hydronen med et af sine frie elektronpar.</p>
-        <svg class="formel" viewBox="0 0 520 132" role="img" aria-label="HCl og H₂O giver Cl⁻ og H₃O⁺. HCl og Cl⁻ er det ene par, H₂O og H₃O⁺ det andet.">
+        <p>En syre afgiver en hydron, H⁺, og en base optager en hydron. Hydronen sætter sig på et frit elektronpar hos basen.</p>
+        <svg class="formel" viewBox="0 0 520 134" role="img" aria-label="HCl og H₂O giver Cl⁻ og H₃O⁺. HCl og Cl⁻ er det ene par, H₂O og H₃O⁺ det andet.">
             <g fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
                 <path d="M 58 38 V 18 H 330 V 38" stroke="#2a76ac"/>
-                <path d="M 170 100 V 120 H 452 V 100" stroke="#8a4fc0"/>
+                <path d="M 170 112 V 126 H 452 V 112" stroke="#8a4fc0"/>
             </g>
             <g font-family="Lexend, Segoe UI, Arial, sans-serif" font-weight="500" font-size="24" text-anchor="middle">
                 <text x="58" y="64" fill="#2a76ac">HCl</text>
@@ -177,11 +164,11 @@
             <g font-family="Lexend, Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle">
                 <text x="58" y="88" fill="#2a76ac">syre</text>
                 <text x="170" y="88" fill="#8a4fc0">base</text>
-                <text x="330" y="88" fill="#2a76ac">korresp. base</text>
-                <text x="452" y="88" fill="#8a4fc0">korresp. syre</text>
+                <text x="330" y="88" fill="#2a76ac"><tspan x="330">korresponderende</tspan><tspan x="330" dy="15">base</tspan></text>
+                <text x="452" y="88" fill="#8a4fc0"><tspan x="452">korresponderende</tspan><tspan x="452" dy="15">syre</tspan></text>
             </g>
         </svg>
-        <p>Syren og den base, den bliver til, er et korresponderende syre-basepar. De to i et par er ens bortset fra én hydron. Stoffer som H₂O og HCO₃⁻ kan både afgive og optage en hydron og kaldes amfolytter.</p>
+        <p>Syren og den base, den bliver til, er et korresponderende syre/base-par. De to formler i et par er ens bortset fra én hydron. Et stof, der både kan afgive og optage en hydron, kaldes en amfolyt. Vand og hydrogencarbonationen, HCO₃⁻, er amfolytter.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/7-1-syrer-og-baser.html" target="_blank" rel="noopener">7.1 Syrer og baser</a></p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
@@ -209,22 +196,21 @@
     </div>
 </div>
 
-<script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
-<script src="js/model.js"></script>
-<script src="js/tegning.js"></script>
+<script src="js/kerne.js?v=20261208b"></script>
+<script src="js/data.js?v=20261208b"></script>
+<script src="js/model.js?v=20261208b"></script>
+<script src="js/tegning.js?v=20261208b"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/skort.js"></script>
-<script src="js/sprites.js"></script>
+<script src="js/skort.js?v=20261208b"></script>
+<script src="js/sprites.js?v=20261208b"></script>
 <script src="../../v2/kemichael/kemichael.js"></script>
-<script src="../kemichael/superanimation.js"></script>
-<script src="../kemichael/praesentation.js"></script>
-<script src="js/tavle.js"></script>
-<script src="js/sim_hydron.js"></script>
-<script src="js/sim_produkter.js"></script>
-<script src="js/sim_par.js"></script>
-<script src="js/laerer.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="../kemichael/superanimation.js?v=20261208b"></script>
+<script src="js/tavle.js?v=20261208b"></script>
+<script src="js/sim_hydron.js?v=20261208b"></script>
+<script src="js/sim_produkter.js?v=20261208b"></script>
+<script src="js/sim_par.js?v=20261208b"></script>
+<script src="js/laerer.js?v=20261208b"></script>
+<script src="js/rundvisning.js?v=20261208b"></script>
+<script src="js/app.js?v=20261208b"></script>
 </body>
 </html>

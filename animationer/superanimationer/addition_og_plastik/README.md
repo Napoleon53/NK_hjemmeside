@@ -332,3 +332,12 @@ Kl. 13 samme dag (ChatGPT virkede igen): proppen og klodsen er nu også ChatGPT-
 
 * Proppen tegnes af `tegnProp` i `js/sprites.js` lige bag glasset: `BIL_MAAL.prop` = x 9, y 2, b 42, h 36,04 (samme plads som SVG'ens prop). Er den ikke hentet, tegnes den gamle prop af koden.
 * Klodsen (`tegnHolder` i `js/glas.js`) er 1,56 glasbredder bred (`KLODS_B`), så hullet (`hulB` 0,4808 af bredden) er lidt bredere end glasset; højden er bredden gange `forhold` 0,1629. `js/sim_bromvand.js` tegner hele klodsen bag et løftet glas, ellers klodsen bag glasset og `traeklods_forkant` (fra hullets midterlinje, `hulY` 0,1333, og ned, med hullets forreste halvdel skåret ud) foran, så glasset står i hullet. Er billederne ikke hentet, tegnes den gamle brune klods som før.
+
+## ChatGPT-fryseposen (8. dec. 2026, godkendt af Niels samme aften: "Ja tak det er fint")
+
+* Fryseposen på fane 3 (`sprites/frysepose.svg`, ses, når der er zoomet ud) er
+  afløst af en ChatGPT-pose med frosne ærter: `bil/frysepose.webp` (`pose_a` i
+  `NK_Undervisning/animationsforslag/addition_og_plastik-figurer/`).
+  `BIL_MAAL.frysepose` i `js/sprites.js`: samme bredde som SVG'ens pose
+  (x 16-134 af 150), bunden i y 170. SVG'en er reserven.
+* `?v=fig8dec` på scripterne og billederne i `bil/`.

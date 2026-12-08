@@ -796,52 +796,6 @@ select:focus-visible {
 /* I formlens raekker er symbolet en del af etiketten: ingen versaler */
 .raekke.vandret .raekke-etiket { text-transform: none; letter-spacing: 0; font-size: 0.95rem; font-weight: 700; color: var(--tekst); }
 
-/* Tilbuddet om Kemichaels praesentation: midt foroven i scenen
-   (../kemichael/praesentation.js) */
-.tilbud {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 6;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background-color: rgba(20, 20, 28, 0.94);
-    border: 1px solid #4a4a58;
-    border-radius: 999px;
-    padding: 6px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-    white-space: nowrap;
-}
-
-.tilbud button {
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 999px;
-    cursor: pointer;
-    padding: 9px 18px;
-    font-size: 0.98rem;
-}
-
-.tilbud-start {
-    background-color: var(--blaa-mork);
-    border: 2px solid var(--gul);
-    color: #ffffff;
-    animation: bank 1.7s ease-out infinite;
-}
-
-.tilbud-start span { color: var(--gul); margin-left: 4px; }
-.tilbud-start:hover { background-color: var(--blaa); }
-
-.tilbud-nej {
-    background-color: transparent;
-    border: 1px solid #5e5e70;
-    color: var(--tekst-svag);
-}
-
-.tilbud-nej:hover { background-color: var(--panel-3); color: var(--tekst); }
-
 /* Pladsen kan findes naar som helst: feltet er aabent, ogsaa naar et
    andet felt er det aktive */
 .felt.klikfelt.aaben .felt-klik { color: var(--tekst); }

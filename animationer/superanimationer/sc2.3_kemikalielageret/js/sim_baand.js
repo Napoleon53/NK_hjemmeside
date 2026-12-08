@@ -821,10 +821,8 @@
 
         /* Hylden foroven med de glas, der har faaet etiket */
         var hb = lay.hyldeX1 - 8;
-        ctx.fillStyle = "#8a6240";
-        ctx.fillRect(8, lay.hyldeY, hb, 5);
-        ctx.fillStyle = "#6b4a2e";
-        ctx.fillRect(8, lay.hyldeY + 5, hb, 8);
+        /* Braettet er reolens topbraet fra lageret (ChatGPT, 8. dec. 2026) */
+        Tg.braet(ctx, 8, lay.hyldeY, hb, 13);
         ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
         ctx.fillRect(8, lay.hyldeY + 13, hb, 4);
         var lb = lay.hyldeLb;
@@ -840,9 +838,9 @@
 
         /* Kassen staar paa et stativ for enden af baandet */
         var kk = lay.kasse.b / 170;
-        ctx.fillStyle = "#3b4049";
-        ctx.fillRect(lay.kasse.x + 22 * kk, lay.kasseBund - 4, 8, lay.bordY - lay.kasseBund + 4);
-        ctx.fillRect(lay.kasse.x + lay.kasse.b - 30 * kk, lay.kasseBund - 4, 8, lay.bordY - lay.kasseBund + 4);
+        /* Staalbenene er de samme som baandets (ChatGPT, 8. dec. 2026) */
+        Tg.ben(ctx, lay.kasse.x + 22 * kk, lay.kasseBund - 4, lay.bordY, 9);
+        Tg.ben(ctx, lay.kasse.x + lay.kasse.b - 30 * kk, lay.kasseBund - 4, lay.bordY, 9);
         var kant = Tg.kasse(ctx, lay.kasse.x, lay.kasse.y, lay.kasse.b,
             ["SORTERES", this.iKassen.length ? "SNART (" + this.iKassen.length + ")" : "SNART", "skrevet i 2009"]);
 

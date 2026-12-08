@@ -14,8 +14,10 @@
 
      * Intet baggrundsliv. Han kommer ikke forbi med en kasse eller
        kigger ind, fordi eleven ikke har roert noget i et stykke tid.
-     * Kaffen (KAFFE) er skiftet ud: de forloeb, der var soegte, er
-       vaek, og der er kommet nye til. Han passer paa sin kop.
+     * Kaffekoppen er skjult i alle superanimationer fra 8. dec. 2026
+       (se "Ingen kaffekop" nedenfor), undtagen hvor den hoerer til et
+       bestilt paaskeaeg (valg.kopBestilt). Kun dér kan kaffeforloebene
+       (KAFFE) naas.
      * Svarene paa et prik og replikken, naar han gaar, er kortere.
      * Han taler altid formelt, i hele saetninger som i Kemibogen
        (brugerens oenske 4. nov. 2026): kaffen, prik, farvel, glimtene
@@ -33,6 +35,41 @@
 
     /* Ingen besoeg, fordi eleven har ventet */
     K.baggrundsliv(false);
+
+    /* ----- Ingen kaffekop (brugeren 8. dec. 2026) -------------------------
+       "Jeg synes forresten også vi skal fjerne kaffekoppen fra animationerne..
+       Kemichael siger en masse sluder som er lidt cringe." Koppen skjules her
+       i alle superanimationer: K.paa (som hver animations laerer.js kalder
+       efter denne fil) faar laererStart og laererNyt til at skjule koppen,
+       ogsaa naar den frosne kemichael.js stiller den frem igen ved et nyt
+       forsoeg. En skjult kop tegnes ikke og kan ikke klikkes, saa
+       kaffeforloebene nedenfor kommer ikke frem.
+       Undtagelse (brugeren 8. dec. 2026: "kaffekoppen skulle blive i de 2
+       forsoeg hvor den spillede sammen med resten af animationen"): en
+       laerer.js, der kalder K.paa med valg.kopBestilt, beholder koppen.
+       Det goer syrebasereaktioner (en hydron i kaffen) og
+       spaendingsraekken (en metalstang i kaffen). */
+    function ingenKop(mig) {
+        if (mig.g && mig.g.kaffekop) {
+            mig.g.kaffekop.skjult = true;
+            mig.g.kaffekop.iHaand = false;
+        }
+    }
+    var paaFoer = K.paa;
+    K.paa = function (P, valg) {
+        var ud = paaFoer.apply(this, arguments);
+        if (valg && valg.kopBestilt) return ud;
+        ["laererStart", "laererNyt"].forEach(function (navn) {
+            var f = P[navn];
+            if (typeof f !== "function") return;
+            P[navn] = function () {
+                var r = f.apply(this, arguments);
+                ingenKop(this);
+                return r;
+            };
+        });
+        return ud;
+    };
 
     /* ----- Kaffen --------------------------------------------------------
        Klik paa koppen. En post vises ad gangen og gentages foerst, naar
@@ -303,7 +340,6 @@
     R.gaaUd = [
         "Nu går jeg.",
         "Jeg er i forberedelseslokalet, hvis der er noget fagligt.",
-        "Jeg går nu. Rør ikke min kaffe.",
         "Jeg er på lærerværelset. Der er ingen, der prikker til mig."
     ];
 
@@ -366,8 +402,7 @@
             };
         },
         morgen: {
-            prik: ["Klokken er ikke otte endnu. Det er kaffen, der taler.",
-                "Før klokken otte svarer jeg kun på brandalarmen."],
+            prik: ["Før klokken otte svarer jeg kun på brandalarmen."],
             ros: ["Det er godt, og dagen er knap nok begyndt."],
             uheld: ["Allerede nu? Vi er ikke engang kommet i gang."],
             stilstand: ["Jeg er heller ikke helt vågen endnu, men jeg står op."]
@@ -378,13 +413,8 @@
             uheld: ["Ikke i dag. Helst ikke i dag."],
             stilstand: ["Vi står begge to stille, men jeg har en undskyldning."]
         },
-        maskine: {
-            prik: ["Der er kommet en ny kaffemaskine, så jeg er et bedre menneske i dag.",
-                "Spørg gerne om noget fagligt, mens jeg er i godt humør."],
-            ros: ["Det er flot, og kaffen er varm. Det er en god dag."],
-            uheld: ["Det skete også i dag."],
-            stilstand: ["Jeg har god tid, for jeg har lige hentet kaffe."]
-        },
+        /* Kaffemaskinen er vaek med koppen (8. dec. 2026): dagen har ingen egne vendinger */
+        maskine: {},
         rettebunke: {
             prik: ["Jeg har 62 rapporter, der skal rettes, og du er nummer 63.", "Den korte version er nej."],
             ros: ["Skriv det i rapporten, så bliver den nem at rette."],

@@ -171,7 +171,6 @@
         var mig = this;
         NK.el("opraab-knap").addEventListener("click", function () { mig.spilKnap("opraab"); });
         NK.el("opraab-hvem").addEventListener("click", function () { mig.spilKnap("hvem"); });
-        this.bygTilbud();
         this.valgKnapper = [];
         var v = NK.el("opraab-valg");
         for (var i = 0; i < 4; i++) {
@@ -237,8 +236,6 @@
     P.startKnap = function () {
         if (this.tilstand === "koerer") { this.tilstand = "pause"; this.visPanel(); return; }
         if (this.tilstand === "pause") { this.tilstand = "koerer"; this.visPanel(); return; }
-        if (this.laererIntroVaek) this.laererIntroVaek();
-        if (this.afvisTilbud) this.afvisTilbud();
         this.nulstilSpil();
         this.tilstand = "koerer";
         this.banner = { tekst: this.spil === "hvem" ? "Hvem er jeg?" : "Niveau 1 · " + niveau(0).navn, t: 0 };
@@ -403,7 +400,6 @@
 
     /* ----- Kemichaels praesentation ----------------------------------------
        Tilbuddet med Start praesentation og Nej tak: ../kemichael/praesentation.js */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc1.2-intro-opraab", tilbud: "opraab-tilbud" });
 
     P.enter = function () {
         if (this.tilstand !== "koerer") this.startKnap();
@@ -447,7 +443,6 @@
             }
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     P.tegn = function () {
@@ -633,7 +628,6 @@
         c.addEventListener("pointerleave", function () { mig.over = null; c.style.cursor = "default"; });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             if (!mig.lay) return;
             var z = Tg.montreRum(mig.lay.m, pt.x, pt.y);

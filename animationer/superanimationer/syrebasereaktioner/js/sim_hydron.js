@@ -20,8 +20,12 @@
    forklaring. Den parkerede hydron kan trækkes videre eller klikkes
    hjem. Giv hint -> Vis svaret paa kortet; efter et rigtigt svar bliver
    kortet med forklaringen og Naeste reaktion (efter alle ti: videre
-   til fane 2). Kemichael roser kun foerste gang. En hydron i kaffen er
-   et paaskeaeg.
+   til Parrene). Den lette gennemgang 8. dec. 2026: Kemichaels
+   praesentation og ros er taget ud, og kortet har en fed linje med det,
+   eleven skal goere (D.HYDRON[].goer) eller spoergsmaalet (spm). Syren
+   staar altid til venstre, og en sluppet hydron venter lige uden for
+   det frie elektronpar, saa prikkerne kan ses. En hydron i kaffen er et
+   paaskeaeg (js/laerer.js), som brugeren bad om at beholde.
    ===================================================================== */
 (function () {
     "use strict";
@@ -34,7 +38,7 @@
 
     var NOEGLE = "nk-sc7.1-hydron";
     var GAB = 1.7;               /* bindingslaengder mellem de to partikler */
-    var INSTRUKS = "Træk et H over på den anden partikel.";
+    var INSTRUKS = "Svar ved at trække et H fra syren over på basen.";
 
     function SimHydron() {
         this.L = new NK.Laerred(NK.el("hydron-laerred"));
@@ -49,7 +53,6 @@
         this.brugtPil = this.loeste.length > 0;
         this.fast = { html: "", klasse: "" };
         this.bygPanel();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.nyOpgave(this.naesteUloeste(0));
@@ -72,16 +75,16 @@
         var o = D.HYDRON[nr];
         this.opgNr = nr;
         var base = o.a === o.syre ? o.b : o.a;
-        var aFoerst = o.fast || Math.random() < 0.5;
-        this.ids = aFoerst ? [o.a, o.b] : [o.b, o.a];
+        /* Syren staar altid til venstre (brugeren 8. dec. 2026: "vaer lidt
+           venlig i fane 1 og lad syren staa til venstre") */
+        this.ids = [o.syre, base];
         this.mols = [M.lav(this.ids[0], false), M.lav(this.ids[1], true)];
         this.rammer = this.mols.map(function (m) { return M.ramme(m); });
-        this.syreSide = this.ids[0] === o.syre ? 0 : 1;
-        this.opg = S.opgave(o.syre, base, this.syreSide === 0);
+        this.syreSide = 0;
+        this.opg = S.opgave(o.syre, base, true);
         this.hold = null;
         this.flyv = null;
         this.maal = null;
-        this.overKop = false;
         this.spor = null;
         this.nyH = null;
         this.ryst = null;
@@ -105,12 +108,12 @@
         var lay = { W: W, H: H };
         lay.kant = NK.klamp(W * 0.02, 10, 22);
         lay.bordY = H - NK.klamp(H * 0.09, 38, 60);
-        lay.kop = { x: W - lay.kant - 34, y: lay.bordY };
         lay.fs = NK.klamp(Math.min(W / 34, H / 24), 17, 30);
         lay.capFs = NK.klamp(lay.fs * 0.78, 14, 21);
         lay.skemaY = lay.bordY - lay.fs * 2.05;
         var top = 10 + this.kortZone() + 8, bund = lay.skemaY - lay.fs * 1.3 - lay.capFs * 1.7;
         lay.mol = { x: lay.kant + 6, y: top, b: W - 2 * lay.kant - 12, h: Math.max(60, bund - top) };
+        lay.kop = { x: W - lay.kant - 34, y: lay.bordY };
         lay.maxB = NK.klamp(H * 0.15, 44, 112);
         this.lay = lay;
         this.placer();
@@ -127,8 +130,7 @@
     P.placer = function () {
         var lay = this.lay;
         if (!lay || !this.rammer) return;
-        var r = this.rammer, fri = Math.max(0, (this.friBrugt || 0) - lay.mol.x);
-        var omr = { x: lay.mol.x + fri, y: lay.mol.y, b: lay.mol.b - fri, h: lay.mol.h };
+        var r = this.rammer, omr = lay.mol;
         var b = Math.min(lay.maxB, omr.b / (r[0].b + r[1].b + GAB), omr.h / Math.max(r[0].h, r[1].h));
         var ialt = (r[0].b + r[1].b + GAB) * b;
         var x = omr.x + (omr.b - ialt) / 2;
@@ -247,7 +249,6 @@
         var hold = this.hold;
         this.hold = null;
         this.maal = null;
-        this.overKop = false;
         if (!hold) return;
         var hjem = this.hjemPx(hold.side, hold.info);
         if (!hold.flyttet) {
@@ -268,7 +269,8 @@
         if (s2 !== null && s2 !== hold.side) {
             var par = this.parVed(s2, pt);
             if (par) {
-                this.flyvTil(fra, par.x, par.y, { type: "park", hold: hold, side: s2, atom: par.atom, v: par.v }, 0.25, 10);
+                var pk = this.parkPx({ side: s2, atom: par.atom, v: par.v });
+                this.flyvTil(fra, pk.x, pk.y, { type: "park", hold: hold, side: s2, atom: par.atom, v: par.v }, 0.25, 10);
                 return;
             }
         }
@@ -279,8 +281,8 @@
     P.forkertVej = function () {
         var base = this.ids[1 - this.syreSide], X = S.formel(base), A = S.formel(this.opg.syre);
         return S.kanGive(base) ?
-            X + " kan godt afgive en hydron, men over for " + A + " tager den imod en. Tag et H fra " + A + "." :
-            X + " afgiver ikke en hydron. Den tager imod en med et frit elektronpar. Tag et H fra " + A + ".";
+            X + " kan godt afgive en hydron, men over for " + A + " optager den en. Tag et H fra " + A + "." :
+            X + " afgiver ikke en hydron. Den optager en med et frit elektronpar. Tag et H fra " + A + ".";
     };
 
     P.flyvFaerdig = function (f) {
@@ -319,10 +321,7 @@
         if (this.loeste.indexOf(this.opgNr) < 0) this.loeste.push(this.opgNr);
         this.besked("", "");
         if (!this.vist) this.fejr();
-        if (this.alleLoest() && !this.rostFoer) {
-            this.rostFoer = true;
-            this.ventRos = 1.4;
-        }
+        if (this.alleLoest()) this.rostFoer = true;
         this.gem();
         this.visOpgave();
         this.visPar();
@@ -390,16 +389,22 @@
 
     /* Hvor den parkerede hydron staar (regnes igen ved hvert billede, saa den
        foelger med, naar scenen skifter stoerrelse) */
+    /* Hydronens radius, som den tegnes */
+    P.hR = function () { return NK.klamp(this.b * 0.3, 13, 24); };
+
+    /* Den ventende hydron sidder lige uden for det frie elektronpar, saa
+       prikkerne stadig kan ses (brugeren 8. dec. 2026) */
     P.parkPx = function (pk) {
-        var m = this.mols[pk.side], p = this.pos[pk.side];
-        return Tg.parPx(this.L.ctx, m, pk.atom, pk.v, p.ox, p.oy, Tg.molMaal(this.b));
+        var m = this.mols[pk.side], p = this.pos[pk.side], mm = Tg.molMaal(this.b);
+        var q = Tg.parPx(this.L.ctx, m, pk.atom, pk.v, p.ox, p.oy, mm), ud = this.hR() + mm.prik + 7;
+        return { x: q.x + Math.cos(pk.v) * ud, y: q.y + Math.sin(pk.v) * ud };
     };
 
-    /* Kortets groenne knap: naeste reaktion, efter alle ti videre til fane 2 */
+    /* Kortets groenne knap: naeste reaktion, efter alle ti videre til Parrene (fane 2) */
     P.videre = function () {
         if (!this.loest) return;
         if (this.alleLoest() && this.naesteUloesteEfter() === null) {
-            var fane = document.querySelector('[data-fane="fane-produkter"]');
+            var fane = document.querySelector('[data-fane="fane-par"]');
             if (fane) fane.click();
             return;
         }
@@ -502,20 +507,28 @@
             bliv = {
                 vist: this.vist,
                 tekst: NK.html(this.vist ? "Et H fra " + A + " er overført til " + B + ". " + dannet :
-                    A + " afgav en hydron, og " + B + " tog imod den. " + dannet + " Reaktionsskemaet viser parrene."),
-                knap: this.alleLoest() && this.naesteUloesteEfter() === null ? "Videre til Produkterne →" : "Næste reaktion →"
+                    A + " afgav en hydron, og " + B + " optog den. " + dannet + " Reaktionsskemaet viser parrene."),
+                knap: this.alleLoest() && this.naesteUloesteEfter() === null ? "Videre til Parrene →" : "Næste reaktion →"
             };
         }
         var b = this.fast;
         if (!b.html) { var l = this.linje(); if (l) b = { html: l, klasse: "peger" }; }
         this.kort.vis({
             chip: "Reaktion " + (n + 1) + " af " + D.HYDRON.length,
-            tekst: NK.html([D.HYDRON[n].tekst, INSTRUKS, D.HYDRON[n].spm].filter(Boolean).join(" ")),
+            tekst: this.opgTekst(D.HYDRON[n]),
             bliv: bliv,
             besked: b,
             hint: { tekst: this.hjaelp === 0 ? "Giv hint" : "Vis svaret", svar: this.hjaelp > 0, peg: this.pegKnap, laast: this.hjaelp === 2 },
             indsend: { tekst: "Indsend svar", klar: !!this.parkeret && !this.flyv && !this.hold }
         });
+    };
+
+    /* Opgaveteksten: en kort indledning og saa det, eleven skal, i fed paa
+       sin egen linje. Er der et spoergsmaal, bliver det fedt af sig selv
+       (NK.Papir.tekst), og handlingen staar under det. */
+    P.opgTekst = function (o) {
+        if (o.spm) return NK.html([o.tekst, o.spm, INSTRUKS].filter(Boolean).join(" "));
+        return (o.tekst ? NK.html(o.tekst) + " " : "") + '<span class="sk-spm sk-linje">' + NK.html(o.goer) + "</span>";
     };
 
     /* Kortet med parrene: ét par af hver farve for hver loest reaktion */
@@ -528,7 +541,7 @@
             NK.saetHTML("hydron-parliste", '<p class="note">Parrene fra dine reaktioner samles her.</p>');
             return;
         }
-        NK.saetHTML("hydron-parliste", '<div class="parhoved"><span>syre / korresp. base</span><span>syre / korresp. base</span></div>' +
+        NK.saetHTML("hydron-parliste", '<div class="parhoved"><span>syre / korresponderende base</span><span>syre / korresponderende base</span></div>' +
             liste.map(function (x) {
                 var base = x.o.a === x.o.syre ? x.o.b : x.o.a;
                 var o = S.opgave(x.o.syre, base, true);
@@ -541,7 +554,7 @@
        naar hydronen venter paa Indsend svar (der er ingen linje nederst) */
     P.linje = function () {
         if (this.hold && this.hold.flyttet) {
-            return this.maal ? "Slip hydronen. Det frie elektronpar tager imod den." :
+            return this.maal ? "Slip hydronen. Det frie elektronpar optager den." :
                 "Hydronen er et H uden sin elektron. Slip den på den anden partikel.";
         }
         if (this.parkeret && !this.flyv) return "Hydronen sidder ved et frit elektronpar. Tryk Indsend svar, eller træk den et andet sted hen.";
@@ -576,13 +589,7 @@
             if (this.skemaT >= 1) this.parT = Math.min(1, this.parT + dt / 0.6);
         }
         this.stjerner = this.stjerner.filter(function (s) { s.t += dt; return s.t < 1.2; });
-        if (this.ventRos > 0) {
-            this.ventRos -= dt;
-            if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
-        }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
-        if (this.opdaterFri && this.opdaterFri(dt)) this.placer();
         this.visKort();
     };
 
@@ -605,6 +612,7 @@
             ctx.restore();
         }
 
+
         /* Plusset mellem de to partikler */
         Tg.formelTekst(ctx, "+", this.plus.x, this.plus.y, NK.klamp(b * 0.5, 18, 36), "#a9b0ba", 1, "400");
 
@@ -624,7 +632,7 @@
         this.tegnSkema(ctx);
 
         /* Hydronen i haanden eller paa vej */
-        var hr = NK.klamp(b * 0.3, 13, 24);
+        var hr = this.hR();
         if (this.parkeret) { var pp = this.parkPx(this.parkeret); Tg.hydron(ctx, pp.x, pp.y, hr, 1, true); }
         if (this.hold && this.hold.flyttet) Tg.hydron(ctx, this.hold.x, this.hold.y, hr, 1, !!this.maal);
         else if (this.hold) Tg.hydron(ctx, this.hold.x, this.hold.y, hr, 0.9, false);
@@ -655,7 +663,7 @@
         var mig = this, lay = this.lay, fs = lay.fs, o = this.opg, y = lay.skemaY;
         var tekster = o.reaktanter.concat(o.produkter).map(function (id) { return S.formel(id); });
         var felter = tekster.map(function (t) { return { b: Tg.tekstBredde(ctx, t, fs) + fs * 0.9 }; });
-        var sk = Tg.skemaPlacer(ctx, felter, fs, (Math.max(0, this.friBrugt || 0) + lay.W) / 2);
+        var sk = Tg.skemaPlacer(ctx, felter, fs, lay.W / 2);
         var maerker = [o.reaktanter[0] === o.syre ? "syre" : "base", o.reaktanter[1] === o.syre ? "syre" : "base"];
         maerker = maerker.concat(maerker.map(function (mk) { return mk === "syre" ? "kb" : "ks"; }));
         for (var i = 0; i < 4; i++) {
@@ -674,7 +682,6 @@
         var mig = this, c = this.L.canvas;
         c.addEventListener("pointerdown", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) return;
             if (u.slags === "laerer") { if (mig.laererKlik) mig.laererKlik(pt.x, pt.y); return; }
@@ -718,7 +725,6 @@
                 var s2 = mig.molUnder(pt);
                 mig.maal = s2 !== null && s2 !== hold.side ? mig.parVed(s2, pt) : null;
                 mig.maalSide = s2;
-                mig.overKop = mig.kopUnder(pt);
                 c.style.cursor = "grabbing";
                 return;
             }
@@ -735,9 +741,6 @@
         c.addEventListener("pointerup", slip);
         c.addEventListener("pointercancel", slip);
     };
-
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc7.1-intro-hydron", tilbud: "hydron-tilbud" });
 
     NK.SimHydron = SimHydron;
 }());

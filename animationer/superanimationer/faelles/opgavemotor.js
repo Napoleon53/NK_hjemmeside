@@ -246,6 +246,11 @@
     Motor.slutKort = function (o, vent) {
         var gl = document.querySelector(".om-slutlag");
         if (gl && gl.parentNode) gl.parentNode.removeChild(gl);
+        /* Naeste animation (udkast 8. dec. 2026): panelet fortaeller, hvilken animation der
+           kommer efter denne (window.NK_PANEL). Svarer panelet ikke, er der ingen knap. */
+        var P = null, naeste = null;
+        try { P = window.parent !== window ? window.parent.NK_PANEL : null; if (P && P.naeste) naeste = P.naeste(); } catch (x) { naeste = null; }
+        var naesteKnap = naeste ? '<button type="button" class="om-slut-naeste' + (o.knap ? "" : " fyldt") + '">Næste animation: ' + html(naeste.navn) + " →</button>" : "";
         var lag = document.createElement("div");
         lag.className = "overlay om-slutlag vis";
         lag.setAttribute("role", "dialog");
@@ -255,7 +260,7 @@
             "<h2>Du har klaret hele animationen</h2>" +
             (o.punkter && o.punkter.length ? '<p class="om-slut-kan">Det kan du nu</p><ul>' + o.punkter.map(function (p) { return "<li>" + rig(p) + "</li>"; }).join("") + "</ul>" : "") +
             (o.tekst ? '<p class="om-slut-tekst">' + rig(o.tekst) + "</p>" : "") +
-            '<div class="om-slut-knapper">' + (o.knap ? '<button type="button" class="om-slut-ja">' + html(o.knap.navn) + " →</button>" : "") +
+            '<div class="om-slut-knapper">' + naesteKnap + (o.knap ? '<button type="button" class="om-slut-ja">' + html(o.knap.navn) + " →</button>" : "") +
             '<button type="button" class="om-slut-luk">Luk</button></div></div>';
         document.body.appendChild(lag);
         var kort = lag.querySelector(".om-slutkort");
@@ -276,6 +281,8 @@
         lag.querySelector(".om-slut-luk").addEventListener("click", luk);
         var ja = lag.querySelector(".om-slut-ja");
         if (ja) ja.addEventListener("click", function () { luk(); if (NK.visFane) NK.visFane(o.knap.id); });
+        var vidre = lag.querySelector(".om-slut-naeste");
+        if (vidre) vidre.addEventListener("click", function () { luk(); try { P.gaaTilNaeste(); } catch (x) { /* intet */ } });
         window.setTimeout(function () {
             kort.classList.remove("venter");
             var k = ja || lag.querySelector(".om-slut-luk");

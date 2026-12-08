@@ -22,14 +22,20 @@ gav brugeren lov til at omdøbe `superlab/sc6.8_substitution` og
 
 Mapperne bliver stående her, fordi de otte gamle laboratorieforsøg i
 `superlab/` og de superanimationer, der henter `../../v2/kemichael/kemichael.js`
-(bl.a. `sc2.1_salt_i_vand`, `sc2.2_saltbygger`, `sc2.3`, `sc2.4`, `blandbarhed`,
+(bl.a. `salt_i_vand`, `sc2.2_saltbygger`, `sc2.3`, `sc2.4`, `blandbarhed`,
 `blandbarhed_inaktiv`, `molarmasse`, `stofmaengde`, `aekvivalente_maengder`, `lightergas`, `kogepunkt`, `fedtstoffer`, `syrebasereaktioner`, `ph_skalaen`, `ph_beregninger`, `titrering_eddike` og `spaendingsraekken`),
 indlæser filer fra `laboratoriet/` og `kemichael/`. Fjernes de, går
 animationerne i sort på kemiformler.dk.
 
-Skal Kemichael opføre sig anderledes i superanimationerne (kaffen, prik,
+Skal Kemichael opføre sig anderledes i superanimationerne (prik,
 baggrundsliv), rettes det i `animationer/superanimationer/kemichael/superanimation.js`,
 som alle superanimationer indlæser lige efter den frosne `kemichael.js`.
+Kaffekoppen er skjult i alle superanimationer fra den fil (brugeren 8. dec. 2026:
+"Kemichael siger en masse sluder som er lidt cringe"). Sæt den ikke ind igen, og
+skriv ikke nye vittigheder til ham. Undtagelsen er de to påskeæg, hvor koppen
+spiller sammen med animationen: `syrebasereaktioner` (hydron i kaffen) og
+`spaendingsraekken` (metalstang i kaffen); deres `laerer.js` giver `K.paa` valget
+`kopBestilt: true` (brugeren 8. dec. 2026).
 
 **Superanimationerne er flyttet ud af `v2/`** og ligger igen i
 `animationer/superanimationer/` (20. september). De er ikke frosne og rettes
@@ -88,9 +94,9 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   (brugeren 21. nov. 2026, "husk dette"). De kommende står som et nummer uden
   titel og låses op i takt med, at eleven kommer videre. Eleven må gerne kunne
   se, hvor mange opgaver der kommer, men ser ikke alle overskrifter på én gang.
-  Titlerne er sigende, gerne med en kort undertekst i mindre skrift. En titel er
-  aldrig svaret på et spørgsmål i opgaven, fx ikke "Ethanol", når eleven skal
-  svare ethanol (brugeren 8. dec. 2026; REGELSAET R32).
+  Titlerne er sigende, gerne med en kort undertekst i mindre skrift. Der spørges
+  aldrig om det, der står i titlen (i opgaven "Ethanol" svarer eleven ikke ethanol).
+  Så rettes spørgsmålet, ikke titlen (brugeren 8. dec. 2026; REGELSAET R32).
 - Klik-opfordringer ("Hæld", gul ramme og boble) står kun, når eleven
   skal klikke dér (brugeren 21. nov. 2026, "husk det"). Mens kortet stiller et
   spørgsmål, er de væk eller højst et svagt pejlemærke. Når de står, er de

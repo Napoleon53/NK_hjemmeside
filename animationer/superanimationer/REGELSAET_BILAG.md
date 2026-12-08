@@ -216,3 +216,18 @@ Målgruppen er den svage elev på 16-18 år, der klikker, før den læser. Hver 
 5. Tekstrettelser skrives i en liste i `~/NK_hjemmeside/.claude/spoergsmaal-og-start/ret/`, så de kan sættes tilbage nummer for nummer (`ret.py`).
 6. Skriv i animationens README, hvad der er ændret og hvorfor (med dato og Niels' ord).
 7. Siger Niels noget, der gælder flere animationer, så skriv det her som en ny regel med hans ord, og nævn det for ham.
+
+## 10. Den lette gennemgang og kaffekoppen (8. dec. 2026)
+
+Niels 8. dec. 2026, da lightergas stod som den næste i rækken: "jeg synes måske at lightergas er fin på nuværende tidspunkt.. er det ikke fint nok? hvorfor er denne på listen?" og bagefter: "jeg er lidt i tvivl om hvorvidt de kvantiative animationer helt skal følge præcis samme procedure.. det kan også blive dumbet en del ned.. Jeg synes det er bedre at fokusere på syrebase.. En helt anden ting er, at nogle animationerne faktisk har lidt hyggelig sjæl, og jeg frygter lidt at vi bare bulldozer henover en del arbejde fordi vi gerne vil gøre det helt uniformt.. Men jeg synes lige nu vi skal skubbe alle de animationer som har en "start præsentationen" op forreste i køen, og så primært have fokus på at lave en lettilgængelig gennemgang." Det blev til afsnittet "Den lette gennemgang" og den nye rækkefølge i REGELSAET.md.
+
+Samme aften: "Jeg synes forresten også vi skal fjerne kaffekoppen fra animationerne.. Kemichael siger en masse sluder som er lidt cringe. Jeg forstår ikke helt hans forsøg på at være morsom altid.. det er ikke helt vellykket." Koppen er skjult i alle superanimationer fra `kemichael/superanimation.js`, og replikkerne om kaffe er taget ud dér.
+
+Senere samme aften, efter første udkast af syrebasereaktioner:
+
+> "i fane 1 ender jeg med at placere en hydron ovenpå lonepairet.. det skal helst ikke ske. jeg synes måske du skal være lidt venlig i fane 1 og lade syren stå til venstre. Skal fane 3 måske være før fane 2? hvad tænker du? Jeg synes faktisk kaffekoppen skulle blive i de 2 forsøg hvor den spillede sammen med resten af animaitonen."
+
+Niels valgte derefter Parrene før Produkterne, kaffen som før med Kemichaels replik, og om grundstofudstillingen kun at tage præsentationen ud:
+
+> "Jeg synes forresten grundstofudstillingen er en ret velfungerende animation. Er du sikker på om, at der overhovedet skal være større ændringer her? jeg husker det som om den ikke har nogle større mangler."
+

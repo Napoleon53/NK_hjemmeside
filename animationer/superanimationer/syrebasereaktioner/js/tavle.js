@@ -1,9 +1,9 @@
 /* =====================================================================
    tavle.js - det, fane 2 og 3 deler
 
-   Tavlen fylder scenen med kaffekoppen paa kridtholderen. Ligningen
+   Tavlen (ChatGPT-figur, 8. dec. 2026) fylder scenen. Ligningen
    staar oeverst med plads til parrene over og under, og brikkerne
-   (formler paa fane 2, maerkater paa fane 3) sidder nederst paa
+   (formler paa Produkterne, maerkater paa Parrene) sidder nederst paa
    tavlen. Sværhedsgraden er faelles for de to faner (NK.Syrebase.niveau).
    ===================================================================== */
 (function () {
@@ -25,7 +25,6 @@
         R.b = W - 2 * R.x;
         R.h = H - R.y - bund - 16;
         lay.R = R;
-        lay.kop = { x: R.x + R.b * 0.9, y: R.y + R.h + NK.klamp(R.b * 0.012, 8, 13) - 2 };
         lay.fs = NK.klamp(Math.min(R.b / 21, R.h / 8.5), 19, 40);
         lay.bfs = NK.klamp(lay.fs * 0.8, 16, 30);
         lay.ligY = R.y + NK.klamp(R.h * 0.33, lay.fs * 1.9, R.h * 0.4);
@@ -65,17 +64,10 @@
         return { b: b, h: h };
     };
 
-    /* Rummet bag tavlen, tavlen og koppen paa kridtholderen */
-    Tv.tegnBaggrund = function (ctx, lay, kop) {
+    /* Rummet bag tavlen og tavlen. Kaffekoppen er taget ud (brugeren 8. dec. 2026). */
+    Tv.tegnBaggrund = function (ctx, lay) {
         Tg.rum(ctx, lay.W, lay.H, lay.H - 6);
         Tg.tavle(ctx, lay.R);
-        var kk = NK.klamp(lay.H / 600, 0.8, 1.3);
-        if (kop && !kop.skjult && !kop.iHaand) NK.Sprites.tegn(ctx, "kaffekop", lay.kop.x - 18 * kk, lay.kop.y - 40 * kk, 42 * kk, 40 * kk);
-    };
-
-    Tv.kopUnder = function (lay, kop, pt) {
-        if (!lay || kop.skjult || kop.iHaand) return false;
-        return Math.abs(pt.x - lay.kop.x) < 28 && pt.y < lay.kop.y + 4 && pt.y > lay.kop.y - 56;
     };
 
     /* Hydronen flyver fra syren til basen over ligningen */

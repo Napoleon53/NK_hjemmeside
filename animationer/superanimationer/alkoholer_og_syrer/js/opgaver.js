@@ -49,16 +49,18 @@
                     slut: "Stoffer med en OH-gruppe er alkoholer. OH-gruppen kaldes en hydroxygruppe."
                 },
                 {
-                    type: "valg", til: "navn-1",
-                    spm: "Hvad hedder alkoholen?",
-                    start: function (sim) { sim.label(1, "navn", 1); },
-                    svar: [{ t: "ethanol", ok: true },
-                           { t: "methanol", forkl: "Methanol har kun 1 carbonatom. Tæl carbonatomerne." },
-                           { t: "ethan", forkl: "Ethan er alkanen. Navnet på en alkohol ender på -ol." }],
-                    efter: function (sim) { sim.label(1, "navn", 2); },
+                    /* Niels 8. dec. (R32): titlen er "Ethanol", saa eleven spoerges ikke om navnet,
+                       men om hvad eth- i navnet fortaeller. Navnet staar i spoergsmaalet og under stoffet. */
+                    type: "valg",
+                    spm: "Hvad fortæller eth- i ethanol?",
+                    start: function (sim) { sim.label(1, "navn", 2); sim.om = ["slot-1"]; },
+                    svar: [{ t: "Der er 2 carbonatomer", ok: true },
+                           { t: "Der er 1 carbonatom", forkl: "Tæl C i formlen. Meth- betyder 1 carbonatom." },
+                           { t: "Der er en OH-gruppe", forkl: "Det er endelsen -ol, der fortæller, at stoffet er en alkohol." }],
+                    efter: function (sim) { sim.om = []; },
                     hint: ["Navnet bygger på alkanen med det samme antal carbonatomer.",
                            "Alkanen med 2 carbonatomer hedder ethan.",
-                           "Navnet på en alkohol ender på -ol."],
+                           "Tæl C i formlen."],
                     slut: "Navnet er alkanens navn med endelsen -ol. Ethanol er alkoholen i øl, vin og håndsprit."
                 }
             ],
@@ -97,24 +99,13 @@
                     svar: [{ t: "2", ok: true },
                            { t: "1", forkl: "Carbonatomet i COOH-gruppen tæller med." },
                            { t: "3", forkl: "Tæl C i formlen. O og H er ikke carbonatomer." }],
-                    efter: function (sim) { sim.om = []; },
+                    /* Niels 8. dec. (R32): titlen er "Ethansyre", saa navnet spoerges der ikke om.
+                       Det kommer frem under stoffet, naar carbonatomerne er talt. */
+                    efter: function (sim) { sim.om = []; sim.label(2, "navn", 2); },
                     hint: ["Tæl C i formlen.",
                            "Carbonatomet i COOH-gruppen er også et carbonatom.",
                            "Der er ét C i kæden og ét i COOH-gruppen."],
-                    slut: "Carbonatomet i COOH-gruppen tæller med, så syren har 2 carbonatomer."
-                },
-                {
-                    type: "valg", til: "navn-2",
-                    spm: "Hvad hedder carboxylsyren?",
-                    start: function (sim) { sim.label(2, "navn", 1); },
-                    svar: [{ t: "ethansyre", ok: true },
-                           { t: "methansyre", forkl: "Methansyre har kun 1 carbonatom. C i COOH-gruppen tæller med." },
-                           { t: "ethanol", forkl: "Ethanol er alkoholen. Navnet på en carboxylsyre ender på -syre." }],
-                    efter: function (sim) { sim.label(2, "navn", 2); },
-                    hint: ["Navnet bygger på alkanen med det samme antal carbonatomer.",
-                           "Syren har 2 carbonatomer, og alkanen med 2 hedder ethan.",
-                           "Navnet på en carboxylsyre ender på -syre."],
-                    slut: "Ethansyre kaldes også eddikesyre og findes i eddike."
+                    slut: "Carbonatomet i COOH-gruppen tæller med, så syren har 2 carbonatomer og hedder ethansyre. Ethansyre kaldes også eddikesyre og findes i eddike."
                 }
             ],
             faerdig: function (sim) { sim.alt("ethansyre"); }
@@ -196,15 +187,16 @@
                            "Klik én gang på +."]
                 },
                 {
-                    type: "valg", til: "navn",
-                    spm: "Hvad hedder alkoholen nu?",
-                    start: function (sim) { sim.vis.kontrol = false; sim.vis.numre = true; sim.vis.navn = 1; sim.arkVis = true; },
-                    svar: [{ t: "propan-1-ol", ok: true },
-                           { t: "propan-2-ol", forkl: "OH-gruppen sidder for enden, på carbonatom 1. Se tallene under kæden." },
-                           { t: "butan-1-ol", forkl: "Butan har 4 carbonatomer. Tæl carbonatomerne." }],
-                    efter: function (sim) { sim.vis.navn = 2; },
-                    hint: ["Navnet bygger på alkanen med samme antal carbonatomer. Se arket.",
-                           "Alkanen med 3 carbonatomer hedder propan.",
+                    /* Niels 8. dec. (R32): titlen naevner begge navne, saa eleven spoerges om,
+                       hvad tallet betyder, ikke om navnet. */
+                    type: "valg",
+                    spm: "Hvad fortæller tallet 1 i propan-1-ol?",
+                    start: function (sim) { sim.vis.kontrol = false; sim.vis.numre = true; sim.vis.navn = 2; sim.arkVis = true; },
+                    svar: [{ t: "OH sidder på carbonatom 1", ok: true },
+                           { t: "Der er 1 OH-gruppe", forkl: "Tallet fortæller, hvor OH-gruppen sidder. Se tallene under kæden." },
+                           { t: "Kæden har 1 carbonatom", forkl: "Kæden har 3 carbonatomer. Det fortæller prop-." }],
+                    hint: ["Se tallene under kæden.",
+                           "Find tallet under det carbonatom, OH-gruppen sidder på.",
                            "Tallet foran -ol viser, hvilket carbonatom OH-gruppen sidder på."],
                     slut: "Tallet foran -ol viser, at OH-gruppen sidder på carbonatom 1."
                 },
@@ -220,17 +212,17 @@
                            "Slip OH-gruppen ved det midterste C."]
                 },
                 {
-                    type: "valg", til: "navn",
-                    spm: "Hvad hedder alkoholen nu?",
-                    start: function (sim) { sim.vis.flytOH = false; sim.vis.navn = 1; },
-                    svar: [{ t: "propan-2-ol", ok: true },
-                           { t: "propan-1-ol", forkl: "OH-gruppen sidder ikke længere for enden. Se tallene under kæden." },
-                           { t: "butan-2-ol", forkl: "Kæden har stadig 3 carbonatomer." }],
-                    efter: function (sim) { sim.vis.navn = 2; },
-                    hint: ["Kæden har stadig 3 carbonatomer.",
-                           "Se tallet under det carbonatom, OH-gruppen sidder på.",
-                           "OH-gruppen sidder på carbonatom 2."],
-                    slut: "I propan-2-ol sidder OH-gruppen på carbonatom nummer 2, som er det midterste."
+                    /* Niels 8. dec. (R32): ikke navnet igen, men hvilken ende der taelles fra */
+                    type: "valg",
+                    spm: "Fra hvilken ende skal carbonatomerne tælles i propan-2-ol?",
+                    start: function (sim) { sim.vis.flytOH = false; sim.vis.navn = 2; },
+                    svar: [{ t: "Det er lige meget", ok: true },
+                           { t: "Fra venstre", forkl: "Tæl fra højre. OH-gruppen sidder også på carbonatom 2." },
+                           { t: "Fra den ende, der er længst fra OH", forkl: "Man tæller fra den ende, OH-gruppen sidder nærmest. Her er begge ender lige tæt på." }],
+                    hint: ["Tæl fra venstre, og tæl derefter fra højre.",
+                           "OH-gruppen sidder på det midterste carbonatom.",
+                           "Begge ender giver carbonatom 2."],
+                    slut: "I propan-2-ol sidder OH-gruppen på det midterste carbonatom. Det er nummer 2, uanset hvilken ende der tælles fra."
                 }
             ],
             faerdig: function (sim) {
@@ -245,31 +237,20 @@
             id: "butansyre", navn: "Butansyre", start: ["COOH", 1],
             trin: [
                 {
-                    type: "valg",
-                    indl: "Ethansyre har 2 carbonatomer.",
-                    spm: "Hvor mange carbonatomer har butansyre?",
-                    start: function (sim) { sim.arkVis = true; },
-                    svar: [{ t: "4", ok: true },
-                           { t: "5", forkl: "Navnet tæller alle carbonatomer, også C i COOH-gruppen. But- betyder 4." },
-                           { t: "3", forkl: "But- betyder 4 carbonatomer. Se arket." }],
-                    hint: ["Se arket med alkanernes navne.",
-                           "Butan har 4 carbonatomer.",
-                           "Navnet tæller alle carbonatomer, også C i COOH-gruppen."],
-                    slut: "But- betyder 4 carbonatomer, og C i COOH-gruppen er ét af dem."
-                },
-                {
+                    /* Niels 8. dec.: "lave den der +-knap hvor man skal forlænge syren indtil det er
+                       butansyre". Navnet er "?", mens der bygges, saa eleven skal taelle (arket) */
                     type: "handling", erSvar: true, el: "plus", boble: "Klik",
                     tillad: ["plus", "minus"],
-                    spm: "Gør ethansyre til butansyre.",
-                    start: function (sim) { sim.vis.kontrol = true; sim.skjulVedSkift = true; },
+                    spm: "Forlæng ethansyre med +, til den er butansyre.",
+                    start: function (sim) { sim.arkVis = true; sim.vis.kontrol = true; sim.skjulVedSkift = true; },
                     efter: function (sim) { sim.vis.navn = 2; },
                     maal: function (sim) { return sim.stofNu().id === "carboxylsyre4"; },
                     goer: function (sim) { sim.saet(D.stof("COOH", 3), true); },
-                    svarTekst: "Butansyre har 3 carbonatomer i kæden og 1 i COOH-gruppen.",
-                    hint: ["Gør kæden længere med +.",
-                           "Butansyre har 4 carbonatomer i alt. C i COOH-gruppen er ét af dem.",
+                    svarTekst: "Butansyre har 4 carbonatomer i alt. Det ene sidder i COOH-gruppen.",
+                    hint: ["But- betyder 4 carbonatomer. Se arket.",
+                           "Navnet tæller alle carbonatomer, også C i COOH-gruppen.",
                            "Klik på +, til der står 4 carbonatomer i alt."],
-                    slut: "Butansyre har 3 carbonatomer i kæden og 1 i COOH-gruppen. Den kaldes også smørsyre."
+                    slut: "Butansyre har 4 carbonatomer i alt. Det ene sidder i COOH-gruppen. Butansyre kaldes også smørsyre."
                 }
             ],
             faerdig: function (sim) { sim.saet(D.stof("COOH", 3), false); sim.arkVis = true; }
@@ -278,31 +259,17 @@
             id: "methansyre", navn: "Methansyre", start: ["COOH", 1],
             trin: [
                 {
-                    type: "felt", pre: "Methansyre har", enhed: "carbonatom", facit: 1, tol: 0,
-                    indl: "Ethansyre har 2 carbonatomer.",
-                    spm: "Hvor mange carbonatomer har methansyre?",
-                    start: function (sim) { sim.arkVis = true; },
-                    fejl: function (v) {
-                        if (v === 2) return "Meth- betyder 1 carbonatom. Det er C i COOH-gruppen.";
-                        return "Meth- betyder 1 carbonatom. Se arket.";
-                    },
-                    hint: ["Se arket med alkanernes navne.",
-                           "Meth- betyder 1 carbonatom.",
-                           "Methansyre har 1 carbonatom. Det sidder i COOH-gruppen."],
-                    slut: "Methansyre har kun 1 carbonatom. Det sidder i COOH-gruppen."
-                },
-                {
                     type: "handling", erSvar: true, el: "minus", boble: "Klik", tillad: ["minus", "plus"],
-                    spm: "Gør ethansyre til methansyre.",
-                    start: function (sim) { sim.vis.kontrol = true; sim.skjulVedSkift = true; },
+                    spm: "Gør ethansyre kortere med −, til den er methansyre.",
+                    start: function (sim) { sim.arkVis = true; sim.vis.kontrol = true; sim.skjulVedSkift = true; },
                     efter: function (sim) { sim.vis.navn = 2; },
                     maal: function (sim) { return sim.stofNu().id === "carboxylsyre1"; },
                     goer: function (sim) { sim.saet(D.stof("COOH", 0), true); },
-                    svarTekst: "I methansyre sidder COOH-gruppen på et H.",
-                    hint: ["Gør kæden kortere med −.",
-                           "Methansyre har kun carbonatomet i COOH-gruppen.",
-                           "Klik på −, til der kun står H foran COOH-gruppen."],
-                    slut: "I methansyre sidder COOH-gruppen på et H. Methansyre kaldes også myresyre."
+                    svarTekst: "Methansyre har kun 1 carbonatom. Det sidder i COOH-gruppen.",
+                    hint: ["Meth- betyder 1 carbonatom. Se arket.",
+                           "Carbonatomet i COOH-gruppen tæller med.",
+                           "Klik én gang på −, så der kun står H foran COOH-gruppen."],
+                    slut: "Methansyre har kun 1 carbonatom. Det sidder i COOH-gruppen. Methansyre kaldes også myresyre."
                 }
             ],
             faerdig: function (sim) { sim.saet(D.stof("COOH", 0), false); sim.arkVis = true; }

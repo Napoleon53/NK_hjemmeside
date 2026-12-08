@@ -2,9 +2,9 @@
    app.js - binder de tre faner sammen
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
-   fane opdateres og tegnes. Tilbuddet om Kemichaels praesentation
-   kobles i hver fane (NK.Praesentation.kobl i sim_*.js). Samme opbygning
-   som sc4.6.
+   fane opdateres og tegnes. Kemichaels praesentation er taget ud ved den
+   lette gennemgang 8. dec. 2026; kun kaffekoppen paa fane 1 er tilbage
+   (js/laerer.js). Samme opbygning som sc4.6.
    ===================================================================== */
 (function () {
     "use strict";
@@ -12,7 +12,9 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-hydron", "fane-produkter", "fane-par"];
+    /* Parrene foer Produkterne (brugeren 8. dec. 2026): fra at goere det med
+       molekyler over at aflaese en faerdig reaktion til selv at finde produkterne */
+    var faner = ["fane-hydron", "fane-par", "fane-produkter"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -33,7 +35,6 @@
         if (sims[id]) {
             sims[id].tilpas();
             if (sims[id].fokus) sims[id].fokus();
-            if (sims[id].startIntro) sims[id].startIntro(false);   /* tilbuddet, foerste gang i browseren */
         }
     }
 
@@ -70,7 +71,6 @@
         if (e.key === "Escape") {
             lukAlle();
             if (NK.Rundvisning) NK.Rundvisning.luk();
-            if (sim && sim.springIntro) sim.springIntro();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -80,7 +80,6 @@
             return;
         }
         if (sim && sim.tast && sim.tast(e.key, e)) { e.preventDefault(); return; }
-        if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
         if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }

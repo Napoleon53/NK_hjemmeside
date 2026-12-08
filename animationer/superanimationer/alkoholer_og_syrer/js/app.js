@@ -89,6 +89,9 @@
     /* ----- Opstart --------------------------------------------------------- */
     function start() {
         var M = NK.Opgavemotor, D = NK.Data;
+        /* Reagensglasset paa fane 3 (bil/ og sprites/). Kaldet faldt ud ved ombygningen
+           i T33, saa fane 3 stod uden glas til T33d (8. dec. 2026). */
+        NK.Sprites.start();
         sims["fane-grupper"] = new M({ fane: "grupper", sim: new NK.SimGrupper(), opgaver: D.GRUPPER_OPG, gem: "nk-alkoholer-grupper33", fri: null, fejr: true,
             naeste: { id: "fane-navn", navn: "fane 2" }, beskriv: "Et ark med ethan, ethanol og ethansyre og en hylde med en funktionel gruppe" });
         sims["fane-navn"] = new M({ fane: "navn", sim: new NK.SimNavn(), opgaver: D.NAVN_OPG, gem: "nk-alkoholer-navn33", fri: D.NAVN_FRI, fejr: true,

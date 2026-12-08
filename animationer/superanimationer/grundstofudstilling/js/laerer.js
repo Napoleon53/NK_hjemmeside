@@ -13,11 +13,8 @@
      this.L                laerredet
      laererPladsPx()       hvor laereren stiller sig, i pixels fra venstre
 
-   Scener:
-     intro     hver fane: praesentationen (D.INTRO_*), naar eleven vil.
-               Ét trin ad gangen med Naeste og Spring praesentationen over;
-               han gaar aldrig videre af sig selv. Koden er faelles:
-               NK.Praesentation.trin (../kemichael/praesentation.js).
+   Scener (praesentationen er taget ud ved den lette gennemgang
+   8. dec. 2026; resten er som foer):
      faerdig   fane 1: alle 36 proever staar i udstillingen (én gang)
                fane 2: alle tolv flasker er talt (én gang)
      slut      fane 3: et spil er slut med ny rekord, mange point eller alle
@@ -118,17 +115,6 @@
         if (!lay) return 300;
         return Math.max(lay.kasse.x + lay.kasse.b * 0.5, 100 * this.laererLaerredSkala());
     };
-    PM.introLinjer = function () { return D.INTRO_MONTRE; };
-
-    /* Det, han peger paa paa laerredet: proeven paa bordet med maerket
-       (i laerredets pixels, som tegningen i sim_montre.js) */
-    PM.introFelt = function (navn) {
-        var lay = this.lay, o = this.opg;
-        if (navn !== "proeve" || !lay || !o || o.placeret) return null;
-        var x0 = lay.bordX - lay.storH * 0.25;
-        return { x: x0, y: lay.bordY - lay.storH, b: lay.storH * 0.45 + 18 + lay.maerke.b, h: lay.storH };
-    };
-    NK.Praesentation.trin(PM);
 
     /* Alle 36 proever staar i udstillingen */
     PM.laererFaerdig = function () {
@@ -155,15 +141,9 @@
         return this.lay ? this.lay.W * 0.3 : 300;
     };
 
-    /* Under praesentationen staar han yderst til venstre foran den store
-       flaske, saa tavlen og de smaa flasker kan ses */
     PF.laererPlads = function () {
-        var s = this.laererLaerredSkala();
-        if (this.kmIntro) return 100;
-        return this.laererPladsPx() / s;
+        return this.laererPladsPx() / this.laererLaerredSkala();
     };
-    PF.introLinjer = function () { return D.INTRO_FORMLER; };
-    NK.Praesentation.trin(PF);
 
     /* Alle tolv flasker er talt */
     PF.laererFaerdig = function () {
@@ -179,15 +159,13 @@
     PO.laererPladsPx = function () {
         return this.lay ? Math.max(90, this.lay.tavle.x * 0.5) : 120;
     };
-    PO.introLinjer = function () { return D.INTRO_OPRAAB; };
-    NK.Praesentation.trin(PO);
 
     /* Et spil er slut. Han kommer kun, naar det er gaaet godt (ny rekord,
        mange point, eller alle tyve gaader i Hvem er jeg?), og kun én gang
        pr. besoeg for hvert af de to spil. */
     PO.laererSlut = function (art) {
         var replik = D.SLUT_REPLIK[art];
-        if (!this.laerer || this.kmIntro || !replik) return;
+        if (!this.laerer || !replik) return;
         this.slutRost = this.slutRost || {};
         if (this.slutRost[this.spil]) return;
         this.slutRost[this.spil] = true;

@@ -1,5 +1,5 @@
 /* =====================================================================
-   sim_par.js - fane 3: Parrene
+   sim_par.js - fane 2: Parrene (foer Produkterne fra 8. dec. 2026)
 
    En hel reaktion staar paa tavlen. Under hver formel er en tom plads,
    og nederst sidder fire maerkater: syre, base, korresponderende base
@@ -12,7 +12,7 @@
    tilbage. Indsend svar bedoemmer alle fire (papirkortet, 6. nov. 2026,
    js/skort.js): et forkert maerkat hopper tilbage med en forklaring,
    der passer til fejlen (NK.Syrebase.maerkeFejl): syre og base efter
-   pilen, syre paa en amfolyt, der her tager imod, osv. De rigtige
+   pilen, syre paa en amfolyt, der her optager en hydron, osv. De rigtige
    bliver siddende. Produkterne staar i tilfaeldig
    orden, saa parrene ikke altid staar over hinanden. Naar alle fire
    sidder, flyver hydronen, og klammerne viser parrene.
@@ -32,16 +32,13 @@
         this.L = new NK.Laerred(NK.el("par-laerred"));
         this.tid = 0;
         this.lay = null;
-        this.g = { kaffekop: { skjult: false, iHaand: false } };
         this.rekord = Tv.hentRekord(NOEGLE);
         this.iTraek = 0;
         this.seneste = [];
         this.stjerner = [];
         this.fast = { html: "", klasse: "" };
         this.bygPanel();
-        this.bygTilbud();
         this.koblMus();
-        if (this.laererStart) this.laererStart();
         this.nyOpgave();
     }
 
@@ -86,19 +83,20 @@
     };
 
     /* Den plads, papirkortet har oeverst i scenen (selvtesten maaler den) */
-    P.kortZone = function () { return NK.Skort.zone(this.L.canvas, 124, 142); };
+    /* Spoergsmaalet staar paa sin egen linje (8. dec. 2026), saa kortet
+       faar samme plads som paa Produkterne */
+    P.kortZone = function () { return NK.Skort.zone(this.L.canvas, 131, 154); };
 
     P.stil = function () {
         var lay = this.lay;
         if (!lay || !this.opg) return;
         var ctx = this.L.ctx, mig = this;
-        /* Under praesentationen staar Kemichael foran tavlens venstre del */
-        var fri = Math.max(0, (this.friBrugt || 0) - lay.R.x);
-        var R = { x: lay.R.x + fri, y: lay.R.y, b: lay.R.b - fri, h: lay.R.h };
+        var R = lay.R;
         var tekster = this.arter.map(function (id) { return S.formel(id); });
-        function proev(k, toLinjer) {
+        function proev(k, toLinjer, forkort) {
             mig.brikker.forEach(function (bk) {
-                bk.tekst = toLinjer ? S.MAERKE_TEKST[bk.mk].replace(" ", "\n") : S.MAERKE_TEKST[bk.mk];
+                var t = (forkort ? S.MAERKE_KORT : S.MAERKE_TEKST)[bk.mk];
+                bk.tekst = toLinjer ? t.replace(" ", "\n") : t;
             });
             var fs = lay.fs * k, bfs = NK.klamp(lay.bfs * k * 0.8, 14, 24);
             /* Under pladserne og den nederste klamme */
@@ -107,12 +105,15 @@
             var felter = tekster.map(function (t) { return { b: Math.max(Tg.tekstBredde(ctx, t, fs) + fs * 0.9, st.b + fs * 0.35) }; });
             return { fs: fs, bfs: bfs, st: st, felter: felter, sk: Tg.skemaPlacer(ctx, felter, fs, R.x + R.b / 2) };
         }
-        /* For bredt: foerst mindre, saa maerkaterne paa to linjer */
+        /* For bredt: foerst maerkaterne paa to linjer, saa mindre. Maerkaterne
+           er skrevet helt ud fra 8. dec. 2026; kun paa en smal skaerm, hvor
+           "korresponderende" ikke kan staa fire gange, bliver det "korresp.". */
         var v = proev(1, false);
-        if (v.sk.ialt > R.b * 0.95) v = proev(R.b * 0.95 / v.sk.ialt, false);
+        if (v.sk.ialt > R.b * 0.95) v = proev(1, true);
+        if (v.sk.ialt > R.b * 0.95) v = proev(R.b * 0.95 / v.sk.ialt, true);
         if (v.sk.ialt > R.b * 0.95) {
-            v = proev(1, true);
-            if (v.sk.ialt > R.b * 0.95) v = proev(R.b * 0.95 / v.sk.ialt, true);
+            v = proev(1, true, true);
+            if (v.sk.ialt > R.b * 0.95) v = proev(R.b * 0.95 / v.sk.ialt, true, true);
         }
         this.fs = v.fs;
         this.bfs = v.bfs;
@@ -218,7 +219,6 @@
             if (this.iTraek > (this.rekord[n] || 0)) this.rekord[n] = this.iTraek;
             if (this.iTraek >= 10 && !this.rekord.rost) {
                 this.rekord.rost = true;
-                this.ventRos = 1.4;
             }
             NK.gem(NOEGLE, this.rekord);
             this.fejr();
@@ -327,7 +327,7 @@
         if (!b.html) { var l = this.linje(); if (l) b = { html: l, klasse: "peger" }; }
         this.kort.vis({
             chip: "Parrene",
-            tekst: "Find de to syre-basepar. Sæt de fire mærkater under de rigtige formler.",
+            tekst: "Hvilke to syre/base-par er der i reaktionen? Sæt de fire mærkater under de rigtige formler.",
             bliv: bliv,
             besked: b,
             hint: { tekst: this.hjaelp === 0 ? "Giv hint" : "Vis svaret", svar: this.hjaelp > 0, peg: this.pegKnap },
@@ -356,13 +356,6 @@
             if (this.bueT >= 1) this.parT = Math.min(1, this.parT + dt / 0.5);
         }
         this.stjerner = this.stjerner.filter(function (s) { s.t += dt; return s.t < 1.2; });
-        if (this.ventRos > 0) {
-            this.ventRos -= dt;
-            if (this.ventRos <= 0 && this.laererTiITraek) this.laererTiITraek();
-        }
-        if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
-        if (this.opdaterFri && this.opdaterFri(dt)) this.stil();
         this.visKort();
     };
 
@@ -370,7 +363,7 @@
         var ctx = this.L.ctx, lay = this.lay;
         if (!lay || !this.sk) return;
         var mig = this, fs = this.fs, y = lay.ligY, sk = this.sk;
-        Tv.tegnBaggrund(ctx, lay, this.g.kaffekop);
+        Tv.tegnBaggrund(ctx, lay);
 
         this.arter.forEach(function (id, i) {
             Tg.formelTekst(ctx, S.formel(id), sk.x[i], y, fs, mig.loest ? Tg.PAR_FARVE[mig.kol[i]] : KRIDT);
@@ -405,7 +398,6 @@
         this.stjerner.forEach(function (st) {
             if (st.t > 0) Tg.stjerne(ctx, st.x, st.y - st.t * 30, st.r, 1 - st.t / 1.2);
         });
-        if (this.laererTegnOver) this.laererTegnOver(ctx);
     };
 
     /* ----- Musen ----------------------------------------------------------------------------------- */
@@ -422,8 +414,6 @@
     P.hvadErUnder = function (pt) {
         var lay = this.lay;
         if (!lay || !this.sk) return null;
-        if (this.laererUnder && this.laererUnder(pt.x, pt.y)) return { slags: "laerer" };
-        if (Tv.kopUnder(lay, this.g.kaffekop, pt)) return { slags: "kop" };
         for (var i = 0; i < this.brikker.length; i++) {
             if (Tv.inde(pt, this.brikR(i))) return { slags: "brik", i: i };
         }
@@ -435,11 +425,8 @@
         var mig = this, c = this.L.canvas;
         c.addEventListener("pointerdown", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) { mig.valgt = null; return; }
-            if (u.slags === "laerer") { if (mig.laererKlik) mig.laererKlik(pt.x, pt.y); return; }
-            if (u.slags === "kop") { if (mig.klikKop) mig.klikKop(); return; }
             if (mig.loest) { mig.kort.blink(); return; }
             if (u.slags === "brik") {
                 var bk = mig.brikker[u.i];
@@ -468,7 +455,7 @@
             mig.over = mig.hvadErUnder(pt);
             var s = mig.over && mig.over.slags;
             var fri = s === "brik" && !mig.brikker[mig.over.i].ok && !mig.loest;
-            c.style.cursor = fri ? "grab" : (s === "laerer" || s === "kop" || (s === "kol" && mig.valgt !== null) ? "pointer" : "default");
+            c.style.cursor = fri ? "grab" : (s === "kol" && mig.valgt !== null ? "pointer" : "default");
         });
         c.addEventListener("pointerleave", function () { if (!mig.traek) { mig.over = null; c.style.cursor = "default"; } });
         function slip() {
@@ -492,8 +479,6 @@
         c.addEventListener("pointercancel", slip);
     };
 
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc7.1-intro-par", tilbud: "par-tilbud" });
 
     NK.SimPar = SimPar;
 }());

@@ -141,7 +141,6 @@
         this.saetAnker("formler-anker-tavle", lay.tavle.x, lay.tavle.y, lay.tavle.b, lay.tavle.h);
         this.saetAnker("formler-anker-raekke", x0, lay.bordY - lay.lilleH - 4, slot * n, lay.lilleH + 6);
         this.saetAnker("formler-anker-montre", lay.m.x, lay.m.y, lay.m.b, lay.m.h);
-        NK.el("formler-tilbud").style.top = Math.round(lay.kortTop + 4) + "px";
     };
 
     P.saetAnker = function (id, x, y, b, h) {
@@ -276,7 +275,6 @@
         /* At taelle en loest flaske igen er at begynde forfra: knappen staar
            i panelet, aldrig paa kortet (brugeren 3. nov. 2026) */
         this.el.oev.addEventListener("click", function () { if (mig.opg && mig.opg.gennemsyn) mig.nyOpgave(false); });
-        this.bygTilbud();
 
         D.NIVEAUER.forEach(function (nv, nr) {
             var knap = document.createElement("button");
@@ -606,7 +604,6 @@
 
     /* ----- Kemichaels praesentation ----------------------------------------
        Tilbuddet med Start praesentation og Nej tak: ../kemichael/praesentation.js */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc1.2-intro-formler", tilbud: "formler-tilbud" });
 
     /* Enter uden for feltet: videre, naar kortet bliver paa et trin */
     P.enter = function () {
@@ -652,7 +649,6 @@
             if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     P.tegn = function () {
@@ -843,7 +839,6 @@
         c.addEventListener("pointerleave", function () { mig.over = null; c.style.cursor = "default"; });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) return;

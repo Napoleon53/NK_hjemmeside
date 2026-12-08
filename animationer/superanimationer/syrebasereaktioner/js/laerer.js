@@ -1,24 +1,18 @@
 /* =====================================================================
-   laerer.js - Kemichael paa de tre faner
+   laerer.js - Kemichael og kaffekoppen paa fane 1
 
-   Selve figuren (gang, arm, ansigt, tale, kaffen og klik paa ham) staar
-   i ../../v2/kemichael/kemichael.js, som er faelles og ikke rettes her.
-   Denne animation har intet fast tegnebord, saa laereren tegnes
-   skaleret efter laerredets hoejde (0,92 × hoejde/600) med gulvet ved
-   laerredets bund, som i sc4.6.
+   Ved den lette gennemgang 8. dec. 2026 blev Kemichaels praesentation og
+   rosen taget ud. Tilbage er kun paaskeaegget, som brugeren bad om at
+   beholde ("kaffekoppen skulle blive i de 2 forsoeg hvor den spillede
+   sammen med resten af animationen"): koppen staar paa bordet paa
+   fane 1, og en hydron sluppet i kaffen faar ham ind med en replik
+   (D.KAFFE_SUR, tre paa skift). Et klik paa koppen eller paa ham er de
+   faelles kaffeforloeb og prik.
 
-   Scener:
-     intro      alle faner: praesentationen (D.INTRO_*), naar eleven vil.
-                Ét trin ad gangen med to til fire saetninger: han peger
-                paa det, der blinker, og bliver staaende, til eleven
-                trykker Naeste. Koden er faelles: NK.Praesentation.trin
-                (../kemichael/praesentation.js).
-     faerdig    fane 1: alle ti reaktioner loest, kun foerste gang
-     tiITraek   fane 2 og 3: ti i traek uden fejl, kun foerste gang pr.
-                fane. Fanerne har ingen ende, saa det er deres maal.
-     kaffeSur   fane 1: en hydron sluppet i kaffen (paaskeaegget)
-   Han kommer kun ind af sig selv ved de tre sidste (brugerens regler
-   4. nov. 2026). Kaffekoppen er det faelles paaskeaeg.
+   Selve figuren staar i ../../v2/kemichael/kemichael.js (frosset) og
+   ../kemichael/superanimation.js. Valget kopBestilt beholder koppen,
+   som ellers er skjult i alle superanimationer. Laereren tegnes skaleret
+   efter laerredets hoejde (0,92 × hoejde/600) med gulvet ved bunden.
    ===================================================================== */
 (function () {
     "use strict";
@@ -41,127 +35,71 @@
         return s;
     }
 
-    function kobl(P, valg) {
-        K.paa(P, valg);
-
-        P.aendret = function () {};
-
-        P.laererLaerredSkala = function () {
-            return NK.klamp(this.L.h / 600 * 0.92, 0.45, 1.25);
-        };
-
-        P.laererTegnOver = function (ctx) {
-            var L = this.laerer;
-            if (!L || (L.x < UDE + 40 && !L.scene && L.taleAlfa < 0.01)) return;
-            var s = scenemaal(this);
-            ctx.save();
-            ctx.scale(s, s);
-            this.tegnLaerer(ctx, this.tid);
-            ctx.restore();
-        };
-
-        P.laererUnder = function (px, py) {
-            if (!this.laerer || !this.overLaerer) return false;
-            var s = scenemaal(this);
-            return !!this.overLaerer({ x: px / s, y: py / s });
-        };
-
-        P.laererKlik = function (px, py) {
-            if (!this.laererUnder(px, py)) return false;
-            return this.klikLaerer();
-        };
-
-        P.laererPlads = function () {
-            return Math.max(150, this.laererPladsPx() / this.laererLaerredSkala());
-        };
-
-        /* Under praesentationen: hvor langt ind fra venstre han fylder
-           (pixels), saa fanen kan rykke indholdet til hoejre for ham */
-        P.laererFriKant = function () {
-            if (!this.laererIIntro || !this.laererIIntro()) return 0;
-            return (this.laererPlads() + 125) * this.laererLaerredSkala();
-        };
-
-        /* Glider mod den plads, han fylder. Giver true, naar indholdet
-           skal stilles op igen. */
-        P.opdaterFri = function (dt) {
-            this.fri = NK.mod(this.fri || 0, this.laererFriKant(), 3.5, dt);
-            if (this.fri < 0.5) this.fri = 0;
-            if (Math.abs(this.fri - (this.friBrugt || 0)) > 0.5 || (this.fri === 0 && this.friBrugt)) {
-                this.friBrugt = this.fri;
-                return true;
-            }
-            return false;
-        };
-    }
-
     function replikTid(tekst) { return K.taleTid(tekst) + 0.4; }
 
-    /* Peg paa et punkt i pixels */
-    function pegPaa(sim, punkt) {
-        return function () {
-            var s = sim.laererLaerredSkala(), p = punkt();
-            return p ? sim.pegVinkel(p.x / s, p.y / s) : 0.5;
-        };
-    }
-
-    /* Toer ros: han loefter fingeren, nikker og siger replikken */
-    function rosTrin(replik) {
-        return [
-            { udtryk: { vrede: 0, humoer: 0.8, roed: 0, skeptisk: 0, briller: 0 } },
-            { gaa: function () { return this.laererPlads(); } },
-            { tid: 0.3 },
-            { arm: 0.3, tid: 0.5 },
-            { sig: replik, vis: replikTid(replik), tid: replikTid(replik),
-              hver: function (t) { this.laerer.nik = Math.sin(t * Math.PI * 3) * 4; } },
-            { kald: function () { this.laerer.nik = 0; } },
-            { arm: HAENGER, tid: 0.4 }
-        ].concat(K.ros(), [
-            { taleFaerdig: true },
-            { gaa: UDE }
-        ]);
-    }
+    var PH = NK.SimHydron.prototype;
 
     /* Koppen staar til hoejre for ham, og armen raekker over mod den */
-    function kaffeValg(fredet) {
-        return {
-            kaffeX: function () {
-                var lay = this.lay;
-                return lay ? Math.max(150, lay.kop.x / this.laererLaerredSkala() - 150) : 700;
-            },
-            kaffeArm: function () {
-                var lay = this.lay, s = this.laererLaerredSkala();
-                return lay ? this.pegVinkel(lay.kop.x / s, (lay.kop.y - 24) / s) : 2;
-            },
-            fredet: fredet
-        };
-    }
+    K.paa(PH, {
+        kaffeX: function () {
+            var lay = this.lay;
+            return lay ? Math.max(150, lay.kop.x / this.laererLaerredSkala() - 150) : 700;
+        },
+        kaffeArm: function () {
+            var lay = this.lay, s = this.laererLaerredSkala();
+            return lay ? this.pegVinkel(lay.kop.x / s, (lay.kop.y - 24) / s) : 2;
+        },
+        fredet: ["kaffeSur"],
+        kopBestilt: true
+    });
 
-    /* ----- Fane 1: Hydronen ---------------------------------------------------------------- */
-    var PH = NK.SimHydron.prototype;
-    kobl(PH, kaffeValg(["faerdig", "kaffeSur"]));
+    PH.aendret = function () {};
+
+    PH.laererLaerredSkala = function () {
+        return NK.klamp(this.L.h / 600 * 0.92, 0.45, 1.25);
+    };
 
     PH.laererPladsPx = function () {
         return this.lay ? this.lay.kant + 120 : 200;
     };
 
-    PH.introLinjer = function () { return D.INTRO_HYDRON; };
-    NK.Praesentation.trin(PH);
-
-    PH.laererFaerdig = function () {
-        if (!this.laerer) return;
-        this.laererKoer("faerdig", rosTrin(D.HYDRON_FAERDIG), false);
+    PH.laererPlads = function () {
+        return Math.max(150, this.laererPladsPx() / this.laererLaerredSkala());
     };
 
-    /* Paaskeaegget: en hydron i kaffen. Under praesentationen siger han
-       ikke noget; paa vej ud efter den kan han godt vende om. */
+    PH.laererTegnOver = function (ctx) {
+        var L = this.laerer;
+        if (!L || (L.x < UDE + 40 && !L.scene && L.taleAlfa < 0.01)) return;
+        var s = scenemaal(this);
+        ctx.save();
+        ctx.scale(s, s);
+        this.tegnLaerer(ctx, this.tid);
+        ctx.restore();
+    };
+
+    PH.laererUnder = function (px, py) {
+        if (!this.laerer || !this.overLaerer) return false;
+        var s = scenemaal(this);
+        return !!this.overLaerer({ x: px / s, y: py / s });
+    };
+
+    PH.laererKlik = function (px, py) {
+        if (!this.laererUnder(px, py)) return false;
+        return this.klikLaerer();
+    };
+
+    /* Paaskeaegget: en hydron i kaffen. Er han allerede i gang med noget,
+       siger han ikke mere. */
     PH.laererKaffeSur = function () {
         var L = this.laerer;
-        if (!L || this.kmIntro || (L.scene && L.scene.navn !== "introUd")) return;
+        if (!L || L.scene) return;
         var mig = this;
         var replik = D.KAFFE_SUR[this.kaffeNr % D.KAFFE_SUR.length];
         this.kaffeNr++;
-        var pegKop = pegPaa(this, function () { return mig.lay ? { x: mig.lay.kop.x, y: mig.lay.kop.y - 30 } : null; });
+        var pegKop = function () {
+            var s = mig.laererLaerredSkala(), lay = mig.lay;
+            return lay ? mig.pegVinkel(lay.kop.x / s, (lay.kop.y - 30) / s) : 0.5;
+        };
         this.laererKoer("kaffeSur", [
             { tid: 0.3 },
             { udtryk: { vrede: 0.3, humoer: -0.3, roed: 0.1, skeptisk: 1, briller: 1 } },
@@ -175,22 +113,4 @@
             { gaa: UDE }
         ], false);
     };
-
-    /* ----- Fane 2 og 3: tavlen ---------------------------------------------------------------- */
-    /* ros: replikken, foerste gang der er ti i traek uden fejl */
-    function tavleFane(P, intro, ros) {
-        kobl(P, kaffeValg(["tiITraek"]));
-        P.laererPladsPx = function () {
-            return this.lay ? this.lay.R.x + 120 : 200;
-        };
-        P.introLinjer = function () { return intro; };
-        NK.Praesentation.trin(P);
-        P.laererTiITraek = function () {
-            if (!this.laerer) return;
-            this.laererKoer("tiITraek", rosTrin(ros), false);
-        };
-    }
-
-    tavleFane(NK.SimProdukter.prototype, D.INTRO_PRODUKTER, D.ROS_PRODUKTER);
-    tavleFane(NK.SimPar.prototype, D.INTRO_PAR, D.ROS_PAR);
 }());

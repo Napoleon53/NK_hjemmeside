@@ -52,9 +52,14 @@
        den. BIL_MAAL.prop er som proppen i SVG'en: toppen 42 bred i y 2
        (x 9-51), bunden i y 38. Er den ikke hentet, tegnes SVG'ens prop af
        koden (tegnProp). */
+    /* 8. dec. 2026 (T33d): Niels: "Figuren i fane 3 er grim". sc3.5-glasset var
+       naesten usynligt paa den lyse plade, saa fane 3 har nu sit eget ChatGPT-glas
+       med tydelige kanter og proppen i samme billede (glas_a i NK_Undervisning/
+       animationsforslag/alkoholer_og_syrer-figurer/, maalt af vaerktoej/proces.py).
+       Indersiden x 12-48 og bunden inderst y 218 som i SVG'en; proppen gaar op
+       til y -0,9, bunden yderst er y 220,8. */
     var BIL_MAAL = {
-        reagensglas: { x: 4.89, y: 14, b: 47.58, h: 208 },
-        prop: { x: 9, y: 2, b: 42, h: 36.04 }
+        reagensglas: { x: 4.09, y: -0.92, b: 49.28, h: 221.68 }
     };
     var BIL = {};
 
@@ -64,7 +69,7 @@
         im.addEventListener("error", function () {
             if (window.console) console.warn("sc4.7: kunne ikke indlaese bil/" + navn + ".webp (den gamle figur bruges)");
         });
-        im.src = "bil/" + navn + ".webp";
+        im.src = "bil/" + navn + ".webp?v=t33e";   /* nyt glas i T33e */
         BIL[navn] = im;
     }
 
@@ -152,7 +157,7 @@
             var im = bil(navn), r = BIL_MAAL[navn];
             if (im && r) {
                 var sx = b / f.b, sy = h / f.h;
-                if (navn === "reagensglas") {
+                if (navn === "reagensglas" && BIL_MAAL.prop) {
                     ctx.save();
                     ctx.translate(x, y);
                     ctx.scale(sx, sy);

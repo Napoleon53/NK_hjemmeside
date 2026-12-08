@@ -51,9 +51,29 @@
         vandbad: { b: 800, h: 120, indV: 14, indH: 786, bund: 110, rand: 6, fod: 116 }
     };
 
-    /* ChatGPT-figurerne (WebP). Hentes med <img> som SVG-filerne */
-    var BIL_MAPPE = "bil/";
-    var BIL = { kammer: null, reagensglas: null };
+    /* ChatGPT-figurerne (WebP). Hentes med <img> som SVG-filerne.
+       8. dec. 2026 (ikke godkendt endnu): termometeret er ChatGPT-termometeret
+       fra sc2.1 og alkoholer_og_syrer (roeret strakt, saa det passer til
+       SVG'ens 36 x 480), og vandbadet er en ny ChatGPT-figur. Prompterne,
+       originalerne og vaerktoej/proces.py ligger i
+       ~/NK_Undervisning/animationsforslag/kogepunkt-figurer/. */
+    var BIL_MAPPE = "bil/", BIL_V = "?v=kog8dec";
+    var BIL = { kammer: null, reagensglas: null, termometer: null, vandbad: null };
+    /* Billeder, der ikke fylder SVG'ens kasse: pladsen (x, y, b, h) i SVG'ens
+       enheder. Termometeret: roeret x 11-25 som i SVG'en, den hvide strimmel
+       om x 18 (koden tegner den roede soejle oven paa den), kuglens midte i
+       y 452,5 og bunden i y 473 (som SVG'ens kugle). */
+    var BIL_RAMME = { termometer: { x: -6, y: 0, b: 48, h: 478.5 } };
+
+    /* Vandbadet (bil/vandbad.webp, 1443 x 239, bad_a): tegnes i tre stykker af
+       tegnBad, saa enderne beholder deres form, hvor langt badet end er; kun
+       midterstykket strakkes. Tallene er i enheder, hvor badet er 120 hoejt:
+       indersiden begynder indV fra venstre kant og slutter indHr fra hoejre,
+       den indre bund (oversiden af det tykke bundglas) er i y bund, den
+       forreste rand i y rand, vandet staar i y vand, og badet staar paa
+       bordet i y fod. ende er bredden af hvert endestykke. Maalt af
+       proces.py (vandbad). SVG'en (MAAL.vandbad) er reserven. */
+    var BAD = { pxB: 1443, pxH: 239, h: 120, indV: 27.11, indHr: 27.11, bund: 100.42, rand: 18.08, vand: 24, fod: 120, ende: 35.15 };
     function bilKlar(im) { return !!(im && im.complete && im.naturalWidth > 0); }
 
     var FILER = {};
@@ -84,7 +104,7 @@
             Object.keys(BIL).forEach(function (navn) {
                 if (BIL[navn]) return;
                 BIL[navn] = new Image();
-                BIL[navn].src = BIL_MAPPE + navn + ".webp";
+                BIL[navn].src = BIL_MAPPE + navn + ".webp" + BIL_V;
             });
         },
 
@@ -104,9 +124,28 @@
             if (!f) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
-            if (bilKlar(im)) { ctx.drawImage(im, x, y, b, h); return true; }
+            if (bilKlar(im)) {
+                var r = BIL_RAMME[navn];
+                if (r) ctx.drawImage(im, x + r.x * b / f.b, y + r.y * h / f.h, r.b * b / f.b, r.h * h / f.h);
+                else ctx.drawImage(im, x, y, b, h);
+                return true;
+            }
             if (!p || !p.klar) return false;
             ctx.drawImage(p.img, x, y, b, h);
+            return true;
+        },
+
+        BAD: BAD,
+
+        /* Vandbadet i (x, y, b, h): ChatGPT-badet i tre stykker, ellers SVG'en */
+        tegnBad: function (ctx, x, y, b, h) {
+            var im = BIL.vandbad;
+            if (!bilKlar(im)) return NK.Sprites.tegn(ctx, "vandbad", x, y, b, h);
+            var k = h / BAD.pxH, e = BAD.ende / BAD.h * BAD.pxH;   /* endestykket i billedets pixels */
+            var eb = Math.min(e * k, b / 2);
+            ctx.drawImage(im, 0, 0, e, BAD.pxH, x, y, eb, h);
+            ctx.drawImage(im, e, 0, BAD.pxB - 2 * e, BAD.pxH, x + eb - 0.5, y, b - 2 * eb + 1, h);
+            ctx.drawImage(im, BAD.pxB - e, 0, e, BAD.pxH, x + b - eb, y, eb, h);
             return true;
         },
 

@@ -67,7 +67,10 @@
                 var lay = this.lay, s = this.laererLaerredSkala();
                 return lay ? this.pegVinkel(lay.kop.x / s, (lay.kop.y - 24) / s) : -0.5;
             },
-            fredet: ["sig", "glimt"]
+            fredet: ["sig", "glimt"],
+            /* Koppen bliver: stangen i kaffen er et bestilt paaskeaeg
+               (brugeren 8. dec. 2026, se ../kemichael/superanimation.js) */
+            kopBestilt: true
         };
     }
 

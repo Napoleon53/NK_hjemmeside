@@ -59,7 +59,12 @@
         reagensglas: { x: 4.89, y: 14, b: 47.58, h: 208 },
         prop: { x: 9, y: 2, b: 42, h: 36.04 },
         traeklods: { forhold: 0.1629, hulB: 0.4808, hulY: 0.1333 },
-        traeklods_forkant: {}
+        traeklods_forkant: {},
+        /* Fryseposen paa fane 3 (8. dec. 2026, ikke godkendt endnu): ChatGPT-pose
+           med aerter (pose_a i ~/NK_Undervisning/animationsforslag/
+           addition_og_plastik-figurer/). Pladsen i SVG'ens enheder (150 x 180):
+           samme bredde som SVG'ens pose (x 16-134), bunden i y 170. */
+        frysepose: { x: 16, y: 12.41, b: 118, h: 157.59 }
     };
     var BIL = {};
 
@@ -69,7 +74,7 @@
         im.addEventListener("error", function () {
             if (window.console) console.warn("sc4.4: kunne ikke indlaese bil/" + navn + ".webp (den gamle figur bruges)");
         });
-        im.src = "bil/" + navn + ".webp";
+        im.src = "bil/" + navn + ".webp?v=fig8dec";
         BIL[navn] = im;
     }
 

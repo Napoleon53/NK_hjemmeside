@@ -23,8 +23,8 @@ på fane 1 og en del af highscoren). Første udkast; brugeren har ikke set det.
 
 | Fane | Opgaver | Bogens stof |
 |---|---|---|
-| 1 Grupperne | Ethanol (træk OH hen på ethan, stofklassen, navnet), Ethansyre (træk det dobbeltbundne O hen på ethanol, stofklassen, antal C, navnet), Zigzagformler (klik Zigzag, hvilke H står stadig, antal C i en zigzagformel, navnet) | funktionel gruppe, stofklasse, hydroxygruppe, carboxylgruppe, figuren ethan/ethanol/ethansyre, zigzagformlen |
-| 2 Navnene | Propan-1-ol og propan-2-ol (+, navnet, flyt OH til midten), Butansyre (antal C, byg), Methansyre (antal C i et felt, byg med −); udfordring Pentan-3-ol | navnene med tal, C i COOH tæller med, eksemplet propan-2-ol |
+| 1 Grupperne | Ethanol (træk OH hen på ethan, stofklassen, hvad eth- fortæller), Ethansyre (træk O hen på ethanol, stofklassen, antal C, hvorefter navnet kommer frem), Zigzagformler (klik Zigzag, hvilke H står stadig, antal C i en zigzagformel, navnet) | funktionel gruppe, stofklasse, hydroxygruppe, carboxylgruppe, figuren ethan/ethanol/ethansyre, zigzagformlen |
+| 2 Navnene | Propan-1-ol og propan-2-ol (+, hvad tallet 1 fortæller, flyt OH-gruppen til midten, hvilken ende der tælles fra), Butansyre (forlæng ethansyre med +), Methansyre (gør ethansyre kortere med −); udfordring Pentan-3-ol | navnene med tal, C i COOH tæller med, eksemplet propan-2-ol |
 | 3 I vand | Alkoholer i vand (+ til to lag, træk vand hen på OH, træk polær og upolær), En syre i to lag (træk COOH på, antal C ved grænsen, byg pentansyre), Glycerol i vand (vand til tre OH-grupper, hvad viser glasset) | tommelfingerreglen 4 C pr. polær gruppe, glycerol |
 | 4 Kogepunktet | Propan og ethanol (mål, gas/væske ved 20 °C, mål, hvad får ethanol til at koge højere), Methansyre (mål, hvor mange er væsker); udfordring Pentan og butan-1-ol | bogens tabel propan −42 °C, ethanol 78 °C, methansyre 101 °C; "vejer næsten det samme" |
 | 5 Highscore | Navne på tid: ti molekyler, klik på det rigtige navn, hver anden runde en zigzagformel (R26, Øv uden tid) | |
@@ -94,8 +94,58 @@ på fane 1 og en del af highscoren). Første udkast; brugeren har ikke set det.
 * **Figuren på fane 3** er grim; den nye ChatGPT-figur venter på
   `~/NK_Undervisning/animationsforslag/TODO-chatgpt-figurer.md` (ChatGPT var
   ikke til rådighed). R27 blev sprunget over i T33 og må ikke springes over igen.
-* **Kogepunktsfanen:** Niels er i tvivl, om den skal blive. Venter på hans svar.
+* **Kogepunktsfanen:** Niels var i tvivl, om den skal blive. Han sagde ja til at beholde den kort (T33c).
 * Selvtest ALT OK (200).
+
+## Runde T33c (8. dec. 2026): titlerne og butansyre
+
+* Niels: "Det er fint" om at beholde kogepunktsfanen kort.
+* **Ny regel R32** (Niels: "der aldrig må blive spurgt til noget som er navnet på
+  fanen.. fx skal man svare ethanol i fanen om ethanol"). Titlerne er ændret:
+  Ethanol → En OH-gruppe på ethan, Ethansyre → Et dobbeltbundet O,
+  Propan-1-ol og propan-2-ol → Tallet i navnet, Pentan og butan-1-ol → Alkan mod
+  alkohol. Id'erne (og dermed gemt fremskridt) er de samme. Selvtesten tjekker,
+  at intet rigtigt svar står i en titel.
+* **Butansyre:** "lave den der +-knap hvor man skal forlænge syren indtil det er
+  butansyre". Opgaven er nu ét trin: "Forlæng ethansyre med +, til den er
+  butansyre." Navnet er "?", mens der bygges, så eleven skal bruge arket.
+  Methansyre er lavet på samme måde ("Gør ethansyre kortere med −, til den er
+  methansyre."), så der ikke spørges om ét stof, mens pladen viser et andet.
+* Selvtest ALT OK (201).
+
+## Runde T33d (8. dec. 2026): spørgsmålene i stedet for titlerne
+
+* Niels: "Jeg synes faktisk ikke det var fanerne der skulle ændres.. Det var nok
+  nærmere spørgsmålene.. Synes heller ikke et fanenavn som "tallet i navnet" eller
+  de andre forslag var særligt gode fanenavne."
+* Titlerne fra T33c er taget tilbage: Ethanol, Ethansyre, Propan-1-ol og
+  propan-2-ol, Pentan og butan-1-ol. Spørgsmålene er rettet i stedet:
+  * Ethanol: "Hvad hedder alkoholen?" → "Hvad fortæller eth- i ethanol?"
+    (Der er 2 carbonatomer / 1 carbonatom / en OH-gruppe). Navnet står under
+    stoffet fra spørgsmålets start, for spørgsmålet nævner det.
+  * Ethansyre: navnespørgsmålet er væk. Navnet kommer frem under stoffet, når
+    carbonatomerne er talt, og forklaringen siger det. Opgaven har nu 3 trin.
+  * Propan-1-ol og propan-2-ol: "Hvad hedder alkoholen nu?" (to gange) →
+    "Hvad fortæller tallet 1 i propan-1-ol?" og "Fra hvilken ende skal
+    carbonatomerne tælles i propan-2-ol?" (Det er lige meget). Ingen af de
+    nye svar flyver ned, for de udfylder ikke et "?" (R13).
+  * Udfordringen på fane 4 er uændret; titlen nævner begge svarmuligheder.
+* R32 er omformuleret: ret spørgsmålet, aldrig titlen. Selvtesten melder kun,
+  når et rigtigt svar står alene i titlen.
+* Selvtest ALT OK (203).
+
+## Runde T33e (8. dec. 2026): glasset på fane 3
+
+* Niels: "Figuren i fane 3 er grim". Det viste sig, at glasset slet ikke blev
+  tegnet: kaldet `NK.Sprites.start()` faldt ud af `js/app.js` ved ombygningen
+  i T33, så kun væsken stod på pladen. Kaldet er sat ind igen, og selvtesten
+  tjekker, at glasset er hentet.
+* Nyt ChatGPT-glas med prop i ét billede (`bil/reagensglas.webp`, `glas_a` i
+  `NK_Undervisning/animationsforslag/alkoholer_og_syrer-figurer/`, målt med
+  `vaerktoej/proces.py`): tydelige kanter på den lyse plade. Det gamle
+  sc3.5-glas var næsten usynligt dér. `bil/prop.webp` er slettet; proppen er
+  med i glasset. `BIL_MAAL.reagensglas` i `js/sprites.js`.
+* Selvtest ALT OK (204).
 
 ## Filerne
 
@@ -115,7 +165,7 @@ på fane 1 og en del af highscoren). Første udkast; brugeren har ikke set det.
 * `_selvtest.html` udviklerværktøj: kemien mod bogen, loftet og sproget, alle
   opgaver løst med musen, forkerte svar, hint og Vis svaret, R12 og R13,
   trækkene på fane 2 og 3, highscoren, kortets højde i fire skærmstørrelser og
-  ødelagt gemt fremskridt. ALT OK, 200 påstande, 8. dec. 2026 (T33b).
+  ødelagt gemt fremskridt. ALT OK, 203 påstande, 8. dec. 2026 (T33d).
 
 De gamle filer `fane.js`, `sim.js`, `plade.js`, `lup.js`, `rundvisning.js` og
 `vand_opgaver.js` er slettet; den gamle udgave ligger i git-historikken.

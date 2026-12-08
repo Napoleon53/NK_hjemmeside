@@ -178,7 +178,6 @@
         this.saetAnker("montre-anker-tavle", lay.tavle.x, lay.tavle.y, lay.tavle.b, lay.tavle.h);
         this.saetAnker("montre-anker-kasse", lay.kasse.x, lay.kasse.y - lay.kasse.h * 0.2, lay.kasse.b, lay.kasse.h * 1.2);
         this.saetAnker("montre-anker-navne", lay.m.tavle.x, lay.m.tavle.y, lay.m.tavle.b, lay.m.tavle.h);
-        NK.el("montre-tilbud").style.top = Math.round(lay.kortTop + 4) + "px";
         /* Om skiltet kan vaere der, afhaenger af stoerrelsen */
         if (this.opg) this.visKort();
     };
@@ -294,7 +293,6 @@
         /* At oeve en loest proeve igen er at begynde forfra: knappen staar i
            panelet, aldrig paa kortet (brugeren 3. nov. 2026) */
         this.el.oev.addEventListener("click", function () { if (mig.opg && mig.opg.gennemsyn) mig.oevIgen(); });
-        this.bygTilbud();
 
         var SPAEND = ["H og He", "Li til Ne", "Na til Ar", "K til Kr"];
         D.PERIODER.forEach(function (p, nr) {
@@ -801,7 +799,6 @@
 
     /* ----- Kemichaels praesentation ----------------------------------------
        Tilbuddet med Start praesentation og Nej tak: ../kemichael/praesentation.js */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc1.2-intro-montre", tilbud: "montre-tilbud" });
 
     /* Enter uden for feltet: videre, naar kortet bliver paa et trin */
     P.enter = function () {
@@ -847,7 +844,6 @@
             if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     P.tegn = function () {
@@ -1196,7 +1192,6 @@
         c.addEventListener("click", function (e) {
             if (mig.efterTraek) { mig.efterTraek = false; return; }
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) return;

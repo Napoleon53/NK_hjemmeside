@@ -73,6 +73,7 @@ function koer() {
                 NK2.visFane("fane-kog"); mk.aabn(1); mk.opdater(0.05); mk.tegn();
                 paastand("kog: en gemt løst opgave åbner grøn med alt fremme", mk.tilstand === "bliv" && mk.sim.kol.every(function (k) { return k.vis && k.maalt; }));
                 paastand("ingen fejl i konsollen under indlæsningen", !fejlI.length, fejlI[0]);
+                paastand("reagensglasset på fane 3 er hentet (ChatGPT-glasset med prop, T33d)", NK2.Sprites.bil("reagensglas"));
             } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message, "fejl"); }
             NOEGLER.forEach(function (n) { if (gemt[n] === null) W2.localStorage.removeItem(n); else W2.localStorage.setItem(n, gemt[n]); });
             vis();
@@ -115,14 +116,16 @@ function test(W) {
     paastand("alkoholerne koger højere end alkanerne med samme antal carbonatomer", [1, 2, 3, 4, 5, 6, 7, 8].every(function (c) { return D.stof("OH", c).kp > D.stof("H", c).kp; }));
     var ider = {}; alle.forEach(function (s) { ider[s.id] = (ider[s.id] || 0) + 1; });
     paastand("hvert stof findes én gang (ingen dobbelte isomerer)", Object.keys(ider).every(function (k) { return ider[k] === 1; }), Object.keys(ider).filter(function (k) { return ider[k] > 1; }).join());
-    paastand("fane 1: svarene er modellens stofklasser og navne",
-        rigtigt(D.GRUPPER_OPG[0].trin[1]) === D.stof("OH", 2).klasse && rigtigt(D.GRUPPER_OPG[0].trin[2]) === D.stof("OH", 2).navn &&
+    paastand("fane 1: svarene er modellens stofklasser, navne og antal",
+        rigtigt(D.GRUPPER_OPG[0].trin[1]) === D.stof("OH", 2).klasse && rigtigt(D.GRUPPER_OPG[0].trin[2]) === "Der er " + D.stof("OH", 2).C + " carbonatomer" &&
+        D.stof("OH", 2).navn === "ethanol" && D.stof("COOH", 1).navn === "ethansyre" &&
         rigtigt(D.GRUPPER_OPG[1].trin[1]) === D.stof("COOH", 1).klasse && rigtigt(D.GRUPPER_OPG[1].trin[2]) === String(D.stof("COOH", 1).C) &&
-        rigtigt(D.GRUPPER_OPG[1].trin[3]) === D.stof("COOH", 1).navn && rigtigt(D.GRUPPER_OPG[2].trin[2]) === String(D.stof("COOH", 3).C) &&
+        D.GRUPPER_OPG[1].trin.length === 3 && rigtigt(D.GRUPPER_OPG[2].trin[2]) === String(D.stof("COOH", 3).C) &&
         rigtigt(D.GRUPPER_OPG[2].trin[3]) === D.stof("COOH", 3).navn);
-    paastand("fane 2: svarene er modellens navne og antal",
-        rigtigt(opg("navn", "propanol").trin[1]) === D.stof("OH", 3).navn && rigtigt(opg("navn", "propanol").trin[3]) === D.stof("OH", 3, 1).navn &&
-        rigtigt(opg("navn", "butansyre").trin[0]) === String(D.stof("COOH", 3).C) && opg("navn", "methansyre").trin[0].facit === D.stof("COOH", 0).C);
+    paastand("fane 2: svarene passer til modellens navne og antal",
+        D.stof("OH", 3).navn === "propan-1-ol" && rigtigt(opg("navn", "propanol").trin[1]) === "OH sidder på carbonatom 1" &&
+        D.stof("OH", 3, 1).navn === "propan-2-ol" && D.stof("OH", 3, 1).C === 3 && rigtigt(opg("navn", "propanol").trin[3]) === "Det er lige meget" &&
+        D.stof("COOH", 3).navn === "butansyre" && D.stof("COOH", 0).navn === "methansyre" && D.stof("COOH", 1).navn === "ethansyre");
     var mindst = 0; for (var c = 1; c <= 8 && !mindst; c++) if (D.stof("COOH", c - 1).opl === "nej") mindst = c;
     paastand("fane 3: den korteste carboxylsyre med to lag har " + mindst + " carbonatomer, som svaret siger", rigtigt(opg("vand", "syre").trin[1]) === String(mindst));
     paastand("fane 3: glycerol giver ét lag, som svaret siger", D.OPL_TEKST[D.oplNoegle(D.stof("glycerol", 3))][0] === rigtigt(opg("vand", "glycerol").trin[1]));
@@ -183,6 +186,23 @@ function test(W) {
         var ramt = tekster.filter(function (x) { return r[1].test(x); });
         paastand(r[0], !ramt.length, ramt.slice(0, 3).join(" | "));
     });
+    var iTitel = [];
+    FANER.forEach(function (fn) {
+        lister[fn].forEach(function (o) {
+            var titel = String(o.navn).toLowerCase();
+            o.trin.forEach(function (t) {
+                if (t.type !== "valg") return;
+                /* Niels 8. dec.: ret spoergsmaalet, ikke titlen. En titel, der naevner flere af
+                   svarene (fx "Pentan og butan-1-ol"), giver ikke svaret vaek. */
+                var iT = (t.svar || []).filter(function (x) {
+                    var ord = String(typeof x.t === "function" ? "" : x.t).toLowerCase();
+                    return ord.length > 2 && titel.indexOf(ord) >= 0;
+                });
+                if (iT.length === 1 && iT[0].ok) iTitel.push(fn + "/" + o.id + ": " + iT[0].t);
+            });
+        });
+    });
+    paastand("intet rigtigt svar står i opgavens titel (R32)", !iTitel.length, iTitel.join("; "));
     var spm = tekster.filter(function (x) { return /\?$/.test(x); });
     paastand("intet spørgsmål er over 100 tegn", spm.every(function (x) { return x.length <= 100; }), spm.filter(function (x) { return x.length > 100; })[0]);
     paastand("bogens ord: funktionel gruppe, stofklasse, hydroxygruppe, carboxylgruppe, alkohol, carboxylsyre, polær, upolær, tommelfingerreglen, kogepunkt",
@@ -226,8 +246,8 @@ function test(W) {
             case "grupper/zigzag/0": klik(m, "zigzag"); break;
             case "navn/propanol/0": klik(m, "plus"); break;
             case "navn/propanol/2": m.tegn(); traek(m, "gruppe-OH", s.plade.carbonPx(1)); break;
-            case "navn/butansyre/1": klik(m, "plus", 2); break;
-            case "navn/methansyre/1": klik(m, "minus"); break;
+            case "navn/butansyre/0": klik(m, "plus", 2); break;
+            case "navn/methansyre/0": klik(m, "minus"); break;
             case "navn/pentanol/0": klik(m, "plus", 3); ventSim(m); m.tegn(); traek(m, "gruppe-OH", s.plade.carbonPx(2)); break;
             case "vand/alkohol/0": klik(m, "plus", 3); frem(m, 2); break;
             case "vand/alkohol/1": if (ret) traekVand(m, lupPkt(m).steder[0]); else traekVand(m, lupPkt(m).kaede[0]); break;
@@ -373,16 +393,20 @@ function test(W) {
     g = gaaTil("navn", 0, 0);
     paastand("fane 2/propanol: arket og tallene er der ikke i første trin", !g.sim.arkVis && !g.sim.vis.numre && g.tillad("plus") && !g.tillad("minus"));
     g = gaaTil("navn", 0, 1);
-    paastand("fane 2/propanol: navnet er ? før svaret, og arket og tallene er der", g.sim.vis.navn === 1 && g.sim.arkVis && g.sim.vis.numre && g.sim.stofNu().navn === "propan-1-ol");
+    paastand("fane 2/propanol: spørgsmålet om tallet nævner navnet, der står under molekylet, og arket og tallene er der", g.sim.vis.navn === 2 && /propan-1-ol/.test(g.kort.textContent) && g.sim.arkVis && g.sim.vis.numre && g.sim.stofNu().navn === "propan-1-ol");
     g = gaaTil("navn", 0, 3);
-    paastand("fane 2/propanol: propan-2-ol står der ikke før svaret", g.sim.vis.navn === 1 && g.sim.stofNu().navn === "propan-2-ol");
+    paastand("fane 2/propanol: spørgsmålet om enden nævner propan-2-ol, der står under molekylet", g.sim.vis.navn === 2 && /propan-2-ol/.test(g.kort.textContent) && g.sim.stofNu().navn === "propan-2-ol");
+    g = gaaTil("grupper", 0, 2); sl = g.sim.slot[1];
+    paastand("fane 1/ethanol: spørgsmålet om eth- nævner ethanol, der står under stoffet (R32)", sl.navn === 2 && /eth- i ethanol/.test(g.kort.textContent));
+    g = gaaTil("grupper", 1, 2); sl = g.sim.slot[2];
+    paastand("fane 1/ethansyre: navnet er væk, mens carbonatomerne tælles (R32)", sl.navn === 0 && !/Hvad hedder/.test(g.kort.textContent), JSON.stringify(sl.navn));
     g = gaaTil("navn", 1, 0);
-    paastand("fane 2/butansyre: pladen viser ethansyre, som kortet nævner (Niels 8. dec.)", g.sim.stofNu().navn === "ethansyre" && /Ethansyre har 2/.test(g.kort.textContent));
+    paastand("fane 2/butansyre: pladen viser ethansyre, som kortet nævner, og der spørges ikke om butansyre (Niels 8. dec.)", g.sim.stofNu().navn === "ethansyre" && /Forlæng ethansyre/.test(g.kort.textContent) && !/Hvor mange/.test(g.kort.textContent));
     g.tegn();
     paastand("fane 2/butansyre: under ethansyre står, at 1 carbonatom sidder i COOH-gruppen", g.sim.plade.kaedeTekst2() === "heraf 1 i COOH-gruppen");
-    g = gaaTil("navn", 1, 1);
+    g = gaaTil("navn", 1, 0);
     klik(g, "plus");
-    paastand("fane 2/butansyre: navnet er ? mens syren bygges", g.sim.stofNu().navn === "propansyre" && g.sim.vis.navn === 1);
+    paastand("fane 2/butansyre: navnet er ? mens syren forlænges", g.sim.stofNu().navn === "propansyre" && g.sim.vis.navn === 1);
     g = gaaTil("navn", 2, 0);
     paastand("fane 2/methansyre: pladen viser ethansyre", g.sim.stofNu().navn === "ethansyre");
     g = gaaTil("vand", 0, 0);

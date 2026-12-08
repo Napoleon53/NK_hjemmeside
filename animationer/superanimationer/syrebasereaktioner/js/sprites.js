@@ -5,11 +5,12 @@
    siden aabnes direkte fra harddisken (file://). Er en fil ikke klar
    endnu, springes den bare over i det billede.
 
-   sc7.1 har ingen egne sprites: molekylerne, tavlen og brikkerne
-   tegnes i js/tegning.js. ../../v2/kemichael/kemichael.js tilfoejer
-   laererens sprites (og kaffekoppen) med deres egen mappe, derfor
-   startes indlaesningen foerst fra app.js. (Samme fil som i sc4.6;
-   MAAL er tom.)
+   Molekylerne og brikkerne tegnes i js/tegning.js. Tavlen, svampen
+   og kridtet er ChatGPT-figurer i bil/ (8. dec. 2026, REGELSAET R27);
+   er de ikke klar, tegner js/tegning.js den gamle tavle i stedet.
+   ../../v2/kemichael/kemichael.js tilfoejer Kemichaels sprites og
+   kaffekoppen (fane 1) med deres egen mappe, derfor startes
+   indlaesningen foerst fra app.js. (MAAL er tom.)
    ===================================================================== */
 (function () {
     "use strict";
@@ -21,7 +22,12 @@
 
     var MAAL = {};
 
-    var FILER = {};
+    var FILER = {
+        tavle: { fil: "tavle.webp", b: 1500, h: 865, mappe: "bil/" },
+        svamp: { fil: "svamp.webp", b: 240, h: 85, mappe: "bil/" },
+        kridt_hvid: { fil: "kridt_hvid.webp", b: 200, h: 32, mappe: "bil/" },
+        kridt_gul: { fil: "kridt_gul.webp", b: 200, h: 40, mappe: "bil/" }
+    };
     Object.keys(MAAL).forEach(function (navn) {
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
     });
@@ -51,6 +57,12 @@
         klar: function (navn) {
             var p = lager[navn];
             return !!(p && p.klar);
+        },
+
+        /* Selve billedet, naar det er klar (tavlen tegnes i ni stykker) */
+        billede: function (navn) {
+            var p = lager[navn];
+            return p && p.klar ? p.img : null;
         },
 
         /* Tegner spritet med oeverste venstre hjoerne i (x, y). Uden h

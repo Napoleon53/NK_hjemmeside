@@ -603,6 +603,9 @@
 
     /* v: { trin, store, maerker: [{ t, tekst, farve }], haandtag: 0-1 lys,
            puls: 0-1, traekker, stue } */
+    var KUGLE = [[426.5, 7], [429.5, 8.5], [432.5, 10], [435.5, 12.5], [438.5, 15], [441.5, 16.5], [444.5, 18],
+                 [447.5, 18.5], [450.5, 19], [453.5, 19], [456.5, 18.5], [459.5, 17.5], [462.5, 16.5], [465.5, 14.5],
+                 [468.5, 11.5], [471.5, 7], [473.5, 0]];
     T.termometer = function (ctx, TM, temp, v) {
         v = v || {};
         var s = TM.s, x = TM.x;
@@ -619,20 +622,40 @@
         /* Skalaen til hoejre */
         var trin = v.trin || 50, store = v.store || 100;
         var skrift = NK.klamp(11 * s * 1.25, 11, 14);
+        /* 8. dec. 2026: ChatGPT-kuglen er stoerre end SVG'ens, og halsen over den
+           bliver bredere end roeret. En streg, der ville ramme glasset, rykkes ud,
+           saa den begynder 2 px uden for glassets kant; teksten foelger med.
+           KUGLE: glassets halve bredde (enheder) i y (enheder), maalt i billedet. */
+        var bil = NK.Sprites.bilKlar("termometer");
+        function halv(yu) {
+            if (!bil) { var d = yu - 460; return Math.abs(d) < 13 ? Math.sqrt(169 - d * d) : 0; }
+            var K = KUGLE;
+            if (yu <= K[0][0] || yu >= K[K.length - 1][0]) return 0;
+            for (var i = 1; i < K.length; i++) {
+                if (yu <= K[i][0]) return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * (yu - K[i - 1][0]) / (K[i][0] - K[i - 1][0]);
+            }
+            return 0;
+        }
+        function ud(y, x0) {
+            var yu = (y - TM.top) / s;
+            var hb = Math.max(halv(yu - 1), halv(yu), halv(yu + 1)) * s;
+            return hb ? Math.max(0, hb + 2 - x0) : 0;
+        }
         ctx.font = font("600", skrift);
         ctx.textBaseline = "middle";
         ctx.textAlign = "left";
         for (var t = Math.ceil(TM.omr.min / trin) * trin; t <= TM.omr.max + 1e-6; t += trin) {
             var y = TM.yFor(t), stor = Math.abs(t % store) < 1e-6 || t === 0;
+            var dx = ud(y, 7 * s);
             ctx.strokeStyle = stor ? "rgba(230, 240, 250, 0.85)" : "rgba(230, 240, 250, 0.45)";
             ctx.lineWidth = stor ? 1.4 : 1;
             ctx.beginPath();
-            ctx.moveTo(x + 7 * s, y);
-            ctx.lineTo(x + (stor ? 15 : 11) * s, y);
+            ctx.moveTo(x + 7 * s + dx, y);
+            ctx.lineTo(x + (stor ? 15 : 11) * s + dx, y);
             ctx.stroke();
             if (stor) {
                 ctx.fillStyle = "rgba(225, 232, 240, 0.9)";
-                ctx.fillText(D.grader(t, 0), x + 18 * s, y);
+                ctx.fillText(D.grader(t, 0), x + 18 * s + dx, y);
             }
         }
         /* Stuetemperaturen som en lille graa streg */
@@ -648,17 +671,17 @@
         }
         /* Maerkerne til venstre: kogepunkt og smeltepunkt, naar de er fundet */
         (v.maerker || []).forEach(function (m) {
-            var ym = TM.yFor(m.t);
+            var ym = TM.yFor(m.t), dm = ud(ym, 7 * s);
             ctx.strokeStyle = m.farve;
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(x - 7 * s, ym);
-            ctx.lineTo(x - 17 * s, ym);
+            ctx.moveTo(x - 7 * s - dm, ym);
+            ctx.lineTo(x - 17 * s - dm, ym);
             ctx.stroke();
             ctx.fillStyle = m.farve;
             ctx.font = font("700", skrift);
             ctx.textAlign = "right";
-            ctx.fillText(m.tekst, x - 20 * s, ym + (m.dy || 0));
+            ctx.fillText(m.tekst, x - 20 * s - dm, ym + (m.dy || 0));
         });
         /* Haandtaget i toppen af soejlen. Uden haandtag (udenHaandtag), mens
            termometeret ikke maa bruges (REGELSAET 19a). */
@@ -697,14 +720,16 @@
     /* ----- Vandbadet (fane 2) ------------------------------------------------------
        En lang, lav bakke fra x0 til x1, hBakke hoej, der staar paa bordet
        i bundY. Vandet viser selv, hvor varmt det er (T.vandbad). */
+    /* 8. dec. 2026: maalene foelger ChatGPT-badet (NK.Sprites.BAD), som tegnes
+       i tre stykker, saa enderne har samme maalestok som hoejden (sx = sy). */
     T.badMaal = function (x0, x1, bundY, hBakke) {
-        var MB = MAAL.vandbad;
-        var b = x1 - x0, sx = b / MB.b, sy = hBakke / MB.h;
+        var MB = NK.Sprites.BAD;
+        var b = x1 - x0, sy = hBakke / MB.h;
         var by = bundY - MB.fod * sy;
         return {
-            glas: { x: x0, y: by, b: b, h: MB.h * sy, sx: sx, sy: sy,
-                    ind0: x0 + MB.indV * sx, ind1: x0 + MB.indH * sx, bund: by + MB.bund * sy, rand: by + MB.rand * sy },
-            vandY: by + 22 * sy
+            glas: { x: x0, y: by, b: b, h: MB.h * sy, sx: sy, sy: sy,
+                    ind0: x0 + MB.indV * sy, ind1: x1 - MB.indHr * sy, bund: by + MB.bund * sy, rand: by + MB.rand * sy },
+            vandY: by + MB.vand * sy
         };
     };
 
@@ -743,7 +768,7 @@
         }
         ctx.stroke();
         ctx.restore();
-        NK.Sprites.tegn(ctx, "vandbad", g.x, g.y, g.b, g.h);
+        NK.Sprites.tegnBad(ctx, g.x, g.y, g.b, g.h);
     };
 
     /* Stiplede linjer fra et glas op til zoomvinduet over det */

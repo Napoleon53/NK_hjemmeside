@@ -383,8 +383,36 @@
     };
 
     /* ----- Tavlen (fane 2 og 3) ------------------------------------------------------- */
+    /* ChatGPT-tavlen (bil/tavle.webp) i ni stykker: hjoernerne i fast stoerrelse,
+       rammen strakt langs kanterne og den groenne flade strakt ud over R.
+       IND er rammen og kridtholderen i filens pixels, maalt til den groenne flade. */
+    var IND = { v: 89, h: 89, o: 68, u: 95 };
+    function niStykker(ctx, img, R, s) {
+        var W = img.naturalWidth, H = img.naturalHeight;
+        var sx = [0, IND.v, W - IND.h, W], sy = [0, IND.o, H - IND.u, H];
+        var dx = [R.x - IND.v * s, R.x, R.x + R.b, R.x + R.b + IND.h * s].map(Math.round);
+        var dy = [R.y - IND.o * s, R.y, R.y + R.h, R.y + R.h + IND.u * s].map(Math.round);
+        for (var i = 0; i < 3; i++) {
+            for (var j = 0; j < 3; j++) {
+                ctx.drawImage(img, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j],
+                    dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+            }
+        }
+    }
+
     T.tavle = function (ctx, R) {
         var ramme = NK.klamp(R.b * 0.012, 8, 13);
+        var img = NK.Sprites && NK.Sprites.billede ? NK.Sprites.billede("tavle") : null;
+        if (img) {
+            var s = ramme * 1.3 / 64;
+            niStykker(ctx, img, R, s);
+            /* Svampen og kridtet ligger paa kridtholderen */
+            var ty = R.y + R.h + 62 * s, kl = NK.klamp(R.b * 0.04, 30, 56), sb = NK.klamp(R.b * 0.075, 56, 100);
+            NK.Sprites.tegn(ctx, "kridt_hvid", R.x + R.b * 0.66, ty - kl * 0.16, kl);
+            NK.Sprites.tegn(ctx, "kridt_gul", R.x + R.b * 0.66 + kl * 1.2, ty - kl * 0.7 * 0.2, kl * 0.7);
+            NK.Sprites.tegn(ctx, "svamp", R.x + R.b * 0.82, ty - sb * 0.354, sb);
+            return;
+        }
         ctx.save();
         ctx.fillStyle = "#6b4a2e";
         NK.rundtRekt(ctx, R.x - ramme, R.y - ramme, R.b + 2 * ramme, R.h + 2 * ramme, 8);

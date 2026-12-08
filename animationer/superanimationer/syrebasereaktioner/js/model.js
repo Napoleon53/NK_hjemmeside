@@ -3,8 +3,8 @@
 
    NK.Syrebase  stofferne som formler: ladning, korresponderende par,
                 hvem der er syre og base (ud fra pKs), traeningens par
-                for hvert niveau, de forkerte svar paa fane 2 og
-                forklaringerne paa fane 3. Intet her tegner noget.
+                for hvert niveau, de forkerte svar paa Produkterne og
+                forklaringerne paa Parrene. Intet her tegner noget.
    NK.Mol       strukturerne paa fane 1: atomer, bindinger og frie
                 elektronpar. En hydron flyttes ved at fjerne et H fra
                 syren (elektronparret bliver hos atomet, og ladningen
@@ -151,7 +151,7 @@
         return S.opgave(p.roller.syre, p.roller.base, Math.random() < 0.5);
     };
 
-    /* ----- Fane 2: de forkerte svar ---------------------------------------------------
+    /* ----- Produkterne: de forkerte svar -----------------------------------------------
        Fejl, elever laver: ladningen glemt, fortegnet vendt, rollerne
        byttet (syren optager, basen afgiver), to hydroner i stedet for én,
        H₂ og en loes H⁺. Hvert forkert svar har sin forklaring. */
@@ -197,9 +197,11 @@
         return ud.concat(NK.bland(sjaeldne).slice(0, Math.max(0, 6 - ud.length)));
     };
 
-    /* ----- Fane 3: maerkaterne ------------------------------------------------------ */
+    /* ----- Parrene: maerkaterne ------------------------------------------------------ */
     S.MAERKER = ["syre", "base", "kb", "ks"];
-    S.MAERKE_TEKST = { syre: "syre", base: "base", kb: "korresp. base", ks: "korresp. syre" };
+    S.MAERKE_TEKST = { syre: "syre", base: "base", kb: "korresponderende base", ks: "korresponderende syre" };
+    /* Kun paa en smal skaerm, hvor de fulde ord ikke kan vaere der (sim_par.js) */
+    S.MAERKE_KORT = { syre: "syre", base: "base", kb: "korresp. base", ks: "korresp. syre" };
     S.MAERKE_LANG = { syre: "syren", base: "basen", kb: "den korresponderende base", ks: "den korresponderende syre" };
 
     S.maerkeArt = function (o, maerke) {
@@ -218,8 +220,8 @@
         if (!reak && foerPil) return X + " står før pilen. Det reagerer, så det er syren eller basen.";
         if (maerke === "syre") {
             return S.kanGive(id) ?
-                X + " kan godt afgive en hydron, men her tager den imod en og bliver til " + S.formel(o.ks) + "." :
-                X + " har ingen hydron at afgive her. Den tager imod en og bliver til " + S.formel(o.ks) + ".";
+                X + " kan godt afgive en hydron, men her optager den en og bliver til " + S.formel(o.ks) + "." :
+                X + " har ingen hydron at afgive her. Den optager en og bliver til " + S.formel(o.ks) + ".";
         }
         if (maerke === "base") return X + " afgiver en hydron og bliver til " + S.formel(o.kb) + ", så den er syren.";
         if (maerke === "kb") return X + " har én H mere end " + S.formel(o.base) + ". Den er den korresponderende syre.";

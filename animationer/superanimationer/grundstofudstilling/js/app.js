@@ -36,7 +36,6 @@
         if (sims[id]) {
             sims[id].tilpas();
             if (sims[id].fokus) sims[id].fokus();
-            if (sims[id].startIntro) sims[id].startIntro(false);   /* kun første gang i browseren */
         }
     }
 
@@ -70,7 +69,6 @@
         if (e.key === "Escape") {
             lukAlle();
             if (NK.Rundvisning) NK.Rundvisning.luk();
-            if (sim && sim.springIntro) sim.springIntro();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -81,7 +79,6 @@
         }
         /* Opraabets fire svar ligger paa 1-4, mens de staar fremme */
         if (sim && sim.tast && sim.tast(e.key)) { e.preventDefault(); return; }
-        if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
         if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "p" || e.key === "P") { NK.Opslag.aabn(null); return; }

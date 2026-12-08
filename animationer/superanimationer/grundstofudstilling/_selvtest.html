@@ -46,8 +46,7 @@ function vis() {
 
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
-var NOEGLER = ["nk-sc1.2-montre", "nk-sc1.2-formler", "nk-sc1.2-opraab",
-    "nk-sc1.2-intro-montre", "nk-sc1.2-intro-formler", "nk-sc1.2-intro-opraab"];
+var NOEGLER = ["nk-sc1.2-montre", "nk-sc1.2-formler", "nk-sc1.2-opraab"];
 
 function koer() {
     var W = document.getElementById("ramme").contentWindow;
@@ -401,9 +400,8 @@ function koerTest(W) {
         tekster.push(f.fakta);
         f.orden.concat(["ialt"]).forEach(function (felt) { var h = D.hjaelpFormel(f, felt); tekster.push(h.hint, h.svar); });
     });
-    var INTRO = [].concat(D.INTRO_MONTRE, D.INTRO_FORMLER, D.INTRO_OPRAAB);
     var ROS = [D.MONTRE_FULD, D.FORMLER_FAERDIG].concat(Object.keys(D.SLUT_REPLIK).map(function (k) { return D.SLUT_REPLIK[k]; }));
-    var replikker = INTRO.map(function (l) { return l.tekst; }).concat(ROS);
+    var replikker = ROS;
     tekster = tekster.concat(replikker);
     tilfaelde.forEach(function (t) { tekster.push(hvilke[t[0]](t[2], g(t[1])).besked); });
     formelTilfaelde.forEach(function (t) { tekster.push(T.antal(t[2], fo(t[0]), t[1]).besked); });
@@ -412,11 +410,6 @@ function koerTest(W) {
     paastand("ingen tankestreger", streger.length === 0, streger.slice(0, 2).join(" | "));
     var enPlus = tekster.filter(function (t) { return /(^|[^0-9])1[+−-](?![0-9])|¹⁺|¹⁻/.test(t.replace(/\d+\s*[+−-]\s*\d+/g, "")); });
     paastand("ingen ladning skrevet som 1+ eller 1−", enPlus.length === 0, enPlus.slice(0, 2).join(" | "));
-    /* Brugerens regel 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var lange = INTRO.filter(function (l) { var n = l.tekst.split(/[.?] /).length; return l.tekst.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0] && lange[0].tekst);
-    var halve = INTRO.filter(function (l) { return !/^[A-ZÆØÅ].*\.$/.test(l.tekst) || /^Her\b/.test(l.tekst); });
-    paastand("præsentationens trin er hele sætninger, og ingen begynder med 'Her'", halve.length === 0, halve[0] && halve[0].tekst);
     var korte = ROS.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t); });
     paastand("rosen er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
 
@@ -520,31 +513,11 @@ function koerTest(W) {
     M.nulstilAlt();
     paastand("Tøm udstillingen nulstiller alt", M.antalLoest() === 0);
 
-    overskrift("10b. Tilbuddet om præsentationen");
-    W.localStorage.removeItem("nk-sc1.2-intro-montre");
-    M.startIntro(false);
-    var tilbud = d.getElementById("montre-tilbud");
-    paastand("første gang står der Start præsentation og Nej tak, og Kemichael kommer ikke af sig selv", !tilbud.hidden && !(M.introVent > 0) && !M.laererIIntro());
-    tilbud.querySelector(".tilbud-nej").click();
-    paastand("Nej tak lukker tilbuddet og huskes", tilbud.hidden && W.localStorage.getItem("nk-sc1.2-intro-montre") === "true");
-    M.startIntro(false);
-    paastand("næste gang kommer tilbuddet ikke igen", tilbud.hidden);
-    W.localStorage.removeItem("nk-sc1.2-intro-montre");
-    M.startIntro(false);
-    tilbud.querySelector(".tilbud-start").click();
-    for (i = 0; i < 30; i++) M.opdater(1 / 60);
-    paastand("Start præsentation sender Kemichael ind", tilbud.hidden && M.laererIIntro());
-    M.springIntro();
-    paastand("Esc under præsentationen sender ham ud", !M.laererIIntro());
-    W.localStorage.removeItem("nk-sc1.2-intro-montre");
-    M.startIntro(false);
-    M.springIntro();
-    paastand("Esc afviser tilbuddet", tilbud.hidden);
-    M.startIntro(true);
-    for (i = 0; i < 30; i++) M.opdater(1 / 60);
-    paastand("K viser præsentationen uden at spørge", M.laererIIntro());
-    M.springIntro();
-    for (i = 0; i < 200; i++) M.opdater(1 / 60);
+    overskrift("10b. Præsentationen er taget ud (den lette gennemgang 8. dec. 2026)");
+    paastand("intet tilbud om en præsentation og ingen præsentationskode", !d.querySelector(".tilbud") && !NK.Praesentation && !D.INTRO_MONTRE && !M.startIntro);
+    d.dispatchEvent(new W.KeyboardEvent("keydown", { key: "k", bubbles: true }));
+    for (i = 0; i < 60; i++) M.opdater(1 / 60);
+    paastand("tasten K får ikke Kemichael ind", !(M.laerer && M.laerer.scene));
 
     overskrift("11. Formlerne kan gennemføres");
     klik('[data-fane="fane-formler"]');
@@ -642,19 +615,6 @@ function koerTest(W) {
         d.getElementById("opraab-knap").style.display === "");
     O.vaelgSpil("opraab");
     paastand("tilbage til opråbet: livene er der igen", O.spil === "opraab" && O.tilstand === "klar" && d.getElementById("opraab-liv-raekke").style.display === "");
-
-    overskrift("12c. Kemichaels præsentation (fælles test)");
-    function tik(sim, sek) { for (var k = 0; k < Math.round(sek * 60); k++) sim.opdater(1 / 60); }
-    [["fane-montre", M], ["fane-formler", F], ["fane-opraab", O]].forEach(function (x) {
-        klik('[data-fane="' + x[0] + '"]');
-        var sim = x[1];
-        sim.tilpas();
-        tik(sim, 12);
-        NK.Praesentation.selvtest(sim, function (sek) { tik(sim, sek); }).forEach(function (r) {
-            paastand(x[0] + ": " + r[0], r[1], r[2]);
-        });
-    });
-    paastand("den gamle knap Spring præsentationen over i scenen er væk", !d.querySelector(".spring-over"));
 
     overskrift("12d. Papirkortet");
     var Mo = NK.sims["fane-montre"], Fo = NK.sims["fane-formler"];

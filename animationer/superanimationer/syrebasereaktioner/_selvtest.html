@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<title>Selvtest: sc7.1 Syre-base-reaktioner</title>
+<title>Selvtest: Syre/base-reaktioner</title>
 <style>
     body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
     pre { margin:0; line-height:1.4; white-space:pre-wrap; }
@@ -25,11 +25,14 @@
    modellen udpeger den samme syre som opgaverne, at træningens par
    bevarer H og ladning, at de forkerte svar aldrig er rigtige, at
    mærkaterne vurderes rigtigt, at alle tre faner kan gennemføres (også
-   med musen), at Kemichael kommer, når han skal, at sproget overholder
-   reglerne, og at layoutet holder fra 520 × 380 til 1500 × 900.
+   med musen), at præsentationen og rosen er væk (den lette gennemgang
+   8. dec. 2026), at kaffekoppen og påskeægget på fane 1 virker, at
+   sproget overholder reglerne, og at layoutet holder fra 520 × 380 til
+   1500 × 900.
 
-   Kræver en lokal server med animationer/ som rod (Kemichael hentes
-   derfra). Testen gemmer elevens fremskridt og lægger det tilbage.
+   Kræver en lokal server med animationer/ som rod (Kemichael og
+   papirkortet hentes derfra). Testen gemmer elevens fremskridt og lægger
+   det tilbage.
    ===================================================================== */
 var linjer = [];
 var fejl = 0;
@@ -44,8 +47,7 @@ function vis() {
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
 
-var NOEGLER = ["nk-sc7.1-hydron", "nk-sc7.1-produkter", "nk-sc7.1-par", "nk-sc7.1-niveau",
-    "nk-sc7.1-intro-hydron", "nk-sc7.1-intro-produkter", "nk-sc7.1-intro-par", "nk-kemichael"];
+var NOEGLER = ["nk-sc7.1-hydron", "nk-sc7.1-produkter", "nk-sc7.1-par", "nk-sc7.1-niveau", "nk-kemichael"];
 var gemt = {};
 try { NOEGLER.forEach(function (n) { gemt[n] = localStorage.getItem(n); localStorage.removeItem(n); }); } catch (e) { /* ingen hukommelse */ }
 
@@ -87,7 +89,6 @@ function koerTest(W) {
         mus(sim, "pointerup", x1, y1);
     }
     function vises(el) { return !!el && W.getComputedStyle(el).display !== "none" && !el.closest("[hidden]"); }
-    function ingenScene(sim) { return !(sim.laerer && sim.laerer.scene); }
 
     overskrift("1. Indlæsning");
     paastand("NK findes", !!NK);
@@ -95,10 +96,16 @@ function koerTest(W) {
     var D = NK.Data, S = NK.Syrebase, M = NK.Mol;
     paastand("data.js og model.js er kørt", !!(D && D.FAM && S && M));
     paastand("alle tre faner er bygget", !!(NK.sims && NK.sims["fane-hydron"] && NK.sims["fane-produkter"] && NK.sims["fane-par"]));
-    var sprites = ["kaffekop", "laererKrop", "laererHoved", "laererArm"];
+    var sprites = ["tavle", "svamp", "kridt_hvid", "kridt_gul", "kaffekop", "laererKrop", "laererHoved", "laererArm"];
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
-    paastand("Kemichaels " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
+    paastand("ChatGPT-figurerne (tavle, svamp, kridt), koppen og Kemichael er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
     var A = NK.sims["fane-hydron"], B = NK.sims["fane-produkter"], C = NK.sims["fane-par"];
+    paastand("præsentationen og rosen er væk", !NK.Praesentation && !d.querySelector(".tilbud") && !D.INTRO_HYDRON && !D.HYDRON_FAERDIG &&
+        [A, B, C].every(function (sim) { return !sim.startIntro && !sim.laererFaerdig && !sim.laererTiITraek; }));
+    paastand("Kemichael og kaffekoppen kun på fane 1 (påskeægget er bestilt)", !!A.laerer && !!A.g && !A.g.kaffekop.skjult && !!A.lay.kop &&
+        !B.laerer && !C.laerer && !B.g && !C.g && D.KAFFE_SUR.length === 3);
+    var fanerNu = [].map.call(d.querySelectorAll(".faneknap"), function (k) { return k.getAttribute("data-fane"); });
+    paastand("fanerne står Hydronen, Parrene, Produkterne", fanerNu.join() === "fane-hydron,fane-par,fane-produkter", fanerNu.join());
     paastand("teorien er lukket fra start", !d.getElementById("teori").classList.contains("vis"));
 
     overskrift("2. Formlerne og rollerne");
@@ -211,25 +218,27 @@ function koerTest(W) {
     });
     paastand("hvert mærkat på hvert stof vurderes rigtigt, og et forkert får en forklaring", mkGalt.length === 0, mkGalt.slice(0, 3).join("; "));
     var oH2O = S.opgave("vand:3", "vand:1", true);
-    paastand("H₃O⁺ + OH⁻: begge H₂O kan få korresp. base og korresp. syre", S.maerkeFejl(oH2O, "kb", "vand:2", false) === "" && S.maerkeFejl(oH2O, "ks", "vand:2", false) === "");
-    paastand("syre på H₂O over for HCl forklarer, at H₂O her tager imod", /tager den imod/.test(S.maerkeFejl(S.opgave("cl:1", "vand:2", true), "syre", "vand:2", true)));
+    paastand("H₃O⁺ + OH⁻: begge H₂O kan få korresponderende base og syre", S.maerkeFejl(oH2O, "kb", "vand:2", false) === "" && S.maerkeFejl(oH2O, "ks", "vand:2", false) === "");
+    paastand("syre på H₂O over for HCl forklarer, at H₂O her optager en hydron", /optager den en/.test(S.maerkeFejl(S.opgave("cl:1", "vand:2", true), "syre", "vand:2", true)));
 
     overskrift("5. Fane 1: Hydronen");
     function videre(sim) { return sim.el.skort.querySelector("[data-videre]"); }
     function kortTekst(sim) { var e = sim.el.skort.querySelector(".sk-tekst"); return e ? e.textContent : ""; }
     klik('[data-fane="fane-hydron"]');
     tik(A, 0.5);
-    var tilbudA = d.getElementById("hydron-tilbud");
-    paastand("tilbuddet om præsentationen står der første gang", vises(tilbudA));
-    klik("#hydron-tilbud .tilbud-nej");
-    paastand("Nej tak fjerner knapperne", !vises(tilbudA));
+    paastand("intet tilbud om en præsentation", !d.getElementById("hydron-tilbud"));
     A.nyOpgave(0); tik(A, 0.3);
     var kA = A.el.skort;
     paastand("papirkortet står øverst i scenen, ikke i panelet", !!kA && !!kA.closest(".scene") && !kA.closest(".panel") && kA.offsetTop <= 12 &&
         d.body.classList.contains("papirkort"));
     paastand("der er ingen linje nederst i scenen og intet opgavekort i panelet", !d.querySelector(".scene-mrk") && !d.querySelector(".statuslinje") &&
         !d.querySelector(".panel .opgavekort") && !d.querySelector(".panel #hydron-knap"));
-    paastand("kortet har etiketten Reaktion 1 af 10 og opgaven", /^Reaktion 1 af 10/.test(kortTekst(A)) && /Træk et H over på den anden partikel/.test(kortTekst(A)), kortTekst(A));
+    paastand("kortet har etiketten Reaktion 1 af 10 og opgaven", /^Reaktion 1 af 10/.test(kortTekst(A)) && /HCl er en syre/.test(kortTekst(A)), kortTekst(A));
+    var fedA = kA.querySelector(".sk-tekst .sk-spm");
+    paastand("handlingen står fedt på sin egen linje: Træk hydronen fra HCl over på vandmolekylet.", !!fedA && fedA.textContent === "Træk hydronen fra HCl over på vandmolekylet." &&
+        W.getComputedStyle(fedA).display === "block" && parseInt(W.getComputedStyle(fedA).fontWeight, 10) >= 600, fedA && fedA.textContent);
+    var udenHandling = D.HYDRON.filter(function (o) { return !o.spm === !o.goer; });
+    paastand("hver reaktion har enten en handling eller et spørgsmål", udenHandling.length === 0, udenHandling.map(function (o) { return o.a; }).join());
     paastand("Giv hint er en stille knap med gul kant på kortet", vises(A.el.knap) && A.el.knap.classList.contains("hjaelp") && !!A.el.knap.closest("#hydron-skort"));
     paastand("Indsend svar er grå, før hydronen er flyttet", vises(A.el.indsend) && A.el.indsend.classList.contains("ikke-klar"));
     klik("#hydron-indsend"); tik(A, 0.1);
@@ -241,7 +250,9 @@ function koerTest(W) {
     tik(A, 0.8);
     paastand("et H sluppet på vandet bedømmes ikke af sig selv: det venter ved et frit elektronpar", !A.loest && !!A.parkeret &&
         A.mols[1].art === "vand:2" && A.el.indsend.classList.contains("klar"));
-    var pp = A.parkPx(A.parkeret);
+    var pp = A.parkPx(A.parkeret), parP = A.parVed(1, pp), mmA = NK.Tegn.molMaal(A.b);
+    paastand("den ventende hydron sidder uden for elektronparret, så prikkerne kan ses", Math.hypot(pp.x - parP.x, pp.y - parP.y) >= A.hR() + mmA.prik + 2,
+        Math.round(Math.hypot(pp.x - parP.x, pp.y - parP.y)) + " px");
     mus(A, "pointerdown", pp.x, pp.y); mus(A, "pointerup", pp.x, pp.y);
     tik(A, 0.3);
     paastand("et klik på den ventende hydron sender den hjem", !A.parkeret && !A.loest && A.mols[0].art === "cl:1" && A.el.indsend.classList.contains("ikke-klar"));
@@ -270,6 +281,9 @@ function koerTest(W) {
     paastand("et H på C ryster og sidder fast", !A.hold && A.ryst && M.hAntal(A.mols[sA]) === 4 && /bliver siddende/.test(A.el.besked.textContent));
     /* Ammoniak og vand: forkert vej og saa den rigtige */
     A.nyOpgave(3); tik(A, 0.3);
+    var fedN = kA.querySelector(".sk-tekst .sk-spm");
+    paastand("reaktion 4: spørgsmålet står fedt, og kortet siger, hvordan man svarer", !!fedN && /Hvilket molekyle er syren/.test(fedN.textContent) &&
+        /Svar ved at trække et H fra syren over på basen\./.test(kortTekst(A)), kortTekst(A));
     var sN = A.ids.indexOf("nh:3"), sV = 1 - sN;
     var hN = M.loseH(A.mols[sN])[0], pN = A.atomPx(sN, hN), tilV = A.parVed(sV, pN);
     traek(A, pN.x, pN.y, tilV.x, tilV.y);
@@ -292,10 +306,10 @@ function koerTest(W) {
     traek(A, pC.x, pC.y, pC.x, A.lay.mol.y + 2);
     tik(A, 1);
     paastand("en hydron sluppet i luften flyver hjem", !A.loest && !A.parkeret && A.mols[sC].art === "cl:1");
-    /* Paaskeaegget */
+    /* Paaskeaegget (bestilt): en hydron i kaffen */
     traek(A, pC.x, pC.y, A.lay.kop.x, A.lay.kop.y - 20);
     tik(A, 0.6);
-    paastand("en hydron i kaffen: Kemichael kommer", A.laerer.scene && A.laerer.scene.navn === "kaffeSur");
+    paastand("en hydron i kaffen: Kemichael kommer med en replik", !!(A.laerer.scene && A.laerer.scene.navn === "kaffeSur"));
     tik(A, 8);
     paastand("og hydronen kommer tilbage", A.mols[sC].art === "cl:1" && !A.flyv && !A.hold);
     /* Hint og Vis svaret for resten */
@@ -308,29 +322,25 @@ function koerTest(W) {
     [1, 2, 4, 6, 7, 8, 9].forEach(function (n) { A.nyOpgave(n); tik(A, 0.2); A.knap(); A.knap(); tik(A, 2); });
     paastand("alle ti reaktioner er løst", A.loeste.length === 10, A.loeste.join());
     tik(A, 2);
-    paastand("Kemichael roser efter ti", A.laerer.scene && A.laerer.scene.navn === "faerdig");
-    paastand("kortets knap går videre til Produkterne", videre(A) && videre(A).textContent === "Videre til Produkterne →");
+    paastand("kortets knap går videre til Parrene", videre(A) && videre(A).textContent === "Videre til Parrene →");
     tik(A, 9);
     videre(A).click();
-    paastand("den åbner fane 2", d.getElementById("fane-produkter").classList.contains("aktiv"));
+    paastand("den åbner fane 2, Parrene", d.getElementById("fane-par").classList.contains("aktiv"));
     klik('[data-fane="fane-hydron"]');
     klik("#hydron-forfra"); tik(A, 0.5);
     paastand("Start forfra (i panelet): ingen løste, reaktion 1", A.loeste.length === 0 && A.opgNr === 0 && !A.loest);
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) { A.nyOpgave(n); tik(A, 0.2); A.knap(); A.knap(); tik(A, 2); });
     tik(A, 2);
-    paastand("anden gang roser Kemichael ikke igen", A.loeste.length === 10 && !(A.laerer.scene && A.laerer.scene.navn === "faerdig"));
+    paastand("anden gang kan alle ti løses igen", A.loeste.length === 10);
 
-    overskrift("6. Fane 2: Produkterne");
+    overskrift("6. Fane 3: Produkterne");
     klik('[data-fane="fane-produkter"]');
     tik(B, 0.4);
-    var tilbudB = d.getElementById("prod-tilbud");
-    paastand("tilbuddet står der første gang", vises(tilbudB));
-    klik("#prod-tilbud .tilbud-nej");
-    paastand("Nej tak fjerner knapperne", !vises(tilbudB));
+    paastand("intet tilbud om en præsentation", !d.getElementById("prod-tilbud"));
     klik('#prod-niveau [data-niveau="let"]');
     tik(B, 0.3);
     paastand("Let: reaktionen har vand", B.opg.reaktanter.indexOf("vand:2") >= 0);
-    paastand("kortet står i scenen med opgaven, og panelet har kun tælleren", !!B.el.skort.closest(".scene") && /^Produkterne\s*Træk to formler op på pladserne efter pilen\.\s*Hvilke to produkter dannes, når .+ og .+ reagerer\?/.test(kortTekst(B)) &&
+    paastand("kortet står i scenen med opgaven, og panelet har kun tælleren", !!B.el.skort.closest(".scene") && /^Produkterne\s*Hvilke to produkter dannes, når .+ og .+ reagerer\?\s*Træk de to formler op på pladserne efter pilen\./.test(kortTekst(B)) &&
         !d.querySelector("#fane-produkter .panel .knap.hjaelp") && /rekord/.test(d.getElementById("prod-taeller").textContent));
     var iF = B.brikker.findIndex(function (b) { return !b.rigtig; }), bF = B.brikker[iF];
     mus(B, "pointerdown", bF.r.x + bF.r.b / 2, bF.r.y + bF.r.h / 2); mus(B, "pointerup", bF.r.x + bF.r.b / 2, bF.r.y + bF.r.h / 2);
@@ -359,7 +369,7 @@ function koerTest(W) {
     klik("#prod-indsend");
     tik(B, 2);
     paastand("Indsend svar: løst, 1 i træk, og kortet bliver med forklaringen og Ny reaktion", B.loest && B.iTraek === 1 && videre(B) &&
-        videre(B).textContent === "Ny reaktion →" && /gav en hydron til/.test(B.el.skort.querySelector(".sk-bund.bliv").textContent) && /^Produkterne/.test(kortTekst(B)));
+        videre(B).textContent === "Ny reaktion →" && /afgav en hydron til/.test(B.el.skort.querySelector(".sk-bund.bliv").textContent) && /^Produkterne/.test(kortTekst(B)));
     var gammel = B.opg.noegle;
     videre(B).click(); tik(B, 0.2);
     paastand("Ny reaktion giver en anden reaktion", B.opg.noegle !== gammel && !B.loest);
@@ -370,7 +380,7 @@ function koerTest(W) {
     klik('#prod-niveau [data-niveau="svaer"]');
     tik(B, 0.2);
     var flere = D.NIVEAUER.svaer.flere;
-    paastand("Svær: nyt sæt, og knapperne følger med på fane 3", S.niveau === "svaer" && B.opg.reaktanter.some(function (id) { return flere.indexOf(id) >= 0; }) &&
+    paastand("Svær: nyt sæt, og knapperne følger med på Parrene", S.niveau === "svaer" && B.opg.reaktanter.some(function (id) { return flere.indexOf(id) >= 0; }) &&
         d.querySelector('#par-niveau [data-niveau="svaer"]').classList.contains("aktiv"));
     for (var n = 0; n < 10; n++) {
         B.nyOpgave();
@@ -380,18 +390,19 @@ function koerTest(W) {
         tik(B, 0.1);
     }
     tik(B, 2);
-    paastand("ti i træk: Kemichael kommer", B.iTraek === 10 && B.laerer.scene && B.laerer.scene.navn === "tiITraek", B.iTraek);
+    paastand("ti i træk tælles", B.iTraek === 10, B.iTraek);
     paastand("rekorden er gemt", B.rekord.svaer === 10);
 
-    overskrift("7. Fane 3: Parrene");
+    overskrift("7. Fane 2: Parrene");
     klik('[data-fane="fane-par"]');
     tik(C, 0.4);
-    var tilbudC = d.getElementById("par-tilbud");
-    paastand("tilbuddet står der første gang", vises(tilbudC));
-    klik("#par-tilbud .tilbud-nej");
-    paastand("Nej tak fjerner knapperne", !vises(tilbudC));
+    paastand("intet tilbud om en præsentation", !d.getElementById("par-tilbud"));
     klik('#par-niveau [data-niveau="let"]');
     tik(C, 0.3);
+    paastand("kortet spørger om de to syre/base-par", /Hvilke to syre\/base-par er der i reaktionen\?/.test(kortTekst(C)), kortTekst(C));
+    var mTekster = C.brikker.map(function (b) { return b.tekst.replace("\n", " "); });
+    paastand("mærkaterne er skrevet helt ud", mTekster.indexOf("korresponderende base") >= 0 && mTekster.indexOf("korresponderende syre") >= 0 &&
+        !mTekster.some(function (t) { return /korresp\./.test(t); }), mTekster.join(" | "));
     var f = C.facit(), iSyre = 0, hj = C.hjem[iSyre];
     var PB = C.pladsR[f.base];
     traek(C, hj.x + hj.b / 2, hj.y + hj.h / 2, PB.x + PB.b / 2, PB.y + PB.h / 2);
@@ -430,37 +441,23 @@ function koerTest(W) {
     C.stil(); tik(C, 0.1);
     C.saet(0, 0); C.saet(1, 1); C.saet(3, 2); C.saet(2, 3);
     C.indsend();
-    paastand("H₃O⁺ + OH⁻: korresp. syre og base kan stå på hver sin H₂O", C.loest);
+    paastand("H₃O⁺ + OH⁻: korresponderende syre og base kan stå på hver sin H₂O", C.loest);
     C.nyOpgave(); tik(C, 0.2);
     C.knap(); C.knap(); tik(C, 1);
     paastand("hint og Vis svaret sætter alle fire", C.loest && C.brikker.every(function (b) { return b.kol !== null; }) && C.iTraek === 0);
 
-    overskrift("8. Kemichaels præsentation: ét trin ad gangen (fælles test)");
+    overskrift("8. Tasten K gør ingenting (præsentationen er taget ud)");
     [["fane-hydron", A], ["fane-produkter", B], ["fane-par", C]].forEach(function (x) {
         klik('[data-fane="' + x[0] + '"]');
         var sim = x[1];
-        tik(sim, 12);
-        NK.Praesentation.selvtest(sim, function (sek) { tik(sim, sek); }).forEach(function (r) {
-            paastand(x[0] + ": " + r[0], r[1], r[2]);
-        });
-        /* Mens han praesenterer, rykker indholdet til hoejre for ham */
-        sim.startIntro(true);
-        tik(sim, 3);
-        var iIntro = sim.laererIIntro();
-        var ryk = sim.fri > 50;
-        var boble = d.getElementById(sim.L.canvas.id + "-boble");
-        if (boble) boble.querySelector(".km-spring").click();
-        tik(sim, 4);
-        paastand(x[0] + ": K viser præsentationen, indholdet rykker til højre, og Spring præsentationen over sender ham ud",
-            iIntro && ryk && !sim.laererIIntro() && sim.fri < 1 && !!boble && boble.hidden);
+        d.dispatchEvent(new W.KeyboardEvent("keydown", { key: "k", bubbles: true }));
+        tik(sim, 2);
+        paastand(x[0] + ": ingen præsentation og ingen Kemichael efter K", !d.getElementById(sim.L.canvas.id + "-boble") && !(sim.laerer && sim.laerer.scene));
     });
 
     overskrift("9. Sproget");
     var krop = d.body.innerText, teori = d.getElementById("teori").textContent;
-    var INTRO = [].concat(D.INTRO_HYDRON, D.INTRO_PRODUKTER, D.INTRO_PAR);
-    var ROS = [D.HYDRON_FAERDIG, D.ROS_PRODUKTER, D.ROS_PAR].concat(D.KAFFE_SUR);
-    var replikker = INTRO.map(function (l) { return l.tekst; }).concat(ROS);
-    var tekster = replikker.concat(D.HYDRON.map(function (o) { return o.tekst + " " + o.hint; }));
+    var tekster = D.HYDRON.map(function (o) { return [o.tekst, o.goer, o.spm, o.hint].filter(Boolean).join(" "); });
     D.NIVEAU_RAEKKE.forEach(function (n) {
         S.par(n).forEach(function (p) {
             var o = S.opgave(p.roller.syre, p.roller.base, true);
@@ -471,18 +468,14 @@ function koerTest(W) {
         });
     });
     var streg = tekster.filter(function (t) { return /[–—]/.test(t); });
-    paastand("ingen tankestreger i replikker, opgaver, hints og forklaringer (" + tekster.length + " tekster)", streg.length === 0, streg.slice(0, 2).join(" | "));
+    paastand("ingen tankestreger i opgaver, hints og forklaringer (" + tekster.length + " tekster)", streg.length === 0, streg.slice(0, 2).join(" | "));
     paastand("ingen tankestreger på siden og i teorien", !/[–—]/.test(krop) && !/[–—]/.test(teori));
     var enere = tekster.concat([krop, teori]).filter(function (t) { return /[¹1][⁺⁻+−]/.test(t.replace(/\d+[+−-]\d/g, "")); });
     paastand("ingen 1+ eller 1−", enere.length === 0, enere.slice(0, 2).join(" | "));
-    /* Brugerens regler 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var lange = INTRO.filter(function (l) { var n = l.tekst.split(/[.?] /).length; return l.tekst.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0] && lange[0].tekst);
-    var halve = INTRO.filter(function (l) { return !/^[A-ZÆØÅ].*\.$/.test(l.tekst) || /^Her\b/.test(l.tekst); });
-    paastand("præsentationens trin er hele sætninger, og intet begynder med Her", halve.length === 0, halve[0] && halve[0].tekst);
-    var korte = ROS.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t); });
-    paastand("ros og påskeæg er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
-    paastand("hver præsentation har to til fire trin", [D.INTRO_HYDRON, D.INTRO_PRODUKTER, D.INTRO_PAR].every(function (l) { return l.length >= 2 && l.length <= 4; }));
+    /* Bogens ord (Kemibogen C 7.1): optage en hydron, korresponderende skrevet ud */
+    var alleOrd = tekster.concat([krop, teori]).join(" ");
+    paastand("bogens ord: ingen \"tager imod\", \"korresp.\" eller \"syre-base\"", !/tager imod|tog imod|korresp\.|syre-base/i.test(alleOrd),
+        (alleOrd.match(/.{0,30}(tager imod|tog imod|korresp\.|syre-base).{0,30}/i) || [""])[0]);
     var tur = ["#hydron-skort", "#prod-skort", "#par-skort", "#hydron-anker-mol", "#hydron-anker-skema", "#hydron-kort", "#hydron-par-kort", "#hydron-forfra", "#teoriknap",
         "#prod-anker-lign", "#prod-anker-brikker", "#prod-niveau", "#prod-kort", "#par-anker-lign", "#par-anker-brikker", "#par-niveau", "#par-kort"];
     paastand("alle rundvisningens mål findes", tur.every(function (s) { return !!d.querySelector(s); }));
@@ -498,6 +491,7 @@ function koerTest(W) {
         klik('[data-fane="fane-hydron"]');
         D.HYDRON.forEach(function (o, nr) {
             A.nyOpgave(nr); tik(A, 0.2);
+            if (A.ids[0] !== o.syre || A.syreSide !== 0 || A.opg.reaktanter[0] !== o.syre) problemer.push("reaktion " + (nr + 1) + ": syren står ikke til venstre");
             [0, 1].forEach(function (trin) {
                 if (trin) { A.knap(); A.knap(); tik(A, 2); }
                 var lay = A.lay, rekt = [];
@@ -517,6 +511,7 @@ function koerTest(W) {
                     if (x0 < 0 || x1 > lay.W || y0 < 0) problemer.push("reaktion " + (nr + 1) + ": partikel uden for");
                     if (y0 < 10 + A.kortZone()) problemer.push("reaktion " + (nr + 1) + ": partikel oppe under kortet");
                     if (y1 > lay.skemaY - lay.fs * 1.2) problemer.push("reaktion " + (nr + 1) + ": partikel ned i skemaet");
+                    if (x1 > lay.kop.x - 24 && y1 > lay.kop.y - 44) problemer.push("reaktion " + (nr + 1) + ": partikel ned i kaffekoppen");
                 });
                 if (over(rekt[0], rekt[1])) problemer.push("reaktion " + (nr + 1) + ": partiklerne overlapper");
                 if (A.capY > lay.skemaY - lay.fs * 1.2) problemer.push("reaktion " + (nr + 1) + ": formlen under partiklen rammer skemaet");
@@ -544,6 +539,9 @@ function koerTest(W) {
                         if (i && over(p, sim.pladsR[i - 1])) problemer.push(x[0] + ": pladserne overlapper");
                     });
                     if (sim.bfs < 13) problemer.push(x[0] + ": brikkernes skrift er " + sim.bfs.toFixed(1) + " px");
+                    /* ChatGPT-tavlen: rammen og kridtholderen (js/tegning.js) inde i scenen */
+                    var sR = NK.klamp(R.b * 0.012, 8, 13) * 1.3 / 64;
+                    if (R.x - 89 * sR < 0 || R.x + R.b + 89 * sR > sim.lay.W || R.y + R.h + 95 * sR > sim.lay.H) problemer.push(x[0] + ": tavlens ramme uden for scenen");
                 }
             });
         });

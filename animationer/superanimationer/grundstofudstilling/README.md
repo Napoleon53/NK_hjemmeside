@@ -106,20 +106,12 @@ det rigtige og lægger gåden bagest i bunken, så den kommer igen. Spillet
 slutter, når alle 20 er fundet. Point og stime som i opråbet, egen rekord, og
 "Øv dem her" viser gåden under navnet.
 
-**Kemichael** kommer ikke af sig selv. Første gang en fane åbnes i en browser,
-står der to knapper midt foroven: Start præsentation og Nej tak. Så kan eleven
-kigge sig omkring først. Tilbuddet forsvinder også, når den første opgave er
-løst eller spillet startet. Præsentationen er den fælles
-(`../kemichael/praesentation.js`, se `../kemichael/README.md`): tre trin pr.
-fane med to til fire hele sætninger i hvert, og taleboblen har knapperne Næste
-(på sidste trin Afslut) og Spring præsentationen over. Han går aldrig videre af
-sig selv, og det, han peger på, får en gul ramme, der blinker (på fane 1 også
-prøven og mærket på bordet, `introFelt` i `js/laerer.js`). På fane 1 står han
-foran kassen og på fane 2 foran den store flaske, så tavlen kan ses. På
-opråbet går han også ved Start. <kbd>K</kbd> viser præsentationen igen, og
-<kbd>Esc</kbd> springer den over.
+**Kemichael** præsenterer ikke længere fanerne. Knapperne Start præsentation
+og Nej tak og tasten K blev taget ud ved den lette gennemgang 8. dec. 2026.
+Niels: "Jeg synes forresten grundstofudstillingen er en ret velfungerende
+animation", så intet andet er ændret (ingen nye figurer, ingen ombygning).
 
-Ellers kommer han kun ind af sig selv, når en hel fane er klaret (brugerens
+Han kommer kun ind af sig selv, når en hel fane er klaret (brugerens
 regel 4. nov. 2026): når alle 36 prøver står i udstillingen ("Alle 36 prøver
 står i udstillingen. Nu tør jeg vise den til rektor."), når alle tolv flasker
 er talt ("Du har talt atomerne i alle tolv flasker. Jeg skriver det ind i
@@ -158,9 +150,9 @@ Direkte links: `index.html#formler`, `index.html#opraab` og `index.html#hvem`
 
 Genveje: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> faner · <kbd>P</kbd> navnetavlen ·
 <kbd>R</kbd> start prøven, flasken eller spillet forfra · <kbd>H</kbd> rundvisning ·
-<kbd>K</kbd> Kemichaels præsentation · <kbd>Enter</kbd> næste prøve eller flaske,
+<kbd>Enter</kbd> næste prøve eller flaske,
 start spillet · <kbd>1</kbd>-<kbd>4</kbd> vælg et navn i opråbet · <kbd>Esc</kbd>
-luk eller send Kemichael ud.
+luk.
 
 ### Det nye i forhold til den gamle animation
 
@@ -217,8 +209,7 @@ js/opslag.js        navnetavlen i stort format
 js/sim_montre.js    fane 1 (udstillingen)
 js/sim_formler.js   fane 2
 js/sim_opraab.js    fane 3: opråbet og Hvem er jeg?
-js/laerer.js        Kemichael på alle tre faner (præsentationen er den fælles i
-                    ../kemichael/praesentation.js)
+js/laerer.js        Kemichael på alle tre faner (ros, når en fane er klaret)
 js/rundvisning.js   rundvisningen bag ? (koden er sc1.1's)
 js/app.js           faneskift, genveje, tegneløkke
 _selvtest.html      udviklerværktøj, indgår ikke i animationen
@@ -267,11 +258,12 @@ alle 145 felter uden at hintet siger svaret, at opråbets svarmuligheder er
 fire forskellige med ét rigtigt, at gåderne ikke siger svaret, at sproget
 holder reglerne, at alle tre faner og Hvem er jeg? kan gennemføres, at
 Kemichael kun kommer ind af sig selv, når en hel fane er klaret, at
-præsentationen virker på alle faner (den fælles test
-`NK.Praesentation.selvtest`), og at layoutet holder fra 520 × 380 til
+præsentationen er væk, og at layoutet holder fra 520 × 380 til
 1500 × 900 (også skiltet og gåderne på tavlen). Den kræver en lokal server
 eller Chrome med `--allow-file-access-from-files`. Den lægger elevens gemte
-fremskridt tilbage bagefter. Sidst kørt 6. november 2026: ALT OK (243 påstande).
+fremskridt tilbage bagefter. Sidst kørt 8. december 2026: alt OK undtagen
+layoutet ved 700 × 600, hvor rummene i udstillingen er 18 px (fejlen var der
+også før den lette gennemgang).
 
 ## Forenklinger
 

@@ -1,5 +1,5 @@
 /* =====================================================================
-   sim_produkter.js - fane 2: Produkterne
+   sim_produkter.js - fane 3: Produkterne (efter Parrene fra 8. dec. 2026)
 
    Paa tavlen staar to reaktanter og en pil med to tomme pladser.
    Nederst sidder formler som brikker: de to rigtige produkter og de
@@ -33,16 +33,13 @@
         this.L = new NK.Laerred(NK.el("prod-laerred"));
         this.tid = 0;
         this.lay = null;
-        this.g = { kaffekop: { skjult: false, iHaand: false } };
         this.rekord = Tv.hentRekord(NOEGLE);
         this.iTraek = 0;
         this.seneste = [];
         this.stjerner = [];
         this.fast = { html: "", klasse: "" };
         this.bygPanel();
-        this.bygTilbud();
         this.koblMus();
-        if (this.laererStart) this.laererStart();
         this.nyOpgave();
     }
 
@@ -99,9 +96,7 @@
         var lay = this.lay;
         if (!lay || !this.opg) return;
         var ctx = this.L.ctx, mig = this;
-        /* Under praesentationen staar Kemichael foran tavlens venstre del */
-        var fri = Math.max(0, (this.friBrugt || 0) - lay.R.x);
-        var R = { x: lay.R.x + fri, y: lay.R.y, b: lay.R.b - fri, h: lay.R.h };
+        var R = lay.R;
         var reak = this.opg.reaktanter.map(function (id) { return S.formel(id); });
         function proev(k) {
             var fs = lay.fs * k, bfs = lay.bfs * k;
@@ -208,7 +203,6 @@
             if (this.iTraek > (this.rekord[n] || 0)) this.rekord[n] = this.iTraek;
             if (this.iTraek >= 10 && !this.rekord.rost) {
                 this.rekord.rost = true;
-                this.ventRos = 1.4;
             }
             NK.gem(NOEGLE, this.rekord);
             this.fejr();
@@ -295,7 +289,7 @@
         if (this.loest) {
             bliv = {
                 vist: this.vist,
-                tekst: NK.html(A + " gav en hydron til " + B + ". " + (this.vist ? "Produkterne er " + this.rigtige.join(" og ") + "." :
+                tekst: NK.html(A + " afgav en hydron til " + B + ". " + (this.vist ? "Produkterne er " + this.rigtige.join(" og ") + "." :
                     "Syren og dens korresponderende base står i blåt, basen og dens korresponderende syre i lilla.")),
                 knap: "Ny reaktion →"
             };
@@ -304,8 +298,8 @@
         if (!b.html) { var l = this.linje(); if (l) b = { html: l, klasse: "peger" }; }
         this.kort.vis({
             chip: "Produkterne",
-            tekst: NK.html("Træk to formler op på pladserne efter pilen. Hvilke to produkter dannes, når " + S.formel(this.opg.reaktanter[0]) +
-                " og " + S.formel(this.opg.reaktanter[1]) + " reagerer?"),
+            tekst: NK.html("Hvilke to produkter dannes, når " + S.formel(this.opg.reaktanter[0]) +
+                " og " + S.formel(this.opg.reaktanter[1]) + " reagerer? Træk de to formler op på pladserne efter pilen."),
             bliv: bliv,
             besked: b,
             hint: { tekst: this.hjaelp === 0 ? "Giv hint" : "Vis svaret", svar: this.hjaelp > 0, peg: this.pegKnap },
@@ -332,13 +326,6 @@
             if (this.bueT >= 1) this.parT = Math.min(1, this.parT + dt / 0.5);
         }
         this.stjerner = this.stjerner.filter(function (s) { s.t += dt; return s.t < 1.2; });
-        if (this.ventRos > 0) {
-            this.ventRos -= dt;
-            if (this.ventRos <= 0 && this.laererTiITraek) this.laererTiITraek();
-        }
-        if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
-        if (this.opdaterFri && this.opdaterFri(dt)) this.stil();
         this.visKort();
     };
 
@@ -346,7 +333,7 @@
         var ctx = this.L.ctx, lay = this.lay;
         if (!lay || !this.sk) return;
         var mig = this, fs = this.fs, y = lay.ligY, sk = this.sk, o = this.opg;
-        Tv.tegnBaggrund(ctx, lay, this.g.kaffekop);
+        Tv.tegnBaggrund(ctx, lay);
         var mk = this.maerker();
         var farve = function (i) { return mig.loest ? Tg.PAR_FARVE[mk[i]] : KRIDT; };
 
@@ -380,15 +367,12 @@
         this.stjerner.forEach(function (st) {
             if (st.t > 0) Tg.stjerne(ctx, st.x, st.y - st.t * 30, st.r, 1 - st.t / 1.2);
         });
-        if (this.laererTegnOver) this.laererTegnOver(ctx);
     };
 
     /* ----- Musen ----------------------------------------------------------------------------------- */
     P.hvadErUnder = function (pt) {
         var lay = this.lay, i;
         if (!lay || !this.sk) return null;
-        if (this.laererUnder && this.laererUnder(pt.x, pt.y)) return { slags: "laerer" };
-        if (Tv.kopUnder(lay, this.g.kaffekop, pt)) return { slags: "kop" };
         for (i = 0; i < this.brikker.length; i++) if (Tv.inde(pt, this.brikker[i].r)) return { slags: "brik", i: i };
         for (i = 0; i < 2; i++) if (Tv.inde(pt, this.pladsR[i], 6)) return { slags: "plads", s: i };
         for (i = 0; i < 2; i++) {
@@ -409,11 +393,8 @@
         var mig = this, c = this.L.canvas;
         c.addEventListener("pointerdown", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) return;
-            if (u.slags === "laerer") { if (mig.laererKlik) mig.laererKlik(pt.x, pt.y); return; }
-            if (u.slags === "kop") { if (mig.klikKop) mig.klikKop(); return; }
             if (mig.loest) { mig.kort.blink(); return; }
             if (u.slags === "brik") {
                 var r = mig.brikker[u.i].r;
@@ -442,7 +423,7 @@
             }
             mig.over = mig.hvadErUnder(pt);
             var s = mig.over && mig.over.slags;
-            c.style.cursor = s === "brik" && !mig.loest ? "grab" : (s === "laerer" || s === "kop" ? "pointer" : "default");
+            c.style.cursor = s === "brik" && !mig.loest ? "grab" : "default";
         });
         c.addEventListener("pointerleave", function () { if (!mig.traek) { mig.over = null; c.style.cursor = "default"; } });
         function slip() {
@@ -458,8 +439,6 @@
         c.addEventListener("pointercancel", slip);
     };
 
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc7.1-intro-produkter", tilbud: "prod-tilbud" });
 
     NK.SimProdukter = SimProdukter;
 }());

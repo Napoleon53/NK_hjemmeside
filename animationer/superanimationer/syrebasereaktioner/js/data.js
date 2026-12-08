@@ -133,78 +133,40 @@
        fast: a staar altid til venstre (den foerste opgave). */
     D.HYDRON = [
         { a: "cl:1", b: "vand:2", syre: "cl:1", fast: true,
-          tekst: "HCl er en syre og kan afgive en hydron til vandmolekylet.",
+          tekst: "HCl er en syre og kan afgive en hydron til vandmolekylet.", goer: "Træk hydronen fra HCl over på vandmolekylet.",
           hint: "Tag fat i H'et på HCl, og slip det på vandmolekylet." },
         { a: "no3:1", b: "vand:2", syre: "no3:1",
-          tekst: "Salpetersyre afgiver en hydron til vandmolekylet.",
+          tekst: "Salpetersyre, HNO₃, afgiver en hydron til vandmolekylet.", goer: "Træk hydronen fra HNO₃ over på vandmolekylet.",
           hint: "H'et sidder på et O. Træk det over på vandmolekylet." },
         { a: "ac:1", b: "vand:2", syre: "ac:1",
-          tekst: "Eddikesyre har fire H, men kun ét af dem kan afgives som hydron.",
+          tekst: "Eddikesyre har fire H, men kun ét af dem kan afgives som hydron.", goer: "Træk hydronen fra eddikesyre over på vandmolekylet.",
           hint: "De tre H på C sidder fast. Det H, der kan afgives, sidder på O." },
         { a: "nh:3", b: "vand:2", syre: "vand:2",
           tekst: "Ammoniak er en base.", spm: "Hvilket molekyle er syren, når ammoniak reagerer med vand?",
           hint: "N har et frit elektronpar, der kan optage en hydron. Vandmolekylet afgiver et H." },
         { a: "cl:1", b: "nh:3", syre: "cl:1",
           tekst: "HCl og NH₃ reagerer uden vand.", spm: "Hvilket af molekylerne HCl og NH₃ afgiver en hydron?",
-          hint: "HCl er syren. N i NH₃ tager imod hydronen med sit frie elektronpar." },
+          hint: "HCl er syren. N i NH₃ optager hydronen med sit frie elektronpar." },
         { a: "vand:3", b: "vand:1", syre: "vand:3",
           tekst: "", spm: "Hvilken af ionerne H₃O⁺ og OH⁻ kan afgive en hydron?",
-          hint: "OH⁻ kan kun tage imod en hydron. Træk et H fra H₃O⁺ over på OH⁻." },
+          hint: "OH⁻ kan kun optage en hydron. Træk et H fra H₃O⁺ over på OH⁻." },
         { a: "ac:1", b: "vand:1", syre: "ac:1",
-          tekst: "Eddikesyre møder hydroxid.",
+          tekst: "Eddikesyre reagerer med hydroxidionen, OH⁻.", goer: "Træk hydronen fra eddikesyre over på OH⁻.",
           hint: "Tag H'et på O i eddikesyren, og slip det på OH⁻." },
         { a: "co3:2", b: "vand:2", syre: "co3:2",
-          tekst: "Kulsyre kan afgive to hydroner, men der overføres kun én ad gangen.",
+          tekst: "Kulsyre kan afgive to hydroner, men der overføres kun én ad gangen.", goer: "Træk én hydron fra kulsyre over på vandmolekylet.",
           hint: "Tag ét af H'erne på O, og slip det på vandmolekylet." },
         { a: "po4:3", b: "vand:2", syre: "po4:3",
-          tekst: "Phosphorsyre kan afgive tre hydroner, men der overføres kun én ad gangen.",
+          tekst: "Phosphorsyre kan afgive tre hydroner, men der overføres kun én ad gangen.", goer: "Træk én hydron fra phosphorsyre over på vandmolekylet.",
           hint: "Tag ét af H'erne på O, og slip det på vandmolekylet." },
         { a: "co3:1", b: "vand:1", syre: "co3:1",
           tekst: "Hydrogencarbonationen kan både afgive og optage en hydron.", spm: "Afgiver eller optager HCO₃⁻ en hydron i reaktionen med OH⁻?",
-          hint: "OH⁻ kan kun tage imod en hydron, så HCO₃⁻ må afgive sit H." }
+          hint: "OH⁻ kan kun optage en hydron, så HCO₃⁻ må afgive sit H." }
     ];
 
-    /* ----- Kemichael ---------------------------------------------------------------
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger
-       i Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges.
-       sel: det, han peger paa, og som faar en gul ramme, der blinker
-       (CSS-selectorer; felterne paa laerredet er de usynlige .anker fra
-       rundvisningen). Ingen vittigheder i praesentationen. */
-    D.INTRO_HYDRON = [
-        { tekst: "I denne fane overfører du en hydron fra syren til basen i ti forskellige reaktioner. Du tager fat i et H på syren og slipper det på basen. De gule prikker på partiklerne er frie elektronpar.",
-          sel: "#hydron-anker-mol" },
-        { tekst: "Når hydronen er overført, viser reaktionsskemaet under partiklerne produkterne og de to syre-basepar. Kortet Syre-basepar samler parrene fra alle de reaktioner, du har løst.",
-          sel: ["#hydron-anker-skema", "#hydron-par-kort"] },
-        { tekst: "Kortet øverst i scenen stiller opgaven, og knappen Giv hint giver først et hint og derefter svaret. Når hydronen er flyttet, trykker du Indsend svar. Tallene i panelet viser de ti reaktioner, og et klik på et tal skifter til en anden reaktion.",
-          sel: ["#hydron-skort", "#hydron-kort"] }
-    ];
-    D.INTRO_PRODUKTER = [
-        { tekst: "I denne fane finder du produkterne i en syre-base-reaktion. Reaktanterne står på tavlen, og efter pilen er der to tomme pladser til produkterne.",
-          sel: "#prod-anker-lign" },
-        { tekst: "Formlerne nederst på tavlen er mulige produkter, men kun to af dem er rigtige. Du trækker en formel op på en plads eller klikker på den. Når du trykker Indsend svar, ryger en forkert formel af pladsen, og kortet øverst forklarer fejlen.",
-          sel: "#prod-anker-brikker" },
-        { tekst: "Sværhedsgraden vælger du øverst i panelet, og den gælder også i fane 3. Panelet tæller, hvor mange reaktioner du har løst i træk uden fejl. Knappen Giv hint på kortet øverst giver først et hint og derefter svaret.",
-          sel: ["#prod-niveau", "#prod-kort", "#prod-skort"] }
-    ];
-    D.INTRO_PAR = [
-        { tekst: "I denne fane finder du de to syre-basepar i en reaktion. Hele reaktionen står på tavlen, og under hver formel er der en tom plads til et mærkat.",
-          sel: "#par-anker-lign" },
-        { tekst: "De fire mærkater nederst på tavlen er syre, base, korresponderende base og korresponderende syre. Du trækker hvert mærkat hen under den rigtige formel, eller du klikker først på mærkatet og derefter på formlen.",
-          sel: "#par-anker-brikker" },
-        { tekst: "Sværhedsgraden vælger du øverst i panelet, og den gælder også i fane 2. Panelet tæller, hvor mange reaktioner du har løst i træk uden fejl. Når alle fire mærkater sidder, trykker du Indsend svar på kortet øverst.",
-          sel: ["#par-niveau", "#par-kort", "#par-skort"] }
-    ];
-
-    /* Ros, foerste gang en fane er klaret. Fane 2 og 3 har ingen ende, saa
-       deres maal er ti i traek uden fejl. Det er de eneste gange, han
-       kommer ind af sig selv, ud over paaskeaegget (brugerens regler
-       4. nov. 2026). */
-    D.HYDRON_FAERDIG = "Du har overført en hydron i alle ti reaktioner. Ingen af hydronerne er blevet tabt på gulvet.";
-    D.ROS_PRODUKTER = "Du har fundet produkterne i ti reaktioner i træk uden fejl. Den rekord skriver jeg op.";
-    D.ROS_PAR = "Du har fundet parrene i ti reaktioner i træk uden fejl. Den rekord skriver jeg op.";
-
-    /* Paaskeaegget: en hydron sluppet i kaffen */
+    /* Paaskeaegget paa fane 1: en hydron i Kemichaels kaffe (js/laerer.js).
+       Brugeren 8. dec. 2026: koppen bliver, fordi den spiller sammen med
+       animationen. Tre replikker paa skift. */
     D.KAFFE_SUR = [
         "Hydronen skal ikke ned i min kaffe. Kaffen er sur nok i forvejen.",
         "Min kaffe har ikke brug for flere hydroner. Kaffen er sur nok uden din hjælp.",

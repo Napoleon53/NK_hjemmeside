@@ -62,6 +62,29 @@
     });
     function bilKlar(n) { var im = BIL[n]; return !!(im && im.complete && im.naturalWidth > 0); }
 
+    /* ----- Reolen og samlebaandet (ChatGPT, 8. dec. 2026, ikke godkendt endnu) --
+       Begge skifter bredde og hoejde med skaermen, saa billederne er skaaret i
+       stykker, der strakkes hver for sig (tegning.js: T.reol, T.braet, T.baand
+       og T.ben). Stykkerne ligger under hinanden i bil/reol.webp og
+       bil/baand.webp; STYKKE er [x, y, b, h] i billedet. Lavet af
+       ~/NK_Undervisning/animationsforslag/sc2.3_kemikalielageret-figurer/
+       vaerktoej/proces.py, som ogsaa skriver tallene.
+       reol: top (topbraettet med enderne), bag (bagvaeggen i et rum), hylde,
+       bund, side_v og side_h (stolperne). baand: v og h (enderne med rullen),
+       midte (et stykke ramme med én bolt, gentages), ben og fod. */
+    var STYKKE = {
+        reol: { top: [3, 3, 1084, 32], bag: [3, 41, 1012, 188], hylde: [3, 235, 1012, 34], bund: [3, 275, 1012, 38],
+                side_v: [3, 319, 26, 644], side_h: [3, 969, 26, 644] },
+        baand: { v: [3, 3, 62, 53], h: [3, 62, 63, 53], midte: [3, 121, 167, 53], ben: [3, 180, 19, 250], fod: [3, 436, 32, 12] }
+    };
+    var ATLAS = {};
+    Object.keys(STYKKE).forEach(function (n) {
+        var im = new Image();
+        im.src = "bil/" + n + ".webp?v=lager8dec";
+        ATLAS[n] = im;
+    });
+    function atlasKlar(n) { var im = ATLAS[n]; return !!(im && im.complete && im.naturalWidth > 0); }
+
     var FILER = {};
     Object.keys(MAAL).forEach(function (navn) {
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
@@ -122,6 +145,22 @@
             if (h === undefined) h = b * f.h / f.b;
             ctx.drawImage(p.img, x, y, b, h);
             return true;
+        },
+
+        /* Er stykkerne til reolen eller baandet hentet? */
+        stykkerKlar: function (navn) { return atlasKlar(navn); },
+
+        /* Stykket del af navn (reol, baand): [b, h] i billedet */
+        stykkeMaal: function (navn, del) { var r = STYKKE[navn][del]; return { b: r[2], h: r[3] }; },
+
+        /* Tegner stykket del af navn i rektanglet (x, y, b, h) */
+        stykke: function (ctx, navn, del, x, y, b, h, u0, u1) {
+            var r = STYKKE[navn][del];
+            if (b <= 0 || h <= 0) return;
+            /* u0 og u1: kun en vandret del af stykket (px i billedet) */
+            var sx = r[0], sb = r[2];
+            if (u0 !== undefined) { sx = r[0] + u0; sb = u1 - u0; }
+            ctx.drawImage(ATLAS[navn], sx, r[1], sb, r[3], x, y, b, h);
         },
 
         /* Tegner spritet drejet om ankerpunktet, der staar i positur p. */

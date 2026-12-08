@@ -79,7 +79,7 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **R11. Svar med hænderne.** Hellere træk, byg og hæld end et "hvorfor"-spørgsmål med lange svar. Træk kun, når trækket viser noget i scenen. Er svaret bare tekst, er det knapper. Et forkert træk glider roligt tilbage med en kort forklaring. (67)
 
-**R32. Titlen giver ikke svaret.** Opgavens titel i opgaverækken (og fanens navn) må aldrig være svaret på et spørgsmål i opgaven. Titlen siger, hvad eleven gør eller undersøger ("En OH-gruppe på ethan", "Tallet i navnet"), ikke hvad der kommer ud af det ("Ethanol", "Propan-2-ol"). En opgave, der beder eleven bygge et bestemt stof, må gerne hedde stoffets navn, for navnet står jo i opgaven. Selvtesten tjekker, at intet rigtigt svar står i titlen. Niels 8. dec. 2026: "Der skal også være en regel i animationerne om at der aldrig må blive spurgt til noget som er navnet på fanen.. fx skal man svare ethanol i fanen om ethanol".
+**R32. Titlen giver ikke svaret.** Der spørges aldrig om det, der står i opgavens titel i opgaverækken (eller i fanens navn): i opgaven "Ethanol" skal eleven ikke svare ethanol. Er der et sådant spørgsmål, rettes **spørgsmålet**, ikke titlen. Titlerne bliver de korte, sigende navne ("Ethanol", "Propan-1-ol og propan-2-ol"); omskrevne titler som "Tallet i navnet" eller "En OH-gruppe på ethan" er dårligere. Spørgsmålet spørger i stedet om noget, titlen ikke siger, fx "Hvad fortæller eth- i ethanol?" eller "Hvad fortæller tallet 1 i propan-1-ol?", eller det udgår, og svaret kommer frem af sig selv. En titel, der nævner flere af svarmulighederne ("Pentan og butan-1-ol" over "Hvilket stof har det højeste kogepunkt?"), giver ikke svaret væk, og en opgave, der beder eleven bygge et bestemt stof, må gerne hedde stoffets navn. Selvtesten tjekker, at intet rigtigt svar står alene i titlen. Niels 8. dec. 2026: "Der skal også være en regel i animationerne om at der aldrig må blive spurgt til noget som er navnet på fanen.. fx skal man svare ethanol i fanen om ethanol", og samme aften: "Jeg synes faktisk ikke det var fanerne der skulle ændres.. Det var nok nærmere spørgsmålene.. Hvis du ændrer nogle andre, så undgå at ændre fanerne.. men nærmere spørgsmålene".
 
 ## Stilladseringen
 
@@ -147,6 +147,26 @@ Hele animationen tages ad gangen, alle faner i samme omgang.
 6. **Skriv ned.** Skriv i animationens README, hvad der er ændret og hvorfor. Ret rækkefølgen sidst i dette ark.
 7. **Lær.** Siger Niels noget, der gælder flere animationer, rettes den regel, det hører under, og hans ord skrives i bilaget.
 
+## Den lette gennemgang
+
+Fra 8. dec. 2026 er gennemgangen af en animation, der virker, som regel en let gennemgang og ikke en ombygning. Niels 8. dec. 2026: "nogle animationerne faktisk har lidt hyggelig sjæl, og jeg frygter lidt at vi bare bulldozer henover en del arbejde fordi vi gerne vil gøre det helt uniformt", og om regneanimationerne: "jeg er lidt i tvivl om hvorvidt de kvantiative animationer helt skal følge præcis samme procedure.. det kan også blive dumbet en del ned".
+
+**Det, der bliver:** motoren, fanerne, forsøgene, påskeæggene og det, der giver animationen sin egen stemning. Der bygges ikke om på `faelles/opgavemotor.js`, og der kommer ingen nye faner, highscore eller slutfejring, medmindre Niels beder om det. Regneopgaver beholder felterne til tal: Fane 1-stilladset med valg mellem tre (R12) bruges kun, hvor det ikke gør regningen for let.
+
+**Det, der rettes,** er det, der gør animationen svær at komme ind i:
+
+1. Kemichaels "Start præsentation" fjernes, og fanen begynder i opgave 1 (R18, R25).
+2. Den første opgave på hver fane kan forstås uden at læse en indledning: spørgsmålet står stort på kortet, og det, der skal klikkes på, har gul ramme (R4, R6, R20).
+3. Teksterne er skarpe og korte med bogens ord og tal, og intet spørgsmål spørger om opgavens titel (R7, R28, R32).
+4. Fejl og layout tjekkes i de tre skærmstørrelser (R3).
+5. Glas, flasker og apparater, der ser fattige ud, bliver nye ChatGPT-figurer (R27).
+
+Den lette gennemgang bruger tjeklisten nedenfor som et blik, ikke som krav, der skal bygges om for. Er en hel fane svær at forstå, foreslås en ombygning af netop den fane, kort og med en anbefaling.
+
+**Kaffekoppen** er skjult overalt (CLAUDE.md), men bliver, hvor den spiller sammen med animationen: hydronen i kaffen i `syrebasereaktioner` og metalstangen i kaffen i `spaendingsraekken`. Der er Kemichael kun med for påskeæggets skyld. Niels 8. dec. 2026: "Jeg synes faktisk kaffekoppen skulle blive i de 2 forsøg hvor den spillede sammen med resten af animaitonen."
+
+**En animation, der fungerer godt,** får kun præsentationen taget ud og et kort blik, uden nye figurer og uden at noget bygges om. Ser gennemgangen en egentlig fejl, spørges Niels først. Første gang 8. dec. 2026 om `grundstofudstilling` (Niels: "Jeg synes forresten grundstofudstillingen er en ret velfungerende animation. Er du sikker på om, at der overhovedet skal være større ændringer her?").
+
 ## Tjeklisten
 
 Hvert trin, på skærmbilledet:
@@ -154,7 +174,7 @@ Hvert trin, på skærmbilledet:
 - [ ] Dæk kortets tekst til: Kan jeg se, hvad der mangler, og hvad der skal gøres? (R4)
 - [ ] Er spørgsmålet stort, højst to linjer og til at forstå alene? (R6)
 - [ ] Nævner spørgsmålet selv stoffet og størrelsen med bogens ord og uden talesprog? (R7)
-- [ ] Står svaret ingen steder, før der er svaret, heller ikke i opgavens titel? (R13, R32)
+- [ ] Står svaret ingen steder, før der er svaret? Spørges der om noget, der står i opgavens titel, så ret spørgsmålet, ikke titlen (R13, R32)
 - [ ] Er kun det fremme, opgaven er nået til (glas, forsøg, rækker i tabellen)? (R13)
 - [ ] Kan intet klikkes under et spørgsmål, og er der kun én opfordring under en handling? (R20)
 - [ ] Er der et stort "✓ Rigtigt" efter hvert svar og aldrig efter en handling? (R10)
@@ -202,8 +222,8 @@ Status 5. dec. 2026. De fleste animationer er stadig anden generation. Listen re
 | `sb6.2_titreringssimulator` (T30) | bygget 5.-6. dec. som første udkast, mens Niels var væk; runde T30b 6. dec. efter Niels' feedback: pH = pKₛ bygget op i fire små spørgsmål på fane 1 (13 spørgsmål), mol eller mmol efter elevens valg på fane 2; venter på Niels' tilbagemelding. Tre faner efter B6.6 (Titrerkurven, Ukendt syre, Indikatoren), udfordringen Syre X på fane 3, ingen highscore. Den gamle simulator ligger i `simulator/` |
 | `sb8.4_log_p_og_log_d` (T31, T43) | bygget 6. dec. som runde T31; venter på Niels' tilbagemelding. Fire faner efter B8.3 (Log P, Log D, Kurven, Beregn log D): tragt A og B fra opgave B8.3.5, kurven tegnes med pH-knappen, eksemplet med acetylsalicylsyre og tilnærmelsen for amfetamin. Formlen følger bogen på fane 4 (ikke bag en kontakt Svær som i november), udfordringen "Hvornår er log D = 0?" løses med CAS, ingen highscore. Figurerne fra 4. dec. er genbrugt |
 | `ioner` (ny, C 2.1 og 2.2) | Ioner og Ionernes navne bygget 5. dec. og samme dag samlet til én animation med fire faner efter Niels' ønske; i menuen som C2 nr. 1, med udfordring og highscore |
-| `sc2.1_salt_i_vand` (T6, T32) | bygget 8. dec. som runde T32 (første udkast, mens Niels var væk); venter på Niels' tilbagemelding. Tre faner efter C 2.3 og 2.4 (Opløsningen, Let og tungt, Varmt og koldt), grænsen 2 g som i bogen, omrøring knuser ikke længere krystallen (morteren gør), udfordringen "Hvor varmt?" på fane 3, ingen highscore, ingen Kemichael. Opløselighedskurven står ikke i C-bogen |
-| `alkoholer_og_syrer` (T11, T33) | bygget 8. dec. som runde T33 og samme aften rettet efter Niels' feedback (T33b: én ethan på fane 1, OH-gruppen flyttes på molekylet, syreopgaverne begynder med ethansyre, polær kan slippes på OH-gruppen, to ekstra svære highscorerunder); venter på hans svar om kogepunktsfanen og på ChatGPT-glasset til fane 3 (todolisten i NK_Undervisning/animationsforslag). Fem faner efter C 4.5 (Grupperne, Navnene, I vand, Kogepunktet, Highscore): fane 1 fuldt stilladseret (ethan, ethanol og ethansyre, zigzagformlen), navnene med tal (propan-1-ol og propan-2-ol, butansyre, methansyre), T11's lup og tommelfingerregel på fane 3, bogens kogepunkttabel med termometre og lup på fane 4. Udfordringerne Pentan-3-ol (fane 2) og Pentan og butan-1-ol (fane 4), highscoren Navne på tid (liste `alkoholer_og_syrer` venter i .claude/highscore/NAESTE.md). Figurerne fra 4. dec. er genbrugt |
+| `salt_i_vand` (før `sc2.1_salt_i_vand`; T6, T32) | godkendt 8. dec. 2026 efter runde T32-T32c ("Denne animation er godkendt og færdig nu"); ny mappe og plads efter Kemikalielageret samme dag. Tre faner efter C 2.3 og 2.4 (Opløsningen, Let og tungt, Varmt og koldt), grænsen 2 g som i bogen, omrøring knuser ikke længere krystallen (morteren gør), udfordringen "Hvor varmt?" på fane 3, ingen highscore, ingen Kemichael. Opløselighedskurven står ikke i C-bogen |
+| `alkoholer_og_syrer` (T11, T33) | bygget 8. dec. som runde T33 og samme aften rettet efter Niels' feedback (T33b: én ethan på fane 1, OH-gruppen flyttes på molekylet, syreopgaverne begynder med ethansyre, polær kan slippes på OH-gruppen, to ekstra svære highscorerunder); kogepunktsfanen bliver (Niels 8. dec.); T33c: butansyre og methansyre er ét trin med + og −; T33d: titlerne er de oprindelige, og spørgsmålene om navnene er rettet efter R32 (eth- i ethanol, tallet 1 i propan-1-ol, enden i propan-2-ol; ethansyres navn kommer frem af sig selv). T33e: nyt ChatGPT-glas med prop på fane 3 (det gamle blev ikke tegnet, fordi kaldet, der henter figurerne, faldt ud i T33). Fem faner efter C 4.5 (Grupperne, Navnene, I vand, Kogepunktet, Highscore): fane 1 fuldt stilladseret (ethan, ethanol og ethansyre, zigzagformlen), navnene med tal (propan-1-ol og propan-2-ol, butansyre, methansyre), T11's lup og tommelfingerregel på fane 3, bogens kogepunkttabel med termometre og lup på fane 4. Udfordringerne Pentan-3-ol (fane 2) og Pentan og butan-1-ol (fane 4), highscoren Navne på tid (liste `alkoholer_og_syrer` venter i .claude/highscore/NAESTE.md). Figurerne fra 4. dec. er genbrugt |
 
 Ingen af de første ti har en udfordring endnu (R29). Den lægges ind, næste gang animationen er på bordet.
 
@@ -214,69 +234,71 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 - Spørgsmålene er talt (R14) af `faelles/_selvtest_t28.js` i hver selvtest. Ekstraopgaver blev det til i `koncentration` ("Lav en opløsning" på fane 1 og "Fra masse til koncentration" på fane 3) og `formel_og_aktuel` ("Sukker" og "Aluminiumsulfat" på fane 1, "Fra masse til ion" på fane 2 og "Husk antalsforholdet" på fane 3, hvor "To salte i ét glas" er udfordring), og i `ioner` (fane 1 "Ionens størrelse"; udfordringerne "Carbon og neon" og "Jern" på fane 2, "Find fejlen" på fane 3 og "Udfordring" på fane 4) og `sc2.2` (udfordringen "Den ukendte ion" på fane 3). Niels: "reducer gerne bare nu. Det er fint at efterlade 1-2 opgaver som frivillige udfordringer."
 - Lidt over ca. 12 er accepteret på fanerne med lette valg: `sb4.4` fane 1 og 2 (13) og `sc2.2` fane 1 (13). Fane 1 i `koncentration` (14) og `formel_og_aktuel` (13) fik 6. dec. en ekstraopgave mere (Niels: "du må gerne gøre en opgave frivillig i de 2 omtalte").
 
-**Næste i rækken.** Først de animationer, gennemgangen 21. nov. udpegede som de mest trængende, så dem, hvor én fane blev løftet 21.-28. nov. før opgavemotoren, og til sidst resten i menuens rækkefølge, kemi C før kemi B.
+**Næste i rækken** (rettet 8. dec. 2026). Først de 15 animationer, der stadig har Kemichaels knap "Start præsentation". De får en let gennemgang (se "Den lette gennemgang" ovenfor), `syrebasereaktioner` først og resten i menuens rækkefølge. Niels 8. dec. 2026: "lige nu vi skal skubbe alle de animationer som har en 'start præsentationen' op forreste i køen, og så primært have fokus på at lave en lettilgængelig gennemgang". Derefter resten i den gamle rækkefølge. `lightergas` var nr. 5, men har ingen præsentation og blev sat tilbage (Niels: "jeg synes måske at lightergas er fin på nuværende tidspunkt").
 
-| Nr. | Animation | Generation nu |
-|---|---|---|
-| 5 | `lightergas` (T34) | 2 |
-| 6 | `syrebasereaktioner` (T36) | 2 |
-| 7 | `spaendingsraekken` (T38) | 2 |
-| 8 | `sb3.1_navngivning` (T40) | 2 |
-| 9 | `sb4.5_organisk_syntese` (T41) | 2 |
-| 10 | `sb7.7_aminosyrer` (T42) | 2 |
-| 11 | `idealgasligningen` (T1) | 2, én fane løftet |
-| 12 | `sb2.4_ligevaegtsberegninger` (T3) | 2, fane 1 løftet |
-| 13 | `sb5.2_lambert_beer` (T4) | 2, fane 1 løftet |
-| 14 | `afstemning` (T5) | 2, fane 1 løftet |
-| 15 | `sc2.3_kemikalielageret` (T7) | 2, fane 1 løftet |
-| 16 | `polaere_molekyler` (T8) | 2, fane 1 løftet |
-| 17 | `kogepunkt` (T9) | 2, fane 1 løftet |
-| 18 | `fedtstoffer` (T10) | 2, fane 2 løftet |
-| 19 | `maengdeberegning` (T12) | 2, fane 1 løftet |
-| 20 | `natron` (T13) | 2, fane 1 og 2 løftet |
-| 21 | `grundstofudstilling` | 2 |
-| 22 | `atombygger` | 2 |
-| 23 | `sc2.4_faeldningsreaktioner` | 2 |
-| 24 | `elektronprikformler` | 2 |
-| 25 | `rumlig_opbygning` | 2 |
-| 26 | `blandbarhed` | 2 |
-| 27 | `vand_eller_heptan` | 2 |
-| 28 | `zigzagformler` | 2 |
-| 29 | `forbraending` | 2 |
-| 30 | `addition_og_plastik` | 2 |
-| 31 | `umaettet_fedt` | 2 |
-| 32 | `betydende_cifre` | 2 |
-| 33 | `molarmasse` | 2 |
-| 34 | `stofmaengde` | 2 |
-| 35 | `et_mol` | 2 |
-| 36 | `stofmaengdeberegning` | 2 |
-| 37 | `aekvivalente_maengder` | 2 |
-| 38 | `staaluld` | 2 |
-| 39 | `staerke_og_svage_syrer` | 2 |
-| 40 | `ph_beregninger` | 2 |
-| 41 | `titrering_eddike` | 2 |
-| 42 | `redoxreaktioner` | 2 |
-| 43 | `oxidationstal` | 2 |
-| 44 | `redoxafstemning` | 2 |
-| 45 | `kaliumpermanganat` | 2 |
-| 46 | `sb1.2_energiprofilen` | 2 |
-| 47 | `sb2.1_ligevaegtsloven` | 2 |
-| 48 | `sb2.6_rumfang_og_fortynding` | 2 |
-| 49 | `sb3.2_intermolekylaere_bindinger` | 2 |
-| 50 | `sb3.3_isomerjagten` | 2 |
-| 51 | `sb3.4_geometrisk_isomeri` | 2 |
-| 52 | `sb3.5_spejlbilledeisomeri` | 2 |
-| 53 | `sb4.1_organiske_navne` | 2 |
-| 54 | `sb4.2_estersyntese` | 2 |
-| 55 | `sb4.11_dnph_og_tollens` | 2 |
-| 56 | `sb4.7_syntesemester` | 2 |
-| 57 | `sb5.4_spektroskopiopgaver` | 2 |
-| 58 | `sb6.1_syrestyrke` | 2 |
-| 59 | `sb6.5_ph_i_syrer_og_baser` | 2 |
-| 60 | `sb7.2_ringslutning` | 2 |
-| 61 | `sb7.3_polysaccharider` | 2 |
-| 62 | `sb7.8_proteiner` | 2 |
-| 63 | `sb8.6_tlc` | 2 |
+| Nr. | Animation | Generation nu | Gennemgang |
+|---|---|---|---|
+| 5 | `syrebasereaktioner` (T36) | 2 | let, **færdig 8. dec. 2026**: Parrene før Produkterne, syren til venstre, kaffekoppen bliver |
+| 6 | `grundstofudstilling` | 2 | kun præsentationen ud (fungerer godt), **færdig 8. dec. 2026** |
+| 7 | `sc2.3_kemikalielageret` (T7) | 2, fane 1 løftet | let |
+| 8 | `sc2.4_faeldningsreaktioner` | 2 | let |
+| 9 | `blandbarhed` | 2 | let |
+| 10 | `vand_eller_heptan` | 2 | let |
+| 11 | `kogepunkt` (T9) | 2, fane 1 løftet | let |
+| 12 | `zigzagformler` | 2 | let |
+| 13 | `fedtstoffer` (T10) | 2, fane 2 løftet | let |
+| 14 | `molarmasse` | 2 | let |
+| 15 | `stofmaengde` | 2 | let |
+| 16 | `aekvivalente_maengder` | 2 | let |
+| 17 | `ph_beregninger` | 2 | let |
+| 18 | `titrering_eddike` | 2 | let |
+| 19 | `spaendingsraekken` (T38) | 2 | let |
+| 20 | `lightergas` (T34) | 2 | |
+| 21 | `sb3.1_navngivning` (T40) | 2 | |
+| 22 | `sb4.5_organisk_syntese` (T41) | 2 | |
+| 23 | `sb7.7_aminosyrer` (T42) | 2 | |
+| 24 | `idealgasligningen` (T1) | 2, én fane løftet | |
+| 25 | `sb2.4_ligevaegtsberegninger` (T3) | 2, fane 1 løftet | |
+| 26 | `sb5.2_lambert_beer` (T4) | 2, fane 1 løftet | |
+| 27 | `afstemning` (T5) | 2, fane 1 løftet | |
+| 28 | `polaere_molekyler` (T8) | 2, fane 1 løftet | |
+| 29 | `maengdeberegning` (T12) | 2, fane 1 løftet | |
+| 30 | `natron` (T13) | 2, fane 1 og 2 løftet | |
+| 31 | `atombygger` | 2 | |
+| 32 | `elektronprikformler` | 2 | |
+| 33 | `rumlig_opbygning` | 2 | |
+| 34 | `forbraending` | 2 | |
+| 35 | `addition_og_plastik` | 2 | |
+| 36 | `umaettet_fedt` | 2 | |
+| 37 | `betydende_cifre` | 2 | |
+| 38 | `et_mol` | 2 | |
+| 39 | `stofmaengdeberegning` | 2 | |
+| 40 | `staaluld` | 2 | |
+| 41 | `staerke_og_svage_syrer` | 2 | |
+| 42 | `redoxreaktioner` | 2 | |
+| 43 | `oxidationstal` | 2 | |
+| 44 | `redoxafstemning` | 2 | |
+| 45 | `kaliumpermanganat` | 2 | |
+| 46 | `sb1.2_energiprofilen` | 2 | |
+| 47 | `sb2.1_ligevaegtsloven` | 2 | |
+| 48 | `sb2.6_rumfang_og_fortynding` | 2 | |
+| 49 | `sb3.2_intermolekylaere_bindinger` | 2 | |
+| 50 | `sb3.3_isomerjagten` | 2 | |
+| 51 | `sb3.4_geometrisk_isomeri` | 2 | |
+| 52 | `sb3.5_spejlbilledeisomeri` | 2 | |
+| 53 | `sb4.1_organiske_navne` | 2 | |
+| 54 | `sb4.2_estersyntese` | 2 | |
+| 55 | `sb4.11_dnph_og_tollens` | 2 | |
+| 56 | `sb4.7_syntesemester` | 2 | |
+| 57 | `sb5.4_spektroskopiopgaver` | 2 | |
+| 58 | `sb6.1_syrestyrke` | 2 | |
+| 59 | `sb6.5_ph_i_syrer_og_baser` | 2 | |
+| 60 | `sb7.2_ringslutning` | 2 | |
+| 61 | `sb7.3_polysaccharider` | 2 | |
+| 62 | `sb7.8_proteiner` | 2 | |
+| 63 | `sb8.6_tlc` | 2 | |
+
+De seks spil og tegnebrættet har også præsentationen (`spil_iontetris`, `spil_jeopardy`, `spil_lykkehjul`, `spil_organiske_grupper`, `spil_pacman`, `tegnebraet`). De er uden for gennemgangen (se nederst), så spørg Niels, før den fjernes dér.
 
 **Første generation i menuen**, som skal bygges som nye superanimationer eller lægges ind i en anden: `kemi-b-filer/b1.3_katalyse_h2o2.html` (B1 Katalyse), `kemi-b-filer/b2.2_indgreb_i_ligevaegte.html` (B2 Indgreb i ligevægte, overlapper `sb2.2`) og `kemi-b-filer/b2.5_ligevægt_simulation.html` (B2 Ligevægtssimulation). Spørg Niels, før de bygges.
 

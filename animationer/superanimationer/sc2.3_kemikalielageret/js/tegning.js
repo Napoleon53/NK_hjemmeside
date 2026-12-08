@@ -551,9 +551,25 @@
         ctx.fillRect(x0, y + plade, x1 - x0, 4);
     };
 
-    /* Reolen: to stolper og en hylde i hver hoejde i hylder (oversiden) */
+    /* Reolen: to stolper og en hylde i hver hoejde i hylder (oversiden).
+       8. dec. 2026: ChatGPT-reolen (bil/reol.webp) i stykker, der strakkes:
+       bagvaeggen i hvert rum, hyldebraetterne, stolperne og topbraettet.
+       Er billedet ikke hentet, tegnes den gamle, flade reol. */
     T.reol = function (ctx, x, y, b, h, hylder, tyk) {
         var stolpe = Math.max(8, b * 0.012);
+        if (NK.Sprites.stykkerKlar("reol")) {
+            var S = NK.Sprites, ix = x + stolpe, ib = b - 2 * stolpe;
+            hylder.forEach(function (py, i) {
+                var top = i === 0 ? y + tyk : hylder[i - 1] + tyk;
+                S.stykke(ctx, "reol", "bag", ix, top, ib, py - top);
+                S.stykke(ctx, "reol", i === hylder.length - 1 ? "bund" : "hylde", ix, py, ib, tyk);
+            });
+            var bund = hylder[hylder.length - 1] + tyk;
+            S.stykke(ctx, "reol", "side_v", x, y + tyk, stolpe, bund - y - tyk);
+            S.stykke(ctx, "reol", "side_h", x + b - stolpe, y + tyk, stolpe, bund - y - tyk);
+            T.braet(ctx, x - 3, y, b + 6, tyk);
+            return;
+        }
         ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
         ctx.fillRect(x, y, b, h);
         ctx.fillStyle = "#5c3f27";
@@ -574,6 +590,36 @@
             ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
             ctx.fillRect(x + stolpe, py + tyk, b - 2 * stolpe, 5);
         });
+    };
+
+    /* Et braet med ender (reolens topbraet og hylden paa vaeggen paa fane 2):
+       ChatGPT-topbraettet i tre dele, saa enderne ikke strakkes */
+    T.braet = function (ctx, x, y, b, h) {
+        if (NK.Sprites.stykkerKlar("reol")) {
+            var S = NK.Sprites, m = S.stykkeMaal("reol", "top");
+            var e = 52, eb = Math.min(b / 2, e * h / m.h);
+            S.stykke(ctx, "reol", "top", x, y, eb, h, 0, e);
+            S.stykke(ctx, "reol", "top", x + eb, y, b - 2 * eb, h, e, m.b - e);
+            S.stykke(ctx, "reol", "top", x + b - eb, y, eb, h, m.b - e, m.b);
+            return;
+        }
+        ctx.fillStyle = "#8a6240";
+        ctx.fillRect(x, y, b, h * 0.35);
+        ctx.fillStyle = "#6b4a2e";
+        ctx.fillRect(x, y + h * 0.35, b, h * 0.65);
+    };
+
+    /* Et staalben af bredden b fra y0 ned til y1 med en fodplade (ChatGPT) */
+    T.ben = function (ctx, x, y0, y1, b) {
+        if (NK.Sprites.stykkerKlar("baand")) {
+            var S = NK.Sprites, mb = S.stykkeMaal("baand", "ben"), mf = S.stykkeMaal("baand", "fod");
+            var k = b / mb.b, fh = mf.h * k, fb = mf.b * k;
+            S.stykke(ctx, "baand", "ben", x, y0, b, y1 - fh - y0 + 1);
+            S.stykke(ctx, "baand", "fod", x + b / 2 - fb / 2, y1 - fh, fb, fh);
+            return;
+        }
+        ctx.fillStyle = "#3b4049";
+        ctx.fillRect(x, y0, b, y1 - y0);
     };
 
     /* Skiltet under en hylde: hyldens navn og hvor mange der er loest */
@@ -679,7 +725,43 @@
     };
 
     /* ----- Samlebaandet og kassen ------------------------------------------- */
+    /* 8. dec. 2026: ChatGPT-baandet (bil/baand.webp): enderne med rullerne,
+       rammen gentaget med én bolt ad gangen og staalben. Gummibaandet
+       ovenpaa er det tynde moerke baand, og stregerne, der viser, at det
+       koerer, tegnes paa det. Uden billedet tegnes det gamle baand. */
+    var BAAND_H = 26;
     T.baand = function (ctx, x0, x1, y, fase, gulv) {
+        if (NK.Sprites.stykkerKlar("baand")) {
+            var S = NK.Sprites, mv = S.stykkeMaal("baand", "v"), mh = S.stykkeMaal("baand", "h"), mm = S.stykkeMaal("baand", "midte");
+            var k = BAAND_H / mv.h, yt = y - k;
+            for (var bx = x0 + 40; bx < x1 - 20; bx += 200) T.ben(ctx, bx, y + BAAND_H - 6, gulv, 10);
+            var xa = x0 - 10 + mv.b * k, xb = x1 + 10 - mh.b * k, tb = mm.b * k;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(xa - 0.5, yt - 1, xb - xa + 1, BAAND_H + 2);
+            ctx.clip();
+            for (var tx = xa; tx < xb; tx += tb) S.stykke(ctx, "baand", "midte", tx, yt, tb + 0.6, BAAND_H);
+            ctx.restore();
+            S.stykke(ctx, "baand", "v", x0 - 10, yt, mv.b * k, BAAND_H);
+            S.stykke(ctx, "baand", "h", xb, yt, mh.b * k, BAAND_H);
+            /* Stregerne paa gummibaandet mellem rullerne */
+            var gh = 9.5 * k, g0 = x0 - 10 + mv.b * k * 0.55, g1 = xb + mh.b * k * 0.45;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(g0, y, g1 - g0, gh);
+            ctx.clip();
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+            ctx.lineWidth = 1.5;
+            var sp0 = 22, off0 = ((fase % sp0) + sp0) % sp0;
+            for (var sx = g0 - sp0 + off0; sx < g1; sx += sp0) {
+                ctx.beginPath();
+                ctx.moveTo(sx, y + 1);
+                ctx.lineTo(sx, y + gh - 1);
+                ctx.stroke();
+            }
+            ctx.restore();
+            return;
+        }
         var th = 16;
         ctx.fillStyle = "#3b4049";
         for (var lx = x0 + 40; lx < x1 - 20; lx += 200) ctx.fillRect(lx, y + th, 10, gulv - y - th);

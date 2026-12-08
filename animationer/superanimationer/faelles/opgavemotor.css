@@ -185,6 +185,13 @@ html body.papirkort.papirkort .om-kort .sk-videre.sk-anden.venter { opacity: 0.3
 .om-slut-knapper .om-slut-ja:hover { background-color: #33925f; }
 .om-slut-knapper .om-slut-luk { border: 1.5px solid #c9c3b3; background-color: #ffffff; color: #3a4150; }
 .om-slut-knapper .om-slut-luk:hover { border-color: #8f97a3; }
+/* Naeste animation (udkast 8. dec. 2026): kun naar panelet tilbyder den. Fyldt groen, naar slutkortet
+   ikke har en anden groen knap; ellers med groen kant yderst til venstre */
+.om-slut-knapper { flex-wrap: wrap; }
+.om-slut-knapper .om-slut-naeste { margin-right: auto; border: 1.5px solid #2b7d51; background-color: #ffffff; color: #1f6b44; }
+.om-slut-knapper .om-slut-naeste:hover { background-color: #eef6f0; }
+.om-slut-knapper .om-slut-naeste.fyldt { margin-right: 0; border: 0; background-color: #2b7d51; color: #ffffff; }
+.om-slut-knapper .om-slut-naeste.fyldt:hover { background-color: #33925f; }
 
 /* ----- Nulstil alt (T28b): knappen yderst til hoejre og det lille kort ------------------ */
 #nulstilknap.om-nulstil { white-space: nowrap; }

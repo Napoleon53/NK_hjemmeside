@@ -337,3 +337,26 @@ Temperaturkammeret skulle ligne varmeblokken i sb3.2 (Intermolekylære bindinger
 * **Displayet:** Teksten gøres mindre, hvis "−200 °C" ellers ikke kan være i et lille kammer.
 * **Selvtesten:** To nye påstande. Kammeret og glasset er ChatGPT-figurerne fra `bil/`. Glasset står i kammerets rum, og kammeret med glas og fuld ballon rører hverken reolen, forklaringen, tændstikæsken eller zoomvinduet i 1229 × 552, 1536 × 690 og 1920 × 1080. ALT OK (184 påstande, før 182).
 * Prompterne, ChatGPT's originaler og `proces.py` ligger i `~/NK_Undervisning/animationsforslag/sb3.2_intermolekylaere_bindinger-figurer/`.
+
+## ChatGPT-figurer 8. dec. 2026 (godkendt af Niels samme aften: "Ja tak det er fint")
+
+Bygget i en kopi efter Niels' ønske om at opgradere C-animationerne i kapitel 1-4
+med ChatGPT-figurer. Prompterne, originalerne og `vaerktoej/proces.py` ligger i
+`~/NK_Undervisning/animationsforslag/kogepunkt-figurer/`.
+
+* **Termometeret** (alle tre faner) er ChatGPT-termometeret fra sc2.1 og
+  `alkoholer_og_syrer` (`baegerglas-figurer`), så alle termometre på siden er
+  ens: glasrør med en hvid strimmel bag kapillaret og en rød kugle. Røret er
+  strakt, så det passer til SVG'ens 36 x 480. `BIL_RAMME.termometer` i
+  `js/sprites.js`: røret x 11-25 som før, strimlen om x 18 (koden tegner den
+  røde søjle oven på den), kuglens midte i y 452,5 og bunden i y 473. Kuglen er
+  lidt større end SVG'ens. En streg på skalaen (og et mærke til venstre), der ville ramme
+  kuglen eller halsen, rykkes ud, så den begynder 2 px uden for glasset
+  (`KUGLE` i `js/tegning.js`, glassets målte halve bredde); teksten følger med.
+* **Vandbadet** (fane 2) er en ny ChatGPT-glasbakke (`bad_a`, `bil/vandbad.webp`,
+  1443 x 239). Det tegnes i tre stykker (`NK.Sprites.tegnBad`), så enderne
+  beholder deres form, og kun midterstykket strækkes. `T.badMaal` regner nu
+  indersiden, bunden og vandstanden ud fra `NK.Sprites.BAD` (enheder, hvor badet
+  er 120 højt). SVG'en er stadig reserven.
+* Cacheversion `?v=kog8dec` (scripts og billederne i `bil/`).
+* Ikke ændret: hylderne i Fri leg og tændstikæsken.

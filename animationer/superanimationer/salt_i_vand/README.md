@@ -1,10 +1,20 @@
-# sc2.1: Salt i vand
+# Salt i vand (før sc2.1)
+
+**8. dec. 2026: ny mappe og ny plads.** Mappen hedder `salt_i_vand` (før `sc2.1_salt_i_vand`),
+og koden i links er `salt_i_vand` (kemiformler.dk/a/salt_i_vand). Den gamle kode `c2.1`
+sendes videre af GAMMEL i `panel/panel.js`, og gamle mappeadresser af `404.html`. I menuen
+står den nu som nr. 4 i C2 efter Kemikalielageret (navngivningen), for den hører til C 2.4.
+Kemibogen C 2.4 linker til den med "Prøv selv: Salt i vand: Sorter salte i let- og
+tungtopløselige." (lagt i `~/NK_Kemibogen/c`, kommer på nettet ved næste Synkroniser). Samme dag tog Niels linket til
+"Opløselighed af blyiodid" ud af C 2.4 ("lidt for langt fra kemibogen"); B2.6, A1.5 og slides
+til kapitel 2 linker stadig til den.
+Browserlagerets nøgler (`nk-sc2.1-...`) er ikke ændret, så fremskridtene bliver.
 
 Superanimation om, hvad der sker, når et salt kommer i vand. Åbn `index.html`. Mappen
 henter kun filer inde fra sig selv og fra `../faelles/` og virker også, når den åbnes
 direkte fra harddisken. Den står i menuen som `c2.1` (`panel/menu.js`) og hører til
 Kemibogen C 2.3 (ionerne slipper iongitteret) og 2.4 (let- og tungtopløselige salte,
-bundfald, gylden regn). Bogen linker ikke til den.
+bundfald, gylden regn). Bogen linker til den fra 2.4 (8. dec. 2026).
 
 ## Runde T32c (8. dec. 2026, aften): intet salt før tid, tæt gitter, ny lup og bundfald
 

@@ -537,3 +537,30 @@ points, men der bliver talt streaks.. så man kommer ikke på highscore".
 
 ?v=lager5dec7, selvtest ALT OK.
 
+
+## Reol og samlebånd fra ChatGPT (8. dec. 2026, godkendt af Niels samme aften: "Ja tak det er fint")
+
+Niels: "kig gerne C-niveaubogens animationer fra kapitel 1-4, og se om der ikke
+er nogen her som bare lige kan upgraderes lidt med nogle chatgpt-animationer".
+Reolen på fane 1 og samlebåndet på fane 2 var flade rektangler ved siden af
+ChatGPT-krukkerne, -kassen og -maskinen.
+
+* **Reolen** (`T.reol`) er en ChatGPT-reol af egetræ med bagvæg af lodrette
+  brædder. Den skifter bredde og højde med skærmen (318-1228 px bred, brætterne
+  9-14 px), så billedet er skåret i stykker, der strækkes hver for sig:
+  bagvæggen i hvert rum, hyldebrætterne, bunden, stolperne og topbrættet (i tre
+  dele, så enderne ikke strækkes, `T.braet`). Hylderne, skiltene og glassene står
+  præcis, hvor de stod.
+* **Hylden på væggen** på fane 2 er reolens topbræt (`T.braet`).
+* **Samlebåndet** (`T.baand`) er en ChatGPT-transportør: stålramme med bolte,
+  ruller i enderne og stålben med fodplade (`T.ben`). Rammen er gentaget med én
+  bolt ad gangen, så boltene ikke bliver ovale. Det tynde gummibånd ovenpå har
+  stadig stregerne, der viser, at det kører. Båndet er 26 px højt (før 24).
+  Kassens to ben er de samme stålben.
+* Stykkerne ligger i `bil/reol.webp` (21 KB) og `bil/baand.webp` (5 KB);
+  pladserne står i `STYKKE` i `js/sprites.js`. Prompterne, originalerne og
+  `vaerktoej/proces.py`, der skærer og skriver tallene, ligger i
+  `~/NK_Undervisning/animationsforslag/sc2.3_kemikalielageret-figurer/`.
+* Er billederne ikke hentet, tegnes den gamle reol og det gamle bånd.
+
+?v=lager8dec (sprites.js, tegning.js, sim_baand.js), selvtest ALT OK.
