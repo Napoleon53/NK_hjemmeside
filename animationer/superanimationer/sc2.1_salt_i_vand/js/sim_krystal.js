@@ -1,29 +1,25 @@
 /* =====================================================================
-   sim_oploes.js - fane 1: hvad vandet goer ved krystallen
+   sim_krystal.js - fane 1 (Opløsningen) paa faelles/opgavemotor.js
 
-   Til venstre staar et baegerglas paa en varmeplade med et saltkorn i
-   bunden. Lupen viser et udsnit af kornet, ion for ion: vandmolekylerne
-   finder en ion i overfladen, vender den rigtige ende ind mod den, og
-   naar fire har fat, river de den loes og bliver siddende om den som
-   dens vandskal.
+   Runde T32 (8. dec. 2026, generation 3). Til venstre staar et
+   baegerglas paa en varmeplade med termometer og en krukke (eller en
+   morter) ved siden af. Lupen over kornet i glasset viser udsnittet til
+   hoejre, ion for ion: vandmolekylerne finder en ion i overfladen, vender
+   den rigtige ende ind mod den, og naar fire har fat, river de den loes og
+   bliver siddende om den som dens vandskal.
 
-   Tre ting bestemmer forloebet:
-     temperaturen    - hvor hurtigt vandmolekylerne arbejder
-     omroeringen     - knuser krystallen i stykker, saa flere hold af
-                       vandmolekyler kan arbejde paa én gang
-     oploeseligheden - hvor mange ioner der overhovedet kan komme ud,
-                       foer vandet ikke kan rumme mere (D.frieIoner)
-
-   De to knapper paa varmepladen kan drejes direkte i billedet. Knappen
-   for varme har et trin mere end panelet: max. Staar den paa max i over
-   30 sekunder, koger opløsningen over, og laereren kommer (js/laerer.js).
-
-   Vandmolekylerne maa ikke ligge oven i hinanden:
-     - vandskallen dannes, saa snart ionen rives loes, og glider ud,
-       mens ionen er paa vej
-     - frie ioner og ledige vandmolekyler skubber blidt til hinanden
-     - et nyt hold starter ikke lige ved siden af et hold, der er i gang
-     - baggrundsvandet toner vaek, hvor der ligger andet
+   Fysikken er den samme som i anden generation (git foer 8. dec. 2026,
+   js/sim_oploes.js). Det nye:
+     * scenen staar i motorens faste maal (1200 x 400) uden panel
+     * kornet kommer foerst i vandet, naar eleven klikker paa krukken,
+       og lupen kommer foerst frem, naar kornet ligger paa bunden (R13)
+     * omroeringen knuser ikke laengere krystallen (det laerte eleven
+       noget forkert). Den goer vandet hurtigere. Knust salt laves i
+       morteren (opgave 4)
+     * varmeknappen gaar slukket -> varm -> max -> slukket; koldt vand
+       er vaek. Overkogningen paa max er der stadig, men uden Kemichael
+     * et lille papir "Opløst efter" samler tiderne
+     * opløsningsskemaet staar stort oeverst i lupen i opgave 2
    ===================================================================== */
 (function () {
     "use strict";
@@ -38,171 +34,195 @@
     var MAKS_HOLD = 4;           /* hold af vandmolekyler, der kan arbejde paa én gang */
     var MAKS_SYNLIGE = 6;        /* frie ioner i lupen, foer de aeldste driver videre ud i glasset */
     var FART_ENHED = 34;         /* hastighederne er afstemt til en celle paa 34 px */
-    var GRAENSE_SEK = 10;        /* opgaven "hurtigst": se README for, hvordan tallet er fundet (13 -> 10 6. nov. 2026, lupen blev lavere under papirkortet) */
     var KOGE_OVER_SEK = 30;      /* saa laenge paa max, foer opløsningen koger over */
-    var LAERER_EFTER_SEK = 5;    /* saa laenge efter kommer laereren */
     var SLUKKET = -2.2;          /* knappernes vinkel, naar de er slukket */
+    var LUNKENT_SEK = 25;        /* maalt for NaCl i lunkent vand uden omroering (README) */
 
     /* De fire pladser om en ion ligger alle paa den aabne side af den. */
     var PLADS_VINKLER = [-0.95, -0.32, 0.32, 0.95];
 
-    /* De tre knapper i panelet. temp er den temperatur, oploeseligheden
-       slaas op ved. Max kan kun naas ved at dreje paa varmepladen. */
+    /* Varmeknappen: slukket (lunkent vand fra hanen) -> varm -> max */
     var TEMPERATURER = [
-        { id: "kold",   navn: "Koldt",   tegn: "❄️", temp: 5,   fart: 0.55, gloed: 0,    knap: SLUKKET },
-        { id: "lunken", navn: "Lunkent", tegn: "💧", temp: 20,  fart: 1.00, gloed: 0,    knap: SLUKKET },
-        { id: "varm",   navn: "Varmt",   tegn: "🔥", temp: 70,  fart: 1.95, gloed: 0.75, knap: 0.4 },
-        { id: "max",    navn: "Max",     tegn: "",   temp: 100, fart: 2.10, gloed: 1,    knap: 2.2, skjult: true }
+        { id: "lunken", temp: 20,  gloed: 0,    knap: SLUKKET },
+        { id: "varm",   temp: 70,  gloed: 0.75, knap: 0.4 },
+        { id: "max",    temp: 100, gloed: 1,    knap: 2.2 }
     ];
-
     function temperatur(id) {
         for (var i = 0; i < TEMPERATURER.length; i++) if (TEMPERATURER[i].id === id) return TEMPERATURER[i];
-        return TEMPERATURER[1];
+        return TEMPERATURER[0];
+    }
+    /* Vandmolekylernes fart efter temperaturen (20 °C: 1, 70 °C: 1,95, 100 °C: 2,1) */
+    function fartVed(t) {
+        if (t <= 20) return 1;
+        if (t <= 70) return 1 + (t - 20) / 50 * 0.95;
+        return 1.95 + (t - 70) / 30 * 0.15;
     }
 
     function frac(v) { return v - Math.floor(v); }
 
-    /* Omroeringen knuser krystallen i tre omgange. Hvert snit deler de
-       stykker, der er, efter ionens plads i gitteret (k = antal kolonner).
-       efter er sekunder med omroering, foer snittet sker. */
+    /* Morteren knuser kornet i tre snit. Hvert snit deler de stykker, der
+       er, efter ionens plads i gitteret (k = antal kolonner). */
     var SNIT = [
-        { efter: 1.0, del: function (o, k) { return o.c < k / 2; } },
-        { efter: 4.0, del: function (o) { return o.r < 2; } },
-        { efter: 8.0, del: function (o, k) { return (o.c % (k / 2)) < k / 4; } }
+        { del: function (o, k) { return o.c < k / 2; } },
+        { del: function (o) { return o.r < 2; } },
+        { del: function (o, k) { return (o.c % (k / 2)) < k / 4; } }
     ];
 
-    NK.SimOploes = function () {
-        this.L = new NK.Laerred(NK.el("oploes-laerred"));
-        this.tempValg = TEMPERATURER[1];
-        this.visDelta = true;
+    /* Scenens faste maal (motoren skalerer det hele som én helhed) */
+    var BORD = 372;
+    var ZOOM = { x: 418, y: 4, b: 774, h: 362 };
+    var KRUKKE = { x: 34, y: BORD - 110, b: 90, h: 110 };
+    var MORTER = { x: 10, y: BORD - 84, b: 132, h: 84 };
+    var TIDER = { x: 4, y: 6, b: 150 };
+    var LEX = "'Lexend', 'Segoe UI', sans-serif";
+    var PAPIR = "#fbfaf6", PAPIR_KANT = "#d9d4c6", BLAEK = "#1d2433", BLAEK_SVAG = "#4a5160";
+    var FRI_SALTE = ["NaCl", "KNO3", "CaCl2", "CuSO4", "CaCO3", "AgCl"];
+
+    /* ChatGPT-figurer i bil/ (morteren og pistillen); null, til billedet er hentet */
+    var BILLEDER = {};
+    NK.bil = NK.bil || function (navn) {
+        var b = BILLEDER[navn];
+        if (!b) { b = BILLEDER[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        return b.complete && b.naturalWidth ? b : null;
+    };
+    NK.bil("morter"); NK.bil("pistil");
+
+    /* Tiderne, eleven har maalt i dette besoeg (deles af opgaverne) */
+    var MAALT = { lunkent: null };
+
+    function SimKrystal() {
+        this.bordY = BORD;
+        this.tid = 0;
+        this.salt = D.salt("NaCl");
+        this.nulstil(0, null, {});
+    }
+    NK.SimKrystal = SimKrystal;
+    var P = SimKrystal.prototype;
+
+    NK.SimKrystal.MAALT = MAALT;
+    NK.SimKrystal.ZOOM = ZOOM;
+    NK.SimKrystal.temperatur = temperatur;
+
+    /* ----- Motorens indgang ----------------------------------------------- */
+    P.nulstil = function (nr, tal, o) {
+        o = o || {};
+        this.o = o;
+        this.fri = false;
+        this.salt = D.salt(o.salt || "NaCl");
+        this.tempValg = temperatur(o.varm ? "varm" : "lunken");
+        this.vandTemp = this.tempValg.temp;
         this.omroering = false;
-        this.roerStyrke = 0;         /* 0-1: stroemmen tager lidt tid om at starte og stoppe */
+        this.roerStyrke = 0;
         this.roerFase = 0;
-        this.tid = 0;                /* et ur, der altid gaar (bruges ogsaa af laereren) */
-        this.hover = null;           /* den knap paa varmepladen, musen er over */
-        this.knapVarme = SLUKKET;
+        this.knapVarme = this.tempValg.knap;
         this.knapRoer = SLUKKET;
-        this.ioner = [];
-        this.vand = [];
-        this.baggrund = [];
-        this.stykker = {};
-        this.bygget = "";
-        this.opgaver = null;
-
-        this.koblPanel();
-        this.koblMus();
-        if (this.laererStart) this.laererStart();
-        NK.Valg.paa(this.nulstil.bind(this));
-        this.nulstil();
-        this.opgaver = new NK.Opgaver("oploes", OPGAVER, this, "Opløsningen", "om opløsningen");
-        this.opdaterPanel();
+        this.krukkeVis = !o.morter;
+        this.morterVis = !!o.morter;
+        this.morterT = -1;           /* > -1: morteren er i gang */
+        this.kornFlyv = -1;          /* > -1: kornet er paa vej ned i glasset */
+        this.kornI = false;
+        this.knust = false;
+        this.venterPaa = null;       /* en handling venter paa, at noget sker i lupen */
+        this.lys = null;
+        this.skema = o.skema ? { s: null, aq: null, aktiv: null } : null;
+        this.skemaSted = {};
+        this.tider = o.tider ? o.tider.map(function (r) { return { navn: r.navn, tid: r.tid === undefined ? null : r.tid, maal: !!r.maal }; }) : null;
+        this.byg();
+        if (o.start === "korn" || o.start === "oploest") this.springKorn();
+        if (o.start === "oploest") this.spolFrem(this.faerdig.bind(this), 90);
     };
 
-    var P = NK.SimOploes.prototype;
-
-    /* Til selvtesten */
-    NK.SimOploes.GRAENSE_SEK = GRAENSE_SEK;
-    NK.SimOploes.MAKS_SYNLIGE = MAKS_SYNLIGE;
-    NK.SimOploes.KOGE_OVER_SEK = KOGE_OVER_SEK;
-    NK.SimOploes.LAERER_EFTER_SEK = LAERER_EFTER_SEK;
-    NK.SimOploes.temperatur = temperatur;
-
-    /* ----- Panelet ------------------------------------------------------ */
-    P.koblPanel = function () {
-        var mig = this;
-
-        NK.Valg.byg(NK.el("oploes-saltvalg"));
-
-        var vaert = NK.el("oploes-temp");
-        this.tempKnapper = [];
-        TEMPERATURER.filter(function (t) { return !t.skjult; }).forEach(function (t) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.className = "tilstandsknap" + (t.id === mig.tempValg.id ? " aktiv" : "");
-            b.textContent = t.navn;   /* ingen ikoner (runde T6) */
-            b.addEventListener("click", function () { mig.saetTemp(t); });
-            vaert.appendChild(b);
-            mig.tempKnapper.push({ el: b, id: t.id });
-        });
-
-        var roer = NK.el("oploes-roer");
-        this.roerKnapper = [];
-        [{ til: false, tekst: "Står stille" }, { til: true, tekst: "Omrøring" }].forEach(function (r) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.className = "tilstandsknap" + (r.til === mig.omroering ? " aktiv" : "");
-            b.textContent = r.tekst;
-            b.addEventListener("click", function () { mig.saetOmroering(r.til); });
-            roer.appendChild(b);
-            mig.roerKnapper.push({ el: b, til: r.til });
-        });
-
-        NK.el("oploes-nulstil").addEventListener("click", function () { mig.nulstil(); });
-        NK.el("oploes-delta").addEventListener("change", function (e) {
-            mig.visDelta = e.target.checked;
-        });
+    P.friStart = function () {
+        this.nulstil(0, null, { salt: "NaCl" });
+        this.fri = true;
+        this.tider = null;
+        this.springKorn();
     };
 
-    P.saetTemp = function (t) {
-        this.tempValg = t;
-        for (var i = 0; i < this.tempKnapper.length; i++) {
-            this.tempKnapper[i].el.classList.toggle("aktiv", this.tempKnapper[i].id === t.id);
+    P.iGang = function () {
+        if (this.kornFlyv >= 0 || this.morterT >= 0) return true;
+        if (Math.abs(this.vandTemp - this.tempValg.temp) > 1.5 && this.venterPaa === "varm") return true;
+        if (this.kornI && this.venterPaa === "to" && this.frie < 2) return true;
+        if (this.kornI && this.venterPaa === "opløst" && this.tilbage() > 0) return true;
+        return false;
+    };
+
+    P.klik = function (id) {
+        if (id === "krukke") this.tilsaetKorn();
+        else if (id === "morter") this.knusKorn();
+        else if (id === "varme" || id === "roer") this.drejKnap(id);
+        else if (/^salt-/.test(id)) {
+            this.salt = D.salt(id.slice(5));
+            this.byg();
+            this.springKorn();
         }
     };
 
-    P.saetOmroering = function (til) {
-        this.omroering = !!til;
-        for (var i = 0; i < this.roerKnapper.length; i++) {
-            this.roerKnapper[i].el.classList.toggle("aktiv", this.roerKnapper[i].til === this.omroering);
-        }
+    /* ----- Handlingerne ---------------------------------------------------- */
+    P.tilsaetKorn = function () {
+        if (this.kornI || this.kornFlyv >= 0) return;
+        this.kornFlyv = 0;
+    };
+    P.springKorn = function () {
+        this.kornFlyv = -1;
+        this.morterT = -1;
+        this.kornI = true;
+        this.uret = 0;
+        this.slutTid = null;
+    };
+    P.knusKorn = function () {
+        if (this.kornI || this.morterT >= 0) return;
+        this.morterT = 0;
+    };
+    /* Kornet er knust i morteren: alle tre snit paa én gang, stykkerne side om side */
+    P.knusAlt = function () {
+        while (this.knusTrin < SNIT.length) this.knus();
+        this.placerStykker(true);
+        this.knust = true;
+    };
+    P.springKnust = function () {
+        if (!this.knust) this.knusAlt();
+        this.springKorn();
     };
 
-    /* ----- Musen: knapperne paa varmepladen, laereren og opgaverne ------- */
-    P.koblMus = function () {
-        var mig = this;
-        var c = this.L.canvas;
-
-        function pos(e) {
-            var r = c.getBoundingClientRect();
-            var z = window.NK_SKALA || 1;
-            return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z };
-        }
-
-        c.addEventListener("pointerdown", function (e) {
-            var p = pos(e);
-            var knap = mig.knapVed(p.x, p.y);
-            if (knap) { mig.drejKnap(knap); e.preventDefault(); return; }
-            if (mig.laererKlik && mig.laererKlik(p.x, p.y)) return;
-            if (mig.opgaver && mig.opgaver.klik(p.x, p.y)) e.preventDefault();
-        });
-        c.addEventListener("pointermove", function (e) {
-            var p = pos(e);
-            mig.hover = mig.knapVed(p.x, p.y);
-            c.style.cursor = mig.hover ? "pointer" : "default";
-        });
-        c.addEventListener("pointerleave", function () {
-            mig.hover = null;
-            c.style.cursor = "default";
-        });
-    };
-
-    /* Hvilken knap paa varmepladen ligger under punktet? */
-    P.knapVed = function (x, y) {
-        var m = this.makro;
-        if (!m) return null;
-        var navne = ["varme", "roer"];
-        for (var i = 0; i < navne.length; i++) {
-            var k = T.pladeKnap(m.pladeX, m.pladeY, m.pladeB, navne[i]);
-            if (Math.hypot(x - k.x, y - k.y) <= Math.max(k.r * 1.6, 15)) return navne[i];
-        }
-        return null;
-    };
-
-    /* Knappen for varme drejer rundt: slukket -> varm -> max -> slukket. */
+    P.saetTemp = function (t) { this.tempValg = t; };
+    P.saetOmroering = function (til) { this.omroering = !!til; };
     P.drejKnap = function (navn) {
         if (navn === "roer") { this.saetOmroering(!this.omroering); return; }
         var id = this.tempValg.id;
-        this.saetTemp(temperatur(id === "varm" ? "max" : (id === "max" ? "lunken" : "varm")));
+        this.saetTemp(temperatur(id === "lunken" ? "varm" : (id === "varm" ? "max" : "lunken")));
+    };
+
+    /* ----- Hvad er under musen, og hvor staar tingene ---------------------------- */
+    function inde(pt, r) { return pt.x >= r.x && pt.x <= r.x + r.b && pt.y >= r.y && pt.y <= r.y + r.h; }
+    function chip(i) { return { x: TIDER.x + 6 + (i % 2) * 72, y: TIDER.y + 30 + Math.floor(i / 2) * 36, b: 66, h: 30 }; }
+
+    P.hvad = function (pt) {
+        var m = this.makro;
+        if (this.fri) for (var i = 0; i < FRI_SALTE.length; i++) if (inde(pt, chip(i))) return "salt-" + FRI_SALTE[i];
+        var navne = ["varme", "roer"];
+        for (var j = 0; j < navne.length; j++) {
+            var k = T.pladeKnap(m.pladeX, m.pladeY, m.pladeB, navne[j]);
+            if (Math.hypot(pt.x - k.x, pt.y - k.y) <= Math.max(k.r * 1.7, 18)) return navne[j];
+        }
+        if (this.krukkeVis && inde(pt, KRUKKE)) return "krukke";
+        if (this.morterVis && inde(pt, { x: MORTER.x, y: MORTER.y - 40, b: MORTER.b, h: MORTER.h + 40 })) return "morter";
+        return null;
+    };
+
+    P.sted = function (id) {
+        var m = this.makro;
+        if (id === "krukke") return { x: KRUKKE.x, y: KRUKKE.y, b: KRUKKE.b, h: KRUKKE.h, side: "over" };
+        if (id === "morter") return { x: MORTER.x, y: MORTER.y - 30, b: MORTER.b, h: MORTER.h + 30, side: "over" };
+        if (id === "varme" || id === "roer") {
+            var k = T.pladeKnap(m.pladeX, m.pladeY, m.pladeB, id);
+            return { x: k.x - k.r - 4, y: k.y - k.r - 4, b: 2 * k.r + 8, h: 2 * k.r + 26, side: "over" };
+        }
+        if (id === "lup") return { x: ZOOM.x, y: ZOOM.y, b: ZOOM.b, h: ZOOM.h };
+        if (this.skemaSted[id]) return this.skemaSted[id];
+        var tm = /^tid-(\d)$/.exec(id);
+        if (tm) return { x: TIDER.x + TIDER.b - 58, y: TIDER.y + 30 + (+tm[1]) * 26, b: 52, h: 22 };
+        return null;
     };
 
     /* ----- Krystallen ---------------------------------------------------- */
@@ -211,7 +231,7 @@
        praecis forholdet i formlen: 1:1 bliver et skakbraet, 1:2 bliver to
        negative for hver positiv. */
     P.byg = function () {
-        var salt = NK.Valg.salt();
+        var salt = this.salt;
         var k = salt.p + salt.n;
         var kolonner = k * Math.max(2, Math.round(6 / k));
 
@@ -258,6 +278,8 @@
         }
 
         this.bygget = salt.id;
+        this.knust = false;
+        this.visDelta = true;
         this.frie = 0;
         this.paabegyndt = 0;         /* frie + dem, der er ved at blive revet loes */
         this.uret = 0;               /* hvor laenge opløsningen har staaet paa */
@@ -278,42 +300,17 @@
         this.damp = [];
 
         this.celle = 0;
-        this.layout(true);
+        this.layout();
         this.justerHold();
     };
 
-    P.nulstil = function () {
-        this.byg();
-        if (this.laererNyt) this.laererNyt();
-    };
-
-    /* ----- Maal ----------------------------------------------------------- */
-    P.layout = function (flytAlt) {
-        var L = this.L;
-        var kant = 14;
-        var gammelCelle = this.celle;
-        /* Papirkortet har pladsen oeverst i scenen (NK.kortZone i js/opgave.js) */
-        var top = NK.kortTop();
-
-        this.bred = L.b >= 700;
-        if (this.bred) {
-            this.makroB = NK.klamp(L.b * 0.27, 210, 330);
-            this.zoom = { x: this.makroB + 24, y: top,
-                          b: Math.max(100, L.b - this.makroB - 24 - kant), h: Math.max(100, L.h - top - kant) };
-        } else {
-            this.makroB = NK.klamp(L.b * 0.36, 120, 190);
-            this.zoom = { x: kant, y: top, b: Math.max(100, L.b - 2 * kant), h: Math.max(100, L.h - top - kant) };
-        }
-        var z = this.zoom;
-        this.glasX = z.x;
-        this.glasB = z.b;
+    /* ----- Maal: alt staar fast i scenens 1200 x 400 ------------------------ */
+    P.layout = function () {
+        var z = this.zoom = { x: ZOOM.x, y: ZOOM.y, b: ZOOM.b, h: ZOOM.h };
         this.overflade = z.y + 4;
         this.gulv = z.y + z.h - 16;
-
-        /* Cellen skal kunne rumme den knuste krystal side om side paa
-           bunden og levne plads over den til de frie ioner. */
         var celleB = z.b / (2 * this.kolonner + 3);
-        var celleH = (z.h * 0.40) / this.raekker;
+        var celleH = (z.h * 0.48) / this.raekker;
         this.celle = NK.klamp(Math.min(celleB, celleH), 14, 60);
         this.vandSkala = this.celle / 38;
 
@@ -322,9 +319,6 @@
         this.gitterY = this.gulv - this.celle * this.raekker + this.celle / 2;
         this.gitterTop = this.gitterY - this.celle / 2;
 
-        /* De frie ioner holder sig saa hoejt oppe, at deres vandskal ikke
-           rammer de molekyler, der arbejder paa krystallens overside. De
-           ledige vandmolekyler maa komme laengere ned. */
         var luft = this.celle * 1.5;
         this.frit = {
             x0: z.x + luft, x1: z.x + z.b - luft,
@@ -336,11 +330,8 @@
             y0: this.overflade + this.celle,
             y1: Math.max(this.overflade + this.celle + 20, this.gitterTop - this.celle)
         };
-
         this.layoutMakro();
-
-        var i;
-        for (i = 0; i < this.ioner.length; i++) {
+        for (var i = 0; i < this.ioner.length; i++) {
             var o = this.ioner[i];
             o.hvileX = this.gitterX + o.c * this.celle;
             o.hvileY = this.gitterY + o.r * this.celle;
@@ -349,78 +340,40 @@
         this.opdaterFrit();
         for (i = 0; i < this.ioner.length; i++) {
             var p = this.ioner[i];
-            if (p.tilstand === "fast") {
-                var st = this.stykker[p.stykke];
-                p.x = p.hvileX + st.dx;
-                p.y = p.hvileY + st.dy;
-            } else if (flytAlt && (p.tilstand === "fri" || p.tilstand === "paavej")) {
-                p.x = NK.klamp(p.x, this.frit.x0, this.frit.x1);
-                p.y = NK.klamp(p.y, this.frit.y0, this.frit.y1);
-                p.maalX = NK.klamp(p.maalX, this.frit.x0, this.frit.x1);
-                p.maalY = NK.klamp(p.maalY, this.frit.y0, this.frit.y1);
-            }
-        }
-
-        var forhold = gammelCelle ? this.celle / gammelCelle : 1;
-        for (var j = 0; j < this.vand.length; j++) {
-            var v = this.vand[j];
-            v.afX *= forhold;
-            v.afY *= forhold;
-            if (v.tilstand === "hjemme") {
-                this.nytHjem(v);
-                v.x = v.hjemX;
-                v.y = v.hjemY;
-            } else if (v.tilstand === "fast" && v.maal) {
-                v.x = v.maal.x + v.afX;
-                v.y = v.maal.y + v.afY;
-            }
+            var st = this.stykker[p.stykke];
+            p.x = p.hvileX + st.dx;
+            p.y = p.hvileY + st.dy;
         }
     };
 
-    /* Glasset, pladen og lupen til venstre (eller i hjoernet paa en smal skaerm). */
+    /* Glasset paa varmepladen mellem krukken og lupen */
     P.layoutMakro = function () {
         var MB = S.MAAL.baegerglas, MP = S.MAAL.varmeplade, MT = S.MAAL.termometer;
         var m = {};
-        m.bw = this.makroB * (this.bred ? 0.78 : 0.72);
-        /* Glasset og pladen skal kunne staa under papirkortet */
-        var hPrB = 231 / MB.b + 1.2 * MP.h / MP.b;
-        if (this.bred) m.bw = Math.min(m.bw, (this.zoom.h - 50) / hPrB);
+        m.bw = 200;
         m.s = m.bw / MB.b;
         m.pladeB = m.bw * 1.2;
         m.pladeH = m.pladeB * MP.h / MP.b;
-        m.hoejde = m.bw * 231 / MB.b + m.pladeH + 22;      /* 22: knappernes navne under pladen */
-        if (this.bred) {
-            m.x = (this.makroB - m.bw) / 2 + 6;
-            m.y = Math.max(this.zoom.y + 18, this.zoom.y + this.zoom.h / 2 - m.hoejde / 2);
-        } else {
-            m.boks = { x: this.zoom.x + 8, y: this.zoom.y + 8, b: this.makroB, h: m.hoejde + 30 };
-            m.x = m.boks.x + (m.boks.b - m.bw) / 2;
-            m.y = m.boks.y + 20;
-        }
+        m.pladeY = BORD - m.pladeH;
+        m.x = 168;
+        m.y = m.pladeY - 231 * m.s;
         m.glasX = m.x + MB.indV * m.s;
         m.glasB = (MB.indH - MB.indV) * m.s;
         m.bund = m.y + MB.bund * m.s;
         m.overflade = m.y + MB.ml100 * m.s;
         m.pladeX = m.x + m.bw / 2 - m.pladeB / 2;
-        m.pladeY = m.y + 231 * m.s;
-
         m.kornX = m.glasX + m.glasB * 0.74;
         m.lupR = m.bw * 0.17;
         m.lupX = m.kornX;
         m.lupY = m.bund - m.lupR * 0.75;
         m.roerX = m.glasX + m.glasB * 0.36;
-
         m.termoH = (MB.bund - 6 + 14) * m.s;
         m.termoB = m.termoH * MT.b / MT.h;
-        m.termoX = m.x + 70 * m.s;          /* til hoejre for mL-tallene */
+        m.termoX = m.x + 70 * m.s;
         m.termoY = m.y - 14 * m.s;
         this.makro = m;
     };
 
-    /* Laereren stiller sig lige til hoejre for glasset. */
-    P.laererPladsPx = function () {
-        return this.bred ? this.makroB + 170 : 170;
-    };
 
     /* Stykkerne af krystallen ligger side om side paa bunden. Et stykke,
        der ikke naar ned til bunden, falder ned ved siden af de andre. */
@@ -463,10 +416,6 @@
             x += (f.maxC - f.minC + 1) * c + mellem;
             mig.stykkeOrden.push(f.id);
         });
-    };
-
-    P.tilpas = function () {
-        if (this.L.tilpas()) this.layout(true);
     };
 
     /* Det frie vand begynder, hvor krystallen slutter. Bliver krystallen
@@ -591,7 +540,7 @@
     };
 
     P.maxFrie = function () {
-        return D.frieIoner(NK.Valg.salt(), this.tempValg.temp);
+        return D.frieIoner(this.salt, this.vandTemp);
     };
 
     P.faerdig = function () {
@@ -676,42 +625,41 @@
 
     /* ----- Opdatering ------------------------------------------------------ */
     P.opdater = function (dt) {
-        if (this.bygget !== NK.Valg.saltId) this.byg();
-
         this.tid += dt;
-        if (this.opdaterLaerer) this.opdaterLaerer(dt);
+        var i, id, z = this.zoom, m = this.makro;
+
+        /* Kornet paa vej fra krukken (eller morteren) ned i glasset */
+        if (this.kornFlyv >= 0) {
+            this.kornFlyv += dt;
+            if (this.kornFlyv >= 1.3) this.springKorn();
+        }
+        if (this.morterT >= 0) {
+            this.morterT += dt;
+            if (this.morterT >= 1.4 && !this.knust) this.knusAlt();
+            if (this.morterT >= 2.1) { this.morterT = -1; this.kornFlyv = 0.35; }
+        }
+
         this.opdaterKogning(dt);
-        this.knapVarme = NK.mod(this.knapVarme, temperatur(this.tempValg.id).knap, 12, dt);
+        this.vandTemp = NK.mod(this.vandTemp, this.tempValg.temp, 1.6, dt);
+        this.knapVarme = NK.mod(this.knapVarme, this.tempValg.knap, 12, dt);
         this.knapRoer = NK.mod(this.knapRoer, this.omroering ? 0.9 : SLUKKET, 12, dt);
-
-        if (this.pauseUr > 0) {
-            this.pauseUr -= dt;
-            if (this.pauseUr <= 0) {
-                this.pauseUr = 0;
-                this.pause = false;
-                this.hvil = false;
-                this.rydFejl();
-            }
-        }
-        if (this.pause) {
-            if (this.opgaver) this.opgaver.opdater();
-            this.opdaterPanel();
-            return;
-        }
-
-        var i, id;
-        var z = this.zoom;
         this.roerStyrke = NK.mod(this.roerStyrke, this.omroering ? 1 : 0, 1.6, dt);
         this.roerFase += dt * 16 * this.roerStyrke;
-        var fart = this.tempValg.fart * (1 + 0.15 * this.roerStyrke);
+
+        /* Foer kornet er i vandet, staar lupen stille */
+        if (!this.kornI) return;
+
+        var fart = fartVed(this.vandTemp) * (1 + 0.5 * this.roerStyrke);
         var enhed = this.celle / FART_ENHED;
 
         if (!this.faerdig()) { this.uret += dt; this.slutTid = null; }
-        else if (this.slutTid === null) this.slutTid = this.uret;
-
-        if (this.omroering && this.knusTrin < SNIT.length && this.tilbage() > 0) {
-            this.roerTid += dt;
-            if (this.roerTid >= SNIT[this.knusTrin].efter) this.knus();
+        else if (this.slutTid === null) {
+            this.slutTid = this.uret;
+            /* Den maalte tid til papiret "Opløst efter" */
+            if (this.tilbage() === 0 && this.salt.id === "NaCl" && !this.knust && !this.omroering && this.tempValg.id === "lunken" && this.uret > 5) MAALT.lunkent = this.uret;
+            if (this.tider) {
+                for (i = 0; i < this.tider.length; i++) if (this.tider[i].maal && this.tider[i].tid === null) this.tider[i].tid = this.uret;
+            }
         }
         if (this.knaekUr > 0) this.knaekUr -= dt;
 
@@ -771,9 +719,9 @@
         this.skubFra(dt);
 
         /* Er der for mange frie ioner i lupen, driver den aeldste videre ud
-           i resten af glasset. Den er stadig opløst - den er bare ikke
-           laengere i det lille udsnit, lupen viser. */
-        if (synlige > MAKS_SYNLIGE && aeldste) {
+           i resten af glasset. Den er stadig opløst. Mens kortet spoerger om
+           en fri ion, bliver de, hvor de er. */
+        if (synlige > MAKS_SYNLIGE && aeldste && !this.lys) {
             aeldste.tilstand = "ud";
             aeldste.vx = (aeldste.x < z.x + z.b / 2 ? -1 : 1) * 55;
             aeldste.vy = -18;
@@ -793,9 +741,7 @@
             if (g.x < -0.05) g.x = 1.05; else if (g.x > 1.05) g.x = -0.05;
             if (g.y < -0.05) g.y = 1.05; else if (g.y > 1.05) g.y = -0.05;
         }
-
-        if (this.opgaver) this.opgaver.opdater();
-        this.opdaterPanel();
+        void m;
     };
 
     /* De frie ioner skubber blidt til hinanden, saa vandskallerne ikke
@@ -1055,11 +1001,6 @@
             this.spild = Math.max(0, this.spild - dt * 0.01);
         }
 
-        /* Laereren kommer én gang pr. krystal og lader varmen vaere. */
-        if (this.overkogStart !== null && !this.laererKom && this.tid - this.overkogStart >= LAERER_EFTER_SEK) {
-            this.laererKom = true;
-            if (this.laererKogerOver) this.laererKogerOver();
-        }
 
         /* Bobler i glasset og i lupen, damp over glasset */
         var styrke = koger ? NK.klamp((this.kogeTid - 2) / 6, 0.2, 1) : 0;
@@ -1111,130 +1052,38 @@
         return false;
     };
 
-    /* Hold, der er i gang ved krystallen, giver slip igen. Bruges, naar
-       opgaven "find fejlen" vil have et roligt billede. */
-    P.slipHold = function () {
-        var mig = this;
-        this.ioner.forEach(function (o) {
-            if (o.tilstand === "fast" && o.reserveret > 0) {
-                o.reserveret = 0;
-                o.baerere = [];
-                mig.paabegyndt = Math.max(0, mig.paabegyndt - 1);
-            }
-        });
-        this.vand.forEach(function (v) {
-            if (v.tilstand === "soeger" || v.tilstand === "fast") mig.sendVaek(v);
-        });
-    };
-
-    /* Vender ét molekyle i en vandskal forkert. */
-    P.vaelgFejl = function () {
-        var kandidater = this.ioner.filter(function (o) {
-            return o.tilstand === "fri" && o.skal && o.skal.length;
-        });
-        if (!kandidater.length) return null;
-        var o = NK.tilfaeldig(kandidater);
-        var nr = Math.floor(Math.random() * o.skal.length);
-        o.skal[nr].forkert = true;
-        return { ion: o, nr: nr };
-    };
-
-    P.rydFejl = function () {
-        for (var i = 0; i < this.ioner.length; i++) {
-            var s = this.ioner[i].skal;
-            if (!s) continue;
-            for (var j = 0; j < s.length; j++) { s[j].forkert = false; s[j].ring = null; }
-        }
-    };
-
-    /* Det vandmolekyle, der ligger under et klik: i en vandskal eller et
-       af de synlige arbejdsmolekyler. */
-    P.vandVed = function (x, y) {
-        var bedst = null, bedstAfstand = Infinity, i, j;
-        for (i = 0; i < this.ioner.length; i++) {
-            var o = this.ioner[i];
-            if (!o.skal || (o.tilstand !== "fri" && o.tilstand !== "ud" && o.tilstand !== "paavej") || o.alpha < 0.5) continue;
-            var r = this.ionRadius(o);
-            for (j = 0; j < o.skal.length; j++) {
-                var s = o.skal[j];
-                var p = T.skalVand(null, o.x, o.y, r, s.vinkel + o.skalfase, this.vandSkala, o.ion.q > 0, { forkert: s.forkert });
-                var d = Math.hypot(p.x - x, p.y - y);
-                if (d < p.r && d < bedstAfstand) { bedstAfstand = d; bedst = { ion: o, nr: j }; }
-            }
-        }
-        for (i = 0; i < this.vand.length; i++) {
-            var v = this.vand[i];
-            if (v.fade < 0.5) continue;
-            var dv = Math.hypot(v.x - x, v.y - y);
-            if (dv < 20 * this.vandSkala && dv < bedstAfstand) { bedstAfstand = dv; bedst = { vand: v }; }
-        }
-        return bedst;
-    };
-
-    /* ----- Panelteksten ----------------------------------------------------- */
-    P.opdaterPanel = function () {
-        var salt = NK.Valg.salt();
-        var tung = D.erTung(salt);
-        var loest = D.oploeselighed(salt, this.tempValg.temp);
-
-        /* Under opgaven om ligningen staar kun venstresiden. */
-        var opg = this.opgaver && this.opgaver.igang() ? this.opgaver.opgave : null;
-        var ligningHTML = opg && opg.skjulLigning
-            ? '<span class="fast">' + D.venstreLed(salt) + '</span><span class="pil">→</span> ?'
-            : D.ligningHTML(salt);
-        if (this._sidsteLigning !== ligningHTML) {
-            NK.saetHTML("oploes-ligning", ligningHTML);
-            NK.tilpasEnLinje("oploes-ligning");
-            this._sidsteLigning = ligningHTML;
-        }
-        NK.saetTekst("oploes-navn", salt.navn);
-        NK.saetTekst("oploes-hverdag", salt.hverdag);
-        NK.saetTekst("oploes-type", tung ? "tungtopløseligt" : "letopløseligt");
-        NK.saetKlasse("oploes-type", "maerke " + (tung ? "orange" : "groen"));
-        NK.saetTekst("oploes-graense", NK.gram(loest) + " g pr. 100 mL");
-
-        var besked, klasse = "besked";
-        if (this.tilbage() === 0) {
-            besked = "Hele krystallen er væk. Alle ionerne er nu " + D.ionTekst(D.ion(salt.kat)) +
-                     "(aq) og " + D.ionTekst(D.ion(salt.an)) + "(aq).";
-            klasse = "besked god";
-        } else if (this.frie >= this.maxFrie()) {
-            besked = "Der går ikke mere i opløsning. Resten bliver liggende som bundfald.";
-            klasse = "besked gul";
-        } else if (this.frie === 0) {
-            besked = "Vandmolekylerne søger hen til krystallens overflade.";
-        } else {
-            besked = "Vandet river ionerne løs udefra og ind.";
-        }
-        NK.saetTekst("oploes-besked", besked);
-        NK.saetKlasse("oploes-besked", klasse);
-    };
-
-
     /* ----- Tegning ------------------------------------------------------------ */
-    P.tegn = function () {
-        var L = this.L, ctx = L.ctx;
-        L.ryd("#10131a");
-        var salt = NK.Valg.salt();
-
-        this.tegnLupbillede(ctx, salt);
-        if (this.bred) {
-            this.tegnMakro(ctx, salt);
+    P.tegn = function (ctx, tid, over) {
+        var salt = this.salt;
+        if (this.kornI) {
+            this.tegnLupbillede(ctx, salt);
             this.tegnLupLinjer(ctx);
         } else {
-            var bx = this.makro.boks;
-            ctx.save();
-            ctx.fillStyle = "rgba(16, 19, 26, 0.9)";
-            NK.rundtRekt(ctx, bx.x, bx.y, bx.b, bx.h, 10);
-            ctx.fill();
-            ctx.strokeStyle = "rgba(201, 211, 222, 0.3)";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.restore();
-            this.tegnMakro(ctx, salt);
+            this.tegnLupPlads(ctx);
         }
-        this.tegnLup(ctx);
-        if (this.laererTegnOver) this.laererTegnOver(ctx);
+        this.tegnMakro(ctx, salt, over);
+        if (this.kornI) this.tegnLup(ctx);
+        this.tegnFlyvendeKorn(ctx, salt);
+        if (this.krukkeVis) this.tegnKrukke(ctx, salt, over === "krukke");
+        if (this.morterVis) this.tegnMorter(ctx, salt, over === "morter");
+        if (this.fri) this.tegnSaltValg(ctx, over);
+        else if (this.tider) this.tegnTider(ctx);
+        if (this.skema && this.kornI) this.tegnSkema(ctx);
+    };
+
+    /* Foer kornet er i vandet: lupens plads som en stiplet ramme med "?" (R13) */
+    P.tegnLupPlads = function (ctx) {
+        var z = ZOOM;
+        ctx.save();
+        ctx.setLineDash([8, 7]);
+        ctx.strokeStyle = "rgba(180, 192, 208, 0.38)";
+        ctx.lineWidth = 2;
+        NK.rundtRekt(ctx, z.x + 60, z.y + 30, z.b - 120, z.h - 60, 16);
+        ctx.stroke();
+        ctx.restore();
+        NK.tekst(ctx, "?", z.x + z.b / 2, z.y + z.h / 2, {
+            justering: "center", linje: "middle", farve: "rgba(200, 210, 222, 0.55)", font: "600 46px " + LEX
+        });
     };
 
     /* Det, lupen viser: vand, krystalstykker, ioner og vandmolekyler. */
@@ -1309,11 +1158,12 @@
 
         /* Et kort lysglimt langs kanterne, lige naar krystallen knaekker */
         if (this.knaekUr > 0) this.tegnKnaek(ctx);
+        if (this.lys === "overflade") this.tegnKnaek(ctx, true);
 
         /* De frie ioner med deres vandskal */
         for (i = 0; i < this.ioner.length; i++) {
             var f = this.ioner[i];
-            if (f.tilstand === "fri" || f.tilstand === "ud") this.tegnHydratiseret(ctx, f, false);
+            if (f.tilstand === "fri" || f.tilstand === "ud") this.tegnHydratiseret(ctx, f, false, this.lys === "kat" && f.ion.q > 0 && f.tilstand === "fri");
         }
 
         /* Arbejdsmolekylerne */
@@ -1345,8 +1195,17 @@
     };
 
     /* En ion med sin vandskal. */
-    P.tegnHydratiseret = function (ctx, f, fremhaev) {
+    P.tegnHydratiseret = function (ctx, f, fremhaev, ring) {
         var r = this.ionRadius(f);
+        if (ring) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(242, 197, 61, 0.95)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, this.skalRadius(f) + 4, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
         if (f.skal) {
             for (var j = 0; j < f.skal.length; j++) {
                 var s = f.skal[j];
@@ -1360,7 +1219,7 @@
         T.ion(ctx, f.x, f.y, f.ion, r, { alpha: f.alpha, fremhaev: fremhaev });
     };
 
-    P.tegnKnaek = function (ctx) {
+    P.tegnKnaek = function (ctx, gul) {
         var kasser = {}, c = this.celle, i, id;
         for (i = 0; i < this.ioner.length; i++) {
             var o = this.ioner[i];
@@ -1371,9 +1230,9 @@
             k.y0 = Math.min(k.y0, o.y - c / 2); k.y1 = Math.max(k.y1, o.y + c / 2);
         }
         ctx.save();
-        ctx.globalAlpha = NK.klamp(this.knaekUr / 0.6, 0, 1);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = gul ? 1 : NK.klamp(this.knaekUr / 0.6, 0, 1);
+        ctx.strokeStyle = gul ? "rgba(242, 197, 61, 0.95)" : "#ffffff";
+        ctx.lineWidth = gul ? 3.5 : 2.5;
         for (id in kasser) {
             if (!Object.prototype.hasOwnProperty.call(kasser, id)) continue;
             var b = kasser[id];
@@ -1383,81 +1242,32 @@
         ctx.restore();
     };
 
-    /* Uret, der viser, hvor lang tid opløsningen har taget. Under opgaven
-       "hurtigst" er det stort og staar oeverst i midten af lupen. */
+    /* Uret i lupens hjoerne: hvor lang tid opløsningen har staaet paa */
     P.tegnUr = function (ctx) {
         var z = this.zoom;
         var stoppet = this.slutTid !== null;
         var sek = stoppet ? this.slutTid : this.uret;
-        var opg = this.opgaver && this.opgaver.igang() ? this.opgaver.opgave : null;
-
-        if (opg && opg.stortUr) {
-            var b = 236, h = 72, x = z.x + (z.b - b) / 2, y = z.y + 14;
-            if (this.bred) {
-                /* Over baegerglasset, hvor det ikke skjuler noget i lupen */
-                var mk = this.makro;
-                x = Math.max(8, mk.x + mk.bw / 2 - b / 2);
-                y = Math.max(8, mk.termoY - h - 26);
-            }
-            var over = sek > GRAENSE_SEK;
-            var farve = over ? "#f0918a" : (stoppet ? "#7ee0a8" : "#ffffff");
-            ctx.save();
-            ctx.fillStyle = "rgba(10, 14, 20, 0.85)";
-            NK.rundtRekt(ctx, x, y, b, h, 12);
-            ctx.fill();
-            ctx.strokeStyle = "rgba(242, 197, 61, 0.9)";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            /* Et stopur med en viser, der gaar én omgang i minuttet */
-            var cx = x + 40, cy = y + h / 2 + 3, r = 21;
-            ctx.strokeStyle = "#e9eef4";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = "#e9eef4";
-            ctx.fillRect(cx - 4, cy - r - 8, 8, 5);
-            var v = (sek % 60) / 60 * Math.PI * 2;
-            ctx.strokeStyle = farve;
-            ctx.lineWidth = 2.5;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + Math.sin(v) * r * 0.75, cy - Math.cos(v) * r * 0.75);
-            ctx.stroke();
-            ctx.restore();
-
-            NK.tekst(ctx, NK.tal(sek, 1) + " s", x + 76, y + 32, {
-                linje: "middle", farve: farve, font: "700 28px 'Segoe UI', sans-serif"
-            });
-            NK.tekst(ctx, "mål: under " + GRAENSE_SEK + " s", x + 78, y + h - 13, {
-                linje: "middle", farve: "rgba(200, 212, 226, 0.8)", font: "600 12.5px 'Segoe UI', sans-serif"
-            });
-            return;
-        }
-
         var tekst = "Tid: " + Math.floor(sek) + " s";
-        var bb = 100, hh = 30, xx = z.x + z.b - bb - 12, yy = z.y + 12;
+        var bb = 112, hh = 34, xx = z.x + z.b - bb - 12, yy = z.y + 12;
         ctx.save();
         ctx.fillStyle = "rgba(10, 14, 20, 0.72)";
-        NK.rundtRekt(ctx, xx, yy, bb, hh, 7);
+        NK.rundtRekt(ctx, xx, yy, bb, hh, 8);
         ctx.fill();
         ctx.restore();
         NK.tekst(ctx, tekst, xx + bb / 2, yy + hh / 2 + 1, {
             justering: "center", linje: "middle",
-            farve: stoppet ? "#7ee0a8" : "#e9eef4", font: "600 14px 'Segoe UI', sans-serif"
+            farve: stoppet ? "#7ee0a8" : "#e9eef4", font: "600 16px " + LEX
         });
     };
 
     /* Glasset, som man ville se det paa bordet. */
-    P.tegnMakro = function (ctx, salt) {
+    P.tegnMakro = function (ctx, salt, over) {
         var m = this.makro, tv = temperatur(this.tempValg.id);
         var max = tv.id === "max";
         var gloed = max ? 0.9 + 0.1 * Math.sin(this.tid * 9) : (tv.gloed || 0);
 
         T.varmeplade(ctx, m.pladeX, m.pladeY, m.pladeB, gloed, this.omroering, {
-            varmeVinkel: this.knapVarme, roerVinkel: this.knapRoer, hover: this.hover
+            varmeVinkel: this.knapVarme, roerVinkel: this.knapRoer, hover: over === "varme" || over === "roer" ? over : null
         });
 
         /* Knappernes navne */
@@ -1544,7 +1354,7 @@
         ctx.stroke();
         ctx.restore();
 
-        T.termometer(ctx, m.termoX, m.termoY, m.termoB, this.tempValg.temp);
+        T.termometer(ctx, m.termoX, m.termoY, m.termoB, this.vandTemp);
         S.tegn(ctx, "baegerglas", m.x, m.y, m.bw);
 
         this.tegnOverkog(ctx, m, x0, overflade, rand);
@@ -1659,6 +1469,249 @@
         ctx.restore();
     };
 
+    /* Kornet paa vej fra krukken (eller morteren) ned i glasset */
+    P.tegnFlyvendeKorn = function (ctx, salt) {
+        if (this.kornFlyv < 0) return;
+        var m = this.makro, t = this.kornFlyv;
+        var fra = this.morterVis ? { x: MORTER.x + MORTER.b / 2, y: MORTER.y + 10 } : { x: KRUKKE.x + KRUKKE.b / 2, y: KRUKKE.y + 10 };
+        var top = { x: m.kornX - 20, y: m.y - 24 };
+        var x, y;
+        if (t < 0.7) {
+            var u = NK.blod(t / 0.7);
+            x = fra.x + (top.x - fra.x) * u;
+            y = fra.y + (top.y - fra.y) * u - Math.sin(u * Math.PI) * 70;
+        } else {
+            var w = NK.blod(Math.min(1, (t - 0.7) / 0.6));
+            x = top.x + (m.kornX - top.x) * w;
+            y = top.y + (m.bund - 8 - top.y) * w;
+        }
+        var n = this.knust ? 6 : 1;
+        ctx.save();
+        ctx.fillStyle = D.pulverfarve(salt);
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+        for (var i = 0; i < n; i++) {
+            var r = n > 1 ? 3.5 : 9, dx = n > 1 ? (i - 2.5) * 6 : 0, dy = n > 1 ? ((i * 7) % 5) - 2 : 0;
+            ctx.beginPath();
+            for (var h = 0; h < 6; h++) {
+                var a = h * Math.PI / 3 + i;
+                var px = x + dx + Math.cos(a) * r, py = y + dy + Math.sin(a) * r * 0.8;
+                if (h === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.restore();
+    };
+
+    /* Krukken med saltet (ChatGPT-krukken fra figurrunden 4. dec. 2026) */
+    P.tegnKrukke = function (ctx, salt, over) {
+        var MG = S.MAAL.pulverglas, s = KRUKKE.b / MG.b, x = KRUKKE.x, y = KRUKKE.y;
+        ctx.save();
+        ctx.fillStyle = D.pulverfarve(salt);
+        ctx.globalAlpha = 0.9;
+        NK.rundtRekt(ctx, x + MG.pulverV * s, y + MG.pulverTop * s, (MG.pulverH - MG.pulverV) * s, (MG.pulverBund - MG.pulverTop) * s, 6 * s);
+        ctx.fill();
+        ctx.restore();
+        if (!S.tegn(ctx, "pulverglas", x, y, KRUKKE.b)) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(220, 230, 240, 0.7)";
+            ctx.lineWidth = 2;
+            NK.rundtRekt(ctx, x + 6, y + 14, KRUKKE.b - 12, KRUKKE.h - 16, 8);
+            ctx.stroke();
+            ctx.restore();
+        }
+        etiketTekst(ctx, salt.formel, x + MG.etiketX * s, y + (MG.etiketY + 3) * s, 54 * s);
+        if (over) ramme(ctx, x, y, KRUKKE.b, KRUKKE.h);
+    };
+
+    function etiketTekst(ctx, tekst, x, y, maks) {
+        var px = 19;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        do {
+            ctx.font = "600 " + px.toFixed(1) + "px " + LEX;
+            if (ctx.measureText(tekst).width <= maks) break;
+            px -= 0.5;
+        } while (px > 9);
+        ctx.fillStyle = "#1f2733";
+        ctx.fillText(tekst, x, y);
+        ctx.restore();
+    }
+
+    function ramme(ctx, x, y, b, h) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(242, 197, 61, 0.6)";
+        ctx.lineWidth = 3;
+        NK.rundtRekt(ctx, x - 2, y - 4, b + 4, h + 6, 10);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    /* Morteren med et korn og pistillen. Et klik knuser kornet (1,4 s), og
+       pulveret haeldes i glasset. */
+    P.tegnMorter = function (ctx, salt, over) {
+        var t = this.morterT, x = MORTER.x, y = MORTER.y, b = MORTER.b, h = MORTER.h;
+        var im = NK.bil("morter"), pi = NK.bil("pistil");
+        var cx = x + b / 2, top = y + h * 0.13;
+        /* Kornet eller pulveret i morteren (tegnes, saa det ses over kanten) */
+        var knust = this.knust || (t >= 0 && t > 1.4);
+        var tom = this.kornI || this.kornFlyv >= 0;
+        if (im) ctx.drawImage(im, x, y, b, h);
+        else {
+            ctx.save();
+            ctx.fillStyle = "#e9edf1";
+            ctx.beginPath();
+            ctx.ellipse(cx, top, b / 2 - 4, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+        if (!tom) {
+            ctx.save();
+            ctx.fillStyle = D.pulverfarve(salt);
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.3)";
+            if (knust) {
+                ctx.beginPath();
+                ctx.ellipse(cx, top + 3, b * 0.26, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                for (var k = 0; k < 6; k++) {
+                    var a = k * Math.PI / 3, r = 9;
+                    var px = cx + Math.cos(a) * r, py = top - 2 + Math.sin(a) * r * 0.8;
+                    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+        /* Pistillen: hviler skraat i morteren, gnider frem og tilbage, mens der knuses */
+        var gnid = t >= 0 && t < 1.4 ? Math.sin(t * 14) : 0;
+        var pb = 26, ph = 120;
+        ctx.save();
+        ctx.translate(cx + 18 + gnid * 10, top + 6);
+        ctx.rotate(0.5 + gnid * 0.12);
+        if (pi) ctx.drawImage(pi, -pb / 2, -ph, pb, ph);
+        else {
+            ctx.fillStyle = "#eef1f4";
+            NK.rundtRekt(ctx, -5, -ph, 10, ph, 5);
+            ctx.fill();
+        }
+        ctx.restore();
+        if (over) ramme(ctx, x, y - 30, b, h + 30);
+    };
+
+    /* Papiret med tiderne. En raekke kommer frem, naar den bruges (R13), og en
+       tid, der ikke er maalt endnu, staar som "?" */
+    P.tegnTider = function (ctx) {
+        var r = this.tider, x = TIDER.x, y = TIDER.y, b = TIDER.b, rh = 26;
+        var h = 34 + r.length * rh;
+        papir(ctx, x, y, b, h);
+        NK.tekst(ctx, "Opløst efter", x + 10, y + 20, { farve: BLAEK, font: "500 13px " + LEX });
+        for (var i = 0; i < r.length; i++) {
+            var ry = y + 30 + i * rh;
+            NK.tekst(ctx, r[i].navn, x + 10, ry + 16, { farve: BLAEK_SVAG, font: "400 13px " + LEX });
+            if (r[i].tid === null) {
+                ctx.save();
+                ctx.strokeStyle = r[i].maal && this.kornI ? "rgba(214, 160, 20, 0.95)" : "rgba(74, 81, 96, 0.5)";
+                ctx.setLineDash(r[i].maal && this.kornI ? [] : [4, 3]);
+                ctx.lineWidth = 1.6;
+                NK.rundtRekt(ctx, x + b - 50, ry + 2, 42, 21, 5);
+                ctx.stroke();
+                ctx.restore();
+                NK.tekst(ctx, "?", x + b - 29, ry + 13, { justering: "center", linje: "middle", farve: BLAEK, font: "600 14px " + LEX });
+            } else {
+                NK.tekst(ctx, Math.round(r[i].tid) + " s", x + b - 10, ry + 16, { justering: "right", farve: BLAEK, font: "600 14px " + LEX });
+            }
+        }
+    };
+
+    function papir(ctx, x, y, b, h) {
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 3;
+        NK.rundtRekt(ctx, x, y, b, h, 8);
+        ctx.fillStyle = PAPIR;
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = PAPIR_KANT;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+    }
+    NK.SimKrystal.papir = papir;
+
+    /* Fri leg: seks salte at vaelge imellem paa et lille papir */
+    P.tegnSaltValg = function (ctx, over) {
+        var x = TIDER.x, y = TIDER.y, b = TIDER.b, mig = this;
+        papir(ctx, x, y, b, 30 + 3 * 36 + 4);
+        NK.tekst(ctx, "Vælg et salt", x + 10, y + 20, { farve: BLAEK, font: "500 13px " + LEX });
+        FRI_SALTE.forEach(function (id, i) {
+            var c = chip(i), salt = D.salt(id), valgt = mig.salt.id === id;
+            ctx.save();
+            NK.rundtRekt(ctx, c.x, c.y, c.b, c.h, 6);
+            ctx.fillStyle = valgt ? "#2a76ac" : (over === "salt-" + id ? "#efe9d6" : "#f3f1ea");
+            ctx.fill();
+            ctx.strokeStyle = valgt ? "#2a76ac" : "#cfc9b9";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.restore();
+            NK.tekst(ctx, salt.formel, c.x + c.b / 2, c.y + c.h / 2 + 1, {
+                justering: "center", linje: "middle", farve: valgt ? "#ffffff" : BLAEK, font: "600 14px " + LEX
+            });
+        });
+    };
+
+    /* Opløsningsskemaet stort oeverst i lupen (opgave 2). Tilstandssymbolerne
+       staar som "?", til eleven har svaret, og det, kortet spoerger om, har
+       gul ramme (R4, R24). */
+    P.tegnSkema = function (ctx) {
+        var sk = this.skema, z = this.zoom, salt = this.salt;
+        var dele = [
+            { t: salt.formel }, { id: "skema-s", v: sk.s },
+            { t: "  →  " },
+            { t: D.ionTekst(D.ion(salt.kat)) }, { id: "skema-aq", v: sk.aq },
+            { t: "  +  " },
+            { t: D.ionTekst(D.ion(salt.an)) }, { id: "skema-aq2", v: sk.aq }
+        ];
+        var px = 30, font = "600 " + px + "px " + LEX, boks = 50;
+        ctx.save();
+        ctx.font = font;
+        var bredde = 0;
+        dele.forEach(function (d) { bredde += d.t !== undefined ? ctx.measureText(d.t).width : (d.v ? ctx.measureText(d.v).width + 4 : boks + 8); });
+        ctx.restore();
+        var b = bredde + 48, h = 62, x = z.x + (z.b - b) / 2, y = z.y + 14;
+        papir(ctx, x, y, b, h);
+        var cx = x + 24, cy = y + h / 2 + 1, mig = this;
+        dele.forEach(function (d) {
+            if (d.t !== undefined) {
+                NK.tekst(ctx, d.t, cx, cy, { linje: "middle", farve: BLAEK, font: font });
+                ctx.save(); ctx.font = font; cx += ctx.measureText(d.t).width; ctx.restore();
+                return;
+            }
+            if (d.v) {
+                NK.tekst(ctx, d.v, cx + 2, cy, { linje: "middle", farve: "#2e7a4c", font: font });
+                ctx.save(); ctx.font = font; cx += ctx.measureText(d.v).width + 4; ctx.restore();
+                return;
+            }
+            var aktiv = sk.aktiv === d.id || (sk.aktiv === "skema-aq" && d.id === "skema-aq2");
+            mig.skemaSted[d.id] = { x: cx + 4, y: cy - 20, b: boks, h: 40 };
+            ctx.save();
+            ctx.strokeStyle = aktiv ? "rgba(214, 160, 20, 0.95)" : "rgba(74, 81, 96, 0.45)";
+            ctx.setLineDash(aktiv ? [] : [5, 4]);
+            ctx.lineWidth = aktiv ? 2.6 : 1.6;
+            NK.rundtRekt(ctx, cx + 4, cy - 20, boks, 40, 6);
+            ctx.stroke();
+            ctx.restore();
+            NK.tekst(ctx, "?", cx + 4 + boks / 2, cy, { justering: "center", linje: "middle", farve: BLAEK, font: "600 24px " + LEX });
+            cx += boks + 8;
+        });
+    };
+
     P.tegnLupLinjer = function (ctx) {
         var m = this.makro, z = this.zoom;
         ctx.save();
@@ -1685,138 +1738,4 @@
         S.tegn(ctx, "lup", -ML.linseX * k, -ML.linseY * k, b);
         ctx.restore();
     };
-
-    /* ----- Opgaverne ------------------------------------------------------------ */
-    function opgFindFejl() {
-        var saltId = NK.tilfaeldig(["NaCl", "KNO3", "CaCl2", "CuSO4"]);
-        var fejl = null;
-        var o = {
-            tekst: "Billedet i luppen står stille. Du svarer ved at klikke på et vandmolekyle. Hvilket vandmolekyle vender den forkerte ende ind mod sin ion?",
-            hint: "Oxygen (rød, δ−) skal vende ind mod en positiv ion, og hydrogen (hvid, δ+) mod en negativ.",
-            svar: "",
-            start: function (sim) {
-                NK.Valg.saet(saltId);
-                sim.nulstil();
-                sim.spolFrem(function () { return sim.synligeFrie() >= 3; }, 240);
-                sim.spolFrem(function () { return false; }, 2.5);   /* lad vandskallerne lukke sig */
-                /* Start ikke paa flere ioner, lad de hold, der er i gang, give
-                   slip, og vent, til ingen ion er midt paa vej ud, og de
-                   nyeste har naaet at glide fri af de andre. */
-                sim.hvil = true;
-                sim.slipHold();
-                sim.spolFrem(function () {
-                    return sim.ioner.every(function (ion) {
-                        return ion.tilstand !== "paavej" && !(ion.tilstand === "fri" && ion.alder < 1.2);
-                    }) && sim.vand.every(function (v) { return v.fade < 0.05; });
-                }, 10);
-                fejl = sim.vaelgFejl();
-                sim.pause = true;
-                if (!fejl) return;
-                o.svar = fejl.ion.ion.q > 0
-                    ? "Det forkerte vandmolekyle vendte hydrogen ind mod en positiv ion. Det er oxygen-enden (δ−), der skal vende ind."
-                    : "Det forkerte vandmolekyle vendte oxygen ind mod en negativ ion. Det er hydrogen-enderne (δ+), der skal vende ind.";
-            },
-            /* Et klik vaelger kun et vandmolekyle (blaa ring); Indsend svar sender det ind */
-            peg: function (sim, x, y) {
-                var ramt = sim.vandVed(x, y);
-                if (!ramt || !ramt.ion) return false;
-                if (o.valgt) o.valgt.ion.skal[o.valgt.nr].ring = null;
-                o.valgt = ramt;
-                ramt.ion.skal[ramt.nr].ring = "#2a76ac";
-                return true;
-            },
-            tjek: function () {
-                var v = o.valgt;
-                if (!v) return false;
-                if (fejl && v.ion === fejl.ion && v.nr === fejl.nr) {
-                    var s = fejl.ion.skal[fejl.nr];
-                    s.forkert = false;
-                    s.ring = "#7ee0a8";
-                    return true;
-                }
-                v.ion.skal[v.nr].ring = null;
-                o.valgt = null;
-                return "Det valgte vandmolekyle vender rigtigt. Klik på et andet, og indsend igen.";
-            },
-            visSvar: function () {
-                if (o.valgt) o.valgt.ion.skal[o.valgt.nr].ring = null;
-                if (fejl) fejl.ion.skal[fejl.nr].ring = "#f2c53d";
-            },
-            slut: function (sim) {
-                sim.pauseUr = 5;
-            }
-        };
-        return o;
-    }
-
-    function opgLigning() {
-        var salt = D.salt(NK.tilfaeldig(["NaCl", "KNO3", "CaCl2", "CuSO4", "CaCO3", "AgCl"]));
-        var ret = D.hoejreSide(salt);
-        var alle = NK.bland([ret].concat(D.forkerteHoejresider(salt).slice(0, 3)));
-        return {
-            tekst: "Hvad bliver " + D.venstreLed(salt) + " til, når det opløses i vand?",
-            valg: alle,
-            rigtig: alle.indexOf(ret),
-            skjulLigning: true,
-            hint: "Tæl ionerne i luppen. Hvor mange negative ioner er der for hver positiv, og hvilken ladning har de?",
-            svar: D.venstreLed(salt) + " → " + ret + ". Ionerne kommer fra hinanden, men ændrer sig ikke.",
-            start: function (sim) {
-                NK.Valg.saet(salt.id);
-                sim.nulstil();
-            }
-        };
-    }
-
-    function opgHurtigst() {
-        return {
-            tekst: "Vandets temperatur og omrøring bestemmer, hvor hurtigt et salt opløses. Under Forsøget kan du vælge " +
-                   "Koldt, Lunkent eller Varmt og slå Omrøring til. Uret starter forfra, når du trykker på Ny krystal. " +
-                   "Hvilke indstillinger opløser hele NaCl-krystallen på under " + GRAENSE_SEK + " sekunder?",
-            stortUr: true,
-            hint: "Prøv én indstilling ad gangen. Vælg Varmt, og tryk på Ny krystal. Slå så også Omrøring til.",
-            svar: "Brug varmt vand og omrøring. Varmen gør vandmolekylerne hurtigere, og omrøringen knuser krystallen, " +
-                  "så flere vandmolekyler kan tage fat på én gang.",
-            start: function (sim) {
-                NK.Valg.saet("NaCl");
-                sim.saetTemp(TEMPERATURER[1]);
-                sim.saetOmroering(false);
-                sim.nulstil();
-            },
-            tjek: function (sim) {
-                if (NK.Valg.saltId !== "NaCl" || sim.tilbage() > 0 || sim.slutTid === null) return false;
-                if (sim.slutTid <= GRAENSE_SEK) return true;
-                return "Opløsningen tog " + Math.round(sim.slutTid) + " sekunder. Tryk på Ny krystal, og prøv andre indstillinger.";
-            },
-            indsendTekst: function (sim) {
-                if (NK.Valg.saltId !== "NaCl" || sim.tilbage() > 0 || sim.slutTid === null) return "";
-                return "Indsend svar: " + Math.round(sim.slutTid) + " s";
-            },
-            visSvar: function (sim) {
-                sim.saetTemp(TEMPERATURER[2]);
-                sim.saetOmroering(true);
-                sim.nulstil();
-            }
-        };
-    }
-
-    function opgTungOmroering() {
-        return {
-            tekst: "Sølv(I)chlorid, AgCl, er tungtopløseligt. Hvad sker der med antallet af opløste ioner fra AgCl, når du rører rundt?",
-            valg: ["Der går flere ioner i opløsning",
-                   "Der går lige så mange i opløsning",
-                   "Der går færre ioner i opløsning"],
-            rigtig: 1,
-            hint: "Prøv det. Slå omrøring til, og tæl de frie ioner i luppen.",
-            svar: "Omrøringen knuser krystallen, så opløsningen hurtigere bliver mættet. " +
-                  "Mængden af AgCl, der kan opløses, ændrer sig ikke.",
-            start: function (sim) {
-                NK.Valg.saet("AgCl");
-                sim.saetOmroering(false);
-                sim.nulstil();
-            },
-            visSvar: function (sim) { sim.saetOmroering(true); }
-        };
-    }
-
-    var OPGAVER = [opgFindFejl, opgLigning, opgHurtigst, opgTungOmroering];
 }());

@@ -74,6 +74,11 @@
           hverdag: "kridt, kalk og marmor",
           kurve: [0.0015, 0.0014, 0.0013, 0.0012, 0.0011, 0.0010] },
 
+        { id: "CaSO4", kat: "Ca", an: "SO4", p: 1, n: 1,
+          formel: "CaSO₄",   navn: "calciumsulfat",
+          hverdag: "gips",
+          kurve: [0.18, 0.21, 0.21, 0.20, 0.18, 0.16] },
+
         { id: "AgCl",  kat: "Ag", an: "Cl",  p: 1, n: 1,
           formel: "AgCl",    navn: "sølv(I)chlorid",
           hverdag: "det hvide bundfald i fældningsforsøg",
@@ -142,9 +147,10 @@
         return Math.max.apply(null, salt.kurve);
     };
 
-    /* Graensen mellem let og tungt: 1 gram pr. 100 mL vand ved 20 °C. */
+    /* Graensen mellem let og tungt: 2 g pr. 100 mL vand ved 20 °C, som i
+       Kemibogen C 2.4 (foer runde T32 8. dec. 2026 stod der 1 g). */
     D.erTung = function (salt) {
-        return D.oploeselighed(salt, 20) < 1;
+        return D.oploeselighed(salt, 20) < 2;
     };
 
     D.typeNavn = function (salt) {

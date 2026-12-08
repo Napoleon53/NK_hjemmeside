@@ -1,8 +1,10 @@
 /* =====================================================================
-   app.js - binder de to faner sammen
+   app.js - binder de tre faner sammen (runde T32, 8. dec. 2026)
 
-   Faneskift, de tre overlays (teori, quiz, hjaelp), tastaturgenveje og
-   tegneloekken. Kun den aktive fane opdateres og tegnes.
+   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
+   fane opdateres og tegnes. Hver fane er en Opgavemotor
+   (../faelles/opgavemotor.js) med sin egen scene. Moenstret er sc2.2's
+   app.js.
    ===================================================================== */
 (function () {
     "use strict";
@@ -10,11 +12,10 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-oploes", "fane-maetning"];
+    var faner = ["fane-krystal", "fane-let", "fane-varm"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
-    /* ----- Faner ------------------------------------------------------ */
     function visFane(id) {
         var afsnit = document.querySelectorAll(".fane");
         var knapper = document.querySelectorAll(".faneknap");
@@ -26,74 +27,76 @@
             knapper[i].setAttribute("aria-selected", valgt ? "true" : "false");
         }
         aktivFane = id;
-        if (sims[id]) sims[id].tilpas();
+        if (sims[id]) {
+            sims[id].tilpas();
+            sims[id].layout();
+            sims[id].fokus();
+        }
     }
-
-    /* ----- Overlays ---------------------------------------------------- */
-    function vis(id, aaben) {
-        NK.el(id).classList.toggle("vis", aaben);
-    }
+    NK.visFane = visFane;
 
     function lukAlle() {
         var aabne = document.querySelectorAll(".overlay.vis");
         for (var i = 0; i < aabne.length; i++) aabne[i].classList.remove("vis");
+        var sim = sims[aktivFane];
+        if (sim && sim.fokus) sim.fokus();
     }
 
-    /* Teorien staar i index.html paa teori-arket (faelles/teori.css): kort,
-       roligt og med en henvisning til Kemibogen (REGELSAET 31, runde T6). */
+    function aabnTeori() {
+        lukAlle();
+        NK.el("teori").classList.add("vis");
+    }
 
-    /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
+        window.requestAnimationFrame(loekke);
         var dt = (tidsstempel - sidsteTid) / 1000;
         sidsteTid = tidsstempel;
         if (!isFinite(dt) || dt < 0) dt = 0;
-        if (dt > 0.1) dt = 0.1;                    /* undgaa spring efter faneskift */
-
+        if (dt > 0.1) dt = 0.1;
         var sim = sims[aktivFane];
         if (sim) {
             sim.tilpas();
             sim.opdater(dt * NK.tid.skala);
             sim.tegn();
         }
-        window.requestAnimationFrame(loekke);
     }
 
-    /* ----- Tastatur ------------------------------------------------------ */
     function tastatur(e) {
-        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-
-        if (e.key === "1" || e.key === "2") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        var sim = sims[aktivFane];
         if (e.key === "Escape") { lukAlle(); return; }
-        if (e.key === "t" || e.key === "T") { vis("teori", !NK.el("teori").classList.contains("vis")); return; }
-        if (e.key === "q" || e.key === "Q") { NK.Quiz.aabn(); return; }
-        if (e.key === "?" || e.key === "h" || e.key === "H") {
-            vis("hjaelp", !NK.el("hjaelp").classList.contains("vis"));
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (document.querySelector(".overlay.vis")) return;
+        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
+        if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
+        if ((e.key === "Enter" || e.key === " ") && sim && sim.enter) {
+            if (e.target && e.target.tagName === "BUTTON") return;
+            e.preventDefault();
+            sim.enter();
             return;
         }
-        /* Enter: Indsend svar paa kortet, eller Naeste, naar kortet er groent */
-        if (e.key === "Enter" && !(e.target && e.target.tagName === "BUTTON") &&
-            !document.querySelector(".overlay.vis")) {
-            var s = sims[aktivFane];
-            if (s && s.opgaver) { s.opgaver.enter(); e.preventDefault(); }
-            return;
-        }
-        if (e.key === "r" || e.key === "R") {
-            var sim = sims[aktivFane];
-            /* Fane 2: Start forfra (opgaven med trinene igen) */
-            if (sim && sim.opgaver && sim.opgaver.tastR) sim.opgaver.tastR();
-            else if (sim && sim.nulstil) sim.nulstil();
-        }
+        if (e.key.length === 1 && sim) sim.fokus();
     }
 
-    /* ----- Opstart --------------------------------------------------------- */
     function start() {
         NK.Sprites.start();
-        NK.Quiz.kobl();
-
-        sims["fane-oploes"] = new NK.SimOploes();
-        sims["fane-maetning"] = new NK.SimMaetning();
+        var M = NK.Opgavemotor, O = NK.Opgaver;
+        sims["fane-krystal"] = new M({ fane: "krystal", sim: new NK.SimKrystal(), opgaver: O.KRYSTAL, gem: "nk-sc2.1-krystal32", fri: O.KRYSTAL_FRI, fejr: true,
+            naeste: { id: "fane-let", navn: "fane 2" }, beskriv: "Et bægerglas med vand på en varmeplade, en krukke med salt og en lup, der viser ionerne og vandmolekylerne" });
+        sims["fane-let"] = new M({ fane: "let", sim: new NK.SimGlas("let"), opgaver: O.LET, gem: "nk-sc2.1-let32", fri: null, fejr: true,
+            naeste: { id: "fane-varm", navn: "fane 3" }, beskriv: "Et bægerglas med 100 mL vand og en etiket, en krukke med salt og et papir med, hvor meget vandet højst kan opløse" });
+        sims["fane-varm"] = new M({ fane: "varm", sim: new NK.SimGlas("varm"), opgaver: O.VARM, gem: "nk-sc2.1-varm32", fri: O.VARM_FRI, fejr: true,
+            beskriv: "Et bægerglas på en varmeplade med − og +, en krukke med salt og en opløselighedskurve" });
         NK.sims = sims;
-        NK.visFane = visFane;        /* kortets knap "Videre til ..." skifter fane */              /* saa modellerne kan pilles ved fra konsollen */
+
+        /* Slutfejringen, naar alle faner er klaret (R30) */
+        M.slut({ navn: "Salt i vand",
+            punkter: ["Forklare, at vandmolekylerne river ionerne løs fra krystallens overflade",
+                      "Skrive (s) og (aq) i et opløsningsskema",
+                      "Afgøre, om et salt er let- eller tungtopløseligt, med grænsen 2 g i 100 mL vand",
+                      "Regne bundfaldet ud og aflæse en opløselighedskurve"],
+            tekst: "Vil du prøve mere, kan du løse udfordringen på fane 3 eller vælge Fri leg på fane 1 og 3." });
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
@@ -101,28 +104,23 @@
         }
         for (var i = 0; i < knapper.length; i++) bindFane(knapper[i]);
 
-        NK.el("teoriknap").addEventListener("click", function () { vis("teori", true); });
-        NK.el("teori-luk").addEventListener("click", function () { vis("teori", false); });
-        NK.el("teori").addEventListener("click", function (e) { if (e.target.id === "teori") vis("teori", false); });
-
-        NK.el("quizknap").addEventListener("click", function () { NK.Quiz.aabn(); });
-
-        NK.el("hjaelpknap").addEventListener("click", function () { vis("hjaelp", true); });
-        NK.el("hjaelp-luk").addEventListener("click", function () { vis("hjaelp", false); });
-        NK.el("hjaelp").addEventListener("click", function (e) { if (e.target.id === "hjaelp") vis("hjaelp", false); });
-
+        var lukKnapper = document.querySelectorAll("[data-luk]");
+        for (i = 0; i < lukKnapper.length; i++) lukKnapper[i].addEventListener("click", lukAlle);
+        var overlays = document.querySelectorAll(".overlay");
+        function bindBaggrund(o) {
+            o.addEventListener("click", function (e) { if (e.target === o) lukAlle(); });
+        }
+        for (i = 0; i < overlays.length; i++) bindBaggrund(overlays[i]);
+        NK.el("teoriknap").addEventListener("click", aabnTeori);
         document.addEventListener("keydown", tastatur);
 
-        for (var navn in sims) {
-            if (Object.prototype.hasOwnProperty.call(sims, navn)) sims[navn].tilpas();
-        }
-
-        /* Man kan linke direkte til en fane med fx  index.html#maetning  .
-           De gamle adresser virker stadig; #maettet er fanens nye navn. */
-        var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
-        var ALIAS = { maettet: "maetning", "maettet-oploesning": "maetning", oploesningen: "oploes" };
-        if (ALIAS[oenske]) oenske = ALIAS[oenske];
-        visFane(sims["fane-" + oenske] ? "fane-" + oenske : faner[0]);
+        /* Direkte link til en fane: index.html#let (de gamle adresser virker stadig) */
+        var oenske = "";
+        try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
+        var HASH = { krystal: "fane-krystal", oploes: "fane-krystal", oploesningen: "fane-krystal", opgaver: "fane-krystal",
+                     let: "fane-let", tung: "fane-let", bundfald: "fane-let",
+                     varm: "fane-varm", kurve: "fane-varm", maetning: "fane-varm", maettet: "fane-varm" };
+        visFane(HASH[oenske] && sims[HASH[oenske]] ? HASH[oenske] : faner[0]);
 
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;
@@ -130,9 +128,6 @@
         });
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", start);
-    } else {
-        start();
-    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
 }());

@@ -200,6 +200,7 @@ Status 5. dec. 2026. De fleste animationer er stadig anden generation. Listen re
 | `sb6.2_titreringssimulator` (T30) | bygget 5.-6. dec. som første udkast, mens Niels var væk; runde T30b 6. dec. efter Niels' feedback: pH = pKₛ bygget op i fire små spørgsmål på fane 1 (13 spørgsmål), mol eller mmol efter elevens valg på fane 2; venter på Niels' tilbagemelding. Tre faner efter B6.6 (Titrerkurven, Ukendt syre, Indikatoren), udfordringen Syre X på fane 3, ingen highscore. Den gamle simulator ligger i `simulator/` |
 | `sb8.4_log_p_og_log_d` (T31, T43) | bygget 6. dec. som runde T31; venter på Niels' tilbagemelding. Fire faner efter B8.3 (Log P, Log D, Kurven, Beregn log D): tragt A og B fra opgave B8.3.5, kurven tegnes med pH-knappen, eksemplet med acetylsalicylsyre og tilnærmelsen for amfetamin. Formlen følger bogen på fane 4 (ikke bag en kontakt Svær som i november), udfordringen "Hvornår er log D = 0?" løses med CAS, ingen highscore. Figurerne fra 4. dec. er genbrugt |
 | `ioner` (ny, C 2.1 og 2.2) | Ioner og Ionernes navne bygget 5. dec. og samme dag samlet til én animation med fire faner efter Niels' ønske; i menuen som C2 nr. 1, med udfordring og highscore |
+| `sc2.1_salt_i_vand` (T6, T32) | bygget 8. dec. som runde T32 (første udkast, mens Niels var væk); venter på Niels' tilbagemelding. Tre faner efter C 2.3 og 2.4 (Opløsningen, Let og tungt, Varmt og koldt), grænsen 2 g som i bogen, omrøring knuser ikke længere krystallen (morteren gør), udfordringen "Hvor varmt?" på fane 3, ingen highscore, ingen Kemichael. Opløselighedskurven står ikke i C-bogen |
 
 Ingen af de første ti har en udfordring endnu (R29). Den lægges ind, næste gang animationen er på bordet.
 
@@ -214,7 +215,6 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 
 | Nr. | Animation | Generation nu |
 |---|---|---|
-| 3 | `sc2.1_salt_i_vand` (T6, T32) | 2, fane 2 løftet |
 | 4 | `alkoholer_og_syrer` (T11, T33) | 2, fane 3 løftet |
 | 5 | `lightergas` (T34) | 2 |
 | 6 | `syrebasereaktioner` (T36) | 2 |

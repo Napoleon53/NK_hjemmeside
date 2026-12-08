@@ -141,7 +141,7 @@ window.NK_T28 = function (W, o, paastand, overskrift) {
 
     /* ----- Nulstil alt (R31) og toplinjen ----------------------------------------------- */
     overskrift("T28c. Nulstil alt (R31) og toplinjen");
-    var nk = d.getElementById("nulstilknap"), hj = d.getElementById("hjaelpknap");
+    var nk = d.getElementById("nulstilknap"), hj = d.getElementById("hjaelpknap") || d.getElementById("teoriknap");   /* uden ?-knap staar Nulstil alt efter Teori (som i opgavemotor.js) */
     paastand("Nulstil alt står yderst til højre i toplinjen", !!nk && nk.textContent === "Nulstil alt" && hj.nextElementSibling === nk);
     o.faner.forEach(function (f) { var m = M[f]; lister[f].forEach(function (x) { m.status[x.id] = "stjerne"; }); m.gem(); });
     if (rekKey) W.localStorage.setItem(rekKey, "777");

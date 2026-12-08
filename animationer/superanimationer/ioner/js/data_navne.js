@@ -53,7 +53,7 @@
     var EKS = [["J", "Na⁺", "natriumion"], ["N", "Cl⁻", "chlorid"], ["U", "Fe³⁺", "jern(III)ion"], ["N", "S²⁻", "sulfid"]];
 
     D.RUTE_OPG = [
-        { id: "na", navn: "Natriumionen", ion: { f: "Na⁺", q: 1, navn: "natriumion" }, info: "natrium", foer: [],
+        { id: "na", navn: "Na⁺", ion: { f: "Na⁺", q: 1, navn: "natriumion" }, info: "natrium", foer: [],
           trin: [ladning("Na⁺", true, "Na⁺ er en positiv ion. Diagrammet spørger nu om hovedgruppen."),
                  gruppe("natrium", true,
                      ["ja, i hovedgruppe 1", { t: "nej, i en undergruppe", forkl: "Natrium står i hovedgruppe 1 helt til venstre i det periodiske system." },
@@ -67,7 +67,7 @@
                      "Na⁺ hedder natriumion. Metallerne i hovedgruppe 1, 2 og 3 danner kun én slags ion, så ladningen står ikke i navnet.")],
           faerdig: function (s) { s.alt(["pos", "ja"]); } },
 
-        { id: "cl", navn: "Chloridionen", ion: { f: "Cl⁻", q: -1, navn: "chlorid" }, info: "chlor", foer: EKS.slice(0, 1),
+        { id: "cl", navn: "Cl⁻", ion: { f: "Cl⁻", q: -1, navn: "chlorid" }, info: "chlor", foer: EKS.slice(0, 1),
           trin: [ladning("Cl⁻", false, "Cl⁻ er en negativ ion. Vejen går direkte til kassen med -id."),
                  navnet("Cl⁻", "N",
                      ["chlorid", { t: "chlor", forkl: "Chlor er grundstoffet, en giftig gas. Navnet på en negativ ion ender på -id." },
@@ -76,7 +76,7 @@
                      "Cl⁻ hedder chlorid. Ordet ion behøver ikke at komme med.")],
           faerdig: function (s) { s.alt(["neg"]); } },
 
-        { id: "fe", navn: "Jern(III)ionen", ion: { f: "Fe³⁺", q: 3, navn: "jern(III)ion" }, info: "jern", foer: EKS.slice(0, 2),
+        { id: "fe", navn: "Fe³⁺", ion: { f: "Fe³⁺", q: 3, navn: "jern(III)ion" }, info: "jern", foer: EKS.slice(0, 2),
           trin: [ladning("Fe³⁺", true, "Fe³⁺ er en positiv ion. Diagrammet spørger nu om hovedgruppen."),
                  gruppe("jern", false,
                      ["nej, i en undergruppe", { t: "ja, i hovedgruppe 3", forkl: "Tallet 3 i Fe³⁺ er ladningen, ikke hovedgruppen. Jern står i en undergruppe." },
@@ -90,7 +90,7 @@
                      "Fe³⁺ hedder jern(III)ion og udtales jern-tre-ion. Romertallet i parentesen er ladningen.")],
           faerdig: function (s) { s.alt(["pos", "nej"]); } },
 
-        { id: "s", navn: "Sulfidionen", ion: { f: "S²⁻", q: -2, navn: "sulfid" }, info: "svovl|på latin sulfur", foer: EKS.slice(0, 3),
+        { id: "s", navn: "S²⁻", ion: { f: "S²⁻", q: -2, navn: "sulfid" }, info: "svovl|på latin sulfur", foer: EKS.slice(0, 3),
           trin: [ladning("S²⁻", false, "S²⁻ er en negativ ion. Vejen går direkte til kassen med -id."),
                  navnet("S²⁻", "N",
                      ["sulfid", { t: "svovlid", forkl: "Navnet bygger på det latinske navn. Svovl hedder sulfur på latin." },

@@ -3,217 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="c2.1"></script>
-<script src="../faelles/rolig.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../faelles/rolig.js?v=t32" data-start="normal"></script>
 <script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Salt i vand</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=t32">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="papirkort stort">
+<body class="papirkort">
 
 <header class="top">
-    <h1><span class="ikon">💧</span> Salt<span class="lang"> i vand</span></h1>
+    <h1>Salt i vand</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-oploes" role="tab" aria-selected="true"><span class="nr">1</span>Opløsningen</button>
-        <button class="faneknap" data-fane="fane-maetning" role="tab" aria-selected="false"><span class="nr">2</span>Mættet opløsning</button>
+        <button class="faneknap aktiv" data-fane="fane-krystal" role="tab" aria-selected="true"><span class="nr">1</span>Opløsningen</button>
+        <button class="faneknap" data-fane="fane-let" role="tab" aria-selected="false"><span class="nr">2</span>Let og tungt</button>
+        <button class="faneknap" data-fane="fane-varm" role="tab" aria-selected="false"><span class="nr">3</span>Varmt og koldt</button>
     </div>
 
-    <button class="topknap" id="teoriknap" type="button" title="Teori (T)"><span>Teori</span></button>
-    <button class="topknap" id="quizknap" type="button" title="Tjek dig selv (Q)"><span>Quiz</span></button>
-    <button class="ikonknap" id="hjaelpknap" type="button" title="Hjælp og genveje (H)" aria-label="Hjælp">?</button>
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
 </header>
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: OPLOESNINGEN                                               -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-oploes" role="tabpanel" aria-label="Opløsningen">
-    <div class="scene">
-        <canvas id="oploes-laerred"></canvas>
-        <!-- Papirkortet oeverst midt i scenen (4. nov. 2026): opgaven, svarene,
-             hint, forklaringen og knapperne (js/opgave.js) -->
-        <div class="scenekort" id="oploes-skort">
-            <div class="sk-ind" id="oploes-opg-ind"></div>
-            <div class="sk-bund" id="oploes-opg-status" hidden>
-                <p class="st-tekst" id="oploes-opg-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="oploes-opg-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="oploes-opg-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort">
-            <h2>Vælg et salt</h2>
-            <div class="saltvalg" id="oploes-saltvalg"></div>
-            <div class="talraekke" style="margin-top:9px;">
-                <span id="oploes-navn">natriumchlorid</span>
-                <span class="maerke groen" id="oploes-type">letopløseligt</span>
-            </div>
-            <p class="note" id="oploes-hverdag"></p>
-        </div>
-
-        <div class="kort">
-            <h2>Forsøget</h2>
-            <div class="tilstandsvalg" id="oploes-temp" role="group" aria-label="Temperatur"></div>
-            <div class="tilstandsvalg" id="oploes-roer" role="group" aria-label="Omrøring" style="margin-top:6px;"></div>
-            <label class="tjek"><input type="checkbox" id="oploes-delta" checked> Vis δ+ og δ− på vandet</label>
-            <button class="knap nulstil" id="oploes-nulstil" type="button"><span>Ny krystal</span><span class="tegn">↺</span></button>
-        </div>
-
-        <!-- Opgaverne staar paa kortet i scenen; her er kun taelleren og Start forfra -->
-        <div class="kort opgavekort" id="oploes-opg-kort">
-            <h2>Opgaver <span class="taeller"><b id="oploes-opg-nr">0</b>/<span id="oploes-opg-antal">4</span></span></h2>
-            <p class="note">Opgaverne står på kortet øverst i scenen.</p>
-            <button class="knap nulstil" id="oploes-opg-forfra" type="button" hidden><span>Start forfra</span><span class="tegn">↺</span></button>
-        </div>
-
-        <div class="kort maaling">
-            <h2>Det sker der</h2>
-            <div class="ligning" id="oploes-ligning"></div>
-            <div class="talraekke" style="margin-top:9px;"><span>Der kan opløses</span><span class="tal blaa" id="oploes-graense">-</span></div>
-            <p class="besked" id="oploes-besked" style="margin-top:9px;"></p>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: MAETTET OPLOESNING (runde T6, 21. nov. 2026)               -->
-<!-- Intet panel: opgaverne staar i raekken oeverst i scenen, og alt     -->
-<!-- andet sidder paa apparaterne (REGELSAET 2, 3).                      -->
-<!-- ================================================================= -->
-<section class="fane uden-panel" id="fane-maetning" role="tabpanel" aria-label="Mættet opløsning">
-    <div class="scene">
-        <canvas id="maet-laerred"></canvas>
-
-        <!-- De fire opgaver i fast raekkefoelge, laast op i takt (js/maet_opgaver.js) -->
-        <nav class="opgaverad" id="maet-raekke" aria-label="Opgaverne">
-            <div class="or-opgaver" id="maet-liste"></div>
-            <button class="or-knap or-stille" id="maet-forfra" type="button" title="Opgaven forfra (R)"><span class="or-tegn">↺</span> Start forfra</button>
-        </nav>
-
-        <!-- Papirkortet under raekken: opgaven, svarene, hint og Indsend svar -->
-        <div class="scenekort" id="maet-skort">
-            <div class="sk-ind" id="maet-opg-ind"></div>
-            <div class="sk-bund" id="maet-opg-status" hidden>
-                <p class="st-tekst" id="maet-opg-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="maet-opg-knap" type="button">Giv et hint</button>
-                <button class="knap indsend" id="maet-opg-indsend" type="button">Indsend svar</button>
-            </div>
-        </div>
-
-        <!-- Over spatlen. Positionerne saettes af sim_maetning.js, saa de
-             foelger glasset. Kun det, kortet beder om, er fremme. -->
-        <div class="glas-knapper" id="maet-glasknapper">
-            <button class="knap lille blaa" id="maet-lidt" type="button">+5 g</button>
-            <button class="knap lille blaa" id="maet-meget" type="button">+25 g</button>
-            <button class="knap lille nulstil" id="maet-toem" type="button" title="Tøm glasset" aria-label="Tøm glasset">↺</button>
-        </div>
-
-        <!-- Etiketten paa glasset (REGELSAET 22) -->
-        <div class="glas-etiket" id="maet-etiket">
-            <div class="ge-hoved">100 mL vand</div>
-            <div class="ge-raekke"><span>Hældt i</span><b id="maet-tilsat">0 g</b></div>
-            <div class="ge-raekke"><span>Opløst</span><b id="maet-oploest">0 g</b></div>
-            <div class="ge-raekke"><span>Bundfald</span><b id="maet-bundfald">0 g</b></div>
-        </div>
-
-        <!-- Varmepladens − og + med temperaturen imellem (REGELSAET 2) -->
-        <div class="plade-knapper" id="maet-plade">
-            <button class="pk-knap" id="maet-koldere" type="button" aria-label="Koldere">−</button>
-            <span class="pk-tal" id="maet-temp-tal">20 °C</span>
-            <button class="pk-knap" id="maet-varmere" type="button" aria-label="Varmere">+</button>
-        </div>
-
-        <!-- Hylden med de seks salte: fremme, naar alle fire opgaver er loest -->
-        <div class="salthylde" id="maet-hylde" hidden></div>
-
-        <!-- Klik-opfordringen ved den knap, kortet beder om (REGELSAET 19-20) -->
-        <div class="maet-boble over" id="maet-boble" hidden></div>
-    </div>
-</section>
+<!-- Runde T32 (8. dec. 2026): generation 3 uden paneler og uden Kemichael.
+     Opgaveraekken, kortet, laerredet og laget bygges af ../faelles/opgavemotor.js
+     i hver .scene. Scenerne staar i js/sim_krystal.js (fane 1) og js/sim_glas.js
+     (fane 2 og 3), og opgaverne i js/opgaver.js. -->
+<section class="fane uden-panel aktiv" id="fane-krystal" role="tabpanel" aria-label="Opløsningen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-let" role="tabpanel" aria-label="Let og tungt"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-varm" role="tabpanel" aria-label="Varmt og koldt"><div class="scene"></div></section>
 
 </main>
 
 <!-- ================================================================= -->
-<!-- TEORIBOKSEN - valgfri, aabnes med knappen eller T                   -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
         <h2>Salt i vand</h2>
-        <p>Vandmolekylet er skævt. Oxygen-enden er en lille smule negativ (δ−), og hydrogen-enderne er en lille smule positive (δ+). Vandmolekylerne vender den modsatte ladning ind mod ionerne i krystallen og river dem løs. For natriumchlorid skrives det NaCl(s) → Na⁺(aq) + Cl⁻(aq).</p>
-        <h3 class="teori-hoved">Opløseligheden er en grænse</h3>
-        <p>100 mL vand kan kun opløse en bestemt mængde af et salt. Den mængde er saltets opløselighed. Er der hældt mere i, er opløsningen mættet, og resten bliver liggende som bundfald.</p>
-        <div class="eksempel">100 mL vand kan opløse 36 g NaCl ved 20 °C. Hældes der 50 g NaCl i, bliver 50 g − 36 g = 14 g liggende som bundfald.</div>
-        <p>For de fleste salte stiger opløseligheden, når vandet bliver varmere. Køles en mættet opløsning, falder der salt ud. Kan der opløses mindre end 2 g af et salt i 100 mL vand, kaldes saltet tungtopløseligt.</p>
-        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/2-4-faeldningsreaktioner.html#let--og-tungtopløselige-salte" target="_blank" rel="noopener">2.4 Let- og tungtopløselige salte</a></p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" id="teori-luk" type="button" data-luk style="justify-content:center;">Luk</button>
+        <p>Når et salt opløses i vand, slipper ionerne iongitteret og bevæger sig frit rundt mellem vandmolekylerne. Et opløst stof får tilstandssymbolet (aq), og et fast stof får (s).</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Natriumchlorid</span>
+            NaCl(s) → Na⁺(aq) + Cl⁻(aq)
+        </div>
+        <p>100 mL vand kan kun opløse en bestemt mængde af et salt. Resten bliver liggende som bundfald. Kan der opløses mindre end 2 g i 100 mL vand, er saltet tungtopløseligt. Ellers er det letopløseligt. Af mange salte kan der opløses mere i varmt vand.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/2-4-faeldningsreaktioner.html" target="_blank" rel="noopener">2.4 Fældningsreaktioner</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
 
-<!-- ================================================================= -->
-<div class="overlay" id="quiz">
-    <div class="overlay-boks" style="max-width:520px;">
-        <div id="quiz-indhold"></div>
-    </div>
-</div>
-
-<!-- ================================================================= -->
-<div class="overlay" id="hjaelp">
-    <div class="overlay-boks">
-        <h2>Salt i vand</h2>
-        <p>To faner om det samme spørgsmål: <b>hvad sker der, når et salt kommer i vand?</b> Den første viser det gennem en lup, ion for ion. Den anden viser det, man kan måle: hvor meget der kan være i vandet.</p>
-
-        <h3>De to faner</h3>
-        <ul>
-            <li><b>Opløsningen.</b> Vandmolekylerne vender den rigtige ende ind mod ionerne i krystallens overflade og river dem løs. Skift temperatur, eller slå omrøring til. Omrøringen knuser krystallen, så flere vandmolekyler kan tage fat på én gang. Knapperne på varmepladen kan også drejes direkte i billedet.</li>
-            <li><b>Mættet opløsning.</b> Spatlen hælder salt i glasset, og varmepladens − og + skifter temperatur. Kurven viser opløseligheden, og den gule linje viser, hvor meget der er hældt i. Når de fire opgaver er løst, kan du vælge andre salte på hylden.</li>
-        </ul>
-
-        <h3>Opgaver</h3>
-        <p>Hver fane har fire opgaver. De står på kortet øverst i scenen. Vælg et svar, og tryk på Indsend svar. Sidder du fast, giver knappen Giv et hint et hint ad gangen og til sidst svaret.</p>
-
-        <h3>De seks salte</h3>
-        <p>Den grønne streg over knappen betyder <b>letopløseligt</b>, den orange <b>tungtopløseligt</b>.</p>
-
-        <h3>Genveje</h3>
-        <p>
-            <kbd>1</kbd> <kbd>2</kbd> skift fane &nbsp;·&nbsp;
-            <kbd>T</kbd> teori &nbsp;·&nbsp;
-            <kbd>Q</kbd> tjek dig selv &nbsp;·&nbsp;
-            <kbd>R</kbd> start forfra &nbsp;·&nbsp;
-            <kbd>H</kbd> denne hjælp &nbsp;·&nbsp;
-            <kbd>Esc</kbd> luk
-        </p>
-
-        <div class="knapper" style="margin-top:18px;">
-            <button class="knap blaa" id="hjaelp-luk" type="button" style="justify-content:center;">Luk og kom i gang</button>
-        </div>
-    </div>
-</div>
-
-<script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
-<script src="js/sprites.js?v=fig4dec2"></script>
-<script src="../../v2/kemichael/kemichael.js"></script>
-<script src="../kemichael/superanimation.js"></script>
-<script src="js/valg.js"></script>
-<script src="js/tegning.js"></script>
+<script src="js/kerne.js?v=t32"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/opgave.js"></script>
-<script src="js/maet_opgaver.js"></script>
-<script src="js/sim_oploes.js"></script>
-<script src="js/sim_maetning.js"></script>
-<script src="js/laerer.js"></script>
-<script src="js/quiz.js"></script>
-<script src="js/app.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="js/data.js?v=t32"></script>
+<script src="js/sprites.js?v=t32"></script>
+<script src="js/tegning.js?v=t32"></script>
+<script src="js/sim_krystal.js?v=t32"></script>
+<script src="js/sim_glas.js?v=t32"></script>
+<script src="js/opgaver.js?v=t32"></script>
+<script src="js/app.js?v=t32"></script>
 </body>
 </html>

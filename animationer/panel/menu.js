@@ -39,7 +39,7 @@ window.PANEL_MENU = {
       { emne: 'ioner', navn: 'Ioner', sti: 'superanimationer/ioner/index.html',
         beskrivelse: 'Se atomer afgive og optage elektroner, forudsig ladningen ud fra hovedgruppen, og giv ionerne navne. Find ionerne i ting fra hverdagen, og øv navnene på tid.' },
       { emne: 'c2.1', navn: 'Salt i vand', sti: 'superanimationer/sc2.1_salt_i_vand/index.html',
-        beskrivelse: 'Opløs et salt i vand, og se ionerne forlade krystallen én for én. Find ud af, hvor meget der kan opløses.' },
+        beskrivelse: 'Se vandet rive ionerne løs fra krystallen, sorter salte i let- og tungtopløselige, og se mere salt blive opløst i varmt vand.' },
       { emne: 'c2.2', navn: 'Saltbyggeren', sti: 'superanimationer/sc2.2_saltbygger/index.html',
         beskrivelse: 'Byg salte af ioner, så ladningerne går lige op, opløs dem i vand, og find den ukendte ion.' },
       { emne: 'c2.3', navn: 'Kemikalielageret', sti: 'superanimationer/sc2.3_kemikalielageret/index.html',

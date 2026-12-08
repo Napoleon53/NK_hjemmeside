@@ -1,5 +1,66 @@
 # sc2.1: Salt i vand
 
+Superanimation om, hvad der sker, når et salt kommer i vand. Åbn `index.html`. Mappen
+henter kun filer inde fra sig selv og fra `../faelles/` og virker også, når den åbnes
+direkte fra harddisken. Den står i menuen som `c2.1` (`panel/menu.js`) og hører til
+Kemibogen C 2.3 (ionerne slipper iongitteret) og 2.4 (let- og tungtopløselige salte,
+bundfald, gylden regn). Bogen linker ikke til den.
+
+## Runde T32 (8. dec. 2026): generation 3 på opgavemotoren
+
+Niels: "Kan du køre næste animation i animationsgennemgangen?" Hele animationen er
+bygget om efter `../REGELSAET.md` R1-R31 på `../faelles/opgavemotor.js` (samme motor
+som `sc2.2`). Første udkast; Niels har ikke set det endnu. Den gamle udgave (paneler,
+Kemichael, quiz, koldt vand, omrøring der knuste krystallen, mættet opløsning) ligger i
+git før 8. dec. 2026 (`sim_oploes.js`, `sim_maetning.js`, `maet_opgaver.js`, `opgave.js`,
+`laerer.js`, `quiz.js`, `valg.js`). Lupens fysik (vandmolekylerne, der river ionerne løs,
+hydratiseringen og kogningen) er flyttet ordret over i `js/sim_krystal.js`.
+
+| # | Fane | Opgaver | Slags |
+|---|------|---------|-------|
+| 1 | Opløsningen | Saltkornet, Opløsningsskemaet, Varmt vand, Knust salt | fuldt stilladseret: handlinger og valg mellem tre (R12) |
+| 2 | Let og tungt | Bundfald, Kalk, Sorter saltene (træk krukker op på to hylder), Regn bundfaldet ud | valg, træk og felter |
+| 3 | Varmt og koldt | Varm vandet op, Opløselighedskurven, Afkøl opløsningen, udfordringen Hvor varmt? (frivillig, R29) | handlinger, felter og valg |
+
+* **Fane 1:** bægerglas på varmeplade, krukke (eller morter i opgave 4) og en stor lup,
+  der først kommer frem, når kornet er i vandet (før: stiplet ramme med "?", R13). Et lille
+  papir "Opløst efter" samler tiderne, så lunkent og varmt vand (og helt og knust korn) kan
+  sammenlignes. Opløsningsskemaet NaCl(?) → Na⁺(?) + Cl⁻(?) står i luppen og udfyldes med
+  (s) og (aq).
+* **Fysikken er rettet:** omrøring knuser ikke længere krystallen (det lærte noget
+  forkert). Den gør kun vandet hurtigere. Knusning sker i morteren. Varmeknappen har
+  lunken (20 °C), varm (70 °C) og max (100 °C, koger over); koldt vand er fjernet.
+* **Fane 2:** 100 mL vand, en seddel over krukken (Tilsat, Opløst, Bundfald med "?", R13),
+  spatlen giver 5 g pr. klik, og et papir "Opløst højst i 100 mL vand ved 20 °C", der fyldes
+  ud undervejs. Grænsen er **2 g** som i bogen (før 1 g). CaSO₄ (gips) er nyt i `js/data.js`.
+* **Fane 3:** varmepladen har − og + (10 °C pr. klik) og temperaturen imellem.
+  Opløselighedskurven for KNO₃ (og NaCl i opgave 2) med den tilsatte mængde som stiplet linje.
+* **Afvigelser fra bogen (R28):** opløselighedskurven og ordet mættet står ikke i C-bogen;
+  kurven er beholdt på fane 3 som næste skridt efter gylden regn, men ordet mættet er
+  fjernet. Delta-ladninger på vandmolekylerne i luppen kommer først i bogens kapitel 3.
+* **Figurer:** morter og pistil er nye (`bil/morter.webp`, `bil/pistil.webp`, friskåret af
+  `animationsforslag/lab-udstyr`). Resten er figurerne fra 4. dec.; nye ChatGPT-figurer
+  kunne ikke laves på Windows (R27 kun delvis).
+* **Ingen highscore (R26):** der er ingen færdighed, det giver mening at øve på tid.
+* Spørgsmål: fane 1 har 8, fane 2 har 7, fane 3 har 7 (med udfordringen). Fri leg på fane 1
+  og 3. Slutfejring (R30) og Nulstil alt (R31) fra motoren. Gamle adresser `#maetning` og
+  `#maettet` går til fane 3.
+
+Selvtest ALT OK (114 påstande), 8. dec. 2026 (T32). `../faelles/_selvtest_t28.js` finder nu
+Nulstil alt efter Teori, når en animation ikke har en ?-knap.
+
+| Fil | Indhold |
+|-----|---------|
+| `js/sim_krystal.js` | fane 1: glas, varmeplade, krukke, morter, lup, tider, opløsningsskema |
+| `js/sim_glas.js` | fane 2 og 3: glas, seddel, spatel, varmeplade med − og +, papiret, hylderne, kurven, Fri leg |
+| `js/opgaver.js` | alle opgaver (`NK.Opgaver.KRYSTAL`, `LET`, `VARM`) |
+| `js/app.js` | faner, teori, tastatur, tegneløkke, slutfejring |
+| `js/data.js`, `js/kerne.js`, `js/sprites.js`, `js/tegning.js` | saltene og kurverne, hjælpere og figurer (fra før) |
+
+---
+
+# Før T32 (gammel udgave, kun historik)
+
 En superanimation i sin egen mappe med adskilt CSS, JavaScript og SVG-sprites.
 Læreren Kemichael hentes fra `../../v2/kemichael/`, så mappen skal ligge i
 `superanimation/`, der står ved siden af den.
