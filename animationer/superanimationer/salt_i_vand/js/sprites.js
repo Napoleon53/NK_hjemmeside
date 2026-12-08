@@ -31,7 +31,10 @@
         varmeplade: { over: "varmeplade_over.svg" },
         termometer: { over: "termometer_streger.svg" },
         spatel: { over: null },
-        pulverglas: { over: null }
+        pulverglas: { over: null },
+        /* 8. dec. 2026: ny ChatGPT-lup med gennemsigtig linse, foldet ind, saa
+           linsen ligger, hvor MAAL.lup siger (midte 52, 52, inderradius 38) */
+        lup: { over: null }
     };
 
     function hentBil(post, navn, b) {
@@ -92,6 +95,11 @@
         klar: function (navn) {
             var p = lager[navn];
             return !!(p && p.klar);
+        },
+        /* Er ChatGPT-billedet (bil/<navn>.webp) hentet? (til selvtesten) */
+        bilKlar: function (navn) {
+            var p = lager[navn];
+            return !!(p && p.bilKlar);
         },
 
         /* Tegner spritet med oeverste venstre hjoerne i (x, y). Uden h

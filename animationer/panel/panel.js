@@ -111,6 +111,8 @@
             'c1.2': 'grundstofudstilling',
             'c1.3': 'knaldgas',
             'c1.4': 'afstemning',
+            // Salt i vand fik sin mappe uden nummer 8. dec. 2026 og står efter Kemikalielageret (C 2.4)
+            'c2.1': 'salt_i_vand',
             'c3.1': 'elektronprikformler',
             'c3.2': 'rumlig_opbygning',
             'c3.3': 'polaere_molekyler',

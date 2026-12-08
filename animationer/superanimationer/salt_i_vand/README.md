@@ -6,6 +6,50 @@ direkte fra harddisken. Den står i menuen som `c2.1` (`panel/menu.js`) og høre
 Kemibogen C 2.3 (ionerne slipper iongitteret) og 2.4 (let- og tungtopløselige salte,
 bundfald, gylden regn). Bogen linker ikke til den.
 
+## Runde T32c (8. dec. 2026, aften): intet salt før tid, tæt gitter, ny lup og bundfald
+
+Niels: "er det ikke som om der allerede er salt i bægerglasset før man har knust det og
+kommet det i? ... kan der ikke være lidt mindre afstand mellem ionerne i iongitteret? Det
+ligner næsten de allerede er opløst ... Kan forstørrelsesglasset ikke også opgraderes ...
+Såsom bundfaldet og skeen, varmepladen og så videre."
+
+* **Intet salt før tid:** kornet i glasset på fane 1 blev tegnet, også før det var kommet
+  i (`tegnKorn` kaldes nu kun ved `kornI`). Fane 2 "Regn bundfaldet ud" og fane 3 "Varm
+  vandet op" begynder med saltet i glasset og har derfor ingen krukke (`krukke: false`).
+* **Tæt gitter:** ionernes radius er `ION_STR` = 0,52 celle (før 0,40), så Na⁺ + Cl⁻ =
+  0,88 celle, og ionerne næsten rører hinanden. CaCl₂'s to Cl⁻ side om side overlapper lidt.
+* **Nye ChatGPT-figurer:** luppen (`bil/lup.webp`, gennemsigtig linse, foldet ind i
+  `MAAL.lup`'s ramme), bundfaldet og saltet på skeen og i morteren (`bil/bundfald.webp`,
+  `NK.tegnSaltBunke`) og saltet i krukkerne (`bil/saltfyld.webp`, `NK.tegnSaltFyld`). CuSO₄
+  tones blå. Bægerglas, varmeplade, termometer, krukke og ske var allerede ChatGPT-figurer
+  fra 4. dec. Prompter og originaler i `~/NK_Undervisning/animationsforslag/sc2.1-krystal-figurer/`.
+* Selvtest ALT OK (126 påstande; 6 nye).
+
+Niels 8. dec. 2026: "Det er fint. Denne animation er godkendt og færdig nu." **T32 godkendt.**
+
+## Runde T32b (8. dec. 2026, aften): rolige krystaller, ChatGPT-krystaller, 8 g og NaCl-kurven
+
+Niels om første udkast: "Krystallerne må gerne laves med ChatGPT ... Der er også en lidt
+voldsom vibration i krystallerne i fane 1 ... I fane 2 kan man måske tage 5-8 gram pr
+skefuld. I fane 3 bliver det lidt forvirrende at NaCl pludselig spawner på grafen."
+
+* **Rolig krystal (fane 1):** ionerne i krystallen fik før et nyt tilfældigt ryk i hvert
+  billede. Nu svinger hver ion blødt om sin plads med sin egen fase (højst ca. 1 px, en
+  periode på et par sekunder), lidt mere i varmt vand og med omrøring. Fasen lægges
+  sammen billede for billede (`svFase` i `opdater()`), så den ikke hopper, når farten skifter.
+* **ChatGPT-krystaller (fane 1):** saltkornet i glasset, i luften og i morteren er
+  `bil/krystal.webp`, og knust salt er `bil/krystal_stykke1-6.webp`. CuSO₄ i fri leg
+  tones blå med saltets pulverfarve. Sekskanten er reserve, til billedet er hentet.
+  Prompter og originaler: `~/NK_Undervisning/animationsforslag/sc2.1-krystal-figurer/`.
+  Ionerne i luppen tegnes som før (R27).
+* **Fane 2:** en spatelfuld er 8 g (før 5 g). Fem spatelfulde = 40 g giver det første
+  bundfald af NaCl, så opgavens tal (40 g, 36 g, 4 g) er uændrede.
+* **Fane 3, opgave 2:** NaCl-kurven dukker ikke længere op af sig selv. Et nyt trin beder
+  eleven klikke på knappen **+ NaCl** øverst på papiret, og kurven tegnes ind fra venstre
+  på 1,8 s (`KURVE_SEK`) med en prik for enden. Spørgsmålet om den vandrette kurve kommer,
+  når den er tegnet.
+* Selvtest ALT OK (120 påstande; 6 nye om svingene, billederne, 8 g og NaCl-kurven).
+
 ## Runde T32 (8. dec. 2026): generation 3 på opgavemotoren
 
 Niels: "Kan du køre næste animation i animationsgennemgangen?" Hele animationen er

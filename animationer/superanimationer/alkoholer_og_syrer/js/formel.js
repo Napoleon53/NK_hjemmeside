@@ -65,15 +65,47 @@
             }
             return gruppe(G, h0, 1, "COOH");
         }
-        var kaede = [];
+        var kaede = [], iOH = ohPlads(stof);
         for (i = 0; i < n; i++) {
             kaede.push(G.atom("C", i, 0));
             if (i > 0) G.bind(kaede[i - 1], kaede[i]);
-            G.bind(kaede[i], G.atom("H", i, -1));
+            if (iOH === i && i > 0 && i < n - 1) {
+                /* OH paa et carbonatom inde i kaeden (propan-2-ol): op i stedet for H */
+                var om = G.atom("O", i, -1, { gr: true }), hm = G.atom("H", i, -2, { gr: true });
+                G.bind(kaede[i], om); G.bind(om, hm);
+                G.grupper = [[om, hm]];
+                G.ohC = kaede[i];
+            } else G.bind(kaede[i], G.atom("H", i, -1));
             G.bind(kaede[i], G.atom("H", i, 1));
         }
+        G.kaede = kaede;
+        if (iOH === 0 && n > 1) {
+            /* OH paa carbonatomet til venstre: H−O−C ... C−H */
+            var ov = G.atom("O", -1, 0, { gr: true }), hv = G.atom("H", -2, 0, { gr: true });
+            G.bind(kaede[0], ov); G.bind(ov, hv);
+            G.grupper = [[ov, hv]];
+            G.ohC = kaede[0];
+            var hEnde = G.atom("H", n, 0, { ende: true });
+            G.bind(kaede[n - 1], hEnde);
+            G.ende = [hEnde];
+            return G;
+        }
         G.bind(kaede[0], G.atom("H", -1, 0));
+        if (iOH >= 0 && iOH < n - 1) {
+            var he = G.atom("H", n, 0, { ende: true });
+            G.bind(kaede[n - 1], he);
+            G.ende = [he];
+            return G;
+        }
+        if (g === "OH") G.ohC = kaede[n - 1];
         return gruppe(G, kaede[n - 1], n, g);
+    }
+
+    /* Hvor OH sidder i en alkohol (indeks fra venstre), eller −1. Standard: enden til hoejre */
+    function ohPlads(stof) {
+        if (stof.g !== "OH" || !stof.n) return -1;
+        var i = stof.i === undefined || stof.i === null ? stof.n - 1 : stof.i;
+        return Math.max(0, Math.min(stof.n - 1, i));
     }
 
     /* Gruppen for enden: x er den foerste plads efter kaeden */
@@ -142,9 +174,26 @@
             kaede.push(G.atom("C", i * DX, y(i)));
             if (i > 0) G.bind(kaede[i - 1], kaede[i]);
         }
-        var sidste = kaede[n - 1];
+        var sidste = kaede[n - 1], iOH = ohPlads(stof);
+        G.kaede = kaede;
+        if (g === "OH" && iOH < n - 1 && n > 1) {
+            var om;
+            if (iOH === 0) {
+                var y0 = y(-1 + 2);   /* samme hoejde som plads 1 */
+                om = G.atom("O", -DX, y0, { gr: true, etiket: "HO" });
+            } else {
+                var op = y(iOH) < 0;
+                om = G.atom("O", iOH * DX, y(iOH) + (op ? -1 : 1), { gr: true, etiket: "OH", lodret: true });
+            }
+            G.bind(kaede[iOH], om);
+            G.grupper = [[om]];
+            G.ende = [sidste];
+            G.ohC = kaede[iOH];
+            return G;
+        }
         if (g === "H") { G.ende = [sidste]; return G; }
         if (g === "OH") {
+            G.ohC = sidste;
             var o = G.atom("O", n * DX, y(n), { gr: true, etiket: "OH" });
             G.bind(sidste, o);
             G.grupper = [[o]];
@@ -205,7 +254,8 @@
     }
 
     /* ----- Tegningen ----------------------------------------------------------------------
-       valg: stil, maksSkala, alfa, skjulGruppe (rammen tegnes ikke), ring
+       valg: stil, maksSkala, alfa, skjulGruppe (rammen tegnes ikke),
+       spoegelse (gruppen er loeftet af: svag og med stiplet ramme, fane 2), ring
        (enden lyser gult: her kan en gruppe slippes). Giver pladsen tilbage
        (p) og enden i px, saa pladen kan finde maalet for traekket. */
     function tegn(ctx, stof, R, valg) {
@@ -237,6 +287,15 @@
                 var r = gruppeRekt(G, p, idx, stil);
                 var luft = 0.18 * s;
                 NK.rundtRekt(ctx, r.x - luft, r.y - luft * 0.7, r.b + 2 * luft, r.h + 1.4 * luft, Math.max(6, s * 0.2));
+                if (valg.spoegelse) {
+                    ctx.save();
+                    ctx.setLineDash([5, 4]);
+                    ctx.lineWidth = 1.6;
+                    ctx.strokeStyle = GROEN;
+                    ctx.stroke();
+                    ctx.restore();
+                    return;
+                }
                 ctx.fillStyle = GROEN_BUND;
                 ctx.fill();
                 ctx.lineWidth = 1.6;
@@ -257,6 +316,8 @@
             var kb = harBogstav(B, stil) ? afk : 0;
             if (B.etiket === "HO" || A.etiket === "HO") { if (A.etiket === "HO") ka = afk; }
             var x1 = a.x + ux * ka, y1 = a.y + uy * ka, x2 = b.x - ux * kb, y2 = b.y - uy * kb;
+            var svag = valg.spoegelse && (A.gr || B.gr), a0 = ctx.globalAlpha;
+            if (svag) ctx.globalAlpha = a0 * 0.15;
             ctx.strokeStyle = (A.gr && B.gr) ? GROEN : BLAEK;
             ctx.lineWidth = Math.max(1.8, s * 0.055);
             if (bd.orden === 2) {
@@ -270,6 +331,7 @@
                 ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
                 ctx.stroke();
             }
+            if (svag) ctx.globalAlpha = a0;
         });
 
         /* Bogstaverne */
@@ -277,7 +339,8 @@
         ctx.textBaseline = "middle";
         G.atomer.forEach(function (A) {
             if (!harBogstav(A, stil)) return;
-            var q = px(p, A);
+            var q = px(p, A), a1 = ctx.globalAlpha;
+            if (valg.spoegelse && A.gr) ctx.globalAlpha = a1 * 0.15;
             ctx.font = "700 " + Math.round(skrift) + "px " + SKRIFT;
             ctx.fillStyle = A.gr ? GROEN : BLAEK;
             if (A.etiket === "OH") {
@@ -296,13 +359,36 @@
             } else {
                 ctx.fillText(A.etiket || A.s, q.x, q.y + 1);
             }
+            ctx.globalAlpha = a1;
         });
+        /* Carbonatomernes numre under kaeden (fane 2): fra den ende, OH sidder naermest */
+        var kaedePx = (G.kaede || []).map(function (i) { return px(p, G.atomer[i]); });
+        if (valg.numre && G.kaede && G.kaede.length > 1) {
+            var n = G.kaede.length, iOH = ohPlads(stof), fraV = iOH >= 0 && iOH + 1 <= n - iOH;
+            ctx.font = "600 " + Math.round(Math.max(14, Math.min(18, s * 0.34))) + "px Lexend, 'Segoe UI', sans-serif";
+            ctx.fillStyle = "#8a6d12";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            G.kaede.forEach(function (ai, j) {
+                var a = G.atomer[ai], q = px(p, a);
+                var dy = stil === "zigzag" ? (a.y < 0 ? -0.62 : 0.62) : 1.62;
+                ctx.fillText(String(fraV ? j + 1 : n - j), q.x, q.y + dy * s);
+            });
+        }
         ctx.restore();
 
         var ende = null;
         if (G.ende && G.ende.length) ende = gruppeRekt(G, p, G.ende, stil);
-        return { p: p, ende: ende, graf: G };
+        var gr = G.grupper.length ? gruppeRekt(G, p, G.grupper[0], stil) : null;
+        return { p: p, ende: ende, graf: G, kaedePx: kaedePx, gruppe: gr, ohC: G.ohC !== undefined ? px(p, G.atomer[G.ohC]) : null };
     }
 
-    NK.Formel = { graf: graf, tegn: tegn, kasse: kasse, placer: placer, BLAEK: BLAEK, GROEN: GROEN };
+    /* Kassen om hele formlen i px */
+    function ramme(ud) {
+        if (!ud || !ud.graf || !ud.graf.atomer.length) return ud ? ud.ende : null;
+        var k = kasse(ud.graf), p = ud.p;
+        return { x: p.ox + k.x0 * p.s, y: p.oy + k.y0 * p.s, b: (k.x1 - k.x0) * p.s, h: (k.y1 - k.y0) * p.s };
+    }
+
+    NK.Formel = { graf: graf, tegn: tegn, kasse: kasse, placer: placer, ramme: ramme, px: px, ohPlads: ohPlads, BLAEK: BLAEK, GROEN: GROEN };
 }());

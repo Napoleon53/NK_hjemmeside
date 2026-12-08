@@ -260,6 +260,47 @@ function test(W) {
     mk.aabn(0, true); mk.sim.springKorn(); mk.sim.spolFrem(function () { return mk.sim.frie >= 3; }, 20);
     var antalFoer = mk.sim.antalStykker(); mk.sim.saetOmroering(true); frem(mk, 2);
     paastand("fane 1: omrøring knuser ikke krystallen", mk.sim.antalStykker() === antalFoer, antalFoer + " " + mk.sim.antalStykker());
+    /* Runde T32b (8. dec. 2026): rolige sving i krystallen, 8 g pr. spatelfuld, NaCl-kurven paa elevens klik, ChatGPT-krystaller */
+    var faste = mk.sim.ioner.filter(function (o) { return o.tilstand === "fast"; });
+    function udsving(o) { var st = mk.sim.stykker[o.stykke]; return [o.x - o.hvileX - st.dx, o.y - o.hvileY - st.dy]; }
+    mk.sim.opdater(1 / 60);
+    var foer = faste.map(udsving), maksRyk = 0, maksUde = 0;
+    mk.sim.opdater(1 / 60);
+    faste.forEach(function (o, i) {
+        if (o.tilstand !== "fast") return;
+        var u = udsving(o);
+        maksRyk = Math.max(maksRyk, Math.hypot(u[0] - foer[i][0], u[1] - foer[i][1]));
+        maksUde = Math.max(maksUde, Math.hypot(u[0], u[1]));
+    });
+    paastand("fane 1: ionerne i krystallen svinger blødt (under 0,15 px pr. billede og højst 2 px fra pladsen)", maksRyk < 0.15 && maksUde <= 2, maksRyk.toFixed(3) + " px, " + maksUde.toFixed(2) + " px");
+    paastand("fane 1: krystallerne er ChatGPT-billeder (en hel og seks stykker)", !!NK.bil("krystal") && [1, 2, 3, 4, 5, 6].every(function (n) { return !!NK.bil("krystal_stykke" + n); }));
+    /* Runde T32c (8. dec. 2026): intet salt foer det er tilsat, taet gitter, ChatGPT-lup, -bundfald og -saltfyld */
+    g = gaaTil("krystal", 0, 0);
+    var kornTegnet = 0, gemtKorn = g.sim.tegnKorn;
+    g.sim.tegnKorn = function () { kornTegnet++; };
+    g.tegn();
+    paastand("fane 1: der ligger intet salt i glasset, før kornet er kommet i", !g.sim.kornI && kornTegnet === 0, kornTegnet);
+    g.sim.springKorn(); g.tegn();
+    paastand("fane 1: kornet ligger i glasset, når det er kommet i", g.sim.kornI && kornTegnet > 0, kornTegnet);
+    g.sim.tegnKorn = gemtKorn; delete g.sim.tegnKorn;
+    var na = g.sim.ioner.filter(function (o) { return o.ion.formel === "Na"; })[0], cl = g.sim.ioner.filter(function (o) { return o.ion.formel === "Cl"; })[0];
+    paastand("fane 1: ionerne i krystallen rører næsten hinanden (Na⁺ + Cl⁻ mindst 0,85 celle)", g.sim.ionRadius(na) + g.sim.ionRadius(cl) >= 0.85 * g.sim.celle && g.sim.ionRadius(na) + g.sim.ionRadius(cl) <= g.sim.celle, ((g.sim.ionRadius(na) + g.sim.ionRadius(cl)) / g.sim.celle).toFixed(2));
+    paastand("lup, bundfald og salt i krukkerne er ChatGPT-billeder", NK.Sprites.bilKlar("lup") && !!NK.bil("bundfald") && !!NK.bil("saltfyld"));
+    g = gaaTil("let", 3, 0);
+    paastand("fane 2/regn: ingen krukke, når saltet er tilsat på forhånd", !g.sim.krukkeVis && g.sim.tilsat === 60);
+    g = gaaTil("varm", 0, 0);
+    paastand("fane 3/varm: ingen krukke, når saltet er tilsat på forhånd", !g.sim.krukkeVis && g.sim.tilsat === 50);
+    g = gaaTil("let", 0, 0);
+    g.sim.klik("krukke"); stille(g);
+    paastand("fane 2: en spatelfuld er 8 g, og fem giver det første bundfald af NaCl", g.sim.tilsat === 8 && 4 * 8 < 36 && 5 * 8 > 36, g.sim.tilsat);
+    g = gaaTil("varm", 1, 1);
+    var kk = g.sim.sted("kurve-NaCl");
+    paastand("fane 3/kurve: NaCl-kurven er ikke tegnet, før eleven klikker på + NaCl", g.sim.kurveKnap && g.sim.kurver.indexOf("NaCl") < 0 && g.tillad("kurve-NaCl") && g.sim.hvad({ x: kk.x + kk.b / 2, y: kk.y + kk.h / 2 }) === "kurve-NaCl");
+    g.sim.klik("kurve-NaCl"); g.opdater(0.05);
+    paastand("fane 3/kurve: NaCl-kurven tegnes ind fra venstre, og knappen forsvinder", g.sim.kurver.indexOf("NaCl") >= 0 && g.sim.kurveFrem.NaCl < 1 && g.sim.iGang() && !g.sim.kurveKnap);
+    var tegnetFoer = g.trinNr === 1;
+    for (var w2 = 0; w2 < 400 && g.trinNr === 1; w2++) { g.opdater(0.05); if (g.tilstand === "bliv") g.videre(); }
+    paastand("fane 3/kurve: spørgsmålet om NaCl kommer først, når kurven er tegnet", tegnetFoer && g.sim.kurveFrem.NaCl === 1 && g.trinNr === 2 && g.trin().type === "valg", g.trinNr + " " + g.tilstand);
     g = gaaTil("let", 0, 0);
     paastand("fane 2/bundfald: tavlen viser ikke 36 g før svaret, og 'Opløst' er ?", g.sim.raekker[0].g === undefined || g.sim.raekker[0].g === null ? g.sim.skjul.oploest : false, JSON.stringify(g.sim.raekker[0]));
     paastand("fane 2/bundfald: grænsen 2 g står ikke på papiret endnu", !g.sim.graenseVis);

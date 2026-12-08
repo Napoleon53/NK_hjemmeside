@@ -227,8 +227,12 @@
             var ty = ky + 10;
             if (vx < forrige + 10) ty += linje;
             forrige = vx + b;
+            /* del: selve delen af molekylet; et ord kan ogsaa slippes dér (Niels 8. dec. 2026:
+               "Polær må gerne blive trukket helt hen til OH-gruppen") */
+            var top = oy + (mk.y0 - 0.8) * r;
             saetn.push({ s: s, x0: x0, x1: x1, y: ky, tx: vx, ty: ty, fb: fb,
-                felt: { x: vx + fb, y: ty - 2, b: chipB, h: linje } });
+                felt: { x: vx + fb, y: ty - 2, b: chipB, h: linje },
+                del: { x: x0 - 0.7 * r, y: top, b: x1 - x0 + 1.4 * r, h: ky + 6 - top } });
         });
 
         /* Bakken til venstre med pladser til vandet og ordene */
@@ -328,6 +332,15 @@
             L.saetn.forEach(function (s) {
                 if (!ramt && !mig.ord[s.s.id] && T.inde(s.felt, pt, 16)) ramt = s.s;
             });
+            if (!ramt) {
+                /* Ordet er sluppet paa selve delen: den nærmeste ledige del */
+                var bd = Infinity;
+                L.saetn.forEach(function (s) {
+                    if (mig.ord[s.s.id] || !T.inde(s.del, pt, 0)) return;
+                    var d = Math.abs(pt.x - (s.x0 + s.x1) / 2);
+                    if (d < bd) { bd = d; ramt = s.s; }
+                });
+            }
             if (ramt && ramt.rigtig === g.id) {
                 this.ord[ramt.id] = g.id;
                 return { slags: "ord", ok: true, saetning: ramt.id };
@@ -541,6 +554,7 @@
             steder: md.steder.map(function (s) { return tilPx(L, s); }),
             kaede: md.atomer.filter(function (a) { return a.s === "C" && !a.gruppe; }).map(function (a) { return tilPx(L, a); }),
             felter: L.saetn.map(function (s) { return { id: s.s.id, x: s.felt.x + s.felt.b / 2, y: s.felt.y + s.felt.h / 2 }; }),
+            dele: L.saetn.map(function (s) { return { id: s.s.id, x: (s.x0 + s.x1) / 2, y: L.oy }; }),
             bakke: L.bakke, r: L.r
         };
     };

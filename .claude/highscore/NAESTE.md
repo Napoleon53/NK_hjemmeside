@@ -23,6 +23,9 @@ Spillene viser selv listerne, når scriptet kender dem.
   højst 100 point hver, niveau = antal rigtige. Afløser listen `ioners_navne`, som aldrig kom i scriptet.
   I menuen som C2 nr. 1 fra 5. dec. 2026.
   `'ioner': { navn: 'Ionernes navne (C2)', maks: 1000, pointPrSekund: 150 },`
+- alkoholer_og_syrer fanen Highscore (fane 5) "Navne på tid" (8. dec. 2026, runde T33): ti runder, højst 100 point hver, niveau = antal rigtige.
+  Hver anden runde er molekylet en zigzagformel. I menuen som C4 nr. 5.
+  `'alkoholer_og_syrer': { navn: 'Alkoholer og syrer, navne (C4)', maks: 1000, pointPrSekund: 150 },`
 - Kemihammeren, fagordsudgaven (2. dec. 2026, Niels: "Hvis man tager hele kapitlet ... så skal der også være en highscore til hvert
   kapitel"): rekorden med et helt kapitels fagord, én liste pr. kapitel i C og B (16). Point som kategorierne, niveau = antal rigtige + 1.
   `'spil10-c1': { navn: 'Kemihammeren fagord C1 Atomer (spil10)', maks: 300000, pointPrSekund: 1500 },`

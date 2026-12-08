@@ -2,7 +2,7 @@
 
 Opskriften gælder, når en superanimation bygges, bygges om eller gennemgås. Den hed før "Regelsættet for superanimationerne". 1. dec. 2026 blev 75 regler samlet til R1-R25, og 5. dec. 2026 blev de gennemgået igen og blev til denne opskrift (Niels: "gennemgår alle reglerne en mere gang, og kalder det en generations 3-opskrift"). Niels' ord, datoerne og eksemplerne står i `REGELSAET_BILAG.md`.
 
-**Numrene.** Reglerne hedder R1 til R31 og er faste. R26 kom til 1. dec., R27 3. dec., R28 til R31 5. dec. 2026. README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
+**Numrene.** Reglerne hedder R1 til R32 og er faste. R26 kom til 1. dec., R27 3. dec., R28 til R31 5. dec. og R32 8. dec. 2026. README'erne henviser til de gamle numre ("regel 19a"). De står i parentes efter hver regel og i bilaget. Er bilaget og dette ark uenige, gælder dette ark. `CLAUDE.md` og README'ens "Fælles krav" viger også for det.
 
 **Opskrift, ikke dogme.** Reglerne er en opskrift, ikke et dogme. Ved hver regel tænkes der over, om den giver mening i netop denne animation, eller om den bliver påtaget. Giver den ikke mening, droppes den, og det står i README'en og nævnes, når udkastet vises. Eksempel: `sb1.4` har ingen udfordring (R29), fordi kapløbet ikke har en færdighed, der kan gøres svær, og det er fint. Niels 5. dec. 2026: "jeg synes nemlig ikke vores regler skal være dogmatiske.. der skal være plads til at du tænker over om det overhovedet giver mening eller bliver påtaget (husk det).. den store ulempe ved regler, er at det nogle gange forhindrer dig i at tage gode valg."
 
@@ -79,6 +79,8 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **R11. Svar med hænderne.** Hellere træk, byg og hæld end et "hvorfor"-spørgsmål med lange svar. Træk kun, når trækket viser noget i scenen. Er svaret bare tekst, er det knapper. Et forkert træk glider roligt tilbage med en kort forklaring. (67)
 
+**R32. Titlen giver ikke svaret.** Opgavens titel i opgaverækken (og fanens navn) må aldrig være svaret på et spørgsmål i opgaven. Titlen siger, hvad eleven gør eller undersøger ("En OH-gruppe på ethan", "Tallet i navnet"), ikke hvad der kommer ud af det ("Ethanol", "Propan-2-ol"). En opgave, der beder eleven bygge et bestemt stof, må gerne hedde stoffets navn, for navnet står jo i opgaven. Selvtesten tjekker, at intet rigtigt svar står i titlen. Niels 8. dec. 2026: "Der skal også være en regel i animationerne om at der aldrig må blive spurgt til noget som er navnet på fanen.. fx skal man svare ethanol i fanen om ethanol".
+
 ## Stilladseringen
 
 **R12. Fane 1 er fuldt stilladseret, og stilladset bliver mindre.** Hver opgave på fane 1, også den sidste, går i små trin ("Trin 2 af 5"), og hvert svar er et valg mellem tre. Fane 1 må gerne være komisk nem, for den skal kun vise princippet. Et trin må aldrig kræve to tanker på én gang: Skal 0,60 L 0,50 M laves, spørges der først om 1,00 L, så om 0,60 L, så om skefuldene, og hvert svar får noget frem i scenen og på arket, *før* det næste spørgsmål. På de andre faner er den første opgave trinvis og begynder med én konkret handling, og der må eleven skrive tal. Derefter bliver trinene færre fane for fane, så eleven til sidst løser en opgave i ét stykke (R29). Er trinene mest vejledning, hedder de en gennemgang og kan springes over. Er opgaven løst før, er alt fremme fra start. (11, 12, 16, 52)
@@ -152,7 +154,7 @@ Hvert trin, på skærmbilledet:
 - [ ] Dæk kortets tekst til: Kan jeg se, hvad der mangler, og hvad der skal gøres? (R4)
 - [ ] Er spørgsmålet stort, højst to linjer og til at forstå alene? (R6)
 - [ ] Nævner spørgsmålet selv stoffet og størrelsen med bogens ord og uden talesprog? (R7)
-- [ ] Står svaret ingen steder, før der er svaret? (R13)
+- [ ] Står svaret ingen steder, før der er svaret, heller ikke i opgavens titel? (R13, R32)
 - [ ] Er kun det fremme, opgaven er nået til (glas, forsøg, rækker i tabellen)? (R13)
 - [ ] Kan intet klikkes under et spørgsmål, og er der kun én opfordring under en handling? (R20)
 - [ ] Er der et stort "✓ Rigtigt" efter hvert svar og aldrig efter en handling? (R10)
@@ -201,6 +203,7 @@ Status 5. dec. 2026. De fleste animationer er stadig anden generation. Listen re
 | `sb8.4_log_p_og_log_d` (T31, T43) | bygget 6. dec. som runde T31; venter på Niels' tilbagemelding. Fire faner efter B8.3 (Log P, Log D, Kurven, Beregn log D): tragt A og B fra opgave B8.3.5, kurven tegnes med pH-knappen, eksemplet med acetylsalicylsyre og tilnærmelsen for amfetamin. Formlen følger bogen på fane 4 (ikke bag en kontakt Svær som i november), udfordringen "Hvornår er log D = 0?" løses med CAS, ingen highscore. Figurerne fra 4. dec. er genbrugt |
 | `ioner` (ny, C 2.1 og 2.2) | Ioner og Ionernes navne bygget 5. dec. og samme dag samlet til én animation med fire faner efter Niels' ønske; i menuen som C2 nr. 1, med udfordring og highscore |
 | `sc2.1_salt_i_vand` (T6, T32) | bygget 8. dec. som runde T32 (første udkast, mens Niels var væk); venter på Niels' tilbagemelding. Tre faner efter C 2.3 og 2.4 (Opløsningen, Let og tungt, Varmt og koldt), grænsen 2 g som i bogen, omrøring knuser ikke længere krystallen (morteren gør), udfordringen "Hvor varmt?" på fane 3, ingen highscore, ingen Kemichael. Opløselighedskurven står ikke i C-bogen |
+| `alkoholer_og_syrer` (T11, T33) | bygget 8. dec. som runde T33 og samme aften rettet efter Niels' feedback (T33b: én ethan på fane 1, OH-gruppen flyttes på molekylet, syreopgaverne begynder med ethansyre, polær kan slippes på OH-gruppen, to ekstra svære highscorerunder); venter på hans svar om kogepunktsfanen og på ChatGPT-glasset til fane 3 (todolisten i NK_Undervisning/animationsforslag). Fem faner efter C 4.5 (Grupperne, Navnene, I vand, Kogepunktet, Highscore): fane 1 fuldt stilladseret (ethan, ethanol og ethansyre, zigzagformlen), navnene med tal (propan-1-ol og propan-2-ol, butansyre, methansyre), T11's lup og tommelfingerregel på fane 3, bogens kogepunkttabel med termometre og lup på fane 4. Udfordringerne Pentan-3-ol (fane 2) og Pentan og butan-1-ol (fane 4), highscoren Navne på tid (liste `alkoholer_og_syrer` venter i .claude/highscore/NAESTE.md). Figurerne fra 4. dec. er genbrugt |
 
 Ingen af de første ti har en udfordring endnu (R29). Den lægges ind, næste gang animationen er på bordet.
 
@@ -215,7 +218,6 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 
 | Nr. | Animation | Generation nu |
 |---|---|---|
-| 4 | `alkoholer_og_syrer` (T11, T33) | 2, fane 3 løftet |
 | 5 | `lightergas` (T34) | 2 |
 | 6 | `syrebasereaktioner` (T36) | 2 |
 | 7 | `spaendingsraekken` (T38) | 2 |

@@ -88,7 +88,9 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   (brugeren 21. nov. 2026, "husk dette"). De kommende står som et nummer uden
   titel og låses op i takt med, at eleven kommer videre. Eleven må gerne kunne
   se, hvor mange opgaver der kommer, men ser ikke alle overskrifter på én gang.
-  Titlerne er sigende, gerne med en kort undertekst i mindre skrift.
+  Titlerne er sigende, gerne med en kort undertekst i mindre skrift. En titel er
+  aldrig svaret på et spørgsmål i opgaven, fx ikke "Ethanol", når eleven skal
+  svare ethanol (brugeren 8. dec. 2026; REGELSAET R32).
 - Klik-opfordringer ("Hæld", gul ramme og boble) står kun, når eleven
   skal klikke dér (brugeren 21. nov. 2026, "husk det"). Mens kortet stiller et
   spørgsmål, er de væk eller højst et svagt pejlemærke. Når de står, er de
@@ -143,7 +145,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   `animationer/superanimationer/README.md` først. Afsnittet "Bestillingen, før
   der skrives kode" er bindende.
 - Skal en superanimation bygges, bygges om eller gennemgås, så læs også
-  `animationer/superanimationer/REGELSAET.md`, generation 3-opskriften (R1-R31, en tjekliste og rækkefølgen af animationer, der mangler at blive løftet;
+  `animationer/superanimationer/REGELSAET.md`, generation 3-opskriften (R1-R32, en tjekliste og rækkefølgen af animationer, der mangler at blive løftet;
   samlet 1. dec. og gennemgået 5. dec. 2026 efter brugerens ja). Brugerens ord og de gamle numre står i
   `REGELSAET_BILAG.md`. Hvor regelsættet siger noget andet end README'en eller
   denne fil, vinder regelsættet. Hele animationen tages ad gangen.

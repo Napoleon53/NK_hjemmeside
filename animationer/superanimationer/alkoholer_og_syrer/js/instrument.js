@@ -175,9 +175,9 @@
 
         if (valg.skjult) {
             NK.Sprites.tegn(ctx, "reagensglas", x, y, b, h);
-            NK.tekst(ctx, "?", plade.x + plade.b / 2, plade.y + plade.h / 2 + 12, { font: font("700", 40), justering: "center", farve: "#b8860b" });
-            var t2 = valg.skjultTekst || "Glasset vises, når du har indsendt";
-            NK.tekst(ctx, t2, R.x + R.b / 2, plade.y + plade.h + 22, { font: font("600", NK.Tegn.passer(ctx, t2, R.b - 6, "600", 13, 10.5)), justering: "center", farve: "#aab3bf" });
+            if (!valg.utenSpm) NK.tekst(ctx, "?", plade.x + plade.b / 2, plade.y + plade.h / 2 + 12, { font: font("700", 40), justering: "center", farve: "#b8860b" });
+            var t2 = valg.skjultTekst === undefined ? "Glasset vises, når du har indsendt" : valg.skjultTekst;
+            if (t2) NK.tekst(ctx, t2, R.x + R.b / 2, plade.y + plade.h + 22, { font: font("600", NK.Tegn.passer(ctx, t2, R.b - 6, "600", 13, 10.5)), justering: "center", farve: "#aab3bf" });
             return { x: plade.x, y: plade.y, b: plade.b, h: plade.h };
         }
 

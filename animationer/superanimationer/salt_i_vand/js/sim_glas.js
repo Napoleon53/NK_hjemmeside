@@ -4,7 +4,7 @@
    Runde T32 (8. dec. 2026, generation 3) paa faelles/opgavemotor.js.
    Til venstre en krukke med saltet og et baegerglas med 100 mL vand med
    en etiket paa glasset (Tilsat, Opløst, Bundfald). Et klik paa krukken
-   giver en skefuld paa 5 g. Paa fane 3 staar glasset paa en varmeplade
+   giver en skefuld paa 8 g (Niels 8. dec. 2026: "5-8 gram pr skefuld"; 5 x 8 g = 40 g giver det foerste bundfald af NaCl). Paa fane 3 staar glasset paa en varmeplade
    med − og + og et termometer.
 
    Til hoejre et lyst papir, der skifter efter opgaven:
@@ -34,7 +34,8 @@
     var FARVE_AKSE = "#8f897b";
     var GUL = "rgba(214, 160, 20, 0.95)";
     var MAX_PRIKKER = 34, PRIK_GRAM = 40;
-    var SKEFULD = 5;
+    var SKEFULD = 8;
+    var KURVE_SEK = 1.8;                             /* saa lang tid tager det at tegne en ny kurve ind */
     var FRI_SALTE = ["NaCl", "KNO3", "CaCl2", "CuSO4", "CaCO3", "AgCl"];
 
     var KRUKKE = { x: 40, y: BORD - 132, b: 108, h: 132 };
@@ -123,6 +124,8 @@
         this.tavleAktiv = null;
         this.kurver = (o.kurver || []).slice();
         this.markT = null;               /* et "?" paa kurven ved denne temperatur */
+        this.kurveKnap = false;          /* knappen "+ NaCl" paa papiret (opgave 2 paa fane 3) */
+        this.kurveFrem = {};             /* kurver, der er ved at blive tegnet ind: id -> 0-1 */
         this.aflaest = [];               /* aflaesninger, der er svaret paa: { salt, t } */
         this.visTilsatLinje = !!o.tilsatLinje;
         this.krukker = null;
@@ -138,7 +141,8 @@
 
     P.iGang = function () {
         return !!this.haeld || this.korn.length > 0 || Math.abs(this.visTemp - this.temp) > 0.3 ||
-            (this.krukker && this.krukker.some(function (k) { return k.glid; }));
+            (this.krukker && this.krukker.some(function (k) { return k.glid; })) ||
+            Object.keys(this.kurveFrem).some(function (id) { return this.kurveFrem[id] < 1; }, this);
     };
 
     P.graense = function () { return D.oploeselighed(this.salt, this.visTemp); };
@@ -150,6 +154,13 @@
         else if (id === "minus") this.skiftTemp(-10);
         else if (id === "plus") this.skiftTemp(10);
         else if (id === "toem") { this.tilsat = 0; this.korn = []; }
+        else if (id === "kurve-NaCl") {
+            /* Eleven tegner selv NaCl-kurven ind (Niels 8. dec. 2026: det var
+               forvirrende, at den pludselig dukkede op paa grafen) */
+            if (this.kurver.indexOf("NaCl") < 0) this.kurver.push("NaCl");
+            this.kurveFrem.NaCl = 0;
+            this.kurveKnap = false;
+        }
         else if (/^salt-/.test(id)) {
             this.salt = D.salt(id.slice(5));
             this.tilsat = 0;
@@ -236,6 +247,7 @@
             if (Math.hypot(pt.x - kn.minus.x, pt.y - kn.minus.y) <= kn.minus.r + 6) return "minus";
             if (Math.hypot(pt.x - kn.plus.x, pt.y - kn.plus.y) <= kn.plus.r + 6) return "plus";
         }
+        if (this.kurveKnap && this.visning === "kurve" && inde(pt, this.sted("kurve-NaCl"))) return "kurve-NaCl";
         if (this.krukkeVis && inde(pt, KRUKKE)) return "krukke";
         return null;
     };
@@ -248,6 +260,7 @@
             return { x: k.x - k.r - 2, y: k.y - k.r - 2, b: 2 * k.r + 4, h: 2 * k.r + 4, side: "over" };
         }
         if (id === "toem") return { x: 8, y: 10 + 3 * 34, b: 142, h: 28 };
+        if (id === "kurve-NaCl") return { x: HOEJRE.x + HOEJRE.b - 126, y: HOEJRE.y + 12, b: 110, h: 32, side: "venstre" };
         var e = g.etiket;
         if (id === "etiket-oploest") return { x: e.x + e.b - 62, y: e.y + 44, b: 56, h: 20 };
         if (id === "etiket-bundfald") return { x: e.x + e.b - 62, y: e.y + 64, b: 56, h: 20 };
@@ -346,6 +359,9 @@
     P.opdater = function (dt) {
         var i, g = this.glas();
         this.tid += dt;
+        for (var kid in this.kurveFrem) {
+            if (Object.prototype.hasOwnProperty.call(this.kurveFrem, kid)) this.kurveFrem[kid] = Math.min(1, this.kurveFrem[kid] + dt / KURVE_SEK);
+        }
         this.visTemp = NK.mod(this.visTemp, this.temp, 2.2, dt);
         if (Math.abs(this.visTemp - this.temp) < 0.3) this.visTemp = this.temp;
         if (this.knapUr > 0) { this.knapUr -= dt; if (this.knapUr <= 0) this.knapAktiv = null; }
@@ -437,7 +453,7 @@
     /* ----- Tegning --------------------------------------------------------------- */
     P.tegn = function (ctx, tid, over) {
         if (this.visning === "tavle") this.tegnTavle(ctx);
-        else if (this.visning === "kurve") this.tegnKurve(ctx);
+        else if (this.visning === "kurve") this.tegnKurve(ctx, over);
         else if (this.visning === "hylder") this.tegnHylder(ctx, over);
         if (this.glasVis) this.tegnGlasset(ctx, over);
         if (this.krukkeVis) this.tegnKrukke(ctx, this.salt, KRUKKE.x, KRUKKE.y, KRUKKE.b, over === "krukke");
@@ -486,7 +502,9 @@
             }
         }
         ctx.clip();
-        if (this.bunke > 0.6) {
+        if (this.bunke > 0.6 && NK.tegnSaltBunke(ctx, salt, x0, x1, bund, this.bunke * 0.8)) {
+            /* bundfaldet er ChatGPT-bunken (bil/bundfald.webp) */
+        } else if (this.bunke > 0.6) {
             var b = this.bunke;
             ctx.save();
             ctx.beginPath();
@@ -566,7 +584,9 @@
         ctx.rotate(a);
         ctx.scale(-1, 1);
         S.tegn(ctx, "spatel", -MS.skaftX * ss, -MS.bladY * ss, g.spatelB);
-        if (bunke > 0) {
+        if (bunke > 0 && NK.tegnSaltBunke(ctx, salt, bx - 15 * ss, bx + 14 * ss, -2 * ss, 9 * ss)) {
+            /* saltet paa skeen er en lille ChatGPT-bunke */
+        } else if (bunke > 0) {
             ctx.fillStyle = D.pulverfarve(salt);
             ctx.beginPath();
             ctx.moveTo(bx - 15 * ss, -2 * ss);
@@ -580,12 +600,15 @@
 
     P.tegnKrukke = function (ctx, salt, x, y, b, over, tal) {
         var MG = S.MAAL.pulverglas, s = b / MG.b, h = MG.h * s;
-        ctx.save();
-        ctx.fillStyle = D.pulverfarve(salt);
-        ctx.globalAlpha = 0.9;
-        NK.rundtRekt(ctx, x + MG.pulverV * s, y + MG.pulverTop * s, (MG.pulverH - MG.pulverV) * s, (MG.pulverBund - MG.pulverTop) * s, 6 * s);
-        ctx.fill();
-        ctx.restore();
+        var fx = x + MG.pulverV * s, fy = y + MG.pulverTop * s, fb = (MG.pulverH - MG.pulverV) * s, fh = (MG.pulverBund - MG.pulverTop) * s;
+        if (!NK.tegnSaltFyld(ctx, salt, fx, fy, fb, fh, 6 * s)) {
+            ctx.save();
+            ctx.fillStyle = D.pulverfarve(salt);
+            ctx.globalAlpha = 0.9;
+            NK.rundtRekt(ctx, fx, fy, fb, fh, 6 * s);
+            ctx.fill();
+            ctx.restore();
+        }
         if (!S.tegn(ctx, "pulverglas", x, y, b)) {
             ctx.save();
             ctx.strokeStyle = "rgba(220, 230, 240, 0.7)";
@@ -746,7 +769,7 @@
         g.punkt = function (id, t) { return { x: g.tilX(t), y: g.tilY(D.oploeselighed(D.salt(id), t)) }; };
         return g;
     };
-    P.tegnKurve = function (ctx) {
+    P.tegnKurve = function (ctx, over) {
         var g = this.grafMaal(), i, mig = this;
         papir(ctx, HOEJRE.x, HOEJRE.y, HOEJRE.b, HOEJRE.h);
         NK.tekst(ctx, "Opløst højst (g i 100 mL vand)", g.x - 50, g.y - 22, { farve: BLAEK, font: "600 15px " + LEX });
@@ -782,6 +805,8 @@
 
         this.kurver.forEach(function (id, nr) {
             var salt = D.salt(id), farve = nr === 0 ? FARVE_KURVE : FARVE_KURVE2;
+            var frem = mig.kurveFrem[id] === undefined ? 1 : NK.blod(mig.kurveFrem[id]);
+            var tSlut = Math.max(0, Math.min(100, frem * 100));
             ctx.save();
             ctx.beginPath();
             ctx.rect(g.x, g.y - 2, g.b, g.h + 2);
@@ -790,9 +815,21 @@
             ctx.lineWidth = 3;
             ctx.lineJoin = "round";
             ctx.beginPath();
-            for (var t = 0; t <= 100; t++) {
+            for (var t = 0; t <= tSlut; t++) {
                 var p = g.punkt(id, t);
                 if (t === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            }
+            if (tSlut < 100) {
+                var spids = g.punkt(id, tSlut);
+                ctx.lineTo(spids.x, spids.y);
+                ctx.stroke();
+                /* En prik viser, hvor kurven er ved at blive tegnet */
+                ctx.fillStyle = farve;
+                ctx.beginPath();
+                ctx.arc(spids.x, spids.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
             }
             ctx.stroke();
             ctx.restore();
@@ -802,6 +839,20 @@
                 justering: "right", farve: farve, font: "600 17px " + LEX, kant: true, kantFarve: PAPIR, kantBredde: 5
             });
         });
+
+        /* Knappen, der tegner NaCl-kurven ind */
+        if (this.kurveKnap) {
+            var kk = this.sted("kurve-NaCl");
+            ctx.save();
+            NK.rundtRekt(ctx, kk.x, kk.y, kk.b, kk.h, 7);
+            ctx.fillStyle = over === "kurve-NaCl" ? "#efe9d6" : "#f3f1ea";
+            ctx.fill();
+            ctx.strokeStyle = FARVE_KURVE2;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+            NK.tekst(ctx, "+ NaCl", kk.x + kk.b / 2, kk.y + kk.h / 2 + 1, { justering: "center", linje: "middle", farve: FARVE_KURVE2, font: "600 16px " + LEX });
+        }
 
         /* Det tilsatte som en stiplet linje, naar opgaven bruger den */
         if (this.visTilsatLinje && this.tilsat > 0) {

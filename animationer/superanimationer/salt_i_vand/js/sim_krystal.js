@@ -87,6 +87,83 @@
     };
     NK.bil("morter"); NK.bil("pistil");
 
+    /* Saltkrystallerne i glasset, i luften og i morteren er ChatGPT-tegninger
+       (8. dec. 2026, Niels: "Krystallerne må gerne laves med ChatGPT"): én hel
+       krystal og seks stykker til knust salt. Farvede salte (CuSO₄) toenes med
+       saltets pulverfarve. Den tegnede sekskant er reserve, til billedet er hentet. */
+    var STYKKER = 6;
+    NK.bil("krystal"); NK.bil("bundfald"); NK.bil("saltfyld");
+    for (var nr = 1; nr <= STYKKER; nr++) NK.bil("krystal_stykke" + nr);
+    var TONET = {};
+    function krystalBillede(navn, farve) {
+        var im = NK.bil(navn);
+        if (!im || !farve) return im;
+        var noegle = navn + farve;
+        if (TONET[noegle]) return TONET[noegle];
+        var c = document.createElement("canvas");
+        c.width = im.naturalWidth;
+        c.height = im.naturalHeight;
+        var x = c.getContext("2d");
+        x.drawImage(im, 0, 0);
+        x.globalCompositeOperation = "multiply";
+        x.fillStyle = farve;
+        x.fillRect(0, 0, c.width, c.height);
+        x.globalCompositeOperation = "destination-in";
+        x.drawImage(im, 0, 0);
+        TONET[noegle] = c;
+        return c;
+    }
+    NK.tonBillede = krystalBillede;
+
+    /* Saltet i en krukke: ChatGPT-saltet (bil/saltfyld.webp) klippet ind i
+       rektanglet. Billedet svarer til 140 enheder i bredden, saa kornene er
+       lige store i alle krukker. */
+    NK.tegnSaltFyld = function (ctx, salt, x, y, b, h, r) {
+        var im = krystalBillede("saltfyld", salt.pulver || null);
+        if (!im) return false;
+        var k = im.width / 140;
+        var sb = Math.min(im.width, b * k), sh = Math.min(im.height, h * k);
+        ctx.save();
+        NK.rundtRekt(ctx, x, y, b, h, r);
+        ctx.clip();
+        ctx.drawImage(im, (im.width - sb) / 2, (im.height - sh) / 2, sb, sh, x, y, b, h);
+        ctx.restore();
+        return true;
+    };
+
+    /* Et bundfald eller en lille bunke salt: ChatGPT-bunken (bil/bundfald.webp)
+       med bunden paa linjen fra x0 til x1 og toppen hoejde over. Er bunken
+       lav, ses kun toppen af den, saa en lille maengde bliver en lille bunke
+       midt paa bunden. */
+    NK.tegnSaltBunke = function (ctx, salt, x0, x1, bund, hoejde) {
+        var im = krystalBillede("bundfald", salt.pulver || null);
+        if (!im) return false;
+        if (hoejde <= 0) return true;
+        var bredde = x1 - x0, k = Math.max(bredde / im.width, hoejde / im.height);
+        var w = im.width * k, h = im.height * k;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x0, bund - hoejde - 1, bredde, hoejde + 1);
+        ctx.clip();
+        ctx.drawImage(im, (x0 + x1) / 2 - w / 2, bund - hoejde, w, h);
+        ctx.restore();
+        return true;
+    };
+
+    function stykkeNavn(i) { return "krystal_stykke" + (1 + ((i % STYKKER) + STYKKER) % STYKKER); }
+    /* Tegner krystallen med bunden midt paa (cx, bund) og bredden b */
+    function tegnKrystal(ctx, navn, salt, cx, bund, b, vinkel) {
+        var im = krystalBillede(navn, salt.pulver || null);
+        if (!im) return false;
+        var h = b * im.height / im.width;
+        ctx.save();
+        ctx.translate(cx, bund - h / 2);
+        if (vinkel) ctx.rotate(vinkel);
+        ctx.drawImage(im, -b / 2, -h / 2, b, h);
+        ctx.restore();
+        return true;
+    }
+
     /* Tiderne, eleven har maalt i dette besoeg (deles af opgaverne) */
     var MAALT = { lunkent: null };
 
@@ -251,7 +328,10 @@
                     x: 0, y: 0, hvileX: 0, hvileY: 0,
                     maalX: 0, maalY: 0, vx: 0, vy: 0,
                     baerere: [], reserveret: 0,
-                    skal: null, skalfase: 0, alder: 0, alpha: 1
+                    skal: null, skalfase: 0, alder: 0, alpha: 1,
+                    /* Hver ion svinger roligt om sin plads med sin egen fase */
+                    svX: Math.random() * Math.PI * 2, svY: Math.random() * Math.PI * 2,
+                    svF: 0.8 + Math.random() * 0.4
                 });
                 this.optaget[r + ":" + c] = 0;
             }
@@ -674,14 +754,18 @@
         this.opdaterFrit();
 
         /* Ionerne */
-        var rysten = (0.5 + fart * 0.9) * Math.max(1, enhed * 0.7);
+        /* Ionerne i krystallen svinger blødt om deres plads (før: et nyt
+           tilfældigt ryk i hvert billede, som Niels 8. dec. 2026 syntes var
+           for voldsomt). Varmere vand giver lidt større og hurtigere sving. */
+        var sving = (0.45 + fart * 0.3) * Math.max(1, enhed * 0.7);
+        this.svFase = (this.svFase || 0) + dt * (1.6 + fart * 0.8);   /* fasen laegges sammen, saa den ikke hopper, naar farten skifter */
         var synlige = 0, aeldste = null;
         for (i = 0; i < this.ioner.length; i++) {
             var o = this.ioner[i];
             if (o.tilstand === "fast") {
                 var s = this.stykker[o.stykke];
-                o.x = o.hvileX + s.dx + (Math.random() - 0.5) * rysten;
-                o.y = o.hvileY + s.dy + (Math.random() - 0.5) * rysten;
+                o.x = o.hvileX + s.dx + Math.sin(this.svFase * o.svF + o.svX) * sving;
+                o.y = o.hvileY + s.dy + Math.sin(this.svFase * o.svF * 1.13 + o.svY) * sving;
             } else if (o.tilstand === "paavej") {
                 var dx = o.maalX - o.x, dy = o.maalY - o.y;
                 var d = Math.hypot(dx, dy);
@@ -976,8 +1060,13 @@
         }
     };
 
+    /* Ionerne fylder naesten hele cellen, saa de roerer hinanden i krystallen
+       (Niels 8. dec. 2026: med 0,40 lignede gitteret ioner, der allerede var
+       opløst). Na⁺ + Cl⁻ = 0,88 celle; kun CaCl₂'s to Cl⁻ ved siden af hinanden
+       overlapper en smule. */
+    var ION_STR = 0.52;
     P.ionRadius = function (o) {
-        return this.celle * 0.40 * o.ion.r;
+        return this.celle * ION_STR * o.ion.r;
     };
 
     /* ----- Kogning og overkogning ------------------------------------------ */
@@ -1319,7 +1408,9 @@
             });
         }
 
-        this.tegnKorn(ctx, salt);
+        /* Kornet ligger foerst i glasset, naar eleven har kommet det i (Niels 8. dec.
+           2026: "Det ligner generelt at der er salt i før man tilsætter") */
+        if (this.kornI) this.tegnKorn(ctx, salt);
 
         /* Magneten fra omroereren. Den ses fra siden, saa den bliver
            kortere og laengere, mens den drejer. */
@@ -1446,6 +1537,7 @@
         var ids = this.stykkeOrden.filter(function (id) { return tael[id]; });
         var n = ids.length, total = this.ioner.length;
         var maksR = m.lupR * 0.62, spred = m.lupR * 1.0;
+        var hel = n === 1 && !this.knust;
 
         ctx.save();
         ctx.fillStyle = D.pulverfarve(salt);
@@ -1455,6 +1547,7 @@
             var r = Math.max(1.4, maksR * Math.sqrt(tael[id] / total));
             var x = m.kornX + (n > 1 ? (j / (n - 1) - 0.5) * spred : 0);
             var y = m.bund - r * 0.75;
+            if (tegnKrystal(ctx, hel ? "krystal" : stykkeNavn(id), salt, x, m.bund + 1, r * (hel ? 1.9 : 2.2), 0)) return;
             ctx.beginPath();
             for (var h = 0; h < 6; h++) {
                 var a = h * Math.PI / 3 + id * 0.7;
@@ -1491,6 +1584,7 @@
         ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
         for (var i = 0; i < n; i++) {
             var r = n > 1 ? 3.5 : 9, dx = n > 1 ? (i - 2.5) * 6 : 0, dy = n > 1 ? ((i * 7) % 5) - 2 : 0;
+            if (tegnKrystal(ctx, n > 1 ? stykkeNavn(i) : "krystal", salt, x + dx, y + dy + r * 0.8, n > 1 ? 9 : 20, n > 1 ? (i - 2.5) * 0.25 : 0)) continue;
             ctx.beginPath();
             for (var h = 0; h < 6; h++) {
                 var a = h * Math.PI / 3 + i;
@@ -1507,12 +1601,15 @@
     /* Krukken med saltet (ChatGPT-krukken fra figurrunden 4. dec. 2026) */
     P.tegnKrukke = function (ctx, salt, over) {
         var MG = S.MAAL.pulverglas, s = KRUKKE.b / MG.b, x = KRUKKE.x, y = KRUKKE.y;
-        ctx.save();
-        ctx.fillStyle = D.pulverfarve(salt);
-        ctx.globalAlpha = 0.9;
-        NK.rundtRekt(ctx, x + MG.pulverV * s, y + MG.pulverTop * s, (MG.pulverH - MG.pulverV) * s, (MG.pulverBund - MG.pulverTop) * s, 6 * s);
-        ctx.fill();
-        ctx.restore();
+        var fx = x + MG.pulverV * s, fy = y + MG.pulverTop * s, fb = (MG.pulverH - MG.pulverV) * s, fh = (MG.pulverBund - MG.pulverTop) * s;
+        if (!NK.tegnSaltFyld(ctx, salt, fx, fy, fb, fh, 6 * s)) {
+            ctx.save();
+            ctx.fillStyle = D.pulverfarve(salt);
+            ctx.globalAlpha = 0.9;
+            NK.rundtRekt(ctx, fx, fy, fb, fh, 6 * s);
+            ctx.fill();
+            ctx.restore();
+        }
         if (!S.tegn(ctx, "pulverglas", x, y, KRUKKE.b)) {
             ctx.save();
             ctx.strokeStyle = "rgba(220, 230, 240, 0.7)";
@@ -1572,9 +1669,13 @@
             ctx.fillStyle = D.pulverfarve(salt);
             ctx.strokeStyle = "rgba(0, 0, 0, 0.3)";
             if (knust) {
-                ctx.beginPath();
-                ctx.ellipse(cx, top + 3, b * 0.26, 5, 0, 0, Math.PI * 2);
-                ctx.fill();
+                if (!NK.tegnSaltBunke(ctx, salt, cx - b * 0.34, cx + b * 0.34, top + 7, 13)) {
+                    ctx.beginPath();
+                    ctx.ellipse(cx, top + 3, b * 0.26, 5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (tegnKrystal(ctx, "krystal", salt, cx, top + 5, 20, 0)) {
+                /* den hele krystal fra ChatGPT */
             } else {
                 ctx.beginPath();
                 for (var k = 0; k < 6; k++) {

@@ -140,7 +140,7 @@
     function spatelfuld(navn, maal, hint) {
         return { type: "handling", spm: "Tilsæt " + navn + " med spatlen. Klik på krukken.", el: "krukke", boble: "Klik",
             maal: maal, hint: hint,
-            goer: function (s) { s.tilsat = 5; s.korn = []; s.bunke = s.bunkeHoejde(s.bundfald()); s.fyldPrikker(); } };
+            goer: function (s) { s.tilsat = 8; s.korn = []; s.bunke = s.bunkeHoejde(s.bundfald()); s.fyldPrikker(); } };
     }
 
     O.LET = [
@@ -149,7 +149,7 @@
             { type: "handling", spm: "Tilsæt natriumchlorid, til der ligger salt på bunden af glasset. Klik på krukken.", el: "krukke", boble: "Klik",
               maal: function (s) { return s.bundfald() > 0; },
               goer: function (s) { s.tilsat = 40; s.korn = []; s.bunke = s.bunkeHoejde(s.bundfald()); s.fyldPrikker(); },
-              hint: ["Krukken står til venstre.", "Hvert klik giver en spatelfuld på 5 g.", "Klik, til der ligger salt på bunden."] },
+              hint: ["Krukken står til venstre.", "Hvert klik giver en spatelfuld på 8 g.", "Klik, til der ligger salt på bunden."] },
             { type: "valg", spm: "Hvor mange gram NaCl kan 100 mL vand højst opløse ved 20 °C?", til: "raekke-NaCl",
               start: function (s) { s.etiketAktiv = "oploest"; s.tavleAktiv = "raekke-NaCl"; },
               efter: function (s) { s.skjul.oploest = false; s.etiketAktiv = null; s.tavleAktiv = null; s.raekker[0].g = 36; },
@@ -175,7 +175,7 @@
               efter: function (s) { s.skjul.oploest = false; s.etiketAktiv = null; s.tavleAktiv = null; s.raekker[1].g = 0.0014; },
               svar: [{ t: "Næsten ingenting", ok: true },
                      { t: "Det hele", forkl: "Se på bunden af glasset. Næsten alt CaCO₃ ligger som bundfald." },
-                     { t: "Halvdelen", forkl: "Kun 0,0014 g af de 5 g bliver opløst. Det er næsten ingenting." }],
+                     { t: "Halvdelen", forkl: "Kun 0,0014 g af de 8 g bliver opløst. Det er næsten ingenting." }],
               hint: ["Se på bunden af glasset.", "Næsten hele spatelfulden ligger på bunden.", "Der kommer næsten ingen ioner i vandet."],
               slut: "100 mL vand kan kun opløse 0,0014 g CaCO₃. Næsten alt ligger som bundfald." },
             { type: "valg", spm: "Hvilket af de to salte er tungtopløseligt?", til: "type-CaCO3",
@@ -187,7 +187,7 @@
               hint: ["Se på grænsen nederst på papiret.", "Et tungtopløseligt salt kan opløses med under 2 g i 100 mL vand.", "Sammenlign 36 g og 0,0014 g med 2 g."],
               slut: "CaCO₃ er tungtopløseligt, fordi under 2 g kan opløses i 100 mL vand. NaCl er letopløseligt." }],
           faerdig: function (s) {
-              s.tilsat = 5; s.skjul.oploest = false; s.graenseVis = true;
+              s.tilsat = 8; s.skjul.oploest = false; s.graenseVis = true;
               s.raekker[1].g = 0.0014; s.raekker[0].type = "let"; s.raekker[1].type = "tung";
               s.bunke = s.bunkeHoejde(s.bundfald()); s.fyldPrikker();
           } },
@@ -203,7 +203,7 @@
               slut: "CaSO₄ (gips) og AgCl er tungtopløselige. KNO₃ og CaCl₂ er letopløselige." }],
           faerdig: function (s) { s.springSorteret(); } },
 
-        { id: "regn", navn: "Regn bundfaldet ud", salt: "NaCl", tilsat: 60, skjul: ["oploest", "bundfald"], tavle: [{ id: "NaCl", g: 36, type: "let" }],
+        { id: "regn", navn: "Regn bundfaldet ud", salt: "NaCl", tilsat: 60, krukke: false, skjul: ["oploest", "bundfald"], tavle: [{ id: "NaCl", g: 36, type: "let" }],
           trin: [
             { type: "felt", spm: "Der er tilsat 60 g NaCl. Hvor mange gram NaCl er opløst?", pre: "Opløst", enhed: "g", facit: 36, tol: 0.005, til: "etiket-oploest",
               start: function (s) { s.etiketAktiv = "oploest"; },
@@ -233,7 +233,7 @@
        FANE 3: VARMT OG KOLDT (gylden regn i Kemibogen C 2.4 og kurven)
        ===================================================================== */
     O.VARM = [
-        { id: "varm", navn: "Varm vandet op", salt: "KNO3", tilsat: 50, temp: 20,
+        { id: "varm", navn: "Varm vandet op", salt: "KNO3", tilsat: 50, temp: 20, krukke: false,
           trin: [
             { type: "handling", spm: "Varm vandet op til 40 °C. Klik på + på varmepladen.", el: "plus", boble: "Klik",
               maal: function (s) { return s.temp >= 40; },
@@ -265,12 +265,17 @@
               },
               hint: ["Find 60 °C på den vandrette akse.", "Gå lodret op til kurven, hvor der står \"?\".", "Gå vandret ind til aksen til venstre. Den er lidt over 100 g."],
               slut: "Ved 60 °C kan 100 mL vand opløse ca. 110 g KNO₃." },
+            { type: "handling", spm: "Tegn kurven for natriumchlorid ind. Klik på + NaCl øverst på papiret.", el: "kurve-NaCl", boble: "Klik",
+              start: function (s) { s.kurveKnap = true; },
+              maal: function (s) { return s.kurver.indexOf("NaCl") >= 0; },
+              goer: function (s) { s.klik("kurve-NaCl"); },
+              efter: function (s) { s.kurveKnap = false; },
+              hint: ["Knappen står øverst til højre på papiret.", "Der står + NaCl på knappen.", "Klik på + NaCl."] },
             { type: "valg", spm: "Hvilket salt opløses næsten lige godt i koldt og varmt vand?",
-              start: function (s) { if (s.kurver.indexOf("NaCl") < 0) s.kurver.push("NaCl"); },
               svar: [{ t: "NaCl", ok: true },
                      { t: "KNO₃", forkl: "KNO₃-kurven stiger fra 13 g til 246 g. Det er NaCl-kurven, der næsten er vandret." },
                      { t: "Begge", forkl: "KNO₃-kurven stiger meget. Kun NaCl-kurven er næsten vandret." }],
-              hint: ["Der er kommet en kurve mere på papiret.", "Find den kurve, der er næsten vandret.", "Formlen står ved enden af kurven."],
+              hint: ["Sammenlign de to kurver på papiret.", "Find den kurve, der er næsten vandret.", "Formlen står ved enden af kurven."],
               slut: "NaCl-kurven er næsten vandret. Varmt vand opløser kun lidt mere NaCl." }],
           faerdig: function (s) { s.aflaest.push({ salt: "KNO3", t: 60 }); if (s.kurver.indexOf("NaCl") < 0) s.kurver.push("NaCl"); } },
 
