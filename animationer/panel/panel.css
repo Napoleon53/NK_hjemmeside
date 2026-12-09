@@ -143,6 +143,12 @@ button { font: inherit; color: inherit; }
 .viser-animation .naeste-knap:hover + .naeste-navn,
 .viser-animation .naeste-knap:focus-visible + .naeste-navn { opacity: 1; visibility: visible; transform: none; transition: opacity .12s, transform .12s; }
 .skuffe-aaben .naeste-navn { display: none; }
+/* Linkknappen til højre for ‹› (9. dec. 2026): ☰‹›🔗. › mister de runde hjørner, når den står der. */
+.naeste-knap:not(.forrige-knap):not(.link-top):has(~ .link-top) { border-radius: 0; }
+.naeste-knap.link-top { left: 111px; }
+.naeste-knap.link-top svg { width: 16px; height: 16px; }
+.naeste-knap.link-top.kopieret { color: var(--p-groen); border-color: var(--p-groen); }
+.viser-animation .naeste-knap + .naeste-navn.vis { opacity: 1; visibility: visible; transform: none; transition: opacity .12s, transform .12s; }
 
 .slor { position: fixed; inset: 0; background: rgba(5, 8, 12, .5); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .skuffe-aaben .slor { opacity: 1; pointer-events: auto; }

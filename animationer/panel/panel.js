@@ -9,7 +9,8 @@
    Indholdet står i panel/menu.js. Adresser, der skal blive ved med at virke:
      samling_alt.html?emne=afstemning#kugler  en animation (fanen følger med); kemi C's
                                        koder er mappens navn, kemi B's b<kapitel>.<plads>
-     kemiformler.dk/a/afstemning       kort adresse, sendes hertil af 404.html i roden
+     kemiformler.dk/a/afstemning       kort adresse: a/afstemning.html (lav_korte_links.js) med
+                                       animationens titel, ellers 404.html i roden; b5.1 -> a/b5-1
      samling_alt.html?side=kemi-c-filer/samling_c7.html   et kapitel
      samling_alt.html?kapitel=c7       et kapitel (kort form)
      samling_alt.html?niveau=b         kemi B (samling_alt_b.html sender hertil)
@@ -308,6 +309,25 @@
         else if (document.body.classList.contains('skuffe-aaben')) { skuffe(false); $('hjoerne').focus(); }
     });
 
+    // ---------- Fuld skærm med F (Niels 9. dec. 2026: "ligesom slides") ----------
+    // Hele panelet går i fuld skærm, så ☰‹›🔗 stadig kan bruges; F igen eller Esc går ud.
+    // Kun når en animation er åben, og ikke når man skriver i et felt. Animationer, der
+    // selv bruger F, er undtaget (Fældning skifter side med F i bonusdelen).
+    var EGEN_F = { 'c2.5': 1 };
+    function tastF(e) {
+        if ((e.key !== 'f' && e.key !== 'F') || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.defaultPrevented) return;
+        if (!KEMI || !document.fullscreenEnabled || !document.body.classList.contains('viser-animation')) return;
+        if ($('fbOverlay').classList.contains('vis') || document.body.classList.contains('skuffe-aaben')) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        var a = tilstand.a >= 0 ? D[tilstand.niveau][tilstand.k].animationer[tilstand.a] : null;
+        if (a && EGEN_F[a.emne]) return;
+        e.preventDefault();
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen().catch(function () { /* ikke tilladt her */ });
+    }
+    document.addEventListener('keydown', tastF);
+
     // ---------- Åbn og luk ----------
     // Animationen får altid klassen samling-fuld, så den giver plads til hjørneknappen.
     // En ny iframe hver gang, så browserens tilbageknap ikke bladrer i gamle animationer.
@@ -321,6 +341,7 @@
             try {
                 ny.contentDocument.documentElement.classList.add('samling-fuld');
                 if (PILE) giPlads(ny.contentDocument);
+                ny.contentWindow.addEventListener('keydown', tastF);   // tasterne havner i animationen
             } catch (e) { /* åbnet fra harddisken */ }
         });
         if (src) ny.src = src;
@@ -382,7 +403,7 @@
     // sidste) i nabokapitlet. Kun mellem rigtige kapitler, ikke ind i Spil eller
     // Byg figuren.
     var PILE = !!$('naesteKnap');   // kun kemipanelet har knapperne
-    var EKSTRA = 64;         // så meget bredere hjørnet er end ☰ alene (px)
+    var EKSTRA = $('linkTop') ? 97 : 64;   // så meget bredere hjørnet ☰‹›🔗 er end ☰ alene (px)
     function nabo(r) {       // r = 1 (næste) eller -1 (forrige)
         var kap = kapitler(), k = tilstand.k, a = tilstand.a;
         if (k < 0 || a < 0) return null;
@@ -458,22 +479,43 @@
     }
 
     // ---------- Kopiér link ----------
-    $('linkKnap').onclick = function () {
-        var knap = this, tekst = link(tilstand.niveau, tilstand.k, tilstand.a);
-        // På kemiformler.dk kopieres den korte adresse (kemiformler.dk/a/afstemning), som 404.html
-        // sender videre til panelet. Kun kemi C har navne som koder (4. dec. 2026).
+    // I kemipanelet kopieres den korte adresse kemiformler.dk/a/afstemning (b5.1 -> a/b5-1).
+    // Det er en lille side med animationens titel, lavet af panel/lav_korte_links.js, så
+    // Lectio og andre viser animationens navn og ikke "Kemi-animationer" (9. dec. 2026).
+    function kopierLink(vist) {
+        var tekst = link(tilstand.niveau, tilstand.k, tilstand.a);
         var a = tilstand.a >= 0 ? D[tilstand.niveau][tilstand.k].animationer[tilstand.a] : null;
-        if (KEMI && a && !/^[cb]\d|\./.test(a.emne) && /(^|\.)kemiformler\.dk$/i.test(location.hostname))
-            tekst = 'https://kemiformler.dk/a/' + a.emne;
+        if (KEMI && a) tekst = 'https://kemiformler.dk/a/' + a.emne.toLowerCase().replace(/\./g, '-');
         function manuelt() { window.prompt('Kopiér linket manuelt (Ctrl+C):', tekst); }
-        try {
-            navigator.clipboard.writeText(tekst).then(function () {
-                var gl = knap.innerHTML;
-                knap.classList.add('kopieret');
-                knap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span>Kopieret</span>';
-                setTimeout(function () { knap.classList.remove('kopieret'); knap.innerHTML = gl; }, 1400);
-            }).catch(manuelt);
-        } catch (e) { manuelt(); }
+        try { navigator.clipboard.writeText(tekst).then(vist).catch(manuelt); } catch (e) { manuelt(); }
+    }
+    var FLUEBEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+    $('linkKnap').onclick = function () {
+        var knap = this;
+        kopierLink(function () {
+            var gl = knap.innerHTML;
+            knap.classList.add('kopieret');
+            knap.innerHTML = FLUEBEN + '<span>Kopieret</span>';
+            setTimeout(function () { knap.classList.remove('kopieret'); knap.innerHTML = gl; }, 1400);
+        });
+    };
+    // Linkknappen i toppen, til højre for ‹› (Niels 9. dec. 2026)
+    if ($('linkTop')) $('linkTop').onclick = function () {
+        var knap = this, seddel = $('linkTopNavn');
+        knap.blur();
+        kopierLink(function () {
+            var gl = knap.innerHTML;
+            knap.classList.add('kopieret');
+            knap.innerHTML = FLUEBEN;
+            seddel.innerHTML = '<span class="nn-navn">Linket er kopieret</span>';
+            seddel.classList.add('vis');
+            clearTimeout(knap.tid);
+            knap.tid = setTimeout(function () {
+                knap.classList.remove('kopieret'); knap.innerHTML = gl;
+                seddel.classList.remove('vis');
+                seddel.innerHTML = '<span class="nn-navn">Kopiér link til animationen</span>';
+            }, 1600);
+        });
     };
 
     // ---------- Feedback ----------

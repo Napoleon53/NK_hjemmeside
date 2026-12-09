@@ -244,7 +244,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   Ved siden af ☰ sidder ‹ og › (forrige og næste animation, brugeren 9. dec. 2026; navnet
   står på en seddel ved musen, også over kapitelskift, men ikke ind i Spil og Byg figuren),
   og slutkortet i `faelles/opgavemotor.js` får "Næste animation" via `window.NK_PANEL`.
-  Panelet gør selv pladsen i alle `.samling-fuld`-regler 64 px bredere (også ved `skala.js`),
+  Panelet gør selv pladsen i alle `.samling-fuld`-regler 97 px bredere (64 px før linkknappen) (også ved `skala.js`),
   så animationerne beholder reglen med 56px. Logoet foran titlen (`h1 > .ikon`) skjules af
   panelet ("logoet skal forsvinde", 8. dec. 2026); nye animationer får intet logo.
   `samling_alt_b.html` og de gamle kapitelsider (`kemi-c-filer/samling_c*.html`,
@@ -256,7 +256,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   `Historie/` er egne paneler i den gamle stil.
 - Links (brugeren 11. nov. 2026): et link til en bestemt
   animation (`samling_alt.html?emne=afstemning` eller den korte kemiformler.dk/a/afstemning,
-  som Kopiér link laver) åbner animationen, og fanen (`#kugler`) følger med. Et direkte link til animationen selv (fx fra
+  som Kopiér link laver) åbner animationen, og fanen (`#kugler`) følger med. Den korte adresse er en lille side `a/<kode>.html` i roden (punktum bliver til bindestreg: `a/b5-1.html`) med animationens navn som titel, så Lectio og andre viser navnet og ikke "Kemi-animationer" (brugeren 9. dec. 2026). Siderne laves af `node animationer/panel/lav_korte_links.js`, som skal køres efter hver ændring i `panel/menu.js`. Kopiér link sidder både i skuffen og som linkknap til højre for ‹› (☰‹›🔗, 9. dec. 2026), og panelet gør pladsen i animationerne 97 px bredere i stedet for 64. Tasten F giver fuld skærm for hele panelet, når en animation er åben (brugeren 9. dec. 2026, "ligesom slides"), men ikke i skrivefelter og ikke i animationer, der selv bruger F (`EGEN_F` i `panel/panel.js`, nu kun Fældning `c2.5`). Et klik giver stadig ikke fuld skærm. Et direkte link til animationen selv (fx fra
   Kemibogen) sendes videre dertil af `animationer/til_panelet.js`, som hver
   animation i menuen indlæser øverst i `<head>`:
   `<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="afstemning"></script>`.

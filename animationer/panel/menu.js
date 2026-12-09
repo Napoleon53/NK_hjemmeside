@@ -8,6 +8,8 @@
    En ny animation i menuen = én linje i det rigtige kapitel:
        { emne: \'indikatorer\', navn: \'Kort navn\', sti: \'superanimationer/indikatorer/index.html\',
          beskrivelse: \'Én eller to sætninger om, hvad eleven gør.\' },
+   - Kør bagefter: node animationer/panel/lav_korte_links.js (de korte adresser a/<kode>.html
+     med animationens navn som titel, så Lectio viser navnet).
    - emne: koden i links (samling_alt.html?emne=indikatorer, kemiformler.dk/a/indikatorer)
      og i til_panelet.js-linjen øverst i animationen. I kemi C er den mappens navn
      uden nummer (4. dec. 2026), i kemi B b<kapitel>.<plads>. Må ikke ændres, når
