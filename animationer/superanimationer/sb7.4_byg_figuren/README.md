@@ -33,20 +33,20 @@ har ikke set den endnu.
    ejer at bygge og dreje molekylerne. Her sættes kun ord på.
 4. **Loftet.** Én fane pr. afsnit og alle 64 fagord (29 fra B7.1 til B7.4 og 35 fra B7.5 til B7.8). Polysaccharid står to
    steder (`NK.GENTAGET`), og kondensation fra B4.5 er med igen (`NK.TIDLIGERE`).
-   - B7.1 Monosaccharider: 11 pladser (10 fagord og polysaccharid) i tre lag (4, 3, 4).
-   - B7.2 Ringslutning: 4 fagord i to lag (2, 2).
+   - B7.1 Monosaccharider: 10 pladser (9 fagord og polysaccharid) i tre lag (3, 3, 4).
+   - B7.2 Ringslutning: 3 fagord i ét lag.
    - B7.3 Di- og poly: 12 pladser (11 fagord og kondensation) i fire lag (3, 3, 3, 3).
-   - B7.4 Fehlings test: 4 fagord i to lag (2, 2).
+   - B7.4 Fehlings test: 3 fagord i to lag (2, 1).
 5. **Layoutet.** Som sc1.5: kortet øverst, figuren på et lyst ark, panelet til højre.
 
 ## Figurerne
 
 | Fane | Figur | Pladser |
 |:--|:--|:--|
-| B7.1 | tre kort med rugbrød, en dråbe olie og et æg og energien pr. gram i en ramme; tre kort med én sekskant, to sekskanter og en kæde; D-glucose og D-fructose som fischerprojektioner; glucose med alle atomer tegnet og som fischerprojektion med grønne carbonatomer; D-glucose og L-glucose med et spejl imellem | næringsstof (titel på rammen), monosaccharid, disaccharid og polysaccharid (kortenes titler); glucose og fructose (skilte under kortene), fischerprojektion (titel på kortet til højre for "Alle atomer tegnet"); aldose (titel på en ramme om glucose med CHO i en grøn boks), ketose (titel på en ramme om fructose med C=O i en orange boks), D-form og L-form (titler på kortene med carbonatom 5 i en boks) |
-| B7.2 | den åbne kæde med aldehydgruppen i en grøn boks og OH på carbonatom 5 orange; en ligevægtspil; α-glucose og β-glucose som haworthformler med ringens oxygenatom orange og OH på carbonatom 1 grøn, i en ramme | ringslutning (pilen), haworthformel (titel på rammen om begge ringe); α-glucose og β-glucose (skilte under kortene), og fordelingen i vand (36 % og 64 %) kommer frem, når navnet sidder |
+| B7.1 | tre kort med rugbrød, en dråbe olie og et æg og energien pr. gram i en ramme; tre kort med én sekskant, to sekskanter og en kæde; D-glucose og D-fructose som fischerprojektioner; glucose med alle atomer tegnet og som fischerprojektion med grønne carbonatomer; D-glucose og L-glucose med et spejl imellem | monosaccharid, disaccharid og polysaccharid (kortenes titler); glucose og fructose (skilte under kortene), fischerprojektion (titel på kortet til højre for "Alle atomer tegnet"); aldose (titel på en ramme om glucose med CHO i en grøn boks), ketose (titel på en ramme om fructose med C=O i en orange boks), D-form og L-form (titler på kortene med carbonatom 5 i en boks) |
+| B7.2 | den åbne kæde med aldehydgruppen i en grøn boks og OH på carbonatom 5 orange; en ligevægtspil; α-glucose og β-glucose som ringe med ringens oxygenatom orange og OH på carbonatom 1 grøn, i en ramme med den faste titel Ringformer | ringslutning (pilen; rammen og ringene kommer frem, når ordet sidder), α-glucose og β-glucose (skilte under kortene), og fordelingen i vand (36 % og 64 %) kommer frem, når navnet sidder. Ét lag fra 9. dec. 2026, da haworthformel ikke længere er et fagord i bogen (før to lag med haworthformel som titel på rammen) |
 | B7.3 | to glucose med de grønne OH-grupper, en pil hver vej, maltose og vand; lactose og saccharose med navnene på enhederne og bindingens navn; amylose som spiral, amylopectin og glykogen som træer med få og mange forgreninger, cellulose som lige kæder med hydrogenbindinger | kondensation (pilen mod højre), hydrolyse (pilen mod venstre), glykosidbinding (oxygenatomet mellem ringene i maltose); maltose, lactose og saccharose (skilte under kortene); stivelse (titel på en ramme om amylose og amylopectin), amylose og amylopectin (skilte); glykogen og cellulose (skilte), polysaccharid (overskrift til venstre for båndet med alle fire) |
-| B7.4 | et blåt glas med kobber(II)sulfat og et farveløst med natriumhydroxid og tartrat, en pil og den dybblå blanding; glucose og maltose murstensrøde efter opvarmning, saccharose stadig blå | Fehling I, Fehling II og Fehlings væske (skilte under kortene); reducerende sukker (titel på en ramme om glucose og maltose) |
+| B7.4 | et blåt glas med kobber(II)sulfat og et farveløst med natriumhydroxid og tartrat, en pil og den dybblå blanding; glucose og maltose murstensrøde efter opvarmning, saccharose stadig blå | Fehling I, Fehling II og Fehlings væske (skilte under kortene); rammen om glucose og maltose har ingen titel |
 
 ## Valg og forenklinger
 
@@ -56,8 +56,9 @@ har ikke set den endnu.
     CHO i en grøn boks og rammen om ketose C=O i en orange boks, så titlen handler om gruppen.
   - D-form og L-form står på et særskilt par af glucose med et spejl imellem. Bogens titler
     D-glucose og L-glucose og linjerne "OH til højre på carbonatom 5" er taget af.
-  - haworthformel er titlen på rammen om begge ringe, og α-glucose og β-glucose er skilte under
-    hvert sit kort. Det gule felt om α- og β-glucose ligger også om OH på carbonatom 1.
+  - α-glucose og β-glucose er skilte under hvert sit kort, og rammen om dem har den faste titel
+    Ringformer (til 9. dec. 2026 var haworthformel en plads på rammen; bogen bruger ikke ordet mere).
+    Det gule felt om α- og β-glucose ligger også om OH på carbonatom 1.
   - kondensation og hydrolyse sidder på hver sin pil med modsat retning. Maltose og vand står til
     højre, så retningen kan læses.
   - amylose og amylopectin kommer i lag 3 sammen med rammen stivelse, og glykogen og cellulose
@@ -95,7 +96,7 @@ skrevet som tegn), `js/kulhydrat.js` og en `js/fig_*.js` pr. afsnit: `fig_mono.j
 
 `js/kulhydrat.js` (`NK.KH`) er kapitlets tegnehjælp, overført fra bogens `lav_figurer.py`:
 fischerprojektioner med bokse og numre (`KH.fischer`, b7_fischer), glucose med alle atomer
-(`KH.gitter`), haworthformler med seks og fem atomer, også vendt om (`KH.ring`, b7_ring), ringe i
+(`KH.gitter`), ringe set skråt fra siden med seks og fem atomer, også vendt om (`KH.ring`, b7_ring), ringe i
 række med glykosidbindinger (`KH.ringe`, `KH.bro`), sekskanter med lys og skygge (`KH.hex`,
 `KH.obro`), amylosespiralen (`KH.spiral`), træerne (`KH.trae`), hydrogenbindinger, rugbrødet,
 dråben og ægget, energibjælken, reagensglas med murstensrødt kobber(I)oxid (`KH.glas`) og en
@@ -111,7 +112,7 @@ Bygget i en arbejdskopi og lagt sammen med B7.1 til B7.4 bagefter. Fire faner me
 fra afsnittene, ingen udeladt, ingen gentaget og ingen ord fra B7.1 til B7.4.
 
 - B7.5 Fedtstoffer (`fedt`): 7 fagord i tre lag (3, 2, 2).
-- B7.6 Iodtal og forsæbning (`iodtal`, fanen hedder Iodtal): 6 fagord i tre lag (2, 2, 2).
+- B7.6 Iodtal og forsæbning (`iodtal`, fanen hedder Iodtal): 4 fagord i tre lag (2, 1, 1).
 - B7.7 Aminosyrer (`amino`): 10 fagord i tre lag (3, 4, 3).
 - B7.8 Proteiner (`protein`): 12 fagord i tre lag (2, 5, 5).
 
@@ -120,7 +121,7 @@ fra afsnittene, ingen udeladt, ingen gentaget og ingen ord fra B7.1 til B7.4.
 | Fane | Figur | Pladser |
 |:--|:--|:--|
 | B7.5 | bogens b7-triglycerid-dannelse (glycerol + 3 fedtsyrer → fedtstof + 3 H₂O, estergrupperne som strukturformler i grønne bokse, gyldne kæder); stearinsyre (C18:0) og oliesyre (C18:1) som i b7-fedtsyrer; bogens b7-haerdning (et stykke kæde med cis-dobbeltbinding + H₂ → lige kæde) og under den en hel elaidinsyre (trans-C18:1) med rød dobbeltbinding | glycerol, fedtsyre (de tre syrer), triglycerid (produktet); mættet fedtsyre (stearinsyre), umættet fedtsyre (oliesyre); hærdning (pilen), transfedtsyre (elaidinsyre) |
-| B7.6 | tilbagetitreringen i en enkel udgave af b7-tilbagetitrering: tre kolber (dibrom i overskud, dibrom adderer, resten titreres) og bjælkerne n(Br₂, start), forbrugt og overskud; R−CH=CH−R′ + I₂ og bogens b7-iodtal-skala med fem fedtstoffer; bogens b7-forsaebning med kortere kæder; to små kort med kokosfedt (255) og olivenolie (190) og deres kæder og med frisk og harsk olie | tilbagetitrering (kortets titel), iodtal (skalaens titel); forsæbning (kortets titel), sæbe (de tre ioner); forsæbningstal og syretal (titler på de små kort) |
+| B7.6 | tilbagetitreringen i en enkel udgave af b7-tilbagetitrering: tre kolber (dibrom i overskud, dibrom adderer, resten titreres) og bjælkerne n(Br₂, start), forbrugt og overskud; R−CH=CH−R′ + I₂ og bogens b7-iodtal-skala med fem fedtstoffer; bogens b7-forsaebning med kortere kæder; to små kort med kokosfedt (255) og olivenolie (190) og deres kæder og med frisk og harsk olie | tilbagetitrering (kortets titel), iodtal (skalaens titel); sæbe (de tre ioner, som kommer frem med pilen og glycerol); forsæbningstal og syretal (titler på de små kort) |
 | B7.7 | bogens b7-aminosyre-generel med farvede bokse; de ni essentielle aminosyrer; fem af de syv i b7-aminosyrer-syv (alanin, valin, serin, asparaginsyre, lysin); glycin, der reagerer med sig selv til en amfoion; bogens b7-aminosyre-fordeling for glycin | aminosyre (kortets titel), sidekæde (R), essentiel aminosyre (kortets titel); upolær, polær, sur og basisk sidekæde (kortenes titler); amfoion (produktet), fordelingsdiagram (kortets titel), isoelektrisk punkt (den lodrette linje) |
 | B7.8 | bogens b7-peptidbinding (alanin + glycin → Ala-Gly + H₂O); b7-denaturering i lille udgave (foldet → varme → foldet ud, kæden er hel); en ramme om de fire kort fra b7-proteinstruktur (perler, helix og foldeblad, foldet protein, fire kæder), hvor tredje lag lægger hydrogenbindingerne i helixen og mellem strengene, en lilla-grå sky af upolære sidekæder og en gul svovlbro ind | peptidbinding (den grønne boks), dipeptid (produktet); protein (rammens titel), primær, sekundær, tertiær og kvaternær struktur (kortenes titler); α-helix, β-foldeblad, hydrofob vekselvirkning (skyen), disulfidbro (S−S), denaturering (pilen) |
 
@@ -196,3 +197,13 @@ Niels: "Byg figuren til B7 har de gamle fagord". Alle forklaringer er hentet ige
 - Syretal er ikke fagord mere. Kortet er taget ud af B7.6, og forsæbningstal har fået hele højden. Fanen har fem fagord.
 - Fordelingsdiagram er fagord i B6.5 og står her som ord fra et tidligere kapitel (`NK.TIDLIGERE`); i sb6.3 er det i `NK.UDELADT`.
 - `_selvtest.html`: ALT OK (2024).
+
+## Fagord, der er taget ud (9. dec. 2026)
+
+Niels bad om at tage haworthformel, næringsstof, reducerende sukker og forsæbning ud, fordi de ikke længere er fagord i
+bogens liste til B7 ("lad forsæbning og næringsstof udegå... og reducerende sukker.. men lad resten blive. Vi rydder
+resten op senere"). Rammen om næringsstofferne har den faste titel Næringsstoffer, og rammen om ringene har titlen
+Ringformer. Rammen om glucose og maltose (B7.4) og kortet med forsæbningen (B7.6) står uden titel. `NK.ANTAL_FAGORD` er
+58. Disse står stadig i spillet, selv om de ikke er i bogens liste, og ryddes op senere: Fehling I, Fehling II,
+forsæbningstal, upolær sidekæde, polær sidekæde, sidekæde med syreegenskaber, sidekæde med baseegenskaber og hydrofob
+vekselvirkning.

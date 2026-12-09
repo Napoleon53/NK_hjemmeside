@@ -23,7 +23,7 @@
         ],
         "fane-typer": [
             { sel: "#typer-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
-            { sel: "#typer-laerred", titel: "Arket og glasset", tekst: "Arket til venstre får én række for hver slags alkohol. Til højre står alkoholen i et reagensglas og en dråbeflaske med kaliumdichromat. Det, du skal klikke på, har en gul ramme." },
+            { sel: "#typer-laerred", titel: "Arket og glasset", tekst: "Arket til venstre får én række for hver slags alkohol. Til højre står alkoholen i et reagensglas og en dråbeflaske med kaliumpermanganat i sur opløsning. Det, du skal klikke på, har en gul ramme." },
             { sel: "#fane-typer .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
             { sel: "#typer-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],

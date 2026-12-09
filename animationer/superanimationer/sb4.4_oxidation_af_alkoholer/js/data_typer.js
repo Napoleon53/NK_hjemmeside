@@ -3,12 +3,16 @@
 
    Runde T27 (5. dec. 2026). Bogens figur b4-oxidation-oversigt bygges op
    paa et ark, én raekke ad gangen (R13), og ved siden af staar et
-   reagensglas med alkoholen og en draabeflaske med kaliumdichromat i sur
-   opløsning (B4.2 og B4.3): orange dichromat bliver til groenne
-   chrom(III)ioner, naar det oxiderer alkoholen. Pointen fra fane 1 gaar
+   reagensglas med alkoholen og en draabeflaske med kaliumpermanganat i sur
+   opløsning (B4.2): violet permanganat bliver til farveloese
+   mangan(II)ioner, naar det oxiderer alkoholen. Pointen fra fane 1 gaar
    igen: antallet af H paa carbonatomet med OH-gruppen afgoer, hvor mange
    gange alkoholen kan oxideres. Spillet paa tid (R26) staar i D.SPIL_OPG og
    har sin egen fane 4, Highscore (T28c).
+
+   9. dec. 2026: kaliumdichromat er skiftet ud med kaliumpermanganat i sur
+   opløsning (Niels: ingen dichromat i B-bogen og dens animationer, for man
+   maa ikke lave oevelser med det).
 
    Sprogrunden samme dag: hvert spoergsmaal naevner selv alkoholen og
    carbonatomet, "Tilsæt" i stedet for "Dryp", og bogens ord om
@@ -38,21 +42,21 @@
             klik: function (s) { s.dryp(); },
             goer: function (s) { s.dryp(); },
             seIgen: function (s) { s.dryp(true); },
-            hint: ["Dråbeflasken med kaliumdichromat står til højre for reagensglasset.", "Dråbeflasken har en gul ramme.", "Klik på dråbeflasken."],
-            svarTekst: "Kaliumdichromat er tilsat reagensglasset." };
+            hint: ["Dråbeflasken med kaliumpermanganat står til højre for reagensglasset.", "Dråbeflasken har en gul ramme.", "Klik på dråbeflasken."],
+            svarTekst: "Kaliumpermanganat er tilsat reagensglasset." };
     }
 
     D.TYPE_OPG = [
         /* ----- 1. Primaer alkohol: propan-1-ol til propanal ---------------------------------- */
         { id: "primaer", navn: "Primær alkohol",
           trin: [
-              dryp(0, "Tilsæt kaliumdichromat til propan-1-ol med dråbeflasken."),
-              { type: "valg", spm: "Hvad viser farveskiftet fra orange til grøn i propan-1-ol?", fastOrden: true,
+              dryp(0, "Tilsæt kaliumpermanganat til propan-1-ol med dråbeflasken."),
+              { type: "valg", spm: "Hvad viser det, at den violette farve forsvinder i propan-1-ol?", fastOrden: true,
                 svar: [{ t: "Propan-1-ol er oxideret", ok: true },
-                       { t: "Propan-1-ol er fordampet", forkl: "Farveskiftet kommer fra dichromat. Orange dichromat bliver til grønne chrom(III)ioner, når det oxiderer et andet stof." },
-                       { t: "Der sker ingen reaktion", forkl: "Et farveskift viser, at der sker en reaktion. Orange dichromat bliver reduceret til grønne chrom(III)ioner." }],
-                hint: ["Den orange farve kommer fra dichromat.", "Orange dichromat bliver reduceret til grønne chrom(III)ioner.", "Når dichromat bliver reduceret, bliver alkoholen oxideret."],
-                slut: "Dichromat er reduceret til grønne chrom(III)ioner, så propan-1-ol er blevet oxideret." },
+                       { t: "Propan-1-ol er fordampet", forkl: "Farveskiftet kommer fra permanganat. Violet permanganat bliver til farveløse mangan(II)ioner, når det oxiderer et andet stof." },
+                       { t: "Der sker ingen reaktion", forkl: "Et farveskift viser, at der sker en reaktion. Violet permanganat bliver reduceret til farveløse mangan(II)ioner." }],
+                hint: ["Den violette farve kommer fra permanganat.", "I sur opløsning bliver violet permanganat reduceret til farveløse mangan(II)ioner.", "Når permanganat bliver reduceret, bliver alkoholen oxideret."],
+                slut: "Permanganat er reduceret til farveløse mangan(II)ioner, så propan-1-ol er blevet oxideret." },
               { type: "valg", spm: "Hvor mange andre carbonatomer er carbonatomet med OH-gruppen i propan-1-ol bundet til?", fastOrden: true,
                 start: function (s) { s.vis(0, "type", 1); s.lys = { r: 0, i: 0 }; },
                 svar: [{ t: "Ét carbonatom", ok: true },
@@ -81,7 +85,7 @@
         /* ----- 2. Videre til propansyre ------------------------------------------------------ */
         { id: "videre", navn: "Videre til en syre",
           trin: [
-              dryp(0, "Tilsæt mere kaliumdichromat til propanal i reagensglasset.", true),
+              dryp(0, "Tilsæt mere kaliumpermanganat til propanal i reagensglasset.", true),
               { type: "valg", spm: "Hvilken stofklasse hører propansyre til?",
                 start: function (s) { s.lys = { r: 0, i: 2 }; },
                 svar: [{ t: "En carboxylsyre", ok: true },
@@ -118,7 +122,7 @@
                        { t: "2", forkl: "Med 2 hydrogenatomer ville carbonatomet have 5 bindinger." }],
                 hint: H_HINT, til: "hc1", efter: function (s) { s.vis(1, "h", 2); s.lys = null; },
                 slut: "Med 1 hydrogenatom kan propan-2-ol kun oxideres én gang." },
-              dryp(1, "Tilsæt kaliumdichromat til propan-2-ol med dråbeflasken."),
+              dryp(1, "Tilsæt kaliumpermanganat til propan-2-ol med dråbeflasken."),
               { type: "valg", spm: "Hvilken stofklasse hører propanon til?",
                 start: function (s) { s.lys = { r: 1, i: 1 }; },
                 svar: [{ t: "En keton", ok: true },
@@ -127,14 +131,14 @@
                 hint: ["Carbonatomet med den gule ring er carbonatomet i carbonylgruppen, C=O.", "Carbonylgruppen i propanon sidder inde i kæden.", "Et stof med carbonylgruppen inde i kæden er en keton."],
                 til: "kl1_1", efter: function (s) { s.vis(1, "kl1", 2); s.lys = null; },
                 slut: "Carbonylgruppen i propanon sidder inde i kæden, så propanon er en keton." },
-              dryp(1, "Tilsæt mere kaliumdichromat til propanon i reagensglasset.", true),
-              { type: "valg", spm: "Hvorfor skifter de nye dråber kaliumdichromat ikke farve i propanon?",
+              dryp(1, "Tilsæt mere kaliumpermanganat til propanon i reagensglasset.", true),
+              { type: "valg", spm: "Hvorfor skifter de nye dråber permanganat ikke farve i propanon?",
                 svar: [{ t: "Propanon oxideres ikke videre", ok: true },
-                       { t: "Dichromat er brugt op", forkl: "De nye dråber tilfører nyt dichromat til reagensglasset." },
+                       { t: "Permanganat er brugt op", forkl: "De nye dråber tilfører nyt permanganat til reagensglasset." },
                        { t: "Opløsningen er for kold", forkl: "Propan-2-ol blev oxideret ved samme temperatur i samme reagensglas." }],
-                hint: ["Se igen viser de nye dråber én gang til.", "Dichromat skifter kun farve, når det oxiderer et andet stof.", "Carbonatomet i carbonylgruppen i propanon har intet hydrogenatom."],
+                hint: ["Se igen viser de nye dråber én gang til.", "Permanganat skifter kun farve, når det oxiderer et andet stof.", "Carbonatomet i carbonylgruppen i propanon har intet hydrogenatom."],
                 efter: function (s) { s.vis(1, "slut", 2); },
-                slut: "Carbonatomet i carbonylgruppen i propanon har intet hydrogenatom. Propanon oxideres derfor ikke videre, så dichromat forbliver orange." }
+                slut: "Carbonatomet i carbonylgruppen i propanon har intet hydrogenatom. Propanon oxideres derfor ikke videre, så permanganat forbliver violet." }
           ],
           faerdig: function (s) { s.faerdig(2); } },
 
@@ -155,12 +159,12 @@
                        { t: "2", forkl: "Med 2 hydrogenatomer ville carbonatomet have 6 bindinger." }],
                 hint: H_HINT, til: "hc2", efter: function (s) { s.vis(2, "h", 2); s.lys = null; },
                 slut: "Carbonatomet har intet hydrogenatom at miste ved en oxidation." },
-              dryp(2, "Tilsæt kaliumdichromat til 2-methylpropan-2-ol med dråbeflasken."),
-              { type: "valg", spm: "Hvad viser den orange farve i glasset med 2-methylpropan-2-ol?",
+              dryp(2, "Tilsæt kaliumpermanganat til 2-methylpropan-2-ol med dråbeflasken."),
+              { type: "valg", spm: "Hvad viser den violette farve i glasset med 2-methylpropan-2-ol?",
                 svar: [{ t: "2-methylpropan-2-ol oxideres ikke", ok: true },
-                       { t: "Der dannes en keton", forkl: "Dannes der en keton, bliver dichromat grønt som med propan-2-ol." },
-                       { t: "Der dannes et aldehyd", forkl: "Dannes der et aldehyd, bliver dichromat grønt som med propan-1-ol." }],
-                hint: ["Dichromat bliver grønt, når det oxiderer et andet stof.", "Opløsningen er orange efter tilsætningen af kaliumdichromat.", "Carbonatomet med OH-gruppen i 2-methylpropan-2-ol har intet hydrogenatom."],
+                       { t: "Der dannes en keton", forkl: "Dannes der en keton, bliver opløsningen farveløs som med propan-2-ol." },
+                       { t: "Der dannes et aldehyd", forkl: "Dannes der et aldehyd, bliver opløsningen farveløs som med propan-1-ol." }],
+                hint: ["Violet permanganat bliver til farveløse mangan(II)ioner, når det oxiderer et andet stof.", "Opløsningen er violet efter tilsætningen af kaliumpermanganat.", "Carbonatomet med OH-gruppen i 2-methylpropan-2-ol har intet hydrogenatom."],
                 efter: function (s) { s.vis(2, "slut", 2); },
                 slut: "Carbonatomet med OH-gruppen har intet hydrogenatom, så en tertiær alkohol oxideres ikke." }
           ],

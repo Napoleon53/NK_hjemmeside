@@ -90,12 +90,6 @@
             sulfit: "Sulfit er SO₃²⁻. S₂O₃²⁻ har to S og hedder thiosulfat.",
             thiosulfit: "Tæt på. Ionen hedder thiosulfat."
         },
-        CrO4: {
-            dichromat: "Dichromat er Cr₂O₇²⁻. CrO₄²⁻ har kun ét Cr og hedder chromat."
-        },
-        Cr2O7: {
-            chromat: "Chromat er CrO₄²⁻. Cr₂O₇²⁻ har to Cr og hedder dichromat."
-        },
         S: {
             sulfat: "Sulfat er SO₄²⁻. Her er der kun svovl.",
             sulfit: "Sulfit er SO₃²⁻. Her er der kun svovl.",

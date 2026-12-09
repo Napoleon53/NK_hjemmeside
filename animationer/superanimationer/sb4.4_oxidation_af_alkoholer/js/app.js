@@ -102,7 +102,7 @@
         sims["fane-ox"] = new M({ fane: "ox", sim: new NK.SimOx(), opgaver: D.OX_OPG, gem: "nk-sb4.4-ox27", fri: null,
             naeste: { id: "fane-typer", navn: "fane 2" }, beskriv: "Strukturformlerne for ethanol, ethanal og ethansyre med alle atomer, elektronparrene i bindingerne og oxidationstallet under hver formel" });
         if (NK.SimTyper) sims["fane-typer"] = new M({ fane: "typer", sim: new NK.SimTyper(), opgaver: D.TYPE_OPG, gem: "nk-sb4.4-typer27", fri: null,
-            naeste: { id: "fane-forsoeg", navn: "fane 3" }, beskriv: "Tre rækker med en primær, en sekundær og en tertiær alkohol og det, de oxideres til, og et reagensglas med en dråbeflaske med dichromat" });
+            naeste: { id: "fane-forsoeg", navn: "fane 3" }, beskriv: "Tre rækker med en primær, en sekundær og en tertiær alkohol og det, de oxideres til, og et reagensglas med en dråbeflaske med permanganat" });
         if (NK.SimForsoeg) sims["fane-forsoeg"] = new M({ fane: "forsoeg", sim: new NK.SimForsoeg(), opgaver: D.FORS_OPG, gem: "nk-sb4.4-forsoeg27", fri: null,
             naeste: { id: "fane-spil", navn: "Highscore" }, beskriv: "Tre reagensglas A, B og C i et stativ, en dråbeflaske med permanganat, et varmebad, indikatorpapir og tre kort med alkoholerne" });
         /* Highscoren har sin egen fane (R26, T28c 5. dec. 2026) */

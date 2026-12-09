@@ -18,7 +18,7 @@
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
         <button class="faneknap aktiv" data-fane="fane-r" role="tab" aria-selected="true"><span class="nr">1</span>Ringen lukker sig</button>
-        <button class="faneknap" data-fane="fane-h" role="tab" aria-selected="false"><span class="nr">2</span>Fra fischer til haworth</button>
+        <button class="faneknap" data-fane="fane-h" role="tab" aria-selected="false"><span class="nr">2</span>Fra fischer til ring</button>
         <button class="faneknap" data-fane="fane-l" role="tab" aria-selected="false"><span class="nr">3</span>Ligevægten</button>
     </div>
 
@@ -61,9 +61,9 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- FANE 2: FRA FISCHER TIL HAWORTH                                    -->
+<!-- FANE 2: FRA FISCHER TIL RING                                       -->
 <!-- ================================================================= -->
-<section class="fane" id="fane-h" role="tabpanel" aria-label="Fra fischer til haworth">
+<section class="fane" id="fane-h" role="tabpanel" aria-label="Fra fischer til ring">
     <div class="scene">
         <canvas id="h-laerred"></canvas>
         <div class="scenekort" id="h-skort">
@@ -127,9 +127,9 @@
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
         <h2>Ringslutning</h2>
-        <canvas id="teori-ringe" class="teori-ringe" width="640" height="190" aria-label="α-glucose og β-glucose som haworthformler"></canvas>
+        <canvas id="teori-ringe" class="teori-ringe" width="640" height="190" aria-label="α-glucose og β-glucose som ringe"></canvas>
         <p>Når kæden i glucose bøjer, binder oxygenatomet på carbonatom 5 sig til carbonatom 1 i aldehydgruppen. Der fraspaltes ikke vand. I α-glucose peger OH-gruppen på carbonatom 1 ned, og i β-glucose peger den op.</p>
-        <p>En OH-gruppe, der peger til højre i fischerprojektionen, peger ned i haworthformlen. Fructose lukker sig til en ring med fem atomer.</p>
+        <p>En OH-gruppe, der peger til højre i fischerprojektionen, peger ned i ringen. Fructose lukker sig til en ring med fem atomer.</p>
         <p>I vand er α-glucose, β-glucose og den åbne kæde i ligevægt med omkring 36 % α-glucose og 64 % β-glucose.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b7-2-ringslutning.html" target="_blank" rel="noopener">B7.2 Ringslutning</a></p>
         <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>

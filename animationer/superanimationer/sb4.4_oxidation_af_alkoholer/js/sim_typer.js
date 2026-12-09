@@ -5,10 +5,12 @@
    b4-oxidation-oversigt, der bygges op én raekke ad gangen: alkoholen,
    typen, H paa carbonatomet med OH-gruppen, pilene og produkterne med
    stofklassen. Til hoejre et reagensglas med alkoholen i en traeklods og en
-   draabeflaske med kaliumdichromat i sur opløsning (ChatGPT-figurerne i
-   bil/, R27). Et klik paa flasken drypper dichromat i glasset: orange, der
-   bliver groent, naar alkoholen oxideres, og naeste stof kommer frem i
-   raekken. Kan stoffet ikke oxideres, bliver draaberne orange.
+   draabeflaske med kaliumpermanganat i sur opløsning (ChatGPT-figurerne i
+   bil/, R27). Et klik paa flasken drypper permanganat i glasset: violet, der
+   bliver farveloest (mangan(II)ioner), naar alkoholen oxideres, og naeste
+   stof kommer frem i raekken. Kan stoffet ikke oxideres, bliver draaberne
+   violette. Indtil 9. dec. 2026 var det kaliumdichromat (orange til groen);
+   Niels: ingen dichromat i B-bogen og dens animationer.
 
    Spillet (opgave 5) bruger arket som svar: raekkerne kan klikkes, og den
    nye alkohol staar paa et kort til hoejre, hvor laboratoriet stod.
@@ -24,8 +26,9 @@
     var BORD = 372;
     var TUBE = { x: 930, y0: 176, b: 60, h: 200 };
     var MAAL = document.createElement("canvas").getContext("2d");
-    var FL = { b: 62, h: 204, hjem: { x: 1105, y: 168, rot: 0 }, dryp: { x: 942, y: 148, rot: -2.25 } };
-    var FARVE = { alk: "#d9e6ee", alkL: "#ffffff", or: "#e07f22", orL: "#f6b45c", gr: "#3f8f63", grL: "#79c79a" };
+    var FL = { b: 62, h: 204, hjem: { x: 1117, y: 168, rot: 0 }, dryp: { x: 942, y: 148, rot: -2.25 } };
+    var FARVE = { alk: "#d9e6ee", alkL: "#ffffff", lilla: "#6d2a8f", lillaL: "#b06ad6" };
+    var A_ALK = 0.42, A_LILLA = 0.9;                  /* farveloes vaeske og violet permanganat */
     var KLODS = { forhold: 0.1629, hulY: 0.1333 };
 
     /* ----- Molekylerne: zigzag med den funktionelle gruppe i groenblaa -------------------- */
@@ -134,7 +137,7 @@
 
     function nyRaekke() { return { vis: 0, type: 0, h: 0, stoffer: 1, pile: 0, kl: [0, 0, 0], slut: 0, aPil: [1, 1], aMol: [1, 1, 1] }; }
 
-    function glas(navn) { return { navn: navn, top: 134, c: FARVE.alk, l: FARVE.alkL, a: 0.42, band: 0, bc: FARVE.or, bl: FARVE.orL }; }
+    function glas(navn) { return { navn: navn, top: 134, c: FARVE.alk, l: FARVE.alkL, a: A_ALK, band: 0, bc: FARVE.lilla, bl: FARVE.lillaL, ba: A_LILLA }; }
 
     P.nulstil = function (nr, tal, o) {
         /* Spillet har sin egen fane (T28c) og faar arket med alle tre raekker */
@@ -150,13 +153,14 @@
         for (var k = 0; k < nr; k++) this.faerdig(k);
         this.dryppet = 0;
         if (nr === 0) { this.raekke = 0; this.rows[0].vis = 1; this.glas = glas("propan-1-ol"); }
-        if (nr === 1) { this.raekke = 0; this.glas = glas("propan-1-ol"); this.groen(this.glas); this.dryppet = 1; }
+        if (nr === 1) { this.raekke = 0; this.glas = glas("propan-1-ol"); this.affarvet(this.glas); this.dryppet = 1; }
         if (nr === 2) { this.raekke = 1; this.rows[1].vis = 1; this.glas = glas("propan-2-ol"); }
         if (nr === 3) { this.raekke = 2; this.rows[2].vis = 1; this.glas = glas("2-methylpropan-2-ol"); }
         if (nr === 4) this.spilKlar();
     };
 
-    P.groen = function (g) { g.c = FARVE.gr; g.l = FARVE.grL; g.a = 0.9; g.top = 126; };
+    /* Glasset efter en oxidation: permanganat er blevet til farveloese mangan(II)ioner */
+    P.affarvet = function (g) { g.c = FARVE.alk; g.l = FARVE.alkL; g.a = A_ALK; g.top = 126; };
 
     /* Raekken, som den staar efter opgave k */
     P.faerdig = function (k) {
@@ -166,17 +170,17 @@
         if (k === 0 || k === 1) {
             R = this.rows[0];
             R.vis = 1; R.type = 2; R.h = 2; R.stoffer = k === 0 ? 2 : 3; R.pile = R.stoffer - 1; R.kl = [0, 2, k === 0 ? 0 : 2];
-            if (this.glas) { this.groen(this.glas); if (k === 1) this.glas.top = 118; }
+            if (this.glas) { this.affarvet(this.glas); if (k === 1) this.glas.top = 118; }
         }
         if (k === 2) {
             R = this.rows[1];
             R.vis = 1; R.type = 2; R.h = 2; R.stoffer = 2; R.pile = 1; R.kl = [0, 2, 0]; R.slut = 2;
-            if (this.glas) { this.groen(this.glas); this.glas.top = 118; this.glas.band = 8; }
+            if (this.glas) { var g2 = this.glas; this.affarvet(g2); g2.top = 118; g2.band = 8; g2.bc = FARVE.lilla; g2.bl = FARVE.lillaL; g2.ba = A_LILLA; }
         }
         if (k === 3) {
             R = this.rows[2];
             R.vis = 1; R.type = 2; R.h = 2; R.stoffer = 1; R.pile = 0; R.slut = 2;
-            if (this.glas) { var g = this.glas; g.c = FARVE.or; g.l = FARVE.orL; g.a = 0.9; g.top = 126; }
+            if (this.glas) { var g = this.glas; g.c = FARVE.lilla; g.l = FARVE.lillaL; g.a = A_LILLA; g.top = 126; }
         }
         if (k === 4) this.spilKlar();
     };
@@ -210,14 +214,14 @@
                 var del = NK.klamp(raa * 1.2, 0, 1);
                 g.top = top0 - 8 * del;
                 if (forste) {
-                    g.c = H.bland(c0, FARVE.or, del); g.l = H.bland(l0, FARVE.orL, del); g.a = NK.lerp(a0, 0.9, del);
-                } else { g.band = 8 * del; g.bc = FARVE.or; g.bl = FARVE.orL; }
+                    g.c = H.bland(c0, FARVE.lilla, del); g.l = H.bland(l0, FARVE.lillaL, del); g.a = NK.lerp(a0, A_LILLA, del);
+                } else { g.band = 8 * del; g.bc = FARVE.lilla; g.bl = FARVE.lillaL; g.ba = A_LILLA; }
             }, function () { mig.draaber = null; })
             .paa(0.7, function (u) { stilling(FL.dryp, FL.hjem, u); });
         if (reagerer) {
             this.koe.paa(1.8, function (u) {
-                if (forste) { g.c = H.bland(FARVE.or, FARVE.gr, u); g.l = H.bland(FARVE.orL, FARVE.grL, u); }
-                else { g.bc = H.bland(FARVE.or, FARVE.gr, u); g.bl = H.bland(FARVE.orL, FARVE.grL, u); }
+                if (forste) { g.c = H.bland(FARVE.lilla, FARVE.alk, u); g.l = H.bland(FARVE.lillaL, FARVE.alkL, u); g.a = NK.lerp(A_LILLA, A_ALK, u); }
+                else { g.bc = H.bland(FARVE.lilla, FARVE.alk, u); g.bl = H.bland(FARVE.lillaL, FARVE.alkL, u); g.ba = NK.lerp(A_LILLA, A_ALK, u); }
             }, function () { if (!forste) g.band = 0; })
                 .paa(0.6, function (u) { R.aPil[R.pile - 1] = u; }, null, function () { R.pile++; R.aPil[R.pile - 1] = 0; })
                 .paa(0.7, function (u) { R.aMol[R.stoffer - 1] = u; }, null, function () {
@@ -265,7 +269,7 @@
         if (id === "flaske") {
             /* Rammen gaar uden om flasken og navneskiltet over den, saa boblen ikke daekker navnet */
             MAAL.font = H.font(14, "600");
-            var fb = Math.max(FL.b, MAAL.measureText("kaliumdichromat").width + 14) + 10;
+            var fb = Math.max(FL.b, MAAL.measureText("kaliumpermanganat").width + 14) + 10;
             return { x: FL.hjem.x - fb / 2, y: FL.hjem.y - 34, b: fb, h: FL.h + 36, side: "over" };
         }
         if (id === "glas") return { x: TUBE.x - 26, y: TUBE.y0, b: 52, h: BORD - TUBE.y0 };
@@ -374,7 +378,7 @@
         /* Klodsen bag glasset, glasset, forkanten foran */
         H.figur(ctx, "traeklods", T.x - kb / 2, ky, kb, kh, function (c, x, y, b, h) { c.fillStyle = "#a8743f"; c.fillRect(x, y, b, h); });
         H.reagensglas(ctx, T.x - T.b / 2, T.y0, T.b, T.h, { farve: g.c, lys: g.l, top: g.top, alfa: g.a,
-            band: g.band ? { h: g.band, farve: g.bc, lys: g.bl } : null });
+            band: g.band ? { h: g.band, farve: g.bc, lys: g.bl, alfa: g.ba === undefined ? A_LILLA : g.ba } : null });
         H.figur(ctx, "traeklods_forkant", T.x - kb / 2, ky + kh * KLODS.hulY, kb, kh * (1 - KLODS.hulY));
         H.skilt(ctx, g.navn, T.x, T.y0 - 18, 15);
 
@@ -382,7 +386,7 @@
         if (this.draaber) this.draaber.forEach(function (d) {
             if (d.t <= 0 || d.t >= 1) return;
             ctx.save();
-            ctx.fillStyle = FARVE.or;
+            ctx.fillStyle = FARVE.lilla;
             ctx.beginPath();
             ctx.ellipse(FL.dryp.x, d.y, 3.2, 4.4, 0, 0, Math.PI * 2);
             ctx.fill();
@@ -400,10 +404,10 @@
         });
         ctx.shadowBlur = 0;
         var e0 = 0.5596 * FL.h, e1 = 0.8558 * FL.h;
-        H.tekst(ctx, "K₂Cr₂O₇", 0, e0 + (e1 - e0) * 0.36, 12, F.TEKST, "center", "700");
+        H.tekst(ctx, "KMnO₄", 0, e0 + (e1 - e0) * 0.36, 12, F.TEKST, "center", "700");
         H.tekst(ctx, "(sur)", 0, e0 + (e1 - e0) * 0.66, 11, F.MAT, "center", "600");
         ctx.restore();
-        if (fl.rot === 0) H.skilt(ctx, "kaliumdichromat", fl.x, fl.y - 18, 14);
+        if (fl.rot === 0) H.skilt(ctx, "kaliumpermanganat", fl.x, fl.y - 18, 14);
     };
 
     P.tegnSpil = function (ctx) {

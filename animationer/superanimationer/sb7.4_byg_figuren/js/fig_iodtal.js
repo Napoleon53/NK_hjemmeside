@@ -68,7 +68,7 @@
         lag: [
             { navn: "Iodtal", pladser: ["tilbagetitrering", "iodtal"],
               ros: "Iodtallet er det antal gram diiod, 100 g fedtstof kan addere. Ved en tilbagetitrering findes forbruget af dibrom som en forskel." },
-            { navn: "Forsæbning", pladser: ["forsæbning", "sæbe"],
+            { navn: "Forsæbning", pladser: ["sæbe"],
               ros: "Ved forsæbningen spalter KOH de tre estergrupper. Der dannes glycerol og sæbe, som er saltene af fedtsyrerne." },
             { navn: "Forsæbningstal", pladser: ["forsæbningstal"],
               ros: "Forsæbningstallet er højt, når fedtsyrekæderne er korte. Kokosfedt har kortere kæder end olivenolie." }
@@ -76,25 +76,17 @@
         pladser: [
             titel("tilbagetitrering", KT, ["kolber", "bjaelker"], {
                 iodtal: "<b>iodtal</b> er et tal. Kortets titel er navnet på metoden, hvor resten af et kendt overskud titreres bagefter.",
-                "forsæbning": "<b>forsæbning</b> er en reaktion med en base. Kortets titel er metoden, hvor overskuddet af dibrom titreres.",
                 "forsæbningstal": "<b>forsæbningstal</b> er et tal. Kortets titel er metoden, hvor resten af et kendt overskud titreres bagefter." }),
             { id: "iodtal", ord: ["iodtal"], x: (SX0 + SX1) / 2, y: IY, maal: [SXv(70), SY + SH / 2 + 2], dele: ["skala"],
               omr: [{ r: [SX0 - 6, SY - SH / 2 - 6, SX1 - SX0 + 12, SH + 12, 14] }],
               fejl: { tilbagetitrering: "<b>tilbagetitrering</b> er en metode. Pladsen er titlen på skalaen, der viser antallet af dobbeltbindinger.",
                       "forsæbningstal": "<b>forsæbningstal</b> handler om mg KOH og kædernes længde. Skalaen viser, hvor meget diiod fedtstoffet kan addere." } },
 
-            titel("forsæbning", KF, ["pilF", "produkter"], {
-                "sæbe": "<b>sæbe</b> er saltene af fedtsyrerne. Kortets titel er navnet på hele reaktionen med KOH.",
-                tilbagetitrering: "<b>tilbagetitrering</b> er en metode til at måle. Kortets titel er reaktionen, hvor KOH spalter estergrupperne.",
-                "forsæbningstal": "<b>forsæbningstal</b> er et tal. Kortets titel er reaktionen, hvor KOH spalter estergrupperne.",
-                iodtal: "<b>iodtal</b> er et mål for antallet af dobbeltbindinger. Kortets titel er reaktionen, hvor KOH spalter estergrupperne." }),
-            { id: "sæbe", ord: ["sæbe"], x: SAEBE_X, y: KF.y + KF.h - 20, maal: [SAEBE_X, OMR_S[1] + OMR_S[3]], dele: ["ioner"],
-              omr: [{ r: [OMR_S[0], OMR_S[1], OMR_S[2], OMR_S[3], 12] }],
-              fejl: { "forsæbning": "<b>forsæbning</b> er reaktionen. Pladsen peger på de tre ioner med en lang kæde og K⁺, der dannes." } },
+            { id: "sæbe", ord: ["sæbe"], x: SAEBE_X, y: KF.y + KF.h - 20, maal: [SAEBE_X, OMR_S[1] + OMR_S[3]], dele: ["pilF", "produkter", "ioner"],
+              omr: [{ r: [OMR_S[0], OMR_S[1], OMR_S[2], OMR_S[3], 12] }] },
 
             titel("forsæbningstal", KN1, ["kaeder"], {
-                iodtal: "<b>iodtal</b> er gram diiod pr. 100 g fedtstof. Her måles milligram KOH pr. gram fedtstof, og tallet er højt, når kæderne er korte.",
-                "forsæbning": "<b>forsæbning</b> er reaktionen. Kortets titel er navnet på tallet, der fortæller om kædernes længde." })
+                iodtal: "<b>iodtal</b> er gram diiod pr. 100 g fedtstof. Her måles milligram KOH pr. gram fedtstof, og tallet er højt, når kæderne er korte." })
         ],
 
         tegn: function (api) {

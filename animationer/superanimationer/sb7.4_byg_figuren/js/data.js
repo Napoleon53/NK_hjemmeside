@@ -20,11 +20,10 @@ window.NK = NK;
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det) */
     NK.KAPITEL = "B7";
-    NK.ANTAL_FAGORD = 62;
+    NK.ANTAL_FAGORD = 58;
 
     NK.FORKLARING = {
         /* B7.1 Monosaccharider */
-        "næringsstof": "Stof i maden, der giver kroppen energi. Kulhydrater, fedt og proteiner er de tre slags.",
         "monosaccharid": "Sukkerstof af én enhed, som ikke kan spaltes til mindre sukkerstoffer. Et eksempel er glucose.",
         "disaccharid": "Sukkerstof af to enheder, der er bundet sammen, for eksempel maltose og lactose.",
         "fischerprojektion": "Hurtig måde at tegne et sukkerstof som åben kæde. Kæden står lodret med carbonatom 1 øverst, og OH-grupperne peger til højre eller venstre.",
@@ -36,7 +35,6 @@ window.NK = NK;
         "L-form": "Stereoisomer, hvor OH på det nederste asymmetriske carbonatom peger til venstre. Retningen aflæses i fischerprojektionen. Kroppen kan ikke udnytte glucose med denne opbygning.",
         /* B7.2 Ringslutning */
         "ringslutning": "Reaktion, hvor kæden i et sukkerstof bøjer og lukker sig om sig selv. I glucose binder oxygenatomet på carbonatom 5 sig til carbonatom 1.",
-        "haworthformel": "Tegning af et sukkerstof som en ring, set skråt fra siden. Den tykke kant vender ud mod læseren, og grupperne peger op eller ned.",
         "α-glucose": "Ringform af druesukker, hvor OH-gruppen på carbonatom 1 peger ned.",
         "β-glucose": "Ringform af druesukker, hvor OH-gruppen på carbonatom 1 peger op. Den peger til samme side som CH₂OH-gruppen.",
         /* B7.3 Disaccharider og polysaccharider */
@@ -55,7 +53,6 @@ window.NK = NK;
         "Fehlings væske": "Dybblå, basisk blanding med kobber(II)ioner, som tartrat holder opløst. Giver rødt bundfald med stoffer, der har en aldehydgruppe.",
         "Fehling I": "Blå opløsning af kobber(II)sulfat. Den ene af de to opløsninger, der blandes lige før testen for aldehydgrupper.",
         "Fehling II": "Opløsning af natriumhydroxid og saltet kaliumnatriumtartrat. Den gør blandingen basisk, og tartrat holder kobber(II)ionerne opløst.",
-        "reducerende sukker": "Kulhydrat, der omdanner kobber(II)ioner til rødt kobber(I)oxid. Mindst én ring kan åbne sig, som i glucose og maltose.",
         /* B7.5 Fedtstoffer */
         "glycerol": "Alkohol med tre OH-grupper, propan-1,2,3-triol. I et fedtstof er den bundet til tre fedtsyrer.",
         "fedtsyre": "Carboxylsyre med en lang carbonkæde uden forgreninger. De fleste har 16 eller 18 carbonatomer.",
@@ -67,7 +64,6 @@ window.NK = NK;
         /* B7.6 Iodtal og forsæbning */
         "iodtal": "Massen af I₂ i gram, som 100 g fedtstof kan addere. Jo højere værdien er, jo flere C=C-dobbeltbindinger har fedtstoffet.",
         "tilbagetitrering": "Metode, hvor der tilsættes et kendt overskud, og resten bagefter måles og trækkes fra. Den bruges til langsomme reaktioner.",
-        "forsæbning": "Spaltning af en ester med en stærk base. Koges et fedtstof med kaliumhydroxid, dannes glycerol og saltene af de tre fedtsyrer.",
         "sæbe": "Saltene af fedtsyrer. Ionen har en upolær hale og et ladet hoved og kan derfor fordele fedt som små dråber i vand.",
         "forsæbningstal": "Milligram kaliumhydroxid, der forbruges ved spaltning af estergrupperne i 1 g fedtstof. Tallet er højt, når fedtsyrekæderne er korte.",
         /* B7.7 Aminosyrer */

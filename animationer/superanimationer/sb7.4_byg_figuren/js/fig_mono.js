@@ -88,7 +88,7 @@
     NK.FIGURER.mono = {
         vb: [1180, 810],
         lag: [
-            { navn: "Næringsstoffer og kulhydrater", pladser: ["næringsstof", "monosaccharid", "disaccharid", "polysaccharid"],
+            { navn: "Næringsstoffer og kulhydrater", pladser: ["monosaccharid", "disaccharid", "polysaccharid"],
               ros: "Kulhydrater, fedtstoffer og proteiner er næringsstoffer. Kulhydraterne inddeles efter, hvor mange sukkerenheder de består af." },
             { navn: "To monosaccharider", pladser: ["glucose", "fructose", "fischerprojektion"],
               ros: "Glucose og fructose er tegnet som fischerprojektioner. Hvert kryds er et carbonatom." },
@@ -97,23 +97,15 @@
         ],
         pladser: [
             /* Lag 1 */
-            { id: "næringsstof", ord: ["næringsstof"], x: RN.x + RN.b / 2, y: RN.y, maal: [RN.x + RN.b / 2, RN.y], titel: true, dele: ["naering"],
-              omr: [{ r: [RN.x - 4, RN.y - 4, RN.b + 8, RN.h + 8, 18], tom: true }],
-              fejl: { monosaccharid: "<b>monosaccharid</b> er et sukkerstof af én enhed. Rammen samler kulhydrater, fedtstoffer og proteiner fra maden.",
-                      disaccharid: "<b>disaccharid</b> er et sukkerstof af to enheder. Rammen samler de tre grupper i maden, der giver energi.",
-                      polysaccharid: "<b>polysaccharid</b> er en kæde af sukkerenheder. Rammen samler de tre grupper i maden, der giver energi." } },
             titel("monosaccharid", OV[0], ["mono"], {
                 disaccharid: "<b>disaccharid</b> er to enheder, der er bundet sammen. Kortet viser kun én sekskant.",
-                polysaccharid: "<b>polysaccharid</b> er en lang kæde af enheder. Kortet viser kun én sekskant.",
-                "næringsstof": "<b>næringsstof</b> er en gruppe i maden, for eksempel kulhydrater. Kortet viser ét sukkerstof af én enhed." }),
+                polysaccharid: "<b>polysaccharid</b> er en lang kæde af enheder. Kortet viser kun én sekskant." }),
             titel("disaccharid", OV[1], ["di"], {
                 monosaccharid: "<b>monosaccharid</b> er én enhed. Kortet viser to sekskanter, der er bundet sammen.",
-                polysaccharid: "<b>polysaccharid</b> er en lang kæde. Kortet viser kun to sekskanter, der er bundet sammen.",
-                "næringsstof": "<b>næringsstof</b> er en gruppe i maden. Kortet viser et sukkerstof af to enheder." }),
+                polysaccharid: "<b>polysaccharid</b> er en lang kæde. Kortet viser kun to sekskanter, der er bundet sammen." }),
             titel("polysaccharid", OV[2], ["poly"], {
                 monosaccharid: "<b>monosaccharid</b> er én enhed. Kortet viser en lang kæde, der fortsætter i begge ender.",
-                disaccharid: "<b>disaccharid</b> er to enheder. Kortet viser en lang kæde, der fortsætter i begge ender.",
-                "næringsstof": "<b>næringsstof</b> er en gruppe i maden. Kortet viser en lang kæde af sukkerenheder." }),
+                disaccharid: "<b>disaccharid</b> er to enheder. Kortet viser en lang kæde, der fortsætter i begge ender." }),
 
             /* Lag 2 */
             navn("glucose", TRIO[0], ["f0"], navnFejl("glucose", {
@@ -154,11 +146,14 @@
                 lag: 0, auto: true,
                 fuld: function (g) { OV.forEach(function (k) { ORG.kortB(g, k.x, k.y, k.b, k.h); }); }
             });
+            /* Rammen om de tre næringsstoffer står fra start med en fast titel (fra 9. dec. 2026; før var
+               næringsstof en plads, men ordet er ikke fagord i bogen mere) */
             api.del("naering", {
-                lag: 0,
+                lag: 0, auto: true,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     SV.el("rect", { x: RN.x, y: RN.y, width: RN.b, height: RN.h, rx: 18, fill: "none", stroke: G, "stroke-width": 2 }, gg);
+                    KH.t(gg, RN.x + RN.b / 2, RN.y - 10, "Næringsstoffer", 15.5, { farve: F.daempet, fed: true });
                     [["Kulhydrater", 17], ["Fedtstoffer", 37], ["Proteiner", 17]].forEach(function (d, i) {
                         var k = NAER[i], cx = k.x + k.b / 2;
                         ORG.kortB(gg, k.x, k.y, k.b, k.h);

@@ -262,7 +262,7 @@
         sp("c8_7", 8, "Grundstoffet med elektronegativitet 3,5, som ofte har oxidationstallet −II", "The element with electronegativity 3.5, which often has the oxidation number −II",
             ["Oxygen", "Nitrogen", "Chlor", "Svovl"], ["Oxygen", "Nitrogen", "Chlorine", "Sulfur"]),
         sp("c8_8", 8, "Det systematiske navn for den violette forbindelse KMnO₄, der ofte bruges som oxidationsmiddel", "The systematic name for the purple compound KMnO₄, often used as an oxidizing agent",
-            ["Kaliumpermanganat", "Kaliumdichromat", "Natriumhypochlorit", "Kobber(II)sulfat"], ["Potassium permanganate", "Potassium dichromate", "Sodium hypochlorite", "Copper(II) sulfate"]),
+            ["Kaliumpermanganat", "Kaliumchlorat", "Natriumhypochlorit", "Kobber(II)sulfat"], ["Potassium permanganate", "Potassium chlorate", "Sodium hypochlorite", "Copper(II) sulfate"]),
         sp("c8_9", 8, "Navnet for forbindelsen H₂O₂, der ofte bruges i redoxreaktioner", "The name for the compound H₂O₂, often used in redox reactions",
             ["Hydrogenperoxid", "Hydrogenchlorid", "Dihydrogenoxid", "Carbondioxid"], ["Hydrogen peroxide", "Hydrogen chloride", "Dihydrogen monoxide", "Carbon dioxide"]),
         sp("c8_10", 8, "Navnet for gassen H₂, som indgår i spændingsrækken", "The name for the gas H₂, which appears in the activity series",

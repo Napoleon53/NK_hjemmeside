@@ -16,7 +16,7 @@ moduler, så den virker fra harddisken.
 3. **Naboerne:** `sc2.2_saltbygger` ejer lynlåsen og at bygge et salt med musen,
    `c2.1` ejer opløsningen, `c2.4` fældningen og `sc1.1` elektronoverførslen, der
    giver ionerne deres ladning. Intet af det kopieres herind.
-4. **Loftet:** 2 faner. 30 glas ad gangen på reolen; lageret har 128 stoffer
+4. **Loftet:** 2 faner. 30 glas ad gangen på reolen; lageret har 127 stoffer
    (89 med ioner fra kemi C og 39 med ioner fra kemi B, 5. dec. 2026).
    Samlebåndet trækker fra hele lageret. På scenen højst 30 glas, 2 plakater,
    etiketmaskinen og Kemichael.
@@ -94,20 +94,28 @@ og de seks vigtige sammensatte ioner (OH⁻, NO₃⁻, SO₄²⁻, CO₃²⁻, P
 Slås den til, bytter elleve glas plads med sværere stoffer: SrCl₂ for CaCl₂,
 BeO for MgO, PbO₂ for CuO, SnF₂ for Ag₂S, HgO for FeCl₂, KMnO₄ for NH₄Cl,
 Na₂S₂O₃ for K₂CO₃, NaHCO₃ for KNO₃, K₂CrO₄ for BaSO₄, Pb(NO₃)₂ for CuSO₄ og
-K₂Cr₂O₇ for Al₂(SO₄)₃. Det er den første levering med ioner fra kemi B; de
-næste leveringer og samlebåndet trækker fra alle 128 stoffer. De elleve
+NaClO₃ for Al₂(SO₄)₃. Det er den første levering med ioner fra kemi B; de
+næste leveringer og samlebåndet trækker fra alle 127 stoffer. De ti
 sammensatte ioner fra kemi B (NO₂⁻, HCO₃⁻, MnO₄⁻, ClO⁻, ClO₃⁻, CN⁻, SO₃²⁻,
-S₂O₃²⁻, C₂O₄²⁻, CrO₄²⁻ og Cr₂O₇²⁻) kommer på plakaten, der så står i to
+S₂O₃²⁻, C₂O₄²⁻ og CrO₄²⁻) kommer på plakaten, der så står i to
 kolonner. Metalionerne fra kemi B er Be²⁺, Sr²⁺, Mn²⁺, Mn⁴⁺, Cr³⁺, Co²⁺, Ni²⁺,
 Sn²⁺, Sn⁴⁺, Pb²⁺, Pb⁴⁺ og Hg²⁺. Chromat står på K₂CrO₄, PbCrO₄ (chromgult) og
-Ag₂CrO₄ (Mohr-titreringen). Kontakten og fremskridtet huskes for alle 128
+Ag₂CrO₄ (Mohr-titreringen). Kontakten og fremskridtet huskes for alle 127
 stoffer, så intet går tabt ved at slå den til og fra.
+
+**Ingen dichromat (brugeren 9. dec. 2026).** Dichromat er taget ud af B-bogen
+og animationerne, fordi man ikke må lave øvelser med det; kun animationen
+oxidationstal beholder det. Her er K₂Cr₂O₇ i den første levering blevet til
+NaClO₃ (natriumchlorat, ukrudtsmidlet), (NH₄)₂Cr₂O₇ er slettet, og Cr₂O₇²⁻ er
+væk fra plakaten og fejlbeskederne. Gemt fremskridt huskes pr. stof, så det
+går ikke tabt; en gemt levering med K₂Cr₂O₇ giver blot den første levering.
 
 Beryllium står blandt de første 20 grundstoffer, men er en sværere ion
 (brugerens valg 27. sept. 2026), så BeO er flyttet bag kontakten, og MgO
 (magnesia) har taget pladsen. De fire nye sammensatte ioner er dem, der bruges
-på B-niveau: permanganat i redoxtitrering, thiosulfat og syre, chromat som
-indikator i Mohr-titrering og dichromat i den gamle alkoholtest.
+på B-niveau: permanganat i redoxtitrering, thiosulfat og syre og chromat som
+indikator i Mohr-titrering (dichromat i den gamle alkoholtest var med til
+9. dec. 2026).
 
 **Faremærkerne.** Et glas med et farligt stof har et GHS-piktogram på skulderen
 over etiketten, og musen over glasset på reolen siger, hvad det betyder. Kun to
@@ -187,7 +195,7 @@ css/stil.css        alt udseende. NB: decimaltal med PUNKTUM i CSS
 sprites/            pulverglas, etiketmaskine og kasse (SVG)
 sprites/ghs/        to GHS-piktogrammer; kilde og licens i KILDE.md
 js/kerne.js         NK-navnerum, hævet og sænket skrift, formler, hukommelse, lærred
-js/data.js          grundstofferne, ionerne, de 128 stoffer, leveringerne, faremærkerne, trinene og hjælpen
+js/data.js          grundstofferne, ionerne, de 127 stoffer, leveringerne, faremærkerne, trinene og hjælpen
 js/tjek.js          tjek af ion, ionnavn, formel og navn; beskederne ved fejl
 js/sprites.js       indlæser SVG-filerne; MAAL har koordinaterne i dem
 js/tegning.js       glas, etiketter, ionkugler, etiketmaskine, reol, plakater, bånd, kasse
@@ -231,7 +239,7 @@ gangen.
 
 **Kemichaels replikker** står nederst i `js/data.js`.
 
-**`_selvtest.html`** åbner index.html i en iframe og tjekker, at alle 128 formler
+**`_selvtest.html`** åbner index.html i en iframe og tjekker, at alle 127 formler
 går op med de mindste tal og har parentes de rigtige steder, at alle rigtige svar
 godkendes (også med hævet skrift og mellemrum), at grundsættet kun bruger
 kompendiets ioner, at beryllium og de elleve sammensatte ioner fra kemi B kun er
@@ -243,7 +251,7 @@ holder reglerne, at begge faner kan gennemføres, at løste glas på hylden har
 formlen på etiketten, at samlebåndets hylde har plads til otte glas, at
 præsentationen er væk, og at K ikke henter Kemichael ind, at niveau 1-3 begynder med de lette stoffer, at glassene på
 båndet er mindst 130 px på en skærm på 1366 × 768, at den revne etiket på
-båndet altid har tekst (alle 128 stoffer), og at layoutet holder
+båndet altid har tekst (alle 127 stoffer), og at layoutet holder
 fra 520 × 480 til 1500 × 900 (og på 1229 × 552 i den brede opstilling), og at papirkortet virker og holder sig i kortZone
 ved 1400 × 860 og 1280 × 640. Den kræver en lokal server eller Chrome med
 `--allow-file-access-from-files`. Den lægger elevens gemte fremskridt tilbage
@@ -410,10 +418,11 @@ man kan møde forskellige ioner ... en knap, hvor man udbygger ionerne til
 B-niveau ... hvori chromat skal ligge. Jeg savner også en afslut spil knap,
 så man kan komme direkte til highscore."
 
-* **Lageret har 128 stoffer.** 89 med ioner fra kemi C (de 30 + 59 nye, fx KCl,
+* **Lageret har 127 stoffer.** 89 med ioner fra kemi C (de 30 + 59 nye, fx KCl,
   CaF₂, Mg₃N₂, CuI, Ag₂O, ZnS, Ca(OH)₂, NH₄NO₃, CaCO₃, Fe₂(SO₄)₃ og Zn₃(PO₄)₂) og
-  39 med ioner fra kemi B (de 11 + 28 nye, fx MnO₂, Cr₂O₃, CoCl₂, NiCl₂, PbI₂,
-  HgS, NaNO₂, NaClO, KClO₃, NaCN, CaC₂O₄, PbCrO₄, Ag₂CrO₄ og (NH₄)₂Cr₂O₇).
+  38 med ioner fra kemi B (de 11 + 27 nye, fx MnO₂, Cr₂O₃, CoCl₂, NiCl₂, PbI₂,
+  HgS, NaNO₂, NaClO, KClO₃, NaCN, CaC₂O₄, PbCrO₄ og Ag₂CrO₄; (NH₄)₂Cr₂O₇ er
+  taget ud 9. dec. 2026).
   NaCl er bevidst ikke med (påskeægget "Det står i et andet skab").
 * **Leveringer** på reolen, se Lageret. Knappen *Sæt alle glas tilbage* er
   blevet til *Ny levering af glas*.

@@ -2,7 +2,7 @@
    data.js - sukkerstofferne, opgaverne og teksterne
 
    Alt, der kan staa som data, staar her. Ordene og tallene er Kemibogens
-   (afsnit B7.2 Ringslutning): fischerprojektion, haworthformel, α-glucose
+   (afsnit B7.2 Ringslutning): fischerprojektion, ringform, α-glucose
    (OH-gruppen paa carbonatom 1 peger ned), β-glucose (peger op), ringen
    med seks atomer i glucose og fem i fructose, og ligevaegten med omkring
    36 % α-glucose, 64 % β-glucose og under 0,1 % aabne kaeder.
@@ -134,8 +134,8 @@
     D.RING_FAERDIG = "Glucose og fructose er begge lukket til ringe.";
 
     /* =====================================================================
-       Fane 2: Fra fischer til haworth
-         numre   nummerér carbonatomerne i en haworthformel
+       Fane 2: Fra fischer til ring
+         numre   nummerér carbonatomerne i en ring
          ring    saet OH-grupperne paa ringen ud fra fischerprojektionen
                  (form: "alfa" eller "beta")
          kaede   omvendt: saet OH-grupperne i fischerprojektionen ud fra ringen
@@ -144,7 +144,7 @@
     D.HAWORTH = [
         {
             slags: "numre", sukker: "glucose", form: "alfa", navn: "Nummerér ringen",
-            tekst: "Ringen er α-glucose tegnet som en haworthformel. Klik på carbonatomerne i rækkefølge fra 1 til 6, og tryk Indsend svar.",
+            tekst: "Ringen viser α-glucose. Klik på carbonatomerne i rækkefølge fra 1 til 6, og tryk Indsend svar.",
             hint: ["Carbonatom 1 sidder yderst til højre ved siden af ringens oxygenatom.",
                    "Numrene går med uret rundt i ringen. Carbonatom 6 er i CH₂OH-gruppen uden for ringen."],
             fejl1: "Carbonatom 1 sidder yderst til højre ved siden af ringens oxygenatom.",
@@ -153,21 +153,21 @@
         },
         {
             slags: "ring", sukker: "glucose", form: "beta", navn: "β-glucose",
-            tekst: "Fischerprojektionen viser glucose. Tegn β-glucose som haworthformel. Klik over eller under carbonatom 1 til 4, og tryk Indsend svar.",
+            tekst: "Fischerprojektionen viser glucose. Tegn β-glucose som ring. Klik over eller under carbonatom 1 til 4, og tryk Indsend svar.",
             hint: [D.REGEL_HINT, "I β-glucose peger OH-gruppen på carbonatom 1 op, til samme side som CH₂OH-gruppen."],
             forkl: "OH-grupperne til højre i fischerprojektionen peger ned i ringen, og OH-grupperne til venstre peger op. OH-gruppen på carbonatom 1 peger op, fordi ringen er β-glucose."
         },
         {
             slags: "ring", sukker: "galactose", form: "alfa", navn: "α-galactose",
-            tekst: "Fischerprojektionen viser galactose. Tegn α-galactose som haworthformel. Klik over eller under carbonatom 1 til 4, og tryk Indsend svar.",
+            tekst: "Fischerprojektionen viser galactose. Tegn α-galactose som ring. Klik over eller under carbonatom 1 til 4, og tryk Indsend svar.",
             hint: [D.REGEL_HINT, "I α-galactose peger OH-gruppen på carbonatom 1 ned. Galactose er forskellig fra glucose ved carbonatom 4."],
             forkl: "OH-gruppen på carbonatom 4 peger op i galactose og ned i glucose. Resten af ringen er den samme som i α-glucose."
         },
         {
             slags: "ring", sukker: "mannose", form: "beta", navn: "β-mannose",
-            tekst: "Fischerprojektionen viser mannose, som ikke står i bogen. Tegn β-mannose som haworthformel. Klik over eller under carbonatom 1 til 4, og tryk Indsend svar.",
+            tekst: "Fischerprojektionen viser mannose, som ikke står i bogen. Tegn β-mannose som ring. Klik over eller under carbonatom 1 til 4, og tryk Indsend svar.",
             hint: [D.REGEL_HINT, "Mannose har OH-grupperne på carbonatom 2 og carbonatom 3 til venstre, så de peger op."],
-            forkl: "Reglen fra fischerprojektion til haworthformel gælder for alle sukkerstoffer. I mannose peger OH-grupperne på carbonatom 2 og carbonatom 3 op."
+            forkl: "Reglen fra fischerprojektion til ring gælder for alle sukkerstoffer. I mannose peger OH-grupperne på carbonatom 2 og carbonatom 3 op."
         },
         {
             slags: "kaede", sukker: "allose", form: "beta", navn: "Den anden vej",

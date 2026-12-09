@@ -42,7 +42,7 @@
         lag: [
             { navn: "De to opløsninger", pladser: ["Fehling I", "Fehling II"],
               ros: "Fehling I er blå af kobber(II)ioner. Fehling II er en opløsning af natriumhydroxid og tartrat og gør blandingen basisk." },
-            { navn: "Testen", pladser: ["Fehlings væske", "reducerende sukker"],
+            { navn: "Testen", pladser: ["Fehlings væske"],
               ros: "Fehlings væske giver rødt bundfald med et reducerende sukker. Saccharose er ikke reducerende, så blandingen forbliver blå." }
         ],
         pladser: [
@@ -52,15 +52,9 @@
             navn("Fehling II", K2, ["g2"], {
                 "Fehling I": "<b>Fehling I</b> er blå af kobber(II)sulfat. Glasset her er farveløst med natriumhydroxid og tartrat.",
                 "Fehlings væske": "<b>Fehlings væske</b> er den dybblå blanding. Glasset her er farveløst og indeholder kun den ene opløsning." }),
-            navn("Fehlings væske", K3, ["g3"], {
+            navn("Fehlings væske", K3, ["g3", "ramme"], {
                 "Fehling I": "<b>Fehling I</b> er kun kobber(II)sulfat. Glasset her indeholder blandingen af de to opløsninger til venstre.",
-                "Fehling II": "<b>Fehling II</b> er farveløs. Glasset her indeholder den dybblå blanding af de to opløsninger til venstre.",
-                "reducerende sukker": "<b>reducerende sukker</b> er et kulhydrat. Glasset her indeholder den dybblå blanding, som testen laves med." }),
-            { id: "reducerende sukker", ord: ["reducerende sukker"], x: RAMME.x + RAMME.b / 2, y: RAMME.y, maal: [RAMME.x + RAMME.b / 2, RAMME.y], titel: true, dele: ["ramme"],
-              omr: [{ r: [RAMME.x - 4, RAMME.y - 4, RAMME.b + 8, RAMME.h + 8, 18], tom: true }],
-              fejl: { "Fehlings væske": "<b>Fehlings væske</b> er den dybblå blanding. Rammen er om de to sukkerstoffer, der gav rødt bundfald.",
-                      "Fehling I": "<b>Fehling I</b> er kobber(II)sulfat. Rammen er om de to sukkerstoffer, der gav rødt bundfald.",
-                      "Fehling II": "<b>Fehling II</b> er natriumhydroxid og tartrat. Rammen er om sukkerstofferne, der gav rødt bundfald." } }
+                "Fehling II": "<b>Fehling II</b> er farveløs. Glasset her indeholder den dybblå blanding af de to opløsninger til venstre." })
         ],
 
         tegn: function (api) {

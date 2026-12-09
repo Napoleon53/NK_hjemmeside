@@ -81,12 +81,13 @@ function koerTest(W) {
     if (NK.indstil.svaer) svaerKnap.click();
     paastand("testen starter uden sværere ioner", !NK.indstil.svaer && !svaerKnap.checked);
 
-    overskrift("2. Lageret: 89 stoffer med ioner fra kemi C og 39 med ioner fra kemi B");
+    overskrift("2. Lageret: 89 stoffer med ioner fra kemi C og 38 med ioner fra kemi B");
     /* 5. dec. 2026: lageret er udbygget. De 30 i grundsaettet og de 11
        sværere er den foerste levering paa reolen. */
     var grund = D.lager(false), svaere = D.STOFFER.filter(function (s) { return s.svaer; });
-    paastand("128 stoffer: 89 med ioner fra kemi C og 39 med ioner fra kemi B", D.STOFFER.length === 128 && grund.length === 89 &&
-        svaere.length === 39 && D.lager(true).length === 128, D.STOFFER.length + " / " + grund.length + " / " + svaere.length);
+    /* 9. dec. 2026: dichromat er taget ud (Niels), K2Cr2O7 er blevet til NaClO3, og (NH4)2Cr2O7 er slettet */
+    paastand("127 stoffer: 89 med ioner fra kemi C og 38 med ioner fra kemi B", D.STOFFER.length === 127 && grund.length === 89 &&
+        svaere.length === 38 && D.lager(true).length === 127, D.STOFFER.length + " / " + grund.length + " / " + svaere.length);
     paastand("den første levering: 30 stoffer i grundsættet, og kontakten bytter 11", D.aktive(false).length === 30 &&
         D.aktive(false).every(function (s) { return !s.svaer; }) && D.aktive(true).filter(function (s) { return s.svaer; }).length === 11 &&
         D.SVAER_ANTAL === 11);
@@ -110,9 +111,9 @@ function koerTest(W) {
         });
     });
     paastand("stofferne med ioner fra kemi C bruger kun grundstof 1-20, Br, I, Ba, Fe, Cu, Ag, Zn og de seks sammensatte ioner", udenfor.length === 0, udenfor.join(", "));
-    var svaereIoner = ["NO2", "HCO3", "MnO4", "ClO", "ClO3", "CN", "SO3", "S2O3", "C2O4", "CrO4", "Cr2O7"];
+    var svaereIoner = ["NO2", "HCO3", "MnO4", "ClO", "ClO3", "CN", "SO3", "S2O3", "C2O4", "CrO4"];
     var svaereKat = ["Be", "Sr", "Mn", "Cr", "Co", "Ni", "Sn", "Pb", "Hg"];
-    paastand("hvert stof med ioner fra kemi B har Be, Sr, Mn, Cr, Co, Ni, Sn, Pb, Hg eller en af de elleve sammensatte ioner fra kemi B",
+    paastand("hvert stof med ioner fra kemi B har Be, Sr, Mn, Cr, Co, Ni, Sn, Pb, Hg eller en af de ti sammensatte ioner fra kemi B",
         svaere.every(function (s) {
             return svaereKat.indexOf(s.katIon.formel) >= 0 || svaereIoner.indexOf(s.anIon.id) >= 0;
         }));
@@ -127,11 +128,11 @@ function koerTest(W) {
     paastand("Mn, Cr, Co og Ni er markeret med flere ladninger", ["Mn", "Cr", "Co", "Ni"].every(function (x) { return D.FLERE_LADNINGER.indexOf(x) >= 0; }));
     paastand("beryllium er kun med sværere ioner", grund.every(function (s) { return s.katIon.formel !== "Be"; }) &&
         svaere.some(function (s) { return s.id === "BeO"; }));
-    paastand("MnO₄⁻, S₂O₃²⁻, CrO₄²⁻ og Cr₂O₇²⁻ bruges af et sværere stof hver", ["MnO4", "S2O3", "CrO4", "Cr2O7"].every(function (id) {
+    paastand("MnO₄⁻, S₂O₃²⁻, CrO₄²⁻ og ClO₃⁻ bruges af et sværere stof hver", ["MnO4", "S2O3", "CrO4", "ClO3"].every(function (id) {
         return svaere.some(function (s) { return s.anIon.id === id; });
     }));
-    paastand("plakaten har de elleve sammensatte ioner fra kemi B kun med kontakten slået til", D.plakatIoner(false).length === 6 &&
-        D.plakatIoner(true).length === 17 && svaereIoner.every(function (id) {
+    paastand("plakaten har de ti sammensatte ioner fra kemi B kun med kontakten slået til", D.plakatIoner(false).length === 6 &&
+        D.plakatIoner(true).length === 16 && svaereIoner.every(function (id) {
             return D.plakatIoner(false).indexOf(id) < 0 && D.plakatIoner(true).indexOf(id) >= 0;
         }));
     var farer = D.STOFFER.filter(function (s) { return s.fare; });
@@ -142,8 +143,8 @@ function koerTest(W) {
     paastand("fx NaCN og HgS er giftige, KOH og CaO sundhedsskadelige, AgNO₃ og CaCO₃ uden mærke",
         D.stof("NaCN").fare === "giftig" && D.stof("HgS").fare === "giftig" && D.stof("KOH").fare === "sundhedsskadelig" &&
         D.stof("CaO").fare === "sundhedsskadelig" && D.stof("AgNO3").fare === null && D.stof("CaCO3").fare === null);
-    paastand("fx K₂Cr₂O₇, BeO og HgO er giftige, KMnO₄ og CuSO₄ sundhedsskadelige, NaOH, MgCl₂ og Na₂S₂O₃ uden mærke",
-        D.stof("K2Cr2O7").fare === "giftig" && D.stof("BeO").fare === "giftig" && D.stof("HgO").fare === "giftig" &&
+    paastand("fx BeO og HgO er giftige, KMnO₄ og CuSO₄ sundhedsskadelige, NaOH, MgCl₂ og Na₂S₂O₃ uden mærke",
+        D.stof("BeO").fare === "giftig" && D.stof("HgO").fare === "giftig" &&
         D.stof("KMnO4").fare === "sundhedsskadelig" && D.stof("CuSO4").fare === "sundhedsskadelig" &&
         D.stof("NaOH").fare === null && D.stof("MgCl2").fare === null && D.stof("Na2S2O3").fare === null);
     var ider = {};
@@ -251,7 +252,7 @@ function koerTest(W) {
     fejlTjek("NaO: ladningen går ikke op", T.formel("NaO", Na2O), /går ikke lige op: 1 Na⁺ giver \+1, og 1 O²⁻ giver −2/);
     fejlTjek("Al3O2: tallene byttet om", T.formel("Al3O2", Al2O3), /byttet om/);
     fejlTjek("Mg2O2: kan forkortes", T.formel("Mg2O2", D.stof("MgO")), /forkortes/);
-    fejlTjek("K2(Cr2O7): unødvendig parentes om dichromat", T.formel("K2(Cr2O7)", D.stof("K2Cr2O7")), /Parentesen bruges kun/);
+    fejlTjek("Na(ClO3): unødvendig parentes om chlorat", T.formel("Na(ClO3)", D.stof("NaClO3")), /Parentesen bruges kun/);
     fejlTjek("NaS2O3: ladningen går ikke op", T.formel("NaS2O3", D.stof("Na2S2O3")), /går ikke lige op/);
     fejlTjek("Al2SO43: parentes mangler", T.formel("Al2SO43", AlS), /parentes: \(SO₄\)₃/);
     fejlTjek("NH42SO4: parentes mangler om ammonium", T.formel("NH42SO4", D.stof("(NH4)2SO4")), /\(NH₄\)₂/);
@@ -276,7 +277,7 @@ function koerTest(W) {
     fejlTjek("rust: hverdagsnavn", T.navn("rust", Fe2O3), /cyklen/);
     fejlTjek("natron: hverdagsnavn", T.navn("natron", D.stof("NaHCO3")), /køkkenet/);
     fejlTjek("hypermangan: hverdagsnavn", T.navn("hypermangan", D.stof("KMnO4")), /apoteket/);
-    fejlTjek("kaliumchromat for K2Cr2O7: chromat og dichromat", T.navn("kaliumchromat", D.stof("K2Cr2O7")), /hedder dichromat/);
+    fejlTjek("natriumhypochlorit for NaClO3: hypochlorit og chlorat", T.navn("natriumhypochlorit", D.stof("NaClO3")), /hedder chlorat/);
     fejlTjek("kaliummanganat for KMnO4", T.navn("kaliummanganat", D.stof("KMnO4")), /permanganat/);
     fejlTjek("dinatriumthiosulfat: talord", T.navn("dinatriumthiosulfat", D.stof("Na2S2O3")), /talord/);
     var tio = T.navn("natriumtiosulfat", D.stof("Na2S2O3"));
@@ -292,8 +293,7 @@ function koerTest(W) {
     fejlTjek("sulfid for SO4 2-", T.ionNavn("sulfid", D.ion("SO4")), /Sulfid er S²⁻/);
     fejlTjek("carbonat for HCO3-", T.ionNavn("carbonat", D.ion("HCO3")), /også et H/);
     fejlTjek("sulfat for S2O3 2-", T.ionNavn("sulfat", D.ion("S2O3")), /hedder thiosulfat/);
-    fejlTjek("dichromat for CrO4 2-", T.ionNavn("dichromat", D.ion("CrO4")), /kun ét Cr/);
-    fejlTjek("CrO4 2- for dichromat: forkert sammensat ion", T.ion("CrO42-", D.ion("Cr2O7"), D.stof("K2Cr2O7"), "formel"), /plakaten/);
+    fejlTjek("ClO- for chlorat: forkert sammensat ion", T.ion("ClO-", D.ion("ClO3"), D.stof("NaClO3"), "formel"), /plakaten/);
     fejlTjek("tomt felt tæller ikke", { besked: T.formel("", Na2O).tom ? "tom" : "" }, /tom/);
 
     overskrift("6. Hjælpen findes til hvert felt");
@@ -559,7 +559,7 @@ function koerTest(W) {
     svaerKnap.click();
     paastand("sværere ioner: elleve glas er byttet ud og står uløste", NK.indstil.svaer && L.antalLoest() === 19 &&
         L.stoffer[8].id === "BeO" && L.stoffer[17].id === "PbO2" && L.stoffer[21].id === "KMnO4" &&
-        L.stoffer[23].id === "NaHCO3" && L.stoffer[26].id === "K2Cr2O7", L.antalLoest());
+        L.stoffer[23].id === "NaHCO3" && L.stoffer[26].id === "NaClO3", L.antalLoest());
     paastand("kontakten hedder Sværere ioner og fortæller, at reolen har fået glas med sværere ioner",
         /Sværere ioner/.test(d.getElementById("svaer-kontakt").textContent) && /glas med sværere ioner/.test(sk.textContent) &&
         /^Reolen og samlebåndet får også glas med sværere ioner/.test(d.getElementById("svaer-kontakt").title));
@@ -624,7 +624,7 @@ function koerTest(W) {
     var tredjeLev = reolIder();
     paastand("andet klik giver en ny levering", tredjeLev.join() !== efterLev.join() && L.antalLoest() === 0 && /^Ny levering af glas$/.test(nk.textContent) && hyldeOk());
     svaerKnap.click();
-    paastand("med ioner fra kemi B står den første levering med de elleve glas på reolen", NK.indstil.svaer && L.stoffer[26].id === "K2Cr2O7");
+    paastand("med ioner fra kemi B står den første levering med de elleve glas på reolen", NK.indstil.svaer && L.stoffer[26].id === "NaClO3");
     nk.click(); if (/Sikker/.test(nk.textContent)) nk.click();
     var bAntal = [0, 1, 2].map(function (h) { return L.stoffer.filter(function (s) { return s.hylde === h && s.svaer; }).length; });
     var bMulige = [0, 1, 2].map(function (h) { return D.STOFFER.filter(function (s) { return s.hylde === h && s.svaer; }).length; });

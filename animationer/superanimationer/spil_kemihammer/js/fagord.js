@@ -647,7 +647,6 @@ NK.FAGORD = {
     ]},
     {"titel": "B7.2 Ringslutning", "ord": [
      ["ringslutning", "Reaktion, hvor kæden i et sukkerstof bøjer og lukker sig om sig selv.", "Reaktion, hvor kæden i et sukkerstof bøjer og lukker sig om sig selv. I glucose binder oxygenatomet på carbonatom 5 sig til carbonatom 1."],
-     ["haworthformel", "Tegning af et sukkerstof som en ring, set skråt fra siden.", "Tegning af et sukkerstof som en ring, set skråt fra siden. Den tykke kant vender ud mod læseren, og grupperne peger op eller ned."],
      ["α-glucose", "Ringform af druesukker, hvor OH-gruppen på carbonatom 1 peger ned."],
      ["β-glucose", "Ringform af druesukker, hvor OH-gruppen på carbonatom 1 peger op.", "Ringform af druesukker, hvor OH-gruppen på carbonatom 1 peger op. Den peger til samme side som CH₂OH-gruppen."]
     ]},

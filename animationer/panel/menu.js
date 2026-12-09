@@ -261,7 +261,7 @@ window.PANEL_MENU = {
       { emne: 'b4.3', navn: 'DNPH og Tollens\' test', sti: 'superanimationer/sb4.11_dnph_og_tollens/index.html',
         beskrivelse: 'Forudsig DNPH og Tollens\' test for ti stoffer, se de to reaktioner, og find indholdet i seks ukendte flasker.' },
       { emne: 'b4.4', navn: 'Oxidation af alkoholer', sti: 'superanimationer/sb4.4_oxidation_af_alkoholer/index.html',
-        beskrivelse: 'Følg oxidationstallet fra ethanol til ethansyre, dryp dichromat i primære, sekundære og tertiære alkoholer, og find de tre ukendte alkoholer med permanganat, varmebad og pH.' },
+        beskrivelse: 'Følg oxidationstallet fra ethanol til ethansyre, dryp permanganat i primære, sekundære og tertiære alkoholer, og find de tre ukendte alkoholer med varmebad og pH.' },
       { emne: 'b4.5', navn: 'Organisk syntese', sti: 'superanimationer/sb4.5_organisk_syntese/index.html',
         beskrivelse: 'Driv en fabrik: køb alkoholer og syrer i butikken, lav de estere, kunderne bestiller, og lav syren selv ved at oxidere en alkohol. Tavlen viser, hvilke atomer der bliver til vand.' },
       { emne: 'b4.6', navn: 'Tegnebræt', sti: 'superanimationer/tegnebraet/index.html',
@@ -297,7 +297,7 @@ window.PANEL_MENU = {
     beskrivelse: 'Se hvordan glucose og fructose lukker ring og danner alfa- og beta-anomerer, byg stivelse, glykogen og cellulose, se aminosyrernes former ved forskellig pH, og byg og fold proteiner.',
     animationer: [
       { emne: 'b7.1', navn: 'Ringslutning', sti: 'superanimationer/sb7.2_ringslutning/index.html',
-        beskrivelse: 'Luk ringen i glucose og fructose, gå fra fischerformel til haworthformel, og se ligevægten mellem α- og β-glucose indstille sig.' },
+        beskrivelse: 'Luk ringen i glucose og fructose, gå fra fischerprojektion til ring, og se ligevægten mellem α- og β-glucose indstille sig.' },
       { emne: 'b7.2', navn: 'Polysaccharider', sti: 'superanimationer/sb7.3_polysaccharider/index.html',
         beskrivelse: 'Byg amylose og cellulose af glucose, se hvorfor glykogen nedbrydes hurtigst, og test kartoffel og vat med iod og spyt.' },
       { emne: 'b7.3', navn: 'Aminosyrer', sti: 'superanimationer/sb7.7_aminosyrer/index.html',

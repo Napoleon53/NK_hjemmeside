@@ -27,9 +27,9 @@ set animationen endnu.
    nummererer carbonatomerne ved at klikke, at kæden drejer og bøjer, at
    ringen lukker sig, og α og β. Den gamle tegnede kæden som kugler og
    pinde med knapperne Roter og Luk ringen. Den nye tegner molekylet som
-   bogens fischerprojektion og haworthformel, eleven forudsiger hvert
+   bogens fischerprojektion og ring, eleven forudsiger hvert
    trin, og ringen lukker sig først, når eleven har fundet oxygenatomet.
-   Nyt: reglen fra fischerprojektion til haworthformel (fane 2) og
+   Nyt: reglen fra fischerprojektion til ring (fane 2) og
    ligevægten mellem de tre former (fane 3). Det dækker alle fem punkter i
    *Det skal du kunne* i B7.2.
 3. **Naboerne:** B7.1 ejer monosacchariderne, asymmetriske carbonatomer og
@@ -79,8 +79,9 @@ vejen, lukker ringen sig også. Slippes det før, glider kæden tilbage, og
 kortet beder eleven trække helt hen. Trækket er en handling, ikke et svar,
 så det bedømmes ikke. Konfetti kommer kun, når en hel opgave er løst.
 
-**2 Fra fischer til haworth** (`js/sim_haworth.js`). (1) Nummerér
-carbonatomerne i α-glucose som haworthformel (små cirkler viser hjørnerne,
+**2 Fra fischer til ring** (`js/sim_haworth.js`; fanen hed Fra fischer til haworth til 9. dec. 2026, hvor ordet
+haworthformel blev taget ud af alle tekster, fordi bogen ikke bruger det mere; adressen #haworth virker stadig).
+(1) Nummerér carbonatomerne i α-glucose tegnet som ring (små cirkler viser hjørnerne,
 til de har et nummer). (2-4) Fischerprojektionen til venstre og en tom ring
 til højre: eleven klikker på en grå cirkel over eller under carbonatom 1
 til 4 for β-glucose, α-galactose og β-mannose (mannose står ikke i bogen,
@@ -91,7 +92,7 @@ farve som i bogens figur `b7-fischer-til-haworth`: til højre (ned) blå, til
 venstre (op) rød. En forkert gruppe bliver rød med en stiplet ramme.
 
 **3 Ligevægten** (`js/sim_lige.js`). Et vindue med 100 glucosemolekyler i
-et fast gitter, tegnet som små haworthringe (α blå med OH ned, β lilla med
+et fast gitter, tegnet som små ringe (α blå med OH ned, β lilla med
 OH op, den åbne kæde grøn), og tallene ved siden af. Trin: gæt (krystallerne
 i druesukker er α-glucose), opløs druesukkeret (fordelingen går fra 100 α
 til 36 α og 64 β), hvad sker der stadig (dynamisk ligevægt), hvorfor er den
@@ -169,7 +170,7 @@ hukommelsen (kortet i fane 3).
 
 `_selvtest.html` skal åbnes gennem en lokal server med mappen `animationer/`
 som rod. Den tjekker modellen mod bogen (siderne i fischerprojektionen,
-reglen til højre og ned for fire aldoser, haworthformlens retning, at
+reglen til højre og ned for fire aldoser, ringens retning, at
 ingenting fraspaltes, α og β, fructose med fem atomer og C1 og C6 uden for
 ringen), at alle tre faner kan gennemføres, at forkerte svar får den
 rigtige forklaring og koster stjernen, at intet løses uden Indsend svar, at

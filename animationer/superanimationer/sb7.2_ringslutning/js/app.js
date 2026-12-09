@@ -6,7 +6,7 @@
 
    Man kan linke direkte til en fane:
      index.html#ring        fane 1 Ringen lukker sig
-     index.html#haworth     fane 2 Fra fischer til haworth
+     index.html#haworth     fane 2 Fra fischer til ring
      index.html#ligevaegt   fane 3 Ligevægten
    ===================================================================== */
 (function () {

@@ -1,8 +1,8 @@
 /* =====================================================================
-   sim_haworth.js - fane 2: Fra fischer til haworth
+   sim_haworth.js - fane 2: Fra fischer til ring
 
    Fem opgaver (D.HAWORTH):
-     numre   en haworthformel (α-glucose): klik paa carbonatomerne fra 1 til 6
+     numre   en ring (α-glucose): klik paa carbonatomerne fra 1 til 6
      ring    fischerprojektionen til venstre, en tom ring til hoejre: eleven
              klikker over eller under carbonatom 1 til 5 for at saette
              OH-gruppen (CH₂OH paa carbonatom 5)
@@ -436,7 +436,7 @@
                     ctx.restore();
                 }
             }
-            T.billedtekst(ctx, this.vR.cx, bundY, "α-glucose (haworthformel)");
+            T.billedtekst(ctx, this.vR.cx, bundY, "α-glucose som ring");
             this.tegnSejr(ctx, t);
             return;
         }
@@ -482,7 +482,7 @@
                 mig.tomPlads(ctx, mig.vR, c[0], c[1], e, { svag: !!v, fra: 0.08 });
             });
         }
-        T.billedtekst(ctx, this.vR.cx, bundY, D.formNavn(o.form, o.sukker) + " (haworthformel)");
+        T.billedtekst(ctx, this.vR.cx, bundY, D.formNavn(o.form, o.sukker) + " som ring");
 
         /* De forkerte grupper har en roed ramme */
         Object.keys(this.forkert).forEach(function (k) {

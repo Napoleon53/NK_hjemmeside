@@ -5,14 +5,15 @@
    den åbne kæde af glucose som fischerprojektion med aldehydgruppen i en
    grøn boks og OH på carbonatom 5 orange. En ligevægtspil fører over til
    en ramme med de to ringformer, α-glucose og β-glucose, som
-   haworthformler med ringens oxygenatom orange og OH-gruppen på
-   carbonatom 1 grøn. Pladsen ringslutning peger på pilen, og
-   haworthformel er titlen på rammen om begge ringe, så den ikke står
-   over den ene af dem. Navnene på ringene sidder som skilte under
+   ringe med ringens oxygenatom orange og OH-gruppen på carbonatom 1
+   grøn. Pladsen ringslutning peger på pilen, og rammen og ringene
+   kommer frem, når den sidder. Rammen har den faste titel Ringformer
+   (fra 9. dec. 2026; før var haworthformel en plads, men bogen bruger
+   ikke det ord mere). Navnene på ringene sidder som skilte under
    kortene, og fordelingen i vand (36 % og 64 %) kommer frem, når navnet
    sidder. Bogens linjer "OH-gruppen på carbonatom 1 peger ned" og titlerne
    α-D-glucose og β-D-glucose er taget af.
-   Fire fagord i to lag.
+   Tre fagord i ét lag (før 9. dec. 2026 fire i to lag).
    ===================================================================== */
 (function () {
     "use strict";
@@ -25,7 +26,7 @@
 
     var KY = 70, KH_ = 286;
     var K0 = { x: 22, y: KY, b: 232, h: KH_ };                              /* den åbne kæde */
-    var RAMME = { x: 380, y: 46, b: 676, h: KH_ + 50 };                    /* haworthformel */
+    var RAMME = { x: 380, y: 46, b: 676, h: KH_ + 50 };                    /* rammen om ringformerne */
     var KA = { x: 396, y: KY, b: 312, h: KH_ }, KB = { x: 728, y: KY, b: 312, h: KH_ };
     var PIL = { x1: 274, x2: 360, y: KY + KH_ / 2 };
     var RY = KY + 128;                                                      /* ringenes midte */
@@ -52,29 +53,20 @@
     NK.FIGURER.ring = {
         vb: [1076, 420],
         lag: [
-            { navn: "Fra kæde til ring", pladser: ["ringslutning", "haworthformel"],
-              ros: "Ved ringslutningen binder oxygenatomet på carbonatom 5 sig til carbonatom 1. Ringen tegnes som en haworthformel." },
-            { navn: "α og β", pladser: ["α-glucose", "β-glucose"],
-              ros: "I α-glucose peger OH-gruppen på carbonatom 1 ned, og i β-glucose peger den op. I vand er 64 % af glucosen β-glucose." }
+            { navn: "Fra kæde til ring", pladser: ["ringslutning", "α-glucose", "β-glucose"],
+              ros: "Ved ringslutningen lukker kæden sig til en ring. I α-glucose peger OH-gruppen på carbonatom 1 ned, og i β-glucose peger den op." }
         ],
         pladser: [
-            { id: "ringslutning", ord: ["ringslutning"], x: (PIL.x1 + PIL.x2) / 2 + 4, y: 26, maal: [(PIL.x1 + PIL.x2) / 2, PIL.y - 12], dele: ["pil"],
+            { id: "ringslutning", ord: ["ringslutning"], x: (PIL.x1 + PIL.x2) / 2 + 4, y: 26, maal: [(PIL.x1 + PIL.x2) / 2, PIL.y - 12], dele: ["pil", "ramme", "ringe"],
               omr: [{ r: [PIL.x1 - 6, PIL.y - 16, PIL.x2 - PIL.x1 + 12, 32, 10] }],
-              fejl: { haworthformel: "<b>haworthformel</b> er en måde at tegne ringen på. Pladsen peger på pilen fra kæden til ringene.",
-                      "α-glucose": "<b>α-glucose</b> er en af ringene. Pladsen peger på pilen, hvor kæden lukker sig til en ring.",
+              fejl: { "α-glucose": "<b>α-glucose</b> er en af ringene. Pladsen peger på pilen, hvor kæden lukker sig til en ring.",
                       "β-glucose": "<b>β-glucose</b> er en af ringene. Pladsen peger på pilen, hvor kæden lukker sig til en ring." } },
-            { id: "haworthformel", ord: ["haworthformel"], x: RAMME.x + RAMME.b / 2, y: RAMME.y, maal: [RAMME.x + RAMME.b / 2, RAMME.y], titel: true, dele: ["ramme", "ringe"],
-              omr: [{ r: [RAMME.x - 4, RAMME.y - 4, RAMME.b + 8, RAMME.h + 8, 18], tom: true }],
-              fejl: { ringslutning: "<b>ringslutning</b> er reaktionen, hvor kæden lukker sig. Titlen er navnet på måden, begge ringe er tegnet på.",
-                      "α-glucose": "<b>α-glucose</b> er kun den ene ring. Titlen gælder begge ringe i rammen og måden, de er tegnet på.",
-                      "β-glucose": "<b>β-glucose</b> er kun den ene ring. Titlen gælder begge ringe i rammen og måden, de er tegnet på." } },
-
             navn("α-glucose", KA, ["pa"], RA, "1ned", {
                 "β-glucose": "<b>β-glucose</b> har OH på carbonatom 1 opad. Se, hvilken vej den grønne OH-gruppe peger i denne ring.",
-                haworthformel: "<b>haworthformel</b> gælder begge ringe. Skiltet under kortet er navnet på netop denne ringform." }),
+                ringslutning: "<b>ringslutning</b> er reaktionen, hvor kæden lukker sig. Skiltet under kortet er navnet på netop denne ringform." }),
             navn("β-glucose", KB, ["pb"], RB, "1op", {
                 "α-glucose": "<b>α-glucose</b> har OH på carbonatom 1 nedad. Se, hvilken vej den grønne OH-gruppe peger i denne ring.",
-                haworthformel: "<b>haworthformel</b> gælder begge ringe. Skiltet under kortet er navnet på netop denne ringform." })
+                ringslutning: "<b>ringslutning</b> er reaktionen, hvor kæden lukker sig. Skiltet under kortet er navnet på netop denne ringform." })
         ],
 
         tegn: function (api) {
@@ -103,7 +95,10 @@
             api.del("ramme", {
                 lag: 0,
                 fuld: function (g) {
-                    return { r: SV.el("rect", { x: RAMME.x, y: RAMME.y, width: RAMME.b, height: RAMME.h, rx: 18, fill: "none", stroke: G, "stroke-width": 2 }, g) };
+                    var gg = SV.g(g);
+                    var r = SV.el("rect", { x: RAMME.x, y: RAMME.y, width: RAMME.b, height: RAMME.h, rx: 18, fill: "none", stroke: G, "stroke-width": 2 }, gg);
+                    KH.t(gg, RAMME.x + RAMME.b / 2, RAMME.y - 12, "Ringformer", 15.5, { farve: F.daempet, fed: true });
+                    return { r: r, g: gg };
                 },
                 byg: function (g, r, an) { an.streg(r.r, 0, 700); }
             });
@@ -125,10 +120,10 @@
                 byg: function (g, r, an) { an.pop(r.g, 0, 500); }
             });
 
-            /* ----- Lag 2: fordelingen i vand ---------------------------------- */
+            /* ----- Fordelingen i vand (kommer frem med navnet) ---------------- */
             [["pa", KA, 36], ["pb", KB, 64]].forEach(function (d) {
                 api.del(d[0], {
-                    lag: 1,
+                    lag: 0,
                     fuld: function (g) {
                         var gg = SV.g(g), k = d[1], cx = k.x + k.b / 2;
                         KH.t(gg, cx, k.y + k.h - 58, d[2] + " % i vand", 15, { farve: G, fed: true });

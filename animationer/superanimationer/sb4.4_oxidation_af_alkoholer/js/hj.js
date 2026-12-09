@@ -233,8 +233,10 @@
             ctx.globalAlpha *= v.alfa === undefined ? 0.92 : v.alfa;
             ctx.fillStyle = g;
             ctx.fillRect(13, top, 34, 200 - top);
-            /* Et lag oeverst (fx orange draaber, der ikke reagerer) */
+            /* Et lag oeverst (fx violette draaber, der ikke reagerer) */
             if (v.band && v.band.h > 0.2) {
+                /* Laget kan have sin egen alfa (violette draaber paa en farveloes vaeske, 9. dec. 2026) */
+                if (v.band.alfa !== undefined) ctx.globalAlpha = (alfa === undefined ? 1 : alfa) * v.band.alfa;
                 var gb = ctx.createLinearGradient(13, 0, 47, 0);
                 gb.addColorStop(0, v.band.farve);
                 gb.addColorStop(0.45, v.band.lys || v.band.farve);

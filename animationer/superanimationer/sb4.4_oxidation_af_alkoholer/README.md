@@ -105,7 +105,7 @@ er 3 alkoholmolekyler, der med 2 MnO₄⁻ giver 2 OH⁻.
    bestemte reaktioner. `oxidationstal` ejer oxidationstal i almindelighed
    (reglerne og elektronparrene i uorganiske stoffer); her er det kun
    carbonatomet med OH-gruppen. `sc8.4` og `sc8.5` ejer afstemningen og
-   permanganatens farver; dichromatets farveskift er her kun et tegn på, at
+   permanganatens farver; farveskiftet på fane 2 er her kun et tegn på, at
    der skete noget. `b5.1` (DNPH/Tollens) ejer påvisningen af aldehyder og
    ketoner. `sb4.5_organisk_syntese` ejer syntesen, hvor oxidationen er et
    redskab. `sb4.1_organiske_navne` ejer navnene; her giver motoren navnet.
@@ -150,14 +150,14 @@ giver 2 OH⁻.
    så det ikke forveksles med ioner) med "?", til eleven har svaret.
 2. **Hvad dannes?** Bogens figur `b4-oxidation-oversigt` bygges op på et ark,
    én række ad gangen (R13). Ved siden af står et reagensglas med alkoholen
-   og en dråbeflaske med kaliumdichromat i sur opløsning: orange dichromat
-   bliver til grønne chrom(III)ioner, når det oxiderer alkoholen (B4.2 og
-   B4.3). Opgave 1 begynder med at dryppe (R12), så kommer farveskiftet,
+   og en dråbeflaske med kaliumpermanganat i sur opløsning: violet
+   permanganat bliver til farveløse mangan(II)ioner, når det oxiderer
+   alkoholen (B4.2). Opgave 1 begynder med at dryppe (R12), så kommer farveskiftet,
    antallet af carbonatomer, som carbonatomet med OH-gruppen er bundet til
    (typen), antallet af H på det og stofklassen. Opgave 2 drypper igen:
    propanal bliver til propansyre, og propan-1-ol er oxideret to gange.
    Opgave 3: propan-2-ol bliver til propanon, og de nye dråber forbliver
-   orange. Opgave 4: 2-methylpropan-2-ol forbliver orange. Opgave 5 er
+   violette. Opgave 4: 2-methylpropan-2-ol forbliver violet. Opgave 5 er
    spillet "Sortér alkoholerne på tid" (R26): 14 nye alkoholer, ti runder,
    eleven klikker på den række på arket, alkoholen hører til. Listen
    `sb4.4-typer` venter i `.claude/highscore/NAESTE.md`.
@@ -185,14 +185,21 @@ figurerne, ligger i `~/NK_Undervisning/animationsforslag/sb4.4-figurer/`;
 målene står også i `bil/maal.json` (koden bruger tallene direkte).
 Reagensglasset er det fra figurrunden 4. dec. (`reagensglas-figurer`), og
 træklodsen under reagensglasset på fane 2 er den fra `addition_og_plastik`.
-Væskerne, bundfaldet, etiketterne (K₂Cr₂O₇ (sur) og KMnO₄) og
+Væskerne, bundfaldet, etiketterne (KMnO₄ (sur) og KMnO₄) og
 indikatorpapiret tegnes af koden.
 
 ### Forenklinger og mine valg (ikke brugerens)
 
-* Fane 2 bruger dichromat (orange til grøn) og fane 3 permanganat (som
-  øvelsen). Den gamle udgaves "mild" og "kraftig" oxidation er væk: en
-  primær alkohol oxideres i to dryp, først til aldehydet og så til syren.
+* Fane 2 bruger permanganat i sur opløsning (violet til farveløs) og fane 3
+  permanganat i neutral opløsning (violet til brunsten, som øvelsen). Den
+  gamle udgaves "mild" og "kraftig" oxidation er væk: en primær alkohol
+  oxideres i to dryp, først til aldehydet og så til syren.
+* **Ingen dichromat (Niels 9. dec. 2026).** Fane 2 brugte kaliumdichromat
+  (orange til grøn) indtil 9. dec. 2026. Niels: dichromat skal helt ud af
+  B-bogen og dens animationer, fordi man ikke må lave øvelser med det, og
+  bogen siger derfor heller ikke, hvordan man laver et aldehyd i praksis.
+  Den gamle udgave står i hjemmesidens git-historik (auto-commit 6. dec.
+  2026).
 * **Glas A og B får lige meget brunsten.** Øvelsen siger, at permanganaten
   bruges op i begge glas. Brugerens ønske 3. nov. om, at den primære er
   mørkere med mere bundfald, er ikke med i denne runde.

@@ -116,7 +116,7 @@ function koerTest(W) {
     paastand("ringen: hydrogenatomet fra carbonatom 5 sidder på aldehydgruppens oxygenatom (ingen vand fraspaltes)",
         R.K2.it.H5.p === "O1" && R.K0.it.H5.p === "O5" && Object.keys(R.K0.it).join() === Object.keys(R.K2.it).join());
     paastand("α-glucose: OH-gruppen på carbonatom 1 peger ned; β-glucose: op", K2.it.O1.y > K2.it.C1.y && K2b.it.O1.y < K2b.it.C1.y);
-    paastand("haworthformlen: ringens O bagest til højre og carbonatom 1 yderst til højre, numrene med uret",
+    paastand("ringen: ringens O bagest til højre og carbonatom 1 yderst til højre, numrene med uret",
         K2.it.O5.x > 0 && K2.it.O5.y < 0 && K2.it.C1.x === Math.max(K2.it.C1.x, K2.it.C2.x, K2.it.C3.x, K2.it.C4.x, K2.it.C5.x) &&
         K2.it.C2.y > 0 && K2.it.C3.y > 0 && K2.it.C2.x > K2.it.C3.x && K2.it.C4.x < K2.it.C3.x && K2.it.C5.y < 0);
     paastand("den tykke kant vender mod læseren (carbonatom 1 til 4) og er tynd bagest", R.K2.b["C2-C3"].w > R.K2.b["C4-C5"].w * 2 && R.K2.b["C1-C2"].w === R.K2.b["C2-C3"].w);
@@ -194,13 +194,13 @@ function koerTest(W) {
     paastand("fructose er lukket til en ring med fem atomer", r1.ramme === "K2" && r1.fase === "spm");
     r1.valgt = 0; r1.indsendKlik(); r1.videreKlik(); r1.valgt = 0; r1.indsendKlik();
     paastand("fructose er løst med stjerne, og begge er løst", r1.status[1].stjerne && r1.antalLoest() === 2 && /Glucose og fructose er begge lukket/.test(bliv(r1)));
-    paastand("kortets knap fører videre til fane 2", r1.groen.knap === "Videre til Fra fischer til haworth →");
+    paastand("kortets knap fører videre til fane 2", r1.groen.knap === "Videre til Fra fischer til ring →");
     r1.forfra();
     r1.visSvar();
     paastand("Vis svaret giver svaret og koster stjernen", !!r1.groen && r1.groen.maade === "svar" && r1.sv);
 
     /* ================================================================= */
-    overskrift("3. Fane 2: Fra fischer til haworth");
+    overskrift("3. Fane 2: Fra fischer til ring");
     NK.visFane("fane-h");
     h2.forfra();
     h2.numre = ["C1", "C2", "C3", "C4", "C5", "C6"]; h2.indsendKlik();

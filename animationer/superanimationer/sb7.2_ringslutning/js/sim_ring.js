@@ -250,7 +250,7 @@
         var knap;
         if (!sidste) knap = "Næste trin →";
         else if (this.naesteUloeste() >= 0) knap = "Næste opgave →";
-        else knap = "Videre til Fra fischer til haworth →";
+        else knap = "Videre til Fra fischer til ring →";
         this.groen = { spm: true, svarNr: this.fase === "spm" ? t.rigtig : undefined, maade: vist || this.sv ? "svar" : "selv", tekst: tekst, knap: knap };
         this.sejrT = 0;
         this.besked("", "");

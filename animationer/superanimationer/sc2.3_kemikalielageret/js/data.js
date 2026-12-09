@@ -128,7 +128,6 @@
     ion({ id: "MnO4", formel: "MnO4", q: -1, navn: "permanganat", sammensat: true });
     ion({ id: "S2O3", formel: "S2O3", q: -2, navn: "thiosulfat", sammensat: true });
     ion({ id: "CrO4", formel: "CrO4", q: -2, navn: "chromat", sammensat: true });
-    ion({ id: "Cr2O7", formel: "Cr2O7", q: -2, navn: "dichromat", sammensat: true });
     ion({ id: "NO2", formel: "NO2", q: -1, navn: "nitrit", sammensat: true });
     ion({ id: "ClO", formel: "ClO", q: -1, navn: "hypochlorit", sammensat: true });
     ion({ id: "ClO3", formel: "ClO3", q: -1, navn: "chlorat", sammensat: true });
@@ -166,8 +165,8 @@
        (efter ladning). Kompendiets seks vigtige staar der altid; resten
        kommer kun med, naar kontakten Ioner fra kemi B er slaaet til. */
     D.PLAKAT_IONER = ["NH4", "OH", "NO3", "NO2", "HCO3", "MnO4", "ClO", "ClO3", "CN",
-        "SO4", "SO3", "CO3", "S2O3", "C2O4", "CrO4", "Cr2O7", "PO4"];
-    var PLAKAT_SVAER = ["NO2", "HCO3", "MnO4", "ClO", "ClO3", "CN", "SO3", "S2O3", "C2O4", "CrO4", "Cr2O7"];
+        "SO4", "SO3", "CO3", "S2O3", "C2O4", "CrO4", "PO4"];
+    var PLAKAT_SVAER = ["NO2", "HCO3", "MnO4", "ClO", "ClO3", "CN", "SO3", "S2O3", "C2O4", "CrO4"];
     D.plakatIoner = function (svaer) {
         return D.PLAKAT_IONER.filter(function (id) { return svaer || PLAKAT_SVAER.indexOf(id) < 0; });
     };
@@ -247,7 +246,8 @@
         ["Na", "HCO3", "navn", 2, "#f7f7f4", "pulver", "Natron (natriumhydrogencarbonat) er hævemiddel i bagepulver.", 3],
         ["K", "CrO4", "formel", 2, "#efcd1c", "krystal", "Kaliumchromat er den gule indikator i Mohr-titrering af chlorid.", 4],
         ["Pb2", "NO3", "navn", 2, "#f4f4f1", "krystal", "Bly(II)nitrat giver gult bundfald med kaliumiodid.", 5],
-        ["K", "Cr2O7", "formel", 2, "#e2621e", "krystal", "Orange kaliumdichromat blev grøn i gamle alkoholtestere.", 6]
+        /* Indtil 9. dec. 2026 kaliumdichromat (Niels: ingen dichromat uden for oxidationstal) */
+        ["Na", "ClO3", "formel", 2, "#f6f6f3", "krystal", "Natriumchlorat var et ukrudtsmiddel, indtil EU forbød det.", 6]
     ];
 
     /* ----- Resten af lageret (5. dec. 2026) ------------------------------
@@ -345,7 +345,6 @@
         ["Ca", "C2O4", "formel", 2, "#f4f3ee", "pulver", "Calciumoxalat er det stof, nyresten oftest består af."],
         ["Pb2", "CrO4", "navn", 2, "#f3c51a", "pulver", "Bly(II)chromat er det gule pigment chromgult."],
         ["Ag", "CrO4", "formel", 2, "#9a3a24", "pulver", "Rødbrunt sølv(I)chromat viser, at en Mohr-titrering er færdig."],
-        ["NH4", "Cr2O7", "navn", 2, "#e56a1c", "krystal", "Ammoniumdichromat brænder som en lille vulkan."],
         ["K", "HCO3", "navn", 2, "#f6f6f3", "pulver", "Kaliumhydrogencarbonat er hævemiddel i bagepulver uden natrium."],
         ["Mn2", "SO4", "navn", 2, "#f2dfe2", "krystal", "Mangan(II)sulfat giver planter mangan i gødning."],
         ["Ni2", "SO4", "formel", 2, "#d8c04a", "krystal", "Nikkel(II)sulfat bruges, når metal skal have et lag nikkel."],
@@ -355,7 +354,7 @@
     ];
 
     /* Det, kontakten Ioner fra kemi B tilføjer, med ord til knappens forklaring */
-    D.SVAER_IONER = "Be²⁺, Sr²⁺, Mn²⁺, Cr³⁺, Co²⁺, Ni²⁺, Sn²⁺, Pb²⁺, Hg²⁺, NO₂⁻, HCO₃⁻, MnO₄⁻, ClO⁻, CN⁻, SO₃²⁻, S₂O₃²⁻, C₂O₄²⁻, CrO₄²⁻, Cr₂O₇²⁻ m.fl.";
+    D.SVAER_IONER = "Be²⁺, Sr²⁺, Mn²⁺, Cr³⁺, Co²⁺, Ni²⁺, Sn²⁺, Pb²⁺, Hg²⁺, NO₂⁻, HCO₃⁻, MnO₄⁻, ClO⁻, CN⁻, SO₃²⁻, S₂O₃²⁻, C₂O₄²⁻, CrO₄²⁻ m.fl.";
     var TALORD = ["nul", "ét", "to", "tre", "fire", "fem", "seks", "syv", "otte", "ni", "ti", "elleve", "tolv"];
     D.SVAER_ANTAL = SVAER.length;
     D.SVAER_ANTAL_ORD = TALORD[SVAER.length] || String(SVAER.length);
@@ -371,7 +370,7 @@
     var FARE = {
         /* doedningehovedet */
         K2S: "giftig", Ca3P2: "giftig", CuCl2: "giftig",
-        BeO: "giftig", SnF2: "giftig", HgO: "giftig", K2Cr2O7: "giftig",
+        BeO: "giftig", SnF2: "giftig", HgO: "giftig",
         /* udraabstegnet */
         BaF2: "sundhedsskadelig", CaCl2: "sundhedsskadelig", Cu2O: "sundhedsskadelig",
         FeCl3: "sundhedsskadelig", FeCl2: "sundhedsskadelig", NH4Cl: "sundhedsskadelig",
@@ -383,7 +382,6 @@
            GHS08 (fx KOH er aetsende og sundhedsskadelig, NaOH kun aetsende) */
         NaF: "giftig", LiF: "giftig", BaCl2: "giftig", Na2S: "giftig", AlP: "giftig", Zn3P2: "giftig",
         MnCl2: "giftig", NiCl2: "giftig", HgCl2: "giftig", HgS: "giftig", NaNO2: "giftig", NaCN: "giftig",
-        "(NH4)2Cr2O7": "giftig",
         CaO: "sundhedsskadelig", LiCl: "sundhedsskadelig", CuCl: "sundhedsskadelig", CuI: "sundhedsskadelig",
         ZnCl2: "sundhedsskadelig", KOH: "sundhedsskadelig", "Ca(OH)2": "sundhedsskadelig",
         NaNO3: "sundhedsskadelig", "Ca(NO3)2": "sundhedsskadelig", NH4NO3: "sundhedsskadelig",
@@ -392,7 +390,7 @@
         BaCO3: "sundhedsskadelig", "Cu(OH)2": "sundhedsskadelig", FeSO4: "sundhedsskadelig",
         "Fe2(SO4)3": "sundhedsskadelig", ZnSO4: "sundhedsskadelig", Na3PO4: "sundhedsskadelig",
         MnO2: "sundhedsskadelig", CoCl2: "sundhedsskadelig", PbI2: "sundhedsskadelig", PbS: "sundhedsskadelig",
-        PbO: "sundhedsskadelig", SnCl2: "sundhedsskadelig", "Ca(ClO)2": "sundhedsskadelig",
+        PbO: "sundhedsskadelig", SnCl2: "sundhedsskadelig", "Ca(ClO)2": "sundhedsskadelig", NaClO3: "sundhedsskadelig",
         KClO3: "sundhedsskadelig", CaC2O4: "sundhedsskadelig", Ag2CrO4: "sundhedsskadelig",
         NiSO4: "sundhedsskadelig", PbSO4: "sundhedsskadelig"
     };
