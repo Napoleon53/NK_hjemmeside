@@ -802,67 +802,6 @@ select:focus-visible {
     * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* Tilbuddet om Kemichaels praesentation: midt foroven i scenen. Selve
-   praesentationen staar i hans taleboble med Naeste og Spring
-   praesentationen over (../kemichael/praesentation.js og .css). */
-.tilbud {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 6;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background-color: rgba(20, 20, 28, 0.94);
-    border: 1px solid #4a4a58;
-    border-radius: 999px;
-    padding: 6px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-    white-space: nowrap;
-}
-
-.tilbud button {
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 999px;
-    cursor: pointer;
-    padding: 9px 18px;
-    font-size: 0.98rem;
-}
-
-.tilbud-start {
-    background-color: var(--blaa-mork);
-    border: 2px solid var(--gul);
-    color: #ffffff;
-    animation: bank 1.7s ease-out infinite;
-}
-
-.tilbud-start span { color: var(--gul); margin-left: 4px; }
-.tilbud-start:hover { background-color: var(--blaa); }
-
-.tilbud-nej {
-    background-color: transparent;
-    border: 1px solid #5e5e70;
-    color: var(--tekst-svag);
-}
-
-.tilbud-nej:hover { background-color: var(--panel-3); color: var(--tekst); }
-
-/* Paa samlebaandet staar tilbuddet nederst i panelet
-   (brugerens valg 27. sept. 2026: i scenen daekkede det hylden) */
-.panel-bund { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
-
-.tilbud.i-panel {
-    position: static;
-    transform: none;
-    box-shadow: none;
-    justify-content: center;
-    white-space: normal;
-    flex-wrap: wrap;
-    border-radius: var(--radius);
-}
-
 /* =====================================================================
    PAPIRKORTET (6. nov. 2026): opgaven, hint, bedoemmelsen og knapperne
    staar paa ét kort oeverst i scenen (grundformen herunder, udseendet i
@@ -925,6 +864,29 @@ html body.papirkort.papirkort .scenekort .sk-kendt { font-weight: 600; color: #0
 .sk-svarrad .sk-bund { flex: 1 1 0; min-width: 0; margin-top: 0; }
 .sk-svarrad .knap { flex: 0 0 auto; justify-content: center; font-size: 0.95rem; }
 .sk-valg { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Kontakten Valgmuligheder paa lagerets kort (9. dec. 2026): lys som
+   kortet, i oeverste hoejre hjoerne. Den gule ramme staar, naar kontakten lige selv er skiftet til
+   at skrive (beskeden ved siden af siger, at den kan slaas til igen). */
+html body.papirkort.papirkort .scenekort .kort-kontakt {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    padding: 4px 10px;
+    border: 1.5px solid #c9c3b2;
+    border-radius: 9px;
+    background-color: #ffffff;
+    color: #3a4150;
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+html body.papirkort.papirkort .scenekort .kort-kontakt:hover { background-color: #f2efe6; color: #1d2433; }
+html body.papirkort.papirkort .scenekort .kort-kontakt .kontakt-spor { background-color: #c9cdd3; }
+html body.papirkort.papirkort .scenekort .kort-kontakt .kontakt-knop { background-color: #ffffff; }
+html body.papirkort.papirkort .scenekort .kort-kontakt input:checked + .kontakt-spor { background-color: var(--orange); }
+html body.papirkort.papirkort .scenekort .kort-kontakt:has(input:checked) { color: #1d2433; border-color: var(--orange); }
+#lager-skort.opgave .sk-tekst, #lager-skort.opgave .sk-trin { padding-right: 170px; }
+html body.papirkort.papirkort .scenekort .kort-kontakt.peg { border-color: #e0b52b; box-shadow: 0 0 0 3px rgba(242, 197, 61, 0.45); }
 
 html body.papirkort.papirkort .scenekort .lager-felt {
     flex: 0 1 260px;
@@ -996,6 +958,11 @@ html body.papirkort.papirkort .scenekort .bd-tal .bd-rekord.slaaet { color: var(
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 .bd-ark[hidden] { display: none; }
+/* Paa en lav skaerm (fx 1229 x 552) bliver highscorelisterne lavere og kan
+   rulles, saa kontakterne og Start altid kan ses (9. dec. 2026) */
+.bd-ark { display: flex; flex-direction: column; }
+.bd-ark > * { flex: 0 0 auto; }
+.bd-ark > .bd-lister { flex: 0 1 auto; min-height: 3.2em; overflow-y: auto; }
 .bd-ark h3 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 600; color: #0f1522; }
 .bd-ark .bd-under { margin: 0 0 8px; font-size: 0.92rem; color: #3a4150; }
 .bd-ark .bd-tekst { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.45; color: #1d2433; }
@@ -1057,4 +1024,5 @@ html body.papirkort.papirkort .scenekort .bd-tal .bd-rekord.slaaet { color: var(
 .bd-ark.lavt .bd-tekst, .bd-ark.lavt .bd-under { margin-bottom: 6px; font-size: 0.88rem; }
 .bd-ark.lavt .bd-liste ol { font-size: 0.82rem; }
 .bd-ark.lavt .bd-liste li { line-height: 1.22; padding: 1px 5px; }
-.bd-ark.lavt .bd-knapper { margin-top: 6px; }
+.bd-ark.lavt .bd-knapper { margin-top: 6px; flex-wrap: wrap; }
+.bd-ark.lavt .ark-kontakt { padding: 5px 10px; font-size: 0.86rem; }

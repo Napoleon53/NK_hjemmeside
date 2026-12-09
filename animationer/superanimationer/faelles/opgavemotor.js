@@ -41,6 +41,8 @@
    i app.js. Naar den sidste fane bliver klaret, og alle fanerne paa motoren
    er klaret (spilfanen taeller ikke), kommer fyrvaerkeri i flammefarver og
    et slutkort med det, eleven nu kan. Med Rolig fart kun slutkortet.
+   I animationspanelet har slutkortet ogsaa knappen "Næste animation: <navn> →"
+   (9. dec. 2026; panelet giver navnet via window.NK_PANEL).
 
    Nulstil alt (T28b, Niels samme aften: "en mulighed for at genstarte alt
    i animationen.. måske skal den ligge helt oppe i højre hjørne.. Det skal
@@ -246,8 +248,9 @@
     Motor.slutKort = function (o, vent) {
         var gl = document.querySelector(".om-slutlag");
         if (gl && gl.parentNode) gl.parentNode.removeChild(gl);
-        /* Naeste animation (udkast 8. dec. 2026): panelet fortaeller, hvilken animation der
-           kommer efter denne (window.NK_PANEL). Svarer panelet ikke, er der ingen knap. */
+        /* Naeste animation (9. dec. 2026, Niels: "en genvej til at gå videre til næste animation"):
+           panelet fortaeller, hvilken animation der kommer efter denne (window.NK_PANEL i
+           panel/panel.js). Uden panelet (alene, selvtest) er der ingen knap. */
         var P = null, naeste = null;
         try { P = window.parent !== window ? window.parent.NK_PANEL : null; if (P && P.naeste) naeste = P.naeste(); } catch (x) { naeste = null; }
         var naesteKnap = naeste ? '<button type="button" class="om-slut-naeste' + (o.knap ? "" : " fyldt") + '">Næste animation: ' + html(naeste.navn) + " →</button>" : "";

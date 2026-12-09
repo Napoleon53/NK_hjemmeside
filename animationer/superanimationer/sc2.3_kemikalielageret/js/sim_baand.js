@@ -219,7 +219,9 @@
 
         /* Arket med resultatet og toplisten staar over baandet, til
            venstre, saa Kemichael kan staa ved siden af det */
-        var plads = Math.min(lay.hyldeX1, lay.kasse.x) - 170 - 16;
+        /* Paa en smal scene (fx 1229 x 552 med panelet) er der kun 100 px
+           til ham, saa de tre knapper nederst paa arket kan staa paa én linje */
+        var plads = Math.min(lay.hyldeX1, lay.kasse.x) - (W < 1000 ? 100 : 170) - 16;
         var ab = NK.klamp(plads, 340, 620);
         lay.ark = { x: Math.round(16 + Math.max(0, (plads - ab) / 2)), y: Math.round(lay.hyldeY + 24), b: Math.round(ab) };
         lay.ark.h = Math.round(lay.bordY - 8 - lay.ark.y);
@@ -377,7 +379,6 @@
     };
 
     P.start = function () {
-        this.springIntro();
         this.nulstilSpil();
         this.svaerSpil = !!NK.indstil.svaer;
         this.langsom = !!NK.indstil.langsom;
@@ -704,7 +705,6 @@
 
     P.arkSkjul = function (skjul) {
         if (!this.ark) return;
-        skjul = skjul || !!(this.laererIIntro && this.laererIIntro());
         if (this.ark.hidden !== skjul) this.ark.hidden = skjul;
     };
 
@@ -801,7 +801,6 @@
             }
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     P.tegn = function () {
@@ -951,32 +950,6 @@
         return v;
     };
 
-    /* ----- Kemichaels praesentation ------------------------------------------
-       Foerste gang fanen aabnes, foer spillet er startet (og igen med K).
-       Selve praesentationen er den faelles (../kemichael/praesentation.js)
-       med Naeste og Spring praesentationen over i hans taleboble. Esc og
-       Start sender ham ogsaa ud; andre klik og tastetryk goer ikke. */
-    P.startIntro = function (tving) {
-        if (!this.laererIntro || this.tilstand !== "klar") return;
-        if (!tving && NK.hent("nk-sc2.3-intro2", false)) return;
-        NK.gem("nk-sc2.3-intro2", true);
-        this.introVent = tving ? 0.1 : 0.7;
-    };
-
-    P.springIntro = function () {
-        this.introVent = 0;
-        return !!(this.laererIntroVaek && this.laererIntroVaek());
-    };
-
-    /* Hvert billede: ventetiden og taleboblen */
-    P.opdaterIntro = function (dt) {
-        if (this.introVent > 0) {
-            this.introVent -= dt;
-            if (this.introVent <= 0 && this.laererIntro && this.tilstand === "klar") this.laererIntro();
-        }
-        if (this.introOpdaterBoble && (this.kmIntro || this.kmBobleAktiv)) this.introOpdaterBoble();
-    };
-
     /* ----- Indtastning og mus -------------------------------------------------- */
     P.fokus = function () {
         if (!document.getElementById("fane-baand").classList.contains("aktiv")) return;
@@ -990,8 +963,6 @@
         this.input.addEventListener("keydown", function (e) {
             if (e.key !== "Enter") return;
             e.preventDefault();
-            /* Under praesentationen er Enter Naeste, saa spillet ikke starter */
-            if (mig.laererIIntro && mig.laererIIntro()) { mig.introNaeste(); return; }
             /* Et Enter lige efter slut (svaret paa det sidste glas) starter
                ikke et nyt spil, foer arket med resultatet er set */
             if (mig.tilstand === "slut" && mig.slutTid < 1.5) return;
@@ -1035,7 +1006,6 @@
         c.addEventListener("pointerleave", function () { mig.over = null; c.style.cursor = "default"; });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (u && u.slags === "plakat") { NK.Opslag.aabn(u.i, null); return; }

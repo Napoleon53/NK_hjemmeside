@@ -240,7 +240,7 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 |---|---|---|---|
 | 5 | `syrebasereaktioner` (T36) | 2 | let, **færdig 8. dec. 2026**: Parrene før Produkterne, syren til venstre, kaffekoppen bliver |
 | 6 | `grundstofudstilling` | 2 | kun præsentationen ud (fungerer godt), **færdig 8. dec. 2026** |
-| 7 | `sc2.3_kemikalielageret` (T7) | 2, fane 1 løftet | let |
+| 7 | `sc2.3_kemikalielageret` (T7) | 2, fane 1 løftet | let, **færdig 9. dec. 2026**: præsentationen ud, reolen til venstre på lave og brede skærme (1229 × 552), startkortet på samlebåndet viser altid kontakterne og Start, kontakten Valgmuligheder (tre svar på de to første glas pr. hylde, derefter skriver eleven selv, og kontakten kan slås til igen); figurerne er fra 4. og 8. dec. og er ikke fornyet |
 | 8 | `sc2.4_faeldningsreaktioner` | 2 | let |
 | 9 | `blandbarhed` | 2 | let |
 | 10 | `vand_eller_heptan` | 2 | let |

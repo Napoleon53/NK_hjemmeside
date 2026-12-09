@@ -370,14 +370,40 @@
         var ia = maerker.indexOf("syre"), ikb = maerker.indexOf("kb");
         var ib = maerker.indexOf("base"), iks = maerker.indexOf("ks");
         var lfs = NK.klamp(fs * 0.5, 13, 17);
+        var ekstra = 0;
         if (v.maerker) {
-            maerker.forEach(function (mk, i) {
-                if (!mk) return;
-                T.formelTekst(ctx, NK.Syrebase.MAERKE_TEKST[mk], x[i], y + fs * 0.95, lfs, T.PAR_FARVE[mk], alfa, "600");
+            /* Maerkerne skal kunne staa side om side. Er der ikke plads til
+               "korresponderende base" paa en linje, kommer de paa to linjer
+               ("korresponderende" over "base"), og kun hvis heller ikke det
+               kan vaere der, bliver det "korresp.". */
+            var S = NK.Syrebase, linjeH = lfs * 1.15;
+            var forsoeg = [[S.MAERKE_TEKST, false], [S.MAERKE_TEKST, true], [S.MAERKE_KORT, false], [S.MAERKE_KORT, true]];
+            var linjer = null;
+            for (var f = 0; f < forsoeg.length && !linjer; f++) {
+                var tekster = forsoeg[f][0], to = forsoeg[f][1];
+                var l = maerker.map(function (mk) {
+                    if (!mk) return [];
+                    var t = tekster[mk], m = t.lastIndexOf(" ");
+                    return to && m > 0 ? [t.slice(0, m), t.slice(m + 1)] : [t];
+                });
+                var b = l.map(function (ls) {
+                    return Math.max.apply(null, [0].concat(ls.map(function (t) { return T.tekstBredde(ctx, t, lfs, "600"); })));
+                });
+                var passer = true;
+                for (var i = 0; i + 1 < x.length; i++) {
+                    if (b[i] && b[i + 1] && (b[i] + b[i + 1]) / 2 + lfs * 0.6 > x[i + 1] - x[i]) passer = false;
+                }
+                if (passer || f === forsoeg.length - 1) linjer = l;
+            }
+            linjer.forEach(function (ls, i) {
+                ls.forEach(function (t, k) {
+                    T.formelTekst(ctx, t, x[i], y + fs * 0.95 + k * linjeH, lfs, T.PAR_FARVE[maerker[i]], alfa, "600");
+                });
+                if (ls.length > 1) ekstra = linjeH;
             });
         }
         var lw = NK.klamp(fs * 0.075, 1.8, 2.8);
-        var under = v.under === undefined ? y + fs * 1.3 : v.under;
+        var under = v.under === undefined ? y + fs * 1.3 + ekstra : v.under;
         if (ia >= 0 && ikb >= 0) T.klamme(ctx, x[ia], x[ikb], y - fs * 0.75, -fs * 0.42, T.PAR_A, alfa, lw);
         if (ib >= 0 && iks >= 0) T.klamme(ctx, x[ib], x[iks], under, fs * 0.42, T.PAR_B, alfa, lw);
     };

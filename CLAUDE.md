@@ -241,6 +241,12 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   (kapitler, animationer, beskrivelser; feedbacklisten bygges derfra), koden i
   `panel/panel.js` og `panel/panel.css`. Animationen får altid klassen `samling-fuld`
   på `<html>` og skal give plads til knappen (`.samling-fuld .top { padding-left: 56px; }`).
+  Ved siden af ☰ sidder ‹ og › (forrige og næste animation, brugeren 9. dec. 2026; navnet
+  står på en seddel ved musen, også over kapitelskift, men ikke ind i Spil og Byg figuren),
+  og slutkortet i `faelles/opgavemotor.js` får "Næste animation" via `window.NK_PANEL`.
+  Panelet gør selv pladsen i alle `.samling-fuld`-regler 64 px bredere (også ved `skala.js`),
+  så animationerne beholder reglen med 56px. Logoet foran titlen (`h1 > .ikon`) skjules af
+  panelet ("logoet skal forsvinde", 8. dec. 2026); nye animationer får intet logo.
   `samling_alt_b.html` og de gamle kapitelsider (`kemi-c-filer/samling_c*.html`,
   `kemi-b-filer/samling_b*.html`, som Kemibogen linker til) sender kun videre til
   panelet; de har intet indhold længere. Adresser: `?emne=afstemning#kugler`, `?side=kemi-c-filer/samling_c7.html`,

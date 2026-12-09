@@ -668,30 +668,8 @@
     };
 
     /* ----- Kemichaels replikker ----------------------------------------
-
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger
-       i Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges.
-       sel: det, han peger paa, og som faar en gul ramme, der blinker
-       (CSS-selectorer; felterne paa laerredet er de usynlige .anker fra
-       rundvisningen). felt: noget, der er tegnet paa laerredet
-       (introFelt i js/laerer.js). Ingen vittigheder i praesentationen. */
-    D.INTRO_LAGER = [
-        { tekst: "I denne fane øver du dig i at skrive ionforbindelser, både fra navn til formel og fra formel til navn. Glassene på reolen har mistet halvdelen af etiketten. Du tager et glas ned på arbejdsbordet ved at klikke på glasset.",
-          sel: "#lager-anker-reol" },
-        { tekst: "Hver ion, du finder, lægger sig som en kugle ved glasset på arbejdsbordet. Når formlen eller navnet er rigtigt, viser kuglerne, hvor mange af hver ion der skal til, for at ladningerne tilsammen giver nul. Et klik på en af plakaterne på væggen viser det periodiske system eller de sammensatte ioner i stort format.",
-          sel: ["#lager-anker-bord", "#lager-anker-plakater"] },
-        { tekst: "Kortet øverst i scenen stiller ét spørgsmål ad gangen, først om ionerne og så om formlen eller navnet. Du skriver svaret i feltet på kortet og trykker Indsend svar eller Enter. Knappen Giv et hint giver først et hint og derefter svaret, og et glas, du løser uden at se svaret, får en stjerne.",
-          sel: "#lager-skort" }
-    ];
-    D.INTRO_BAAND = [
-        { tekst: "I denne fane skriver du de samme slags etiketter som på lageret, men nu på tid. Glassene kører på samlebåndet hen mod kassen, og hvert glas mangler halvdelen af etiketten. Et glas, der når kassen, koster et liv, og spillet slutter, når alle tre liv er brugt.",
-          sel: ["#baand-anker-baand", "#baand-anker-kasse"] },
-        { tekst: "Du skriver den manglende halvdel af etiketten på etiketmaskinen og trykker Enter. Svaret gælder altid det forreste glas på båndet, og et rigtigt svar sender glasset op på hylden med en ny etiket. Plakaterne på væggen kan slås op med et klik, men båndet kører imens.",
-          felt: "maskine", sel: ["#baand-anker-hylde", "#baand-anker-plakater"] },
-        { tekst: "Panelet til højre viser dine point, dit niveau, din stime og dine liv. Hvert femte rigtige svar giver et nyt niveau, og en stime af rigtige svar i træk giver flere point for hvert svar. Spillet begynder, når du trykker på knappen Start samlebåndet.",
-          sel: "#fane-baand .maaling" }
-    ];
+       Praesentationen (D.INTRO_LAGER og D.INTRO_BAAND) er taget ud 9. dec.
+       2026 (den lette gennemgang, REGELSAET.md). */
 
     /* Han kommer kun ind af sig selv, naar hele lageret har etiketter, og
        naar spillet paa samlebaandet er slut med ny rekord eller helt uden

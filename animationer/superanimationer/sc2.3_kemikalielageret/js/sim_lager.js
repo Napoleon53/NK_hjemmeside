@@ -32,6 +32,13 @@
        kontakten slaaet fra og til. Mangler en, staar den foerste levering
        paa reolen (5. dec. 2026). */
     var LEV_NOEGLE = "nk-sc2.3-levering";
+    /* Kontakten Valgmuligheder (9. dec. 2026, Niels: "i de første 2 glas
+       bare får valgmuligheder.. herefter skifter togglen automatisk til at
+       man selv skriver"). null: eleven har ikke rørt den, og de to foerste
+       glas paa hver hylde har tre svar. true/false: elevens eget valg, som
+       gaelder alle glas, til der kommer en ny levering. */
+    var VALG_NOEGLE = "nk-sc2.3-valg";
+    var VALG_NOTE = "Nu skriver du selv svaret. Slå Valgmuligheder til, hvis du hellere vil vælge.";
     var FLYV_TID = 0.55;        /* glasset ned paa bordet og op igen (s) */
     var POP_MELLEM = 0.13;      /* mellem hver ny kugle i regnskabet (s) */
 
@@ -61,8 +68,9 @@
     }
 
     /* ----- Tre svar at vaelge imellem ------------------------------------
-       Paa det foerste glas paa hver hylde vaelger eleven mellem tre svar
-       (REGELSAET 14). De forkerte er fejl, elever faktisk laver, og
+       Paa de to foerste glas paa hver hylde vaelger eleven mellem tre svar,
+       og kontakten Valgmuligheder paa kortet giver dem paa alle glas
+       (9. dec. 2026). De forkerte er fejl, elever faktisk laver, og
        forklaringen til hvert er den samme, som tjekket giver, naar fejlen
        bliver skrevet (js/tjek.js). Svarene er raa tekst som det, eleven
        ellers ville skrive, og vises med haevet og saenket skrift. */
@@ -159,6 +167,8 @@
            tabt, naar kontakten Ioner fra kemi B slaas til eller fra */
         var gemt = NK.hent(NOEGLE, {});
         this.lev = NK.hent(LEV_NOEGLE, {}) || {};
+        this.valgManuel = NK.hent(VALG_NOEGLE, null);
+        this.valgNoteSet = {};       /* hylder, hvor beskeden om at skrive selv er vist */
         this.statusAlle = {};
         var mig = this;
         D.STOFFER.forEach(function (st) {
@@ -221,6 +231,7 @@
         ider.forEach(function (id) { mig.statusAlle[id].loest = false; mig.statusAlle[id].stjerne = false; });
         this.lev[svaer ? "B" : "C"] = ider;
         NK.gem(LEV_NOEGLE, this.lev);
+        this.glemValg();
         this.gem();
         this.rost = {};
         this.brugSaet();
@@ -323,6 +334,26 @@
         var rx = Math.max(kant, (W - gruppe) / 2);
         var breddeH = lay.slot * 0.88 / 0.77;
         var rh = Math.min(3 * (breddeH + lay.tyk + luft) + lay.tyk, rhMax);
+
+        /* Lav og bred scene (9. dec. 2026, den lette gennemgang): paa fx
+           1229 x 552 (en baerbar med 125 % skalering) blev reolen saa lav,
+           at skiltene daekkede glassene, og plakaterne blev mast. Har
+           glassene under 40 px, staar reolen i stedet i fuld hoejde til
+           venstre, og plakaterne og arbejdsbordet staar til hoejre for den. */
+        var kolB = 0;
+        lay.bred = (rhMax - lay.tyk) / 3 - lay.tyk - luft < 40 && W >= 1.6 * H;
+        if (lay.bred) {
+            var rhB = lay.bordY - 16 - ry;
+            var glasH = (rhB - lay.tyk) / 3 - lay.tyk - luft;
+            var kolMin = NK.klamp(W * 0.45, 520, 700);
+            lay.slot = Math.min(Tg.glasBredde(glasH) / 0.88 * 1.12, (W - 2 * kant - mellemrum - kolMin - 24) / 10);
+            rb = lay.slot * 10 + 24;
+            kolB = Math.min(W - 2 * kant - mellemrum - rb, 760);
+            gruppe = rb + mellemrum + kolB;
+            rx = Math.max(kant, (W - gruppe) / 2);
+            breddeH = lay.slot * 0.88 / 0.77;
+            rh = Math.min(3 * (breddeH + lay.tyk + luft) + lay.tyk, rhB);
+        }
         lay.reol = { x: rx, y: ry, b: rb, h: rh };
         /* Kortet staar over reolen og plakaterne og er mindst 1100 px bredt,
            naar scenen har plads, saa et langt hint ikke goer det hoejt */
@@ -343,11 +374,15 @@
             ioner: { x: px + pb * 0.04, y: ry + 6 + ptH + NK.klamp(rh * 0.06, 10, 22), b: pb * 0.92,
                      h: NK.klamp(rh - ptH - 34, 80, 230) }
         };
+        /* Knappen Ny levering under plakaterne; Sværere ioner paa skuffepladen */
+        lay.nulstilPos = { x: px + pb / 2, y: lay.plakater.ioner.y + lay.plakater.ioner.h + 14 };
+        lay.svaerX = px + pb / 2;
 
         /* Arbejdsbordet: det store glas, kuglerne og etiketmaskinen, samlet
            under reolen */
         var gx = rx, gb = rx + gruppe <= W ? gruppe : W - rx;
-        lay.storH = NK.klamp(Math.min(H * 0.32, gb * 0.3, lay.bordY - (ry + rh + 34)), 100, 400);
+        if (lay.bred) { gx = px; gb = kolB; }
+        lay.storH = NK.klamp(Math.min(H * 0.32, gb * 0.3, lay.bred ? lay.bordY - ry - 110 : lay.bordY - (ry + rh + 34)), 100, 400);
         lay.stor = { x: gx + Math.max(gb * 0.13, Tg.glasBredde(lay.storH) / 2 + 12), y: lay.bordY };
         var mb = NK.klamp(gb * 0.25, 130, 300);
         var mh = mb * 150 / 240;
@@ -355,7 +390,21 @@
            glas tilbage under plakaterne ikke rammer den */
         var mx = Math.min(gx + gb * 0.58, gx + gb - mb - 70);
         var stoerHoejre = lay.stor.x + Tg.glasBredde(lay.storH) / 2;
-        if (px - mb - 16 - 14 - (stoerHoejre + 16) >= 140) mx = Math.min(mx, px - mb - 16);
+        if (!lay.bred && px - mb - 16 - 14 - (stoerHoejre + 16) >= 140) mx = Math.min(mx, px - mb - 16);
+        if (lay.bred) {
+            /* Plakaterne side om side over arbejdsbordet og Ny levering til
+               hoejre for dem; maskinen yderst til hoejre paa bordet */
+            mx = gx + gb - mb - 24;
+            var baandH = lay.bordY - lay.storH - 22 - ry;
+            var pbB = Math.min(baandH / 0.52, (gb - 36 - 170) / 2, 240);
+            var phB = Math.min(baandH - 6, pbB * 0.6);
+            lay.plakater = {
+                pt: { x: px, y: ry + 6, b: pbB, h: phB },
+                ioner: { x: px + pbB + 14, y: ry + 6, b: pbB, h: phB }
+            };
+            lay.nulstilPos = { x: (px + 2 * pbB + 14 + gx + gb) / 2, y: ry + 6 + phB / 2 - 16 };
+            lay.svaerX = mx + mb / 2;
+        }
         lay.maskine = { x: mx, y: lay.bordY - mh * 0.95, b: mb };
         var jarHoejre = lay.stor.x + Tg.glasBredde(lay.storH) / 2;
         lay.ionOmr = {
@@ -378,20 +427,22 @@
         this.saetAnker("lager-anker-reol", rx, ry, rb, rh + 26);
         this.saetAnker("lager-anker-bord", lay.stor.x - Tg.glasBredde(lay.storH) / 2 - 8, lay.bordY - lay.storH - 12,
             lay.maskine.x + mb - (lay.stor.x - Tg.glasBredde(lay.storH) / 2) + 16, lay.storH + 20);
-        this.saetAnker("lager-anker-plakater", px - 6, ry, pb + 12, lay.plakater.ioner.y + lay.plakater.ioner.h - ry + 8);
+        var pl = lay.plakater;
+        this.saetAnker("lager-anker-plakater", pl.pt.x - 6, ry, Math.max(pl.pt.x + pl.pt.b, pl.ioner.x + pl.ioner.b) - pl.pt.x + 12,
+            Math.max(pl.pt.y + pl.pt.h, pl.ioner.y + pl.ioner.h) - ry + 8);
 
         /* Knapperne i scenen: Saet alle glas tilbage under plakaterne, Oev
            glasset igen midt paa den tomme plads ved glasset paa bordet */
         var nk = this.el && this.el.nulstil, ok = this.el && this.el.oev, sv = this.el && this.el.svaer;
         if (nk) {
-            nk.style.left = Math.round(px + pb / 2) + "px";
-            nk.style.top = Math.round(lay.plakater.ioner.y + lay.plakater.ioner.h + 14) + "px";
+            nk.style.left = Math.round(lay.nulstilPos.x) + "px";
+            nk.style.top = Math.round(lay.nulstilPos.y) + "px";
         }
         /* Sværere ioner paa skuffepladen under bordet, under plakaterne:
            dér er der altid fri plads */
         if (sv) {
             var svB = sv.offsetWidth || 150, svH = sv.offsetHeight || 32;
-            var svX = Math.min(px + pb / 2, lay.W - svB / 2 - 8);
+            var svX = Math.min(lay.svaerX, lay.W - svB / 2 - 8);
             var svY = lay.bordY + 6 + Math.max(4, (lay.H - lay.bordY - 6 - svH) / 2);
             sv.style.left = Math.round(svX) + "px";
             sv.style.top = Math.round(svY) + "px";
@@ -435,6 +486,9 @@
         });
         this.beskedH = "";
         this.beskedK = "";
+        this.el.skort.addEventListener("change", function (e) {
+            if (e.target.classList && e.target.classList.contains("valg-knap")) mig.skiftValg(e.target.checked);
+        });
         this.el.skort.addEventListener("click", function (e) {
             var b = e.target.closest ? e.target.closest("button") : null;
             if (!b) return;
@@ -455,8 +509,6 @@
         inp.addEventListener("keydown", function (e) {
             if (e.key !== "Enter") return;
             e.preventDefault();
-            /* Under praesentationen er Enter Naeste (feltet har markoeren) */
-            if (mig.laererIIntro && mig.laererIIntro()) { mig.introNaeste(); return; }
             mig.tjek();
         });
         inp.addEventListener("input", function () { inp.classList.remove("ryst"); mig.tast(); });
@@ -519,8 +571,9 @@
         this.opg = {
             st: st, trin: trin, felter: felter, k: 0,
             hjaelp: 0, brugtSvar: false, faerdig: false, gennemsyn: !!gennemsyn,
-            /* Foerste glas paa hver hylde: tre svar at vaelge imellem */
-            valg: !gennemsyn && st.pladsPaaHylde === 0, valgtRaa: null
+            /* De to foerste glas paa hver hylde: tre svar at vaelge imellem,
+               medmindre eleven selv har valgt med kontakten Valgmuligheder */
+            valg: !gennemsyn && this.medValg(st), valgtRaa: null, valgNote: false
         };
         this.kugler = [];
         this.regn = null;
@@ -530,6 +583,15 @@
         this.beskedH = "";
         this.beskedK = "";
         this.pegHint = false;
+
+        /* Det foerste glas paa en hylde, hvor kontakten selv er skiftet til
+           at skrive: en kort besked og en gul ramme om kontakten */
+        if (!gennemsyn && !this.opg.valg && this.valgAuto() && !this.valgNoteSet[st.hylde]) {
+            this.valgNoteSet[st.hylde] = true;
+            this.opg.valgNote = true;
+            this.beskedH = VALG_NOTE;
+            this.beskedK = "peger";
+        }
 
         if (gennemsyn) {
             var mig = this;
@@ -542,6 +604,39 @@
         }
         this.visKort();
         if (!gennemsyn) this.fokus();
+    };
+
+    /* Har eleven ikke selv rørt kontakten Valgmuligheder? */
+    P.valgAuto = function () {
+        return this.valgManuel !== true && this.valgManuel !== false;
+    };
+
+    /* Tre svar eller selv skrive: elevens valg, ellers de to foerste glas */
+    P.medValg = function (st) {
+        return this.valgAuto() ? st.pladsPaaHylde < 2 : this.valgManuel;
+    };
+
+    /* Kontakten Valgmuligheder paa kortet: skifter ogsaa det spoergsmaal,
+       eleven staar i, og huskes, til der kommer en ny levering */
+    P.skiftValg = function (til) {
+        this.valgManuel = !!til;
+        NK.gem(VALG_NOEGLE, this.valgManuel);
+        var o = this.opg;
+        if (!o || o.faerdig || o.gennemsyn) return;
+        o.valg = !!til;
+        o.valgNote = false;
+        if (this.beskedH === VALG_NOTE) { this.beskedH = ""; this.beskedK = ""; }
+        var f = this.aktivtFelt();
+        if (f) this.aktiver(f);
+        this.visKort();
+        this.fokus();
+    };
+
+    /* Ny levering og nulstilling: kontakten styrer sig selv igen */
+    P.glemValg = function () {
+        this.valgManuel = null;
+        this.valgNoteSet = {};
+        NK.gem(VALG_NOEGLE, null);
     };
 
     /* Feltet f er det, kortet spoerger om nu */
@@ -671,7 +766,14 @@
                 svar = '<span class="sk-felt-plads"></span>';
                 medFelt = true;
             }
-            html = '<p class="sk-tekst">' + chip + this.indledning(st) + "</p>" +
+            var kontakt = '<label class="kontakt kort-kontakt' + (o.valgNote ? " peg" : "") +
+                '" title="Vælg mellem tre svar i stedet for at skrive svaret selv">' +
+                '<input type="checkbox" class="valg-knap"' + (o.valg ? " checked" : "") + ">" +
+                '<span class="kontakt-spor" aria-hidden="true"><span class="kontakt-knop"></span></span>' +
+                '<span class="kontakt-tekst">Valgmuligheder</span></label>';
+            /* Kontakten staar i kortets oeverste hoejre hjoerne, saa hint og
+               forklaringer har hele bredden i svarraekken */
+            html = kontakt + '<p class="sk-tekst">' + chip + this.indledning(st) + "</p>" +
                 '<p class="sk-trin"><b>' + NK.html(spoergsmaal(f, st)) + "</b></p>" +
                 '<div class="sk-svarrad">' + svar +
                 '<div class="sk-bund' + (this.beskedK ? " " + this.beskedK : "") + (this.beskedH ? "" : " tom") + '">' +
@@ -850,6 +952,7 @@
         this.rost = {};
         this.lev = {};
         NK.gem(LEV_NOEGLE, this.lev);
+        this.glemValg();
         this.brugSaet();
         if (this.lay) this.layout();
         this.gem();
@@ -857,34 +960,6 @@
         this.opg = null;
         this.retur = null;
         this.vaelg(0, true);
-    };
-
-    /* ----- Kemichaels praesentation ------------------------------------------
-       Foerste gang fanen aabnes i en browser, staar tilbuddet (js/app.js
-       pakker startIntro ind), og K viser den igen. Selve praesentationen
-       er den faelles (../kemichael/praesentation.js): trinnene staar i
-       hans taleboble med Naeste og Spring praesentationen over. Esc sender
-       ham ud. Man kan skrive og klikke paa scenen, mens han taler. */
-    P.startIntro = function (tving) {
-        if (!this.laererIntro) return;
-        /* Intet tilbud paa lageret (22. nov. 2026, T7): kun K viser den */
-        if (!tving) return;
-        NK.gem("nk-sc2.3-intro", true);
-        this.introVent = tving ? 0.1 : 0.9;
-    };
-
-    P.springIntro = function () {
-        this.introVent = 0;
-        return !!(this.laererIntroVaek && this.laererIntroVaek());
-    };
-
-    /* Hvert billede: ventetiden og taleboblen */
-    P.opdaterIntro = function (dt) {
-        if (this.introVent > 0) {
-            this.introVent -= dt;
-            if (this.introVent <= 0 && this.laererIntro) this.laererIntro();
-        }
-        if (this.introOpdaterBoble && (this.kmIntro || this.kmBobleAktiv)) this.introOpdaterBoble();
     };
 
     /* Enter uden for et felt: videre til naeste glas, naar det er loest */
@@ -1026,7 +1101,6 @@
             }
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     P.tegn = function () {
@@ -1291,7 +1365,6 @@
         c.addEventListener("pointerleave", function () { mig.over = null; c.style.cursor = "default"; });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) return;

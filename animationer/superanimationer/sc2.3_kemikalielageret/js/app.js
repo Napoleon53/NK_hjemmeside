@@ -10,20 +10,6 @@
 
     var NK = window.NK;
 
-    /* Kemichael kommer ikke af sig selv: første gang står der Start
-       præsentation og Nej tak (../kemichael/praesentation.js). Esc og
-       Start på samlebåndet er det samme som Nej tak. */
-    function tilbud(P, noegle, id) {
-        NK.Praesentation.pakInd(P, {
-            tilbud: id,
-            set: function () { return NK.hent(noegle, false); },
-            husk: function () { NK.gem(noegle, true); },
-            esc: "springIntro"
-        });
-    }
-    /* Lageret har intet tilbud (22. nov. 2026, T7): kun K viser praesentationen */
-    tilbud(NK.SimBaand.prototype, "nk-sc2.3-intro2", "baand-tilbud");
-
     var sims = {};
     var faner = ["fane-lager", "fane-baand"];
     var aktivFane = faner[0];
@@ -40,14 +26,6 @@
             knapper[i].classList.toggle("aktiv", valgt);
             knapper[i].setAttribute("aria-selected", valgt ? "true" : "false");
         }
-        /* Praesentationen paa den fane, man forlader, slutter, saa hans
-           taleboble ikke staar tilbage, naar man kommer igen */
-        Object.keys(sims).forEach(function (navn) {
-            var s = sims[navn];
-            if (navn === id || !s) return;
-            s.introVent = 0;
-            if (s.laererIIntro && s.laererIIntro()) s.laererIntroVaek();
-        });
         /* Spillet holder pause, naar man forlader det */
         var baand = sims["fane-baand"];
         if (baand && id !== "fane-baand" && baand.tilstand === "koerer") {
@@ -59,7 +37,6 @@
         if (sims[id]) {
             sims[id].tilpas();
             if (sims[id].fokus) sims[id].fokus();
-            if (sims[id].startIntro) sims[id].startIntro(false);   /* kun første gang i browseren */
         }
     }
 
@@ -98,12 +75,10 @@
         if (e.key === "Escape") {
             lukAlle();
             if (NK.Rundvisning) NK.Rundvisning.luk();
-            if (sim && sim.springIntro) sim.springIntro();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
 
         if (e.key === "1" || e.key === "2") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") {

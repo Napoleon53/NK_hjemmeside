@@ -47,7 +47,7 @@ window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
 function koer() {
     var W = document.getElementById("ramme").contentWindow;
-    var noegler = ["nk-spil-navn", "nk-sc2.3-lager", "nk-sc2.3-levering", "nk-sc2.3-baand", "nk-sc2.3-svaer", "nk-sc2.3-intro", "nk-sc2.3-intro2"], gemt = {};
+    var noegler = ["nk-spil-navn", "nk-sc2.3-lager", "nk-sc2.3-levering", "nk-sc2.3-baand", "nk-sc2.3-svaer", "nk-sc2.3-intro", "nk-sc2.3-intro2", "nk-sc2.3-valg"], gemt = {};
     try { noegler.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); }); } catch (e) { /* ingen hukommelse */ }
     try { koerTest(W); }
     catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
@@ -317,11 +317,10 @@ function koerTest(W) {
     paastand("svaret for Fe³⁺ regner med 3 O²⁻ og 2 Fe", /3 O²⁻ giver −6\. Derfor skal 2 Fe give \+6, altså \+3 hver/.test(hFe.svar), hFe.svar);
 
     overskrift("7. Sproget");
-    var INTRO = D.INTRO_LAGER.concat(D.INTRO_BAAND);
     var REPLIKKER = [D.LAGER_FAERDIGT].concat(Object.keys(D.SLUT_REPLIK).map(function (k) { return D.SLUT_REPLIK[k]; }));
     var tekster = [].concat(
         D.STOFFER.map(function (s) { return s.fakta; }),
-        alleHints, alleBeskeder, INTRO.map(function (l) { return l.tekst; }),
+        alleHints, alleBeskeder,
         REPLIKKER,
         [d.body.innerText]
     );
@@ -329,80 +328,35 @@ function koerTest(W) {
     paastand("ingen tankestreger", tankestreg.length === 0, tankestreg.slice(0, 2).join(" | "));
     var ettal = tekster.filter(function (t) { return /(^|[^\d(])1[+−-](?![\d])/.test(t) || /¹[⁺⁻]/.test(t); });
     paastand("ingen ladning skrevet som 1+ eller 1−", ettal.length === 0, ettal.slice(0, 2).join(" | "));
-    /* Brugerens regler 4. nov. 2026: han siger mere ad gangen, i hele
-       saetninger, og kommer kun ind, naar en fane er gennemfoert */
-    var lange = INTRO.filter(function (l) { var n = l.tekst.split(/[.?] /).length; return l.tekst.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0] && lange[0].tekst);
-    var halve = INTRO.filter(function (l) { return !/^[A-ZÆØÅ].*\.$/.test(l.tekst) || /^Her\b/.test(l.tekst); });
-    paastand("præsentationens trin er hele sætninger, og intet begynder med 'Her'", halve.length === 0, halve[0] && halve[0].tekst);
+    /* Brugerens regler 4. nov. 2026: han taler i hele saetninger og
+       kommer kun ind, naar en fane er gennemfoert */
     var korte = REPLIKKER.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t) || t.split(" ").length < 6; });
     paastand("hans replikker er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
     paastand("ingen ros af en enkelt hylde og ingen replik efter et almindeligt spil",
         !D.HYLDE_ROS && !D.HYLDE_ROS_STJERNER && Object.keys(D.SLUT_REPLIK).sort().join() === "ingen,rekord,robot");
 
-    overskrift("8. Kemichaels præsentation (fælles test) og etiketmaskinens display");
+    overskrift("8. Ingen præsentation (den lette gennemgang 9. dec. 2026) og etiketmaskinens display");
     function kør(sim, sek) { for (var n = 0; n < Math.round(sek * 60); n++) sim.opdater(1 / 60); }
-    L.springIntro();
-    kør(L, 3);
-    NK.Praesentation.selvtest(L, function (sek) { kør(L, sek); }).forEach(function (r) {
-        paastand("lageret: " + r[0], r[1], r[2]);
-    });
-    paastand("den gamle knap Spring præsentationen over er væk fra begge faner",
-        !d.getElementById("lager-spring") && !d.getElementById("baand-spring"));
-    kør(L, 4);
-    L.vaelg(1, true);            /* glas 2 har feltet; glas 1 har tre svar */
-    L.startIntro(true);
-    kør(L, 3.5);
-    var feltInput = L.aktivtFelt().input;
-    feltInput.value = "N";
-    feltInput.dispatchEvent(new W.Event("input"));
-    paastand("et tastetryk i feltet sender ham ikke ud", L.laererIIntro());
-    feltInput.value = "";
-    feltInput.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    paastand("Enter i feltet er Næste under præsentationen og tjekker ikke svaret",
-        L.laererIIntro() && L.introStatus().nr === 1 && L.opg.k === 0, L.introStatus() && L.introStatus().nr);
-    function klikPaa(sim, px, py) {
-        var r = sim.L.canvas.getBoundingClientRect();
-        sim.L.canvas.dispatchEvent(new W.MouseEvent("click", { clientX: r.left + px, clientY: r.top + py, bubbles: true }));
-    }
-    klikPaa(L, L.lay.reol.x + 2, L.lay.bordY - 4);
-    paastand("et klik på scenen ved siden af ham sender ham ikke ud", L.laererIIntro());
-    var ls = L.laererLaerredSkala(), lr = L.laererRekt();
-    var mx = (lr.x + lr.b / 2) * ls, my = (lr.y + 140) * ls;
-    klikPaa(L, mx, my);
-    var lagerBoble = d.getElementById("lager-laerred-boble");
-    paastand("et klik på ham: han bliver, og Næste blinker", L.laererIIntro() &&
-        lagerBoble.querySelector(".km-naeste").classList.contains("puf"), "rammer ham: " + L.laererUnder(mx, my));
-    d.querySelector('.faneknap[data-fane="fane-baand"]').click();
-    paastand("faneskift midt i præsentationen sender ham ud, og boblen forsvinder", !L.laererIIntro() && lagerBoble.hidden);
-    B.tilpas();
-    kør(B, 0.5);
-    NK.Praesentation.selvtest(B, function (sek) { kør(B, sek); }).forEach(function (r) {
-        paastand("samlebåndet: " + r[0], r[1], r[2]);
-    });
-    B.startIntro(true);
-    kør(B, 2.5);
+    paastand("præsentationen er væk: intet tilbud, ingen trin og ingen fælles præsentationskode",
+        !d.getElementById("baand-tilbud") && !d.getElementById("lager-tilbud") && !d.querySelector(".tilbud") &&
+        !D.INTRO_LAGER && !D.INTRO_BAAND && !NK.Praesentation && !L.startIntro && !B.startIntro);
+    d.dispatchEvent(new W.KeyboardEvent("keydown", { key: "k", bubbles: true }));
+    kør(L, 2);
+    paastand("tasten K henter ikke Kemichael ind", !L.laerer || !L.laerer.scene, L.laerer && L.laerer.scene && L.laerer.scene.navn);
     B.input.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    paastand("samlebåndet: Enter er Næste under præsentationen og starter ikke spillet",
-        B.laererIIntro() && B.introStatus().nr === 1 && B.tilstand === "klar", B.tilstand);
-    B.start();
     kør(B, 0.2);
-    paastand("samlebåndet: Start sender ham ud", !B.laererIIntro() && B.tilstand === "koerer");
+    paastand("samlebåndet: Enter i feltet starter spillet", B.tilstand === "koerer", B.tilstand);
     B.nulstil();
-    kør(B, 3);
+    kør(B, 1);
     d.querySelector('.faneknap[data-fane="fane-lager"]').click();
-    kør(L, 4);
-    L.vaelg(1, true);
+    kør(L, 1);
+    L.vaelg(2, true);            /* glas 3 har feltet; glas 1 og 2 har tre svar */
     L.fokuseret = false;
     paastand("displayet peger ingen steder hen, når feltet er tomt (REGELSAET 1)", L.displayIndhold().tom === "" && !L.displayIndhold().tekst,
         JSON.stringify(L.displayIndhold().tom));
     L.felt.value = "Mg2+";
     paastand("displayet viser det, der står i feltet på kortet, med hævet skrift", L.displayIndhold().tekst === "Mg²⁺", L.displayIndhold().tekst);
     L.felt.value = "";
-    paastand("lageret har intet tilbud om præsentationen, og den kommer aldrig af sig selv", !d.getElementById("lager-tilbud") && (function () {
-        L.startIntro(false);
-        return !(L.introVent > 0);
-    }()));
     paastand("panelerne har ikke længere knapper til opslag; plakaterne i scenen bruges",
         d.querySelectorAll("[data-opslag]").length === 0);
     [[700, 560], [1000, 760]].forEach(function (m) {
@@ -414,9 +368,6 @@ function koerTest(W) {
         paastand(m[0] + " x " + m[1] + ": hylden på samlebåndet har plads til mindst otte glas", B.lay.hyldePlads >= 8, B.lay.hyldePlads);
     });
     B.L.b = 0;
-    var tilbudB = d.getElementById("baand-tilbud");
-    paastand("samlebåndet: Start præsentation står nederst i panelet, ikke i scenen",
-        !!tilbudB.closest(".panel") && !tilbudB.closest(".scene"));
 
     overskrift("9. Lageret kan gennemføres");
     /* Paa det foerste glas paa hver hylde vaelges svaret blandt tre */
@@ -491,9 +442,31 @@ function koerTest(W) {
     paastand("linjen om stoffet står i forklaringen og nævner stoffet", /Natriumoxid indgår i almindeligt vinduesglas/.test(sk.querySelector(".sk-bund.bliv").textContent));
     paastand("Øv glasset igen står ikke fremme på et glas, der lige er løst", L.el.oev.hidden);
 
-    overskrift("9b. Glas 2 og frem: feltet står på kortet");
+    overskrift("9b. Kontakten Valgmuligheder: tre svar på glas 1 og 2, derefter skriver eleven selv (9. dec. 2026)");
+    function valgKontakt() { return sk.querySelector(".kort-kontakt .valg-knap"); }
+    L.glemValg();
     L.vaelg(1, true);
-    paastand("glas 2 har feltet på kortet og ingen svarknapper", sk.contains(L.felt) && !sk.querySelector("[data-valg]") &&
+    paastand("glas 2 har også tre svar, og kontakten Valgmuligheder står slået til på kortet",
+        L.opg.valg === true && !!sk.querySelector("[data-valg]") && !!valgKontakt() && valgKontakt().checked && /Valgmuligheder/.test(sk.textContent));
+    L.vaelg(2, true);
+    paastand("glas 3: kontakten er selv slået fra, feltet står på kortet, og beskeden og en gul ramme viser, at den kan slås til igen",
+        L.opg.valg === false && sk.contains(L.felt) && !sk.querySelector("[data-valg]") && !valgKontakt().checked &&
+        sk.querySelector(".kort-kontakt").classList.contains("peg") && /Slå Valgmuligheder til/.test(skBund().textContent), skBund().textContent);
+    paastand("kontakten står i kortets øverste højre hjørne, oven over svarrækken",
+        (function () { var k = sk.querySelector(".kort-kontakt").getBoundingClientRect(), r = sk.getBoundingClientRect(), sv = sk.querySelector(".sk-svarrad").getBoundingClientRect();
+            return r.right - k.right < 20 && k.top - r.top < 16 && k.bottom <= sv.top + 1; }()));
+    L.vaelg(3, true);
+    paastand("beskeden kommer kun én gang pr. hylde", L.opg.valg === false && !/Slå Valgmuligheder til/.test(skBund().textContent) &&
+        !sk.querySelector(".kort-kontakt").classList.contains("peg"));
+    valgKontakt().click();
+    paastand("slås kontakten til, får spørgsmålet, eleven står i, tre svar, og valget huskes",
+        L.opg.valg === true && !!sk.querySelector("[data-valg]") && !sk.contains(L.felt) && W.localStorage.getItem("nk-sc2.3-valg") === "true");
+    L.vaelg(14, true);
+    paastand("elevens valg gælder også de næste glas og de andre hylder", L.opg.valg === true && !!sk.querySelector("[data-valg]"));
+    valgKontakt().click();
+    paastand("slås den fra igen, står feltet på kortet", L.opg.valg === false && sk.contains(L.felt) && W.localStorage.getItem("nk-sc2.3-valg") === "false");
+    L.vaelg(1, true);
+    paastand("glas 2 har nu feltet på kortet og ingen svarknapper", sk.contains(L.felt) && !sk.querySelector("[data-valg]") &&
         sk.querySelector(".sk-trin b").textContent === "Hvad er formlen for magnesiumionen?", sk.textContent);
     L.felt.value = "Mg2+";
     L.felt.dispatchEvent(new W.Event("input"));
@@ -1074,6 +1047,43 @@ function koerTest(W) {
             paastand(m[0] + " x " + m[1] + ": alle " + D.STOFFER.length + " stoffer har tekst på den gamle etiket på hylden", tomme.length === 0, tomme.join(", "));
         }
     });
+    /* 9. dec. 2026 (den lette gennemgang): paa en baerbar med 125 %
+       skalering (1229 x 552) blev reolen saa lav, at skiltene daekkede
+       glassene. Nu staar reolen i fuld hoejde til venstre, og plakaterne og
+       arbejdsbordet til hoejre for den. Startkortet paa samlebaandet viser
+       kontakterne og Start. */
+    (function () {
+        var ramme = W.frameElement, gemB = ramme.style.width, gemH = ramme.style.height;
+        ramme.style.width = "1229px"; ramme.style.height = "552px";
+        d.querySelector('.faneknap[data-fane="fane-lager"]').click();
+        L.L.b = 0; L.tilpas();
+        var lay = L.lay, pl = lay.plakater, o = lay.ionOmr;
+        var rum = (lay.reol.h - lay.tyk) / 3;
+        paastand("1229 x 552: lageret bruger den brede opstilling (reolen til venstre)", !!lay.bred, Math.round(lay.W) + " x " + Math.round(lay.H));
+        paastand("1229 x 552: glassene på hylden er mindst 45 px og rører ikke skiltene",
+            lay.lilleH >= 45 && lay.lilleH <= rum - lay.tyk - (lay.skiltUnder + 5) + 0.5 && NK.Tegn.glasBredde(lay.lilleH) < lay.slot,
+            Math.round(lay.lilleH) + " / " + Math.round(rum - lay.tyk - lay.skiltUnder - 5));
+        paastand("1229 x 552: skiltet under den nederste hylde står over bordet", lay.hylder[2] + 21 <= lay.bordY, Math.round(lay.hylder[2] + 21) + " / " + lay.bordY);
+        paastand("1229 x 552: plakaterne står side om side til højre for reolen, over det store glas og inden for scenen",
+            pl.pt.x > lay.reol.x + lay.reol.b && pl.ioner.x >= pl.pt.x + pl.pt.b && pl.ioner.x + pl.ioner.b <= lay.W &&
+            pl.pt.b >= 150 && pl.pt.h >= 70 && Math.max(pl.pt.y + pl.pt.h, pl.ioner.y + pl.ioner.h) <= lay.bordY - lay.storH - 8,
+            Math.round(pl.pt.b) + " x " + Math.round(pl.pt.h));
+        paastand("1229 x 552: det store glas, kuglerne og maskinen står til højre for reolen og inden for scenen",
+            lay.stor.x - NK.Tegn.glasBredde(lay.storH) / 2 > lay.reol.x + lay.reol.b && o.x1 - o.x0 >= 120 &&
+            lay.maskine.x + lay.maskine.b <= lay.W && lay.storH >= 1.3 * lay.lilleH, Math.round(o.x1 - o.x0));
+        var nkK = d.getElementById("lager-nulstil").getBoundingClientRect(), sr = L.L.canvas.getBoundingClientRect();
+        paastand("1229 x 552: Ny levering af glas står til højre for plakaterne og inden for scenen",
+            nkK.left - sr.left > pl.ioner.x + pl.ioner.b && nkK.right - sr.left <= lay.W, Math.round(nkK.left - sr.left));
+        d.querySelector('.faneknap[data-fane="fane-baand"]').click();
+        B.L.b = 0; B.tilpas(); B.visArk();
+        var a = B.ark.getBoundingClientRect(), kn = [].slice.call(B.ark.querySelectorAll(".bd-knapper > *")).map(function (e) { return e.getBoundingClientRect(); });
+        paastand("1229 x 552: samlebåndets startkort viser Langsomt tempo, Sværere ioner og Start på én linje",
+            kn.length === 3 && kn.every(function (k) { return k.left >= a.left - 1 && k.right <= a.right + 1 && k.bottom <= a.bottom + 1 && Math.abs(k.top - kn[2].top) < 4; }),
+            kn.map(function (k) { return Math.round(k.left - a.left) + "," + Math.round(k.top - a.top); }).join(" ") + " / " + Math.round(a.width) + " x " + Math.round(a.height));
+        ramme.style.width = gemB; ramme.style.height = gemH;
+        d.querySelector('.faneknap[data-fane="fane-lager"]').click();
+        B.L.b = 0; B.tilpas();
+    }());
     L.L.b = 0;
     L.tilpas();
 }

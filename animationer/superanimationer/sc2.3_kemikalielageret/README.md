@@ -119,24 +119,16 @@ af de to og får intet mærke. Klassificeringen står i `FARE` i `js/data.js`: C
 bilag VI, hvor stoffet står der, ellers leverandørernes sikkerhedsdatablade for
 det rene, faste stof.
 
-**Kemichael** præsenterer fanen, når eleven vil (tilbuddet første gang og
-<kbd>K</kbd>). Præsentationen er den fælles (`../kemichael/praesentation.js`,
-brugerens regler 4. nov. 2026): tre trin på hver fane med to til fire hele
-sætninger i Kemibogens sprog, en taleboble ved hans hoved med knapperne
-**Næste** (på sidste trin **Afslut**) og **Spring præsentationen over**, og
-en gul ramme om det, han peger på. Han går aldrig videre af sig selv. Enter
-(også i feltet, hvor markøren står), pil til højre og Næste går videre, og Esc
-sender ham ud. På samlebåndet sender Start ham også ud. Et faneskift midt i
-præsentationen afslutter den. På lageret står han mellem det store glas og
-etiketmaskinen, ved samlebåndet mellem maskinen og kassen. Trinnene står i
-`D.INTRO_LAGER` og `D.INTRO_BAAND` i `js/data.js`.
+**Kemichael** præsenterer ikke fanerne (præsentationen er taget ud 9. dec. 2026,
+se "Den lette gennemgang" nederst).
 
-Ellers kommer han kun ind af sig selv to steder. Når alle 30 glas på lageret
+Han kommer kun ind af sig selv to steder. Når alle 30 glas på lageret
 har fået etiketter, siger han `D.LAGER_FAERDIGT` (én gang pr. gennemførelse).
 Når spillet på samlebåndet er slut, siger han kun noget ved ny rekord eller
 når alle glas endte i kassen uden et eneste rigtigt svar (`D.SLUT_REPLIK`).
 Rosen af en enkelt hylde og replikkerne efter et almindeligt spil er taget ud
-4. nov. 2026. Kaffekoppen på arbejdsbordet er det fælles påskeæg.
+4. nov. 2026. Kaffekoppen er skjult som i de andre superanimationer
+(`../kemichael/superanimation.js`, 8. dec. 2026).
 
 **Plakaterne** med det periodiske system og de sammensatte ioner hænger på
 væggen i begge faner og åbnes i stort format med et klik (eller <kbd>P</kbd> og
@@ -152,8 +144,7 @@ Direkte link: `index.html#baand` giver samlebåndet.
 
 Genveje: <kbd>1</kbd> <kbd>2</kbd> faner · <kbd>P</kbd> periodisk system ·
 <kbd>I</kbd> sammensatte ioner · <kbd>R</kbd> start glasset eller spillet forfra ·
-<kbd>H</kbd> rundvisning · <kbd>K</kbd> Kemichaels præsentation · <kbd>Enter</kbd> næste glas ·
-<kbd>Esc</kbd> luk eller send Kemichael ud.
+<kbd>H</kbd> rundvisning · <kbd>Enter</kbd> næste glas · <kbd>Esc</kbd> luk.
 
 ### Det nye i forhold til den gamle animation
 
@@ -250,12 +241,10 @@ Afslut spillet viser arket med listen, at faremærkerne kun er de to piktogramme
 den rigtige besked, at der er hint og svar til alle 165 felter, at sproget
 holder reglerne, at begge faner kan gennemføres, at løste glas på hylden har
 formlen på etiketten, at samlebåndets hylde har plads til otte glas, at
-præsentationen virker på begge faner (den fælles test fra
-`../kemichael/praesentation.js`), at tilbuddet står i panelet på
-samlebåndet, at niveau 1-3 begynder med de lette stoffer, at glassene på
+præsentationen er væk, og at K ikke henter Kemichael ind, at niveau 1-3 begynder med de lette stoffer, at glassene på
 båndet er mindst 130 px på en skærm på 1366 × 768, at den revne etiket på
 båndet altid har tekst (alle 128 stoffer), og at layoutet holder
-fra 520 × 480 til 1500 × 900, og at papirkortet virker og holder sig i kortZone
+fra 520 × 480 til 1500 × 900 (og på 1229 × 552 i den brede opstilling), og at papirkortet virker og holder sig i kortZone
 ved 1400 × 860 og 1280 × 640. Den kræver en lokal server eller Chrome med
 `--allow-file-access-from-files`. Den lægger elevens gemte fremskridt tilbage
 bagefter.
@@ -309,17 +298,12 @@ og de bliver.
   romertal godkendes (brugeren samme dag: den alternative stavemåde er "dog ikke
   omtalt"), så eleven aldrig hører om en undtagelse fra reglen.
 
-## Tilbuddet om præsentationen
+## Tilbuddet om præsentationen (fjernet 9. dec. 2026)
 
-Siden 24. september 2026 kommer Kemichael ikke af sig selv. Første gang en fane
-åbnes, står der Start præsentation og Nej tak midt foroven i scenen (på
-samlebåndet nederst i panelet). Start
-sender ham ind, Nej tak og Esc husker valget, og K viser præsentationen uden at
-spørge. Koden er den fælles `../kemichael/praesentation.js`, som i
-`js/app.js` pakker fanernes egen `startIntro` ind (`NK.Praesentation.pakInd`),
-og som i `js/laerer.js` lægger præsentationen på fanerne
-(`NK.Praesentation.trin`). Den gamle `js/praesentation.js` og knappen
-"Spring præsentationen over" midt i scenen er fjernet 4. nov. 2026.
+Fra 24. sept. til 9. dec. 2026 stod der Start præsentation og Nej tak på
+samlebåndet, og K viste Kemichaels præsentation på begge faner. Den er taget
+ud i den lette gennemgang (nederst), og fanerne indlæser ikke længere
+`../kemichael/praesentation.js` og `.css`.
 
 ## I menuen
 
@@ -349,7 +333,7 @@ i forhold til reolen!" (undtagelsen står ved regel 17).
   er Cl i CuCl₂?", "Hvad hedder ionen Cl⁻?", "Hvad hedder CuCl₂?" (`spoergsmaal`
   i `js/sim_lager.js`). Over spørgsmålet står "Find ionerne i natriumoxid, og
   skriv formlen."
-* **Det første glas på hver hylde har tre svar** (regel 14). De forkerte er
+* **Det første glas på hver hylde har tre svar** (regel 14; fra 9. dec. 2026 de to første, og kontakten Valgmuligheder, se nederst). De forkerte er
   typiske fejl (Na og Na⁻, NaO og NaO₂, jern(II)ion uden romertal), og
   forklaringen til hvert er den, tjekket giver, når fejlen bliver skrevet. Et
   klik vælger kun, Indsend svar tjekker, og et forkert svar bliver rødt og kan
@@ -564,3 +548,51 @@ ChatGPT-krukkerne, -kassen og -maskinen.
 * Er billederne ikke hentet, tegnes den gamle reol og det gamle bånd.
 
 ?v=lager8dec (sprites.js, tegning.js, sim_baand.js), selvtest ALT OK.
+
+## Den lette gennemgang (9. dec. 2026)
+
+Kø nr. 7 i "Den lette gennemgang" i `../REGELSAET.md`: præsentationen ud,
+første opgave forståelig, layoutet i 1229 × 552, 1536 × 690 og 1920 × 1080.
+
+* **Præsentationen er væk.** Tilbuddet i samlebåndets panel, tasten K,
+  `startIntro`, `springIntro` og `opdaterIntro` i begge faner, trinnene
+  (`D.INTRO_LAGER`, `D.INTRO_BAAND`) og hooks i `js/laerer.js` er fjernet.
+  Kemichaels to replikker (hele lageret har etiketter; ny rekord eller alle glas
+  i kassen) er der stadig.
+* **Den brede opstilling på lageret** (`lay.bred` i `js/sim_lager.js`): på en
+  lav og bred scene, hvor glassene på hylden ellers ville blive under 40 px (fx
+  1229 × 552, en bærbar med 125 % skalering, og 1366 × 640), står reolen i fuld
+  højde til venstre, og plakaterne (side om side), Ny levering, det store glas,
+  kuglerne og etiketmaskinen står til højre for den. Før dækkede hyldeskiltene
+  glassene, og plakaterne var masede. 1536 × 690 og større er uændret.
+* **Startkortet på samlebåndet** er en kolonne, hvor highscorelisterne bliver
+  lavere og kan rulles, så Langsomt tempo, Sværere ioner og Start altid kan ses.
+  På en smal scene (under 1000 px) er der 100 px til Kemichael ved siden af
+  arket i stedet for 170, og på et lavt ark kan knapperne bryde om.
+* Figurerne er ikke fornyet: reolen og båndet kom fra ChatGPT 8. dec. 2026, og
+  glassene, kassen og maskinen 4. dec.
+
+?v=lager9dec (stil.css, data.js, sim_lager.js, sim_baand.js, laerer.js, app.js),
+selvtest ALT OK.
+
+## Kontakten Valgmuligheder (9. dec. 2026)
+
+Niels: "i de første 2 glas bare får valgmuligheder.. herefter skifter togglen
+automatisk til at man selv skriver.. og hvis man så ikke føler man er klar, så
+skal det være tydeligt, at man kan selv kan toggle den tilbage til
+valgmuligheder."
+
+* Kontakten **Valgmuligheder** står i lagerets korts øverste højre hjørne, mens
+  et spørgsmål står på kortet. Slået til vælger eleven mellem tre svar, slået fra
+  skriver eleven selv i feltet. Den skifter også det spørgsmål, eleven står i.
+* Har eleven ikke rørt den, har de to første glas på hver hylde tre svar, og
+  resten har feltet. På det første glas på en hylde, hvor den selv er skiftet
+  til at skrive, står beskeden "Nu skriver du selv svaret. Slå Valgmuligheder
+  til, hvis du hellere vil vælge." i svarrækken, og kontakten har en gul ramme
+  (én gang pr. hylde pr. besøg).
+* Har eleven rørt den, gælder elevens valg alle glas og huskes i browseren
+  (`nk-sc2.3-valg`), til der kommer en ny levering. Så styrer den sig selv igen.
+* Kode: `medValg`, `valgAuto`, `skiftValg` og `glemValg` i `js/sim_lager.js`;
+  udseendet `.kort-kontakt` i `css/stil.css`. Stjernen gives som før.
+
+?v=lager9decb (stil.css, sim_lager.js), selvtest ALT OK.

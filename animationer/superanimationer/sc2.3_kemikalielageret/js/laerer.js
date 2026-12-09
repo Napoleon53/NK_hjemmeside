@@ -13,17 +13,14 @@
      this.L                laerredet
      laererPladsPx()       hvor laereren stiller sig, i pixels fra venstre
 
-   Scener:
-     intro   hver fane: praesentationen (D.INTRO_LAGER, D.INTRO_BAAND),
-             naar eleven vil. Ét trin ad gangen: han siger to til fire
-             saetninger i taleboblen, peger paa det, der blinker, og
-             bliver staaende, til eleven trykker Naeste. Koden er faelles:
-             NK.Praesentation.trin (../kemichael/praesentation.js).
+   Scener (praesentationen er taget ud 9. dec. 2026, den lette
+   gennemgang; han kommer kun ind i de to scener):
      hylde   fane 1: hele lageret har faaet etiketter. Én replik og K.ros().
              En enkelt hylde roser han ikke (brugerens regel 4. nov. 2026).
      slut    fane 2: spillet er slut med ny rekord, eller alle glas
              endte i kassen uden et eneste rigtigt svar. Ellers tier han.
-   Kaffen staar paa bordet paa fane 1 og er det faelles paaskeaeg.
+   Kaffekoppen er skjult (../kemichael/superanimation.js, brugeren 8. dec.
+   2026); kaffeX og kaffeArm nedenfor bruges kun, hvis den kommer igen.
    ===================================================================== */
 (function () {
     "use strict";
@@ -75,18 +72,6 @@
         P.laererPlads = function () {
             return this.laererPladsPx() / this.laererLaerredSkala();
         };
-
-        /* Det, praesentationen peger paa, og som er tegnet paa laerredet
-           (felt i D.INTRO_*), i laerredets pixels */
-        P.introFelt = function (navn) {
-            var lay = this.lay;
-            if (!lay) return null;
-            if (navn === "maskine") {
-                var m = lay.maskine;
-                return { x: m.x, y: m.y, b: m.b, h: m.b * 150 / 240 };
-            }
-            return null;
-        };
     }
 
     function replikTid(tekst) { return K.taleTid(tekst) + 0.4; }
@@ -106,19 +91,10 @@
         }
     });
 
-    /* Under praesentationen staar han paa den tomme plads mellem det store
-       glas og etiketmaskinen (hvor kuglerne kommer senere), saa han
-       hverken daekker glasset, maskinen eller plakaterne */
     PL.laererPladsPx = function () {
         var lay = this.lay;
-        if (!lay) return 700;
-        return this.kmIntro ? (lay.ionOmr.x0 + lay.ionOmr.x1) / 2 : lay.W * 0.82;
+        return lay ? lay.W * 0.82 : 700;
     };
-
-    /* Praesentationen: ét trin ad gangen med Naeste og Spring
-       praesentationen over (faelles, ../kemichael/praesentation.js) */
-    PL.introLinjer = function () { return D.INTRO_LAGER; };
-    NK.Praesentation.trin(PL);
 
     /* Hele lageret har faaet etiketter: han loefter fingeren og siger det.
        En enkelt hylde roser han ikke (brugerens regel 4. nov. 2026: han
@@ -148,21 +124,14 @@
     var PB = NK.SimBaand.prototype;
     kobl(PB, { fredet: ["slut"] });
 
-    /* Under praesentationen staar han mellem etiketmaskinen og kassen, saa
-       han ikke daekker maskinen, han fortaeller om */
     PB.laererPladsPx = function () {
         var lay = this.lay;
         if (!lay) return 600;
         /* Ved slut staar han foran kassen, saa han ikke daekker arket med
            resultatet */
         if (this.tilstand === "slut" && lay.ark) return Math.max(lay.ark.x + lay.ark.b + lay.H * 0.17, lay.kasse.x + lay.kasse.b * 0.45);
-        if (!this.kmIntro) return lay.W * 0.62;
-        return Math.max(lay.W * 0.62, (lay.maskine.x + lay.maskine.b + lay.kasse.x) / 2);
+        return lay.W * 0.62;
     };
-
-    /* Praesentationen: den faelles, som paa lageret */
-    PB.introLinjer = function () { return D.INTRO_BAAND; };
-    NK.Praesentation.trin(PB);
 
     /* Spillet er slut: én replik ved ny rekord, og en anden, hvis alle
        glas endte i kassen uden et eneste rigtigt svar. Et almindeligt

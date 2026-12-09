@@ -14,6 +14,13 @@
      samling_alt.html?kapitel=c7       et kapitel (kort form)
      samling_alt.html?niveau=b         kemi B (samling_alt_b.html sender hertil)
 
+   Forrige og næste animation (9. dec. 2026, Niels: "en genvej til at gå videre til
+   næste animation", "der skal være en tilbageknap"): ‹ og › sidder fast på
+   hjørneknappen (☰‹›), og slutkortet i animationer på faelles/opgavemotor.js får
+   "Næste animation" via window.NK_PANEL. Logoet foran animationens titel (h1 > .ikon)
+   vises ikke (Niels 8. dec. 2026: "logoet skal forsvinde"). Det gælder kun en side
+   med knapperne (kemipanelet); historiepanelet er uændret.
+
    Historiepanelet (samling_alt_historie.html, 7. dec. 2026) bruger samme kode.
    Dets indhold og indstillinger står i panel/menu_historie.js (window.PANEL_KONFIG).
    Uden PANEL_KONFIG er det kemipanelet.
@@ -311,7 +318,10 @@
         ny.title = 'Animation';
         ny.setAttribute('allow', 'clipboard-write; fullscreen');
         ny.addEventListener('load', function () {
-            try { ny.contentDocument.documentElement.classList.add('samling-fuld'); } catch (e) { /* åbnet fra harddisken */ }
+            try {
+                ny.contentDocument.documentElement.classList.add('samling-fuld');
+                if (PILE) giPlads(ny.contentDocument);
+            } catch (e) { /* åbnet fra harddisken */ }
         });
         if (src) ny.src = src;
         gl.parentNode.replaceChild(ny, gl);
@@ -326,6 +336,7 @@
         nytVindue(sti);
         document.body.classList.add('viser-animation');
         document.title = anim.navn + ' · ' + TITEL;
+        if (PILE) tegnNaeste();
         skuffe(false);
         if (gem) history.pushState({ panel: 1 }, '', link(tilstand.niveau, k, a));
         setTimeout(function () { try { $('vindue').focus(); } catch (e) {} }, 0);
@@ -365,6 +376,86 @@
         if (ny.a >= 0) aabenAnimation(ny.k, ny.a, ny.fane, false);
         else visBibliotek(false, ny.k);
     });
+
+    // ---------- Forrige og næste animation: ‹ og › ved hjørneknappen ----------
+    // Forrige/næste animation i samme kapitel; ved kapitlets ende den første (eller
+    // sidste) i nabokapitlet. Kun mellem rigtige kapitler, ikke ind i Spil eller
+    // Byg figuren.
+    var PILE = !!$('naesteKnap');   // kun kemipanelet har knapperne
+    var EKSTRA = 64;         // så meget bredere hjørnet er end ☰ alene (px)
+    function nabo(r) {       // r = 1 (næste) eller -1 (forrige)
+        var kap = kapitler(), k = tilstand.k, a = tilstand.a;
+        if (k < 0 || a < 0) return null;
+        if (a + r >= 0 && a + r < kap[k].animationer.length) return { k: k, a: a + r, nytKapitel: false };
+        if (!erKapitel(kap[k])) return null;
+        for (var j = k + r; j >= 0 && j < kap.length; j += r) {
+            if (!erKapitel(kap[j])) return null;
+            var n = kap[j].animationer.length;
+            if (n) return { k: j, a: r > 0 ? 0 : n - 1, nytKapitel: true };
+        }
+        return null;
+    }
+    function naboInfo(r) {
+        var n = nabo(r);
+        if (!n) return null;
+        var kap = kapitler()[n.k];
+        return { navn: kap.animationer[n.a].navn, nytKapitel: n.nytKapitel,
+                 kapitel: (erKapitel(kap) ? kode(kap) + ' ' : '') + kap.navn };
+    }
+    function naesteInfo() { return naboInfo(1); }
+    function gaaTil(r) {
+        var n = nabo(r);
+        if (n) aabenAnimation(n.k, n.a, '', true);
+    }
+    function gaaTilNaeste() { gaaTil(1); }
+    function tegnNaeste() {
+        [[1, 'naeste', 'Næste'], [-1, 'forrige', 'Forrige']].forEach(function (t) {
+            var i = naboInfo(t[0]), knap = $(t[1] + 'Knap');
+            knap.setAttribute('aria-disabled', i ? 'false' : 'true');
+            knap.setAttribute('aria-label', i ? t[2] + ' animation: ' + i.navn : 'Ingen ' + t[2].toLowerCase() + ' animation');
+            $(t[1] + 'Navn').innerHTML = i
+                ? '<span class="nn-over">' + (i.nytKapitel ? t[2] + ' kapitel · ' + esc(i.kapitel) : t[2] + ' animation') + '</span>' +
+                  '<span class="nn-navn">' + esc(i.navn) + '</span>'
+                : '<span class="nn-navn">' + (t[0] > 0 ? 'Det var den sidste animation' : 'Det er den første animation') + '</span>';
+        });
+    }
+    if (PILE) {
+        $('naesteKnap').onclick = function () { this.blur(); gaaTil(1); };
+        $('forrigeKnap').onclick = function () { this.blur(); gaaTil(-1); };
+        // Animationen (slutkortet i faelles/opgavemotor.js) spørger her efter næste animation
+        window.NK_PANEL = { naeste: naesteInfo, gaaTilNaeste: gaaTilNaeste };
+    }
+
+    // Animationerne giver selv plads til ☰ (.samling-fuld .top { padding-left: 56px; }
+    // og lignende). Panelet gør pladsen EKSTRA px større i alle de regler, så ingen
+    // animation skal rettes, og nye animationer følger reglen, som den står.
+    // Animationer med faelles/skala.js skalerer hele siden ned (NK_SKALA < 1); pladsen
+    // ganges derfor med 1/NK_SKALA, så den er lige bred på skærmen.
+    function giPlads(doc) {
+        var win = doc.defaultView;
+        function skala() { doc.documentElement.style.setProperty('--nk-hjoerne', String(1 / (win.NK_SKALA || 1))); }
+        skala();
+        win.addEventListener('resize', skala);
+        // Logoet foran titlen vises ikke i panelet (Niels 8. dec. 2026)
+        var st = doc.createElement('style');
+        st.textContent = 'h1 > .ikon { display: none !important; }';
+        (doc.head || doc.documentElement).appendChild(st);
+        function ret(regler) {
+            for (var i = 0; i < regler.length; i++) {
+                var r = regler[i];
+                if (r.cssRules && !r.selectorText) { ret(r.cssRules); continue; }   // @media
+                if (!r.selectorText || r.selectorText.indexOf('samling-fuld') < 0 || r.style.naesteRettet) continue;
+                ['padding-left', 'left'].forEach(function (e) {
+                    var v = r.style.getPropertyValue(e);
+                    if (v) r.style.setProperty(e, 'calc((' + v + ' + ' + EKSTRA + 'px) * var(--nk-hjoerne, 1))', r.style.getPropertyPriority(e));
+                });
+                r.style.naesteRettet = true;
+            }
+        }
+        for (var i = 0; i < doc.styleSheets.length; i++) {
+            try { ret(doc.styleSheets[i].cssRules); } catch (e) { /* fremmed stilark */ }
+        }
+    }
 
     // ---------- Kopiér link ----------
     $('linkKnap').onclick = function () {

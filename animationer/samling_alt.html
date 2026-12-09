@@ -6,7 +6,7 @@
 <title>Kemi-animationer</title>
 <!-- Animationspanelet (28. nov. 2026). Indholdet står i panel/menu.js, koden i panel/panel.js. -->
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="panel/panel.css">
+<link rel="stylesheet" href="panel/panel.css?v=20261209">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -40,9 +40,17 @@
 </div>
 
 <iframe id="vindue" title="Animation"></iframe>
-<button type="button" class="hjoerne" id="hjoerne" title="Menu: skift animation, kopiér link, feedback" aria-label="Åbn menuen" aria-controls="skuffe" aria-expanded="false">
+<button type="button" class="hjoerne med-pile" id="hjoerne" title="Menu: skift animation, kopiér link, feedback" aria-label="Åbn menuen" aria-controls="skuffe" aria-expanded="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
 </button>
+<button type="button" class="naeste-knap forrige-knap" id="forrigeKnap" aria-label="Forrige animation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<div class="naeste-navn" id="forrigeNavn" aria-hidden="true"></div>
+<button type="button" class="naeste-knap" id="naesteKnap" aria-label="Næste animation">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+<div class="naeste-navn" id="naesteNavn" aria-hidden="true"></div>
 <div class="slor" id="slor"></div>
 <aside class="skuffe" id="skuffe" aria-label="Menu">
     <div class="sk-top">
@@ -76,6 +84,6 @@
 </div>
 
 <script src="panel/menu.js"></script>
-<script src="panel/panel.js"></script>
+<script src="panel/panel.js?v=20261209"></script>
 </body>
 </html>
