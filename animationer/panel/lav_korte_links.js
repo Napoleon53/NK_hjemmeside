@@ -36,7 +36,7 @@ function filnavn(emne) { return emne.toLowerCase().replace(/\./g, '-'); }
 const side = (a, niveau) => {
     const fil = filnavn(a.emne);
     const maal = '../animationer/samling_alt.html?emne=' + encodeURIComponent(a.emne.toLowerCase());
-    const titel = a.navn;
+    const titel = 'Animation: ' + a.navn;   // "Animation:" foran (Niels 9. dec. 2026)
     const beskr = a.beskrivelse || ('Animation til kemi ' + niveau + ' på kemiformler.dk');
     return `<!DOCTYPE html>
 <html lang="da">
