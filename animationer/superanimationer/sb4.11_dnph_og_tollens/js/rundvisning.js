@@ -28,9 +28,9 @@
         ],
         "fane-u": [
             { sel: "#u-skort", titel: "Kortet øverst", tekst: "Ét spørgsmål ad gangen. Vælg et svar, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#u-anker-glas", titel: "Flaskerne", tekst: "Hver flaske er testet med DNPH og med Tollens' reagens. Resultatet står under glassene, og glassene bliver stående." },
-            { sel: "#u-anker-stoffer", titel: "Stofferne", tekst: "De seks stoffer i flaskerne. Hvilken flaske der er hvilket stof, ser du, når runden er slut. Rutediagrammet for de to test står i teorien." },
-            { sel: "#u-trin", titel: "Trinene", tekst: "Først forsøget, så stofklassen i hver flaske og til sidst tre spørgsmål om stofferne. Knappen nedenunder giver en ny runde med flaskerne i en anden rækkefølge." }
+            { sel: "#u-anker-glas", titel: "Flaskerne", tekst: "Hver flaske er testet med DNPH og med Tollens' reagens. Resultatet står under glassene, når du er nået til flasken. Rutediagrammet for de to test står i teorien." },
+            { sel: "#u-anker-stoffer", titel: "Stofferne", tekst: "De seks stoffer i flaskerne. Hvilken flaske der er hvilket stof, ser du, når runden er slut." },
+            { sel: "#u-trin", titel: "Trinene", tekst: "Først forsøget, så stofklassen i hver flaske og til sidst tre spørgsmål om stofferne. Stofferne kommer frem nederst på tavlen i trin 3. Knappen nedenunder giver en ny runde med flaskerne i en anden rækkefølge." }
         ]
     };
     var trin = [];
@@ -123,7 +123,9 @@
     function start(faneId) {
         var liste = TURE[faneId];
         if (!liste || !liste.length) return;
-        trin = liste;
+        /* Kun det, der er fremme nu (stofferne paa fane 3 kommer i trin 3) */
+        trin = liste.filter(function (t) { return !!samletRect(t.sel); });
+        if (!trin.length) return;
         trinNr = 0;
         erAktiv = true;
         NK.el("rundvisning").hidden = false;

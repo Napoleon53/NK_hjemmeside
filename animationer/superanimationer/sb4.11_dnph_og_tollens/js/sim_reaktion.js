@@ -328,8 +328,7 @@
     P.efterReaktion = function () {
         this.kendt.reaktion = true;
         if (this.trinNr === this.opg.trin.length - 1) {
-            var f = this.sc.farve === "orange" ? "orange" : "gult";
-            this.loest(null, D.stor(this.opg.stof) + " og DNPH er bundet sammen, og der er fraspaltet vand. Produktet er tungtopløseligt og falder ud som et " + f + " bundfald.", false);
+            this.loest(null, D.stor(this.opg.stof) + " og DNPH er bundet sammen, og der er fraspaltet vand. Produktet er tungtopløseligt og falder ud som et gult bundfald.", false);
             return;
         }
         this.naesteTrin();
@@ -609,9 +608,8 @@
             var prod = alle.filter(function (id) { return !vand[id]; });
             ctx.save();
             ctx.globalAlpha = efter;
-            var f = sc.farve === "orange" ? "orange" : "gult";
             NK.tekst(ctx, "produktet", midtX(prod, sc.slut), ny, nf);
-            NK.tekst(ctx, f + " bundfald", midtX(prod, sc.slut), ny + 20, { font: "700 14px " + FONT, farve: sc.farve === "orange" ? "#c2570c" : "#a77a07", justering: "center", linje: "middle" });
+            NK.tekst(ctx, "gult bundfald", midtX(prod, sc.slut), ny + 20, { font: "700 14px " + FONT, farve: "#a77a07", justering: "center", linje: "middle" });
             NK.tekst(ctx, "vand", midtX(sc.vand, sc.slut), ny, nf);
             ctx.restore();
         }

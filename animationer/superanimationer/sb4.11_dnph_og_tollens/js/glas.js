@@ -10,8 +10,8 @@
    NK.Glas.tilstand(test, res, t) giver glassets udseende t sekunder efter,
    at testen er sat i gang (t < 0: ikke sat i gang endnu):
      test   "dnph" eller "tollens"
-     res    { dnph, tollens, farve }: true, "meget" eller "lidt" (eller
-            false/null), og bundfaldets farve ("gul" eller "orange")
+     res    { dnph, tollens }: true, "meget" eller "lidt" (eller
+            false/null). Bundfaldet har samme farve for alle stoffer
    NK.Glas.tegn(ctx, r, til, korn) tegner glasset i rammen r { x, y, b, h }.
    NK.Glas.pipette(ctx, r, t) tegner plastpipetten og draaben over glasset.
    NK.Glas.stativ(ctx, rammer, lag) tegner traestativet bag glassene
@@ -112,10 +112,10 @@
             if (!p) return til;
             /* Meget: uklart glas med et tykt lag og korn, der bliver ved med at
                svaeve. Lidt (husholdningssprit): naesten klart og et tyndt lag */
-            var lidt = p === "lidt", f = res.farve === "orange" ? "orange" : "gul";
+            var lidt = p === "lidt";
             var op = mild(t, 0.7, 1.4), ned = mild(t, 1.4, 3.6);
-            til.skyFarve = GF.sky[f];
-            til.bundfaldFarve = GF.bundfald[f];
+            til.skyFarve = GF.sky;
+            til.bundfaldFarve = GF.bundfald;
             til.sky = op * (lidt ? 0.14 : 0.85) * (1 - (lidt ? 0.6 : 0.45) * ned);
             til.bundfald = ned * (lidt ? 0.022 : 0.18);
             if (t > 0.9) til.korn = { tid: t - 0.9, andel: lidt ? 0.18 : 1, svaev: !lidt };

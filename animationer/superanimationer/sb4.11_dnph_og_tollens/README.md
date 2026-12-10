@@ -106,17 +106,20 @@ ethanal, propanon, benzaldehyd, ethansyre, vanillin og husholdningssprit
 i tilfældig rækkefølge (vanillin afløser journalens mandelessens efter
 brugerens ønske 7. nov. 2026). Udfør testene: én dråbe af hvert
 stof i DNPH og i Tollens' reagens, Tollens' glas i et varmt vandbad.
-Glassene og resultaterne bliver stående øverst på tavlen. Så én flaske ad
-gangen: hvad viser de to test om stoffet? Eleven skal selv tænke over, hvad
+Hver flaske står på sit eget kort i sit eget lille stativ. Så én flaske ad
+gangen: hvad viser de to test om stoffet? Teksterne under glassene kommer
+frem, når flasken er den aktuelle, og de kommende flasker er nedtonede. Eleven skal selv tænke over, hvad
 bundfaldet og sølvspejlet betyder; hintene siger det og sætter en gul ramme
 om det glas, de handler om. Rutediagrammet fra bogens figur b4-test-rute
 står i teorien og ikke på tavlen (brugeren 7. nov. 2026: ellers bliver det
-overvældende). Stofferne står i hele tavlens bredde nederst. Til sidst tre spørgsmål: hvilken flaske
-er ethansyre, hvilken af de to flasker med en keton er husholdningssprit
-(den med lidt bundfald), og hvilken af de tre flasker med et aldehyd er
-ethanal (den med gult bundfald; benzaldehyd og vanillin har carbonylgruppen
-på en benzenring og giver orange). Hint 2 til de to sidste spørgsmål sætter
-gule rammer om DNPH-glassene. Kortets knap "Se, hvad flaskerne indeholder"
+overvældende). Først i trin 3 rykker flaskerne op, og de seks stoffer med
+strukturformler kommer frem i én række nederst. Så tre spørgsmål: hvilken
+flaske er propanon (den eneste keton), hvilken af de to flasker uden aldehyd
+og keton er husholdningssprit (den med meget lidt bundfald fra en smule
+butanon), og kan testene vise, hvilken af de tre aldehyd-flasker der er
+ethanal (nej, alle tre giver det samme; svarene er udsagn). Hint 2 om
+husholdningssprit sætter gule rammer om DNPH-glassene, hint 1 om
+aldehyderne om alle seks glas. Kortets knap "Se, hvad flaskerne indeholder"
 afslutter runden: navnene glider ind på stofklassernes plads under
 flaskerne én ad gangen, bogstaverne kommer frem på stofkortene, og det
 regner med konfetti. Slutkortet har ingen knap (brugeren 7. nov. 2026: at
@@ -189,10 +192,8 @@ _selvtest.html      selvtesten (kræver en lokal server, se nedenfor)
 * At DNPH og Tollens' test spørges om for alle stoffer, også dem uden
   carbonylgruppe (journalen tester alle stoffer med begge).
 * De ekstra spørgsmål på fane 2 (kondensation, C=N og ammoniak). Koefficienterne vælges på kortet, ikke i felter i skemaet.
-* At husholdningssprit giver lidt bundfald (se Forenklinger), og spørgsmålet
-  om ethanal på fane 3, der bygger på bundfaldets farve (bogen skriver kun
-  "gult eller orange bundfald"; eleven skal selv se, at de to stoffer med en
-  benzenring giver samme farve).
+* At husholdningssprit giver lidt bundfald (se Forenklinger). Brugeren
+  10. dec. 2026: det er fint at vise, men det er en negativ test.
 * "Flaske A" til "Flaske F" som i bogens opgave B4.3.11.
 
 ## Selvtest
@@ -245,3 +246,14 @@ Brugeren: "Her kan reagensglas-stativet godt upgraderes lidt." Glassene, vandbad
 * Tegneordenen på fane 1 og 3: rammerne og navnene, stativet, glassene og pipetterne, hyldens forkant og til sidst teksterne.
 * Størrelserne: på en stor skærm må glassene blive lidt større (fane 1 op til 290 i stedet for 240, fane 3 op til 200 i stedet for 170). På 1229 × 552 får glassene på fane 3 lidt mere af tavlen (op til 58 %), så resultaterne og stofklassen ikke længere går ind under stofkortene; glassene er 56 px høje, og stofkortene er lidt lavere.
 * Selvtesten: ALT OK (153 påstande; to nye om stativet).
+
+## Rettelser 10. dec. 2026
+
+Brugeren: overlap i teksterne ved almindelig zoom, for mange oplysninger på én gang på fane 3, bedre adskillelse mellem de seks prøver, strukturformlerne måske bagefter, ingen forskellige slags bundfald ("I gymnasiet kan vi ikke adskille forskellige aldehyder ... Det er også en pointe ved metoden, at den ikke er entydig"), og husholdningssprits minibundfald "skal nok ses som en negativ test".
+
+* **Ét slags bundfald:** `K.farve` er væk, `D.GLASFARVE.bundfald` og `sky` er én farve, og teksterne siger bare "bundfald" (fane 2 siger stadig "gult bundfald" om produktet).
+* **Husholdningssprit:** `K.rute` regner "lidt" som negativ, så flasken er "hverken". Teksten under glasset er "meget lidt bundfald" i grå. Stofkortet viser ethanols strukturformel og "ethanol med lidt butanon" (`tegn` i `D.FLASKER`).
+* **Fane 3:** seks kort med hvert sit stativ; teksterne kun fra flasken er den aktuelle, de kommende nedtonede (`visTekster`, `nedtonet`); stofferne kommer først i trin 3 (`stofA` glider fra 0 til 1 på 0,7 s); nye spørgsmål i trin 3 (propanon, husholdningssprit, aldehyderne med `D.ALDEHYD_SVAR`). På et lille kort udelades linjen om vanillin, hvis strukturformlen ellers ikke kan være der.
+* **Fane 1:** tabellen "Det har du fundet" har en smallere første kolonne og mindre skrift i et smalt panel (container query), så "bundfald" og "sølvspejl" ikke går ind i hinanden ved 1280 px.
+* Rundvisningen springer stofferne over, før de er fremme.
+* Selvtesten: ALT OK (165 påstande). Set i 1536 × 790, 1536 × 690 og 1280 × 620.

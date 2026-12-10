@@ -16,7 +16,7 @@
      K.relForklaring, K.relFejl, K.relHint   teksterne til spoergsmaalet
      K.kogFacit, K.kogFejl, K.hoejestFejl     teksterne til kogepunkterne
 
-   Slags isomeri afgoeres som i bogen (hjaelpen til opgave B3.3.3): er
+   Slags isomeri afgoeres som i bogen (hjaelpen til opgave B3.3.4): er
    grupperne forskellige, er stofferne funktionsisomerer. Er gruppen den
    samme, men carbonkaeden forskellig, er de kaedeisomerer. Er baade
    gruppen og kaeden den samme, sidder gruppen forskellige steder, og de

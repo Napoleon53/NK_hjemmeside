@@ -28,7 +28,7 @@
      kogTekst     forklaringen paa det groenne kort. {navn} bliver til
                   stoffets kogepunkt (fx {pentan} -> 36 °C)
      isomerer     i den raekkefoelge, bogen finder dem (Hjaelp 1 og 2 til
-                  opgave B3.3.6 og B3.3.8). navn er molekylemotorens navn;
+                  opgave B3.3.12 og B3.3.10). navn er molekylemotorens navn;
                   selvtesten tjekker, at motoren tegner og navngiver det.
                   kp er kogepunktet i °C, mangler er hint 2, naar
                   stoffet er det foerste, der mangler, og form siger,

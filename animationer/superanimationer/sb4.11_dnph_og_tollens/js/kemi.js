@@ -11,8 +11,9 @@
      * DNPH: positiv, naar der er en carbonylgruppe
      * Tollens' test: positiv, naar carbonylgruppens carbonatom ogsaa har
        et hydrogenatom (aldehydet kan oxideres videre)
-     * bundfaldets farve: orange, naar carbonylgruppen sidder paa en
-       benzenring, ellers gul (Basiskemi B: "gule eller orange")
+     * bundfaldet har samme farve for alle stoffer (brugeren 10. dec.
+       2026: i gymnasiet kan man ikke skille aldehyderne ad paa farven, og
+       det er en pointe, at metoden ikke er entydig)
      * fane 2: kondensationen med DNPH (atomerne og deres pladser foer og
        efter) og afstemningen af Tollens' reaktion i bogens trin
      * fane 3: flaskernes indhold giver testene og rutediagrammets svar
@@ -105,18 +106,10 @@
         });
     };
 
-    /* Bundfaldets farve: orange, naar carbonylgruppen sidder paa en ring */
-    K.farve = function (mol) {
-        var c = K.carbonyl(mol);
-        if (!c) return null;
-        var ring = mol.naboer(c.c).some(function (n) { return el(mol, n) === "C" && K.iRing(mol, n); });
-        return ring ? "orange" : "gul";
-    };
-
     /* Resultatet af de to test for et rent stof */
     K.resultat = function (navn) {
         var mol = K.stof(navn).mol;
-        return { dnph: K.dnph(mol), tollens: K.tollens(mol), farve: K.farve(mol), klasse: K.klasse(navn) };
+        return { dnph: K.dnph(mol), tollens: K.tollens(mol), klasse: K.klasse(navn) };
     };
 
     /* Det rigtige svar paa kortet (indeks i D.SVAR) for en test */
@@ -168,7 +161,7 @@
     K.testForklaring = function (navn, vist, test) {
         var r = K.resultat(navn), V = D.stor(vist), kl = r.klasse;
         if (test === "dnph") {
-            if (r.dnph) return V + " har en carbonylgruppe, C=O. DNPH reagerer med den og danner et " + (r.farve === "orange" ? "orange" : "gult") + " bundfald.";
+            if (r.dnph) return V + " har en carbonylgruppe, C=O. DNPH reagerer med den og danner et bundfald.";
             if (kl === "alkohol") return V + " har ingen carbonylgruppe. DNPH-opløsningen forbliver klar.";
             if (kl === "carboxylsyre") return "I " + vist + " sidder C=O i en carboxylgruppe sammen med OH. Carboxylgruppen reagerer ikke med DNPH.";
             if (kl === "ester") return "I " + vist + " sidder C=O i en estergruppe ved siden af et O. Estergruppen reagerer ikke med DNPH.";
@@ -242,8 +235,7 @@
             /* Bindingerne, der brydes, og dem, der dannes */
             brydes: [[id.C, id.O], [id.Nb, id.Hb1], [id.Nb, id.Hb2]],
             dannes: [[id.C, id.Nb, 2], [id.O, id.Hb1, 1], [id.O, id.Hb2, 1]],
-            plus: { foer: { x: 2.5, y: 0 }, efter: { x: 7.25, y: 0.2 } },
-            farve: K.farve(src)
+            plus: { foer: { x: 2.5, y: 0 }, efter: { x: 7.25, y: 0.2 } }
         };
     };
 
@@ -418,37 +410,35 @@
     };
 
     /* ----- Fane 3: flaskerne ---------------------------------------------------------
-       Resultatet af en test for en flaske: "meget", "lidt" eller null. Farven
-       kommer fra det stof, der giver bundfaldet */
+       Resultatet af en test for en flaske: "meget", "lidt" eller null */
     K.flaske = function (id) {
         for (var i = 0; i < D.FLASKER.length; i++) if (D.FLASKER[i].id === id) return D.FLASKER[i];
         return null;
     };
 
     K.flaskeResultat = function (id) {
-        var f = K.flaske(id), ud = { dnph: null, tollens: null, farve: null };
+        var f = K.flaske(id), ud = { dnph: null, tollens: null };
         function op(gl, ny) { return gl === "meget" || ny === "meget" ? "meget" : (gl || ny); }
         f.indhold.forEach(function (x) {
             var r = K.resultat(x[0]);
-            if (r.dnph) {
-                ud.dnph = op(ud.dnph, x[1]);
-                if (!ud.farve || x[1] === "meget") ud.farve = r.farve;
-            }
+            if (r.dnph) ud.dnph = op(ud.dnph, x[1]);
             if (r.tollens) ud.tollens = op(ud.tollens, x[1]);
         });
         return ud;
     };
 
-    /* Rutediagrammet: DNPH foerst, saa Tollens' test */
+    /* Rutediagrammet: DNPH foerst, saa Tollens' test. Meget lidt bundfald
+       (husholdningssprit med en smule butanon) er en negativ test
+       (brugeren 10. dec. 2026) */
     K.rute = function (res) {
-        if (!res.dnph) return "ingen";
+        if (!res.dnph || res.dnph === "lidt") return "ingen";
         return res.tollens ? "aldehyd" : "keton";
     };
 
     /* Teksten under et glas paa fane 3 */
     K.dnphTekst = function (res) {
         if (!res.dnph) return "ingen ændring";
-        return (res.dnph === "lidt" ? "lidt " : "") + (res.farve === "orange" ? "orange" : "gult") + " bundfald";
+        return res.dnph === "lidt" ? "meget lidt bundfald" : "bundfald";
     };
     K.tollensTekst = function (res) { return res.tollens ? "sølvspejl" : "ingen ændring"; };
 

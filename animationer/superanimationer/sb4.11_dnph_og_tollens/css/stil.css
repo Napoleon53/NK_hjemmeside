@@ -2385,13 +2385,17 @@ sub { font-size: 0.74em; line-height: 0; vertical-align: -0.24em; }
 .opg-chip.serie .serie-navn { display: flex; flex-direction: column; line-height: 1.2; }
 .opg-chip.serie .serie-navn small { font-size: 0.78rem; font-weight: 600; color: var(--tekst-mat); }
 
-/* ----- Tabellen paa fane 1: Det har du fundet ---------------------------- */
-.fundtabel { display: flex; flex-direction: column; gap: 5px; }
+/* ----- Tabellen paa fane 1: Det har du fundet ----------------------------
+   Brugeren 10. dec. 2026: "bundfald" og "sølvspejl" gik ind i hinanden paa
+   en smal skaerm (1280 px). Foerste kolonne er smallere, og i et smalt
+   panel bliver skriften lidt mindre; en tekst, der stadig ikke kan vaere
+   der, klippes i stedet for at gaa ind over naboen */
+.fundtabel { display: flex; flex-direction: column; gap: 5px; container-type: inline-size; }
 
 .fund3-hoved,
 .fund3 {
     display: grid;
-    grid-template-columns: 118px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
     gap: 6px;
 }
@@ -2415,7 +2419,14 @@ sub { font-size: 0.74em; line-height: 0; vertical-align: -0.24em; }
 .fund3.kendt { border-color: #5e5e70; }
 .fr-svar { justify-self: start; white-space: nowrap; padding: 1px 9px; border-radius: 999px; font-weight: 700; color: #ffffff; border: 1px solid var(--klassefarve); }
 .fund3 .fr-svar { font-size: 0.84rem; padding: 1px 8px; }
-.f3 { font-weight: 700; white-space: nowrap; }
+.f3 { font-weight: 700; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+@container (max-width: 300px) {
+    .fund3-hoved, .fund3 { grid-template-columns: 94px minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+    .fund3-hoved { padding: 0 8px; }
+    .fund3 { padding: 6px 8px; font-size: 0.82rem; }
+    .fund3 .fr-svar { font-size: 0.76rem; padding: 1px 6px; }
+}
 .f3.ukendt { color: var(--tekst-mat); }
 .f3.ja { color: #7fd8c4; }
 .f3.nej { color: var(--tekst-svag); }

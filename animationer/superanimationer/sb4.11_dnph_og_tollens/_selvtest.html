@@ -100,15 +100,15 @@ function koerTest(W) {
     /* ================================================================= */
     overskrift("1. Modellen: de to test for de ti stoffer");
     var FORVENT = {
-        "ethanal": ["aldehyd", true, true, "gul"], "propanon": ["keton", true, false, "gul"], "ethanol": ["alkohol", false, false, null],
-        "propanal": ["aldehyd", true, true, "gul"], "butanon": ["keton", true, false, "gul"], "ethansyre": ["carboxylsyre", false, false, null],
-        "benzaldehyd": ["aldehyd", true, true, "orange"], "ethyl(ethanoat)": ["ester", false, false, null], "pentan-3-on": ["keton", true, false, "gul"],
-        "4-hydroxy-3-methoxybenzaldehyd": ["aldehyd", true, true, "orange"]
+        "ethanal": ["aldehyd", true, true], "propanon": ["keton", true, false], "ethanol": ["alkohol", false, false],
+        "propanal": ["aldehyd", true, true], "butanon": ["keton", true, false], "ethansyre": ["carboxylsyre", false, false],
+        "benzaldehyd": ["aldehyd", true, true], "ethyl(ethanoat)": ["ester", false, false], "pentan-3-on": ["keton", true, false],
+        "4-hydroxy-3-methoxybenzaldehyd": ["aldehyd", true, true]
     };
     D.STOFFER.forEach(function (s) {
         var r = K.resultat(s.navn), f = FORVENT[s.navn];
-        paastand(K.vist(s) + ": " + r.klasse + ", DNPH " + (r.dnph ? "bundfald" : "ingen") + ", Tollens " + (r.tollens ? "sølvspejl" : "ingen") + (r.farve ? ", " + r.farve : ""),
-            f && r.klasse === f[0] && r.dnph === f[1] && r.tollens === f[2] && r.farve === f[3], JSON.stringify(r));
+        paastand(K.vist(s) + ": " + r.klasse + ", DNPH " + (r.dnph ? "bundfald" : "ingen") + ", Tollens " + (r.tollens ? "sølvspejl" : "ingen"),
+            f && r.klasse === f[0] && r.dnph === f[1] && r.tollens === f[2], JSON.stringify(r));
         paastand(K.vist(s) + ": motoren giver navnet tilbage", K.stof(s.navn).motorNavn === s.navn, K.stof(s.navn).motorNavn);
     });
     /* Modellen og motorens stofklasse er enige: DNPH ved aldehyd og keton, Tollens kun ved aldehyd */
@@ -120,7 +120,11 @@ function koerTest(W) {
         if (r.tollens !== (k === "aldehyd")) uenig.push(n + " Tollens");
     });
     samlet("modellen er enig med motorens stofklasse for 13 andre stoffer", uenig);
-    paastand("1-phenylethanon (keton på en ring) giver orange bundfald", K.resultat("1-phenylethanon").farve === "orange");
+    /* Brugeren 10. dec. 2026: ét slags bundfald, aldehyderne kan ikke skilles ad */
+    paastand("bundfaldet har samme farve for alle stoffer (ingen gul og orange)", typeof D.GLASFARVE.bundfald === "string" && typeof D.GLASFARVE.sky === "string" &&
+        !("farve" in K.resultat("benzaldehyd")) && !K.farve);
+    paastand("teksterne siger bare bundfald, ingen farve", K.dnphTekst({ dnph: "meget" }) === "bundfald" && K.dnphTekst({ dnph: "lidt" }) === "meget lidt bundfald" &&
+        K.testForklaring("benzaldehyd", "benzaldehyd", "dnph").indexOf("orange") < 0, K.dnphTekst({ dnph: "meget" }));
     var tegnFejl = [];
     D.STOFFER.forEach(function (s) {
         var t = K.tegneMol(s.navn), r = K.resultat(s.navn);
@@ -150,7 +154,6 @@ function koerTest(W) {
         paastand(r.stof + ": N i C=N har ingen H tilbage", hFoer === 0 && efter.naboer(sc.id.Nb).every(function (n) { return efter.atom(n).el !== "H"; }));
         var vat = K.vandAtomer(sc).map(function (id) { return sc.mol.atom(id).el; }).sort().join("");
         paastand(r.stof + ": vandets atomer er H, H og O", vat === "HHO", vat);
-        paastand(r.stof + ": bundfaldets farve er " + sc.farve, sc.farve === K.resultat(r.stof).farve);
     });
     var FORV_T = { ethanal: ["ethanoat", 1, 3, 2, 3, 2] };
     D.REAKTIONER.filter(function (r) { return r.slags === "tollens"; }).forEach(function (r) {
@@ -164,20 +167,22 @@ function koerTest(W) {
 
     /* ================================================================= */
     overskrift("3. Modellen: flaskerne på fane 3 (journal 25)");
-    var FORV_F = { ethanal: ["meget", "gul", "meget", "aldehyd"], propanon: ["meget", "gul", null, "keton"], benzaldehyd: ["meget", "orange", "meget", "aldehyd"],
-        ethansyre: [null, null, null, "ingen"], vanillin: ["meget", "orange", "meget", "aldehyd"], sprit: ["lidt", "gul", null, "keton"] };
+    /* Brugeren 10. dec. 2026: husholdningssprits minibundfald er en negativ test */
+    var FORV_F = { ethanal: ["meget", "meget", "aldehyd"], propanon: ["meget", null, "keton"], benzaldehyd: ["meget", "meget", "aldehyd"],
+        ethansyre: [null, null, "ingen"], vanillin: ["meget", "meget", "aldehyd"], sprit: ["lidt", null, "ingen"] };
     D.FLASKER.forEach(function (f) {
         var r = K.flaskeResultat(f.id), e = FORV_F[f.id];
         paastand(f.navn + ": DNPH " + K.dnphTekst(r) + ", Tollens " + K.tollensTekst(r) + " → " + K.rute(r),
-            r.dnph === e[0] && r.farve === e[1] && r.tollens === e[2] && K.rute(r) === e[3], JSON.stringify(r));
+            r.dnph === e[0] && r.tollens === e[1] && K.rute(r) === e[2], JSON.stringify(r));
     });
-    paastand("én flaske viser hverken aldehyd eller keton, to en keton og tre et aldehyd", (function () {
+    paastand("to flasker viser hverken aldehyd eller keton, én en keton og tre et aldehyd", (function () {
         var t = { ingen: 0, keton: 0, aldehyd: 0 };
         D.FLASKER.forEach(function (f) { t[K.rute(K.flaskeResultat(f.id))]++; });
-        return t.ingen === 1 && t.keton === 2 && t.aldehyd === 3;
+        return t.ingen === 2 && t.keton === 1 && t.aldehyd === 3;
     }()));
-    var gl = G.tilstand("dnph", { dnph: "meget", farve: "gul" }, 20), gl2 = G.tilstand("dnph", { dnph: "lidt", farve: "gul" }, 20);
+    var gl = G.tilstand("dnph", { dnph: "meget" }, 20), gl2 = G.tilstand("dnph", { dnph: "lidt" }, 20);
     paastand("glasset med lidt bundfald har tydeligt mindre end det med meget", gl.bundfald > 4 * gl2.bundfald && gl.sky > 2 * gl2.sky);
+    paastand("alle glas med bundfald har samme farve", gl.bundfaldFarve === gl2.bundfaldFarve && gl.bundfaldFarve === D.GLASFARVE.bundfald);
     var gt = G.tilstand("tollens", { tollens: "meget" }, 20), gt0 = G.tilstand("tollens", { tollens: null }, 20);
     paastand("sølvspejl i glasset med et aldehyd og intet uden", gt.spejl > 0.9 && gt0.spejl === 0);
     paastand("glassene er færdige efter VARIGHED", gt.faerdig && !G.tilstand("tollens", { tollens: "meget" }, 1).faerdig);
@@ -391,6 +396,14 @@ function koerTest(W) {
     paastand("midt i forsøget venter kortet", u3.fase === "forsoeg");
     tid(u3, 5);
     paastand("efter forsøget: flaske A", u3.fase === "klasse" && u3.glasNr === 0);
+    /* Brugeren 10. dec. 2026: ikke det hele paa én gang */
+    paastand("trin 2: teksterne under glassene står kun ved den aktuelle flaske, og de næste er nedtonede",
+        u3.visTekster(0) && !u3.visTekster(1) && !u3.nedtonet(0) && u3.nedtonet(1) && u3.nedtonet(5));
+    paastand("trin 2: stofferne er ikke fremme endnu", u3.stofA === 0 && !u3.stofferFremme() && el("u-anker-stoffer").style.display === "none");
+    paastand("hver flaske har sit eget kort, og kortene rører ikke hinanden", u3.kol.every(function (k, i) {
+        var n = u3.kol[i + 1];
+        return (!n || n.x - (k.x + k.b) >= 6) && k.dnph.x >= k.x && k.tollens.x + k.tollens.b <= k.x + k.b;
+    }));
     /* Forkert stofklasse */
     var rigtigA = u3.rigtigNr(), forkertA = (rigtigA + 1) % 3;
     u3.svarValg(forkertA); u3.indsendKlik();
@@ -418,43 +431,62 @@ function koerTest(W) {
     }
     paastand("alle seks flasker har fået deres stofklasse", u3.klasseKendt.filter(Boolean).length === 6);
     paastand("stofklasserne passer med modellen", u3.klasseKendt.every(function (k, i) { return k === K.rute(u3.res[i]); }));
-    paastand("så kommer spørgsmålet om ethansyre", u3.fase === "find" && u3.find() === "syre");
+    paastand("husholdningssprit blev regnet som hverken aldehyd eller keton", u3.klasseKendt[u3.flaskeMed("sprit")] === "ingen");
+    paastand("så kommer spørgsmålet om propanon med alle seks flasker", u3.fase === "find" && u3.find() === "propanon" && u3.findValg().length === 6);
+    paastand("trin 3: alle teksterne står, og ingen flaske er nedtonet", [0, 1, 2, 3, 4, 5].every(function (i) { return u3.visTekster(i) && !u3.nedtonet(i); }));
+    tid(u3, 1);
+    paastand("trin 3: stofferne er kommet frem, og flaskerne er rykket op over dem", u3.stofA === 1 && el("u-anker-stoffer").style.display !== "none" &&
+        u3.kol.every(function (k) { return k.y + k.h <= u3.stofR.y - 4; }), u3.stofA);
+    /* Et forkert svar: en flaske med et aldehyd */
+    var iAld = u3.medKlasse("aldehyd")[0];
+    u3.svarValg(u3.findValg().indexOf(iAld)); u3.indsendKlik();
+    husk("forkert u3", besked(u3));
+    paastand("aldehyd valgt: forklaringen siger, at propanon er en keton", /keton/.test(besked(u3)) && !u3.groen, besked(u3));
     /* Klik paa en flaske vaelger den */
-    var iSyre = u3.flaskeMed("ethansyre"), kk = u3.kol[iSyre];
+    var iProp = u3.flaskeMed("propanon"), kk = u3.kol[iProp];
     u3.klikScene({ x: kk.x + kk.b / 2, y: kk.y + kk.h / 2 });
-    paastand("et klik på flasken vælger den på kortet", u3.valgt === iSyre && !u3.groen);
+    paastand("et klik på flasken vælger den på kortet", u3.valgt === iProp && !u3.groen);
     u3.indsendKlik();
-    paastand("ethansyre fundet", !!u3.groen);
+    paastand("propanon fundet", !!u3.groen);
     husk("rigtigt u3", bliv(u3));
     u3.videreKlik();
     husk("kort u3", kortTekst(u3));
-    paastand("spørgsmålet om husholdningssprit har kun de to flasker med en keton", u3.findValg().length === 2);
-    var forkertS = u3.findValg().indexOf(u3.flaskeMed("propanon"));
+    paastand("spørgsmålet om husholdningssprit har de to flasker uden aldehyd og keton", u3.find() === "sprit" && u3.findValg().length === 2 &&
+        u3.findValg().indexOf(u3.flaskeMed("sprit")) >= 0 && u3.findValg().indexOf(u3.flaskeMed("ethansyre")) >= 0);
+    var forkertS = u3.findValg().indexOf(u3.flaskeMed("ethansyre"));
     u3.svarValg(forkertS); u3.indsendKlik();
     husk("forkert u3", besked(u3));
-    paastand("propanon valgt: forklaringen nævner, at der er meget bundfald", /meget bundfald/.test(besked(u3)), besked(u3));
+    paastand("ethansyre valgt: forklaringen nævner, at der intet bundfald er", /intet bundfald/.test(besked(u3)), besked(u3));
+    u3.knap(); u3.knap();
+    paastand("andet hint sætter gule rammer om DNPH-glassene i de to flasker", u3.findValg().every(function (i) { var r = u3.hintRamme(i); return r.dnph && !r.tollens; }) &&
+        !u3.hintRamme(u3.flaskeMed("propanon")).dnph);
+    u3.tegn();
     svarU();
-    paastand("husholdningssprit: forklaringen nævner butanon", /butanon/.test(bliv(u3)), bliv(u3));
+    paastand("husholdningssprit: forklaringen nævner butanon og ethansyres flaske", /butanon/.test(bliv(u3)) && bliv(u3).indexOf("flaske " + D.BOGSTAVER[u3.flaskeMed("ethansyre")]) >= 0, bliv(u3));
     husk("rigtigt u3", bliv(u3));
     u3.videreKlik();
     husk("kort u3", kortTekst(u3));
-    paastand("spørgsmålet om ethanal har de tre flasker med et aldehyd", u3.find() === "ethanal" && u3.findValg().length === 3 &&
-        u3.findValg().every(function (i) { return K.rute(u3.res[i]) === "aldehyd"; }));
-    u3.hintNu().forEach(function (h) { husk("hint u3", h); });
+    /* Brugeren 10. dec. 2026: aldehyderne kan ikke skilles ad, og det er pointen */
+    paastand("spørgsmålet om aldehyderne har tre udsagn og ingen flasker", u3.find() === "aldehyder" && u3.findValg() === null &&
+        svarTekster(u3).length === 3 && svarTekster(u3).every(function (t) { return !/^Flaske/.test(t); }), svarTekster(u3).join(" | "));
+    paastand("det rigtige svar er ikke det første", u3.rigtigNr() > 0 && /^Nej/.test(svarTekster(u3)[u3.rigtigNr()]));
     var iEth = u3.flaskeMed("ethanal"), iVan = u3.flaskeMed("vanillin"), iBenz = u3.flaskeMed("benzaldehyd");
-    paastand("ethanal giver gult bundfald, benzaldehyd og vanillin orange", u3.res[iEth].farve === "gul" && u3.res[iVan].farve === "orange" && u3.res[iBenz].farve === "orange");
-    u3.knap(); u3.knap();
-    paastand("andet hint sætter gule rammer om DNPH-glassene i de tre flasker", u3.findValg().every(function (i) { var r = u3.hintRamme(i); return r.dnph && !r.tollens; }) &&
+    paastand("ethanal, benzaldehyd og vanillin giver de samme resultater", [iVan, iBenz].every(function (i) {
+        return u3.res[i].dnph === u3.res[iEth].dnph && u3.res[i].tollens === u3.res[iEth].tollens && K.dnphTekst(u3.res[i]) === K.dnphTekst(u3.res[iEth]);
+    }));
+    u3.hintNu().forEach(function (h) { husk("hint u3", h); });
+    u3.knap();
+    paastand("første hint sætter gule rammer om begge glas i de tre flasker med et aldehyd", u3.medKlasse("aldehyd").every(function (i) { var r = u3.hintRamme(i); return r.dnph && r.tollens; }) &&
         !u3.hintRamme(u3.flaskeMed("propanon")).dnph);
-    u3.tegn();
-    u3.svarValg(u3.findValg().indexOf(iVan)); u3.indsendKlik();
-    husk("forkert u3", besked(u3));
-    paastand("vanillin valgt: forklaringen nævner orange bundfald og benzaldehyds flaske", /orange bundfald ligesom flaske/.test(besked(u3)) &&
-        besked(u3).indexOf("flaske " + D.BOGSTAVER[iBenz]) >= 0, besked(u3));
-    var kkE = u3.kol[iEth];
+    var kkE = u3.kol[iEth], forFoer = u3.valgt;
     u3.klikScene({ x: kkE.x + kkE.b / 2, y: kkE.y + kkE.h / 2 });
-    u3.indsendKlik();
-    paastand("ethanal fundet: forklaringen nævner benzenringen", !!u3.groen && /benzenring/.test(bliv(u3)), bliv(u3));
+    paastand("et klik på en flaske vælger intet, når svarene er udsagn", u3.valgt === forFoer && /svar på kortet/.test(besked(u3)), besked(u3));
+    var fejlFoer = [0, 1, 2].filter(function (j) { return j !== u3.rigtigNr(); });
+    fejlFoer.forEach(function (j) { var t = u3.fejlTekst(j); husk("forkert u3", t); });
+    u3.svarValg(fejlFoer[0]); u3.indsendKlik();
+    paastand("et forkert udsagn: forklaringen peger på glassene i de tre flasker", !u3.groen && /Alle tre gav/.test(besked(u3)) && besked(u3).indexOf("flaske " + u3.bogstaver(u3.medKlasse("aldehyd"))) >= 0, besked(u3));
+    svarU();
+    paastand("rigtigt: forklaringen siger, at testene ikke viser hvilket aldehyd", !!u3.groen && /ikke hvilket aldehyd/.test(bliv(u3)), bliv(u3));
     husk("rigtigt u3", bliv(u3));
     paastand("navnene er ikke afsløret endnu, og knappen afslører dem", u3.fase === "find" && !u3.afsloeret && /Se, hvad flaskerne indeholder/.test(kort(u3)));
     paastand("knappen på kortet begynder ikke forfra", !/forfra|Ny runde/i.test(u3.groen.knap));
@@ -469,12 +501,14 @@ function koerTest(W) {
     paastand("efter et sekund er de første navne kommet frem, de sidste ikke", u3.afsloerA(0) > 0.9 && u3.afsloerA(5) < 0.5, u3.afsloerA(0) + " " + u3.afsloerA(5));
     tid(u3, 2);
     paastand("efter tre sekunder står alle navnene", [0, 1, 2, 3, 4, 5].every(function (i) { return u3.afsloerA(i) === 1; }));
+    paastand("slutkortet siger, at testene ikke kan skille aldehyderne ad", /aldehyder kan de ikke skille ad/.test(kort(u3)), kort(u3));
     u3.tegn();
     u3.klikScene({ x: kkE.x + kkE.b / 2, y: kkE.y + kkE.h / 2 });
     u3.videreKlik(); u3.indsendKlik(); u3.svarValg(0);
     paastand("klik på flaskerne, kortet og Indsend svar ændrer intet på slutkortet", u3.fase === "slut" && u3.afsloeret && u3.valgt === null && !besked(u3), besked(u3));
     u3.forfra();
     paastand("Begynd forfra giver en ny runde, og antallet af løste runder står", u3.fase === "forsoeg" && u3.forsoegT === null && !u3.afsloeret && u3.runder === 1);
+    paastand("en ny runde begynder uden stofferne nederst", u3.stofA === 0 && !u3.stofferFremme());
 
     /* ================================================================= */
     overskrift("7. Teksterne");

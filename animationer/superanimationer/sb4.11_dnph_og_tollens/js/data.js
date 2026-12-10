@@ -67,8 +67,8 @@
     D.GLASFARVE = {
         dnph: "#f4c86c",                    /* DNPH-opløsningen: klar, gul-orange */
         tollens: "#eef2f6",                 /* Tollens' reagens: klar og farveløs */
-        bundfald: { gul: "#e8a020", orange: "#d9661a" },
-        sky: { gul: "#efb446", orange: "#e58a3a" },
+        bundfald: "#e8a020",                /* samme farve for alle stoffer (brugeren 10. dec. 2026) */
+        sky: "#efb446",
         vand: "#9fd0f0"                     /* vandbadet */
     };
 
@@ -137,14 +137,18 @@
        udrikkelig med butanon og propan-2-ol (hver under 1 % ifoelge
        sikkerhedsdatabladet for dansk husholdningssprit). Vanillin afloeser
        journalens mandelessens (brugeren 7. nov. 2026): det giver samme
-       resultater som benzaldehyd, og derfor kan eleven ikke skille dem ad */
+       resultater som benzaldehyd, og derfor kan eleven ikke skille dem ad.
+       Brugeren 10. dec. 2026: husholdningssprits minibundfald med DNPH er
+       en negativ test (K.rute), og alle bundfald har samme farve.
+       tegn: stoffet, hvis strukturformel staar paa stofkortet (ellers det
+       ene stof i flasken) */
     D.FLASKER = [
         { id: "ethanal", navn: "ethanal", indhold: [["ethanal", "meget"]] },
         { id: "propanon", navn: "propanon", indhold: [["propanon", "meget"]] },
         { id: "benzaldehyd", navn: "benzaldehyd", indhold: [["benzaldehyd", "meget"]] },
         { id: "ethansyre", navn: "ethansyre", indhold: [["ethansyre", "meget"]] },
         { id: "vanillin", navn: "vanillin", om: "aromastof i vanilje", indhold: [["4-hydroxy-3-methoxybenzaldehyd", "meget"]] },
-        { id: "sprit", navn: "husholdningssprit", om: "mest ethanol", indhold: [["ethanol", "meget"], ["butanon", "lidt"], ["propan-2-ol", "lidt"]] }
+        { id: "sprit", navn: "husholdningssprit", om: "ethanol med lidt butanon", tegn: "ethanol", indhold: [["ethanol", "meget"], ["butanon", "lidt"], ["propan-2-ol", "lidt"]] }
     ];
     D.BOGSTAVER = ["A", "B", "C", "D", "E", "F"];
 
@@ -154,6 +158,16 @@
         { id: "aldehyd", t: "Et aldehyd" },
         { id: "keton", t: "En keton" },
         { id: "ingen", t: "Hverken aldehyd eller keton" }
+    ];
+
+    /* Trin 3, sidste spoergsmaal: kan testene vise, hvilket aldehyd der er
+       ethanal? Nej, og det er pointen: metoden er ikke entydig (brugeren
+       10. dec. 2026). De forkerte svar er paastande, eleven kan se er
+       forkerte paa glassene */
+    D.ALDEHYD_SVAR = [
+        { id: "spejl", t: "Ja, ethanal giver intet sølvspejl" },
+        { id: "bundfald", t: "Ja, ethanal giver intet bundfald" },
+        { id: "nej", t: "Nej, alle tre giver det samme", rigtig: true }
     ];
 
     D.FORSOEG_TRIN = [
