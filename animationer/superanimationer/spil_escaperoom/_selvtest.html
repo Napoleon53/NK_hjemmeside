@@ -116,7 +116,7 @@ async function koer() {
         var i = D.LAB_IONER[id];
         return i.isotoper.every(function (A) { return A - i.Z > 0 && A - i.Z < 2 * i.Z; }) && i.Z - i.q > 0 && D.SYMBOLER[i.Z - 1] === i.sym;
     }));
-    var fael = hentTekst("../sc2.4_faeldningsreaktioner/js/data.js");
+    var fael = hentTekst("../faeldningsreaktioner/js/data.js");
     if (!fael) skriv("  note  sc2.4 blev ikke fundet");
     else {
         var KAT = { ag: "Ag", pb: "Pb", ba: "Ba", ca: "Ca", cu: "Cu", mg: "Mg" }, AN = { cl: 1, i: 3, oh: 4, so4: 5 }, afvig = [];

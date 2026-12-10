@@ -20,7 +20,7 @@ så den virker fra harddisken.
 3. **Naboerne:** `atombygger` ejer atomets partikler, massetal,
    isotoper og ioner (fane 1 Atommodellen og spilfanens spørgsmål om ladning,
    placering og massetal). `c1.4` ejer afstemning med koefficienter.
-   `sc2.3_kemikalielageret` ejer navne og formler på ionforbindelser, og
+   `kemikalielageret` ejer navne og formler på ionforbindelser, og
    `elektronprikformler` ejer valenselektronerne som prikker. Intet af
    det kopieres herind.
 4. **Loftet:** 3 faner. 36 grundstoffer (1-36) og 12 formler. På scenen højst

@@ -494,8 +494,8 @@
         var salt = o2.niveau === 2;
         NK.saetTekst("vaegt-formel", st.tekst);
         NK.el("vaegt-igen").hidden = !o.gennemsyn;
-        var tekst = '<span class="sk-formel">' + NK.html(st.tekst) + "</span> " + NK.html(st.Navn + ". Byg " +
-            (salt ? "formelenheden" : "molekylet") + " på vægten med grundstofferne i det periodiske system, og find molarmassen.");
+        var tekst = '<span class="sk-formel">' + NK.html(st.tekst) + "</span> " + NK.html("Byg " +
+            (salt ? "formelenheden" : "molekylet") + " på vægten. Hvad vejer 1 mol " + st.navn + "?");
         this.kort.vis({ kl: o.faerdig ? "loest" + (o.brugtSvar && !o.gennemsyn ? " svar" : "") : "opgave",
             chip: "Stof " + (o2.plads + 1) + " af " + this.iNiveau(o2.niveau), tekst: tekst });
         if (o.faerdig) {
@@ -722,31 +722,6 @@
         this.vaelg(0);
     };
 
-    /* ----- Kemichaels praesentation ----------------------------------------
-       Trinnene og boblen er faelles (NK.Praesentation.trin i js/laerer.js);
-       js/app.js viser foerst tilbuddet (NK.Praesentation.pakInd). */
-    P.startIntro = function (tving) {
-        if (!this.laererIntro) return;
-        if (!tving && NK.hent("nk-sc5.1-intro-vaegt", false)) return;
-        NK.gem("nk-sc5.1-intro-vaegt", true);
-        this.introVent = tving ? 0.1 : 0.9;
-    };
-
-    P.springIntro = function () {
-        this.introVent = 0;
-        return !!(this.laererIntroVaek && this.laererIntroVaek());
-    };
-
-    P.opdaterIntro = function (dt) {
-        if (this.introVent > 0) {
-            this.introVent -= dt;
-            if (this.introVent <= 0 && this.laererIntro) this.laererIntro();
-        }
-        /* Taleboblen med Naeste og Spring praesentationen over og den gule
-           ramme (../kemichael/praesentation.js) */
-        if (this.kmIntro && this.introOpdaterBoble) this.introOpdaterBoble();
-    };
-
     /* Enter uden for feltet: videre, naar stoffet er vejet */
     P.enter = function () {
         if (this.opg && this.opg.faerdig) this.videre();
@@ -788,7 +763,6 @@
             }
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     /* Atomets plads lige nu (ogsaa undervejs i luften) */
@@ -940,7 +914,6 @@
         c.addEventListener("pointerleave", function () { mig.over = null; c.style.cursor = "default"; });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) return;

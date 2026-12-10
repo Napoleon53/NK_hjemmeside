@@ -55,7 +55,6 @@
 
         this.bordStart();
         this.bygPanel();
-        this.bygTilbud();
         if (this.laererStart) this.laererStart();
         this.startForfra();
     }
@@ -76,7 +75,6 @@
         this.stof = null;
         this.saetStof(D.FORSOEG[0]);
         this.nytSpm();
-        if (this.visTilbud && this.tilbudVises) this.visTilbud(false);
         this.visPanel();
         this.visFremme();
     };
@@ -177,7 +175,6 @@
     P.svar = function (id) {
         var spm = this.spm;
         if (spm.loest) return;
-        if (this.afvisTilbud) this.afvisTilbud();
         var rigtig = this.rigtigtSvar();
         if (id === rigtig) { this.loes(id, false); return; }
         spm.forkert[id] = true;
@@ -249,7 +246,6 @@
             this.nytSpm();
             this.visFremme();
             this.visPanel();
-            this.startIntro(false);
             return;
         }
         if (this.fase === "pol") { this.fase = "grp"; this.nytSpm(); return; }
@@ -283,7 +279,6 @@
             return;
         }
         g.ryst();
-        if (this.afvisTilbud) this.afvisTilbud();
     };
 
     P.efterTilsaet = function () {
@@ -313,7 +308,6 @@
         var k = -1;
         this.grupper.forEach(function (g, j) { if (g.atomer.indexOf(a) >= 0) k = j; });
         if (k >= 0) {
-            if (this.afvisTilbud) this.afvisTilbud();
             /* Et klik markerer gruppen eller fjerner markeringen; Indsend svar bedoemmer */
             if (this.markeret[k]) delete this.markeret[k]; else this.markeret[k] = true;
             this.tb.fravaelg();
@@ -361,7 +355,6 @@
             g.nyt = false;
             mig.skema[mig.stof] = mig.skema[mig.stof] || {};
             mig.skema[mig.stof][g.opl] = g.resultat;
-            if (mig.afvisTilbud) mig.afvisTilbud();
             /* Begge glas er testet: saa kommer spoergsmaalet */
             if (mig.fase === "test" && mig.testet(mig.stof)) {
                 mig.fase = mig.svaret[mig.stof] ? (mig.faerdige[mig.stof] ? "faerdig" : "grp") : "pol";
@@ -395,7 +388,6 @@
             if (this.besked.t <= 0) this.besked = null;
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
         this.visTb();
     };
 
@@ -506,12 +498,13 @@
             /* Indledningen staar foerst, spoergsmaalet halvfedt efter den */
             tekst = D.START[this.startNr].kontekst + " " + D.START[this.startNr].spm;
         } else if (fase === "test") {
-            tekst = D.F1.test(s);
+            /* Handlingen staar stort som et spoergsmaal (body.stort, R6) */
+            tekst = NK.Tekstboks.stor(D.F1.test(s));
             linje = this.testLinje();
         } else if (fase === "pol") {
             tekst = D.obsSaetning(s) + " " + D.F1.pol(s);
         } else if (fase === "grp") {
-            tekst = D.F1.grp(s);
+            tekst = NK.Tekstboks.stor(D.F1.grp(s));
             linje = D.F1.fundet(this.antalMarkeret());
         } else if (fase === "faerdig") {
             tekst = D.Navn(s) + " er " + D.polaritet(s) + ".";
@@ -609,17 +602,6 @@
     };
 
     P.fokus = function () {};
-
-    /* ----- Kemichaels praesentation --------------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc3.5-intro-forsoeg", tilbud: "forsoeg-tilbud" });
-
-    /* Mens spoergsmaalene om vand og heptan staar, tilbydes praesentationen
-       ikke (den handler om pipetten, der ikke er fremme endnu). */
-    var startIntro = P.startIntro;
-    P.startIntro = function (tving) {
-        if (this.fase === "start" && !tving) return;
-        return startIntro.call(this, tving);
-    };
 
     NK.SimForsoeg = SimForsoeg;
 

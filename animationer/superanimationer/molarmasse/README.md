@@ -86,21 +86,11 @@ atommassen forneden. Hullet i periode 1 forklarer, hvilket tal der er hvad,
 fordi atomnummeret i stedet for atommassen er den hyppigste fejl. Musen over
 et felt viser navnet.
 
-**Kemichael** præsenterer hver fane, når eleven siger ja (se nedenfor).
-Præsentationen er den fælles fra 4. nov. 2026 (`../kemichael/praesentation.js`
-og `praesentation.css`): tre trin pr. fane (`D.INTRO_*` i `js/data.js`), hvert
-med to til fire hele sætninger i Kemibogens sprog om, hvad fanen træner, og
-hvordan tingene bruges. Teksten står i et lyst papirkort ved hans hoved med to
-knapper, "Næste" (på sidste trin "Afslut") og "Spring præsentationen over". Han
-går aldrig videre af sig selv; Enter og pil til højre er Næste, og Esc springer
-over. Det, trinnet handler om, får en gul ramme, der blinker: plakaten, feltet
-med atomnummer og atommasse, vægten, skålvægten, skiltet, mærket, tavlen med
-etiketterne og kortene i panelet (de usynlige `.anker` fra rundvisningen). Han
-peger op mod plakaten og til højre mod panelet og bordet; mod noget til venstre
-for ham kigger han i stedet. Et faneskift sender ham ud, og <kbd>K</kbd> viser
-præsentationen igen.
+**Kemichael** præsenterer ikke længere fanerne. Knapperne Start præsentation
+og Nej tak, `D.INTRO_*` og tasten K blev taget ud ved den lette gennemgang
+10. dec. 2026 (se nederst).
 
-Han kommer ellers kun ind af sig selv, når en hel fane er gennemført
+Han kommer kun ind af sig selv, når en hel fane er gennemført
 (brugerens regel 4. nov. 2026): når alle tolv stoffer er vejet ("Du har vejet
 alle tolv stoffer og kan nu regne molarmassen ud for et stof ud fra
 formlen."), når alle tolv flasker har fået etiket ("Alle tolv flasker har fået
@@ -108,13 +98,13 @@ den rigtige etiket, og du fandt hvert stof ud fra molarmassen.") og efter en
 runde på skålvægten med ni rigtige af ni ("Du har svaret rigtigt på alle ni
 par. Du ved, hvad der gør 1 mol af et stof tungt."). Rosen efter hvert niveau og
 kommentaren efter hver runde (efter antal rigtige og ved ny rekord) er taget
-ud; resultatet af runden står i opgavekortet. Kaffekoppen på bordet (fane 1 og
-3) er det fælles påskeæg, og klik på ham giver de fælles svar.
+ud; resultatet af runden står i opgavekortet. Kaffekoppen er skjult som i de
+andre superanimationer, og klik på ham giver de fælles svar.
 
 Direkte links: `index.html#skaal` og `index.html#ukendt`.
 
 Genveje: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> faner · <kbd>T</kbd> teori ·
-<kbd>H</kbd> rundvisning · <kbd>K</kbd> Kemichaels præsentation ·
+<kbd>H</kbd> rundvisning ·
 <kbd>R</kbd> start stoffet eller runden forfra · <kbd>Enter</kbd> næste ·
 <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> svar på skålvægten · <kbd>Esc</kbd>
 luk eller send Kemichael ud.
@@ -206,8 +196,7 @@ i molarmassen giver den rigtige besked, at parrene synker til den rigtige side,
 og at mindst fire af dem har flest atomer på den lette side, at gåderne har den
 afstand, niveauet siger, at sproget holder reglerne, at alle tre faner kan
 gennemføres, hvornår Kemichael kommer af sig selv (kun når en hel fane er
-gennemført), hans præsentation (også den fælles test fra
-`../kemichael/praesentation.js` på alle tre faner), og at layoutet holder fra
+gennemført), at præsentationen er væk, og at layoutet holder fra
 520 × 380 til 1500 × 900. Den kræver en
 lokal server eller Chrome med `--allow-file-access-from-files`. Den lægger
 elevens gemte fremskridt tilbage bagefter.
@@ -226,15 +215,6 @@ elevens gemte fremskridt tilbage bagefter.
 * Skålvægten kan mærke 0,05 g. Mindre forskelle står lige, og hældningen
   vokser med forskellen, men højst til ca. 14 grader.
 
-## Tilbuddet om præsentationen
-
-Siden 24. september 2026 kommer Kemichael ikke af sig selv. Første gang en fane
-åbnes, står der Start præsentation og Nej tak midt foroven i scenen. Start
-sender ham ind, Nej tak og Esc husker valget, og K viser præsentationen uden at
-spørge. Koden er den fælles `../kemichael/praesentation.js`, som i
-`js/app.js` pakker fanernes `startIntro` ind (`NK.Praesentation.pakInd`).
-Reglen står i `../README.md` under "Kemichael præsenterer hvert rum".
-
 ## I menuen
 
 I menuen fra 26. sept. 2026 som c5.1 i `kemi-c-filer/samling_c5.html`. Den gamle
@@ -252,3 +232,32 @@ Nye ChatGPT-figurer (R27):
 - Korktavlen (fane 3): `bil/kork.webp`, tegnet i ni felter (rammen 8 px på skærmen, korken strækkes). Det indre felt til etiketterne er det samme som før.
 
 Spritene kommer fra den fælles mappe `~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/` (prompter, originaler og `proces.py`) og er de samme i sc5.1, sc5.2, sc5.4 og sc5.6. De er lagt i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge; de tal, der kun gælder billederne (displayets vindue, knapperne, etiketten, skalaen, vejebåden), står i `BIL_MAAL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Tal, tekst, indhold og molekyler tegnes stadig af animationen.
+
+## Let gennemgang 10. dec. 2026
+
+Efter REGELSAET.md (let gennemgang, ingen ombygning; fanerne, vægten,
+skålvægten, flaskerne, regnestykket og Kemichaels besøg, når en hel fane er
+klaret, er uændrede):
+
+* **Præsentationen er taget ud** (R25): Start præsentation og Nej tak,
+  `D.INTRO_*`, den fælles `praesentation.js` og `.css`, `startIntro` på de tre
+  faner og genvejen K. `js/laerer.js` er skåret ned som i
+  `grundstofudstilling`.
+* **Fane 1 har et spørgsmål** (R6, R7): "H₂O Byg molekylet på vægten. **Hvad vejer
+  1 mol vand?**" (Niels' valg 10. dec. 2026 frem for "Hvad er molarmassen af
+  vand?", fordi det er pointen med vægten) (formelenheden for saltene). Før stod der kun en
+  opgavetekst uden spørgsmål. Fane 2 og 3 havde allerede spørgsmålet på egen
+  linje.
+* **Stort spørgsmål og ✓ Rigtigt** (R6, R10): `body.stort`. Skålvægtens
+  "Ikke rigtigt" (`bliv nej`) får ikke det grønne flueben (regel sidst i
+  `css/stil.css`).
+* **Tre skærmstørrelser** (R3): `../faelles/skala.js` med `data-h="690"`. Ved
+  1229 × 552 var det periodiske system klemt, så tal og symboler løb ind i
+  hinanden, og panelet på fane 1 var skåret af. Lærredet tegnes skarpt
+  (`NK_SKALA` i `tilpas`), og musen og rundvisningen deles med `NK_SKALA`.
+  Prøvet med rigtige klik på H og O ved skala 0,8.
+* Ingen nye figurer: vægten, skålvægten, flasken og korktavlen er fra
+  figurrunden 4. dec. 2026.
+
+Selvtest ALT OK med nye påstande (ingen præsentation, intet besøg ved
+faneskift, spørgsmålet på fane 1, `body.stort`). Bygget i kopi i scratchpad.

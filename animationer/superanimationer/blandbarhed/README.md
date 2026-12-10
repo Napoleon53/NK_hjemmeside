@@ -1,5 +1,7 @@
 # sc3.4: Blandbarhed
 
+> **I fryseren fra 10. dec. 2026.** Taget ud af animationspanelet og NV-panelet. Niels: "Jeg synes stadig at quizzen er lidt invasive.. jeg ville måske gerne have at det var en, som man nemmere kunne fravælge.. lige nu virker animationen bare ikke særligt godt for mig.. Måske kan vi lige tage den ud indtil videre.. kan man putte den i en fryser?" Mappen er urørt og kan ses med `index.html?alene`. Links til den viser Vand eller heptan (`GAMMEL` i `../../panel/panel.js`). Tages den frem igen: fjern `//` foran linjen i `../../panel/menu.js`, linjen `'blandbarhed'` i `GAMMEL` (og sæt `'c3.4'` tilbage til `'blandbarhed'`), kommentaren om knappen i `../../samling_NV.html`, og kør `node animationer/panel/lav_korte_links.js`. Den står bagerst i køen i `../REGELSAET.md`.
+
 Superanimation, der afløser `animationer/kemi-c-filer/c3.4_molekyler_blandbarhed.html`.
 I menuen fra 26. sept. 2026.
 
@@ -77,18 +79,10 @@ Kemichael hentes fra. Ingen `fetch` og ingen moduler, så den virker fra harddis
   ligget nederst i halvandet sekund.
 * **Quiz** (fem spørgsmål) og **Teori** ligger bag knapper i toplinjen, **?** giver
   rundvisningen.
-* **Kemichael** præsenterer bassinet, når eleven vælger det (tilbuddet og
-  <kbd>K</kbd>). Præsentationen er den fælles (`../kemichael/praesentation.js`,
-  brugerens regler 4. nov. 2026): tre trin med to til fire hele sætninger i
-  Kemibogens sprog, en taleboble ved hans hoved med **Næste** (på sidste trin
-  **Afslut**) og **Spring præsentationen over**, og en gul ramme om det, han
-  peger på (bassinet og glasset, de to øverste kort i panelet, opgavekortet og
-  Quiz). Han går aldrig videre af sig selv, og Esc sender ham ud. Han står
-  mellem bassinet og glasset. Ellers kommer han kun forbi med én replik, når en
-  stor oliedråbe hænger midt i blandingen (påskeægget, en af tre i
-  `D.REPLIK.svaever`), højst én gang pr. sidevisning og aldrig midt i
-  præsentationen. Det er ikke et besøg på tid. Brugeren syntes, han talte for
-  meget, da han også kommenterede overløb og rystninger.
+* **Kemichael** har ingen præsentation længere (let gennemgang 10. dec. 2026,
+  se nedenfor). Han kommer kun forbi med én replik, når en stor oliedråbe
+  hænger midt i blandingen (påskeægget, en af tre i `D.REPLIK.svaever`), højst
+  én gang pr. sidevisning. Det er ikke et besøg på tid.
 
 Påskeæg: lige dele vand og ethanol vejer 0,926 g/mL, næsten det samme som olie
 (0,92). Hæld lige meget af hver, så olie, og ryst: oliedråberne hænger længe midt
@@ -99,8 +93,7 @@ vand og ethanol, når der er mindst lige så meget vand som ethanol.
 
 Genveje: <kbd>V</kbd> <kbd>E</kbd> <kbd>O</kbd> hæld i · <kbd>mellemrum</kbd> ryst ·
 <kbd>↑</kbd> <kbd>↓</kbd> temperatur · <kbd>D</kbd> tilbagesvaling eller destillation · <kbd>R</kbd> tøm · <kbd>Q</kbd> quiz ·
-<kbd>T</kbd> teori · <kbd>H</kbd> rundvisning · <kbd>K</kbd> Kemichaels præsentation ·
-<kbd>Esc</kbd> luk.
+<kbd>T</kbd> teori · <kbd>H</kbd> rundvisning · <kbd>Esc</kbd> luk.
 
 ### Taget med og nyt
 
@@ -222,7 +215,7 @@ js/tegning.js         kuglerne som stempler, det lille glas, navneskiltet
 js/scene.js           placering, tegning, musen og hændelserne til Kemichael
 js/opgaver.js         papirkortet med opgaverne og tjekket til byg-opgaven
 js/quiz.js            quizzen
-js/laerer.js          Kemichaels præsentation og besøg
+js/laerer.js          Kemichaels besøg ved påskeægget
 js/rundvisning.js     rundvisningen bag ?
 js/app.js             panelet, genvejene og tegneløkken
 _selvtest.html        udviklerværktøj, indgår ikke i animationen
@@ -295,15 +288,10 @@ I menuen fra 26. sept. 2026 som c3.4 i `kemi-c-filer/samling_c3.html` og i
 
 ## Tilbuddet om præsentationen
 
-Siden 24. september 2026 kommer Kemichael ikke af sig selv. Første gang en fane
-åbnes, står der Start præsentation og Nej tak midt foroven i scenen. Start
-sender ham ind, Nej tak og Esc husker valget, og K viser præsentationen uden at
-spørge. Koden er den fælles `../kemichael/praesentation.js`, som i
-`js/app.js` pakker lærerens `startIntro` ind (`NK.Praesentation.pakInd`) og i
-`js/laerer.js` lægger præsentationen på læreren (`NK.Praesentation.trin`). Den
-gamle `js/praesentation.js` og knappen "Spring præsentationen over" midt i
-scenen er fjernet 4. nov. 2026.
-Reglen står i `../README.md` under "Kemichael præsenterer hvert rum".
+Fra 24. september til 10. december 2026 stod der Start præsentation og Nej tak
+første gang, og Kemichael præsenterede bassinet med den fælles
+`../kemichael/praesentation.js`. Begge dele er taget ud ved den lette
+gennemgang (se nedenfor).
 
 ## Papirkortet (6. nov. 2026)
 
@@ -324,3 +312,45 @@ uændret. Selvtesten (afsnit 9 og 9b) måler kortet i 1400x860 og 1100x700.
 
 Molekylenavnene (6. nov. 2026): ingen ændringer; hydrogen står kun i
 hydrogenbindinger.
+
+## Let gennemgang 10. dec. 2026
+
+Efter REGELSAET.md (let gennemgang, ingen ombygning; modellen, bassinet,
+glasset, panelet, de seks opgaver, quizzen og påskeægget er uændrede):
+
+* **Præsentationen er taget ud** (R25): Start præsentation og Nej tak,
+  `D.INTRO`, den fælles `praesentation.js` og `.css` og genvejen K.
+  Kemichael bliver kun for påskeæggets skyld (som kaffekoppen i
+  `syrebasereaktioner`).
+* **Kortet begynder som før** med indledningen og Start opgave 1, så eleven
+  kan lege frit først. Udkastet samme dag begyndte i opgave 1 med bassinet
+  låst (R18), men det gjorde legepladsen til en quiz. Niels 10. dec. 2026:
+  "det er sådan en lege animation, som er blevet gjort meget bundet.. og nu
+  er det bare en quiz.. Den her egner sig ikke til det nye format." Den
+  står derfor bagerst i køen i REGELSAET.md som en særlig animation, der
+  kræver et større stykke arbejde.
+* **Spørgsmålet står stort og halvfedt på sin egen linje** (R6), også
+  handlingen i opgave 5 ("Få olien til at ligge nederst uden at tømme
+  bassinet."). Hver opgave har nu `ind` (indledningen) og `spm` i
+  `js/tekster.js`. `body.stort` giver det store grønne **✓ Rigtigt** (R10).
+* **Bogens ord** (R7, R28, afsnit 3.4): Bogen nævner hverken hydrogenbindinger
+  eller emulsion, så det gør animationen heller ikke længere. Ethanol er polær
+  efter tommelfingerreglen for polaritet ("Der skal 4 carbonatomer til at
+  ophæve virkningen af én polær gruppe, og ethanol har kun 2"), og "vandmolekylerne
+  holder sig til hinanden og skubber olien ud" som i bogen. Teorien følger
+  bogens Kort sagt. Forklaringerne efter et rigtigt svar gentager ikke svaret,
+  som allerede står grønt på knappen.
+* **Tre skærmstørrelser** (R3): `../faelles/skala.js` med `data-h="690"`, så
+  panelet ikke skæres af ved 1229 x 552. Lærredet tegnes skarpt
+  (`NK_SKALA` i `NK.Laerred`), og musen og rundvisningen deler med `NK_SKALA`.
+  Det smalle panel (380 px) bruges kun, når siden ikke skaleres efter højden,
+  så "+ Ethanol" og "100 °C 120 °C" ikke støder sammen. Kortets plads er 218 px
+  på høje skærme og ved 1100 x 700, ellers 194 px.
+* Glasset er ikke tegnet om (ChatGPT-glasset fra 28. nov. 2026 er nyt nok).
+
+Selvtesten tjekker nu også, at kortet begynder med indledningen og et frit bassin, at spørgsmålet står
+halvfedt på egen linje og fylder højst to linjer, at et rigtigt svar giver ✓
+Rigtigt, at der ingen præsentation er, at panelet kan ses i 1229 x 552, 1536 x
+690 og 1920 x 1080, og at ordene hydrogenbinding og emulsion ikke står i
+elevteksten.
+

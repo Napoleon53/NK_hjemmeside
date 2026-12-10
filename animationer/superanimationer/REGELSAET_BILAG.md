@@ -201,7 +201,7 @@ Målgruppen er den svage elev på 16-18 år, der klikker, før den læser. Hver 
 ## 8. Skrift, scene og teori
 
 30. **Ingen voldsom skrift.** Tavler, formler og felter står i Lexend med almindelig eller halvfed vægt, aldrig store, kraftigt fede bogstaver, der fylder tavlen. Ingen versaler som overskrifter ("FORMENS FORM", "BOGSTAVERNE", "KLIK FOR AT SKRIVE"). (Niels om formelvælgeren i `sb5.2`: "Jeg synes faktisk det er lidt voldsomt.") Lexends "a" kan ligne α; pas på i formler med a.
-32. **Scenen er samlet, også på en stor skærm.** Den ekstra plads skal give noget (større, pænere apparater), ikke lange tomme afstande. Forsøget har en største bredde og står samlet i midten, og det, der hører sammen (lampe, kuvette, detektor og regnestykket for A), står tæt. Apparaterne tegnes som rigtige ting i "super figur"-stil, ikke som grå kasser. Ser tegningerne stadig "fjollede" ud, kan Niels lave billeder (sprites) et andet sted: Skriv en bestilling (mønster: `sb5.2_lambert_beer/SPRITES_BESTILLING.md`), og behold tegningerne som reserve. Tjek altid skærmbilleder i 1920 x 1080. (Niels om `sb5.2`: "som om vi ikke har fået gevinst ud af den ekstra plads ... afstandene helt vildt store ... Figurerne er ikke særligt pæne", "Måske skal jeg lave sprites et andet sted?")
+32. **Scenen er samlet, også på en stor skærm.** Den ekstra plads skal give noget (større, pænere apparater), ikke lange tomme afstande. Forsøget har en største bredde og står samlet i midten, og det, der hører sammen (lampe, kuvette, detektor og regnestykket for A), står tæt. Apparaterne tegnes som rigtige ting i "super figur"-stil, ikke som grå kasser. Ser tegningerne stadig "fjollede" ud, kan Niels lave billeder (sprites) et andet sted: Skriv en bestilling (mønster: `lambert_beer/SPRITES_BESTILLING.md`), og behold tegningerne som reserve. Tjek altid skærmbilleder i 1920 x 1080. (Niels om `sb5.2`: "som om vi ikke har fået gevinst ud af den ekstra plads ... afstandene helt vildt store ... Figurerne er ikke særligt pæne", "Måske skal jeg lave sprites et andet sted?")
 31. **Teorien er kort og rolig.** Den står på et lyst ark i Lexend (`faelles/teori.css`, klassen `teori-ark`): det vigtigste, formlen og højst ét lille eksempel. Den slutter med en henvisning til afsnittet i Kemibogen ("Læs mere i Kemibogen: B5.2 ..."), hvor resten står. (Niels 21. nov. 2026: fede skrifttyper "overvælder øjnene og skaber panik ... der må gerne stå mindre og med en mere elegant skrifttype, og måske en henvisning, der fører læseren tilbage til kemibogen. Det betyder jo sådan set, at de fleste animationer skal have en tur.")
 
 58. **Kemichaels replikker er klare og fagligt præcise.** Han kommer gerne, når en fane er klaret, eller når eleven laver noget vildt (eksplosionen er sjov), men han siger noget, en kemilærer kan stå inde for: "Gassen i ballonen brændte. Alkanen reagerede med dioxygen i luften og blev til carbondioxid og vand." og ikke "gas brænder". Ingen ordspil eller sidehistorier, der ikke hører til fanen (fx stearinlyset, der "har overlevet"). (Niels 22. nov. 2026 om `sc4.1`: "Kemichael vrøvler for meget ... han snakker om stearinlys og det er bare lidt forvirrende. han siger at gas brænder.. men det er for uklart fra en kemilærer.")
@@ -231,3 +231,17 @@ Niels valgte derefter Parrene før Produkterne, kaffen som før med Kemichaels r
 
 > "Jeg synes forresten grundstofudstillingen er en ret velfungerende animation. Er du sikker på om, at der overhovedet skal være større ændringer her? jeg husker det som om den ikke har nogle større mangler."
 
+
+## 11. Legeanimationen, der blev en quiz (10. dec. 2026)
+
+Efter den lette gennemgang af `blandbarhed`, hvor kortet begyndte i opgave 1 og låste bassinet til første svar:
+
+> "Jeg er faktisk ikke helt tilfreds.. det er sådan en lege animation, som er blevet gjort meget bundet.. og nu er det bare en quiz.. Den her egner sig ikke til det nye format. Umiddelbart, så synes jeg du skal tage nogle af opgraderingerne, men overordnet skal du nok lade den være i fred.. sæt den i stedet bagerst i køen og marker den som en særlig animation, der kræver et større stykke arbejde."
+
+Starten blev sat tilbage til fri leg med Start opgave 1. Præsentationen, det store spørgsmål, ✓ Rigtigt, bogens ord og skala.js blev. Reglen står under "En legeanimation" i REGELSAET.md.
+
+Samme aften, efter at starten var sat tilbage til fri leg:
+
+> "Jeg synes stadig at quizzen er lidt invasive.. jeg ville måske gerne have at det var en, som man nemmere kunne fravælge.. lige nu virker animationen bare ikke særligt godt for mig.. Måske kan vi lige tage den ud indtil videre.. kan man putte den i en fryser?" og "altså animationen i fryseren".
+
+Animationen blev taget ud af menuen med mappen urørt, og links til den viser Vand eller heptan.

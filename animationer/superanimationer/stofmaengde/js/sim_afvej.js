@@ -42,7 +42,6 @@
         this.fremhaev = null;
 
         this.bygPanel();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.vaelg(this.naesteUloeste(-1));
@@ -447,7 +446,6 @@
         this.fremhaev = null;
         if (maade !== "ok") this.note = "";
         this.fast = null;
-        if (this.afvisTilbud) this.afvisTilbud();
         this.haeldT = 0;
         if (o.k >= o.felter.length - 1) {
             o.k = o.felter.length;
@@ -512,7 +510,6 @@
             if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     /* Hvor meget der er haeldt i (0-1) */
@@ -628,7 +625,6 @@
         c.addEventListener("pointerleave", function () { mig.over = null; c.style.cursor = "default"; });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) return;
@@ -645,9 +641,6 @@
             mig.fokus();
         });
     };
-
-    /* ----- Kemichaels praesentation ---------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc5.2-intro-afvej", tilbud: "afvej-tilbud" });
 
     NK.SimAfvej = SimAfvej;
 }());

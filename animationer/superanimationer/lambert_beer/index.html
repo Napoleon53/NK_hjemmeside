@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="lambert_beer"></script>
+<script src="../faelles/rolig.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="../faelles/skala.js" data-h="740"></script>
+<title>Lambert-Beers lov</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">λ</span> Lambert-Beers lov</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-lys" role="tab" aria-selected="true"><span class="nr">1</span>Lyset</button>
+        <button class="faneknap" data-fane="fane-kurve" role="tab" aria-selected="false"><span class="nr">2</span>Standardkurven</button>
+        <button class="faneknap" data-fane="fane-regn" role="tab" aria-selected="false"><span class="nr">3</span>Beregningen</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: LYSET                                                      -->
+<!-- ================================================================= -->
+<section class="fane aktiv" id="fane-lys" role="tabpanel" aria-label="Lyset">
+    <div class="scene">
+        <!-- Opgaveraekken (21. nov. 2026): panelet er vaek. Forudsigelserne med nummer og tema
+             (kun de naaede har tema) og Start forfra yderst til hoejre (js/fane.js) -->
+        <nav class="opgaverad" id="lys-raekke" aria-label="Forudsigelserne">
+            <div class="or-opgaver" id="lys-liste"></div>
+            <button class="or-knap or-stille" id="lys-forfra" type="button" title="Samme forudsigelse forfra (R)"><span class="or-tegn">↺</span> Start forfra</button>
+        </nav>
+        <!-- Papirkortet oeverst midt i scenen: opgaven, svarene, hint, beskeden ved et
+             forkert svar, forklaringen og knapperne -->
+        <div class="kortzone">
+            <div class="scenekort opgave" id="lys-skort">
+                <div class="sk-ind" id="lys-ind" aria-live="polite"></div>
+                <div class="sk-bund tom" id="lys-status">
+                    <p class="st-tekst" id="lys-besked" aria-live="polite"></p>
+                    <button class="knap hjaelp" id="lys-knap" type="button">Giv et hint</button>
+                    <button class="knap indsend" id="lys-indsend" type="button">Indsend svar</button>
+                </div>
+            </div>
+        </div>
+        <div class="laerred-ramme">
+            <canvas id="lys-laerred"></canvas>
+            <!-- Betjeningen sidder paa apparaterne (21. nov. 2026): − og + ved kuvettens
+                 etiket og ved kuvettebredden, Langsomt lys paa lampen og stofferne ved
+                 kuvetten, naar alle seks forudsigelser er proevet (js/sim_lys.js) -->
+            <button class="styr-knap" id="lys-c-ned" type="button" aria-label="Lavere koncentration" title="Lavere koncentration">−</button>
+            <button class="styr-knap" id="lys-c-op" type="button" aria-label="Højere koncentration" title="Højere koncentration">+</button>
+            <button class="styr-knap" id="lys-l-ned" type="button" aria-label="Smallere kuvette" title="Smallere kuvette">−</button>
+            <button class="styr-knap" id="lys-l-op" type="button" aria-label="Bredere kuvette" title="Bredere kuvette">+</button>
+            <button class="lilleknap scene-knap" id="lys-langsom" type="button">Langsomt lys</button>
+            <div class="stoffer scene-knap" id="lys-stoffer" role="group" aria-label="Stoffet i kuvetten">
+                <button type="button" class="stof-knap valgt" data-stof="mno4">MnO₄⁻</button>
+                <button type="button" class="stof-knap" data-stof="fescn">FeSCN²⁺</button>
+                <button type="button" class="stof-knap" data-stof="fephen">[Fe(phen)₃]²⁺</button>
+            </div>
+            <div class="boble" id="lys-boble" hidden></div>
+        </div>
+    </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: STANDARDKURVEN                                             -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-kurve" role="tabpanel" aria-label="Standardkurven">
+    <div class="scene">
+        <nav class="opgaverad" id="kurve-raekke" aria-label="Opgaverne">
+            <div class="or-opgaver" id="kurve-liste"></div>
+            <button class="or-knap or-stille" id="kurve-forfra" type="button" title="Samme opgave forfra med en ny prøve (R)"><span class="or-tegn">↺</span> Start forfra</button>
+        </nav>
+        <div class="kortzone">
+            <div class="scenekort opgave" id="kurve-skort">
+                <div class="sk-ind" id="kurve-ind" aria-live="polite"></div>
+                <div class="sk-bund tom" id="kurve-status">
+                    <p class="st-tekst" id="kurve-besked" aria-live="polite"></p>
+                    <button class="knap hjaelp" id="kurve-knap" type="button">Giv et hint</button>
+                    <button class="knap indsend" id="kurve-indsend" type="button">Indsend svar</button>
+                </div>
+            </div>
+        </div>
+        <div class="laerred-ramme"><canvas id="kurve-laerred"></canvas></div>
+    </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 3: BEREGNINGEN                                                -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-regn" role="tabpanel" aria-label="Beregningen">
+    <div class="scene">
+        <!-- Let, Middel og Svaer kan altid vaelges; saa opgaverne paa niveauet -->
+        <nav class="opgaverad" id="regn-raekke" aria-label="Opgaverne">
+            <div class="or-niveau" id="regn-niveau" role="group" aria-label="Sværhedsgrad"></div>
+            <div class="or-opgaver" id="regn-liste"></div>
+            <button class="or-knap or-stille" id="regn-forfra" type="button" title="Samme opgave forfra (R)"><span class="or-tegn">↺</span> Start forfra</button>
+        </nav>
+        <div class="kortzone">
+            <div class="scenekort opgave" id="regn-skort">
+                <div class="sk-ind" id="regn-ind" aria-live="polite"></div>
+                <div class="sk-bund tom" id="regn-status">
+                    <p class="st-tekst" id="regn-besked" aria-live="polite"></p>
+                    <button class="knap hjaelp" id="regn-knap" type="button">Giv et hint</button>
+                    <button class="knap indsend" id="regn-indsend" type="button">Indsend svar</button>
+                </div>
+            </div>
+        </div>
+        <!-- Til venstre maaleopstillingen med opgavens tal paa etiketterne, til hoejre
+             tavlen som et lyst papir, der vokser linje for linje (js/sim_regn.js) -->
+        <div class="regn-flade" id="regn-flade">
+            <div class="laerred-ramme regn-opstilling"><canvas id="regn-laerred"></canvas></div>
+            <div class="papirtavle" id="regn-tavle" aria-live="polite"></div>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T). Kort og rolig, og resten  -->
+<!-- staar i Kemibogen (regelsaettet, regel 31, 21. nov. 2026)          -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Lambert-Beers lov</h2>
+        <p>Absorbansen er ligefrem proportional med koncentrationen og med lysvejen gennem opløsningen.</p>
+        <div class="eksempel">A = ε · l · c</div>
+        <ul class="teori-trin">
+            <li><b>A</b> er absorbansen. Den har ingen enhed.</li>
+            <li><b>ε</b> er ekstinktionskoefficienten, en konstant for stoffet ved den valgte bølgelængde (her i mM⁻¹·cm⁻¹).</li>
+            <li><b>l</b> er lysvejen, dvs. kuvettens bredde i cm.</li>
+            <li><b>c</b> er koncentrationen i mM.</li>
+        </ul>
+
+        <h3 class="teori-hoved">Transmittans og absorbans</h3>
+        <p>Transmittansen T er den brøkdel af lyset, der slipper igennem kuvetten.</p>
+        <div class="eksempel">T = I / I₀ &nbsp;&nbsp;og&nbsp;&nbsp; A = −log(T)</div>
+        <p>Hvert lag af opløsningen absorberer den samme brøkdel af lyset. Derfor er det A og ikke T, der er proportional med c og l.</p>
+
+        <h3 class="teori-hoved">Standardkurven</h3>
+        <p>Absorbansen af en række standarder afbildes mod koncentrationen. Punkterne ligger på en ret linje gennem (0, 0) med hældningen a = ε · l. Prøvens koncentration aflæses på linjen.</p>
+
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b5-2-absorbans-og-lambert-beers-lov.html" target="_blank" rel="noopener">B5.2 Absorbans og Lambert-Beers lov</a></p>
+        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/lb.js"></script>
+<script src="js/data.js"></script>
+<script src="js/tegning.js?v=fig4dec"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/fane.js"></script>
+<script src="js/regning.js"></script>
+<script src="js/sim_lys.js?v=fig4dec"></script>
+<script src="js/sim_kurve.js"></script>
+<script src="js/sim_regn.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

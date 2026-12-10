@@ -747,52 +747,6 @@ select:focus-visible {
     .opgave-prompt.formel { font-size: 1.6rem; }
 }
 
-/* Tilbuddet om Kemichaels praesentation: midt foroven i scenen
-   (../kemichael/praesentation.js) */
-.tilbud {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 6;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background-color: rgba(20, 20, 28, 0.94);
-    border: 1px solid #4a4a58;
-    border-radius: 999px;
-    padding: 6px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-    white-space: nowrap;
-}
-
-.tilbud button {
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 999px;
-    cursor: pointer;
-    padding: 9px 18px;
-    font-size: 0.98rem;
-}
-
-.tilbud-start {
-    background-color: var(--blaa-mork);
-    border: 2px solid var(--gul);
-    color: #ffffff;
-    animation: bank 1.7s ease-out infinite;
-}
-
-.tilbud-start span { color: var(--gul); margin-left: 4px; }
-.tilbud-start:hover { background-color: var(--blaa); }
-
-.tilbud-nej {
-    background-color: transparent;
-    border: 1px solid #5e5e70;
-    color: var(--tekst-svag);
-}
-
-.tilbud-nej:hover { background-color: var(--panel-3); color: var(--tekst); }
-
 /* ---------------------------------------------------------------------
    PAPIRKORTET OEVERST I SCENEN (brugerens valg 4. nov. 2026: alle aktive
    animationer har papirkortet). Hele opgaven staar paa ét kort oeverst
@@ -853,8 +807,11 @@ html body.papirkort.papirkort .scenekort .sk-bund.bliv.nej .st-tekst {
 .kort.regnekort { border-left: 3px solid var(--lilla); }
 #vaegt-formel { font-size: 0.86rem; color: var(--tekst); letter-spacing: 0; text-transform: none; }
 
-/* Tilbuddet om praesentationen staar nederst, saa det ikke daekker kortet */
-.tilbud { top: auto; bottom: 16px; }
+/* Body.stort giver "✓ Rigtigt" (../faelles/papirkort.css). Paa skaalvaegten
+   faar et forkert svar klassen nej og skal ikke have det groenne flueben. */
+html body.papirkort.papirkort.stort .scenekort .sk-bund.bliv.nej .b-maerke { color: inherit; font-size: inherit; }
+html body.papirkort.papirkort.stort .scenekort .sk-bund.bliv.nej .b-maerke::before,
+html body.papirkort.papirkort.stort .scenekort .sk-bund.bliv.nej .b-maerke::after { content: none; }
 
 @media (max-height: 720px) {
     .scenekort { top: 8px; }

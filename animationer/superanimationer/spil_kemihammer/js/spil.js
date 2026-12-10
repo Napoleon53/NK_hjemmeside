@@ -2,7 +2,7 @@
    spil.js - Kemihammeren: kort dukker op i ni huller, og eleven slaar dem,
    der passer til teksten paa det groenne baand
 
-   Samme spil som fane 1 i Syntesemester (sb4.7_syntesemester/js/lag1.js),
+   Samme spil som fane 1 i Syntesemester (syntesemester/js/lag1.js),
    men med kort fra hele Kemi C (js/data.js). To udgaver pr. kapitel:
      standard  6 eller 7 niveauer uden ur, liv og point. Fire hastigheder,
                klik mellem niveauerne (eller automatisk skift i panelet) og

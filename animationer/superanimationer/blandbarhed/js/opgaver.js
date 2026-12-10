@@ -9,7 +9,9 @@
    Start forfra.
 
    Kortet har fire tilstande:
-     start   en kort indledning og knappen Start opgave 1
+     start   en kort indledning og knappen Start opgave 1. Bassinet er
+             frit, saa eleven kan lege foerst (Niels 10. dec. 2026: en
+             legeanimation skal ikke begynde i en opgave, der laaser)
      opgave  "Opgave 2 af 6": spoergsmaalet og svarknapperne. Et svar
              VAELGES kun; Indsend svar sender det ind og er graa, til der
              er noget at sende. Giv et hint er en stille knap med gul kant
@@ -62,8 +64,15 @@
     /* Den hoejde, kortet har faaet sat af oeverst i scenen. Bassinet
        tegnes under NK.kortTop(). Selvtesten maaler kortet med det
        laengste spoergsmaal, den laengste fejl og den laengste forklaring. */
-    /* 194/214 (før 192/200): spørgsmålet på egen linje, 21. nov. 2026 */
-    NK.kortZone = function () { return window.innerHeight <= 720 ? 194 : 214; };
+    /* 194/214 (før 192/200): spørgsmålet på egen linje, 21. nov. 2026.
+       10. dec. 2026: det store spoergsmaal (body.stort) goer kortet lidt
+       hoejere, saa 218 paa en hoej skaerm og paa en smal og lav (1100 x
+       700, hvor kortet er smalt). Maalene deles med NK_SKALA, for
+       ../faelles/skala.js skalerer siden ned paa en lav skaerm. */
+    NK.kortZone = function () {
+        var z = window.NK_SKALA || 1;
+        return window.innerHeight / z <= 720 && window.innerWidth / z >= 1300 ? 194 : 218;
+    };
     NK.kortTop = function () { return 10 + NK.kortZone() + 10; };
 
     function Opgaver(bassin, temp) {
@@ -294,8 +303,11 @@
         var kl = "scenekort " + (t === "loest" ? "loest" + (o.maade === "svar" ? " svar" : "") : t === "opgave" && o.d.valg ? "spm" : "opgave");
         if (this.e.kort.className.replace(" blink", "") !== kl) this.e.kort.className = kl;
 
-        var tekst = t === "start" ? INTRO : t === "slut" ? SLUT : o.d.tekst;
-        var h = '<p class="sk-tekst"><span class="sk-chip">' + html(this.chip()) + "</span>" + papirTekst(tekst) + "</p>";
+        /* Indledningen i almindelig skrift og spoergsmaalet (eller handlingen)
+           halvfedt og stort paa sin egen linje (REGELSAET R6, body.stort) */
+        var tekst = t === "start" ? papirTekst(INTRO) : t === "slut" ? papirTekst(SLUT)
+            : papirTekst(o.d.ind) + ' <span class="sk-spm sk-linje">' + html(o.d.spm) + "</span>";
+        var h = '<p class="sk-tekst"><span class="sk-chip">' + html(this.chip()) + "</span>" + tekst + "</p>";
         if (o) h += this.svarHTML(o, t === "loest");
         if (t === "loest") {
             var vist = o.maade === "svar";

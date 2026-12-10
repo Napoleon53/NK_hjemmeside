@@ -29,7 +29,7 @@
         "fane-atomer": [
             { sel: "#atomer-anker-vaegte", titel: "Vægtene", tekst: "En prøve på hver vægt. De viser massen, til du har svaret. Efter dit svar tæller de atomerne." },
             { sel: "#atomer-skort", titel: "Dit svar", tekst: "Kortet øverst i scenen spørger, hvor der er flest atomer. Vælg et svar, og tryk Indsend svar. Piletasterne vælger også." },
-            { sel: "#atomer-anker-skilt", titel: "Skiltet", tekst: "Prøverne står her. Hintet giver molarmasserne, og efter svaret står beregningen der." },
+            { sel: "#atomer-anker-skilt", titel: "Sedlerne", tekst: "Prøverne står på sedlerne under vægtene. Hintet giver molarmasserne, og efter svaret står beregningen der." },
             { sel: "#atomer-runden", titel: "Runden", tekst: "Ni par. Her står dine rigtige svar og din rekord. Ny runde giver ni nye par." }
         ],
         "fane-afvej": [
@@ -69,6 +69,9 @@
             right = Math.max(right, r2.right);
             bottom = Math.max(bottom, r2.bottom);
         }
+        /* Siden kan vaere skaleret af ../faelles/skala.js: maalene her er i skaermens punkter */
+        var z = window.NK_SKALA || 1;
+        top /= z; left /= z; right /= z; bottom /= z;
         return { top: top, left: left, right: right, bottom: bottom, width: right - left, height: bottom - top };
     }
 
@@ -78,7 +81,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var vb = window.innerWidth / (window.NK_SKALA || 1), vh = window.innerHeight / (window.NK_SKALA || 1);
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 

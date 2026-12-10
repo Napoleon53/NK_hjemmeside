@@ -9,22 +9,6 @@
 
     var NK = window.NK;
 
-    /* Kemichael kommer ikke af sig selv: første gang står der Start
-       præsentation og Nej tak (../kemichael/praesentation.js). Esc er
-       det samme som Nej tak. */
-    function tilbud(P, noegle, id) {
-        if (!P || !P.startIntro) return;
-        NK.Praesentation.pakInd(P, {
-            tilbud: id,
-            set: function () { return NK.hent(noegle, false); },
-            husk: function () { NK.gem(noegle, true); },
-            esc: "springIntro"
-        });
-    }
-    tilbud(NK.SimVaegt && NK.SimVaegt.prototype, "nk-sc5.1-intro-vaegt", "vaegt-tilbud");
-    tilbud(NK.SimSkaal && NK.SimSkaal.prototype, "nk-sc5.1-intro-skaal", "skaal-tilbud");
-    tilbud(NK.SimUkendt && NK.SimUkendt.prototype, "nk-sc5.1-intro-ukendt", "ukendt-tilbud");
-
     var sims = {};
     var faner = ["fane-vaegt", "fane-skaal", "fane-ukendt"];
     var aktivFane = faner[0];
@@ -41,15 +25,11 @@
             knapper[i].classList.toggle("aktiv", valgt);
             knapper[i].setAttribute("aria-selected", valgt ? "true" : "false");
         }
-        /* Et faneskift midt i praesentationen sender ham ud */
-        var gammel = sims[aktivFane];
-        if (gammel && aktivFane !== id && gammel.laererIIntro && gammel.laererIIntro()) gammel.laererIntroVaek(true);
         aktivFane = id;
         if (NK.Rundvisning) NK.Rundvisning.luk();
         if (sims[id]) {
             sims[id].tilpas();
             if (sims[id].fokus) sims[id].fokus();
-            if (sims[id].startIntro) sims[id].startIntro(false);   /* kun første gang i browseren */
         }
     }
 
@@ -88,7 +68,6 @@
         if (e.key === "Escape") {
             lukAlle();
             if (NK.Rundvisning) NK.Rundvisning.luk();
-            if (sim && sim.springIntro) sim.springIntro();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -99,7 +78,6 @@
         }
         /* Skaalvaegtens svar ligger paa piletasterne */
         if (sim && sim.tast && sim.tast(e.key)) { e.preventDefault(); return; }
-        if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
         if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }

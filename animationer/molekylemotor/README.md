@@ -7,34 +7,34 @@ Fælles kode til at tegne og navngive molekyler. Den bruges af ti sider:
   og isomerer og opløselighedsspillet
 * `../superanimationer/spil_organiske_grupper/`: spillet, hvor molekylerne
   sorteres efter stofklasse (tegningen, navnet og stofklassen; ikke tavlen)
-* `../superanimationer/sb4.5_organisk_syntese/`: esterdannelse og oxidation;
+* `../superanimationer/organisk_syntese/`: esterdannelse og oxidation;
   produkterne bygges som grafer og navngives af motoren, og tavlen tegner
   atomerne, mens de flytter sig (molekyle, navngivning, smiles, trivialnavne,
   layout og struktur; ikke tavlen)
-* `../superanimationer/sb3.5_spejlbilledeisomeri/`: zigzagformlerne på fanen Find
+* `../superanimationer/spejlbilledeisomeri/`: zigzagformlerne på fanen Find
   C-atomet (molekyle, navngivning, smiles, layout og struktur)
-* `../superanimationer/sb3.1_navngivning/`: navngivning med hele kemi C (alkaner,
+* `../superanimationer/navngivning/`: navngivning med hele kemi C (alkaner,
   alkener, alkyner, halogenalkaner, alkoholer og carboxylsyrer) til afsnit B3.1.
   Eleven tegner molekylet ud fra navnet på tavlen (som sb4.8, med −Cl, −Br, −COOH
   og Ring), eller skriver navnet, og navnelæseren tegner det ved siden af formlen.
   Animationen lægger sin egen `klik` på sin tavle; motoren er ikke ændret
-* `../superanimationer/sb3.3_isomerjagten/`: isomerjagten til afsnit B3.3. Eleven tegner
+* `../superanimationer/isomerjagten/`: isomerjagten til afsnit B3.3. Eleven tegner
   isomerer af en molekylformel på tavlen (C og O som på tegnebrættet, og = Binding i
   jagten med alkener), og navngivningen (uden cis og trans) afgør, om tegningen er en
   ny isomer eller det samme stof igen. Hylden og whiteboardet tegnes af struktur ud fra
   navnelæserens molekyler. Animationen lægger sin egen `klik` på sin tavle og bruger
   `regler.forbudt` (to oxygenatomer må ikke sidde sammen)
-* `../superanimationer/sb4.4_oxidation_af_alkoholer/`: oxidation af alkoholer. Fane 1
+* `../superanimationer/oxidation_af_alkoholer/`: oxidation af alkoholer. Fane 1
   tegner sine egne strukturformler med alle H (stilen "alle") og navngiver dem uden H;
   fane 2 bygger alkoholerne og de fire svar af navnet og navngiver modellens produkt
   (molekyle, navngivning, navnelæser, layout, struktur og tavle). Motoren er ikke ændret
-* `../superanimationer/sb4.1_organiske_navne/`: navne på alkoholer, aldehyder,
+* `../superanimationer/organiske_navne/`: navne på alkoholer, aldehyder,
   ketoner, carboxylsyrer, estere og aminer. Molekylerne bygges af navnet
   (navnelæseren), tegnes af struktur, og på fanen Tegn molekylet tegner eleven på
   tavlen, og navngivningen er facit. Animationen lægger sin egen `klik` på sin
   tavle (et klik på O eller N med Kæde sætter et carbonatom på); motoren er ikke
   ændret
-* `../superanimationer/sb4.2_estersyntese/`: estersyntesen til afsnit B4.5. Eleven tegner
+* `../superanimationer/estersyntese/`: estersyntesen til afsnit B4.5. Eleven tegner
   esteren ud fra syren og alkoholen på tavlen (C, O og =O som gruppe, `regler.forbudt`
   mod to oxygenatomer sammen), og navngivningen afgør, om tegningen er den rigtige ester.
   Esterne bygges af syren og alkoholen som grafer; struktur tegner kondensationen og
@@ -267,7 +267,7 @@ funktionelle grupper, trivialnavne, navn til tegning, tusind tilfældige molekyl
 tavlen og billedet) og i `../superanimationer/zigzagformler/_selvtest.html`
 (carbonhydriderne i quizzerne), og navnene og stofklasserne på spillets 75
 molekyler i `../superanimationer/spil_organiske_grupper/_selvtest.html`, og
-esterne og oxidationsprodukterne i `../superanimationer/sb4.5_organisk_syntese/_selvtest.html`.
+esterne og oxidationsprodukterne i `../superanimationer/organisk_syntese/_selvtest.html`.
 Kør alle fire efter en ændring her.
 
 ## Forenklinger

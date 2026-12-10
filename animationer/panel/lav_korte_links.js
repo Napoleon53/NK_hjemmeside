@@ -13,8 +13,10 @@
    kemiformler.dk/a/afstemning.
 
    Filnavnet er koden med - i stedet for . (b5.1 -> a/b5-1.html), da GitHub Pages
-   ikke finder a/b5.1.html under adressen /a/b5.1. Mappen a/ laves forfra hver
-   gang; koder, der ikke findes her, sendes stadig videre af 404.html.
+   ikke finder a/b5.1.html under adressen /a/b5.1. Siderne til gamle koder bliver
+   liggende (fra 10. dec. 2026, da kemi B's koder blev mappenavne): de sender til den
+   gamle kode, som GAMMEL i panel.js sender videre, så delte links beholder titlen.
+   Koder uden side sendes videre af 404.html.
    ===================================================================== */
 'use strict';
 const fs = require('fs');
@@ -63,8 +65,7 @@ const side = (a, niveau) => {
 `;
 };
 
-fs.rmSync(MAPPE, { recursive: true, force: true });
-fs.mkdirSync(MAPPE);
+fs.mkdirSync(MAPPE, { recursive: true });
 let n = 0;
 const set = new Set();
 for (const niveau of Object.keys(D)) {

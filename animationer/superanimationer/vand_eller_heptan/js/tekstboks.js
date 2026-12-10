@@ -85,13 +85,23 @@
         this.saet("tekst", html, function () { this.eTekst.innerHTML = NK.Papir ? NK.Papir.tekst(html) : html; });
     };
 
+    /* Et rigtigt svar begynder med det store groenne "✓ Rigtigt" (body.stort i
+       papirkort.css, R10; let gennemgang 10. dec. 2026). Mærket er .b-maerke,
+       og raekken faar klassen bliv, som kortet har efter et rigtigt svar. */
+    var RIGTIGT = /^(<b>)?Rigtigt\.\s*/;
+    function medMaerke(html, klasse) {
+        var m = klasse === "god" && RIGTIGT.exec(html || "");
+        return m ? '<span class="b-maerke">Rigtigt</span> ' + (m[1] || "") + html.slice(m[0].length) : html;
+    }
+
     P.linje = function (html, klasse) {
-        this.saet("linje", html, function () { this.eLinje.innerHTML = html; });
+        var ud = medMaerke(html, klasse);
+        this.saet("linje", ud, function () { this.eLinje.innerHTML = ud; });
         /* Farven staar paa raekken om linjen (papirkort.css): god groen,
            skidt roed, hint gul, ellers en neutral boks */
         this.saet("linjeKlasse", klasse || "", function () {
             this.eLinje.className = "st-tekst tb-linje" + (klasse ? " " + klasse : "");
-            this.eBund.className = "sk-bund tb-bund " + ({ god: "god", skidt: "skidt", hint: "gul" }[klasse] || "peger");
+            this.eBund.className = "sk-bund tb-bund " + ({ god: "god bliv", skidt: "skidt", hint: "gul" }[klasse] || "peger");
         });
         this.eBund.hidden = !html;
     };
@@ -249,4 +259,8 @@
     };
 
     NK.Tekstboks = Tekstboks;
+
+    /* En handling uden spoergsmaalstegn ("Test glycerol i begge glas.") staar
+       stort og halvfedt som et spoergsmaal (body.stort; 10. dec. 2026) */
+    Tekstboks.stor = function (tekst) { return '<span class="sk-spm">' + tekst + "</span>"; };
 }());

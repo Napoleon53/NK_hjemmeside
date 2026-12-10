@@ -151,10 +151,10 @@ window.NK = NK;
     };
 
     NK.Laerred.prototype.tilpas = function () {
-        var r = this.canvas.getBoundingClientRect();
-        var dpr = window.devicePixelRatio || 1;
-        var b = Math.max(1, Math.round(r.width));
-        var h = Math.max(1, Math.round(r.height));
+        /* clientWidth er uskaleret, ogsaa naar ../faelles/skala.js skalerer siden */
+        var dpr = (window.devicePixelRatio || 1) * (window.NK_SKALA || 1);
+        var b = Math.max(1, this.canvas.clientWidth);
+        var h = Math.max(1, this.canvas.clientHeight);
         if (b === this.b && h === this.h && dpr === this._dpr) return false;
         this.b = b;
         this.h = h;

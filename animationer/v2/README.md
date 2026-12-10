@@ -36,19 +36,19 @@ viser de gamle udgaver.
 
 | Mappe | I menuen | Note |
 |-------|----------|------|
-| `../superanimationer/sb2.0_ligevaegt_intro` | nej | |
-| `../superanimationer/sb6.2_titreringssimulator` | ja | |
+| `../superanimationer/ligevaegt_intro` | nej | |
+| `../superanimationer/titreringssimulator` | ja | |
 | `../superanimationer/atombygger` | ja | via genvejen `kemi-c-filer/c1.1_atommodel_ioner.html` |
 | `../superanimationer/sc2.1_salt_i_vand` | nej | menuen viser stadig den gamle c2.1 |
-| `../superanimationer/sc2.2_saltbygger` | nej | menuen viser stadig den gamle c2.2 |
+| `../superanimationer/saltbygger` | nej | menuen viser stadig den gamle c2.2 |
 | `../superanimationer/elektronprikformler` | ja | |
 | `../superanimationer/rumlig_opbygning` | nej | inaktiv: rettes ikke, før brugeren siger til |
 | `../superanimationer/blandbarhed_inaktiv` | nej | ny, sept. 2026; menuen viser stadig den gamle c3.4 |
-| `superlab/sb2.4_jernthiocyanat` | ja | gammel kode; Kemi B viser den |
+| `superlab/jernthiocyanat` | ja | gammel kode; Kemi B viser den |
 | `superlab/knaldgas` | ja | ældre sidelayout |
-| `superlab/sc2.5_faeldning` | ja | ældre sidelayout og ældre udgave af Kemichael |
-| `superlab/sc2.6_kobber_dibrom` | ja | |
-| `superlab/sc2.7_blyiodid` | ja | gammel kode; flyttet 11. okt. 2026 fra Kemi C til Kemi B, B2 Ligevægt knap 7 (`b2.7`), og lagt om til at bestemme Kₒ; mappenavnet er uændret |
+| `superlab/faeldning` | ja | ældre sidelayout og ældre udgave af Kemichael |
+| `superlab/kobber_dibrom` | ja | |
+| `superlab/blyiodid` | ja | gammel kode; flyttet 11. okt. 2026 fra Kemi C til Kemi B, B2 Ligevægt knap 7 (`b2.7`), og lagt om til at bestemme Kₒ; mappenavnet er uændret |
 | `superlab/substitution` | ja | |
 | `superlab/fedt_i_chips` | ja | |
 | `superlab/jern_i_staaluld` | ja | |
@@ -128,7 +128,7 @@ opstilling.
   `nulstil()`, og kun den aktive fane kører. Kemien og tallene ligger for sig
   selv, adskilt fra tegningen.
 * Mønster: `../superanimationer/atombygger` og
-  `../superanimationer/sb6.2_titreringssimulator`.
+  `../superanimationer/titreringssimulator`.
 
 ## Superlab-animation
 
@@ -152,7 +152,7 @@ kan lave de fejl, man kan lave dér.
 * Nye superlab-animationer bygges på genstandsmodellen i `laboratoriet/`.
   Kemien er data i `stoftabel.js`, ikke kode i forsøget. De ligger i
   `superlab_ny/` og hedder som den gamle udgave med `_ny` til sidst
-  (`sc2.7_blyiodid` → `sc2.7_blyiodid_ny`). Mønster:
+  (`blyiodid` → `sc2.7_blyiodid_ny`). Mønster:
   `superlab_ny/sb2.4_jernthiocyanat_ny/` og `laboratoriet/README.md`. Quiz, tegneserie
   og Kemichaels scener findes indtil videre i `superlab/substitution` og
   `superlab/jern_i_staaluld`.
@@ -178,7 +178,7 @@ Filer, der begynder med `_` (`_selvtest.html`, `_geometri.html`,
   ud af mappen har derfor to niveauer: `../../kemichael/`,
   `../../laboratoriet/`.
 * **Navn:** `s`, niveau, kapitel og nummer og et kort navn uden æ, ø og å, fx
-  `sc2.7_blyiodid`. Nummeret er emnet i samlingen (`samling_c2.html`). På den
+  `blyiodid`. Nummeret er emnet i samlingen (`samling_c2.html`). På den
   nye motor får navnet `_ny` til sidst: `sc2.7_blyiodid_ny`.
 * **Indgang:** `index.html`. Ingen `fetch` og ingen moduler, så den virker fra
   harddisken.

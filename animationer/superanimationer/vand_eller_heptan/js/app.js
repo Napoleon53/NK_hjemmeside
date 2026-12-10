@@ -2,8 +2,8 @@
    app.js - binder de to faner sammen
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
-   fane opdateres og tegnes. Tilbuddet om Kemichaels praesentation
-   kobles i hver fane (NK.Praesentation.kobl i sim_*.js).
+   fane opdateres og tegnes. Kemichaels praesentation er taget ud
+   (10. dec. 2026).
    ===================================================================== */
 (function () {
     "use strict";
@@ -27,10 +27,7 @@
         }
         aktivFane = id;
         if (NK.Rundvisning) NK.Rundvisning.luk();
-        if (sims[id]) {
-            sims[id].tilpas();
-            if (sims[id].startIntro) sims[id].startIntro(false);
-        }
+        if (sims[id]) sims[id].tilpas();
     }
 
     function lukAlle() {
@@ -63,7 +60,6 @@
         if (e.key === "Escape") {
             lukAlle();
             if (NK.Rundvisning) NK.Rundvisning.luk();
-            if (sim && sim.springIntro) sim.springIntro();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -75,7 +71,6 @@
         /* En knap i panelet med fokus: mellemrum og Enter trykker paa den */
         if ((e.key === " " || e.key === "Enter") && e.target && e.target.tagName === "BUTTON") return;
         if (sim && sim.tast && sim.tast(e.key)) { e.preventDefault(); return; }
-        if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
         if (e.key === "1" || e.key === "2") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }

@@ -53,7 +53,9 @@ function koer() {
     var D = NK.Data;
     paastand("bassin, opgaver og quiz er bygget", !!(NK.bassin && NK.opgaver && NK.quiz));
     if (NK.Kemichael) NK.Kemichael.baggrundsliv(false);
-    if (NK.laerer) NK.laerer.stopIntro();
+    /* En legeanimation: kortet begynder med indledningen og Start opgave 1,
+       og bassinet er frit (Niels 10. dec. 2026) */
+    paastand("kortet begynder med indledningen, og bassinet er frit at lege med", NK.opgaver.tilstand() === "start" && !NK.opgaver.spaer());
     var iv = D.nr("vand"), ie = D.nr("ethanol"), io = D.nr("olie");
 
     function model(seed) { return new NK.Model(D, { tilfaeldig: rng(seed) }); }
@@ -326,7 +328,11 @@ function koer() {
     G.forfra();
     paastand("kortet starter med indledningen og Start opgave 1", G.tilstand() === "start" && txt("opg-indsend") === "Start opgave 1");
     G.indsendKlik();
+    paastand("body har klassen stort (stort spørgsmål og ✓ Rigtigt, R6 og R10)", d.body.classList.contains("stort"));
     for (i = 0; i < OP.length; i++) {
+        var spmEl = kort().querySelector(".sk-tekst .sk-spm.sk-linje");
+        paastand("opgave " + (i + 1) + ": spørgsmålet eller handlingen står halvfedt på sin egen linje",
+            !!spmEl && spmEl.textContent === OP[i].spm && parseInt(w.getComputedStyle(spmEl).fontWeight, 10) >= 600 && w.getComputedStyle(spmEl).display === "block");
         paastand("opgave " + (i + 1) + ": kortet viser opgaven med etiketten", G.nr === i && kort().querySelector(".sk-tekst .sk-chip").textContent === "Opgave " + (i + 1) + " af 6");
         paastand("opgave " + (i + 1) + ": Indsend svar er grå, før der er noget at sende", /ikke-klar/.test(d.getElementById("opg-indsend").className));
         if (OP[i].valg) {
@@ -358,6 +364,9 @@ function koer() {
             G.indsendKlik();
         }
         var gr = kort().querySelector(".sk-knap.rigtig");
+        var maerke = kort().querySelector(".sk-bund.bliv.god .b-maerke");
+        paastand("opgave " + (i + 1) + ": et rigtigt svar giver det store grønne ✓ Rigtigt (R10)",
+            !!maerke && maerke.textContent === "Rigtigt" && /✓/.test(w.getComputedStyle(maerke, "::before").content));
         paastand("opgave " + (i + 1) + ": rigtigt svar bliver på opgaven med forklaring og Næste",
             G.tilstand() === "loest" && !!kort().querySelector(".sk-bund.bliv .sk-videre") && d.getElementById("opg-indsend").hidden &&
             (!OP[i].valg || !!gr) && kort().textContent.indexOf(OP[i].svar.slice(0, 20)) >= 0);
@@ -378,16 +387,24 @@ function koer() {
     G.forfra();
     paastand("Start forfra går tilbage til indledningen", G.tilstand() === "start" && txt("opg-loest") === "0");
     /* Hoejden: hver opgave med hint, hver fejl og forklaringen */
-    var ramme = document.getElementById("ramme"), fejlH = [];
-    [[1400, 860], [1100, 700]].forEach(function (m) {
+    var ramme = document.getElementById("ramme"), fejlH = [], fejlSpm = [], fejlPanel = [], hoejder = [];
+    [[1400, 860], [1100, 700], [1229, 552], [1536, 690], [1920, 1080]].forEach(function (m) {
         ramme.style.width = m[0] + "px"; ramme.style.height = m[1] + "px";
+        w.dispatchEvent(new w.Event("resize"));
         NK.bassin.tilpas();
         var zone = NK.kortZone();
-        function maal(navn) { if (kort().offsetHeight > zone) fejlH.push(m.join("x") + " " + navn + " " + kort().offsetHeight + ">" + zone); }
+        var maks = 0;
+        function maal(navn) { maks = Math.max(maks, kort().offsetHeight); if (kort().offsetHeight > zone) fejlH.push(m.join("x") + " " + navn + " " + kort().offsetHeight + ">" + zone); }
+        /* Panelet og toplinjen kan ses, og siden kan ikke scrolles (R3) */
+        var z = w.NK_SKALA || 1, bund = d.getElementById("opgavekort").getBoundingClientRect().bottom;
+        if (bund > w.innerHeight + 1) fejlPanel.push(m.join("x") + " panelets bund " + Math.round(bund) + ">" + w.innerHeight);
+        if (d.documentElement.scrollHeight > w.innerHeight + 1 && z < 1) fejlPanel.push(m.join("x") + " siden kan scrolles");
         G.forfra(); maal("start");
         G.indsendKlik();
         for (var k = 0; k < OP.length; k++) {
             maal((k + 1) + " opgave");
+            var se = kort().querySelector(".sk-spm.sk-linje"), lh = parseFloat(w.getComputedStyle(se).lineHeight);
+            if (se.offsetHeight > 2.3 * lh) fejlSpm.push(m.join("x") + " opgave " + (k + 1) + " " + se.offsetHeight + " px");
             G.hjaelpKlik(); maal((k + 1) + " hint");
             (OP[k].valg || []).forEach(function (v) { if (!v.rigtig) { G.fejl(v.fejl); maal((k + 1) + " fejl"); } });
             G.visSvar(); maal((k + 1) + " svar");
@@ -395,11 +412,15 @@ function koer() {
             G.videre();
         }
         maal("slut");
+        hoejder.push(m.join("x") + " " + maks + "/" + zone);
         var top = NK.bassin.lay.y0 + 20 * NK.bassin.lay.k;
         if (top < NK.kortTop() - 4) fejlH.push(m.join("x") + " bassinet under kortet " + Math.round(top));
     });
-    paastand("kortet holder sig i kortZone, og bassinet står under det (1400x860 og 1100x700)", fejlH.length === 0, fejlH.slice(0, 5).join("; "));
+    paastand("kortet holder sig i kortZone, og bassinet står under det (1400x860, 1100x700, 1229x552, 1536x690, 1920x1080)", fejlH.length === 0, hoejder.join(", ") + " | " + fejlH.slice(0, 5).join("; "));
+    paastand("spørgsmålet fylder højst to linjer i alle fem størrelser (R6)", fejlSpm.length === 0, fejlSpm.slice(0, 5).join("; "));
+    paastand("panelet kan ses helt, og siden kan ikke scrolles (R3)", fejlPanel.length === 0, fejlPanel.slice(0, 5).join("; "));
     ramme.style.width = "1400px"; ramme.style.height = "860px";
+    w.dispatchEvent(new w.Event("resize"));
     NK.bassin.tilpas();
     G.forfra();
 
@@ -419,30 +440,19 @@ function koer() {
     paastand("quizzen kan gennemføres med 5/5", Q.slut && Q.point === 5 && /5 ud af 5/.test(d.getElementById("quiz-spm").textContent));
 
     overskrift("11. Kemichael");
-    /* Brugerens regler 4. nov. 2026: to til fire trin med to til fire hele
-       saetninger, den faelles boble med Naeste og Spring over, og han
-       kommer kun ind af sig selv ved noget vildt (paaskeaegget) */
-    var introFejl = D.INTRO.filter(function (l) {
-        var n = l.tekst.split(/[.?] /).length;
-        return l.tekst.length > 420 || n < 2 || n > 4 || !/^[A-ZÆØÅ].*\.$/.test(l.tekst) || /^Her\b/.test(l.tekst);
-    });
-    paastand("præsentationen har to til fire trin, hvert med to til fire hele sætninger (højst 420 tegn)",
-        D.INTRO.length >= 2 && D.INTRO.length <= 4 && introFejl.length === 0, introFejl[0] && introFejl[0].tekst);
+    /* Praesentationen er taget ud ved den lette gennemgang 10. dec. 2026
+       (R25). Han kommer kun ind ved noget vildt (paaskeaegget). */
+    paastand("ingen præsentation: intet tilbud, ingen D.INTRO og ingen fælles præsentation",
+        !d.getElementById("tilbud") && !D.INTRO && !w.NK.Praesentation && !d.querySelector('script[src*="praesentation"], link[href*="praesentation"]'));
+    var KL = NK.laerer;
+    for (i = 0; i < 60 * 60 && KL.laerer && KL.laerer.scene; i++) KL.opdater(1 / 60);   /* et besoeg fra afsnittene foer gaar ud */
+    w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k" }));
+    for (i = 0; i < 120; i++) KL.opdater(1 / 60);
+    paastand("K kalder ham ikke ind", !KL.laerer || !KL.laerer.scene);
     paastand("han kommer kun forbi ved påskeægget", Object.keys(D.REPLIK).join(",") === "svaever");
     paastand("hans replikker er hele sætninger på højst 130 tegn",
         Object.keys(D.REPLIK).every(function (k) { return D.REPLIK[k].every(function (l) { return l.length <= 130 && /^[A-ZÆØÅ].*\.$/.test(l) && l.split(" ").length >= 6; }); }));
-    paastand("den gamle knap Spring præsentationen over er væk", !d.getElementById("spring-over"));
-    var KL = NK.laerer;
-    for (i = 0; i < 240; i++) KL.opdater(1 / 60);
-    NK.Praesentation.selvtest(KL, function (sek) { for (var n = 0; n < Math.round(sek * 60); n++) KL.opdater(1 / 60); }).forEach(function (r) {
-        paastand(r[0], r[1], r[2]);
-    });
     KL.besoegt = {};             /* afsnittene foer kan have lavet paaskeaegget */
-    KL.startIntro(true);
-    for (i = 0; i < 150; i++) KL.opdater(1 / 60);
-    KL.besoeg("svaever");
-    paastand("påskeægget venter, mens han præsenterer", KL.laererIIntro() && !KL.besoegt.svaever);
-    KL.stopIntro();
     for (i = 0; i < 240; i++) KL.opdater(1 / 60);
     KL.besoeg("svaever");
     for (i = 0; i < 180; i++) KL.opdater(1 / 60);
@@ -454,16 +464,17 @@ function koer() {
     d.getElementById("teori").classList.add("vis");
     var tekster = [d.body.innerText];
     OP.forEach(function (x) {
-        tekster.push(x.tekst, x.hint, x.svar);
+        tekster.push(x.ind, x.spm, x.hint, x.svar);
         (x.valg || []).forEach(function (v) { tekster.push(v.tekst, v.fejl || ""); });
     });
     D.QUIZ.forEach(function (q) {
         tekster.push(q.spm, q.forklaring);
         q.svar.forEach(function (v) { tekster.push(v.tekst, v.fejl || ""); });
     });
-    tekster = tekster.concat(D.INTRO.map(function (l) { return l.tekst; }));
     Object.keys(D.REPLIK).forEach(function (k) { tekster = tekster.concat(D.REPLIK[k]); });
     var alt = tekster.join("\n");
+    paastand("bogens ord (afsnit 3.4): ingen hydrogenbinding, emulsion eller præsentation", !/hydrogenbinding|emulsion|præsentation/i.test(alt),
+        (alt.match(/.{0,30}(hydrogenbinding|emulsion|præsentation).{0,30}/i) || [""])[0]);
     paastand("ingen tankestreger", !/[—–]/.test(alt), (alt.match(/.{0,30}[—–].{0,30}/) || [""])[0]);
     paastand("ingen ladning skrevet som 1+ eller 1−", !/(^|[^0-9·(+−])1[+−]|¹[⁺⁻]/.test(alt));
     var smaa = [];

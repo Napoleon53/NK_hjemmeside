@@ -197,10 +197,11 @@ window.NK = NK;
     };
 
     NK.Laerred.prototype.tilpas = function () {
-        var r = this.canvas.getBoundingClientRect();
-        var dpr = window.devicePixelRatio || 1;
-        var b = Math.max(1, Math.round(r.width));
-        var h = Math.max(1, Math.round(r.height));
+        /* skala.js (10. dec. 2026): siden kan vaere skaleret ned. clientWidth er
+           uskaleret, og pixeltaetheden ganges med skalaen, saa tegningen er skarp. */
+        var dpr = (window.devicePixelRatio || 1) * (window.NK_SKALA || 1);
+        var b = Math.max(1, this.canvas.clientWidth);
+        var h = Math.max(1, this.canvas.clientHeight);
         if (b === this.b && h === this.h && dpr === this._dpr) return false;
         this.b = b;
         this.h = h;
@@ -222,8 +223,8 @@ window.NK = NK;
 
     /* Musens plads i laerredets egne koordinater. */
     NK.Laerred.prototype.punkt = function (e) {
-        var r = this.canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
+        var r = this.canvas.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z };
     };
 
     /* ----- Tegnehjaelpere -------------------------------------------- */

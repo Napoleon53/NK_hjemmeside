@@ -7,13 +7,8 @@
    tegnebord, saa laereren tegnes skaleret efter laerredets hoejde
    (laererLaerredSkala), som i sc2.1, sc2.3 og sc2.4.
 
-   Praesentationen starter kun, naar eleven vaelger Start praesentation
-   (tilbuddet, som js/app.js laegger paa) eller trykker K. Den er den
-   faelles (../kemichael/praesentation.js, brugerens regler 4. nov.
-   2026): ét trin ad gangen med to til fire hele saetninger (D.INTRO i
-   js/tekster.js) i en taleboble ved hans hoved med knapperne Naeste og
-   Spring praesentationen over. Det, han peger paa, faar en gul ramme,
-   der blinker. Han gaar aldrig videre af sig selv, og Esc sender ham ud.
+   Praesentationen er taget ud ved den lette gennemgang 10. dec. 2026
+   (REGELSAET R25, som kaffekoppen i syrebasereaktioner).
 
    Besoeg: han kommer kun forbi med én replik (D.REPLIK.svaever), naar en
    stor oliedraabe svaever midt i blandingen (paaskeaegget), hoejst én
@@ -32,13 +27,11 @@
     Object.keys(K.ANKER).forEach(function (navn) { NK.Scene.ANKER[navn] = K.ANKER[navn]; });
 
     var UDE = K.UDE;
-    var NOEGLE = "nk-sc3.4-intro";
 
     function Laerer(laerred) {
         this.L = laerred;
         this.tid = 0;
         this.g = {};
-        this.introVent = 0;
         this.besoegt = {};
         this.laererStart();
     }
@@ -82,33 +75,13 @@
 
     function replikTid(tekst) { return K.taleTid(tekst) + 0.4; }
 
-    /* ----- Praesentationen --------------------------------------------- */
-    P.startIntro = function (tving) {
-        if (!tving && NK.hent(NOEGLE, false)) return;
-        NK.gem(NOEGLE, true);
-        if (this.laererIIntro()) this.laererIntroVaek();
-        this.introVent = tving ? 0.1 : 0.9;
-    };
-
-    P.stopIntro = function () {
-        this.introVent = 0;
-        return this.laererIntroVaek();
-    };
-
-    P.introLinjer = function () { return D.INTRO; };
-
-    /* Laeg den faelles praesentation paa (laererIntro, Naeste, boblen,
-       laererIntroVaek, laererIIntro og laererIntroKlik). Det, han peger
-       paa, er kort i panelet og de usynlige .anker over laerredet. */
-    NK.Praesentation.trin(P);
-
     /* ----- Besoeg: én replik, saa gaar han igen ------------------------ */
     P.besoeg = function (hvad) {
         if (this.besoegt[hvad] || !this.laerer) return;
         var L = this.laerer;
-        /* Han er optaget (ogsaa naar han staar stille i praesentationen):
-           en anden gang. Scenen melder paaskeaegget igen hvert sekund. */
-        if (L.scene || this.kmIntro) return;
+        /* Han er optaget: en anden gang. Scenen melder paaskeaegget igen
+           hvert sekund. */
+        if (L.scene) return;
         this.besoegt[hvad] = true;
         var replik = K.replik("sc34-" + hvad, D.REPLIK[hvad]);
         var glad = hvad === "svaever";
@@ -127,12 +100,7 @@
 
     P.opdater = function (dt) {
         this.tid += dt;
-        if (this.introVent > 0) {
-            this.introVent -= dt;
-            if (this.introVent <= 0) this.laererIntro();
-        }
         this.opdaterLaerer(dt);
-        if (this.introOpdaterBoble && (this.kmIntro || this.kmBobleAktiv)) this.introOpdaterBoble();
     };
 
     NK.Laerer = Laerer;

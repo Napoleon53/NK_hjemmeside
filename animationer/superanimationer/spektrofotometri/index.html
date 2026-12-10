@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="spektrofotometri"></script>
+<script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spektrofotometri</title>
+<link rel="stylesheet" href="css/stil.css?v=t29b">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1>Spektrofotometri</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-raekke" role="tab" aria-selected="true"><span class="nr">1</span>Standardrækken</button>
+        <button class="faneknap" data-fane="fane-fortynd" role="tab" aria-selected="false"><span class="nr">2</span>Standardopløsningerne</button>
+        <button class="faneknap" data-fane="fane-ligning" role="tab" aria-selected="false"><span class="nr">3</span>Ligningen</button>
+        <button class="faneknap" data-fane="fane-nitrit" role="tab" aria-selected="false"><span class="nr">4</span>Nitrit</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- Runde T29 (5. dec. 2026): generation 3 (REGELSAET R1-R31). Ingen paneler,
+     ingen quiz, ingen highscore og ingen Kemichael. Opgaveraekken, kortet,
+     laerredet og laget bygges af ../faelles/opgavemotor.js i hver .scene.
+     Scenerne staar i js/sim_lab.js (fane 1 og 4), js/sim_fortynd.js (fane 2)
+     og js/sim_ligning.js (fane 3), og opgaverne i js/data_raekke.js,
+     js/data_fortynd.js, js/data_ligning.js og js/data_nitrit.js. -->
+<section class="fane uden-panel aktiv" id="fane-raekke" role="tabpanel" aria-label="Standardrækken"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-fortynd" role="tabpanel" aria-label="Standardopløsningerne"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-ligning" role="tabpanel" aria-label="Ligningen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-nitrit" role="tabpanel" aria-label="Nitrit"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Standardkurven</h2>
+        <p>En standardopløsning har en præcist kendt koncentration af det stof, der skal bestemmes. Standardopløsningerne laves ved at fortynde en stamopløsning, og koncentrationen beregnes med fortyndingsformlen.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Fortyndingsformlen</span>
+            <i>c</i><sub>før</sub> · <i>V</i><sub>før</sub> = <i>c</i><sub>efter</sub> · <i>V</i><sub>efter</sub>
+        </div>
+        <p>Standardkurven viser standardopløsningernes absorbans som funktion af koncentrationen. Spektrofotometeret nulstilles først med en blindprøve. Punkterne ligger på en ret linje <i>A</i> = <i>a</i> · <i>c</i> + <i>b</i>, og hældningens enhed er andenaksens enhed divideret med førsteaksens enhed, for eksempel µM⁻¹.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Prøvens koncentration og ekstinktionskoefficienten</span>
+            <i>c</i> = <span class="vbroek"><span><i>A</i> − <i>b</i></span><span><i>a</i></span></span> &nbsp;·&nbsp; <i>ε</i> = <span class="vbroek"><span><i>a</i></span><span><i>l</i></span></span> &nbsp;·&nbsp; <i>γ</i> = <i>c</i> · <i>M</i>
+        </div>
+        <p>Standardkurven kan kun bruges inden for standardrækken. Er prøvens absorbans for høj, fortyndes prøven mere. Et farveløst stof som nitrit kan måles, når det først er omdannet til et farvestof med reagenser. Hver nitrition giver ét molekyle farvestof.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b5-3-standardkurven.html" target="_blank" rel="noopener">B5.3 Standardkurven</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js?v=t29b"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="js/hj.js?v=t29b"></script>
+<script src="js/sim_lab.js?v=t29b"></script>
+<script src="js/sim_fortynd.js?v=t29b"></script>
+<script src="js/sim_ligning.js?v=t29b"></script>
+<script src="js/data_raekke.js?v=t29b"></script>
+<script src="js/data_fortynd.js?v=t29b"></script>
+<script src="js/data_ligning.js?v=t29b"></script>
+<script src="js/data_nitrit.js?v=t29b"></script>
+<script src="js/rundvisning.js?v=t29b"></script>
+<script src="js/app.js?v=t29b"></script>
+</body>
+</html>

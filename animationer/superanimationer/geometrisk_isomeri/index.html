@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="geometrisk_isomeri"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geometrisk isomeri</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">⇅</span> Geometrisk isomeri</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-dr" role="tab" aria-selected="true"><span class="nr">1</span>Dobbeltbindingen</button>
+        <button class="faneknap" data-fane="fane-sp" role="tab" aria-selected="false"><span class="nr">2</span>Cis eller trans?</button>
+        <button class="faneknap" data-fane="fane-pr" role="tab" aria-selected="false"><span class="nr">3</span>E og Z (ekstra)</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: DOBBELTBINDINGEN                                           -->
+<!-- ================================================================= -->
+<section class="fane aktiv" id="fane-dr" role="tabpanel" aria-label="Dobbeltbindingen">
+    <div class="scene">
+        <!-- Papirkortet oeverst i midten (js/fane.js): etiketten og skridtet,
+             svarknapperne og nederst beskeden, hintknappen og Indsend svar.
+             Loest: forklaringen og knappen videre i dr-bliv -->
+        <div class="scenekort" id="dr-skort">
+            <p class="sk-tekst" id="dr-prompt"></p>
+            <div class="sk-svar" id="dr-valg"></div>
+            <div class="sk-bund" id="dr-status">
+                <p class="st-tekst" id="dr-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="dr-knap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="dr-indsend" type="button">Indsend svar</button>
+            </div>
+            <div class="sk-blivramme" id="dr-bliv" hidden></div>
+        </div>
+        <canvas id="dr-laerred"></canvas>
+        <div class="anker" id="dr-anker-model"></div>
+        <!-- A og B: knappen staar under B (sim_drej.js, placerVend) -->
+        <button class="vendknap" id="dr-vend" type="button" hidden>↻ Vend B om</button>
+    </div>
+
+    <aside class="panel">
+        <div class="kort" id="dr-opgaver">
+            <h2>Opgaverne <span class="taeller">løst <b id="dr-loest">0</b>/6</span></h2>
+            <div class="opg-liste" id="dr-liste"></div>
+        </div>
+
+        <!-- Forfra ligger i panelet, aldrig paa kortet (brugeren 3. nov. 2026) -->
+        <div class="forfra-raekke">
+            <button class="forfraknap" id="dr-forfra" type="button" title="Samme opgave forfra (R)">Samme opgave forfra ↺</button>
+            <button class="forfraknap" id="dr-helt" type="button" title="Slet alle løste opgaver på fanen" hidden>Start helt forfra</button>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 3: E OG Z (ekstra): prioriteten                               -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-pr" role="tabpanel" aria-label="E og Z (ekstra)">
+    <div class="scene">
+        <!-- Papirkortet oeverst i midten (js/fane.js): etiketten og skridtet,
+             svarknapperne og nederst beskeden, hintknappen og Indsend svar.
+             Loest: forklaringen og knappen videre i pr-bliv -->
+        <div class="scenekort" id="pr-skort">
+            <p class="sk-tekst" id="pr-prompt"></p>
+            <div class="sk-svar" id="pr-valg"></div>
+            <div class="sk-bund" id="pr-status">
+                <p class="st-tekst" id="pr-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="pr-knap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="pr-indsend" type="button">Indsend svar</button>
+            </div>
+            <div class="sk-blivramme" id="pr-bliv" hidden></div>
+        </div>
+        <canvas id="pr-laerred"></canvas>
+        <div class="anker" id="pr-anker-tavle"></div>
+        <div class="anker" id="pr-anker-palet"></div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort maaling" id="pr-zkort">
+            <h2>Atomnumre</h2>
+            <div class="zliste">
+                <span><b>H</b>1</span><span><b>C</b>6</span><span><b>N</b>7</span><span><b>O</b>8</span>
+                <span><b>F</b>9</span><span><b>Cl</b>17</span><span><b>Br</b>35</span><span><b>I</b>53</span>
+            </div>
+        </div>
+
+        <div class="kort" id="pr-opgaver">
+            <h2>Opgaverne <span class="taeller">løst <b id="pr-loest">0</b>/12</span></h2>
+            <div class="opg-liste" id="pr-liste"></div>
+        </div>
+
+        <div class="forfra-raekke">
+            <button class="forfraknap" id="pr-forfra" type="button" title="Samme opgave forfra (R)">Samme opgave forfra ↺</button>
+            <button class="forfraknap" id="pr-helt" type="button" title="Slet alle løste opgaver på fanen" hidden>Start helt forfra</button>
+        </div>
+    </aside>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: SPILLET (cis og trans; E og Z som tilvalg)                 -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-sp" role="tabpanel" aria-label="Cis eller trans?">
+    <div class="scene">
+        <!-- Papirkortet oeverst i midten (js/fane.js): etiketten og skridtet,
+             svarknapperne og nederst beskeden, Indsend svar.
+             Loest: forklaringen og knappen videre i sp-bliv -->
+        <div class="scenekort" id="sp-skort">
+            <p class="sk-tekst" id="sp-prompt"></p>
+            <div class="sk-svar" id="sp-valg"></div>
+            <div class="sk-bund" id="sp-status">
+                <p class="st-tekst" id="sp-besked" aria-live="polite"></p>
+                <button class="knap indsend" id="sp-indsend" type="button">Indsend svar</button>
+            </div>
+            <div class="sk-blivramme" id="sp-bliv" hidden></div>
+        </div>
+        <canvas id="sp-laerred"></canvas>
+        <div class="anker" id="sp-anker-tavle"></div>
+        <!-- Top 10 paa tavlen ved start og slut, naar der spilles paa tid og
+             scriptet kender spillet (js/topliste.js, visTop i js/sim_spil.js) -->
+        <div class="spiltop" id="sp-top" hidden>
+            <p class="spiltop-hoved" id="sp-tophoved"></p>
+            <div class="spiltop-navn"><label for="sp-navn">Dit navn på listen</label><input type="text" id="sp-navn" maxlength="20" placeholder="Anonym" autocomplete="off" spellcheck="false"></div>
+            <div class="spiltop-kolonner">
+                <div><h3>Top 10 denne uge</h3><ol id="sp-topuge"></ol></div>
+                <div><h3>Top 10 alle tider</h3><ol id="sp-topalle"></ol></div>
+            </div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort" id="sp-emnekort">
+            <h2>Spillet handler om</h2>
+            <div class="emnevalg">
+                <button class="emneknap aktiv" type="button" data-emne="ct" aria-pressed="true">cis og trans</button>
+                <button class="emneknap" type="button" data-emne="ez" aria-pressed="false">E og Z <span>ekstra</span></button>
+            </div>
+            <div class="emnevalg tidsvalg">
+                <button class="emneknap aktiv" type="button" data-tid="nej" aria-pressed="true">Uden tid</button>
+                <button class="emneknap" type="button" data-tid="ja" aria-pressed="false">På tid <span>highscore</span></button>
+            </div>
+        </div>
+
+        <div class="kort maaling" id="sp-pointkort">
+            <h2 id="sp-pointhoved">Resultat</h2>
+            <div class="pointgitter">
+                <div><span class="pg-etiket" id="sp-scorenavn">Rigtige</span><span class="pg-tal" id="sp-score">0</span></div>
+                <div><span class="pg-etiket">Stime</span><span class="pg-tal" id="sp-stime">0</span></div>
+                <div><span class="pg-etiket">Molekyle</span><span class="pg-tal" id="sp-runde">0/15</span></div>
+                <div><span class="pg-etiket">Rekord</span><span class="pg-tal" id="sp-rekord">0</span></div>
+            </div>
+            <p class="note-tekst" id="sp-bonusnote" style="margin-top:10px;" hidden>Et rigtigt svar giver 50 point og op til 50 mere for fart. Bonussen falder, til der er gået 10 s.</p>
+        </div>
+
+        <div class="kort" id="sp-rangkort">
+            <h2>Rang</h2>
+            <div class="rangliste" id="sp-rangliste"></div>
+        </div>
+
+        <!-- Spil igen ligger i panelet, aldrig paa kortet -->
+        <button class="forfraknap panel-forfra" id="sp-forfra" type="button" title="Start spillet forfra">Spil igen ↺</button>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Geometrisk isomeri</h2>
+        <p>Et molekyle kan drejes om en enkeltbinding, men ikke om en dobbeltbinding. Har begge C-atomer i dobbeltbindingen to forskellige grupper, findes der derfor to former, som er forskellige stoffer.</p>
+        <div class="eksempel"><span class="eksempel-hoved">But-2-en</span>De to CH₃ på samme side: cis-but-2-en<br>De to CH₃ på hver sin side: trans-but-2-en</div>
+        <p>E og Z kan altid bruges. På hvert C-atom har den gruppe højest prioritet, hvis første atom har det højeste atomnummer. Er atomerne ens, ses der på de næste atomer. Z betyder, at de to grupper med højest prioritet sidder på samme side, og E, at de sidder på hver sin side.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b3-4-stereoisomeri.html" target="_blank" rel="noopener">B3.4 Stereoisomeri</a></p>
+        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>C</kbd> <kbd>T</kbd> <kbd>I</kbd> vælg svar (<kbd>E</kbd> <kbd>Z</kbd> <kbd>I</kbd> med E og Z) &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar eller næste &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ez.js"></script>
+<script src="js/tegning.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/fane.js"></script>
+<script src="js/sim_drej.js"></script>
+<script src="js/sim_prioritet.js"></script>
+<script src="js/topliste.js"></script>
+<script src="js/sim_spil.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

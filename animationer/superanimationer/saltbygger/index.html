@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="saltbygger"></script>
+<script src="../faelles/rolig.js?v=t44d" data-start="normal"></script>
+<script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saltbyggeren</title>
+<link rel="stylesheet" href="css/stil.css?v=t44d">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1>Saltbyggeren</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-bord" role="tab" aria-selected="true"><span class="nr">1</span>Byg salte</button>
+        <button class="faneknap" data-fane="fane-vand" role="tab" aria-selected="false"><span class="nr">2</span>Opløs i vand</button>
+        <button class="faneknap" data-fane="fane-ukendt" role="tab" aria-selected="false"><span class="nr">3</span>Ukendt ion</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- Runde T44 (4. dec. 2026): ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget bygges af ../faelles/opgavemotor.js i hver .scene.
+     Scenerne staar i js/sim_bord.js (fane 1 og 3) og js/sim_vand.js (fane 2),
+     og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-bord" role="tabpanel" aria-label="Byg salte"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-vand" role="tabpanel" aria-label="Opløs i vand"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-ukendt" role="tabpanel" aria-label="Ukendt ion"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Ionforbindelser</h2>
+        <p>Et salt er bygget af positive og negative ioner. Saltet er neutralt, så ladningerne skal gå lige op. Formlen viser det mindste forhold mellem ionerne, og den positive ion står først.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Aluminiumoxid</span>
+            To Al³⁺ giver +6, og tre O²⁻ giver −6. Formlen er Al₂O₃.
+        </div>
+        <p>Er der mere end én af en sammensat ion, sættes der parentes om den, som i Ca(NO₃)₂. I vand går ionerne fra hinanden, men en sammensat ion holder sammen.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/2-3-ionforbindelser.html" target="_blank" rel="noopener">2.3 Ionforbindelser</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js?v=t44d"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="js/ioner.js?v=t44d"></script>
+<script src="js/gitter.js?v=t44d"></script>
+<script src="js/hj.js?v=t44d"></script>
+<script src="js/data.js?v=t28d"></script>
+<script src="js/sim_bord.js?v=t44d"></script>
+<script src="js/sim_vand.js?v=t44d"></script>
+<script src="js/rundvisning.js?v=t44d"></script>
+<script src="js/app.js?v=t28d"></script>
+</body>
+</html>

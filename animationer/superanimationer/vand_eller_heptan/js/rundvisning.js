@@ -55,13 +55,16 @@
             right = Math.max(right, r2.right);
             bottom = Math.max(bottom, r2.bottom);
         }
+        /* skala.js: maalene er i skaermens punkter, siden i uskalerede */
+        var z = window.NK_SKALA || 1;
+        top /= z; left /= z; right /= z; bottom /= z;
         return { top: top, left: left, right: right, bottom: bottom, width: right - left, height: bottom - top };
     }
 
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var z = window.NK_SKALA || 1, vb = window.innerWidth / z, vh = window.innerHeight / z;
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 

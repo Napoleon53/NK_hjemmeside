@@ -52,7 +52,6 @@
 
         this.bordStart();
         this.bygPanel();
-        this.bygTilbud();
         if (this.laererStart) this.laererStart();
         this.nyRunde();
     }
@@ -119,7 +118,6 @@
 
     P.svar = function (id) {
         if (this.slut) return;
-        if (this.afvisTilbud) this.afvisTilbud();
         if (this.fase === "grp" && id === "ingen") {
             if (this.grupper.length === 0) { this.grupperFundet(); return; }
             this.spm.forkert.ingen = true;
@@ -183,8 +181,8 @@
         if (this.stof === "iod") return "I₂ har ingen polære grupper og intet C. To ens atomer giver en upolær binding.";
         if (n === 0) return "Molekylet består kun af C og H, så der er ingen polære grupper.";
         /* Tommelfingerreglen fra Kemibogen 3.4 */
-        return (n === 1 ? "Molekylet har 1 polær gruppe og " : "Molekylet har " + n + " polære grupper og ") + c + (c === 1 ? " C-atom" : " C-atomer") +
-            ". Der skal 4 C-atomer til at ophæve én polær gruppe.";
+        return (n === 1 ? "Molekylet har 1 polær gruppe og " : "Molekylet har " + n + " polære grupper og ") + c + (c === 1 ? " carbonatom" : " carbonatomer") +
+            ". Der skal 4 carbonatomer til at ophæve virkningen af én polær gruppe.";
     };
 
     /* ----- Testen: pipetten i et glas ------------------------------------------------- */
@@ -203,7 +201,6 @@
         this.spm.linje = null;
         this.besked = null;
         this.testetI = opl;
-        if (this.afvisTilbud) this.afvisTilbud();
         this.sendTil(i);
         this.visPanel();
         return true;
@@ -276,7 +273,6 @@
         var mig = this, k = -1;
         this.grupper.forEach(function (g, j) { if (g.atomer.indexOf(a) >= 0) k = j; });
         if (k >= 0) {
-            if (this.afvisTilbud) this.afvisTilbud();
             if (this.fase === "grp") {
                 /* Et klik markerer gruppen eller fjerner markeringen; Indsend svar bedoemmer */
                 if (this.markeret[k]) delete this.markeret[k]; else this.markeret[k] = true;
@@ -346,7 +342,6 @@
             }
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
         this.visTb();
     };
 
@@ -400,7 +395,7 @@
         }
         tb.chip("Stof " + (this.nr + 1) + " af " + this.runde.length);
         if (this.fase === "grp") {
-            tekst = D.F1.grp(s);
+            tekst = NK.Tekstboks.stor(D.F1.grp(s));
             linje = D.F1.fundet(this.antalMarkeret());
             /* Er soejlen veget for formlen, staar C-atomerne her */
             if (this.lay && !this.lay.soejle) linje = D.Navn(s) + " har " + c + (c === 1 ? " C-atom. " : " C-atomer. ") + linje;
@@ -484,9 +479,6 @@
     };
 
     P.fokus = function () {};
-
-    /* ----- Kemichaels praesentation ----------------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc3.5-intro-gaet", tilbud: "gaet-tilbud" });
 
     NK.SimGaet = SimGaet;
 }());

@@ -65,7 +65,7 @@
                 "  | | |  ",
                 "  H H H  "
             ],
-            hvorfor: "Tre OH-grupper til tre C-atomer."
+            hvorfor: "Molekylet har tre OH-grupper og tre carbonatomer, så der er færre end 4 carbonatomer pr. polær gruppe."
         },
         hexanol: {
             navn: "hexan-1-ol", etiket: "hexan-1-ol", formel: "C6H13OH", sum: "C6H14O",
@@ -77,7 +77,7 @@
                 "  | | | | | |    ",
                 "  H H H H H H    "
             ],
-            hvorfor: "Én OH-gruppe til seks C-atomer. Carbonkæden vinder."
+            hvorfor: "Molekylet har én OH-gruppe og seks carbonatomer, så der er flere end 4 carbonatomer pr. polær gruppe."
         },
         glucose: {
             navn: "glucose", andet: "druesukker", etiket: "glucose", formel: "C6H12O6", sum: "C6H12O6",
@@ -91,7 +91,7 @@
                 "    | | | | |  ",
                 "    H H H H H  "
             ],
-            hvorfor: "Seks polære grupper til seks C-atomer."
+            hvorfor: "Molekylet har seks polære grupper og seks carbonatomer, så der er færre end 4 carbonatomer pr. polær gruppe."
         },
         urinstof: {
             navn: "urinstof", andet: "urea", etiket: "urinstof", formel: "CO(NH2)2", sum: "CH4N2O",
@@ -103,7 +103,7 @@
                 "  |   |  ",
                 "  H   H  "
             ],
-            hvorfor: "Tre polære grupper og kun ét C-atom."
+            hvorfor: "Molekylet har tre polære grupper og kun ét carbonatom."
         },
         citronsyre: {
             navn: "citronsyre", etiket: "citronsyre", formel: "C6H8O7", sum: "C6H8O7",
@@ -119,14 +119,14 @@
                 "        \"\\       ",
                 "        O O-H    "
             ],
-            hvorfor: "Tre COOH-grupper og en OH-gruppe til seks C-atomer."
+            hvorfor: "Molekylet har tre COOH-grupper, én OH-gruppe og seks carbonatomer, så der er færre end 4 carbonatomer pr. polær gruppe."
         },
         iod: {
             navn: "diiod", etiket: "diiod", formel: "I2", sum: "I2",
             tilstand: "fast", blandes: "heptan", korn: "#3b3046", farveI: { heptan: [138, 42, 150], vand: [176, 122, 48] },
             obs: { vand: "opløses næsten ikke" },
             mol: ["I-I"],
-            hvorfor: "To ens atomer. Bindingen er upolær, og der er ingen polære grupper."
+            hvorfor: "Molekylet har to ens atomer, så bindingen er upolær, og der er ingen polære grupper."
         },
 
         /* ----- Kun paa fane 2 ------------------------------------------- */
@@ -140,7 +140,7 @@
                 "  |    ",
                 "  H    "
             ],
-            hvorfor: "Én OH-gruppe til ét C-atom."
+            hvorfor: "Molekylet har én OH-gruppe og kun ét carbonatom."
         },
         methansyre: {
             navn: "methansyre", andet: "myresyre", etiket: "methansyre", formel: "HCOOH", sum: "CH2O2",
@@ -150,7 +150,7 @@
                 "  \"    ",
                 "H-C-O-H"
             ],
-            hvorfor: "Hele molekylet er en COOH-gruppe."
+            hvorfor: "Molekylet har én COOH-gruppe og kun ét carbonatom."
         },
         ethandiol: {
             navn: "ethan-1,2-diol", andet: "glykol", etiket: "glykol", formel: "C2H4(OH)2", sum: "C2H6O2",
@@ -164,7 +164,7 @@
                 "  | |  ",
                 "  H H  "
             ],
-            hvorfor: "To OH-grupper til to C-atomer."
+            hvorfor: "Molekylet har to OH-grupper og to carbonatomer, så der er færre end 4 carbonatomer pr. polær gruppe."
         },
         pentanol: {
             navn: "pentan-1-ol", etiket: "pentan-1-ol", formel: "C5H11OH", sum: "C5H12O",
@@ -176,7 +176,7 @@
                 "  | | | | |    ",
                 "  H H H H H    "
             ],
-            hvorfor: "Én OH-gruppe kan ikke holde fem C-atomer i vandet."
+            hvorfor: "Molekylet har én OH-gruppe og fem carbonatomer, så der er flere end 4 carbonatomer pr. polær gruppe."
         },
         octanol: {
             navn: "octan-1-ol", etiket: "octan-1-ol", formel: "C8H17OH", sum: "C8H18O",
@@ -188,7 +188,7 @@
                 "  | | | | | | | |    ",
                 "  H H H H H H H H    "
             ],
-            hvorfor: "Én OH-gruppe til otte C-atomer. Carbonkæden vinder klart."
+            hvorfor: "Molekylet har én OH-gruppe og otte carbonatomer, så der er flere end 4 carbonatomer pr. polær gruppe."
         },
         hexansyre: {
             navn: "hexansyre", etiket: "hexansyre", formel: "C5H11COOH", sum: "C6H12O2",
@@ -200,7 +200,7 @@
                 "  | | | | |      ",
                 "  H H H H H      "
             ],
-            hvorfor: "COOH-gruppen er polær, men seks C-atomer vinder."
+            hvorfor: "Molekylet har én COOH-gruppe og seks carbonatomer, så der er flere end 4 carbonatomer pr. polær gruppe."
         }
     };
 
@@ -297,7 +297,7 @@
         },
         polRos: function (id) { return "Rigtigt. " + D.Navn(id) + " er " + D.polaritet(id) + "."; },
         grp: function (id) { return "Klik på de polære grupper i " + D.navn(id) + "."; },
-        grpHint: "Polære grupper har O eller N: OH, COOH, C=O og NH₂. C og H hører til den upolære carbonkæde.",
+        grpHint: "En polær gruppe har et oxygen- eller nitrogenatom, for eksempel OH, COOH, C=O og NH₂. C og H hører til den upolære carbonkæde.",
         grpRos: function (id) { return "Rigtigt. " + D.stof(id).hvorfor; },
         ingen: "Ingen polære grupper",
         ingenFejl: function (id) { return "Nej. Der er polære grupper i " + D.navn(id) + ". Kig efter O og N."; },
@@ -321,28 +321,9 @@
     };
 
     /* ----- Kemichael ----------------------------------------------------
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger i
-       Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges. sel:
-       det, han peger paa, og som faar en gul ramme, der blinker (CSS-
-       selectorer; tingene paa laerredet er de usynlige .anker fra
-       rundvisningen). Ingen vittigheder i praesentationen. */
-    D.INTRO_FORSOEG = [
-        { tekst: "I denne fane undersøger du, om seks stoffer blandes med vand eller med heptan. Glasset med vand og glasset med heptan står i stativet, og mærket over hvert glas viser, om væsken er polær eller upolær.",
-          sel: "#forsoeg-anker-glas" },
-        { tekst: "Du trækker pipetten eller spatlen med stoffet ned i et af glassene og klikker på glasset for at ryste det. Når indholdet i glasset har lagt sig, står iagttagelsen ved glasset og i skemaet til højre.",
-          sel: ["#forsoeg-anker-proeve", "#forsoeg-skema"] },
-        { tekst: "Papirkortet øverst i scenen stiller spørgsmålene. Du vælger et svar og trykker Indsend svar. Til sidst klikker du på de polære grupper i stoffets formel. Knappen Giv et hint på papirkortet giver et hint og derefter svaret.",
-          sel: ["#forsoeg-tb", "#forsoeg-anker-kort"] }
-    ];
-    D.INTRO_GAET = [
-        { tekst: "I denne fane gætter du, om et stof er polært eller upolært, før forsøget viser svaret. Først klikker du på de polære grupper i formlen og trykker Indsend svar. Søjlen ved formlen tæller C-atomerne og de polære grupper.",
-          sel: "#gaet-anker-kort" },
-        { tekst: "Derefter vælger du polært eller upolært på papirkortet og trykker Indsend svar. Så tester du svaret ved at trække pipetten ned i det glas, som svaret passer til. Forsøget i glasset afgør, om svaret var rigtigt.",
-          sel: ["#gaet-anker-proeve", "#gaet-anker-glas"] },
-        { tekst: "En runde består af ti stoffer, og panelet til højre viser dine rigtige svar, din rekord og de sorterede stoffer. Knappen Giv et hint på papirkortet giver et hint og derefter svaret.",
-          sel: ["#gaet-tb", "#gaet-runde", "#gaet-sorteret"] }
-    ];
+       Praesentationen (D.INTRO_FORSOEG og D.INTRO_GAET) er taget ud ved den
+       lette gennemgang 10. dec. 2026 (REGELSAET.md, R25). Den foerste opgave
+       paa hver fane forklarer sig selv. */
 
     /* Han kommer kun ind af sig selv, naar en hel fane er klaret, eller ved
        paaskeaegget (brugerens regel 4. nov. 2026). Fane 2: én gang pr.

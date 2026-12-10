@@ -475,8 +475,9 @@
     P.koblMus = function () {
         var mig = this, c = this.L.canvas;
         function punkt(e) {
-            var r = c.getBoundingClientRect();
-            return { x: e.clientX - r.left, y: e.clientY - r.top };
+            /* Siden kan vaere skaleret af ../faelles/skala.js */
+            var r = c.getBoundingClientRect(), z = window.NK_SKALA || 1;
+            return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z };
         }
         c.addEventListener("pointerdown", function (e) {
             var p = punkt(e);

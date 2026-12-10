@@ -259,9 +259,8 @@ function koerTest(W) {
     paastand("et tomt felt er ikke en fejl", ms("", 0).tom === true);
 
     overskrift("6. Sproget");
-    var INTRO = [].concat(D.INTRO_VAEGT, D.INTRO_ATOMER, D.INTRO_AFVEJ);
     var ROS = [D.RUNDE_REPLIK, D.RUNDE_ALLE_REPLIK, D.REKORD_REPLIK, D.ORDRER_FAERDIG];
-    var replikker = INTRO.map(function (l) { return l.tekst; }).concat(ROS);
+    var replikker = ROS;
     var tekster = replikker.concat(
         O.MAAL.map(function (m) { return m.tekst + " " + m.hint + " " + O.efter(m, O.komp(m.svar)); }),
         [].concat.apply([], O.TYPER.map(function (ty, ti) {
@@ -278,11 +277,6 @@ function koerTest(W) {
     paastand("ingen tankestreger i replikker, hints og forklaringer", streg.length === 0, streg.join(" | "));
     paastand("ingen tankestreger på siden", !/[–—]/.test(krop));
     paastand("ingen 1+ eller 1− nogen steder", !tekster.concat([krop]).some(function (t) { return /[A-Za-z]1[+−]|¹[⁺⁻]/.test(t); }));
-    /* Brugerens regel 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var lange = INTRO.filter(function (l) { var n = l.tekst.split(/[.?] /).length; return l.tekst.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0] && lange[0].tekst);
-    var halve = INTRO.filter(function (l) { return !/^[A-ZÆØÅ].*\.$/.test(l.tekst) || /^Her\b/.test(l.tekst); });
-    paastand("præsentationens trin er hele sætninger, og ingen begynder med 'Her'", halve.length === 0, halve[0] && halve[0].tekst);
     var korte = ROS.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t); });
     paastand("rosen er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
     paastand("teorien er lukket fra start", !d.getElementById("teori").classList.contains("vis"));
@@ -297,7 +291,6 @@ function koerTest(W) {
     function videreT(n) { var e = d.querySelector("#" + n + "-bliv [data-videre]"); return e ? e.textContent : ""; }
     klik('[data-fane="fane-vaegt"]');
     V.tilpas();
-    V.afvisTilbud();
     V.tomVaegten(); tik(V, 1.5);
     V.maalNr = 0; V.opg = O.opgave(0); V.naaet = false; V.hjaelp = 0; V.valgt = D.STOFFER.indexOf(cu); V.visMaal();
     var cuI = D.STOFFER.indexOf(cu), auI = D.STOFFER.indexOf(D.stof("Au"));
@@ -424,7 +417,6 @@ function koerTest(W) {
     overskrift("8. Flest atomer kan spilles");
     klik('[data-fane="fane-atomer"]');
     A.tilpas();
-    A.afvisTilbud();
     A.nyRunde();
     paastand("en runde er ni par, tre fra hvert niveau",
         A.runde.length === 9 && [0, 1, 2].every(function (nv) { return A.runde.filter(function (p) { return p.niveau === nv; }).length === 3; }));
@@ -478,7 +470,6 @@ function koerTest(W) {
     overskrift("9. Afvejningen kan gennemføres");
     klik('[data-fane="fane-afvej"]');
     F.tilpas();
-    F.afvisTilbud();
     F.nulstilAlt();
     function loesOrdre(i) {
         F.vaelg(i);
@@ -525,22 +516,15 @@ function koerTest(W) {
     F.nulstilAlt();
     paastand("Start forfra nulstiller alt", F.antalLoest() === 0);
 
-    overskrift("10. Kemichaels præsentation (fælles test) og rundvisningen");
-    [["fane-vaegt", V], ["fane-atomer", A], ["fane-afvej", F]].forEach(function (x) {
-        klik('[data-fane="' + x[0] + '"]');
-        var sim = x[1];
-        sim.tilpas();
-        tik(sim, 2.5);
-        NK.Praesentation.selvtest(sim, function (sek) { tik(sim, sek); }).forEach(function (r) {
-            paastand(x[0] + ": " + r[0], r[1], r[2]);
-        });
-    });
+    overskrift("10. Ingen præsentation (let gennemgang 10. dec. 2026) og rundvisningen");
+    paastand("intet tilbud om en præsentation og ingen præsentationskode",
+        !d.querySelector(".tilbud") && !NK.Praesentation && !D.INTRO_VAEGT && !D.INTRO_ATOMER && !D.INTRO_AFVEJ &&
+        !V.startIntro && !A.startIntro && !F.startIntro);
+    klik('[data-fane="fane-atomer"]');
     klik('[data-fane="fane-vaegt"]');
-    V.startIntro(true); tik(V, 2.5);
-    V.laegPaa(1); tik(V, 1);
-    paastand("man kan lægge klumper på, mens han præsenterer", V.landet() >= 1 && V.laererIIntro());
-    V.springIntro(); tik(V, 3);
-    paastand("den gamle knap Spring præsentationen over i scenen er væk", !d.querySelector(".spring-over"));
+    tik(V, 5);
+    paastand("Kemichael kommer ikke af sig selv, når man skifter fane", !(V.laerer && V.laerer.scene));
+    paastand("body.stort giver det store spørgsmål og ✓ Rigtigt", d.body.classList.contains("stort"));
     var tur = ["#vaegt-anker-hylde", "#vaegt-anker-vaegt", "#vaegt-anker-zoom", "#vaegt-anker-plakat", "#vaegt-maaling", "#vaegt-skort",
         "#atomer-anker-vaegte", "#atomer-skort", "#atomer-anker-skilt", "#atomer-runden",
         "#afvej-skort", "#afvej-regn", "#afvej-anker-krukke", "#afvej-anker-plakat", "#afvej-anker-vaegt", "#afvej-fremskridt"];

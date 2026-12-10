@@ -64,10 +64,15 @@
     return v;
   }
 
-  // En øvelse kan have to udgaver. Den åbne udgave er en del for sig, og valget står i v.udgaver.
+  // En øvelse kan have to eller tre udgaver. Den åbne (aaben) og den frie (fri, fra 10. dec. 2026) er hver en del
+  // for sig, og valget står i v.udgaver.
   function oevelsesdel(data, v, id) {
-    var u = data.udgaver && data.udgaver[id];
-    return u && v.udgaver && v.udgaver[id] === 'aaben' ? u.aaben : id;
+    var u = data.udgaver && data.udgaver[id], s = v.udgaver && v.udgaver[id];
+    return u && (s === 'aaben' || s === 'fri') && u[s] ? u[s] : id;
+  }
+  // Udgaverne af en øvelse som par [udgave, del] i rækkefølgen lukket, aaben, fri, så de passer til u.navne.
+  function udgavepar(u, id) {
+    return [['lukket', id]].concat(['aaben', 'fri'].filter(function (s) { return u[s]; }).map(function (s) { return [s, u[s]]; }));
   }
 
   // Et afsnit kan have en læseøvelse (oevelse-1.4-laesning og oevelse-2.4-laesning): eleverne læser afsnittet i
@@ -571,7 +576,7 @@
 
   var Kompendium = { NIVEAUER: NIVEAUER, numre: numre, kapitelnumre: kapitelnumre, samlinger: samlinger, valgte: valgte,
     niveau: niveau, kapitelvalg: kapitelvalg, standardvalg: standardvalg,
-    oevelsesdel: oevelsesdel, noterdel: noterdel, laesning: laesning, oevelsesliste: oevelsesliste,
+    oevelsesdel: oevelsesdel, udgavepar: udgavepar, noterdel: noterdel, laesning: laesning, oevelsesliste: oevelsesliste,
     tilknyt: tilknyt, kortet: kortet, kortafsnit: kortafsnit, customStart: customStart, pak: pak,
     bilagene: bilagene, bilagMed: bilagMed, plan: plan, navn: navn, saml: saml };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kompendium;

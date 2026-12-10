@@ -31,7 +31,7 @@ Niels 5. dec. 2026 om de to nye animationer Ioner og Ionernes navne: "det er som
 
 1. **Pointen.** En ion er et atom, der har afgivet eller optaget elektroner. Ladningen kan forudsiges ud fra hovedgruppen. Navnet følger bogens rutediagram, og de seks sammensatte ioner læres udenad. I hverdagen siger man "natrium" og "fluor", men kemisk set er det ioner.
 2. **Hvad den afløser.** `ioner` og `ioners_navne` (samme dag), nu i arkivet.
-3. **Naboerne.** `sc2.2_saltbygger` ejer ionforbindelser og deres navne. Den røres ikke.
+3. **Naboerne.** `saltbygger` ejer ionforbindelser og deres navne. Den røres ikke.
 4. **Loftet.** Fire faner, højst fem opgaver pr. fane.
 5. **Layoutet.** Scenen er stjernen. Kortet står øverst i midten.
 

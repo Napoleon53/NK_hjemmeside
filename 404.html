@@ -15,19 +15,32 @@
     return;
   }
   // Korte adresser til animationerne (4. dec. 2026): kemiformler.dk/a/afstemning åbner animationen i panelet
-  var m = p.match(/^\/a\/([a-z0-9_.]+)\/?$/i);
+  // (a/b5-1 er den gamle kode b5.1: GitHub Pages kan ikke finde a/b5.1.html under /a/b5.1)
+  var m = p.match(/^\/a\/([a-z0-9_.-]+)\/?$/i);
   if (m) {
-    location.replace("/animationer/samling_alt.html?emne=" + encodeURIComponent(m[1].toLowerCase()) + location.hash);
+    location.replace("/animationer/samling_alt.html?emne=" + encodeURIComponent(m[1].toLowerCase().replace(/-/g, ".")) + location.hash);
     return;
   }
-  // Kemi C's animationsmapper mistede deres numre 4. dec. 2026 (sc4.5_fedtstoffer hedder fedtstoffer,
-  // sc1.5_byg_figuren hedder byg_figuren_c1, sc_spil9_kemikort hedder spil_kemikort). Gamle links,
-  // også fra tidligere omnummereringer, sendes videre til samme fil i den nye mappe.
-  m = p.match(/^(\/animationer\/(?:superanimationer|v2\/superlab)\/)sc(?:(\d+)\.[a-z0-9]+|_spil\d*)_([^\/]+)(\/.*)?$/i);
+  // Kemi B's tre gamle enkeltfiler mistede deres numre 10. dec. 2026
+  var BFIL = {
+    "/animationer/kemi-b-filer/b1.3_katalyse_h2o2.html": "/animationer/kemi-b-filer/katalyse_h2o2.html",
+    "/animationer/kemi-b-filer/b2.2_indgreb_i_ligevaegte.html": "/animationer/kemi-b-filer/indgreb_i_ligevaegte.html",
+    "/animationer/kemi-b-filer/b2.5_ligev%c3%a6gt_simulation.html": "/animationer/kemi-b-filer/ligevaegt_simulation.html"
+  };
+  if (BFIL[p.toLowerCase()]) {
+    location.replace(BFIL[p.toLowerCase()] + location.search + location.hash);
+    return;
+  }
+  // Kemi C's animationsmapper mistede deres numre 4. dec. 2026 og kemi B's 10. dec. 2026
+  // (sc4.5_fedtstoffer hedder fedtstoffer, sc1.5_byg_figuren hedder byg_figuren_c1, sb2.9_byg_figuren
+  // hedder byg_figuren_b2, sc_spil9_kemikort hedder spil_kemikort). Gamle links, også fra tidligere
+  // omnummereringer, sendes videre til samme fil i den nye mappe.
+  m = p.match(/^(\/animationer\/(?:superanimationer|v2\/superlab)\/)s([cb])(?:(\d+)\.[a-z0-9]+|_spil\d*)_([^\/]+)(\/.*)?$/i);
   if (m) {
+    m = [m[0], m[1], m[3], m[4], m[5], m[2].toLowerCase()];
     var navn = m[3];
     if (m[2] === undefined) navn = "spil_" + navn;
-    else if (navn === "byg_figuren") navn = "byg_figuren_c" + m[2];
+    else if (navn === "byg_figuren") navn = "byg_figuren_" + m[5] + m[2];
     var mappe = m[1] + navn;
     // Mapper, der også har skiftet sted eller navn ud over nummeret
     var SAER = {
@@ -37,7 +50,7 @@
       "/animationer/superanimationer/jern_i_staaluld": "/animationer/v2/superlab/jern_i_staaluld",
       "/animationer/superanimationer/pyrit": "/animationer/superanimationer/pyrit_inaktiv",
       "/animationer/superanimationer/kalk_i_muslingeskaller_inaktiv": "/animationer/superanimationer/kalk_i_muslingeskaller",
-      "/animationer/superanimationer/spil_syntesemester": "/animationer/superanimationer/sb4.7_syntesemester"
+      "/animationer/superanimationer/spil_syntesemester": "/animationer/superanimationer/syntesemester"
     };
     if (SAER[mappe.toLowerCase()]) mappe = SAER[mappe.toLowerCase()];
     location.replace(mappe + (m[4] || "/") + location.search + location.hash);

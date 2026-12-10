@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="reaktionshastighed"></script>
+<script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reaktionshastighed</title>
+<link rel="stylesheet" href="css/stil.css?v=t22d">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon"><i>v</i></span> Reaktionshastighed</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-kurve" role="tab" aria-selected="true"><span class="nr">1</span>Kurven</button>
+        <button class="faneknap" data-fane="fane-sammenstoed" role="tab" aria-selected="false"><span class="nr">2</span>Sammenstød</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- Runde T22 (3. dec. 2026): ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget til arket bygges af ../faelles/opgavemotor.js i
+     hver .scene. Scenerne staar i js/sim_kurve.js og sim_stoed.js,
+     og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-kurve" role="tabpanel" aria-label="Kurven"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-sammenstoed" role="tabpanel" aria-label="Sammenstød"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Reaktionshastighed</h2>
+        <p>Reaktionshastigheden angiver, hvor meget koncentrationen af et stof ændrer sig pr. sekund. Den har symbolet <i>v</i> og enheden M/s. Den gennemsnitlige reaktionshastighed i et tidsrum er ændringen i koncentrationen divideret med tidsrummets længde. For en reaktant sættes der minus foran, så hastigheden bliver positiv.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Brilliant blue fra 0 s til 60 s</span><i>v</i> = −<span class="vbroek"><span>Δ[E133]</span><span>Δ<i>t</i></span></span> = −<span class="vbroek"><span>5,0 µM − 10,0 µM</span><span>60 s</span></span> = 0,083 µM/s</div>
+        <p>Partikler kan kun reagere, når de støder sammen. En højere koncentration og en større overflade giver flere sammenstød pr. sekund.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b1-1-reaktionshastighed.html" target="_blank" rel="noopener">B1.1 Reaktionshastighed</a> og <a href="https://kemibogen.dk/b/kapitler/b1-2-koncentration.html" target="_blank" rel="noopener">B1.2 Koncentration og sammenstød</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>2</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js?v=t22d"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="js/hj.js?v=t22d"></script>
+<script src="js/data.js?v=t22e"></script>
+<script src="js/sim_kurve.js?v=t22d"></script>
+<script src="js/sim_stoed.js?v=t22e"></script>
+<script src="js/rundvisning.js?v=t22d"></script>
+<script src="js/app.js?v=t28c"></script>
+</body>
+</html>

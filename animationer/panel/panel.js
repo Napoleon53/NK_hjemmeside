@@ -7,10 +7,10 @@
    åbner en skuffe med kapitlets animationer, link og feedback.
 
    Indholdet står i panel/menu.js. Adresser, der skal blive ved med at virke:
-     samling_alt.html?emne=afstemning#kugler  en animation (fanen følger med); kemi C's
-                                       koder er mappens navn, kemi B's b<kapitel>.<plads>
+     samling_alt.html?emne=afstemning#kugler  en animation (fanen følger med); koden er
+                                       mappens navn (kemi C fra 4. dec., kemi B fra 10. dec. 2026)
      kemiformler.dk/a/afstemning       kort adresse: a/afstemning.html (lav_korte_links.js) med
-                                       animationens titel, ellers 404.html i roden; b5.1 -> a/b5-1
+                                       animationens titel, ellers 404.html i roden (a/b5-1 -> b5.1)
      samling_alt.html?side=kemi-c-filer/samling_c7.html   et kapitel
      samling_alt.html?kapitel=c7       et kapitel (kort form)
      samling_alt.html?niveau=b         kemi B (samling_alt_b.html sender hertil)
@@ -85,36 +85,57 @@
     function laesAdresse() {
         var p = new URLSearchParams(location.search);
         var emne = p.get('emne');
-        // Gamle adresser, der skal blive ved med at virke. B-koderne fik 28. nov. 2026
-        // kapitel og plads i menuen (b5.1 = B5 nr. 1). Kemi C's koder er fra 4. dec. 2026
-        // animationens mappenavn (afstemning), så de ikke skal ændres, når animationer flyttes. De gamle b2.2-b2.7, b3.1, b3.2,
-        // b3.5 og b7.3 bruges nu af andre animationer og kan ikke sendes videre.
+        // Gamle adresser, der skal blive ved med at virke. Fra 10. dec. 2026 er alle koder
+        // animationens mappenavn (afstemning, reaktionshastighed), også i kemi B, så de ikke skal
+        // ændres, når animationer flyttes. Nummeret i panelet er bogens afsnit (nr i menu.js).
+        // Kemi B's koder b<kapitel>.<plads> fra 28. nov. 2026 sendes videre til den animation, de
+        // pegede på 28. nov.-10. dec.; de ældre b-koder fra før 28. nov. kan derfor ikke alle følges.
         var GAMMEL = {
-            'c2.7': 'b2.8',
-            'b9.1': 'b5.1',
-            'b9.2': 'b5.3',
-            'b2.indgreb': 'b2.2',
-            'navngivning': 'b3.1',
-            'b4': 'b3.2',
-            'isomerjagten': 'b3.3',
-            'b6geo': 'b3.4',
-            'b6spejl': 'b3.5',
-            'b5navne': 'b4.1',
-            'b5ester': 'b4.2',
-            'b5dnph': 'b4.3',
-            'b5oxid': 'b4.4',
-            'eb5': 'b4.5',
-            'tegnebraet': 'b4.6',
-            'b.spil.organiske': 'b4.7',
-            'b9.3': 'b5.2',
-            'b9.4': 'b5.3',
-            'b9.5': 'b5.4',
-            'b7.10': 'b7.1',
-            'b7.7': 'b7.3',
-            'b7.8': 'b7.4',
-            'b8.4': 'b8.1',
-            'b8.6': 'b8.2',
-            // Kemi C fik 4. dec. 2026 mappens navn som kode (kapitel 2 følger senere)
+            // Kemi B's koder fra 28. nov. 2026
+            'b1.1': 'reaktionshastighed', 'b1.2': 'energiprofilen', 'b1.3': 'katalyse_h2o2', 'b1.4': 'thiosulfat',
+            'b2.1': 'ligevaegtsloven', 'b2.2': 'ikke_ligevaegt_og_indgreb', 'b2.3': 'indgreb_i_ligevaegte',
+            'b2.4': 'ligevaegtsberegninger', 'b2.5': 'jernthiocyanat', 'b2.6': 'ligevaegt_simulation',
+            'b2.7': 'rumfang_og_fortynding', 'b2.8': 'blyiodid',
+            'b3.1': 'navngivning', 'b3.2': 'intermolekylaere_bindinger', 'b3.3': 'isomerjagten',
+            'b3.4': 'geometrisk_isomeri', 'b3.5': 'spejlbilledeisomeri',
+            'b4.1': 'organiske_navne', 'b4.2': 'estersyntese', 'b4.3': 'dnph_og_tollens', 'b4.4': 'oxidation_af_alkoholer',
+            'b4.5': 'organisk_syntese', 'b4.6': 'tegnebraet_b', 'b4.7': 'spil_organiske_grupper_b', 'b4.8': 'syntesemester',
+            'b5.1': 'absorptionsspektre', 'b5.2': 'lambert_beer', 'b5.3': 'spektrofotometri', 'b5.4': 'spektroskopiopgaver',
+            'b6.1': 'syrestyrke', 'b6.2': 'ph_i_syrer_og_baser', 'b6.3': 'titreringssimulator',
+            'b7.1': 'ringslutning', 'b7.2': 'polysaccharider', 'b7.3': 'aminosyrer', 'b7.4': 'proteiner',
+            'b8.1': 'log_p_og_log_d', 'b8.2': 'tlc',
+            'b1.byg': 'byg_figuren_b1', 'b2.byg': 'byg_figuren_b2', 'b3.byg': 'byg_figuren_b3', 'b4.byg': 'byg_figuren_b4',
+            'b5.byg': 'byg_figuren_b5', 'b6.byg': 'byg_figuren_b6', 'b7.byg': 'byg_figuren_b7', 'b8.byg': 'byg_figuren_b8',
+            // Endnu ældre kemi B-koder (okt.-nov. 2026)
+            'b9.1': 'absorptionsspektre',
+            'b9.2': 'spektrofotometri',
+            'b9.3': 'lambert_beer',
+            'b9.4': 'spektrofotometri',
+            'b9.5': 'spektroskopiopgaver',
+            'b2.indgreb': 'ikke_ligevaegt_og_indgreb',
+            'b4': 'intermolekylaere_bindinger',
+            'b6geo': 'geometrisk_isomeri',
+            'b6spejl': 'spejlbilledeisomeri',
+            'b5navne': 'organiske_navne',
+            'b5ester': 'estersyntese',
+            'b5dnph': 'dnph_og_tollens',
+            'b5oxid': 'oxidation_af_alkoholer',
+            'eb5': 'organisk_syntese',
+            'b.spil.organiske': 'spil_organiske_grupper_b',
+            'b7.10': 'ringslutning',
+            'b7.7': 'aminosyrer',
+            'b7.8': 'proteiner',
+            'b8.4': 'log_p_og_log_d',
+            'b8.6': 'tlc',
+            // Kemi C's kapitel 2 fik mappens navn som kode 10. dec. 2026 (c2.4 efter sin gennemgang samme aften)
+            'c2.2': 'saltbygger',
+            'c2.4': 'faeldningsreaktioner',
+            'c2.3': 'kemikalielageret',
+            'c2.5': 'faeldning',
+            'c2.6': 'kobber_dibrom',
+            'c2.7': 'blyiodid',
+            'c2.byg': 'byg_figuren_c2',
+            // Kemi C fik 4. dec. 2026 mappens navn som kode
             'c1.1': 'atombygger',
             'c1.2': 'grundstofudstilling',
             'c1.3': 'knaldgas',
@@ -124,7 +145,9 @@
             'c3.1': 'elektronprikformler',
             'c3.2': 'rumlig_opbygning',
             'c3.3': 'polaere_molekyler',
-            'c3.4': 'blandbarhed',
+            // Blandbarhed er i fryseren (10. dec. 2026): links til den viser Vand eller heptan, indtil den tages frem igen.
+            'blandbarhed': 'vand_eller_heptan',
+            'c3.4': 'vand_eller_heptan',
             'c3.5': 'vand_eller_heptan',
             'c4.1': 'kogepunkt',
             'c4.2': 'zigzagformler',
@@ -313,7 +336,7 @@
     // Hele panelet går i fuld skærm, så ☰‹›🔗 stadig kan bruges; F igen eller Esc går ud.
     // Kun når en animation er åben, og ikke når man skriver i et felt. Animationer, der
     // selv bruger F, er undtaget (Fældning skifter side med F i bonusdelen).
-    var EGEN_F = { 'c2.5': 1 };
+    var EGEN_F = { 'faeldning': 1 };
     function tastF(e) {
         if ((e.key !== 'f' && e.key !== 'F') || e.ctrlKey || e.altKey || e.metaKey || e.repeat || e.defaultPrevented) return;
         if (!KEMI || !document.fullscreenEnabled || !document.body.classList.contains('viser-animation')) return;

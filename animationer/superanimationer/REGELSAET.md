@@ -167,6 +167,8 @@ Den lette gennemgang bruger tjeklisten nedenfor som et blik, ikke som krav, der 
 
 **En animation, der fungerer godt,** får kun præsentationen taget ud og et kort blik, uden nye figurer og uden at noget bygges om. Ser gennemgangen en egentlig fejl, spørges Niels først. Første gang 8. dec. 2026 om `grundstofudstilling` (Niels: "Jeg synes forresten grundstofudstillingen er en ret velfungerende animation. Er du sikker på om, at der overhovedet skal være større ændringer her?").
 
+**En legeanimation,** hvor eleven frit hælder, ryster og prøver sig frem, begynder ikke i opgave 1, og opgaverne låser ikke scenen. Den frie leg kommer først, og opgaverne er et tilbud ved siden af. Punkt 1 gælder derfor kun præsentationen. Passer animationen slet ikke til opgaveformen, får den kun de små rettelser og sættes bagerst i køen som en særlig animation, der kræver et større stykke arbejde. Første gang 10. dec. 2026 om `blandbarhed` (Niels: "det er sådan en lege animation, som er blevet gjort meget bundet.. og nu er det bare en quiz.. Den her egner sig ikke til det nye format").
+
 ## Tjeklisten
 
 Hvert trin, på skærmbilledet:
@@ -210,17 +212,17 @@ Status 5. dec. 2026. De fleste animationer er stadig anden generation. Listen re
 | `koncentration` (T14-T16) | godkendt |
 | `formel_og_aktuel` (T17, T35) | godkendt |
 | `korrosion` (T20, T21, T39) | godkendt |
-| `sb2.2_ikke_ligevaegt_og_indgreb` (T26) | godkendt |
+| `ikke_ligevaegt_og_indgreb` (T26) | godkendt |
 | `mohrtitrering` (T18) | godkendt |
 | `ph_skalaen` (T19, T37) | godkendt |
-| `sb1.1_reaktionshastighed` (T22, T23) | godkendt 5. dec. efter runde T22e (koncentreret klorin, Mg med syre i overskud) |
-| `sb1.4_thiosulfat` (T24, T25) | godkendt 5. dec. efter runde T24e-T24g (2,0 mM, fjerde glas ved 50 °C, ca.-fordobling, ingen udfordring, se "Opskrift, ikke dogme"). Bogens B1.2 er rettet til de samme tal |
-| `sc2.2_saltbygger` (T44) | godkendt |
-| `sb4.4_oxidation_af_alkoholer` (T27) | godkendt 5. dec. |
-| `sb5.1_absorptionsspektre` (T28) | godkendt 5. dec. efter runde T28c, hvor highscorefanen Ram farven blev slettet. Fire faner (Lys og farver, Spektret, Konjugeringen, Chromoforen). Første animation med ekstraopgave, slutfejring og Nulstil alt |
-| `sb5.3_spektrofotometri` (T29) | godkendt 6. dec. efter runde T29b (fane 2 uden V_før, fane 3 med 14 hjælpespørgsmål om akserne, enhederne, skæringen b og a = ε · l, aktuel koncentration [E129]). Fire faner efter B5.3 og T8.4 (Standardrækken, Standardopløsningerne, Ligningen, Nitrit), ekstraopgave på fane 3, udfordringerne Åvandet og Den grønne sodavand (T7.5) på fane 4, ingen highscore |
-| `sb6.2_titreringssimulator` (T30) | bygget 5.-6. dec. som første udkast, mens Niels var væk; runde T30b 6. dec. efter Niels' feedback: pH = pKₛ bygget op i fire små spørgsmål på fane 1 (13 spørgsmål), mol eller mmol efter elevens valg på fane 2; venter på Niels' tilbagemelding. Tre faner efter B6.6 (Titrerkurven, Ukendt syre, Indikatoren), udfordringen Syre X på fane 3, ingen highscore. Den gamle simulator ligger i `simulator/` |
-| `sb8.4_log_p_og_log_d` (T31, T43) | bygget 6. dec. som runde T31; venter på Niels' tilbagemelding. Fire faner efter B8.3 (Log P, Log D, Kurven, Beregn log D): tragt A og B fra opgave B8.3.5, kurven tegnes med pH-knappen, eksemplet med acetylsalicylsyre og tilnærmelsen for amfetamin. Formlen følger bogen på fane 4 (ikke bag en kontakt Svær som i november), udfordringen "Hvornår er log D = 0?" løses med CAS, ingen highscore. Figurerne fra 4. dec. er genbrugt |
+| `reaktionshastighed` (T22, T23) | godkendt 5. dec. efter runde T22e (koncentreret klorin, Mg med syre i overskud) |
+| `thiosulfat` (T24, T25) | godkendt 5. dec. efter runde T24e-T24g (2,0 mM, fjerde glas ved 50 °C, ca.-fordobling, ingen udfordring, se "Opskrift, ikke dogme"). Bogens B1.2 er rettet til de samme tal |
+| `saltbygger` (T44) | godkendt |
+| `oxidation_af_alkoholer` (T27) | godkendt 5. dec. |
+| `absorptionsspektre` (T28) | godkendt 5. dec. efter runde T28c, hvor highscorefanen Ram farven blev slettet. Fire faner (Lys og farver, Spektret, Konjugeringen, Chromoforen). Første animation med ekstraopgave, slutfejring og Nulstil alt |
+| `spektrofotometri` (T29) | godkendt 6. dec. efter runde T29b (fane 2 uden V_før, fane 3 med 14 hjælpespørgsmål om akserne, enhederne, skæringen b og a = ε · l, aktuel koncentration [E129]). Fire faner efter B5.3 og T8.4 (Standardrækken, Standardopløsningerne, Ligningen, Nitrit), ekstraopgave på fane 3, udfordringerne Åvandet og Den grønne sodavand (T7.5) på fane 4, ingen highscore |
+| `titreringssimulator` (T30) | bygget 5.-6. dec. som første udkast, mens Niels var væk; runde T30b 6. dec. efter Niels' feedback: pH = pKₛ bygget op i fire små spørgsmål på fane 1 (13 spørgsmål), mol eller mmol efter elevens valg på fane 2; venter på Niels' tilbagemelding. Tre faner efter B6.6 (Titrerkurven, Ukendt syre, Indikatoren), udfordringen Syre X på fane 3, ingen highscore. Den gamle simulator ligger i `simulator/` |
+| `log_p_og_log_d` (T31, T43) | bygget 6. dec. som runde T31; venter på Niels' tilbagemelding. Fire faner efter B8.3 (Log P, Log D, Kurven, Beregn log D): tragt A og B fra opgave B8.3.5, kurven tegnes med pH-knappen, eksemplet med acetylsalicylsyre og tilnærmelsen for amfetamin. Formlen følger bogen på fane 4 (ikke bag en kontakt Svær som i november), udfordringen "Hvornår er log D = 0?" løses med CAS, ingen highscore. Figurerne fra 4. dec. er genbrugt |
 | `ioner` (ny, C 2.1 og 2.2) | Ioner og Ionernes navne bygget 5. dec. og samme dag samlet til én animation med fire faner efter Niels' ønske; i menuen som C2 nr. 1, med udfordring og highscore |
 | `salt_i_vand` (før `sc2.1_salt_i_vand`; T6, T32) | godkendt 8. dec. 2026 efter runde T32-T32c ("Denne animation er godkendt og færdig nu"); ny mappe og plads efter Kemikalielageret samme dag. Tre faner efter C 2.3 og 2.4 (Opløsningen, Let og tungt, Varmt og koldt), grænsen 2 g som i bogen, omrøring knuser ikke længere krystallen (morteren gør), udfordringen "Hvor varmt?" på fane 3, ingen highscore, ingen Kemichael. Opløselighedskurven står ikke i C-bogen |
 | `alkoholer_og_syrer` (T11, T33) | bygget 8. dec. som runde T33 og samme aften rettet efter Niels' feedback (T33b: én ethan på fane 1, OH-gruppen flyttes på molekylet, syreopgaverne begynder med ethansyre, polær kan slippes på OH-gruppen, to ekstra svære highscorerunder); kogepunktsfanen bliver (Niels 8. dec.); T33c: butansyre og methansyre er ét trin med + og −; T33d: titlerne er de oprindelige, og spørgsmålene om navnene er rettet efter R32 (eth- i ethanol, tallet 1 i propan-1-ol, enden i propan-2-ol; ethansyres navn kommer frem af sig selv). T33e: nyt ChatGPT-glas med prop på fane 3 (det gamle blev ikke tegnet, fordi kaldet, der henter figurerne, faldt ud i T33). Fem faner efter C 4.5 (Grupperne, Navnene, I vand, Kogepunktet, Highscore): fane 1 fuldt stilladseret (ethan, ethanol og ethansyre, zigzagformlen), navnene med tal (propan-1-ol og propan-2-ol, butansyre, methansyre), T11's lup og tommelfingerregel på fane 3, bogens kogepunkttabel med termometre og lup på fane 4. Udfordringerne Pentan-3-ol (fane 2) og Pentan og butan-1-ol (fane 4), highscoren Navne på tid (liste `alkoholer_og_syrer` venter i .claude/highscore/NAESTE.md). Figurerne fra 4. dec. er genbrugt |
@@ -240,26 +242,25 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 |---|---|---|---|
 | 5 | `syrebasereaktioner` (T36) | 2 | let, **færdig 8. dec. 2026**: Parrene før Produkterne, syren til venstre, kaffekoppen bliver |
 | 6 | `grundstofudstilling` | 2 | kun præsentationen ud (fungerer godt), **færdig 8. dec. 2026** |
-| 7 | `sc2.3_kemikalielageret` (T7) | 2, fane 1 løftet | let, **færdig 9. dec. 2026**: præsentationen ud, reolen til venstre på lave og brede skærme (1229 × 552), startkortet på samlebåndet viser altid kontakterne og Start, kontakten Valgmuligheder (tre svar på de to første glas pr. hylde, derefter skriver eleven selv, og kontakten kan slås til igen); figurerne er fra 4. og 8. dec. og er ikke fornyet |
-| 8 | `sc2.4_faeldningsreaktioner` | 2 | let |
-| 9 | `blandbarhed` | 2 | let |
-| 10 | `vand_eller_heptan` | 2 | let |
+| 7 | `kemikalielageret` (T7) | 2, fane 1 løftet | let, **færdig 9. dec. 2026**: præsentationen ud, reolen til venstre på lave og brede skærme (1229 × 552), startkortet på samlebåndet viser altid kontakterne og Start, kontakten Valgmuligheder (tre svar på de to første glas pr. hylde, derefter skriver eleven selv, og kontakten kan slås til igen); figurerne er fra 4. og 8. dec. og er ikke fornyet |
+| 8 | `faeldningsreaktioner` (før `sc2.4_faeldningsreaktioner`) | 2 | let, **færdig 10. dec. 2026**: præsentationen ud, handlingen halvfed på egen linje med bogens ord, ✓ Rigtigt, skala.js, + og − vandret; ny mappe samme aften |
+| 10 | `vand_eller_heptan` | 2 | let, **bygget 10. dec. 2026, venter på Niels**: præsentationen ud (Kemichael kun ved fuldt skema, god runde og påskeægget), spørgsmålet og handlingen stort, ✓ Rigtigt, bogens ord (tommelfingerreglen med carbonatomer, ingen hydrogenbinding), skala.js. Bogens links til `blandbarhed` går nu hertil |
 | 11 | `kogepunkt` (T9) | 2, fane 1 løftet | let |
 | 12 | `zigzagformler` | 2 | let |
 | 13 | `fedtstoffer` (T10) | 2, fane 2 løftet | let |
-| 14 | `molarmasse` | 2 | let |
-| 15 | `stofmaengde` | 2 | let |
+| 14 | `molarmasse` | 2 | let, **bygget 10. dec. 2026, venter på Niels**: præsentationen ud (Kemichael kun, når en hel fane er klaret), spørgsmålet "Hvad vejer 1 mol vand?" på fane 1, `body.stort` med ✓ Rigtigt, skala.js (det periodiske system var klemt ved 1229 x 552); ingen nye figurer |
+| 15 | `stofmaengde` | 2 | let, **bygget 10. dec. 2026, venter på Niels**: præsentationen ud (Kemichael kun, når en hel fane er klaret), `body.stort` med ✓ Rigtigt, skala.js; fane 1 beholder handlingen "Læg 3 mol kobber på vægten." uden spørgsmål; ingen nye figurer |
 | 16 | `aekvivalente_maengder` | 2 | let |
 | 17 | `ph_beregninger` | 2 | let |
 | 18 | `titrering_eddike` | 2 | let |
 | 19 | `spaendingsraekken` (T38) | 2 | let |
 | 20 | `lightergas` (T34) | 2 | |
-| 21 | `sb3.1_navngivning` (T40) | 2 | |
-| 22 | `sb4.5_organisk_syntese` (T41) | 2 | |
-| 23 | `sb7.7_aminosyrer` (T42) | 2 | |
+| 21 | `navngivning` (T40) | 2 | |
+| 22 | `organisk_syntese` (T41) | 2 | |
+| 23 | `aminosyrer` (T42) | 2 | |
 | 24 | `idealgasligningen` (T1) | 2, én fane løftet | |
-| 25 | `sb2.4_ligevaegtsberegninger` (T3) | 2, fane 1 løftet | |
-| 26 | `sb5.2_lambert_beer` (T4) | 2, fane 1 løftet | |
+| 25 | `ligevaegtsberegninger` (T3) | 2, fane 1 løftet | |
+| 26 | `lambert_beer` (T4) | 2, fane 1 løftet | |
 | 27 | `afstemning` (T5) | 2, fane 1 løftet | |
 | 28 | `polaere_molekyler` (T8) | 2, fane 1 løftet | |
 | 29 | `maengdeberegning` (T12) | 2, fane 1 løftet | |
@@ -279,27 +280,28 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 | 43 | `oxidationstal` | 2 | |
 | 44 | `redoxafstemning` | 2 | |
 | 45 | `kaliumpermanganat` | 2 | |
-| 46 | `sb1.2_energiprofilen` | 2 | |
-| 47 | `sb2.1_ligevaegtsloven` | 2 | |
-| 48 | `sb2.6_rumfang_og_fortynding` | 2 | |
-| 49 | `sb3.2_intermolekylaere_bindinger` | 2 | |
-| 50 | `sb3.3_isomerjagten` | 2 | |
-| 51 | `sb3.4_geometrisk_isomeri` | 2 | |
-| 52 | `sb3.5_spejlbilledeisomeri` | 2 | |
-| 53 | `sb4.1_organiske_navne` | 2 | |
-| 54 | `sb4.2_estersyntese` | 2 | |
-| 55 | `sb4.11_dnph_og_tollens` | 2 | |
-| 56 | `sb4.7_syntesemester` | 2 | |
-| 57 | `sb5.4_spektroskopiopgaver` | 2 | |
-| 58 | `sb6.1_syrestyrke` | 2 | |
-| 59 | `sb6.5_ph_i_syrer_og_baser` | 2 | |
-| 60 | `sb7.2_ringslutning` | 2 | |
-| 61 | `sb7.3_polysaccharider` | 2 | |
-| 62 | `sb7.8_proteiner` | 2 | |
-| 63 | `sb8.6_tlc` | 2 | |
+| 46 | `energiprofilen` | 2 | |
+| 47 | `ligevaegtsloven` | 2 | |
+| 48 | `rumfang_og_fortynding` | 2 | |
+| 49 | `intermolekylaere_bindinger` | 2 | |
+| 50 | `isomerjagten` | 2 | |
+| 51 | `geometrisk_isomeri` | 2 | |
+| 52 | `spejlbilledeisomeri` | 2 | |
+| 53 | `organiske_navne` | 2 | |
+| 54 | `estersyntese` | 2 | |
+| 55 | `dnph_og_tollens` | 2 | |
+| 56 | `syntesemester` | 2 | |
+| 57 | `spektroskopiopgaver` | 2 | |
+| 58 | `syrestyrke` | 2 | |
+| 59 | `ph_i_syrer_og_baser` | 2 | |
+| 60 | `ringslutning` | 2 | |
+| 61 | `polysaccharider` | 2 | |
+| 62 | `proteiner` | 2 | |
+| 63 | `tlc` | 2 | |
+| særlig | `blandbarhed` | 2 | **i fryseren fra 10. dec. 2026** (ude af menuen, mappen urørt; Niels: "Måske kan vi lige tage den ud indtil videre.. kan man putte den i en fryser?"). **Særlig animation, kræver et større stykke arbejde** (Niels 10. dec. 2026, se "En legeanimation" under "Den lette gennemgang"). Den lette gennemgang 10. dec. 2026 gav kun de små rettelser: præsentationen ud (Kemichael kun ved påskeægget), spørgsmålet stort på egen linje, ✓ Rigtigt, bogens ord (tommelfingerreglen, ingen hydrogenbinding eller emulsion) og skala.js. Starten er fri leg som før med Start opgave 1. Det store arbejde: opgaverne skal være ting, eleven bygger og prøver i bassinet, ikke en quiz, og de skal være lette at fravælge (Niels: "Jeg synes stadig at quizzen er lidt invasive.. jeg ville måske gerne have at det var en, som man nemmere kunne fravælge") |
 
 De seks spil og tegnebrættet har også præsentationen (`spil_iontetris`, `spil_jeopardy`, `spil_lykkehjul`, `spil_organiske_grupper`, `spil_pacman`, `tegnebraet`). De er uden for gennemgangen (se nederst), så spørg Niels, før den fjernes dér.
 
-**Første generation i menuen**, som skal bygges som nye superanimationer eller lægges ind i en anden: `kemi-b-filer/b1.3_katalyse_h2o2.html` (B1 Katalyse), `kemi-b-filer/b2.2_indgreb_i_ligevaegte.html` (B2 Indgreb i ligevægte, overlapper `sb2.2`) og `kemi-b-filer/b2.5_ligevægt_simulation.html` (B2 Ligevægtssimulation). Spørg Niels, før de bygges.
+**Første generation i menuen**, som skal bygges som nye superanimationer eller lægges ind i en anden: `kemi-b-filer/katalyse_h2o2.html` (B1 Katalyse), `kemi-b-filer/indgreb_i_ligevaegte.html` (B2 Indgreb i ligevægte, overlapper `sb2.2`) og `kemi-b-filer/ligevaegt_simulation.html` (B2 Ligevægtssimulation). Spørg Niels, før de bygges.
 
 **Uden for gennemgangen:** spillene, Byg figuren og Tegnebrættet (træning og spil, egen opskrift i deres README'er) og laboratorieforsøgene i den frosne `v2/superlab/`.

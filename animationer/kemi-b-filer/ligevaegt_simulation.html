@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <script src="../til_panelet.js" data-panel="samling_alt.html" data-emne="ligevaegt_simulation"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ligevægtssimulation: Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺</title>
+    <style>
+        :root {
+            --bg: #1e1e24;
+            --panel: #2b2b36;
+            --panel2: #343442;
+            --text: #f5f5f5;
+            --muted: #a3a3b2;
+            --accent: #e2596b;
+            --ok: #4ade80;
+            --advar: #fbbf24;
+            --line: #44444f;
+            /* Ionernes farver som tekst på mørk baggrund */
+            --fe: #f2cf6b;
+            --scn: #e5e7eb;
+            --fescn: #f07167;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body { margin: 0; height: 100%; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        #app { display: flex; flex-direction: column; height: 100vh; }
+
+        /* ---------- Topbjælke ---------- */
+        #top {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 8px 18px;
+            background: var(--panel);
+            border-bottom: 2px solid var(--line);
+            flex-shrink: 0;
+        }
+
+        #top h1 { font-size: 1.15rem; margin: 0; color: var(--accent); white-space: nowrap; }
+
+        #ligning {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 1.35rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        #ligning .art { display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+        #ligning .fase { font-size: 0.85rem; font-weight: normal; color: var(--muted); }
+        #ligning .navn { font-size: 0.78rem; font-weight: normal; color: var(--muted); }
+        #ligning .plus { line-height: 1.25; }
+
+        .c-fe { color: var(--fe); }
+        .c-scn { color: var(--scn); }
+        .c-fescn { color: var(--fescn); }
+
+        .rx-pil {
+            display: inline-block;
+            min-width: 1.6em;
+            margin: 0 6px;
+            text-align: center;
+            line-height: 1.25;
+            transition: color 0.3s, transform 0.3s;
+        }
+        .rx-pil.skub { color: var(--advar); transform: scale(1.3); }
+
+        .top-hoejre { display: flex; gap: 8px; align-items: center; }
+
+        /* Kontakt (bruges både i toplinjen og i panelet) */
+        .skjult-input {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            pointer-events: none;
+        }
+
+        .kontakt {
+            position: relative;
+            flex-shrink: 0;
+            width: 36px;
+            height: 20px;
+            border-radius: 10px;
+            background: #4a4a5c;
+            transition: background 0.2s;
+        }
+        .kontakt::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.2s;
+        }
+        .skjult-input:checked + .kontakt { background: var(--accent); }
+        .skjult-input:checked + .kontakt::after { transform: translateX(16px); }
+        .skjult-input:focus-visible + .kontakt { outline: 2px solid #fff; outline-offset: 2px; }
+
+        .vis-chip {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #22222b;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: var(--muted);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .vis-chip:hover { color: #fff; border-color: #5a5a6c; }
+        .vis-chip.til { color: #fff; border-color: var(--accent); }
+
+        .top-knap {
+            background: rgba(98, 176, 238, 0.12);
+            border: 1px solid #62b0ee;
+            color: #d3e9fb;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .top-knap:hover { background: #62b0ee; color: #0d2233; }
+
+        /* ---------- Krop ---------- */
+        #krop { flex: 1; display: flex; min-height: 0; }
+
+        /* ---------- Venstre panel: det, man kan gøre ---------- */
+        #styring {
+            width: clamp(260px, 21vw, 300px);
+            flex-shrink: 0;
+            background: var(--panel);
+            border-right: 2px solid var(--line);
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .gruppe {
+            background: rgba(0, 0, 0, 0.18);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px 12px;
+        }
+
+        .gruppe-hoved {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.75rem;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .fliser { display: grid; gap: 7px; }
+        .fliser.tre { grid-template-columns: repeat(3, 1fr); }
+        .fliser.to { grid-template-columns: repeat(2, 1fr); }
+
+        .flise {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 4px 8px;
+            background: var(--panel2);
+            border: 1px solid #4f4f62;
+            border-radius: 10px;
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s, transform 0.1s;
+        }
+        .flise:hover { border-color: var(--hover, var(--accent)); background: #3c3c4d; }
+        .flise:active { transform: translateY(1px); }
+
+        .flise-navn { font-weight: 700; font-size: 0.98rem; line-height: 1.2; }
+        .flise-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.2; }
+
+        .antal {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .ikon-boks { height: 32px; display: flex; align-items: center; justify-content: center; }
+        .ikon { width: 26px; height: 26px; border-radius: 50%; }
+        .ikon-fe { background: rgba(255, 235, 153, 0.9); border: 2px solid #b89e47; }
+        .ikon-scn { background: rgba(255, 255, 255, 0.75); border: 2px solid #4a5561; }
+        .ikon-fescn { width: 32px; height: 32px; background: rgba(220, 70, 70, 0.95); box-shadow: 0 0 8px rgba(220, 70, 70, 0.7); }
+        .ikon-ag { background: rgba(196, 202, 212, 0.95); border: 2px solid #77818f; }
+        .ikon-vitc { background: rgba(255, 244, 150, 0.9); border: 2px solid #e0c93a; }
+
+        .knap {
+            background: var(--panel2);
+            color: #e8e8f0;
+            border: 1px solid #55556a;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .knap:hover:not(:disabled) { border-color: var(--accent); color: #fff; }
+        .knap:disabled { opacity: 0.5; cursor: default; }
+
+        .raekke { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .raekke + .raekke { margin-top: 10px; }
+        .vaerdi { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+        .temp-raekke { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 0.95rem; }
+        input[type="range"] { accent-color: var(--accent); width: 100%; margin: 0; }
+
+        .kontakt-raekke {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 4px 0;
+            font-size: 0.95rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .kontakt-raekke + .kontakt-raekke { margin-top: 4px; }
+
+        /* ---------- Scene ---------- */
+        #scene {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at center, #f2f4f7 0%, #dde2e9 100%);
+        }
+
+        #status-linje {
+            height: 50px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-pille {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+        .status-pille.lige { color: #166534; background: rgba(22, 163, 74, 0.12); border: 1px solid rgba(22, 163, 74, 0.35); }
+        .status-pille.skub { color: #92400e; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(217, 119, 6, 0.45); }
+
+        #glas-wrap { flex: 1; min-height: 0; position: relative; }
+
+        #sim-canvas {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+            background: #ffffff;
+        }
+
+        #scene-bund {
+            height: 64px;
+            flex-shrink: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #btn-force-equilibrium {
+            background: #ffffff;
+            color: #23272f;
+            border: 1px solid #b6bec9;
+            border-left: 4px solid #15803d;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+        #btn-force-equilibrium:hover { background: #f2f6f2; border-color: #15803d; }
+        #btn-force-equilibrium:active { transform: translateY(1px); }
+
+        #btn-reset {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ffffff;
+            color: #3a414d;
+            border: 1px solid #b6bec9;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        #btn-reset:hover { border-color: var(--accent); color: #23272f; }
+
+        /* ---------- Højre panel: reaktionsbrøk og graf (slået fra fra start) ---------- */
+        #data {
+            width: clamp(300px, 26vw, 370px);
+            flex-shrink: 0;
+            background: var(--panel);
+            border-left: 2px solid var(--line);
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #data[hidden], #brok-kort[hidden], #graf-kort[hidden] { display: none; }
+
+        .regning {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            gap: 10px 8px;
+            font-size: 1.08rem;
+            margin: 4px 0 2px;
+        }
+        .regning > * { justify-self: start; }
+
+        .brok { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.35; }
+        .brok > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 6px 1px; }
+        .brok > span:last-child { padding: 1px 6px 0; }
+
+        .tal { font-variant-numeric: tabular-nums; }
+        .resultat { font-size: 1.35rem; font-weight: 700; }
+
+        .k-linje {
+            margin: 12px 0 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            text-align: center;
+            font-size: 1.08rem;
+            font-weight: 600;
+        }
+        .k-temp { font-weight: normal; color: var(--muted); font-size: 0.9rem; }
+
+        .status-kort { text-align: center; font-weight: 600; font-size: 0.95rem; padding: 7px; border-radius: 6px; }
+        .status-kort.lige { color: var(--ok); background: rgba(74, 222, 128, 0.1); }
+        .status-kort.skub { color: var(--advar); background: rgba(251, 191, 36, 0.1); }
+
+        .note { font-size: 0.8rem; color: #9090a0; line-height: 1.45; margin-top: 10px; }
+
+        #graf-kort { flex: 1; display: flex; flex-direction: column; min-height: 200px; }
+        .graf-boks { flex: 1; position: relative; min-height: 130px; }
+        .graf-boks canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+        .mini-knap {
+            background: none;
+            border: 1px solid #55556a;
+            color: #ddd;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            letter-spacing: normal;
+            text-transform: none;
+            cursor: pointer;
+        }
+        .mini-knap:hover { border-color: var(--accent); color: #fff; }
+
+        .graf-legende { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+
+        /* Klikbare ioner: slå den enkelte kurve til og fra */
+        .series-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: none;
+            border: 1px solid #55556a;
+            color: #e0e0ea;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-family: inherit;
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.15s, border-color 0.15s;
+        }
+        .series-toggle:hover { border-color: #9a9aae; }
+        .series-toggle i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
+        .series-toggle.off { opacity: 0.4; text-decoration: line-through; border-color: #3a3a46; }
+
+        /* Forstørret graf hen over scenen. Venstre panel er stadig frit,
+           så man kan lave indgreb undervejs */
+        #graph-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(24, 26, 32, 0.97);
+            padding: 16px 18px;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 20;
+        }
+        #graph-overlay.open { display: flex; }
+
+        #graph-overlay-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        #graph-overlay-header .graf-legende { margin-top: 0; flex: 1; }
+        #graph-overlay .graf-boks { border: 1px solid #444; border-radius: 6px; background: #1b1d22; }
+
+        /* ---------- Forklaring ---------- */
+        .modal-baggrund {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-baggrund[hidden] { display: none; }
+
+        .modal {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 700px;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-hoved {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--line);
+        }
+        .modal-hoved h2 { margin: 0; font-size: 1.2rem; color: var(--accent); }
+
+        .luk {
+            background: none;
+            border: 1px solid #5a5a6c;
+            color: #ddd;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .luk:hover { border-color: var(--accent); color: #fff; }
+
+        .modal-indhold { padding: 4px 22px 20px; overflow-y: auto; font-size: 0.93rem; line-height: 1.6; color: #d8d8e2; }
+        .modal-indhold h3 { font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin: 18px 0 4px; }
+        .modal-indhold p { margin: 0 0 8px; }
+        .modal-indhold strong { color: #fff; }
+        .model-note { font-size: 0.85rem; color: #9090a0; margin-top: 14px !important; }
+
+        /* ---------- Mindre skærme ---------- */
+        @media (max-width: 1180px) {
+            #top h1 { display: none; }
+        }
+
+        @media (max-width: 860px) {
+            body { overflow: auto; }
+            #app { height: auto; min-height: 100vh; }
+            #top { flex-wrap: wrap; }
+            #ligning { font-size: 1.1rem; }
+            #krop { flex-direction: column; }
+            #styring, #data { width: 100%; border: none; border-top: 2px solid var(--line); }
+            #styring { order: 2; }
+            #scene { order: 1; height: 70vh; }
+            #data { order: 3; }
+        }
+
+        /* I en samling i fuld skaerm staar knappen, der gendanner panelet, i hjoernet */
+        .samling-fuld #top { padding-left: 56px; }
+    </style>
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<div id="app">
+    <header id="top">
+        <h1>Ligevægtssimulation</h1>
+        <div id="ligning">
+            <span class="art"><span><span class="c-fe">Fe³⁺</span><span class="fase">(aq)</span></span><span class="navn">jern(III)ion</span></span>
+            <span class="plus">+</span>
+            <span class="art"><span><span class="c-scn">SCN⁻</span><span class="fase">(aq)</span></span><span class="navn">thiocyanat</span></span>
+            <span id="rx-arrow" class="rx-pil">⇌</span>
+            <span class="art"><span><span class="c-fescn">FeSCN²⁺</span><span class="fase">(aq)</span></span><span class="navn">jernthiocyanat</span></span>
+        </div>
+        <div class="top-hoejre">
+            <label class="vis-chip" title="Vis reaktionsbrøken Y og ligevægtskonstanten K">
+                <input type="checkbox" class="skjult-input" id="vis-brok"><span class="kontakt"></span>Reaktionsbrøk
+            </label>
+            <label class="vis-chip" title="Vis koncentrationerne over tid">
+                <input type="checkbox" class="skjult-input" id="vis-graf"><span class="kontakt"></span>Graf
+            </label>
+            <button class="top-knap" id="btn-help">📖 Forklaring</button>
+        </div>
+    </header>
+
+    <div id="krop">
+        <aside id="styring">
+            <section class="gruppe">
+                <div class="gruppe-hoved">Tilsæt ioner</div>
+                <div class="fliser tre">
+                    <button class="flise" id="btn-add-fe" title="Tilsæt 3 Fe³⁺" style="--hover: #d9b44a">
+                        <span class="antal">+3</span>
+                        <span class="ikon-boks"><span class="ikon ikon-fe"></span></span>
+                        <span class="flise-navn">Fe³⁺</span>
+                    </button>
+                    <button class="flise" id="btn-add-scn" title="Tilsæt 3 SCN⁻" style="--hover: #e5e7eb">
+                        <span class="antal">+3</span>
+                        <span class="ikon-boks"><span class="ikon ikon-scn"></span></span>
+                        <span class="flise-navn">SCN⁻</span>
+                    </button>
+                    <button class="flise" id="btn-add-fescn" title="Tilsæt 1 FeSCN²⁺" style="--hover: #f07167">
+                        <span class="antal">+1</span>
+                        <span class="ikon-boks"><span class="ikon ikon-fescn"></span></span>
+                        <span class="flise-navn">FeSCN²⁺</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="gruppe">
+                <div class="gruppe-hoved">Fjern en ion</div>
+                <div class="fliser to">
+                    <button class="flise" id="btn-add-ag" title="Tilsæt 3 Ag⁺, som fælder SCN⁻" style="--hover: #cfd8dc">
+                        <span class="antal">+3</span>
+                        <span class="ikon-boks"><span class="ikon ikon-ag"></span></span>
+                        <span class="flise-navn">Ag⁺</span>
+                        <span class="flise-sub">fælder SCN⁻</span>
+                    </button>
+                    <button class="flise" id="btn-add-vitc" title="Tilsæt 3 C-vitamin, som reducerer Fe³⁺" style="--hover: #e0c93a">
+                        <span class="antal">+3</span>
+                        <span class="ikon-boks"><span class="ikon ikon-vitc"></span></span>
+                        <span class="flise-navn">C-vitamin</span>
+                        <span class="flise-sub">reducerer Fe³⁺</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="gruppe">
+                <div class="gruppe-hoved">Betingelser</div>
+                <div class="raekke">
+                    <button class="knap" id="btn-double-volume" title="Samme antal ioner i dobbelt så meget væske">Fordobl volumen</button>
+                    <span class="vaerdi"><span id="ui-volume">1</span> L</span>
+                </div>
+                <div class="raekke temp-raekke">
+                    <label for="temp-slider">Temperatur</label>
+                    <input type="range" id="temp-slider" min="0" max="100" step="5" value="20">
+                    <span class="vaerdi"><span id="temp-value">20</span> °C</span>
+                </div>
+            </section>
+
+            <section class="gruppe">
+                <div class="gruppe-hoved">Indstillinger</div>
+                <label class="kontakt-raekke" title="Viser, at reaktionen kører begge veje, også i ligevægt">
+                    <span>Dynamisk ligevægt</span>
+                    <input type="checkbox" class="skjult-input" id="dynamic-toggle"><span class="kontakt"></span>
+                </label>
+                <label class="kontakt-raekke" title="Springer ventetiden over: ligevægten indstiller sig et sekund efter hvert indgreb">
+                    <span>Ligevægt med det samme</span>
+                    <input type="checkbox" class="skjult-input" id="instant-toggle"><span class="kontakt"></span>
+                </label>
+            </section>
+        </aside>
+
+        <main id="scene">
+            <div id="status-linje">
+                <span id="scene-status" class="status-pille lige">Ligevægt</span>
+            </div>
+            <div id="glas-wrap">
+                <canvas id="sim-canvas"></canvas>
+            </div>
+            <div id="scene-bund">
+                <button id="btn-force-equilibrium">⚡ Spring frem til ligevægt</button>
+                <button id="btn-reset" title="Start forfra med 8 Fe³⁺, 6 SCN⁻ og 6 FeSCN²⁺ i 1 L">↺ Forfra</button>
+            </div>
+
+            <!-- Forstørret graf hen over scenen -->
+            <div id="graph-overlay">
+                <div id="graph-overlay-header">
+                    <span>Koncentration over tid</span>
+                    <div class="graf-legende">
+                        <button class="series-toggle" data-series="fe"><i style="background: rgba(255, 235, 153, 0.95)"></i>[Fe³⁺]</button>
+                        <button class="series-toggle" data-series="scn"><i style="background: rgba(200, 200, 200, 0.95)"></i>[SCN⁻]</button>
+                        <button class="series-toggle" data-series="fescn"><i style="background: rgba(220, 70, 70, 0.95)"></i>[FeSCN²⁺]</button>
+                    </div>
+                    <button class="knap" id="btn-close-graph">Luk graf</button>
+                </div>
+                <div class="graf-boks"><canvas id="graph-canvas-max"></canvas></div>
+            </div>
+        </main>
+
+        <aside id="data" hidden>
+            <section class="gruppe" id="brok-kort" hidden>
+                <div class="gruppe-hoved">Reaktionsbrøk</div>
+                <div class="regning">
+                    <span>Y =</span>
+                    <span class="brok"><span class="c-fescn">[FeSCN²⁺]</span><span><span class="c-fe">[Fe³⁺]</span> · <span class="c-scn">[SCN⁻]</span></span></span>
+                    <span>=</span>
+                    <span class="brok tal"><span><span class="c-fescn" id="ui-count-fescn">6</span> mM</span><span><span class="c-fe" id="ui-count-fe">8</span> mM · <span class="c-scn" id="ui-count-scn">6</span> mM</span></span>
+                    <span>=</span>
+                    <span class="tal resultat"><span id="ui-y-value">100</span> M⁻¹</span>
+                </div>
+                <div class="k-linje">K = <span id="ui-k-value" class="tal">100</span> M⁻¹ <span class="k-temp">ved <span id="ui-k-temp">20</span> °C</span></div>
+                <div class="status-kort lige" id="ui-y-status">Y = K: ligevægt</div>
+                <div class="note">Én kugle er 1 mmol. Y og K er afrundet til 1 betydende ciffer.</div>
+            </section>
+
+            <section class="gruppe" id="graf-kort" hidden>
+                <div class="gruppe-hoved">Graf <button class="mini-knap" id="btn-maximize-graph">⛶ Forstør</button></div>
+                <div class="graf-boks"><canvas id="graph-canvas"></canvas></div>
+                <div class="graf-legende">
+                    <button class="series-toggle" data-series="fe"><i style="background: rgba(255, 235, 153, 0.95)"></i>[Fe³⁺]</button>
+                    <button class="series-toggle" data-series="scn"><i style="background: rgba(200, 200, 200, 0.95)"></i>[SCN⁻]</button>
+                    <button class="series-toggle" data-series="fescn"><i style="background: rgba(220, 70, 70, 0.95)"></i>[FeSCN²⁺]</button>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+
+<div class="modal-baggrund" id="help-modal" hidden>
+    <div class="modal" role="dialog" aria-labelledby="hjaelp-titel">
+        <div class="modal-hoved">
+            <h2 id="hjaelp-titel">Forklaring: ligevægtssimulationen</h2>
+            <button class="luk" id="close-help-btn" aria-label="Luk">✕</button>
+        </div>
+        <div class="modal-indhold">
+            <h3>Reaktionen</h3>
+            <p>Fe³⁺(aq) + SCN⁻(aq) ⇌ FeSCN²⁺(aq). Komplekset FeSCN²⁺ er rødt og farver opløsningen. Jo højere koncentrationen er, jo kraftigere er den røde farve.</p>
+
+            <h3>Y og K</h3>
+            <p>Reaktionsbrøken Y = [FeSCN²⁺] / ([Fe³⁺]·[SCN⁻]) beregnes løbende ud fra koncentrationerne i bægerglasset. Ligevægtskonstanten K afhænger kun af temperaturen. Når Y er så tæt på K, som antallet af ioner tillader, står systemet i ligevægt, og sammensætningen ændrer sig ikke. Er Y mindre end K, løber reaktionen mod højre. Er Y større end K, løber den mod venstre. Kontakten <strong>Reaktionsbrøk</strong> i toplinjen viser regnestykket.</p>
+
+            <h3>Tilsæt ioner</h3>
+            <p>Knapperne tilsætter Fe³⁺, SCN⁻ eller FeSCN²⁺. Ionerne falder ned i glasset, og ligevægten forskydes, indtil Y igen er tættest muligt på K.</p>
+
+            <h3>Fjern en ion</h3>
+            <p>Ag⁺ opsøger SCN⁻ og danner et hvidt bundfald af AgSCN, der synker til bunds. Dermed fjernes SCN⁻ fra ligevægten. C-vitamin reducerer Fe³⁺ til Fe²⁺ (meget svagt grøn), som ikke længere deltager.</p>
+
+            <h3>Fordobl volumen</h3>
+            <p>Fortynding giver samme antal ioner, men halv koncentration. Fortynding forskyder ligevægten mod flere, mindre partikler.</p>
+
+            <h3>Temperatur</h3>
+            <p>Reaktionen er eksoterm, så en højere temperatur giver en lavere K. Der dannes mindre kompleks, og farven bliver lysere, ligesom i det virkelige forsøg.</p>
+
+            <h3>Dynamisk ligevægt</h3>
+            <p>Slå den til for at se, at reaktionen stadig forløber begge veje, når systemet er i ligevægt. Er den slået fra, står ligevægten helt stille.</p>
+
+            <h3>Spring frem til ligevægt</h3>
+            <p>Knappen under bægerglasset springer direkte til ligevægtspunktet, hvis du ikke vil vente på, at reaktionen selv finder derhen. Den vises kun, mens systemet er på vej mod ligevægt.</p>
+
+            <h3>Ligevægt med det samme</h3>
+            <p>Slås den til, indstiller ligevægten sig selv et sekund efter hvert indgreb, også når temperaturen ændres. Ag⁺ og C-vitamin hopper hen til deres ion og reagerer inden for et sekund. Selve indgrebet kan stadig ses på grafen, før ligevægten er nået. Er dynamisk ligevægt også slået til, forløber reaktionerne stadig i begge retninger, men hver gang de trækker systemet væk fra ligevægten, modsvares de med det samme. Koncentrationerne står altså stille, mens de enkelte ioner hele tiden reagerer.</p>
+
+            <h3>Grafen</h3>
+            <p>Kontakten <strong>Graf</strong> viser koncentrationen (c) op ad y-aksen og tiden hen ad x-aksen. Kurverne er forskudt en anelse i forhold til hinanden, så alle kan ses, når koncentrationerne er ens. Klik på en ion under grafen for at skjule eller vise dens kurve. Den forstørrede graf viser et længere tidsforløb.</p>
+
+            <p class="model-note">Én kugle er 1 mmol, så ved 1 L er antallet af kugler lig med koncentrationen i mM, en realistisk koncentration for forsøget. Mellemregningen bruger mM, mens Y og K opgives i M⁻¹, som er den gængse enhed for denne ligevægtskonstant. Tallene afrundes til 1 betydende ciffer.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    /*
+     * KEMISK SIMULATION LIGEVÆGT
+     * Ingen brug af dollar-tegn (jQuery/template literals overholdt med ren string concat)
+     * Dansk decimalkomma implementeret
+     */
+
+    // Hjælpefunktion til dansk decimalkomma, afrundet til N betydende cifre
+    // (opgaven arbejder generelt med 1 betydende ciffer)
+    function formatSig(number, sig = 1) {
+        if (number === 0) {
+            return (0).toFixed(1).replace(".", ",");
+        }
+        let mag = Math.ceil(Math.log10(Math.abs(number)));
+        let factor = Math.pow(10, sig - mag);
+        let rounded = Math.round(number * factor) / factor;
+        let decimals = Math.max(sig - mag, 0);
+        return rounded.toFixed(decimals).replace(".", ",");
+    }
+
+    // Konverterer en mM-baseret brøkværdi (mM⁻¹) til den tilsvarende værdi i M⁻¹
+    // (1 mM⁻¹ = 1000 M⁻¹), som er den enhed Y og K altid opgives i til sidst
+    const MM_PER_M = 1000;
+
+    // Ligevægtspunktet er den tilstand (heltals-antal partikler), systemet faktisk kan
+    // nå, der ligger tættest på K - altså et lokalt minimum for |Y - K| blandt de
+    // tilstande, én reaktion (frem eller tilbage) kan nå. Der findes altid sådan en
+    // tilstand, selvom Y og K's afrundede tal ikke bliver præcis ens, når der kun er få
+    // partikler. Denne funktion bruges BÅDE til status/pil og til at afgøre, om
+    // reaktionen må køre, så de to aldrig kan være uenige.
+    function isAtEquilibrium(counts, currentK) {
+        function diffFor(fe, scn, fescn) {
+            let feC = fe / volumeMultiplier;
+            let scnC = scn / volumeMultiplier;
+            let fescnC = fescn / volumeMultiplier;
+            let denom = feC * scnC;
+            // Uden frie Fe³⁺ eller SCN⁻ er Y udefineret - aldrig et ligevægtspunkt,
+            // medmindre der slet ikke er noget, der kan reagere (så er alt Infinity)
+            if (denom === 0) return Infinity;
+            return Math.abs(fescnC / denom - currentK);
+        }
+
+        let currentDiff = diffFor(counts.fe, counts.scn, counts.fescn);
+
+        // Ét skridt frem (Fe³⁺ + SCN⁻ -> FeSCN²⁺)
+        let forwardDiff = (counts.fe >= 1 && counts.scn >= 1)
+            ? diffFor(counts.fe - 1, counts.scn - 1, counts.fescn + 1)
+            : Infinity;
+
+        // Ét skridt tilbage (FeSCN²⁺ -> Fe³⁺ + SCN⁻)
+        let backwardDiff = (counts.fescn >= 1)
+            ? diffFor(counts.fe + 1, counts.scn + 1, counts.fescn - 1)
+            : Infinity;
+
+        return currentDiff <= forwardDiff && currentDiff <= backwardDiff;
+    }
+
+    // Ved større volumen tegnes ionerne lidt mindre - der er jo mere væske om dem.
+    // Skalaen bruges både til radius (og dermed kollisioner) og til skriftstørrelsen.
+    function getIonScale() {
+        return Math.pow(volumeMultiplier, -0.35);
+    }
+
+    // Viser en koncentration (kan blive brøktal, når volumen er fordoblet) med dansk komma
+    function formatConc(value) {
+        if (Number.isInteger(value)) return String(value);
+        return value.toFixed(1).replace(".", ",");
+    }
+
+    // Forklaringen åbnes og lukkes med knapperne (ingen pop-up ved start)
+    const helpModal = document.getElementById("help-modal");
+
+    document.getElementById("btn-help").addEventListener("click", function() {
+        helpModal.hidden = false;
+    });
+
+    document.getElementById("close-help-btn").addEventListener("click", function() {
+        helpModal.hidden = true;
+    });
+
+    helpModal.addEventListener("click", function(event) {
+        // Klik uden for selve boksen lukker også forklaringen
+        if (event.target === helpModal) helpModal.hidden = true;
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            if (!helpModal.hidden) helpModal.hidden = true;
+            else if (isGraphMaximized) setGraphMaximized(false);
+        }
+    });
+
+    // Canvas og kontekst. Simulationen regner i en fast, logisk størrelse
+    // (704 × 528), og tegningen skaleres op, så bægerglasset fylder scenen.
+    const canvas = document.getElementById("sim-canvas");
+    const ctx = canvas.getContext("2d");
+    const glasWrap = document.getElementById("glas-wrap");
+    let canvasScaleX = 1;
+    let canvasScaleY = 1;
+
+    const graphCanvas = document.getElementById("graph-canvas");
+    const graphCtx = graphCanvas.getContext("2d");
+
+    // Forstørret graf hen over scenen
+    const graphOverlay = document.getElementById("graph-overlay");
+    const maxGraphCanvas = document.getElementById("graph-canvas-max");
+    const maxGraphCtx = maxGraphCanvas.getContext("2d");
+    let isGraphMaximized = false;
+
+    // Hvilke kurver der vises (klik på ionerne under grafen)
+    let graphSeriesVisible = { fe: true, scn: true, fescn: true };
+
+    document.querySelectorAll(".series-toggle").forEach(function(el) {
+        el.addEventListener("click", function() {
+            let key = el.dataset.series;
+            graphSeriesVisible[key] = !graphSeriesVisible[key];
+            document.querySelectorAll('.series-toggle[data-series="' + key + '"]').forEach(function(b) {
+                b.classList.toggle("off", !graphSeriesVisible[key]);
+            });
+            drawGraph();
+        });
+    });
+
+    // Fysiske konstanter og simuleringstilstand
+    const WIDTH = 704;
+    const HEIGHT = 528;
+    const PARTICLE_RADIUS = 15; // Grundstørrelse - skaleres ned, når volumen øges
+
+    // Bægerglasset fylder den plads, scenen har, med fast 4:3-format og skarp
+    // tegning på skærme med høj opløsning
+    function fitCanvas() {
+        let w = glasWrap.clientWidth - 24;
+        let h = glasWrap.clientHeight - 8;
+        if (w <= 0 || h <= 0) return;
+        let s = Math.min(w / WIDTH, h / HEIGHT);
+        let cssW = Math.max(1, Math.floor(WIDTH * s));
+        let cssH = Math.max(1, Math.floor(HEIGHT * s));
+        let dpr = window.devicePixelRatio || 1;
+        let pxW = Math.round(cssW * dpr);
+        let pxH = Math.round(cssH * dpr);
+        if (pxW === canvas.width && pxH === canvas.height) return;
+        canvas.style.width = cssW + "px";
+        canvas.style.height = cssH + "px";
+        canvas.width = pxW;
+        canvas.height = pxH;
+        canvasScaleX = canvas.width / WIDTH;
+        canvasScaleY = canvas.height / HEIGHT;
+        // En ny størrelse tømmer lærredet; tegn straks igen, så det ikke blinker
+        if (particles.length > 0) drawScene();
+    }
+
+    // Konstanter for kemi
+    // Hver partikel repræsenterer her 1 mM ved standardvolumen (1 L). Startforholdet
+    // 8 Fe, 6 SCN, 6 FeSCN giver K_REF = 6/(8·6) = 0,125 mM^-1 ved 20 °C, dvs. ca.
+    // 125 M^-1 - midt i det typiske litteraturinterval (ca. 100-150 M^-1). De flere
+    // partikler gør samtidig trinene mellem mulige tilstande finere, så ligevægten
+    // kan ramme K mere præcist.
+    const K_REF = 6 / (8 * 6);
+    const T_REF_C = 20; // referencetemperatur for K_REF
+    const DELTA_H = -14000; // J/mol - kompleksdannelsen er eksoterm (typisk værdi for FeSCN²⁺)
+    const R_GAS = 8.314; // J/(mol·K)
+    const BASE_SPEED = 2.5;
+    // Animationen kører altid i slow-motion, så der er tid til at følge kollisionerne
+    const SLOW_MOTION_FACTOR = 0.3;
+    // "Ligevægt med det samme": hvor lang tid der går, før systemet falder på plads, så
+    // man stadig kan nå at se selve indgrebet på grafen
+    const INSTANT_DELAY_MS = 1000;
+
+    // Temperaturens primære rolle er at ændre selve K (Van 't Hoffs ligning),
+    // ligesom man i det virkelige forsøg ser farven blegne ved opvarmning
+    function getCurrentK() {
+        let tempC = parseFloat(document.getElementById("temp-slider").value);
+        let T = tempC + 273.15;
+        let T_ref = T_REF_C + 273.15;
+        return K_REF * Math.exp((-DELTA_H / R_GAS) * (1 / T - 1 / T_ref));
+    }
+
+    // Temperaturen giver kun en minimal, sjov effekt på partiklernes fart -
+    // den er ikke den primære mekanisme (det er ændringen af K)
+    function getSpeedFactor() {
+        let temp = parseFloat(document.getElementById("temp-slider").value);
+        return 1 + (temp - T_REF_C) * 0.003;
+    }
+
+    document.getElementById("temp-slider").addEventListener("input", function() {
+        document.getElementById("temp-value").innerText = this.value;
+        // Mens man trækker i skyderen, holdes den automatiske korrektion tilbage,
+        // så temperaturændringen kan ses som et indgreb på grafen
+        holdInstantEquilibrium();
+    });
+
+    // Når skyderen slippes, indstiller ligevægten sig selv (som ved andre indgreb)
+    document.getElementById("temp-slider").addEventListener("change", function() {
+        scheduleInstantEquilibrium();
+    });
+
+    // Typer af partikler
+    const TYPE_FE = 1;
+    const TYPE_SCN = 2;
+    const TYPE_FESCN = 3;
+    const TYPE_AG = 4;     // Ag⁺ - søger mod SCN⁻
+    const TYPE_AGSCN = 5;  // AgSCN - hvidt bundfald, synker og fjernes
+    const TYPE_VITC = 6;   // C-vitamin - søger mod Fe³⁺
+    const TYPE_FE2 = 7;    // Fe²⁺ - reduceret, deltager ikke længere i ligevægten
+
+    // Klasser
+    class Particle {
+        constructor(type, x, y, opts) {
+            this.id = Math.random().toString(36).substr(2, 9);
+            this.type = type;
+            this.baseR = (type === TYPE_FESCN || type === TYPE_AGSCN) ? PARTICLE_RADIUS * 1.3 : PARTICLE_RADIUS;
+            this.settled = false; // AgSCN-bundfald, der er faldet til ro på bunden
+
+            // Nye ioner tilsat via knapperne falder sjovt ned i bægerglasset ovenfra
+            this.entering = !!(opts && opts.fromAbove);
+
+            if (this.entering) {
+                this.x = x;
+                this.y = -this.r - Math.random() * 100;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = 6 + Math.random() * 2;
+            } else {
+                // Random position hvis ikke angivet, holdes inden for bægerglasset
+                this.x = x || Math.random() * (WIDTH - 2 * this.r - 40) + this.r + 20;
+                this.y = y || Math.random() * (HEIGHT - 2 * this.r - 40) + this.r + 20;
+
+                // Random hastighed
+                let angle = Math.random() * Math.PI * 2;
+                this.vx = Math.cos(angle) * BASE_SPEED;
+                this.vy = Math.sin(angle) * BASE_SPEED;
+            }
+
+            // Levetid for komplekser (hvor længe de har eksisteret, bruges til dissociation)
+            this.age = 0;
+        }
+
+        // Den viste (og fysiske) radius skrumper, når volumen øges
+        get r() {
+            return this.baseR * getIonScale();
+        }
+
+        update(speedFactor) {
+            let speedMultiplier = SLOW_MOTION_FACTOR * speedFactor;
+
+            // Bægerglas (Kollision med vægge)
+            // Simulerer et bægerglas med lidt margin
+            const marginX = 20;
+            const marginY = 20;
+
+            if (this.type === TYPE_AGSCN) {
+                // Bundfaldet synker roligt lige ned og bliver liggende på bunden
+                if (!this.settled) {
+                    this.y += this.vy * speedMultiplier;
+                    this.age += speedMultiplier;
+                    if (this.y + this.r >= HEIGHT - marginY) {
+                        this.y = HEIGHT - marginY - this.r;
+                        this.vy = 0;
+                        this.settled = true;
+                    }
+                }
+                return;
+            }
+
+            this.x += this.vx * speedMultiplier;
+            this.y += this.vy * speedMultiplier;
+            this.age += speedMultiplier;
+
+            if (this.entering) {
+                // Ingen væg-kollision, mens den falder ned ovenfra
+                if (this.x - this.r < marginX) this.x = marginX + this.r;
+                else if (this.x + this.r > WIDTH - marginX) this.x = WIDTH - marginX - this.r;
+
+                if (this.y - this.r >= marginY) {
+                    // Landet i væsken - skift til normal svirrende bevægelse
+                    this.entering = false;
+                    let angle = Math.random() * Math.PI * 2;
+                    this.vx = Math.cos(angle) * BASE_SPEED;
+                    this.vy = Math.sin(angle) * BASE_SPEED;
+                }
+                return;
+            }
+
+            if (this.x - this.r < marginX) {
+                this.x = marginX + this.r;
+                this.vx *= -1;
+            } else if (this.x + this.r > WIDTH - marginX) {
+                this.x = WIDTH - marginX - this.r;
+                this.vx *= -1;
+            }
+
+            if (this.y - this.r < marginY) {
+                this.y = marginY + this.r;
+                this.vy *= -1;
+            } else if (this.y + this.r > HEIGHT - marginY) {
+                this.y = HEIGHT - marginY - this.r;
+                this.vy *= -1;
+            }
+        }
+
+        draw(ctx) {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+
+            // Skriftstørrelsen følger ionernes størrelse (mindre ved større volumen)
+            let ionScale = getIonScale();
+            let labelFont = "bold " + Math.max(6, Math.round(11 * ionScale)) + "px Arial";
+            let smallLabelFont = "bold " + Math.max(6, Math.round(10 * ionScale)) + "px Arial";
+
+            // Tegn partikel baseret på type
+            if (this.type === TYPE_FE) {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(255, 235, 153, 0.9)";
+                ctx.fill();
+                ctx.strokeStyle = "#b89e47";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#333";
+                ctx.font = labelFont;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("Fe³⁺", 0, 0);
+            }
+            else if (this.type === TYPE_SCN) {
+                // Farveløs ion: kun omrids, så den ses tydeligt på den lyse baggrund
+                ctx.beginPath();
+                ctx.arc(0, 0, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(255,255,255,0.75)";
+                ctx.fill();
+                ctx.strokeStyle = "#4a5561";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#333";
+                ctx.font = labelFont;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("SCN⁻", 0, 0);
+            }
+            else if (this.type === TYPE_FESCN) {
+                // Pulserende glød effekt
+                let glow = 5 + Math.sin(this.age * 0.1) * 3;
+                ctx.shadowBlur = glow;
+                ctx.shadowColor = "rgba(220, 70, 70, 0.7)";
+
+                ctx.beginPath();
+                ctx.arc(0, 0, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(220, 70, 70, 0.95)";
+                ctx.fill();
+
+                ctx.shadowBlur = 0; // reset for text
+                ctx.fillStyle = "#fff";
+                ctx.font = labelFont;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("FeSCN²⁺", 0, 0);
+            }
+            else if (this.type === TYPE_AG) {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(196, 202, 212, 0.95)";
+                ctx.fill();
+                ctx.strokeStyle = "#77818f";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#222";
+                ctx.font = labelFont;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("Ag⁺", 0, 0);
+            }
+            else if (this.type === TYPE_AGSCN) {
+                // Hvidt bundfald med en tyk hvid ring - med et fint mørkt omrids,
+                // så den hvide ring også ses på den lyse baggrund
+                ctx.beginPath();
+                ctx.arc(0, 0, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = "#9aa2ac";
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = "#ffffff";
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(0, 0, this.r + 3, 0, Math.PI * 2);
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = "rgba(90, 100, 112, 0.8)";
+                ctx.stroke();
+            }
+            else if (this.type === TYPE_VITC) {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(255, 244, 150, 0.9)";
+                ctx.fill();
+                ctx.strokeStyle = "#e0c93a";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#333";
+                ctx.font = smallLabelFont;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("Vit-C", 0, 0);
+            }
+            else if (this.type === TYPE_FE2) {
+                // Fe²⁺ - ekstremt svagt grøn og inaktiv
+                ctx.beginPath();
+                ctx.arc(0, 0, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(214, 246, 214, 0.85)";
+                ctx.fill();
+                ctx.strokeStyle = "rgba(108, 168, 108, 0.9)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#3f6b3f";
+                ctx.font = labelFont;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("Fe²⁺", 0, 0);
+            }
+
+            ctx.restore();
+        }
+    }
+
+    // Partikelsystem og Historik
+    let particles = [];
+    let history = []; // Til grafen
+    // Vi gemmer et langt forløb, men viser kun en del af det i den lille graf.
+    // Den forstørrede graf viser hele historikken, altså et større tidsudsnit.
+    let maxHistory = 600;
+    const SMALL_GRAPH_WINDOW = 150;
+    const MAX_GRAPH_WINDOW = 600;
+
+    // Volumen (1 L = udgangspunktet). Fordobling fortynder opløsningen: samme antal
+    // partikler (stofmængde), men halveret koncentration - se getConcentrations()
+    let volumeMultiplier = 1;
+    const MAX_VOLUME = 8; // Loftet holder blot tallene læsbare
+
+    function syncVolumeUI() {
+        document.getElementById("ui-volume").innerText = volumeMultiplier;
+        let btn = document.getElementById("btn-double-volume");
+        btn.disabled = volumeMultiplier >= MAX_VOLUME;
+        btn.title = btn.disabled
+            ? "Højst " + MAX_VOLUME + " L. Tryk Forfra for at begynde igen."
+            : "Samme antal ioner i dobbelt så meget væske";
+    }
+
+    // Initialiser systemet
+    function initSystem() {
+        particles = [];
+        history = [];
+        volumeMultiplier = 1;
+        syncVolumeUI();
+        // 8 Fe³⁺
+        for (let i = 0; i < 8; i++) {
+            particles.push(new Particle(TYPE_FE));
+        }
+        // 6 SCN⁻
+        for (let i = 0; i < 6; i++) {
+            particles.push(new Particle(TYPE_SCN));
+        }
+        // 6 FeSCN²⁺
+        for (let i = 0; i < 6; i++) {
+            particles.push(new Particle(TYPE_FESCN));
+        }
+    }
+
+    // Kemisk logik
+    // Sandssynlighed for reaktion under kollision afhænger af afstanden til ligevægt
+    function resolveCollisionsAndReactions() {
+        let counts = getCounts();
+        let conc = getConcentrations();
+        let currentY = conc.fescn / ((conc.fe * conc.scn) || 1); // Undgå division med 0
+        let currentK = getCurrentK(); // Afhænger af temperaturen (Van 't Hoff)
+        let dynamicMode = isDynamicMode();
+
+        let pForward, pBackward;
+
+        if (Date.now() < instantHoldUntil) {
+            // Der skal altid gå mindst et sekund fra et indgreb, til ligevægten
+            // begynder at indstille sig igen - ellers når man slet ikke at se,
+            // at der lige er sket noget
+            pForward = 0;
+            pBackward = 0;
+        } else if (isAtEquilibrium(counts, currentK)) {
+            // Systemet står ved ligevægtspunktet (det nåelige tilstand tættest på K)
+            if (dynamicMode) {
+                // Reaktionen forløber tydeligt i begge retninger på mikroplan,
+                // selvom Y og K samlet set er konstante (dynamisk ligevægt)
+                pForward = 0.096;
+                pBackward = 0.0144;
+            } else {
+                // Ved ligevægtspunktet kan der ikke ske reaktioner, så antallet af
+                // Fe³⁺, SCN⁻ og FeSCN²⁺ forbliver helt stabilt
+                pForward = 0;
+                pBackward = 0;
+            }
+        } else if (currentY < currentK) {
+            // For lidt kompleks i forhold til K -> fremadrettet reaktion fremmes
+            // (hastigheden er sat 20% ned i forhold til de oprindelige værdier)
+            pForward = 0.24;
+            pBackward = 0.0004;
+        } else {
+            // For meget kompleks i forhold til K -> tilbagereaktion fremmes
+            // (hastigheden er sat 20% ned i forhold til de oprindelige værdier)
+            pForward = 0.008;
+            pBackward = 0.012;
+        }
+
+        // Tjek for dissociation (FeSCN -> Fe + SCN)
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let p = particles[i];
+            if (p.type === TYPE_FESCN) {
+                // Minimum levetid før den kan splitte (for visuel stabilitet)
+                if (p.age > 60 && Math.random() < pBackward) {
+                    // Split!
+                    particles.splice(i, 1);
+
+                    let p1 = new Particle(TYPE_FE, p.x - 10, p.y);
+                    let p2 = new Particle(TYPE_SCN, p.x + 10, p.y);
+
+                    // Skub dem væk fra hinanden
+                    p1.vx = -Math.abs(p.vx || 1) * 1.5;
+                    p2.vx = Math.abs(p.vx || 1) * 1.5;
+
+                    particles.push(p1);
+                    particles.push(p2);
+                }
+            }
+        }
+
+        // Tjek for kollisioner og sammensmeltning (Fe + SCN -> FeSCN)
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                let p1 = particles[i];
+                let p2 = particles[j];
+
+                // Bundfald (AgSCN) skal synke uforstyrret og deltager ikke i kollisioner
+                if (p1.type === TYPE_AGSCN || p2.type === TYPE_AGSCN) continue;
+
+                let dx = p1.x - p2.x;
+                let dy = p1.y - p2.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                let minDist = p1.r + p2.r;
+
+                if (dist < minDist) {
+                    // Fysisk kollision response (simpel elastisk)
+                    let overlap = minDist - dist;
+                    let nx = dx / dist;
+                    let ny = dy / dist;
+
+                    p1.x += nx * overlap * 0.5;
+                    p1.y += ny * overlap * 0.5;
+                    p2.x -= nx * overlap * 0.5;
+                    p2.y -= ny * overlap * 0.5;
+
+                    // Byt hastigheder (forenklet)
+                    let tempVx = p1.vx;
+                    let tempVy = p1.vy;
+                    p1.vx = p2.vx;
+                    p1.vy = p2.vy;
+                    p2.vx = tempVx;
+                    p2.vy = tempVy;
+
+                    // Kemisk reaktion?
+                    if ((p1.type === TYPE_FE && p2.type === TYPE_SCN) ||
+                        (p1.type === TYPE_SCN && p2.type === TYPE_FE)) {
+
+                        if (Math.random() < pForward) {
+                            // Merge!
+                            let newX = (p1.x + p2.x) / 2;
+                            let newY = (p1.y + p2.y) / 2;
+
+                            // Fjern de to gamle
+                            particles.splice(j, 1); // slet største index først
+                            particles.splice(i, 1);
+
+                            // Tilføj ny FeSCN
+                            let newParticle = new Particle(TYPE_FESCN, newX, newY);
+                            particles.push(newParticle);
+
+                            // Sørg for løkken ikke fejler pga fjernede elementer
+                            i--;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // "Magnetisk" tiltrækning: styrer forsigtigt en søgende partikeltype (fx Ag⁺)
+    // hen mod den nærmeste partikel af måltypen (fx SCN⁻)
+    function applySeeking(seekerType, targetType, strength, maxSpeedFactor = 2.2) {
+        let targets = [];
+        for (let p of particles) {
+            if (p.type === targetType && !p.entering) targets.push(p);
+        }
+        if (targets.length === 0) return;
+
+        for (let p of particles) {
+            if (p.type !== seekerType || p.entering) continue;
+
+            let nearest = null;
+            let nearestDistSq = Infinity;
+            for (let t of targets) {
+                let dx = t.x - p.x;
+                let dy = t.y - p.y;
+                let distSq = dx * dx + dy * dy;
+                if (distSq < nearestDistSq) {
+                    nearestDistSq = distSq;
+                    nearest = t;
+                }
+            }
+
+            let dx = nearest.x - p.x;
+            let dy = nearest.y - p.y;
+            let d = Math.sqrt(dx * dx + dy * dy) || 1;
+            p.vx += (dx / d) * strength;
+            p.vy += (dy / d) * strength;
+
+            let speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+            let maxSpeed = BASE_SPEED * maxSpeedFactor;
+            if (speed > maxSpeed) {
+                p.vx = (p.vx / speed) * maxSpeed;
+                p.vy = (p.vy / speed) * maxSpeed;
+            }
+        }
+    }
+
+    // Kemiske indgreb: sidereaktioner der fjerner en ion fra ligevægten
+    function resolveInterventions() {
+        // Ag⁺ + SCN⁻ -> AgSCN (hvidt bundfald) - fjerner SCN⁻ fra opløsningen
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let ag = particles[i];
+            if (ag.type !== TYPE_AG || ag.entering) continue;
+
+            for (let j = particles.length - 1; j >= 0; j--) {
+                let scn = particles[j];
+                if (scn.type !== TYPE_SCN || scn.entering) continue;
+
+                let dx = ag.x - scn.x;
+                let dy = ag.y - scn.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+
+                // Lidt ekstra rækkevidde, så Ag⁺ "snapper" til SCN⁻ og reagerer hurtigt
+                if (dist < (ag.r + scn.r) * 1.25) {
+                    particles.splice(j, 1);
+                    ag.type = TYPE_AGSCN;
+                    ag.baseR = PARTICLE_RADIUS * 1.3;
+                    ag.vx = 0;
+                    ag.vy = 1.5;
+                    break;
+                }
+            }
+        }
+
+        // C-vitamin + Fe³⁺ -> Fe²⁺ (reduceret, deltager ikke længere i ligevægten)
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let vitc = particles[i];
+            if (vitc.type !== TYPE_VITC || vitc.entering) continue;
+
+            for (let j = particles.length - 1; j >= 0; j--) {
+                let fe = particles[j];
+                if (fe.type !== TYPE_FE || fe.entering) continue;
+
+                let dx = vitc.x - fe.x;
+                let dy = vitc.y - fe.y;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+
+                // Samme ekstra rækkevidde som Ag⁺, så reaktionen sker lige så hurtigt
+                if (dist < (vitc.r + fe.r) * 1.25) {
+                    fe.type = TYPE_FE2;
+                    particles.splice(i, 1);
+                    break;
+                }
+            }
+        }
+    }
+
+    function getCounts() {
+        let fe = 0, scn = 0, fescn = 0;
+        for (let p of particles) {
+            if (p.type === TYPE_FE) fe++;
+            else if (p.type === TYPE_SCN) scn++;
+            else if (p.type === TYPE_FESCN) fescn++;
+        }
+        return { fe, scn, fescn };
+    }
+
+    // Koncentrationer (mM) ud fra de faktiske antal partikler og den aktuelle volumen.
+    // Fordobles volumen, halveres koncentrationerne - selvom antallet af partikler
+    // (stofmængden) er uændret. Det er det, der reelt afgør Y og K, og det driver
+    // både reaktionen og beregningen, så de altid er enige.
+    function getConcentrations() {
+        let counts = getCounts();
+        return {
+            fe: counts.fe / volumeMultiplier,
+            scn: counts.scn / volumeMultiplier,
+            fescn: counts.fescn / volumeMultiplier
+        };
+    }
+
+    function setText(id, text) {
+        let el = document.getElementById(id);
+        if (el.textContent !== text) el.textContent = text;
+    }
+
+    function setClass(id, className) {
+        let el = document.getElementById(id);
+        if (el.className !== className) el.className = className;
+    }
+
+    function updateUI() {
+        let counts = getCounts();
+        let conc = getConcentrations();
+
+        setText("ui-count-fe", formatConc(conc.fe));
+        setText("ui-count-scn", formatConc(conc.scn));
+        setText("ui-count-fescn", formatConc(conc.fescn));
+
+        // Uden frie Fe³⁺ eller SCN⁻ kan Y ikke beregnes (division med 0)
+        let denominator = conc.fe * conc.scn;
+        let y = denominator === 0 ? (conc.fescn > 0 ? Infinity : NaN) : conc.fescn / denominator;
+        let currentK = getCurrentK(); // Afhænger af temperaturen (Van 't Hoff)
+
+        // Mellemregningen bruger mM, men den samlede værdi opgives altid i M⁻¹
+        let yFormatted = isFinite(y) ? formatSig(y * MM_PER_M) : "–";
+        let kFormatted = formatSig(currentK * MM_PER_M);
+
+        setText("ui-y-value", yFormatted);
+        setText("ui-k-value", kFormatted);
+        setText("ui-k-temp", document.getElementById("temp-slider").value);
+
+        // Ligevægtspunktet findes altid - det er den nåelige tilstand tættest på K
+        let atEquilibrium = isAtEquilibrium(counts, currentK);
+        syncForceButtonVisibility(atEquilibrium);
+
+        let direction = atEquilibrium ? "lige" : (y < currentK ? "hoejre" : "venstre");
+        // Y og K sammenlignes kun med tegn, når de afrundede tal faktisk er forskellige
+        let showCompare = yFormatted !== "–" && yFormatted !== kFormatted;
+
+        if (direction === "lige") {
+            setText("rx-arrow", "⇌");
+            setClass("rx-arrow", "rx-pil");
+            setText("scene-status", "Ligevægt");
+            setClass("scene-status", "status-pille lige");
+            setText("ui-y-status", showCompare
+                ? "Ligevægt: Y er så tæt på K, som ionerne tillader"
+                : "Y = K: ligevægt");
+            setClass("ui-y-status", "status-kort lige");
+        } else {
+            let right = direction === "hoejre";
+            let text = "Reaktionen løber mod " + (right ? "højre" : "venstre");
+            setText("rx-arrow", right ? "→" : "←");
+            setClass("rx-arrow", "rx-pil skub");
+            setText("scene-status", text);
+            setClass("scene-status", "status-pille skub");
+            setText("ui-y-status", showCompare
+                ? (right ? "Y < K: " : "Y > K: ") + text.charAt(0).toLowerCase() + text.slice(1)
+                : text);
+            setClass("ui-y-status", "status-kort skub");
+        }
+    }
+
+    function pushHistory() {
+        let conc = getConcentrations();
+        if (history.length > maxHistory) {
+            history.shift();
+        }
+        history.push(conc);
+    }
+
+    // Tegner væskens farve som lag, der lægges oven på hinanden (i stedet for at blande
+    // farverne til et gennemsnit). Det sikrer, at den røde FeSCN²⁺-farve altid dominerer
+    // over den gule Fe³⁺-farve, især ved høje koncentrationer - ligesom i det virkelige
+    // forsøg. Derfor gør mere Fe³⁺ (som forskyder ligevægten mod mere kompleks) altid
+    // opløsningen mere rød, når en ny ligevægt er nået.
+    // Kvadratisk optrapning i stedet for lineær: farven er svag/afdæmpet ved lave
+    // koncentrationer, men tager til markant hurtigere, jo højere koncentrationen bliver
+    function concentrationAlpha(conc, refConc, cap) {
+        let ratio = conc / refConc;
+        return cap * Math.min(ratio * ratio, 1);
+    }
+
+    function drawSolutionLayers() {
+        let conc = getConcentrations();
+        let fe2Count = 0;
+        for (let p of particles) {
+            if (p.type === TYPE_FE2) fe2Count++;
+        }
+        let fe2Conc = fe2Count / volumeMultiplier;
+
+        const area = [15, 20, WIDTH - 30, HEIGHT - 35];
+
+        // Farvebidrag fra de farvede ioner. Den røde er sat lidt kraftigere op
+        // (både i styrke og i selve farvetonen), så den dominerer tydeligere
+        let feAlpha = concentrationAlpha(conc.fe, 13, 0.18);      // Fe³⁺ - gul-orange
+        let fe2Alpha = concentrationAlpha(fe2Conc, 8, 0.1);       // Fe²⁺ - meget svag grøn
+        let redAlpha = concentrationAlpha(conc.fescn, 11, 0.72);  // FeSCN²⁺ - orange-rød
+
+        // Rent vand (og SCN⁻, som er farveløs) er svagt lyseblåt. Det blå toner ud,
+        // efterhånden som der kommer farvede ioner i opløsningen, så blå + orange
+        // ikke ender med at blande sig til en grålig farve
+        let waterAlpha = 0.12 * Math.max(0, 1 - (feAlpha + fe2Alpha + redAlpha) / 0.2);
+        ctx.fillStyle = "rgba(100, 150, 255, " + waterAlpha + ")";
+        ctx.fillRect(...area);
+
+        // Fe³⁺ - svagt gul-orange, meget afdæmpet ved lave koncentrationer
+        if (feAlpha > 0) {
+            ctx.fillStyle = "rgba(255, 190, 90, " + feAlpha + ")";
+            ctx.fillRect(...area);
+        }
+
+        // Fe²⁺ - ekstremt svag grøn
+        if (fe2Alpha > 0) {
+            ctx.fillStyle = "rgba(150, 255, 150, " + fe2Alpha + ")";
+            ctx.fillRect(...area);
+        }
+
+        // FeSCN²⁺ - varm orange-rød ovenpå de andre lag. Svag ved udgangspunktets
+        // lave koncentration, men dominerer tydeligt, når koncentrationen stiger
+        if (redAlpha > 0) {
+            ctx.fillStyle = "rgba(216, 62, 38, " + redAlpha + ")";
+            ctx.fillRect(...area);
+        }
+    }
+
+    function drawBeaker() {
+        // Lys baggrund, så opløsningens farver ses tydeligt (som et bægerglas i lys)
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        ctx.strokeStyle = "rgba(70, 82, 96, 0.35)";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        // Venstre kant
+        ctx.moveTo(10, 0);
+        ctx.lineTo(10, HEIGHT - 10);
+        // Bund
+        ctx.lineTo(WIDTH - 10, HEIGHT - 10);
+        // Højre kant
+        ctx.lineTo(WIDTH - 10, 0);
+        ctx.stroke();
+
+        // Væskeniveau - farven afspejler den faktiske sammensætning i opløsningen
+        drawSolutionLayers();
+
+        // Volumenmarkering på kolben: 1 L fra start, 2 L efter en fordobling osv.
+        ctx.strokeStyle = "rgba(70, 82, 96, 0.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(20, 46);
+        ctx.lineTo(46, 46);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(45, 55, 68, 0.85)";
+        ctx.font = "bold 15px Arial";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(volumeMultiplier + " L", 52, 46);
+    }
+
+    // Tegner grafen på et vilkårligt canvas (både den lille i panelet og den
+    // forstørrede). windowSize angiver, hvor langt et tidsforløb der vises - den
+    // forstørrede graf viser altså et større udsnit, ikke bare en forstørrelse.
+    // Kurverne forskydes en anelse lodret i forhold til hinanden, så man stadig kan
+    // se dem alle som "dobbeltstreger", når koncentrationerne er ens.
+    function drawGraphTo(targetCanvas, targetCtx, windowSize, visible) {
+        let show = visible || { fe: true, scn: true, fescn: true };
+        let dpr = targetCanvas._dpr || 1;
+        let W = targetCanvas.width / dpr;
+        let H = targetCanvas.height / dpr;
+        if (W <= 0 || H <= 0) return;
+        targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        targetCtx.clearRect(0, 0, W, H);
+
+        let fontSize = H > 260 ? 14 : 12;
+        let padLeft = fontSize * 3.4;
+        let padRight = fontSize * 0.8;
+        let padTop = fontSize * 1.8;
+        let padBottom = fontSize * 1.9;
+        let plotW = Math.max(10, W - padLeft - padRight);
+        let plotH = Math.max(10, H - padTop - padBottom);
+
+        // Kun det seneste stykke historik vises
+        let data = history.slice(Math.max(0, history.length - windowSize));
+
+        // Skalaen tager kun højde for de kurver, der faktisk vises
+        let maxVal = 0;
+        for (let c of data) {
+            if (show.fe) maxVal = Math.max(maxVal, c.fe);
+            if (show.scn) maxVal = Math.max(maxVal, c.scn);
+            if (show.fescn) maxVal = Math.max(maxVal, c.fescn);
+        }
+        maxVal = Math.max(maxVal, 10); // Minimum scale
+
+        targetCtx.font = fontSize + "px 'Segoe UI', Arial, sans-serif";
+
+        // Vandrette hjælpelinjer og værdier på y-aksen
+        targetCtx.textAlign = "right";
+        targetCtx.textBaseline = "middle";
+        for (let t = 0; t <= 2; t++) {
+            let value = (maxVal * t) / 2;
+            let y = padTop + plotH - (value / maxVal) * plotH;
+
+            if (t > 0) {
+                targetCtx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+                targetCtx.lineWidth = 1;
+                targetCtx.beginPath();
+                targetCtx.moveTo(padLeft, y);
+                targetCtx.lineTo(padLeft + plotW, y);
+                targetCtx.stroke();
+            }
+
+            targetCtx.fillStyle = "rgba(200, 200, 200, 0.85)";
+            targetCtx.fillText(formatConc(Math.round(value * 10) / 10), padLeft - 5, y);
+        }
+
+        // Selve akserne
+        targetCtx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+        targetCtx.lineWidth = 1;
+        targetCtx.beginPath();
+        targetCtx.moveTo(padLeft, padTop);
+        targetCtx.lineTo(padLeft, padTop + plotH);
+        targetCtx.lineTo(padLeft + plotW, padTop + plotH);
+        targetCtx.stroke();
+
+        // Aksetekster: koncentration op ad y-aksen, tid hen ad x-aksen
+        targetCtx.fillStyle = "rgba(230, 230, 230, 0.95)";
+        targetCtx.textAlign = "left";
+        targetCtx.textBaseline = "top";
+        targetCtx.fillText("c (mM)", 2, 2);
+        targetCtx.textAlign = "right";
+        targetCtx.textBaseline = "bottom";
+        targetCtx.fillText("tid →", W - 2, H - 1);
+
+        if (data.length === 0) return;
+
+        let stepX = plotW / windowSize;
+        // Fast stregtykkelse - kurverne bliver ikke tykkere, når grafen forstørres
+        let lineWidth = 2;
+        let shift = 2.2; // Adskillelse, når kurverne ligger oven i hinanden
+
+        const drawLine = (key, color, offset) => {
+            targetCtx.beginPath();
+            targetCtx.strokeStyle = color;
+            targetCtx.lineWidth = lineWidth;
+            for (let i = 0; i < data.length; i++) {
+                let x = padLeft + i * stepX;
+                let y = padTop + plotH - (data[i][key] / maxVal) * plotH + offset;
+                if (i === 0) targetCtx.moveTo(x, y);
+                else targetCtx.lineTo(x, y);
+            }
+            targetCtx.stroke();
+        };
+
+        if (show.fe) drawLine('fe', "rgba(255, 235, 153, 0.95)", -shift);
+        if (show.scn) drawLine('scn', "rgba(200, 200, 200, 0.95)", 0);
+        if (show.fescn) drawLine('fescn', "rgba(220, 70, 70, 0.95)", shift);
+    }
+
+    function drawGraph() {
+        if (isGraphShown()) {
+            drawGraphTo(graphCanvas, graphCtx, SMALL_GRAPH_WINDOW, graphSeriesVisible);
+        }
+        if (isGraphMaximized) {
+            drawGraphTo(maxGraphCanvas, maxGraphCtx, MAX_GRAPH_WINDOW, graphSeriesVisible);
+        }
+    }
+
+    // Al tegning sker i den logiske størrelse og skaleres til skærmen
+    function drawScene() {
+        ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
+        drawBeaker();
+        for (let p of particles) {
+            p.draw(ctx);
+        }
+    }
+
+    let frameCount = 0;
+    function animate() {
+        let speedFactor = getSpeedFactor();
+
+        resolveCollisionsAndReactions();
+        // Både Ag⁺ og C-vitamin er kraftigt "magnetiske" og hurtige
+        applySeeking(TYPE_AG, TYPE_SCN, 0.35, 3.4);
+        applySeeking(TYPE_VITC, TYPE_FE, 0.35, 3.4);
+        resolveInterventions();
+
+        // Ligevægt med det samme: mikroreaktionerne (fx fra "dynamisk ligevægt") må
+        // gerne trække systemet væk fra ligevægten, men modsvares med det samme, så
+        // koncentrationerne straks er tilbage i ligevægtspunktet. Lige efter et
+        // indgreb holdes korrektionen tilbage, så indgrebet kan ses på grafen.
+        if (isInstantMode() && Date.now() >= instantHoldUntil &&
+            !isAtEquilibrium(getCounts(), getCurrentK())) {
+            forceEquilibrium();
+        }
+
+        for (let p of particles) {
+            p.update(speedFactor);
+        }
+        drawScene();
+
+        // UI opdateres jævnligt for at føles responsiv...
+        frameCount++;
+        if (frameCount % 10 === 0) {
+            updateUI();
+        }
+        // ...men grafen opdateres sjældnere og over et længere historik-vindue,
+        // så den ruller langsommere og ikke stresser brugeren
+        if (frameCount % 25 === 0) {
+            pushHistory();
+            drawGraph();
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    // Springer direkte til ligevægtspunktet i stedet for at vente på, at
+    // reaktionen selv finder derhen (til de utålmodige)
+    function forceEquilibrium() {
+        let currentK = getCurrentK();
+        let counts = getCounts();
+
+        // Fe og SCN er bevaret - de sidder enten frit eller bundet i komplekset
+        let feTotal = counts.fe + counts.fescn;
+        let scnTotal = counts.scn + counts.fescn;
+        let maxComplex = Math.min(feTotal, scnTotal);
+
+        // Find det antal komplekser, der bringer Y tættest på K
+        let bestComplex = counts.fescn;
+        let bestDiff = Infinity;
+        for (let k = 0; k <= maxComplex; k++) {
+            let feC = (feTotal - k) / volumeMultiplier;
+            let scnC = (scnTotal - k) / volumeMultiplier;
+            let denom = feC * scnC;
+            if (denom === 0) continue; // Y er udefineret her - aldrig et ligevægtspunkt
+            let diff = Math.abs((k / volumeMultiplier) / denom - currentK);
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                bestComplex = k;
+            }
+        }
+
+        // Dan komplekser, indtil vi står i ligevægtspunktet
+        while (getCounts().fescn < bestComplex) {
+            let feIndex = particles.findIndex(p => p.type === TYPE_FE && !p.entering);
+            let scnIndex = particles.findIndex(p => p.type === TYPE_SCN && !p.entering);
+            if (feIndex === -1 || scnIndex === -1) break;
+
+            let newX = (particles[feIndex].x + particles[scnIndex].x) / 2;
+            let newY = (particles[feIndex].y + particles[scnIndex].y) / 2;
+            particles.splice(Math.max(feIndex, scnIndex), 1); // største index først
+            particles.splice(Math.min(feIndex, scnIndex), 1);
+            particles.push(new Particle(TYPE_FESCN, newX, newY));
+        }
+
+        // ...eller spalt komplekser, hvis der er for mange
+        while (getCounts().fescn > bestComplex) {
+            let index = particles.findIndex(p => p.type === TYPE_FESCN && !p.entering);
+            if (index === -1) break;
+
+            let complex = particles[index];
+            particles.splice(index, 1);
+            particles.push(new Particle(TYPE_FE, complex.x - 12, complex.y));
+            particles.push(new Particle(TYPE_SCN, complex.x + 12, complex.y));
+        }
+
+        updateUI();
+    }
+
+    // Canvas-opløsningen skal svare til den viste størrelse (gange skærmens
+    // pixeltæthed), ellers bliver aksetekster strukket og uskarpe
+    function syncCanvasResolution(canvasEl) {
+        let cw = canvasEl.clientWidth;
+        let ch = canvasEl.clientHeight;
+        if (cw > 0 && ch > 0) {
+            let dpr = window.devicePixelRatio || 1;
+            canvasEl.width = Math.round(cw * dpr);
+            canvasEl.height = Math.round(ch * dpr);
+            canvasEl._dpr = dpr;
+        }
+    }
+
+    function syncGraphSizes() {
+        if (isGraphShown()) {
+            syncCanvasResolution(graphCanvas);
+            drawGraphTo(graphCanvas, graphCtx, SMALL_GRAPH_WINDOW, graphSeriesVisible);
+        }
+        if (isGraphMaximized) {
+            syncCanvasResolution(maxGraphCanvas);
+            drawGraphTo(maxGraphCanvas, maxGraphCtx, MAX_GRAPH_WINDOW, graphSeriesVisible);
+        }
+    }
+
+    function setGraphMaximized(maximized) {
+        isGraphMaximized = maximized;
+        graphOverlay.classList.toggle("open", maximized);
+        syncGraphSizes();
+    }
+
+    // Kontakterne i toplinjen: reaktionsbrøk og graf er slået fra, når siden åbnes
+    const showFractionToggle = document.getElementById("vis-brok");
+    const showGraphToggle = document.getElementById("vis-graf");
+
+    function isGraphShown() {
+        return showGraphToggle.checked;
+    }
+
+    function syncDataPanel() {
+        let fraction = showFractionToggle.checked;
+        let graph = showGraphToggle.checked;
+        document.getElementById("brok-kort").hidden = !fraction;
+        document.getElementById("graf-kort").hidden = !graph;
+        document.getElementById("data").hidden = !(fraction || graph);
+        showFractionToggle.closest(".vis-chip").classList.toggle("til", fraction);
+        showGraphToggle.closest(".vis-chip").classList.toggle("til", graph);
+        if (!graph && isGraphMaximized) setGraphMaximized(false);
+        updateUI();
+        syncGraphSizes();
+    }
+
+    showFractionToggle.addEventListener("change", syncDataPanel);
+    showGraphToggle.addEventListener("change", syncDataPanel);
+
+    // Størrelserne følger med, når vinduet eller panelerne ændrer sig
+    if (window.ResizeObserver) {
+        new ResizeObserver(fitCanvas).observe(glasWrap);
+        new ResizeObserver(syncGraphSizes).observe(graphCanvas.parentElement);
+        new ResizeObserver(syncGraphSizes).observe(maxGraphCanvas.parentElement);
+    }
+    window.addEventListener("resize", function() {
+        fitCanvas();
+        syncGraphSizes();
+    });
+
+    // Tilføjer en ion, som falder sjovt ned i bægerglasset ovenfra
+    function addParticleFromAbove(type) {
+        let r = ((type === TYPE_FESCN) ? PARTICLE_RADIUS * 1.3 : PARTICLE_RADIUS) * getIonScale();
+        let x = r + 20 + Math.random() * (WIDTH - 2 * r - 40);
+        particles.push(new Particle(type, x, null, { fromAbove: true }));
+    }
+
+    function isInstantMode() {
+        return document.getElementById("instant-toggle").checked;
+    }
+
+    function isDynamicMode() {
+        return document.getElementById("dynamic-toggle").checked;
+    }
+
+    // Mens et indgreb er "i luften", holder vi den automatiske korrektion tilbage,
+    // så selve indgrebet når at blive vist på grafen
+    let instantHoldUntil = 0;
+
+    function holdInstantEquilibrium() {
+        instantHoldUntil = Date.now() + INSTANT_DELAY_MS;
+    }
+
+    // Tilsætning af en ion: falder normalt ned ovenfra, men teleporterer direkte
+    // ned i væsken, når "ligevægt med det samme" er slået til
+    function addIon(type) {
+        if (isInstantMode()) {
+            particles.push(new Particle(type));
+        } else {
+            addParticleFromAbove(type);
+        }
+    }
+
+    // Ydre indgreb (Ag⁺ og C-vitamin) tilsættes i pakker. Med "ligevægt med det
+    // samme" teleporterer de hen til hver sin målion, så reaktionen er overstået
+    // inden for et sekund - ellers falder de ned ovenfra som de øvrige ioner
+    function addReagentBatch(type, targetType, count) {
+        if (!isInstantMode()) {
+            for (let i = 0; i < count; i++) addParticleFromAbove(type);
+            return;
+        }
+
+        let targets = particles.filter(p => p.type === targetType && !p.entering);
+        let offset = (PARTICLE_RADIUS * 2.2) * getIonScale();
+
+        for (let i = 0; i < count; i++) {
+            let target = targets[i]; // hver sin målion, så de ikke lander oven i hinanden
+            if (target) {
+                particles.push(new Particle(type, target.x + offset, target.y));
+            } else {
+                particles.push(new Particle(type));
+            }
+        }
+    }
+
+    // Efter ethvert indgreb: hold reaktionen tilbage i mindst et sekund, så
+    // indgrebet selv når at blive vist på grafen, før noget begynder at ændre
+    // sig igen. Med "ligevægt med det samme" springer systemet derefter direkte
+    // til ligevægtspunktet; ellers falder det bare selv på plads i sit eget tempo.
+    function scheduleInstantEquilibrium() {
+        holdInstantEquilibrium();
+        pushHistory();
+        drawGraph();
+
+        if (!isInstantMode()) return;
+
+        setTimeout(function() {
+            instantHoldUntil = 0; // Den løbende korrektion må køre igen
+            if (!isInstantMode()) return;
+            forceEquilibrium();
+            pushHistory();
+            drawGraph();
+        }, INSTANT_DELAY_MS);
+    }
+
+    // Knappen under bægerglasset vises kun, når den giver mening: altså når man
+    // faktisk står og venter på en ligevægt. Den er skjult, hvis ligevægten
+    // indstiller sig selv, hvis dynamisk ligevægt er slået til, eller hvis
+    // systemet allerede står i ligevægtspunktet. Den beholder sin plads, så
+    // intet andet flytter sig.
+    function syncForceButtonVisibility(atEquilibrium) {
+        let hide = isInstantMode() || isDynamicMode() || atEquilibrium;
+        let btn = document.getElementById("btn-force-equilibrium");
+        let wanted = hide ? "hidden" : "visible";
+        if (btn.style.visibility !== wanted) btn.style.visibility = wanted;
+    }
+
+    // Event Listeners for knapper
+    document.getElementById("btn-add-fe").addEventListener("click", () => {
+        for (let i = 0; i < 3; i++) addIon(TYPE_FE);
+        scheduleInstantEquilibrium();
+    });
+
+    document.getElementById("btn-add-scn").addEventListener("click", () => {
+        for (let i = 0; i < 3; i++) addIon(TYPE_SCN);
+        scheduleInstantEquilibrium();
+    });
+
+    document.getElementById("btn-add-fescn").addEventListener("click", () => {
+        addIon(TYPE_FESCN);
+        scheduleInstantEquilibrium();
+    });
+
+    document.getElementById("btn-add-ag").addEventListener("click", () => {
+        addReagentBatch(TYPE_AG, TYPE_SCN, 3);
+        scheduleInstantEquilibrium();
+    });
+
+    document.getElementById("btn-add-vitc").addEventListener("click", () => {
+        addReagentBatch(TYPE_VITC, TYPE_FE, 3);
+        scheduleInstantEquilibrium();
+    });
+
+    // Begge kontakter kan ændre, om knappen "Spring frem til ligevægt" giver mening
+    document.getElementById("instant-toggle").addEventListener("change", () => {
+        updateUI();
+    });
+
+    document.getElementById("dynamic-toggle").addEventListener("change", () => {
+        updateUI();
+    });
+
+    // Fordobler volumen (fortynder opløsningen); antallet af partikler ændres
+    // ikke, kun koncentrationen
+    document.getElementById("btn-double-volume").addEventListener("click", () => {
+        volumeMultiplier = Math.min(volumeMultiplier * 2, MAX_VOLUME);
+        syncVolumeUI();
+        scheduleInstantEquilibrium();
+    });
+
+    document.getElementById("btn-force-equilibrium").addEventListener("click", () => {
+        forceEquilibrium();
+    });
+
+    document.getElementById("btn-maximize-graph").addEventListener("click", () => {
+        setGraphMaximized(true);
+    });
+
+    document.getElementById("btn-close-graph").addEventListener("click", () => {
+        setGraphMaximized(false);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+        initSystem();
+    });
+
+    // Start
+    initSystem();
+    fitCanvas();
+    syncDataPanel(); // Sætter panelerne, status og knappens synlighed fra start
+    animate();
+
+</script>
+</body>
+</html>

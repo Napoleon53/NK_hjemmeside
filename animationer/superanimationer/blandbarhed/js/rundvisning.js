@@ -15,12 +15,12 @@
     var TURE = {
         "bassin": [
             { sel: "#anker-bassin", titel: "Bassinet", tekst: "Bassinet viser væsken i glasset så forstørret, at du kan se molekylerne. Hver kugle er et molekyle. Hold musen over en kugle for at se, hvad den er, og træk i bassinet for at ryste det." },
-            { sel: "#anker-glas", titel: "Glasset", tekst: "Glasset viser den samme væske i almindelig størrelse. Vand og ethanol er klare, olien er lysegul, og en emulsion er uklar. Sådan ville væskerne se ud i laboratoriet." },
+            { sel: "#anker-glas", titel: "Glasset", tekst: "Glasset viser den samme væske i almindelig størrelse. Vand og ethanol er klare, olien er lysegul, og rystet olie og vand er uklart. Sådan ville væskerne se ud i laboratoriet." },
             { sel: "#haeld-kort", titel: "Hæld i", tekst: "Hver knap hælder en portion i gennem tragten. Bassinet rummer elleve portioner. Farven på knappen er farven på kuglerne." },
             { sel: "#energi-kort", titel: "Ryst og varm", tekst: "Ryst blandingen, eller skru op for varmen. De farvede tal under skyderen er kogepunkterne for ethanol og vand." },
             { sel: "#anker-koeler", titel: "Køleren", tekst: "Tilbagesvaleren køler dampen, så den drypper tilbage i bassinet. Vælger du Destillation, løber dampen over i et forlag i stedet." },
-            { sel: "#skort", titel: "Opgavekortet", tekst: "Seks opgaver. Vælg et svar, og tryk Indsend svar. Giv et hint hjælper, når du sidder fast." },
-            { sel: "#opgavekort", titel: "Opgaver", tekst: "Her kan du se, hvor mange opgaver du har løst. Start forfra begynder opgaverne forfra." },
+            { sel: "#skort", titel: "Opgavekortet", tekst: "Seks opgaver om det, der sker i bassinet. Vælg et svar, og tryk Indsend svar. Giv et hint hjælper, når du sidder fast." },
+            { sel: "#opgavekort", titel: "Opgaver", tekst: "Her kan du se, hvor mange opgaver du har løst. Start forfra begynder forfra med opgave 1." },
             { sel: "#quizknap, #teoriknap", titel: "Quiz og teori", tekst: "Quizzen har fem spørgsmål til, når du har prøvet dig frem. Teorien forklarer det, du ser i bassinet." }
         ]
     };
@@ -52,6 +52,9 @@
             right = Math.max(right, r2.right);
             bottom = Math.max(bottom, r2.bottom);
         }
+        /* Siden kan vaere skaleret af ../faelles/skala.js: maalene her er i skaermens punkter */
+        var z = window.NK_SKALA || 1;
+        top /= z; left /= z; right /= z; bottom /= z;
         return { top: top, left: left, right: right, bottom: bottom, width: right - left, height: bottom - top };
     }
 
@@ -61,7 +64,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var vb = window.innerWidth / (window.NK_SKALA || 1), vh = window.innerHeight / (window.NK_SKALA || 1);
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 

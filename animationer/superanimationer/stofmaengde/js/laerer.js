@@ -16,15 +16,13 @@
      this.L                laerredet
      laererPladsPx()       hvor laereren stiller sig, i pixels fra venstre
 
-   Scener:
-     intro     hver fane: praesentationen (D.INTRO_*), naar eleven vil.
-               Ét trin ad gangen med Naeste og Spring praesentationen over;
-               han gaar aldrig videre af sig selv. Koden er faelles:
-               NK.Praesentation.trin (../kemichael/praesentation.js).
+   Scener (praesentationen er taget ud ved den lette gennemgang
+   10. dec. 2026; resten er som foer):
+
      slut      fane 2: en runde er slut med mindst seks rigtige (én gang)
      faerdig   fane 3: alle tolv ordrer er afvejet (én gang)
    Ellers kommer han ikke af sig selv (brugerens regel 4. nov. 2026).
-   Kaffen staar paa bordet paa fane 1 og 3 og er det faelles paaskeaeg.
+   Kaffekoppen er skjult (../kemichael/superanimation.js).
    ===================================================================== */
 (function () {
     "use strict";
@@ -121,15 +119,13 @@
 
     /* ----- Fane 1: vaegten ----------------------------------------------------
        Fanen har ingen ende (der kommer altid en ny opgave), saa han kommer
-       kun, naar eleven beder om praesentationen eller roerer kaffen. */
+       ikke af sig selv her. */
     var PV = NK.SimVaegt.prototype;
     kobl(PV, kaffeValg(1));
 
     PV.laererPladsPx = function () {
         return this.lay ? Math.max(90, this.lay.kop.x - 110) : 250;
     };
-    PV.introLinjer = function () { return D.INTRO_VAEGT; };
-    NK.Praesentation.trin(PV);
 
     /* ----- Fane 2: flest atomer -------------------------------------------------
        En runde er hele fanen: ni par fra alle tre niveauer. Han kommer én
@@ -140,11 +136,9 @@
     PA.laererPladsPx = function () {
         return this.lay ? Math.max(90, this.lay.vaegte[0].x - this.lay.vaegtB / 2 - 60) : 150;
     };
-    PA.introLinjer = function () { return D.INTRO_ATOMER; };
-    NK.Praesentation.trin(PA);
 
     PA.laererSlut = function (point, rekord) {
-        if (!this.laerer || this.kmIntro || this.rundeRost || point < D.RUNDE_GOD) return;
+        if (!this.laerer || this.rundeRost || point < D.RUNDE_GOD) return;
         this.rundeRost = true;
         var replik = point >= D.RUNDE_ALLE ? D.RUNDE_ALLE_REPLIK : (rekord ? D.REKORD_REPLIK : D.RUNDE_REPLIK);
         this.laererKoer("slut", rosTrin(PA, replik), false);
@@ -165,8 +159,6 @@
     PF.laererPlads = function () {
         return Math.max(100, this.laererPladsPx() / this.laererLaerredSkala());
     };
-    PF.introLinjer = function () { return D.INTRO_AFVEJ; };
-    NK.Praesentation.trin(PF);
 
     PF.laererFaerdig = function () {
         if (!this.laerer) return;

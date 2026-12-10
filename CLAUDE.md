@@ -22,7 +22,7 @@ gav brugeren lov til at omdøbe `superlab/sc6.8_substitution` og
 
 Mapperne bliver stående her, fordi de otte gamle laboratorieforsøg i
 `superlab/` og de superanimationer, der henter `../../v2/kemichael/kemichael.js`
-(bl.a. `salt_i_vand`, `sc2.2_saltbygger`, `sc2.3`, `sc2.4`, `blandbarhed`,
+(bl.a. `salt_i_vand`, `saltbygger`, `kemikalielageret`, `blandbarhed`,
 `blandbarhed_inaktiv`, `molarmasse`, `stofmaengde`, `aekvivalente_maengder`, `lightergas`, `kogepunkt`, `fedtstoffer`, `syrebasereaktioner`, `ph_skalaen`, `ph_beregninger`, `titrering_eddike` og `spaendingsraekken`),
 indlæser filer fra `laboratoriet/` og `kemichael/`. Fjernes de, går
 animationerne i sort på kemiformler.dk.
@@ -111,7 +111,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   2026 (REGELSAET R9 og R10): Træk bedømmes, når det slippes, et mål i scenen
   bliver selv grønt efter ½-1 sekund, når eleven først har svaret på, hvad målet
   er, og i et spil er klikket svaret. Eleven trykker altid selv Næste. Mønster:
-  `animationer/superanimationer/sb3.2_intermolekylaere_bindinger/js/fane.js`.
+  `animationer/superanimationer/intermolekylaere_bindinger/js/fane.js`.
 - Et klik på klik-boblen ("Klik", "Træk") eller inden for den gule ramme tæller som
   et klik på selve tingen (brugeren 5. dec. 2026, "husk det"). I animationerne på
   `faelles/opgavemotor.js` sker det af sig selv (`hvadHer`); animationer med egen
@@ -138,7 +138,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   klikkede, forklaringen står under svarene, og Næste står, hvor Indsend svar
   stod. Rosen til et svar står aldrig under det næste spørgsmål. Udseendet og
   skriften ligger ét sted, `animationer/superanimationer/faelles/papirkort.css`
-  og `papirkort.js`; mønstre: `sb3.3_isomerjagten`, `staerke_og_svage_syrer`
+  og `papirkort.js`; mønstre: `isomerjagten`, `staerke_og_svage_syrer`
   og `byg_figuren_c1`. Alle 27 animationer med scenekortet har det; nye
   animationer får det fra start.
 
@@ -250,7 +250,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   `samling_alt_b.html` og de gamle kapitelsider (`kemi-c-filer/samling_c*.html`,
   `kemi-b-filer/samling_b*.html`, som Kemibogen linker til) sender kun videre til
   panelet; de har intet indhold længere. Adresser: `?emne=afstemning#kugler`, `?side=kemi-c-filer/samling_c7.html`,
-  `?kapitel=c7`, `?niveau=b`. B-koderne er `b<kapitel>.<plads>` (fx `b5.1`, fra 28. nov. 2026; gamle koder
+  `?kapitel=c7`, `?niveau=b`. Koderne er mappens navn, også i kemi B (fra 10. dec. 2026; gamle koder som `b5.1`
   sendes videre af `GAMMEL` i `panel/panel.js`, oversigt i superanimationernes README). Linjen om Novo Nordisk Fonden og fondens logo (fra
   fondens presseside) står i biblioteket og skuffen. `samling_NV.html` og
   `Historie/` er egne paneler i den gamle stil.
@@ -264,15 +264,17 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   kun på kemiformler.dk og ikke inde i panelet; `index.html?alene` viser
   animationen alene, og `?tilpanel` afprøver videresendelsen lokalt. De otte
   forsøg i den frosne `v2/superlab/` har også linjen (brugerens lov 11. nov. 2026).
-- **Navne uden numre i kemi C** (brugeren 4. dec. 2026, før animationerne blev for udbredte):
-  en C-animations mappe hedder animationens navn (`superanimationer/afstemning`,
-  `byg_figuren_c1`, `spil_pacman`), og koden i links (`data-emne`, `?emne=`) er det samme
-  navn. Nummeret i panelet er kun pladsen i `panel/menu.js`, så en animation flyttes ved
-  at flytte dens linje dér; mapper og koder omdøbes ikke igen. Nye C-animationer får en
-  mappe uden nummer fra start. Gamle koder sendes videre af `GAMMEL` i `panel/panel.js`,
-  gamle mappeadresser og de korte adresser `/a/<navn>` af `404.html` i roden. Kapitel 2
-  (`sc2.x`) følger, når gennemgangen af sc2.2 er færdig. Kemi B beholder `sb<kap>.<nr>_`.
-  Regler og oversigt i superanimationernes README.
+- **Navne uden numre** (kemi C fra 4. dec. 2026, kemi B og C's kapitel 2 fra 10. dec. 2026):
+  en animations mappe hedder animationens navn (`superanimationer/afstemning`,
+  `superanimationer/reaktionshastighed`, `byg_figuren_b2`, `spil_pacman`), og koden i links
+  (`data-emne`, `?emne=`) er det samme navn. **Nummeret i panelet er bogens afsnit** (`nr: '2.4'`
+  i `panel/menu.js`; brugeren 10. dec. 2026: numrene skal "følge kemibogens kapitel-nummerering"),
+  og i hvert kapitel står teorien først i afsnittenes rækkefølge og derefter forsøgene (brugeren:
+  "teori før eksperimenter"; Korrosion sidst i C8). Mapper og koder omdøbes ikke igen; nye animationer
+  får en mappe uden nummer fra start. Gamle koder sendes videre af `GAMMEL` i `panel/panel.js`,
+  gamle mappeadresser og de korte adresser `/a/<navn>` af `404.html` i roden. Den sidste,
+  `faeldningsreaktioner` (før `sc2.4_faeldningsreaktioner`, kode `c2.4`), fulgte efter sin lette
+  gennemgang samme aften. Regler og oversigt i superanimationernes README.
 - Knappen **Rolig fart** (brugeren 28. nov. 2026: "begrænset grafik", så øjnene kan
   slappe af) hører til i den enkelte animation, hvor noget bevæger sig af sig selv,
   ikke i panelet. Én linje i `<head>` før animationens egne scripts:
@@ -309,7 +311,7 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   ikke Na¹⁺). Gælder alle steder ladning vises: canvas-tegninger, løbende tekst,
   beregnede beskeder, tooltips og fejlbeskeder bygget af strengsammensætning.
   Mønster: `ladningHaevet`/`ladningstekst` i
-  `animationer/v2/superanimation/sc2.2_saltbygger/js/kerne.js`.
+  `animationer/v2/superanimation/saltbygger/js/kerne.js`.
 
 ## Filstruktur
 

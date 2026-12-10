@@ -388,39 +388,9 @@
     });
 
     /* ----- Kemichael ----------------------------------------------------------
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger i
-       Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges.
-       Ingen teori og ingen vittigheder. sel: det, han peger paa, og som
-       faar en gul ramme, der blinker (de usynlige .anker fra rundvisningen
-       papirkortet i scenen og kortene i panelet). */
-    D.INTRO_VAEGT = [
-        { tekst: "I denne fane bygger du et molekyle og finder stoffets molarmasse. Du bygger molekylet ved at klikke på grundstofferne i det periodiske system, og et klik på en kugle fjerner atomet igen.",
-          sel: "#vaegt-anker-plakat" },
-        { tekst: "Hvert felt i det periodiske system viser atomnummeret øverst og atommassen nederst. Molarmassen regnes ud med atommasserne.",
-          sel: "#vaegt-anker-felt" },
-        { tekst: "Kortet øverst i scenen viser stoffet, og i regnestykket i panelet skriver du atommassen for hvert grundstof og til sidst molarmassen. Når molarmassen er rigtig, kommer 1 mol af stoffet på vægten. Knappen Giv hint giver et hint og derefter svaret.",
-          sel: ["#vaegt-skort", "#vaegt-regn"] }
-    ];
-    D.INTRO_SKAAL = [
-        { tekst: "I denne fane sammenligner du massen af 1 mol af to forskellige stoffer. I hver skål ligger 1 mol af et stof, og vægten er låst, til du har svaret.",
-          sel: "#skaal-anker-vaegt" },
-        { tekst: "Skiltet på bordet viser, hvilke stoffer der ligger i skålene, og pilene peger mod skålene. Efter dit svar viser skiltet massen af 1 mol af hvert stof.",
-          sel: "#skaal-anker-kort" },
-        { tekst: "Du vælger Venstre, Står lige eller Højre på kortet øverst i scenen og trykker Indsend svar. Knappen Giv hint skriver atommasserne på skiltet. En runde består af ni par, og din rekord bliver husket.",
-          sel: ["#skaal-skort", "#skaal-runden"] }
-    ];
-    D.INTRO_UKENDT = [
-        { tekst: "I denne fane er etiketten faldet af en flaske, og du skal finde ud af, hvilket stof flasken indeholder. Mærket ved flasken viser kun stoffets molarmasse.",
-          sel: "#ukendt-anker-maerke" },
-        { tekst: "Tavlen viser fire etiketter. Du regner molarmassen ud for stofferne på etiketterne, klikker på den etiket, der passer til mærket, og trykker Indsend svar. En forkert etiket falder af igen og får sin molarmasse skrevet på.",
-          sel: "#ukendt-anker-tavle" },
-        { tekst: "Kortet øverst i scenen viser molarmassen, og knappen Giv hint hjælper, hvis du sidder fast. Flaskerne er delt i tre niveauer, og på det sidste niveau ligger stofferne så tæt, at du skal regne med to decimaler.",
-          sel: ["#ukendt-skort", "#ukendt-fremskridt"] }
-    ];
-
-    /* Han kommer kun ind af sig selv, naar hele fanen er loest (brugerens
-       regel 4. nov. 2026), ikke efter hvert niveau */
+       Praesentationen (D.INTRO_*) er taget ud ved den lette gennemgang
+       10. dec. 2026. Han kommer kun ind af sig selv, naar hele fanen er
+       loest (brugerens regel 4. nov. 2026), ikke efter hvert niveau. */
     D.VAEGT_FAERDIG = "Du har vejet alle tolv stoffer og kan nu regne molarmassen ud for et stof ud fra formlen.";
     D.GAADER_FAERDIG = "Alle tolv flasker har fået den rigtige etiket, og du fandt hvert stof ud fra molarmassen.";
 

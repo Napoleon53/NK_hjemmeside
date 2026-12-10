@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="ligevaegtsberegninger"></script>
+<script src="../faelles/rolig.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ligevægtsberegninger</title>
+<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">⇌</span> Ligevægtsberegninger</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-bh" role="tab" aria-selected="true"><span class="nr">1</span>Mod ligevægt</button>
+        <button class="faneknap" data-fane="fane-ux" role="tab" aria-selected="false"><span class="nr">2</span>Ved ligevægt</button>
+        <button class="faneknap" data-fane="fane-mx" role="tab" aria-selected="false"><span class="nr">3</span>Fra start til ligevægt</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: BEHOLDEREN (js/sim_beholder.js)                            -->
+<!-- ================================================================= -->
+<section class="fane aktiv" id="fane-bh" role="tabpanel" aria-label="Mod ligevægt">
+    <div class="scene">
+        <!-- Opgaveraekken (Niels 21. nov. 2026, REGELSAET 3): intet panel. Maalene
+             med nummer og tema (kun de naaede har tema; de kommende er laaste
+             numre) og Start forfra yderst til hoejre (js/fane.js) -->
+        <nav class="opgaverad" id="bh-raekke" aria-label="Målene">
+            <div class="or-opgaver" id="bh-liste"></div>
+            <button class="or-knap or-stille" id="bh-forfra" type="button" title="Samme mål forfra (R)"><span class="or-tegn">↺</span> Start forfra</button>
+        </nav>
+        <!-- Reaktionsskemaet med stort, centreret over kortet (runde 3, Niels:
+             "måske skal det ligge udenfor kortet - altså over") -->
+        <div class="rx-over" id="bh-rx" aria-live="polite"></div>
+        <!-- Papirkortet oeverst midt i scenen: opgaven, beskeden, hint og
+             Indsend svar (Niels 4. nov. 2026). js/fane.js fylder det. -->
+        <div class="scenekort opgave" id="bh-skort">
+            <div class="sk-ind" id="bh-ind"></div>
+            <div class="sk-bund" id="bh-status">
+                <p class="st-tekst" id="bh-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="bh-knap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="bh-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+        <!-- Runde 2 (Niels 21. nov. 2026): beholderen er hovedfiguren. Laerredet
+             tegner beholderen, taelleren og grafen; boksen med Y, tavlen,
+             fanen "Vis grafen" og skyderen ligger ovenpaa og placeres af
+             js/sim_beholder.js (beregnLay). -->
+        <div class="bh-arbejde" id="bh-arbejde">
+            <canvas id="bh-laerred"></canvas>
+            <div class="bh-y" id="bh-y" data-navn="Reaktionsbrøken Y"></div>
+            <div class="bh-tavle" id="bh-tavle" hidden></div>
+            <button class="bh-graffane" id="bh-graffane" type="button" aria-expanded="false" hidden>Vis grafen ▸</button>
+            <div class="bh-skyder" id="bh-skyder" data-navn="Skyderen x">
+                <label for="bh-x" class="bh-xlab"><b>x = <span id="bh-xtal">0,000</span> M</b><span class="bh-xdef" id="bh-xdef"></span></label>
+                <span class="bh-spor" data-boble="Træk: x"><input type="range" id="bh-x" min="0" max="0.2" step="0.001" value="0"><span class="bh-maal" id="bh-maal" hidden></span></span>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: UDEN X (js/regn.js)                                        -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-ux" role="tabpanel" aria-label="Ved ligevægt">
+    <div class="scene">
+        <!-- Opgaveraekken (Niels 21. nov. 2026): intet panel (js/fane.js) -->
+        <nav class="opgaverad" id="ux-raekke" aria-label="Opgaverne">
+            <div class="or-opgaver" id="ux-liste"></div>
+            <button class="or-knap or-stille" id="ux-forfra" type="button" title="Samme opgave forfra (R)"><span class="or-tegn">↺</span> Start forfra</button>
+        </nav>
+        <!-- Runde 3: reaktionsskemaet over kortet, kortet med ét spoergsmaal ad
+             gangen og svaret paa kortet, tavlen med opgavens tal og én linje
+             pr. trin (js/sim_ux.js) -->
+        <div class="rx-over" id="ux-rx" aria-live="polite"></div>
+        <div class="scenekort opgave" id="ux-skort">
+            <div class="sk-ind" id="ux-ind"></div>
+            <div class="sk-bund" id="ux-status">
+                <p class="st-tekst" id="ux-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="ux-knap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="ux-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+        <div class="ux-arbejde" id="ux-arbejde">
+            <div class="ux-tavle" id="ux-tavle"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 3: MED X (js/regn.js)                                         -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-mx" role="tabpanel" aria-label="Fra start til ligevægt">
+    <div class="scene">
+        <!-- Opgaveraekken (Niels 21. nov. 2026): intet panel (js/fane.js) -->
+        <nav class="opgaverad" id="mx-raekke" aria-label="Opgaverne">
+            <div class="or-opgaver" id="mx-liste"></div>
+            <button class="or-knap or-stille" id="mx-kurve" type="button" hidden>Vis kurven fra start til ligevægt ▸</button>
+            <button class="or-knap or-stille" id="mx-forfra" type="button" title="Samme opgave forfra (R)"><span class="or-tegn">↺</span> Start forfra</button>
+        </nav>
+        <!-- Papirkortet oeverst midt i scenen: opgaven, beskeden, hint og
+             Indsend svar (Niels 4. nov. 2026). js/fane.js fylder det. -->
+        <div class="scenekort opgave" id="mx-skort">
+            <div class="sk-ind" id="mx-ind"></div>
+            <div class="sk-bund" id="mx-status">
+                <p class="st-tekst" id="mx-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="mx-knap" type="button">Giv et hint</button>
+                <button class="knap indsend" id="mx-indsend" type="button">Indsend svar</button>
+            </div>
+        </div>
+        <div class="arbejde" id="mx-arbejde">
+            <div class="tavle" id="mx-tavle">
+                <div class="tv-navn" id="mx-navn"></div>
+                <div class="tv-stempel" id="mx-stempel" hidden></div>
+                <div class="tv-hoved" id="mx-hoved">
+                    <div class="skema" id="mx-reaktion"></div>
+                    <div class="ot-raekke" id="mx-oplyst"></div>
+                </div>
+                <ol class="delbar" id="mx-delbar" aria-label="Opgavens dele"></ol>
+                <div class="regn-dele" id="mx-dele"></div>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Ligevægtsberegninger</h2>
+        <p>Ved ligevægt er reaktionsbrøken Y lig med ligevægtskonstanten K. For ligevægten aA + bB ⇌ cC + dD gælder ved ligevægt:</p>
+        <div class="eksempel">K = <span class="vbroek"><span>[C]<sup>c</sup> · [D]<sup>d</sup></span><span>[A]<sup>a</sup> · [B]<sup>b</sup></span></span></div>
+        <p>K gælder kun ved den temperatur, den er målt ved.</p>
+
+        <h3 class="teori-hoved">Skemaet med x</h3>
+        <p>Kendes kun startkoncentrationerne, indføres x som den koncentration af et stof, der omsættes. Skemaet har tre rækker: Start, Ændring og Ligevægt. Reaktanterne ændres med −x og produkterne med +x, og koefficienten står foran x.</p>
+        <p>Udtrykkene fra rækken Ligevægt sættes ind i ligevægtsloven, og ligningen løses med CAS. En løsning, der giver en negativ koncentration, forkastes.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Eksempel med SO₂Cl₂ ⇌ SO₂ + Cl₂ og K = 0,0500 M</span>
+            0,0500 = <span class="vbroek"><span>x · x</span><span>0,200 − x</span></span> giver x = 0,0781 M eller x = −0,128 M.<br>
+            Kun x = 0,0781 M giver positive koncentrationer.
+        </div>
+
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b2-5-ligevaegtsberegninger.html" target="_blank" rel="noopener">B2.5 Ligevægtsberegninger</a></p>
+        <p class="genveje"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar eller næste &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- Kurven fra start til ligevaegt (fane 3), aabnes fra knappen paa tavlen -->
+<div class="overlay" id="kurve-vindue">
+    <div class="overlay-boks kurve-ark">
+        <h2 id="kurve-titel">Fra start til ligevægt</h2>
+        <canvas class="kurve" id="kurve-laerred"></canvas>
+        <div class="knapper" style="margin-top:12px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/data.js"></script>
+<script src="js/model.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/fane.js"></script>
+<script src="js/regn.js"></script>
+<script src="js/sim_ux.js"></script>
+<script src="js/sim_beholder.js"></script>
+<script src="js/rundvisning.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -12,7 +12,7 @@ Niels 5. dec. 2026: "Der skal også være en animation, der træner navngivning 
 
 1. **Pointen.** En positiv ion hedder metallets navn og ion, med romertal, når metallet danner flere slags ioner. En negativ ion ender på -id. De seks sammensatte ioner læres udenad, og ladningen gælder hele ionen.
 2. **Hvad den afløser.** Intet.
-3. **Naboerne.** `ioner` ejer, hvordan ionerne dannes, og ladningen ud fra hovedgruppen. `sc2.2_saltbygger` ejer ionforbindelser og deres navne. De røres ikke.
+3. **Naboerne.** `ioner` ejer, hvordan ionerne dannes, og ladningen ud fra hovedgruppen. `saltbygger` ejer ionforbindelser og deres navne. De røres ikke.
 4. **Loftet.** Fire faner, højst fem opgaver pr. fane, 24 ioner i spillet.
 5. **Layoutet.** Scenen er stjernen. Kortet står øverst i midten.
 
@@ -41,7 +41,7 @@ Niels 5. dec. 2026: "Der skal også være en animation, der træner navngivning 
 * "i fane 1.. så skal eleven selv kunne åbne et periodisk system ... med navne og hovedgrupper og trappe": plakaten og arket ovenfor. Hovedgruppen står ikke længere under ionen.
 * "ved sammensatte ioner må der ikke være mellemrum mellem fx H og N": modellerne er tætpakkede og større.
 * "i fane 3 .. behøver man ikke klikke på rækken": klikket er væk.
-* "Der er for konfetti": konfetti kun én gang, når hele fanen er klaret, og færre stykker (`../faelles/opgavemotor.js`, gælder også `ioner` og `sc2.2_saltbygger`). Kortet hopper stadig let ved hvert rigtigt svar.
+* "Der er for konfetti": konfetti kun én gang, når hele fanen er klaret, og færre stykker (`../faelles/opgavemotor.js`, gælder også `ioner` og `saltbygger`). Kortet hopper stadig let ved hvert rigtigt svar.
 * Bly: ingen hovedgruppe, og bly(IV)ion får sin egen kugle.
 
 ## Highscore

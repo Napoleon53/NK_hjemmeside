@@ -121,7 +121,7 @@ formlen og linjen nederst er væk, og alt på tegningen begynder under
   kortet blinker blødt.
 * **Start forfra** (fane 1) og **Ny runde** (fane 2) ligger i panelet, aldrig på
   kortet. Etiketten ("Spørgsmål 1 af 3", "Stof 1 af 10") er kortets chip.
-* Kemichaels præsentation og rundvisningen peger på papirkortet og nævner
+* Rundvisningen peger på papirkortet og nævner
   Indsend svar og Giv et hint.
 
 Molekylenavne (6. nov. 2026): stoffet I₂ hedder **diiod** i skemaet, på
@@ -129,16 +129,8 @@ etiketten og i alle tekster om stoffet ("Diiod opløses i heptan"). "Oxygen
 trækker elektronerne til sig" og "Heptan består kun af carbon og hydrogen"
 handler om grundstofferne og bliver.
 
-**Kemichael** tilbyder at præsentere hver fane (Start præsentation / Nej tak).
-Præsentationen er den fælles (`../kemichael/praesentation.js`, se
-`../kemichael/README.md`): tre trin pr. fane med to til fire hele sætninger i
-hvert, og taleboblen har knapperne Næste (på sidste trin Afslut) og Spring
-præsentationen over. Han går aldrig videre af sig selv, og det, han peger på,
-får en gul ramme, der blinker. Han står helt ude til venstre, så glasset med
-vand kan ses. <kbd>K</kbd> viser præsentationen igen, og <kbd>Esc</kbd> springer
-den over.
-
-Ellers kommer han kun ind af sig selv, når en hel fane er klaret, eller ved
+**Kemichael** præsenterer ikke længere fanerne (taget ud ved den lette gennemgang 10. dec. 2026, se nedenfor).
+Han kommer kun ind af sig selv, når en hel fane er klaret, eller ved
 påskeægget (brugerens regel 4. nov. 2026): når skemaet er fuldt, én gang pr.
 browser ("Du har udført alle tolv forsøg uden at knuse et eneste glas. Det
 skriver jeg ned."), én gang pr. besøg, når en runde på fane 2 er slut med
@@ -156,8 +148,7 @@ efter en svag runde er fjernet.
 Genveje: <kbd>1</kbd> <kbd>2</kbd> faner · <kbd>↑</kbd> <kbd>↓</kbd> stof og
 <kbd>mellemrum</kbd> ryst (fane 1) · <kbd>←</kbd> polært eller vandglasset,
 <kbd>→</kbd> upolært eller heptanglasset (fane 2) · <kbd>Enter</kbd> Indsend svar eller Næste · <kbd>R</kbd> nye glas eller ny runde ·
-<kbd>T</kbd> teori · <kbd>H</kbd> rundvisning · <kbd>K</kbd> præsentation ·
-<kbd>Esc</kbd> luk.
+<kbd>T</kbd> teori · <kbd>H</kbd> rundvisning · <kbd>Esc</kbd> luk.
 
 ### Taget med og nyt
 
@@ -250,6 +241,34 @@ billederne, ligger i `~/NK_Undervisning/animationsforslag/sc3.5-figurer/`.
 Selvtesten har seks nye påstande: billederne er hentet, pladserne passer med
 væsken og stativet, og scenen tegner billederne (spatlen kun ved faste stoffer).
 
+## Let gennemgang 10. dec. 2026
+
+Efter REGELSAET.md (let gennemgang, ingen ombygning; faner, forsøget og
+påskeægget er uændrede). Niels: "Du må også gerne lave en gennemgang af denne
+animation", efter at `blandbarhed` kom i fryseren, og bogens links til den nu
+går hertil.
+
+* **Præsentationen er taget ud** (R25): tilbuddet Start præsentation, `D.INTRO_*`,
+  `NK.Praesentation` og genvejen K. Kemichael kommer stadig, når skemaet er fuldt,
+  når en runde er god, og ved påskeægget.
+* **Spørgsmålet og handlingen står stort** (R6, `body.stort`): spørgsmålet på sin
+  egen linje, og "Test glycerol i begge glas." og "Klik på de polære grupper i …"
+  står stort og halvfedt (`NK.Tekstboks.stor`). Et rigtigt svar giver det store
+  grønne **✓ Rigtigt** (R10, `medMaerke` i `js/tekstboks.js`).
+* **Bogens ord** (R7, afsnit 3.4): forklaringen til hvert stof bruger
+  tommelfingerreglen ("Molekylet har én OH-gruppe og seks carbonatomer, så der er
+  flere end 4 carbonatomer pr. polær gruppe") i stedet for "carbonkæden vinder",
+  hintet på fane 2 siger "Der skal 4 carbonatomer til at ophæve virkningen af én
+  polær gruppe", og teorien nævner ikke hydrogenbindinger, som C-bogen ikke har.
+  NH₂ tæller stadig som polær gruppe (urinstof), selv om bogen kun nævner grupper
+  med oxygen.
+* **skala.js** (`data-h="690"`): siden skaleres ned på små skærme som 1229 × 552.
+  Lærredet, musen og rundvisningen regner med `NK_SKALA`, og `kortZone` er 162
+  (lave skærme) og 180 px, fordi det store spørgsmål gør kortet højere.
+* Selvtesten tester ikke længere præsentationen, men at den er væk, at K intet gør,
+  at ✓ Rigtigt og den store handling står, og at der ikke står hydrogenbinding
+  eller "vinder". ALT OK.
+
 ## Filer
 
 ```
@@ -272,7 +291,7 @@ js/tekstboks.js        spørgsmålet, svarene og knappen på kortet i scenen
 js/bord.js             scenen, begge faner deler: layout, pipetten, musen
 js/sim_forsoeg.js      fane 1: skemaet og linjen under scenen
 js/sim_gaet.js         fane 2: grupperne, polært/upolært og forsøget som facit
-js/laerer.js           Kemichael (præsentationen er den fælles i ../kemichael/praesentation.js)
+js/laerer.js           Kemichael (kun når en fane er klaret og ved påskeægget)
 js/rundvisning.js      rundvisningen bag ?
 js/app.js              faneskift, genveje og tegneløkken
 _selvtest.html         udviklerværktøj, indgår ikke i animationen

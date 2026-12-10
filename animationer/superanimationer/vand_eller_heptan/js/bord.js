@@ -124,7 +124,7 @@
            maaler kortet med de laengste tekster i en almindelig og en lav skaerm. */
         P.kortZone = function () {
             var W = this.L ? this.L.b : 900;
-            var z = window.innerHeight <= 720 ? 140 : 166;
+            var z = window.innerHeight / (window.NK_SKALA || 1) <= 720 ? 162 : 180;
             if (W < 450) z += 124;
             else if (W < 600) z += 44;
             else if (W < 760) z += 22;

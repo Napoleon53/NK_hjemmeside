@@ -1,6 +1,6 @@
 # Kemihammeren (spil_kemihammer)
 
-Almen udgave af fane 1 i Syntesemester (`sb4.7_syntesemester`) i to dele:
+Almen udgave af fane 1 i Syntesemester (`syntesemester`) i to dele:
 
 * **Fagord** (fanen længst til venstre, 2. dec. 2026): alle kapitler i Kemi C og Kemi B.
   Forklaringen står på det grønne bånd, og eleven slår det fagord, der passer. Det er den

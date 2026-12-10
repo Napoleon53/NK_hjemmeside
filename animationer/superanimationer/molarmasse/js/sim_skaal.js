@@ -347,7 +347,6 @@
             }
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     P.tegn = function () {
@@ -509,37 +508,11 @@
         c.addEventListener("pointerleave", function () { mig.over = null; c.style.cursor = "default"; });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             /* Vaegten er laast, til svaret er sendt: et klik paa den faar kortet til at blinke */
             var u = mig.hvadErUnder(pt);
             if (!mig.svar && !mig.slut && !(u && u.slags === "celle")) mig.kort.blink();
         });
-    };
-
-    /* ----- Kemichaels praesentation ----------------------------------------
-       Trinnene og boblen er faelles (NK.Praesentation.trin i js/laerer.js);
-       js/app.js viser foerst tilbuddet (NK.Praesentation.pakInd). */
-    P.startIntro = function (tving) {
-        if (!this.laererIntro) return;
-        if (!tving && NK.hent("nk-sc5.1-intro-skaal", false)) return;
-        NK.gem("nk-sc5.1-intro-skaal", true);
-        this.introVent = tving ? 0.1 : 0.9;
-    };
-
-    P.springIntro = function () {
-        this.introVent = 0;
-        return !!(this.laererIntroVaek && this.laererIntroVaek());
-    };
-
-    P.opdaterIntro = function (dt) {
-        if (this.introVent > 0) {
-            this.introVent -= dt;
-            if (this.introVent <= 0 && this.laererIntro) this.laererIntro();
-        }
-        /* Taleboblen med Naeste og Spring praesentationen over og den gule
-           ramme (../kemichael/praesentation.js) */
-        if (this.kmIntro && this.introOpdaterBoble) this.introOpdaterBoble();
     };
 
     NK.SimSkaal = SimSkaal;

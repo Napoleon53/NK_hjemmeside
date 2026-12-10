@@ -5,14 +5,14 @@
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="molarmasse"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Molarmasse</title>
+<script src="../faelles/skala.js" data-h="690"></script>
 <link rel="stylesheet" href="css/stil.css">
-<link rel="stylesheet" href="../kemichael/praesentation.css">
 <link rel="stylesheet" href="../faelles/papirkort.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="papirkort">
+<body class="papirkort stort">
 
 <header class="top">
     <h1><span class="ikon">⚖</span> Molarmasse</h1>
@@ -40,10 +40,6 @@
         <div class="anker" id="vaegt-anker-felt"></div>
         <div class="anker" id="vaegt-anker-vaegt"></div>
         <div class="anker" id="vaegt-anker-molekyle"></div>
-        <div class="tilbud" id="vaegt-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet (4. nov. 2026): hele opgaven staar her, oeverst midt i scenen (js/kort.js) -->
         <div class="scenekort opgave" id="vaegt-skort">
             <div id="vaegt-ind" aria-live="polite"></div>
@@ -82,10 +78,6 @@
         <div class="anker" id="skaal-anker-vaegt"></div>
         <div class="anker" id="skaal-anker-kort"></div>
         <div class="anker" id="skaal-anker-plakat"></div>
-        <div class="tilbud" id="skaal-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet (4. nov. 2026): hele opgaven staar her, oeverst midt i scenen (js/kort.js) -->
         <div class="scenekort spm" id="skaal-skort">
             <div id="skaal-ind" aria-live="polite"></div>
@@ -119,10 +111,6 @@
         <div class="anker" id="ukendt-anker-maerke"></div>
         <div class="anker" id="ukendt-anker-tavle"></div>
         <div class="anker" id="ukendt-anker-plakat"></div>
-        <div class="tilbud" id="ukendt-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet (4. nov. 2026): hele opgaven staar her, oeverst midt i scenen (js/kort.js) -->
         <div class="scenekort opgave" id="ukendt-skort">
             <div id="ukendt-ind" aria-live="polite"></div>
@@ -190,7 +178,6 @@
 <script src="js/sprites.js?v=fig4dec2"></script>
 <script src="../../v2/kemichael/kemichael.js"></script>
 <script src="../kemichael/superanimation.js"></script>
-<script src="../kemichael/praesentation.js"></script>
 <script src="../faelles/papirkort.js"></script>
 <script src="js/kort.js"></script>
 <script src="js/tegning.js?v=fig4dec2"></script>

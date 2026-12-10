@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="oxidation_af_alkoholer"></script>
+<script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oxidation af alkoholer</title>
+<link rel="stylesheet" href="css/stil.css?v=t27d">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1>Oxidation af alkoholer</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-ox" role="tab" aria-selected="true"><span class="nr">1</span>Oxidationstallet</button>
+        <button class="faneknap" data-fane="fane-typer" role="tab" aria-selected="false"><span class="nr">2</span>Hvad dannes?</button>
+        <button class="faneknap" data-fane="fane-forsoeg" role="tab" aria-selected="false"><span class="nr">3</span>Ukendte alkoholer</button>
+        <button class="faneknap" data-fane="fane-spil" role="tab" aria-selected="false"><span class="nr">4</span>Highscore</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- Runde T27 (5. dec. 2026): ingen paneler og ingen Kemichael. Opgaveraekken,
+     kortet, laerredet og laget bygges af ../faelles/opgavemotor.js i hver
+     .scene. Scenerne staar i js/sim_ox.js (fane 1), js/sim_typer.js (fane 2) og
+     js/sim_forsoeg.js (fane 3), og opgaverne i js/data_ox.js, js/data_typer.js
+     og js/data_forsoeg.js. -->
+<section class="fane uden-panel aktiv" id="fane-ox" role="tabpanel" aria-label="Oxidationstallet"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-typer" role="tabpanel" aria-label="Hvad dannes?"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-forsoeg" role="tabpanel" aria-label="Ukendte alkoholer"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-spil" role="tabpanel" aria-label="Highscore"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Oxidation af alkoholer</h2>
+        <p>Ved hver oxidation mister carbonatomet med OH-gruppen et hydrogenatom, og oxidationstallet stiger med 2. Antallet af hydrogenatomer på det carbonatom afgør, hvor mange gange alkoholen kan oxideres.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Oxidationstallet for ét carbonatom</span>
+            Elektronparret i en binding ligger tættest på atomet med den højeste elektronegativitet (H 2,1, C 2,5 og O 3,5). Carbonatomet har derfor delvist optaget 1 elektron i hver binding til hydrogen og delvist afgivet 1 elektron i hver binding til oxygen. Elektroner, som atomet har afgivet, tæller positivt, og elektroner, som det har optaget, tæller negativt. I ethanol har carbonatomet med OH-gruppen optaget 2 elektroner og afgivet 1, så oxidationstallet er −I.
+        </div>
+        <table class="teori-tabel">
+            <tr><th>Alkohol</th><th>C med OH er bundet til</th><th>Oxideres til</th></tr>
+            <tr><td>primær</td><td>ét andet C</td><td>aldehyd og derefter carboxylsyre</td></tr>
+            <tr><td>sekundær</td><td>to andre C</td><td>keton</td></tr>
+            <tr><td>tertiær</td><td>tre andre C</td><td>oxideres ikke</td></tr>
+        </table>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b4-3-aldehyder-og-ketoner.html" target="_blank" rel="noopener">B4.3 Aldehyder og ketoner</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="../../molekylemotor/js/molekyle.js"></script>
+<script src="../../molekylemotor/js/navngivning.js"></script>
+<script src="../../molekylemotor/js/smiles.js"></script>
+<script src="../../molekylemotor/js/trivialnavne.js"></script>
+<script src="../../molekylemotor/js/layout.js"></script>
+<script src="../../molekylemotor/js/struktur.js"></script>
+<script src="../../molekylemotor/js/navnlaeser.js"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="../faelles/highscore.js?v=t28c"></script>
+<script src="js/data.js?v=t27d"></script>
+<script src="js/kemi.js?v=t27d"></script>
+<script src="js/hj.js?v=t27e"></script>
+<script src="js/data_ox.js?v=t27d"></script>
+<script src="js/data_typer.js?v=t27e"></script>
+<script src="js/data_forsoeg.js?v=t27d"></script>
+<script src="js/sim_ox.js?v=t27d"></script>
+<script src="js/sim_typer.js?v=t27e"></script>
+<script src="js/sim_forsoeg.js?v=t27d"></script>
+<script src="js/rundvisning.js?v=t27e"></script>
+<script src="js/app.js?v=t27e"></script>
+</body>
+</html>

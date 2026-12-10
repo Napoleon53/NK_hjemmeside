@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="blandbarhed"></script>
+<script src="../faelles/skala.js" data-h="690"></script>
 <script src="../faelles/rolig.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Blandbarhed</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=20261210b">
 <link rel="stylesheet" href="../faelles/papirkort.css">
-<link rel="stylesheet" href="../kemichael/praesentation.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="papirkort">
+<body class="papirkort stort">
 
 <header class="top">
     <h1><span class="ikon">⚗</span> Blandbarhed</h1>
@@ -39,10 +39,6 @@
                 <button class="knap hjaelp" id="opg-hjknap" type="button">Giv et hint</button>
                 <button class="knap indsend" id="opg-indsend" type="button">Indsend svar</button>
             </div>
-        </div>
-        <div class="tilbud" id="tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
         </div>
     </div>
 
@@ -92,12 +88,13 @@
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
         <h2>Blandbarhed</h2>
-        <p>Polære væsker blandes med polære, og upolære med upolære. Vand og ethanol har en OH-gruppe og danner hydrogenbindinger til hinanden. Olie består af lange, upolære kæder af C og H. Vandmolekylerne holder fast i hinanden og skubber olien ud, så der bliver to lag.</p>
-        <p>Bliver der to lag, ligger væsken med den laveste densitet øverst.</p>
+        <p>Polære stoffer blandes med polære stoffer, og upolære stoffer blandes med upolære. Polariteten afgør, om der bliver ét lag eller to, mens densiteten afgør, hvilket lag der ligger øverst.</p>
+        <p>Vandmolekyler er polære og tiltrækker andre polære molekyler som ethanol. Olie er upolær, så vandmolekylerne holder sig til hinanden og skubber olien ud.</p>
+        <p>Der skal 4 carbonatomer til at ophæve virkningen af én polær gruppe. Ethanol har 2 carbonatomer og én OH-gruppe og er derfor polær.</p>
         <div class="eksempel"><span class="eksempel-hoved">Densitet og kogepunkt</span>vand: 1,00 g/mL og 100 °C<br>ethanol: 0,79 g/mL og 78 °C<br>olie: 0,92 g/mL, koger ikke</div>
         <p>En rystning deler olien i små dråber, men dråberne finder sammen igen. Destilleres en blanding af vand og ethanol, er destillatet mest ethanol, men altid med lidt vand.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/3-4-polaere-molekyler-og-blandbarhed.html" target="_blank" rel="noopener">3.4 Polære molekyler og blandbarhed</a></p>
-        <p class="genveje"><kbd>V</kbd> <kbd>E</kbd> <kbd>O</kbd> hæld i &nbsp;·&nbsp; <kbd>mellemrum</kbd> ryst &nbsp;·&nbsp; <kbd>↑</kbd> <kbd>↓</kbd> temperatur &nbsp;·&nbsp; <kbd>D</kbd> tilbagesvaling eller destillation &nbsp;·&nbsp; <kbd>R</kbd> tøm &nbsp;·&nbsp; <kbd>Q</kbd> quiz &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>K</kbd> Kemichaels præsentation &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <p class="genveje"><kbd>V</kbd> <kbd>E</kbd> <kbd>O</kbd> hæld i &nbsp;·&nbsp; <kbd>mellemrum</kbd> ryst &nbsp;·&nbsp; <kbd>↑</kbd> <kbd>↓</kbd> temperatur &nbsp;·&nbsp; <kbd>D</kbd> tilbagesvaling eller destillation &nbsp;·&nbsp; <kbd>R</kbd> tøm &nbsp;·&nbsp; <kbd>Q</kbd> quiz &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper">
             <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
@@ -136,21 +133,20 @@
 </div>
 
 <script src="../faelles/papirkort.js"></script>
-<script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
-<script src="js/tekster.js"></script>
-<script src="js/model.js"></script>
-<script src="js/apparat.js"></script>
-<script src="js/sprites.js"></script>
+<script src="js/kerne.js?v=20261210b"></script>
+<script src="js/data.js?v=20261210b"></script>
+<script src="js/tekster.js?v=20261210b"></script>
+<script src="js/model.js?v=20261210b"></script>
+<script src="js/apparat.js?v=20261210b"></script>
+<script src="js/sprites.js?v=20261210b"></script>
 <script src="../../v2/kemichael/kemichael.js"></script>
 <script src="../kemichael/superanimation.js"></script>
-<script src="../kemichael/praesentation.js"></script>
-<script src="js/tegning.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/opgaver.js"></script>
-<script src="js/quiz.js"></script>
-<script src="js/laerer.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="js/tegning.js?v=20261210b"></script>
+<script src="js/scene.js?v=20261210b"></script>
+<script src="js/opgaver.js?v=20261210b"></script>
+<script src="js/quiz.js?v=20261210b"></script>
+<script src="js/laerer.js?v=20261210b"></script>
+<script src="js/rundvisning.js?v=20261210b"></script>
+<script src="js/app.js?v=20261210b"></script>
 </body>
 </html>

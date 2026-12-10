@@ -98,6 +98,7 @@
   .udgaver { display: flex; align-items: center; gap: 10px; margin: 7px 0 0 27px; }
   .udgaver > span { font-size: 14px; font-weight: 600; }
   .udgaver .trin { grid-template-columns: repeat(2, minmax(0, 150px)); flex: 0 1 auto; }
+  .udgaver .trin.tre { grid-template-columns: repeat(3, minmax(0, 150px)); } /* tre udgaver, fx Kort, Lang og Åben i 2.4a */
 
   .egne { padding: 0 16px 12px; border-top: 1px solid var(--lys); padding-top: 10px; }
   .egne ul { list-style: none; margin: 0 0 8px; padding: 0; }
@@ -239,6 +240,9 @@
     .ark { display: inline-block; }
     .trin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .trin.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* En øvelse med tre udgaver (2.4a): knapperne deler bredden på en linje under ordet Udgave. */
+    .udgaver { flex-wrap: wrap; }
+    .udgaver .trin.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 100%; }
     .afsnitliste .raekke, .customraekke { padding-left: 16px; }
     .valgknap { flex-basis: 100%; }
     .grunde { grid-template-columns: minmax(0, 1fr); }
@@ -360,8 +364,8 @@
 <noscript><p style="max-width:1100px;margin:20px auto;padding:0 20px">Siden skal bruge JavaScript for at sætte kompendiet sammen.</p></noscript>
 
 <script src="pdf-lib.min.js"></script>
-<script src="data/kapitler.js?v=20261101"></script>
-<script src="data/opgavekort.js?v=20261031"></script>
+<script src="data/kapitler.js?v=20261210"></script>
+<script src="data/opgavekort.js?v=20261210"></script>
 <script src="saml.js?v=20261101b"></script>
 <script>
 (function () {
@@ -463,7 +467,10 @@
             });
           }
           Kompendium.oevelsesliste(kapitler[nr]).forEach(function (id) { if (g.oevelser && id in g.oevelser) v.kapitler[nr].oevelser[id] = !!g.oevelser[id]; });
-          Object.keys(kapitler[nr].udgaver || {}).forEach(function (id) { if (g.udgaver && g.udgaver[id] === 'aaben') v.kapitler[nr].udgaver[id] = 'aaben'; });
+          Object.keys(kapitler[nr].udgaver || {}).forEach(function (id) {
+            var s = g.udgaver && g.udgaver[id];
+            if ((s === 'aaben' || s === 'fri') && kapitler[nr].udgaver[id][s]) v.kapitler[nr].udgaver[id] = s;
+          });
         });
         // De lange opgaver, der stadig findes i samlingen.
         samlinger.forEach(function (nr) {
@@ -552,11 +559,12 @@
     var oevelser = med.filter(function (nr) { return Kompendium.oevelsesliste(kapitler[nr]).length; }).map(function (nr) {
       return (med.length > 1 ? '<div class="underhoved">Kapitel ' + nr + '</div>' : '') +
         Kompendium.oevelsesliste(kapitler[nr]).map(function (id) {
-          // Har øvelsen to udgaver, vælges udgaven på to knapper under navnet, og sidetallet følger valget.
+          // Har øvelsen to eller tre udgaver, vælges udgaven på knapper under navnet, og sidetallet følger valget.
           var u = (kapitler[nr].udgaver || {})[id], valgt = del(nr, Kompendium.oevelsesdel(kapitler[nr], valg.kapitler[nr], id));
+          var alle = u ? Kompendium.udgavepar(u, id) : [];
           var knapper = !u ? '' : '<div class="udgaver"><span id="udgavenavn-' + id + '">Udgave</span>' +
-            '<div class="trin" role="radiogroup" aria-labelledby="udgavenavn-' + id + '">' +
-            [['lukket', id], ['aaben', u.aaben]].map(function (par, i) {
+            '<div class="trin' + (alle.length > 2 ? ' tre' : '') + '" role="radiogroup" aria-labelledby="udgavenavn-' + id + '">' +
+            alle.map(function (par, i) {
               return '<label><input type="radio" name="udgave-' + id + '" value="' + par[0] + '"' + (valgt.id === par[1] ? ' checked' : '') + '>' +
                 '<span><b>' + tekst(u.navne[i]) + '</b><small>' + sider(del(nr, par[1]).sider) + '</small></span></label>';
             }).join('') + '</div></div>';

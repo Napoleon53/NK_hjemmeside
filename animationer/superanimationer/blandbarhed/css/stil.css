@@ -556,8 +556,14 @@ input:focus-visible {
     outline-offset: 2px;
 }
 
-@media (max-width: 1320px) {
+/* Det smalle panel kun, naar siden ikke skaleres efter hoejden. Paa en lav
+   skaerm (1229 x 552) skalerer ../faelles/skala.js hele siden ned fra
+   1536 x 690, og saa skal panelet have sin fulde bredde (10. dec. 2026). */
+@media (max-width: 1320px) and (min-height: 691px) {
     :root { --panel-bredde: 380px; }
+    .stofknap { padding-left: 8px; padding-right: 6px; }
+    .stofknap .sn { font-size: 0.9rem; }
+    .kp-skala { font-size: 0.68rem; }
 }
 
 @media (max-width: 860px) {

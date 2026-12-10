@@ -48,7 +48,6 @@
         this.opg = O.opgave(this.maalNr);
 
         this.bygPanel();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         if (this.opg.start) this.laegStraks(this.opg.start);
@@ -303,7 +302,6 @@
         this.naerBesked = false;
         this.fast = null;
         this.efterTekst = ubrudt(O.efter(this.opg, k));
-        if (this.afvisTilbud) this.afvisTilbud();
         NK.gem(NOEGLE, { maal: Math.max(this.maalNr + 1, (NK.hent(NOEGLE, {}) || {}).maal || 0) });
         this.visMaal();
     };
@@ -492,7 +490,6 @@
             this.visMaal();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     /* Klumpens plads lige nu (ogsaa undervejs i luften) */
@@ -574,8 +571,11 @@
             Tg.klump(ctx, tr.x, tr.y + c2 / 2, c2, tst, { lys: this.overSlip(tr) ? 1 : 0.4 });
         }
 
-        /* Pilen viser, hvad der kan traekkes, saa laenge vaegten er tom */
-        if (!tr && this.paaVaegten().length === 0) {
+        /* Pilen viser, hvad der kan traekkes, kun i den foerste opgave og kun,
+           til den foerste klump er lagt paa (Niels 10. dec. 2026: den pegede
+           stadig i de senere opgaver) */
+        if (this.paaVaegten().length) this.pilBrugt = true;
+        if (!tr && !this.pilBrugt && this.maalNr === 0 && this.paaVaegten().length === 0) {
             var kx = lay.krukker[this.valgt].x;
             Tg.buePil(ctx, kx, lay.hylde.y + 22, lay.skaal.x, lay.skaal.y - 18, this.tid, lay.skaal.x, lay.hylde.y + 22);
         }
@@ -666,7 +666,6 @@
     };
 
     P.klik = function (pt) {
-        if (this.laererIntroKlik && this.laererIntroKlik(pt.x, pt.y)) return;
         if (this.laererKlik && this.laererKlik(pt.x, pt.y)) return;
         var u = this.hvadErUnder(pt);
         if (!u) return;
@@ -688,9 +687,6 @@
             }
         }
     };
-
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc5.2-intro-vaegt", tilbud: "vaegt-tilbud" });
 
     NK.SimVaegt = SimVaegt;
 }());

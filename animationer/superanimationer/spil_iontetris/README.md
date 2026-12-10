@@ -17,8 +17,8 @@ Kategorien Spil (`kemi-c-filer/samling_c_spil.html`). Afløser den gamle
    AlCl₃), næste brik og stigende fart. Ude er de lodrette pinde uden drejning og
    de store eksplosioner, der gjorde store forbindelser alt for fordelagtige. Fra 3.
    okt. 2026 sprænger saltet igen sten, men kun de felter, det ligger op ad.
-3. **Naboerne:** `sc2.2_saltbygger` ejer opbygningen af salte og formler i ro og mag,
-   `sc2.3_kemikalielageret` navnene, `sc2.4_faeldningsreaktioner` opløseligheden.
+3. **Naboerne:** `saltbygger` ejer opbygningen af salte og formler i ro og mag,
+   `kemikalielageret` navnene, `faeldningsreaktioner` opløseligheden.
    Her er der kun formler, ingen navne og ingen opløselighed.
 4. **Loftet:** tre faner (Let, Middel, Svær) med samme spil, ét bræt på 10 × 20, de
    syv tetrisbrikker til ioner og de 18 pentominoer til sten, højst ni ioner, et

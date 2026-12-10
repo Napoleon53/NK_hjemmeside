@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="kemikalielageret"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kemikalielageret</title>
+<link rel="stylesheet" href="css/stil.css?v=lager9decb">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1><span class="ikon">🏷</span> Kemikalielageret</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-lager" role="tab" aria-selected="true"><span class="nr">1</span>Lageret</button>
+        <button class="faneknap" data-fane="fane-baand" role="tab" aria-selected="false"><span class="nr">2</span>Samlebåndet</button>
+    </div>
+
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<!-- ================================================================= -->
+<!-- FANE 1: LAGERET                                                    -->
+<!-- Reolen er opgavelisten; kortet bygges af sim_lager.js             -->
+<!-- ================================================================= -->
+<section class="fane aktiv uden-panel" id="fane-lager" role="tabpanel" aria-label="Lageret">
+    <div class="scene">
+        <canvas id="lager-laerred"></canvas>
+        <!-- Papirkortet: opgaven, feltet (eller tre svar), hint og
+             bedoemmelsen oeverst i scenen. Intet panel (22. nov. 2026). -->
+        <div class="scenekort opgave" id="lager-skort" aria-live="polite"></div>
+        <div class="anker" id="lager-anker-reol"></div>
+        <div class="anker" id="lager-anker-bord"></div>
+        <div class="anker" id="lager-anker-plakater"></div>
+        <!-- Knapperne til at begynde forfra staar i scenen, aldrig paa kortet
+             (22. nov. 2026, T7: der er intet panel paa lageret) -->
+        <button class="scene-knap" id="lager-nulstil" type="button">Ny levering af glas</button>
+        <!-- Kontakten Sværere ioner: reolen og samlebaandet faar ogsaa glas
+             med ioner fra kemi B (Be, Sr, Mn, Cr, Co, Ni, Sn, Pb, Hg og elleve
+             sammensatte ioner, bl.a. CrO4 2-). Stod i toplinjen til 5. dec.
+             2026 (Niels: "for godt gemt"); nu i scenen under Ny levering og i
+             panelet paa samlebaandet. De to kontakter er den samme indstilling
+             (js/app.js), og den huskes i browseren. -->
+        <label class="kontakt scene-kontakt" id="svaer-kontakt">
+            <input type="checkbox" id="svaer-knap" class="svaer-knap">
+            <span class="kontakt-spor" aria-hidden="true"><span class="kontakt-knop"></span></span>
+            <span class="kontakt-tekst">Sværere ioner</span>
+        </label>
+        <button class="scene-knap" id="lager-oev" type="button" hidden>↺ Øv glasset igen</button>
+    </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- FANE 2: SAMLEBAANDET                                               -->
+<!-- Feltet ligger usynligt oven paa etiketmaskinens display; teksten   -->
+<!-- tegnes af sim_baand.js med saenkede og haevede tal.                -->
+<!-- ================================================================= -->
+<section class="fane" id="fane-baand" role="tabpanel" aria-label="Samlebåndet">
+    <div class="scene">
+        <canvas id="baand-laerred"></canvas>
+        <div class="lcd-felt" id="baand-lcd">
+            <input type="text" id="baand-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                   aria-label="Skriv den halvdel af etiketten, der mangler">
+        </div>
+        <!-- Papirkortet: opgaven og svaret paa det sidste glas (6. nov. 2026) -->
+        <div class="scenekort opgave" id="baand-skort" aria-live="polite"></div>
+        <!-- Arket over baandet foer start og ved slut: resultatet og den
+             faelles top 10 (22. nov. 2026) -->
+        <div class="bd-ark" id="baand-topliste" hidden></div>
+        <div class="anker" id="baand-anker-baand"></div>
+        <div class="anker" id="baand-anker-plakater"></div>
+        <div class="anker" id="baand-anker-kasse"></div>
+        <div class="anker" id="baand-anker-hylde"></div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort maaling">
+            <h2><span id="baand-overskrift">Point</span> <span class="taeller"><span id="baand-rekord-ord">rekord</span> <b id="baand-rekord">0</b></span></h2>
+            <div class="storttal" id="baand-point">0</div>
+            <div class="talraekke"><span>Niveau</span><span class="tal" id="baand-niveau">1</span></div>
+            <div class="talraekke" id="baand-stime-raekke"><span>Stime</span><span class="tal gul" id="baand-stime">×1</span></div>
+            <div class="talraekke"><span>Liv</span><span class="tal roed" id="baand-liv">♥♥♥</span></div>
+            <button class="knap stor blaa banker" id="baand-knap" type="button" style="margin-top:10px;"><span>Start samlebåndet</span><span class="tegn">▶</span></button>
+            <!-- Afslut spillet (5. dec. 2026, Niels: "en afslut spil knap.. saa man
+                 kan komme direkte til highscore"): stopper baandet og viser arket -->
+            <button class="knap nulstil" id="baand-afslut" type="button" hidden><span>Afslut spillet</span><span class="tegn">■</span></button>
+        </div>
+
+        <div class="kort">
+            <h2>Sådan</h2>
+            <p class="note" style="margin-top:0;">Skriv den halvdel af etiketten, der mangler på det forreste glas, og tryk Enter. Et glas, der når kassen, koster et liv. Glassene kommer hurtigere og hurtigere. Plakaterne på væggen kan slås op, men båndet kører imens. Afslut spillet stopper båndet, så du kan sætte dit resultat på listen.</p>
+        </div>
+
+        <div class="kort" id="baand-kasse-kort" hidden>
+            <h2>I kassen</h2>
+            <ul class="kasseliste" id="baand-kasseliste"></ul>
+        </div>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- PLAKATERNE I STORT FORMAT (js/opslag.js)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="opslag-pt">
+    <div class="overlay-boks bred">
+        <h2>Det periodiske system</h2>
+        <div class="pt-gitter" id="pt-gitter"></div>
+        <p class="pt-info" id="pt-info"></p>
+        <div class="pnoegle">
+            <span class="m">metal</span>
+            <span class="i">ikke-metal</span>
+            <span class="h">halvmetal</span>
+            <span class="a">ædelgas</span>
+            <span class="flere">flere mulige ladninger</span>
+        </div>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="opslag-ioner">
+    <div class="overlay-boks smal">
+        <h2>Sammensatte ioner</h2>
+        <div class="ion-tabel" id="ion-tabel"></div>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js"></script>
+<script src="js/data.js?v=lager9dec2"></script>
+<script src="js/tjek.js?v=lager9dec"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/sprites.js?v=lager8dec"></script>
+<script src="../../v2/kemichael/kemichael.js"></script>
+<script src="../kemichael/superanimation.js"></script>
+<script src="js/tegning.js?v=lager8dec"></script>
+<script src="js/opslag.js?v=lager5dec2"></script>
+<script src="js/sim_lager.js?v=lager9decb"></script>
+<script src="js/topliste.js"></script>
+<script src="js/sim_baand.js?v=lager9dec"></script>
+<script src="js/laerer.js?v=lager9dec"></script>
+<script src="js/rundvisning.js?v=lager5dec7"></script>
+<script src="js/app.js?v=lager9dec"></script>
+</body>
+</html>

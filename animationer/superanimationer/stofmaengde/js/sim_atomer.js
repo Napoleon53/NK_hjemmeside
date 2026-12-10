@@ -6,7 +6,7 @@
    massen. Eleven gaetter, hvor der er flest atomer: venstre, lige mange
    eller hoejre. Saa taeller vaegtene: displayet skifter fra gram til
    antallet af atomer, et stort <, = eller > staar mellem dem, og
-   skiltet paa bordet viser beregningen.
+   sedlerne under vaegtene viser beregningen.
 
    Parrene (D.PAR) er valgt efter fejlen "tungest har flest atomer". En
    runde er ni par, tre fra hvert niveau. Rekorden huskes under NOEGLE.
@@ -30,7 +30,6 @@
         this.g = { kaffekop: { skjult: true, iHaand: false } };
 
         this.bygPanel();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.nyRunde();
@@ -109,7 +108,6 @@
         this.rigtigt = rigtigt;
         if (rigtigt) { this.point++; this.stime++; } else { this.stime = 0; }
         this.taelT = 0;
-        if (this.afvisTilbud) this.afvisTilbud();
         if (this.nr === this.runde.length - 1) this.afslut();
         this.visPanel();
     };
@@ -208,7 +206,7 @@
         k.vis({
             kl: this.svar ? "loest" + (this.rigtigt ? "" : " svar") : "spm",
             chip: "Par " + (this.nr + 1) + " af " + this.runde.length + " · " + D.PAR_NIVEAUER[this.par.niveau].navn,
-            tekst: NK.html("Skiltet på bordet viser de to prøver, og vægtene viser massen. Hvilken af de to prøver har flest atomer?"),
+            tekst: NK.html("Sedlerne under vægtene viser de to prøver, og vægtene viser massen. Hvilken af de to prøver har flest atomer?"),
             svar: svar,
             laast: !!this.svar
         });
@@ -270,7 +268,16 @@
         lay.vaegte = [W * 0.29, W * 0.71].map(function (x) {
             return { x: Math.round(x), skaal: Tg.vaegtSkaal(Math.round(x), lay.bordY, vb) };
         });
-        lay.skilt = { x: kant, y: lay.bordY + 16, b: W - 2 * kant, h: H - lay.bordY - 22 };
+        /* To sedler, én lige under hver vaegt (Niels 10. dec. 2026: det ene
+           brede skilt nederst gemte, hvad der sammenlignes). lay.skilt er
+           kassen om dem begge (rundvisningen og selvtesten). */
+        var sb = Math.min(W / 2 - 2 * kant, Math.max(vb * 1.7, 340));
+        var sy = lay.bordY + 14, sh = H - lay.bordY - 20;
+        lay.skilte = lay.vaegte.map(function (v, i) {
+            var x = i === 0 ? NK.klamp(v.x - sb / 2, kant, W / 2 - kant / 2 - sb) : NK.klamp(v.x - sb / 2, W / 2 + kant / 2, W - kant - sb);
+            return { x: x, y: sy, b: sb, h: sh, cx: v.x };
+        });
+        lay.skilt = { x: lay.skilte[0].x, y: sy, b: lay.skilte[1].x + sb - lay.skilte[0].x, h: sh };
         this.lay = lay;
 
         var vh = Tg.vaegtHoejde(vb);
@@ -307,7 +314,6 @@
             }
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     /* Displayet: gram foer svaret, atomer bagefter */
@@ -415,50 +421,74 @@
         return l;
     };
 
-    /* Skriften paa skiltet: den stoerste, hvor alle linjer kan vaere i en
-       halv skiltbredde, og tre linjer kan vaere i hoejden. par: et andet
-       par end det aktuelle (til selvtesten). */
+    /* Skriften paa sedlerne. Proeven ("1 mol guld") staar stort (pxFed),
+       beregningerne under den i px. Begge er de stoerste, der kan vaere i
+       en sedels bredde, med plads til proeven og to linjer i hoejden.
+       par: et andet par end det aktuelle (til selvtesten). */
     P.skiltPlan = function (ctx, trin, par) {
-        var s = this.lay.skilt, mig = this;
+        var s = this.lay.skilte[0], mig = this;
         par = par || this.par;
         var sider = [par.v, par.h].map(function (side) { return mig.skiltLinjer(side, trin, par.niveau); });
-        var bred = s.b / 2 - 24;
-        var px = NK.klamp((s.h - 10) / 3 / 1.3, 9, 17);
-        function passer() {
-            ctx.font = "600 " + px + "px 'Segoe UI', sans-serif";
-            return sider.every(function (l) { return l.every(function (x) { return ctx.measureText(x.t).width <= bred; }); });
+        var bred = s.b - 24;
+        function bredest(vaegt, px, fed) {
+            ctx.font = vaegt + " " + px + "px 'Segoe UI', sans-serif";
+            return Math.max.apply(null, sider.map(function (l) {
+                return Math.max.apply(null, l.filter(function (x) { return !!x.fed === fed; }).map(function (x) { return ctx.measureText(x.t).width; }).concat([0]));
+            }));
         }
-        while (px > 9 && !passer()) px -= 0.5;
-        return { px: px, sider: sider, bred: bred };
+        var pxFed = NK.klamp(s.h * 0.3, 16, 32);
+        while (pxFed > 14 && bredest("800", pxFed, true) > bred) pxFed -= 0.5;
+        var px = NK.klamp((s.h - 14 - pxFed * 1.35) / 2 / 1.3, 9, 17);
+        while (px > 9 && bredest("600", px, false) > bred) px -= 0.5;
+        return { px: px, pxFed: pxFed, sider: sider, bred: bred };
     };
 
+    /* En seddel under hver vaegt med en spids op mod vaegten */
     P.tegnSkilt = function (ctx) {
-        var s = this.lay.skilt;
+        var lay = this.lay;
         var trin = this.svar ? 2 : (this.hjaelp > 0 ? 1 : 0);
         var plan = this.skiltPlan(ctx, trin);
         ctx.save();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
-        ctx.fillRect(s.x + 3, s.y + 4, s.b, s.h);
-        ctx.fillStyle = "#fbfbf7";
-        NK.rundtRekt(ctx, s.x, s.y, s.b, s.h, 5);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.12)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(s.x + s.b / 2, s.y + 8);
-        ctx.lineTo(s.x + s.b / 2, s.y + s.h - 8);
-        ctx.stroke();
-        var lh = plan.px * 1.3;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         plan.sider.forEach(function (linjer, i) {
-            var cx = s.x + s.b * (i === 0 ? 0.25 : 0.75);
-            var y = s.y + (s.h - linjer.length * lh) / 2 + lh / 2;
-            linjer.forEach(function (l) {
-                ctx.font = (l.fed ? "700 " : "600 ") + plan.px + "px 'Segoe UI', sans-serif";
+            var s = lay.skilte[i], sp = 9;
+            function form() {
+                ctx.beginPath();
+                ctx.moveTo(s.x + 6, s.y);
+                ctx.lineTo(s.cx - sp, s.y);
+                ctx.lineTo(s.cx, s.y - sp);
+                ctx.lineTo(s.cx + sp, s.y);
+                ctx.lineTo(s.x + s.b - 6, s.y);
+                ctx.quadraticCurveTo(s.x + s.b, s.y, s.x + s.b, s.y + 6);
+                ctx.lineTo(s.x + s.b, s.y + s.h - 6);
+                ctx.quadraticCurveTo(s.x + s.b, s.y + s.h, s.x + s.b - 6, s.y + s.h);
+                ctx.lineTo(s.x + 6, s.y + s.h);
+                ctx.quadraticCurveTo(s.x, s.y + s.h, s.x, s.y + s.h - 6);
+                ctx.lineTo(s.x, s.y + 6);
+                ctx.quadraticCurveTo(s.x, s.y, s.x + 6, s.y);
+                ctx.closePath();
+            }
+            ctx.save();
+            ctx.translate(3, 4);
+            form();
+            ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+            ctx.fill();
+            ctx.restore();
+            form();
+            ctx.fillStyle = "#fbfbf7";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.12)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            var hoejder = linjer.map(function (l) { return (l.fed ? plan.pxFed * 1.35 : plan.px * 1.3); });
+            var ialt = hoejder.reduce(function (a, b) { return a + b; }, 0);
+            var y = s.y + (s.h - ialt) / 2;
+            linjer.forEach(function (l, j) {
+                ctx.font = (l.fed ? "800 " + plan.pxFed : "600 " + plan.px) + "px 'Segoe UI', sans-serif";
                 ctx.fillStyle = l.fed ? "#1c1f26" : (l.groen ? "#1d7a48" : (trin === 1 ? "#6a5210" : "#4a4f5a"));
-                ctx.fillText(l.t, cx, y);
-                y += lh;
+                ctx.fillText(l.t, s.x + s.b / 2, y + hoejder[j] / 2);
+                y += hoejder[j];
             });
         });
         ctx.restore();
@@ -474,7 +504,6 @@
         });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             /* Foer svaret er sendt, er vaegtene laast: et klik i scenen faar
                kortet til at blinke. Et klik paa en vaegt er ikke et svar,
@@ -493,9 +522,6 @@
         }
         return -1;
     };
-
-    /* ----- Kemichaels praesentation ---------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc5.2-intro-atomer", tilbud: "atomer-tilbud" });
 
     NK.SimAtomer = SimAtomer;
 }());

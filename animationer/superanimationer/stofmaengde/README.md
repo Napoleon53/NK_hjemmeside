@@ -96,16 +96,11 @@ ikke med på denne fane (brugerens valg 29. sept. 2026: fanen bliver i mol). Tol
 niveauer: *Hele mol*, *Under 1 mol* og *Skæve tal*. En ordre, der er løst uden
 at se svaret, får en stjerne.
 
-**Kemichael** præsenterer hver fane, når eleven trykker Start præsentation.
-Præsentationen er den fælles (`../kemichael/praesentation.js`, se
-`../kemichael/README.md`): tre trin pr. fane med to til fire hele sætninger i
-hvert, og taleboblen har knapperne Næste (på sidste trin Afslut) og Spring
-præsentationen over. Han går aldrig videre af sig selv, og det, han peger på,
-får en gul ramme, der blinker. <kbd>K</kbd> viser præsentationen igen, og
-<kbd>Esc</kbd> springer den over. På fane 3 står han helt ude til venstre, så
-han ikke dækker etiketten på krukken.
+**Kemichael** præsenterer ikke længere fanerne. Knapperne Start præsentation
+og Nej tak, `D.INTRO_*` og tasten K blev taget ud ved den lette gennemgang
+10. dec. 2026 (se nederst).
 
-Ellers kommer han kun ind af sig selv, når en hel fane er klaret (brugerens
+Han kommer kun ind af sig selv, når en hel fane er klaret (brugerens
 regel 4. nov. 2026): på fane 2 én gang pr. besøg, når en runde er slut med
 mindst seks rigtige ("Du har svaret rigtigt på de fleste par, og vægtene er
 enige med dig.", ved ni rigtige "Du har ni rigtige ud af ni. Du tæller atomer
@@ -114,12 +109,12 @@ ned et sted."), og på fane 3, når alle tolv ordrer er afvejet ("Du har afvejet
 alle tolv ordrer. Jeg skriver det ind i regnskabet."). Fane 1 har ingen ende,
 så dér kommer han ikke. Rosen efter opvarmningen, efter hvert niveau på fane 3
 og efter en svag runde på fane 2 er fjernet. Replikkerne står nederst i
-`js/data.js`. Kaffekoppen på bordet (fane 1 og 3) er det fælles påskeæg.
+`js/data.js`. Kaffekoppen er skjult som i de andre superanimationer.
 
 Direkte links: `index.html#atomer` og `index.html#afvej`.
 
 Genveje: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> faner · <kbd>T</kbd> teori ·
-<kbd>H</kbd> rundvisning · <kbd>K</kbd> Kemichaels præsentation ·
+<kbd>H</kbd> rundvisning ·
 <kbd>R</kbd> tøm vægten, ny runde eller ordren forfra · <kbd>Enter</kbd> næste ·
 <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> svar på fane 2 · <kbd>Esc</kbd> luk
 eller send Kemichael ud.
@@ -188,8 +183,7 @@ js/tegning.js       rummet, plakaterne, hylden, krukken, klumperne, vægten, pr�
 js/sim_vaegt.js     fane 1
 js/sim_atomer.js    fane 2
 js/sim_afvej.js     fane 3
-js/laerer.js        Kemichael på alle tre faner (præsentationen er den fælles i
-                    ../kemichael/praesentation.js)
+js/laerer.js        Kemichael, når en hel fane er klaret
 js/rundvisning.js   rundvisningen bag ? (koden er sc1.1's)
 js/app.js           faneskift, teorien, genveje, tegneløkke
 _selvtest.html      udviklerværktøj, indgår ikke i animationen
@@ -219,8 +213,7 @@ rigtigt, at alle 252 opgaver på fane 1 har ét svar inden for 10 mol og
 massen giver den rigtige besked, at sproget holder reglerne, at alle tre
 faner kan gennemføres (fane 1 også ved at trække med musen og med blandede
 klumper, der ligger på hinanden), at Kemichael kun kommer ind af sig selv, når
-en hel fane er klaret, at præsentationen virker på alle faner (den fælles test
-`NK.Praesentation.selvtest`), og at layoutet holder fra 520 × 380 til
+en hel fane er klaret, at præsentationen er væk, og at layoutet holder fra 520 × 380 til
 1500 × 900. Den kræver en lokal server eller Chrome med
 `--allow-file-access-from-files`. Den lægger elevens gemte fremskridt tilbage
 bagefter. Sidst kørt 4. november 2026: ALT OK (146 påstande).
@@ -241,16 +234,6 @@ bagefter. Sidst kørt 4. november 2026: ALT OK (146 påstande).
   virkeligheden ikke tætpakket.
 * Vægtene på fane 2 "tæller" atomer ved at dele massen med ét atoms masse.
   Det kan en rigtig vægt ikke, men en tællevægt gør det samme med skruer.
-
-## Tilbuddet om præsentationen
-
-Kemichael kommer ikke af sig selv. Første gang en fane åbnes, står der Start
-præsentation og Nej tak midt foroven i scenen. Start sender ham ind, Nej tak og
-Esc husker valget, og K viser præsentationen uden at spørge. Tilbuddet
-forsvinder også, når eleven har løst noget på fanen. Koden er den fælles
-`../kemichael/praesentation.js`, koblet med `NK.Praesentation.kobl` i hver
-`sim_*.js` og `NK.Praesentation.trin` i `js/laerer.js`. Krukkerne på fane 1 står under
-tilbuddet, så det ikke dækker dem.
 
 ## Rettet 29. sept. 2026
 
@@ -282,3 +265,40 @@ Nye ChatGPT-figurer (R27):
 - Hylden (fane 1): `bil/hylde.webp` (brættet, strakt i bredden; forkanten fra y til y + 10 som før) og `bil/konsol.webp` (venstre konsol, spejlet til højre).
 
 Spritene kommer fra den fælles mappe `~/NK_Undervisning/animationsforslag/vaegt-og-krukker-figurer/` (prompter, originaler og `proces.py`) og er de samme i sc5.1, sc5.2, sc5.4 og sc5.6. De er lagt i de gamle SVG-filers kasser, så tallene i `MAAL` passer til begge; de tal, der kun gælder billederne (displayets vindue, knapperne, etiketten, skalaen, vejebåden), står i `BIL_MAAL` i `js/sprites.js`. Er et billede ikke hentet, tegnes SVG-filen som før. Tal, tekst, indhold og molekyler tegnes stadig af animationen.
+
+## Let gennemgang 10. dec. 2026
+
+Efter REGELSAET.md (let gennemgang, ingen ombygning; fanerne, krukkerne,
+vægtene, opgaverne og Kemichaels besøg, når en hel fane er klaret, er
+uændrede):
+
+* **Præsentationen er taget ud** (R25): Start præsentation og Nej tak,
+  `D.INTRO_*`, den fælles `praesentation.js` og `.css`, `NK.Praesentation.kobl`
+  i hver `sim_*.js`, `NK.Praesentation.trin` i `js/laerer.js` og genvejen K.
+* **Stort spørgsmål og ✓ Rigtigt** (R6, R10): `body.stort`. Fane 2 og 3 havde
+  allerede spørgsmålet på egen linje; fane 1 har en kort handling ("Læg 3 mol
+  kobber på vægten.") og den gule stiplede pil, og den er ikke lavet om til et
+  spørgsmål. "Ikke rigtigt" på fane 2 (`bliv nej`) får ikke det grønne
+  flueben (regel sidst i `css/stil.css`).
+* **Tre skærmstørrelser** (R3): `../faelles/skala.js` med `data-h="690"` som i
+  `molarmasse`. Lærredet tegnes skarpt (`NK_SKALA` i `tilpas`), og musen og
+  rundvisningen deles med `NK_SKALA`. Prøvet med rigtige klik på
+  kobberkrukken ved skala 0,8.
+* Ingen nye figurer: krukkerne, vægten og vejebåden er fra figurrunden
+  4. dec. 2026.
+
+Selvtest ALT OK med nye påstande (ingen præsentation, intet besøg ved
+faneskift, `body.stort`). Bygget i kopi i scratchpad.
+
+### Rettet samme aften efter Niels' afprøvning
+
+* **Pilen på fane 1** fra hylden til vægten vises kun i den første opgave og
+  kun, til den første klump er lagt på. Før kom den igen, hver gang vægten var
+  tom, også i de senere opgaver (Niels: "de peger stadig når man kommer videre
+  til næste opgave").
+* **Fane 2 har to sedler** i stedet for det brede skilt nederst. Niels: "det er
+  svært at se hvad man sammenligner i fane 2.. det er som om 1 mol og 2 mol
+  visuelt er gemt for øjnene". Der står en seddel lige under hver vægt med en
+  lille spids op mod vægten, prøven ("1 mol guld") med stor, fed skrift
+  (op til 32 px) og hintet og beregningen under den. Kortet og rundvisningen
+  siger "sedlerne under vægtene". `lay.skilt` er kassen om begge sedler.

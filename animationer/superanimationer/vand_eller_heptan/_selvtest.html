@@ -267,7 +267,6 @@ function koerTest(W) {
     }
 
     overskrift("4. Fane 1: vand og heptan");
-    try { W.localStorage.removeItem("nk-sc3.5-intro-forsoeg"); } catch (e) { /* ingen hukommelse */ }
     klik('[data-fane="fane-forsoeg"]');
     F.startForfra();
     F.tilpas();
@@ -289,7 +288,8 @@ function koerTest(W) {
         !F.overProeve({ x: F.lay.vial.cx, y: F.lay.vial.y + 40 }) && d.getElementById("forsoeg-anker-proeve").offsetWidth === 0 &&
         d.getElementById("forsoeg-skema").classList.contains("daempet"));
     paastand("intet mærke på glassene, før eleven har svaret", F.visPraedikat("vand") === 0 && F.visPraedikat("heptan") === 0);
-    paastand("tilbuddet om præsentationen venter", W.getComputedStyle(d.getElementById("forsoeg-tilbud")).display === "none");
+    paastand("præsentationen er væk: intet tilbud, ingen Start præsentation", !d.getElementById("forsoeg-tilbud") && !d.getElementById("gaet-tilbud") &&
+        !/Start præsentation/.test(d.body.textContent) && !NK.Praesentation && !D.INTRO_FORSOEG && !D.INTRO_GAET);
     F.klikGlas(0);
     steg(F, 0.1);
     paastand("et klik på vandglasset svarer og tilsætter intet", /Glasset med vand/.test(tbLinje("forsoeg")) && F.glas[0].tom());
@@ -297,7 +297,9 @@ function koerTest(W) {
     paastand("forkert svar: forklaring i rødt, og spørgsmålet står stadig", /^Nej\./.test(tbLinje("forsoeg")) && tbLinjeKlasse("forsoeg", "skidt") &&
         svarKnap("forsoeg", "upolaert").classList.contains("forkert") && !F.spm.loest);
     svar("forsoeg", F, "polaert");
-    paastand("rigtigt svar: kort ros i grønt, og knappen hedder Næste", tbLinje("forsoeg") === "Rigtigt. Vand er polært." &&
+    paastand("rigtigt svar: stort grønt ✓ Rigtigt, og knappen hedder Næste", tbLinje("forsoeg") === "Rigtigt Vand er polært." &&
+        !!d.querySelector("#forsoeg-tb-linje .b-maerke") && d.getElementById("forsoeg-tb-bund").classList.contains("bliv") &&
+        d.body.classList.contains("stort") && W.getComputedStyle(d.querySelector("#forsoeg-tb-linje .b-maerke"), "::before").content.indexOf("✓") >= 0 &&
         tbLinjeKlasse("forsoeg", "god") && tbKnap("forsoeg").textContent === "Næste →" && svarKnap("forsoeg", "polaert").classList.contains("rigtig"));
     paastand("rigtigt svar bliver på spørgsmålet: Indsend svar er væk, og Næste står i samme række", d.getElementById("forsoeg-tb").classList.contains("bliv") &&
         tbIndsend("forsoeg").hidden && tbKnap("forsoeg").classList.contains("sk-videre") && tbKnap("forsoeg").parentNode === tbIndsend("forsoeg").parentNode &&
@@ -327,8 +329,8 @@ function koerTest(W) {
     knap("forsoeg", F);
     paastand("så kommer stofferne: glycerol, prøveglasset og skemaet", F.fase === "test" && F.stof === "glycerol" && !F.skjulProeve() &&
         !d.getElementById("forsoeg-skema").classList.contains("daempet") && tbTekst("forsoeg") === "Test glycerol i begge glas.");
-    paastand("bagefter tilbydes præsentationen", W.getComputedStyle(d.getElementById("forsoeg-tilbud")).display !== "none");
-    F.afvisTilbud();
+    paastand("handlingen står stort og halvfed (som et spørgsmål)", !!d.querySelector("#forsoeg-tb-tekst .sk-spm") &&
+        parseFloat(W.getComputedStyle(d.querySelector("#forsoeg-tb-tekst .sk-spm")).fontSize) >= 18);
 
     overskrift("5. Fane 1: forsøget, polært eller upolært og de polære grupper");
     paastand("to tomme glas og en pipette", F.glas[0].tom() && F.glas[1].tom() && F.redskab() === "pipette");
@@ -383,7 +385,7 @@ function koerTest(W) {
     svar("forsoeg", F, "upolaert");
     paastand("forkert svar forklarer med det polære vand", /^Nej\. Glycerol blandes med vand og ligner derfor det polære vand\./.test(tbLinje("forsoeg")));
     svar("forsoeg", F, "polaert");
-    paastand("rigtigt svar: skemaet skriver polært ved glycerol", tbLinje("forsoeg") === "Rigtigt. Glycerol er polært." &&
+    paastand("rigtigt svar: skemaet skriver polært ved glycerol", tbLinje("forsoeg") === "Rigtigt Glycerol er polært." &&
         d.querySelector('tr[data-stof="glycerol"] .skema-pol').textContent === "polært" &&
         d.querySelector('tr[data-stof="glycerol"] .skema-pol').classList.contains("polaer"));
     knap("forsoeg", F);
@@ -408,7 +410,7 @@ function koerTest(W) {
     paastand("alle tre markeret: intet bedømmes, før eleven trykker Indsend svar", !F.spm.loest && F.antalMarkeret() === 3 &&
         tbIndsend("forsoeg").classList.contains("klar"));
     indsend("forsoeg", F);
-    paastand("alle tre fundet: Rigtigt og forklaringen", F.spm.loest && F.faerdige.glycerol && tbLinje("forsoeg") === "Rigtigt. Tre OH-grupper til tre C-atomer.");
+    paastand("alle tre fundet: Rigtigt og forklaringen", F.spm.loest && F.faerdige.glycerol && tbLinje("forsoeg") === "Rigtigt Molekylet har tre OH-grupper og tre carbonatomer, så der er færre end 4 carbonatomer pr. polær gruppe.");
     var tegnKald = fang(M, "tegn", F);
     paastand("formlen viser facit: polære grupper blå, carbonkæden gul", tegnKald.length === 1 && tegnKald[0][3].facit === true);
     knap("forsoeg", F);
@@ -431,7 +433,7 @@ function koerTest(W) {
     svar("forsoeg", F, "upolaert");
     knap("forsoeg", F);
     svar("forsoeg", F, "ingen");
-    paastand("iod: Ingen polære grupper er rigtigt", F.spm.loest && F.faerdige.iod && /^Rigtigt\. To ens atomer/.test(tbLinje("forsoeg")));
+    paastand("iod: Ingen polære grupper er rigtigt", F.spm.loest && F.faerdige.iod && /^Rigtigt Molekylet har to ens atomer/.test(tbLinje("forsoeg")));
     /* Resten af stofferne */
     try { W.localStorage.removeItem("nk-sc3.5-skema-ros"); } catch (e) { /* ingen hukommelse */ }
     D.FORSOEG.forEach(function (id) {
@@ -532,7 +534,7 @@ function koerTest(W) {
     indsend("gaet", G);
     G.klikGlas(0);
     steg(G, 6);
-    paastand("rigtigt svar giver et point", G.point === 1 && G.stime === 1 && /^Rigtigt\. Methanol er polært\./.test(tbLinje("gaet")));
+    paastand("rigtigt svar giver et point", G.point === 1 && G.stime === 1 && /^Rigtigt Methanol er polært\./.test(tbLinje("gaet")));
     knap("gaet", G);
     /* Hint og svar */
     G.runde[2] = "glucose";
@@ -584,42 +586,29 @@ function koerTest(W) {
     steg(G, 0.05);
     paastand("Ny runde (i panelet, ikke på kortet) starter forfra", !G.slut && G.nr === 0 && G.point === 0);
 
-    overskrift("7. Kemichael og tilbuddet");
-    var tb = d.getElementById("gaet-tilbud");
-    G.visTilbud(false);
-    paastand("tilbuddet forsvinder helt efter Nej tak", W.getComputedStyle(tb).display === "none");
+    overskrift("7. Kemichael");
     /* Brugerens regel 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var INTRO = D.INTRO_FORSOEG.concat(D.INTRO_GAET);
     var ROS = [D.SKEMA_FULDT, D.RYST_FOR_MEGET.blandes, D.RYST_FOR_MEGET.ikke, D.RUNDE_REPLIK, D.RUNDE_ALLE_REPLIK, D.REKORD_REPLIK];
-    var langeI = INTRO.filter(function (l) { var n = l.tekst.split(/[.?] /).length; return l.tekst.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", langeI.length === 0, langeI[0] && langeI[0].tekst);
-    var halve = INTRO.filter(function (l) { return !/^[A-ZÆØÅ].*\.$/.test(l.tekst) || /^Her\b/.test(l.tekst); });
-    paastand("præsentationens trin er hele sætninger, og ingen begynder med 'Her'", halve.length === 0, halve[0] && halve[0].tekst);
     var korte = ROS.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t); });
     paastand("ros og påskeæg er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
 
-    overskrift("7b. Kemichaels præsentation (fælles test)");
+    overskrift("7b. Præsentationen er taget ud (let gennemgang 10. dec. 2026)");
     klik('[data-fane="fane-forsoeg"]');
     F.tilpas();
     for (var sn = 0; sn < 9 && F.fase === "start"; sn++) knap("forsoeg", F);
-    if (F.afvisTilbud) F.afvisTilbud();
     paastand("fane 1 er forbi spørgsmålene, så prøven er fremme", F.fase === "test" && d.getElementById("forsoeg-anker-proeve").offsetWidth > 0);
-    [["fane-forsoeg", F], ["fane-gaet", G]].forEach(function (x) {
-        klik('[data-fane="' + x[0] + '"]');
-        var sim = x[1];
-        sim.tilpas();
-        steg(sim, 2);
-        NK.Praesentation.selvtest(sim, function (sek) { steg(sim, sek); }).forEach(function (r) {
-            paastand(x[0] + ": " + r[0], r[1], r[2]);
-        });
-    });
-    paastand("den gamle knap Spring præsentationen over i scenen er væk", !d.querySelector(".spring-over"));
+    var kaldK = 0, gemKoer = F.laererKoer;
+    F.laererKoer = function () { kaldK++; return gemKoer.apply(this, arguments); };
+    W.document.dispatchEvent(new W.KeyboardEvent("keydown", { key: "k", bubbles: true }));
+    steg(F, 1);
+    F.laererKoer = gemKoer;
+    paastand("tasten K gør ingenting, og Kemichael kommer ikke ind", kaldK === 0 && !F.kmIntro && !d.querySelector(".tilbud"));
     F.startForfra();
 
     overskrift("8. Sproget");
     var tekster = [d.body.innerText];
     ider.forEach(function (id) { tekster.push(D.stof(id).hvorfor); });
-    tekster = tekster.concat(INTRO.map(function (l) { return l.tekst; }), ROS);
+    tekster = tekster.concat(ROS);
     D.START.forEach(function (q) { tekster.push(q.spm, q.kontekst, q.hint, q.ros, q.fejl); });
     var indforstaaet = [];
     D.FORSOEG.concat(D.GAET_NYE).forEach(function (id) {
@@ -639,7 +628,10 @@ function koerTest(W) {
     var alt = tekster.join("\n");
     paastand("ingen tankestreger (– og —)", !/[–—]/.test(alt), (alt.match(/.{0,20}[–—].{0,20}/) || [""])[0]);
     paastand("ingen ladning skrevet som 1+ eller 1−", !/1[+−]/.test(alt));
-    paastand("ingen 'du skal lige'-talesprog", !/\b(lige|bare|faktisk)\b/i.test(INTRO.map(function (l) { return l.tekst; }).join(" ")));
+    paastand("ingen 'du skal lige'-talesprog", !/\b(lige|bare|faktisk)\b/i.test(ROS.join(" ")));
+    paastand("bogens ord: ingen hydrogenbindinger, og tommelfingerreglen står med carbonatomer", !/hydrogenbinding/i.test(alt) &&
+        /4 carbonatomer til at ophæve virkningen af én polær gruppe/.test(d.getElementById("teori").textContent) &&
+        !/vinder/.test(alt));
 
     overskrift("9. Layout");
     var ramme = document.getElementById("ramme");

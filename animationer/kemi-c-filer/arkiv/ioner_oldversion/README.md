@@ -12,7 +12,7 @@ Niels 5. dec. 2026: "Jeg synes der mangler en ny 2.1 animation. Jeg synes der sk
 
 1. **Pointen.** Et atom bliver til en ion ved at afgive eller optage elektroner, til yderste skal har 8. Ladningen er protoner minus elektroner og kan forudsiges ud fra hovedgruppen, og ionen er ikke det samme som grundstoffet.
 2. **Hvad den afløser.** Intet. `atombygger` (C1) har elementer med ioner, men ingen animation svarede til C 2.1.
-3. **Naboerne.** `atombygger` ejer atomets opbygning. `ioners_navne` ejer ionernes navne og de sammensatte ioner. `sc2.2_saltbygger` ejer ionforbindelser og formler. De røres ikke.
+3. **Naboerne.** `atombygger` ejer atomets opbygning. `ioners_navne` ejer ionernes navne og de sammensatte ioner. `saltbygger` ejer ionforbindelser og formler. De røres ikke.
 4. **Loftet.** Tre faner, højst fem opgaver pr. fane, grundstof 1-36.
 5. **Layoutet.** Scenen er stjernen. Kortet står øverst i midten.
 

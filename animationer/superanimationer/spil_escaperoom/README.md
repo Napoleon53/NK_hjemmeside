@@ -23,7 +23,7 @@ føre til en alternativ kode, som man kan bruge i stedet."
    stregformel, polaritet, blandbarhed, gasrumfang, titrering og pH, permanganattitrering, nøglerne
    i rummenes farver, uret, beviset med kontrolcifre og den gyldne dør med fire segl.
 3. **Naboerne, der ejer resten:** de fire spil ejer seglene og røres ikke (rekorderne læses kun).
-   `sc2.4_faeldningsreaktioner` ejer fældningstabellen, `polaere_molekyler` elektronegativiteterne.
+   `faeldningsreaktioner` ejer fældningstabellen, `polaere_molekyler` elektronegativiteterne.
 4. **Loftet:** fem rum og den gyldne dør; tre trin og én bonusopgave pr. rum; højst seks ting at
    klikke på pr. scene (tre trin, tavlen i rum 3, bonusskrinet og kodelåsen); ingen Kemichael, ingen lyd.
 5. **Layoutet:** scenen er stjernen. Opgavekortet står øverst i midten og er lavt. Et trin åbner som

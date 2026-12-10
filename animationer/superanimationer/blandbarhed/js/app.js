@@ -2,33 +2,14 @@
    app.js - binder bassinet, panelet og Kemichael sammen
 
    Knapperne i panelet, temperaturen, teori og quiz, tastaturgenveje og
-   tegneloekken. Der er én scene og ingen faner.
+   tegneloekken. Der er én scene og ingen faner. Kemichaels praesentation
+   er taget ud ved den lette gennemgang 10. dec. 2026 (REGELSAET R25);
+   han kommer kun forbi ved paaskeaegget.
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
-
-    /* Kemichael kommer ikke af sig selv: første gang står der Start
-       præsentation og Nej tak (../kemichael/praesentation.js). Esc er
-       det samme som Nej tak. stopIntro skjuler tilbuddet uden at huske
-       det. */
-    if (NK.Laerer) {
-        NK.Praesentation.pakInd(NK.Laerer.prototype, {
-            tilbud: "tilbud",
-            medId: false,
-            set: function () { return !!NK.hent("nk-sc3.4-intro", false); },
-            husk: function () { NK.gem("nk-sc3.4-intro", true); }
-        });
-        (function (P) {
-            var stop = P.stopIntro;
-            P.stopIntro = function () {
-                this.skjulTilbud();
-                return stop.apply(this, arguments);
-            };
-        }(NK.Laerer.prototype));
-    }
-
 
     var bassin = null, laerer = null, opgaver = null, quiz = null;
     var sidsteTid = 0;
@@ -77,7 +58,6 @@
         if (e.key === "Escape") {
             lukOverlay();
             NK.Rundvisning.luk();
-            if (laerer && !laerer.afvisTilbud()) laerer.stopIntro();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range") return;
@@ -98,7 +78,6 @@
             opgaver.enter();
             return;
         }
-        if (t === "k" && laerer) { laerer.startIntro(true); return; }
         if (t === "v") { if (maa()) bassin.haeld("vand"); return; }
         if (t === "e") { if (maa()) bassin.haeld("ethanol"); return; }
         if (t === "o") { if (maa()) bassin.haeld("olie"); return; }
@@ -124,11 +103,8 @@
         if (NK.Laerer) {
             laerer = new NK.Laerer(bassin.L);
             NK.laerer = laerer;
-            /* Klik paa Kemichael fanges, foer bassinet faar dem. Under
-               praesentationen viser et klik paa ham, hvor Naeste er. */
-            bassin.klikFoerst = function (x, y) {
-                return laerer.laererIntroKlik(x, y) || laerer.laererKlik(x, y);
-            };
+            /* Klik paa Kemichael fanges, foer bassinet faar dem */
+            bassin.klikFoerst = function (x, y) { return laerer.laererKlik(x, y); };
             bassin.overLaerer = function (x, y) { return laerer.laererUnder(x, y); };
             /* Han kommer kun forbi ved paaskeaegget */
             bassin.paa("svaever", function () { laerer.besoeg("svaever"); });
@@ -172,7 +148,6 @@
         saetT(20);
         bassin.tilpas();
         bassin.visMaengde();
-        if (laerer) laerer.startIntro(false);
 
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;

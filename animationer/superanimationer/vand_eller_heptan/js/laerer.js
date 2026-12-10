@@ -8,10 +8,7 @@
    benene ikke bliver lange.
 
    Scener (han er sparsom, brugerens regel 4. nov. 2026):
-     intro   hver fane: praesentationen (D.INTRO_*), naar eleven vil.
-             Ét trin ad gangen med Naeste og Spring praesentationen over;
-             han gaar aldrig videre af sig selv. Koden er faelles:
-             NK.Praesentation.trin (../kemichael/praesentation.js).
+     (Praesentationen er taget ud ved den lette gennemgang 10. dec. 2026.)
      skema   fane 1: skemaet er fuldt (én gang pr. browser)
      ryst    fane 1: paaskeaegget, et faerdigt glas rystet seks gange
      slut    fane 2: en runde er slut med mindst otte rigtige (én gang
@@ -100,8 +97,6 @@
     /* ----- Fane 1: forsoeget ------------------------------------------------- */
     var PF = NK.SimForsoeg.prototype;
     kobl(PF, { fredet: ["skema"] });
-    PF.introLinjer = function () { return D.INTRO_FORSOEG; };
-    NK.Praesentation.trin(PF);
 
     /* Skemaet er fuldt: hele fanen er klaret (én gang pr. browser) */
     PF.laererSkema = function () {
@@ -111,20 +106,18 @@
 
     /* Paaskeaegget: et faerdigt glas rystet seks gange mere */
     PF.laererRyst = function (blandes) {
-        if (!this.laerer || this.kmIntro) return;
+        if (!this.laerer) return;
         this.laererKoer("ryst", besoeg(PF, blandes ? D.RYST_FOR_MEGET.blandes : D.RYST_FOR_MEGET.ikke, false), false);
     };
 
     /* ----- Fane 2: gaet polaritet --------------------------------------------- */
     var PG = NK.SimGaet.prototype;
     kobl(PG, { fredet: ["slut"] });
-    PG.introLinjer = function () { return D.INTRO_GAET; };
-    NK.Praesentation.trin(PG);
 
     /* En runde er hele fanen: ti stoffer. Han kommer én gang pr. besoeg,
        naar en runde er slut med mindst RUNDE_GOD rigtige. */
     PG.laererSlut = function (point, rekord) {
-        if (!this.laerer || this.kmIntro || this.rundeRost || point < D.RUNDE_GOD) return;
+        if (!this.laerer || this.rundeRost || point < D.RUNDE_GOD) return;
         this.rundeRost = true;
         var replik = point >= D.RUNDE_ALLE ? D.RUNDE_ALLE_REPLIK : (rekord ? D.REKORD_REPLIK : D.RUNDE_REPLIK);
         this.laererKoer("slut", besoeg(PG, replik, true), false);

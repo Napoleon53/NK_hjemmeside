@@ -260,9 +260,8 @@ function koerTest(W) {
     paastand("12 gåder med fire forskellige etiketter, og afstanden passer til niveauet", D.GAADER.length === 12 && gFejl.length === 0, gFejl.join(", "));
 
     overskrift("9. Sproget");
-    var introTekster = [].concat(D.INTRO_VAEGT, D.INTRO_SKAAL, D.INTRO_UKENDT).map(function (l) { return l.tekst; });
     var replikker = [D.VAEGT_FAERDIG, D.GAADER_FAERDIG, D.RUNDE_FULDT];
-    var tekster = [].concat(introTekster, replikker,
+    var tekster = [].concat(replikker,
         D.PAR.map(function (p) { return p.hvorfor; }),
         D.GAADE_NIVEAUER.map(function (n) { return n.hint; }),
         D.STOFFER.map(function (s) { return s.fakta; }),
@@ -272,17 +271,9 @@ function koerTest(W) {
     paastand("ingen tankestreger i replikker, hints og forklaringer", streg.length === 0, streg.join(" | "));
     paastand("ingen tankestreger på siden", !/[–—]/.test(krop));
     paastand("ingen 1+ eller 1− nogen steder", !tekster.concat([krop]).some(function (t) { return /[A-Za-z]1[+−]|¹[⁺⁻]/.test(t); }));
-    /* Brugerens regler 4. nov. 2026: hele saetninger, og i praesentationen
-       to til fire saetninger pr. trin */
+    /* Brugerens regel 4. nov. 2026: hele saetninger */
     var lange = replikker.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t); });
     paastand("Kemichaels replikker på lærredet er hele sætninger på højst 130 tegn", lange.length === 0, lange.join(" | "));
-    var forkerte = introTekster.filter(function (t) {
-        var n = t.split(/[.?] /).length;
-        return t.length > 420 || t.length < 100 || n < 2 || n > 4 || !/^[A-ZÆØÅ].*\.$/.test(t) || /^Her\b/.test(t);
-    });
-    paastand("hver præsentation har tre trin, og hvert trin er to til fire hele sætninger (højst 420 tegn)",
-        [D.INTRO_VAEGT, D.INTRO_SKAAL, D.INTRO_UKENDT].every(function (l) { return l.length === 3; }) && forkerte.length === 0,
-        forkerte.join(" | "));
     paastand("rosen efter hvert niveau og kommentarerne efter hver runde er taget ud",
         !D.NIVEAU_ROS && !D.GAADE_ROS && !D.RUNDE_REPLIK && !D.REKORD_REPLIK);
     var teori = d.getElementById("teori");
@@ -433,42 +424,21 @@ function koerTest(W) {
     U.nulstilAlt();
     paastand("Tag etiketterne af igen nulstiller alt", U.antalLoest() === 0);
 
-    overskrift("13. Kemichaels præsentation");
-    klik('[data-fane="fane-vaegt"]');
-    V.springIntro();
-    for (i = 0; i < 120; i++) V.opdater(1 / 60);
-    V.startIntro(true);
-    for (i = 0; i < 150; i++) V.opdater(1 / 60);
-    var bobleV = d.getElementById("vaegt-laerred-boble");
-    paastand("K viser præsentationen igen med Næste og Spring præsentationen over", V.laererIIntro() && !!bobleV && !bobleV.hidden
-        && !!bobleV.querySelector(".km-naeste") && !!bobleV.querySelector(".km-spring"));
-    paastand("den gamle knap Spring præsentationen over i scenen er væk", !d.querySelector(".spring-over"));
-    V.tilfoej("O", true);
-    paastand("man kan bygge, mens han taler", V.atomer.length === 1 && V.laererIIntro());
-    var iIntroV = V.laererIIntro();
+    overskrift("13. Ingen præsentation (let gennemgang 10. dec. 2026)");
+    paastand("intet tilbud om en præsentation og ingen præsentationskode",
+        !d.querySelector(".tilbud") && !NK.Praesentation && !D.INTRO_VAEGT && !D.INTRO_SKAAL && !D.INTRO_UKENDT &&
+        !V.startIntro && !S.startIntro && !U.startIntro);
     klik('[data-fane="fane-skaal"]');
-    paastand("et faneskift midt i præsentationen sender ham ud", iIntroV && !V.laererIIntro());
     klik('[data-fane="fane-vaegt"]');
-    V.nulstilAlt();
-
-    overskrift("13b. Kemichaels præsentation: ét trin ad gangen (fælles test)");
-    [["fane-vaegt", V], ["fane-skaal", S], ["fane-ukendt", U]].forEach(function (p) {
-        klik('[data-fane="' + p[0] + '"]');
-        var sim = p[1];
-        sim.tilpas();
-        sim.springIntro();
-        for (var k = 0; k < 150; k++) sim.opdater(1 / 60);
-        NK.Praesentation.selvtest(sim, function (sek) { for (var j = 0; j < sek * 60; j++) sim.opdater(1 / 60); }).forEach(function (r) {
-            paastand(p[0] + ": " + r[0], r[1], r[2]);
-        });
-    });
-    klik('[data-fane="fane-vaegt"]');
+    for (i = 0; i < 300; i++) V.opdater(1 / 60);
+    paastand("Kemichael kommer ikke af sig selv, når man skifter fane", !(V.laerer && V.laerer.scene), JSON.stringify({ sc: V.laerer && V.laerer.scene && V.laerer.scene.navn, tale: V.laerer && V.laerer.tale }));
+    paastand("spørgsmålet står stort på fane 1 og nævner stoffet", /^Hvad vejer 1\smol\s\S/.test((d.querySelector("#vaegt-ind .sk-spm.sk-linje") || {}).textContent || ""));
+    paastand("body.stort giver det store spørgsmål og ✓ Rigtigt", d.body.classList.contains("stort"));
 
     overskrift("13c. Papirkortet (6. nov. 2026)");
     var faner = [["fane-vaegt", "vaegt", V], ["fane-skaal", "skaal", S], ["fane-ukendt", "ukendt", U]];
     faner.forEach(function (f) {
         klik('[data-fane="' + f[0] + '"]');
-        f[2].springIntro();
         var kort = d.getElementById(f[1] + "-skort");
         paastand(f[0] + ": kortet står i scenen og ikke i panelet", !!kort && !!kort.closest(".scene") && !kort.closest(".panel"));
         var fane = d.getElementById(f[0]);
@@ -478,7 +448,7 @@ function koerTest(W) {
     });
     /* Skaalvaegten: valget bedoemmer ikke, Indsend svar er graa uden valg */
     klik('[data-fane="fane-skaal"]');
-    S.nyRunde(); S.springIntro();
+    S.nyRunde();
     var ind = d.getElementById("skaal-indsend");
     paastand("skålvægten: Indsend svar er grå uden valg", !ind.hidden && ind.classList.contains("ikke-klar"));
     var p0 = S.point;
