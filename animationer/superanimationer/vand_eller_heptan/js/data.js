@@ -1,5 +1,5 @@
 /* =====================================================================
-   data.js - stofferne, deres strukturformler og replikkerne
+   data.js - stofferne og deres strukturformler
 
    Hvert stof har sin strukturformel tegnet som tekst (mol): bogstaverne
    er atomerne, og tegnene mellem dem er bindingerne. To tegn i hver
@@ -11,9 +11,11 @@
    formlen, som bogen gor: alle atomer og alle bindinger.
 
    blandes: det oploesningsmiddel, stoffet blandes med ved stuetemperatur
-   i et reagensglas (1 mL eller en spatelspids i 5 mL). Kilderne staar i
+   i et reagensglas (2 mL eller en spatelspids i 6 mL). Kilderne staar i
    README.md. Stofferne er valgt, saa svaret er entydigt: ingen stoffer
-   paa graensen (ethanol, propanol, butanol), dem har sc4.2 (den gamle 6.5).
+   paa graensen (ethanol, propanol, butanol). Urinstof bruges ikke fra
+   den store gennemgang 10. dec. 2026, fordi bogen kun kalder grupper med
+   et oxygenatom for polaere grupper (urinstof har NH2).
 
    rho: massefylde i g/mL (Databogen). Den afgoer, hvilket lag der
    ligger oeverst. tint: farven i glasset [r, g, b, alfa] mod de hvide
@@ -126,7 +128,7 @@
             tilstand: "fast", blandes: "heptan", korn: "#3b3046", farveI: { heptan: [138, 42, 150], vand: [176, 122, 48] },
             obs: { vand: "opløses næsten ikke" },
             mol: ["I-I"],
-            hvorfor: "Molekylet har to ens atomer, så bindingen er upolær, og der er ingen polære grupper."
+            hvorfor: "Molekylet har to ens atomer, så bindingen er upolær. Der er ingen polære grupper."
         },
 
         /* ----- Kun paa fane 2 ------------------------------------------- */
@@ -153,7 +155,7 @@
             hvorfor: "Molekylet har én COOH-gruppe og kun ét carbonatom."
         },
         ethandiol: {
-            navn: "ethan-1,2-diol", andet: "glykol", etiket: "glykol", formel: "C2H4(OH)2", sum: "C2H6O2",
+            navn: "ethan-1,2-diol", andet: "glykol", etiket: "ethan-1,2-diol", formel: "C2H4(OH)2", sum: "C2H6O2",
             tilstand: "vaeske", rho: 1.113, blandes: "vand", tint: KLAR_POLAER,
             mol: [
                 "  H H  ",
@@ -201,6 +203,31 @@
                 "  H H H H H      "
             ],
             hvorfor: "Molekylet har én COOH-gruppe og seks carbonatomer, så der er flere end 4 carbonatomer pr. polær gruppe."
+        },
+        hexan: {
+            navn: "hexan", etiket: "hexan", formel: "C6H14", sum: "C6H14",
+            tilstand: "vaeske", rho: 0.655, blandes: "heptan", tint: [215, 195, 120, 0.14],
+            mol: [
+                "  H H H H H H  ",
+                "  | | | | | |  ",
+                "H-C-C-C-C-C-C-H",
+                "  | | | | | |  ",
+                "  H H H H H H  "
+            ],
+            hvorfor: "Molekylet har kun C og H og ingen polære grupper, så det er upolært."
+        },
+        /* Kun paa kortet i udfordringen paa fane 3 (testes ikke) */
+        heptandiol: {
+            navn: "heptan-1,7-diol", etiket: "heptan-1,7-diol", formel: "C7H14(OH)2", sum: "C7H16O2",
+            tilstand: "vaeske", rho: 0.95, blandes: "vand", tint: KLAR_POLAER,
+            mol: [
+                "    H H H H H H H    ",
+                "    | | | | | | |    ",
+                "H-O-C-C-C-C-C-C-C-O-H",
+                "    | | | | | | |    ",
+                "    H H H H H H H    "
+            ],
+            hvorfor: "Molekylet har to OH-grupper og syv carbonatomer, så der er færre end 4 carbonatomer pr. polær gruppe."
         }
     };
 
@@ -208,20 +235,18 @@
 
     D.stof = function (id) { return D.STOFFER[id] || null; };
 
-    /* Fane 1: stofferne fra den gamle c3.5 (uden sorbinsyre) plus iod.
-       Vand og heptan er oploesningsmidlerne i glassene og tilsaettes ikke
-       (brugerens oenske 22. okt. 2026). */
-    D.FORSOEG = ["glycerol", "hexanol", "glucose", "urinstof", "citronsyre", "iod"];
+    /* De tolv stoffer i highscoren paa fane 4: seks polaere og seks upolaere */
+    D.SPIL = ["glycerol", "glucose", "citronsyre", "methanol", "methansyre", "ethandiol",
+              "hexanol", "pentanol", "octanol", "hexansyre", "iod", "hexan"];
 
-    /* Fane 2: en runde er ti stoffer, fem af hver slags. De nye kommer
-       alle med; resten trækkes blandt stofferne fra fane 1. */
-    D.GAET_NYE = ["methanol", "methansyre", "ethandiol", "pentanol", "octanol", "hexansyre"];
-    D.RUNDE_PR_SLAGS = 5;
+    /* Stofferne, eleven kan vaelge i Fri leg paa fane 1 */
+    D.FRI = ["glycerol", "glucose", "citronsyre", "methanol", "methansyre", "ethandiol",
+             "hexanol", "pentanol", "octanol", "hexansyre", "iod", "hexan"];
 
     /* De to glas */
     D.OPL = ["vand", "heptan"];
-    D.V_OPL = 5;          /* mL oploesningsmiddel i hvert glas */
-    D.V_PORTION = 1;      /* mL i en pipette */
+    D.V_OPL = 6;          /* mL oploesningsmiddel i hvert glas (10. dec. 2026: 6 og 2, saa lagene kan ses) */
+    D.V_PORTION = 2;      /* mL i en pipette */
     D.MAKS_PORTIONER = 3;
 
     D.blandbar = function (stofId, oplId) {
@@ -233,6 +258,20 @@
        der ligner hinanden, blandes. Det, der blandes med vand, er polaert. */
     D.polaer = function (stofId) { return D.blandbar(stofId, "vand"); };
     D.polaritet = function (stofId) { return D.polaer(stofId) ? "polært" : "upolært"; };
+
+    /* Antal polaere grupper og carbonatomer (fra strukturformlen) */
+    D.antal = function (stofId) {
+        var M = NK.Molekyle, mol = M.laes(D.stof(stofId));
+        var g = M.grupper(mol).filter(function (x) { return x.slags !== "H2O"; });
+        return { grupper: g.length, C: M.antalC(mol) };
+    };
+    /* Carbonatomer pr. polaer gruppe (Infinity uden grupper) */
+    D.prGruppe = function (stofId) {
+        var a = D.antal(stofId);
+        return a.grupper ? a.C / a.grupper : Infinity;
+    };
+    /* "opløses i" for faste stoffer, "blandes med" for vaesker */
+    D.verbum = function (stofId) { return D.stof(stofId).tilstand === "fast" ? "opløses i" : "blandes med"; };
 
     D.stort = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
     D.navn = function (stofId) { return D.stof(stofId).navn; };
@@ -247,70 +286,6 @@
         return D.Navn(stofId) + " blandes med " + x + ", men " + ikke + " med " + y + ".";
     };
 
-    /* ----- Spoergsmaalene paa kortet i scenen ------------------------------
-       Brugerens oenske 23. okt. 2026: spoergsmaalene skal staa inde i scenen
-       (ikke oppe i hoejre hjoerne), eleven skal selv svare paa flere ting og
-       markere polaere grupper, og fane 1 begynder med, at eleven selv siger,
-       at vand er polaert. Ordene er Kemibogens (afsnit 3.4).
-
-       D.START: de tre spoergsmaal, der aabner fane 1. kontekst staar foerst
-       paa papirkortet og spoergsmaalet halvfedt efter den. */
-    D.POL_SVAR = [{ id: "polaert", tekst: "Polært" }, { id: "upolaert", tekst: "Upolært" }];
-    D.polId = function (stofId) { return D.polaer(stofId) ? "polaert" : "upolaert"; };
-
-    D.START = [
-        {
-            id: "vand", kort: "vand", spm: "Er vand polært eller upolært?",
-            kontekst: "Oxygen giver vandmolekylet en negativ ende (δ−) og en positiv ende (δ+).",
-            svar: D.POL_SVAR, rigtig: "polaert",
-            hint: "Et molekyle med en negativ og en positiv ende kaldes polært.",
-            ros: "Rigtigt. Vand er polært.",
-            fejl: "Nej. Vandmolekylet har en negativ og en positiv ende, så vand er polært."
-        },
-        {
-            id: "heptan", kort: "heptan", spm: "Er heptan polært eller upolært?",
-            kontekst: "Heptan består kun af carbon og hydrogen. Det har ingen ladede ender.",
-            svar: D.POL_SVAR, rigtig: "upolaert",
-            hint: "Et molekyle uden en negativ og en positiv ende kaldes upolært.",
-            ros: "Rigtigt. Heptan er upolært.",
-            fejl: "Nej. Heptanmolekylet har ingen ladede ender, så heptan er upolært."
-        },
-        {
-            id: "regel", kort: "begge", spm: "Hvad blandes et polært stof med?",
-            kontekst: "Stoffer, der ligner hinanden, blandes med hinanden.",
-            svar: [{ id: "vand", tekst: "Vand" }, { id: "heptan", tekst: "Heptan" }], rigtig: "vand",
-            hint: "Vand er polært, og heptan er upolært. Hvilken af dem ligner et polært stof?",
-            ros: "Rigtigt. Et polært stof blandes med vand, og et upolært stof blandes med heptan.",
-            fejl: "Nej. Et polært stof ligner det polære vand. Derfor blandes det med vand."
-        }
-    ];
-
-    /* Fane 1, for hvert stof: test, polaert eller upolaert, polaere grupper */
-    D.F1 = {
-        test: function (id) { return "Test " + D.navn(id) + " i begge glas."; },
-        pol: function (id) { return "Er " + D.navn(id) + " polært eller upolært?"; },
-        polHint: "Vand er polært, og heptan er upolært. Stoffer, der ligner hinanden, blandes med hinanden.",
-        polFejl: function (id) {
-            var s = D.stof(id), verbum = s.tilstand === "fast" ? "opløses i" : "blandes med";
-            return D.polaer(id) ? "Nej. " + D.Navn(id) + " " + verbum + " vand og ligner derfor det polære vand."
-                                : "Nej. " + D.Navn(id) + " " + verbum + " heptan og ligner derfor den upolære heptan.";
-        },
-        polRos: function (id) { return "Rigtigt. " + D.Navn(id) + " er " + D.polaritet(id) + "."; },
-        grp: function (id) { return "Klik på de polære grupper i " + D.navn(id) + "."; },
-        grpHint: "En polær gruppe har et oxygen- eller nitrogenatom, for eksempel OH, COOH, C=O og NH₂. C og H hører til den upolære carbonkæde.",
-        grpRos: function (id) { return "Rigtigt. " + D.stof(id).hvorfor; },
-        ingen: "Ingen polære grupper",
-        ingenFejl: function (id) { return "Nej. Der er polære grupper i " + D.navn(id) + ". Kig efter O og N."; },
-        fundet: function (n) { return n === 0 ? "Klik på en polær gruppe i formlen. Et nyt klik fjerner markeringen." :
-            (n === 1 ? "Markeret: 1 polær gruppe. Tryk Indsend svar, når alle er markeret." : "Markeret: " + n + " polære grupper. Tryk Indsend svar, når alle er markeret."); },
-        mangler: function (id, n) {
-            return n === 1 ? "Der mangler 1 polær gruppe i " + D.navn(id) + ". Kig efter O og N." :
-                "Der mangler " + n + " polære grupper i " + D.navn(id) + ". Kig efter O og N.";
-        },
-        fuldt: "Skemaet er fuldt.",
-        fuldtLinje: "Alle seks stoffer er testet. På fane 2 gætter du, før du tester."
-    };
-
     /* Det, man ser i glasset, naar det har staaet efter rystningen */
     D.iagttagelse = function (stofId, oplId) {
         var s = D.stof(stofId);
@@ -319,25 +294,6 @@
         if (s.tilstand === "fast") return b ? "opløst" : "opløses ikke";
         return b ? "ét lag" : "to lag";
     };
-
-    /* ----- Kemichael ----------------------------------------------------
-       Praesentationen (D.INTRO_FORSOEG og D.INTRO_GAET) er taget ud ved den
-       lette gennemgang 10. dec. 2026 (REGELSAET.md, R25). Den foerste opgave
-       paa hver fane forklarer sig selv. */
-
-    /* Han kommer kun ind af sig selv, naar en hel fane er klaret, eller ved
-       paaskeaegget (brugerens regel 4. nov. 2026). Fane 2: én gang pr.
-       besoeg, naar en runde er slut med mindst RUNDE_GOD rigtige. */
-    D.SKEMA_FULDT = "Du har udført alle tolv forsøg uden at knuse et eneste glas. Det skriver jeg ned.";
-    D.RYST_FOR_MEGET = {
-        blandes: "Glassets indhold er allerede blandet. Det bliver ikke mere blandet af, at du ryster glasset igen.",
-        ikke: "Stofferne i glasset blandes ikke, uanset hvor meget du ryster glasset. Det har jeg selv prøvet."
-    };
-    D.RUNDE_GOD = 8;
-    D.RUNDE_ALLE = 10;
-    D.RUNDE_REPLIK = "Du har gættet rigtigt på de fleste stoffer, så forsøget havde ikke meget at tilføje.";
-    D.RUNDE_ALLE_REPLIK = "Du har ti rigtige ud af ti. Glassene kunne være blevet stående i skabet.";
-    D.REKORD_REPLIK = "Det er en ny rekord. Den skriver jeg ikke på tavlen.";
 
     NK.Data = D;
 }());

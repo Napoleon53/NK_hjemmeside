@@ -1,5 +1,5 @@
 /* =====================================================================
-   app.js - binder de fire faner sammen
+   app.js - binder de tre faner sammen
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive
    fane opdateres og tegnes. Tilbuddet om Kemichaels praesentation
@@ -8,7 +8,13 @@
    Tegnebraettet var fane 1 indtil 25. sept. 2026 og har nu sin egen side
    (../tegnebraet/). Et gammelt link til index.html#tegn sendes derhen.
 
-   Tastatur: 1-4 fanerne (4 er oploeseligheden), H eller ?
+   Fane 4 Oploeselighed er taget ud 10. dec. 2026 (Niels: "fjern gerne
+   oploeselighedstab fra zigzagformler"): afsnit 4.2 handler ikke om
+   oploeselighed, og reglen ejes af vand_eller_heptan (3.4) og
+   alkoholer_og_syrer fane 3 (4.5). Et gammelt link til #oploeselighed
+   sendes til alkoholer_og_syrer#vand.
+
+   Tastatur: 1-3 fanerne, H eller ?
    rundvisningen, T teorien, K Kemichael, R tegn forfra, Enter naeste,
    Ctrl+Z og Ctrl+Y fortryd og gentag, Delete sletter det, musen er over,
    Esc lukker.
@@ -20,9 +26,9 @@
 
     var TEGNEBRAET = "../tegnebraet/index.html";
     var sims = {};
-    var faner = ["fane-zigzag", "fane-navne", "fane-isomerer", "fane-oploeselighed"];
-    var kort = { zigzag: "fane-zigzag", navne: "fane-navne", isomerer: "fane-isomerer",
-        oploeselighed: "fane-oploeselighed", oploselighed: "fane-oploeselighed", polaritet: "fane-oploeselighed" };
+    var OPLOESELIGHED = "../alkoholer_og_syrer/index.html#vand";
+    var faner = ["fane-zigzag", "fane-navne", "fane-isomerer"];
+    var kort = { zigzag: "fane-zigzag", navne: "fane-navne", isomerer: "fane-isomerer" };
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -104,7 +110,7 @@
             if (sim.slet && sim.slet()) { e.preventDefault(); return; }
         }
         if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
-        if (e.key >= "1" && e.key <= "4") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (e.key >= "1" && e.key <= "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "r" || e.key === "R") { if (sim && sim.nulstil) sim.nulstil(); return; }
@@ -115,13 +121,13 @@
     function start() {
         var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
         if (oenske === "tegn" || oenske === "tegnebraet") { window.location.replace(TEGNEBRAET); return; }
+        if (oenske === "oploeselighed" || oenske === "oploselighed" || oenske === "polaritet") { window.location.replace(OPLOESELIGHED); return; }
 
         NK.Sprites.start();
 
         sims["fane-zigzag"] = new NK.SimZigzag();
         sims["fane-navne"] = new NK.SimNavne();
         sims["fane-isomerer"] = new NK.SimIsomerer();
-        sims["fane-oploeselighed"] = new NK.SimOploes();
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen */
 
         var knapper = document.querySelectorAll(".faneknap");

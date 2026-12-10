@@ -1,6 +1,9 @@
 /* =====================================================================
-   sc3.5 - Vand eller heptan
-   Stilark. Samme udtryk som de andre superanimationer.
+   Vand eller heptan
+   Stilark. Samme udtryk som de andre superanimationer. Siden den store
+   gennemgang 10. dec. 2026 staar kortet, svarene og opgaveraekken i
+   ../faelles/papirkort.css og ../faelles/opgavemotor.css, saa her er kun
+   grundstilen (toplinjen, fanerne, knapperne og teorien).
    BEMAERK: decimaltal skrives med PUNKTUM i CSS (0.25rem) - aldrig med
    dansk komma. Dansk komma bruges kun i tekst, som brugeren laeser.
    ===================================================================== */
@@ -613,7 +616,7 @@ select:focus-visible {
     main { overflow: visible; }
     .fane { position: static; grid-template-columns: minmax(0, 1fr); }
     .fane.aktiv { display: grid; }
-    .scene { height: 66vh; min-height: 720px; }   /* plads til papirkortet og kortet med formlen */
+    .scene { height: 66vh; min-height: 440px; }
     .panel { border-left: none; border-top: 1px solid #1f1f27; }
 }
 
@@ -621,47 +624,8 @@ select:focus-visible {
     * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-
-/* ---------------------------------------------------------------------
-   SC3.5: svarknapperne, teorien, tilbuddet, skemaet og de sorterede stoffer
-   --------------------------------------------------------------------- */
-
+/* Toplinjens tekstknapper (Teori) og teoriens eksempel */
 .ikonknap.tekstknap { width: auto; padding: 0 10px; font-family: inherit; font-size: 0.82rem; font-weight: 600; }
-
-/* De to svar paa fane 2 */
-.valgrad {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-    margin: 8px 0 10px;
-    border-radius: var(--radius-lil);
-}
-
-.valgrad.blink { animation: peg 0.9s ease-out 2; }
-
-.valgknap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    background-color: var(--panel-2);
-    color: var(--tekst);
-    border: 1.5px solid #4a4a58;
-    border-radius: var(--radius-lil);
-    font-family: inherit;
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 9px 4px;
-    min-width: 0;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.valgknap .pil { font-size: 1.15rem; color: var(--gul); line-height: 1; }
-.valgknap:hover:not(:disabled) { background-color: var(--panel-3); border-color: #6a6a7c; }
-.valgknap:disabled { cursor: default; opacity: 0.5; }
-.valgknap.rigtig { opacity: 1; border-color: #7ee0a8; background-color: rgba(63, 174, 114, 0.3); }
-.valgknap.forkert { opacity: 1; border-color: #f0776a; background-color: rgba(224, 84, 70, 0.28); }
 
 /* Teorien */
 .overlay-boks p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.55; color: #dde3ea; }
@@ -686,212 +650,3 @@ select:focus-visible {
     text-transform: uppercase;
     color: var(--lilla);
 }
-
-
-/* Tilbuddet om Kemichaels praesentation: midt forneden i scenen, saa det
-   ikke daekker papirkortet (../kemichael/praesentation.js) */
-.tilbud {
-    position: absolute;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 6;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background-color: rgba(20, 20, 28, 0.94);
-    border: 1px solid #4a4a58;
-    border-radius: 999px;
-    padding: 6px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-    white-space: nowrap;
-}
-
-.tilbud button {
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 999px;
-    cursor: pointer;
-    padding: 9px 18px;
-    font-size: 0.98rem;
-}
-
-.tilbud-start {
-    background-color: var(--blaa-mork);
-    border: 2px solid var(--gul);
-    color: #ffffff;
-    animation: bank 1.7s ease-out infinite;
-}
-
-.tilbud-start span { color: var(--gul); margin-left: 4px; }
-.tilbud-start:hover { background-color: var(--blaa); }
-
-.tilbud-nej {
-    background-color: transparent;
-    border: 1px solid #5e5e70;
-    color: var(--tekst-svag);
-}
-
-.tilbud-nej:hover { background-color: var(--panel-3); color: var(--tekst); }
-
-.valgrad.to { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.valgknap.vand .pil { color: #6cb8ea; }
-.valgknap.heptan .pil { color: #e3b754; }
-.valgknap.valgt { opacity: 1; border-color: var(--gul); background-color: rgba(242, 197, 61, 0.16); }
-
-/* Skemaet paa fane 1: raekkerne er ogsaa valget af stof */
-.skema {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 4px;
-    font-size: 0.86rem;
-}
-
-.skema thead th {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--tekst-mat);
-    text-align: left;
-    padding: 0 8px 2px;
-}
-
-.skema tbody th { padding: 0; font-weight: 400; }
-
-.skema-stof {
-    display: block;
-    width: 100%;
-    background: transparent;
-    border: none;
-    color: var(--tekst);
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-align: left;
-    padding: 6px 8px;
-    cursor: pointer;
-    border-radius: var(--radius-lil) 0 0 var(--radius-lil);
-}
-
-.skema-stof em {
-    display: block;
-    font-style: normal;
-    font-weight: 400;
-    font-size: 0.78rem;
-    color: var(--tekst-mat);
-}
-
-.skema-raekke > * { background-color: rgba(255, 255, 255, 0.045); }
-.skema-raekke > th { border-radius: var(--radius-lil) 0 0 var(--radius-lil); }
-.skema-raekke > td:last-child { border-radius: 0 var(--radius-lil) var(--radius-lil) 0; }
-.skema-raekke:hover > * { background-color: var(--panel-3); }
-.skema-raekke.valgt > * { background-color: rgba(61, 158, 224, 0.2); }
-.skema-raekke.valgt > th { box-shadow: inset 3px 0 0 var(--blaa); }
-
-.skema-celle {
-    width: 31%;
-    padding: 6px 8px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--tekst-mat);
-    cursor: pointer;
-}
-
-.skema-celle.ja { color: #7ee0a8; }
-.skema-celle.nej { color: #f0a08f; }
-
-.kort.maaling.sejr { border-left-color: var(--groen); animation: glimt 0.9s ease-out 2; }
-
-/* De sorterede stoffer paa fane 2 */
-.sorteret { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-
-.spalte h3 {
-    margin: 0 0 5px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.spalte.vand h3 { color: #6cb8ea; }
-.spalte.heptan h3 { color: #e3b754; }
-
-.spalte ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
-
-.spalte li {
-    background-color: rgba(255, 255, 255, 0.045);
-    border-radius: var(--radius-lil);
-    padding: 4px 8px;
-    font-size: 0.86rem;
-    font-weight: 600;
-}
-
-.spalte li.ja { color: #b8f0cf; }
-.spalte li.nej { color: #f5c3b8; }
-.spalte li.tom { color: var(--tekst-mat); font-weight: 400; background: transparent; padding-left: 0; }
-
-.knap:disabled.banker { animation: none; }
-
-/* ---------------------------------------------------------------------
-   PAPIRKORTET oeverst i midten af scenen (js/tekstboks.js). Udseendet og
-   skriften er de faelles i ../faelles/papirkort.css; her staar kun
-   placeringen og raekken med svar og knapper. Hoejden maa ikke overstige
-   kortZone() i js/bord.js; selvtesten maaler det med de laengste tekster.
-   Brugerens oensker: 23. okt. 2026 teksten ind i scenen, 4. nov. 2026
-   papirkortet i alle aktive animationer.
-   --------------------------------------------------------------------- */
-.scenekort {
-    position: absolute;
-    z-index: 3;
-    top: 10px;
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    width: min(820px, calc(100% - 24px));
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-}
-
-.sk-tekst { margin: 0; }
-.sk-chip:empty { display: none; }
-
-/* Svarene til venstre, Giv et hint og Indsend svar (eller Naeste) til hoejre */
-.tb-raekke { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.tb-raekke[hidden] { display: none; }
-.tb-svar { display: flex; flex-wrap: wrap; gap: 8px; margin-right: auto; }
-.tb-svar[hidden] { display: none; }
-.tb-raekke .tb-knap { margin-left: auto; }
-.tb-raekke .tb-svar:not([hidden]) ~ .tb-knap { margin-left: 0; }
-.tb-raekke .knap { justify-content: center; font-size: 0.95rem; }
-.tb-raekke .knap[hidden], .tb-raekke .sk-videre[hidden] { display: none; }
-.scenekort .sk-knap.tb-svarknap { padding: 7px 16px; font-size: 0.98rem; cursor: pointer; }
-.scenekort .sk-knap.tb-svarknap:disabled { cursor: default; }
-.scenekort .sk-videre { cursor: pointer; font-family: inherit; }
-
-.sk-bund { display: flex; align-items: center; margin-top: 8px; }
-.sk-bund[hidden] { display: none; }
-.sk-bund .st-tekst { flex: 1; margin: 0; }
-.tb-linje b { font-weight: 600; }
-
-@keyframes tb-ryst {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
-}
-
-.tb-linje.ryst { animation: tb-ryst 0.3s ease-in-out 1; }
-
-/* Smal scene: knapperne lidt mindre, saa svar og knapper kan staa paa én raekke */
-@media (max-width: 560px) {
-    .tb-raekke .knap { padding: 6px 10px; font-size: 0.86rem; }
-    .scenekort .sk-knap.tb-svarknap { padding: 5px 11px; font-size: 0.88rem; }
-}
-
-/* Skemaet er daempet, mens spoergsmaalene om vand og heptan staar */
-.kort.maaling.daempet .skema { opacity: 0.45; }
-
-/* Polaert eller upolaert under navnet, naar eleven har svaret */
-.skema-pol { font-weight: 700; }
-.skema-pol:not(:empty)::before { content: " · "; color: var(--tekst-mat); font-weight: 400; }
-.skema-pol.polaer { color: #6cb8ea; }
-.skema-pol.upolaer { color: #e3b754; }

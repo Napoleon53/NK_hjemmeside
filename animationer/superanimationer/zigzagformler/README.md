@@ -8,7 +8,8 @@ navngive molekyler fra `../../molekylemotor/`, som den deler med tegnebrættet
 Den samler tre gamle animationer fra `animationer/kemi-c-filer/`:
 `c4.2_zigzag.html`, `c4.3_isomeri_alkaner.html` og `c4.4_byg_alkaner.html`.
 De tre brugte den samme tegne- og navngivningskode, kopieret fra fil til fil.
-Fane 4 er spillet fra `c4.5_spil_polaritet.html` (Molekylers opløselighed).
+Fane 4 var spillet fra `c4.5_spil_polaritet.html` (Molekylers opløselighed); den er
+taget ud 10. dec. 2026 (se "Fanen Opløselighed er taget ud").
 Nu er der én motor, og den er så stærk, at den også bærer tegnebrættet til
 rapporter.
 
@@ -38,9 +39,9 @@ B, ikke en øvelse, og det kan nu også navngive alkoholer, syrer, estre, aminer
 de andre stofklasser. Knappen **Tegnebræt ↗** i toppen åbner det i en ny fane.
 Et gammelt link til `index.html#tegn` sendes derhen.
 
-## Fire faner
+## Tre faner
 
-Tasterne 1-4 følger rækkefølgen.
+Tasterne 1-3 følger rækkefølgen.
 
 **1 Zigzag** (`#zigzag`), den gamle 6.2. To retninger:
 *Strukturformel → zigzag*: strukturformlen med alle atomer hænger på et papir på
@@ -58,25 +59,23 @@ plads i listen ryster. Alle formler kan vælges (i den gamle var de låst).
 
 ### Papirkortet (6. nov. 2026)
 
-Alle fire faner har opgaver, så alle fire har ét lyst papirkort øverst midt i
+Alle tre faner har opgaver, så alle tre har ét lyst papirkort øverst midt i
 scenen (`.scenekort`, `../faelles/papirkort.css` og `papirkort.js`). Kortet
 har opgaveteksten med "Molekyle 3 af 10" (Isomerer: "Fundet 2 af 5") som
 indlejret overskrift, en nederste række med det næste skridt, hint eller
 forklaringen til et forkert svar, en stille hintknap med gul kant (Giv et hint
 → Vis svaret, på Isomerer Vis en isomer) og **Indsend svar** som hovedknap.
 Indsend svar er grå, til der er noget at sende: alle C-atomer tegnet, H-atomer
-sat, et svar i feltet eller molekylet lagt i et lag. Tegningen, H-atomerne og
-laget bedømmes aldrig af sig selv. Felterne til formlen og navnet står stadig
+sat eller et svar i feltet. Tegningen og H-atomerne
+bedømmes aldrig af sig selv. Felterne til formlen og navnet står stadig
 i panelet, og Enter i feltet er Indsend svar. Efter et rigtigt svar (eller et
 vist svar, i gult) bliver kortet på opgaven med forklaringen under teksten og
-den grønne knap (Næste molekyle, Ny serie, Tegn den næste, Videre til C₆H₁₄,
-Ny bunke) dér, hvor Indsend svar stod. På Opløselighed bliver kortet også på et
-forkert svar (rødt), fordi et liv er brugt. Start forfra (Nye molekyler, Nyt
-spil) ligger kun i panelet. Statuslinjen nederst i scenen er væk; dens tekster
+den grønne knap (Næste molekyle, Ny serie, Tegn den næste, Videre til C₆H₁₄)
+dér, hvor Indsend svar stod. Start forfra (Nye molekyler) ligger kun i panelet. Statuslinjen nederst i scenen er væk; dens tekster
 (`D.STATUS`) står i kortets nederste række. Tavlen begynder under
 `kortZone()` (`js/opgavefane.js`), tilbuddet om præsentationen står nederst, og
 et klik på tavlen, mens kortet er løst, får kortet til at blinke. Panelet
-beholder tællerne, regnestykket, serien/bunken og forfra-knappen.
+beholder tællerne, serien og forfra-knappen.
 
 Molekylenavne (6. nov. 2026): animationen har ingen grundstofmolekyler (O₂,
 H₂ osv.); fluor, chlor, brom og iod står kun som navneled i tjekket af navne.
@@ -87,13 +86,10 @@ H₂ osv.); fluor, chlor, brom og iod står kun som navneled i tjekket af navne.
 pr. fane med to til fire hele sætninger, en taleboble med Næste og Spring
 præsentationen over, og en gul ramme om det, han peger på (knapperne i
 panelet, papiret, kortene eller kassen om det, der er tegnet på tavlen). På
-Zigzag er trin 2 forskelligt i de to retninger. På Opløselighed står han under
-præsentationen til højre for etiketterne heptan og vand.
+Zigzag er trin 2 forskelligt i de to retninger.
 
 Ellers kommer han kun ind af sig selv, når en hel fane er klaret (`D.ROS`):
-på Zigzag, Navne og Isomerer, når fanens sidste klistermærke bliver låst op, og
-på Opløselighed, når hele bunken er sorteret (`oploes` med højst tre viste
-svar, ellers `oploesVist`). Han roser ikke en enkelt serie eller et enkelt
+på Zigzag, Navne og Isomerer, når fanens sidste klistermærke bliver låst op. Han roser ikke en enkelt serie eller et enkelt
 isomer-niveau; klistermærket og vinduet fra skuffen er rosen dér. Under
 præsentationen venter rosen, til han er færdig. Kaffekoppen er det fælles
 påskeæg.
@@ -103,44 +99,16 @@ gør kæden ét C længere og fortsætter zigzaggen. Et startpunkt har en lille
 animation, der viser en kæde, der trækkes ud. Enderne af en tegnet kæde har
 ingen prik; kun det atom, musen er over eller trækker fra, bliver markeret.
 
-**4 Opløselighed** (`#oploeselighed`), den gamle 6.5 (Polær eller upolær?).
-Tilføjet 25. sept. 2026 efter brugerens ønske om at kunne skifte frem og tilbage
-mellem zigzagformlerne og spillet. Pointen: tæl C-atomerne i zigzagformlen, og del
-med antallet af polære grupper; under 4 opløses stoffet i vand, over 4 i heptan.
-
-* **Scenen:** molekylet står på tavlen, og et bægerglas med heptan øverst og vand
-  nederst står på bakken. Vandet har små V-formede vandmolekyler, heptanen små
-  zigzagkæder. Eleven trækker molekylet ned i et lag (laget lyser op, mens det
-  holdes) eller klikker på laget. Første gang viser en stiplet pil vejen.
-* **Svaret:** rigtigt, og molekylet bliver i laget. Forkert, og det flytter selv
-  over i det rigtige lag, og eleven mister et liv (fejl blokeres ikke, de har en
-  konsekvens). Præcis 4 C pr. gruppe tæller begge veje; molekylet lægger sig i
-  grænsen mellem lagene, drejet, så de polære grupper vender ned i vandet
-  (butan-1-ol står lodret, dodecan-1,6,12-triol ligger fladt). Efter svaret er de
-  polære grupper blå, carbonkæden brun, og C-atomerne har numre.
-* **Panelet:** navnet (plus fx "sorbitol, sødemiddel"), point, tre liv og én knap:
-  Giv hint (de polære grupper bliver blå, og reglen står i beskeden) → Vis svaret
-  → Næste molekyle. Regnestykket står med brøkstreg: Forhold = 9 C-atomer / 2
-  polære grupper = 4,5, og en besked til den typiske fejl ("Syre betyder ikke
-  vand", "Der er 2 polære grupper, men carbonkæden vejer tungest").
-  Skifteren Zigzag / Alle atomer tegner molekylet på den anden måde.
-* **Bunken:** 15 molekyler, fem lette, fem middel og fem svære, med både vand og
-  heptan i hver femmer og højst ét grænsetilfælde. Et nyt spil tager dem, man ikke
-  har set, først. Prikkerne er grønne (rigtigt), gule (vist) og røde (forkert); et
-  klik viser molekylet, regnestykket og det lag, eleven valgte. Point: 100, 70 med
-  hint, 0 for et vist svar. Rekorden huskes (`nk-sc4.2-oploeselighed-rekord`).
-  Hele bunken med højst tre viste svar giver stor konfetti og ros fra Kemichael;
-  med flere viste svar siger han noget andet.
-  Fanen giver ikke et klistermærke.
-
-Fra den gamle 6.5 er alle 17 molekyler med, med samme svar, samme regel (4 C pr.
-gruppe, grænsen accepteret i begge), tre liv, 100 point og 30 for hintet, træk
-nedad og regnestykket med brøkstreg. Nyt: bægerglasset med lagene i stedet for to
-felter, at molekylet selv flytter ved et forkert svar, grænsen mellem lagene, de
-10 nye molekyler (hexan, cyclohexan, ethan-1,2-diol, hexan-1,6-diol,
-diethylether, hexansyre, octadecansyre, sorbitol, heptan-1,7-diol og
-nonan-1,5,9-triol), sværhedsgraderne, Alle atomer og tegningerne fra motoren (den
-gamle tegnede C-atomerne som prikker og havde et par skæve molekyler).
+**Fanen Opløselighed er taget ud** 10. dec. 2026. Niels var bange for overlap mellem
+animationerne, hvor man afgør polaritet af organiske molekyler ("Det kan også være
+forvirrende med for mange animationer"), og sagde "fjern gerne opløselighedstab fra
+zigzagformler". Bogens afsnit 4.2 handler ikke om opløselighed; tommelfingerreglen
+(4 carbonatomer pr. polær gruppe) ejes af `vand_eller_heptan` (afsnit 3.4) og
+`alkoholer_og_syrer` fane 3 I vand (afsnit 4.5). Et gammelt link til `#oploeselighed`,
+`#oploselighed` eller `#polaritet` sendes til `../alkoholer_og_syrer/index.html#vand`.
+Når den sidste isomerformel er klaret, går kortets knap til næste animation i panelet
+(alene: Videre til Tegnebrættet). Det gamle c4.5-spil ligger stadig i `kemi-c-filer/arkiv/`, og den
+ombyggede fane (27 molekyler, bægerglasset med lagene) findes i git-historikken før 10. dec. 2026.
 
 ### Kemichaels skuffe og fejringen
 
@@ -166,7 +134,7 @@ stående. Det, der er låst op, huskes i browseren under `nk-skuffe`, som begge
 sider læser (indtil 25. sept. 2026 `nk-sc4.2-skuffe`; den gamle flyttes over).
 
 Kaffekoppen står næsten gemt i scenens nederste højre hjørne og er den samme på
-alle fire faner: har Kemichael hentet den, er den væk på dem alle, til siden
+alle tre faner: har Kemichael hentet den, er den væk på dem alle, til siden
 åbnes igen.
 
 ## Motoren
@@ -180,7 +148,7 @@ carbonhydriderne, så det ændrer intet på fanerne.
 ## Filer
 
 ```
-index.html            markup: fire faner, panelerne, teorien, rundvisningen
+index.html            markup: tre faner, panelerne, teorien, rundvisningen
 css/stil.css          alt udseende. NB: decimaltal med PUNKTUM i CSS
 js/kerne.js           NK-navnerum, tekst, tal, laerred (samme som sc5.2)
 js/opgaver.js         sværhedstrinnene (de gamle 6.2 og 6.4) og isomerlisterne
@@ -191,9 +159,7 @@ js/opgavefane.js      det, fanerne har til fælles (mus, besked, tegning, konfet
 js/sim_zigzag.js      fane 1
 js/sim_navne.js       fane 2
 js/sim_isomerer.js    fane 3
-js/oploeselighed.js   fane 4: molekylerne, de polære grupper og reglen om 4 C
-js/sim_oploeselighed.js  fane 4: spillet, bægerglasset og panelet
-js/laerer.js          Kemichael på alle fire faner (præsentationen er fælles:
+js/laerer.js          Kemichael på alle tre faner (præsentationen er fælles:
                       ../kemichael/praesentation.js og praesentation.css)
 js/rundvisning.js     rundvisningen bag ?
 js/sprites.js         lageret til Kemichaels sprites (animationen har ingen egne)
@@ -211,10 +177,6 @@ _selvtest.html        udviklerværktøj, se nedenfor
 * **Navngivningen og tegningens udseende** står i motoren
   (`../../molekylemotor/js/navngivning.js` og `struktur.js`) og gælder også
   tegnebrættet.
-* **Opløselighedens molekyler** står i `MOLEKYLER` i `js/oploeselighed.js` som en
-  lille SMILES-streng med navn, sværhed (1-3), svar og hovedkæde. Selvtesten
-  tjekker, at reglen giver det svar, der står. Point og liv står øverst i
-  `js/sim_oploeselighed.js`, beskederne til fejlene i `fejlBesked`.
 
 ## Forenklinger
 
@@ -225,16 +187,6 @@ _selvtest.html        udviklerværktøj, se nedenfor
   derfor 46,08 g/mol.
 * På opgavefanerne kan et C kun have én dobbeltbinding, og kun enderne kan
   slettes (som i de gamle).
-* Opløseligheden er den gamle 6.5's tommelfingerregel: C-atomer delt med polære
-  grupper, grænsen ved 4. Virkeligheden er glidende (butan-1-ol opløses delvist,
-  ca. 7 g pr. 100 mL, pentan-1-ol ca. 2 g), og derfor tæller præcis 4 begge veje.
-  Polære grupper er OH, COOH (én gruppe; dens C tæller med blandt C-atomerne) og
-  O i kæden (ether). Den gamle talte ikke etherens O; dipropylether får samme svar
-  (6 C / 1 = 6, heptan), og diethylether (4 C / 1) bliver et grænsetilfælde, som
-  passer med, at den opløses en del i vand. Amin- og carbonylgrupper er ikke med.
-* Heptan står for det upolære opløsningsmiddel, som i c3.5. Lagene er vist med
-  molekyler i en forstørret gengivelse; de små vand- og heptanmolekyler er pynt og
-  flytter sig tilfældigt, men bliver i hvert sit lag.
 
 ## Selvtest
 
@@ -242,16 +194,15 @@ _selvtest.html        udviklerværktøj, se nedenfor
 hentes fra `../../molekylemotor/`, Kemichael fra `../../v2/kemichael/`). Den
 kontrollerer navngivningen af carbonhydrider (også alle isomerer af C₄ til C₉),
 molekylformel og molarmasse, seks serier af hvert sværhedstrin, tjekkets beskeder
-ved de typiske fejl, tavlens regler på quizfanerne, at alle fire faner kan
-gennemføres, klistermærkerne (også at vinduet åbner tegnebrættet med det nye
-klistermærke), opløselighedsspillet (reglen giver de 17 svar fra den gamle 6.5,
-bunken er blandet rigtigt, point, liv, grænsetilfælde, træk og klik),
-Kemichaels præsentation på alle fire faner (den fælles test i
+ved de typiske fejl, tavlens regler på quizfanerne, at alle tre faner kan
+gennemføres, at fanen Opløselighed og dens filer er væk, at knappen efter den
+sidste isomer går videre, klistermærkerne (også at vinduet åbner tegnebrættet med det nye
+klistermærke), Kemichaels præsentation på alle tre faner (den fælles test i
 `../kemichael/praesentation.js`), sproget, layoutet fra 520 × 380 til
 1500 × 900 og papirkortet (i scenen, ingen statuslinje, Indsend svar grå uden
 svar, intet bedømmes af sig selv, kortet bliver på opgaven, Start forfra ikke
 på kortet, blink, og kortets højde i kortZone ved 1400 × 860, 1400 × 640 og
-1024 × 640). Slutlinjen skal være ALT OK (6. november 2026: 194 påstande).
+1024 × 640). Slutlinjen skal være ALT OK (10. dec. 2026: 157 påstande; før fanen blev taget ud 194).
 Tegnebrættet og resten af motoren testes i `../tegnebraet/_selvtest.html`.
 
 ## I menuen
@@ -260,7 +211,7 @@ Ja, fra 25. september 2026 som c4.2 i `animationer/kemi-c-filer/samling_c4.html`
 (åbner på Zigzag). De gamle ligger i `kemi-c-filer/arkiv/` som
 `c4.2_zigzag_oldversion.html`, `c4.3_isomeri_alkaner_oldversion.html`,
 `c4.4_byg_alkaner_oldversion.html` og (fra 26. sept. 2026, fane 4)
-`c4.5_spil_polaritet_oldversion.html`. Fane 4 har ingen egen knap.
+`c4.5_spil_polaritet_oldversion.html` (spillet var fane 4 indtil 10. dec. 2026).
 
 26. sept. 2026 blev C4 (dengang C6) omnummereret uden huller: 1 Alkaners kogepunkt, 2
 Zigzagformler, 3 Tegnebræt, 4 Byg et fedtstof (`fedtstoffer`), 5

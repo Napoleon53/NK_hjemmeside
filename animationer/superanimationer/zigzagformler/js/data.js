@@ -51,25 +51,12 @@
         { tekst: "Kortet øverst i scenen viser formlen. Knappen Giv et hint giver et hint og derefter en isomer. Hver formel giver et klistermærke til tegnebrættet, når du højst har set halvdelen af svarene.",
           sel: "#is-skort" }
     ];
-    D.INTRO_OPLOES = [
-        { tekst: "I denne fane afgør du, om et molekyle opløses i vand eller i heptan. Molekylet står på tavlen, og bægerglasset har heptan øverst og vand nederst.",
-          sel: ["#op-anker-mol", "#op-anker-glas"] },
-        { tekst: "Du trækker molekylet ned i det lag, det opløses i, eller du klikker på laget, og så trykker du Indsend svar. Er svaret forkert, flytter molekylet selv over i det rigtige lag, og du mister et af dine tre liv.",
-          sel: ["#op-anker-glas", "#op-liv"] },
-        { tekst: "Knappen Giv et hint på kortet øverst i scenen giver et hint og derefter svaret, men et vist svar giver ikke point. Bunken viser de 15 molekyler, du skal sortere. Knapperne øverst i panelet tegner molekylet som zigzagformel eller med alle atomer.",
-          sel: ["#op-skort", "#op-bunke", "#op-tegning"] }
-    ];
-
     /* ----- Ros, naar en hel fane er klaret -------------------------------------
-       zz, nv, is: fanens sidste klistermaerke er laast op (laerer.js).
-       oploes: hele bunken er sorteret med hoejst tre viste svar,
-       oploesVist: med flere viste svar. */
+       zz, nv, is: fanens sidste klistermaerke er laast op (laerer.js). */
     D.ROS = {
         zz: "Du har klaret begge serier på fanen, og ikke én af kæderne er blevet tegnet lige.",
         nv: "Du har klaret alle fire serier med navne, og alle bindestreger står på deres plads.",
-        is: "Du har fundet alle isomerer fra C₄H₁₀ til C₇H₁₆. Jeg tæller dem efter senere.",
-        oploes: "Du har sorteret hele bunken, og der er ikke spildt en eneste dråbe.",
-        oploesVist: "Du er igennem hele bunken. Næste gang klarer du den uden at se svarene."
+        is: "Du har fundet alle isomerer fra C₄H₁₀ til C₇H₁₆. Jeg tæller dem efter senere."
     };
 
     /* ----- Papirkortet, naar en quiz er klaret med for mange viste svar ---------
@@ -89,12 +76,7 @@
         atomerFormel: "Skriv molekylformlen i feltet til højre, fx C5H12, og tryk Indsend svar.",
         navnSkriv: "Skriv navnet i feltet til højre, og tryk Indsend svar.",
         isomer: "Træk fra C-atomet på tavlen for at tegne. Tryk Indsend svar, når alle C-atomer er brugt.",
-        loest: "Tryk på den grønne knap på kortet for at gå videre.",
-        oploesStart: "Træk molekylet ned i det lag, det opløses i: heptan øverst eller vand nederst.",
-        oploesTraek: "Slip molekylet i heptan eller i vand.",
-        oploesValgt: "Molekylet ligger i {lag}. Tryk Indsend svar, eller træk det over i det andet lag.",
-        oploesHint: "De blå grupper er polære. Træk molekylet ned i heptan eller vand.",
-        oploesSlut: "Tryk på den grønne knap på kortet for en ny bunke."
+        loest: "Tryk på den grønne knap på kortet for at gå videre."
     };
 
     D.SERIE_LAENGDE = 10;

@@ -24,8 +24,8 @@
    isomerer af C4 til C9), at molekylformel og molarmasse passer, at de
    tilfældige opgaver har det navn, de siger, og kan tegnes med luft, at
    tjekket giver den rigtige besked ved de typiske fejl, at tavlen på
-   quizfanerne overholder reglerne, at alle fire faner kan gennemføres
-   (også opløselighedsspillet og reglen om 4 C pr. polær gruppe), at
+   quizfanerne overholder reglerne, at alle tre faner kan gennemføres
+   (fanen Opløselighed er taget ud 10. dec. 2026), at
    klistermærkerne låses op, at sproget overholder reglerne, og at
    layoutet holder fra 520 × 380 til 1500 × 900.
 
@@ -51,8 +51,7 @@ function vis() {
 
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
-var NOEGLER = ["nk-skuffe", "nk-sc4.2-skuffe", "nk-sc4.2-intro-zigzag", "nk-sc4.2-intro-navne", "nk-sc4.2-intro-isomerer",
-    "nk-sc4.2-intro-oploeselighed", "nk-sc4.2-oploeselighed-rekord"];
+var NOEGLER = ["nk-skuffe", "nk-sc4.2-skuffe", "nk-sc4.2-intro-zigzag", "nk-sc4.2-intro-navne", "nk-sc4.2-intro-isomerer"];
 
 function koer() {
     var W = document.getElementById("ramme").contentWindow;
@@ -130,31 +129,28 @@ function koerTest(W) {
     paastand("NK findes", !!NK);
     if (!NK) return;
     paastand("motoren er kørt (fra ../../molekylemotor/)", !!(NK.Molekyle && NK.Navn && NK.Layout && NK.Struktur && NK.Tegnebraet && NK.Skuffe && NK.Tavle && NK.Opgaver && NK.Tjek));
-    paastand("alle fire faner er bygget, og tegnebrættet er ikke en fane længere", !!(NK.sims && NK.sims["fane-zigzag"] && NK.sims["fane-navne"] && NK.sims["fane-isomerer"] && NK.sims["fane-oploeselighed"]) &&
-        !NK.sims["fane-tegn"] && !d.getElementById("fane-tegn"));
+    paastand("de tre faner er bygget, og tegnebrættet og Opløselighed er ikke faner længere", !!(NK.sims && NK.sims["fane-zigzag"] && NK.sims["fane-navne"] && NK.sims["fane-isomerer"]) &&
+        !NK.sims["fane-tegn"] && !d.getElementById("fane-tegn") && !NK.sims["fane-oploeselighed"] && !d.getElementById("fane-oploeselighed") && !NK.Oploes && !NK.SimOploes);
     var sprites = ["kaffekop", "laererKrop", "laererHoved", "laererArm"];
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
     paastand("Kemichaels " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
-    var Z = NK.sims["fane-zigzag"], N = NK.sims["fane-navne"], I = NK.sims["fane-isomerer"], OS = NK.sims["fane-oploeselighed"];
+    var Z = NK.sims["fane-zigzag"], N = NK.sims["fane-navne"], I = NK.sims["fane-isomerer"];
     /* Papirkortet: teksten paa kortet, knappen, der foerer videre, og hintknappen */
     function kortT(pre) { return d.getElementById(pre + "-skort").textContent; }
     function videreK(pre) { var b = d.querySelector("#" + pre + "-skort [data-videre]"); return b ? b.textContent : ""; }
     function hjaelpK(pre) { var b = d.querySelector("#" + pre + "-skort .knap.hjaelp"); return b ? b.textContent : ""; }
-    function svarOP(lag) { OS.vaelg(lag); OS.indsend(); }
-    paastand("Kemichael er koblet på alle fire faner", !!(Z.laerer && N.laerer && I.laerer && OS.laerer));
+    paastand("Kemichael er koblet på alle tre faner", !!(Z.laerer && N.laerer && I.laerer));
     var knapper = Array.prototype.map.call(d.querySelectorAll(".faneknap"), function (k) { return k.getAttribute("data-fane"); });
-    paastand("Zigzag er fane 1 og den, siden åbner med", knapper.join() === "fane-zigzag,fane-navne,fane-isomerer,fane-oploeselighed" &&
+    paastand("Zigzag er fane 1 og den, siden åbner med", knapper.join() === "fane-zigzag,fane-navne,fane-isomerer" &&
         d.getElementById("fane-zigzag").classList.contains("aktiv") && d.querySelector(".faneknap.aktiv") === d.querySelector(".faneknap"), knapper.join());
     W.document.dispatchEvent(new W.KeyboardEvent("keydown", { key: "2", bubbles: true }));
     var efter2 = d.getElementById("fane-navne").classList.contains("aktiv");
     W.document.dispatchEvent(new W.KeyboardEvent("keydown", { key: "1", bubbles: true }));
     paastand("tast 2 giver Navne, tast 1 Zigzag", efter2 && d.getElementById("fane-zigzag").classList.contains("aktiv"));
     W.document.dispatchEvent(new W.KeyboardEvent("keydown", { key: "4", bubbles: true }));
-    var efter4 = d.getElementById("fane-oploeselighed").classList.contains("aktiv");
-    NK.visFane("zigzag");
-    NK.visFane("oploeselighed");
-    paastand("tast 4 og #oploeselighed giver Opløselighed som fane 4", efter4 && d.getElementById("fane-oploeselighed").classList.contains("aktiv"));
-    NK.visFane("zigzag");
+    paastand("tast 4 gør intet (der er tre faner)", d.getElementById("fane-zigzag").classList.contains("aktiv") && d.querySelectorAll(".fane.aktiv").length === 1);
+    var appKode = Array.prototype.map.call(W.document.scripts, function (sc) { return sc.src; }).join(" ");
+    paastand("opløselighedens filer indlæses ikke længere", !/oploeselighed/.test(appKode));
     var link = d.getElementById("tegnelink");
     paastand("knappen Tegnebræt i toppen åbner tegnebrættets egen side i en ny fane", !!link && /\.\.\/tegnebraet\/index\.html$/.test(link.getAttribute("href")) && link.getAttribute("target") === "_blank");
 
@@ -512,135 +508,19 @@ function koerTest(W) {
     Z.indsend();
     paastand("Zigzag: serien klaret med tre viste svar giver gloøjnene", Z.loest && SK.aaben("gloeoejne"));
     Array.prototype.forEach.call(d.querySelectorAll(".gave"), function (x) { x.remove(); });
-    paastand("kaffekoppen er den samme på alle fire faner", Z.g.kaffekop === N.g.kaffekop && N.g.kaffekop === I.g.kaffekop && I.g.kaffekop === OS.g.kaffekop);
+    paastand("kaffekoppen er den samme på alle tre faner", Z.g.kaffekop === N.g.kaffekop && N.g.kaffekop === I.g.kaffekop);
 
-    overskrift("9. Opløselighed (fane 4, den gamle 6.5)");
-    var OP = NK.Oploes;
-    function lavOP(navn) { return OP.lav(OP.MOLEKYLER.filter(function (x) { return x.navn === navn; })[0]); }
-    var alleOP = OP.MOLEKYLER.map(function (x) { return OP.lav(x); });
-    var svarFejl = alleOP.filter(function (m) { return m.svar !== m.data.svar; });
-    paastand("reglen giver det svar, der står ved alle " + alleOP.length + " molekyler", svarFejl.length === 0,
-        svarFejl.map(function (m) { return m.navn + " gav " + m.svar; }).join("; "));
-    /* De 17 fra den gamle 6.5: C-atomer, polære grupper og svar (dipropylether
-       tæller nu O i kæden som en polær gruppe; svaret er det samme) */
-    var GAMLE = [["ethanol", 2, 1, "vand"], ["butan-1-ol", 4, 1, "begge"], ["pentan-1-ol", 5, 1, "heptan"], ["octan", 8, 0, "heptan"],
-        ["glycerol", 3, 3, "vand"], ["ethansyre", 2, 1, "vand"], ["benzen", 6, 0, "heptan"], ["methansyre", 1, 1, "vand"],
-        ["propan-2-ol", 3, 1, "vand"], ["dipropylether", 6, 1, "heptan"], ["octan-1,2,3-triol", 8, 3, "vand"],
-        ["dodecan-1,6,12-triol", 12, 3, "begge"], ["heptan-1,4,7-triol", 7, 3, "vand"], ["nonan-4,6-diol", 9, 2, "heptan"],
-        ["decan-4,5-diol", 10, 2, "heptan"], ["dodecan-1,7-diol", 12, 2, "heptan"], ["tetradecan-5,10-diol", 14, 2, "heptan"]];
-    var gFejl = GAMLE.filter(function (r) { var m = lavOP(r[0]); return m.c !== r[1] || m.grupper.length !== r[2] || m.svar !== r[3]; });
-    paastand("de 17 fra den gamle 6.5: samme C-atomer, polære grupper og svar", gFejl.length === 0,
-        gFejl.map(function (r) { var m = lavOP(r[0]); return r[0] + ": " + m.c + " C, " + m.grupper.length + " grupper, " + m.svar; }).join("; "));
-    var FORMLER = [["glycerol", "C₃H₈O₃"], ["ethansyre", "C₂H₄O₂"], ["benzen", "C₆H₆"], ["cyclohexan", "C₆H₁₂"], ["octadecansyre", "C₁₈H₃₆O₂"],
-        ["hexan-1,2,3,4,5,6-hexol", "C₆H₁₄O₆"], ["diethylether", "C₄H₁₀O"], ["methansyre", "CH₂O₂"], ["nonan-1,5,9-triol", "C₉H₂₀O₃"]];
-    var fFejlOP = FORMLER.filter(function (r) { return lavOP(r[0]).formel !== r[1]; });
-    paastand("molekylformlerne passer til navnene", fFejlOP.length === 0, fFejlOP.map(function (r) { return r[0] + " " + lavOP(r[0]).formel; }).join("; "));
-    var slagsOK = lavOP("ethansyre").grupper.map(function (x) { return x.slags; }).join() === "COOH" &&
-        lavOP("dipropylether").grupper.map(function (x) { return x.slags; }).join() === "O" &&
-        lavOP("glycerol").grupper.every(function (x) { return x.slags === "OH"; });
-    paastand("COOH er én gruppe, O i kæden er en gruppe, OH er en gruppe", slagsOK);
-    paastand("forholdet skrives med dansk komma: 4,5 · ≈ 2,7 · 4", OP.forholdTekst(9, 2) === "4,5" && OP.forholdTekst(8, 3) === "≈ 2,7" && OP.forholdTekst(12, 3) === "4");
-    var taet = alleOP.filter(function (m) {
-        var t = m.mol.atomer;
-        for (var a = 0; a < t.length; a++) for (var b = a + 1; b < t.length; b++) if (Math.hypot(t[a].x - t[b].x, t[a].y - t[b].y) < 0.9) return true;
-        return false;
-    });
-    paastand("alle molekyler er tegnet med luft mellem atomerne", taet.length === 0, taet.map(function (m) { return m.navn; }).join(", "));
-    var bFejl = [];
-    for (var br = 0; br < 30; br++) {
-        var bk = OP.bunke({});
-        [1, 2, 3].forEach(function (sv, k) {
-            var fem = bk.slice(5 * k, 5 * k + 5), sv2 = fem.map(function (m) { return m.sv; });
-            var v = fem.filter(function (m) { return m.svar === "vand"; }).length, h = fem.filter(function (m) { return m.svar === "heptan"; }).length;
-            var be = fem.filter(function (m) { return m.svar === "begge"; }).length;
-            if (fem.length !== 5 || sv2.some(function (x) { return x !== sv; }) || !v || !h || be > 1) bFejl.push(sv + ": " + fem.map(function (m) { return m.navn; }).join(","));
-        });
-        var navne = bk.map(function (m) { return m.navn; });
-        if (navne.filter(function (n, j) { return navne.indexOf(n) !== j; }).length) bFejl.push("to ens");
-    }
-    paastand("bunken: 15 forskellige, fem af hver sværhed, vand og heptan i hver femmer, højst ét grænsetilfælde", bFejl.length === 0, bFejl.slice(0, 3).join(" | "));
-    var sete = {};
-    OP.bunke({}).forEach(function (m) { sete[m.navn] = true; });
-    var igen = OP.bunke(sete).filter(function (m) { return sete[m.navn]; }).length;
-    paastand("næste spil tager de molekyler, man ikke har set, først", igen <= 3, igen + " set før");
-
-    /* Spillet */
-    NK.visFane("oploeselighed");
-    OS.tilpas();
-    OS.nytSpil();
-    function saetOP(navn) { OS.bunke[OS.nr] = lavOP(navn); OS.startMolekyle(); OS.opdater(1 / 60); }
-    function tid(sek) { for (var k = 0; k < sek * 60; k++) OS.opdater(1 / 60); OS.tegn(); }
-    saetOP("nonan-4,6-diol");
-    tid(0.5);
-    OS.knap();
-    paastand("fane 4: hintet farver de polære grupper, og knappen bliver Vis svaret", OS.farver === 1 && hjaelpK("op") === "Vis svaret");
-    OS.vaelg("heptan");
-    paastand("fane 4: at lægge molekylet i et lag bedømmer ikke af sig selv", !OS.svaret && OS.res[0] === 0 && OS.valgtLag === "heptan");
-    OS.indsend();
-    paastand("fane 4: rigtigt med hint giver 70 point, og knappen er Næste molekyle", OS.point === 70 && OS.res[0] === 1 && videreK("op").indexOf("Næste") === 0);
-    paastand("fane 4: regnestykket står med brøkstreg: 9 C-atomer / 2 polære grupper = 4,5", !!d.querySelector("#op-regn .broek") && /Forhold\s*=\s*9 C-atomer\s*2 polære grupper\s*=\s*4,5/.test(d.getElementById("op-regn").textContent.replace(/\s+/g, " ")),
-        d.getElementById("op-regn").textContent);
-    OS.knap();
-    saetOP("glycerol");
-    svarOP("heptan");
-    paastand("fane 4: forkert koster et liv og giver beskeden til fejlen", OS.liv === 2 && OS.res[1] === 3 && /Forkert\. Det opløses i vand\. De 3 polære grupper vejer tungest/.test(kortT("op")),
-        kortT("op"));
-    tid(3);
-    paastand("fane 4: og molekylet flytter selv over i vandet", OS.fig.sted === "vand" && OS.fig.y > OS.zoner.graense);
-    OS.knap();
-    saetOP("butan-1-ol");
-    svarOP("vand");
-    tid(3.5);
-    paastand("fane 4: præcis 4 C pr. gruppe tæller begge veje og lægger sig i grænsen med OH nedad",
-        OS.point === 170 && OS.fig.sted === "graense" && Math.abs(OS.fig.rot) > 0.5 && Math.abs(OS.fig.y - OS.zoner.graense) < OS.zoner.vand.h);
-    OS.knap();
-    saetOP("octadecansyre");
-    OS.knap(); OS.knap();
-    tid(3);
-    paastand("fane 4: Vis svaret giver 0 point, gul prik og molekylet i heptan", OS.point === 170 && OS.res[3] === 2 && OS.fig.sted === "heptan" &&
-        d.querySelectorAll("#op-prikker .prik")[3].classList.contains("vist"));
-    OS.knap();
-    saetOP("octan");
-    var f5 = OS.fig, hp = OS.zoner.heptan;
-    OS.musKrog("ned", { x: f5.x, y: f5.y }, { button: 0, pointerId: 1 });
-    OS.musKrog("flyt", { x: hp.x + hp.b / 2, y: hp.y + hp.h / 2 }, {});
-    var lyser = OS.overLag === "heptan";
-    OS.musKrog("op", { x: hp.x + hp.b / 2, y: hp.y + hp.h / 2 }, {});
-    OS.indsend();
-    paastand("fane 4: molekylet trækkes ned i heptan; laget lyser op, mens det holdes", lyser && OS.res[4] === 1 && OS.point === 270);
-    OS.knap();
-    saetOP("ethanol");
-    var vd = { x: OS.zoner.vand.x + OS.zoner.vand.b / 2, y: OS.zoner.vand.y + 20 };
-    OS.musKrog("ned", vd, { button: 0, pointerId: 1 });
-    OS.musKrog("op", vd, {});
-    OS.indsend();
-    paastand("fane 4: et klik på vandet er også et svar", OS.res[5] === 1 && OS.point === 370);
-    OS.knap();
-    saetOP("hexan");
-    d.querySelector('#op-tegning button[data-v="alle"]').click();
-    var gAlle = OS.geo(0);
-    paastand("fane 4: Alle atomer tegner også H-atomerne", OS.stil === "alle" && gAlle.tekster.filter(function (t) { return t.t === "H"; }).length === 14);
-    d.querySelector('#op-tegning button[data-v="zigzag"]').click();
-    svarOP("vand");
-    OS.knap();
-    saetOP("pentan-1-ol");
-    svarOP("vand");
-    paastand("fane 4: tre liv brugt: spillet er slut, og knappen på kortet er Ny bunke", OS.slut === "tabt" && videreK("op").indexOf("Ny bunke") === 0 &&
-        d.getElementById("op-titel").textContent === "Spillet er slut");
-    d.querySelectorAll("#op-prikker .prik")[1].click();
-    paastand("fane 4: en rød prik viser molekylet og det lag, eleven valgte", d.querySelectorAll("#op-prikker .prik.forkert").length === 3 &&
-        /glycerol/.test(d.getElementById("op-mini").textContent) && /Du valgte heptan/.test(d.getElementById("op-mini").textContent));
-    OS.knap();
-    paastand("fane 4: Nyt spil giver en ny bunke med tre liv og 0 point", !OS.slut && OS.liv === 3 && OS.point === 0 && OS.nr === 0 && OS.res.every(function (x) { return x === 0; }));
-    OS.bunke.forEach(function (m, k) { svarOP(OS.m.svar === "begge" ? "vand" : OS.m.svar); if (k < OS.bunke.length - 1) OS.knap(); });
-    paastand("fane 4: hele bunken rigtigt: 1500 point, rekorden huskes, og Kemichael roser", OS.slut === "vundet" && OS.point === 1500 &&
-        W.JSON.parse(W.localStorage.getItem("nk-sc4.2-oploeselighed-rekord")) === 1500 && OS.laerer && OS.laerer.scene && OS.laerer.scene.navn === "faerdig");
-    OS.nytSpil();
-    NK.visFane("zigzag");
+    /* Efter den sidste formel gaar knappen videre (fanen Opløselighed er væk) */
+    var gemFundet = {};
+    [4, 5, 6, 7].forEach(function (n) { gemFundet[n] = I.fundet[n]; I.fundet[n] = NK.Opgaver.isomerer(n).slice(); });
+    I.nytNiveau(7);
+    paastand("Isomerer: efter alle fire formler går knappen videre til tegnebrættet (uden panelet)", I.kortData().videre === "Videre til Tegnebrættet →", I.kortData().videre);
+    [4, 5, 6, 7].forEach(function (n) { I.fundet[n] = gemFundet[n]; });
+    I.nytNiveau(4);
 
     overskrift("Kemichaels præsentation: ét trin ad gangen (fælles test)");
     function koerTid(sim, sek) { for (var k = 0; k < Math.round(sek * 60); k++) sim.opdater(1 / 60); }
-    [["zigzag", "tegn"], ["zigzag", "atomer"], ["navne"], ["isomerer"], ["oploeselighed"]].forEach(function (f) {
+    [["zigzag", "tegn"], ["zigzag", "atomer"], ["navne"], ["isomerer"]].forEach(function (f) {
         NK.visFane(f[0]);
         var sim = NK.sims["fane-" + f[0]];
         if (f[1]) d.querySelector('#zz-retning button[data-v="' + f[1] + '"]').click();
@@ -652,21 +532,21 @@ function koerTest(W) {
     });
     d.querySelector('#zz-retning button[data-v="tegn"]').click();
     /* Under praesentationen venter rosen, til han er faerdig */
-    NK.visFane("oploeselighed");
-    OS.startIntro(true); koerTid(OS, 2.5);
-    OS.laererFaerdig(NK.Data.ROS.oploes); koerTid(OS, 1);
-    paastand("rosen venter, til præsentationen er slut", OS.laererIIntro() && OS.rosVenter === NK.Data.ROS.oploes);
-    OS.springIntro(); koerTid(OS, 0.5);
-    paastand("efter præsentationen kommer rosen", !OS.laererIIntro() && !OS.rosVenter && !!(OS.laerer.scene && OS.laerer.scene.navn === "faerdig"));
-    koerTid(OS, 12);
+    NK.visFane("isomerer");
+    I.startIntro(true); koerTid(I, 2.5);
+    I.laererFaerdig(NK.Data.ROS.is); koerTid(I, 1);
+    paastand("rosen venter, til præsentationen er slut", I.laererIIntro() && I.rosVenter === NK.Data.ROS.is);
+    I.springIntro(); koerTid(I, 0.5);
+    paastand("efter præsentationen kommer rosen", !I.laererIIntro() && !I.rosVenter && !!(I.laerer.scene && I.laerer.scene.navn === "faerdig"));
+    koerTid(I, 12);
     NK.visFane("zigzag");
 
-    overskrift("10. Sproget");
+    overskrift("9. Sproget");
     var tekst = d.body.innerText + "\n" + JSON.stringify(NK.Data) + "\n" + nT.map(function (x) { return besked(TJ.navn(x[1], x[0])); }).join("\n");
     paastand("ingen tankestreger (– og —)", !/[–—]/.test(tekst), (tekst.match(/.{0,30}[–—].{0,30}/) || [""])[0]);
     paastand("ingen 1+ eller 1−", !/\b1[+−-]\s/.test(tekst));
     /* Brugerens regel 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var intro = [].concat(NK.Data.INTRO_ZIGZAG, NK.Data.INTRO_ZIGZAG_ATOMER, NK.Data.INTRO_NAVNE, NK.Data.INTRO_ISOMERER, NK.Data.INTRO_OPLOES)
+    var intro = [].concat(NK.Data.INTRO_ZIGZAG, NK.Data.INTRO_ZIGZAG_ATOMER, NK.Data.INTRO_NAVNE, NK.Data.INTRO_ISOMERER)
         .map(function (l) { return l.tekst; });
     var lange = intro.filter(function (t) { var n = t.split(/[.?] /).length; return t.length > 420 || n < 2 || n > 4; });
     paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0]);
@@ -676,14 +556,14 @@ function koerTest(W) {
     var korte = ros.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t) || t.split(" ").length < 5; });
     paastand("rosen er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
 
-    overskrift("11. Layout");
+    overskrift("10. Layout");
     var ramme = document.getElementById("ramme");
     [[520, 380], [900, 600], [1300, 820], [1500, 900]].forEach(function (st) {
         ramme.style.width = st[0] + "px";
         ramme.style.height = st[1] + "px";
         W.dispatchEvent(new W.Event("resize"));
         var fejlL = [];
-        ["fane-zigzag", "fane-navne", "fane-isomerer", "fane-oploeselighed"].forEach(function (id) {
+        ["fane-zigzag", "fane-navne", "fane-isomerer"].forEach(function (id) {
             NK.visFane(id.replace("fane-", ""));
             var s = NK.sims[id];
             s.tilpas();
@@ -695,35 +575,14 @@ function koerTest(W) {
         });
         var vandret = d.documentElement.scrollWidth > d.documentElement.clientWidth + 1;
         paastand(st[0] + " × " + st[1] + ": tavler og felter har plads, ingen vandret rulning", !fejlL.length && !vandret, fejlL.join(", ") + (vandret ? " rulning" : ""));
-        /* Fane 5: de store molekyler kan stå på tavlen over glasset og ligge i begge lag */
-        NK.visFane("oploeselighed");
-        var o5 = NK.sims["fane-oploeselighed"], fejl5 = [];
-        ["octadecansyre", "tetradecan-5,10-diol", "hexan-1,2,3,4,5,6-hexol"].forEach(function (navn) {
-            ["zigzag", "alle"].forEach(function (stil) {
-                o5.stil = stil;
-                o5.bunke[o5.nr] = lavOP(navn);
-                o5.startMolekyle();
-                o5.tilpas();
-                o5.opdater(1 / 60);
-                var g = o5.geo(0), mt = o5.maal("tavle"), t = o5.lay.tavle, z = o5.zoner;
-                if (mt.y + g.y0 < t.y || mt.y + g.y1 > z.glas.y || mt.x + g.x0 < t.x || mt.x + g.x1 > t.x + t.b) fejl5.push(navn + " " + stil + " tavle");
-                ["heptan", "vand"].forEach(function (lag) {
-                    var m = o5.maal(lag), L = z[lag];
-                    if (m.y + g.y0 * m.s < L.y - 1 || m.y + g.y1 * m.s > L.y + L.h + 1 || m.x + g.x0 * m.s < L.x - 1 || m.x + g.x1 * m.s > L.x + L.b + 1) fejl5.push(navn + " " + stil + " " + lag);
-                });
-            });
-        });
-        o5.stil = "zigzag";
-        o5.nytSpil();
-        paastand(st[0] + " × " + st[1] + ": fane 4: lange molekyler står på tavlen over glasset og ligger inde i lagene", !fejl5.length, fejl5.join(", "));
     });
 
-    overskrift("12. Papirkortet (6. nov. 2026)");
-    var PRE = ["zz", "nv", "is", "op"], FANER = ["zigzag", "navne", "isomerer", "oploeselighed"];
+    overskrift("11. Papirkortet (6. nov. 2026)");
+    var PRE = ["zz", "nv", "is"];
     paastand("papirkortet er slået til (papirkort.css, papirkort.js og body.papirkort)", d.body.classList.contains("papirkort") && !!NK.Papir &&
         !!d.querySelector('link[href="../faelles/papirkort.css"]'));
     var iScene = PRE.filter(function (p) { var e = d.getElementById(p + "-skort"); return e && e.parentElement.classList.contains("scene"); });
-    paastand("hver fane har ét papirkort i scenen", iScene.length === 4, iScene.join(","));
+    paastand("hver fane har ét papirkort i scenen", iScene.length === 3, iScene.join(","));
     paastand("ingen statuslinje nederst i scenen", !d.querySelector(".scene-mrk"));
     var iPanel = d.querySelectorAll(".panel .besked, .panel .opgave-spm, .panel .knaprad, .panel .scenekort");
     paastand("opgaveteksten, beskeden og hintknappen står ikke i panelet", iPanel.length === 0, iPanel.length + " i panelet");
@@ -788,13 +647,7 @@ function koerTest(W) {
         I.hjaelpKlik(); kortMaal(I, "is", "is hint", fejlK);
         I.hjaelpKlik(); kortMaal(I, "is", "is vist", fejlK);
         I.fundet[7] = []; I.vist[7] = {}; I.nytNiveau(4);
-        NK.visFane("oploeselighed"); OS.nytSpil(); OS.tilpas();
-        OS.bunke[OS.nr] = lavOP("hexan-1,2,3,4,5,6-hexol"); OS.startMolekyle(); kortMaal(OS, "op", "op opgave", fejlK);
-        OS.hjaelpKlik(); kortMaal(OS, "op", "op hint", fejlK);
-        OS.vaelg("heptan"); kortMaal(OS, "op", "op valgt", fejlK);
-        OS.liv = 1; OS.indsend(); kortMaal(OS, "op", "op forkert", fejlK);
-        OS.nytSpil();
-        paastand(st[0] + " × " + st[1] + ": kortet holder sig i kortZone på alle fire faner, og tavlen begynder under det", !fejlK.length, fejlK.join(", "));
+        paastand(st[0] + " × " + st[1] + ": kortet holder sig i kortZone på alle tre faner, og tavlen begynder under det", !fejlK.length, fejlK.join(", "));
     });
     ramme.style.width = ""; ramme.style.height = "";
     W.dispatchEvent(new W.Event("resize"));

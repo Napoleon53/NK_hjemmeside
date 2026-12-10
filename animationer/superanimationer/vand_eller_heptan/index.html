@@ -3,104 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="vand_eller_heptan"></script>
+<script src="../faelles/rolig.js?v=vh4" data-start="normal"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="../faelles/skala.js" data-h="690"></script>
 <title>Vand eller heptan</title>
-<link rel="stylesheet" href="css/stil.css?v=20261210vh">
+<link rel="stylesheet" href="css/stil.css?v=vh4">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="papirkort stort">
+<body class="papirkort">
 
 <header class="top">
-    <h1><span class="ikon">⚗</span> Vand eller heptan</h1>
+    <h1>Vand eller heptan</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-forsoeg" role="tab" aria-selected="true"><span class="nr">1</span>Forsøget</button>
-        <button class="faneknap" data-fane="fane-gaet" role="tab" aria-selected="false"><span class="nr">2</span>Gæt polaritet</button>
+        <button class="faneknap aktiv" data-fane="fane-vand" role="tab" aria-selected="true"><span class="nr">1</span>Vand og heptan</button>
+        <button class="faneknap" data-fane="fane-grupper" role="tab" aria-selected="false"><span class="nr">2</span>Polære grupper</button>
+        <button class="faneknap" data-fane="fane-regel" role="tab" aria-selected="false"><span class="nr">3</span>Tommelfingerreglen</button>
+        <button class="faneknap" data-fane="fane-spil" role="tab" aria-selected="false"><span class="nr">4</span>Highscore</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
-    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
 </header>
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: FORSOEGET                                                  -->
-<!-- Raekkerne i skemaet bygges af sim_forsoeg.js                       -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-forsoeg" role="tabpanel" aria-label="Forsøget">
-    <div class="scene">
-        <canvas id="forsoeg-laerred"></canvas>
-        <div class="anker" id="forsoeg-anker-glas"></div>
-        <div class="anker" id="forsoeg-anker-proeve"></div>
-        <div class="anker" id="forsoeg-anker-kort"></div>
-        <!-- Papirkortet oeverst i midten: opgaven, svarene, hint og forklaring (js/tekstboks.js) -->
-        <div class="scenekort spm" id="forsoeg-tb">
-            <p class="sk-tekst"><span class="sk-chip" id="forsoeg-tb-chip"></span><span id="forsoeg-tb-tekst"></span></p>
-            <div class="tb-raekke" id="forsoeg-tb-raekke">
-                <div class="tb-svar" id="forsoeg-tb-svar"></div>
-                <button class="knap hjaelp tb-knap" id="forsoeg-tb-knap" type="button" hidden></button>
-                <button class="knap indsend tb-indsend ikke-klar" id="forsoeg-tb-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-            <div class="sk-bund tb-bund peger" id="forsoeg-tb-bund"><p class="st-tekst tb-linje" id="forsoeg-tb-linje" aria-live="polite"></p></div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="forsoeg-skema">
-            <h2>Skemaet <span class="taeller">udfyldt <b id="forsoeg-udfyldt">0</b>/<span id="forsoeg-felter">12</span></span></h2>
-            <table class="skema">
-                <thead><tr><th scope="col">Stof</th><th scope="col">Vand</th><th scope="col">Heptan</th></tr></thead>
-                <tbody id="forsoeg-raekker"></tbody>
-            </table>
-            <button class="knap nulstil" id="forsoeg-nulstil" type="button"><span>Start forfra</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: GAET POLARITET                                             -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-gaet" role="tabpanel" aria-label="Gæt polaritet">
-    <div class="scene">
-        <canvas id="gaet-laerred"></canvas>
-        <div class="anker" id="gaet-anker-glas"></div>
-        <div class="anker" id="gaet-anker-proeve"></div>
-        <div class="anker" id="gaet-anker-kort"></div>
-        <!-- Papirkortet oeverst i midten: opgaven, svarene, hint og forklaring (js/tekstboks.js) -->
-        <div class="scenekort spm" id="gaet-tb">
-            <p class="sk-tekst"><span class="sk-chip" id="gaet-tb-chip"></span><span id="gaet-tb-tekst"></span></p>
-            <div class="tb-raekke" id="gaet-tb-raekke">
-                <div class="tb-svar" id="gaet-tb-svar"></div>
-                <button class="knap hjaelp tb-knap" id="gaet-tb-knap" type="button" hidden></button>
-                <button class="knap indsend tb-indsend ikke-klar" id="gaet-tb-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-            <div class="sk-bund tb-bund peger" id="gaet-tb-bund"><p class="st-tekst tb-linje" id="gaet-tb-linje" aria-live="polite"></p></div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="gaet-runde">
-            <h2>Runden <span class="taeller">stof <b id="gaet-nr">1</b>/<span id="gaet-antal">10</span></span></h2>
-            <div class="talraekke"><span>Rigtige</span><span class="tal gul" id="gaet-point">0</span></div>
-            <div class="talraekke"><span>I træk</span><span class="tal" id="gaet-stime">0</span></div>
-            <div class="talraekke"><span>Rekord</span><span class="tal" id="gaet-rekord">0</span></div>
-            <button class="knap nulstil" id="gaet-nulstil" type="button"><span>Ny runde</span><span class="tegn">↺</span></button>
-        </div>
-
-        <div class="kort" id="gaet-sorteret">
-            <h2>Sorteret</h2>
-            <div class="sorteret">
-                <div class="spalte vand"><h3>Polære</h3><ul id="gaet-liste-vand"></ul></div>
-                <div class="spalte heptan"><h3>Upolære</h3><ul id="gaet-liste-heptan"></ul></div>
-            </div>
-        </div>
-    </aside>
-</section>
+<!-- Den store gennemgang (10. dec. 2026): generation 3 uden paneler og uden Kemichael.
+     Opgaveraekken, kortet, laerredet og laget bygges af ../faelles/opgavemotor.js
+     i hver .scene. Scenen staar i js/scene.js og opgaverne i js/opgaver.js. -->
+<section class="fane uden-panel aktiv" id="fane-vand" role="tabpanel" aria-label="Vand og heptan"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-grupper" role="tabpanel" aria-label="Polære grupper"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-regel" role="tabpanel" aria-label="Tommelfingerreglen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-spil" role="tabpanel" aria-label="Highscore"><div class="scene"></div></section>
 
 </main>
 
@@ -110,51 +47,36 @@
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
         <h2>Vand eller heptan</h2>
-        <p>Vand er polært, og heptan er upolært. Polære stoffer blandes med vand, og upolære stoffer blandes med heptan.</p>
-        <p>Carbonkæden med C og H er upolær. En gruppe med et oxygenatom, som OH, COOH og C=O, er en polær gruppe, og det samme er NH₂. Der skal 4 carbonatomer til at ophæve virkningen af én polær gruppe. Med færre end 4 carbonatomer pr. polær gruppe er molekylet polært, og med flere er det upolært.</p>
-        <div class="eksempel"><span class="eksempel-hoved">To alkoholer</span>Methanol har én OH-gruppe og kun ét carbonatom og er derfor polært.<br>Hexan-1-ol har én OH-gruppe og seks carbonatomer og er derfor upolært.</div>
+        <p>Polære stoffer blandes med polære, og upolære med upolære. Vand er polært, og heptan er upolært. Derfor blandes vand og heptan ikke, men lægger sig i to lag. Densiteten afgør, hvilket lag der ligger øverst.</p>
+        <h3 class="teori-hoved">Polære grupper</h3>
+        <p>Bindingerne mellem C og C og mellem C og H er upolære, så carbonkæden er en upolær del af molekylet. En gruppe med et oxygenatom, for eksempel OH eller COOH, er en polær gruppe.</p>
+        <h3 class="teori-hoved">Tommelfingerreglen</h3>
+        <p>Der skal 4 carbonatomer til at ophæve virkningen af én polær gruppe.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Carbonatomer pr. polær gruppe</span>
+            Med færre end 4 er molekylet polært.<br>
+            Med flere end 4 er det upolært.<br>
+            Med netop 4 ligger det på grænsen mellem polært og upolært.
+        </div>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/3-4-polaere-molekyler-og-blandbarhed.html" target="_blank" rel="noopener">3.4 Polære molekyler og blandbarhed</a></p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
 
-<!-- ================================================================= -->
-<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
-<!-- ================================================================= -->
-<div class="rundvisning" id="rundvisning" hidden>
-    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
-    <div class="rundvisning-spot" id="rv-spot"></div>
-    <div class="rundvisning-boks" id="rv-boks">
-        <div class="rundvisning-hoved">
-            <span class="rundvisning-tal" id="rv-tal">1/5</span>
-            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
-        </div>
-        <h3 id="rv-titel"></h3>
-        <p id="rv-tekst"></p>
-        <div class="rundvisning-knapper">
-            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
-            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
-        </div>
-    </div>
-</div>
-
-<script src="js/kerne.js?v=20261210vh"></script>
+<script src="js/kerne.js?v=vh4"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/data.js?v=20261210vh"></script>
-<script src="js/sprites.js?v=fig4dec"></script>
-<script src="../../v2/kemichael/kemichael.js"></script>
-<script src="../kemichael/superanimation.js"></script>
-<script src="js/molekyle.js"></script>
-<script src="js/glas.js"></script>
-<script src="js/tegning.js?v=fig4dec"></script>
-<script src="js/tekstboks.js?v=20261210vh"></script>
-<script src="js/bord.js?v=20261210vh"></script>
-<script src="js/sim_forsoeg.js?v=20261210vh"></script>
-<script src="js/sim_gaet.js?v=20261210vh"></script>
-<script src="js/laerer.js?v=20261210vh"></script>
-<script src="js/rundvisning.js?v=20261210vh"></script>
-<script src="js/app.js?v=20261210vh"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="../faelles/highscore.js?v=t28c"></script>
+<script src="js/data.js?v=vh4"></script>
+<script src="js/sprites.js?v=vh4"></script>
+<script src="js/molekyle.js?v=vh4"></script>
+<script src="js/glas.js?v=vh4"></script>
+<script src="js/tegning.js?v=vh4"></script>
+<script src="js/scene.js?v=vh4"></script>
+<script src="js/opgaver.js?v=vh4"></script>
+<script src="js/app.js?v=vh4"></script>
 </body>
 </html>

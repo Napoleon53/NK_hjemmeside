@@ -18,9 +18,8 @@
                over; han peger paa det, der blinker, og gaar aldrig
                videre af sig selv. Koden er faelles:
                ../kemichael/praesentation.js (NK.Praesentation.trin).
-     faerdig   en hel fane er klaret (D.ROS): paa fane 1 til 3, naar
-               fanens sidste klistermaerke er laast op, paa fane 4, naar
-               hele bunken er sorteret. Det er de eneste gange, han kommer
+     faerdig   en hel fane er klaret (D.ROS): naar fanens sidste
+               klistermaerke er laast op. Det er de eneste gange, han kommer
                ind af sig selv (brugerens regel 4. nov. 2026).
    ===================================================================== */
 (function () {
@@ -181,19 +180,4 @@
     var PI = NK.SimIsomerer.prototype;
     kobl(PI);
     PI.introLinjer = function () { return D.INTRO_ISOMERER; };
-
-    /* ----- Fane 4: opløselighed ------------------------------------------------ */
-    var PO = NK.SimOploes && NK.SimOploes.prototype;
-    if (PO) {
-        kobl(PO);
-        PO.introLinjer = function () { return D.INTRO_OPLOES; };
-        /* Under praesentationen staar han til hoejre for etiketterne heptan
-           og vand, saa de kan ses, mens han fortaeller om lagene */
-        var plads = PO.laererPlads;
-        PO.laererPlads = function () {
-            var g = this.zoner && this.zoner.glas;
-            if (this.kmIntro && g) return Math.max(plads.call(this), (g.x + (this.etiketB || 90) + 150) / this.laererLaerredSkala());
-            return plads.apply(this, arguments);
-        };
-    }
 }());

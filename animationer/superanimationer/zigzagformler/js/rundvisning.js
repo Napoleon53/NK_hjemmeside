@@ -20,7 +20,7 @@
             { sel: "#zz-retning", titel: "Retningen", tekst: "Tegn zigzagformlen ud fra stregformlen, eller sæt C og H på en zigzagformel, og skriv molekylformlen." },
             { sel: "#zz-skort", titel: "Opgaven", tekst: "Kortet viser opgaven. Indsend svar tjekker tegningen. Giv et hint giver et hint og derefter svaret." },
             { sel: "#zz-serie", titel: "Serien", tekst: "Ti molekyler, der bliver sværere. Klik på et løst for at se det igen." },
-            { sel: ".faneknapper", titel: "Fanerne", tekst: "Zigzag, Navne og Isomerer er quizzer. Hver klaret quiz giver et klistermærke til tegnebrættet. Opløselighed er et spil om vand og heptan." },
+            { sel: ".faneknapper", titel: "Fanerne", tekst: "Zigzag, Navne og Isomerer er quizzer. Hver klaret quiz giver et klistermærke til tegnebrættet." },
             { sel: "#tegnelink", titel: "Tegnebrættet", tekst: "Tegn frit til rapporten, med navne på stofferne. Klistermærkerne fra quizzerne ligger der." },
             { sel: "#teoriknap", titel: "Teori", tekst: "Zigzagformler, navne og isomerer kort forklaret." }
         ],
@@ -35,14 +35,6 @@
             { sel: "#is-anker-tavle", titel: "Tavlen", tekst: "Tegn et molekyle med formlen. Indsend svar giver det navn." },
             { sel: "#is-liste-kort", titel: "Isomererne", tekst: "Hver ny isomer kommer på listen med sit navn. To tegninger med samme navn viser det samme stof." },
             { sel: "#is-skort", titel: "Opgaven", tekst: "Hintet siger, hvor lang hovedkæden er i en isomer, der mangler. Derefter kan isomeren vises." }
-        ],
-        "fane-oploeselighed": [
-            { sel: "#op-anker-mol", titel: "Molekylet", tekst: "Træk det ned i bægerglasset, eller klik på et af lagene. Indsend svar på kortet tjekker valget." },
-            { sel: "#op-anker-glas", titel: "Bægerglasset", tekst: "Heptan øverst, vand nederst. Vælger du forkert, flytter molekylet selv over i det rigtige lag." },
-            { sel: "#op-tegning", titel: "Tegningen", tekst: "Zigzag eller alle atomer. Det er det samme molekyle, tegnet på to måder." },
-            { sel: "#op-skort", titel: "Opgaven", tekst: "Giv et hint giver et hint og derefter svaret. Et rigtigt svar giver 100 point, eller 70 point med hint." },
-            { sel: "#op-bunke", titel: "Bunken", tekst: "15 molekyler, der bliver sværere, og tre liv. Klik på en prik for at se molekylet igen." },
-            { sel: "#teoriknap", titel: "Teori", tekst: "Reglen om C-atomer pr. polær gruppe." }
         ]
     };
 

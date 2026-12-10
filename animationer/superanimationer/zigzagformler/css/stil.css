@@ -991,54 +991,8 @@ a.knap { text-decoration: none; box-sizing: border-box; }
 
 .gave-luk:hover { color: var(--tekst); }
 
-/* ---------------------------------------------------------------------
-   FANE 5: OPLOESELIGHED (regnestykket, livene, de roede prikker)
-   --------------------------------------------------------------------- */
+/* Serien: en roed prik er et forkert svar (js/opgavefane.js, NK.Fane.prikker) */
 .prik.forkert { background-color: rgba(224, 84, 70, 0.3); border-color: var(--roed); color: #ffffff; }
-
-.tal.liv { color: var(--plus-lys); font-size: 1.05rem; letter-spacing: 0.12em; }
-.tal.liv .tabt-liv { color: var(--tekst-mat); }
-
-#op-regn:empty { display: none; }
-
-/* Molekylet traekkes med fingeren paa en skaerm, uden at siden ruller */
-#op-laerred { touch-action: none; }
-
-.regn {
-    margin-top: 8px;
-    padding: 10px 12px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border-radius: var(--radius-lil);
-}
-
-.regn-linje {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    flex-wrap: wrap;
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--tekst);
-}
-
-.regn-linje b { font-size: 1.15rem; color: var(--gul); }
-
-.broek {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.2;
-    text-align: center;
-}
-
-.broek small { font-size: 0.8rem; font-weight: 600; color: var(--tekst-svag); }
-.broek-streg { align-self: stretch; height: 2px; margin: 3px 0; background-color: currentColor; }
-
-.regn-konkl { margin-top: 8px; font-size: 0.86rem; line-height: 1.45; color: #c8ced6; }
-.regn-konkl.vand { color: #9fd0f5; }
-.regn-konkl.heptan { color: #f3d27f; }
-.regn-konkl.begge { color: #f0d77a; }
 
 /* ---------------------------------------------------------------------
    PAPIRKORTET (6. nov. 2026): opgaven, hint, forklaringen og knapperne

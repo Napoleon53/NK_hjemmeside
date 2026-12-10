@@ -1,7 +1,8 @@
 /* =====================================================================
    Highscorelister til spillene på kemiformler.dk (22. nov. 2026,
    Organiske grupper C og Millionær på tid tilføjet 27. nov. 2026;
-   sb3.4, sb3.5, Syntesemester og Kemihammeren 30. nov. 2026)
+   sb3.4, sb3.5, Syntesemester og Kemihammeren 30. nov. 2026;
+   Kemihammerens fagord og syv highscore-faner 10. dec. 2026)
 
    Ét regneark med ét faneblad pr. spil. Første spil er samlebåndet i
    sc2.3 Kemikalielageret. Skal et nyt spil have en liste, skrives det i
@@ -64,7 +65,34 @@ const SPIL = {
   'spil10-k6':   { navn: 'Kemihammeren C6 Koncentration (spil10)', maks: 300000, pointPrSekund: 1500 },
   'spil10-k7':   { navn: 'Kemihammeren C7 Syre-base (spil10)', maks: 300000, pointPrSekund: 1500 },
   'spil10-k8':   { navn: 'Kemihammeren C8 Redox (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-alle': { navn: 'Kemihammeren alle kapitler (spil10)', maks: 300000, pointPrSekund: 1500 }
+  'spil10-alle': { navn: 'Kemihammeren alle kapitler (spil10)', maks: 300000, pointPrSekund: 1500 },
+  /* Kemihammeren, fagordsudgaven: et helt kapitels fagord, én liste pr.
+     kapitel i C og B. Samme tal som rekordudgaven. */
+  'spil10-c1': { navn: 'Kemihammeren fagord C1 Atomer (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-c2': { navn: 'Kemihammeren fagord C2 Ionforbindelser (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-c3': { navn: 'Kemihammeren fagord C3 Molekyler (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-c4': { navn: 'Kemihammeren fagord C4 Organisk kemi C (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-c5': { navn: 'Kemihammeren fagord C5 Mængdeberegning (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-c6': { navn: 'Kemihammeren fagord C6 Koncentration (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-c7': { navn: 'Kemihammeren fagord C7 Syrer og baser (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-c8': { navn: 'Kemihammeren fagord C8 Redoxreaktioner (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-b1': { navn: 'Kemihammeren fagord B1 Reaktionshastighed (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-b2': { navn: 'Kemihammeren fagord B2 Kemisk ligevægt (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-b3': { navn: 'Kemihammeren fagord B3 Intermolekylære bindinger og isomeri (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-b4': { navn: 'Kemihammeren fagord B4 Funktionelle grupper (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-b5': { navn: 'Kemihammeren fagord B5 Spektroskopi (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-b6': { navn: 'Kemihammeren fagord B6 Syrer og baser (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-b7': { navn: 'Kemihammeren fagord B7 Fødevarer (spil10)', maks: 300000, pointPrSekund: 1500 },
+  'spil10-b8': { navn: 'Kemihammeren fagord B8 Medicin (spil10)', maks: 300000, pointPrSekund: 1500 },
+  /* Highscore-fanerne i superanimationerne (faelles/highscore.js): ti
+     runder, højst 100 point hver, niveau = antal rigtige. */
+  'sc6.1': { navn: 'Ram koncentrationen (sc6.1)', maks: 1000, pointPrSekund: 150 },
+  'sc6.2': { navn: 'Find flasken (sc6.2)', maks: 1000, pointPrSekund: 150 },
+  'sc6.3': { navn: 'Titrer på tid (sc6.3)', maks: 1000, pointPrSekund: 150 },
+  'sb4.4-typer': { navn: 'Sortér alkoholerne (sb4.4)', maks: 1000, pointPrSekund: 150 },
+  'ioner': { navn: 'Ionernes navne (C2)', maks: 1000, pointPrSekund: 150 },
+  'alkoholer_og_syrer': { navn: 'Alkoholer og syrer, navne (C4)', maks: 1000, pointPrSekund: 150 },
+  'vand_eller_heptan': { navn: 'Vand eller heptan (C3)', maks: 1000, pointPrSekund: 150 }
 };
 
 const TIDSZONE = 'Europe/Copenhagen';

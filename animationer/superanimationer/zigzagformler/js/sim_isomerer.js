@@ -1,5 +1,5 @@
 /* =====================================================================
-   sim_isomerer.js - fane 4: isomerer (den gamle 6.3)
+   sim_isomerer.js - fane 3: isomerer (den gamle 6.3)
 
    Formlen staar paa papirkortet: C4H10, C5H12, C6H14 eller C7H16 (2, 3, 5
    og 9 isomerer). Eleven tegner et molekyle og trykker Indsend svar, naar
@@ -148,10 +148,22 @@
         return 0;
     };
 
+    /* Efter den sidste formel gaar knappen videre til naeste animation i panelet
+       (window.NK_PANEL i panel/panel.js) eller alene til tegnebraettet. Fanen
+       Oploeselighed, der kom efter, er taget ud 10. dec. 2026. */
+    function naesteAnimation() {
+        try {
+            var PN = window.parent !== window ? window.parent.NK_PANEL : null, i = PN && PN.naeste ? PN.naeste() : null;
+            return i ? { panel: PN, navn: i.navn } : null;
+        } catch (x) { return null; }
+    }
+
     P.videre = function () {
         if (this.faerdig()) {
-            var n = this.naesteNiveau();
-            if (n) this.nytNiveau(n); else if (NK.visFane) NK.visFane("oploeselighed");
+            var n = this.naesteNiveau(), na;
+            if (n) this.nytNiveau(n);
+            else if ((na = naesteAnimation())) na.panel.gaaTilNaeste();
+            else window.location.href = "../tegnebraet/index.html";
             return;
         }
         if (this.venter) this.rydTavlen();
@@ -219,7 +231,9 @@
         var videre = "Tegn den næste →";
         if (faerdig) {
             var n = this.naesteNiveau();
-            videre = n ? "Videre til C" + NK.saenket(n) + "H" + NK.saenket(2 * n + 2) + " →" : "Videre til Opløselighed →";
+            var na = n ? null : naesteAnimation();
+            videre = n ? "Videre til C" + NK.saenket(n) + "H" + NK.saenket(2 * n + 2) + " →"
+                : na ? "Næste animation: " + na.navn + " →" : "Videre til Tegnebrættet →";
         }
         return {
             chip: "Fundet " + f.length + " af " + iso.length,

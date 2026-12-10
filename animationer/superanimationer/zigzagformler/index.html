@@ -22,7 +22,6 @@
         <button class="faneknap aktiv" data-fane="fane-zigzag" role="tab" aria-selected="true"><span class="nr">1</span>Zigzag</button>
         <button class="faneknap" data-fane="fane-navne" role="tab" aria-selected="false"><span class="nr">2</span>Navne</button>
         <button class="faneknap" data-fane="fane-isomerer" role="tab" aria-selected="false"><span class="nr">3</span>Isomerer</button>
-        <button class="faneknap" data-fane="fane-oploeselighed" role="tab" aria-selected="false"><span class="nr">4</span>Opløselighed</button>
     </div>
 
     <a class="ikonknap tekstknap" id="tegnelink" href="../tegnebraet/index.html" target="_blank" rel="noopener" title="Tegnebrættet til rapporter åbner i en ny fane">Tegnebræt ↗</a>
@@ -157,47 +156,6 @@
     </aside>
 </section>
 
-<!-- ================================================================= -->
-<!-- FANE 4: OPLOESELIGHED (den gamle 6.5)                             -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-oploeselighed" role="tabpanel" aria-label="Opløselighed">
-    <div class="scene">
-        <canvas id="op-laerred"></canvas>
-        <!-- Papirkortet: opgaven, hint, forklaringen og knapperne (js/opgavefane.js) -->
-        <div class="scenekort opgave" id="op-skort"></div>
-        <div class="anker" id="op-anker-tavle"></div>
-        <div class="anker" id="op-anker-mol"></div>
-        <div class="anker" id="op-anker-glas"></div>
-        <div class="toast" id="op-toast" hidden></div>
-        <div class="tilbud" id="op-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="skifter lille" id="op-tegning" role="group" aria-label="Tegning">
-            <button type="button" data-v="zigzag" class="aktiv">Zigzag</button>
-            <button type="button" data-v="alle">Alle atomer</button>
-        </div>
-
-        <div class="kort opgavekort" id="op-kort">
-            <h2><span id="op-titel">Hvor opløses det?</span><span class="taeller">molekyle <b id="op-nr">1</b>/<span id="op-antal">15</span></span></h2>
-            <div class="talraekke"><span>Point</span><span class="tal" id="op-point">0</span></div>
-            <div class="talraekke"><span>Liv</span><span class="tal liv" id="op-liv"></span></div>
-            <div id="op-regn"></div>
-        </div>
-
-        <div class="kort" id="op-bunke">
-            <h2>Bunken <span class="taeller">sorteret <b id="op-sorteret">0</b>/<span id="op-ialt">15</span></span></h2>
-            <div class="prikker" id="op-prikker"></div>
-            <div class="miniature" id="op-mini"></div>
-            <p class="note" id="op-rekord"></p>
-            <button class="knap nulstil" id="op-forfra" type="button"><span>Nyt spil</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
-
 </main>
 
 <!-- ================================================================= -->
@@ -213,7 +171,7 @@
             <li>Skriv sidegrupperne foran med nummer og i alfabetisk rækkefølge.</li>
         </ol>
         <div class="eksempel"><span class="eksempel-hoved">Eksempel</span>3-ethyl-2-methylpentan</div>
-        <p>Isomerer har samme molekylformel, men atomerne sidder forskelligt. Til opløseligheden deles antallet af C-atomer med antallet af polære grupper. Er tallet under 4, opløses stoffet bedst i vand, og er det over 4, opløses det bedst i heptan.</p>
+        <p>Isomerer har samme molekylformel, men atomerne sidder forskelligt.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/4-2-zigzagformler.html" target="_blank" rel="noopener">4.2 Zigzagformler og navngivning</a></p>
         <div class="knapper" style="margin-top:14px;">
             <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
@@ -250,7 +208,6 @@
 <script src="../../molekylemotor/js/layout.js"></script>
 <script src="../../molekylemotor/js/struktur.js"></script>
 <script src="js/opgaver.js"></script>
-<script src="js/oploeselighed.js"></script>
 <script src="js/data.js"></script>
 <script src="js/tjek.js"></script>
 <script src="js/sprites.js"></script>
@@ -264,7 +221,6 @@
 <script src="js/sim_zigzag.js"></script>
 <script src="js/sim_navne.js"></script>
 <script src="js/sim_isomerer.js"></script>
-<script src="js/sim_oploeselighed.js"></script>
 <script src="js/laerer.js"></script>
 <script src="js/rundvisning.js"></script>
 <script src="js/app.js"></script>

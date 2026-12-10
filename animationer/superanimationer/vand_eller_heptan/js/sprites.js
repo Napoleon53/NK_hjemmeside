@@ -54,9 +54,9 @@
        det, koden tegner, passer i figuren:
          reagensglas     indersiden x 9-51 og bunden inderst y 351 som i
                          glas.js (vaeggen er tykkere end i SVG'en, saa
-                         glasset gaar fra x 0,7 til 56,2 og ned til y 355,7)
+                         glasset gaar fra x -2,4 til 61,3 og ned til y 357,2)
          stativ          hullernes midte i x 70 og 170, skaalene i foden lige
-                         under glassenes bund (y 209,7), foden paa bordet y 230
+                         under glassenes bund (y 211,2), foden paa bordet y 230
          stativ_forkant  pladen foran hullerne med hullerne skaaret ud, i
                          stativ_forkant.svg's enheder (den staar i stativets y 22)
          pipette         spidsen i (15, 170); ind er glassets inderside
@@ -65,9 +65,9 @@
          proeveglas      indersiden x 11-79 og bunden inderst y 103; etiketten
                          tegnes af koden (T.proeveglas) */
     var BIL_MAAL = {
-        reagensglas: { x: 0.71, y: 3.95, b: 55.51, h: 351.72 },
-        stativ: { x: -2.71, y: 8.62, b: 244.6, h: 221.38 },
-        stativ_forkant: { x: -2.71, y: -8.09, b: 244.6, h: 21.18 },
+        reagensglas: { x: -2.38, y: 3.89, b: 63.68, h: 353.34 },
+        stativ: { x: -2.71, y: 10.04, b: 244.6, h: 219.96 },
+        stativ_forkant: { x: -2.71, y: -6.66, b: 244.6, h: 21.18 },
         pipette: { x: 4.78, y: 2, b: 20.68, h: 168,
                    ind: [[112, 10.12, 20.58], [116, 10.12, 20.58], [124, 10.24, 20.23], [132, 11.63, 18.83],
                          [140, 13.02, 17.32], [148, 14.19, 16.05], [156, 14.65, 15.81], [166, 14.65, 15.93]] },
