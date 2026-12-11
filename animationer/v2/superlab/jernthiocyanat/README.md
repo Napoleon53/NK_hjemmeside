@@ -10,7 +10,7 @@ siden af de to mapper.
 
 Knappen i `samling_b2.html` (emne b2.4) peger direkte på denne `index.html`.
 Den tidligere b2.4, simulationen med partikler og graf, hedder nu
-`kemi-b-filer/b2.5_ligevægt_simulation.html`, og volumenændringen er b2.6.
+`kemi-b-filer/ligevaegt_simulation.html`, og volumenændringen er b2.6.
 
 ## Hvad viser den
 

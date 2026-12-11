@@ -18,7 +18,7 @@ Indtil 11. oktober 2026 stod det i kemi C som knap 7 i `samling_c2.html`
 (`c2.7`) og målte opløselighedskurven i g pr. 100 mL. Brugeren bad om at få
 det flyttet til ligevægt i kemi B og om et nyt fagligt fokus: at beregne
 opløselighedsproduktet ud fra forsøget, og at det ikke skal være nødvendigt at
-gentage forsøget tre gange. Mappen hedder stadig `sc2.7_blyiodid`, så adresser
+gentage forsøget tre gange. Mappen hedder stadig `blyiodid`, så adresser
 og links holder (Kemibogen linker hertil). Et gammelt link med
 `samling_alt.html?emne=c2.7` sendes videre til `samling_alt_b.html?emne=b2.7`.
 
