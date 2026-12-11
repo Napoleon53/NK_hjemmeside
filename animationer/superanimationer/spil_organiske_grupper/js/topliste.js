@@ -74,6 +74,8 @@
 
     /* Selvtesten saetter NK.ingenNet, saa en test aldrig sender en score
        til den rigtige liste. */
+    /* index.html?ingenNet: ingen forbindelse til listen fra start (selvtesten) */
+    if (/[?&]ingenNet\b/.test(window.location.search)) NK.ingenNet = true;
     function slukket() { return !!NK.ingenNet; }
     function kanSpoerge(udgave) { return !!DELT[udgave] && !!window.fetch && !slukket(); }
 
@@ -116,13 +118,13 @@
         if (!(res.point > 0)) return hent(udgave);
         var d = DELT[udgave], n = navn() || "Anonym";
         if (d.gammel) {
-            return window.fetch(d.adresse, { method: "POST", body: JSON.stringify({ name: n, score: res.point }) })
+            return window.fetch(d.adresse, { method: "POST", keepalive: true, body: JSON.stringify({ name: n, score: res.point }) })
                 .catch(function () { return null; })
                 .then(function () { return hent(udgave); });
         }
         var krop = JSON.stringify({ spil: d.spil, navn: n, point: res.point,
             niveau: res.niveau || 0, sekunder: Math.floor(res.sekunder || 0) });
-        return window.fetch(d.adresse, { method: "POST", body: krop })
+        return window.fetch(d.adresse, { method: "POST", keepalive: true, body: krop })
             .then(function (r) { return r.json(); })
             .then(function (svar) { return nyeLister(udgave, svar) || hent(udgave); })
             .catch(function () { return hent(udgave); });

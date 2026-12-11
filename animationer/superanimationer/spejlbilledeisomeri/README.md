@@ -125,7 +125,8 @@ Uden tid fra start (svaret sendes med Indsend svar). **På tid** vælges i panel
 felter, ét klik eller tasterne (I, E, T og R, S, I) svarer, og næste molekyle kommer af sig selv
 efter et rigtigt svar. Top 10 (kun på tid, `js/topliste.js`, listerne `sb3.5-c` og `sb3.5-rs`)
 står på tavlen ved start og slut, når det fælles script kender spillet. `index.html?ingenNet`
-slår forbindelsen fra. Direkte link: `#spil`.
+slår forbindelsen fra. Navnet skrives på tavlen efter spillet og kun, når pointene kommer på
+top 10 (11. dec. 2026, som Geometrisk isomeri). Direkte link: `#spil`.
 
 ## Forenklinger
 
@@ -177,7 +178,7 @@ startstillingen, de asymmetriske C-atomer og grundene på fane 2, at alle
 opgaver kan løses selv og med Vis svaret, sproget, papirkortet (Indsend svar,
 valg bedømmer ikke, bliv på spørgsmålet med Næste, forfra i panelet, blink,
 kortZone med alle hint) og layoutet fra 1100 × 650 til 1600 × 950.
-Sidst kørt: ALT OK (214 påstande), 30. november 2026.
+Sidst kørt: ALT OK (218 påstande), 11. december 2026.
 
 ## I menuen
 

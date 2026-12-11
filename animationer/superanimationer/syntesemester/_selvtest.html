@@ -563,6 +563,35 @@
             d.getElementById("elimknap").click();
             tjek(d.querySelectorAll("#l3-kort .reagenskort").length === 9, "ni reagenskort med elimination");
             d.getElementById("elimknap").click();
+
+            /* Navnet skrives efter highscoren, ikke foer spillet (Niels 11. dec. 2026).
+               Listen og sendingen er udskiftet her, saa intet gaar paa nettet. */
+            var App = w.NK.App, gemtT = { harDelt: T.harDelt, hent: T.hent, send: T.send }, gemtNavn = T.navn();
+            var tilListe = [], tomListe = { uge: [], alle: [] }, fuld = [];
+            for (var fi = 0; fi < 10; fi++) fuld.push({ navn: "X", point: 5000 });
+            var listen = tomListe;
+            T.harDelt = function () { return true; };
+            T.hent = function () { return Promise.resolve(listen); };
+            T.send = function (n, r) { tilListe.push(n + ":" + r.point); return Promise.resolve(null); };
+            App.skiftLag(3, true);
+            await ventPaa(function () { return App.liste(3); }, 1000);
+            tjek(!d.getElementById("navnefelt") && !d.getElementById("midterkort").hidden, "startkortet beder ikke om navnet");
+            App.slut({ titel: "Test", point: 7, linjer: [] });
+            var nf = d.getElementById("navnefelt");
+            tjek(nf && d.activeElement === nf && tilListe.length === 0 && /Du er på top 10/.test(d.getElementById("midterkort").textContent),
+                "en plads på top 10 giver navnefeltet på slutkortet, og intet er sendt endnu");
+            nf.value = "Testelev";
+            d.getElementById("mk-saet").click();
+            tjek(tilListe.join() === "3:7" && !d.getElementById("navnefelt") && T.navn() === "Testelev", "Sæt på listen sender resultatet med navnet");
+            App.slut({ titel: "Test", point: 8, linjer: [] });
+            App.skiftLag(2, true);
+            tjek(tilListe.join() === "3:7,3:8", "et resultat, der venter på navnet, sendes, når eleven går videre");
+            listen = { uge: fuld, alle: fuld };
+            App.skiftLag(3, true);
+            await ventPaa(function () { var l = App.liste(3); return l && l.alle.length === 10; }, 1000);
+            App.slut({ titel: "Test", point: 9, linjer: [] });
+            tjek(!d.getElementById("navnefelt") && tilListe.join() === "3:7,3:8,3:9", "uden plads på top 10 kommer intet navnefelt, og resultatet sendes med det samme");
+            T.harDelt = gemtT.harDelt; T.hent = gemtT.hent; T.send = gemtT.send; T.navn(gemtNavn);
             tjek(sendt === 0, "spillet har ikke sendt noget til toplisten");
         } catch (e) {
             tjek(false, "undtagelse: " + (e && e.stack || e));

@@ -122,8 +122,8 @@ megalink" (5.000-7.000 tegn). Nu er linket kort:
    et synonym i parentes efter fagordet ("mobil fase (løbevæske)", bogens form fra
    2. dec. 2026), er synonymet lige så rigtigt som hovedordet (`NK.Ord.hoved` og
    `NK.Ord.synonymer` i `js/ord.js`). Hjælpebogstaverne, ordbanken og afskriften
-   bruger hovedordet. Kemihammeren følger samme regel og kopierer `js/fagord.js`;
-   sig til i Kemihammer-mappen, når filen er lavet igen.
+   bruger hovedordet. (Kemihammeren havde en kopi af `js/fagord.js` til sin
+   fagordsudgave, som er taget ud 11. dec. 2026; den skal ikke kopieres mere.)
 2. Et andet ord for det samme (`js/synonymer.js`, 975 ord til 382 fagord,
    gennemgået 30. nov. 2026): E og trans for trans-form, kovalent binding for
    elektronparbinding, kulilte for carbonmonoxid. Spillet svarer "Bogens ord er

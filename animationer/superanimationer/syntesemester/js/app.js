@@ -127,11 +127,35 @@
             '</ol></div><div class="mk-kol"><h3>Top 10 alle tider</h3><ol class="topliste">' + ol(l.alle) + "</ol></div></div>";
     }
 
-    function navnHTML(n) {
-        if (!T.harDelt(n)) return "";
-        return '<div class="mk-navn"><label for="navnefelt">Navn til top 10</label>' +
+    /* Navnet skrives paa slutkortet, og kun naar pointene kommer paa ugens eller alle tiders top 10.
+       Niels 11. dec. 2026: "Måske skal man have ĺov til at skrive sit navn efter man har lavet
+       highscore.. og ikke inden man starter" (foer stod feltet paa startkortet). Resultatet venter
+       paa navnet og sendes, naar eleven trykker Sæt på listen (eller Enter), eller naar eleven gaar
+       videre (et nyt spil, et andet lag, en anden side). */
+    var ventende = null;          /* { lag, res } */
+    function paaListen(n, point) {
+        var l = lister[n];
+        if (!l || !T.harDelt(n) || !(point > 0)) return false;
+        return [l.uge, l.alle].some(function (r) {
+            return r.length < 10 || point > Math.min.apply(null, r.slice(0, 10).map(function (x) { return Number(x.point) || 0; }));
+        });
+    }
+    function sendVentende() {
+        if (!ventende) return;
+        var v = ventende, felt = $("navnefelt");
+        ventende = null;
+        if (felt) T.navn(felt.value);
+        T.send(v.lag, v.res).then(function (l) {
+            if (!l) return;
+            lister[v.lag] = l;
+            if (v.lag === lag && !koerer() && sidsteRes === v.res) visKort(sidsteRes);
+        });
+    }
+    window.addEventListener("pagehide", sendVentende);
+    function navnHTML() {
+        return '<div class="mk-navn"><label for="navnefelt">Du er på top 10. Skriv dit navn til listen</label>' +
             '<input type="text" id="navnefelt" maxlength="20" placeholder="Anonym" autocomplete="off" spellcheck="false" value="' +
-            NK.html(T.navn()) + '"></div>';
+            NK.html(T.navn()) + '"><button class="knap blaa" id="mk-saet" type="button">Sæt på listen</button></div>';
     }
 
     function hentListe(n) {
@@ -155,7 +179,7 @@
                 '<div class="mk-intro">' + (typeof m.startTekst === "function" ? m.startTekst() : m.startTekst) + "</div>" + (m.valgHTML ? m.valgHTML() : "") +
                 (!medRekord ? "" : '<p class="mk-rekord">Din rekord' + (m.rekordTekst ? " " + m.rekordTekst : "") + ": <b>" + p.alle + "</b> point" +
                 (p.uge && p.uge !== p.alle ? " · denne uge <b>" + p.uge + "</b>" : "") + "</p>" +
-                listeHTML(lag) + navnHTML(lag)) +
+                listeHTML(lag)) +
                 '<div class="mk-handling"><button class="knap stor blaa" id="mk-start" type="button">' + (m.startKnap ? m.startKnap() : "Start") + " ↵</button></div>";
         } else {
             mk.className = "midterkort slut";
@@ -163,10 +187,11 @@
                 (res.udenPoint ? "" : '<p class="mk-point"><b>' + res.point + "</b> point" + (res.rekord === false ? '<span class="mk-oev">Øvelse</span>' :
                     (res.ny && res.ny.alle ? '<span class="mk-ny">Ny rekord</span>' :
                     (res.ny && res.ny.uge ? '<span class="mk-ny">Ugens rekord</span>' : ""))) + "</p>") +
+                (ventende && ventende.res === res ? navnHTML() : "") +
                 (res.rekord === false && res.oevelse ? '<p class="mk-oevtekst">' + res.oevelse + "</p>" : "") +
                 (res.linjer && res.linjer.length ? '<div class="mk-resultat">' + res.linjer.join("") + "</div>" : "") +
                 (m.valgHTML && !res.knapper ? '<div class="mk-igen">' + m.valgHTML() + "</div>" : "") +
-                (medRekord ? listeHTML(lag) + navnHTML(lag) : "") +
+                (medRekord ? listeHTML(lag) : "") +
                 '<div class="mk-handling raekke">' + (res.knapper ? res.knapper.map(function (k, i) {
                     return '<button class="knap stor' + (k.hoved ? " blaa" : "") + '" type="button" ' + (k.hoved ? 'id="mk-start"' : "") + ' data-knap="' + i + '">' +
                         k.tekst + (k.hoved ? " ↵" : "") + "</button>";
@@ -178,7 +203,7 @@
         $("scene").classList.add("hvile");
         if (res && res.knapper) {
             Array.prototype.forEach.call(mk.querySelectorAll("[data-knap]"), function (b) {
-                b.addEventListener("click", function () { res.knapper[Number(b.getAttribute("data-knap"))].goer(); });
+                b.addEventListener("click", function () { sendVentende(); res.knapper[Number(b.getAttribute("data-knap"))].goer(); });
             });
             mk.enter = res.knapper.filter(function (k) { return k.hoved; })[0];
         } else {
@@ -195,7 +220,11 @@
             if (b.hasAttribute("data-niv")) b.addEventListener("dblclick", function () { startSpil(); });
         });
         var felt = $("navnefelt");
-        if (felt) felt.addEventListener("change", function () { T.navn(felt.value); });
+        if (felt) {
+            $("mk-saet").addEventListener("click", function () { sendVentende(); visKort(res); });
+            try { felt.focus({ preventScroll: true }); } catch (e) { felt.focus(); }
+            felt.setSelectionRange(felt.value.length, felt.value.length);
+        }
     }
 
     /* ----- Ekstra i panelet (lag 2 og 3): elimination --------------------
@@ -220,8 +249,7 @@
     /* ----- Spillet ------------------------------------------------------- */
     function startSpil(valg) {
         L.vaek();
-        var felt = $("navnefelt");
-        if (felt) T.navn(felt.value);
+        sendVentende();
         $("midterkort").hidden = true;
         $("scene").classList.remove("hvile");
         sidsteRes = null;
@@ -238,6 +266,11 @@
         rekorder();
         spilknap();
         var dette = lag;
+        if (res.rekord !== false && paaListen(dette, res.point)) {
+            ventende = { lag: dette, res: res };
+            visKort(res);
+            return;
+        }
         var sendes = res.rekord === false ? T.hent(dette) : T.send(dette, res);
         sendes.then(function (l) {
             if (!l) return;
@@ -258,6 +291,7 @@
     function skiftLag(n, stille) {
         n = Number(n);
         if (!NK.Lag[n]) return;
+        sendVentende();
         if (koerer()) modul().stop();
         modul().skjul();
         lag = n;
@@ -307,6 +341,7 @@
 
     function tast(e) {
         if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.key !== "Enter" && e.key !== "Escape") return;
+        if (e.key === "Enter" && e.target && e.target.id === "navnefelt" && ventende) { sendVentende(); visKort(sidsteRes); e.preventDefault(); return; }
         if (e.key === "Escape") {
             if (overlayAaben()) { luk(); e.preventDefault(); return; }
         }

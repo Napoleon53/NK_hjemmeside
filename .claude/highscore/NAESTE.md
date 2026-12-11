@@ -17,6 +17,12 @@ vand_eller_heptan), i alt 49. `OPDATERING.html` er bygget med dem, og koden i de
 scriptet; stubtesten (falsk regneark) er ALT OK. Niels udrullede samme aften; alle 49 svarer med GET (de nye med tomme lister, de gamle med deres
 rekorder), og Vand eller heptan viser navnefeltet og top 10. Test aldrig med POST.
 
+## Bruges ikke længere
+
+11. dec. 2026: Kemihammerens fagordsudgave er taget ud, så de 16 lister `spil10-c1` til `-c8` og
+`spil10-b1` til `-b8` bruges ikke. De skader ikke og kan tages ud af `highscore.gs`, næste gang
+scriptet alligevel skal opdateres.
+
 ## Venter
 
 (ingen)

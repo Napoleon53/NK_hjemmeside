@@ -359,7 +359,15 @@ function test(W) {
     fo.aabn(SPILNR, true); spilHelt(fo, 3);
     paastand("en fejl på tid giver ingen point og venter på Næste", fo.spil.rigtige === 9 && fo.spil.score <= 900);
     fo.aabn(SPILNR, true); fo.spil.saetListe({ uge: [{ navn: "Test <b>", point: 640 }], alle: [{ navn: "Test", point: 640 }] }); fo.vis();
-    paastand("top 10 vises, når scriptet kender spillet, og navnet er rent", /640/.test(fo.eTop.textContent) && !fo.eTop.querySelector("li span b") && !!fo.kort.querySelector(".om-navnefelt"));
+    paastand("top 10 vises, når scriptet kender spillet, og navnet er rent; startkortet har intet navnefelt", /640/.test(fo.eTop.textContent) && !fo.eTop.querySelector("li span b") && !fo.kort.querySelector(".om-navnefelt"));
+    /* Navnet skrives paa slutkortet, naar pointene kommer paa top 10 (Niels 11. dec. 2026) */
+    spilHelt(fo, -1);
+    paastand("på top 10 beder slutkortet om navnet, og hovedknappen er Sæt mit navn på listen", fo.spil.fase === "slut" && !!fo.kort.querySelector(".om-navnefelt") &&
+        fo.spil.knapTekst() === "Sæt mit navn på listen" && fo.spil.knap2Tekst() === "Prøv igen", fo.spil.score + " point");
+    fo.videre(); fo.vis();
+    paastand("bagefter er feltet væk, og knappen er Prøv igen", !fo.kort.querySelector(".om-navnefelt") && fo.spil.knapTekst() === "Prøv igen");
+    fo.aabn(SPILNR, true); fo.spil.saetListe({ uge: [], alle: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function () { return { navn: "X", point: 5000 }; }) }); fo.spil.liste.uge = fo.spil.liste.alle; spilHelt(fo, -1);
+    paastand("uden plads på listen spørges der ikke om navnet", fo.spil.fase === "slut" && !fo.kort.querySelector(".om-navnefelt") && fo.spil.knapTekst() === "Prøv igen");
     fo.status = {}; fo.aabn(0, true);
 
     overskrift("8. Tal, eleven skriver");

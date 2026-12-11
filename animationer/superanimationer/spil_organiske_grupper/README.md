@@ -125,8 +125,8 @@ Præsenterer spillet med tilbuddet Start præsentation / Nej tak, én gang pr. u
 (`../kemichael/praesentation.js` og `praesentation.css`): trinnene står i
 `D.UDGAVER[..].intro` (C tre trin, B fire med top 10), to til fire hele sætninger
 hver, og han peger på det, der blinker med en gul ramme: spandene, kortet
-Stofklasser, knapperne Regler og Stofklasserne og i B navnefeltet (listen er skjult,
-mens han taler).
+Stofklasser, knapperne Regler og Stofklasserne og i B midterkortet med top 10 (listen
+er skjult, mens han taler; før 11. dec. 2026 navnefeltet).
 Taleboblen har Næste (på sidste trin Afslut) og Spring præsentationen over; Enter
 og pil til højre er Næste, Esc springer over, og han går aldrig videre af sig selv.
 
@@ -144,7 +144,7 @@ Kemichaels. Lander den i en spand, er kaffe ikke en stofklasse. Den koster intet
 
 B bruger den gamle udgaves Google-regneark med Apps Script (opsætningen står i
 `.claude/b_spil_organiske_grupper_HIGHSCORE_SETUP.txt`). Hver score over 0 sendes
-med navnet fra feltet på startkortet. Den personlige rekord bruger de gamle nøgler
+med navnet, som eleven skriver på slutkortet. Den personlige rekord bruger de gamle nøgler
 (`orgSortering_*`), så elevernes rekorder følger med. Selvtesten sætter `NK.ingenNet`,
 så den aldrig sender en score.
 
@@ -154,6 +154,14 @@ Top 10 alle tider side om side på midterkortet ved start og slut (`#mk-liste`,
 klassen `med-liste` gør kortet bredere), som arket på samlebåndet i sc2.3. Mens
 Kemichael taler, skjules listen, og kortet rykker ned som før. Panelkortet og
 fanerne Denne uge / Alle tider er fjernet.
+
+11. dec. 2026 (Niels: "Måske skal man have ĺov til at skrive sit navn efter man har lavet highscore.. og ikke inden man starter"): navnefeltet står ikke længere på startkortet. Når
+pointene kommer på ugens eller alle tiders top 10, står "Du er på top 10. Skriv dit navn
+til listen" med feltet og Sæt på listen på slutkortet, og statuslinjen siger det samme.
+Resultatet venter på navnet og sendes med knappen eller Enter, eller når eleven går videre
+(Spil igen, den anden udgave, en anden side; `pagehide` og `keepalive`). Uden plads på
+listen, eller når listen ikke kunne hentes, sendes det med det samme som før.
+`index.html?ingenNet` slår forbindelsen fra fra start (selvtesten).
 
 C bruger det fælles script til spillene (`.claude/highscore/highscore.gs`, samme
 adresse som samlebåndet) under navnet `spil4c`. Listen og navnefeltet kommer først,
@@ -200,7 +208,7 @@ Stofklasserne, reglerne og rundvisningen midt i et spil koster en pause.
 ## Test
 
 `_selvtest.html` gennem en lokal server med `animationer/` som rod. Sidst: ALT OK
-(4. okt. 2026).
+(11. dec. 2026).
 
 ## I menuen
 

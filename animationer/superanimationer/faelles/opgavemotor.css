@@ -124,6 +124,7 @@ html body.papirkort.papirkort .om-kort .sk-luk:hover { background-color: rgba(19
 /* ----- Spillet (faelles/highscore.js, R26) --------------------------------- */
 .om-spilfelt { display: flex; align-items: center; gap: 20px; font-size: 1.05rem; color: #3a4150; }
 .om-spilfelt label { display: inline-flex; align-items: center; gap: 8px; }
+.om-spilfelt .om-paalisten { font-weight: 600; color: #1d2433; }
 .om-spilfelt input { width: 11em; padding: 7px 10px; border: 1.5px solid #c9c3b3; border-radius: 8px; background-color: #ffffff; font: inherit; color: #1d2433; }
 .om-spilfelt .om-point { font-size: 1.25rem; font-weight: 600; color: #1a5a94; }
 .om-besked.bar { padding: 0; border: 0; background: none; }

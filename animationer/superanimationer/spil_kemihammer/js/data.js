@@ -15,6 +15,14 @@
 
    Indholdet foelger Kemibogen C (elektronegativiteterne, faeldningstabellen,
    spaendingsraekken og tabellen over syrer og baser er bogens).
+
+   Niveauer med ude: true er taget ud (Niels 11. dec. 2026: "der skal være
+   færre kategorier man kan vælge.. kun der hvor man træner noget"). Tilbage
+   er dem, hvor kortet er kort (et symbol, en ion, en formel, et navn) og
+   afgoeres med det, eleven ved. Ude er dem, hvor eleven skal regne, taelle
+   atomer i et skema eller tegne molekylet i hovedet. Slet ude: true for at
+   faa et niveau tilbage. Hvert niveau husker sin plads i listen (plads), saa
+   det klarede i browseren ikke flytter over paa et andet niveau.
    ===================================================================== */
 (function () {
     "use strict";
@@ -31,18 +39,25 @@
             { navn: "Hurtig",     oppe: 2700, nyt: 950,  maks: 4 },
             { navn: "Lynhurtig",  oppe: 1700, nyt: 650,  maks: 5 }
         ],
-        AUTO: [0, 3, 6, 10],     /* automatisk skift efter s (0: klik) */
-        SKIFT_MS: 1400,
+        /* Standard har kun de tre foerste. Niels 11. dec. 2026: "lynhurtig [skal] nok
+           fjernes som standard-kategori.. Det er for hurtigt". */
+        STANDARD: 3,
+        /* Automatisk skift efter s (0: klik). Niels 11. dec. 2026: "måske skal automatisk
+           skift kun have 2 indstillinger i standardudgaven" (foer 0, 3, 6 og 10) */
+        AUTO: [0, 5],
+        /* Boksen med det naeste maal i rekorden. Niels 11. dec. 2026: "I rekord skal skiftene
+           være lidt langsommere.. måske 1 sekund mere mellem hvert skift" (foer 1400) */
+        SKIFT_MS: 2400,
+        /* Kortet foer et niveau og boksen med det naeste maal: knappen virker foerst
+           efter LAES_MS. Niels 11. dec. 2026: "Man skal have tid til at læse når kortet
+           skifter fra start.. Man ender hurtigt med at komme til at klikke start og
+           først der ser man kortet." */
+        LAES_MS: 2000,
         REKORD: {
-            TID: 90, TID_PR_GRUPPE: 5, LIV: 3, PR_MAAL: [5, 10], FART: 3, HURTIGERE: 0.95,
+            /* FART: Hurtig (Niels 11. dec. 2026: "Rekordudgaven må gerne begynde i hurtig"; foer Lynhurtig) */
+            TID: 90, TID_PR_GRUPPE: 5, LIV: 3, PR_MAAL: [5, 10], FART: 2, HURTIGERE: 0.95,
             MIN_OPPE: 1000, MIN_NYT: 420, POINT: 100, SERIE: 5, MAKS_FAKTOR: 5
-        },
-        /* Fagordsudgaven (js/fagordsaet.js): ét slag pr. forklaring. Fagordet kommer
-           frem med sandsynligheden ANDEL og senest efter UDEN andre kort. Hver forklaring
-           har FORKERTE faste forkerte kort, saa fagordet ikke kan kendes paa, at det er
-           det eneste, der kommer igen. Rekorden begynder i Hurtig, hvert rigtige slag
-           goer det 3 % hurtigere og giver 2 s, ellers som rekorden ovenfor. */
-        FAGORD: { ANDEL: 0.32, UDEN: 3, FORKERTE: 4, PAUSE: 550, FART: 2, HURTIGERE: 0.97, TID_PR_ORD: 2 }
+        }
     };
 
     /* ----- Kapitel 1: grundstofferne regnes ud af tabellen -------------------
@@ -140,7 +155,7 @@
             { navn: "Valenselektroner", maal: [["v1", 3], ["v2", 3], ["v7", 3]] },
             { navn: "Elektronstruktur", maal: [["sAlk", 3], ["sHal", 3], ["sAedel", 3]] },
             { navn: "Grundstof eller forbindelse", maal: [["gs", 4], ["fb", 4]] },
-            { navn: "Afstemte skemaer", maal: [["afst", 5], ["uafst", 4]] }
+            { navn: "Afstemte skemaer", maal: [["afst", 5], ["uafst", 4]], ude: true }
         ]
     });
 
@@ -214,7 +229,7 @@
             { navn: "Positiv eller negativ", maal: [["pos", 4], ["neg", 4]] },
             { navn: "Ionernes ladning", maal: [["p2", 3], ["m2", 3], ["m1", 3]] },
             { navn: "Sammensatte ioner", maal: [["sammen", 4], ["enkelt", 4]] },
-            { navn: "Ioner og ædelgasser", maal: [["ne", 4], ["ar", 4]] },
+            { navn: "Ioner og ædelgasser", maal: [["ne", 4], ["ar", 4]], ude: true },
             { navn: "Ionforbindelser", maal: [["salt", 4], ["ss", 4]] },
             { navn: "Formler for salte", maal: [["rigtig", 5], ["fejl", 4]] },
             { navn: "Opløselighed", maal: [["let", 4], ["tungt", 4]] }
@@ -284,10 +299,10 @@
         },
         niveauer: [
             { navn: "Molekyle eller salt", maal: [["mol", 4], ["ionb", 4]] },
-            { navn: "Bindinger", maal: [["dob", 4], ["enk", 4]] },
+            { navn: "Bindinger", maal: [["dob", 4], ["enk", 4]], ude: true },
             { navn: "Talforstavelser", maal: [["o2", 3], ["n2", 3], ["cl3", 3]] },
-            { navn: "Molekylers form", maal: [["tetra", 3], ["vinkl", 3], ["pyr", 3]] },
-            { navn: "Polære bindinger", maal: [["pb", 4], ["ub", 4]] },
+            { navn: "Molekylers form", maal: [["tetra", 3], ["vinkl", 3], ["pyr", 3]], ude: true },
+            { navn: "Polære bindinger", maal: [["pb", 4], ["ub", 4]], ude: true },
             { navn: "Polære molekyler", maal: [["pm", 4], ["um", 4]] },
             { navn: "Blandbarhed", maal: [["vand", 4], ["hep", 4]] }
         ]
@@ -339,7 +354,7 @@
             { navn: "Organisk eller uorganisk", maal: [["org", 4], ["uorg", 4]] },
             { navn: "Alkan, alken, alkyn", maal: [["alkan", 3], ["alken", 3], ["alkyn", 3]] },
             { navn: "Forgrenet eller ej", maal: [["forg", 4], ["uforg", 4]] },
-            { navn: "Isomerer", maal: [["isoHex", 4], ["c5h10", 4]] },
+            { navn: "Isomerer", maal: [["isoHex", 4], ["c5h10", 4]], ude: true },
             { navn: "Mættet eller umættet", maal: [["maet", 4], ["umaet", 4]] },
             { navn: "Alkoholer og syrer", maal: [["alko", 3], ["syre", 3], ["bvand", 3]] },
             { navn: "Reaktion med dibrom", maal: [["brom", 4], ["lys", 4]] }
@@ -398,9 +413,9 @@
             { navn: "Størrelse, symbol, enhed", maal: [["stoer", 3], ["symb", 3], ["enhed", 3]] },
             { navn: "Enheder", maal: [["em", 4], ["ev", 4]] },
             { navn: "Betydende cifre", maal: [["c3", 4], ["c2", 4]] },
-            { navn: "Formler", maal: [["rf", 4], ["ff", 4]] },
-            { navn: "Ækvivalente mængder", maal: [["aek", 4], ["bo", 4]] },
-            { navn: "Temperatur", maal: [["over0", 4], ["umulig", 4]] }
+            { navn: "Formler", maal: [["rf", 4], ["ff", 4]], ude: true },
+            { navn: "Ækvivalente mængder", maal: [["aek", 4], ["bo", 4]], ude: true },
+            { navn: "Temperatur", maal: [["over0", 4], ["umulig", 4]], ude: true }
         ]
     });
 
@@ -463,11 +478,11 @@
         },
         niveauer: [
             { navn: "Opløsning eller rent stof", maal: [["opl", 4], ["rent", 4]] },
-            { navn: "Enheder og formler", maal: [["ek", 4], ["rf", 4]] },
-            { navn: "Koncentration", maal: [["k01", 4], ["over1", 4]] },
+            { navn: "Enheder og formler", maal: [["ek", 4], ["rf", 4]], ude: true },
+            { navn: "Koncentration", maal: [["k01", 4], ["over1", 4]], ude: true },
             { navn: "Formel og aktuel", maal: [["form", 3], ["akt", 3], ["cl2", 3]] },
-            { navn: "Fortynding", maal: [["f10", 4], ["f2", 4]] },
-            { navn: "Analyser", maal: [["kval", 4], ["kvan", 4]] }
+            { navn: "Fortynding", maal: [["f10", 4], ["f2", 4]], ude: true },
+            { navn: "Analyser", maal: [["kval", 4], ["kvan", 4]], ude: true }
         ]
     });
 
@@ -526,9 +541,9 @@
         niveauer: [
             { navn: "Syre, base, amfolyt", maal: [["a", 3], ["b", 3], ["amf", 3]] },
             { navn: "Stærke og svage syrer", maal: [["staerk", 4], ["svag", 4]] },
-            { navn: "Par og reaktioner", maal: [["kp", 4], ["sbr", 4]] },
+            { navn: "Par og reaktioner", maal: [["kp", 4], ["sbr", 4]], ude: true },
             { navn: "Sur eller basisk", maal: [["sur", 4], ["bas", 4]] },
-            { navn: "pH og koncentration", maal: [["under7", 4], ["ph3", 4]] },
+            { navn: "pH og koncentration", maal: [["under7", 4], ["ph3", 4]], ude: true },
             { navn: "Phenolphthalein", maal: [["lyse", 4], ["farvl", 4]] }
         ]
     });
@@ -584,8 +599,8 @@
             { navn: "Oxidations- og reduktionsmidler", maal: [["oxm", 4], ["redm", 4]] },
             { navn: "Spændingsrækken", maal: [["salts", 4], ["over", 4]] },
             { navn: "Sker der en reaktion?", maal: [["sker", 4], ["ikke", 4]] },
-            { navn: "Oxidationstal", maal: [["o0", 3], ["o4", 3], ["o6", 3]] },
-            { navn: "Redox eller ej", maal: [["rx", 4], ["ejrx", 4]] }
+            { navn: "Oxidationstal", maal: [["o0", 3], ["o4", 3], ["o6", 3]], ude: true },
+            { navn: "Redox eller ej", maal: [["rx", 4], ["ejrx", 4]], ude: true }
         ]
     });
 
@@ -602,6 +617,13 @@
             });
         });
         Object.keys(k.maal).forEach(function (m) { k.maal[m].noegle = m; k.maal[m].kapitel = k; });
+        /* Niveauerne, der er taget ud, og maal, der ikke er paa noget niveau, faar ude (rekorden
+           bruger de samme maal som standard). De bliver i data, saa selvtesten stadig tjekker dem. */
+        var med = {};
+        k.niveauer.forEach(function (n, i) { n.plads = i; });
+        k.niveauer = k.niveauer.filter(function (n) { return !n.ude; });
+        k.niveauer.forEach(function (n) { n.maal.forEach(function (x) { med[x[0]] = true; }); });
+        Object.keys(k.maal).forEach(function (m) { k.maal[m].ude = !med[m]; });
     });
     D.kapitel = function (nr) { return D.KAPITLER[nr - 1]; };
     D.passer = function (kort, maal) { return kort.tvivl[maal.noegle] ? null : !!kort.ja[maal.noegle]; };

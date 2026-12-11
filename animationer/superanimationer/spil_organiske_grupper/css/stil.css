@@ -516,7 +516,9 @@ main { flex: 1; position: relative; min-height: 0; }
 .midterkort.laerer-taler { top: 70%; }
 
 .mk-navn { margin: 0 0 12px; display: flex; flex-direction: column; gap: 5px; align-items: center; }
-.mk-navn label { font-size: 0.8rem; color: var(--tekst-mat); font-weight: 600; }
+.mk-navn label { font-size: 0.9rem; color: var(--tekst); font-weight: 600; }
+.mk-navnlinje { display: flex; gap: 8px; align-items: center; }
+.mk-navnlinje .knap { white-space: nowrap; }
 .mk-navn input {
     width: 220px;
     padding: 8px 12px;

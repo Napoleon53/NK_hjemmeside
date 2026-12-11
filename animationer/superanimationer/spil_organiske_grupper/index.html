@@ -34,9 +34,13 @@
                 <h2 id="mk-titel">Organiske grupper</h2>
                 <div class="mk-klasser" id="mk-klasser"></div>
                 <p class="mk-tekst" id="mk-tekst"></p>
+                <!-- Navnet skrives efter spillet, kun naar pointene kommer paa top 10 (11. dec. 2026) -->
                 <div class="mk-navn" id="mk-navn" hidden>
-                    <label for="navnefelt">Navn til top 10</label>
-                    <input type="text" id="navnefelt" maxlength="20" placeholder="Anonym" autocomplete="off" spellcheck="false">
+                    <label for="navnefelt">Du er på top 10. Skriv dit navn til listen</label>
+                    <div class="mk-navnlinje">
+                        <input type="text" id="navnefelt" maxlength="20" placeholder="Anonym" autocomplete="off" spellcheck="false">
+                        <button class="knap blaa" id="mk-saet" type="button">Sæt på listen</button>
+                    </div>
                 </div>
                 <!-- Top 10 staar paa kortet fra start, saa man ser den uden at lede (27. nov. 2026) -->
                 <div class="mk-liste" id="mk-liste" hidden>

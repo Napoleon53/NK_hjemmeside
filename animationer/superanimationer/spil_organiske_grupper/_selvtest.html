@@ -85,7 +85,7 @@ function laegTilbage() {
 }
 
 var ramme = document.createElement("iframe");
-ramme.src = "index.html";
+ramme.src = "index.html?ingenNet";
 document.body.appendChild(ramme);
 ramme.addEventListener("load", function () { setTimeout(koer, 900); });
 
@@ -444,16 +444,14 @@ function tests() {
     NK.app.trin(1 / 60);
     var B = NK.app.spil();
     paastand("B er sit eget spil", B !== S && B.udgave === "b" && d.getElementById("udgave-maerke").textContent === "Kemi B");
-    paastand("B har top 10 og navnefeltet på midterkortet", !d.getElementById("mk-liste").hidden && !d.getElementById("mk-navn").hidden &&
+    paastand("B har top 10 på midterkortet, men intet navnefelt før spillet", !d.getElementById("mk-liste").hidden && d.getElementById("mk-navn").hidden &&
         d.getElementById("midterkort").classList.contains("med-liste"));
     (function () {
         var r = d.getElementById("midterkort").getBoundingClientRect(), o = d.getElementById("spilomraade").getBoundingClientRect();
         paastand("midterkortet med top 10 er helt inde i spilleområdet", r.top >= o.top && r.bottom <= o.bottom && r.left >= o.left && r.right <= o.right);
     }());
     paastand("B starter med Alkan, Alkohol og Carboxylsyre", B.spande.map(function (s) { return s.klasse; }).join() === "alkan,alkohol,syre");
-    d.getElementById("navnefelt").value = "Selvtest";
     NK.app.primaer();
-    paastand("navnet gemmes under den gamle nøgle", w.localStorage.getItem("orgSortering_playerName") === "Selvtest");
     B.saetStoerrelse(1000, 900);
     var ald = B.alle.filter(function (x) { return x.navn === "propanal"; })[0];
     B.niveau = 3; B.lavSpande();
@@ -468,10 +466,37 @@ function tests() {
     bt = B.nytMolekyle(B.alle.filter(function (x) { return x.navn === "ethyl(ethanoat)"; })[0]);
     bt.x = B.spande.filter(function (s) { return s.klasse === "keton"; })[0].x + 30; bt.y = B.H - D.SPAND_HOEJDE + 0.5;
     B.point = 1234;
+    /* Navnet efter highscoren (11. dec. 2026): listen har plads, og sendingen er udskiftet */
+    var tilListe = [], gemtSend = NK.Topliste.send;
+    NK.Topliste.send = function (u, r) { tilListe.push(u + ":" + r.point); return Promise.resolve(null); };
+    NK.app.top({ uge: [{ navn: "Ida", point: 5000 }], alle: [{ navn: "Ida", point: 5000 }] });
     B.opdater(0.02);
     paastand("ester i keton: forklaringen peger på O'et i kæden", B.sidste.tekst.anden === D.FORVEKSLING["ester>keton"], B.sidste.tekst.anden);
     for (i = 0; i < 200; i++) B.opdater(0.02);
     paastand("B slutter og gemmer rekorden under den gamle nøgle", B.tilstand === "slut" && Number(w.localStorage.getItem("orgSortering_bestAllTime")) === 1234);
+    NK.app.trin(1 / 60);
+    var nf = d.getElementById("navnefelt");
+    paastand("en plads på top 10 giver navnefeltet på slutkortet, og intet er sendt endnu",
+        !d.getElementById("mk-navn").hidden && d.activeElement === nf && !tilListe.length && /Du er på top 10/.test(d.getElementById("mk-navn").textContent));
+    nf.value = "Selvtest";
+    d.getElementById("mk-saet").click();
+    NK.app.trin(1 / 60);
+    paastand("Sæt på listen sender resultatet, og navnet gemmes under den gamle nøgle",
+        tilListe.join() === "b:1234" && w.localStorage.getItem("orgSortering_playerName") === "Selvtest" && d.getElementById("mk-navn").hidden);
+    NK.app.primaer();
+    paastand("Spil igen sender ikke resultatet en gang til", tilListe.length === 1 && B.tilstand === "koerer");
+    var fuld = [];
+    for (i = 0; i < 10; i++) fuld.push({ navn: "X", point: 5000 });
+    NK.app.top({ uge: fuld, alle: fuld });
+    B.liv = 1; B.point = 50;
+    B.niveau = 4; B.lavSpande();
+    bt = B.nytMolekyle(B.alle.filter(function (x) { return x.navn === "ethyl(ethanoat)"; })[0]);
+    bt.x = B.spande.filter(function (s) { return s.klasse === "keton"; })[0].x + 30; bt.y = B.H - D.SPAND_HOEJDE + 0.5;
+    for (i = 0; i < 200; i++) B.opdater(0.02);
+    NK.app.trin(1 / 60);
+    paastand("uden plads på top 10 kommer intet navnefelt, og resultatet sendes med det samme",
+        B.tilstand === "slut" && d.getElementById("mk-navn").hidden && tilListe.join() === "b:1234,b:50", tilListe.join() + " " + B.tilstand);
+    NK.Topliste.send = gemtSend;
     paastand("selvtesten har ikke sendt noget til den fælles liste", netKald === 0, netKald + " kald");
     NK.app.visUdgave("c");
 

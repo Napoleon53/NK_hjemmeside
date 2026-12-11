@@ -90,7 +90,7 @@
         if (!(res.point > 0)) return hent(lag);
         var krop = JSON.stringify({ spil: D.TOPLISTE.spil[lag], navn: navn() || "Anonym", point: res.point,
             niveau: res.niveau || 0, sekunder: Math.floor(res.sekunder || 0) });
-        return window.fetch(D.TOPLISTE.adresse, { method: "POST", body: krop })
+        return window.fetch(D.TOPLISTE.adresse, { method: "POST", keepalive: true, body: krop })
             .then(function (r) { return r.json(); })
             .then(function (svar) { return lister(lag, svar) || hent(lag); })
             .catch(function () { return hent(lag); });

@@ -66,6 +66,10 @@ bekræftigelsesklik". Udformningen er Claudes; brugeren har ikke set den endnu.
   (`js/topliste.js`). Den vises først, når det fælles script kender spillet;
   linjerne til scriptet står i `.claude/highscore/NAESTE.md`.
   `index.html?ingenNet` slår forbindelsen fra (selvtesten).
+  Navnet skrives på tavlen efter spillet og kun, når pointene kommer på top 10
+  (11. dec. 2026, Niels: navnet skal skrives "efter man har lavet highscore.. og ikke
+  inden man starter"). Resultatet venter på navnet og sendes med Sæt på listen eller
+  Enter, eller når eleven spiller igen, skifter emne eller forlader siden.
 
 ## Papirkortet (6. nov. 2026)
 
@@ -234,7 +238,7 @@ for alle molekyler, spillets point og fælder i begge emner, sproget, at
 kortet øverst holder sig inden for kortZone, papirkortet (Indsend svar, valg
 bedømmer ikke, bliv på spørgsmålet med Næste, forfra i panelet, blink) og
 layoutet fra 1100 × 650 til 1600 × 950.
-Sidst kørt: ALT OK (225 påstande), 30. november 2026.
+Sidst kørt: ALT OK (227 påstande), 11. december 2026.
 
 ## I menuen
 

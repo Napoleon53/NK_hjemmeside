@@ -154,6 +154,12 @@ grupper C). Listerne vises først, når scriptet kender spillet; indtil da har s
 den personlige rekord (`nk-syntese-<lag>-rekord`, uge og alle tider). Navnet deles med
 Organiske grupper. `index.html?ingenNet` slår forbindelsen fra (selvtesten).
 
+11. dec. 2026 (Niels: "Måske skal man have ĺov til at skrive sit navn efter man har lavet highscore.. og ikke inden man starter"): navnet skrives på slutkortet og kun, når pointene
+kommer på ugens eller alle tiders top 10 (`paaListen` i `js/app.js`). Resultatet venter på
+navnet og sendes med Sæt på listen eller Enter, eller når eleven går videre (et nyt spil, et
+andet lag, en anden side; `pagehide` og `keepalive`). Uden plads på listen sendes det med det
+samme som før. Startkortet har intet navnefelt.
+
 Linjerne til `SPIL` (`syntese1` til `syntese3`) er skrevet ind i `.claude/highscore/highscore.gs`
 30. nov. 2026; listerne vises, når Niels har udrullet den nye version. Lag 1 sender kun
 rekordudgaven, lag 2 kun 1 minut, og med elimination sendes intet. Lag 3 kan højst give ca.
@@ -189,7 +195,7 @@ rekord (5-10 slag, tempo og rekord), 30 egenskaber med kendt facit, næsten 600 
 ét rigtigt svar og forklaring på hvert forkert, at svarene ikke flytter sig og ikke
 stikker ud, øv uden tid og 1 minut, og en hel runde i lag 3 gennem spillets knapper med
 Fortryd, boksen med næste gruppe, båndet over bordet, fejlene i panelet og opfølgningen.
-Testen kontakter aldrig toplisten. 30. nov. 2026: ALT OK, 257 påstande.
+Testen kontakter aldrig toplisten. 11. dec. 2026: ALT OK, 263 påstande.
 
 ## Menuen
 

@@ -28,6 +28,14 @@
    knapper, Spil på tid og Øv uden tid. Uden tid er der ingen tidsbjaelke
    og ingen point, eleven trykker selv Næste efter hvert svar, og
    resultatet kommer hverken paa rekorden eller listen.
+
+   Navnet skrives paa slutkortet, og kun naar pointene kommer paa ugens
+   eller alle tiders top 10 (Niels 11. dec. 2026: "Måske skal man have ĺov
+   til at skrive sit navn efter man har lavet highscore.. og ikke inden man
+   starter"; foer stod feltet paa startkortet). Hovedknappen er da Sæt mit
+   navn på listen. Gaar eleven videre uden at trykke (Prøv igen, en anden
+   opgave, en anden side), sendes resultatet alligevel med det navn, der
+   staar i feltet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -52,14 +60,27 @@
     }
     function send(spil, res) {
         if (!kan() || !(res.point > 0)) return hent(spil);
-        return window.fetch(ADRESSE, { method: "POST", body: JSON.stringify({ spil: spil, navn: navn() || "Anonym", point: res.point, niveau: res.niveau, sekunder: Math.floor(res.sekunder) }) })
+        return window.fetch(ADRESSE, { method: "POST", keepalive: true, body: JSON.stringify({ spil: spil, navn: navn() || "Anonym", point: res.point, niveau: res.niveau, sekunder: Math.floor(res.sekunder) }) })
             .then(function (r) { return r.json(); }).then(function (d) { return lister(d) || hent(spil); }).catch(function () { return hent(spil); });
     }
+
+    /* Kommer pointene paa ugens eller alle tiders top 10? */
+    function paaListen(l, point) {
+        if (!l || !(point > 0)) return false;
+        return [l.uge, l.alle].some(function (r) {
+            return r.length < 10 || point > Math.min.apply(null, r.slice(0, 10).map(function (x) { return Number(x.point) || 0; }));
+        });
+    }
+    /* Et resultat, der venter paa navnet. Det sendes, naar et nyt spil begynder, eller naar siden lukkes. */
+    var ventende = null;
+    function sendVentende() { if (ventende) ventende.sendNu(); }
+    window.addEventListener("pagehide", sendVentende);
 
     function html(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
     /* ----- Spillet --------------------------------------------------------------- */
     function Spil(motor, s) {
+        sendVentende();
         this.m = motor;
         this.s = s;
         this.fase = "start";
@@ -74,7 +95,9 @@
     P.saetListe = function (l) { if (l) { this.liste = l; if (this.m.spil === this) this.m.vis(); } };
 
     P.start = function (uden) {
+        sendVentende();
         this.uden = !!uden;
+        this.top = false; this.sendt = true;
         this.runde = 0; this.score = 0; this.rigtige = 0; this.sekunder = 0;
         this.nyRekord = false;
         this.naeste();
@@ -108,10 +131,24 @@
         this.fase = "slut";
         if (this.uden) { this.m.spilFaerdig(false); return; }
         if (this.score > this.rekord) { this.rekord = this.score; this.nyRekord = true; skriv("nk-rekord-" + this.s.liste, String(this.score)); }
-        var mig = this;
-        if (this.liste) send(this.s.liste, { point: this.score, niveau: this.rigtige, sekunder: this.sekunder }).then(function (l) { mig.saetListe(l); });
+        this.sendt = !this.liste;
+        this.top = !!this.liste && paaListen(this.liste, this.score);
+        if (this.liste && !this.top) this.sendNu();
+        else if (this.top) ventende = this;
         this.m.spilFaerdig(this.rigtige >= Math.ceil(this.s.runder * 0.8));
+        var f = this.m.eSvar && this.m.eSvar.querySelector(".om-navnefelt");
+        if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } f.setSelectionRange(f.value.length, f.value.length); }
     };
+
+    /* Resultatet sendes én gang med navnet i feltet (det gemmes, mens der skrives) */
+    P.sendNu = function () {
+        if (this.sendt) return;
+        this.sendt = true;
+        if (ventende === this) ventende = null;
+        var mig = this;
+        send(this.s.liste, { point: this.score, niveau: this.rigtige, sekunder: this.sekunder }).then(function (l) { mig.saetListe(l); });
+    };
+    P.afventer = function () { return this.fase === "slut" && !this.uden && !!this.top && !this.sendt; };
 
     P.opdater = function (dt) {
         if (this.uden) return;
@@ -127,21 +164,25 @@
     /* Knapperne paa kortet: Spil på tid og Øv uden tid, Næste (efter en fejl, og efter
        hvert svar uden tid) og bagefter samme slags igen eller den anden slags */
     P.knap = function () {
+        if (this.afventer()) { this.sendNu(); return; }
         if (this.fase === "start") this.start(false);
         else if (this.fase === "slut") this.start(this.uden);
         else if (this.fase === "dom" && (!this.dom.ok || this.uden)) this.naeste();
     };
     P.knap2 = function () {
+        if (this.afventer()) { this.start(false); return; }
         if (this.fase === "start") this.start(true);
         else if (this.fase === "slut") this.start(!this.uden);
     };
 
     P.knapTekst = function () {
+        if (this.afventer()) return "Sæt mit navn på listen";
         if (this.fase === "start") return "Spil på tid";
         if (this.fase === "slut") return this.uden ? "Øv igen" : "Prøv igen";
         return this.fase === "dom" && (!this.dom.ok || this.uden) ? "Næste →" : "";
     };
     P.knap2Tekst = function () {
+        if (this.afventer()) return "Prøv igen";
         if (this.fase === "start") return "Øv uden tid";
         if (this.fase === "slut") return this.uden ? "Spil på tid" : "Øv uden tid";
         return "";
@@ -158,9 +199,11 @@
         return this.s.spm(this.m.sim);
     };
     P.midt = function () {
-        if (this.fase === "start") {
-            return '<span class="om-spilfelt">' + (this.liste ? '<label>Navn på listen <input type="text" maxlength="20" class="om-navnefelt" value="' + html(navn()).replace(/"/g, "&quot;") + '"></label>' : "") +
-                (this.rekord ? "<span>Din rekord er " + this.rekord + " point</span>" : "") + "</span>";
+        if (this.fase === "start") return this.rekord ? '<span class="om-spilfelt"><span>Din rekord er ' + this.rekord + " point</span></span>" : "";
+        if (this.afventer()) {
+            return '<span class="om-spilfelt"><span>' + this.rigtige + " af " + this.s.runder + " rigtige" + (this.nyRekord ? ". <b>Ny rekord!</b>" : "") + "</span>" +
+                '<label class="om-paalisten">Du er på top 10. Navn til listen <input type="text" maxlength="20" class="om-navnefelt" placeholder="Anonym" value="' +
+                html(navn()).replace(/"/g, "&quot;") + '"></label></span>';
         }
         if (this.fase === "slut" && this.uden) return '<span class="om-spilfelt"><span>Uden tid kommer du ikke på listen.</span></span>';
         if (this.fase === "slut") return '<span class="om-spilfelt"><span>' + this.rigtige + " af " + this.s.runder + " rigtige" + (this.nyRekord ? ". <b>Ny rekord!</b>" : ". Din rekord er " + this.rekord + " point") + "</span></span>";

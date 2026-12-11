@@ -134,12 +134,15 @@
         Array.prototype.forEach.call(this.tidKnapper, function (b) {
             b.addEventListener("click", function () { mig.saetTid(b.getAttribute("data-tid") === "ja"); });
         });
+        this.ventende = null;          /* et resultat paa top 10, der venter paa navnet */
         var felt = NK.el("sp-navn");
         felt.value = NK.Topliste.navn();
         felt.addEventListener("input", function () { NK.Topliste.navn(felt.value); });
         felt.addEventListener("keydown", function (e) {
-            if (e.key === "Enter") { e.preventDefault(); felt.blur(); mig.knap(); }
+            if (e.key === "Enter") { e.preventDefault(); mig.sendVentende(); }
         });
+        NK.el("sp-saet").addEventListener("click", function () { mig.sendVentende(); });
+        window.addEventListener("pagehide", function () { mig.sendVentende(); });
         this.saetEmne("c");
         window.addEventListener("resize", function () { mig.layout(); });
     }
@@ -205,11 +208,41 @@
         this.lister[id] = l;
         this.visTop();
     };
+    /* Navnet skrives paa tavlen, naar spillet er slut, og kun naar pointene kommer paa ugens
+       eller alle tiders top 10. Niels 11. dec. 2026: "Måske skal man have ĺov til at skrive sit
+       navn efter man har lavet highscore.. og ikke inden man starter" (foer stod feltet paa
+       tavlen ved start). Resultatet venter paa navnet og sendes, naar eleven trykker Sæt paa
+       listen (eller Enter), eller naar eleven gaar videre (Spil igen, et andet emne, en anden side). */
+    P.paaListen = function (point) {
+        var l = this.lister[this.emne];
+        if (!l || !(point > 0)) return false;
+        return [l.uge, l.alle].some(function (r) {
+            r = r || [];
+            return r.length < 10 || point > Math.min.apply(null, r.slice(0, 10).map(function (x) { return Number(x.point) || 0; }));
+        });
+    };
+
     P.sendResultat = function () {
-        var mig = this, id = this.emne;
+        var id = this.emne;
         if (!this.paaTid || !this.lister[id]) return;
-        NK.Topliste.send(this.e.liste, { point: this.score, niveau: this.rigtige, sekunder: this.tid - this.spilStart })
-            .then(function (l) { if (l) mig.saetListe(id, l); });
+        var v = { id: id, liste: this.e.liste, res: { point: this.score, niveau: this.rigtige, sekunder: this.tid - this.spilStart } };
+        if (this.paaListen(this.score)) { this.ventende = v; return; }
+        this.sendNu(v);
+    };
+
+    P.sendNu = function (v) {
+        var mig = this;
+        NK.Topliste.send(v.liste, v.res).then(function (l) { if (l) mig.saetListe(v.id, l); });
+    };
+
+    P.sendVentende = function () {
+        var v = this.ventende, felt = NK.el("sp-navn");
+        if (!v) return;
+        this.ventende = null;
+        NK.Topliste.navn(felt.value);
+        if (document.activeElement === felt) felt.blur();
+        this.sendNu(v);
+        this.visTop();
     };
     P.topVist = function () {
         return this.paaTid && !!this.lister[this.emne] && (this.tilstand === "start" || this.tilstand === "slut");
@@ -228,12 +261,21 @@
         NK.saetHTML("sp-topuge", ol(l.uge));
         NK.saetHTML("sp-topalle", ol(l.alle));
         NK.saetTekst("sp-tophoved", this.tilstand === "slut" ? this.score + " point · " + this.rang[1] : this.e.titel);
-        /* Navnet skrives foer spillet: resultatet sendes, naar det er slut */
-        document.querySelector("#sp-top .spiltop-navn").hidden = this.tilstand === "slut";
+        /* Navnet skrives efter spillet, og kun med en plads paa listen */
+        var navn = document.querySelector("#sp-top .spiltop-navn"), medNavn = this.tilstand === "slut" && !!this.ventende;
+        if (navn.hidden === medNavn) {
+            navn.hidden = !medNavn;
+            if (medNavn) {
+                var felt = NK.el("sp-navn");
+                felt.value = NK.Topliste.navn();
+                try { felt.focus({ preventScroll: true }); } catch (e) { felt.focus(); }
+            }
+        }
     };
 
     /* ----- Spillets gang ----------------------------------------------------------- */
     P.start = function () {
+        this.sendVentende();
         var t = this.e.typer, emne = this.emne, typer, poser = {};
         typer = NK.bland([t[0], t[0], t[0], t[0], t[0], t[0], t[1], t[1], t[1], t[1], t[1], t[1], "ingen", "ingen", "ingen"]);
         if (emne === "c") typer = NK.bland(["en", "en", "en", "en", "en", "to", "to", "to", "to", "to", "ingen", "ingen", "ingen", "ingen", "ingen"]);
@@ -376,6 +418,7 @@
     };
 
     P.nulstil = function () {
+        this.sendVentende();
         this.tilstand = "start";
         this.score = this.stime = this.rigtige = this.runde = 0;
         this.autoNaeste = 0;

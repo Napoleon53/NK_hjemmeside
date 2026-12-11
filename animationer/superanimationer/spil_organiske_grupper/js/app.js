@@ -73,10 +73,10 @@
             spil[udgave].tilstand = "pause";
             spil[udgave].version++;
         }
+        sendVentende();
         udgave = id;
         document.body.setAttribute("data-udgave", id);
         NK.saetTekst("udgave-maerke", U().navn);
-        NK.el("navnefelt").value = NK.Topliste.navn();
         NK.Rundvisning.luk();
         lukOverlay();
         skjulNykort();
@@ -100,7 +100,7 @@
             NK.Rundvisning.luk();
             lukOverlay();
         }
-        if (sp.tilstand === "klar" || sp.tilstand === "slut") gemNavn();
+        sendVentende();
         sp.primaer();
         NK.Spillyd.vaek();
         slipFokus();
@@ -108,7 +108,7 @@
 
     function forfra() {
         if (laerer) { laerer.afvisTilbud(); laerer.stopIntro(); }
-        gemNavn();
+        sendVentende();
         S().start();
         slipFokus();
     }
@@ -116,6 +116,41 @@
     function gemNavn() {
         if (NK.Topliste.harDelt(udgave)) NK.Topliste.navn(NK.el("navnefelt").value);
     }
+
+    /* Navnet skrives paa slutkortet, og kun naar pointene kommer paa ugens eller alle tiders
+       top 10. Niels 11. dec. 2026: "Måske skal man have ĺov til at skrive sit navn efter man
+       har lavet highscore.. og ikke inden man starter" (foer stod feltet paa startkortet).
+       Resultatet venter paa navnet og sendes, naar eleven trykker Sæt på listen (eller Enter),
+       eller naar eleven gaar videre (Spil igen, den anden udgave, en anden side). Kan listen
+       ikke hentes, sendes resultatet med det samme som foer. */
+    var ventende = null;          /* { u, data } */
+    function paaListen(point) {
+        if (!topData || !(point > 0)) return false;
+        return [topData.uge, topData.alle].some(function (r) {
+            r = r || [];
+            return r.length < 10 || point > Math.min.apply(null, r.slice(0, 10).map(function (x) { return Number(x.point) || 0; }));
+        });
+    }
+    function sendResultat(u, data) {
+        if (u === udgave) { topStatus = "Sender …"; visTopliste(); }
+        NK.Topliste.send(u, data).then(function (d) {
+            if (u !== udgave) return;
+            topData = d;
+            topStatus = d ? "" : "Listen kunne ikke hentes.";
+            visTopliste();
+        });
+    }
+    function sendVentende() {
+        if (!ventende) return;
+        var v = ventende, felt = NK.el("navnefelt");
+        ventende = null;
+        NK.Topliste.navn(felt.value);
+        if (document.activeElement === felt) felt.blur();
+        NK.el("mk-navn").hidden = true;
+        vist.version = null;            /* statuslinjen tegnes om */
+        sendResultat(v.u, v.data);
+    }
+    window.addEventListener("pagehide", sendVentende);
 
     /* En knap med fokus maa ikke tage Enter fra spillet */
     function slipFokus() {
@@ -157,15 +192,8 @@
         S().nyUge = ny.uge;
         if (data.nyRekord && data.point > 0) { laererArt = "rekord"; laererVent = 1.1; }
         if (NK.Topliste.harDelt(udgave)) {
-            var u = udgave;
-            topStatus = "Sender …";
-            visTopliste();
-            NK.Topliste.send(u, data).then(function (d) {
-                if (u !== udgave) return;
-                topData = d;
-                topStatus = d ? "" : "Listen kunne ikke hentes.";
-                visTopliste();
-            });
+            if (paaListen(data.point)) ventende = { u: udgave, data: data };
+            else sendResultat(udgave, data);
         }
         vist = {};
     }
@@ -271,7 +299,15 @@
         NK.saetTekst("mk-knap", KNAP[sp.tilstand] || "Start spil");
         NK.el("mk-forfra").hidden = sp.tilstand !== "pause" && sp.tilstand !== "mester";
         var medListe = NK.Topliste.harDelt(udgave) && (sp.tilstand === "klar" || sp.tilstand === "slut");
-        NK.el("mk-navn").hidden = !medListe;
+        var medNavn = !!ventende && ventende.u === udgave && sp.tilstand === "slut", navnEl = NK.el("mk-navn");
+        if (navnEl.hidden === medNavn) {
+            navnEl.hidden = !medNavn;
+            if (medNavn) {
+                var felt = NK.el("navnefelt");
+                felt.value = NK.Topliste.navn();
+                try { felt.focus({ preventScroll: true }); } catch (e) { felt.focus(); }
+            }
+        }
         NK.el("mk-liste").hidden = !medListe;
         kort.classList.toggle("med-liste", medListe);
     }
@@ -355,6 +391,7 @@
         opdaterSidste(sp);
         opdaterKlasser(sp);
         var b = sp.linje(), linje = NK.el("statuslinje");
+        if (ventende && ventende.u === udgave && sp.tilstand === "slut") b = { tekst: "Skriv dit navn, og tryk Enter for at komme på listen.", art: b.art };
         NK.saetTekst("statuslinje", b.tekst);
         linje.className = "statuslinje " + (b.art || "");
     }
@@ -472,7 +509,7 @@
         var sp = S(), k = e.key;
         NK.Spillyd.vaek();
         if (e.target && e.target.id === "navnefelt") {
-            if (k === "Enter") { e.preventDefault(); primaer(); }
+            if (k === "Enter") { e.preventDefault(); if (ventende) sendVentende(); else primaer(); }
             return;
         }
         if (k === "Escape") {
@@ -527,6 +564,7 @@
             NK.el(id).addEventListener("click", function (e) { if (e.target === NK.el(id)) lukOverlay(); });
         });
         NK.el("navnefelt").addEventListener("input", gemNavn);
+        NK.el("mk-saet").addEventListener("click", sendVentende);
 
         var lydknap = NK.el("lydknap");
         function visLyd(til) { lydknap.textContent = til ? "🔊" : "🔇"; lydknap.title = til ? "Lyd fra (M)" : "Lyd til (M)"; }
@@ -567,7 +605,9 @@
         cv.addEventListener("lostpointercapture", slip);
 
         NK.app = { primaer: primaer, forfra: forfra, trin: trin, tastatur: tastatur, visUdgave: visUdgave,
-            spil: function () { return S(); }, udgave: function () { return udgave; }, medPause: medPause, aabnTeori: aabnTeori };
+            spil: function () { return S(); }, udgave: function () { return udgave; }, medPause: medPause, aabnTeori: aabnTeori,
+            /* til selvtesten: listen, som kortet kender */
+            top: function (d) { if (d !== undefined) { topData = d; topStatus = ""; visTopliste(); } return topData; } };
         NK.spil = spil;
 
         window.addEventListener("hashchange", function () {

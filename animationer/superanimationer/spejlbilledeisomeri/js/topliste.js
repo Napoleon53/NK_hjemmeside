@@ -59,7 +59,7 @@
         if (!(res.point > 0)) return hent(spil);
         var krop = JSON.stringify({ spil: spil, navn: navn() || "Anonym", point: res.point,
             niveau: res.niveau, sekunder: Math.floor(res.sekunder) });
-        return window.fetch(ADRESSE, { method: "POST", body: krop })
+        return window.fetch(ADRESSE, { method: "POST", keepalive: true, body: krop })
             .then(function (r) { return r.json(); })
             .then(function (d) { return lister(d) || hent(spil); })
             .catch(function () { return hent(spil); });

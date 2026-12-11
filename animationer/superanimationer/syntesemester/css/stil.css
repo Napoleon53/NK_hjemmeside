@@ -901,6 +901,9 @@ main { flex: 1; min-height: 0; display: flex; }
     width: 220px;
 }
 .mk-navn input:focus { outline: none; border-color: var(--gul); box-shadow: 0 0 0 3px rgba(242, 197, 61, 0.35); }
+.midterkort .mk-navn { flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin: 4px 0 10px; }
+.midterkort .mk-navn label { flex-basis: 100%; text-align: center; font-weight: 600; }
+.midterkort .mk-navn .knap { white-space: nowrap; }
 .mk-handling {
     position: sticky;
     bottom: 0;

@@ -530,7 +530,17 @@ function koerTest(W) {
         SP.saetTid(true);
         paastand(emne + ": top 10 er skjult, før scriptet kender spillet", d.getElementById("sp-top").hidden);
         SP.saetListe(emne, { uge: [{ navn: "Test", point: 900 }], alle: [] });
-        paastand(emne + ": top 10 står på tavlen ved start", !d.getElementById("sp-top").hidden && /Test/.test(d.getElementById("sp-topuge").textContent));
+        var navnEl = d.querySelector("#sp-top .spiltop-navn");
+        paastand(emne + ": top 10 står på tavlen ved start uden navnefelt", !d.getElementById("sp-top").hidden && /Test/.test(d.getElementById("sp-topuge").textContent) && navnEl.hidden);
+        /* Navnet skrives efter highscoren (Niels 11. dec. 2026); sendingen er udskiftet */
+        var sendt = [], gammelSend = NK.Topliste.send;
+        NK.Topliste.send = function (spil, r) { sendt.push(r.point); return W.Promise.resolve(null); };
+        SP.start();
+        for (n = 0; n < 15; n++) { SP.vaelgSvar(SP.type); SP.opdater(1); }
+        paastand(emne + ": en plads på top 10 giver navnefeltet på tavlen, og intet er sendt endnu", SP.tilstand === "slut" && !navnEl.hidden && !sendt.length);
+        SP.start();
+        paastand(emne + ": et resultat, der venter på navnet, sendes, når eleven spiller igen", sendt.length === 1 && navnEl.hidden);
+        NK.Topliste.send = gammelSend;
         delete SP.lister[emne];
         SP.saetTid(false);
         ["", "-uden-tid"].forEach(function (x) { W.localStorage.removeItem(SP.e.rekord + x); });

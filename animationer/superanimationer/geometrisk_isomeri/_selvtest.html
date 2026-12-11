@@ -342,8 +342,8 @@ function koerTest(W) {
         /700/.test(d.getElementById("sp-rangliste").textContent));
     paastand("uden svar fra scriptet er der ingen top 10", d.getElementById("sp-top").hidden);
     SP.saetListe("ct", { uge: [{ navn: "<b>Ada", point: 1200 }], alle: [] });
-    paastand("top 10 står på tavlen ved start med navnefeltet, og navne vises som tekst", !d.getElementById("sp-top").hidden && /<b>Ada/.test(d.getElementById("sp-topuge").textContent) &&
-        /Ingen endnu/.test(d.getElementById("sp-topalle").textContent) && !d.querySelector("#sp-top .spiltop-navn").hidden);
+    paastand("top 10 står på tavlen ved start uden navnefelt, og navne vises som tekst", !d.getElementById("sp-top").hidden && /<b>Ada/.test(d.getElementById("sp-topuge").textContent) &&
+        /Ingen endnu/.test(d.getElementById("sp-topalle").textContent) && d.querySelector("#sp-top .spiltop-navn").hidden);
     var sendt = null, gammelSend = NK.Topliste.send;
     NK.Topliste.send = function (spil, r) { sendt = { spil: spil, r: r }; return W.Promise.resolve(null); };
     SP.start();
@@ -362,8 +362,21 @@ function koerTest(W) {
     SP.start();
     for (n7 = 0; n7 < 15; n7++) { SP.svar(SP.r.type); SP.naeste(); }
     paastand("15 rigtige og lynhurtige på tid giver 1500 point", SP.score === 1500 && SP.tilstand === "slut");
-    paastand("resultatet sendes til listen sb3.4-ct, og listen står på tavlen", !!sendt && sendt.spil === "sb3.4-ct" && sendt.r.point === 1500 && sendt.r.niveau === 15 && sendt.r.sekunder >= 0 &&
-        !d.getElementById("sp-top").hidden && /1500 point/.test(d.getElementById("sp-tophoved").textContent) && d.querySelector("#sp-top .spiltop-navn").hidden);
+    /* Navnet skrives efter highscoren (Niels 11. dec. 2026) */
+    var navnEl = d.querySelector("#sp-top .spiltop-navn");
+    paastand("1500 point er en plads på top 10: navnefeltet står på tavlen, og intet er sendt endnu", sendt === null && !d.getElementById("sp-top").hidden &&
+        /1500 point/.test(d.getElementById("sp-tophoved").textContent) && !navnEl.hidden && d.activeElement === d.getElementById("sp-navn"));
+    d.getElementById("sp-navn").value = "Selvtest";
+    d.getElementById("sp-saet").click();
+    paastand("Sæt på listen sender resultatet med navnet til listen sb3.4-ct", !!sendt && sendt.spil === "sb3.4-ct" && sendt.r.point === 1500 && sendt.r.niveau === 15 &&
+        sendt.r.sekunder >= 0 && navnEl.hidden && NK.Topliste.navn() === "Selvtest");
+    var fuld = [];
+    for (n7 = 0; n7 < 10; n7++) fuld.push({ navn: "X", point: 5000 });
+    SP.saetListe("ct", { uge: fuld, alle: fuld });
+    sendt = null;
+    SP.start();
+    for (n7 = 0; n7 < 15; n7++) { SP.svar(SP.r.type); SP.naeste(); }
+    paastand("uden plads på top 10 kommer intet navnefelt, og resultatet sendes med det samme", !!sendt && sendt.r.point === 1500 && navnEl.hidden);
     sendt = null;
     SP.saetTid(false);
     paastand("uden tid er der ingen top 10", d.getElementById("sp-top").hidden);
