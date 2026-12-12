@@ -798,7 +798,8 @@
         if (alfa !== undefined) ctx.globalAlpha *= alfa;
         /* Den hvide ring: molekylet har lige skiftet tilstand */
         if (ring > 0) {
-            ctx.fillStyle = "rgba(255, 255, 255, " + (0.75 * ring) + ")";
+            /* 12. dec. 2026: svagere (foer 0,75), saa mange skift ikke blinker */
+            ctx.fillStyle = "rgba(255, 255, 255, " + (0.3 * ring) + ")";
             k.forEach(function (q) {
                 ctx.beginPath();
                 ctx.arc(ox + q[0] * s, oy + q[1] * s, s * (0.95 + 0.35 * ring), 0, Math.PI * 2);
@@ -906,17 +907,30 @@
         NK.rundtRekt(ctx, r.x, r.y, r.b, r.h, 10);
         ctx.stroke();
 
-        /* Titlen over vinduet */
-        if (v.titel) {
-            NK.tekst(ctx, v.titel, r.x + 2, r.y - 8, { font: font("600", NK.klamp(r.b * 0.034, 12, 15)), farve: "#c8ced6" });
+        /* Forklaringen over vinduet, til hoejre for titlen */
+        var fs = NK.klamp(r.b * 0.028, 12, 14), bredde = 0;
+        if (v.forklaring) {
+            ctx.font = font("600", fs);
+            v.forklaring.forEach(function (f) { bredde += ctx.measureText(f.tekst).width + fs * 2.1; });
         }
 
-        /* Forklaringen over vinduet, til hoejre for titlen */
+        /* Titlen over vinduet. 12. dec. 2026: er vinduet for smalt til titel og
+           forklaring (1229 x 552), falder formlen og saa "I glasset:" vaek. */
+        if (v.titel) {
+            var tfs = NK.klamp(r.b * 0.034, 12, 15), plads = r.b - bredde - 10;
+            var kort = v.titel.split(", ")[0];
+            var titler = [v.titel, kort, kort.replace(/^.*: /, "")];
+            ctx.font = font("600", tfs);
+            var titel = titler[0];
+            for (var ti = 0; ti < titler.length; ti++) { titel = titler[ti]; if (ctx.measureText(titel).width <= plads) break; }
+            /* Er der stadig ikke plads, staar titlen en linje over forklaringen */
+            var ty = ctx.measureText(titel).width <= plads ? r.y - 8 : r.y - 8 - Math.max(fs, tfs) * 1.45;
+            NK.tekst(ctx, titel, r.x + 2, ty, { font: font("600", tfs), farve: "#c8ced6" });
+        }
+
         if (v.forklaring) {
-            var fs = NK.klamp(r.b * 0.028, 12, 14), fy = r.y - 8;
+            var fy = r.y - 8;
             ctx.font = font("600", fs);
-            var bredde = 0;
-            v.forklaring.forEach(function (f) { bredde += ctx.measureText(f.tekst).width + fs * 2.1; });
             var fx = r.x + r.b - bredde + fs * 0.6;
             ctx.textBaseline = "alphabetic";
             ctx.textAlign = "left";
@@ -1318,6 +1332,79 @@
             ctx.fillStyle = "#a8352a";
             ctx.textAlign = "left";
             ctx.fillText(tekst, lx, ly);
+        }
+
+        /* 12. dec. 2026: et fundet kogepunkt venter oeverst til hoejre paa
+           papiret, til eleven traekker det hen paa "?". Kun det foerste
+           ventende punkt har sit "?" (R13). */
+        K.vent = [];
+        var vent = v.vent || [], tr = v.traek;
+        function pille(st, x, y) {
+            ctx.font = "600 " + (fs * 0.9) + "px " + LEX;
+            var tekst = st.navn + "  " + D.gradTekst(st.kp);
+            var h = fs * 1.6, b = h * 0.9 + ctx.measureText(tekst).width + fs * 0.6;
+            return { tekst: tekst, x: x, y: y, b: b, h: h };
+        }
+        function tegnPille(p, lys) {
+            ctx.save();
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = lys ? "#c48c0a" : "rgba(29, 36, 51, 0.3)";
+            ctx.lineWidth = lys ? 2.2 : 1.2;
+            NK.rundtRekt(ctx, p.x, p.y, p.b, p.h, p.h / 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#d1473a";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(p.x + p.h / 2, p.y + p.h / 2, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#1d2433";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(p.tekst, p.x + p.h * 0.9, p.y + p.h / 2 + 0.5);
+            ctx.restore();
+        }
+        if (vent.length) {
+            /* "?" der, hvor det foerste punkt skal staa */
+            var mx = K.xFor(vent[0].nC), my = K.yFor(vent[0].kp), mr = NK.klamp(fs * 0.85, 10, 13);
+            ctx.save();
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = "#c48c0a";
+            ctx.lineWidth = 2;
+            ctx.fillStyle = "rgba(242, 197, 61, 0.28)";
+            ctx.beginPath();
+            ctx.arc(mx, my, mr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#8a6207";
+            ctx.font = "700 " + (fs * 0.95) + "px " + LEX;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("?", mx, my + 0.5);
+            ctx.restore();
+            var py = fs * 0.4;
+            vent.forEach(function (st, k) {
+                var p = pille(st, 0, py);
+                p.x = W - K.hj - p.b;
+                p.id = st.id;
+                py += p.h + 6;
+                K.vent.push(p);
+                if (tr && tr.id === st.id) return;
+                tegnPille(p, k === 0 && v.ventLys);
+            });
+        }
+        if (tr) {
+            var pt = pille(D.stof(tr.id), 0, 0);
+            pt.x = tr.x - pt.h / 2;
+            pt.y = tr.y - pt.h / 2;
+            ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.25)";
+            ctx.shadowBlur = 8;
+            tegnPille(pt, true);
+            ctx.restore();
         }
 
         /* Gaettet: en gul ring med et ?, som kan traekkes op og ned */

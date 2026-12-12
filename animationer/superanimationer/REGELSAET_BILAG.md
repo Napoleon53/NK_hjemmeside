@@ -245,3 +245,13 @@ Samme aften, efter at starten var sat tilbage til fri leg:
 > "Jeg synes stadig at quizzen er lidt invasive.. jeg ville måske gerne have at det var en, som man nemmere kunne fravælge.. lige nu virker animationen bare ikke særligt godt for mig.. Måske kan vi lige tage den ud indtil videre.. kan man putte den i en fryser?" og "altså animationen i fryseren".
 
 Animationen blev taget ud af menuen med mappen urørt, og links til den viser Vand eller heptan.
+
+## 12. Rolige animationer og figurer, der ikke bare dukker op (12. dec. 2026)
+
+Efter den lette gennemgang af `kogepunkt`:
+
+> "Der sker for meget på den animaiton fane 2.. man kommer ind og så skal man forholde sig til alt muligt.. måske skal denne animation også have en større gennemgang.. og måske skal der være byg figuren elementer.. Husk også at kigge efter om animationerne er rolige at kigge på.. jeg synes den her vibrerer for meget.. måske i rolig fart er den tålelig.."
+
+> "Fint at du venter med at præsenere hylden.. men pludselig dukker de bare op samtidig med grafen.. hm det er bedre end ingenting, men der må gerne være lidt mere bygfiguren elementer.. så tingene ikke bare selv spawner."
+
+Roen står i R23 og tjeklisten. Dukker en del op, fordi opgaven er nået dertil (R13), bygger eleven den helst selv ind i figuren med et klik eller et svar, én del ad gangen, frem for at den kommer af sig selv.

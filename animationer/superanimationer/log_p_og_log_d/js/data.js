@@ -328,7 +328,7 @@
                        { t: "3,5", forkl: "3,5 er pKₛ. Punktet ligger på den vandrette del af kurven." }],
                 hint: ["Punktet står på kurven ved pH 1,5.", "Gå vandret fra punktet over til aksen med log *D*.", "Punktet ligger på den vandrette del."],
                 til: "pkt_mave", flyvTekst: "1,2",
-                efter: function (s) { s.m.mave = true; },
+                efter: function (s) { s.m.mave = true; s.m.vandret = true; },
                 slut: "I mavesækken er log *D* = 1,2. Syren er næsten helt uladet." },
               klikSted("blod", "blodet"),
               { type: "felt", spm: "Aflæs log *D* for acetylsalicylsyre i blodet.",

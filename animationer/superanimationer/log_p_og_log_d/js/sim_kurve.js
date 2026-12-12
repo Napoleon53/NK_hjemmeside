@@ -65,7 +65,8 @@
     /* Hver opgave begynder, som den forrige sluttede */
     P.nulstil = function (nr) {
         this.nulstilVis();
-        if (nr >= 1) { this.omr.asa = { fra: 0, til: 14 }; this.m = { vandret: true, falder: true }; this.saetPH(14, true); this.steder = { mave: true, blod: true }; }
+        /* 12. dec. 2026: maerket "log D = log P = 1,2" er skjult i Mavesæk og blod, til mavesækken er besvaret (svaret stod fremme, R13) */
+        if (nr >= 1) { this.omr.asa = { fra: 0, til: 14 }; this.m = { falder: true }; this.saetPH(14, true); this.steder = { mave: true, blod: true }; }
         if (nr >= 2) {
             this.m = {};
             this.spoegelse = true;

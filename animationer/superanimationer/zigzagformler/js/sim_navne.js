@@ -118,7 +118,11 @@
         if (this.retning !== "byg" || this.loest) return;
         var res = NK.Navn.analyser(this.braet.mol);
         var r = NK.Tjek.tegning(res, this.maal, true);
-        if (r.ok) { this.loes(res, false); return; }
+        if (r.ok) {
+            this.besked("Hovedkæden er grøn og nummereret." + (res.sub && res.sub.length ? " Sidegrupperne er blå." : ""), "god");
+            this.loes(res, false);
+            return;
+        }
         this.besked(NK.html(r.besked), "skidt");
         this.visPanel();
     };
@@ -131,7 +135,6 @@
         s.mini = s.nr;
         this.braet.laast = true;
         this.farv(res, true);
-        if (!vist) { if (this.afvisTilbud) this.afvisTilbud(); this.konfetti(false); }
         /* Serien er klaret: klistermaerket kraever, at hoejst tre svar er vist */
         if (s.status.every(function (x) { return x > 0; })) {
             var vistAntal = s.status.filter(function (x) { return x === 2; }).length;
@@ -160,7 +163,8 @@
         var inp = NK.el("nv-input"), felt = NK.el("nv-felt");
         var r = NK.Tjek.navn(inp.value, this.maal);
         if (r.ok) {
-            this.besked("<b>Rigtigt: " + NK.html(this.maal.navn) + ".</b>" + (r.note ? " " + NK.html(r.note) : ""), "god");
+            var note = r.note ? " " + NK.html(r.note.replace(/^Rigtigt\.\s*/, "")) : "";
+            this.besked("Molekylet hedder <b>" + NK.html(this.maal.navn) + "</b>." + note, "god");
             this.loes(this.maal.res, this.visteSvar);
             felt.classList.add("ok");
             inp.disabled = true;
@@ -186,30 +190,37 @@
         if (this.retning === "byg") this.tjekTegning(); else this.tjekNavn();
     };
 
+    /* Hint i to trin, saa hvert hint er kort (let gennemgang 12. dec. 2026,
+       REGELSAET R6 og R17): foerst hovedkaeden, saa sidegrupperne og cis
+       eller trans, hvis molekylet har dem. Derefter Vis svaret. */
     P.hjaelpKlik = function () {
         if (this.loest) return;
-        if (this.hjaelp === 0) {
-            this.hjaelp = 1;
-            this.besked("<b>Hint:</b> " + this.hint(), "gul");
+        var h = this.hints();
+        if (this.hjaelp < h.length) {
+            if (this.retning === "navn" && this.hjaelp === 0) this.farv(this.maal.res, false);
+            this.besked("<b>Hint:</b> " + h[this.hjaelp], "gul");
+            this.hjaelp++;
             this.visPanel();
             return;
         }
         this.visSvar();
     };
 
-    P.hint = function () {
-        var r = this.maal.res, n = r.kaede.length;
-        var kaede = NK.Navn.kaedeNavn(r);
+    P.hints = function () {
+        var r = this.maal.res, n = r.kaede.length, st = this.maal.stereo;
+        var kaede = NK.Navn.kaedeNavn(r), anden = [];
         if (this.retning === "byg") {
-            var t = "Start med hovedkæden " + kaede + " med " + n + " C i træk";
-            if (r.dobbelt.length) t += " og dobbeltbindingen efter C" + r.dobbelt[0];
-            t += ". Sæt så sidegrupperne på de C-atomer, numrene siger.";
-            if (this.maal.stereo) t += this.maal.stereo === "cis" ? " Cis: kædens to dele på samme side af dobbeltbindingen." : " Trans: kædens to dele på hver sin side af dobbeltbindingen.";
-            return t;
+            var forste = "Hovedkæden " + kaede + " har " + n + " C-atomer" +
+                (r.dobbelt.length ? " og dobbeltbindingen mellem C" + r.dobbelt[0] + " og C" + (r.dobbelt[0] + 1) : "") + ". Tegn den først.";
+            if (r.sub.length) anden.push("Sæt sidegrupperne på de C-atomer, numrene siger.");
+            if (st) anden.push(st === "cis" ? "I cis-formen sidder kædens to dele på samme side af dobbeltbindingen." :
+                "I trans-formen sidder kædens to dele på hver sin side af dobbeltbindingen.");
+            return anden.length ? [forste, anden.join(" ")] : [forste];
         }
-        this.farv(r, false);
-        return "Hovedkæden er grøn og nummereret: " + n + " C, altså " + kaede + ". Navngiv sidegrupperne efter numrene" +
-            (this.maal.stereo ? ", og husk cis eller trans foran." : ".");
+        var hoved = "Hovedkæden er grøn og nummereret. Den har " + n + " C-atomer og hedder " + kaede + ".";
+        if (r.sub.length) anden.push("Giv sidegrupperne navn efter numrene.");
+        if (st) anden.push("Skriv cis eller trans forrest i navnet.");
+        return anden.length ? [hoved, anden.join(" ")] : [hoved];
     };
 
     P.visSvar = function () {
@@ -262,14 +273,15 @@
         if (!this.maal) return null;
         var s = this.serie(), byg = this.retning === "byg";
         var klar = byg ? this.braet.antal() === this.maal.antal : NK.el("nv-input").value.trim() !== "";
+        /* Spoergsmaalet eller handlingen staar stort paa sin egen linje (R6) */
         return {
             chip: "Molekyle " + (s.nr + 1) + " af " + s.liste.length,
-            tekst: byg ? "Tegn <b>" + NK.html(this.maal.navn) + "</b> (" + this.maal.formel + ") på tavlen." :
-                "Molekylet står på tavlen. Skriv molekylets navn i feltet til højre.",
-            loest: this.loest, vist: this.visteSvar,
+            spm: byg ? "Tegn " + NK.html(this.maal.navn) + " (" + this.maal.formel + ") som zigzagformel." :
+                "Hvad hedder molekylet på tavlen?",
+            loest: this.loest, vist: this.visteSvar, rigtigt: !this.visteSvar,
             videre: s.status.every(function (x) { return x > 0; }) ? "Ny serie →" : "Næste molekyle →",
             klar: klar && !this.loest,
-            hint: this.hjaelp === 0 ? "Giv et hint" : "Vis svaret"
+            hint: this.hjaelp === 0 ? "Giv et hint" : (this.hjaelp < this.hints().length ? "Næste hint" : "Vis svaret")
         };
     };
 
@@ -304,8 +316,7 @@
     P.visStatus = function () {
         if (this.loest) { this.status(D.STATUS.loest); return; }
         if (this.retning === "navn") { this.status(D.STATUS.navnSkriv); return; }
-        var n = this.braet.antal();
-        this.status(n <= 1 ? D.STATUS.tegnStart : (n >= this.maal.antal ? D.STATUS.tegnFuld : D.STATUS.tegnVidere));
+        this.status(this.tegneStatus(this.maal));
     };
 
     P.opdaterEkstra = function () {
@@ -323,8 +334,6 @@
 
     P.enter = function () { if (this.loest) this.videre(); else if (this.kortData().klar) this.indsend(); else this.kortBlink(); };
     P.fokus = function () { if (this.retning === "navn" && !this.loest) NK.el("nv-input").focus(); };
-
-    NK.Praesentation.kobl(P, { noegle: "nk-sc4.2-intro-navne", tilbud: "nv-tilbud" });
 
     NK.SimNavne = SimNavne;
 }());

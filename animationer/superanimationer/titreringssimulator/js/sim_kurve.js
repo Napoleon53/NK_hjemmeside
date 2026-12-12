@@ -178,7 +178,7 @@
             if (j === 2) g.stiplet(ctx, p.V, pH, true, false);
             var q = g.punkt(ctx, p.V, pH, mig.spm === j);
             var x = q.x + p.dx, y = q.y + p.dy;
-            if (j === 3) { x = q.x + 8; y = q.y + 22; }
+            if (j === 3) { x = q.x - 4; y = q.y + 22; }   /* 12. dec. 2026: "overskud af OH⁻" ramte papirets kant */
             g.nr(ctx, x + 12, y, p.nr);
             if (j === 1 && mig.spmPKs) {
                 H.spmFelt(ctx, x + 28, y - 13, 150, 26, 17);

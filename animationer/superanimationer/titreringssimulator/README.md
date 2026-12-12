@@ -3,7 +3,7 @@
 En superanimation i sin egen mappe. Åbn **`index.html`**. Fra 5.-6. dec. 2026
 (runde T30) kører den på den fælles opgavemotor `../faelles/opgavemotor.js`
 (tredje generation, REGELSAET.md R1-R31). Første udkast, bygget uden
-tekstark, mens Niels var væk. Venter på Niels' tilbagemelding.
+tekstark, mens Niels var væk. Godkendt 12. dec. 2026 efter skærmbilleder.
 
 Menuen kalder den `b6.3` (Titreringssimulator). Indholdet følger bogens
 B6.6 (titrerkurven for en svag syre) med bogens tal: 25,0 mL 0,100 M
@@ -63,8 +63,8 @@ og Nulstil alt (R30, R31). Gemmenøgler `nk-sb6.2-kurve30`,
 
 Den gamle animation med fem faner (fri titrering med valg af stoffer,
 fordelingsdiagram, ukendte prøver) ligger uændret i **`simulator/`**, kun med
-rettede stier. Teori-arket linker til den. Spørgsmål til Niels: skal den
-blive som "Byg din egen titrering", eller skal den væk?
+rettede stier. Teori-arket linker til den, og sådan bliver det (Niels 12. dec. 2026:
+"Alt er godt" til anbefalingen om at beholde den bag linket).
 
 ## Filerne
 

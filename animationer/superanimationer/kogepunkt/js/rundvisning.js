@@ -18,21 +18,22 @@
     var TURE = {
         "fane-varm": [
             { sel: "#varm-raekke", titel: "Opgaverne", tekst: "Fanen har fem opgaver. En ny opgave låses op, når den forrige er løst. Fri leg giver adgang til alle glassene." },
-            { sel: "#varm-anker-hylde", titel: "Hylden", tekst: "Elleve alkaner i glas med prop ved stuetemperatur. En gas fylder hele glasset. Hylden kommer frem i opgave 2." },
+            { sel: "#varm-anker-hylde", titel: "Hylden", tekst: "Elleve alkaner i glas med prop ved stuetemperatur. En gas fylder hele glasset. I opgave 2 sætter du dem selv frem på hylden, én række ad gangen." },
             { sel: "#varm-anker-kammer", titel: "Kammeret", tekst: "Glasset i kammeret har den temperatur, termometeret viser. Når stoffet koger, fylder gassen ballonen." },
             { sel: "#varm-anker-termometer", titel: "Termometeret", tekst: "Træk i håndtaget for at varme op eller køle ned, når kortet beder om det. Piletasterne ændrer temperaturen én grad ad gangen, og med Skift ti grader." },
-            { sel: "#varm-anker-zoom", titel: "Molekylerne", tekst: "Hver kugle er et C-atom med dets H-atomer. Grå er fast stof, orange væske og blå gas. De gule prikker viser, hvor molekylerne rører hinanden." },
-            { sel: "#varm-kurve-ark", titel: "Kurven", tekst: "Hvert kogepunkt, du finder, kommer på kurven. Den grønne linje er stuetemperatur." },
+            { sel: "#varm-anker-zoom", titel: "Molekylerne", tekst: "Hver kugle er et C-atom med dets H-atomer. Grå er fast stof, orange væske og blå gas." },
+            { sel: "#varm-kurve-ark", titel: "Kurven", tekst: "Når du har fundet et kogepunkt, trækker du det ind på kurven. Den grønne linje er stuetemperatur." },
             { sel: "#varm-skort", titel: "Kortet", tekst: "Kortet stiller ét spørgsmål ad gangen. Knappen Indsend svar sender dit svar, og den gule knap giver et hint og derefter svaret." },
             { sel: "#teoriknap", titel: "Teori", tekst: "Kogepunkt, londonbindinger, kædelængde og form kort forklaret." },
             { sel: ".faneknapper", titel: "De andre faner", tekst: "På fanen Forgrenede kæder undersøger du tre stoffer med samme formel. På fanen Hvem koger først? gætter du, hvilket stof i en blanding der koger først." }
         ],
         "fane-form": [
-            { sel: "#form-anker-bad", titel: "Vandbadet", tekst: "Tre glas står i samme vandbad. Hvert glas indeholder et stof med formlen C₅H₁₂ og har sin egen ballon." },
-            { sel: "#form-anker-zoom", titel: "Molekylerne", tekst: "Hvert vindue viser molekylerne i ét glas. Molekylerne har de samme atomer, men forskellig form." },
-            { sel: "#form-anker-termometer", titel: "Termometeret", tekst: "Træk i håndtaget for at varme vandbadet op." },
-            { sel: "#form-skort", titel: "Papirkortet", tekst: "Kortet øverst i scenen beder dig gætte, hvilken ballon der fyldes først. Derefter varmer du op, og kortet spørger hvorfor." },
-            { sel: "#form-tabel-kort", titel: "Kogepunkterne", tekst: "Her kommer stofferne i den rækkefølge, de koger. Knappen under dem viser, hvor molekylerne rører hinanden." }
+            { sel: "#form-raekke", titel: "Opgaverne", tekst: "Fanen har tre opgaver om stoffer med formlen C₅H₁₂. En ny opgave låses op, når den forrige er løst." },
+            { sel: "#form-skort", titel: "Kortet", tekst: "Kortet stiller ét spørgsmål ad gangen. Knappen Indsend svar sender dit svar, og den gule knap giver et hint og derefter svaret." },
+            { sel: "#form-anker-stativ", titel: "Stativet", tekst: "Et glas, der venter, står i stativet. Du trækker det selv ned i vandbadet." },
+            { sel: "#form-anker-bad", titel: "Vandbadet", tekst: "Glassene i vandbadet har samme temperatur. Når et stof koger, fylder gassen ballonen på glasset." },
+            { sel: "#form-anker-zoom", titel: "Molekylerne", tekst: "Hvert vindue viser molekylerne i ét glas. Over vinduet står stoffets navn og zigzagformel og kogepunktet, når det kendes." },
+            { sel: "#form-anker-termometer", titel: "Termometeret", tekst: "Når kortet beder dig varme vandbadet op, kommer der et håndtag på termometeret. Træk det op." }
         ],
         "fane-spil": [
             { sel: "#spil-anker-zoom", titel: "Blandingen", tekst: "Glasset indeholder to eller tre alkaner, og hver alkan har sin egen farve." },

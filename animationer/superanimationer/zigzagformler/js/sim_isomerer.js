@@ -9,7 +9,9 @@
    dets plads i listen ryster, og tavlen bliver staaende.
 
    Isomererne og deres tegninger laves af NK.Opgaver.isomerer(n).
-   Alle niveauer kan vaelges; det naeste banker, naar et er klaret.
+   Alle niveauer kan vaelges. Knappen paa kortet gaar videre til den naeste
+   formel; knappen i panelet banker ikke laengere (let gennemgang 12. dec.
+   2026: én opfordring ad gangen, og intet pulserer uden ophoer).
    ===================================================================== */
 (function () {
     "use strict";
@@ -82,22 +84,21 @@
         this.farv(res);
         if (liste.indexOf(navn) >= 0) {
             this.sidst = { navn: navn, igen: true };
-            this.besked((this.vist[this.n][navn] ? "Den isomer blev vist" : "Den isomer har du allerede") + ": <b>" + NK.html(navn) +
-                "</b>. Molekylet er blot tegnet på en anden måde. Højreklik på enderne, og tegn en ny.", "skidt");
+            this.besked("Tegningen er <b>" + NK.html(navn) + "</b>, som allerede står på listen. Giver to tegninger samme navn, viser de det samme stof. " +
+                "Højreklik på enderne, og tegn en anden.", "skidt");
             this.visPanel();
             return;
         }
         liste.push(navn);
         this.sidst = { navn: navn, igen: false };
         this.hjaelp = 0;
-        if (this.afvisTilbud) this.afvisTilbud();
-        this.konfetti(false);
         if (this.faerdig()) {
-            this.besked("<b>" + NK.html(navn) + ".</b> Alle " + this.isomerer().length + " isomerer af " + this.formel() + " er fundet.", "god");
+            var alle = this.isomerer().length;
+            this.besked("Isomeren <b>" + NK.html(navn) + "</b> står nu på listen. " + (alle === 2 ? "Begge" : "Alle " + alle) + " isomerer af " + this.formel() + " er fundet.", "god");
             this.braet.laast = true;
             this.klaretNiveau();
         } else {
-            this.besked("<b>Ny isomer: " + NK.html(navn) + ".</b> Den er skrevet på listen.", "god");
+            this.besked("Isomeren <b>" + NK.html(navn) + "</b> står nu på listen.", "god");
             this.venter = true;
             this.braet.laast = true;
         }
@@ -180,8 +181,8 @@
         if (this.hjaelp === 0) {
             this.hjaelp = 1;
             var m = mangler[0], k = m.res.kaede.length, sg = m.res.sub.length;
-            this.besked("<b>Hint:</b> Der mangler " + (mangler.length === 1 ? "én isomer" : mangler.length + " isomerer") +
-                ". En af dem har en hovedkæde på " + k + " C-atomer og " + (sg ? (sg === 1 ? "én sidegruppe" : sg + " sidegrupper") : "ingen sidegrupper") + ".", "gul");
+            this.besked("<b>Hint:</b> " + (mangler.length === 1 ? "Den manglende isomer" : "En manglende isomer") +
+                " har en hovedkæde på " + k + " C-atomer og " + (sg ? (sg === 1 ? "én sidegruppe" : sg + " sidegrupper") : "ingen sidegrupper") + ".", "gul");
             this.visPanel();
             return;
         }
@@ -195,9 +196,9 @@
         this.farv(NK.Navn.analyser(this.braet.mol));
         this.braet.laast = true;
         this.venter = !this.faerdig();
-        this.besked("Her er en af de manglende isomerer: <b>" + NK.html(vis.navn) + "</b>. Den er skrevet på listen.", "gul");
+        this.besked("En af de manglende isomerer er <b>" + NK.html(vis.navn) + "</b>. Den står nu på listen.", "gul");
         if (this.faerdig()) {
-            this.besked("Her er den sidste: <b>" + NK.html(vis.navn) + "</b>. Alle isomerer af " + this.formel() + " er på listen.", "gul");
+            this.besked("Den sidste isomer er <b>" + NK.html(vis.navn) + "</b>. Alle isomerer af " + this.formel() + " er på listen.", "gul");
             this.klaretNiveau();
         }
         this.visPanel();
@@ -235,10 +236,11 @@
             videre = n ? "Videre til C" + NK.saenket(n) + "H" + NK.saenket(2 * n + 2) + " →"
                 : na ? "Næste animation: " + na.navn + " →" : "Videre til Tegnebrættet →";
         }
+        /* Spoergsmaalet eller handlingen staar stort paa sin egen linje (R6) */
         return {
             chip: "Fundet " + f.length + " af " + iso.length,
-            tekst: "Tegn en isomer af <b>" + this.formel() + "</b>. Find alle " + iso.length + " isomerer.",
-            loest: faerdig || this.venter, vist: this.beskedKlasse === "gul",
+            spm: "Tegn en isomer af " + this.formel() + ".",
+            loest: faerdig || this.venter, vist: this.beskedKlasse === "gul", rigtigt: this.beskedKlasse === "god",
             videre: videre,
             klar: !faerdig && !this.venter && this.braet.antal() === this.n,
             hint: this.hjaelp === 0 ? "Giv et hint" : "Vis en isomer"
@@ -251,7 +253,6 @@
             var n = +k.getAttribute("data-v");
             var klar = mig.fundet[n].length >= O.isomerer(n).length;
             k.classList.toggle("aktiv", n === mig.n);
-            k.classList.toggle("banker", mig.faerdig() && n === NIVEAUER[NIVEAUER.indexOf(mig.n) + 1]);
             k.innerHTML = "C" + NK.saenket(n) + "H" + NK.saenket(2 * n + 2) + (klar ? '<span class="flueben">✓</span>' : "");
         });
         NK.saetTekst("is-fundet", String(f.length));
@@ -294,8 +295,6 @@
         else if (this.kortData().klar) this.indsend(); else this.kortBlink();
     };
     P.fokus = function () {};
-
-    NK.Praesentation.kobl(P, { noegle: "nk-sc4.2-intro-isomerer", tilbud: "is-tilbud" });
 
     NK.SimIsomerer = SimIsomerer;
 }());

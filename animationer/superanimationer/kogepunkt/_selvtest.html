@@ -46,8 +46,7 @@ function vis() {
 
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
-var NOEGLER = ["nk-sc4.1-varm", "nk-sc4.1-form", "nk-sc4.1-spil",
-    "nk-sc4.1-intro-varm", "nk-sc4.1-intro-form", "nk-sc4.1-intro-spil"];
+var NOEGLER = ["nk-sc4.1-varm", "nk-sc4.1-form", "nk-sc4.1-spil"];
 
 function koer() {
     var W = document.getElementById("ramme").contentWindow;
@@ -217,10 +216,10 @@ function koerTest(W) {
     D.BLANDINGER.forEach(function (b) { b.st.forEach(function (s) { if (s !== b.foerst) forklaringer.push(D.hvorfor(b.foerst, s)); }); });
     paastand("hvert forkert svar får en forklaring", forklaringer.every(function (t) { return t && t.length > 10; }));
     paastand("forklaringen passer til fejlen", /forgrenede/.test(D.hvorfor(D.stof("dimethylpropan"), D.stof("pentan"))) &&
-        /Flere C-atomer/.test(D.hvorfor(D.stof("butan"), D.stof("dimethylpropan"))) &&
-        /korte kæde/.test(D.hvorfor(D.stof("hexan"), D.stof("decan"))));
+        /Antallet af C-atomer betyder mere/.test(D.hvorfor(D.stof("butan"), D.stof("dimethylpropan"))) &&
+        /Jo kortere kæden er/.test(D.hvorfor(D.stof("hexan"), D.stof("decan"))));
 
-    overskrift("6. Varm op: de fem opgaver (runde T9, REGELSAET)");
+    overskrift("6. Varm op: de fem opgaver (runde T9, REGELSAET; hylde og kurve i trin 12. dec. 2026)");
     function klik(sel) { var e = d.querySelector(sel); if (e) e.click(); return !!e; }
     function kt(navn) { return d.getElementById(navn + "-skort").textContent; }
     function graa(navn) { var e = d.getElementById(navn + "-indsend"); return !e.hidden && e.classList.contains("ikke-klar"); }
@@ -231,7 +230,7 @@ function koerTest(W) {
     /* Boblen og kurvens plads saettes, naar fanen tegnes */
     function tikV(sek) { tik(V, sek); V.tegn(); }
     /* Frisk start: ingen loeste opgaver og ingen kogepunkter */
-    O.status = {}; O.gem(); V.fundet = []; V.gaet = null; V.rost = false; V.gem();
+    O.status = {}; O.gem(); V.fundet = []; V.paaKurven = []; V.gaet = null; V.rost = false; V.gem();
     O.aabn(0, true); tikV(1.2);
     var c = d.getElementById("varm-laerred"), rc = c.getBoundingClientRect(), lay = V.lay;
     function mus(type, x, y) {
@@ -258,14 +257,34 @@ function koerTest(W) {
         klik('#varm-ind [data-nr="' + i + '"]');
         klik("#varm-indsend");
     }
+    var kc = d.getElementById("varm-kurve");
+    function kmus(type, x, y) {
+        var krc = kc.getBoundingClientRect();
+        kc.dispatchEvent(new W.PointerEvent(type, { clientX: krc.left + x, clientY: krc.top + y, pointerId: 8, bubbles: true, isPrimary: true }));
+    }
+    /* Det ventende kogepunkt traekkes hen paa sit ? (eller et forkert sted) */
+    function traekPunkt(ret) {
+        V.tegn();
+        var v0 = V.KM && V.KM.vent && V.KM.vent[0];
+        if (!v0) return false;
+        var K = NK.Tegn.kurveMaal(V.KL.b, V.KL.h), st = D.stof(v0.id);
+        var mx = K.xFor(st.nC), my = K.yFor(ret ? st.kp : st.kp + 120);
+        kmus("pointerdown", v0.x + v0.b / 2, v0.y + v0.h / 2);
+        kmus("pointermove", (v0.x + mx) / 2, (v0.y + my) / 2);
+        kmus("pointermove", mx, my);
+        kmus("pointerup", mx, my);
+        tikV(0.2);
+        return true;
+    }
     var knapper = d.querySelectorAll("#varm-liste .or-knap");
     paastand("intet panel: fanen har ingen aside, og kurven står i scenen", !d.querySelector("#fane-varm .panel") && !!d.getElementById("varm-kurve-ark").closest(".scene"));
     paastand("rækken har fem opgaver; kun den første har en titel, de andre er låst",
         knapper.length === 5 && /Pentan koger/.test(knapper[0].textContent) && [1, 2, 3, 4].every(function (k) { return knapper[k].disabled && !knapper[k].querySelector(".or-navn").textContent; }));
-    paastand("intet præsentationstilbud på fane 1", !d.getElementById("varm-tilbud"));
+    paastand("intet præsentationstilbud på nogen fane (let gennemgang 12. dec. 2026, R25)", !d.querySelector(".tilbud, .tilbud-start") && !W.NK.Praesentation && !W.NK.Data.INTRO_VARM && !W.NK.Data.INTRO_FORM && !W.NK.Data.INTRO_SPIL);
+    paastand("stort spørgsmål og ✓ Rigtigt: body har klassen stort (R6, R10)", d.body.classList.contains("stort"));
     paastand("opgave 1, trin 1: spørgsmålet om tilstandsformen står på kortet",
-        /Trin 1 af 3/.test(kt("varm")) && /Hvilken tilstandsform har pentan/.test(kt("varm")), kt("varm"));
-    paastand("hylden og kurven er stiplede pladser, og forklaringen af farverne er skjult",
+        /Trin 1 af 4/.test(kt("varm")) && /Hvilken tilstandsform har pentan/.test(kt("varm")), kt("varm"));
+    paastand("hylden er skjult, kurvens papir er væk, og forklaringen af farverne er skjult",
         O.skjult("hylde") && d.getElementById("varm-kurve-ark").classList.contains("plads") && O.skjult("forklaring"));
     paastand("termometeret kan ikke bruges under spørgsmålet, og der er ingen boble", !V.maa("termo") && d.getElementById("varm-boble").hidden);
     var T0 = V.termo.T, TM = lay.termo;
@@ -275,7 +294,7 @@ function koerTest(W) {
     svar(false);
     paastand("et forkert svar får sin egen forklaring", /Ikke rigtigt/.test(kt("varm")) && /bunden af glasset|faste rækker/.test(kt("varm")), kt("varm"));
     svar(true);
-    paastand("rigtigt: kortet bliver på spørgsmålet med forklaringen og Næste spørgsmål", O.tilstand === "bliv" && /Næste spørgsmål/.test(kt("varm")) && /væske/.test(kt("varm")));
+    paastand("rigtigt: kortet bliver på spørgsmålet med Rigtigt, forklaringen og Næste spørgsmål", O.tilstand === "bliv" && /Rigtigt/.test(kt("varm")) && /Næste spørgsmål/.test(kt("varm")) && /væske/.test(kt("varm")));
     paastand("kortet har ingen Start forfra", !/forfra/i.test(kt("varm")));
     klik("#varm-skort [data-videre]"); tikV(0.2);
     paastand("trin 2 er en handling med gul boble ved termometeret", O.trin().type === "handling" && !d.getElementById("varm-boble").hidden &&
@@ -286,13 +305,28 @@ function koerTest(W) {
     paastand("termometeret kan trækkes op med musen, og boblen forsvinder", Math.abs(V.termo.T - 48) <= 2 && d.getElementById("varm-boble").hidden, V.termo.T);
     tikV(4);
     paastand("pentan koger, og kortet går selv videre til trin 3 (REGELSAET 33)", V.fundet.indexOf("pentan") >= 0 && O.trinNr === 2 && O.tilstand === "trin");
-    paastand("kurven er stadig en stiplet plads under spørgsmålet", d.getElementById("varm-kurve-ark").classList.contains("plads"));
-    svar(true); tikV(0.1);
-    paastand("efter svaret kommer kurven frem med pentans kogepunkt", !d.getElementById("varm-kurve-ark").classList.contains("plads") && /36,1/.test(kt("varm")));
+    paastand("kurvens papir er stadig væk under spørgsmålet", d.getElementById("varm-kurve-ark").classList.contains("plads"));
+    svar(true); klik("#varm-skort [data-videre]"); tikV(0.6);
+    paastand("trin 4: kurvens papir er kommet frem, kurven har intet punkt, og pentans kogepunkt venter med boble",
+        !d.getElementById("varm-kurve-ark").classList.contains("plads") && V.paaKurven.length === 0 && V.KM.vent.length === 1 &&
+        V.KM.vent[0].id === "pentan" && O.opfordring() && O.opfordring().el === "kurve" && /Træk: til \?/.test(d.getElementById("varm-boble").textContent));
+    traekPunkt(false);
+    paastand("sluppet et forkert sted kommer punktet ikke på kurven", V.paaKurven.length === 0 && O.trinNr === 3);
+    traekPunkt(true); tikV(1.5);
+    paastand("sluppet ved ? kommer pentans kogepunkt på kurven, og opgaven er løst uden Rigtigt (R10)",
+        V.paaKurve("pentan") && O.tilstand === "bliv" && /Næste opgave/.test(kt("varm")) && !/Rigtigt/.test(kt("varm")), kt("varm"));
     paastand("opgave 1 er løst med stjerne, og opgave 2 er låst op", O.status.pentan === "stjerne" && !knapper[1].disabled && /Gasserne/.test(knapper[1].textContent));
     klik("#varm-skort [data-videre]"); tikV(0.8);
 
-    paastand("opgave 2: hylden er kommet frem, og kammeret er tilbage på 20 °C", O.nr === 1 && !O.skjult("hylde") && Math.abs(V.termo.T - 20) < 0.01);
+    paastand("opgave 2: hylden er tom med en stiplet række og boble, og kammeret er tilbage på 20 °C",
+        O.nr === 1 && !O.skjult("hylde") && V.hyldeRaekker === 0 && O.opfordring() && O.opfordring().el === "hylde" && Math.abs(V.termo.T - 20) < 0.01);
+    function klikHylde() { var r = V.raekkePlads(V.hyldeRaekker); mus("pointerdown", r.x + r.b / 2, r.y + r.h / 2); mus("pointerup", r.x + r.b / 2, r.y + r.h / 2); }
+    klikHylde(); tikV(0.1);
+    var foersteInd = D.HYLDE.map(function (st, i) { return V.hyldeInd(i); });
+    paastand("et klik på hylden sætter én række frem, og glassene glider ind ét ad gangen",
+        V.hyldeRaekker === 1 && foersteInd.some(function (k) { return k > 0 && k < 1; }) && foersteInd.some(function (k) { return k === 0; }) && O.trinNr === 0);
+    tikV(0.4); klikHylde(); tikV(0.4); klikHylde(); tikV(3);
+    paastand("tre klik fylder hylden, og kortet går selv videre", V.hyldeRaekker === 3 && V.hyldeKlar() && O.trinNr === 1);
     var foer = V.stof().id;
     traekGlas("metan");
     paastand("glassene kan ikke trækkes under spørgsmålet", V.stof().id === foer);
@@ -300,14 +334,15 @@ function koerTest(W) {
     svar(false);
     paastand("butan højere: forklaringen nævner, at butan er en gas ved 20 °C", /gas ved 20 °C/.test(kt("varm")), kt("varm"));
     svar(true); klik("#varm-skort [data-videre]"); tikV(0.2);
-    paastand("trin 3: glasset med butan har boble, og kun det kan trækkes", O.opfordring() && O.opfordring().el === "glas:butan" && V.maa("glas:butan") && !V.maa("glas:hexan") && !V.maa("termo"));
+    paastand("glasset med butan har boble, og kun det kan trækkes", O.opfordring() && O.opfordring().el === "glas:butan" && V.maa("glas:butan") && !V.maa("glas:hexan") && !V.maa("termo"));
     traekGlas("hexan");
     paastand("et andet glas kan ikke trækkes", V.stof().id === "pentan");
     traekGlas("butan");
-    paastand("butan kan trækkes ned i kammeret, og kortet går selv videre", V.stof().id === "butan" && O.trinNr === 3);
+    paastand("butan kan trækkes ned i kammeret, og kortet går selv videre", V.stof().id === "butan" && O.trinNr === 4);
     traekTermo(-15); tikV(6);
-    paastand("butan fortætter: kogepunktet er fundet, og kortet forklarer fortætningen", V.fundet.indexOf("butan") >= 0 && O.tilstand === "bliv" &&
-        /fortætter/.test(kt("varm")) && /Næste opgave/.test(kt("varm")), kt("varm"));
+    paastand("butan fortætter, og kortet beder om at trække kogepunktet ind på kurven", V.fundet.indexOf("butan") >= 0 && O.trinNr === 5 && /fortætter/.test(kt("varm")), kt("varm"));
+    traekPunkt(true); tikV(1.5);
+    paastand("butans kogepunkt kommer på kurven, og opgave 2 er løst", V.paaKurve("butan") && O.tilstand === "bliv" && /Næste opgave/.test(kt("varm")), kt("varm"));
     klik("#varm-skort [data-videre]"); tikV(0.8);
 
     paastand("opgave 3: boblen står ved glasset med hexan", O.nr === 2 && O.opfordring() && O.opfordring().el === "glas:hexan");
@@ -316,15 +351,13 @@ function koerTest(W) {
     traekTermo(80); tikV(5);
     paastand("hexan koger, og kortet går videre til octan", V.fundet.indexOf("hexan") >= 0 && O.trinNr === 1);
     traekGlas("octan"); traekTermo(140); tikV(5);
-    paastand("octan koger, og kortet spørger om kurven", V.fundet.indexOf("octan") >= 0 && O.trinNr === 2 && /kæden bliver længere/.test(kt("varm")));
+    paastand("octan koger, og to kogepunkter venter på papiret", V.fundet.indexOf("octan") >= 0 && O.trinNr === 2 && V.KM.vent.length === 2);
+    traekPunkt(true); traekPunkt(true); tikV(1.5);
+    paastand("begge punkter trækkes ind, og kortet spørger om kurven", V.paaKurve("hexan") && V.paaKurve("octan") && O.trinNr === 3 && /kæden bliver længere/.test(kt("varm")));
     svar(true); klik("#varm-skort [data-videre]"); tikV(0.5);
 
     paastand("opgave 4: gættet på decan; decan er ikke målt", O.nr === 3 && V.gaet && V.gaet.id === "decan" && V.fundet.indexOf("decan") < 0 && graa("varm"));
-    var kc = d.getElementById("varm-kurve"), krc = kc.getBoundingClientRect();
     var K = NK.Tegn.kurveMaal(V.KL.b, V.KL.h);
-    function kmus(type, x, y) {
-        kc.dispatchEvent(new W.PointerEvent(type, { clientX: krc.left + x, clientY: krc.top + y, pointerId: 8, bubbles: true, isPrimary: true }));
-    }
     kmus("pointerdown", K.xFor(10), K.yFor(V.gaet.t));
     kmus("pointermove", K.xFor(10), K.yFor(150));
     kmus("pointerup", K.xFor(10), K.yFor(160));
@@ -332,7 +365,9 @@ function koerTest(W) {
     klik("#varm-indsend");
     paastand("efter gættet beder kortet om at måle decan", O.trinNr === 1 && /Dit gæt er 160 °C/.test(kt("varm")), kt("varm"));
     traekGlas("decan"); traekTermo(190); tikV(6);
-    paastand("decan måles, og kortet sammenligner med gættet", O.tilstand === "bliv" && /Du gættede 160 °C/.test(kt("varm")) && /174,1/.test(kt("varm")), kt("varm"));
+    paastand("decan måles, og kortet beder om punktet på kurven", V.fundet.indexOf("decan") >= 0 && O.trinNr === 2, kt("varm"));
+    traekPunkt(true); tikV(1.5);
+    paastand("på kurven sammenligner kortet med gættet", O.tilstand === "bliv" && /Du gættede 160 °C/.test(kt("varm")) && /174,1/.test(kt("varm")), kt("varm"));
     klik("#varm-skort [data-videre]"); tikV(1);
 
     paastand("opgave 5: icosan står i kammeret, og forklaringen af farverne er skjult under spørgsmålet",
@@ -341,7 +376,9 @@ function koerTest(W) {
     klik("#varm-hjknap"); klik("#varm-hjknap"); klik("#varm-hjknap");
     paastand("hinttrappen har tre hint og så Vis svaret", /Hint 3 af 3/.test(kt("varm")) && d.getElementById("varm-hjknap").textContent === "Vis svaret");
     klik("#varm-hjknap"); tikV(8);
-    paastand("Vis svaret varmer icosan op, til det koger, og kortet går videre", V.fundet.indexOf("icosan") >= 0 && O.trinNr === 2);
+    paastand("Vis svaret varmer icosan op, til det koger, og kortet går videre til kurven", V.fundet.indexOf("icosan") >= 0 && O.trinNr === 2);
+    traekPunkt(true); tikV(1.5);
+    paastand("icosans kogepunkt kommer på kurven", V.paaKurve("icosan") && O.trinNr === 3);
     svar(true);
     paastand("opgave 5 har ingen stjerne (Vis svaret blev brugt)", O.status.icosan === "loest");
     klik("#varm-skort [data-videre]"); tikV(3);
@@ -351,7 +388,11 @@ function koerTest(W) {
     klik("#varm-skort [data-videre]");
     paastand("knappen Videre til Forgrenede kæder skifter til fane 2", d.getElementById("fane-form").classList.contains("aktiv"));
     klik('[data-fane="fane-varm"]'); V.tilpas();
-    paastand("i den fri leg er tændstikæsken og pauseknappen fremme, og alle glas kan bruges", V.fri() && !!V.pauseFelt && V.maa("glas:nonan") && V.maa("termo"));
+    paastand("i den fri leg er hylden fuld, tændstikæsken og pauseknappen er fremme, og alle glas kan bruges",
+        V.fri() && V.hyldeRaekker === 3 && !!V.pauseFelt && V.maa("glas:nonan") && V.maa("termo"));
+    /* Et nyt kogepunkt i den fri leg kommer selv paa kurven */
+    V.skift(D.HYLDE.indexOf(D.stof("nonan"))); tikV(2.5); V.termo.saet(160); tikV(4);
+    paastand("i den fri leg kommer et nyt kogepunkt selv på kurven", V.fundet.indexOf("nonan") >= 0 && V.paaKurve("nonan"), V.fundet.join());
     /* Taendstikken: en fuld ballon braender, og Kemichael saetter en ny i */
     V.skift(0); tikV(1); V.termo.saet(20); tikV(2);
     var bf = V.ballonFelt();
@@ -390,75 +431,193 @@ function koerTest(W) {
     paastand("Fri leg midt i en opgave: alt kan bruges, og knappen fører tilbage", V.fri() && /Tilbage til opgaverne/.test(d.getElementById("varm-frileg").textContent));
     klik("#varm-frileg");
     paastand("tilbage til opgave 1", O.nr === 0 && O.tilstand === "trin");
-    O.status = {}; O.gem(); V.fundet = []; V.gaet = null; V.rost = false; V.gem(); O.aabn(0, true);
+    O.status = {}; O.gem(); V.fundet = []; V.paaKurven = []; V.gaet = null; V.rost = false; V.gem(); O.aabn(0, true);
 
-    overskrift("7. Formen kan gennemføres");
+    overskrift("7. Forgrenede kæder: tre opgaver i trin (ombygget 12. dec. 2026)");
     klik('[data-fane="fane-form"]');
     F.tilpas();
-    F.afvisTilbud();
-    F.nulstil();
-    F.rost = false;
-    paastand("parrene står ikke i scenen, men i en boks bag en knap", !F.lay.par && !!d.getElementById("form-beroering") &&
-        !d.getElementById("beroering").classList.contains("vis"));
-    paastand("vandbadet starter ved 0 °C, og alle tre er væsker", F.termo.T === 0 && F.proever.every(function (p) {
-        var t = tael(p); return t[0] === 0 && t[2] <= p.dampMaks(p.grupper[0]);
-    }));
-    paastand("gættet står på kortet med tre svar, og Indsend svar er grå", /Hvilket af de tre stoffer koger først/.test(kt("form")) &&
-        d.querySelectorAll("#form-skort [data-valg]").length === 3 && graa("form"));
+    var FO = F.opgaver;
+    function tikF(sek) { tik(F, sek); F.tegn(); }
+    FO.status = {}; FO.gem(); F.rost = false;
+    FO.aabn(0, true); tikF(0.5);
     var cf = d.getElementById("form-laerred"), rcf = cf.getBoundingClientRect(), fl = F.lay;
     function fmus(type, x, y) {
         cf.dispatchEvent(new W.PointerEvent(type, { clientX: rcf.left + x, clientY: rcf.top + y, pointerId: 9, bubbles: true, isPrimary: true }));
     }
+    function traekTermoF(T) {
+        var TF = F.lay.termo;
+        fmus("pointerdown", TF.x, TF.yFor(F.termo.T));
+        fmus("pointermove", TF.x, TF.yFor((F.termo.T + T) / 2));
+        fmus("pointermove", TF.x, TF.yFor(T));
+        fmus("pointerup", TF.x, TF.yFor(T));
+    }
+    function svarF(ok) {
+        var t = FO.trin(), i = -1;
+        t.svar.forEach(function (sv, k) { if (!!sv.ok === ok && i < 0) i = k; });
+        klik('#form-ind [data-nr="' + i + '"]');
+        klik("#form-indsend");
+    }
+    /* Det andet molekyle i parret i traekkes hen paa sin plads (eller kun lidt) */
+    function traekPar(i, helt) {
+        var g = F.parGeo(i), Bp = F.parB(i, g);
+        var x0 = g.ox + Bp[0] * g.s, y0 = g.oy + Bp[1] * g.s;
+        var x1 = helt ? g.ox + g.B[0] * g.s : x0 + 6, y1 = helt ? g.oy + g.B[1] * g.s : y0 + 4;
+        fmus("pointerdown", x0, y0);
+        fmus("pointermove", (x0 + x1) / 2, (y0 + y1) / 2);
+        fmus("pointermove", x1, y1);
+        fmus("pointerup", x1, y1);
+        tikF(1.5);
+    }
+    var fk = d.querySelectorAll("#form-liste .or-knap");
+    paastand("intet panel og ingen boks med parrene: rækken har tre opgaver, og de to sidste er låst",
+        !d.querySelector("#fane-form .panel") && !d.getElementById("beroering") && fk.length === 3 && fk[1].disabled && fk[2].disabled && /Samme formel/.test(fk[0].textContent));
+    paastand("opgave 1: pentan står i vandbadet, og 2,2-dimethylpropan venter i stativet (R13)",
+        F.iBadet.join() === "true,false,false" && F.venter.join() === "false,false,true");
+    paastand("vandbadet starter ved 0 °C, og pentan er en væske", F.termo.T === 0 && (function () {
+        var p = F.proever[0], t = tael(p); return t[0] === 0 && t[2] <= p.dampMaks(p.grupper[0]);
+    }()));
+    paastand("trin 1: kun glasset i stativet kan bruges, og det har gul boble", FO.opfordring() && FO.opfordring().el === "glas:2" &&
+        F.maa("glas:2") && !F.maa("termo") && !d.getElementById("form-boble").hidden && /Træk/.test(d.getElementById("form-boble").textContent));
     d.getElementById("form-skort").classList.remove("blink");
-    fmus("pointerdown", fl.termo.x, fl.termo.yFor(0));
-    fmus("pointerup", fl.termo.x, fl.termo.yFor(0));
-    paastand("under gættet er termometeret låst, og kortet blinker", !F.traek && F.termo.T === 0 && d.getElementById("form-skort").classList.contains("blink"));
-    fmus("pointerdown", fl.glas[0].x, fl.glas[0].bund - 20);
-    fmus("pointerup", fl.glas[0].x, fl.glas[0].bund - 20);
-    paastand("et klik på et glas vælger kun gættet", F.valgt === 0 && F.trin === "gaet" && klar("form") &&
-        d.querySelector('#form-skort [data-valg="0"]').classList.contains("valgt"));
-    klik("#form-indsend");
-    paastand("Indsend svar sender gættet", F.gaettet === 0 && F.trin === "varm");
-    F.termo.animerTil(45, 8); tik(F, 9);
-    paastand("ved jævn opvarmning koger de i rækkefølgen 2,2-dimethylpropan, 2-methylbutan, pentan", F.raekke.join() === "2,1,0", F.raekke.join());
-    paastand("gættet på pentan får et svar på kortet, der siger, hvem der kogte først", /Du gættede pentan/.test(kt("form")) && /2,2-dimethylpropan koger først/.test(kt("form")), kt("form"));
-    tik(F, 2);
-    paastand("så kommer spørgsmålet hvorfor, med fire svar på kortet", F.trin === "hvorfor" && d.querySelectorAll("#form-skort [data-valg]").length === 4 && graa("form"));
-    klik('#form-skort [data-valg="3"]');
-    paastand("et svar vælger kun", F.trin === "hvorfor" && !/Der er ingen ioner/.test(kt("form")) && klar("form"));
-    klik("#form-indsend");
-    paastand("svaret om ioner forklarer fejlen", /Ikke endnu/.test(kt("form")) && /Der er ingen ioner/.test(kt("form")) && F.trin === "hvorfor");
-    klik('#form-skort [data-valg="0"]');
-    klik("#form-indsend");
-    tik(F, 2);
-    paastand("det rigtige svar afslutter, og Kemichael roser", F.trin === "faerdig" && !!(F.laerer.scene && F.laerer.scene.navn === "faerdig"));
-    paastand("kortet bliver på spørgsmålet: svaret er grønt, forklaringen står under, og Videre står, hvor Indsend svar stod",
-        d.querySelector('#form-skort [data-valg="0"]').classList.contains("rigtig") && /berøringsflade/.test(kt("form")) &&
-        /Videre til Hvem koger først/.test(d.querySelector("#form-skort [data-videre]").textContent) && d.getElementById("form-indsend").hidden);
-    paastand("kortet har ingen Start forfra", !/forfra/i.test(kt("form")));
-    tik(F, 10);
-    F.nulstil();
-    F.termo.saet(45); tik(F, 3);
-    paastand("trukket op i ét hug står de stadig i kogepunkternes rækkefølge", F.raekke.join() === "2,1,0", F.raekke.join());
-    tik(F, 2);
-    klik('#form-skort [data-valg="0"]'); klik("#form-indsend");
-    tik(F, 3);
-    paastand("anden gang roser Kemichael ikke igen", F.trin === "faerdig" && !(F.laerer.scene && F.laerer.scene.navn === "faerdig"));
-    klik("#form-beroering");
-    var bl = d.getElementById("beroering");
-    paastand("knappen åbner boksen med de tre par", bl.classList.contains("vis") && F.BL && F.BL.b > 100);
-    klik("#beroering [data-luk]");
-    paastand("boksen lukkes igen", !bl.classList.contains("vis"));
+    traekTermoF(30);
+    paastand("termometeret er låst, og kortet blinker", F.termo.T === 0 && d.getElementById("form-skort").classList.contains("blink"));
+    var sp = F.stativPlads(), gB = fl.glas[2];
+    fmus("pointerdown", sp.x, sp.y - fl.gh * 0.5);
+    fmus("pointermove", sp.x + 30, sp.y - fl.gh);
+    fmus("pointermove", gB.mund.x, gB.top + 10);
+    fmus("pointerup", gB.mund.x, gB.top + 10);
+    tikF(0.2);
+    paastand("glasset glider fra stativet ned i vandbadet", F.iBadet[2] && !F.iBad(2) && !F.venter[2]);
+    tikF(1.5);
+    paastand("når glasset er landet, går kortet selv videre til spørgsmålet om formen", F.iBad(2) && FO.trinNr === 1 && FO.tilstand === "trin" && /forgrenet/.test(kt("form")));
+    svarF(false);
+    paastand("et forkert svar får sin egen forklaring", /Ikke rigtigt/.test(kt("form")) && FO.trinNr === 1, kt("form"));
+    svarF(true);
+    paastand("rigtigt: Rigtigt og forklaringen", FO.tilstand === "bliv" && /Rigtigt/.test(kt("form")) && /kugleformet/.test(kt("form")));
+    klik("#form-skort [data-videre]");
+    paastand("gættet har tre svar og ingen hintknap", FO.trin().gaet && d.querySelectorAll("#form-ind [data-nr]").length === 3 && d.getElementById("form-hjknap").hidden && graa("form"));
+    klik('#form-ind [data-nr="0"]'); klik("#form-indsend");
+    paastand("gættet sendes uden Rigtigt eller Ikke rigtigt, og kortet går videre til opvarmningen",
+        F.gaettet === 0 && FO.trinNr === 3 && /Dit gæt: pentan/.test(kt("form")) && !/Rigtigt/.test(kt("form")), kt("form"));
+    traekTermoF(45); tikF(9);
+    paastand("ved opvarmning koger 2,2-dimethylpropan før pentan", F.raekke.join() === "2,0", F.raekke.join());
+    tikF(3);
+    paastand("når begge koger, bliver kortet stående med Næste, og vandbadet bliver varmt, så kogningen kan ses",
+        FO.trinNr === 3 && FO.tilstand === "bliv" && F.termo.T >= 40 && /fylder ballonerne/.test(kt("form")) && !/Rigtigt/.test(kt("form")), F.termo.T + " " + kt("form"));
+    klik("#form-skort [data-videre]");
+    paastand("Næste giver spørgsmålet om kogepunktet", FO.trinNr === 4 && /forgrenede stof/.test(kt("form")));
+    svarF(true);
+    paastand("svaret nævner begge kogepunkter og gættet", FO.tilstand === "bliv" && /9,5 °C/.test(kt("form")) && /36,1 °C/.test(kt("form")) && /Du gættede på pentan/.test(kt("form")), kt("form"));
+    paastand("opgave 1 er løst med stjerne, og opgave 2 er låst op", FO.status.formel === "stjerne" && !fk[1].disabled && /Kontaktfladen/.test(fk[1].textContent));
+    tikF(10);
+    paastand("efter målingen køles vandbadet roligt ned, så termometeret står på 0 °C, og kogepunkterne bliver stående",
+        F.termo.T === 0 && !F.termo.animerer() && F.kpKendt(0) && F.kpKendt(2) && !F.maa("termo"), F.termo.T);
+    klik("#form-skort [data-videre]"); tikF(0.5);
+
+    paastand("opgave 2: vinduerne glider roligt over til parrene", F.parFade(0) === 1 && F.parFade(2) === 1 && F.parVisTid[0] > 0);
+    paastand("opgave 2: vinduerne viser to molekyler, og det mørke pentanmolekyle har gul boble",
+        FO.nr === 1 && F.parVis[0] && F.parVis[2] && !F.parSat[0] && !F.parSat[2] && FO.opfordring() && FO.opfordring().el === "par:0" &&
+        !d.getElementById("form-boble").hidden);
+    traekPar(0, false);
+    paastand("sluppet langt fra pladsen sætter molekylet sig ikke", !F.parSat[0] && FO.trinNr === 0);
+    traekPar(2, true);
+    paastand("det andet par kan ikke trækkes endnu", !F.parSat[2]);
+    traekPar(0, true);
+    paastand("lagt op ad det andet sætter pentanmolekylet sig, og kortet går videre", F.parSat[0] && FO.trinNr === 1);
+    klik("#form-hjknap"); klik("#form-hjknap"); klik("#form-hjknap");
+    paastand("hinttrappen har tre hint og så Vis svaret", /Hint 3 af 3/.test(kt("form")) && d.getElementById("form-hjknap").textContent === "Vis svaret");
+    klik("#form-hjknap"); tikF(2);
+    paastand("Vis svaret lægger 2,2-dimethylpropanmolekylerne sammen", F.parSat[2] && FO.trinNr === 2);
+    paastand("kontaktfladen er længst for pentan og kortest for 2,2-dimethylpropan",
+        F.parGeo(0).kontakt.length > F.parGeo(1).kontakt.length && F.parGeo(1).kontakt.length > F.parGeo(2).kontakt.length);
+    paastand("de tre par har samme målestok, så fladerne kan sammenlignes", F.parGeo(0).s === F.parGeo(1).s && F.parGeo(1).s === F.parGeo(2).s);
+    svarF(true); klik("#form-skort [data-videre]");
+    svarF(false);
+    paastand("hvorfor: et forkert svar forklarer, at atomerne er de samme", /C₅H₁₂/.test(kt("form")) && /Ikke rigtigt/.test(kt("form")));
+    svarF(true);
+    paastand("opgave 2 er løst uden stjerne (Vis svaret blev brugt)", FO.tilstand === "bliv" && FO.status.flade === "loest" && /svagest fast/.test(kt("form")));
+    klik("#form-skort [data-videre]"); tikF(0.5);
+
+    paastand("opgave 3: 2-methylbutan venter i stativet, de to andre står i badet", FO.nr === 2 && F.venter[1] && F.iBadet[0] && F.iBadet[2] && !F.iBadet[1] &&
+        FO.opfordring() && FO.opfordring().el === "glas:1");
+    paastand("opgave 3: kogepunkterne for pentan og 2,2-dimethylpropan står over vinduerne, før der gættes",
+        F.kpKendt(0) && F.kpKendt(2) && !F.kpKendt(1) && !F.kogt(0) && !F.kogt(2) && F.termo.T === 0);
+    sp = F.stativPlads();
+    fmus("pointerdown", sp.x, sp.y - fl.gh * 0.5); fmus("pointerup", sp.x, sp.y - fl.gh * 0.5);
+    tikF(1.5);
+    paastand("et klik på glasset i stativet sætter det i vandbadet", F.iBad(1) && FO.trinNr === 1);
+    svarF(true); klik("#form-skort [data-videre]");
+    /* Eleven holder fast i termometeret, mens trinet bliver loest */
+    var TF3 = F.lay.termo;
+    fmus("pointerdown", TF3.x, TF3.yFor(F.termo.T));
+    fmus("pointermove", TF3.x, TF3.yFor(16));
+    fmus("pointermove", TF3.x, TF3.yFor(32));
+    tikF(8);
+    fmus("pointermove", TF3.x, TF3.yFor(34));
+    paastand("trinet er løst, mens eleven holder i termometeret: traekket fortsætter, til eleven slipper",
+        FO.tilstand === "bliv" && !!F.traek && Math.abs(F.termo.T - 34) <= 1, F.termo.T);
+    fmus("pointerup", TF3.x, TF3.yFor(34));
+    d.getElementById("form-skort").classList.remove("blink");
+    traekTermoF(10);
+    paastand("bagefter er termometeret låst igen", Math.abs(F.termo.T - 34) <= 1 && d.getElementById("form-skort").classList.contains("blink"), F.termo.T);
+    tikF(3);
+    paastand("2-methylbutan koger, og kortet bliver stående med Næste; vandbadet køles ikke ned endnu, og vinduerne viser stadig væsken og gassen",
+        F.kogt(1) && F.kpKendt(1) && FO.trinNr === 2 && FO.tilstand === "bliv" && /Næste →/.test(kt("form")) && /27,9 °C/.test(kt("form")) &&
+        Math.abs(F.termo.T - 34) <= 1 && !F.parVis[0] && !F.parVis[1] && !F.parVis[2], F.raekke.join() + " " + F.termo.T);
+    klik("#form-skort [data-videre]"); tikF(1);
+    paastand("Næste: vandbadet køles ned, og kun vinduet med 2-methylbutan viser parret",
+        FO.trinNr === 3 && F.termo.T < 34 && F.parVis[1] && !F.parVis[0] && !F.parVis[2] && !F.parSat[1], F.termo.T);
+    traekPar(1, true);
+    paastand("sidste trin er en handling: kortet viser forklaringen uden Rigtigt (R10)",
+        F.parSat[1] && FO.tilstand === "bliv" && !/Rigtigt/.test(kt("form")) && /kugleformet/.test(kt("form")), kt("form"));
+    paastand("de to andre par kommer frem ét ad gangen, så bogens figur bygges op",
+        F.parVis[0] && F.parVis[2] && F.parSat[0] && F.parSat[2] && F.parVisTid[2] > F.parVisTid[0]);
+    tikF(2.5);
+    paastand("alle tre er løst, og Kemichael roser", FO.alleLoest() && !!(F.laerer && F.laerer.scene && F.laerer.scene.navn === "faerdig"), FO.alleLoest() + " " + F.ventRos + " " + (F.laerer && F.laerer.scene && F.laerer.scene.navn) + " " + F.rost);
+    klik("#form-skort [data-videre]");
+    paastand("resultatkortet fører videre til Hvem koger først", FO.tilstand === "resultat" && /Videre til Hvem koger først/.test(kt("form")));
+    tikF(10);
     klik("#form-skort [data-videre]");
     paastand("knappen Videre åbner fane 3", d.querySelector('[data-fane="fane-spil"]').classList.contains("aktiv"));
-    klik('[data-fane="fane-form"]');
+    klik('[data-fane="fane-form"]'); F.tilpas();
+    paastand("i den fri leg står alle tre glas i vandbadet, og termometeret kan bruges", F.fri() && F.iBadet.every(function (x) { return x; }) && F.maa("termo"));
+    F.termo.saet(45); tikF(3);
+    paastand("trukket op i ét hug står de stadig i kogepunkternes rækkefølge", F.raekke.join() === "2,1,0", F.raekke.join());
     klik("#form-forfra");
-    paastand("Forsøget forfra i panelet", F.trin === "gaet" && F.raekke.length === 0);
+    paastand("Start forfra giver opgave 1 med trinene igen", FO.nr === 0 && FO.tilstand === "trin" && FO.trinNr === 0 && F.venter[2]);
+    FO.status = {}; FO.gem(); FO.aabn(0, true);
+
+    overskrift("7b. Rolige molekyler (R23, 12. dec. 2026)");
+    /* Niels: "jeg synes den her vibrerer for meget". Vaesken maa glide, ikke ryste:
+       hver vaeskekugle flytter sig i gennemsnit under 1 radius pr. sekund */
+    (function () {
+        var p = new NK.Proeve({ W: 30, H: 15, T: 20, stoffer: [{ st: D.stof("pentan"), n: 14 }] });
+        var mol = p.mol.filter(function (m) { return m.tilstand === 1; });
+        var sidst = mol.map(function (m) { return [m.x, m.y]; }), vej = 0;
+        for (var k = 0; k < 120; k++) {
+            p.opdater(1 / 60);
+            mol.forEach(function (m, j) { vej += Math.hypot(m.x - sidst[j][0], m.y - sidst[j][1]); sidst[j] = [m.x, m.y]; });
+        }
+        var fart = vej / mol.length / 2;
+        paastand("væsken ligger næsten stille: " + fart.toFixed(2) + " radier pr. sekund", mol.length > 8 && fart < 1, fart);
+        /* Vaesken starter ikke i gitterets raekker: kaederne ligger paa kryds og tvaers.
+           Middel af |sin(vinkelforskel)|: 0 = ens vendt som i et krystal, 0,64 = helt tilfaeldigt */
+        /* Medianen af fem nye glas (et enkelt glas kan tilfaeldigt ligge ret ordnet) */
+        var vinkler = [];
+        for (var r = 0; r < 5; r++) {
+            var q = new NK.Proeve({ W: 30, H: 15, T: 20, stoffer: [{ st: D.stof("pentan"), n: 14 }] });
+            for (var k2 = 0; k2 < 120; k2++) q.opdater(1 / 60);
+            var mq = q.mol.filter(function (m) { return m.tilstand === 1; }), sv = 0, np = 0;
+            for (var a = 0; a < mq.length; a++) for (var b = a + 1; b < mq.length; b++) { sv += Math.abs(Math.sin(mq[a].a - mq[b].a)); np++; }
+            vinkler.push(sv / np);
+        }
+        vinkler.sort();
+        paastand("væsken starter ikke i faste rækker: kæderne ligger på kryds og tværs", vinkler[2] > 0.25, vinkler.map(function (v) { return v.toFixed(2); }).join(" "));
+    }());
 
     overskrift("8. Hvem koger først kan spilles");
     klik('[data-fane="fane-spil"]');
     S.tilpas();
-    S.afvisTilbud();
     S.nyRunde();
     paastand("en runde er ni blandinger, tre fra hvert niveau",
         S.runde.length === 9 && [0, 1, 2].every(function (nv) { return S.runde.filter(function (b) { return b.niveau === nv; }).length === 3; }));
@@ -486,28 +645,47 @@ function koerTest(W) {
     S.knap(); S.knap(); tik(S, 16);
     paastand("Vis svaret giver ikke point", S.fase === "svar" && S.point === 0 && /Svaret/.test(kt("spil")));
     S.nyRunde();
+    /* 12. dec. 2026, Niels: molekyler over kogepunktet skal kunne skubbe sig
+       loes. Foer sad fx alle metanmolekyler fast i ethanvaesken. */
+    (function () {
+        var fanget = [];
+        [0, 1, 4, 9].forEach(function (nr) {
+            var b = D.BLANDINGER[nr];
+            S.runde = [b]; S.start(0); tik(S, 1); S.svar(b.st.indexOf(b.foerst));
+            var p = S.proeve, g = p.grupper[b.st.indexOf(b.foerst)], f = 0, n = 0;
+            for (var t = 0; t < 9; t += 1 / 60) {
+                S.opdater(1 / 60);
+                if (t < 7) continue;
+                var vy = p.mol.filter(function (m) { return m.tilstand === 1; }).map(function (m) { return m.y; }).sort(function (x, y) { return x - y; });
+                var top = vy.length ? vy[Math.floor(vy.length * 0.1)] : 99;
+                f += p.mol.filter(function (m) { return m.g === g && m.tilstand === 2 && m.y > top + 1.5; }).length;
+                n++;
+            }
+            fanget.push(f / n);
+        });
+        var sum = fanget.reduce(function (x, y) { return x + y; }, 0);
+        paastand("i blandingerne skubber det kogende stofs molekyler sig løs af de andres væske (højst 3 fanget i alt)", sum < 3,
+            fanget.map(function (x) { return x.toFixed(1); }).join(" "));
+    }());
+    S.nyRunde();
 
-    overskrift("Kemichaels præsentation: ét trin ad gangen (fælles test)");
+    overskrift("Kemichael uden præsentation (let gennemgang 12. dec. 2026)");
     ["fane-varm", "fane-form", "fane-spil"].forEach(function (fane) {
         klik('[data-fane="' + fane + '"]');
         var sim = NK.sims[fane];
         sim.tilpas();
         tik(sim, 2.5);
-        NK.Praesentation.selvtest(sim, function (sek) { tik(sim, sek); }).forEach(function (r) {
-            paastand(fane + ": " + r[0], r[1], r[2]);
-        });
+        paastand(fane + ": han kommer ikke ind ved faneskiftet", !(sim.laerer && sim.laerer.scene), sim.laerer && sim.laerer.scene && sim.laerer.scene.navn);
     });
-    /* Under praesentationen kommer ballonen uden ham, og rosen venter */
+    /* Tasten K starter ikke noget længere */
     klik('[data-fane="fane-varm"]');
     V.tilpas();
-    V.startIntro(true); tik(V, 2.5);
-    V.brand = { t: 0 }; V.ballonVaek = true;
-    tik(V, 4);
-    paastand("en brændt ballon under præsentationen bliver skiftet uden ham", !V.brand && !V.ballonVaek && V.laererIIntro() && !(V.laerer.scene && V.laerer.scene.navn === "brand"));
+    d.dispatchEvent(new W.KeyboardEvent("keydown", { key: "k", bubbles: true }));
+    tik(V, 1);
+    paastand("tasten K viser ingen præsentation", !(V.laerer && V.laerer.scene));
+    /* Rosen kommer straks (taendstikken er testet ovenfor) */
     V.ventRos = 0.1; tik(V, 1);
-    paastand("rosen venter, til præsentationen er slut", V.ventRos > 0 && V.laererIIntro());
-    V.springIntro(); tik(V, 3);
-    paastand("efter præsentationen kommer rosen", !V.laererIIntro() && !!(V.laerer.scene && V.laerer.scene.navn === "faerdig"));
+    paastand("rosen kommer, når alle opgaver er løst", !!(V.laerer.scene && V.laerer.scene.navn === "faerdig"));
     tik(V, 12);
 
     overskrift("9. Sproget");
@@ -524,8 +702,21 @@ function koerTest(W) {
             (t.svar || []).forEach(function (sv) { opgTekster.push(sv.t); if (sv.nej) opgTekster.push(sv.nej); });
         });
     });
-    var spm = D.OPG_VARM.reduce(function (a, o) { return a.concat(o.trin.filter(function (t) { return t.type === "valg"; })); }, []);
-    paastand("hvert spørgsmål på fane 1 slutter med ? og har tre svar med ét rigtigt, og hvert forkert svar har sin forklaring",
+    D.OPG_FORM.forEach(function (o) {
+        opgTekster.push(o.navn);
+        o.trin.forEach(function (t) {
+            ["tekst", "spm", "slut", "ikkeEndnu", "svarTekst", "boble"].forEach(function (f) {
+                var v = typeof t[f] === "function" ? t[f](F) : t[f];
+                if (v) opgTekster.push(v);
+            });
+            (typeof t.hint === "function" ? t.hint(F) : (t.hint || [])).forEach(function (h) { opgTekster.push(h); });
+            (t.svar || []).forEach(function (sv) { opgTekster.push(sv.t); if (sv.nej) opgTekster.push(sv.nej); });
+        });
+    });
+    var spm = D.OPG_VARM.concat(D.OPG_FORM).reduce(function (a, o) { return a.concat(o.trin.filter(function (t) { return t.type === "valg" && !t.gaet; })); }, []);
+    var gaet = D.OPG_FORM.reduce(function (a, o) { return a.concat(o.trin.filter(function (t) { return t.gaet; })); }, []);
+    paastand("gættet på fane 2 har tre svar og intet rigtigt", gaet.length === 1 && gaet[0].svar.length === 3 && gaet[0].svar.every(function (x) { return !x.ok; }));
+    paastand("hvert spørgsmål på fane 1 og 2 slutter med ? og har tre svar med ét rigtigt, og hvert forkert svar har sin forklaring",
         spm.every(function (t) { return /\?$/.test(t.spm) && t.svar.length === 3 && t.svar.filter(function (x) { return x.ok; }).length === 1 &&
             t.svar.every(function (x) { return x.ok || !!x.nej; }); }));
     var methan = opgTekster.concat(D.STOFFER.map(function (x) { return x.navn; })).filter(function (t) { return /\bmetan/i.test(t); });
@@ -533,27 +724,20 @@ function koerTest(W) {
     var paahaeng = opgTekster.filter(function (t) { return /, og (det|svaret)/.test(t); });
     paastand("ingen påhængt ', og det ...'", paahaeng.length === 0, paahaeng[0]);
     var krop = d.body.innerText;
-    var intro = [].concat(D.INTRO_VARM, D.INTRO_FORM, D.INTRO_SPIL).map(function (l) { return l.tekst; });
     var ros = [].concat([D.MAAL_FAERDIG, D.FORM_FAERDIG, D.REKORD_REPLIK, D.BRAND, D.NY_BALLON],
         D.BRAND_IGEN, D.RUNDE_REPLIK.map(function (r) { return r[1]; }));
-    var replikker = intro.concat(ros);
+    var replikker = ros;
     var tekster = replikker.concat(
         opgTekster,
-        D.HVORFOR.valg.map(function (v) { return v.t + " " + v.svar; }), [D.HVORFOR.spm, D.HVORFOR.hint, D.FORM_HINT, D.FORM_VARM_HINT, D.TOM_BALLON],
+        [D.TOM_BALLON],
         D.SPIL_NIVEAUER.map(function (n) { return n.hint; }), forklaringer);
     var streg = tekster.filter(function (t) { return /[–—]/.test(t); });
     paastand("ingen tankestreger i replikker, hints og forklaringer", streg.length === 0, streg.join(" | "));
     paastand("ingen tankestreger på siden", !/[–—]/.test(krop));
-    /* Brugerens regel 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var lange = intro.filter(function (t) { var n = t.split(/[.?] /).length; return t.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0]);
-    paastand("hver præsentation har to til fire trin", [D.INTRO_VARM, D.INTRO_FORM, D.INTRO_SPIL].every(function (l) { return l.length >= 2 && l.length <= 4; }));
-    var halve = intro.filter(function (t) { return !/^[A-ZÆØÅ].*\.$/.test(t) || /^Her\b/.test(t); });
-    paastand("præsentationens trin er hele sætninger, og intet begynder med 'Her'", halve.length === 0, halve[0]);
     var korte = ros.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t) || t.split(" ").length < 5; });
     paastand("ros og påskeæg er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
     var tur = ["#varm-raekke", "#varm-anker-hylde", "#varm-anker-kammer", "#varm-anker-termometer", "#varm-anker-zoom", "#varm-kurve-ark", "#varm-skort",
-        "#form-anker-bad", "#form-anker-zoom", "#form-anker-termometer", "#form-skort", "#form-tabel-kort",
+        "#form-raekke", "#form-anker-stativ", "#form-anker-bad", "#form-anker-zoom", "#form-anker-termometer", "#form-skort",
         "#spil-anker-zoom", "#spil-skort", "#spil-anker-kammer", "#spil-runde"];
     paastand("alle rundvisningens mål findes", tur.every(function (s) { return !!d.querySelector(s); }));
 
@@ -590,12 +774,25 @@ function koerTest(W) {
                 });
             });
         } else if (n === "form") {
-            t.push(function () { F.nulstil(); F.knap(); });
-            t.push(function () { F.nulstil(); F.gaet(0); F.kogt([2]); F.visTrin(); });
-            D.HVORFOR.valg.forEach(function (v, k) {
-                t.push(function () { F.nulstil(); F.trin = "hvorfor"; F.hvorforValgt = k; F.svarHvorfor(k); F.visTrin(); });
+            D.OPG_FORM.forEach(function (o, k) {
+                o.trin.forEach(function (tr, j) {
+                    t.push(function () {
+                        F.opgaver.aabn(k, true); F.opgaver.trinNr = j; F.opgaver.nytTrin();
+                        var h = typeof tr.hint === "function" ? tr.hint(F) : (tr.hint || []);
+                        var laengst = h.reduce(function (a, x) { return x.length > a.length ? x : a; }, "");
+                        if (laengst) F.opgaver.saetBesked('<span class="b-maerke">Hint 3 af 3</span>' + NK.html(laengst), "hint");
+                    });
+                    if (tr.svar && !tr.gaet) tr.svar.forEach(function (sv, i) {
+                        if (sv.ok) return;
+                        t.push(function () { F.opgaver.aabn(k, true); F.opgaver.trinNr = j; F.opgaver.nytTrin(); F.opgaver.vaelg(i); F.opgaver.indsendKlik(); });
+                    });
+                    t.push(function () {
+                        F.opgaver.aabn(k, true); F.opgaver.trinNr = j; F.opgaver.nytTrin();
+                        F.gaettet = 1;
+                        F.opgaver.tilstand = "bliv"; F.opgaver.visKort();
+                    });
+                });
             });
-            t.push(function () { F.nulstil(); F.trin = "hvorfor"; F.knap(); F.visTrin(); });
         } else {
             t.push(function () { S.nyRunde(); S.knap(); });
             D.BLANDINGER.forEach(function (b) {
@@ -624,12 +821,12 @@ function koerTest(W) {
             sim.tilpas();
             var e = d.getElementById(n + "-skort"), maks = 0;
             tilstande(n).forEach(function (f) { f(); maks = Math.max(maks, e.offsetTop + e.offsetHeight); });
-            var top = n === "varm" ? V.kortTop() : sim.skort.top();
+            var top = n === "varm" ? V.kortTop() : (n === "form" ? F.lay.kortTop : sim.skort.top());
             paastand(n + ": kortet holder sig i kortZone ved " + st[0] + " × " + st[1] + " (højst " + maks + " px, zonen slutter ved " + (top - 10) + ")",
                 maks <= top - 10 + 2);
         });
     });
-    V.opgaver.status = {}; V.opgaver.gem(); V.opgaver.aabn(0, true); F.nulstil(); S.nyRunde();
+    V.opgaver.status = {}; V.opgaver.gem(); V.opgaver.aabn(0, true); F.opgaver.status = {}; F.opgaver.gem(); F.opgaver.aabn(0, true); S.nyRunde();
     ramme0.style.width = "";
     ramme0.style.height = "";
 
@@ -700,14 +897,20 @@ function koerTest(W) {
                 lay.zoom.forEach(function (z, k) {
                     indeR(z, "zoomvindue " + k);
                     if (k) over(z, lay.zoom[k - 1], "zoomvinduerne over hinanden");
+                    if (z.y - lay.titel < lay.kortTop - 1) problemer.push(id + ": zoomvindue " + k + " under kortet");
                 });
                 var g0 = lay.glas[0], Bf = NK.Tegn.ballonMaal(g0.mund.x, g0.mund.y, g0.s, 1.1);
                 if (Bf.y - Bf.r * 1.1 < lay.zoom[0].y + lay.zoom[0].h) problemer.push(id + ": ballonen rammer zoomvinduet");
                 indeR(termoR(lay.termo), "termometeret");
                 indeR({ x: lay.bad.glas.x, y: lay.bad.glas.y, b: lay.bad.glas.b, h: lay.bordY - lay.bad.glas.y }, "badet");
                 lay.zoom.forEach(function (z) { over(termoR(lay.termo), z, "termometeret under et zoomvindue"); });
-                var areal = lay.zoom.reduce(function (s, z) { return s + z.b * z.h; }, 0);
-                if (Wc >= 900 && areal < 0.28 * Wc * Hc) problemer.push(id + ": zoomvinduerne fylder kun " + Math.round(100 * areal / (Wc * Hc)) + " %");
+                /* Stativet staar paa bordet til venstre for badet */
+                var S = lay.stativ, sr = { x: S.x - S.b / 2, y: lay.glas[0].top - lay.gh * 0.4, b: S.b, h: lay.bordY - lay.glas[0].top + lay.gh * 0.4 };
+                indeR(sr, "stativet");
+                if (sr.x + sr.b > lay.bad.glas.x + 1) problemer.push(id + ": stativet står i badet");
+                /* Vinduerne fylder mindst 25 % af scenen under kortet (28-40 % 12. dec. 2026) */
+                var areal = lay.zoom.reduce(function (s2, z) { return s2 + z.b * z.h; }, 0), under = Wc * (lay.bordY - lay.kortTop);
+                if (Wc >= 900 && areal < 0.25 * under) problemer.push(id + ": zoomvinduerne fylder kun " + Math.round(100 * areal / under) + " % under kortet");
             }
         });
         paastand("layoutet holder ved " + st[0] + " × " + st[1], problemer.length === 0, problemer.slice(0, 3).join("; "));

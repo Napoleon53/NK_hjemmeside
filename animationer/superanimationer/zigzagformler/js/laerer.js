@@ -1,5 +1,5 @@
 /* =====================================================================
-   laerer.js - Kemichael ved tavlen paa alle fire faner
+   laerer.js - Kemichael ved tavlen paa alle tre faner
 
    Selve figuren (gang, arm, ansigt, tale, kaffen og klik paa ham) staar
    i ../../v2/kemichael/kemichael.js, som er faelles og ikke rettes her.
@@ -9,15 +9,11 @@
    laerredets bund (NK.Scene.GULV), saa benene ikke bliver lange.
 
    Hver fane (NK.Fane i opgavefane.js) har this.tid, this.L og this.lay.
-   Kaffekoppen staar naesten gemt i scenens nederste hoejre hjoerne og
-   er det faelles paaskeaeg.
+   Kaffekoppen er skjult som i de andre superanimationer
+   (../kemichael/superanimation.js).
 
-   Scener:
-     intro     hver fane: praesentationen (D.INTRO_*), naar eleven vil.
-               Ét trin ad gangen med Naeste og Spring praesentationen
-               over; han peger paa det, der blinker, og gaar aldrig
-               videre af sig selv. Koden er faelles:
-               ../kemichael/praesentation.js (NK.Praesentation.trin).
+   Scener (praesentationen er taget ud ved den lette gennemgang
+   12. dec. 2026; resten er som foer):
      faerdig   en hel fane er klaret (D.ROS): naar fanens sidste
                klistermaerke er laast op. Det er de eneste gange, han kommer
                ind af sig selv (brugerens regel 4. nov. 2026).
@@ -120,42 +116,10 @@
             return Math.max(150, this.laererPladsPx() / this.laererLaerredSkala());
         };
 
-        /* Praesentationen: ét trin ad gangen med Naeste og Spring
-           praesentationen over (faelles, ../kemichael/praesentation.js) */
-        NK.Praesentation.trin(P);
-
-        /* Det, der er tegnet paa tavlen, i laerredets pixels: kassen om
-           atomerne, saa den gule ramme ogsaa kan ses om et enkelt C-atom */
-        P.introFelt = function (navn) {
-            if (navn !== "tegning" || !this.braet || !this.braet.mol) return null;
-            var b = this.braet, atomer = b.mol.atomer;
-            if (!atomer.length) return null;
-            var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-            atomer.forEach(function (a) {
-                var p = b.px(a);
-                x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y);
-                x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
-            });
-            var luft = 26, bb = Math.max(x1 - x0 + 2 * luft, 64), hh = Math.max(y1 - y0 + 2 * luft, 64);
-            return { x: (x0 + x1) / 2 - bb / 2, y: (y0 + y1) / 2 - hh / 2, b: bb, h: hh };
-        };
-
-        /* En hel fane er klaret. Staar praesentationen, venter rosen, til
-           han er faerdig med den. */
+        /* En hel fane er klaret */
         P.laererFaerdig = function (replik) {
             if (!this.laerer || !replik) return;
-            if (this.kmIntro) { this.rosVenter = replik; return; }
             this.laererKoer("faerdig", rosTrin(this, replik), false);
-        };
-
-        var opdater = P.opdaterLaerer;
-        P.opdaterLaerer = function (dt) {
-            opdater.apply(this, arguments);
-            if (this.rosVenter && !this.kmIntro) {
-                var replik = this.rosVenter;
-                this.rosVenter = null;
-                this.laererFaerdig(replik);
-            }
         };
 
         /* Kaldes fra klaret i opgavefane.js, naar en quiz har givet et nyt
@@ -167,17 +131,11 @@
     }
 
     /* ----- Fane 1: zigzag ---------------------------------------------------- */
-    var PZ = NK.SimZigzag.prototype;
-    kobl(PZ);
-    PZ.introLinjer = function () { return this.retning === "atomer" ? D.INTRO_ZIGZAG_ATOMER : D.INTRO_ZIGZAG; };
+    kobl(NK.SimZigzag.prototype);
 
     /* ----- Fane 2: navne ----------------------------------------------------- */
-    var PN = NK.SimNavne.prototype;
-    kobl(PN);
-    PN.introLinjer = function () { return D.INTRO_NAVNE; };
+    kobl(NK.SimNavne.prototype);
 
     /* ----- Fane 3: isomerer -------------------------------------------------- */
-    var PI = NK.SimIsomerer.prototype;
-    kobl(PI);
-    PI.introLinjer = function () { return D.INTRO_ISOMERER; };
+    kobl(NK.SimIsomerer.prototype);
 }());

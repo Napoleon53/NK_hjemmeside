@@ -16,12 +16,8 @@
      this.L                laerredet
      laererPladsPx()       hvor laereren stiller sig, i pixels fra venstre
 
-   Scener:
-     intro     hver fane: praesentationen (D.INTRO_*), naar eleven vil.
-               Ét trin ad gangen med Naeste og Spring praesentationen
-               over; han peger paa det, der blinker, og gaar aldrig
-               videre af sig selv. Koden er faelles:
-               ../kemichael/praesentation.js (NK.Praesentation.trin).
+   Scener (praesentationen er taget ud ved den lette gennemgang
+   12. dec. 2026, REGELSAET R25):
      faerdig   fane 1: alle fire maal; fane 2: hvorfor er besvaret
      brand     fane 1: taendstikken antaendte gassen i ballonen. Han
                kommer, siger det, saetter et nyt glas med ny ballon i og
@@ -29,7 +25,7 @@
      slut      fane 3: runden er slut
    Det er de eneste gange, han kommer ind af sig selv (brugerens regel
    4. nov. 2026): en hel fane er klaret, eller ballonen braender.
-   Kaffen staar paa bordet og er det faelles paaskeaeg.
+   Kaffekoppen er skjult som i de andre superanimationer.
    ===================================================================== */
 (function () {
     "use strict";
@@ -42,7 +38,7 @@
     NK.Scene = NK.Scene || { BREDDE: 1000, HOEJDE: 600, ANKER: {} };
     Object.keys(K.ANKER).forEach(function (navn) { NK.Scene.ANKER[navn] = K.ANKER[navn]; });
 
-    var UDE = K.UDE, HAENGER = K.HAENGER;
+    var UDE = K.UDE, HAENGER = K.HAENGER, HALS = 392, BOBLE_OVER_HALS = 204;
 
     /* Scenens maal i figurens enheder: laerredet, og gulvet ved dets bund. */
     function scenemaal(sim) {
@@ -62,12 +58,31 @@
             return NK.klamp(this.L.h / 600 * 0.92, 0.45, 1.25);
         };
 
+        /* Paa en lav skaerm naar scenekortet langt ned. Saa staar han lidt
+           lavere, saa taleboblen over hovedet ikke forsvinder bag kortet
+           (12. dec. 2026). Halsen staar fast 392 enheder fra toppen, og en
+           boble paa tre linjer naar 204 enheder op over den. Skubbet glider,
+           saa han ikke hopper, hvis kortet skifter hoejde. */
+        P.laererDy = function () {
+            var maal = 0, kort = valg.kortId && document.getElementById(valg.kortId);
+            if (kort && kort.offsetParent) {
+                var bund = kort.getBoundingClientRect().bottom -
+                    this.L.canvas.getBoundingClientRect().top;
+                maal = Math.max(0, bund + 10 - (HALS - BOBLE_OVER_HALS) * this.laererLaerredSkala());
+            }
+            if (this._laererDy === undefined) this._laererDy = maal;
+            this._laererDy += (maal - this._laererDy) * 0.2;
+            if (Math.abs(maal - this._laererDy) < 0.5) this._laererDy = maal;
+            return this._laererDy;
+        };
+
         /* Tegnes til sidst, ovenpaa alt andet paa laerredet. */
         P.laererTegnOver = function (ctx) {
             var L = this.laerer;
             if (!L || (L.x < UDE + 40 && !L.scene && L.taleAlfa < 0.01)) return;
             var s = scenemaal(this);
             ctx.save();
+            ctx.translate(0, this.laererDy());
             ctx.scale(s, s);
             this.tegnLaerer(ctx, this.tid);
             ctx.restore();
@@ -77,7 +92,7 @@
         P.laererUnder = function (px, py) {
             if (!this.laerer || !this.overLaerer) return false;
             var s = scenemaal(this);
-            return !!this.overLaerer({ x: px / s, y: py / s });
+            return !!this.overLaerer({ x: px / s, y: (py - (this._laererDy || 0)) / s });
         };
 
         /* Et klik i pixels: true, hvis det ramte laereren. */
@@ -94,23 +109,11 @@
 
     function replikTid(tekst) { return K.taleTid(tekst) + 0.4; }
 
-    /* Under praesentationen staar han et andet sted end ellers, saa han
-       ikke daekker kammeret, reolen eller glassene, han fortaeller om.
-       introPx(lay) giver stedet i pixels. Han peger kun mod hoejre, saa
-       han staar til venstre for det meste af det, han viser. */
-    function introPlads(P, introPx) {
-        var plads = P.laererPlads;
-        P.laererPlads = function () {
-            if (this.kmIntro && this.lay) return Math.max(150, introPx(this.lay) / this.laererLaerredSkala());
-            return plads.apply(this, arguments);
-        };
-    }
-
     /* Peg paa et punkt i pixels */
     function pegPaa(sim, punkt) {
         return function () {
             var s = sim.laererLaerredSkala(), p = punkt();
-            return p ? sim.pegVinkel(p.x / s, p.y / s) : 0.5;
+            return p ? sim.pegVinkel(p.x / s, (p.y - (sim._laererDy || 0)) / s) : 0.5;
         };
     }
 
@@ -148,31 +151,23 @@
     var PV = NK.SimVarm.prototype;
     var vv = kaffeValg();
     vv.fredet = ["faerdig", "brand"];
+    vv.kortId = "varm-skort";
     kobl(PV, vv);
 
     PV.laererPladsPx = function () {
         return this.lay ? Math.max(90, this.lay.kammer.x - 50) : 250;
     };
 
-    /* Praesentationen: ét trin ad gangen med Naeste og Spring
-       praesentationen over (faelles, ../kemichael/praesentation.js) */
-    /* Foran venstre del af zoomvinduet: reolen og kammeret staar fri */
-    introPlads(PV, function (lay) { return lay.zoom.x + 0.22 * lay.zoom.b; });
-    PV.introLinjer = function () { return D.INTRO_VARM; };
-    NK.Praesentation.trin(PV);
-
-    /* Alle fire maal er naaet. Staar praesentationen, venter rosen. */
+    /* Alle fem opgaver er loest */
     PV.laererFaerdig = function () {
         if (!this.laerer) return;
-        if (this.kmIntro) { this.ventRos = 1; return; }
         this.laererKoer("faerdig", rosTrin(PV, D.MAAL_FAERDIG), false);
     };
 
     /* Taendstikken braendte ballonen: han kommer og saetter en ny i */
     PV.laererBrand = function () {
         var mig = this;
-        /* Under praesentationen kommer den nye ballon uden ham */
-        if (!this.laerer || this.kmIntro) { this.brand.nyTid = 1.5; return; }
+        if (!this.laerer) { this.brand.nyTid = 1.5; return; }
         var replik = this.braende > 1 ? D.BRAND_IGEN[(this.braende - 2) % D.BRAND_IGEN.length] : D.BRAND;
         var pegGlas = pegPaa(this, function () {
             var G = mig.lay && mig.lay.glas;
@@ -198,21 +193,18 @@
     var PF = NK.SimForm.prototype;
     var vf = kaffeValg();
     vf.fredet = ["faerdig"];
+    vf.kortId = "form-skort";
     kobl(PF, vf);
 
     PF.laererPladsPx = function () {
-        return this.lay ? Math.max(90, this.lay.bad.glas.x - 40) : 200;
+        /* Helt til venstre ved stativet; vinduerne begynder til hoejre for
+           ham (sim_form.js, layout), saa han ikke daekker parrene (12. dec. 2026) */
+        return 0;
     };
 
-    /* Mellem de to foerste glas i vandbadet: alle tre glas staar fri */
-    introPlads(PF, function (lay) { return (lay.glas[0].x + lay.glas[1].x) / 2; });
-    PF.introLinjer = function () { return D.INTRO_FORM; };
-    NK.Praesentation.trin(PF);
-
-    /* Hvorfor er besvaret: fanen er klaret. Staar praesentationen, venter rosen. */
+    /* Hvorfor er besvaret: fanen er klaret */
     PF.laererFaerdig = function () {
         if (!this.laerer) return;
-        if (this.kmIntro) { this.ventRos = 1; return; }
         this.laererKoer("faerdig", rosTrin(PF, D.FORM_FAERDIG), false);
     };
 
@@ -220,16 +212,12 @@
     var PS = NK.SimSpil.prototype;
     var vs = kaffeValg();
     vs.fredet = ["slut"];
+    vs.kortId = "spil-skort";
     kobl(PS, vs);
 
     PS.laererPladsPx = function () {
         return this.lay ? Math.max(90, this.lay.kammer.x - 50) : 200;
     };
-
-    /* Foran venstre del af zoomvinduet: kammeret og listen staar fri */
-    introPlads(PS, function (lay) { return lay.zoom.x + 0.2 * lay.zoom.b; });
-    PS.introLinjer = function () { return D.INTRO_SPIL; };
-    NK.Praesentation.trin(PS);
 
     /* Runden med ni blandinger er slut */
     PS.laererSlut = function (point, rekord) {

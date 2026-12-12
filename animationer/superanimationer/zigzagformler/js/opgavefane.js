@@ -1,5 +1,5 @@
 /* =====================================================================
-   opgavefane.js - det, de fire faner har til faelles
+   opgavefane.js - det, de tre faner har til faelles
 
    Hver fane har sit eget laerred med tavlen, et tegnebraet (NK.Tegnebraet),
    en besked under papirkortet (toast), papirkortet oeverst i scenen med
@@ -19,7 +19,7 @@
 
     var NK = window.NK;
 
-    /* Kaffekoppen er den samme paa alle fire faner: har Kemichael hentet den
+    /* Kaffekoppen er den samme paa alle tre faner: har Kemichael hentet den
        paa én fane, er den vaek paa dem alle, til siden aabnes igen */
     var KOP = { skjult: false, iHaand: false };
 
@@ -45,7 +45,6 @@
             this.pegerTekst = "";
             this.bygKort();
             this.koblMus();
-            this.bygTilbud();
             if (this.laererStart) this.laererStart();
         };
 
@@ -107,14 +106,42 @@
             this.visKort();
         };
 
+        /* Det naeste skridt, mens eleven tegner maal (et opgavemolekyle):
+           tippet om dobbeltbindingen kommer kun, naar maal har en, som ikke
+           er tegnet endnu, og tippet om sidegrupper kun, naar maal har
+           sidegrupper (let gennemgang 12. dec. 2026). Uden loft ved molekylets
+           antal C (Zigzag) siger tippet aldrig, om kaeden er lang nok. */
+        P.tegneStatus = function (maal) {
+            var D = NK.Data, b = this.braet, n = b.antal();
+            var loft = b.maks() <= maal.antal;
+            if (n <= 1) return D.STATUS.tegnStart;
+            if (loft && n >= maal.antal) return D.STATUS.tegnFuld;
+            var dobbelt = b.mol.bindinger.some(function (bd) { return bd.orden === 2; });
+            if (maal.res.antalDobbelt && !dobbelt) return D.STATUS.tegnDobbelt;
+            if (maal.res.sub && maal.res.sub.length) return D.STATUS.tegnSide;
+            return loft ? D.STATUS.tegnVidere : D.STATUS.tegnTael;
+        };
+
         /* ----- Papirkortet (6. nov. 2026) ---------------------------------------
-           Fanen giver kortData(): { chip, tekst (html), loest, vist, fejl,
+           Fanen giver kortData(): { chip, ind (indledningen, html), spm
+           (spoergsmaalet eller handlingen, html), loest, vist, rigtigt, fejl,
            videre (knappens tekst), klar (Indsend svar kan trykkes), hint
            (hjaelpeknappens tekst eller null) } og har indsend(), hjaelpKlik()
            og videre(). Svarknapper, tegningen og felter vaelger kun; Indsend
            svar bedoemmer. Et rigtigt svar bliver paa opgaven: forklaringen
            staar under teksten, og knappen, der foerer videre, staar dér, hvor
-           Indsend svar stod. Start forfra ligger i panelet. */
+           Indsend svar stod. Start forfra ligger i panelet.
+           Let gennemgang 12. dec. 2026 (REGELSAET R6 og R10): spoergsmaalet
+           eller handlingen staar halvfedt og stort paa sin egen linje
+           (body.stort), og et rigtigt svar giver det store groenne
+           "✓ Rigtigt" (rigtigt: sand). */
+        function spmHtml(k) {
+            var spm = NK.Papir.tekst(k.spm);
+            if (spm.indexOf('class="sk-spm') < 0) spm = '<span class="sk-spm">' + spm + "</span>";
+            if (!k.ind) return spm;
+            return NK.Papir.tekst(k.ind) + " " + spm.replace('class="sk-spm"', 'class="sk-spm sk-linje"');
+        }
+
         /* Kortets plads oeverst i scenen; i en smal scene bliver teksten til
            flere linjer. Selvtesten maaler kortet i hoeje, lave og smalle skaerme. */
         P.kortZone = function () {
@@ -153,12 +180,12 @@
             if (!e || !this.kortData) return;
             var k = this.kortData();
             if (!k) return;
-            var html = '<p class="sk-tekst"><span class="sk-chip">' + NK.html(k.chip) + "</span>" + NK.Papir.tekst(k.tekst) + "</p>";
+            var html = '<p class="sk-tekst"><span class="sk-chip">' + NK.html(k.chip) + "</span>" + spmHtml(k) + "</p>";
             if (k.loest) {
                 if (k.fejl) {
                     html += '<div class="sk-bund bliv skidt"><p class="st-tekst">' + this.linje + "</p>" +
                         '<button type="button" class="sk-videre" data-videre="1">' + NK.html(k.videre) + "</button></div>";
-                } else html += NK.Papir.bliv(this.linje, null, NK.html(k.videre), k.vist);
+                } else html += NK.Papir.bliv(this.linje, k.rigtigt && !k.vist ? "Rigtigt" : null, NK.html(k.videre), k.vist);
             } else {
                 var lt = this.linje || this.pegerTekst || "";
                 var kl = this.linje ? this.beskedKlasse : "peger";
@@ -218,7 +245,6 @@
             c.addEventListener("contextmenu", function (e) { e.preventDefault(); });
             c.addEventListener("click", function (e) {
                 var pt = mig.L.punkt(e);
-                if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
                 if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
                 if (mig.overKop(pt) && mig.klikKop) mig.klikKop();
             });
@@ -232,7 +258,6 @@
                 if (this.toastUr <= 0) NK.el(pre + "-toast").hidden = true;
             }
             if (this.opdaterLaerer) this.opdaterLaerer(dt);
-            this.opdaterIntro(dt);
         };
 
         P.opdater = function (dt) {
@@ -257,7 +282,10 @@
         P.gentag = function () { return this.braet.gentag(); };
 
         /* ----- Fejring ----------------------------------------------------------
-           Konfetti: stor, naar en quiz er klaret, lille ved hvert rigtigt svar */
+           Konfetti, naar en quiz er klaret og giver et klistermaerke. Den lille
+           konfetti ved hvert rigtigt svar er taget ud ved den lette gennemgang
+           12. dec. 2026 (Niels 5. dec. 2026: "Der er for konfetti.. det har
+           taget overhaand"); det store "✓ Rigtigt" paa kortet er rosen dér. */
         P.konfetti = function (stor) {
             var f = this.felt(), liste = this.konfettiListe || (this.konfettiListe = []);
             var n = stor ? 150 : 24;
@@ -334,8 +362,10 @@
 
     var KONFETTI = ["#f2c53d", "#3d9ee0", "#3fae72", "#e05446", "#9b6bd6", "#e6892a"];
 
-    /* Vinduet med det nye klistermaerke, oeverst til hoejre i scenen.
-       Knappen aabner tegnebraettet (sin egen side) i en ny fane med
+    /* Vinduet med det nye klistermaerke, til hoejre i scenen under
+       papirkortet, saa det aldrig daekker kortets knapper (foer 12. dec.
+       2026 stod det oeverst og daekkede hintknappen og Naeste). Knappen
+       aabner tegnebraettet (sin egen side) i en ny fane med
        klistermaerket klar, saa quizzen her bliver staaende. */
     var TEGNEBRAET = "../tegnebraet/index.html";
 
@@ -353,7 +383,9 @@
                 "Klistermærket ligger nu på tegnebrættet. Du har " + antal + " af " + alle + " klistermærker.") + "</p>" +
             '<a class="knap blaa gave-proev" href="' + TEGNEBRAET + "#klister=" + encodeURIComponent(k.navn) +
             '" target="_blank" rel="noopener"><span>Prøv den på tegnebrættet</span><span class="tegn">↗</span></a>';
-        sim.L.canvas.parentElement.appendChild(e);
+        var scene = sim.L.canvas.parentElement;
+        scene.appendChild(e);
+        e.style.top = Math.round(Math.max(16, Math.min(sim.kortTop() + 4, scene.clientHeight - e.offsetHeight - 8))) + "px";
         e.querySelector(".gave-luk").addEventListener("click", function () { e.remove(); });
         e.querySelector(".gave-proev").addEventListener("click", function () { e.remove(); });
     }

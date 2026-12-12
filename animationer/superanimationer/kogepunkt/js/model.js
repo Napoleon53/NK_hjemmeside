@@ -164,7 +164,18 @@
     /* Rolige molekyler (REGELSAET 26, runde T9 22. nov. 2026): gassen farer
        halvt saa hurtigt som foer (kT 80 -> 20, hoejst 40 -> 22) */
     var KT_GAS = 20;         /* gassens temperatur i modellen ved 20 °C */
+    var VAESKE_KT = 0.15;     /* vaeskens uro ved smeltepunktet (foer 6, ved kogepunktet 16) */
+    var VAESKE_GAM = 10;    /* vaeskens daempning (foer 3): faerre, blidere skub */
     var FART_MAKS = 22;
+    /* 12. dec. 2026, Niels om blandingerne paa fane 3: "molekyler, som har
+       overskredet kogepunktet [maa] gerne få mere energi, så de kan skubbe sig
+       løs". Gasmolekyler sad fast nede i de andre stoffers vaeske i mere end
+       15 s. Nu glider et gasmolekyle, der roerer vaesken, op gennem den som
+       en boble: det faar et skub opad (LOEFT), og stoedet mod vaesken er
+       blødt (LOES_BLOED), saa det ikke loefter vaesken med op. Vaesken af et
+       stof over sit kogepunkt faar mere uro (KOGE_URO). */
+    var LOEFT = 130, LOES_BLOED = 0.15, LOES_GAM = 3, LOES_FART = 8;
+    var KOGE_URO = 4, KOGE_GAM = 3;
     var DELSTEG = 1 / 480;
 
     var FAST = 0, VAESKE = 1, GAS = 2;
@@ -380,7 +391,13 @@
     P.kT = function (m) {
         var st = m.g.st, T = this.T;
         if (m.tilstand === GAS) return KT_GAS * (T + 273.15) / 293.15;
-        if (m.tilstand === VAESKE) return 6 + 10 * NK.klamp((T - st.smp) / (st.kp - st.smp), 0, 1);
+        /* 12. dec. 2026 (Niels: "jeg synes den her vibrerer for meget"): vaesken
+           rystede paa stedet (ca. 2,4 radier pr. sekund frem og tilbage, men kun
+           0,3 vaek fra stedet). Nu glider den roligt (VAESKE_KT, VAESKE_GAM). */
+        if (m.tilstand === VAESKE) {
+            var kogende = T >= st.kp ? KOGE_URO : 1;
+            return VAESKE_KT * (this.uro || 1) * kogende * (1 + 1.5 * NK.klamp((T - st.smp) / (st.kp - st.smp), 0, 1));
+        }
         return 0.5;
     };
 
@@ -526,11 +543,20 @@
 
     /* Lad molekylerne finde til ro ved starttemperaturen, foer proeven vises.
        Kun bevaegelsen koerer; ingen skifter tilstand. */
+    /* Vaesken roeres foerst kraftigt (uro, med den gamle daempning), saa
+       den ikke staar i gitterets raekker, og falder saa til ro (12. dec.
+       2026: med den rolige vaeske lignede den ellers et fast stof). URO 200
+       giver et ret ordnet glas i ca. 1 af 15 (40 gav 1 af 4). */
+    var URO = 200, URO_RO = 0.6;
     P.forvarm = function (sek) {
         var T = this.T;
         this.T = this.startT;
-        var n = Math.round(sek / DELSTEG);
-        for (var i = 0; i < n; i++) this.delsteg(DELSTEG);
+        var n = Math.round(sek / DELSTEG), n0 = Math.round(Math.max(0, sek - URO_RO) / DELSTEG);
+        for (var i = 0; i < n; i++) {
+            this.uro = i < n0 ? URO : 1;
+            this.delsteg(DELSTEG);
+        }
+        this.uro = 1;
         this.T = T;
     };
 
@@ -590,6 +616,8 @@
                 a.ky[p] = a.y + s * f.px[p] + c * f.py[p];
             }
             a.fx = 0; a.fy = 0; a.t = 0;
+            a.iVaeskeFoer = a.iVaeske;
+            a.iVaeske = false;
             /* Et molekyle paa vej ind paa sin plads i krystallen glider
                gennem de andre; det sidste stykke er almindelig fysik */
             a.spoegelse = false;
@@ -612,13 +640,20 @@
                 var dx = b.x - a.x, dy = b.y - a.y, rr = a.f.R + b.f.R + 0.8;
                 if (dx * dx + dy * dy > rr * rr) continue;
                 var tiltr = a.tilstand !== GAS && b.tilstand !== GAS;
+                var bloed = (a.tilstand === GAS && b.tilstand !== GAS && a.iVaeskeFoer) ||
+                            (b.tilstand === GAS && a.tilstand !== GAS && b.iVaeskeFoer) ? LOES_BLOED : 1;
                 for (p = 0; p < a.f.n; p++) {
                     for (q = 0; q < b.f.n; q++) {
                         var ex = b.kx[q] - a.kx[p], ey = b.ky[q] - a.ky[p];
                         var d2 = ex * ex + ey * ey;
                         if (d2 >= TIL2) continue;
                         var d = Math.sqrt(d2) || 1e-6, fm;
-                        if (d < 2) fm = K_FRA * (2 - d);
+                        if (d < 2) {
+                            fm = K_FRA * (2 - d) * bloed;
+                            /* Et gasmolekyle, der roerer vaesken eller det faste stof */
+                            if (a.tilstand === GAS && b.tilstand !== GAS) a.iVaeske = true;
+                            else if (b.tilstand === GAS && a.tilstand !== GAS) b.iVaeske = true;
+                        }
                         else if (tiltr) fm = -E_TIL * Math.min(1, (TIL_R - d) / 0.3);
                         else continue;
                         var Fx = fm * ex / d, Fy = fm * ey / d;
@@ -651,6 +686,7 @@
             }
             var M = fo.m, I = fo.I, gam;
             if (a.tilstand !== GAS) a.fy += TYNGDE * M;
+            else if (a.iVaeske) a.fy -= LOEFT * M;     /* skubber sig loes opad */
             if (a.tilstand === FAST && a.plads) {
                 /* Fjederen er staerk taet paa pladsen, men traekker hoejst
                    med F_PLADS, saa et molekyle langt fra sin plads glider
@@ -667,7 +703,7 @@
                 if (Math.abs(dv) > 2.6) dv = 2.6;
                 a.t += I * (-K_DREJ * NK.klamp(dv, -0.6, 0.6) - C_DREJ * a.w);
             }
-            gam = a.tilstand === GAS ? 0.4 : (a.tilstand === VAESKE ? 3 : 6);
+            gam = a.tilstand === GAS ? (a.iVaeske ? LOES_GAM : 0.4) : (a.tilstand === VAESKE ? (this.uro > 1 ? 3 : (this.T >= a.g.st.kp ? KOGE_GAM : VAESKE_GAM)) : 6);
             var kT = this.kT(a);
             a.vx += a.fx / M * h;
             a.vy += a.fy / M * h;
@@ -677,9 +713,9 @@
             a.vx = a.vx * daemp + sT * gauss();
             a.vy = a.vy * daemp + sT * gauss();
             a.w = a.w * daemp + sR * gauss();
-            var v2 = a.vx * a.vx + a.vy * a.vy;
-            if (v2 > FART_MAKS * FART_MAKS) {
-                var k2 = FART_MAKS / Math.sqrt(v2);
+            var v2 = a.vx * a.vx + a.vy * a.vy, vMaks = a.iVaeske ? LOES_FART : FART_MAKS;
+            if (v2 > vMaks * vMaks) {
+                var k2 = vMaks / Math.sqrt(v2);
                 a.vx *= k2;
                 a.vy *= k2;
             }

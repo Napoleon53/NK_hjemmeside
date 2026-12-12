@@ -24,6 +24,19 @@
      * Naar alle fem er loest: fri leg med alle glassene, tændstikæsken og
        pauseknappen, og kortet foerer videre til fane 2.
    Moenster: ../polaere_molekyler/js/en_opgaver.js (T8).
+
+   12. dec. 2026: motoren bruges ogsaa af fane 2 (Forgrenede kaeder). Det,
+   der er saerligt for fanen, staar i valg: { pre: "form", gem, resultat,
+   videre, videreFane, fri }. To nye ting:
+     * Et gaet (type "valg" med gaet: true): alle svar er gyldige, der er
+       intet hint og intet "Rigtigt", og kortet gaar direkte videre.
+       trin.gemGaet(sim, i) faar svaret.
+     * En handling faar aldrig "Rigtigt" (R10), kun forklaringen og Naeste.
+     * En handling med bliv: true gaar ikke selv videre, men bliver staaende
+       med trin.slut og Naeste (trin.knap kan give knappens tekst). Fane 2
+       bruger det efter en maaling, saa eleven naar at se stoffet koge
+       (12. dec. 2026, Niels: "så snart jeg ramte kogepunktet på 27 °C kom en
+       masse grafik jeg ikk nåede at se før temperaturen faldt").
    ===================================================================== */
 (function () {
     "use strict";
@@ -39,19 +52,30 @@
 
     function saetTekstEl(e, t) { if (e && e.textContent !== t) e.textContent = t; }
 
-    function laes() {
+    function laes(noegle) {
         try {
-            var v = JSON.parse(window.localStorage.getItem(GEM) || "{}");
+            var v = JSON.parse(window.localStorage.getItem(noegle || GEM) || "{}");
             return v && typeof v === "object" ? v : {};
         } catch (e) { return {}; }
     }
 
     function tekstAf(v, sim) { return typeof v === "function" ? v(sim) : v; }
 
-    NK.VarmOpgaver = function (sim, opgaver) {
+    var STANDARD = {
+        pre: "varm", gem: GEM, videreFane: "fane-form",
+        resultat: "Kogepunktet stiger, når kæden bliver længere. Nu kan du selv varme alle glassene op.",
+        videre: "Videre til Forgrenede kæder →",
+        fri: "Træk et glas ned i kammeret, og varm det op eller køl det ned. Opgaven venter, til du går tilbage."
+    };
+
+    NK.VarmOpgaver = function (sim, opgaver, valg) {
+        var v = {}, k;
+        for (k in STANDARD) v[k] = STANDARD[k];
+        for (k in (valg || {})) v[k] = valg[k];
+        this.v = v;
         this.sim = sim;
         this.opg = opgaver;
-        this.status = laes();
+        this.status = laes(v.gem);
         this.nr = -1;
         this.trinNr = 0;
         this.tilstand = "trin";
@@ -59,10 +83,11 @@
         this.pauseNr = -1;
 
         var mig = this;
+        var pre = v.pre;
         this.el = {
-            kort: NK.el("varm-skort"), ind: NK.el("varm-ind"), bund: NK.el("varm-bund"),
-            besked: NK.el("varm-besked"), knap: NK.el("varm-hjknap"), indsend: NK.el("varm-indsend"),
-            liste: NK.el("varm-liste"), forfra: NK.el("varm-forfra"), fri: NK.el("varm-frileg")
+            kort: NK.el(pre + "-skort"), ind: NK.el(pre + "-ind"), bund: NK.el(pre + "-bund"),
+            besked: NK.el(pre + "-besked"), knap: NK.el(pre + "-hjknap"), indsend: NK.el(pre + "-indsend"),
+            liste: NK.el(pre + "-liste"), forfra: NK.el(pre + "-forfra"), fri: NK.el(pre + "-frileg")
         };
         this.el.fri.addEventListener("click", function () { if (mig.fri) mig.tilbage(); else mig.friLeg(); });
         this.el.knap.addEventListener("click", function () { mig.hjaelpKlik(); });
@@ -90,7 +115,7 @@
 
     /* ----- Status og gemte fremskridt ------------------------------------------- */
     P.gem = function () {
-        try { window.localStorage.setItem(GEM, JSON.stringify(this.status)); } catch (e) { /* privat vindue */ }
+        try { window.localStorage.setItem(this.v.gem, JSON.stringify(this.status)); } catch (e) { /* privat vindue */ }
     };
 
     P.alleLoest = function () {
@@ -247,8 +272,8 @@
         if (!t) return;
         if (t.efter) t.efter(this.sim);
         var sidste = this.trinNr >= o.trin.length - 1;
-        /* Et handlings-trin, der ikke er det sidste, gaar direkte videre */
-        if (!sidste && (t.type === "handling" || t.type === "indsend")) {
+        /* Et handlings-trin eller et gaet, der ikke er det sidste, gaar direkte videre */
+        if (!sidste && !t.bliv && (t.type === "handling" || t.type === "indsend" || t.gaet)) {
             this.trinNr++;
             this.nytTrin();
             return;
@@ -283,7 +308,7 @@
             this.visResultat();
             return;
         }
-        if (this.tilstand === "resultat" && !this.fri && NK.visFane) NK.visFane("fane-form");
+        if (this.tilstand === "resultat" && !this.fri && NK.visFane) NK.visFane(this.v.videreFane);
     };
 
     /* Alle fem er loest (eller fri leg): alt i scenen kan bruges */
@@ -329,6 +354,11 @@
             return;
         }
         if (t.type === "valg") {
+            if (t.gaet) {
+                if (t.gemGaet) t.gemGaet(this.sim, this.valgt);
+                this.trinLoest();
+                return;
+            }
             if (this.valgt === this.rigtigNr(t)) { this.trinLoest(); return; }
             var nej = t.svar[this.valgt].nej || "Det svar passer ikke.";
             this.forkert[this.valgt] = true;
@@ -425,15 +455,15 @@
             kl = "scenekort loest";
             h = '<button type="button" class="sk-luk" data-luk="1" title="Luk kortet" aria-label="Luk kortet">✕</button>' +
                 '<div class="sk-start"><p class="sk-tekst"><span class="sk-chip">Fri leg</span>' +
-                html("Træk et glas ned i kammeret, og varm det op eller køl det ned. Opgaven venter, til du går tilbage.") + "</p>" +
+                html(this.v.fri) + "</p>" +
                 '<button type="button" class="sk-videre" data-tilbage="1">Tilbage til opgaverne →</button></div>';
         } else if (this.tilstand === "resultat") {
             kl = "scenekort loest";
             /* REGELSAET 57: efter sidste opgave er fri leg slaaet til */
             h = '<button type="button" class="sk-luk" data-luk="1" title="Luk kortet" aria-label="Luk kortet">✕</button>' +
                 '<div class="sk-start"><p class="sk-tekst"><span class="sk-chip">Fanen er gennemført</span>' +
-                html("Kogepunktet stiger, når kæden bliver længere. Nu kan du selv varme alle glassene op.") + "</p>" +
-                '<button type="button" class="sk-videre" data-videre="1">Videre til Forgrenede kæder →</button></div>';
+                html(this.v.resultat) + "</p>" +
+                '<button type="button" class="sk-videre" data-videre="1">' + html(this.v.videre) + "</button></div>";
         } else if (t) {
             var bliv = this.tilstand === "bliv";
             kl = "scenekort " + (bliv ? "loest bliv" + (this.trinVist ? " svar" : "") : (t.type === "valg" ? "spm" : "opgave"));
@@ -449,8 +479,9 @@
             if (t.type === "valg") h += this.svarHTML(t);
             if (bliv) {
                 var o = this.opgave(), sidste = this.trinNr >= o.trin.length - 1;
-                var knap = !sidste ? "Næste spørgsmål →" : (this.nr < this.opg.length - 1 ? "Næste opgave →" : "Se resultatet →");
-                h += NK.Papir.bliv(html(tekstAf(t.slut, s) || ""), this.trinVist ? "Svaret" : "Rigtigt", knap, !!this.trinVist);
+                var knap = t.knap || (!sidste ? "Næste spørgsmål →" : (this.nr < this.opg.length - 1 ? "Næste opgave →" : "Se resultatet →"));
+                /* R10: "Rigtigt" kun efter et svar, aldrig efter en handling */
+                h += NK.Papir.bliv(html(tekstAf(t.slut, s) || ""), this.trinVist ? "Svaret" : (t.type === "valg" ? "Rigtigt" : ""), knap, !!this.trinVist);
             }
         }
         if (kl && this.el.kort.className.replace(" blink", "") !== kl) this.el.kort.className = kl;
@@ -499,8 +530,8 @@
         if (fri) return;
         var t = this.trin(), hint = t ? (tekstAf(t.hint, this.sim) || []) : [], n = hint.length;
         var k = this.el.knap;
-        /* Mens scenen viser svaret, er hintknappen vaek */
-        k.hidden = !!this.trinVist;
+        /* Mens scenen viser svaret, er hintknappen vaek. Et gaet har ingen hjaelp. */
+        k.hidden = !!this.trinVist || !!(t && t.gaet);
         var kt = this.hjaelp === 0 && n ? "Giv et hint" : (this.hjaelp < n ? "Næste hint (" + (this.hjaelp + 1) + " af " + n + ")" : "Vis svaret");
         if (k.textContent !== kt) k.textContent = kt;
         k.className = "knap hjaelp" + (this.hjaelp >= n ? " svar" : "") + (this.peger ? " peg" : "");
@@ -540,4 +571,5 @@
         if (this.tilstand === "bliv" || (this.tilstand === "resultat" && !this.fri)) this.videre();
         else if (this.tilstand === "trin") this.indsendKlik();
     };
+    NK.KogOpgaver = NK.VarmOpgaver;
 }());

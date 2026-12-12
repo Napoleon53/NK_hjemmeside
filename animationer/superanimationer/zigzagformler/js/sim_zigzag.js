@@ -9,7 +9,10 @@
    Zigzag -> strukturformel
      En zigzagformel staar paa tavlen. Trin 1: klik paa hvert knaek og
      hver ende (C). Trin 2: klik paa hvert C for at saette H paa
-     (hoejreklik fjerner). Trin 3: skriv molekylformlen.
+     (hoejreklik fjerner). Trin 3: skriv molekylformlen. Er H-atomerne
+     rigtige, bliver kortet staaende med "✓ Rigtigt" og knappen
+     "Videre til molekylformlen", til eleven trykker (this.mellem, let
+     gennemgang 12. dec. 2026, REGELSAET R10).
 
    Hver retning er en serie paa ti molekyler med stigende svaerhed
    (NK.Opgaver.ZIGZAG og ATOMER, de samme trin som i den gamle 6.2).
@@ -39,14 +42,18 @@
     }
 
     var P = SimZigzag.prototype;
+    var LOFT = 20;
     NK.Fane.bland(P, "zz");
 
     P.regler = function () {
         var mig = this;
         return {
             kunC: true, dobbelt: true, enDobbelt: true, knaek: true, sletAlt: false,
-            maks: function () { return mig.maal ? mig.maal.antal : 99; },
-            maksTekst: function () { return "Alle " + mig.maal.antal + " C-atomer er brugt."; }
+            /* Intet loft ved molekylets antal C (Niels 12. dec. 2026: "næsten for nem
+               ... så bliver man stoppet når man rammer loftet"). Eleven taeller selv
+               C-atomerne i stregformlen; LOFT er kun tavlens plads. */
+            maks: function () { return LOFT; },
+            maksTekst: function () { return "Der er ikke plads til flere C-atomer på tavlen."; }
         };
     };
 
@@ -60,6 +67,7 @@
         this.loest = false;
         this.visteSvar = false;
         this.hintKaede = false;
+        this.mellem = false;
         this.besked("", "");
         b.atomFarve = b.bindingFarve = b.lokanter = b.visC = null;
         b.hist = [];
@@ -117,8 +125,7 @@
                 bb = g.x1 - g.x0; hh = g.y1 - g.y0;
             }
             var r = { b: bb + 40, h: hh + 40 };
-            /* Oeverst til hoejre: midt foroven staar tilbuddet om praesentationen,
-               og til venstre staar Kemichael, naar han kommer */
+            /* Oeverst til hoejre: til venstre staar Kemichael, naar han kommer */
             r.x = t.x + t.b - r.b - 18;
             r.y = t.y + 16;
             this.papir = { r: r, sp: sp, ox: r.x + 20 - g.x0, oy: r.y + 24 - g.y0 };
@@ -156,7 +163,9 @@
     P.tjekTegning = function () {
         if (this.retning !== "tegn" || this.loest) return;
         var res = NK.Navn.analyser(this.braet.mol);
-        var r = NK.Tjek.tegning(res, this.maal, false);
+        var n = this.braet.antal(), maalN = this.maal.antal;
+        var r = n !== maalN ? { besked: "Zigzagformlen har " + n + " C-atomer. Det er for " + (n > maalN ? "mange" : "få") +
+            ", så tæl C-atomerne i stregformlen på papiret." } : NK.Tjek.tegning(res, this.maal, false);
         if (r.ok) { this.loes(res, false); return; }
         this.besked(r.besked, "skidt");
         this.visPanel();
@@ -172,9 +181,8 @@
         b.laast = true;
         this.farvLoest(res);
         if (this.retning === "tegn") {
-            this.besked((vist ? "Sådan ser zigzagformlen ud. Molekylet hedder " : "Rigtigt. Molekylet hedder ") + "<b>" + NK.html(res.navnUdenStereo) + "</b>.", vist ? "gul" : "god");
+            this.besked((vist ? "Sådan ser zigzagformlen ud. " : "") + "Molekylet hedder <b>" + NK.html(res.navnUdenStereo) + "</b>.", vist ? "gul" : "god");
         }
-        if (!vist) { if (this.afvisTilbud) this.afvisTilbud(); this.konfetti(false); }
         /* Serien er klaret: klistermaerket kraever, at hoejst tre svar er vist */
         if (s.status.every(function (x) { return x > 0; })) {
             var vistAntal = s.status.filter(function (x) { return x === 2; }).length;
@@ -232,9 +240,14 @@
             if (hoejre || this.c[a.id]) delete this.c[a.id];
             else this.c[a.id] = true;
             if (this.antalC() === this.braet.mol.atomer.length) {
+                /* En handling, ikke et svar: intet "✓ Rigtigt", men kortet
+                   skifter til spoergsmaalet om H og blinker (R10) */
                 this.trin = 2;
-                this.besked("Alle C-atomer er sat. Sæt nu H på hvert C.", "god");
+                this.besked("", "");
                 this.hjaelp = 0;
+                this.visPanel();
+                this.kortBlink();
+                return true;
             }
         } else if (this.trin === 2) {
             var n = this.h[a.id] || 0;
@@ -255,13 +268,12 @@
             if ((mig.h[a.id] || 0) !== mig.forventetH(a.id)) { forkerte[a.id] = true; n++; }
         });
         if (!n) {
-            this.trin = 3;
+            /* Kortet bliver paa svaret med "✓ Rigtigt", til eleven trykker
+               Videre til molekylformlen (videre) */
+            this.mellem = true;
             this.hjaelp = 0;
-            this.besked("Alle H-atomer er rigtige. Skriv molekylformlen.", "god");
-            var inp = NK.el("zz-input");
-            inp.disabled = false;
+            this.besked("Et carbonatom har altid fire bindinger, så H-atomerne sidder på de bindinger, der ikke er tegnet.", "god");
             this.visPanel();
-            inp.focus();
             return;
         }
         this.forkerte = forkerte;
@@ -276,7 +288,8 @@
         var r = NK.Tjek.formel(inp.value, this.braet.mol.atomer.length, this.totalH(), this.maal.res.antalDobbelt > 0);
         var felt = NK.el("zz-felt");
         if (r.ok) {
-            this.besked("<b>Rigtigt: " + this.maal.formel + ".</b> " + (r.note ? NK.html(r.note) + " " : "") + "Molekylet hedder " + NK.html(this.maal.navnUden) + ".", "god");
+            var note = r.note ? NK.html(r.note.replace(/^Rigtigt\.\s*/, "")) + " " : "";
+            this.besked("Molekylformlen er " + this.maal.formel + ". " + note + "Molekylet hedder " + NK.html(this.maal.navnUden) + ".", "god");
             this.loes(this.maal.res, this.visteSvar);
             felt.classList.add("ok");
             inp.disabled = true;
@@ -295,10 +308,22 @@
         this.hjaelpKlik();
     };
 
-    P.videre = function () { if (this.loest) this.naeste(); };
+    P.videre = function () {
+        if (this.mellem) {
+            this.mellem = false;
+            this.trin = 3;
+            this.besked("", "");
+            var inp = NK.el("zz-input");
+            inp.disabled = false;
+            this.visPanel();
+            inp.focus();
+            return;
+        }
+        if (this.loest) this.naeste();
+    };
 
     P.indsend = function () {
-        if (this.loest) return;
+        if (this.loest || this.mellem) return;
         if (!this.kortData().klar) { this.kortBlink(); return; }
         if (this.retning === "tegn") this.tjekTegning();
         else if (this.trin === 2) this.tjekH();
@@ -306,7 +331,7 @@
     };
 
     P.hjaelpKlik = function () {
-        if (this.loest) return;
+        if (this.loest || this.mellem) return;
         if (this.hjaelp === 0) {
             this.hjaelp = 1;
             this.besked("<b>Hint:</b> " + this.hint(), "gul");
@@ -320,12 +345,12 @@
         var m = this.maal, r = m.res;
         if (this.retning === "tegn") {
             this.hintKaede = true;
-            return "Start med den længste kæde, som nu er grøn på papiret. Den har " + r.kaede.length + " C-atomer" +
-                (r.antalDobbelt ? " og dobbeltbindingen" : "") + ". Tegn kæden først, og sæt derefter sidegrupperne på.";
+            return "Den længste kæde er nu grøn på papiret. Den har " + r.kaede.length + " C-atomer" +
+                (r.antalDobbelt ? " og dobbeltbindingen" : "") + ". Tegn kæden først" + (r.sub.length ? ", og sæt derefter sidegrupperne på." : ".");
         }
         if (this.trin === 1) return "Hvert knæk og hver ende er et C-atom. Molekylet har " + m.antal + " C-atomer.";
-        if (this.trin === 2) return "Tæl bindingerne ved hvert C. En dobbeltbinding tæller for to. Resten op til fire bindinger går til H.";
-        return "Tæl C og H på tegningen, og skriv tallene efter bogstaverne, fx C5H12.";
+        if (this.trin === 2) return "Tæl de tegnede bindinger ved hvert C. En dobbeltbinding tæller for to. Resten op til fire bindinger går til H.";
+        return "Tæl C og H på tegningen, og skriv antallet efter hvert grundstofsymbol, fx C5H12.";
     };
 
     P.visSvar = function () {
@@ -342,6 +367,7 @@
         this.forkerte = null;
         this.trin = 3;
         NK.el("zz-input").value = this.maal.formel.replace(/[₀-₉]/g, function (c) { return String(c.charCodeAt(0) - 8320); });
+        this.mellem = false;
         this.besked("Svaret: <b>" + this.maal.formel + "</b>. Molekylet hedder " + NK.html(this.maal.navnUden) + ".", "gul");
         this.loes(this.maal.res, true);
         this.visPanel();
@@ -374,16 +400,20 @@
     P.kortData = function () {
         if (!this.maal) return null;
         var s = this.serie(), tegn = this.retning === "tegn", klar = false;
-        if (tegn) klar = this.braet.antal() === this.maal.antal;
+        if (tegn) klar = this.braet.antal() > 1;
         else if (this.trin === 2) klar = this.antalH() > 0;
         else if (this.trin === 3) klar = NK.el("zz-input").value.trim() !== "";
+        /* Spoergsmaalet eller handlingen staar stort paa sin egen linje (R6) */
+        var spm = tegn ? "Tegn molekylet på papiret som zigzagformel." :
+            (this.trin === 1 ? "Sæt et C på hvert carbonatom i zigzagformlen." :
+                (this.trin === 2 ? "Sæt de H-atomer på, som zigzagformlen ikke viser." : "Hvad er molekylformlen?"));
         return {
             chip: "Molekyle " + (s.nr + 1) + " af " + s.liste.length,
-            tekst: tegn ? "Stregformlen hænger på tavlen. Tegn samme molekyle som zigzagformel." :
-                "Sæt C og H på zigzagformlen, og skriv molekylformlen.",
-            loest: this.loest, vist: this.visteSvar,
-            videre: s.status.every(function (x) { return x > 0; }) ? "Ny serie →" : "Næste molekyle →",
-            klar: klar && !this.loest,
+            spm: spm,
+            loest: this.loest || this.mellem, vist: this.visteSvar, rigtigt: !this.visteSvar,
+            videre: this.mellem ? "Videre til molekylformlen →" :
+                (s.status.every(function (x) { return x > 0; }) ? "Ny serie →" : "Næste molekyle →"),
+            klar: klar && !this.loest && !this.mellem,
             hint: this.hjaelp === 0 ? "Giv et hint" : "Vis svaret"
         };
     };
@@ -400,14 +430,15 @@
         if (!tegn) {
             Array.prototype.forEach.call(document.querySelectorAll("#zz-trinrad .trinprik"), function (p) {
                 var t = +p.getAttribute("data-t");
-                p.className = "trinprik" + (t === mig.trin && !mig.loest ? " nu" : "") + (t < mig.trin || mig.loest ? " faerdig" : "");
+                var faerdig = t < mig.trin || mig.loest || (mig.mellem && t === 2);
+                p.className = "trinprik" + (t === mig.trin && !faerdig ? " nu" : "") + (faerdig ? " faerdig" : "");
             });
         }
         var taelVis = tegn || this.trin < 3;
         NK.el("zz-taelrad").hidden = !taelVis;
         if (tegn) {
             NK.saetTekst("zz-taelnavn", "C-atomer");
-            NK.saetTekst("zz-tael", this.braet.antal() + " af " + this.maal.antal);
+            NK.saetTekst("zz-tael", String(this.braet.antal()));
         } else if (this.trin === 1) {
             NK.saetTekst("zz-taelnavn", "C-atomer");
             NK.saetTekst("zz-tael", this.antalC() + " af " + this.braet.mol.atomer.length);
@@ -438,16 +469,12 @@
     };
 
     P.visStatus = function () {
-        if (this.loest) { this.status(D.STATUS.loest); return; }
-        if (this.retning === "tegn") {
-            var n = this.braet.antal();
-            this.status(n <= 1 ? D.STATUS.tegnStart : (n >= this.maal.antal ? D.STATUS.tegnFuld : D.STATUS.tegnVidere));
-            return;
-        }
+        if (this.loest || this.mellem) { this.status(D.STATUS.loest); return; }
+        if (this.retning === "tegn") { this.status(this.tegneStatus(this.maal)); return; }
         this.status(this.trin === 1 ? D.STATUS.atomerC : (this.trin === 2 ? D.STATUS.atomerH : D.STATUS.atomerFormel));
     };
 
-    P.enter = function () { if (this.loest) this.videre(); else if (this.kortData().klar) this.indsend(); else this.kortBlink(); };
+    P.enter = function () { if (this.loest || this.mellem) this.videre(); else if (this.kortData().klar) this.indsend(); else this.kortBlink(); };
     P.fokus = function () { if (this.retning === "atomer" && this.trin === 3 && !this.loest) NK.el("zz-input").focus(); };
 
     /* ----- Tegning ----------------------------------------------------------------------- */
@@ -456,7 +483,7 @@
     };
 
     P.visPanelTael = function () {
-        NK.saetTekst("zz-tael", this.braet.antal() + " af " + this.maal.antal);
+        NK.saetTekst("zz-tael", String(this.braet.antal()));
         this.visStatus();
         this.visKort();
     };
@@ -524,9 +551,6 @@
             }
         });
     };
-
-    /* Kemichaels praesentation */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc4.2-intro-zigzag", tilbud: "zz-tilbud" });
 
     NK.SimZigzag = SimZigzag;
 }());

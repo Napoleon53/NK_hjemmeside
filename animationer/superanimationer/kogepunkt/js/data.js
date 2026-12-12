@@ -73,7 +73,7 @@
     /* Hoejden, papirkortet har sat af oeverst i scenen: [almindelig skaerm, lav skaerm,
        smalt kort til hoejre for reolen paa en lav scene (fane 1)] */
     /* varm: kortet under opgaveraekken paa fane 1 (T9): [almindelig, lav skaerm] */
-    D.ZONE = { varm: [212, 178], form: [192, 172], spil: [170, 154] };
+    D.ZONE = { varm: [212, 178], form: [206, 176], spil: [176, 154] };   /* form og spil lidt hoejere 12. dec. 2026: spoergsmaalet staar stort (body.stort). form maalt efter ombygningen samme dag: hoejst 201 og 172 px */
     D.STUE = 20;                               /* stuetemperatur, °C */
     D.T_VARM = { min: -200, max: 360 };        /* kammeret paa fane 1 og 3 */
     D.T_FORM = { min: 0, max: 50 };            /* vandbadet paa fane 2 */
@@ -122,10 +122,30 @@
     }
     function flet(a, b) { Object.keys(b).forEach(function (k) { a[k] = b[k]; }); return a; }
 
+    /* 12. dec. 2026: eleven bygger kurven selv. Et fundet kogepunkt venter
+       oeverst paa papiret og traekkes hen paa "?". */
+    function tilKurven(ids, v) {
+        var st = ids.map(function (id) { return D.stof(id); });
+        var navne = st.map(function (x) { return x.navn; });
+        var flere = ids.length > 1;
+        return flet({
+            type: "handling", tillad: ["kurve"], el: "kurve", boble: "Træk: til ?",
+            spm: flere ? "Træk kogepunkterne for " + navne.join(" og ") + " ind på kurven."
+                : "Træk kogepunktet for " + navne[0] + " ind på kurven.",
+            maal: function (s) { return ids.every(function (id) { return s.paaKurve(id); }); },
+            ikkeEndnu: flere ? "Slip hvert punkt ved sit ? på kurven." : "Slip punktet ved ? på kurven.",
+            hint: [flere ? "Punkterne venter øverst til højre på papiret." : "Punktet venter øverst til højre på papiret.",
+                "Tag fat i punktet, og slip det ved ? på kurven.",
+                st.map(function (x) { return x.Navn + " har " + x.nC + " C-atomer og koger ved " + D.gradTekst(x.kp) + "."; }).join(" ")],
+            svarTekst: flere ? "Punkterne sættes på kurven." : "Punktet sættes på kurven.",
+            visSvar: function (s) { ids.forEach(function (id) { s.saetPaaKurven(id); }); }
+        }, v || {});
+    }
+
     D.OPG_VARM = [
         {
             id: "pentan", navn: "Pentan koger",
-            opsaet: function (s) { s.glem("pentan"); s.saetGlas("pentan"); s.saetT(D.STUE); },
+            opsaet: function (s) { s.glem("pentan"); s.saetGlas("pentan"); s.saetT(D.STUE); s.saetHylde(s.opgaver.fremme ? 3 : 0); },
             trin: [
                 {
                     type: "valg", skjul: ["hylde", "kurve", "forklaring"],
@@ -165,13 +185,33 @@
                         "Tæl kuglerne i et blåt molekyle. Er molekylet helt?",
                         "I væsken holder molekylerne fast i hinanden. I gassen farer de rundt hver for sig."],
                     slut: "Molekylerne slipper hinanden og bliver til gas, men hvert molekyle er helt. Pentan koger ved 36,1 °C."
-                }
+                },
+                tilKurven(["pentan"], {
+                    skjul: ["hylde"],
+                    tekst: "Kurven viser kogepunktet mod antal C-atomer.",
+                    slut: "Pentan har 5 C-atomer og koger ved 36,1 °C. Punktet står på kurven."
+                })
             ]
         },
         {
             id: "butan", navn: "Gasserne på hylden",
-            opsaet: function (s) { s.glem("butan"); s.saetGlas("pentan"); s.saetT(D.STUE); },
+            opsaet: function (s) {
+                s.glem("butan"); s.saetGlas("pentan"); s.saetT(D.STUE);
+                s.saetHylde(s.opgaver.fremme ? 3 : 0);
+            },
             trin: [
+                {
+                    type: "handling", tillad: ["hylde"], el: "hylde", boble: "Klik: næste række",
+                    tekst: "Hylden har plads til flere alkaner.",
+                    spm: "Klik på hylden, og sæt alkanerne frem én række ad gangen.",
+                    maal: function (s) { return s.hyldeKlar(); },
+                    ikkeEndnu: "Der mangler en række på hylden. Klik på den stiplede plads.",
+                    hint: ["Klik på den stiplede plads på hylden.",
+                        "Hvert klik sætter en ny række glas frem. Der er tre rækker.",
+                        "Øverst står de korteste kæder, nederst de længste."],
+                    svarTekst: "Alkanerne sættes på hylden.",
+                    visSvar: function (s) { s.fyldHylde(); }
+                },
                 {
                     type: "valg",
                     tekst: "Glassene på hylden er lukket med en prop og står ved 20 °C.",
@@ -220,14 +260,17 @@
                         "Butan bliver til en væske under butans kogepunkt.",
                         "Butan fortætter ved −0,5 °C."],
                     svarTekst: "Kammeret køler ned, til butan fortætter.",
-                    visSvar: function (s) { s.varmTil(D.stof("butan").kp - 12, 40); },
-                    slut: "Butan fortætter ved −0,5 °C. Et stof fortætter og koger ved samme temperatur. Derfor er −0,5 °C også butans kogepunkt."
-                }
+                    visSvar: function (s) { s.varmTil(D.stof("butan").kp - 12, 40); }
+                },
+                tilKurven(["butan"], {
+                    tekst: "Butan fortætter ved −0,5 °C. Et stof fortætter og koger ved samme temperatur.",
+                    slut: "Butan har 4 C-atomer og koger ved −0,5 °C. Det er lavere end pentans kogepunkt."
+                })
             ]
         },
         {
             id: "laengere", navn: "Længere kæder",
-            opsaet: function (s) { s.glem("hexan"); s.glem("octan"); s.saetT(D.STUE); },
+            opsaet: function (s) { s.glem("hexan"); s.glem("octan"); s.saetT(D.STUE); s.saetHylde(3); },
             trin: [
                 flet({
                     type: "handling",
@@ -252,6 +295,7 @@
                     svarTekst: "Glasset med octan sættes i, og kammeret varmer op.",
                     visSvar: function (s) { s.saetGlas("octan"); s.varmTil(D.stof("octan").kp + 12, 60); }
                 }, glasEllerTermo("octan", true)),
+                tilKurven(["hexan", "octan"]),
                 {
                     type: "valg",
                     tekst: "Kurven viser kogepunkterne for alkaner med 4, 5, 6 og 8 C-atomer.",
@@ -270,7 +314,7 @@
         },
         {
             id: "decan", navn: "Gæt decan",
-            opsaet: function (s) { s.glem("decan"); s.nytGaet("decan"); s.saetT(D.STUE); },
+            opsaet: function (s) { s.glem("decan"); s.nytGaet("decan"); s.saetT(D.STUE); s.saetHylde(3); },
             trin: [
                 {
                     type: "indsend", tillad: ["kurve"], el: "kurve", boble: "Træk: dit gæt",
@@ -291,18 +335,21 @@
                         "Når glasset står i kammeret, trækker du termometeret op.",
                         "Decan koger ved 174,1 °C."],
                     svarTekst: "Glasset med decan sættes i, og kammeret varmer op.",
-                    visSvar: function (s) { s.saetGlas("decan"); s.varmTil(D.stof("decan").kp + 12, 70); },
+                    visSvar: function (s) { s.saetGlas("decan"); s.varmTil(D.stof("decan").kp + 12, 70); }
+                }, glasEllerTermo("decan", true)),
+                tilKurven(["decan"], {
+                    tekst: "Dit gæt står som en gul ring på kurven.",
                     slut: function (s) {
                         var st = D.stof("decan"), g = s.gaet ? s.gaet.t : 0;
                         return "Du gættede " + D.gradTekst(g, 0) + ", og decan koger ved " + D.gradTekst(st.kp) + ". " +
                             (Math.abs(g - st.kp) <= D.GAET_GODT ? "Godt ramt." : "Kurven flader lidt ud, jo længere kæden er.");
                     }
-                }, glasEllerTermo("decan", true))
+                })
             ]
         },
         {
             id: "icosan", navn: "Stearinlyset",
-            opsaet: function (s) { s.glem("icosan"); s.saetGlas("icosan"); s.saetT(D.STUE); },
+            opsaet: function (s) { s.glem("icosan"); s.saetGlas("icosan"); s.saetT(D.STUE); s.saetHylde(3); },
             trin: [
                 {
                     type: "valg", skjul: ["forklaring"],
@@ -329,10 +376,11 @@
                     svarTekst: "Kammeret varmer op, til icosan koger.",
                     visSvar: function (s) { s.varmTil(D.stof("icosan").kp + 12, 90); }
                 },
+                tilKurven(["icosan"]),
                 {
                     type: "valg",
                     tekst: "Icosan smeltede ved 36,7 °C og kogte først ved 343 °C.",
-                    spm: "Hvorfor koger icosan ved en meget højere temperatur end pentan?",
+                    spm: "Hvorfor har icosan et meget højere kogepunkt end pentan?",
                     svar: [
                         { t: "Molekylerne rører hinanden på en stor flade", ok: true },
                         { t: "Icosan består af ioner", nej: "Icosan består af molekyler med C og H. Der er ingen ioner." },
@@ -351,24 +399,184 @@
     D.GAET_GODT = 25;
 
     /* ----- Fane 2: Formen --------------------------------------------------------- */
-    D.FORM_SPM = "Hvilket af de tre stoffer koger først, når vandbadet varmes op?";
-    D.FORM_HINT = "Alle tre stoffer har formlen C₅H₁₂. Kun molekylernes form er forskellig.";
-    D.FORM_VARM_HINT = "Træk termometeret op over 36 °C, så alle tre stoffer koger.";
+    /* ----- Fane 2: Forgrenede kaeder (ombygget 12. dec. 2026) ----------------------
+       Tre opgaver i trin paa kortet som fane 1 (js/varm_opgaver.js). Glassene
+       hedder ved deres nummer i D.ISOMERER: 0 pentan, 1 2-methylbutan,
+       2 2,2-dimethylpropan. Bogen C 4.1: "Et forgrenet molekyle er mere
+       kugleformet, og to kugler rører kun hinanden på et lille sted." */
+    function iBadTrin(i, v) {
+        var st = D.ISOMERER[i];
+        return flet({
+            type: "handling", tillad: ["glas:" + i], el: "glas:" + i, boble: "Træk: i vandbadet",
+            spm: "Træk glasset med " + st.navn + " ned i vandbadet.",
+            maal: function (s) { return s.iBad(i); },
+            ikkeEndnu: "Glasset med " + st.navn + " står stadig i stativet.",
+            hint: ["Glasset står i stativet til venstre for vandbadet.",
+                "Tag fat i glasset, og slip det over vandbadet. Et klik virker også.",
+                "Glasset med " + st.navn + " har en gul ramme."],
+            svarTekst: "Glasset sættes i vandbadet.",
+            visSvar: function (s) { s.saetIBad(i); }
+        }, v || {});
+    }
 
-    D.HVORFOR = {
-        spm: "Hvorfor koger 2,2-dimethylpropan først?",
-        hint: "Samme atomer og samme masse. Se på formen. Hvor meget kan molekylerne røre hinanden?",
-        valg: [
-            { t: "Molekylerne rører hinanden mindst", rigtig: true,
-              svar: "Et kugleformet molekyle har mindst berøringsflade. Derfor tiltrækker molekylerne hinanden svagest." },
-            { t: "Molekylet har færrest atomer",
-              svar: "Alle tre stoffer har formlen C₅H₁₂, så molekylerne har præcis de samme atomer." },
-            { t: "Molekylet er lettest",
-              svar: "Samme formel giver samme masse, så alle tre stoffer har M = 72,15 g/mol." },
-            { t: "Stoffet består af ioner",
-              svar: "Alle tre stoffer består af molekyler med C og H. Der er ingen ioner." }
-        ]
-    };
+    function parTrin(i, v) {
+        var st = D.ISOMERER[i];
+        return flet({
+            type: "handling", tillad: ["par:" + i], el: "par:" + i, boble: "Træk: hen til det andet",
+            spm: "Læg de to " + st.navn + "molekyler op ad hinanden.",
+            maal: function (s) { return s.parKlar(i); },
+            ikkeEndnu: "Molekylerne rører ikke hinanden endnu. Træk det mørke molekyle helt hen til det lyse.",
+            hint: ["Tag fat i det mørke molekyle i vinduet med " + st.navn + ".",
+                "Træk det helt hen til det lyse molekyle, og slip det.",
+                "Molekylet sætter sig, når du slipper det tæt nok på."],
+            svarTekst: "Molekylerne lægges op ad hinanden.",
+            visSvar: function (s) { s.saetPar(i); }
+        }, v || {});
+    }
+
+    function navnPaaGaet(s) {
+        return s.gaettet === null ? "" : ["pentan", "2,2-dimethylpropan", "at de koger samtidig"][s.gaettet];
+    }
+
+    D.OPG_FORM = [
+        {
+            id: "formel", navn: "Samme formel",
+            opsaet: function (s) { s.forsoeg([0], [2]); },
+            trin: [
+                iBadTrin(2, { tekst: "Glasset med pentan, C₅H₁₂, står i vandbadet ved 0 °C." }),
+                {
+                    type: "valg",
+                    tekst: "Pentan og 2,2-dimethylpropan har begge formlen C₅H₁₂.",
+                    spm: "Hvilket af de to molekyler er forgrenet?",
+                    svar: [
+                        { t: "2,2-dimethylpropan", ok: true },
+                        { t: "Pentan", nej: "Pentan er en lige kæde. Kuglerne sidder i én række som en zigzag." },
+                        { t: "Ingen af dem", nej: "I 2,2-dimethylpropan sidder fire kugler rundt om én kugle i midten. Det er en forgrening." }
+                    ],
+                    hint: ["Hver kugle i vinduerne er et C-atom med dets H-atomer.",
+                        "En lige kæde har kuglerne i én række. En forgrenet kæde har en sidegren.",
+                        "I 2,2-dimethylpropan sidder fire kugler rundt om én kugle i midten."],
+                    slut: "2,2-dimethylpropan er forgrenet og næsten kugleformet. Pentan er en lige kæde."
+                },
+                {
+                    type: "valg", gaet: true,
+                    tekst: "Ballonen på et glas fyldes, når stoffet i glasset koger.",
+                    spm: "Gæt: Hvilket stof koger først, når vandbadet varmes op?",
+                    svar: [{ t: "Pentan" }, { t: "2,2-dimethylpropan" }, { t: "De koger samtidig" }],
+                    gemGaet: function (s, i) { s.gaettet = i; }
+                },
+                {
+                    type: "handling", tillad: ["termo"], el: "termo", boble: "Træk: varm op",
+                    tekst: function (s) { return s.gaettet === null ? "" : "Dit gæt: " + navnPaaGaet(s) + "."; },
+                    spm: "Træk termometeret op, til begge stoffer koger.",
+                    maal: function (s) { return s.kogt(0) && s.kogt(2); },
+                    ikkeEndnu: function (s) { return s.kogt(2) ? "Pentan koger ikke endnu. Varm mere op." : "Ingen af stofferne koger endnu."; },
+                    hint: ["Håndtaget sidder i toppen af den røde søjle i termometeret.",
+                        "Når et stof koger, bliver ballonen på glasset fyldt.",
+                        "Pentan koger ved 36,1 °C. Træk termometeret op over det."],
+                    svarTekst: "Vandbadet varmes op, til begge stoffer koger.",
+                    visSvar: function (s) { s.varmTil(45, 8); },
+                    bliv: true,
+                    slut: "Begge stoffer koger, og gassen fylder ballonerne. Kogepunkterne står over vinduerne."
+                },
+                {
+                    type: "valg",
+                    tekst: "Vandbadet køles ned igen.",
+                    opsaet: function (s) { s.koelNed(); },
+                    spm: "Hvilket kogepunkt har det forgrenede stof?",
+                    svar: [
+                        { t: "Det laveste", ok: true },
+                        { t: "Det højeste", nej: "2,2-dimethylpropan kogte først. Ballonen på det glas blev fyldt ved den laveste temperatur." },
+                        { t: "Det samme som pentan", nej: "Ballonerne blev ikke fyldt ved samme temperatur. Se på kogepunkterne over vinduerne." }
+                    ],
+                    hint: ["Se på kogepunkterne over de to vinduer.",
+                        "2,2-dimethylpropan er det forgrenede stof.",
+                        "2,2-dimethylpropan koger ved 9,5 °C, og pentan koger ved 36,1 °C."],
+                    slut: function (s) {
+                        var g = s.gaettet === 1 ? " Dit gæt var rigtigt." : (s.gaettet === null ? "" : " Du gættede på " + navnPaaGaet(s) + ".");
+                        return "2,2-dimethylpropan koger ved 9,5 °C og pentan ved 36,1 °C. Det forgrenede stof har det laveste kogepunkt." + g;
+                    }
+                }
+            ]
+        },
+        {
+            id: "flade", navn: "Kontaktfladen",
+            opsaet: function (s) { s.forsoeg([0, 2], []); s.kendKp([0, 2]); s.visPar([0, 2]); },
+            trin: [
+                parTrin(0, { tekst: "Vinduerne viser nu to molekyler af hvert stof." }),
+                parTrin(2, { tekst: "Den gule flade viser, hvor de to pentanmolekyler rører hinanden." }),
+                {
+                    type: "valg",
+                    tekst: "Den gule flade kaldes kontaktfladen.",
+                    spm: "Hvilke molekyler har den mindste kontaktflade?",
+                    svar: [
+                        { t: "2,2-dimethylpropan", ok: true },
+                        { t: "Pentan", nej: "To pentanmolekyler kan ligge langs hinanden. Deres kontaktflade er lang." },
+                        { t: "De er lige store", nej: "Sammenlign de gule flader i de to vinduer." }
+                    ],
+                    hint: ["Sammenlign de gule flader i de to vinduer.",
+                        "To lange kæder kan ligge langs hinanden.",
+                        "To kugler kan kun røre hinanden på et lille sted."],
+                    slut: "Et forgrenet molekyle er mere kugleformet. To kugler rører kun hinanden på et lille sted."
+                },
+                {
+                    type: "valg",
+                    spm: "Hvorfor koger 2,2-dimethylpropan ved en lavere temperatur end pentan?",
+                    svar: [
+                        { t: "Molekylerne holder svagest fast i hinanden", ok: true },
+                        { t: "Molekylet har færrest atomer", nej: "Begge stoffer har formlen C₅H₁₂, så molekylerne har de samme atomer." },
+                        { t: "Molekylet er lettest", nej: "Begge stoffer har formlen C₅H₁₂, så molekylerne vejer lige meget." }
+                    ],
+                    hint: ["Når et stof koger, slipper molekylerne hinanden.",
+                        "Molekylerne holder fast i hinanden, hvor de rører hinanden.",
+                        "Jo mindre kontaktfladen er, jo svagere holder molekylerne fast i hinanden."],
+                    slut: "To kugleformede molekyler rører kun hinanden på et lille sted. Derfor holder de svagest fast i hinanden, og stoffet koger ved en lavere temperatur."
+                }
+            ]
+        },
+        {
+            id: "methylbutan", navn: "2-methylbutan",
+            opsaet: function (s) { s.forsoeg([0, 2], [1]); s.kendKp([0, 2]); },
+            trin: [
+                iBadTrin(1, { tekst: "2-methylbutan har også formlen C₅H₁₂." }),
+                {
+                    type: "valg",
+                    tekst: "2-methylbutan har én forgrening. Kogepunkterne for de to andre stoffer står over vinduerne.",
+                    spm: "Hvor ligger kogepunktet for 2-methylbutan?",
+                    svar: [
+                        { t: "Mellem 9,5 °C og 36,1 °C", ok: true },
+                        { t: "Under 9,5 °C", nej: "2,2-dimethylpropan er mest kugleformet og har det laveste kogepunkt af de tre." },
+                        { t: "Over 36,1 °C", nej: "Pentan er en lige kæde og har den største kontaktflade. Den har det højeste kogepunkt af de tre." }
+                    ],
+                    hint: ["2,2-dimethylpropan koger ved 9,5 °C, og pentan koger ved 36,1 °C.",
+                        "Jo mere kugleformet molekylet er, jo lavere er kogepunktet.",
+                        "2-methylbutan er mere kugleformet end pentan, men mindre end 2,2-dimethylpropan."],
+                    slut: "Kogepunktet for 2-methylbutan ligger mellem de to andres."
+                },
+                {
+                    type: "handling", tillad: ["termo"], el: "termo", boble: "Træk: varm op",
+                    spm: "Træk termometeret op, og mål kogepunktet for 2-methylbutan.",
+                    maal: function (s) { return s.kogt(1); },
+                    ikkeEndnu: "2-methylbutan koger ikke endnu. Ballonen på glasset i midten er tom.",
+                    hint: ["Håndtaget sidder i toppen af den røde søjle i termometeret.",
+                        "Ballonen på glasset i midten bliver fyldt, når 2-methylbutan koger.",
+                        "2-methylbutan koger ved 27,9 °C."],
+                    svarTekst: "Vandbadet varmes op, til 2-methylbutan koger.",
+                    visSvar: function (s) { s.varmTil(32, 8); },
+                    bliv: true, knap: "Næste →",
+                    slut: "2-methylbutan koger ved 27,9 °C, og gassen fylder ballonen på glasset i midten."
+                },
+                parTrin(1, {
+                    tekst: "Vandbadet køles ned igen.",
+                    opsaet: function (s) { s.koelNed(); s.visPar([1]); },
+                    /* Bagefter kommer de to andre par frem ét ad gangen, saa
+                       bogens figur med alle tre par bygges op */
+                    efter: function (s) { s.visFaerdigePar([0, 2]); },
+                    slut: "Jo mere kugleformet molekylet er, jo mindre er kontaktfladen, og jo lavere er kogepunktet."
+                })
+            ]
+        }
+    ];
 
     /* ----- Fane 3: Hvem koger først? ---------------------------------------------
        En blanding: stofferne og starttemperaturen, hvor de alle er vaesker.
@@ -413,48 +621,18 @@
        valgte (eller foer de andre, naar svaret var rigtigt). */
     D.hvorfor = function (rigtig, anden) {
         if (rigtig.nC === anden.nC) {
-            return "Stofferne har samme formel, og det mest forgrenede molekyle rører sine naboer mindst.";
+            return "Stofferne har samme formel. Det mest forgrenede molekyle er mest kugleformet og rører sine naboer mindst.";
         }
         if (rigtig.nC < anden.nC && anden.grene > rigtig.grene) {
-            return "Flere C-atomer løfter kogepunktet mere, end grenene sænker det.";
+            return "Antallet af C-atomer betyder mere for kogepunktet end forgreningen.";
         }
         if (rigtig.grene > anden.grene) {
             return rigtig.Navn + " har en kortere og mere forgrenet kæde, så molekylerne rører hinanden mindst.";
         }
-        return "Den korte kæde rører sine naboer mindst.";
+        return "Jo kortere kæden er, jo mindre er den flade, hvor molekylerne rører hinanden.";
     };
 
-    /* ----- Kemichael -------------------------------------------------------------
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger i
-       Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges. sel:
-       det, han peger paa, og som faar en gul ramme, der blinker (CSS-
-       selectorer; felterne paa laerredet er de usynlige .anker fra
-       rundvisningen). Ingen vittigheder i praesentationen. */
-    D.INTRO_VARM = [
-        { tekst: "I denne fane undersøger du, hvordan kogepunktet for en alkan afhænger af kædens længde. Du trækker et glas fra hylden ned i kammeret. Ballonen på glasset fanger gassen, når stoffet koger.",
-          sel: ["#varm-anker-hylde", "#varm-anker-kammer"] },
-        { tekst: "Du varmer kammeret op eller køler det ned ved at trække i håndtaget på termometeret. Vinduet i midten viser molekylerne i glasset helt tæt på. Kuglerne er grå i et fast stof, orange i en væske og blå i en gas.",
-          sel: ["#varm-anker-termometer", "#varm-anker-zoom"] },
-        { tekst: "Kortet øverst i scenen stiller ét spørgsmål ad gangen, og rækken over kortet viser de fem opgaver. Den gule knap på kortet giver et hint og derefter svaret. Kurven til højre viser de kogepunkter, du har fundet.",
-          sel: ["#varm-skort", "#varm-kurve-ark"] }
-    ];
-    D.INTRO_FORM = [
-        { tekst: "I denne fane undersøger du, om molekylernes form påvirker kogepunktet. De tre glas i vandbadet indeholder pentan, 2-methylbutan og 2,2-dimethylpropan, som alle har formlen C₅H₁₂. Vinduet over hvert glas viser molekylerne i glasset.",
-          sel: ["#form-anker-bad", "#form-anker-zoom"] },
-        { tekst: "Først gætter du på papirkortet, hvilken ballon der fyldes først, og trykker Indsend svar. Du kan også vælge et glas ved at klikke på det. Derefter varmer du vandbadet op ved at trække i håndtaget på termometeret.",
-          sel: ["#form-skort", "#form-anker-termometer"] },
-        { tekst: "Når alle tre stoffer har kogt, spørger papirkortet, hvorfor ét af stofferne koger før de to andre. Den gule knap på kortet giver et hint og derefter svaret. Kogepunkterne kommer på listen i panelet, og knappen under listen viser, hvor molekylerne rører hinanden.",
-          sel: ["#form-skort", "#form-tabel-kort"] }
-    ];
-    D.INTRO_SPIL = [
-        { tekst: "I denne fane gætter du, hvilket stof i en blanding der koger først. Glasset i kammeret indeholder en blanding af to eller tre alkaner. Vinduet viser molekylerne af hvert stof i sin egen farve.",
-          sel: ["#spil-anker-kammer", "#spil-anker-zoom"] },
-        { tekst: "Du vælger et svar på papirkortet eller klikker på et af molekylerne og trykker Indsend svar. Derefter varmer kammeret selv op, til det første stof er kogt væk. Papirkortet forklarer bagefter, hvorfor netop det stof kogte først.",
-          sel: "#spil-skort" },
-        { tekst: "Den gule knap på papirkortet giver et hint og derefter svaret, men du får ikke point for et svar, du har set. En runde består af ni blandinger fra tre niveauer. Kortet Runden i panelet tæller dine rigtige svar og husker din rekord.",
-          sel: ["#spil-skort", "#spil-runde"] }
-    ];
+    /* ----- Kemichael ------------------------------------------------------------- */
 
     /* Ros, naar en hel fane er klaret. Det er sammen med taendstikken de
        eneste gange, han kommer ind af sig selv (brugerens regel 4. nov.

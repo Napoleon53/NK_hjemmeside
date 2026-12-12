@@ -638,53 +638,6 @@ canvas.kurve {
 
 .scene > canvas { touch-action: none; }
 
-/* Tilbuddet om Kemichaels praesentation: midt foroven i scenen
-   (../kemichael/praesentation.js). Taleboblen med Naeste og Spring
-   praesentationen over staar i ../kemichael/praesentation.css. */
-.tilbud {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 6;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background-color: rgba(20, 20, 28, 0.94);
-    border: 1px solid #4a4a58;
-    border-radius: 999px;
-    padding: 6px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-    white-space: nowrap;
-}
-
-.tilbud button {
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 999px;
-    cursor: pointer;
-    padding: 9px 18px;
-    font-size: 0.98rem;
-}
-
-.tilbud-start {
-    background-color: var(--blaa-mork);
-    border: 2px solid var(--gul);
-    color: #ffffff;
-    animation: bank 1.7s ease-out infinite;
-}
-
-.tilbud-start span { color: var(--gul); margin-left: 4px; }
-.tilbud-start:hover { background-color: var(--blaa); }
-
-.tilbud-nej {
-    background-color: transparent;
-    border: 1px solid #5e5e70;
-    color: var(--tekst-svag);
-}
-
-.tilbud-nej:hover { background-color: var(--panel-3); color: var(--tekst); }
-
 /* Fane 2: knappen til den valgfrie boks og tegningen af parrene i den */
 .knap.ekstra { margin-top: 10px; }
 
@@ -790,16 +743,12 @@ canvas.par-laerred {
     .sk-bund .knap { font-size: 0.88rem; }
 }
 
-/* Tilbuddet om Kemichaels praesentation staar nederst i scenen, saa det
-   ikke daekker kortet */
-.tilbud { top: auto; bottom: 16px; }
-
 /* =====================================================================
    Fane 1 uden panel (runde T9, 22. nov. 2026, REGELSAET 2-3)
    Moenster: ../polaere_molekyler (T8). Decimaltal med PUNKTUM.
    ===================================================================== */
 .fane.uden-panel { grid-template-columns: minmax(0, 1fr); }
-#fane-varm .scene { font-family: "Lexend", "Segoe UI", Tahoma, sans-serif; }
+#fane-varm .scene, #fane-form .scene { font-family: "Lexend", "Segoe UI", Tahoma, sans-serif; }   /* fane 2 med 12. dec. 2026 */
 
 /* Opgaveraekken oeverst i scenen */
 .opgaverad {
@@ -863,7 +812,7 @@ canvas.par-laerred {
 
 /* Kortet staar under raekken, mellem hylden og kurven (pladsen saettes af
    sim_varm.js, saa scenen aldrig hopper: REGELSAET 4) */
-#fane-varm .scenekort { top: 46px; }
+#fane-varm .scenekort, #fane-form .scenekort { top: 46px; }
 
 /* Kurven paa et lyst papir (REGELSAET 29) */
 .kurve-ark {
@@ -875,24 +824,9 @@ canvas.par-laerred {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 .kurve-ark .kurve { display: block; width: 100%; height: 100%; }
-.kurve-plads { display: none; }
-.kurve-ark.plads {
-    background: none;
-    box-shadow: none;
-    border: 2px dashed #3b3f4c;
-}
-.kurve-ark.plads .kurve { visibility: hidden; }
-.kurve-ark.plads .kurve-plads {
-    display: flex;
-    position: absolute;
-    inset: 0;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    text-align: center;
-    color: #6a707b;
-    font-size: 14px;
-}
+/* Papiret er vaek, til kurven bruges, og toner roligt frem (12. dec. 2026) */
+.kurve-ark { transition: opacity 0.5s ease; }
+.kurve-ark.plads { opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
 
 /* Klik-opfordringen: gul boble med pil (REGELSAET 20) */
 .varm-boble {

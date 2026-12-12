@@ -391,15 +391,8 @@ main { flex: 1; position: relative; min-height: 0; }
 .felt-maerke { padding: 0 10px; align-self: center; font-weight: 700; color: #7ee0a8; }
 .felt.svar .felt-maerke { color: var(--gul); }
 
-@keyframes ryst {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-5px); }
-    40% { transform: translateX(5px); }
-    60% { transform: translateX(-3px); }
-    80% { transform: translateX(3px); }
-}
-
-.felt.ryst { animation: ryst 0.35s ease 1; border-color: var(--roed); }
+/* Et forkert svar: roed kant, ingen rysten (let gennemgang 12. dec. 2026) */
+.felt.ryst { border-color: var(--roed); }
 
 @keyframes glimt {
     0%   { box-shadow: 0 0 0 0 rgba(63, 174, 114, 0.55); }
@@ -647,53 +640,6 @@ a.knap { text-decoration: none; box-sizing: border-box; }
     white-space: nowrap;
 }
 
-/* Tilbuddet om Kemichaels praesentation: midt foroven i scenen
-   (../kemichael/praesentation.js). Taleboblen med Naeste og Spring
-   praesentationen over staar i ../kemichael/praesentation.css. */
-.tilbud {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 6;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background-color: rgba(20, 20, 28, 0.94);
-    border: 1px solid #4a4a58;
-    border-radius: 999px;
-    padding: 6px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-    white-space: nowrap;
-}
-
-.tilbud button {
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 999px;
-    cursor: pointer;
-    padding: 9px 18px;
-    font-size: 0.98rem;
-}
-
-.tilbud-start {
-    background-color: var(--blaa-mork);
-    border: 2px solid var(--gul);
-    color: #ffffff;
-    animation: bank 1.7s ease-out infinite;
-}
-
-.tilbud-start span { color: var(--gul); margin-left: 4px; }
-.tilbud-start:hover { background-color: var(--blaa); }
-
-.tilbud-nej {
-    background-color: transparent;
-    border: 1px solid #5e5e70;
-    color: var(--tekst-svag);
-}
-
-.tilbud-nej:hover { background-color: var(--panel-3); color: var(--tekst); }
-
 /* ---------------------------------------------------------------------
    SC6.2: skiftere, trin, seriens prikker, isomerlisten, tegnebraettet
    --------------------------------------------------------------------- */
@@ -821,14 +767,14 @@ a.knap { text-decoration: none; box-sizing: border-box; }
     100% { box-shadow: 0 0 0 12px rgba(63, 174, 114, 0); }
 }
 
-@keyframes fundRyst {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-4px); }
-    75% { transform: translateX(4px); }
+@keyframes fundIgen {
+    0%   { box-shadow: 0 0 0 0 rgba(230, 137, 42, 0.8); }
+    100% { box-shadow: 0 0 0 12px rgba(230, 137, 42, 0); }
 }
 
 .fund.ny { border-color: #7ee0a8; animation: fundGlimt 0.9s ease-out 2; }
-.fund.igen { border-color: var(--orange); animation: fundRyst 0.3s ease 2; }
+/* Samme stof igen: orange kant og et roligt glimt, ingen rysten (12. dec. 2026) */
+.fund.igen { border-color: var(--orange); animation: fundIgen 0.9s ease-out 1; }
 
 /* Beskeden oeverst paa scenen */
 .toast {
@@ -934,12 +880,6 @@ a.knap { text-decoration: none; box-sizing: border-box; }
     100% { transform: translateY(0) scale(1); }
 }
 
-@keyframes vrik {
-    0%, 100% { transform: rotate(0); }
-    25% { transform: rotate(-7deg); }
-    75% { transform: rotate(7deg); }
-}
-
 .gave {
     position: absolute;
     top: 16px;
@@ -963,7 +903,7 @@ a.knap { text-decoration: none; box-sizing: border-box; }
     padding: 6px;
     background-color: #f4f6f5;
     border-radius: 10px;
-    animation: vrik 0.6s ease-in-out 0.5s 2;
+    /* Vrikket (vrik, to gange) er taget ud ved den lette gennemgang 12. dec. 2026: intet ryster */
 }
 
 .gave-hoved {
@@ -1053,5 +993,6 @@ a.knap { text-decoration: none; box-sizing: border-box; }
 .sk-bund .knap:first-of-type { margin-left: auto; }
 .sk-bund.tom .st-tekst { display: none; }
 
-/* Tilbuddet om praesentationen staar nederst, saa det ikke daekker kortet */
-.tilbud { top: auto; bottom: 14px; }
+/* Let gennemgang 12. dec. 2026 (REGELSAET R23): intet ryster. Et forkert
+   svar i feltet og en isomer, der allerede er fundet, faar en stille farvet
+   kant i stedet for at ryste. */

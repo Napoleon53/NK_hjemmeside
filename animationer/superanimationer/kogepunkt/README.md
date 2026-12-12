@@ -92,16 +92,11 @@ et nyt glas med en ny ballon i og går. Det tæller i hans regnskab over uheld.
 En tom ballon brænder ikke: "Ballonen er tom. Stoffet er lukket inde i
 glasset."
 
-**Kemichael** præsenterer hver fane, når eleven trykker Start præsentation.
-Præsentationen er den fælles fra 4. nov. 2026 (`../kemichael/praesentation.js`,
-reglerne i `../kemichael/README.md`): tre trin pr. fane med to til fire hele
-sætninger, en taleboble med Næste og Spring præsentationen over, og en gul
-ramme om det, han peger på. Han går aldrig videre af sig selv. Under
-præsentationen står han et andet sted end ellers (foran venstre del af
-zoomvinduet på fane 1 og 3 og mellem de to første glas på fane 2), så han ikke
-dækker kammeret, reolen eller glassene. <kbd>K</kbd> viser præsentationen igen.
+**Kemichael** præsenterer ikke fanerne længere (taget ud ved den lette
+gennemgang 12. dec. 2026, se nedenfor), og kaffekoppen er skjult (fælles for
+alle superanimationer fra 8. dec.).
 
-Ellers kommer han kun ind af sig selv, når en hel fane er klaret, og når
+Han kommer kun ind af sig selv, når en hel fane er klaret, og når
 tændstikken antænder ballonen:
 
 * fane 1, alle fire mål er nået: "Du har nået alle fire mål, og stearinlyset
@@ -113,13 +108,10 @@ tændstikken antænder ballonen:
 * påskeægget med tændstikken (se ovenfor): `D.BRAND`, derefter `D.BRAND_IGEN`,
   og `D.NY_BALLON`, når han har sat et nyt glas i
 
-Under præsentationen venter rosen, til han er færdig, og en brændt ballon
-bliver skiftet uden ham. Kaffekoppen er det fælles påskeæg.
-
 Direkte links: `index.html#form` og `index.html#spil`.
 
 Genveje: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> faner · <kbd>T</kbd> teori ·
-<kbd>H</kbd> rundvisning · <kbd>K</kbd> Kemichaels præsentation ·
+<kbd>H</kbd> rundvisning ·
 <kbd>↑</kbd> <kbd>↓</kbd> temperaturen (med Skift ti grader) · <kbd>P</kbd>
 pause · <kbd>R</kbd> nyt glas, forfra eller ny runde · <kbd>Enter</kbd> næste
 · <kbd>Esc</kbd> luk eller send Kemichael ud.
@@ -257,11 +249,13 @@ js/tegning.js       rummet, reolen, glasset med ballon, kammeret, termometeret,
                     vandbadet, zoomvinduet, parret, tændstikken og kurven
 js/termostat.js     temperaturen, som eleven trækker i termometeret
 js/sim_varm.js      fane 1 (scenen)
-js/varm_opgaver.js  fane 1: de fem opgaver, rækken og kortet (runde T9)
-js/sim_form.js      fane 2
+js/varm_opgaver.js  opgavemotoren for fane 1 og 2: rækken, trinene og kortet (runde T9;
+                    fane 2 med 12. dec. 2026)
+js/sim_form.js      fane 2 (scenen; opgaverne står i D.OPG_FORM i js/data.js)
+js/skort.js         papirkortet på fane 3
 js/sim_spil.js      fane 3
-js/laerer.js        Kemichael på alle tre faner (præsentationen er fælles:
-                    ../kemichael/praesentation.js og praesentation.css)
+js/laerer.js        Kemichael på alle tre faner: rosen, når en fane er klaret,
+                    og påskeægget med tændstikken
 js/rundvisning.js   rundvisningen bag ? (koden er sc1.1's)
 js/app.js           faneskift, teorien, genveje, tegneløkke
 _selvtest.html      udviklerværktøj, indgår ikke i animationen
@@ -287,8 +281,8 @@ det bedste par rører mest for pentan og mindst for 2,2-dimethylpropan, at alle
 elleve alkaner er gas, væske og fast stof ved de rigtige temperaturer (og
 fryser på plads uden at overlappe), at alle 16 blandinger starter som væsker og
 koger i den rigtige rækkefølge, at alle tre faner kan gennemføres (fane 1 også
-med musen, med tændstikken og Kemichael), at Kemichaels præsentation virker
-på alle tre faner (den fælles test i `../kemichael/praesentation.js`), at
+med musen, med tændstikken og Kemichael), at Kemichael ikke præsenterer
+fanerne, men stadig roser (fra 12. dec. 2026), at
 sproget holder reglerne, og at layoutet holder fra 520 × 380 til 1500 × 900.
 Den kræver en lokal server eller Chrome med `--allow-file-access-from-files`
 og lægger elevens gemte fremskridt tilbage bagefter. Sidst kørt 4. november
@@ -360,3 +354,159 @@ med ChatGPT-figurer. Prompterne, originalerne og `vaerktoej/proces.py` ligger i
   er 120 højt). SVG'en er stadig reserven.
 * Cacheversion `?v=kog8dec` (scripts og billederne i `bil/`).
 * Ikke ændret: hylderne i Fri leg og tændstikæsken.
+
+## Let gennemgang 12. dec. 2026
+
+Efter "Den lette gennemgang" i `../REGELSAET.md` (nr. 11 i køen). Fane 1 var
+løftet i runde T9 og fik figurer 8. dec., så der er ikke lavet nye figurer.
+Fane 2 og 3 beholder deres panel til højre, og fane 3 beholder spillet med
+rekord.
+
+* **Præsentationen er taget ud** på alle tre faner: knapperne "Start
+  præsentation" (`#form-tilbud`, `#spil-tilbud`), tasten K, `INTRO_*` i
+  `js/data.js` og den fælles `praesentation.js`/`.css`. Rosen, når en fane er
+  klaret, og påskeægget med tændstikken er der stadig.
+* **Stort spørgsmål og tydeligt ✓ Rigtigt**: `<body class="papirkort stort">`.
+  Kortene er højere, så zonerne til dem er hævet
+  (`D.ZONE = { varm: [212, 178], form: [192, 180], spil: [176, 154] }`).
+* **Kortere og skarpere tekst**: forklaringen til det rigtige svar på fane 2
+  ("To kugleformede molekyler rører kun hinanden på et lille sted. Derfor
+  holder de svagest fast i hinanden."), svaret til "Molekylet er lettest"
+  (alle tre har formlen C₅H₁₂), forklaringerne i spillet (`D.hvorfor`) og
+  spørgsmålet om icosan på fane 1. Efter gættet på fane 2 står kun "Dit gæt:
+  pentan." (før stod "Varm vandbadet op" to gange).
+* **Etiketterne over vinduerne på fane 2** måles nu. Er der ikke plads til
+  navn, nummer og kogepunkt (1229 × 552), falder nummeret væk og derefter
+  kogepunktet, som også står i panelet. De tre etiketter vælger samme form
+  og samme skrift.
+* **Kemichaels taleboble** gik ind under kortet på en lav skærm (1229 × 552),
+  fordi boblen står over hovedet, og halsen står fast 392 enheder fra
+  toppen. `laererDy` i `js/laerer.js` skubber ham så meget ned, at en boble
+  på tre linjer når under kortet. Kortet på fane 1 står 40 px lavere på en
+  smal skærm (`kortTop` i `js/sim_varm.js`).
+* Cacheversion `?v=kog12dec` på de rettede filer.
+* Ikke ændret: bogen skriver 10 °C for 2,2-dimethylpropans kogepunkt,
+  animationen 9,5 °C (tabelværdien). Termometeret på fane 2 har en gul ring
+  og en pil, men ingen "Træk"-boble.
+* Selvtesten: præsentationsafsnittet er afløst af "Kemichael uden
+  præsentation" (han kommer ikke ind ved faneskift, K gør intet, rosen
+  kommer), og der er påstande om, at knapperne, `NK.Praesentation` og
+  `INTRO_*` er væk, og at `body.stort` er sat. ALT OK 12. dec. 2026.
+
+## Større gennemgang af fane 1 og 2 (12. dec. 2026)
+
+Niels efter den lette gennemgang: "Der sker for meget på den animaiton fane
+2.. man kommer ind og så skal man forholde sig til alt muligt.. måske skal
+der være byg figuren elementer.. jeg synes den her vibrerer for meget" og om
+fane 1: "pludselig dukker de bare op samtidig med grafen.. der må gerne være
+lidt mere bygfiguren elementer.. så tingene ikke bare selv spawner". Han
+valgte "Fane 1 og 2". Fane 3 er ikke ændret.
+
+**Roen (R23).** Væsken rystede på stedet (ca. 2,4 kugleradier pr. sekund frem
+og tilbage). Nu glider den roligt: `VAESKE_KT = 0.15` og `VAESKE_GAM = 10` i
+`js/model.js` (ca. 0,5 radier pr. sekund). For at væsken ikke starter i
+gitterets rækker og ligner et fast stof, røres den kraftigt i `forvarm`
+(`URO`), før den vises. De gule prikker, hvor molekylerne rører hinanden, er
+væk, og den hvide ring ved et tilstandsskift er svagere (0,3).
+
+**Fane 1: hylden og kurven bygges (R13).**
+* Opgave 2 begynder med en tom hylde med en stiplet række. Eleven klikker, og
+  glassene i rækken glider ind ét ad gangen; tre klik fylder hylden
+  (`saetHylde`, `naesteRaekke`, `hyldeKlar` i `js/sim_varm.js`).
+* Kurvens papir er væk, til den bruges. Et fundet kogepunkt venter øverst til
+  højre på papiret, til eleven trækker det hen på "?" på kurven
+  (`tilKurven` i `js/data.js`, `paaKurven` og `slipPunkt` i
+  `js/sim_varm.js`). I den fri leg og i en opgave, der er løst før, kommer
+  punktet selv.
+
+**Fane 2: tre opgaver i trin, intet panel.** Rækken øverst og kortet som på
+fane 1 (samme motor, `NK.KogOpgaver`). Glassene venter i et stativ til venstre
+og trækkes (eller klikkes) ned i vandbadet; et vindue kommer først, når
+glasset er landet.
+1. *Samme formel*: pentan står i badet. Eleven sætter 2,2-dimethylpropan i,
+   peger på det forgrenede molekyle, gætter, varmer op og ser, at det
+   forgrenede stof koger ved den laveste temperatur.
+2. *Kontaktfladen*: vinduerne viser to molekyler af hvert stof. Eleven lægger
+   det mørke molekyle på den stiplede plads op ad det lyse, og kontaktfladen
+   lyser gul som i bogens figur. Alle par har samme målestok, så fladerne kan
+   sammenlignes. Så spørgsmålene om den mindste flade og hvorfor.
+3. *2-methylbutan*: det tredje glas sættes i midten, kogepunktet forudsiges og
+   måles, og parret lægges sammen. Til sidst står bogens figur med alle tre
+   par.
+Vinduerne er dobbelt så brede som høje (`KASSE` 30 × 15), så kuglerne er
+større under kortet. Kemichael står yderst til venstre ved stativet, når han
+roser til sidst. Er der luft til overs (1229 × 552), rykker vinduerne til højre
+for ham; på en bred skærm dækker han en kort stund en del af det første
+vindue, for vinduerne bliver aldrig mindre for hans skyld. Boksen "Se, hvor molekylerne rører
+hinanden" og panelet er væk.
+
+**Andet.** Zoomvinduets titel på fane 1 står en linje over forklaringen af
+farverne, når der ikke er plads ved siden af (1229 × 552). Rundvisningen
+følger de nye faner. `D.ZONE.form` er målt til `[206, 176]` (kortet er højst
+201 og 172 px). Cacheversion `?v=kog12decb`.
+
+**Ikke ændret.** Bogen skriver 10 °C for 2,2-dimethylpropan, animationen
+9,5 °C. Gættet på fane 2 er bevaret som et trin uden rigtigt og forkert.
+Ingen nye ChatGPT-figurer.
+
+**Selvtesten.** Afsnit 6 og 7 er skrevet om til de nye trin (hylden række for
+række, punkterne trukket ind på kurven, glasset fra stativet, parrene lagt
+sammen, intet "Rigtigt" efter en handling), og der er et nyt afsnit 7b om
+roen (væsken under 1 radius pr. sekund og ikke i faste rækker). ALT OK
+12. dec. 2026.
+
+## Fane 2: termometeret, zigzagformlerne og kogepunkterne (12. dec. 2026, aften)
+
+Niels: "kan det ikke bare stå på 0, når man ikke må pille ved det.. og så lad
+det være tydeligt, når man må pille ved det", "Jeg savner en lille smule, at
+man også kan se molekylernes zigzagformel.. over boldmodellen (der hvor der
+nu bare står pentan)" og "kogepunkterne skal fremgå på de 2 andre, når det er
+meningen man skal gætte på mellem 2 tal.. det virkede lidt som et random gæt".
+
+* **Termometeret.** Håndtaget er der kun, når termometeret må bruges
+  (`udenHaandtag`, REGELSAET 19a, som på fane 1), og så har det gul ramme om
+  rør og tal, pil og boble. Når det næste trin begynder (dets `opsaet:
+  koelNed`), køles vandbadet roligt ned til 0 °C (`KOEL` 6 °C/s, efter
+  `KOEL_VENT` 0,6 s), så termometeret står på 0, når det ikke må bruges.
+* **Zigzagformlerne.** Over hvert vindue står navnet med ballonens farve og
+  til højre stoffets zigzagformel, tegnet som i bogens
+  `figurer/isomerer-c5.svg` (`ZIGZAG` og `tegnZigzag` i `js/sim_form.js`).
+  Overskriften er én linje (`lay.titel`), og luften under vinduet er
+  mindre (`under` +6 i stedet for +14), så vinduerne har samme størrelse som
+  før ved 1229 × 552.
+* **Kogepunkterne.** Over vinduet står "kogepunkt 36,1 °C" efter navnet, når
+  kogepunktet kendes (kun "36,1 °C", hvor der ikke er plads). Opgave 2 og 3
+  kender pentans og 2,2-dimethylpropans kogepunkt fra opgave 1
+  (`kendKp`, `kpKendt`), så gættet i opgave 3 står mellem to synlige tal.
+  Kortet siger "Kogepunkterne for de to andre stoffer står over vinduerne."
+
+Cacheversion `?v=kog12dece`. Selvtesten har fået tjek af nedkølingen, de
+kendte kogepunkter og et termometer, der slipper midt i et træk.
+
+**Senere samme aften.** Niels: "så snart jeg ramte kogepunktet på 27 °C kom en
+masse grafik jeg ikk nåede at se før temperaturen faldt og animationen gik
+videre". Målingerne (opgave 1 og 3) har nu `bliv: true` i motoren: kortet
+bliver stående med forklaringen og Næste, og vandbadet bliver varmt, så
+eleven kan se stofferne koge. Først ved Næste køles der ned. Et vindue glider
+roligt over fra væsken til parret (`PAR_FADE` 0,4 s). I opgave 3 viser kun
+2-methylbutans vindue parret; når eleven har lagt det, kommer de to andre par
+frem ét ad gangen (`visFaerdigePar`), og Kemichael roser først bagefter
+(2,4 s). Et træk i termometeret fortsætter, til eleven slipper, også hvis
+trinet bliver løst undervejs.
+
+## Fane 3: det kogende stof skubber sig løs (12. dec. 2026, aften)
+
+Niels: "i fane 3 hvor man har blandinger, så må molekyler, som har overskredet
+kogepunktet gerne få mere energi, så de kan skubbe sig løs." Med den rolige
+væske (`VAESKE_KT 0.15`, `VAESKE_GAM 10`) sad gasmolekylerne fast nede i de
+andre stoffers væske; i metan + ethan sad alle 13 metanmolekyler fast i over
+10 s. I `js/model.js`:
+* Et gasmolekyle, der rører væske eller fast stof (`iVaeske`), får et skub
+  opad (`LOEFT` 130) og glider op gennem væsken som en boble: stødet mod
+  væsken er blødt (`LOES_BLOED` 0,15), dæmpningen 3 og farten højst 8, så det
+  ikke løfter væsken med op eller giver den hårde stød.
+* Væsken af et stof over sit kogepunkt får mere uro (`KOGE_URO` 4,
+  `KOGE_GAM` 3): ca. 1 radius pr. sekund mod 0,5 (før roen var det 2,4).
+Målt 7-10 s efter svaret i alle 16 blandinger: i gennemsnit under 3 fangede
+gasmolekyler i alt (før 118). Selvtesten tjekker fire af blandingerne.
+Cacheversion `?v=kog12decf`.

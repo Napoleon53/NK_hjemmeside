@@ -50,6 +50,13 @@
 
         var gemt = NK.hent(NOEGLE, {}) || {};
         this.fundet = (gemt.fundet || []).filter(function (id) { return !!D.stof(id); });
+        /* 12. dec. 2026: eleven traekker selv hvert kogepunkt ind paa kurven.
+           Gamle fremskridt havde alle fundne punkter paa kurven. */
+        this.paaKurven = (gemt.paaKurven || this.fundet).filter(function (id) { return !!D.stof(id); });
+        /* Hylden bygges én raekke ad gangen (opgave 2); hyldeTid er det
+           oejeblik, hvert glas begynder at glide ind paa hylden */
+        this.hyldeRaekker = 3;
+        this.hyldeTid = {};
         this.gaet = gemt.gaet && D.stof(gemt.gaet.id) ? gemt.gaet : null;
         this.rost = !!gemt.rost;
         this.smp = {};
@@ -58,7 +65,6 @@
 
         this.e = { ark: NK.el("varm-kurve-ark"), boble: NK.el("varm-boble"), kort: NK.el("varm-skort") };
         this.koblKurve();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.opgaver = new NK.VarmOpgaver(this, D.OPG_VARM);
@@ -94,6 +100,7 @@
 
     P.glem = function (id) {
         this.fundet = this.fundet.filter(function (f) { return f !== id; });
+        this.paaKurven = this.paaKurven.filter(function (f) { return f !== id; });
         delete this.smp[id];
         if (this.sidstFundet === id) this.sidstFundet = null;
         this.gem();
@@ -106,6 +113,69 @@
     /* Er stoffet i glasset, og koger det (eller er det gas) ved temperaturen? */
     P.koger = function (id) {
         return this.erGlas(id) && this.proeve.T >= D.stof(id).kp - 0.5 && this.fundet.indexOf(id) >= 0;
+    };
+
+    /* ----- Hylden, én raekke ad gangen (12. dec. 2026) ------------------------
+       Niels: "der må gerne være lidt mere bygfiguren elementer.. så tingene
+       ikke bare selv spawner". Eleven klikker paa den stiplede plads, og
+       glassene i raekken glider ind ét ad gangen, i kaedelaengdens orden. */
+    var GLID = 0.4, MELLEM = 0.28;
+
+    P.saetHylde = function (n) {
+        this.hyldeRaekker = n;
+        this.hyldeTid = {};
+    };
+
+    P.naesteRaekke = function () {
+        if (this.hyldeRaekker >= 3) return;
+        var mig = this, t0 = this.tid;
+        REOL[this.hyldeRaekker].forEach(function (i, j) { mig.hyldeTid[i] = t0 + j * MELLEM; });
+        this.hyldeRaekker++;
+    };
+
+    /* Vis svaret: resten af raekkerne kommer, én efter én */
+    P.fyldHylde = function () {
+        var mig = this, t0 = this.tid;
+        while (this.hyldeRaekker < 3) {
+            REOL[this.hyldeRaekker].forEach(function (i, j) { mig.hyldeTid[i] = t0 + j * MELLEM; });
+            t0 += REOL[this.hyldeRaekker].length * MELLEM + 0.2;
+            this.hyldeRaekker++;
+        }
+    };
+
+    /* Hvor langt er glasset gledet ind paa hylden (0-1)? */
+    P.hyldeInd = function (i) {
+        var t0 = this.hyldeTid[i];
+        if (t0 === undefined) return 1;
+        return NK.klamp((this.tid - t0) / GLID, 0, 1);
+    };
+
+    P.hyldeKlar = function () {
+        if (this.hyldeRaekker < 3) return false;
+        for (var i = 0; i < D.HYLDE.length; i++) if (this.hyldeInd(i) < 1) return false;
+        return true;
+    };
+
+    /* Raekke k staar paa hylden */
+    P.raekkeVist = function (k) { return !this.skjult("hylde") && k < this.hyldeRaekker; };
+
+    /* ----- Kurven: eleven traekker selv kogepunktet ind (12. dec. 2026) -------
+       Et fundet kogepunkt venter oeverst til hoejre paa papiret, til eleven
+       traekker det hen paa "?". I den fri leg og i en opgave, der er loest
+       foer, kommer punktet selv paa kurven. */
+    P.paaKurve = function (id) { return this.paaKurven.indexOf(id) >= 0; };
+
+    P.ventende = function () {
+        var mig = this;
+        return this.fundet.filter(function (id) { return !mig.paaKurve(id); });
+    };
+
+    P.saetPaaKurven = function (id) {
+        if (this.paaKurve(id)) return;
+        this.paaKurven.push(id);
+        this.glimt[id] = 1;
+        this.sidstFundet = id;
+        this.gem();
     };
 
     P.nytGaet = function (id) {
@@ -123,7 +193,10 @@
 
     /* Den fri leg begynder (eller alle opgaverne er loest) */
     P.friStart = function () {
+        var mig = this;
         this.termo.roert = true;
+        if (this.hyldeRaekker < 3) this.saetHylde(3);
+        this.ventende().forEach(function (id) { mig.saetPaaKurven(id); });
     };
 
     P.fri = function () { return this.opgaver && this.opgaver.erFri(); };
@@ -140,7 +213,7 @@
     /* Kortets faste plads: hoejere, naar kortet er smalt (under 640 px),
        saa svarene fylder flere linjer. Den skifter kun med vinduet. */
     P.kortTop = function () {
-        var z = D.ZONE.varm[window.innerHeight <= 720 ? 1 : 0] + (this.kortSmalt ? 26 : 0);
+        var z = D.ZONE.varm[window.innerHeight <= 720 ? 1 : 0] + (this.kortSmalt ? 40 : 0);   /* 40 (foer 26) fra 12. dec. 2026: spoergsmaalet staar stort */
         return RAEKKE + z + 10;
     };
 
@@ -281,10 +354,9 @@
         var nyt = this.fundet.indexOf(st.id) < 0;
         if (nyt) {
             this.fundet.push(st.id);
-            this.sidstFundet = st.id;
-            this.glimt[st.id] = 1;
             this.gem();
         }
+        if (!this.paaKurve(st.id) && (this.fri() || (this.opgaver && this.opgaver.fremme))) this.saetPaaKurven(st.id);
         if (nyt || this.sidstMeldt !== noegle) {
             this.sidstMeldt = noegle;
             this.note(slags === "koge" ?
@@ -310,7 +382,7 @@
     };
 
     P.gem = function () {
-        NK.gem(NOEGLE, { fundet: this.fundet, gaet: this.gaet, rost: this.rost });
+        NK.gem(NOEGLE, { fundet: this.fundet, paaKurven: this.paaKurven, gaet: this.gaet, rost: this.rost });
     };
 
     /* ----- Kortet (bagudkompatible navne til Kemichael og selvtesten) ------------ */
@@ -347,14 +419,20 @@
         var o = this.opgaver && this.opgaver.opgave();
         return !!(this.gaet && o && o.id === "decan");
     };
-    P.gaetAktiv = function () { return this.gaetVis() && !this.fri() && this.maa("kurve"); };
+    P.gaetAktiv = function () {
+        var t = this.opgaver && this.opgaver.trin();
+        return this.gaetVis() && !this.fri() && this.maa("kurve") && !!t && t.type === "indsend";
+    };
 
     P.kurveData = function () {
         var mig = this;
         return {
-            punkter: this.fundet.map(function (id) {
+            punkter: this.paaKurven.map(function (id) {
                 return { st: D.stof(id), ny: mig.glimt[id] || 0, sidst: id === mig.sidstFundet };
             }),
+            vent: this.fri() ? [] : this.ventende().map(function (id) { return D.stof(id); }),
+            traek: this.kurveTraek && this.kurveTraek.slags === "punkt" ? this.kurveTraek : null,
+            ventLys: !!(this.opgaver && this.opgaver.opfordring() && this.opgaver.opfordring().el === "kurve" && !this.gaetAktiv()),
             gaet: this.gaetVis() ? { nC: D.stof(this.gaet.id).nC, t: this.gaet.t, sat: this.gaet.sat, aktiv: this.gaetAktiv() } : null,
             gaetLys: this.kurveOver === "gaet" || (this.kurveTraek && this.kurveTraek.slags === "gaet"),
             aktiv: this.stof().nC,
@@ -371,6 +449,12 @@
                 if (Math.abs(pt.x - gx) < 20 && Math.abs(pt.y - gy) < 20) return { slags: "gaet" };
                 if (Math.abs(pt.x - gx) < 20 && pt.y > K.top && pt.y < K.bund) return { slags: "gaetSoejle" };
             }
+            /* Det ventende kogepunkt oeverst til hoejre paa papiret */
+            var KM = mig.KM;
+            if (!mig.fri() && KM && KM.vent && KM.vent.length) {
+                var v0 = KM.vent[0];
+                if (pt.x >= v0.x - 6 && pt.x <= v0.x + v0.b + 6 && pt.y >= v0.y - 6 && pt.y <= v0.y + v0.h + 6) return { slags: "vent", id: v0.id };
+            }
             if (!mig.fri()) return null;
             var bedst = null;
             mig.fundet.forEach(function (id) {
@@ -386,6 +470,13 @@
                 else if (!mig.fri()) mig.opgaver.spaer();
                 return;
             }
+            if (u.slags === "vent") {
+                if (!mig.maa("kurve")) { mig.opgaver.spaer(); return; }
+                mig.kurveTraek = { slags: "punkt", id: u.id, x: pt.x, y: pt.y };
+                mig.opgaver.brug("kurve");
+                try { c.setPointerCapture(e.pointerId); } catch (x) { /* ikke vigtigt */ }
+                return;
+            }
             if (u.slags === "gaet" || u.slags === "gaetSoejle") {
                 mig.kurveTraek = { slags: "gaet" };
                 mig.opgaver.brug("kurve");
@@ -399,13 +490,22 @@
         });
         c.addEventListener("pointermove", function (e) {
             var pt = mig.KL.punkt(e);
+            if (mig.kurveTraek && mig.kurveTraek.slags === "punkt") {
+                mig.kurveTraek.x = pt.x; mig.kurveTraek.y = pt.y;
+                c.style.cursor = "grabbing";
+                return;
+            }
             if (mig.kurveTraek) { mig.flytGaet(pt); return; }
             var u = hvad(pt);
             mig.kurveOver = u ? (u.slags === "gaetSoejle" ? "gaet" : u.slags) : null;
-            c.style.cursor = u ? (u.slags === "punkt" ? "pointer" : "ns-resize") : "default";
+            c.style.cursor = u ? (u.slags === "punkt" ? "pointer" : (u.slags === "vent" ? "grab" : "ns-resize")) : "default";
         });
         c.addEventListener("pointerup", function (e) {
             if (!mig.kurveTraek) return;
+            if (mig.kurveTraek.slags === "punkt") {
+                mig.slipPunkt(mig.KL.punkt(e));
+                return;
+            }
             mig.flytGaet(mig.KL.punkt(e));
             mig.kurveTraek = null;
             if (mig.gaetAktiv()) {
@@ -415,6 +515,21 @@
             }
         });
         c.addEventListener("pointerleave", function () { mig.kurveOver = null; });
+    };
+
+    /* Punktet er sluppet: ved "?" kommer det paa kurven, ellers glider det
+       tilbage til sin plads oeverst paa papiret (et traek bedoemmes, naar
+       det slippes; R9) */
+    P.slipPunkt = function (pt) {
+        var tr = this.kurveTraek;
+        this.kurveTraek = null;
+        if (!tr || !pt) return;
+        var K = Tg.kurveMaal(this.KL.b, this.KL.h), st = D.stof(tr.id);
+        if (Math.hypot(pt.x - K.xFor(st.nC), pt.y - K.yFor(st.kp)) <= NK.klamp(K.fs * 1.9, 22, 30)) {
+            this.saetPaaKurven(tr.id);
+        } else {
+            this.opgaver.brugt.kurve = false;
+        }
     };
 
     P.flytGaet = function (pt) {
@@ -465,7 +580,6 @@
             if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
         this.opgaver.opdater(dt);
     };
 
@@ -504,45 +618,66 @@
         var boble = null;
         Tg.rum(ctx, lay.W, lay.H, lay.bordY + 6);
 
-        /* Reolen med glassene ved stuetemperatur, eller en stiplet plads */
+        /* Reolen med glassene ved stuetemperatur. Den er helt vaek, til den
+           bruges (R13). I opgave 2 bygger eleven den én raekke ad gangen: den
+           naeste raekke er en stiplet plads med "?" og gul ramme, og glassene
+           glider ind ét ad gangen (12. dec. 2026). */
         var trukket = this.traek && this.traek.slags === "glas" && this.traek.flyttet ? this.traek.i : -1;
-        if (this.skjult("hylde")) {
-            var hy = lay.hylde;
+        var vistR = this.skjult("hylde") ? 0 : this.hyldeRaekker;
+        var bygger = vistR < 3 && !this.skjult("hylde") && this.maa("hylde");
+        lay.planker.forEach(function (py, k) { if (k < vistR) Tg.hylde(ctx, lay.hylde.x0, lay.hylde.x1, py); });
+        if (bygger) {
+            var r = this.raekkePlads(vistR);
             ctx.save();
-            ctx.strokeStyle = "#3b3f4c";
+            ctx.strokeStyle = "#5a5f6c";
             ctx.lineWidth = 2;
             ctx.setLineDash([7, 6]);
-            NK.rundtRekt(ctx, hy.x0 + 2, hy.top + 4, hy.x1 - hy.x0 - 4, hy.bund - hy.top - 4, 10);
+            NK.rundtRekt(ctx, r.x, r.y, r.b, r.h, 10);
             ctx.stroke();
             ctx.setLineDash([]);
-            NK.tekst(ctx, "Hylden med flere alkaner", (hy.x0 + hy.x1) / 2, (hy.top + hy.bund) / 2,
-                { font: "400 14px Lexend, 'Segoe UI', sans-serif", farve: "#6a707b", justering: "center", linje: "middle" });
+            NK.tekst(ctx, "?", r.x + r.b / 2, r.y + r.h / 2, { font: "700 22px Lexend, 'Segoe UI', sans-serif", farve: "#8a909c", justering: "center", linje: "middle" });
             ctx.restore();
-        } else {
-            lay.planker.forEach(function (py) { Tg.hylde(ctx, lay.hylde.x0, lay.hylde.x1, py); });
+            if (opf && opf.el === "hylde") {
+                gulRamme(ctx, r.x - 4, r.y - 4, r.b + 8, r.h + 8, mig.tid);
+                boble = { x: r.x + r.b / 2, y: r.y + r.h + 12, kl: "under", tekst: opf.tekst, min: lay.hylde.x0, max: lay.hylde.x1 + 60 };
+            }
+        }
+        if (vistR > 0) {
             var stativ = [[], [], []];
             D.HYLDE.forEach(function (hs, i) {
                 var hg = lay.hyldeGlas[i];
+                if (hg.raekke >= vistR) return;
                 stativ[hg.raekke].push(hg.x);
                 var iLuften = mig.flyv && (i === mig.flyv.gammel || i === mig.flyv.ny);
-                var G = Tg.hyldeGlasMaal(hg.x, hg.y, lay.hyldeGlasH);
-                if (i !== mig.valgt && i !== trukket && !iLuften) {
+                var ind = mig.hyldeInd(i);
+                if (i !== mig.valgt && i !== trukket && !iLuften && ind > 0) {
+                    var G = Tg.hyldeGlasMaal(hg.x, hg.y - (1 - ind) * (1 - ind) * lay.hyldeGlasH * 0.5, lay.hyldeGlasH);
                     var over = mig.over && mig.over.slags === "hylde" && mig.over.i === i;
+                    ctx.save();
+                    ctx.globalAlpha *= ind;
                     Tg.proppetGlas(ctx, G, hyldeMakro(hs), mig.tid, { lys: over ? 1 : 0 });
+                    ctx.restore();
                 }
             });
             /* Stativet foran glassene, og navn og formel under hvert glas */
             stativ.forEach(function (xs, k) {
                 if (!xs.length) return;
                 var hb = lay.plads * 0.46;
-                Tg.stativ(ctx, xs[0] - hb, xs[xs.length - 1] + hb, lay.planker[k], lay.hyldeGlasH * 0.7, xs);
+                var alle = REOL[k].map(function (i) { return lay.hyldeGlas[i].x; });
+                Tg.stativ(ctx, alle[0] - hb, alle[alle.length - 1] + hb, lay.planker[k], lay.hyldeGlasH * 0.7, alle);
             });
             D.HYLDE.forEach(function (hs, i) {
                 var hg = lay.hyldeGlas[i];
+                if (hg.raekke >= vistR) return;
+                var ind = mig.hyldeInd(i);
+                if (ind <= 0) return;
                 var valgt = i === mig.valgt, fundet = mig.fundet.indexOf(hs.id) >= 0;
+                ctx.save();
+                ctx.globalAlpha *= ind;
                 Tg.skilt(ctx, hg.x, hg.y + 13, [hs.navn, D.formel(hs)], {
                     px: lay.skilt, px2: lay.skilt * 0.9, lexend: true,
                     farve: valgt ? "#f2c53d" : (fundet ? "#ffd2cb" : "#eef2f6"), farve2: valgt ? "#d9b54a" : "#aab3be" });
+                ctx.restore();
                 /* Glasset, kortet beder eleven traekke ned */
                 if (opf && opf.el === "glas:" + hs.id && i !== mig.valgt && i !== trukket) {
                     var G = Tg.hyldeGlasMaal(hg.x, hg.y, lay.hyldeGlasH);
@@ -631,7 +766,6 @@
         var fraZ = { x: G.ind.x0, y: G.ind.bund - G.fuld - 6 * G.s, b: G.ind.x1 - G.ind.x0, h: G.fuld + 6 * G.s };
         if (iKammer) Tg.zoomLinjer(ctx, fraZ, z);
         this.pauseFelt = Tg.zoomKasse(ctx, z, this.proeve, {
-            kontakter: "svag",
             titel: "I glasset: " + st.navn + ", " + D.formel(st),
             forklaring: this.skjult("forklaring") ? null :
                 [{ farve: Tg.TILSTAND[0], tekst: "fast stof" }, { farve: Tg.TILSTAND[1], tekst: "væske" }, { farve: Tg.TILSTAND[2], tekst: "gas" }],
@@ -653,14 +787,21 @@
 
         if (this.laererTegnOver) this.laererTegnOver(ctx);
 
-        /* Kurven paa papiret: en stiplet plads, til den bruges */
-        var plads = this.skjult("kurve") || this.fundet.length === 0;
+        /* Kurven paa papiret. Den er helt vaek, til den bruges (R13), og
+           eleven bygger den selv punkt for punkt (12. dec. 2026). */
+        var plads = this.skjult("kurve");
         if (this.e.ark.classList.contains("plads") !== plads) this.e.ark.classList.toggle("plads", plads);
+        this.KM = null;
         if (!plads && this.KL.b > 10) {
             var KM = Tg.kurve(this.KL.ctx, this.KL.b, this.KL.h, this.kurveData());
-            if (opf && opf.el === "kurve" && this.gaetVis()) {
+            this.KM = KM;
+            if (opf && opf.el === "kurve" && this.gaetAktiv()) {
                 boble = { x: lay.ark.x + KM.xFor(D.stof(this.gaet.id).nC), y: lay.ark.y + KM.yFor(this.gaet.t) + 18, kl: "under", tekst: opf.tekst,
                           min: lay.ark.x, max: lay.ark.x + lay.ark.b };
+            } else if (opf && opf.el === "kurve" && KM.vent && KM.vent.length && !this.kurveTraek) {
+                var v0 = KM.vent[0];
+                /* Til venstre for punktet, saa den ikke daekker det naeste punkt */
+                boble = { x: lay.ark.x + v0.x - 10, y: lay.ark.y + v0.y + v0.h / 2, kl: "venstre", tekst: opf.tekst };
             }
         }
         this.visBoble(boble);
@@ -726,6 +867,13 @@
         return pt.x >= K.x - 20 && pt.x <= K.x + K.b + 20 && pt.y >= this.lay.glas.top - 80 * K.s && pt.y <= K.bund;
     };
 
+    /* Den stiplede plads til raekke k paa hylden */
+    P.raekkePlads = function (k) {
+        var lay = this.lay, gh = lay.hyldeGlasH;
+        var top = lay.planker[k] - gh * 1.12 - 6;
+        return { x: lay.hylde.x0 + 2, y: top, b: lay.hylde.x1 - lay.hylde.x0 - 4, h: lay.planker[k] + lay.skiltBund - top };
+    };
+
     P.hvadErUnder = function (pt) {
         var lay = this.lay;
         if (!lay) return null;
@@ -738,9 +886,14 @@
             return { slags: "kop" };
         }
         if (fri && ae && pt.x >= ae.x - 4 && pt.x <= ae.x + ae.b + 4 && pt.y >= ae.y - 12 && pt.y <= ae.y + ae.h + 4) return { slags: "aeske" };
+        if (!this.skjult("hylde") && this.hyldeRaekker < 3 && this.maa("hylde")) {
+            var rp = this.raekkePlads(this.hyldeRaekker);
+            if (pt.x >= lay.hylde.x0 && pt.x <= lay.hylde.x1 && pt.y >= lay.hylde.top && pt.y <= rp.y + rp.h + 30) return { slags: "hyldeplads" };
+        }
         if (!this.skjult("hylde")) {
             for (var i = 0; i < D.HYLDE.length; i++) {
                 if (i === this.valgt) continue;
+                if (!this.raekkeVist(lay.hyldeGlas[i].raekke) || this.hyldeInd(i) < 1) continue;
                 var hg = lay.hyldeGlas[i], G = Tg.hyldeGlasMaal(hg.x, hg.y, lay.hyldeGlasH);
                 var b = Math.max(G.b, lay.plads * 0.9);
                 if (Math.abs(pt.x - hg.x) <= b / 2 && pt.y >= G.top - 20 * G.s && pt.y <= hg.y + lay.skiltBund) return { slags: "hylde", i: i };
@@ -762,6 +915,7 @@
         if (!u) return false;
         if (u.slags === "termo") return this.maa("termo");
         if (u.slags === "hylde") return this.maa("glas:" + D.HYLDE[u.i].id);
+        if (u.slags === "hyldeplads") return this.maa("hylde");
         return true;
     };
 
@@ -769,7 +923,6 @@
         var mig = this, c = this.L.canvas;
         c.addEventListener("pointerdown", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) return;
             if (!mig.maaBruge(u)) { mig.opgaver.spaer(); return; }
@@ -782,6 +935,10 @@
             } else if (u.slags === "hylde") {
                 mig.traek = { slags: "glas", i: u.i, start: pt, x: pt.x, y: pt.y, flyttet: false };
                 mig.opgaver.brug("glas:" + D.HYLDE[u.i].id);
+            } else if (u.slags === "hyldeplads") {
+                mig.naesteRaekke();
+                mig.opgaver.brug("hylde");
+                return;
             } else if (u.slags === "aeske" && !mig.brand) {
                 mig.traek = { slags: "stik", start: pt };
                 mig.stik = { x: pt.x, y: pt.y, braender: false, tid: 0 };
@@ -849,18 +1006,9 @@
         } else if (u.slags === "kammer") {
             t = "Kammeret har den temperatur, termometeret viser.";
         } else if (u.slags === "zoom") {
-            t = "Hver kugle er et C-atom med dets H-atomer. De gule prikker viser, hvor molekylerne rører hinanden.";
+            t = "Hver kugle er et C-atom med dets H-atomer.";
         }
         if (t) this.note(t);
-    };
-
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc4.1-intro-varm", tilbud: "varm-tilbud" });
-    /* Intet tilbud paa fane 1 (22. nov. 2026, T9): kun K viser praesentationen */
-    P.startIntro = function (tving) {
-        if (!this.laererIntro || !tving) return;
-        NK.gem("nk-sc4.1-intro-varm", true);
-        if (!(this.laererIIntro && this.laererIIntro())) this.introVent = 0.1;
     };
 
     NK.SimVarm = SimVarm;

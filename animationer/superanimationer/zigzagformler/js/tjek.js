@@ -126,8 +126,8 @@
                 }
                 return { besked: "Tjek numrene. Nummerér hovedkæden fra den ende, der giver sidegrupperne de laveste numre." };
             }
-            if (/\d[a-z]/.test(uUden)) return { besked: "Husk bindestreg mellem tal og navn, fx 2-methylpentan." };
-            if (/[a-z]\d/.test(uUden)) return { besked: "Husk bindestreg mellem to sidegrupper, fx 3-ethyl-2-methylhexan." };
+            if (/\d[a-z]/.test(uUden)) return { besked: "Der skal være bindestreg mellem tal og navn, fx 2-methylpentan." };
+            if (/[a-z]\d/.test(uUden)) return { besked: "Der skal være bindestreg mellem to sidegrupper, fx 3-ethyl-2-methylhexan." };
             if (/\d-\d/.test(uUden)) return { besked: "Brug komma mellem tallene for samme slags sidegruppe, fx 2,3-dimethylhexan." };
             var grupper = uUden.match(/\d+(,\d+)+/g) || [];
             var usorteret = grupper.some(function (g) {
@@ -165,7 +165,7 @@
             var f2 = fT[navn] || 0, u2 = uT[navn] || 0;
             if (f2 !== u2) {
                 var mult = ["", "", "di", "tri", "tetra"][f2] || "";
-                if (f2 > 1) return { besked: "Der sidder " + gruppeNavn(navn, f2) + " på kæden. Husk " + mult + " foran: " + mult + navn + "." };
+                if (f2 > 1) return { besked: "Der sidder " + gruppeNavn(navn, f2) + " på kæden. Navnet skal derfor indeholde " + mult + navn + "." };
                 return { besked: "Der er kun " + gruppeNavn(navn, f2) + " på kæden." };
             }
         }

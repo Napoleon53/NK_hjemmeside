@@ -55,7 +55,7 @@ når de to andre faner var 10/10. Nu kan de også navngives, og intet er låst.)
 
 **3 Isomerer** (`#isomerer`), den gamle 6.3. Find alle isomerer af C₄H₁₀,
 C₅H₁₂, C₆H₁₄ og C₇H₁₆. Samme navn er samme stof, bare tegnet anderledes: dets
-plads i listen ryster. Alle formler kan vælges (i den gamle var de låst).
+plads i listen lyser orange (fra 12. dec. 2026 i stedet for at ryste). Alle formler kan vælges (i den gamle var de låst).
 
 ### Papirkortet (6. nov. 2026)
 
@@ -65,7 +65,7 @@ har opgaveteksten med "Molekyle 3 af 10" (Isomerer: "Fundet 2 af 5") som
 indlejret overskrift, en nederste række med det næste skridt, hint eller
 forklaringen til et forkert svar, en stille hintknap med gul kant (Giv et hint
 → Vis svaret, på Isomerer Vis en isomer) og **Indsend svar** som hovedknap.
-Indsend svar er grå, til der er noget at sende: alle C-atomer tegnet, H-atomer
+Indsend svar er grå, til der er noget at sende: en kæde tegnet (på Navne og Isomerer alle C-atomer), H-atomer
 sat eller et svar i feltet. Tegningen og H-atomerne
 bedømmes aldrig af sig selv. Felterne til formlen og navnet står stadig
 i panelet, og Enter i feltet er Indsend svar. Efter et rigtigt svar (eller et
@@ -73,26 +73,21 @@ vist svar, i gult) bliver kortet på opgaven med forklaringen under teksten og
 den grønne knap (Næste molekyle, Ny serie, Tegn den næste, Videre til C₆H₁₄)
 dér, hvor Indsend svar stod. Start forfra (Nye molekyler) ligger kun i panelet. Statuslinjen nederst i scenen er væk; dens tekster
 (`D.STATUS`) står i kortets nederste række. Tavlen begynder under
-`kortZone()` (`js/opgavefane.js`), tilbuddet om præsentationen står nederst, og
+`kortZone()` (`js/opgavefane.js`), og
 et klik på tavlen, mens kortet er løst, får kortet til at blinke. Panelet
 beholder tællerne, serien og forfra-knappen.
 
 Molekylenavne (6. nov. 2026): animationen har ingen grundstofmolekyler (O₂,
 H₂ osv.); fluor, chlor, brom og iod står kun som navneled i tjekket af navne.
 
-**Kemichael** tilbyder at præsentere hver fane (Start præsentation / Nej tak,
-<kbd>K</kbd> igen). Præsentationen er den fælles fra 4. nov. 2026
-(`../kemichael/praesentation.js`, reglerne i `../kemichael/README.md`): tre trin
-pr. fane med to til fire hele sætninger, en taleboble med Næste og Spring
-præsentationen over, og en gul ramme om det, han peger på (knapperne i
-panelet, papiret, kortene eller kassen om det, der er tegnet på tavlen). På
-Zigzag er trin 2 forskelligt i de to retninger.
+**Kemichael** præsenterer ikke fanerne. Præsentationen (Start præsentation og
+Nej tak, `D.INTRO_*` og tasten K) blev taget ud ved den lette gennemgang
+12. dec. 2026 (se nederst); hver fane begynder i sin første opgave.
 
-Ellers kommer han kun ind af sig selv, når en hel fane er klaret (`D.ROS`):
+Han kommer kun ind af sig selv, når en hel fane er klaret (`D.ROS`):
 på Zigzag, Navne og Isomerer, når fanens sidste klistermærke bliver låst op. Han roser ikke en enkelt serie eller et enkelt
-isomer-niveau; klistermærket og vinduet fra skuffen er rosen dér. Under
-præsentationen venter rosen, til han er færdig. Kaffekoppen er det fælles
-påskeæg.
+isomer-niveau; klistermærket og vinduet fra skuffen er rosen dér. Kaffekoppen
+er skjult som i de andre superanimationer.
 
 Kæder tegnes ved at trække fra et atom, eller ved at klikke på enden: hvert klik
 gør kæden ét C længere og fortsætter zigzaggen. Et startpunkt har en lille
@@ -126,8 +121,8 @@ klistermærket kræver, at du højst har set halvdelen af svarene." Kemichael ko
 låst op (se ovenfor); klistermærkernes egne replikker i
 `../../molekylemotor/js/klistermaerker.js` bliver ikke sagt længere.
 
-Et rigtigt svar giver en lille konfetti. En klaret quiz giver stor konfetti over
-tavlen og et vindue med klistermærket og knappen
+Et rigtigt svar giver ingen konfetti (fra 12. dec. 2026). En klaret quiz giver stor konfetti over
+tavlen og et vindue under kortet med klistermærket og knappen
 **Prøv den på tegnebrættet ↗**, der åbner tegnebrættet i en ny fane med
 klistermærket klar (`../tegnebraet/index.html#klister=kaffekop`). Quizzen bliver
 stående. Det, der er låst op, huskes i browseren under `nk-skuffe`, som begge
@@ -159,8 +154,7 @@ js/opgavefane.js      det, fanerne har til fælles (mus, besked, tegning, konfet
 js/sim_zigzag.js      fane 1
 js/sim_navne.js       fane 2
 js/sim_isomerer.js    fane 3
-js/laerer.js          Kemichael på alle tre faner (præsentationen er fælles:
-                      ../kemichael/praesentation.js og praesentation.css)
+js/laerer.js          Kemichael på alle tre faner: kun rosen, når en fane er klaret
 js/rundvisning.js     rundvisningen bag ?
 js/sprites.js         lageret til Kemichaels sprites (animationen har ingen egne)
 js/app.js             faneskift, teori, tastatur, tegneløkken
@@ -197,12 +191,13 @@ molekylformel og molarmasse, seks serier af hvert sværhedstrin, tjekkets besked
 ved de typiske fejl, tavlens regler på quizfanerne, at alle tre faner kan
 gennemføres, at fanen Opløselighed og dens filer er væk, at knappen efter den
 sidste isomer går videre, klistermærkerne (også at vinduet åbner tegnebrættet med det nye
-klistermærke), Kemichaels præsentation på alle tre faner (den fælles test i
-`../kemichael/praesentation.js`), sproget, layoutet fra 520 × 380 til
+klistermærke), den lette gennemgang (ingen præsentation, det store spørgsmål,
+✓ Rigtigt, hintene, intet ryster), sproget, layoutet fra 520 × 380 til
 1500 × 900 og papirkortet (i scenen, ingen statuslinje, Indsend svar grå uden
 svar, intet bedømmes af sig selv, kortet bliver på opgaven, Start forfra ikke
 på kortet, blink, og kortets højde i kortZone ved 1400 × 860, 1400 × 640 og
-1024 × 640). Slutlinjen skal være ALT OK (10. dec. 2026: 157 påstande; før fanen blev taget ud 194).
+1024 × 640). Slutlinjen skal være ALT OK (12. dec. 2026: 141 påstande; 10. dec. 157 med
+præsentationen; før fanen blev taget ud 194).
 Tegnebrættet og resten af motoren testes i `../tegnebraet/_selvtest.html`.
 
 ## I menuen
@@ -217,3 +212,56 @@ Ja, fra 25. september 2026 som c4.2 i `animationer/kemi-c-filer/samling_c4.html`
 Zigzagformler, 3 Tegnebræt, 4 Byg et fedtstof (`fedtstoffer`), 5
 Umættet fedt?, 6 Substitution i benzin (`sc4.8`), 7 Fedt i chips (`sc4.9`).
 Mappenavnene har beholdt de gamle numre.
+
+## Let gennemgang 12. dec. 2026
+
+Efter REGELSAET.md (let gennemgang, ingen ombygning; fanerne, tegnemotoren,
+klistermærkerne i skuffen og Kemichaels besøg, når en hel fane er klaret, er
+uændrede, og der er ingen nye figurer):
+
+* **Præsentationen er taget ud** (R25): Start præsentation og Nej tak,
+  `D.INTRO_*`, den fælles `praesentation.js` og `.css`, `startIntro` og
+  genvejen K. `js/laerer.js` er skåret ned til rosen.
+* **Stort spørgsmål og ✓ Rigtigt** (R6, R10): `body.stort`, og kortet bygger
+  spørgsmålet med `spmHtml` og `NK.Papir.bliv` (`js/opgavefane.js`). Et vist
+  svar får ikke fluebenet. Spørgsmålene: "Tegn molekylet på papiret som
+  zigzagformel.", "Sæt et C på hvert carbonatom i zigzagformlen.", "Sæt de
+  H-atomer på, som zigzagformlen ikke viser.", "Hvad er molekylformlen?",
+  "Tegn 2-methylbutan (C₅H₁₂) som zigzagformel.", "Hvad hedder molekylet på
+  tavlen?" og "Tegn en isomer af C₄H₁₀.". Beskederne begynder ikke længere med
+  "Rigtigt.", fordi fluebenet siger det.
+* **Zigzag → strukturformel har et mellemtrin** (R10, R20): rigtige H-atomer
+  giver ✓ Rigtigt og "Et carbonatom har altid fire bindinger, så H-atomerne
+  sidder på de bindinger, der ikke er tegnet.", og eleven trykker selv
+  **Videre til molekylformlen**. Før sprang kortet videre af sig selv.
+* **Bogens ord og ingen indledning** (R6, R7, R28): det næste skridt på kortet
+  (`D.STATUS`) siger, at hver ende og hvert knæk er et C-atom, og på Isomerer,
+  at isomerer har samme molekylformel, men forskellig strukturformel (bogens
+  definition i 4.2). Tippet følger tegningen (`tegneStatus`): dobbeltbinding,
+  sidegruppe eller bare videre. Ingen "Husk" eller "altså" i tjekkets beskeder.
+* **Navne har hint i to trin** (R17): først hovedkæden, så sidegrupperne og
+  cis/trans (Giv et hint → Næste hint → Vis svaret). Det holder kortet i
+  kortZone i alle tre størrelser.
+* **Intet ryster** (R23): et forkert felt får en rød kant i stedet for at
+  ryste, en isomer, der allerede er fundet, lyser orange i listen,
+  klistermærket i vinduet vrikker ikke, og knappen til næste formel i panelet
+  pulserer ikke længere (kortets knap er vejen videre). Startpunktets lille
+  animation med en kæde, der trækkes ud, er bevaret; den er rolig og forsvinder,
+  når eleven begynder at tegne.
+* **Rettede fejl:** vinduet med klistermærket dækkede kortets knapper (står nu
+  under kortet), et tomt grønt felt efter en rigtig tegning på Navne, og den
+  lille konfetti efter hvert svar.
+* **Teorien** har fået alkenerne og cis/trans med et link til bogens 4.4.
+* **Zigzag har intet loft ved molekylets antal C** (Niels samme dag: "næsten for
+  nem ... så bliver man stoppet når man rammer loftet"). Eleven tæller selv
+  C-atomerne i stregformlen. Tælleren i panelet viser kun, hvor mange der er
+  tegnet ("5", ikke "5 af 7"), tippet på kortet siger "Tæl C-atomerne i
+  stregformlen, og tryk Indsend svar, når zigzagformlen er færdig." (`tegnTael`),
+  og Indsend svar kan trykkes, så snart der er en kæde. Et forkert antal giver
+  "Zigzagformlen har 5 C-atomer. Det er for mange, så tæl C-atomerne i
+  stregformlen på papiret." (eller for få) uden at røbe tallet. Tavlens grænse
+  er 20 C (`LOFT` i `js/sim_zigzag.js`). Navne og Isomerer beholder loftet, fordi
+  formlen står i spørgsmålet dér.
+
+Afvigelser fra bogen (R28): cis/trans står i B-bogens B3.4, ikke i C-bogen, og
+alkenerne er C-bogens 4.4. Felterne til formlen og navnet står stadig i panelet.

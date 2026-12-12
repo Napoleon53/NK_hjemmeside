@@ -257,3 +257,5 @@ Brugeren: overlap i teksterne ved almindelig zoom, for mange oplysninger på én
 * **Fane 1:** tabellen "Det har du fundet" har en smallere første kolonne og mindre skrift i et smalt panel (container query), så "bundfald" og "sølvspejl" ikke går ind i hinanden ved 1280 px.
 * Rundvisningen springer stofferne over, før de er fremme.
 * Selvtesten: ALT OK (165 påstande). Set i 1536 × 790, 1536 × 690 og 1280 × 620.
+
+**12. dec. 2026:** Niels så rettelserne på skærmbilleder: "Alt er godt og klar til godkendelse." Fane 3 er godkendt.

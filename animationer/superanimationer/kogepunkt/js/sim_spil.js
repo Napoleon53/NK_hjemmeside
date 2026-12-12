@@ -35,7 +35,6 @@
         this.g = { kaffekop: { skjult: false, iHaand: false } };
         this.rekord = (NK.hent(NOEGLE, {}) || {}).rekord || 0;
         this.bygPanel();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.nyRunde();
@@ -87,7 +86,6 @@
         this.fase = "varmer";
         this.termo.animerTil(this.b.maal, D.OPVARMNING);
         this.termo.laast = true;
-        if (this.afvisTilbud) this.afvisTilbud();
         this.besked("Dit svar: <b>" + NK.html(this.b.st[k].navn) + "</b>. Kammeret varmer op.", "");
         this.visOpgave();
     };
@@ -290,7 +288,6 @@
         this.proeve.hentHaendelser();
         this.tjekKogt();
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
         this.skort.opdater(dt);
     };
 
@@ -389,7 +386,6 @@
         var mig = this, c = this.L.canvas;
         c.addEventListener("pointerdown", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) {
                 if (mig.termo.laast && mig.termo.rammer(pt, mig.lay.termo)) mig.skort.kort("Kammeret varmer op af sig selv lige nu.", 4);
@@ -432,9 +428,6 @@
         c.addEventListener("pointerup", slip);
         c.addEventListener("pointercancel", slip);
     };
-
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc4.1-intro-spil", tilbud: "spil-tilbud" });
 
     NK.SimSpil = SimSpil;
 }());

@@ -13,7 +13,7 @@ bestemt pH og falder 1 pr. pH-enhed, når stoffet er næsten helt ladet.
 
 Bygget om efter `../REGELSAET.md` (R1-R31) på `../faelles/opgavemotor.js`, som
 sb5.3. Ingen paneler, ingen kontakt Svær og ingen egne ekstraopgaver uden
-hints længere. Brugeren har ikke set denne udgave endnu.
+hints længere. Godkendt 12. dec. 2026 efter skærmbilleder, også formlen på fane 4. Samme dag: mærket "log D = log P = 1,2" kommer først frem i Mavesæk og blod, når log D i mavesækken er besvaret (svaret stod fremme).
 
 Fire faner, hver med højst 12 spørgsmål i det obligatoriske:
 

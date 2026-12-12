@@ -27,7 +27,11 @@
    quizfanerne overholder reglerne, at alle tre faner kan gennemføres
    (fanen Opløselighed er taget ud 10. dec. 2026), at
    klistermærkerne låses op, at sproget overholder reglerne, og at
-   layoutet holder fra 520 × 380 til 1500 × 900.
+   layoutet holder fra 520 × 380 til 1500 × 900. Fra den lette
+   gennemgang 12. dec. 2026 også: ingen præsentation, spørgsmålet eller
+   handlingen stort på egen linje, "✓ Rigtigt" kun efter et rigtigt svar,
+   ingen konfetti ved hvert svar, vinduet med klistermærket under kortet og
+   tippene i kortets nederste række efter molekylet.
 
    Tegnebrættet og det meste af motoren testes i
    ../tegnebraet/_selvtest.html (fra 25. sept. 2026).
@@ -51,7 +55,7 @@ function vis() {
 
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
-var NOEGLER = ["nk-skuffe", "nk-sc4.2-skuffe", "nk-sc4.2-intro-zigzag", "nk-sc4.2-intro-navne", "nk-sc4.2-intro-isomerer"];
+var NOEGLER = ["nk-skuffe", "nk-sc4.2-skuffe"];
 
 function koer() {
     var W = document.getElementById("ramme").contentWindow;
@@ -373,7 +377,12 @@ function koerTest(W) {
     });
     paastand("Zigzag: H-atomerne bedømmes ikke af sig selv", Z.trin === 2);
     Z.indsend();
-    paastand("Zigzag: rigtige H og Indsend svar giver trin 3", Z.trin === 3);
+    paastand("Zigzag: rigtige H og Indsend svar giver ✓ Rigtigt, og kortet venter på Videre (R10)", Z.mellem && Z.trin === 2 &&
+        !!d.querySelector("#zz-skort .sk-bund.bliv .b-maerke") && /Videre til molekylformlen/.test(videreK("zz")) && !/Hvad er molekylformlen/.test(kortT("zz")), kortT("zz"));
+    Z.L.canvas.dispatchEvent(new W.PointerEvent("pointerdown", { clientX: 200, clientY: 300, bubbles: true, button: 0 }));
+    paastand("Zigzag: et klik på tavlen, mens kortet venter, ændrer ingen H", Z.mellem && Z.trin === 2);
+    Z.videre();
+    paastand("Zigzag: Videre giver trin 3 med spørgsmålet om molekylformlen", !Z.mellem && Z.trin === 3 && /Hvad er molekylformlen\?/.test(d.querySelector("#zz-skort .sk-spm").textContent) && !d.querySelector("#zz-skort .bliv"));
     d.getElementById("zz-input").value = "C9H20";
     Z.tjekFormel();
     paastand("Zigzag: forkert formel løser ikke", !Z.loest);
@@ -518,40 +527,117 @@ function koerTest(W) {
     [4, 5, 6, 7].forEach(function (n) { I.fundet[n] = gemFundet[n]; });
     I.nytNiveau(4);
 
-    overskrift("Kemichaels præsentation: ét trin ad gangen (fælles test)");
+    overskrift("Den lette gennemgang 12. dec. 2026");
     function koerTid(sim, sek) { for (var k = 0; k < Math.round(sek * 60); k++) sim.opdater(1 / 60); }
-    [["zigzag", "tegn"], ["zigzag", "atomer"], ["navne"], ["isomerer"]].forEach(function (f) {
-        NK.visFane(f[0]);
-        var sim = NK.sims["fane-" + f[0]];
-        if (f[1]) d.querySelector('#zz-retning button[data-v="' + f[1] + '"]').click();
-        sim.tilpas();
-        koerTid(sim, 4);
-        NK.Praesentation.selvtest(sim, function (sek) { koerTid(sim, sek); }).forEach(function (r) {
-            paastand(f.join(" ") + ": " + r[0], r[1], r[2]);
-        });
+    paastand("ingen præsentation: ingen Start præsentation, ingen praesentation.js eller .css",
+        !d.querySelector(".tilbud") && !NK.Praesentation && !d.querySelector('script[src*="praesentation"], link[href*="praesentation"]') && !/Start præsentation/.test(d.body.innerHTML));
+    paastand("ingen præsentationstekster i data.js", !Object.keys(NK.Data).some(function (k) { return /^INTRO/.test(k); }));
+    ["zigzag", "navne", "isomerer"].forEach(function (f) {
+        NK.visFane(f);
+        var sim = NK.sims["fane-" + f];
+        koerTid(sim, 15);     /* en ros fra et tidligere afsnit er slut */
+        W.document.dispatchEvent(new W.KeyboardEvent("keydown", { key: "k", bubbles: true }));
+        koerTid(sim, 2);
+        paastand(f + ": Kemichael kommer ikke ved faneskift eller tasten K", !(sim.laerer && sim.laerer.scene) && !sim.startIntro);
     });
+    paastand("body.stort: stort spørgsmål og stort ✓ Rigtigt (../faelles/papirkort.css)", d.body.classList.contains("stort"));
+    /* Spoergsmaalet eller handlingen staar stort paa sin egen linje paa alle tre faner (R6) */
+    NK.visFane("zigzag"); d.querySelector('#zz-retning button[data-v="tegn"]').click();
+    var spm = function (pre) { var e = d.querySelector("#" + pre + "-skort .sk-spm"); return e ? e.textContent : ""; };
+    paastand("Zigzag: handlingen står stort på kortet", spm("zz") === "Tegn molekylet på papiret som zigzagformel.", spm("zz"));
+    d.querySelector('#zz-retning button[data-v="atomer"]').click();
+    paastand("Zigzag → stregformel: trin 1 spørger om carbonatomerne", spm("zz") === "Sæt et C på hvert carbonatom i zigzagformlen.", spm("zz"));
     d.querySelector('#zz-retning button[data-v="tegn"]').click();
-    /* Under praesentationen venter rosen, til han er faerdig */
-    NK.visFane("isomerer");
-    I.startIntro(true); koerTid(I, 2.5);
-    I.laererFaerdig(NK.Data.ROS.is); koerTid(I, 1);
-    paastand("rosen venter, til præsentationen er slut", I.laererIIntro() && I.rosVenter === NK.Data.ROS.is);
-    I.springIntro(); koerTid(I, 0.5);
-    paastand("efter præsentationen kommer rosen", !I.laererIIntro() && !I.rosVenter && !!(I.laerer.scene && I.laerer.scene.navn === "faerdig"));
-    koerTid(I, 12);
+    NK.visFane("navne"); d.querySelector('#nv-retning button[data-v="byg"]').click();
+    paastand("Navne: handlingen nævner stoffet og står stort", /^Tegn .+ \(C\S+\) som zigzagformel\.$/.test(spm("nv")), spm("nv"));
+    d.querySelector('#nv-retning button[data-v="navn"]').click();
+    paastand("Navne: Giv navnet stiller spørgsmålet", spm("nv") === "Hvad hedder molekylet på tavlen?", spm("nv"));
+    d.querySelector('#nv-retning button[data-v="byg"]').click();
+    NK.visFane("isomerer"); I.fundet[4] = []; I.vist[4] = {}; I.nytNiveau(4);
+    paastand("Isomerer: handlingen står stort, og bogens definition står i kortets nederste linje", spm("is") === "Tegn en isomer af C₄H₁₀." &&
+        /samme molekylformel, men forskellig strukturformel/.test(d.querySelector("#is-skort .sk-bund .st-tekst").textContent), kortT("is"));
+    /* ✓ Rigtigt efter et rigtigt svar, aldrig efter et vist svar, og ingen konfetti ved hvert svar */
+    function rigtigt(pre) { var m = d.querySelector("#" + pre + "-skort .sk-bund.bliv:not(.svar) .b-maerke"); return !!m && m.textContent === "Rigtigt"; }
+    NK.visFane("zigzag"); Z.serier.tegn.status = Z.serier.tegn.status.map(function () { return 0; }); Z.serier.tegn.nr = 0; Z.startOpgave();
+    Z.konfettiListe = [];
+    Z.braet.saet(Z.maal.mol.kopi(), true); Z.aendret("atom"); Z.indsend();
+    paastand("Zigzag: rigtig tegning giver ✓ Rigtigt og navnet uden 'Rigtigt.' to gange", Z.loest && rigtigt("zz") && !/Rigtigt\./.test(d.querySelector("#zz-skort .st-tekst").textContent), d.querySelector("#zz-skort .st-tekst").textContent);
+    paastand("Zigzag: ingen konfetti ved et enkelt rigtigt svar", !Z.konfettiListe.length);
+    Z.videre(); Z.hjaelpKlik(); Z.hjaelpKlik();
+    paastand("Zigzag: et vist svar giver ikke ✓ Rigtigt", Z.loest && Z.visteSvar && !rigtigt("zz") && !!d.querySelector("#zz-skort .sk-bund.bliv.svar"));
+    Z.videre();
+    NK.visFane("navne"); N.konfettiListe = [];
+    N.braet.saet(N.maal.mol.kopi(), true); N.aendret("atom"); N.indsend();
+    paastand("Navne: Byg ud fra navnet giver ✓ Rigtigt med en forklaring (før en tom boks)", N.loest && rigtigt("nv") && /Hovedkæden er grøn og nummereret\./.test(kortT("nv")), kortT("nv"));
+    paastand("Navne: ingen konfetti ved et enkelt rigtigt svar", !N.konfettiListe.length);
+    N.videre();
+    d.querySelector('#nv-retning button[data-v="navn"]').click();
+    d.getElementById("nv-input").value = N.maal.navn; N.tjekNavn();
+    N.videre();
+    var mTo = O.faerdig(smiles(NK, "CC=CC(C)C"), "cis");
+    N.serie().liste[N.serie().nr] = mTo; N.startOpgave();
+    N.hjaelpKlik(); var h1 = N.linje; N.hjaelpKlik(); var h2 = N.linje;
+    paastand("Navne: hintet kommer i to korte trin, så Vis svaret", /Hovedkæden er grøn/.test(h1) && /cis eller trans/.test(h2) && hjaelpK("nv") === "Vis svaret" && !N.loest, h1 + " | " + h2);
+    N.hjaelpKlik();
+    paastand("Navne: tredje klik viser svaret", N.loest && N.visteSvar);
+    N.videre();
+    d.getElementById("nv-input").value = N.maal.navn; N.tjekNavn();
+    paastand("Navne: det rigtige navn giver ✓ Rigtigt", N.loest && rigtigt("nv") && kortT("nv").indexOf("Molekylet hedder") >= 0, kortT("nv"));
+    N.videre();
+    d.querySelector('#nv-retning button[data-v="byg"]').click();
+    NK.visFane("isomerer"); I.fundet[5] = []; I.vist[5] = {}; I.nytNiveau(5); I.konfettiListe = [];
+    var iso5 = NK.Opgaver.isomerer(5);
+    I.braet.saet(iso5[0].mol.kopi(), true); I.aendret("atom"); I.indsend();
+    paastand("Isomerer: en ny isomer giver ✓ Rigtigt", I.venter && rigtigt("is") && kortT("is").indexOf("står nu på listen") >= 0, kortT("is"));
+    paastand("Isomerer: ingen konfetti ved en enkelt isomer", !I.konfettiListe.length);
+    I.videre();
+    I.braet.saet(iso5[0].mol.kopi(), true); I.aendret("atom"); I.indsend();
+    paastand("Isomerer: samme stof igen siger bogens regel og intet ✓", !rigtigt("is") && /Giver to tegninger samme navn, viser de det samme stof\./.test(kortT("is")), kortT("is"));
+    I.hjaelpKlik(); I.hjaelpKlik();
+    paastand("Isomerer: en vist isomer giver ikke ✓ Rigtigt", I.venter && !rigtigt("is"));
+    I.fundet[5] = []; I.vist[5] = {}; I.nytNiveau(4);
+    paastand("Isomerer: knappen for den næste formel banker ikke (én opfordring ad gangen)", !d.querySelector("#is-niveau .banker"));
+    /* Tippet i kortets nederste raekke foelger molekylet */
+    NK.visFane("zigzag");
+    var DS = NK.Data.STATUS;
+    function tip(sim, maal, smi) {
+        var m = smiles(NK, smi); NK.Layout.zigzag(m, NK.Navn.analyser(m));
+        sim.braet.saet(m, true);
+        return sim.tegneStatus(maal);
+    }
+    var mAlken = O.faerdig(smiles(NK, "C=CCCC"), null), mSide = O.faerdig(smiles(NK, "CC(C)CCC"), null), mLige = O.faerdig(smiles(NK, "CCCCC"), null);
+    paastand("tip: ét C på tavlen giver reglen om knæk og ender", tip(Z, mLige, "C") === DS.tegnStart);
+    paastand("tip: om dobbeltbindingen kun, når molekylet har en", tip(Z, mAlken, "CCC") === DS.tegnDobbelt && tip(Z, mLige, "CCC") === DS.tegnTael);
+    paastand("tip: om sidegrupper kun, når molekylet har en", tip(Z, mSide, "CCC") === DS.tegnSide);
+    paastand("tip på Zigzag siger aldrig, at alle C er brugt (intet loft)", tip(Z, mLige, "CCCCC") === DS.tegnTael && tip(Z, mLige, "CCCCCC") === DS.tegnTael);
+    NK.visFane("navne");
+    var nC = ""; while (nC.length < N.maal.antal) nC += "C";
+    paastand("tip på Navne: alle C brugt (Navne har loftet)", N.retning !== "byg" || tip(N, N.maal, nC) === DS.tegnFuld, N.retning);
+    N.startOpgave();
+    NK.visFane("zigzag");
+    Z.startOpgave();
+    /* Vinduet med et nyt klistermaerke daekker ikke kortet */
+    W.localStorage.removeItem(NK.Skuffe.NOEGLE);
+    NK.visFane("isomerer"); I.fundet[4] = []; I.vist[4] = {}; I.nytNiveau(4);
+    ["CCCC", "CC(C)C"].forEach(function (sm) {
+        var mm = smiles(NK, sm); NK.Layout.zigzag(mm, NK.Navn.analyser(mm));
+        if (I.venter) I.videre();
+        I.braet.saet(mm, true); I.aendret("atom"); I.indsend();
+    });
+    var gv = d.querySelector("#fane-isomerer .gave"), kr = d.getElementById("is-skort").getBoundingClientRect();
+    paastand("vinduet med klistermærket står under kortet og dækker ikke Næste", !!gv && gv.getBoundingClientRect().top >= kr.bottom, gv && Math.round(gv.getBoundingClientRect().top) + " < " + Math.round(kr.bottom));
+    Array.prototype.forEach.call(d.querySelectorAll(".gave"), function (x) { x.remove(); });
+    W.localStorage.removeItem(NK.Skuffe.NOEGLE);
+    I.fundet[4] = []; I.vist[4] = {}; I.nytNiveau(4);
     NK.visFane("zigzag");
 
     overskrift("9. Sproget");
     var tekst = d.body.innerText + "\n" + JSON.stringify(NK.Data) + "\n" + nT.map(function (x) { return besked(TJ.navn(x[1], x[0])); }).join("\n");
     paastand("ingen tankestreger (– og —)", !/[–—]/.test(tekst), (tekst.match(/.{0,30}[–—].{0,30}/) || [""])[0]);
     paastand("ingen 1+ eller 1−", !/\b1[+−-]\s/.test(tekst));
-    /* Brugerens regel 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var intro = [].concat(NK.Data.INTRO_ZIGZAG, NK.Data.INTRO_ZIGZAG_ATOMER, NK.Data.INTRO_NAVNE, NK.Data.INTRO_ISOMERER)
-        .map(function (l) { return l.tekst; });
-    var lange = intro.filter(function (t) { var n = t.split(/[.?] /).length; return t.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0]);
-    var halve = intro.filter(function (t) { return !/^[A-ZÆØÅ].*\.$/.test(t) || /^Her\b/.test(t); });
-    paastand("præsentationens trin er hele sætninger, og intet begynder med 'Her'", halve.length === 0, halve[0]);
+    /* R7: intet talesprog som "Husk" og "altså" i kortets tekster og beskederne */
+    var tale = tekst.match(/\b(Husk|husk|altså)\b/);
+    paastand("ingen 'Husk' eller 'altså' (R7)", !tale, tale && tale[0]);
     var ros = Object.keys(NK.Data.ROS).map(function (k) { return NK.Data.ROS[k]; });
     var korte = ros.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t) || t.split(" ").length < 5; });
     paastand("rosen er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
@@ -589,12 +675,27 @@ function koerTest(W) {
     function rydZZ() { d.querySelector('#zz-retning button[data-v="tegn"]').click(); Z.serier.tegn.status = Z.serier.tegn.status.map(function () { return 0; }); Z.startOpgave(); }
     NK.visFane("zigzag"); rydZZ();
     var ind = d.querySelector("#zz-skort .knap.indsend");
-    paastand("Zigzag: Indsend svar er grå, før alle C-atomer er brugt", ind && ind.classList.contains("ikke-klar") && !Z.loest);
+    paastand("Zigzag: Indsend svar er grå, før der er tegnet en kæde", ind && ind.classList.contains("ikke-klar") && !Z.loest);
+    paastand("Zigzag: intet loft ved molekylets antal C, og tælleren siger ikke, hvor mange der skal tegnes",
+        Z.braet.maks() >= Z.maal.antal + 10 && !/af/.test(d.getElementById("zz-tael").textContent), Z.braet.maks() + " / " + d.getElementById("zz-tael").textContent);
+    function kaedeZZ(n) {
+        var sm = ""; while (sm.length < n) sm += "C";
+        var m = smiles(NK, sm); NK.Layout.zigzag(m, NK.Navn.analyser(m));
+        Z.braet.saet(m, true); Z.aendret("atom");
+    }
+    var zzN = Z.maal.antal;
+    kaedeZZ(zzN + 1); Z.indsend();
+    var forMange = Z.linje || "";
+    paastand("Zigzag: for mange C giver 'for mange' uden at røbe antallet", !Z.loest && Z.beskedKlasse === "skidt" && /Det er for mange, så tæl C-atomerne i stregformlen/.test(forMange) &&
+        forMange.indexOf(" " + zzN + " ") < 0, forMange);
+    if (zzN > 2) { kaedeZZ(zzN - 1); Z.indsend(); }
+    paastand("Zigzag: for få C giver 'for få'", zzN <= 2 || (!Z.loest && /Det er for få/.test(Z.linje || "")), Z.linje);
+    rydZZ();
     Z.indsend();
     paastand("Zigzag: Indsend svar uden en færdig tegning bedømmer ikke", !Z.loest && Z.beskedKlasse !== "skidt");
     Z.braet.saet(Z.maal.mol.kopi(), true); Z.aendret("atom");
     ind = d.querySelector("#zz-skort .knap.indsend");
-    paastand("Zigzag: med alle C-atomer er Indsend svar klar, men intet er bedømt", ind && ind.classList.contains("klar") && !Z.loest);
+    paastand("Zigzag: med en tegning er Indsend svar klar, men intet er bedømt", ind && ind.classList.contains("klar") && !Z.loest);
     var opgTekst = d.querySelector("#zz-skort .sk-tekst").textContent;
     Z.indsend();
     var bliv = d.querySelector("#zz-skort .sk-bund.bliv");
@@ -641,7 +742,9 @@ function koerTest(W) {
         var langt = N.serie().liste.slice().sort(function (a, b) { return b.navn.length - a.navn.length; })[0];
         N.serie().liste[N.serie().nr] = langt; N.startOpgave(); kortMaal(N, "nv", "nv opgave", fejlK);
         N.hjaelpKlik(); kortMaal(N, "nv", "nv hint", fejlK);
-        N.hjaelpKlik(); kortMaal(N, "nv", "nv svaret", fejlK);
+        N.hjaelpKlik(); kortMaal(N, "nv", "nv hint 2", fejlK);
+        if (!N.loest) N.hjaelpKlik();
+        kortMaal(N, "nv", "nv svaret", fejlK);
         N.videre();
         NK.visFane("isomerer"); I.nytNiveau(7); I.tilpas(); kortMaal(I, "is", "is opgave", fejlK);
         I.hjaelpKlik(); kortMaal(I, "is", "is hint", fejlK);
