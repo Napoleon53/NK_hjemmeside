@@ -5,10 +5,12 @@
    b4-oxidation-oversigt, der bygges op én raekke ad gangen: alkoholen,
    typen, H paa carbonatomet med OH-gruppen, pilene og produkterne med
    stofklassen. Til hoejre et reagensglas med alkoholen i en traeklods og en
-   draabeflaske med kaliumpermanganat i sur opløsning (ChatGPT-figurerne i
+   draabeflaske med kaliumpermanganat i neutral opløsning (ChatGPT-figurerne i
    bil/, R27). Et klik paa flasken drypper permanganat i glasset: violet, der
-   bliver farveloest (mangan(II)ioner), naar alkoholen oxideres, og naeste
-   stof kommer frem i raekken. Kan stoffet ikke oxideres, bliver draaberne
+   bliver brunt med en brun sky og et brunt bundfald af mangan(IV)oxid (MnO₂),
+   naar alkoholen oxideres, og naeste stof kommer frem i raekken. Indtil
+   14. dec. 2026 var det sur opløsning (violet til farveloese mangan(II)ioner);
+   Niels slettede sur opløsning i B4.2 og bad om neutral opløsning her. Kan stoffet ikke oxideres, bliver draaberne
    violette. Indtil 9. dec. 2026 var det kaliumdichromat (orange til groen);
    Niels: ingen dichromat i B-bogen og dens animationer.
 
@@ -27,8 +29,10 @@
     var TUBE = { x: 930, y0: 176, b: 60, h: 200 };
     var MAAL = document.createElement("canvas").getContext("2d");
     var FL = { b: 62, h: 204, hjem: { x: 1117, y: 168, rot: 0 }, dryp: { x: 942, y: 148, rot: -2.25 } };
-    var FARVE = { alk: "#d9e6ee", alkL: "#ffffff", lilla: "#6d2a8f", lillaL: "#b06ad6" };
-    var A_ALK = 0.42, A_LILLA = 0.9;                  /* farveloes vaeske og violet permanganat */
+    var FARVE = { alk: "#d9e6ee", alkL: "#ffffff", lilla: "#6d2a8f", lillaL: "#b06ad6", brun: "#a8844f", brunL: "#d4b483" };
+    var A_ALK = 0.42, A_LILLA = 0.9;                  /* farveloes vaeske og violet permanganat (brun som paa fane 3) */
+    /* Den brune sky stiger og lægger sig, og bundfaldet vokser (som glas A og B paa fane 3) */
+    function sky(u) { return u < 0.5 ? NK.klamp(u * 2, 0, 1) * 0.9 : NK.lerp(0.9, 0.22, (u - 0.5) * 2); }
     var KLODS = { forhold: 0.1629, hulY: 0.1333 };
 
     /* ----- Molekylerne: zigzag med den funktionelle gruppe i groenblaa -------------------- */
@@ -137,7 +141,7 @@
 
     function nyRaekke() { return { vis: 0, type: 0, h: 0, stoffer: 1, pile: 0, kl: [0, 0, 0], slut: 0, aPil: [1, 1], aMol: [1, 1, 1] }; }
 
-    function glas(navn) { return { navn: navn, top: 134, c: FARVE.alk, l: FARVE.alkL, a: A_ALK, band: 0, bc: FARVE.lilla, bl: FARVE.lillaL, ba: A_LILLA }; }
+    function glas(navn) { return { navn: navn, top: 134, c: FARVE.alk, l: FARVE.alkL, a: A_ALK, band: 0, bc: FARVE.lilla, bl: FARVE.lillaL, ba: A_LILLA, sky: 0, bund: 0 }; }
 
     P.nulstil = function (nr, tal, o) {
         /* Spillet har sin egen fane (T28c) og faar arket med alle tre raekker */
@@ -153,14 +157,14 @@
         for (var k = 0; k < nr; k++) this.faerdig(k);
         this.dryppet = 0;
         if (nr === 0) { this.raekke = 0; this.rows[0].vis = 1; this.glas = glas("propan-1-ol"); }
-        if (nr === 1) { this.raekke = 0; this.glas = glas("propan-1-ol"); this.affarvet(this.glas); this.dryppet = 1; }
+        if (nr === 1) { this.raekke = 0; this.glas = glas("propan-1-ol"); this.brunt(this.glas); this.dryppet = 1; }
         if (nr === 2) { this.raekke = 1; this.rows[1].vis = 1; this.glas = glas("propan-2-ol"); }
         if (nr === 3) { this.raekke = 2; this.rows[2].vis = 1; this.glas = glas("2-methylpropan-2-ol"); }
         if (nr === 4) this.spilKlar();
     };
 
-    /* Glasset efter en oxidation: permanganat er blevet til farveloese mangan(II)ioner */
-    P.affarvet = function (g) { g.c = FARVE.alk; g.l = FARVE.alkL; g.a = A_ALK; g.top = 126; };
+    /* Glasset efter en oxidation: permanganat er blevet til et brunt bundfald af mangan(IV)oxid */
+    P.brunt = function (g) { g.c = FARVE.brun; g.l = FARVE.brunL; g.a = A_LILLA; g.sky = 0.22; g.bund = 1; g.top = 126; };
 
     /* Raekken, som den staar efter opgave k */
     P.faerdig = function (k) {
@@ -170,12 +174,12 @@
         if (k === 0 || k === 1) {
             R = this.rows[0];
             R.vis = 1; R.type = 2; R.h = 2; R.stoffer = k === 0 ? 2 : 3; R.pile = R.stoffer - 1; R.kl = [0, 2, k === 0 ? 0 : 2];
-            if (this.glas) { this.affarvet(this.glas); if (k === 1) this.glas.top = 118; }
+            if (this.glas) { this.brunt(this.glas); if (k === 1) { this.glas.top = 118; this.glas.bund = 1.25; } }
         }
         if (k === 2) {
             R = this.rows[1];
             R.vis = 1; R.type = 2; R.h = 2; R.stoffer = 2; R.pile = 1; R.kl = [0, 2, 0]; R.slut = 2;
-            if (this.glas) { var g2 = this.glas; this.affarvet(g2); g2.top = 118; g2.band = 8; g2.bc = FARVE.lilla; g2.bl = FARVE.lillaL; g2.ba = A_LILLA; }
+            if (this.glas) { var g2 = this.glas; this.brunt(g2); g2.top = 118; g2.band = 8; g2.bc = FARVE.lilla; g2.bl = FARVE.lillaL; g2.ba = A_LILLA; }
         }
         if (k === 3) {
             R = this.rows[2];
@@ -203,7 +207,7 @@
         else this.foer = this.gem();
         var mig = this, r = this.raekke, R = this.rows[r], g = this.glas, fl = this.fl;
         var reagerer = R.stoffer < D.RAEKKER[r].stoffer.length, forste = this.dryppet === 0;
-        var top0 = g.top, c0 = g.c, l0 = g.l, a0 = g.a;
+        var top0 = g.top, c0 = g.c, l0 = g.l, a0 = g.a, b0 = g.bund || 0;
         function stilling(fra, til, u) { fl.x = NK.lerp(fra.x, til.x, u); fl.y = NK.lerp(fra.y, til.y, u); fl.rot = NK.lerp(fra.rot, til.rot, u); }
         this.koe.paa(0.8, function (u) { stilling(FL.hjem, FL.dryp, u); })
             .paa(1.0, function (u, raa) {
@@ -219,9 +223,11 @@
             }, function () { mig.draaber = null; })
             .paa(0.7, function (u) { stilling(FL.dryp, FL.hjem, u); });
         if (reagerer) {
-            this.koe.paa(1.8, function (u) {
-                if (forste) { g.c = H.bland(FARVE.lilla, FARVE.alk, u); g.l = H.bland(FARVE.lillaL, FARVE.alkL, u); g.a = NK.lerp(A_LILLA, A_ALK, u); }
-                else { g.bc = H.bland(FARVE.lilla, FARVE.alk, u); g.bl = H.bland(FARVE.lillaL, FARVE.alkL, u); g.ba = NK.lerp(A_LILLA, A_ALK, u); }
+            /* Violet bliver brunt: en brun sky stiger og lægger sig, og bundfaldet vokser */
+            this.koe.paa(2.6, function (u) {
+                if (forste) { g.c = H.bland(FARVE.lilla, FARVE.brun, NK.klamp(u * 2, 0, 1)); g.l = H.bland(FARVE.lillaL, FARVE.brunL, NK.klamp(u * 2, 0, 1)); g.sky = sky(u); }
+                else { g.bc = H.bland(FARVE.lilla, FARVE.brun, NK.klamp(u * 2, 0, 1)); g.bl = H.bland(FARVE.lillaL, FARVE.brunL, NK.klamp(u * 2, 0, 1)); g.sky = 0.22 + 0.45 * Math.sin(Math.PI * u); }
+                g.bund = b0 + (forste ? 1 : 0.25) * NK.klamp((u - 0.35) / 0.65, 0, 1);
             }, function () { if (!forste) g.band = 0; })
                 .paa(0.6, function (u) { R.aPil[R.pile - 1] = u; }, null, function () { R.pile++; R.aPil[R.pile - 1] = 0; })
                 .paa(0.7, function (u) { R.aMol[R.stoffer - 1] = u; }, null, function () {
@@ -377,7 +383,7 @@
         var g = this.glas, T = TUBE, kb = 44.94 * T.b / 60 * 1.56, kh = kb * KLODS.forhold, ky = BORD - kh;
         /* Klodsen bag glasset, glasset, forkanten foran */
         H.figur(ctx, "traeklods", T.x - kb / 2, ky, kb, kh, function (c, x, y, b, h) { c.fillStyle = "#a8743f"; c.fillRect(x, y, b, h); });
-        H.reagensglas(ctx, T.x - T.b / 2, T.y0, T.b, T.h, { farve: g.c, lys: g.l, top: g.top, alfa: g.a,
+        H.reagensglas(ctx, T.x - T.b / 2, T.y0, T.b, T.h, { farve: g.c, lys: g.l, top: g.top, alfa: g.a, sky: g.sky, bund: g.bund,
             band: g.band ? { h: g.band, farve: g.bc, lys: g.bl, alfa: g.ba === undefined ? A_LILLA : g.ba } : null });
         H.figur(ctx, "traeklods_forkant", T.x - kb / 2, ky + kh * KLODS.hulY, kb, kh * (1 - KLODS.hulY));
         H.skilt(ctx, g.navn, T.x, T.y0 - 18, 15);
@@ -404,8 +410,8 @@
         });
         ctx.shadowBlur = 0;
         var e0 = 0.5596 * FL.h, e1 = 0.8558 * FL.h;
-        H.tekst(ctx, "KMnO₄", 0, e0 + (e1 - e0) * 0.36, 12, F.TEKST, "center", "700");
-        H.tekst(ctx, "(sur)", 0, e0 + (e1 - e0) * 0.66, 11, F.MAT, "center", "600");
+        /* Kun KMnO₄ som paa fane 3 (mærkaten "(sur)" er væk fra 14. dec. 2026: neutral opløsning) */
+        H.tekst(ctx, "KMnO₄", 0, (e0 + e1) / 2, 12, F.TEKST, "center", "700");
         ctx.restore();
         if (fl.rot === 0) H.skilt(ctx, "kaliumpermanganat", fl.x, fl.y - 18, 14);
     };

@@ -150,9 +150,9 @@ giver 2 OH⁻.
    så det ikke forveksles med ioner) med "?", til eleven har svaret.
 2. **Hvad dannes?** Bogens figur `b4-oxidation-oversigt` bygges op på et ark,
    én række ad gangen (R13). Ved siden af står et reagensglas med alkoholen
-   og en dråbeflaske med kaliumpermanganat i sur opløsning: violet
-   permanganat bliver til farveløse mangan(II)ioner, når det oxiderer
-   alkoholen (B4.2). Opgave 1 begynder med at dryppe (R12), så kommer farveskiftet,
+   og en dråbeflaske med kaliumpermanganat i neutral opløsning: violet
+   permanganat bliver til et brunt bundfald af mangan(IV)oxid, når det
+   oxiderer alkoholen (B4.2). Opgave 1 begynder med at dryppe (R12), så kommer bundfaldet,
    antallet af carbonatomer, som carbonatomet med OH-gruppen er bundet til
    (typen), antallet af H på det og stofklassen. Opgave 2 drypper igen:
    propanal bliver til propansyre, og propan-1-ol er oxideret to gange.
@@ -190,8 +190,11 @@ indikatorpapiret tegnes af koden.
 
 ### Forenklinger og mine valg (ikke brugerens)
 
-* Fane 2 bruger permanganat i sur opløsning (violet til farveløs) og fane 3
-  permanganat i neutral opløsning (violet til brunsten, som øvelsen). Den
+* Fane 2 og fane 3 bruger begge permanganat i neutral opløsning (violet til
+  et brunt bundfald, som øvelsen). Fane 2 brugte sur opløsning (violet til
+  farveløse mangan(II)ioner) indtil 14. dec. 2026, hvor brugeren slettede sur
+  opløsning i B4.2 og bad om neutral opløsning i opgave B4.2.14 og her. Fane 2
+  siger "mangan(IV)oxid" som bogen, fane 3 "brunsten" som øvelsen. Den
   gamle udgaves "mild" og "kraftig" oxidation er væk: en primær alkohol
   oxideres i to dryp, først til aldehydet og så til syren.
 * **Ingen dichromat (Niels 9. dec. 2026).** Fane 2 brugte kaliumdichromat

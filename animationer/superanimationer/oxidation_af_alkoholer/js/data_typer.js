@@ -3,9 +3,10 @@
 
    Runde T27 (5. dec. 2026). Bogens figur b4-oxidation-oversigt bygges op
    paa et ark, én raekke ad gangen (R13), og ved siden af staar et
-   reagensglas med alkoholen og en draabeflaske med kaliumpermanganat i sur
-   opløsning (B4.2): violet permanganat bliver til farveloese
-   mangan(II)ioner, naar det oxiderer alkoholen. Pointen fra fane 1 gaar
+   reagensglas med alkoholen og en draabeflaske med kaliumpermanganat i
+   neutral opløsning (B4.2): violet permanganat bliver til et brunt bundfald
+   af mangan(IV)oxid, naar det oxiderer alkoholen (fra 14. dec. 2026; foer sur
+   opløsning og farveloese mangan(II)ioner, som Niels slettede i B4.2). Pointen fra fane 1 gaar
    igen: antallet af H paa carbonatomet med OH-gruppen afgoer, hvor mange
    gange alkoholen kan oxideres. Spillet paa tid (R26) staar i D.SPIL_OPG og
    har sin egen fane 4, Highscore (T28c).
@@ -51,12 +52,12 @@
         { id: "primaer", navn: "Primær alkohol",
           trin: [
               dryp(0, "Tilsæt kaliumpermanganat til propan-1-ol med dråbeflasken."),
-              { type: "valg", spm: "Hvad viser det, at den violette farve forsvinder i propan-1-ol?", fastOrden: true,
+              { type: "valg", spm: "Hvad viser det brune bundfald i glasset med propan-1-ol?", fastOrden: true,
                 svar: [{ t: "Propan-1-ol er oxideret", ok: true },
-                       { t: "Propan-1-ol er fordampet", forkl: "Farveskiftet kommer fra permanganat. Violet permanganat bliver til farveløse mangan(II)ioner, når det oxiderer et andet stof." },
-                       { t: "Der sker ingen reaktion", forkl: "Et farveskift viser, at der sker en reaktion. Violet permanganat bliver reduceret til farveløse mangan(II)ioner." }],
-                hint: ["Den violette farve kommer fra permanganat.", "I sur opløsning bliver violet permanganat reduceret til farveløse mangan(II)ioner.", "Når permanganat bliver reduceret, bliver alkoholen oxideret."],
-                slut: "Permanganat er reduceret til farveløse mangan(II)ioner, så propan-1-ol er blevet oxideret." },
+                       { t: "Propan-1-ol er fordampet", forkl: "Bundfaldet kommer fra permanganat. Violet permanganat bliver til et brunt bundfald af mangan(IV)oxid, når det oxiderer et andet stof." },
+                       { t: "Der sker ingen reaktion", forkl: "Et bundfald viser, at der sker en reaktion. Violet permanganat bliver reduceret til brunt mangan(IV)oxid." }],
+                hint: ["Det brune bundfald kommer fra permanganat.", "I neutral opløsning bliver violet permanganat reduceret til et brunt bundfald af mangan(IV)oxid.", "Når permanganat bliver reduceret, bliver alkoholen oxideret."],
+                slut: "Permanganat er reduceret til brunt mangan(IV)oxid, så propan-1-ol er blevet oxideret." },
               { type: "valg", spm: "Hvor mange andre carbonatomer er carbonatomet med OH-gruppen i propan-1-ol bundet til?", fastOrden: true,
                 start: function (s) { s.vis(0, "type", 1); s.lys = { r: 0, i: 0 }; },
                 svar: [{ t: "Ét carbonatom", ok: true },
@@ -162,9 +163,9 @@
               dryp(2, "Tilsæt kaliumpermanganat til 2-methylpropan-2-ol med dråbeflasken."),
               { type: "valg", spm: "Hvad viser den violette farve i glasset med 2-methylpropan-2-ol?",
                 svar: [{ t: "2-methylpropan-2-ol oxideres ikke", ok: true },
-                       { t: "Der dannes en keton", forkl: "Dannes der en keton, bliver opløsningen farveløs som med propan-2-ol." },
-                       { t: "Der dannes et aldehyd", forkl: "Dannes der et aldehyd, bliver opløsningen farveløs som med propan-1-ol." }],
-                hint: ["Violet permanganat bliver til farveløse mangan(II)ioner, når det oxiderer et andet stof.", "Opløsningen er violet efter tilsætningen af kaliumpermanganat.", "Carbonatomet med OH-gruppen i 2-methylpropan-2-ol har intet hydrogenatom."],
+                       { t: "Der dannes en keton", forkl: "Dannes der en keton, bliver opløsningen brun som med propan-2-ol." },
+                       { t: "Der dannes et aldehyd", forkl: "Dannes der et aldehyd, bliver opløsningen brun som med propan-1-ol." }],
+                hint: ["Violet permanganat bliver til et brunt bundfald af mangan(IV)oxid, når det oxiderer et andet stof.", "Opløsningen er violet efter tilsætningen af kaliumpermanganat.", "Carbonatomet med OH-gruppen i 2-methylpropan-2-ol har intet hydrogenatom."],
                 efter: function (s) { s.vis(2, "slut", 2); },
                 slut: "Carbonatomet med OH-gruppen har intet hydrogenatom, så en tertiær alkohol oxideres ikke." }
           ],
