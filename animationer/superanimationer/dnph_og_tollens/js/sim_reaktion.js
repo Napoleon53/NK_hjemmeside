@@ -12,12 +12,28 @@
                 gaar af, DNPH glider ind, og C=O bliver til C=N
      ekstra     kondensation eller C=N
    Tollens (afstemningen i bogens trin):
+     vej        eleven vaelger, om oxidationstallene skal findes selv eller
+                trin for trin (brugeren 15. dec. 2026). Klikket er valget
+     gO, gH     kun trin for trin: elektroner delvist afgivet til O og
+                optaget fra H i ethanal (elektronegativitetsvejen, C-bogens
+                8.3). Elektronparrene staar som prikker paa bindingerne og
+                rykker hen til det mest elektronegative atom
      oxFra      oxidationstallet for carbonylgruppens carbonatom
+     gP         kun trin for trin: elektroner afgivet til O i ethanoat-ionen
      oxTil      det samme carbonatom i carboxylat-ionen
-     ag         antallet af Ag⁺ (stigning og fald)
+     oxAg       oxidationstallene for Ag⁺ og Ag
+     oxid       hvilket atom bliver oxideret?
+     stig, fald stigningen for carbon og faldet for sølv
+     ag         antallet af Ag⁺
+     lad        ladningen paa hver side, foer OH⁻ og H₂O er med
      oh         ladningen afstemmes med OH⁻
      h2o        hydrogen afstemmes med H₂O; oxygen er et tjek
      ekstra     ammoniakken
+   Brugeren 15. dec. 2026: afstemningen gik "lidt hurtigt fremad". Trinene
+   foelger nu C-bogens 8.4 (som redoxafstemning), og tringuiden i panelet
+   viser, hvor i afstemningen eleven er (D.AFSTEM_TRIN).
+   Ethanal og ethanoat-ionen staar som stregformler med alle atomer, og
+   carbonatomet vender ens i begge (D.STREG, brugeren 15. dec. 2026).
 
    Alle tal regnes af modellen (K.dnphScene og K.tollensSkema i kemi.js).
    Skemaet tegnes som afstemningsfigurerne i C-bogens afsnit 8.4:
@@ -42,14 +58,17 @@
     var AF = D.AFSTEM_FARVE;
     var ANIM = 2.4;                  /* sekunder for reaktionen */
 
-    var TRIN_TOLLENS = ["oxFra", "oxTil", "ag", "oh", "h2o"];
+    var TRIN_AFSTEM = ["oxAg", "oxid", "stig", "fald", "ag", "lad", "oh", "h2o"];
+    var TRIN_SELV = ["oxFra", "oxTil"].concat(TRIN_AFSTEM);
+    var TRIN_GENNEM = ["gO", "gH", "oxFra", "gP", "oxTil"].concat(TRIN_AFSTEM);
+    var GENNEM = { gO: 1, gH: 1, gP: 1 };
     var maaleCtx = null;
 
     function SimReaktion() {
         var mig = this;
         this.opgaver = D.REAKTIONER.map(function (r, i) {
             var o = { nr: i, r: r, id: r.id, slags: r.slags, stof: r.stof };
-            o.trin = r.slags === "dnph" ? ["vand", "reaktion"] : TRIN_TOLLENS.slice();
+            o.trin = r.slags === "dnph" ? ["vand", "reaktion"] : ["vej"].concat(TRIN_SELV);
             if (r.ekstra) o.trin.push("ekstra");
             return o;
         });
@@ -65,6 +84,13 @@
 
     var P = SimReaktion.prototype;
     F.paa(P, "r");
+
+    /* Tringuiden foelger kortet: den tegnes, hver gang kortet tegnes */
+    var visKort0 = P.visKort;
+    P.visKort = function () {
+        visKort0.call(this);
+        this.visGuide();
+    };
 
     /* ----- Hukommelsen ----------------------------------------------------------- */
     P.hentStatus = function () {
@@ -106,18 +132,10 @@
         NK.el("r-liste").innerHTML = html;
     };
 
-    /* Titlerne laases op i takt (brugeren 21. nov. 2026, "husk dette"): kun
-       de loeste opgaver og den, eleven er ved, viser titlen. De kommende
-       staar som et nummer med en graa streg og kan ikke klikkes, til eleven
-       er naaet dertil: alle foer den er loest (Vis svaret taeller som
-       loest), eller eleven har vaeret der (besoegt; naaet er et andet navn
-       her). */
-    P.aabenOpgave = function (i) {
-        if (this.status[i] && this.status[i].loest) return true;
-        if (this.besoegt && this.besoegt[i]) return true;
-        for (var j = 0; j < i; j++) if (!this.status[j].loest) return false;
-        return true;
-    };
+    /* Alle tre opgaver kan vaelges fra start (brugeren 15. dec. 2026: "det i
+       fane 2 skal være muligt at spole hen til tollens"). Undtagelse fra
+       reglen om titler, der laases op i takt (21. nov. 2026) */
+    P.aabenOpgave = function () { return true; };
 
     P.visListe = function () {
         var knapper = NK.el("r-liste").querySelectorAll("[data-opg]");
@@ -138,6 +156,52 @@
         NK.saetTekst("r-loest", String(this.antalLoest()));
     };
 
+    /* Tringuiden (som "De syv trin" i redoxafstemning): kun ved Tollens'
+       reaktion, hvor den afloeser kortet "De to reaktioner". Det punkt,
+       eleven er ved, er blaat; et klaret punkt faar et groent flueben (gult,
+       hvis svaret blev vist). Punkt 1 viser sine underpunkter, mens eleven
+       er der */
+    P.visGuide = function () {
+        var boks = NK.el("r-guide"), om = NK.el("r-om");
+        if (!boks) return;
+        var tollens = this.opg && this.opg.slags === "tollens";
+        boks.hidden = !tollens;
+        if (om) om.hidden = tollens;
+        if (!tollens) return;
+        var mig = this, tr = this.trin(), kendt = this.kendt, vist = this.vistTrin || {};
+        function status(liste) {
+            var med = liste.filter(function (t) { return mig.opg.trin.indexOf(t) >= 0 && t !== "vej"; });
+            var alle = med.length && med.every(function (t) { return kendt[t]; });
+            if (alle) return med.some(function (t) { return vist[t]; }) ? "vist" : "gjort";
+            if (liste.indexOf(tr) >= 0 && !mig.faerdig) return "aktiv";
+            return "";
+        }
+        var h = "";
+        D.AFSTEM_TRIN.forEach(function (p, i) {
+            var st = status(p.trin);
+            h += '<li class="trin-punkt ' + st + '"><span class="tnr">' + (st === "gjort" || st === "vist" ? "✓" : i + 1) + '</span><span class="tnavn">' + NK.html(p.navn) + "</span>" +
+                (st === "vist" ? '<span class="tvist">svaret vist</span>' : "") + "</li>";
+            if (p.under && st === "aktiv" && tr !== "vej") {
+                p.under.forEach(function (u) {
+                    var su = status(u.trin);
+                    if (!u.trin.some(function (t) { return mig.opg.trin.indexOf(t) >= 0; })) return;
+                    h += '<li class="trin-punkt under ' + su + '"><span class="tnr">' + (su === "gjort" || su === "vist" ? "✓" : "") + '</span><span class="tnavn">' + NK.html(u.navn) + "</span></li>";
+                });
+            }
+        });
+        var ekstra = this.opg.trin.indexOf("ekstra") >= 0 && tr === "ekstra" && !this.faerdig;
+        h += '<li class="trin-punkt efter ' + (this.faerdig ? "gjort" : (ekstra ? "aktiv" : "")) + '"><span class="tnr">' + (this.faerdig ? "✓" : "+") + '</span><span class="tnavn">Ammoniakken i reagenset</span></li>';
+        NK.el("r-guideliste").innerHTML = D.sub(h);
+        /* På en lav skærm rulles panelet, så det aktive trin kan ses */
+        var aktive = boks.querySelectorAll(".trin-punkt.aktiv"), panel = boks.closest(".panel");
+        var a = aktive[aktive.length - 1];
+        if (a && panel) {
+            var pr = panel.getBoundingClientRect(), ar = a.getBoundingClientRect();
+            if (ar.bottom > pr.bottom - 8) panel.scrollTop += ar.bottom - pr.bottom + 16;
+            else if (ar.top < pr.top + 8) panel.scrollTop -= pr.top - ar.top + 16;
+        }
+    };
+
     /* ----- En opgave ------------------------------------------------------------- */
     P.vaelg = function (i) {
         this.nr = i;
@@ -156,6 +220,7 @@
         this.hintMaerke = 0;
         this.animT = null;
         this.faerdig = false;
+        this.vistTrin = {};
         if (this.opg.slags === "dnph") {
             this.sc = K.dnphScene(this.opg.stof);
             this.efter = K.dnphEfter(this.sc);
@@ -166,7 +231,13 @@
         } else {
             this.sk = K.tollensSkema(this.opg.stof);
             this.aldT = K.tegneMol(this.opg.stof);
+            this.stregA = K.stregformel(this.opg.stof);
+            this.stregP = K.stregformel(this.sk.produkt);
             this.sc = null;
+            this.vej = null;
+            this.opg.trin = ["vej"].concat(TRIN_SELV, this.opg.r.ekstra ? ["ekstra"] : []);
+            this.par = { o0: 0, h0: 0, o1: 0 };
+            this.parMaal = { o0: 0, h0: 0, o1: 0 };
         }
         this.besked("", "");
         this.nulstilHjaelp();
@@ -185,9 +256,24 @@
 
     P.ekstra = function () { return D.EKSTRA[this.opg.r.ekstra]; };
 
+    /* Trin for trin: teksterne til trinnet (D.GENNEMGANG), ellers null */
+    P.gennem = function (tr) {
+        tr = tr || this.trin();
+        if (D.AFSTEM[tr]) return D.AFSTEM[tr];
+        if (GENNEM[tr] || (this.vej === "trin" && (tr === "oxFra" || tr === "oxTil"))) return D.GENNEMGANG[tr];
+        return null;
+    };
+
+    /* Staar eleven i gennemgangen af oxidationstallene? Saa er
+       elektronegativiteten, elektronparrene og regnskabet paa tavlen */
+    P.iGennemgang = function () { return this.vej === "trin" && !this.naaet("oxid"); };
+
     /* Svarene paa kortet for det trin, eleven staar i */
     P.svarListe = function () {
-        var tr = this.trin();
+        var tr = this.trin(), g = this.gennem(tr);
+        if (tr === "vej") return D.VEJ_SVAR.map(function (t, j) { return { t: t, v: j }; });
+        if (g && (tr === "oxFra" || tr === "oxTil")) return g.svar.map(function (v) { return { t: D.rom(v), v: v }; });
+        if (g) return g.svar.map(function (t, j) { return { t: t, v: j }; });
         if (tr === "oxFra" || tr === "oxTil") return D.OXTAL.map(function (v) { return { t: D.rom(v), v: v }; });
         if (tr === "ag" || tr === "oh" || tr === "h2o") return D.KOEF_VALG.map(function (v) { return { t: String(v), v: v }; });
         if (tr === "ekstra") return this.ekstra().svar.map(function (s, j) { return { t: s, v: j }; });
@@ -202,6 +288,8 @@
         if (tr === "oh") return s.oh;
         if (tr === "h2o") return s.h2o;
         if (tr === "ekstra") return this.ekstra().rigtig;
+        var g = this.gennem(tr);
+        if (g) return g.rigtig;
         return null;
     };
 
@@ -211,8 +299,10 @@
             return { slags: "opgave", chip: chip, tekst: "Når " + st + " reagerer med DNPH, fraspaltes der vand. Klik på de tre atomer, der bliver til vand, og tryk Indsend svar." };
         if (tr === "reaktion")
             return { slags: "opgave", chip: "Reaktionen", tekst: "Oxygenatomet fra C=O og de to hydrogenatomer fra NH₂-gruppen fraspaltes som vand, og nitrogenatomet binder sig til carbonatomet." };
-        var s = this.sk;
-        if (tr === "oxFra") tekst = "Hvad er oxidationstallet for carbonatomet i carbonylgruppen i " + st + "? Vælg, og tryk Indsend svar.";
+        var s = this.sk, g = this.gennem(tr);
+        if (tr === "vej") tekst = "Afstemningen begynder med oxidationstallet for carbonatomet i " + st + " og i " + s.produkt + "-ionen. Vil du finde dem selv eller trin for trin?";
+        else if (g) tekst = g.spm;
+        else if (tr === "oxFra") tekst = "Hvad er oxidationstallet for carbonatomet i carbonylgruppen i " + st + "? Vælg, og tryk Indsend svar.";
         else if (tr === "oxTil") tekst = D.stor(st) + " oxideres til " + s.produkt + "-ionen. Hvad er oxidationstallet for carbonatomet i COO⁻-gruppen i " + s.produkt + "-ionen?";
         else if (tr === "ag") tekst = "Oxidationstallet for carbonatomet stiger " + s.stigning + ", og for sølv falder det " + s.fald + ". Hvor mange Ag⁺ skal der til pr. " + st + "molekyle?";
         else if (tr === "oh") tekst = "Ladningen afstemmes med OH⁻. Hvor mange OH⁻ skal der stå til venstre i skemaet?";
@@ -226,12 +316,20 @@
 
     P.svarValg = function (j) {
         if (this.trin() === "vand" || this.trin() === "reaktion") return;
+        if (this.trin() === "vej") { this.vaelgVej(j === 0 ? "selv" : "trin"); return; }
         this.valgt = this.valgt === j ? null : j;
         this.visKort();
     };
 
-    P.skjulIndsend = function () { return this.trin() === "reaktion"; };
-    P.skjulHint = function () { return this.trin() === "reaktion"; };
+    /* Valget er ikke et svar: intet Rigtigt, kortet gaar straks videre */
+    P.vaelgVej = function (vej) {
+        this.vej = vej;
+        this.opg.trin = ["vej"].concat(vej === "trin" ? TRIN_GENNEM : TRIN_SELV, this.opg.r.ekstra ? ["ekstra"] : []);
+        this.naesteTrin();
+    };
+
+    P.skjulIndsend = function () { return this.trin() === "reaktion" || this.trin() === "vej"; };
+    P.skjulHint = function () { return this.trin() === "reaktion" || this.trin() === "vej"; };
 
     P.kanSendes = function () {
         if (this.trin() === "vand") return this.valgtAtomer.length > 0;
@@ -277,6 +375,10 @@
         this.valgt = null;
         this.kendt[tr] = true;
         this.sejrT = 0;
+        /* Elektronparrene rykker hen til det mest elektronegative atom */
+        if (tr === "gO") this.parMaal.o0 = 1;
+        if (tr === "gH") this.parMaal.h0 = 1;
+        if (tr === "gP") this.parMaal.o1 = 1;
         this.rigtigt(nr, this.forklaring(tr), vist);
     };
 
@@ -303,8 +405,7 @@
         this.faerdig = true;
         var alle = this.antalLoest() === this.opgaver.length;
         if (alle && foerste) tekst += " " + D.FAERDIG.r;
-        var naeste = this.naesteUloeste();
-        var knap = naeste >= 0 ? "Næste opgave →" : "Videre til Ukendte stoffer →";
+        var knap = this.videreTekst();
         if (svarNr === null) this.groen = { chip: "Reaktionen", maade: "selv", tekst: tekst, knap: knap };
         else this.groen = { spm: true, svarNr: svarNr, maade: vist || this.sv ? "svar" : "selv", tekst: tekst, knap: knap };
         this.besked("", "");
@@ -350,9 +451,10 @@
 
     /* Forklaringerne til det rigtige svar */
     P.forklaring = function (tr) {
-        var s = this.sk;
-        if (tr === "oxFra") return K.regnestykke(s.ald.mol, s.cA) + ". Oxidationstallet er " + D.rom(s.cFra) + ".";
-        if (tr === "oxTil") return K.regnestykke(s.prod.mol, s.cP) + ". Oxidationstallet stiger fra " + D.rom(s.cFra) + " til " + D.rom(s.cTil) + ", så aldehydet er oxideret.";
+        var s = this.sk, g = this.gennem(tr);
+        if (g) return g.forklaring;
+        if (tr === "oxFra") return K.oxForklaring(s.ald.mol, s.cA);
+        if (tr === "oxTil") return K.oxForklaring(s.prod.mol, s.cP) + " Det stiger fra " + D.rom(s.cFra) + " til " + D.rom(s.cTil) + ", så aldehydet er oxideret.";
         if (tr === "ag") return "Oxidationstallet stiger " + s.stigning + " for carbonatomet og falder " + s.fald + " for hvert sølvatom fra Ag⁺ til Ag. Der skal " + s.kAg + " Ag⁺ til, og der dannes " + s.kAg + " Ag.";
         if (tr === "oh") return "Til venstre giver " + s.kAg + " Ag⁺ ladningen " + D.fortegn(s.ladV0) + ". Til højre er ladningen " + D.fortegn(s.ladH) + ". Med " + s.oh + " OH⁻ er ladningen " + D.fortegn(s.ladH) + " på begge sider.";
         if (tr === "h2o") return "Til venstre er der " + s.hAld + " + " + s.oh + " = " + s.hV + " H. Med " + s.h2o + " H₂O er der også " + s.hV + " til højre. Oxygen passer: " + s.oV + " på hver side.";
@@ -361,7 +463,8 @@
     };
 
     P.fejlTekst = function (tr, v, nr) {
-        var s = this.sk;
+        var s = this.sk, g = this.gennem(tr);
+        if (g) return g.forkert[nr] || "Prøv et andet svar.";
         if (tr === "oxFra") return K.oxFejl(s.ald.mol, s.cA, v);
         if (tr === "oxTil") return K.oxFejl(s.prod.mol, s.cP, v);
         if (tr === "ag") {
@@ -374,11 +477,17 @@
         return "";
     };
 
-    /* Kortets knap gaar altid fremad */
+    /* Kortets knap gaar altid fremad. Er alt paa begge faner loest, har
+       kortet ingen knap (fane 3 er taget ud 15. dec. 2026) */
+    P.videreTekst = function () {
+        if (this.naesteUloeste() >= 0) return "Næste opgave →";
+        return NK.alleLoest && NK.alleLoest("fane-t") ? null : "Videre til Hvad viser testene? →";
+    };
+
     P.videre = function () {
         var naeste = this.naesteUloeste();
         if (naeste >= 0) { this.vaelg(naeste); return; }
-        if (NK.visFane) NK.visFane("fane-u");
+        if (NK.visFane) NK.visFane("fane-t");
     };
 
     P.forfra = function () {
@@ -393,8 +502,12 @@
         if (this.groen) return [];
         var tr = this.trin(), s = this.sk;
         if (tr === "vand") return ["Vand er H₂O. Oxygenatomet kommer fra carbonylgruppen, C=O.", "De to hydrogenatomer sidder på NH₂-gruppen for enden af DNPH."];
-        if (tr === "oxFra") return ["Se på de fire bindinger fra det markerede carbonatom: til H −1, til O +1 og til C 0.", "En dobbeltbinding til O tæller +2."];
-        if (tr === "oxTil") return ["Carbonatomet har nu tre bindinger til oxygen og ingen til H.", "Dobbeltbindingen til O tæller +2 og enkeltbindingen +1."];
+        var g = this.gennem(tr);
+        if (g) return g.hint;
+        if (tr === "oxFra") return ["Elektronparret i en binding ligger tættest på atomet med den højeste elektronegativitet: O 3,5, C 2,5 og H 2,1.",
+            "Carbonatomet har delvist afgivet 2 elektroner til oxygen og delvist optaget 1 elektron fra hydrogen. " + D.TEGN_REGEL];
+        if (tr === "oxTil") return ["Carbonatomet har nu tre elektronpar til oxygen og ingen binding til hydrogen.",
+            "Carbonatomet har delvist afgivet 3 elektroner til oxygen og ikke optaget nogen."];
         if (tr === "ag") return ["Den samlede stigning skal være lige så stor som det samlede fald."];
         if (tr === "oh") return ["Tæl ladningen på hver side. OH⁻ står til venstre og giver −1 hver.", "Til venstre: " + D.fortegn(s.ladV0) + " fra Ag⁺. Til højre: " + D.fortegn(s.ladH) + ". Hvor mange gange −1 mangler til venstre?"];
         if (tr === "h2o") return ["Tæl H på hver side. Hvert H₂O har 2 H.", "Til venstre: " + s.hV + " H. Til højre: " + s.hProd + " H i " + s.produkt + "."];
@@ -407,6 +520,7 @@
     P.visSvar = function () {
         this.sv = true;
         var tr = this.trin();
+        if (this.vistTrin) this.vistTrin[tr] = true;
         if (tr === "vand") {
             this.valgtAtomer = K.vandAtomer(this.sc);
             this.bedoem(true);
@@ -454,6 +568,16 @@
         this.vaelg(this.nr);
     };
 
+    /* Elektronparrene glider roligt paa plads (ca. 1 sekund) */
+    P.opdaterPar = function (dt) {
+        if (!this.par) return;
+        var p = this.par, m = this.parMaal;
+        Object.keys(p).forEach(function (k) {
+            if (p[k] < m[k]) p[k] = Math.min(m[k], p[k] + dt / 1.1);
+            else if (p[k] > m[k]) p[k] = m[k];
+        });
+    };
+
     /* ----- Layout og tegning ------------------------------------------------------ */
     P.layout = function () {
         this.lay = this.tavleLayout();
@@ -463,6 +587,7 @@
     };
 
     P.opdaterScene = function (dt) {
+        this.opdaterPar(dt);
         if (this.animT !== null && this.trin() === "reaktion") {
             this.animT += dt;
             /* animT nulstilles, foer opgaven gaar videre. Ellers bliver
@@ -636,33 +761,55 @@
         });
     };
 
-    /* ----- Tollens: reaktionsskemaet ------------------------------------------------- */
+    /* ----- Tollens: reaktionsskemaet -------------------------------------------------
+       Ethanal og ethanoat-ionen staar som stregformler med alle atomer
+       (D.STREG); et andet aldehyd ville faa zigzagformler som foer. Under
+       gennemgangen trin for trin staar elektronegativiteten oeverst til
+       venstre, elektronparrene ved carbonatomet som prikker, og
+       elektronregnskabet under molekylerne. Pilene under skemaet kommer
+       foerst, naar gennemgangen er slut */
     P.tegnTollens = function (ctx, tv) {
         var s = this.sk, mig = this, tr = this.trin(), faerdig = this.faerdig;
-        var kendt = this.kendt;
+        var kendt = this.kendt, gennem = this.iGennemgang();
         var aktiv = function (navn) { return tr === navn && !mig.groen; };
+        var A = this.stregA, Pr = this.stregP;
+        var molA = A ? A.mol : this.aldT.mol, cA = A ? A.c : this.aldT.c;
+        var molP = Pr ? Pr.mol : s.prod.mol, cP = Pr ? Pr.c : s.cP;
+        var stil = A && Pr ? "alle" : "zigzag";
+        /* Under gennemgangen faar O og H deres farver, saa prikkerne kan
+           ses at hoere til atomerne (som i oxidation_af_alkoholer) */
+        function atomFarve(mol, d) {
+            return function (id) {
+                if (id === d.c && (d.side === 0 ? kendt.oxFra : kendt.oxTil)) return AF.ox;
+                if (!gennem) return null;
+                var e = mol.atom(id).el;
+                return e === "C" ? null : D.ATOM_FARVE[e] || null;
+            };
+        }
         /* Delene i skemaet. Molekylerne maales foerst ved skala 1 */
-        var prodT = { mol: s.prod.mol, c: s.cP };
         var dele = [
-            { slags: "mol", t: this.aldT.mol, c: this.aldT.c, side: 0 },
+            { slags: "mol", t: molA, c: cA, side: 0 },
             { slags: "plus" },
             { slags: "ion", t: "Ag⁺", koef: "ag", ag: true, side: 0 },
             { slags: "plus" },
             { slags: "ion", t: "OH⁻", koef: "oh", side: 0 },
             { slags: "pil" },
-            { slags: "mol", t: prodT.mol, c: prodT.c, side: 1 },
+            { slags: "mol", t: molP, c: cP, side: 1 },
             { slags: "plus" },
             { slags: "ion", t: "Ag", koef: "ag", ag: true, side: 1 },
             { slags: "plus" },
             { slags: "ion", t: "H₂O", koef: "h2o", side: 1 }
         ];
+        function geoValg(sk, d) {
+            return { skala: sk, stil: stil, farve: BLAEK, visC: function (id) { return id === d.c; },
+                skrift: NK.klamp(sk * 0.42, 13, 24), linje: NK.klamp(sk * 0.05, 1.8, 3) };
+        }
         /* Skalaen: hele skemaet skal kunne vaere i bredden */
         function maal(sk) {
             var fs = NK.klamp(sk * 0.56, 13, 26), w = 0;
             dele.forEach(function (d) {
                 if (d.slags === "mol") {
-                    d.geo0 = NK.Struktur.geometri(d.t, { skala: sk, stil: "zigzag", farve: BLAEK, visC: function (id) { return id === d.c; },
-                        skrift: NK.klamp(sk * 0.42, 13, 24), linje: NK.klamp(sk * 0.05, 1.8, 3) });
+                    d.geo0 = NK.Struktur.geometri(d.t, geoValg(sk, d));
                     d.b = d.geo0.x1 - d.geo0.x0;
                 } else if (d.slags === "ion") {
                     ctx.font = "600 " + fs + "px " + FONT;
@@ -672,33 +819,51 @@
             });
             return { w: w, fs: fs };
         }
-        /* Skalaen: bredden og hoejden skal passe paa tavlen */
         function hoejde() {
             return Math.max.apply(null, dele.filter(function (d) { return d.slags === "mol"; }).map(function (d) { return d.geo0.y1 - d.geo0.y0; }));
         }
+        /* Oeverst plads til elektronegativiteten under gennemgangen */
+        var ENH = 46;
+        function midtY(h, fs) {
+            var y = Math.max(tv.h * 0.3, h / 2 + fs * 1.6 + 12);
+            if (gennem) y = Math.max(y, ENH + 22 + h / 2);
+            return y;
+        }
         /* Under skemaet: to pile og tre linjer med regnestykker */
         function forHoejt() {
-            var h = hoejde(), top = Math.max(tv.h * 0.3, h / 2 + m.fs * 1.6 + 12);
-            return top + h / 2 + m.fs * 8.6 > tv.h - 8;
+            var h = hoejde();
+            return midtY(h, m.fs) + h / 2 + m.fs * 8.6 > tv.h - 8;
         }
         var sk = 64, m = maal(sk), n = 0;
         while ((m.w > tv.b - 40 || hoejde() > tv.h * 0.42 || forHoejt()) && sk > 18 && n++ < 40) { sk *= 0.94; m = maal(sk); }
         var fs = m.fs, x = tv.x + tv.b / 2 - m.w / 2;
-        var halv = Math.max.apply(null, dele.filter(function (d) { return d.slags === "mol"; }).map(function (d) { return (d.geo0.y1 - d.geo0.y0) / 2; }));
-        var ry = tv.y + Math.max(tv.h * 0.3, halv + fs * 1.6 + 12);
+        var ry = tv.y + midtY(hoejde(), fs);
         var tekstF = { font: "600 " + fs + "px " + FONT, farve: BLAEK, justering: "left", linje: "middle" };
         var C = {};
+        if (gennem) this.tegnEN(ctx, tv.x + 14, tv.y + 12, ENH - 6, fs);
         dele.forEach(function (d) {
             d.x = x;
             if (d.slags === "mol") {
-                var g = NK.Struktur.geometri(d.t, { skala: sk, ox: x - d.geo0.x0, oy: ry - (d.geo0.y0 + d.geo0.y1) / 2, stil: "zigzag", farve: BLAEK,
-                    visC: function (id) { return id === d.c; }, skrift: NK.klamp(sk * 0.42, 13, 24), linje: NK.klamp(sk * 0.05, 1.8, 3),
-                    atomFarve: function (id) { return id === d.c && (d.side === 0 ? kendt.oxFra : kendt.oxTil) ? AF.ox : null; } });
+                var v = geoValg(sk, d);
+                v.ox = x - d.geo0.x0;
+                v.oy = ry - (d.geo0.y0 + d.geo0.y1) / 2;
+                v.atomFarve = atomFarve(d.t, d);
+                var g = NK.Struktur.geometri(d.t, v);
                 var pc = g.P[d.c];
-                var ringAktiv = (d.side === 0 && aktiv("oxFra")) || (d.side === 1 && aktiv("oxTil"));
-                if (ringAktiv) F.ring(ctx, pc, sk * 0.4, GUL, "rgba(242, 197, 61, 0.22)", 3);
+                var ringC = (d.side === 0 && (aktiv("oxFra") || aktiv("gO") || aktiv("gH"))) || (d.side === 1 && (aktiv("oxTil") || aktiv("gP")));
+                if (ringC) F.ring(ctx, pc, sk * 0.4, GUL, "rgba(242, 197, 61, 0.22)", 3);
+                /* Gule ringe om de atomer, kortet spoerger om */
+                var naboRing = [];
+                if (d.side === 0 && aktiv("gO")) naboRing = mig.naboer(d.t, d.c, "O");
+                if (d.side === 0 && aktiv("gH")) naboRing = mig.naboer(d.t, d.c, "H");
+                if (d.side === 1 && aktiv("gP")) naboRing = mig.naboer(d.t, d.c, "O");
+                naboRing.forEach(function (id) { F.ring(ctx, g.P[id], sk * 0.32, GUL, "rgba(242, 197, 61, 0.18)", 2.2); });
                 NK.Struktur.tegnGeo(ctx, g);
-                C[d.side] = { x: pc.x, y: pc.y, top: g.y0, bund: g.y1 };
+                if (gennem) {
+                    var u = d.side === 0 ? { O: mig.par.o0, H: mig.par.h0 } : { O: mig.par.o1, H: 0 };
+                    if (d.side === 0 || mig.naaet("gP")) mig.tegnPar(ctx, g, d.t, d.c, u, sk, v.skrift);
+                }
+                C[d.side] = { x: pc.x, y: pc.y, top: g.y0, bund: g.y1, venstre: g.x0, hoejre: g.x1, fs: v.skrift };
                 var ox = d.side === 0 ? (kendt.oxFra ? s.cFra : null) : (kendt.oxTil ? s.cTil : null);
                 var lp = mig.friPlads(d.t, d.c, pc, sk * 0.66);
                 if (ox !== null) NK.tekst(ctx, D.rom(ox), lp.x, lp.y, { font: "800 " + Math.round(fs * 0.78) + "px " + FONT, farve: AF.ox, justering: "center", linje: "middle" });
@@ -710,8 +875,10 @@
                 ctx.font = tekstF.font;
                 var w = ctx.measureText(d.t).width;
                 if (d.ag) {
-                    C["ag" + d.side] = { x: tx + ctx.measureText("Ag").width / 2, y: ry };
-                    if (mig.naaet("ag")) NK.tekst(ctx, d.side === 0 ? "+I" : "0", tx + ctx.measureText("Ag").width / 2, ry - fs * 1.05, { font: "800 " + Math.round(fs * 0.78) + "px " + FONT, farve: AF.red, justering: "center", linje: "middle" });
+                    var agX = tx + ctx.measureText("Ag").width / 2;
+                    C["ag" + d.side] = { x: agX, y: ry };
+                    if (kendt.oxAg) NK.tekst(ctx, d.side === 0 ? "+I" : "0", agX, ry - fs * 1.05, { font: "800 " + Math.round(fs * 0.78) + "px " + FONT, farve: AF.red, justering: "center", linje: "middle" });
+                    else if (mig.naaet("oxAg")) mig.spmFelt(ctx, agX - fs * 0.4, ry - fs * 1.1, Math.round(fs * 0.72), aktiv("oxAg"));
                 }
                 d.bund = ry + fs * 0.6;
                 d.w = w;
@@ -737,43 +904,56 @@
             x += d.b + fs * 0.35;
         });
 
-        /* Pilene under skemaet som i C-bogens afsnit 8.4: fra atomet til det
-           samme atom paa den anden side, og stigningen og faldet staar midt
-           under reaktionspilen */
         var pilD = dele.filter(function (d) { return d.slags === "pil"; })[0];
         var midt = pilD.x + pilD.b / 2, slutX = x - fs * 0.35;
         var bund = Math.max.apply(null, dele.map(function (d) { return d.bund || ry; }));
-        var y1 = bund + fs * 1.0, y2 = y1 + fs * 2.3;
-        var visRed = this.naaet("ag"), agKendt = !!kendt.ag;
-        if (kendt.oxTil && C[0] && C[1]) {
-            this.klamme(ctx, { fra: C[0].x, fraY: C[0].bund + 6, til: C[1].x, tilY: C[1].bund + 6, y: y1, midt: midt, fs: fs,
-                farve: AF.ox, ord: "oxidation", huller: visRed ? [C.ag0.x] : [],
-                tekst: agKendt ? [[String(s.kAld), AF.koef], [" ↑ " + s.stigning + " = " + s.kAld * s.stigning, AF.ox]] : [["↑ " + s.stigning, AF.ox]] });
+        var omr = {
+            v: { a: tv.x + 14, b: midt - fs * 0.7, c: (dele[0].x + pilD.x) / 2 },
+            h: { a: midt + fs * 0.7, b: tv.x + tv.b - 14, c: (pilD.x + pilD.b + slutX) / 2 }
+        };
+
+        /* Gennemgangen: elektronregnskabet under hvert molekyle */
+        if (gennem) {
+            this.tegnRegnskab(ctx, 0, { x: C[0].x, a: omr.v.a, b: omr.v.b }, bund + fs * 1.0, fs);
+            if (this.naaet("gP")) this.tegnRegnskab(ctx, 1, { x: C[1].x, a: omr.h.a, b: omr.h.b }, bund + fs * 1.0, fs);
+            return;
         }
-        if (visRed) {
+
+        /* Pilene under skemaet som i C-bogens afsnit 8.4: fra atomet til det
+           samme atom paa den anden side, og stigningen og faldet staar midt
+           under reaktionspilen. Under stregformlerne er der frit under
+           carbonatomet, saa pilen gaar fra selve atomet */
+        /* Klammerne kommer, naar eleven har fundet, hvad der oxideres. Et
+           gyldent ? staar, til stigningen og faldet er fundet */
+        var y1 = bund + fs * 1.0, y2 = y1 + fs * 2.3;
+        var visKl = !!kendt.oxid, agKendt = !!kendt.ag, SPM = "#b07d00";
+        function fraY(c) { return stil === "alle" ? c.y + c.fs * 0.75 : c.bund + 6; }
+        if (visKl && C[0] && C[1]) {
+            this.klamme(ctx, { fra: C[0].x, fraY: fraY(C[0]), til: C[1].x, tilY: fraY(C[1]), y: y1, midt: midt, fs: fs,
+                farve: AF.ox, ord: "oxidation", huller: [C.ag0.x],
+                tekst: agKendt ? [[String(s.kAld), AF.koef], [" ↑ " + s.stigning + " = " + s.kAld * s.stigning, AF.ox]]
+                    : (kendt.stig ? [["↑ " + s.stigning, AF.ox]] : [["↑ ", AF.ox], ["?", SPM]]) });
             this.klamme(ctx, { fra: C.ag0.x, fraY: ry + fs * 0.75, til: C.ag1.x, tilY: ry + fs * 0.75, y: y2, midt: midt, fs: fs,
                 farve: AF.red, ord: "reduktion", huller: [],
-                tekst: agKendt ? [[String(s.kAg), AF.koef], [" ↓ " + s.fald + " = " + s.kAg * s.fald, AF.red]] : [["↓ " + s.fald, AF.red]] });
+                tekst: agKendt ? [[String(s.kAg), AF.koef], [" ↓ " + s.fald + " = " + s.kAg * s.fald, AF.red]]
+                    : (kendt.fald ? [["↓ " + s.fald, AF.red]] : [["↓ ", AF.red], ["?", SPM]]) });
         }
 
         /* Regnestykkerne: venstre side under venstre side af skemaet og
            hoejre side under hoejre side. Ladningen til venstre regnes om,
            naar OH⁻ er fundet */
         var ly = y2 + fs * 2.1, lh = Math.round(fs * 1.12);
-        var omr = {
-            v: { a: tv.x + 14, b: midt - fs * 0.7, c: (dele[0].x + pilD.x) / 2 },
-            h: { a: midt + fs * 0.7, b: tv.x + tv.b - 14, c: (pilD.x + pilD.b + slutX) / 2 }
-        };
         function linje(tekstV, tekstH, ok) {
             var farve = ok ? TEAL : "#3d4654";
             mig.sideTekst(ctx, tekstV, omr.v, ly, fs, farve);
             mig.sideTekst(ctx, tekstH, omr.h, ly, fs, farve);
             ly += lh;
         }
-        if (this.naaet("oh")) {
+        if (this.naaet("lad")) {
             var ladH = "Ladning højre = " + (s.kAld === 1 ? "" : s.kAld + " · (" + D.fortegn(s.qProd) + ") = ") + D.fortegn(s.ladH);
             if (kendt.oh) linje("Ladning venstre = " + s.kAg + " · (+1) + " + s.oh + " · (−1) = " + D.fortegn(s.ladH), ladH, true);
-            else linje("Ladning venstre = " + s.kAg + " · (+1) = " + D.fortegn(s.ladV0), ladH, false);
+            else if (kendt.lad) linje("Ladning venstre = " + s.kAg + " · (+1) = " + D.fortegn(s.ladV0), ladH, false);
+            else linje("Ladning venstre = ?", "Ladning højre = ?", false);
         }
         if (this.naaet("h2o")) {
             var hV = "H venstre = " + s.kAld * s.hAld + " + " + s.oh + " = " + s.hV;
@@ -782,6 +962,132 @@
         }
         if (kendt.h2o) linje("O venstre = " + s.kAld * s.oAld + " + " + s.oh + " = " + s.oV, "O højre = " + s.kAld * s.oProd + " + " + s.h2o + " = " + s.oH, true);
         if (faerdig && ly + 8 < tv.y + tv.h - 12) NK.tekst(ctx, "Sølvet sætter sig som et spejl på glasset.", tv.x + tv.b / 2, ly + 8, { font: "700 " + Math.round(fs * 0.74) + "px " + FONT, farve: "#5d6878", justering: "center", linje: "middle" });
+    };
+
+    /* Atomerne af grundstoffet el, som carbonatomet er bundet til */
+    P.naboer = function (mol, cId, el) {
+        return mol.naboer(cId).filter(function (n) { return mol.atom(n).el === el; });
+    };
+
+    /* Elektronegativiteten oeverst til venstre paa tavlen (som i
+       oxidation_af_alkoholer): H 2,1, C 2,5 og O 3,5 i atomernes farver */
+    P.tegnEN = function (ctx, x, y, h, fs) {
+        var f = Math.round(NK.klamp(fs * 0.62, 12, 16)), fa = Math.round(f * 1.15);
+        var dele = [["H", "2,1"], ["C", "2,5"], ["O", "3,5"]];
+        ctx.save();
+        ctx.font = "600 " + f + "px " + FONT;
+        var tW = ctx.measureText("Elektronegativitet").width, felt = f * 3.6;
+        var b = tW + 3 * felt + f * 2.2;
+        NK.rundtRekt(ctx, x, y, b, h, 8);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.fill();
+        ctx.strokeStyle = "#c9c2b0";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+        var cy = y + h / 2;
+        NK.tekst(ctx, "Elektronegativitet", x + f * 0.9, cy, { font: "600 " + f + "px " + FONT, farve: "#5d6878", justering: "left", linje: "middle" });
+        dele.forEach(function (e, i) {
+            var cx = x + f * 0.9 + tW + f * 0.9 + i * felt;
+            NK.tekst(ctx, e[0], cx, cy, { font: "800 " + fa + "px " + FONT, farve: D.ATOM_FARVE[e[0]], justering: "left", linje: "middle" });
+            NK.tekst(ctx, e[1], cx + fa * 0.95, cy, { font: "600 " + f + "px " + FONT, farve: BLAEK, justering: "left", linje: "middle" });
+        });
+    };
+
+    /* Elektronparrene i carbonatomets bindinger: to prikker, én i hvert atoms
+       farve (atomets egen elektron). u[el] = 0 midt paa bindingen, 1 henne
+       ved det mest elektronegative atom. Ved en dobbeltbinding staar hvert
+       par langs bindingen, saa de to par ses som 2 x 2 (Niels 5. dec. 2026) */
+    P.tegnPar = function (ctx, g, mol, cId, u, sk, skrift) {
+        var c = g.P[cId], r = NK.klamp(sk * 0.075, 3, 4.6), d = r + 0.9, lbl = skrift * 0.52;
+        mol.naboer(cId).forEach(function (n) {
+            var el = mol.atom(n).el, q = g.P[n], orden = mol.binding(cId, n).orden;
+            var dx = q.x - c.x, dy = q.y - c.y, l = Math.hypot(dx, dy) || 1;
+            var ux = dx / l, uy = dy / l, nx = -uy, ny = ux;
+            var mx = (c.x + q.x) / 2, my = (c.y + q.y) / 2, k = el === "C" ? 0 : (u[el] || 0);
+            var modQ = D.EN[el] > D.EN.C, afst = lbl + d + r + 2;
+            var tx = modQ ? q.x - ux * afst : c.x + ux * afst, ty = modQ ? q.y - uy * afst : c.y + uy * afst;
+            var px = NK.lerp(mx, tx, k), py = NK.lerp(my, ty, k);
+            var langs = orden >= 2, lag = langs ? [-1, 1] : [0], off = sk * 0.085 + r + 2.5;
+            lag.forEach(function (o) {
+                [[-1, D.ATOM_FARVE.C], [1, D.ATOM_FARVE[el] || BLAEK]].forEach(function (sd) {
+                    var x = langs ? px + nx * o * off + ux * sd[0] * d : px + nx * sd[0] * d,
+                        y = langs ? py + ny * o * off + uy * sd[0] * d : py + ny * sd[0] * d;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fillStyle = sd[1];
+                    ctx.fill();
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                });
+            });
+        });
+    };
+
+    /* Elektronregnskabet under et molekyle (som oxidation_af_alkoholer):
+         2 e⁻ delvist afgivet til O   +2
+         1 e⁻ delvist optaget fra H   −1
+         ------------------------------
+                      oxidationstal   +I
+       Linjerne kommer frem, naar eleven er naaet til trinnet; tallet, kortet
+       spoerger om, staar som et gult ?. side 0 er ethanal, 1 ethanoat-ionen */
+    P.tegnRegnskab = function (ctx, side, o, y, fs) {
+        var mig = this, kendt = this.kendt, tr = this.trin(), f = Math.round(NK.klamp(fs * 0.66, 12, 17)), lh = Math.round(f * 1.55);
+        var s = this.sk, e = side === 0 ? K.elektroner(s.ald.mol, s.cA) : K.elektroner(s.prod.mol, s.cP);
+        var trinO = side === 0 ? "gO" : "gP", trinOx = side === 0 ? "oxFra" : "oxTil";
+        var raekker = [];
+        if (this.naaet(trinO)) raekker.push({ n: kendt[trinO] ? e.afgivet : null, aktiv: tr === trinO && !this.groen, t: " e⁻ delvist afgivet til O", v: D.fortegn(e.afgivet) });
+        if (side === 0 ? this.naaet("gH") : this.naaet("gP")) raekker.push({ n: side === 1 || kendt.gH ? e.optaget : null, aktiv: tr === "gH" && !this.groen, t: " e⁻ delvist optaget fra H", v: e.optaget ? "−" + e.optaget : "0" });
+        if (!raekker.length) return;
+        var font = "600 " + f + "px " + FONT, fed = "800 " + f + "px " + FONT;
+        ctx.save();
+        ctx.font = font;
+        var tW = ctx.measureText("2 e⁻ delvist optaget fra H").width, vW = f * 2.6, gab = f * 0.9;
+        ctx.restore();
+        var total = tW + gab + vW, venstre = NK.klamp(o.x - total / 2, o.a, Math.max(o.a, o.b - total));
+        var vx = venstre + tW + gab + vW / 2;
+        raekker.forEach(function (r) {
+            var tx = venstre;
+            if (r.n === null) {
+                mig.spmFelt(ctx, tx, y, f, r.aktiv);
+                tx += f * 1.25;
+            } else {
+                NK.tekst(ctx, String(r.n), tx, y, { font: fed, farve: BLAEK, justering: "left", linje: "middle" });
+                ctx.font = fed;
+                tx += ctx.measureText(String(r.n)).width;
+            }
+            NK.tekst(ctx, r.t, tx, y, { font: font, farve: "#3d4654", justering: "left", linje: "middle" });
+            if (r.n !== null) NK.tekst(ctx, r.v, vx, y, { font: fed, farve: BLAEK, justering: "center", linje: "middle" });
+            y += lh;
+        });
+        if (!this.naaet(trinOx)) return;
+        ctx.save();
+        ctx.strokeStyle = "#8a93a3";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(venstre, y - lh * 0.45);
+        ctx.lineTo(venstre + total, y - lh * 0.45);
+        ctx.stroke();
+        ctx.restore();
+        y += lh * 0.15;
+        NK.tekst(ctx, "oxidationstal", venstre + tW, y, { font: font, farve: "#3d4654", justering: "right", linje: "middle" });
+        if (kendt[trinOx]) NK.tekst(ctx, D.rom(e.afgivet - e.optaget), vx, y, { font: "800 " + Math.round(f * 1.15) + "px " + FONT, farve: AF.ox, justering: "center", linje: "middle" });
+        else this.spmFelt(ctx, vx - f * 0.6, y, f, tr === trinOx && !this.groen);
+    };
+
+    /* Et lille felt med ?: gult, naar kortet spoerger om det */
+    P.spmFelt = function (ctx, x, y, f, aktiv) {
+        var b = f * 1.1, h = f * 1.25;
+        ctx.save();
+        NK.rundtRekt(ctx, x, y - h / 2, b, h, 4);
+        ctx.fillStyle = aktiv ? "rgba(242, 197, 61, 0.3)" : "rgba(255, 255, 255, 0.6)";
+        ctx.fill();
+        ctx.strokeStyle = aktiv ? GUL : "#c3c9d1";
+        ctx.lineWidth = aktiv ? 2 : 1.3;
+        ctx.stroke();
+        ctx.restore();
+        NK.tekst(ctx, "?", x + b / 2, y + 1, { font: "800 " + Math.round(f * 0.85) + "px " + FONT, farve: aktiv ? "#8a6200" : "#a3abb6", justering: "center", linje: "middle" });
     };
 
     /* En tekst under den ene side af skemaet: midt under siden, men aldrig

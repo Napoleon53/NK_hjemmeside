@@ -2476,3 +2476,51 @@ sub { font-size: 0.74em; line-height: 0; vertical-align: -0.24em; }
 
 /* Fane 3: den stille linje paa kortet, naar runden er slut */
 .scenekort .sk-note { margin: 8px 0 0; font-size: 0.94rem; line-height: 1.35; font-weight: 500; color: #5d6878; }
+
+/* ---------------------------------------------------------------------
+   TRINGUIDEN VED TOLLENS' REAKTION (15. dec. 2026)
+   Som "De syv trin" i redoxafstemning: det aktive punkt er blaat, et
+   klaret punkt har et groent flueben (gult, naar svaret blev vist)
+   --------------------------------------------------------------------- */
+.kort.guidekort { border-left: 3px solid var(--lilla); }
+.trinliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.trin-punkt {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 8px;
+    border-radius: var(--radius-lil);
+    font-size: 0.9rem;
+    color: var(--tekst-mat);
+    border: 1px solid transparent;
+}
+.trin-punkt .tnr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background-color: var(--panel-3, #3a3a48);
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.trin-punkt .tnavn { flex: 1; }
+.trin-punkt .tvist { font-size: 0.75rem; color: #f0d77a; }
+.trin-punkt.aktiv { color: var(--tekst); background-color: rgba(61, 158, 224, 0.12); border-color: rgba(61, 158, 224, 0.45); }
+.trin-punkt.aktiv .tnr { background-color: var(--blaa); color: #ffffff; }
+.trin-punkt.gjort { color: var(--tekst-svag); }
+.trin-punkt.gjort .tnr { background-color: var(--groen-mork); color: #ffffff; }
+.trin-punkt.vist .tnr { background-color: #7a6320; color: #ffffff; }
+/* Underpunkterne til punkt 1 */
+.trin-punkt.under { margin-left: 30px; padding: 2px 8px; font-size: 0.82rem; }
+.trin-punkt.under .tnr { width: 15px; height: 15px; font-size: 0.62rem; background-color: transparent; border: 1.5px solid #5a5a6a; }
+.trin-punkt.under.aktiv { background-color: transparent; border-color: transparent; color: var(--tekst); font-weight: 600; }
+.trin-punkt.under.aktiv .tnr { background-color: var(--blaa); border-color: var(--blaa); }
+.trin-punkt.under.gjort .tnr { background-color: var(--groen-mork); border-color: var(--groen-mork); }
+.trin-punkt.under.vist .tnr { background-color: #7a6320; border-color: #7a6320; }
+/* Ammoniakken er ikke en del af afstemningen */
+.trin-punkt.efter { margin-top: 4px; border-top: 1px dashed var(--linje); border-radius: 0; padding-top: 8px; }
+.trin-punkt.efter.aktiv { border-radius: var(--radius-lil); }
+

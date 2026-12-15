@@ -1,5 +1,5 @@
 /* =====================================================================
-   app.js - de tre faner, teorien, tastaturgenveje og tegneloekken
+   app.js - de to faner, teorien, tastaturgenveje og tegneloekken
 
    Kun den aktive fane opdateres og tegnes. Der er ingen laerer: hjaelpen
    er den gule knap paa kortet.
@@ -7,7 +7,9 @@
    Man kan linke direkte til en fane:
      index.html#test        fane 1 Hvad viser testene?
      index.html#reaktioner  fane 2 Reaktionerne
-     index.html#ukendte     fane 3 Ukendte stoffer
+   Fane 3 Ukendte stoffer er taget ud 15. dec. 2026 (brugeren: "alt det man
+   behøver at vide [er] i fane 1"). Koden ligger stadig i js/sim_ukendt.js;
+   #ukendte viser nu fane 1.
    ===================================================================== */
 (function () {
     "use strict";
@@ -15,7 +17,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-t", "fane-r", "fane-u"];
+    var faner = ["fane-t", "fane-r"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -38,6 +40,12 @@
         }
     }
     NK.visFane = visFane;
+
+    /* Er alle opgaver paa fanen loest? (slutkortet har saa ingen knap) */
+    NK.alleLoest = function (id) {
+        var s = sims[id];
+        return !!s && s.status.every(function (x) { return x.loest; });
+    };
 
     /* ----- Overlays ---------------------------------------------------- */
     function lukAlle() {
@@ -80,7 +88,7 @@
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (e.key === "1" || e.key === "2") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
@@ -99,7 +107,6 @@
     function start() {
         sims["fane-t"] = new NK.SimTest();
         sims["fane-r"] = new NK.SimReaktion();
-        sims["fane-u"] = new NK.SimUkendt();
         NK.sims = sims;              /* saa fanerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
@@ -134,8 +141,7 @@
         var oenske = "";
         try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
         var HASH = { test: "fane-t", testene: "fane-t", "1": "fane-t",
-                     reaktioner: "fane-r", reaktionerne: "fane-r", "2": "fane-r",
-                     ukendte: "fane-u", forsoeg: "fane-u", "forsøg": "fane-u", "3": "fane-u" };
+                     reaktioner: "fane-r", reaktionerne: "fane-r", "2": "fane-r", tollens: "fane-r" };
         visFane(HASH[oenske] || faner[0]);
 
         window.requestAnimationFrame(function (ts) {

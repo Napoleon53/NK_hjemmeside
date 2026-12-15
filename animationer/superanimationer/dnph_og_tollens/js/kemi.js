@@ -175,6 +175,34 @@
         return V + " giver intet sølvspejl.";
     };
 
+    /* ----- Fane 1 fra opgave 4: begge test med ét svar ----------------------------
+       Svaret er et indeks i D.SVAR_BEGGE: bundfald og soelvspejl (aldehyd),
+       kun bundfald (keton) eller ingen aendring (resten) */
+    K.svarBegge = function (navn) {
+        var r = K.resultat(navn);
+        if (!r.dnph) return 2;
+        return r.tollens ? 0 : 1;
+    };
+
+    K.beggeForklaring = function (navn, vist) {
+        var r = K.resultat(navn), V = D.stor(vist), kl = r.klasse;
+        if (r.tollens) return V + " er et aldehyd. Carbonylgruppen giver bundfald med DNPH, og carbonatomets H gør, at aldehydet oxideres og giver sølvspejl.";
+        if (r.dnph) return V + " er en keton. Carbonylgruppen giver bundfald med DNPH, men carbonatomet har intet H, så ketonen giver intet sølvspejl.";
+        if (kl === "alkohol") return V + " er en alkohol og har ingen carbonylgruppe. Den giver hverken bundfald eller sølvspejl.";
+        if (kl === "carboxylsyre") return "I " + vist + " sidder C=O i en carboxylgruppe sammen med OH. Den giver hverken bundfald eller sølvspejl.";
+        if (kl === "ester") return "I " + vist + " sidder C=O i en estergruppe ved siden af et O. Den giver hverken bundfald eller sølvspejl.";
+        return V + " giver hverken bundfald eller sølvspejl.";
+    };
+
+    K.beggeFejl = function (navn, vist, valgt) {
+        var r = K.resultat(navn), kl = r.klasse, valg = D.SVAR_BEGGE[valgt].id;
+        if (valg === "ingen") return "Find C=O i " + vist + ". Carbonylgruppen i et aldehyd eller en keton giver bundfald med DNPH.";
+        if (!r.dnph) return K.testFejl(navn, vist, "dnph", 0);
+        if (valg === "begge" && kl === "keton") return "Carbonylgruppens carbonatom sidder mellem to carbonatomer og har intet H. En keton giver intet sølvspejl.";
+        if (valg === "dnph" && r.tollens) return "Carbonylgruppens carbonatom har et H. Aldehydet kan oxideres, og Ag⁺ bliver til et sølvspejl.";
+        return "DNPH påviser carbonylgruppen, og Tollens' test påviser aldehyder.";
+    };
+
     /* ----- Fane 2: kondensationen med DNPH ---------------------------------------
        Scenen er ét molekyle med alle atomerne i bindingslaengder. Carbonyl-
        forbindelsen drejes, saa C=O peger mod hoejre (C i (0, 0), O i (1, 0)), og
@@ -301,21 +329,30 @@
         return t;
     };
 
-    /* Bindingerne fra carbonatomet som tekst: "1 binding til H: −1, ..." */
-    K.regnestykke = function (mol, cId) {
-        var tH = K.hAntal(mol, cId), tO = 0, tC = 0;
+    /* Elektronregnskabet for carbonatomet ad elektronegativitetsvejen
+       (C-bogens 8.3): elektronparrene ligger tættest paa det mest
+       elektronegative atom, saa carbonatomet har delvist afgivet 1 elektron
+       i hvert elektronpar til O og delvist optaget 1 fra hvert H. C−C
+       taeller ikke */
+    K.elektroner = function (mol, cId) {
+        var ud = { afgivet: 0, optaget: K.hAntal(mol, cId), cc: 0 };
         mol.naboer(cId).forEach(function (n) {
             var e = el(mol, n), o = mol.binding(cId, n).orden;
-            if (e === "O") tO += o;
-            if (e === "C") tC += o;
+            if (e === "O") ud.afgivet += o;
+            if (e === "C") ud.cc += o;
         });
-        function b(n, hvad) { return (n === 1 ? "1 binding" : n + " bindinger") + " til " + hvad; }
-        var dele = [];
-        if (tH) dele.push(b(tH, "H") + ": " + D.fortegn(-tH));
-        if (tO) dele.push(b(tO, "O") + ": " + D.fortegn(tO));
-        if (tC) dele.push(b(tC, "C") + ": 0");
-        return dele.join(", ");
+        return ud;
     };
+
+    function antalE(n) { return n === 1 ? "1 elektron" : n + " elektroner"; }
+
+    /* Forklaringen til et rigtigt oxidationstal, naar eleven finder det selv */
+    K.oxForklaring = function (mol, cId) {
+        var e = K.elektroner(mol, cId), t = "Carbonatomet har delvist afgivet " + antalE(e.afgivet) + " til oxygen";
+        if (e.optaget) t += " og delvist optaget " + antalE(e.optaget) + " fra hydrogen: " + D.fortegn(e.afgivet) + " − " + e.optaget + " = " + D.fortegn(e.afgivet - e.optaget);
+        return t + ". Oxidationstallet er " + D.rom(e.afgivet - e.optaget) + ".";
+    };
+    K.regnestykke = K.oxForklaring;
 
     /* Carboxylat-ionen, som aldehydet bliver til (navnet giver motoren) */
     K.carboxylat = function (navn) {
@@ -391,22 +428,38 @@
         return { atomer: t, ladning: q, ok: ok };
     };
 
-    /* Et forkert oxidationstal: hvad gik galt? */
+    /* Et forkert oxidationstal, naar eleven finder det selv: hvad gik galt?
+       Forklaret ad elektronegativitetsvejen (brugeren 5. dec. 2026: ikke
+       "hver binding til H tæller −1") */
     K.oxFejl = function (mol, cId, valgt) {
-        var h = K.hAntal(mol, cId), o = 0, dobbelt = 0, c = 0;
-        mol.naboer(cId).forEach(function (n) {
-            var e = el(mol, n), or = mol.binding(cId, n).orden;
-            if (e === "O") { o += or; if (or === 2) dobbelt++; }
-            if (e === "C") c += or;
-        });
-        var rigtig = o - h;
+        var e = K.elektroner(mol, cId), dobbelt = 0;
+        mol.naboer(cId).forEach(function (n) { if (el(mol, n) === "O" && mol.binding(cId, n).orden === 2) dobbelt++; });
+        var rigtig = e.afgivet - e.optaget;
         if (valgt === -rigtig && rigtig !== 0)
-            return "Fortegnet er byttet om. En binding til O tæller +1, og en binding til H tæller −1.";
+            return "Fortegnet er byttet om. Elektroner, som carbonatomet har delvist afgivet til oxygen, tæller positivt.";
         if (dobbelt && valgt === rigtig - dobbelt)
-            return "En dobbeltbinding til O tæller +2. Begge elektronpar trækkes over til oxygen.";
-        if (c && (valgt === rigtig - c || valgt === rigtig + c))
-            return "En binding til et andet carbonatom tæller 0.";
-        return "Tæl bindingerne fra det markerede carbonatom én ad gangen: til H −1, til O +1 og til C 0.";
+            return "Dobbeltbindingen til oxygen består af 2 elektronpar. Carbonatomet har delvist afgivet 1 elektron i hvert af dem.";
+        if (e.optaget && valgt === e.afgivet)
+            return "Carbonatomet har også delvist optaget " + antalE(e.optaget) + " fra hydrogen, og den tæller negativt.";
+        if (e.cc && (valgt === rigtig - e.cc || valgt === rigtig + e.cc))
+            return "Elektronparret i C−C-bindingen ligger midt i bindingen og tæller ikke.";
+        return "Elektronparret ligger tættest på det mest elektronegative atom. Tæl, hvad carbonatomet har delvist afgivet og optaget.";
+    };
+
+    /* Stregformlen til tavlen ved Tollens' reaktion (D.STREG): et molekyle med
+       alle atomer, ogsaa H. Giver { mol, c, id } (id: navnene i D.STREG -> id),
+       eller null, hvis stoffet ikke har en stregformel */
+    K.stregformel = function (navn) {
+        var S = D.STREG[navn];
+        if (!S) return null;
+        var mol = new NK.Molekyle(), id = {};
+        S.atomer.forEach(function (a) {
+            var at = mol.tilfoej(a[1], a[2], a[3]);
+            if (a[4]) at.q = a[4];
+            id[a[0]] = at.id;
+        });
+        S.bindinger.forEach(function (b) { mol.bind(id[b[0]], id[b[1]], b[2]); });
+        return { mol: mol, c: id[S.c], id: id };
     };
 
     /* ----- Fane 3: flaskerne ---------------------------------------------------------

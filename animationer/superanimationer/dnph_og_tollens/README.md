@@ -5,7 +5,9 @@ molekylemotoren fra `../../molekylemotor/` (molekylet, navngivningen,
 navnelæseren, tegningen og tavlen) og virker også, når den åbnes direkte fra
 harddisken. Der er ingen Kemichael: al tekst står på det lyse papirkort
 øverst i scenen, hjælpen er den gule knap på kortet, og intet løses uden
-**Indsend svar**.
+**Indsend svar**, undtagen de sidste syv stoffer på fane 1, hvor ét klik er
+svaret (se Rettelser 15. dec. 2026). Fra 15. dec. 2026 er der to faner;
+Ukendte stoffer er taget ud.
 
 Den afløser `animationer/kemi-b-filer/b5.1_eksperiment_dnph_tollens.html`
 (B4 knap 3, koden `b5dnph`). Afsnittet i Kemibogen B er B4.3 Aldehyder og
@@ -144,7 +146,7 @@ js/fane.js          scenekortet, hjælpeknappen, Indsend svar, musen og
                     konfettien (fra sb4.3, med skjulHint og farvede bindinger)
 js/sim_test.js      fane 1
 js/sim_reaktion.js  fane 2
-js/sim_ukendt.js    fane 3
+js/sim_ukendt.js    den gamle fane 3 (indlæses ikke længere)
 js/rundvisning.js   rundvisningen (kun TURE er ny)
 js/app.js           faneskift, tastatur og tegneløkken
 sprites/            reagensglasset (tomt, DNPH, DNPH med bundfald, Tollens'
@@ -232,7 +234,7 @@ knap går altid fremad; Begynd forfra står i panelet.
 
 ## Listerne låser titlerne op i takt (21. nov. 2026)
 
-Reaktionerne og trinene på Ukendte stoffer viser kun titlen på det løste og det, eleven er ved; det kommende står som et nummer med en grå streg og kan ikke klikkes (`aabenOpgave` i `js/sim_reaktion.js`, `aabenTrin` i `js/sim_ukendt.js`). Hvad viser testene? har kun numre og er uændret. Selvtesten: ALT OK (151 påstande).
+(15. dec. 2026: Reaktionerne er åbne fra start, se nedenfor.) Reaktionerne og trinene på Ukendte stoffer viste kun titlen på det løste og det, eleven er ved; det kommende står som et nummer med en grå streg og kan ikke klikkes (`aabenOpgave` i `js/sim_reaktion.js`, `aabenTrin` i `js/sim_ukendt.js`). Hvad viser testene? har kun numre og er uændret. Selvtesten: ALT OK (151 påstande).
 
 ## Figurrunde 4. dec. 2026
 
@@ -259,3 +261,61 @@ Brugeren: overlap i teksterne ved almindelig zoom, for mange oplysninger på én
 * Selvtesten: ALT OK (165 påstande). Set i 1536 × 790, 1536 × 690 og 1280 × 620.
 
 **12. dec. 2026:** Niels så rettelserne på skærmbilleder: "Alt er godt og klar til godkendelse." Fane 3 er godkendt.
+
+## Rettelser 15. dec. 2026
+
+Brugeren: "fane 3 stadig er lidt underlig ... alt det man behøver at vide i
+fane 1", "træt af at 10 gange skulle dobbeltsvare på kortet med samme
+mønster", "det i fane 2 skal være muligt at spole hen til tollens", "mere
+valgfrit om man helt selvstændigt vil tildele oxidationstal. Eller om man
+vil have hjælp til gennemgang", "vende C-atomet korrekt ... og tegne
+stregformler for ethanal og ethansyre". Midt i arbejdet: afstemningen "går
+lidt hurtigt fremad", trin for trin skal også handle om oxidationstallene for
+Ag⁺ og Ag, og en tringuide i siden skal vise, hvor i processen man er, som i
+kapitel C8's animationer (redoxafstemning, De syv trin).
+
+* **Fane 3 er taget ud.** Fanen, dens knap og `js/sim_ukendt.js` er fjernet
+  fra `index.html`, `app.js` og rundvisningen; filen og `D.FLASKER` ligger
+  stadig i mappen, så fanen kan komme tilbage. Tasterne er 1 og 2.
+* **Fane 1, hurtig fra opgave 4** (`D.HURTIG_FRA = 3`): opgave 1-3 spørger om
+  DNPH og Tollens hver for sig med Indsend svar. Fra opgave 4 er der ét
+  spørgsmål med tre svar (`D.SVAR_BEGGE`: Bundfald og sølvspejl, Kun
+  bundfald, Ingen ændring), og klikket er svaret; begge glas reagerer med
+  det samme. Et bevidst brud på Indsend svar-reglen: eleven har lært
+  mønsteret og skal hurtigt igennem resten.
+* **Fane 2 er åben:** alle tre reaktioner kan vælges fra start (`aabenOpgave`
+  giver altid sand), og `#tollens` i adressen åbner fanen. Et bevidst brud på
+  reglen om titler, der låses op i takt.
+* **Valget ved Tollens' reaktion** (`D.VEJ_SVAR`): "Jeg finder dem selv"
+  (oxidationstallet før og efter) eller "Hjælp trin for trin"
+  (`D.GENNEMGANG`: hvilket atom er mest elektronegativt, O og H, oxidationstallet
+  før, ethanoat-ionens O, oxidationstallet efter). Begge veje bruger
+  elektronegativitetsvejen fra C-bogens 8.3: elektronegativiteterne står i en
+  boks, elektronparrene glider mod det mest elektronegative atom, og
+  regnskabet ("2 e⁻ delvist afgivet til O +2" osv.) står under molekylerne.
+  Hint og forklaringer siger det samme. Den guidede vej har 14 spørgsmål med
+  ekstraspørgsmålet om ammoniak, lidt over loftet på 12, men den er valgt af
+  eleven.
+* **Resten af afstemningen er langsommere og ens for begge veje**
+  (`D.AFSTEM`): oxidationstallene for Ag⁺ og Ag, hvilket atom der oxideres,
+  stigning, fald, koefficienterne, ladningen på hver side, OH⁻ og H₂O.
+  Klammerne under skemaet kommer først, når det oxiderede atom er fundet,
+  med "?" indtil stigning og fald er fundet; ladningslinjerne har "?" indtil
+  ladningen er fundet.
+* **Stregformler:** ethanal og ethanoat-ionen tegnes med alle bindinger
+  (`D.STREG`, `K.stregformel`), carbonylgruppens carbonatom på samme plads på
+  begge sider og C=O opad. Produktet er ethanoat-ionen som i bogens skema
+  B4.3, fordi opløsningen er basisk.
+* **Tringuiden** (`#r-guide`, `D.AFSTEM_TRIN`): kortet "Afstemningen i trin"
+  afløser Om opgaven i panelet ved Tollens' reaktion, med De syv trin fra
+  redoxafstemning: Oxidationstal (med underpunkterne C i ethanal, C i
+  ethanoat-ionen, Ag⁺ og Ag), Hvad oxideres?, Stigning og fald, Koefficienter,
+  Ladningen, OH⁻ afstemmer ladningen, H₂O afstemmer H og til sidst
+  Ammoniakken i reagenset. På en lav skærm ruller panelet selv til det
+  aktive trin.
+* `K.regnestykke` (bindinger talt) er afløst af `K.elektroner` og
+  `K.oxForklaring`; `K.oxFejl` taler om elektronpar.
+* Menuens beskrivelse er rettet (ingen ukendte flasker), og de korte links er
+  lavet igen.
+* Selvtesten: ALT OK (150 påstande). Testene af fane 3 er taget ud. Set i
+  1536 × 790, 1536 × 690 og 1280 × 620.

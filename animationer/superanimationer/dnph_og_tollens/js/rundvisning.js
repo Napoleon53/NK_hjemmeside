@@ -15,7 +15,7 @@
 
     var TURE = {
         "fane-t": [
-            { sel: "#t-skort", titel: "Kortet øverst", tekst: "Al tekst står her: spørgsmålet, svarene og forklaringen. Vælg et svar, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
+            { sel: "#t-skort", titel: "Kortet øverst", tekst: "Al tekst står her: spørgsmålet, svarene og forklaringen. I opgave 1 til 3 vælger du et svar og trykker Indsend svar. Fra opgave 4 svarer du på begge test med ét klik. Den gule knap giver ét hint ad gangen og til sidst svaret." },
             { sel: "#t-anker-tavle", titel: "Formlen", tekst: "Stoffet, der testes. I et aldehyd er hydrogenatomet på carbonylgruppen tegnet med, som i bogen." },
             { sel: "#t-anker-glas", titel: "De to test", tekst: "Det glas, kortet spørger om, har en gul ramme. Når svaret er rigtigt, kommer en dråbe af stoffet i glasset, og du ser, hvad der sker." },
             { sel: "#t-opgaver", titel: "Opgaverne", tekst: "Klik på et nummer for at vælge et stof. En løst opgave får et flueben og en stjerne, hvis den blev løst i første forsøg." },
@@ -23,14 +23,9 @@
         ],
         "fane-r": [
             { sel: "#r-skort", titel: "Kortet øverst", tekst: "Ét spørgsmål ad gangen. Vælg et svar, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#r-anker-skema", titel: "Reaktionen", tekst: "Med DNPH klikker du på de atomer, der bliver til vand, og ser så reaktionen. Med Tollens' reagens afstemmer du skemaet trin for trin: oxidationstal, stigning og fald, ladning og hydrogen." },
-            { sel: "#r-opgaver", titel: "Reaktionerne", tekst: "To opgaver med DNPH og én afstemning med Tollens' reagens. Klik på en af dem for at begynde forfra med den." }
-        ],
-        "fane-u": [
-            { sel: "#u-skort", titel: "Kortet øverst", tekst: "Ét spørgsmål ad gangen. Vælg et svar, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#u-anker-glas", titel: "Flaskerne", tekst: "Hver flaske er testet med DNPH og med Tollens' reagens. Resultatet står under glassene, når du er nået til flasken. Rutediagrammet for de to test står i teorien." },
-            { sel: "#u-anker-stoffer", titel: "Stofferne", tekst: "De seks stoffer i flaskerne. Hvilken flaske der er hvilket stof, ser du, når runden er slut." },
-            { sel: "#u-trin", titel: "Trinene", tekst: "Først forsøget, så stofklassen i hver flaske og til sidst tre spørgsmål om stofferne. Stofferne kommer frem nederst på tavlen i trin 3. Knappen nedenunder giver en ny runde med flaskerne i en anden rækkefølge." }
+            { sel: "#r-anker-skema", titel: "Reaktionen", tekst: "Med DNPH klikker du på de atomer, der bliver til vand, og ser så reaktionen. Med Tollens' reagens afstemmer du skemaet i bogens trin. Oxidationstallet for carbon kan du finde selv eller med hjælp trin for trin." },
+            { sel: "#r-guide", titel: "Afstemningen i trin", tekst: "Ved Tollens' reaktion viser listen, hvor i afstemningen du er. Det trin, du er ved, er blåt, og et klaret trin får et flueben." },
+            { sel: "#r-opgaver", titel: "Reaktionerne", tekst: "To opgaver med DNPH og én afstemning med Tollens' reagens. Klik på en af dem for at gå direkte til den." }
         ]
     };
     var trin = [];
@@ -123,7 +118,7 @@
     function start(faneId) {
         var liste = TURE[faneId];
         if (!liste || !liste.length) return;
-        /* Kun det, der er fremme nu (stofferne paa fane 3 kommer i trin 3) */
+        /* Kun det, der er fremme nu (tringuiden kun ved Tollens' reaktion) */
         trin = liste.filter(function (t) { return !!samletRect(t.sel); });
         if (!trin.length) return;
         trinNr = 0;

@@ -268,7 +268,7 @@ window.PANEL_MENU = {
       { nr: '4.2', emne: 'oxidation_af_alkoholer', navn: 'Oxidation af alkoholer', sti: 'superanimationer/oxidation_af_alkoholer/index.html',
         beskrivelse: 'Følg oxidationstallet fra ethanol til ethansyre, dryp permanganat i primære, sekundære og tertiære alkoholer, og find de tre ukendte alkoholer med varmebad og pH.' },
       { nr: '4.3', emne: 'dnph_og_tollens', navn: 'DNPH og Tollens\' test', sti: 'superanimationer/dnph_og_tollens/index.html',
-        beskrivelse: 'Forudsig DNPH og Tollens\' test for ti stoffer, se de to reaktioner, og find indholdet i seks ukendte flasker.' },
+        beskrivelse: 'Forudsig DNPH og Tollens\' test for ti stoffer, se kondensationen med DNPH, og afstem Tollens\' reaktion med oxidationstal.' },
       { nr: '4.5', emne: 'estersyntese', navn: 'Estersyntese', sti: 'superanimationer/estersyntese/index.html',
         beskrivelse: 'Kondensér en carboxylsyre og en alkohol til en ester, tegn esteren og giv den navn, og rens den i skilletragten.' },
       { nr: '4.5', emne: 'organisk_syntese', navn: 'Organisk syntese', sti: 'superanimationer/organisk_syntese/index.html',

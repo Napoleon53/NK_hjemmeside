@@ -2,12 +2,18 @@
    sim_test.js - fane 1: Hvad viser testene?
 
    Ti stoffer som zigzagformler, med aldehydets H tegnet som i bogens
-   figur. Hver opgave har to spoergsmaal, der bedoemmes ved Indsend svar:
+   figur. De tre foerste opgaver har to spoergsmaal, der bedoemmes ved
+   Indsend svar:
      dnph     hvad sker der, naar stoffet kommer i DNPH?
      tollens  hvad sker der i Tollens' test?
    De tre svar er de samme ved begge test (bundfald, soelvspejl, ingen
    aendring), saa eleven skal vide, hvilken test der giver hvad. Det
    rigtige svar regnes af modellen (K.svarFor i kemi.js).
+   Fra opgave 4 (D.HURTIG_FRA) er der ét spoergsmaal om begge test:
+     begge    bundfald og soelvspejl, kun bundfald eller ingen aendring.
+              Klikket paa svaret er svaret, og begge glas faar en draabe
+              paa én gang (brugeren 15. dec. 2026: man skal kunne "trykke
+              sig frem lidt hurtigere" gennem de sidste syv opgaver)
 
    Glassene staar til hoejre paa tavlen. Det glas, kortet spoerger om,
    har en gul ramme. Naar svaret er rigtigt, draaber pipetten stoffet i,
@@ -134,7 +140,7 @@
     P.vaelg = function (i) {
         this.nr = i;
         this.opg = this.opgaver[i];
-        this.fase = "dnph";
+        this.fase = i >= D.HURTIG_FRA ? "begge" : "dnph";
         this.valgt = null;
         this.forkert = {};
         this.fejl = false;
@@ -153,45 +159,56 @@
     P.kortData = function () {
         var mig = this, v = this.opg.vist, tekst;
         if (this.fase === "dnph") tekst = "Hvad sker der, når " + v + " tilsættes DNPH-opløsning?";
+        else if (this.fase === "begge") tekst = "Hvad sker der, når " + v + " testes med DNPH og Tollens' reagens?";
         else tekst = "Glasset med Tollens' reagens varmes i et vandbad. Hvad sker der, når " + v + " varmes med Tollens' reagens?";
         return {
             slags: "spm", chip: "Opgave " + (this.nr + 1),
             tekst: tekst,
-            svar: D.SVAR.map(function (s, j) { return { t: s.t, valgt: mig.valgt === j, forkert: !!mig.forkert[j] }; })
+            svar: this.svarListe().map(function (s, j) { return { t: s.t, valgt: mig.valgt === j, forkert: !!mig.forkert[j] }; })
         };
     };
 
+    P.svarListe = function () { return this.fase === "begge" ? D.SVAR_BEGGE : D.SVAR; };
+
+    /* Fra opgave 4 er klikket paa svaret selve svaret (ingen Indsend svar) */
     P.svarValg = function (j) {
+        if (this.fase === "begge") { this.valgt = j; this.bedoem(false); return; }
         this.valgt = this.valgt === j ? null : j;
         this.visKort();
     };
+
+    P.skjulIndsend = function () { return this.fase === "begge"; };
 
     P.kanSendes = function () { return this.valgt !== null; };
 
     P.indsendTekst = function () {
         if (this.valgt === null) return "Indsend svar";
-        return "Indsend svar: " + D.SVAR[this.valgt].t.toLowerCase();
+        return "Indsend svar: " + this.svarListe()[this.valgt].t.toLowerCase();
     };
 
     P.ingentingTekst = function () { return "Vælg et af de tre svar på kortet først."; };
 
     P.indsend = function () { this.bedoem(false); };
 
+    P.rigtigNr = function () {
+        return this.fase === "begge" ? K.svarBegge(this.opg.navn) : K.svarFor(this.opg.navn, this.fase);
+    };
+
     P.bedoem = function (vist) {
-        var o = this.opg, test = this.fase, rigtig = K.svarFor(o.navn, test), nr = this.valgt;
+        var o = this.opg, test = this.fase, rigtig = this.rigtigNr(), nr = this.valgt;
         if (nr !== rigtig) {
             this.forkert[nr] = true;
             this.fejl = true;
             this.valgt = null;
             this.visKort();
-            this.fejlLinje(K.testFejl(o.navn, o.vist, test, nr));
+            this.fejlLinje(test === "begge" ? K.beggeFejl(o.navn, o.vist, nr) : K.testFejl(o.navn, o.vist, test, nr));
             return;
         }
         this.valgt = null;
-        this.besvaret[test] = true;
-        this.testT[test] = 0;
+        var mig = this;
+        (test === "begge" ? TESTE : [test]).forEach(function (t) { mig.besvaret[t] = true; mig.testT[t] = 0; });
         this.sejrT = 0;
-        var tekst = K.testForklaring(o.navn, o.vist, test);
+        var tekst = test === "begge" ? K.beggeForklaring(o.navn, o.vist) : K.testForklaring(o.navn, o.vist, test);
         if (test === "dnph") {
             this.groen = {
                 spm: true, svarNr: nr, maade: vist ? "svar" : "selv", tekst: tekst, knap: "Næste spørgsmål →",
@@ -207,9 +224,7 @@
         this.gem();
         var alle = this.antalLoest() === this.opgaver.length;
         if (alle && foerste) tekst += " " + D.FAERDIG.t;
-        var naeste = this.naesteUloeste();
-        this.groen = { spm: true, svarNr: nr, maade: vist || this.sv ? "svar" : "selv", tekst: tekst,
-            knap: naeste >= 0 ? "Næste opgave →" : "Videre til Reaktionerne →" };
+        this.groen = { spm: true, svarNr: nr, maade: vist || this.sv ? "svar" : "selv", tekst: tekst, knap: this.videreTekst() };
         this.besked("", "");
         this.visKort();
         this.visListe();
@@ -218,7 +233,13 @@
     };
 
     /* Kortets knap gaar altid fremad. Start forfra staar under opgaverne i
-       panelet (brugerens regel 3. nov. 2026) */
+       panelet (brugerens regel 3. nov. 2026). Er alt paa begge faner loest,
+       har kortet ingen knap */
+    P.videreTekst = function () {
+        if (this.naesteUloeste() >= 0) return "Næste opgave →";
+        return NK.alleLoest && NK.alleLoest("fane-r") ? null : "Videre til Reaktionerne →";
+    };
+
     P.videre = function () {
         var naeste = this.naesteUloeste();
         if (naeste >= 0) { this.vaelg(naeste); return; }
@@ -235,6 +256,14 @@
     P.hintNu = function () {
         if (this.groen) return [];
         var o = this.opg, r = o.res, v = o.vist, kl = r.klasse;
+        if (this.fase === "begge") {
+            var b2;
+            if (r.tollens) b2 = "C=O sidder for enden af kæden, og carbonatomet har et H. Stoffet er et aldehyd.";
+            else if (r.dnph) b2 = "C=O sidder inde i kæden, og carbonatomet har intet H. Stoffet er en keton.";
+            else if (kl === "alkohol") b2 = "Der er intet C=O i " + v + ", så stoffet er hverken et aldehyd eller en keton.";
+            else b2 = "C=O sidder ved siden af et andet O, og derfor er stoffet hverken et aldehyd eller en keton.";
+            return ["Har " + v + " en carbonylgruppe, C=O? Og har carbonylgruppens carbonatom et H?", b2];
+        }
         if (this.fase === "dnph") {
             var h2;
             if (r.dnph) h2 = "C=O sidder " + (kl === "aldehyd" ? "for enden af kæden" : "inde i kæden") + ". Det er en carbonylgruppe, og den reagerer med DNPH.";
@@ -254,7 +283,7 @@
 
     P.visSvar = function () {
         this.sv = true;
-        this.valgt = K.svarFor(this.opg.navn, this.fase);
+        this.valgt = this.rigtigNr();
         this.bedoem(true);
     };
 
@@ -351,7 +380,7 @@
        spoerger om, har en gul ramme. lag: "ramme" (rammen og navnet), "glas"
        (glasset og pipetten) eller "tekst" (resultatet) */
     P.tegnKolonne = function (ctx, kol, puls, lag) {
-        var test = kol.test, aktiv = this.fase === test && !this.groen, g = kol.glas;
+        var test = kol.test, aktiv = (this.fase === test || this.fase === "begge") && !this.groen, g = kol.glas;
         if (lag === "ramme" && aktiv) {
             ctx.save();
             NK.rundtRekt(ctx, kol.x, kol.y, kol.b, kol.h, 14);

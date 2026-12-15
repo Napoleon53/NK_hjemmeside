@@ -90,13 +90,15 @@
                     });
                     html += "</div>";
                 }
-                html += NK.Papir.bliv(NK.html(gb.tekst || ""), gb.maerke || (vist ? "Svaret" : "Rigtigt"), NK.html(gb.knap), vist);
+                html += NK.Papir.bliv(NK.html(gb.tekst || ""), gb.maerke || (vist ? "Svaret" : "Rigtigt"), NK.html(gb.knap || ""), vist);
+                /* Er alt loest, har slutkortet ingen knap (15. dec. 2026) */
+                if (!gb.knap) html = html.replace(/<button[^>]*data-videre[^>]*>[^<]*<\/button>/, "");
             } else if (this.groen) {
                 var g = this.groen;
                 kl = "scenekort loest" + (g.maade === "svar" ? " svar" : "");
                 html = '<div class="sk-slut"><p class="sk-tekst"><span class="sk-chip">' + NK.html(g.chip || (g.maade === "svar" ? "Svaret" : "Rigtigt ✓")) + "</span>" +
                     (g.fed ? '<b class="sk-svaret">' + NK.html(g.fed) + "</b> " : "") + NK.html(g.tekst || "") + "</p>" +
-                    '<button type="button" class="sk-videre" data-videre="1">' + NK.html(g.knap) + "</button></div>";
+                    (g.knap ? '<button type="button" class="sk-videre" data-videre="1">' + NK.html(g.knap) + "</button>" : "") + "</div>";
             } else {
                 var k = this.kortData();
                 kl = "scenekort " + (k.slags === "spm" ? "spm" : "opgave") + (k.maal ? " medmaal" : "");
@@ -207,6 +209,7 @@
 
         P.videreKlik = function () {
             if (!this.groen) return;
+            if (!this.groen.knap && !this.groen.naeste) return;
             /* Et rigtigt svar midt i en opgave: knappen foerer til naeste trin */
             if (this.groen.naeste) {
                 var f = this.groen.naeste;

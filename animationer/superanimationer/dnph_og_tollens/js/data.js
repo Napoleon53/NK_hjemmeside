@@ -6,8 +6,11 @@
                 bygger molekylet af; vist er det navn, eleven ser
      TEST       teksterne til de to test (svarene paa kortet og glassene)
      REAKTIONER fane 2: de tre opgaver, to med DNPH og én med Tollens' reagens
-     FLASKER    fane 3: de seks stoffer fra brugerens journal 25 (Basiskemi B,
-                Xperimentér 25) og det, de indeholder
+     GENNEMGANG, AFSTEM, AFSTEM_TRIN
+                fane 2: spørgsmålene i afstemningen af Tollens' reaktion
+                og tringuiden i panelet
+     FLASKER    den gamle fane 3 (taget ud 15. dec. 2026, se README): de
+                seks stoffer fra brugerens journal 25 og det, de indeholder
 
    Om et stof reagerer, staar IKKE her. Det regner modellen (js/kemi.js) ud
    af molekylet: DNPH kraever en carbonylgruppe i et aldehyd eller en keton,
@@ -63,6 +66,16 @@
         { id: "ingen", t: "Ingen ændring" }
     ];
 
+    /* Fra opgave 4 svares der på begge test med ét klik (brugeren 15. dec.
+       2026: "træt af at 10 gange skulle dobbeltsvare på kortet med samme
+       mønster"). De tre foerste opgaver har stadig to spoergsmaal */
+    D.HURTIG_FRA = 3;
+    D.SVAR_BEGGE = [
+        { id: "begge", t: "Bundfald og sølvspejl" },
+        { id: "dnph", t: "Kun bundfald" },
+        { id: "ingen", t: "Ingen ændring" }
+    ];
+
     /* Farverne i glassene (sprites/ viser dem hver for sig) */
     D.GLASFARVE = {
         dnph: "#f4c86c",                    /* DNPH-opløsningen: klar, gul-orange */
@@ -115,6 +128,142 @@
             forklaring: "Ammoniakken holder sølv(I)ionerne opløst. Uden ammoniak ville de danne et tungtopløseligt bundfald i den basiske opløsning.",
             hint: ["Ammoniak står ikke i skemaet. Hvad ville der ske med Ag⁺ i en basisk opløsning uden ammoniak?"]
         }
+    };
+
+    /* ----- Tollens: oxidationstallene selv eller trin for trin ------------------
+       Brugeren 15. dec. 2026: "mere valgfrit om man helt selvstændigt vil
+       tildele oxidationstal. Eller om man vil have hjælp til gennemgang."
+       Gennemgangen gaar elektronegativitetsvejen fra C-bogens 8.3 som
+       oxidation_af_alkoholer fane 1 (brugeren 5. dec. 2026). Ordene er
+       bogens: "delvist afgivet", "delvist optaget" */
+    D.VEJ_SVAR = ["Jeg finder dem selv", "Hjælp trin for trin"];
+    D.EN = { H: 2.1, C: 2.5, O: 3.5 };
+    D.ATOM_FARVE = { H: "#2563eb", C: "#1d2433", O: "#d23b2c" };
+    D.TEGN_REGEL = "Elektroner, som atomet har afgivet, tæller positivt, og elektroner, som det har optaget, tæller negativt.";
+    D.GENNEMGANG = {
+        gO: {
+            spm: "Hvor mange elektroner har carbonatomet i ethanal delvist afgivet til oxygen?",
+            svar: ["1 elektron", "2 elektroner", "4 elektroner"], rigtig: 1,
+            forkert: ["Begge elektronpar i dobbeltbindingen ligger tættest på oxygen. Carbonatomet har delvist afgivet 1 elektron i hvert.",
+                null,
+                "Hvert elektronpar har 1 elektron fra carbon og 1 fra oxygen. Carbonatomet har kun delvist afgivet sine egne."],
+            hint: ["Elektronparrene ligger tættest på atomet med den højeste elektronegativitet. Se boksen øverst til venstre.",
+                "Dobbeltbindingen består af 2 elektronpar. Carbonatomet har delvist afgivet 1 elektron i hvert af dem."],
+            forklaring: "Oxygen har højere elektronegativitet end carbon, så begge elektronpar i dobbeltbindingen ligger tættest på oxygenatomet. Carbonatomet har delvist afgivet 2 elektroner."
+        },
+        gH: {
+            spm: "Hvor mange elektroner har carbonatomet delvist optaget fra hydrogen?",
+            svar: ["0 elektroner", "1 elektron", "2 elektroner"], rigtig: 1,
+            forkert: ["Carbon har højere elektronegativitet end hydrogen, så elektronparret i C−H-bindingen ligger tættest på carbonatomet.",
+                null,
+                "Carbonatomet er bundet til ét hydrogenatom og har delvist optaget dets ene elektron."],
+            hint: ["Carbon har elektronegativiteten 2,5, og hydrogen har 2,1.",
+                "Elektronparret i C−H ligger tættest på carbonatomet, som har delvist optaget hydrogenatomets elektron."],
+            forklaring: "Elektronparret i C−H ligger tættest på carbonatomet, som har delvist optaget 1 elektron. Parret i C−C ligger midt i bindingen og tæller ikke."
+        },
+        oxFra: {
+            spm: "Hvad er oxidationstallet for carbonatomet i ethanal?",
+            svar: [-1, 1, 3], rigtig: 1,
+            forkert: ["Carbonatomet har afgivet flere elektroner, end det har optaget, så oxidationstallet er positivt.",
+                null,
+                "Elektronen, som carbonatomet har optaget fra hydrogen, tæller negativt."],
+            hint: [D.TEGN_REGEL, "+2 − 1 = +1, som skrives +I."],
+            forklaring: "Carbonatomet har delvist afgivet 2 elektroner og optaget 1: +2 − 1 = +1. Oxidationstallet er +I."
+        },
+        gP: {
+            spm: "Ethanal oxideres til ethanoat-ionen. Hvor mange elektroner har carbonatomet i ethanoat-ionen delvist afgivet til oxygen?",
+            svar: ["2 elektroner", "3 elektroner", "4 elektroner"], rigtig: 1,
+            forkert: ["Carbonatomet har også delvist afgivet 1 elektron i enkeltbindingen til O⁻.",
+                null,
+                "Der er 3 elektronpar mellem carbon og oxygen. Carbonatomet har kun delvist afgivet sin egen elektron i hvert."],
+            hint: ["Carbonatomet har en dobbeltbinding og en enkeltbinding til oxygen.",
+                "Der er 3 elektronpar mellem carbon og oxygen, og carbonatomet har delvist afgivet 1 elektron i hvert."],
+            forklaring: "Carbonatomet har delvist afgivet 2 elektroner i dobbeltbindingen og 1 elektron i bindingen til O⁻. Det har ingen binding til hydrogen."
+        },
+        oxTil: {
+            spm: "Hvad er oxidationstallet for carbonatomet i ethanoat-ionen?",
+            svar: [1, 2, 3], rigtig: 2,
+            forkert: ["+I er oxidationstallet i ethanal. I ethanoat-ionen har carbonatomet delvist afgivet 3 elektroner.",
+                "Carbonatomet har delvist afgivet 3 elektroner og har ingen binding til hydrogen.",
+                null],
+            hint: ["Carbonatomet har delvist afgivet 3 elektroner og ikke optaget nogen.", "+3 skrives +III."],
+            forklaring: "Carbonatomet har delvist afgivet 3 elektroner og ikke optaget nogen, så oxidationstallet er +III. Det stiger fra +I til +III, og aldehydet er oxideret."
+        }
+    };
+
+    /* Afstemningens trin efter oxidationstallet for carbon, de samme ved
+       begge veje (brugeren 15. dec. 2026: "så går den lidt hurtigt fremad..
+       trin for trin gerne fx også forholde sig til oxidationstallene for Ag⁺
+       og Ag"). Trinene foelger C-bogens 8.4 og redoxafstemning */
+    D.AFSTEM = {
+        oxAg: {
+            spm: "Hvad er oxidationstallet for sølv i Ag⁺ og i Ag?",
+            svar: ["Ag⁺ +I og Ag 0", "Ag⁺ 0 og Ag +I", "Ag⁺ +I og Ag +I"], rigtig: 0,
+            forkert: [null,
+                "Ag⁺ er en ion af ét atom, så oxidationstallet er ionens ladning, +I. Grundstoffet Ag har oxidationstallet 0.",
+                "Ag er grundstoffet sølv, og et grundstof har oxidationstallet 0."],
+            hint: ["For en ion af ét atom er oxidationstallet lig med ionens ladning.", "Et grundstof har oxidationstallet 0."],
+            forklaring: "Ag⁺ er en ion af ét atom, så oxidationstallet er ionens ladning, +I. Ag er grundstoffet sølv med oxidationstallet 0."
+        },
+        oxid: {
+            spm: "Hvilket atom bliver oxideret?",
+            svar: ["Carbonatomet", "Sølvatomet", "Oxygenatomet"], rigtig: 0,
+            forkert: [null,
+                "Oxidationstallet for sølv falder fra +I til 0. Sølv bliver reduceret.",
+                "Oxygen har oxidationstallet −II både før og efter pilen."],
+            hint: ["Ved en oxidation stiger oxidationstallet.", "Carbon går fra +I til +III, og sølv går fra +I til 0."],
+            forklaring: "Oxidationstallet for carbon stiger fra +I til +III, så carbonatomet bliver oxideret. Sølv bliver reduceret fra +I til 0."
+        },
+        stig: {
+            spm: "Hvor meget stiger oxidationstallet for carbonatomet?",
+            svar: ["1", "2", "3"], rigtig: 1,
+            forkert: ["Fra +I til +III er en stigning på 3 − 1 = 2.", null, "Stigningen er forskellen mellem de to oxidationstal: 3 − 1 = 2."],
+            hint: ["Stigningen er det nye oxidationstal minus det gamle.", "+3 − (+1) = 2."],
+            forklaring: "Oxidationstallet stiger fra +I til +III, altså 2. Carbonatomet har afgivet 2 elektroner."
+        },
+        fald: {
+            spm: "Hvor meget falder oxidationstallet for hvert sølvatom?",
+            svar: ["1", "2", "3"], rigtig: 0,
+            forkert: [null, "Fra +I til 0 er et fald på 1.", "Fra +I til 0 er et fald på 1."],
+            hint: ["Faldet er det gamle oxidationstal minus det nye.", "+1 − 0 = 1."],
+            forklaring: "Oxidationstallet falder fra +I til 0, altså 1. Hver sølv(I)ion har optaget 1 elektron."
+        },
+        lad: {
+            spm: "Hvad er den samlede ladning på hver side af pilen, før OH⁻ og H₂O er sat ind?",
+            svar: ["Venstre +2, højre −1", "Venstre +1, højre −1", "Venstre +2, højre 0"], rigtig: 0,
+            forkert: [null,
+                "Der står 2 Ag⁺ til venstre, så ladningen er 2 · (+1) = +2.",
+                "Ethanoat-ionen har ladningen −1. Sølv, Ag, har ingen ladning."],
+            hint: ["Til venstre er der 2 Ag⁺. Til højre er ethanoat-ionen den eneste ion.", "2 · (+1) = +2 til venstre og −1 til højre."],
+            forklaring: "Til venstre giver 2 Ag⁺ ladningen +2, og til højre har ethanoat-ionen ladningen −1. Ladningen er ikke afstemt endnu."
+        }
+    };
+
+    /* Tringuiden i panelet (som "De syv trin" i redoxafstemning). trin:
+       de spoergsmaal, der hoerer til punktet. Punkt 1 har underpunkter */
+    D.AFSTEM_TRIN = [
+        { navn: "Oxidationstal", trin: ["vej", "gO", "gH", "oxFra", "gP", "oxTil", "oxAg"],
+          under: [{ navn: "C i ethanal", trin: ["gO", "gH", "oxFra"] }, { navn: "C i ethanoat-ionen", trin: ["gP", "oxTil"] }, { navn: "Ag⁺ og Ag", trin: ["oxAg"] }] },
+        { navn: "Hvad oxideres?", trin: ["oxid"] },
+        { navn: "Stigning og fald", trin: ["stig", "fald"] },
+        { navn: "Koefficienter", trin: ["ag"] },
+        { navn: "Ladningen", trin: ["lad"] },
+        { navn: "OH⁻ afstemmer ladningen", trin: ["oh"] },
+        { navn: "H₂O afstemmer H", trin: ["h2o"] }
+    ];
+
+    /* Stregformlerne paa tavlen ved Tollens' reaktion (brugeren 15. dec.
+       2026: "vende C-atomet korrekt.. og tegne stregformler for ethanal og
+       ethansyre.. så man nemmere kan se arten af bindinger til C").
+       Carbonylgruppens carbonatom (C2) vender ens i begge, som i bogens
+       figur b4-oxidationstal: CH₃ til venstre, C=O opad og H eller O⁻ til
+       hoejre. Produktet er ethanoat-ionen som i bogens skema (B4.3).
+       atomer: [navn, grundstof, x, y, ladning]; bindinger: [a, b, orden] */
+    var CH3 = [["H1", "H", -2, 0], ["H2", "H", -1, -1], ["H3", "H", -1, 1], ["C1", "C", -1, 0], ["C2", "C", 0, 0], ["O1", "O", 0, -1]];
+    var CH3B = [["C1", "H1", 1], ["C1", "H2", 1], ["C1", "H3", 1], ["C1", "C2", 1], ["C2", "O1", 2]];
+    D.STREG = {
+        ethanal: { c: "C2", atomer: CH3.concat([["H4", "H", 1, 0]]), bindinger: CH3B.concat([["C2", "H4", 1]]) },
+        ethanoat: { c: "C2", atomer: CH3.concat([["O2", "O", 1, 0, -1]]), bindinger: CH3B.concat([["C2", "O2", 1]]) }
     };
 
     /* Koefficienterne paa fane 2 vaelges blandt disse */
