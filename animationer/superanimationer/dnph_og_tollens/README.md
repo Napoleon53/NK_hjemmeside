@@ -319,3 +319,5 @@ kapitel C8's animationer (redoxafstemning, De syv trin).
   lavet igen.
 * Selvtesten: ALT OK (150 påstande). Testene af fane 3 er taget ud. Set i
   1536 × 790, 1536 × 690 og 1280 × 620.
+
+**15. dec. 2026:** Brugeren: "DNPH og Tollens er helt færdig nu." Animationen er godkendt.
