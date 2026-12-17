@@ -451,14 +451,24 @@
     };
 
     /* Vandmolekylerne fra opgave 2 staar i en soejle til hoejre */
+    /* Vandet staar lige til hoejre for fedtstoffet som i et reaktionsskema
+       ("+ ?"): det foerste ud for glycerols midte, det naeste over, det sidste under.
+       Brugeren 17. dec. 2026: "hvorfor ikke bare ligge det ved siden som om det var
+       et normalt reaktionsskema". */
     P.parkPos = function (i) {
-        var lay = this.lay, px = this.geo().px;
-        return { x: lay.glas.x, y: lay.bordY - 34 - i * px * 3.1 };
+        var lay = this.lay, geo = this.geo(), px = geo.px, c1 = geo.slot[1].C1;
+        var hoejre = 0;
+        F.kaede("S", 1).pkt.forEach(function (p) { hoejre = Math.max(hoejre, p.x); });
+        var x = Math.min(c1.x + hoejre * this.b + px * 5.2, lay.W - lay.kant - px * 2);
+        var dy = [0, -1, 1][i] || 0;
+        return { x: x, y: geo.slot[1].y + dy * px * 3.1 };
     };
 
     P.tegnParkVand = function (ctx) {
         if (!this.parkVand.length || !this.lay) return;
         var mig = this, px = this.geo().px;
+        var p1 = mig.parkPos(0);
+        NK.tekst(ctx, "+", p1.x - px * 2.9, p1.y + px * 0.45, { font: Tg.font("700", px * 1.4), justering: "center", farve: "#d8dde6" });
         this.parkVand.forEach(function (pv, i) {
             var p = mig.parkPos(i), k = NK.blod(Math.min(1, pv.t));
             var x = NK.lerp(pv.x0, p.x, k), y = NK.lerp(pv.y0, p.y, k);
@@ -496,8 +506,8 @@
             var geo = this.geo(), b = geo.b;
             gulRamme(ctx, this.molX - 1.3 * b, geo.slot[0].y - 1.1 * b, 3.9 * b, geo.slot[2].y - geo.slot[0].y + 2.2 * b);
         } else if (tr.type === "valg" && this.parkVand.length && this.trinNr === D.FORLOEB[1].trin.length - 1) {
-            var px = this.geo().px, p0 = this.parkPos(0), p2 = this.parkPos(this.parkVand.length - 1);
-            gulRamme(ctx, p0.x - px * 1.8, p2.y - px * 1.8, px * 3.6, p0.y - p2.y + px * 3.6);
+            var px = this.geo().px, n = this.parkVand.length, yo = this.parkPos(n > 1 ? 1 : 0).y, yn = this.parkPos(n > 2 ? 2 : 0).y, p0 = this.parkPos(0);
+            gulRamme(ctx, p0.x - px * 1.8, yo - px * 1.8, px * 3.6, yn - yo + px * 3.6);
         }
     };
 
@@ -515,7 +525,7 @@
     /* ----- Tiden ----------------------------------------------------------------------- */
     P.opdaterForloeb = function (dt) {
         if (this.stor) this.stor.t = Math.min(1, this.stor.t + dt / 0.6);
-        this.parkVand.forEach(function (pv) { pv.t = Math.min(1, pv.t + dt / 1.0); });
+        this.parkVand.forEach(function (pv) { pv.t = Math.min(1, pv.t + dt / 0.35); });
         var tr = this.trinF();
         if (!tr || tr.type !== "traek" || this.tilst !== "spm") return;
         var bundet = this.slots.filter(function (s) { return s.syre && s.t >= 1; }).length;

@@ -455,7 +455,9 @@ ikke svarene. Fane 2 er uændret bortset fra det store spørgsmål.
 
 Ikke gjort: nye ChatGPT-figurer (R27). Køleskab, vindue og glas så ikke dårlige
 ud, og den lette gennemgang løfter kun det, der ser dårligt ud. Selvtest ALT OK
-(afsnit 7a-7d er nye). Venter på brugerens tjek.
+(afsnit 7a-7d er nye). **Godkendt 17. dec. 2026** efter én rettelse: vandet står
+som "+ ?" til højre for fedtstoffet ud for glycerols midte, som i et reaktionsskema
+(`parkPos`), og kommer på 0,35 s i stedet for at glide ned i hjørnet.
 
 ## Filer
 
