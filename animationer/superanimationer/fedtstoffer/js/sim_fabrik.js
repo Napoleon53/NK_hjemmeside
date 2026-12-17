@@ -17,8 +17,12 @@
 
    Giv hint -> Vis svaret (stille knap med gul kant). Efter fem ordrer
    er det fri leg, og kortets knap gaar videre til koekkenet (fane 2).
-   Knappen Start forfra i panelet (og R) begynder forfra med ordre 1 og
-   en tom glycerol. Kemichael roser kun foerste gang.
+   Knappen Start forfra i panelet (og R) begynder hele fanen forfra med
+   Fedtsyrerne. Kemichael roser kun foerste gang.
+
+   Foer ordrerne kommer opgaverne Fedtsyrerne og Byg et fedtstof og et
+   kort, eleven selv klikker sig videre fra (js/fabrik_forloeb.js, Niels
+   17. dec. 2026). Kemichaels praesentation er taget ud samme dag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -63,7 +67,7 @@
         this.sidstTjekket = "";
         this.brugtPil = false;
         this.bygPanel();
-        this.bygTilbud();
+        this.forloebStart(gemt);
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.visOrdre();
@@ -232,7 +236,6 @@
         s.fra = { x: fra.x, y: fra.y };
         s.vand = false;
         this.brugtPil = true;
-        if (this.afvisTilbud) this.afvisTilbud();
         this.vaelgForm();
         this.maalMolekyle(false);
     };
@@ -276,7 +279,7 @@
     };
 
     /* ----- Ordren ------------------------------------------------------------------------- */
-    P.ordre = function () { return this.frileg ? null : D.ORDRER[this.ordreNr]; };
+    P.ordre = function () { return this.fase !== "ordrer" || this.frileg ? null : D.ORDRER[this.ordreNr]; };
 
     /* Ordren bedoemmes foerst, naar eleven trykker Indsend svar (brugerens
        regel 24. okt. 2026). Tjek holder kun panelet og kortet ajour, og et
@@ -299,6 +302,7 @@
     };
 
     P.lever = function (k, vist) {
+        if (this.fase !== "ordrer") return;
         this.loest = vist ? "svar" : "god";
         if (this.leveret.indexOf(this.ordreNr) < 0) this.leveret.push(this.ordreNr);
         this.besked("", "");
@@ -314,6 +318,8 @@
 
     /* Indsend svar: ordren bedoemmes. I fri leg gaar knappen til koekkenet. */
     P.indsend = function () {
+        if (this.fase === "overgang") { this.tilOrdrer(); return; }
+        if (this.fase === "forloeb") { this.indsendF(); return; }
         if (this.frileg) {
             var fane = document.querySelector('[data-fane="fane-koele"]');
             if (fane) fane.click();
@@ -360,11 +366,12 @@
     };
 
     P.gemFremskridt = function () {
-        NK.gem(NOEGLE, { leveret: this.leveret, rost: this.rostFoer });
+        NK.gem(NOEGLE, { leveret: this.leveret, rost: this.rostFoer, klaret: this.klaret });
     };
 
     /* Naeste (staar paa kortet, hvor Indsend svar stod) */
     P.videre = function () {
+        if (this.fase === "forloeb") { this.videreF(); return; }
         if (!this.loest) return;
         if (this.leveret.length >= D.ORDRER.length) {
             this.frileg = true;
@@ -381,6 +388,7 @@
 
     /* Giv hint -> Vis svaret (stille knap med gul kant) */
     P.hint = function () {
+        if (this.fase === "forloeb") { this.hintF(); return; }
         var o = this.ordre();
         if (!o || this.loest) return;
         if (this.hjaelp === 0) {
@@ -426,17 +434,29 @@
         this.visFedt();
     };
 
-    /* Start forfra (knappen i panelet og R): ordre 1, ingen leveret og
-       en tom glycerol. Kemichaels ros kommer stadig kun foerste gang. */
+    /* Start forfra (knappen i panelet og R): hele fanen forfra med
+       Fedtsyrerne, ingen ordrer leveret og en tom glycerol. Kemichaels
+       ros kommer stadig kun foerste gang. */
     P.nulstil = function () {
         this.leveret = [];
         this.frileg = false;
         this.ordreNr = 0;
+        this.loest = false;
+        this.hjaelp = 0;
+        this.klaret = [false, false];
         this.gemFremskridt();
-        this.nyOrdre();
+        this.startOpgaveF(0);
     };
 
     P.enter = function () {
+        if (this.fase === "overgang") { this.tilOrdrer(); return; }
+        if (this.fase === "forloeb") {
+            var tr = this.trinF();
+            if (this.tilst === "bliv") this.videreF();
+            else if (tr && tr.type === "valg" && this.valgtJ !== null) this.indsendF();
+            else this.sk.blink();
+            return;
+        }
         if (this.loest) this.videre();
         else this.indsend();
     };
@@ -449,6 +469,7 @@
     P.bygPanel = function () {
         var mig = this;
         this.sk = new NK.SceneKort("fabrik", {
+            valg: function (j) { mig.valgF(+j); },
             hint: function () { mig.hint(); },
             indsend: function () { mig.indsend(); },
             videre: function () { mig.videre(); }
@@ -456,6 +477,15 @@
         this.noteTxt = "";
         this.noteTid = 0;
         NK.el("fabrik-forfra").addEventListener("click", function () { mig.nulstil(); });
+        /* Raekkerne i kortet Opgaver: en klaret opgave kan tages igen */
+        NK.el("fabrik-forloeb").addEventListener("click", function (e) {
+            var k = e.target && e.target.closest ? e.target.closest("[data-opg]") : null;
+            if (k && !k.disabled) mig.gaaTil(k.getAttribute("data-opg"));
+        });
+        /* Et klik paa boblen over fliserne taeller som et klik paa oliesyre (R20) */
+        NK.el("fabrik-boble").addEventListener("click", function () {
+            if (mig.maaTilfoeje()) mig.klikUdenTraek({ slags: "flise", i: 1 });
+        });
     };
 
     /* klasse "": en kort besked fra scenen (notelinjen i nogle sekunder);
@@ -481,17 +511,20 @@
     P.kortZone = function () { return this.sk.zone(D.ZONE.fabrik); };
 
     P.visOrdre = function () {
+        if (this.fase !== "ordrer") { this.visForloeb(); return; }
         var o = this.ordre(), mig = this;
         var k = this.kaeder();
+        /* Kravet staar stort paa sin egen linje, kunden under (R6) */
         if (o) {
             this.sk.vis({ kl: "opgave", chip: "Ordre " + (this.ordreNr + 1) + " af " + D.ORDRER.length,
-                tekst: "<b>" + NK.html(o.kunde) + ".</b> " + NK.html(o.tekst) });
+                tekst: '<span class="sk-spm">' + NK.html(o.spm) + '</span><span class="sk-ctx">' + NK.html(o.ctx) + "</span>" });
         } else {
             this.sk.vis({ kl: "opgave", chip: "Fri leg",
-                tekst: "Alle " + D.ORDRER.length + " ordrer er leveret. Byg et fedt, der er fast i køleskabet, men flydende på bordet." });
+                tekst: '<span class="sk-spm">Byg et fedtstof, der er fast i køleskabet, men flydende på køkkenbordet.</span>' +
+                    '<span class="sk-ctx">Alle ' + D.ORDRER.length + " ordrer er leveret.</span>" });
         }
         if (this.loest) {
-            this.sk.bliv("<b>Leveret.</b> " + NK.html(this.ros(k || o.svar)), null,
+            this.sk.bliv("<b>Leveret.</b> " + NK.html(this.ros(k || o.svar)), this.loest === "svar" ? null : "Rigtigt",
                 this.leveret.length >= D.ORDRER.length ? "Fri leg" : "Næste ordre", this.loest === "svar" ? "svar" : "god");
         } else {
             this.sk.bliv(null);
@@ -500,16 +533,20 @@
                 indsend: true, klar: !!k && !this.koe.length
             });
         }
-        NK.saetHTML("fabrik-taeller", this.frileg ? "alle " + D.ORDRER.length + " leveret" : "<b>" + this.leveret.length + "</b>/" + D.ORDRER.length + " leveret");
+        this.visRaekker();
         var pips = D.ORDRER.map(function (od, i) {
             var klar = mig.leveret.indexOf(i) >= 0, nu = !mig.frileg && i === mig.ordreNr;
             return '<span class="pip' + (klar ? " klar" : "") + (nu ? " nu" : "") + '" title="' + NK.html(od.kunde) + '">' + (klar ? "✓" : (i + 1)) + "</span>";
         }).join("");
-        NK.saetHTML("fabrik-pips", pips);
+        if (this.pipsHtml !== pips) { this.pipsHtml = pips; NK.el("fabrik-pips").innerHTML = pips; }
     };
 
     /* Kortet "Dit fedtstof": smeltepunktet og tilstanden de fire steder */
     P.visFedt = function () {
+        var kort = NK.el("fabrik-fedt-kort");
+        kort.hidden = this.fase === "forloeb";
+        kort.classList.toggle("fremhaev", this.fase === "overgang");
+        if (this.fase === "forloeb") return;
         var k = this.kaeder(), o = this.ordre();
         if (!k) {
             var sat = this.slots.filter(function (s) { return s.syre && s.t >= 1; }).length;
@@ -537,6 +574,13 @@
     P.visStatus = function () {
         var t, tr = this.traek;
         var sat = this.slots.filter(function (s) { return s.syre; }).length;
+        if (this.fase !== "ordrer") {
+            t = "";
+            if (tr && tr.slags === "ny" && tr.flyttet) t = "Slip fedtsyren på en OH-gruppe på glycerol.";
+            if (this.noteTid > 0 && !tr) t = this.noteTxt;
+            this.sk.note(t);
+            return;
+        }
         if (tr && tr.slags === "ny" && tr.flyttet) {
             t = this.overSlot !== null && this.overSlot !== undefined ?
                 (this.slots[this.overSlot].syre ? "Slip: fedtsyren bytter plads med den, der sidder der." : "Slip: fedtsyren bindes, og der dannes vand.") :
@@ -571,7 +615,8 @@
             if (!s.vand && s.t >= 0.4) {
                 s.vand = true;
                 var sl = geo.slot[i];
-                mig.vande.push({ ind: false, x: sl.O.x + 0.45 * mig.b, y: sl.y - 0.2 * mig.b, t: 0, vx: 14 + Math.random() * 10 });
+                if (mig.fase === "forloeb") mig.parkVand.push({ x0: sl.O.x + 0.45 * mig.b, y0: sl.y - 0.2 * mig.b, t: 0 });
+                else mig.vande.push({ ind: false, x: sl.O.x + 0.45 * mig.b, y: sl.y - 0.2 * mig.b, t: 0, vx: 14 + Math.random() * 10 });
             }
         });
         /* Vis svaret: én fedtsyre ad gangen */
@@ -605,11 +650,15 @@
             if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
+        this.opdaterForloeb(dt);
         this.visStatus();
         var gl = this.lay ? this.geo().slot[0] : null;
         if (gl) this.saetAnker("fabrik-anker-glycerol", this.molX - 1.2 * this.b, this.geo().slot[0].y - 1.2 * this.b,
             3.8 * this.b, (this.geo().slot[2].y - this.geo().slot[0].y) + 2.4 * this.b);
+        /* Rundvisningen peger kun paa det, der er i scenen: glycerol ikke i
+           Fedtsyrerne, glasset foerst ved ordrerne */
+        NK.el("fabrik-anker-glycerol").hidden = this.fase === "forloeb" && this.opgNr === 0;
+        NK.el("fabrik-anker-glas").hidden = this.fase === "forloeb";
     };
 
     P.tegn = function () {
@@ -621,26 +670,33 @@
 
         /* Fliserne med fedtsyrerne */
         var tr = this.traek;
+        var storId = this.fase === "forloeb" && this.stor ? this.stor.id : null;
         D.SYRER.forEach(function (s, i) {
-            var lys = (mig.over && mig.over.slags === "flise" && mig.over.i === i) || (tr && tr.slags === "ny" && tr.id === s.id);
-            Tg.flise(ctx, lay.fliser[i], s, { lys: lys ? 1 : 0 });
+            var lys = (mig.over && mig.over.slags === "flise" && mig.over.i === i) || (tr && tr.slags === "ny" && tr.id === s.id) || storId === s.id;
+            Tg.flise(ctx, lay.fliser[i], s, { lys: lys ? 1 : 0, type: mig.typer[s.id] || "?", skjulDb: !mig.typer[s.id] });
         });
 
         /* Kaffekoppen */
         var kop = this.g.kaffekop, kk = NK.klamp(lay.H / 600, 0.8, 1.4);
         if (!kop.skjult && !kop.iHaand) NK.Sprites.tegn(ctx, "kaffekop", lay.kop.x - 18 * kk, lay.kop.y - 40 * kk, 42 * kk, 40 * kk);
 
-        /* Glasset med det faerdige fedt */
-        var k = this.kaeder(), G = lay.glas;
-        var fedt = k ? { kaeder: k } : null;
-        Tg.glas(ctx, G, {
-            tom: !k, fast: fedt ? F.fastAndel(fedt, 20) : 0, farve: fedt ? this.fedtFarve(k) : "#f2cf4a",
-            laag: "#9b6bd6", tid: this.tid, lys: this.over && this.over.slags === "glas" ? 1 : 0
-        });
-        var fs = NK.klamp(lay.H * 0.022, 12, 14);
-        NK.tekst(ctx, "Dit fedtstof", G.x, G.top - 10, { font: Tg.font("700", fs), justering: "center", farve: "#e6ebf1" });
+        /* Glasset med det faerdige fedt (foerst ved ordrerne, R13) */
+        if (this.fase !== "forloeb") {
+            var k = this.kaeder(), G = lay.glas;
+            var fedt = k ? { kaeder: k } : null;
+            Tg.glas(ctx, G, {
+                tom: !k, fast: fedt ? F.fastAndel(fedt, 20) : 0, farve: fedt ? this.fedtFarve(k) : "#f2cf4a",
+                laag: "#9b6bd6", tid: this.tid, lys: this.over && this.over.slags === "glas" ? 1 : 0
+            });
+            var fs = NK.klamp(lay.H * 0.022, 12, 14);
+            NK.tekst(ctx, "Dit fedtstof", G.x, G.top - 10, { font: Tg.font("700", fs), justering: "center", farve: "#e6ebf1" });
+        }
 
-        this.tegnMolekyle(ctx, geo);
+        if (this.fase === "forloeb" && this.opgNr === 0) this.tegnStor(ctx);
+        else this.tegnMolekyle(ctx, geo);
+        this.tegnParkVand(ctx);
+        this.tegnOpfordring(ctx);
+        this.visBobleF();
 
         /* Frie fedtsyrer paa vej hjem */
         this.frie.forEach(function (f) {
@@ -666,7 +722,7 @@
 
         /* Foerste gang: en pil fra fliserne op til glycerol */
         var tom = this.slots.every(function (s) { return !s.syre; });
-        if (tom && !this.brugtPil && !tr) {
+        if (tom && !this.brugtPil && !tr && this.fase === "ordrer") {
             var f0 = lay.fliser[0], sl0 = geo.slot[0];
             Tg.buePil(ctx, f0.x + f0.b * 0.5, f0.y - 6, sl0.H.x + geo.b * 0.5, sl0.y + geo.b * 0.6, this.tid,
                 f0.x + f0.b * 0.5 + 60, sl0.y + (f0.y - sl0.y) * 0.4);
@@ -786,10 +842,15 @@
         if (this.laererUnder && this.laererUnder(pt.x, pt.y)) return { slags: "laerer" };
         var kop = this.g.kaffekop;
         if (!kop.skjult && !kop.iHaand && Math.abs(pt.x - lay.kop.x) < 30 && pt.y < lay.kop.y + 4 && pt.y > lay.kop.y - 60) return { slags: "kop" };
+        if (this.fase === "forloeb" && this.opgNr === 0) {
+            var st = this.storUnder(pt);
+            if (st) return st;
+        }
         for (i = 0; i < lay.fliser.length; i++) {
             var r = lay.fliser[i];
             if (pt.x >= r.x && pt.x <= r.x + r.b && pt.y >= r.y && pt.y <= r.y + r.h) return { slags: "flise", i: i };
         }
+        if (this.fase === "forloeb" && this.opgNr === 0) return null;
         var geo = this.geo(), graense = Math.max(9, geo.b * 0.45);
         for (i = 0; i < 3; i++) {
             var s = this.slots[i];
@@ -804,7 +865,7 @@
         var top = geo.slot[0].y - geo.b, bund = geo.slot[2].y + geo.b;
         if (pt.x >= this.molX - geo.b * 1.2 && pt.x <= geo.slot[0].H.x + geo.b * 0.5 && pt.y >= top && pt.y <= bund) return { slags: "glycerol" };
         var G = lay.glas;
-        if (pt.x >= G.venstre && pt.x <= G.venstre + G.b && pt.y >= G.top && pt.y <= G.bund) return { slags: "glas" };
+        if (this.fase !== "forloeb" && pt.x >= G.venstre && pt.x <= G.venstre + G.b && pt.y >= G.top && pt.y <= G.bund) return { slags: "glas" };
         return null;
     };
 
@@ -820,6 +881,7 @@
     };
 
     P.klikUdenTraek = function (u) {
+        if (u.slags === "flise" && !this.maaTilfoeje()) { this.sk.blink(); return; }
         if (u.slags === "flise") {
             var id = D.SYRER[u.i].id, i = this.ledig();
             if (i < 0) {
@@ -837,6 +899,7 @@
             var pt = mig.L.punkt(e);
             if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
+            if (mig.fase !== "ordrer" && mig.forloebNed(u)) return;
             if (!u) return;
             if (u.slags === "laerer") { if (mig.laererKlik) mig.laererKlik(pt.x, pt.y); return; }
             if (u.slags === "kop") { if (mig.klikKop) mig.klikKop(); return; }
@@ -880,7 +943,8 @@
             }
             mig.over = mig.hvadErUnder(pt);
             var s = mig.over && mig.over.slags;
-            c.style.cursor = !s ? "default" : (s === "flise" || s === "kaede" ? "grab" : "pointer");
+            c.style.cursor = !s ? "default" : (s === "stor" ? (mig.over.co || mig.trinF() && mig.trinF().type === "db" ? "pointer" : "default") :
+                (s === "flise" || s === "kaede" ? (mig.maaTilfoeje() || (s === "kaede" && mig.fase === "ordrer") ? "grab" : "default") : "pointer"));
         });
         c.addEventListener("pointerleave", function () { if (!mig.traek) { mig.over = null; c.style.cursor = "default"; } });
         function slip() {
@@ -896,6 +960,7 @@
             }
             if (!tr.flyttet) { mig.klikUdenTraek({ slags: "flise", i: tr.flise }); return; }
             var i = mig.pladsVed(tr.x, tr.y);
+            if (i !== null && mig.fase !== "ordrer" && mig.slots[i].syre) i = mig.ledig() >= 0 ? mig.ledig() : null;
             if (i !== null) {
                 mig.saetPaa(i, tr.id, { x: tr.x, y: tr.y });
             } else {
@@ -907,8 +972,8 @@
         c.addEventListener("pointercancel", slip);
     };
 
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc4.6-intro-fabrik", tilbud: "fabrik-tilbud" });
+    /* Kemichaels praesentation er taget ud ved den lette gennemgang
+       17. dec. 2026 (REGELSAET R25). */
 
     NK.SimFabrik = SimFabrik;
 }());

@@ -720,6 +720,50 @@ function koerTest(W) {
     paastand("Navne: Enter i feltet er Indsend svar", N.loest);
     N.videre();
     d.querySelector('#nv-retning button[data-v="byg"]').click();
+
+    /* Kortet Tavlen med genvejene og Ryd tavlen (17. dec. 2026, Niels: "for
+       svært at slette formlerne igen") */
+    NK.visFane("zigzag");
+    var zr = d.getElementById("zz-ryd");
+    Z.braet.nulstil(true, true); Z.aendret("nulstil");
+    paastand("Tavlen: Ryd tavlen er grå på en tom tavle", zr.disabled);
+    Z.braet.saet(Z.maal.mol.kopi(), true); Z.aendret("atom");
+    paastand("Tavlen: med en tegning kan tavlen ryddes", !zr.disabled);
+    zr.click();
+    paastand("Tavlen: Ryd tavlen efterlader kun det første C-atom og bliver grå", Z.braet.antal() === 1 && zr.disabled, Z.braet.antal());
+    Z.braet.fortryd(); Z.aendret("fortryd");
+    paastand("Tavlen: Ctrl+Z henter tegningen tilbage efter Ryd tavlen", Z.braet.antal() > 1);
+    Z.braet.nulstil(true, true); Z.aendret("nulstil");
+    d.querySelector('#zz-retning button[data-v="atomer"]').click();
+    paastand("Tavlen: Zigzag -> stregformel viser genvejene til C og H, ikke til tegning",
+        d.getElementById("zz-genveje").hidden && !d.getElementById("zz-genveje-atomer").hidden);
+    Z.c[Z.braet.mol.atomer[0].id] = true; Z.visPanel();
+    paastand("Tavlen: et sat C kan ryddes", !zr.disabled);
+    zr.click();
+    paastand("Tavlen: Ryd tavlen fjerner C-atomerne, men ikke zigzagformlen", Z.antalC() === 0 && Z.trin === 1 && Z.braet.antal() > 1);
+    d.querySelector('#zz-retning button[data-v="tegn"]').click();
+    paastand("Tavlen: Stregformel -> zigzag viser genvejene til tegning igen",
+        !d.getElementById("zz-genveje").hidden && d.getElementById("zz-genveje-atomer").hidden);
+    NK.visFane("navne");
+    d.querySelector('#nv-slags button[data-v="alkaner"]').click();
+    paastand("Tavlen: Navne med alkaner nævner ikke dobbeltbindingen", d.getElementById("nv-dobbelt").hidden && !d.getElementById("nv-tavlekort").hidden);
+    d.querySelector('#nv-slags button[data-v="alkener"]').click();
+    paastand("Tavlen: Navne med alkener nævner dobbeltbindingen", !d.getElementById("nv-dobbelt").hidden);
+    d.querySelector('#nv-retning button[data-v="navn"]').click();
+    paastand("Tavlen: Giv navnet har intet kort Tavlen (der tegnes ikke)", d.getElementById("nv-tavlekort").hidden);
+    d.querySelector('#nv-retning button[data-v="byg"]').click();
+    d.querySelector('#nv-slags button[data-v="alkaner"]').click();
+    NK.visFane("isomerer");
+    var ir = d.getElementById("is-ryd"), ip = I.braet.px(I.braet.mol.atomer[0]);
+    I.braet.ned(ip, { button: 0 });
+    for (i = 1; i <= 20; i++) I.braet.flyt({ x: ip.x + i * 5, y: ip.y });
+    I.braet.op({ x: ip.x + 100, y: ip.y });
+    var iAntal = I.braet.antal();
+    paastand("Tavlen: Isomerer kan ryddes midt i en tegning", iAntal > 1 && iAntal < I.n && !ir.disabled, iAntal);
+    ir.click();
+    paastand("Tavlen: Ryd tavlen på Isomerer efterlader kun det første C-atom", I.braet.antal() === 1 && ir.disabled);
+    NK.visFane("navne");
+
     /* Kortets hoejde: hoejst kortZone() i en almindelig og en lav skaerm, ogsaa med
        det laengste hint og den laengste forklaring */
     function kortMaal(sim, pre, navn, fejl) {

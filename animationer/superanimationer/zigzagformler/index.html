@@ -6,7 +6,7 @@
 <script src="../faelles/rolig.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zigzagformler</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=17dec">
 <link rel="stylesheet" href="../faelles/papirkort.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
@@ -61,6 +61,13 @@
             </div>
         </div>
 
+        <div class="kort tavlekort" id="zz-tavlekort">
+            <h2>Tavlen</h2>
+            <dl class="genveje" id="zz-genveje"><dt>Træk fra et C-atom</dt><dd>ny binding</dd><dt>Klik på en binding</dt><dd>dobbelt eller enkelt</dd><dt>Højreklik på en ende</dt><dd>slet den</dd><dt>Ctrl + Z</dt><dd>fortryd</dd></dl>
+            <dl class="genveje" id="zz-genveje-atomer" hidden><dt>Klik på et knæk eller en ende</dt><dd>sæt et C</dd><dt>Klik på et C</dt><dd>sæt et H mere</dd><dt>Højreklik</dt><dd>fjern det igen</dd></dl>
+            <button class="knap ryd" id="zz-ryd" type="button"><span>Ryd tavlen</span><span class="tast">R</span></button>
+        </div>
+
         <div class="kort" id="zz-serie">
             <h2>Serien <span class="taeller">løst <b id="zz-loest">0</b>/10</span></h2>
             <div class="prikker" id="zz-prikker"></div>
@@ -101,6 +108,12 @@
             </div>
         </div>
 
+        <div class="kort tavlekort" id="nv-tavlekort">
+            <h2>Tavlen</h2>
+            <dl class="genveje" id="nv-genveje"><dt>Træk fra et C-atom</dt><dd>ny binding</dd><dt id="nv-dobbelt">Klik på en binding</dt><dd id="nv-dobbelt-dd">dobbelt eller enkelt</dd><dt>Højreklik på en ende</dt><dd>slet den</dd><dt>Ctrl + Z</dt><dd>fortryd</dd></dl>
+            <button class="knap ryd" id="nv-ryd" type="button"><span>Ryd tavlen</span><span class="tast">R</span></button>
+        </div>
+
         <div class="kort" id="nv-serie">
             <h2>Serien <span class="taeller">løst <b id="nv-loest">0</b>/10</span></h2>
             <div class="prikker" id="nv-prikker"></div>
@@ -133,6 +146,12 @@
         <div class="kort opgavekort" id="is-kort">
             <h2><span>Find alle isomerer</span><span class="taeller">fundet <b id="is-fundet">0</b>/<span id="is-antal">2</span></span></h2>
             <div class="talraekke"><span>C-atomer</span><span class="tal" id="is-tael"></span></div>
+        </div>
+
+        <div class="kort tavlekort" id="is-tavlekort">
+            <h2>Tavlen</h2>
+            <dl class="genveje" id="is-genveje"><dt>Træk fra et C-atom</dt><dd>ny binding</dd><dt>Højreklik på en ende</dt><dd>slet den</dd><dt>Ctrl + Z</dt><dd>fortryd</dd></dl>
+            <button class="knap ryd" id="is-ryd" type="button"><span>Ryd tavlen</span><span class="tast">R</span></button>
         </div>
 
         <div class="kort" id="is-liste-kort">
@@ -204,10 +223,10 @@
 <script src="../../molekylemotor/js/tavle.js"></script>
 <script src="../../molekylemotor/js/tegnebraet.js"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/opgavefane.js"></script>
-<script src="js/sim_zigzag.js"></script>
-<script src="js/sim_navne.js"></script>
-<script src="js/sim_isomerer.js"></script>
+<script src="js/opgavefane.js?v=17dec"></script>
+<script src="js/sim_zigzag.js?v=17dec"></script>
+<script src="js/sim_navne.js?v=17dec"></script>
+<script src="js/sim_isomerer.js?v=17dec"></script>
 <script src="js/laerer.js"></script>
 <script src="js/rundvisning.js"></script>
 <script src="js/app.js"></script>

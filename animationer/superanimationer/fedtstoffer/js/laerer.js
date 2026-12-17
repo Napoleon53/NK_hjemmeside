@@ -11,21 +11,16 @@
    saettes gulvet til laerredets bund, hver gang han tegnes, og skalaen
    er 0,92 som i sc2.2 og sc4.1, saa benene ikke bliver lange.
 
-   Scener:
-     intro     begge faner: praesentationen (D.INTRO_*), naar eleven vil.
-               Ét trin ad gangen med Naeste og Spring praesentationen
-               over; han peger paa det, der blinker, og gaar aldrig
-               videre af sig selv. Koden er faelles:
-               ../kemichael/praesentation.js (NK.Praesentation.trin).
+   Praesentationen (D.INTRO_*) er taget ud ved den lette gennemgang
+   17. dec. 2026 (REGELSAET R25). Scener:
      faerdig   fane 1: fem ordrer leveret; fane 2: hvorfor er besvaret
                (begge kun foerste gang i browseren)
      harsk     fane 2: smoerret har staaet i solen (paaskeaegget). Han
                kommer, siger det, skifter smoerret ud og gaar. Det
                taeller som et uheld i hans regnskab.
    Det er de eneste gange, han kommer ind af sig selv (brugerens regel
-   4. nov. 2026). Under praesentationen venter rosen, og det harske
-   smoer bliver skiftet uden ham.
-   Kaffen staar paa bordet paa fane 1 og er det faelles paaskeaeg.
+   4. nov. 2026). Kaffekoppen er skjult i alle superanimationer
+   (../kemichael/superanimation.js).
    ===================================================================== */
 (function () {
     "use strict";
@@ -90,23 +85,6 @@
 
     function replikTid(tekst) { return K.taleTid(tekst) + 0.4; }
 
-    /* Under praesentationen staar han et andet sted end ellers, saa han
-       ikke daekker det, han fortaeller om, og han gaar lidt raskere ind,
-       saa boblen ikke lader vente paa sig. introPx(lay) giver stedet i
-       pixels. */
-    function introPlads(P, introPx) {
-        var plads = P.laererPlads, intro = P.laererIntro;
-        P.laererPlads = function () {
-            if (this.kmIntro && this.lay) return Math.max(150, introPx(this.lay) / this.laererLaerredSkala());
-            return plads.apply(this, arguments);
-        };
-        P.laererIntro = function () {
-            intro.apply(this, arguments);
-            var sc = this.laerer && this.laerer.scene;
-            if (sc && sc.navn === "intro") sc.trin.forEach(function (t) { if (t.gaa !== undefined) t.fart = 640; });
-        };
-    }
-
     /* Peg paa et punkt i pixels */
     function pegPaa(sim, punkt) {
         return function () {
@@ -155,12 +133,6 @@
         return this.lay ? Math.max(200, this.lay.W - 190) : 500;
     };
 
-    /* Praesentationen: ét trin ad gangen med Naeste og Spring
-       praesentationen over (faelles, ../kemichael/praesentation.js) */
-    PF.introLinjer = function () { return D.INTRO_FABRIK; };
-    NK.Praesentation.trin(PF);
-    /* Mellem fedtsyrernes ender og glasset: glycerol og glasset staar fri */
-    introPlads(PF, function (lay) { return lay.glas.venstre - 120; });
 
     /* Han staar bag bordet: bordkanten og fliserne tegnes igen oven paa
        ham (kun der, hvor han staar), saa fedtsyrerne paa fliserne aldrig
@@ -178,7 +150,7 @@
         Tg.bord(ctx, 0, lay.W, lay.bordY, lay.H + 10);
         D.SYRER.forEach(function (syre, i) {
             var lys = (mig.over && mig.over.slags === "flise" && mig.over.i === i) || (tr && tr.slags === "ny" && tr.id === syre.id);
-            Tg.flise(ctx, lay.fliser[i], syre, { lys: lys ? 1 : 0 });
+            Tg.flise(ctx, lay.fliser[i], syre, { lys: lys ? 1 : 0, type: mig.typer[syre.id] || "?", skjulDb: !mig.typer[syre.id] });
         });
         ctx.restore();
     };
@@ -201,10 +173,6 @@
         return lay ? lay.K.x + lay.K.b + 90 : 300;
     };
 
-    PK.introLinjer = function () { return D.INTRO_KOELE; };
-    NK.Praesentation.trin(PK);
-    /* Foran koeleskabets doer: glassene, zoomvinduet og solen staar fri */
-    introPlads(PK, function () { return 0; });
 
     /* Hvorfor er besvaret: fanen er klaret. Staar praesentationen, venter rosen. */
     PK.laererFaerdig = function () {

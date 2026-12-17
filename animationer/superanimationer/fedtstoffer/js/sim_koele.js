@@ -19,7 +19,7 @@
        hen til opgavens sted. Glasset har gul ramme og en boble, og stedet
        lyser gult (REGELSAET 19-21).
      * Vinduet og varedeklarationen er stiplede pladser, til de bruges
-       (REGELSAET 13). Tilbuddet om praesentationen er vaek (K viser den).
+       (REGELSAET 13). Praesentationen er taget ud 17. dec. 2026.
      * Fri leg (og efter alle opgaverne): alle glas kan flyttes, et klik
        paa et glas viser dets molekyler, og Dit fedtstof fra fane 1 staar
        paa bordet.
@@ -55,7 +55,6 @@
         this.harskVent = 0;
         this.harskTekst = 0;
         this.e = { skort: NK.el("koele-skort"), boble: NK.el("koele-boble"), dekl: NK.el("koele-dekl") };
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.opgaver = new NK.KoeleOpgaver(this, D.OPG_KOELE);
@@ -504,7 +503,6 @@
         }
         this.opgaver.opdater(dt);
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     /* Handlingen, kortet beder om lige nu (glas og sted), eller null */
@@ -704,14 +702,8 @@
         c.addEventListener("pointercancel", slip);
     };
 
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc4.6-intro-koele", tilbud: "koele-tilbud" });
-    /* Intet tilbud paa fane 2 (22. nov. 2026, T10): kun K viser praesentationen */
-    P.startIntro = function (tving) {
-        if (!this.laererIntro || !tving) return;
-        NK.gem("nk-sc4.6-intro-koele", true);
-        if (!(this.laererIIntro && this.laererIIntro())) this.introVent = 0.1;
-    };
+    /* Kemichaels praesentation er taget ud ved den lette gennemgang
+       17. dec. 2026 (REGELSAET R25). */
 
     NK.SimKoele = SimKoele;
 }());

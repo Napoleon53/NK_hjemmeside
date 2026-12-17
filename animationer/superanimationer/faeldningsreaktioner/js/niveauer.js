@@ -215,9 +215,10 @@
                 return '<span class="nytpar k' + n.kode + '">' + n.salt.formel + '<span class="kode">' + n.kode + "</span></span>";
             }).join('<span class="op">+</span>');
         },
+        /* Ionskemaet kommer paa tavlen i trin 4 (Niels 17. dec. 2026) */
         skemaRaekke: function (niv) {
             var o = niv.o;
-            if (!niv.s.pKendt || !o.faeld.length) return "";
+            if (!niv.s.skemaVist || !o.faeld.length) return "";
             return o.faeld.map(function (S) { return '<span class="faerdigt">' + D.ionskema(S) + "</span>"; }).join("");
         },
         tabelMarker: markerFundne,
@@ -293,17 +294,49 @@
                 efter: function (niv) {
                     niv.s.pKendt = true;
                     niv.baeger.bland(niv.o.faeld);
-                    if (niv.o.faeld.length === 1) niv.baeger.navngiv(niv.o.faeld[0].formel + "(s)");
-                    else if (niv.o.faeld.length === 2) niv.baeger.navngiv(niv.o.faeld[0].formel + "(s) og " + niv.o.faeld[1].formel + "(s)");
+                }
+            },
+            /* Trin 3 og 4 vises paa hvert sit kort med Naeste trin, saa
+               fanen ogsaa naar trin 3 og 4 (Niels 17. dec. 2026: den "blev
+               ved med at sidde fast i 2 - bundfaldet"). Uden bundfald er
+               de givet, og opgaven slutter efter trin 2. */
+            {
+                navn: "Formlen",
+                givet: function (niv) { return niv.faerdig && niv.o.udfald === "ingen" ? "intet bundfald" : "vises"; },
+                spm: function (niv) {
+                    var f = niv.o.faeld;
+                    return f.length === 2 ? "Bundfaldene har formlerne " + f[0].formel + " og " + f[1].formel + "."
+                        : "Bundfaldet har formlen " + f[0].formel + ".";
+                },
+                vises: function (niv) {
+                    var f = niv.o.faeld;
+                    if (!f.length) return "";
+                    if (f.length === 1) {
+                        var P = f[0];
+                        return ionT(P.kat) + " har ladningen " + NK.ladningstekst(P.kat.q) + ", og " + ionT(P.an) + " har ladningen "
+                            + NK.ladningstekst(P.an.q) + ". Ladningerne går lige op: " + D.hvorforFormel(P);
+                    }
+                    return "Ladningerne går lige op i begge. " + f.map(function (P) { return P.formel + ": " + D.hvorforFormel(P); }).join(" ");
+                },
+                efter: function (niv) {
+                    var f = niv.o.faeld;
+                    if (f.length) niv.baeger.navngiv(f.map(function (P) { return P.formel + "(s)"; }).join(" og "));
                 }
             },
             {
-                navn: "Formlen",
-                givet: function (niv) { return niv.faerdig && niv.o.udfald === "ingen" ? "intet bundfald" : "vises"; }
-            },
-            {
                 navn: "Ionskemaet",
-                givet: function (niv) { return niv.faerdig && niv.o.udfald === "ingen" ? "ingen reaktion" : "vises"; }
+                givet: function (niv) { return niv.faerdig && niv.o.udfald === "ingen" ? "ingen reaktion" : "vises"; },
+                spm: function (niv) {
+                    return niv.o.faeld.length === 2 ? "Der er et ionskema for hvert bundfald."
+                        : "Ionskemaet viser kun de ioner, der danner bundfaldet.";
+                },
+                vises: function (niv) {
+                    var o = niv.o;
+                    if (!o.faeld.length) return "";
+                    if (!o.tilskuere.length) return "Alle fire ioner falder ud, så der er ingen tilskuerioner.";
+                    return "Tilskuerionerne " + tilskuerTekst(o) + " står ikke i ionskemaet.";
+                },
+                efter: function (niv) { niv.s.skemaVist = true; }
             }
         ]
     };

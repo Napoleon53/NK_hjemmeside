@@ -133,24 +133,119 @@
        krav: stedets id -> "fast", "flydende", "ikkeFast" eller
        "ikkeFlydende". "Delvist fast" er hverken fast eller flydende.
        svar: den loesning, Vis svaret bygger. */
+    /* ----- Fane 1 foer ordrerne (Niels 17. dec. 2026) ------------------------------
+       Bogens raekkefoelge i C 4.6: foerst fedtsyrerne (mættet, monoumættet,
+       polyumættet og knaekket ved dobbeltbindingen), saa hvordan et fedtstof
+       er bygget af glycerol og tre fedtsyrer. Overgangen til ordrerne er et
+       kort, eleven selv klikker sig videre fra ("lad overgangen til ordrene
+       vaere noget man selv klikker sig ind i").
+       Trintyper (js/fabrik_forloeb.js):
+         valg     spm, svar [{ t, ok, nej }], hint [...], slut. syre: den
+                  fedtsyre, der staar stort i scenen (opgave 1).
+                  navngiv: den fedtsyre(r), der faar navnet mættet osv., naar
+                  spoergsmaalet er besvaret ({ id: "mættet" }).
+         db       klik paa dobbeltbindingerne i fedtsyren (svar med haenderne,
+                  bedoemmes straks). slut kommer, naar alle er fundet.
+         traek    traek fedtsyrer op paa glycerol, til der sidder n. */
+    D.FORLOEB = [
+        { navn: "Fedtsyrerne", trin: [
+            { type: "valg", syre: "S", spm: "Hvor mange dobbeltbindinger er der mellem carbonatomerne i stearinsyre?",
+              svar: [
+                  { t: "Ingen", ok: true },
+                  { t: "Én", nej: "Hver binding mellem to carbonatomer i stearinsyre er tegnet med én streg. En dobbeltbinding har to streger." },
+                  { t: "To", nej: "Der er ingen steder i kæden med to streger mellem to carbonatomer. C=O i syregruppen er en binding mellem C og O." }
+              ],
+              hint: ["En dobbeltbinding tegnes med to streger. Følg kæden fra syregruppen og ud til enden."],
+              slut: "Stearinsyre har kun enkeltbindinger, og kæden er lige. En fedtsyre uden dobbeltbindinger er mættet.",
+              navngiv: { S: "mættet" } },
+            { type: "db", syre: "O", spm: "Klik på dobbeltbindingen mellem to carbonatomer i oliesyre.",
+              hint: ["En dobbeltbinding tegnes med to streger. Se efter stedet, hvor kæden knækker."],
+              slut: "Oliesyre har én dobbeltbinding, og den giver et knæk på kæden." },
+            { type: "valg", syre: "O", spm: "Hvad kaldes en fedtsyre som oliesyre, der har én dobbeltbinding?",
+              svar: [
+                  { t: "Mættet", nej: "En mættet fedtsyre har kun enkeltbindinger. Oliesyre har en dobbeltbinding og er umættet." },
+                  { t: "Monoumættet", ok: true },
+                  { t: "Polyumættet", nej: "Poly betyder mange. Oliesyre har kun én dobbeltbinding." }
+              ],
+              hint: ["Oliesyre er umættet, fordi den har en dobbeltbinding. Mono betyder én."],
+              slut: "En fedtsyre med én dobbeltbinding er monoumættet.",
+              navngiv: { O: "monoumættet" } },
+            { type: "db", syre: "L", spm: "Klik på hver dobbeltbinding mellem to carbonatomer i linolsyre.",
+              hint: ["Hver dobbeltbinding giver et knæk på kæden. Find alle knækkene."],
+              slut: "Linolsyre har to dobbeltbindinger og derfor to knæk på kæden." },
+            { type: "valg", syre: "L", spm: "Hvad kaldes en fedtsyre som linolsyre, der har flere dobbeltbindinger?",
+              svar: [
+                  { t: "Mættet", nej: "En mættet fedtsyre har kun enkeltbindinger. Linolsyre har to dobbeltbindinger." },
+                  { t: "Monoumættet", nej: "Mono betyder én. Linolsyre har to dobbeltbindinger." },
+                  { t: "Polyumættet", ok: true }
+              ],
+              hint: ["Poly betyder mange."],
+              slut: "En fedtsyre med flere dobbeltbindinger er polyumættet. Linolensyre har tre dobbeltbindinger og er også polyumættet.",
+              navngiv: { L: "polyumættet", Ln: "polyumættet" } }
+        ] },
+        { navn: "Byg et fedtstof", trin: [
+            { type: "valg", spm: "Hvor mange OH-grupper har glycerol?",
+              svar: [
+                  { t: "1", nej: "Glycerol har en OH-gruppe på hvert af sine tre carbonatomer." },
+                  { t: "2", nej: "Tæl OH-grupperne på glycerol. Der sidder en på hvert carbonatom." },
+                  { t: "3", ok: true }
+              ],
+              hint: ["Tæl OH-grupperne på glycerol."],
+              slut: "Glycerol er en alkohol med tre OH-grupper. Hver OH-gruppe kan binde én fedtsyre." },
+            { type: "traek", n: 1, spm: "Træk en fedtsyre fra bordet hen på en OH-gruppe på glycerol.",
+              hint: ["Tag fat i en af fedtsyrerne på bordet, og slip den ved en OH-gruppe på glycerol."] },
+            { type: "valg", spm: "Hvilket molekyle blev dannet, da fedtsyren blev bundet til glycerol?",
+              svar: [
+                  { t: "Vand (H₂O)", ok: true },
+                  { t: "Carbondioxid (CO₂)", nej: "Ingen carbonatomer forsvandt. OH fra fedtsyren og H fra glycerol gik sammen til det nye molekyle." },
+                  { t: "Dihydrogen (H₂)", nej: "Der forsvandt også et oxygenatom. OH fra fedtsyren og H fra glycerol gik sammen til det nye molekyle." }
+              ],
+              hint: ["OH fra fedtsyrens carboxylgruppe og H fra glycerols OH-gruppe forsvandt. Hvilket molekyle giver de tilsammen?"],
+              slut: "Carboxylgruppen og OH-gruppen bindes sammen, og der dannes et vandmolekyle.",
+              vandNavn: true },
+            { type: "traek", n: 3, spm: "Sæt to fedtsyrer mere på glycerol.",
+              hint: ["Træk to fedtsyrer fra bordet hen på de to ledige OH-grupper."] },
+            { type: "valg", spm: "Hvor mange vandmolekyler blev dannet, da fedtstoffet blev bygget?",
+              svar: [
+                  { t: "1", nej: "Der dannes et vandmolekyle ved hver binding. Tæl vandmolekylerne i scenen." },
+                  { t: "2", nej: "Der sidder tre fedtsyrer på glycerol, og hver binding gav et vandmolekyle." },
+                  { t: "3", ok: true }
+              ],
+              hint: ["Tæl vandmolekylerne ved siden af molekylet."],
+              slut: "Der dannes ét vandmolekyle for hver fedtsyre. Fedtstoffet kaldes et triglycerid, fordi der sidder tre fedtsyrer på glycerol." }
+        ] }
+    ];
+
+    /* Overgangen til ordrerne: eleven klikker sig selv videre */
+    D.OVERGANG = {
+        spm: "Nu skal du bygge fedtstoffer til fem kunder.",
+        tekst: "Hver kunde vil have et fedtstof, der er fast eller flydende et bestemt sted i køkkenet. Kortet Dit fedtstof til højre viser, hvor dit fedtstof er fast.",
+        knap: "Første ordre →"
+    };
+
     D.ORDRER = [
         { kunde: "Fuglehuset", tekst: "Kunden skal bruge fedt til fuglekugler, og fedtet må ikke smelte i solen.",
+          spm: "Byg et fedtstof, der er fast i solen.", ctx: "Fuglehuset skal bruge fedt til fuglekugler.",
           krav: { sol: "fast" },
           hint: "Lige kæder pakker tæt. Hvilken fedtsyre har ingen knæk?",
           svar: ["S", "S", "S"] },
         { kunde: "Salatbaren", tekst: "Kunden skal bruge olie til dressing, og olien skal være flydende i køleskabet.",
+          spm: "Byg et fedtstof, der er flydende i køleskabet.", ctx: "Salatbaren skal bruge olie til dressing.",
           krav: { koele: "flydende" },
           hint: "Knæk holder kæderne fra hinanden. Vælg fedtsyrer med dobbeltbindinger.",
           svar: ["L", "L", "L"] },
         { kunde: "Restauranten", tekst: "Kunden skal bruge en olie, der er flydende på bordet, men stivner i køleskabet.",
+          spm: "Byg et fedtstof, der er flydende på køkkenbordet, men ikke i køleskabet.", ctx: "Restauranten skal bruge olie, der stivner i køleskabet.",
           krav: { bord: "flydende", koele: "ikkeFlydende" },
           hint: "Olivenolie opfører sig sådan. Olivenolie består mest af oliesyre, som har ét knæk.",
           svar: ["O", "O", "O"] },
         { kunde: "Chokoladefabrikken", tekst: "Kunden skal bruge et fedt, der er fast på køkkenbordet, men smelter i solen.",
+          spm: "Byg et fedtstof, der er fast på køkkenbordet, men ikke i solen.", ctx: "Chokoladefabrikken skal bruge fedt, der smelter i munden.",
           krav: { bord: "fast", sol: "ikkeFast" },
           hint: "Ét knæk sænker smeltepunktet meget. Prøv to lige kæder og én med mange knæk.",
           svar: ["S", "S", "Ln"] },
         { kunde: "Apoteket", tekst: "Kunden skal bruge omega-3-olie til kapsler, og olien skal være flydende i fryseren.",
+          spm: "Byg et fedtstof, der er flydende i fryseren.", ctx: "Apoteket skal bruge omega-3-olie til kapsler.",
           krav: { fryser: "flydende" },
           hint: "Linolensyre er en omega-3-fedtsyre. Den har flest knæk.",
           svar: ["Ln", "Ln", "Ln"] }
@@ -279,32 +374,14 @@
     ];
 
     /* ----- Kemichael -------------------------------------------------------------
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger i
-       Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges. sel:
-       det, han peger paa, og som faar en gul ramme, der blinker (CSS-
-       selectorer; felterne paa laerredet er de usynlige .anker fra
-       rundvisningen). Ingen vittigheder i praesentationen. */
+       Praesentationen (D.INTRO_*) er taget ud ved den lette gennemgang
+       17. dec. 2026 (REGELSAET R25). Han kommer kun med ros, naar en hel
+       fane er klaret, og ved det harske smoer. */
     /* Papirkortets plads oeverst i scenen i pixels: [almindelig skaerm, lav
-       skaerm (hoejst 720 px)]. Tegningen begynder under den (js/kort.js zone). */
-    D.ZONE = { fabrik: [104, 92], koele: [156, 130] };
-
-    D.INTRO_FABRIK = [
-        { tekst: "I denne fane bygger du fedtstoffer af glycerol og fedtsyrer. Du trækker en fedtsyre fra bordet hen på en af de tre OH-grupper på glycerol, og ved hver binding dannes der et vandmolekyle. Et klik på en fedtsyre på glycerol tager fedtsyren af igen.",
-          sel: ["#fabrik-anker-glycerol", "#fabrik-anker-fliser"] },
-        { tekst: "Kunden på kortet øverst i scenen fortæller, hvor fedtet skal være fast eller flydende. Kortet Dit fedtstof i panelet viser smeltepunktet og tilstanden fire steder i køkkenet, fra fryseren til solen. Når der sidder tre fedtsyrer på glycerol, trykker du Indsend svar.",
-          sel: ["#fabrik-skort", "#fabrik-fedt-kort"] },
-        { tekst: "Knappen med gul kant på kortet giver et hint og derefter svaret. Når du har leveret alle fem ordrer, kan du bygge frit. Fedtstoffet i glasset følger med over på fane 2.",
-          sel: ["#fabrik-knap", "#fabrik-anker-glas"] }
-    ];
-    D.INTRO_KOELE = [
-        { tekst: "I denne fane undersøger du, hvor fedtstofferne fra køkkenet er faste, og hvor de er flydende. Fryseren er −18 °C, køleskabet 5 °C, køkkenbordet 20 °C og vindueskarmen i solen 35 °C.",
-          sel: ["#koele-anker-bord", "#koele-anker-skab", "#koele-anker-vindue"] },
-        { tekst: "Vinduet viser molekylerne i glasset helt tæt på. Hver kæde har sin fedtsyres farve, og molekylerne i fast fedt ligger i rækker. Varedeklarationen viser, hvor mange procent af fedtsyrerne der er mættede, monoumættede og polyumættede.",
-          sel: ["#koele-anker-zoom", "#koele-dekl"] },
-        { tekst: "Kortet øverst i scenen stiller spørgsmålene. Først gætter du, om fedtet er fast, delvist fast eller flydende, og bagefter trækker du glasset derhen og ser selv. Opgaverne står i rækken øverst.",
-          sel: ["#koele-skort", "#koele-liste"] }
-    ];
+       skaerm (hoejst 720 px)]. Tegningen begynder under den (js/kort.js zone).
+       Fabrikken har plads til spoergsmaalet, tre svar og knapperne, saa
+       scenen ikke flytter sig, naar kortet skifter (REGELSAET R3). */
+    D.ZONE = { fabrik: [200, 158], koele: [156, 130] };
 
     /* Ros, naar en hel fane er klaret (kun foerste gang i browseren).
        Det er sammen med det harske smoer de eneste gange, han kommer ind

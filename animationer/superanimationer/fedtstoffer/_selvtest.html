@@ -235,11 +235,115 @@ function koerTest(W) {
     overskrift("7. Fane 1: Fabrikken");
     klik('[data-fane="fane-fabrik"]');
     tik(A, 0.5);
-    var tilbudA = d.getElementById("fabrik-tilbud");
-    paastand("tilbuddet om præsentationen står der første gang", vises(tilbudA));
-    klik("#fabrik-tilbud .tilbud-nej");
-    paastand("Nej tak fjerner knapperne", !vises(tilbudA));
-    var lay = A.lay, fl = lay.fliser;
+    paastand("ingen præsentation: intet tilbud på nogen fane (let gennemgang 17. dec. 2026)", !d.querySelector(".tilbud") && !D.INTRO_FABRIK && !D.INTRO_KOELE);
+    var fl = A.lay.fliser;
+
+    overskrift("7a. Fedtsyrerne (17. dec. 2026)");
+    paastand("fanen begynder i Fedtsyrerne, trin 1, med stearinsyre stort i scenen", A.fase === "forloeb" && A.opgNr === 0 && A.trinNr === 0 && !!A.stor && A.stor.id === "S");
+    paastand("spørgsmålet står stort på kortet med tre svar", !!d.querySelector("#fabrik-ind .sk-spm") && d.querySelectorAll("#fabrik-ind [data-valg]").length === 3);
+    paastand("kortet Dit fedtstof og glasset er der ikke endnu (R13)", d.getElementById("fabrik-fedt-kort").hidden &&
+        A.hvadErUnder({ x: A.lay.glas.x, y: A.lay.glas.bund - 10 }) === null);
+    paastand("fliserne viser hverken navnet mættet eller antallet af dobbeltbindinger, før eleven har svaret", !A.typer.S && !A.typer.O);
+    paastand("Indsend svar er gråt uden valg", indsendGraa(A));
+    NK.Rundvisning.start("fane-fabrik");
+    var rvTal = d.getElementById("rv-tal").textContent;
+    NK.Rundvisning.luk();
+    paastand("rundvisningen springer glycerol, Dit fedtstof og glasset over, så længe de ikke er i scenen", rvTal === "1/6", rvTal);
+    mus(A, "pointerdown", fl[0].x + fl[0].b / 2, fl[0].y + fl[0].h / 2);
+    mus(A, "pointerup", fl[0].x + fl[0].b / 2, fl[0].y + fl[0].h / 2);
+    paastand("et klik på en flise under et spørgsmål får kortet til at blinke", A.sk.e.classList.contains("blink") && A.slots.every(function (s) { return !s.syre; }));
+    svarKnap("fabrik", 1).click();
+    paastand("et svar vælger kun og bedømmer ikke af sig selv", A.tilst === "spm" && !indsendGraa(A));
+    klik("#fabrik-indsend");
+    paastand("et forkert svar bliver rødt med sin egen forklaring", svarKnap("fabrik", 1).classList.contains("forkert") && /én streg/.test(bt(A)) && A.tilst === "spm");
+    svarKnap("fabrik", 0).click();
+    klik("#fabrik-indsend");
+    paastand("rigtigt: ✓ Rigtigt, forklaringen og Næste, og stearinsyre bliver mættet på flisen",
+        A.tilst === "bliv" && /Rigtigt/.test(A.sk.blivEl.textContent) && /mættet/.test(A.sk.blivEl.textContent) && A.typer.S === "mættet" && knapT(A) === "Næste");
+    klik("#fabrik-bliv [data-videre]"); tik(A, 1);
+    paastand("trin 2: oliesyre kommer frem, og kortet beder om dobbeltbindingen uden Indsend svar",
+        A.trinNr === 1 && A.stor.id === "O" && /Klik på dobbeltbindingen/.test(A.sk.ind.textContent) && A.sk.indsendEl.hidden);
+    var g = A.storGeo();
+    function klikBinding(k) {
+        var a = g.pkt[k], c = g.pkt[k + 1];
+        mus(A, "pointerdown", (a.x + c.x) / 2, (a.y + c.y) / 2);
+        mus(A, "pointerup", (a.x + c.x) / 2, (a.y + c.y) / 2);
+    }
+    klikBinding(2);
+    paastand("en enkeltbinding giver en kort forklaring", /enkeltbinding/.test(bt(A)) && A.tilst === "spm");
+    mus(A, "pointerdown", g.cx, (g.cy + g.oy) / 2);
+    mus(A, "pointerup", g.cx, (g.cy + g.oy) / 2);
+    paastand("C=O i syregruppen tæller ikke som dobbeltbindingen", /mellem C og O/.test(bt(A)) && A.tilst === "spm");
+    klikBinding(g.dobbelt[0]);
+    paastand("dobbeltbindingen i oliesyre giver ✓ Rigtigt med det samme", A.tilst === "bliv" && !A.vist && /knæk/.test(A.sk.blivEl.textContent));
+    A.videre();
+    svarKnap("fabrik", 1).click(); klik("#fabrik-indsend");
+    paastand("oliesyre er monoumættet", A.tilst === "bliv" && A.typer.O === "monoumættet");
+    A.videre(); tik(A, 1);
+    g = A.storGeo();
+    klikBinding(g.dobbelt[0]);
+    paastand("linolsyre: én fundet dobbeltbinding er ikke nok", A.tilst === "spm" && A.fundne[g.dobbelt[0]] === true);
+    klikBinding(g.dobbelt[1]);
+    paastand("linolsyre: begge dobbeltbindinger giver ✓ Rigtigt", A.tilst === "bliv");
+    A.videre();
+    A.knap();
+    paastand("hinttrappen: først et hint, så Vis svaret", /Hint/.test(bt(A)) && knapT(A) === "Vis svaret");
+    A.knap();
+    paastand("Vis svaret viser polyumættet med gult, og linolensyre får også navnet", A.vist && A.typer.L === "polyumættet" && A.typer.Ln === "polyumættet" &&
+        !!d.querySelector("#fabrik-ind .svar-vist"));
+    paastand("knappen på sidste trin fører videre til Byg et fedtstof", /Videre til byg et fedtstof/.test(knapT(A)));
+    A.videre(); tik(A, 1);
+
+    overskrift("7b. Byg et fedtstof");
+    paastand("opgave 2: glycerol uden fedtsyrer, og Fedtsyrerne er klaret i panelet", A.opgNr === 1 && A.trinNr === 0 &&
+        A.slots.every(function (s) { return !s.syre; }) && A.klaret[0] && !!d.querySelector('#fabrik-forloeb [data-opg="0"].klar'));
+    svarKnap("fabrik", 2).click(); klik("#fabrik-indsend");
+    paastand("glycerol har tre OH-grupper", A.tilst === "bliv" && /tre OH-grupper/.test(A.sk.blivEl.textContent));
+    A.videre(); tik(A, 0.2);
+    var boble = d.getElementById("fabrik-boble");
+    paastand("trin 2: en handling uden Indsend svar, og boblen står over fliserne", A.trinF().type === "traek" && A.sk.indsendEl.hidden && !boble.hidden);
+    var geoB = A.geo();
+    traek(A, fl[1].x + fl[1].b / 2, fl[1].y + fl[1].h / 2, geoB.slot[0].C1.x + 2.2 * A.b, geoB.slot[0].y);
+    tik(A, 0.3);
+    mus(A, "pointerdown", fl[2].x + fl[2].b / 2, fl[2].y + fl[2].h / 2);
+    mus(A, "pointerup", fl[2].x + fl[2].b / 2, fl[2].y + fl[2].h / 2);
+    paastand("efter én fedtsyre kan der ikke sættes flere på, før spørgsmålet er besvaret", A.slots[0].syre === "O" && !A.slots[1].syre && !A.slots[2].syre);
+    tik(A, 2.5);
+    paastand("vandmolekylet bliver stående med ?, og kortet går selv videre til spørgsmålet om det", A.parkVand.length === 1 && !A.vandNavn &&
+        A.trinNr === 2 && A.tilst === "spm" && !/Rigtigt/.test(A.sk.ind.textContent));
+    svarKnap("fabrik", 0).click(); klik("#fabrik-indsend");
+    paastand("molekylet er vand, og ? bliver til H₂O", A.tilst === "bliv" && A.vandNavn);
+    A.videre(); tik(A, 0.2);
+    boble.click(); tik(A, 0.2);
+    paastand("et klik på boblen tæller som et klik på en fedtsyre (R20)", A.slots.filter(function (s) { return s.syre; }).length === 2);
+    mus(A, "pointerdown", fl[3].x + fl[3].b / 2, fl[3].y + fl[3].h / 2);
+    mus(A, "pointerup", fl[3].x + fl[3].b / 2, fl[3].y + fl[3].h / 2);
+    tik(A, 3);
+    paastand("tre fedtsyrer og tre vandmolekyler, og kortet går selv videre", !!A.kaeder() && A.parkVand.length === 3 && A.trinNr === 4 && A.tilst === "spm");
+    var geoC = A.geo(), pkC = A.syrePunkter(A.slots[1].syre, A.slots[1].fortegn, geoC.slot[1].C1.x, geoC.slot[1].C1.y);
+    mus(A, "pointerdown", pkC[8].x, pkC[8].y);
+    mus(A, "pointerup", pkC[8].x, pkC[8].y);
+    paastand("under spørgsmålet kan en kæde ikke tages af", !!A.kaeder() && A.sk.e.classList.contains("blink"));
+    svarKnap("fabrik", 2).click(); klik("#fabrik-indsend");
+    paastand("tre vandmolekyler, og ordet triglycerid kommer", A.tilst === "bliv" && /triglycerid/.test(A.sk.blivEl.textContent) && knapT(A) === "Videre til ordrerne →");
+    A.videre(); tik(A, 1);
+
+    overskrift("7c. Overgangen til ordrerne");
+    var fk = d.getElementById("fabrik-fedt-kort");
+    paastand("kortet om de fem kunder med knappen Første ordre, og Dit fedtstof kommer frem med gul kant",
+        A.fase === "overgang" && /fem kunder/.test(A.sk.ind.textContent) && knapT(A) === "Første ordre →" && !fk.hidden && fk.classList.contains("fremhaev"));
+    paastand("Dit fedtstof viser det fedtstof, eleven lige har bygget", /linolensyre/.test(d.getElementById("fabrik-fedt").textContent));
+    tik(A, 4);
+    paastand("overgangen venter på eleven", A.fase === "overgang");
+    klik("#fabrik-indsend"); tik(A, 1.2);
+    paastand("Første ordre: kravet står stort, og kunden står under", A.fase === "ordrer" && A.ordreNr === 0 &&
+        /fast i solen/.test(d.querySelector("#fabrik-ind .sk-spm").textContent) && /Fuglehuset/.test(d.querySelector("#fabrik-ind .sk-ctx").textContent) &&
+        A.slots.every(function (s) { return !s.syre; }) && !fk.classList.contains("fremhaev"));
+    paastand("panelet: begge opgaver klaret, Ordrerne er den aktuelle med fem pletter", d.querySelectorAll("#fabrik-forloeb .fl-rk.klar").length === 2 &&
+        !!d.querySelector('#fabrik-forloeb [data-opg="ordrer"].nu') && d.querySelectorAll("#fabrik-pips .pip").length === 5);
+
+    overskrift("7d. Ordrerne");
+    var lay = A.lay;
     /* Klik paa en flise: den foerste ledige plads */
     mus(A, "pointerdown", fl[0].x + fl[0].b / 2, fl[0].y + fl[0].h / 2);
     mus(A, "pointerup", fl[0].x + fl[0].b / 2, fl[0].y + fl[0].h / 2);
@@ -305,7 +409,10 @@ function koerTest(W) {
     paastand("knappen i fri leg åbner køleskabet", d.getElementById("fane-koele").classList.contains("aktiv"));
     klik('[data-fane="fane-fabrik"]');
     A.nulstil();
-    paastand("R starter ordrerne forfra", !A.frileg && A.leveret.length === 0 && A.ordreNr === 0);
+    paastand("R starter hele fanen forfra med Fedtsyrerne", !A.frileg && A.leveret.length === 0 && A.fase === "forloeb" && A.opgNr === 0 &&
+        !A.klaret[0] && !A.klaret[1] && d.querySelectorAll("#fabrik-forloeb .fl-rk:disabled").length === 2);
+    A.klaret = [true, true];
+    A.tilOrdrer(); tik(A, 1);
     for (n = 0; n < D.ORDRER.length; n++) {
         A.ordre().svar.forEach(function (id, i) { A.saetPaa(i, id, { x: 100, y: 100 }); });
         tik(A, 1.5);
@@ -315,8 +422,17 @@ function koerTest(W) {
     paastand("anden gang roser Kemichael ikke igen", A.leveret.length === 5 && !(A.laerer.scene && A.laerer.scene.navn === "faerdig"));
     A.saetPaa(0, "S", { x: 100, y: 100 }); tik(A, 1.2);
     klik("#fabrik-forfra"); tik(A, 1);
-    paastand("Start forfra giver ordre 1, ingen leveret og en tom glycerol", !A.frileg && A.leveret.length === 0 && A.ordreNr === 0 &&
-        A.slots.every(function (s) { return !s.syre; }) && knapT(A) === "Giv hint" && indsendGraa(A));
+    paastand("Start forfra giver Fedtsyrerne trin 1, ingen ordrer leveret og en tom glycerol", !A.frileg && A.leveret.length === 0 && A.fase === "forloeb" &&
+        A.opgNr === 0 && A.trinNr === 0 && A.slots.every(function (s) { return !s.syre; }) && knapT(A) === "Giv hint" && indsendGraa(A));
+    /* Gemte og oedelagte fremskridt fra et tidligere besoeg */
+    A.leveret = [0, 1]; A.forloebStart({ leveret: [0, 1] });
+    paastand("har eleven leveret ordrer før, begynder fanen i ordrerne", A.fase === "ordrer" && A.klaret[0] && A.klaret[1]);
+    A.leveret = []; A.forloebStart({ klaret: [true, false] });
+    paastand("er Fedtsyrerne klaret før, begynder fanen i Byg et fedtstof", A.fase === "forloeb" && A.opgNr === 1);
+    A.leveret = []; A.forloebStart({ klaret: "ødelagt" });
+    paastand("ødelagte fremskridt giver Fedtsyrerne fra start", A.fase === "forloeb" && A.opgNr === 0 && !A.klaret[0]);
+    A.forloebStart(null);
+    paastand("ingen fremskridt giver Fedtsyrerne fra start", A.fase === "forloeb" && A.opgNr === 0);
     paastand("Start forfra står i panelet og ikke på kortet", !!d.querySelector(".panel #fabrik-forfra") && !d.querySelector("#fabrik-skort #fabrik-forfra") &&
         !/forfra/i.test(d.getElementById("fabrik-skort").textContent));
 
@@ -431,36 +547,22 @@ function koerTest(W) {
     paastand("i en opgave bliver smørret ikke harskt", !smoer.harsk);
     O.aabn(0, true); tik(B, 0.3);
 
-    overskrift("Kemichaels præsentation: ét trin ad gangen (fælles test)");
-    ["fane-fabrik", "fane-koele"].forEach(function (fane) {
-        klik('[data-fane="' + fane + '"]');
-        var sim = NK.sims[fane];
-        tik(sim, 3);
-        NK.Praesentation.selvtest(sim, function (sek) { tik(sim, sek); }).forEach(function (r) {
-            paastand(fane + ": " + r[0], r[1], r[2]);
-        });
-    });
-    /* Under praesentationen kommer det nye smoer uden ham, og rosen venter */
-    B.opgaver.visResultat(); tik(B, 1);
-    B.startIntro(true); tik(B, 2.5);
-    smoer = B.glasMedId("smoer");
-    B.flyt(smoer, "sol");
-    tik(B, D.HARSK_TID + 5);
-    paastand("harskt smør under præsentationen bliver skiftet uden ham", !smoer.harsk && B.laererIIntro() && !(B.laerer.scene && B.laerer.scene.navn === "harsk"));
-    B.ventRos = 0.1; tik(B, 1);
-    paastand("rosen venter, til præsentationen er slut", B.ventRos > 0 && B.laererIIntro());
-    B.springIntro(); tik(B, 3);
-    paastand("efter præsentationen kommer rosen", !B.laererIIntro() && !!(B.laerer.scene && B.laerer.scene.navn === "faerdig"));
-    tik(B, 12);
+    /* Kemichaels praesentation er taget ud 17. dec. 2026; det harske smoer og
+       rosen kommer stadig (testet ovenfor) */
     B.opgaver.aabn(0, true); tik(B, 1);
 
     overskrift("9. Sproget");
     var krop = d.body.innerText;
-    var intro = [].concat(D.INTRO_FABRIK, D.INTRO_KOELE).map(function (l) { return l.tekst; });
     var ros = [].concat([D.ORDRER_FAERDIG, D.KOELE_FAERDIG, D.HARSK, D.NYT_SMOER], D.HARSK_IGEN);
-    var replikker = intro.concat(ros);
+    var replikker = ros;
     var tekster = replikker.concat(
-        D.ORDRER.map(function (o) { return o.kunde + " " + o.tekst + " " + o.hint; }),
+        D.ORDRER.map(function (o) { return o.kunde + " " + o.tekst + " " + o.hint + " " + o.spm + " " + o.ctx; }),
+        D.FORLOEB.map(function (o) {
+            return o.navn + " " + o.trin.map(function (t) {
+                return [t.spm, t.slut].concat(t.hint || [], (t.svar || []).map(function (v) { return v.t + " " + (v.nej || ""); })).join(" ");
+            }).join(" ");
+        }),
+        [D.OVERGANG.spm, D.OVERGANG.tekst],
         D.OPG_KOELE.map(function (o) {
             return o.navn + " " + o.trin.map(function (t) {
                 return [t.tekst, t.spm, t.slut, t.ikkeEndnu, t.svarTekst].concat(t.hint || [],
@@ -476,12 +578,13 @@ function koerTest(W) {
     paastand("ingen tankestreger i replikker, hints og forklaringer", streg.length === 0, streg.join(" | "));
     paastand("ingen tankestreger på siden", !/[–—]/.test(krop));
     paastand("ingen 1+ eller 1− på siden", !/1[+−-](?!\d)/.test(krop.replace(/\d+[+−-]\d/g, "")));
-    /* Brugerens regel 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var lange = intro.filter(function (t) { var n = t.split(/[.?] /).length; return t.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0]);
-    paastand("hver præsentation har to til fire trin", [D.INTRO_FABRIK, D.INTRO_KOELE].every(function (l) { return l.length >= 2 && l.length <= 4; }));
-    var halve = intro.filter(function (t) { return !/^[A-ZÆØÅ].*\.$/.test(t) || /^Her\b/.test(t); });
-    paastand("præsentationens trin er hele sætninger, og intet begynder med 'Her'", halve.length === 0, halve[0]);
+    /* Opgaverne foer ordrerne: hvert spoergsmaal kan staa alene (R6, R7) */
+    var spmF = [];
+    D.FORLOEB.forEach(function (o) { o.trin.forEach(function (t) { spmF.push(t.spm); }); });
+    var daarlige = spmF.filter(function (t) { return !/^[A-ZÆØÅ].*[.?]$/.test(t) || t.length > 110 || /\b(altså|husk)\b/i.test(t); });
+    paastand("spørgsmålene før ordrerne er hele, korte sætninger uden talesprog", daarlige.length === 0, daarlige[0]);
+    var mangler = D.FORLOEB.filter(function (o) { return o.trin.length > 6; });
+    paastand("højst 6 trin pr. opgave (R14)", mangler.length === 0);
     var korte = ros.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t) || t.split(" ").length < 5; });
     paastand("ros og påskeæg er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
     var tur = ["#fabrik-anker-fliser", "#fabrik-anker-glycerol", "#fabrik-skort", "#fabrik-ordrer", "#fabrik-fedt-kort", "#fabrik-anker-glas", "#fabrik-forfra",
@@ -498,6 +601,8 @@ function koerTest(W) {
     paastand("siden har papirkortet", d.body.classList.contains("papirkort") && !!NK.Papir && !!NK.SceneKort);
 
     overskrift("11. Layoutet");
+    A.klaret = [true, true];
+    A.tilOrdrer();
     A.nyOrdre();
     ["S", "L", "Ln"].forEach(function (id, i) { A.saetPaa(i, id, { x: 100, y: 100 }); });
     var stoerrelser = [[1500, 900], [1400, 860], [1300, 820], [1100, 700], [1000, 640], [860, 700], [700, 600], [520, 380]];
@@ -576,6 +681,24 @@ function koerTest(W) {
                 if (lay.gh > rum - 30) problemer.push(id + ": glassene er for høje til køleskabet");
             }
         });
+        /* Den store fedtsyre i Fedtsyrerne: inde i scenen, under kortet og over bordet */
+        if (st[0] >= 860) {
+            klik('[data-fane="fane-fabrik"]');
+            var gem = { fase: A.fase, slots: A.slots.map(function (s) { return s.syre; }) };
+            A.startOpgaveF(0);
+            [0, 1, 3].forEach(function (t) {
+                A.startTrin(t); tik(A, 0.8);
+                var g3 = A.storGeo(), y0 = Infinity, y1 = -Infinity;
+                g3.pkt.forEach(function (p) { y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+                y0 = Math.min(y0, g3.oy, g3.top - 22);
+                if (y0 < A.kortZone() - 4) problemer.push("fedtsyren i trin " + (t + 1) + " går op under kortet");
+                if (y1 > A.lay.bordY) problemer.push("fedtsyren i trin " + (t + 1) + " går ned i bordet");
+                if (g3.venstre < 0 || g3.hoejre > A.lay.W) problemer.push("fedtsyren i trin " + (t + 1) + " går ud over siden");
+            });
+            A.klaret = [true, true];
+            A.tilOrdrer();
+            ["S", "L", "Ln"].forEach(function (id, i) { A.saetPaa(i, id, { x: 100, y: 100 }); });
+        }
         paastand("layoutet holder ved " + st[0] + " × " + st[1], problemer.length === 0, problemer.slice(0, 3).join("; "));
     });
     ramme.style.width = "";

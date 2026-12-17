@@ -105,8 +105,22 @@
         this.startOpgave();
     };
 
+    /* Ryd tavlen (knappen i kortet Tavlen og tasten R). Zigzag -> stregformel:
+       trin 1 fjerner C-atomerne, trin 2 H-atomerne; zigzagformlen bliver. */
+    P.kanRydde = function () {
+        if (this.loest || this.mellem) return false;
+        if (this.retning === "tegn") return this.braet.antal() > 1;
+        if (this.trin === 1) return this.antalC() > 0;
+        if (this.trin === 2) return this.antalH() > 0;
+        return false;
+    };
+
     P.nulstil = function () {
-        if (this.retning === "tegn" && !this.loest) this.braet.nulstil(true);
+        if (!this.kanRydde()) return;
+        if (this.retning === "tegn") { this.braet.nulstil(true); return; }
+        if (this.trin === 1) this.c = {};
+        else { this.h = {}; this.forkerte = null; if (this.beskedKlasse === "skidt") this.besked("", ""); }
+        this.visPanel();
     };
 
     /* ----- Papiret med strukturformlen ------------------------------------------ */
@@ -427,6 +441,8 @@
         NK.saetTekst("zz-titel", tegn ? "Tegn zigzagformlen" : "Sæt atomerne på");
         NK.saetTekst("zz-nr", String(s.nr + 1));
         NK.el("zz-trinrad").hidden = tegn;
+        NK.el("zz-genveje").hidden = !tegn;
+        NK.el("zz-genveje-atomer").hidden = tegn;
         if (!tegn) {
             Array.prototype.forEach.call(document.querySelectorAll("#zz-trinrad .trinprik"), function (p) {
                 var t = +p.getAttribute("data-t");

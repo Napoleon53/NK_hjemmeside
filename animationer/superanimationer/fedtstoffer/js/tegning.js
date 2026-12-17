@@ -147,7 +147,10 @@
     };
 
     /* ----- Fliserne med fedtsyrerne (fane 1) ---------------------------------------
-       r: { x, y, b, h }. v: { lys, graa, tid } */
+       r: { x, y, b, h }. v: { lys, graa, tid, type, skjulDb }
+       type: "mættet", "monoumættet", "polyumættet" eller "?" (opgaven
+       Fedtsyrerne, 17. dec. 2026). skjulDb: antallet af dobbeltbindinger
+       staar ikke paa flisen, foer eleven har svaret. */
     T.flise = function (ctx, r, syre, v) {
         v = v || {};
         ctx.save();
@@ -166,7 +169,21 @@
         var dbTekst = D.dbTekst(syre.db), dbPx = Math.max(12, px - 2);
         ctx.font = font("600", dbPx);
         if (ctx.measureText(dbTekst).width > r.b - 20) dbTekst = syre.db + (syre.db === 1 ? " dobbeltbinding" : " dobbeltbindinger");
-        NK.tekst(ctx, dbTekst, r.x + 14, r.y + r.h - 9, { font: font("600", dbPx), farve: "#a9b0ba" });
+        /* Typen oeverst til hoejre, hvis der er plads ved navnet; ellers nederst */
+        var nederst = !v.skjulDb ? dbTekst : "";
+        if (v.type) {
+            ctx.font = font("700", px);
+            var nB = ctx.measureText(syre.Navn).width;
+            ctx.font = font("600", dbPx);
+            var tB = ctx.measureText(v.type).width;
+            var gul = v.type === "?";
+            if (gul || 14 + nB + 12 + tB + 10 <= r.b) {
+                NK.tekst(ctx, v.type, r.x + r.b - 10, r.y + px + 6, { font: font(gul ? "700" : "600", gul ? px : dbPx), justering: "right", farve: gul ? "#f2c53d" : syre.farve });
+            } else {
+                nederst = v.type;
+            }
+        }
+        if (nederst) NK.tekst(ctx, nederst, r.x + 14, r.y + r.h - 9, { font: font("600", dbPx), farve: "#a9b0ba" });
         /* Kaeden som lille zigzag */
         var k = F.kaede(syre.id, 1);
         var minX = 0, maxX = 0, minY = 0, maxY = 0;

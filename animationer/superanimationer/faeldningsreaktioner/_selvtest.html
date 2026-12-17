@@ -250,9 +250,24 @@ function koer() {
     nt.indsend();
     paastand("niveau 1: Indsend svar uden valg bedømmer intet", nt.trin === 1 && !nt.klaret && nt.besked.klasse === "peger");
     svar(nt, 0);
-    paastand("niveau 1: kortet bliver på spørgsmålet: svaret grønt og knappen Ny opgave, hvor Indsend svar stod",
-        !!nt.klaret && !!d.querySelector('#tekstboks .sk-knap.rigtig[data-i="0"]') && /Ny opgave/.test((d.querySelector("#tekstboks [data-videre]") || {}).textContent || "")
-        && !d.getElementById("indsend") && /Ag₃PO₄/.test(d.getElementById("tekstboks").textContent));
+    var tb0 = function () { return d.getElementById("tekstboks"); };
+    var videreTekst = function () { return (d.querySelector("#tekstboks [data-videre]") || {}).textContent || ""; };
+    var aktivtTrin = function () { var a = d.querySelector("#trinliste .trin-punkt.aktiv .tnavn"); return a ? a.textContent : ""; };
+    paastand("niveau 1: kortet bliver på spørgsmålet: svaret grønt og knappen Næste trin, hvor Indsend svar stod",
+        !!nt.klaret && !nt.faerdig && !!d.querySelector('#tekstboks .sk-knap.rigtig[data-i="0"]') && /Næste trin/.test(videreTekst())
+        && !d.getElementById("indsend") && /Ag₃PO₄/.test(d.getElementById("tekstboks").textContent)
+        && d.getElementById("tavle").textContent.indexOf("3 Ag⁺(aq)") < 0);
+    /* Niels 17. dec. 2026: fanen "blev ved med at sidde fast i 2 - bundfaldet". Nu gaar den videre til trin 3 og 4. */
+    d.querySelector("#tekstboks [data-videre]").click();
+    paastand("niveau 1: Næste trin viser trin 3, formlen, med forklaringen og Næste trin",
+        nt.kortTrin() === 2 && /Trin 3 af 4/.test(tb0().textContent) && /Bundfaldet har formlen Ag₃PO₄/.test(tb0().textContent)
+        && /3 · \(\+1\) \+ 1 · \(−3\) = 0/.test(tb0().textContent) && /Næste trin/.test(videreTekst()) && !nt.faerdig
+        && aktivtTrin() === "Formlen" && !tb0().querySelector(".b-maerke") && d.getElementById("tavle").textContent.indexOf("3 Ag⁺(aq)") < 0,
+        tb0().textContent);
+    d.querySelector("#tekstboks [data-videre]").click();
+    paastand("niveau 1: trin 4 viser ionskemaet på tavlen og slutter med Ny opgave",
+        nt.kortTrin() === 3 && /Trin 4 af 4/.test(tb0().textContent) && /Ionskemaet viser kun de ioner/.test(tb0().textContent)
+        && /Tilskuerionerne/.test(tb0().textContent) && /Ny opgave/.test(videreTekst()) && aktivtTrin() === "Ionskemaet", tb0().textContent);
     paastand("niveau 1: løst, formel og ionskema vises, tælleren går op", nt.faerdig && nt.loest === f0 + 1
         && nt.status[2] === "givet" && nt.status[3] === "givet" && d.getElementById("tavle").textContent.indexOf("3 Ag⁺(aq) + PO₄³⁻(aq) → Ag₃PO₄(s)") >= 0);
     kor(nt, 7);

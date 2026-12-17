@@ -996,3 +996,34 @@ a.knap { text-decoration: none; box-sizing: border-box; }
 /* Let gennemgang 12. dec. 2026 (REGELSAET R23): intet ryster. Et forkert
    svar i feltet og en isomer, der allerede er fundet, faar en stille farvet
    kant i stedet for at ryste. */
+
+/* ----- Kortet Tavlen: genvejene og Ryd tavlen (Niels 17. dec. 2026: "for
+   svært at slette formlerne igen ... et lille panel ude i siden der
+   forklarer genveje/regler ... og en rengør-tavle-funktion") ---------- */
+.genveje {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+.genveje[hidden] { display: none; }
+.genveje dt { color: var(--tekst); font-weight: 600; }
+.genveje dd { margin: 0; color: #c8ced6; }
+.genveje [hidden] { display: none; }
+.knap.ryd { width: 100%; margin-top: 10px; }
+.knap .tast {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--tekst-mat);
+    border: 1px solid #5e5e70;
+    border-radius: 4px;
+    padding: 0 6px;
+}
+/* Lave skaerme (1229 x 552): kortet Tavlen lidt taettere, saa Serien kan ses */
+@media (max-height: 620px) {
+    .tavlekort > h2 { margin-bottom: 5px; }
+    .genveje { gap: 1px 12px; line-height: 1.25; }
+    .knap.ryd { margin-top: 7px; padding-top: 5px; padding-bottom: 5px; }
+}

@@ -265,3 +265,14 @@ uændrede, og der er ingen nye figurer):
 
 Afvigelser fra bogen (R28): cis/trans står i B-bogens B3.4, ikke i C-bogen, og
 alkenerne er C-bogens 4.4. Felterne til formlen og navnet står stadig i panelet.
+
+## Kortet Tavlen 17. dec. 2026
+
+Niels godkendte den lette gennemgang ("zigzag er fint, men jeg synes nogle gange det kan være for svært at slette formlerne igen. Der må gerne være et lille panel ude i siden der froklarer genvejer/regler... og måske herunder en rengør-tavle-funktion").
+
+* Panelet har på alle tre faner kortet **Tavlen** under opgavekortet: genvejene (Træk fra et C-atom: ny binding; Klik på en binding: dobbelt eller enkelt; Højreklik på en ende: slet den; Ctrl + Z: fortryd) og knappen **Ryd tavlen** (samme som tasten R, kan fortrydes med Ctrl+Z).
+* Zigzag → stregformel viser i stedet genvejene til C og H (klik: sæt et C / et H mere; højreklik: fjern det igen), og Ryd tavlen fjerner de satte C-atomer (trin 1) eller H-atomer (trin 2), ikke zigzagformlen.
+* Navne: kortet kun ved Byg ud fra navnet, linjen om dobbeltbindingen kun ved alkenerne. Isomerer: ingen linje om dobbeltbindingen.
+* Ryd tavlen er grå, når der intet er at rydde, og når opgaven er løst (`kanRydde()` i hver fane, knappen kobles på i `opgavefane.js`).
+* Lave skærme (højde under 620 px) får et tættere kort, så Serien stadig kan ses ved 1229 × 552.
+* Selvtesten har 13 nye påstande om kortet ("Tavlen: ..."). ?v=17dec på de rettede filer.

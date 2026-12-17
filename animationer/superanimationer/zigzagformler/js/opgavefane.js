@@ -45,6 +45,13 @@
             this.pegerTekst = "";
             this.bygKort();
             this.koblMus();
+            /* Ryd tavlen i kortet Tavlen (samme som tasten R) */
+            var ryd = NK.el(pre + "-ryd");
+            if (ryd) ryd.addEventListener("click", function () {
+                if (mig.kanRydde && !mig.kanRydde()) return;
+                mig.nulstil();
+                mig.visPanel();
+            });
             if (this.laererStart) this.laererStart();
         };
 
@@ -196,6 +203,8 @@
             var kl2 = "scenekort " + (k.loest ? "loest bliv" + (k.vist ? " svar" : "") : "opgave");
             if (e.className.replace(" blink", "") !== kl2) e.className = kl2;
             if (html !== this.kortHtml) { this.kortHtml = html; e.innerHTML = html; }
+            var ryd = NK.el(pre + "-ryd");
+            if (ryd && this.kanRydde) ryd.disabled = !this.kanRydde();
         };
 
         /* Kortet blinker: eleven greb ud efter tavlen, men skal foerst trykke

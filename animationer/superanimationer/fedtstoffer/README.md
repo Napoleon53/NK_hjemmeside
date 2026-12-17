@@ -33,7 +33,7 @@ varedeklarationer) og det harske smør som påskeæg (24. sept. 2026).
 
 | # | Fane | Hvad man gør | Pointe |
 |---|------|--------------|--------|
-| 1 | Fabrikken | trækker tre fedtsyrer hen på glycerol og leverer fem ordrer (fast i solen, flydende i køleskabet osv.) | rette kæder giver et højt smeltepunkt, knæk et lavt |
+| 1 | Fabrikken | navngiver fedtsyrerne og bygger et fedtstof (fra 17. dec. 2026), trækker så tre fedtsyrer hen på glycerol og leverer fem ordrer (fast i solen, flydende i køleskabet osv.) | rette kæder giver et højt smeltepunkt, knæk et lavt |
 | 2 | Fast eller flydende? (før Køleskabet) | gætter, om et fedtstof er fast, delvist fast eller flydende et sted i køkkenet, og trækker selv glasset derhen | lige kæder ligger stille i rækker, kæder med knæk kan ikke |
 
 **Fabrikken.** Glycerol står på arbejdsbordet med tre OH-grupper (CH₂, CH,
@@ -405,6 +405,58 @@ bordet." og halvfedt "Sæt glassene i fryseren, i køleskabet eller i solen, og
 se, hvad der sker med molekylerne." Kortet kan lukkes med det røde kryds, og
 Enter skifter ikke fane. **T10 er godkendt.** Selvtest ALT OK.
 
+## Let gennemgang og to opgaver før ordrerne (17. dec. 2026)
+
+Brugeren 17. dec. 2026: "Fedtstoffer ser allerede ud til at være ret fin. [...]
+man starter bare med at skulle lave fast fedt, men jeg overvejer om der er noget,
+som skulle gå lidt forud for dette.. enten om opbygning af triglyceridet (hvor man
+selv er med til at bygge det op).. eller måske lidt fokus på C=C og sammenhæng med
+fedttyper." Han valgte begge, i bogens rækkefølge (C 4.6: fedtsyrer, sådan er et
+fedtstof bygget, fast eller flydende), og "lad overgangen til ordrene være noget
+man selv klikker sig ind i".
+
+**Den lette gennemgang.** Kemichaels præsentation er taget ud på begge faner
+(tilbuddet, `D.INTRO_FABRIK`, `D.INTRO_KOELE`, tasten K). Det, der står om
+præsentationen længere oppe, er historie. Siden har `body.papirkort.stort`:
+spørgsmålet står stort, og et rigtigt svar giver et stort grønt "✓ Rigtigt".
+Kortets plads i scenen (`D.ZONE`) er så høj, at scenen ikke hopper, når kortet
+skifter (højeste kort: 156 px ved 1229 × 552, 199 px ved 1920 × 1080).
+
+**Fane 1 har nu tre punkter i panelkortet Opgaver:** Fedtsyrerne, Byg et fedtstof
+og Ordrerne (de fem pletter sidder i rækken Ordrerne). Kommende punkter står uden
+titel. Koden er `js/fabrik_forloeb.js`, teksterne `D.FORLOEB` og `D.OVERGANG` i
+`js/data.js`.
+
+1. **Fedtsyrerne** (5 trin). Fedtsyren står stort midt i scenen med COOH skrevet
+   ud. Stearinsyre: hvor mange dobbeltbindinger mellem C-atomerne (Ingen), og
+   flisen får "mættet". Oliesyre: klik på dobbeltbindingen (en enkeltbinding
+   og C=O i syregruppen giver hver sin korte forklaring), så "Monoumættet".
+   Linolsyre: klik på begge dobbeltbindinger, så "Polyumættet", som også
+   linolensyre får. Fliserne viser først antallet af dobbeltbindinger og
+   navnet, når eleven har svaret (R13). En kæde med knæk drejes op til 16°
+   opad, så den kan blive stor på en lav skærm.
+2. **Byg et fedtstof** (5 trin). Antal OH-grupper på glycerol (3), træk én
+   fedtsyre på (gul ramme og boble over fliserne; et klik på boblen tæller), hvilket
+   molekyle blev dannet (vandmolekylet står med "?" ved siden af, til eleven
+   har svaret H₂O), sæt to mere på, og hvor mange vandmolekyler (3, og ordet
+   triglycerid kommer i forklaringen). Under et spørgsmål kan der ikke sættes
+   fedtsyrer på eller tages af; kortet blinker.
+3. **Overgangen** er et kort for sig, som eleven selv klikker videre fra:
+   "Nu skal du bygge fedtstoffer til fem kunder." med knappen Første ordre →.
+   Imens kommer kortet Dit fedtstof frem med gul kant og viser det fedtstof,
+   eleven lige har bygget, og glasset kommer på bordet.
+
+Ordrekortet har nu kravet som stort spørgsmål ("Byg et fedtstof, der er fast i
+solen.") og kunden under. Start forfra (og R) starter hele fanen forfra med
+Fedtsyrerne. Har eleven leveret ordrer før (gemt uden `klaret`), begynder fanen
+i ordrerne; ødelagte gemte data giver Fedtsyrerne. Rundvisningen springer
+glycerol, Dit fedtstof og glasset over, når de ikke er i scenen, og afslører
+ikke svarene. Fane 2 er uændret bortset fra det store spørgsmål.
+
+Ikke gjort: nye ChatGPT-figurer (R27). Køleskab, vindue og glas så ikke dårlige
+ud, og den lette gennemgang løfter kun det, der ser dårligt ud. Selvtest ALT OK
+(afsnit 7a-7d er nye). Venter på brugerens tjek.
+
 ## Filer
 
 ```
@@ -418,10 +470,11 @@ js/sprites.js       indlæser SVG-filerne; MAAL har koordinaterne i dem
 js/tegning.js       rummet, formlerne, fliserne, glasset, køleskabet, vinduet,
                     skiltene og zoomvinduet
 js/sim_fabrik.js    fane 1
+js/fabrik_forloeb.js fane 1 før ordrerne: Fedtsyrerne og Byg et fedtstof (17. dec. 2026)
 js/sim_koele.js     fane 2 (scenen, glassene og varedeklarationen)
 js/koele_opgaver.js fane 2: opgaverne i rækken og kortet (runde T10)
 js/laerer.js        Kemichael på begge faner og det harske smør (præsentationen
-                    er fælles: ../kemichael/praesentation.js og praesentation.css)
+                    er taget ud 17. dec. 2026)
 js/kort.js          papirkortet øverst i scenen (NK.SceneKort)
 js/rundvisning.js   rundvisningen bag ? (koden er sc1.1's)
 js/app.js           faneskift, teorien, genveje, tegneløkke

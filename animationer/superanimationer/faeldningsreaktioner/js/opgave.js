@@ -40,6 +40,10 @@
      hint(niv)           teksten til Giv et hint
      vis(niv)            Vis svaret
      efter(niv)          naar trinnet er klaret, fx at glassene blandes
+     givet(niv)          trinnet klares af sig selv; teksten staar i trinlisten
+     vises(niv)          trinnet vises paa sit eget kort med forklaringen og
+                         Naeste trin (Introduktion, trin 3 og 4). Giver det
+                         ingen tekst (intet bundfald), er trinnet givet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -104,9 +108,14 @@
        Naeste trin. */
     P.kortTrin = function () { return this.klaret ? this.klaret.trin : this.trin; };
 
-    /* Videre til naeste trin. Et givet trin (paa Let: ionerne, formlen og
-       ionskemaet) klares af sig selv, saa alle tre sværhedsgrader har de
-       samme fire trin. */
+    /* Videre til naeste trin. Et givet trin (paa Introduktion: ionerne)
+       klares af sig selv, saa alle tre faner har de samme fire trin.
+
+       Et trin med vises (Introduktion, trin 3 og 4) staar paa sit eget kort
+       med forklaringen og Naeste trin, saa trinene ogsaa dér gaar 2, 3, 4.
+       Niels 17. dec. 2026: fanen "blev ved med at sidde fast i 2 -
+       bundfaldet", for efter trin 2 kom en ny opgave, der igen stod paa
+       trin 2. */
     P.frem = function () {
         for (;;) {
             if (this.trin >= this.def.trin.length - 1) {
@@ -120,15 +129,29 @@
             this.s.forkerte = {};
             var t = this.trinDef();
             if (t.start) t.start(this);
+            var tekst = t.vises ? t.vises(this) : "";
+            if (tekst) {
+                this.status[this.trin] = "givet";
+                if (t.efter) t.efter(this);
+                this.klaret = { trin: this.trin, tekst: tekst, vist: false, vises: true };
+                if (this.restenGivet()) this.frem();
+                return;
+            }
             if (!t.givet) return;
             this.status[this.trin] = "givet";
             if (t.efter) t.efter(this);
         }
     };
 
+    /* Er trin i givet, saa det klares af sig selv uden et kort? */
+    P.erGivet = function (i) {
+        var t = this.def.trin[i];
+        return !!t.givet && !(t.vises && t.vises(this));
+    };
+
     /* Er resten af trinene givet, er opgaven slut, naar dette er klaret. */
     P.restenGivet = function () {
-        for (var i = this.trin + 1; i < this.def.trin.length; i++) if (!this.def.trin[i].givet) return false;
+        for (var i = this.trin + 1; i < this.def.trin.length; i++) if (!this.erGivet(i)) return false;
         return true;
     };
 
@@ -350,8 +373,10 @@
         var t = this.trinDef();
         if (this.klaret) {
             var k = this.klaret, knap = this.faerdig ? "Ny opgave →" : "Næste trin →";
+            /* Et vist trin er ingen bedoemmelse: stille, ikke groen */
+            var farve = k.vises ? "peger" : (k.vist ? "svar" : "god");
             if (iOpslag) return '<div class="sk-bund ' + (k.vist ? "gul" : "god") + '"><p class="st-tekst">' + k.tekst + "</p></div>";
-            return '<div class="sk-bund bliv ' + (k.vist ? "svar" : "god") + '"><p class="st-tekst">' + rigtigtTekst(k) + "</p>"
+            return '<div class="sk-bund bliv ' + farve + '"><p class="st-tekst">' + rigtigtTekst(k) + "</p>"
                 + '<button type="button" class="sk-videre" data-videre="1">' + knap + "</button></div>";
         }
         var b = this.besked;
@@ -405,9 +430,11 @@
         var self = this, h = "";
         this.def.trin.forEach(function (t, i) {
             var st = self.status[i] || (i === self.trin && !self.faerdig ? "aktiv" : "");
+            /* Et vist trin lyser som det aktive, mens kortet staar paa det */
+            if (self.klaret && self.klaret.vises && i === self.klaret.trin) st = "aktiv";
             var maerke = st === "vist" ? '<span class="tvist">svaret vist</span>'
                 : (t.givet ? '<span class="tgivet">' + t.givet(self) + "</span>" : "");
-            h += '<li class="trin-punkt ' + st + (t.givet ? " givet" : "") + '"><span class="tnr">'
+            h += '<li class="trin-punkt ' + st + (t.givet && st !== "aktiv" ? " givet" : "") + '"><span class="tnr">'
                 + (st === "gjort" || st === "givet" ? "✓" : (i + 1)) + '</span>'
                 + '<span class="tnavn">' + t.navn + "</span>" + maerke + "</li>";
         });

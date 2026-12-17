@@ -91,7 +91,8 @@
         this.startOpgave();
     };
 
-    P.nulstil = function () { if (this.retning === "byg" && !this.loest) this.braet.nulstil(true); };
+    P.kanRydde = function () { return this.retning === "byg" && !this.loest && this.braet.antal() > 1; };
+    P.nulstil = function () { if (this.kanRydde()) this.braet.nulstil(true); };
 
     P.skala = function () {
         var t = this.lay ? this.lay.tavle : { b: 700, h: 450 };
@@ -295,6 +296,9 @@
         NK.saetTekst("nv-titel", byg ? "Byg molekylet" : "Giv molekylet navn");
         NK.saetTekst("nv-nr", String(s.nr + 1));
         NK.el("nv-taelrad").hidden = !byg;
+        /* Kortet Tavlen kun, naar eleven tegner; dobbeltbindingen kun ved alkenerne */
+        NK.el("nv-tavlekort").hidden = !byg;
+        NK.el("nv-dobbelt").hidden = NK.el("nv-dobbelt-dd").hidden = this.slags !== "alkener";
         NK.saetTekst("nv-tael", this.braet.antal() + " af " + this.maal.antal);
         NK.el("nv-felt").hidden = byg;
         this.visKort();

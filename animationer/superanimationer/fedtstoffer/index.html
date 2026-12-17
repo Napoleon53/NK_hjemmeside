@@ -6,14 +6,13 @@
 <script src="../faelles/rolig.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Byg et fedtstof</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=17dec">
 <link rel="stylesheet" href="../faelles/papirkort.css">
-<link rel="stylesheet" href="../kemichael/praesentation.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="papirkort">
+<body class="papirkort stort">
 
 <header class="top">
     <h1><span class="ikon">◆</span> Byg et fedtstof</h1>
@@ -38,10 +37,8 @@
         <div class="anker" id="fabrik-anker-glycerol"></div>
         <div class="anker" id="fabrik-anker-fliser"></div>
         <div class="anker" id="fabrik-anker-glas"></div>
-        <div class="tilbud" id="fabrik-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
+        <!-- Klik-opfordringen over fliserne (REGELSAET R20); et klik paa den taeller som et klik paa oliesyre -->
+        <div class="koele-boble fabrik-boble" id="fabrik-boble" hidden></div>
         <!-- Papirkortet (6. nov. 2026): hele opgaven staar her, oeverst midt i scenen (js/kort.js) -->
         <div class="scenekort opgave" id="fabrik-skort">
             <div id="fabrik-ind" aria-live="polite"></div>
@@ -56,13 +53,14 @@
     </div>
 
     <aside class="panel">
-        <!-- Ordrerne: fremskridtet (opgaven staar paa papirkortet i scenen) -->
+        <!-- Opgaverne: Fedtsyrerne, Byg et fedtstof og Ordrerne (opgaven staar paa papirkortet i scenen) -->
         <div class="kort opgavekort" id="fabrik-ordrer">
-            <h2><span id="fabrik-titel">Ordrer</span><span class="taeller" id="fabrik-taeller"></span></h2>
-            <div class="pips" id="fabrik-pips"></div>
+            <h2><span id="fabrik-titel">Opgaver</span><span class="taeller" id="fabrik-taeller"></span></h2>
+            <div class="forloeb" id="fabrik-forloeb"></div>
         </div>
 
-        <div class="kort maaling" id="fabrik-fedt-kort">
+        <!-- Kommer frem ved overgangen til ordrerne (R13) -->
+        <div class="kort maaling" id="fabrik-fedt-kort" hidden>
             <h2>Dit fedtstof <span class="taeller" id="fabrik-db"></span></h2>
             <div id="fabrik-fedt"></div>
         </div>
@@ -84,10 +82,6 @@
         <div class="anker" id="koele-anker-vindue"></div>
         <div class="anker" id="koele-anker-zoom"></div>
         <div class="anker" id="koele-anker-bord"></div>
-        <div class="tilbud" id="koele-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
 
         <!-- De syv opgaver i fast raekkefoelge, laast op i takt (js/koele_opgaver.js) -->
         <nav class="opgaverad" id="koele-raekke" aria-label="Opgaverne">
@@ -204,20 +198,20 @@
 </div>
 
 <script src="js/kerne.js"></script>
-<script src="js/data.js"></script>
+<script src="js/data.js?v=17dec"></script>
 <script src="../faelles/papirkort.js"></script>
 <script src="js/kort.js"></script>
 <script src="js/fedt.js"></script>
 <script src="js/sprites.js?v=fig4dec2"></script>
 <script src="../../v2/kemichael/kemichael.js"></script>
 <script src="../kemichael/superanimation.js"></script>
-<script src="js/tegning.js?v=fig4dec2"></script>
-<script src="../kemichael/praesentation.js"></script>
-<script src="js/sim_fabrik.js"></script>
+<script src="js/tegning.js?v=17dec"></script>
+<script src="js/sim_fabrik.js?v=17dec"></script>
+<script src="js/fabrik_forloeb.js?v=17dec"></script>
 <script src="js/koele_opgaver.js"></script>
-<script src="js/sim_koele.js"></script>
-<script src="js/laerer.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="js/sim_koele.js?v=17dec"></script>
+<script src="js/laerer.js?v=17dec"></script>
+<script src="js/rundvisning.js?v=17dec"></script>
+<script src="js/app.js?v=17dec"></script>
 </body>
 </html>

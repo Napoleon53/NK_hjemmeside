@@ -62,8 +62,9 @@
 
     P.faerdig = function () { return this.fundet[this.n].length >= this.isomerer().length; };
 
+    P.kanRydde = function () { return !this.venter && !this.faerdig() && this.braet.antal() > 1; };
     P.nulstil = function () {
-        if (!this.venter && !this.faerdig()) this.braet.nulstil(true);
+        if (this.kanRydde()) this.braet.nulstil(true);
     };
 
     /* ----- Tegningen tjekkes, naar alle C-atomer er brugt ---------------------- */

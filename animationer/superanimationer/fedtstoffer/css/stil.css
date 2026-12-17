@@ -1021,3 +1021,64 @@ html body .overlay-boks.teori-ark svg.formel { margin: 2px 0 12px; }
 /* Raekken med syv titler: er der ikke plads, kun nummeret ved de andre */
 .or-opgaver.kompakt .or-knap:not(.valgt) .or-navn { display: none; }
 .or-opgaver.kompakt .or-knap:not(.valgt) { padding: 0 6px 0 4px; }
+
+/* ----- Fane 1 foer ordrerne (17. dec. 2026, js/fabrik_forloeb.js) ---------------- */
+/* Boblen over fliserne kan klikkes (REGELSAET R20) */
+.fabrik-boble { pointer-events: auto; cursor: pointer; }
+
+/* Kortet Opgaver: Fedtsyrerne, Byg et fedtstof og Ordrerne */
+.forloeb { display: flex; flex-direction: column; gap: 5px; margin: 2px 0 6px; }
+.fl-rk {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 5px 9px;
+    border: 1px solid #3a3a47;
+    border-radius: var(--radius-lil);
+    background-color: rgba(255, 255, 255, 0.03);
+    color: var(--tekst);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+.fl-rk:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.07); }
+.fl-rk:disabled { cursor: default; border-style: dashed; color: var(--tekst-mat); }
+.fl-rk.nu { border-color: var(--blaa); background-color: rgba(61, 158, 224, 0.12); }
+.fl-nr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: var(--panel-3);
+    color: var(--tekst-mat);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+.fl-rk.nu .fl-nr { background-color: var(--blaa-mork); color: #ffffff; }
+.fl-rk.klar .fl-nr { background-color: var(--groen-mork); color: #ffffff; }
+.fl-streg { display: inline-block; width: 70px; height: 3px; border-radius: 2px; background-color: #464655; }
+.pips[hidden] { display: none; }
+
+/* Kunden eller forklaringen under det store spoergsmaal */
+html body.papirkort.papirkort .scenekort .sk-ctx { display: block; margin-top: 2px; font-size: 0.92rem; line-height: 1.35; color: #4a5263; }
+
+/* Kortet Dit fedtstof kommer frem med gul kant ved overgangen til ordrerne */
+.kort[hidden] { display: none; }
+.kort.fremhaev { border-color: var(--gul); box-shadow: 0 0 0 2px rgba(242, 197, 61, 0.45); }
+/* Ordrernes pletter sidder i raekken Ordrerne, saa panelet kan vaere der ved 1229 x 552 */
+.fl-rk .pips { margin: 0 0 0 auto; gap: 4px; }
+.fl-rk .pip { width: 20px; height: 20px; font-size: 0.68rem; }
+.fl-rk { padding: 4px 9px; }
+/* Paa en lav skaerm staar de klarede opgaver side om side, saa Start forfra
+   kan ses under Dit fedtstof i ordrerne (1229 x 552) */
+@media (max-height: 720px) {
+    .forloeb { flex-direction: row; flex-wrap: wrap; }
+    .fl-rk { flex: 1 1 100%; min-width: 0; }
+    .fl-rk.klar { flex: 1 1 40%; gap: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; }
+}

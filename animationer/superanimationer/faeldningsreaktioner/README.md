@@ -45,13 +45,26 @@ koden hedder fanerne `tabel`, `vaelg` og `skriv`.
 
 | Fane | Eleven | Ender med |
 |------|--------|-----------|
-| Introduktion · slå op i tabellen | finder de to nye par i opslaget og siger, hvad der falder ud; ionerne er givet, formlen og ionskemaet vises | ionskemaet (vist) |
+| Introduktion · slå op i tabellen | finder de to nye par i opslaget og siger, hvad der falder ud; ionerne er givet, formlen og ionskemaet vises på hvert sit kort (trin 3 og 4) | ionskemaet (vist) |
 | Ionskemaet · vælg svarene | går fire trin igennem med svarmuligheder og Indsend svar; forkerte svar er typiske fejl med forklaring | ionskemaet, fx 3 Ag⁺(aq) + PO₄³⁻(aq) → Ag₃PO₄(s) |
 | Reaktionsskemaet · skriv selv | går bogens fire trin igennem og skriver selv ionerne, begge nye salte og hele skemaet; skrivefeltet sætter tallene og bogstaverne rigtigt, og fejlen bliver genkendt | hele reaktionsskemaet, fx Pb(NO₃)₂(aq) + 2 KI(aq) → PbI₂(s) + 2 KNO₃(aq) |
 
 Introduktion har blandinger med ét bundfald (55 %), intet bundfald (30 %) og to
 bundfald (15 %); trin 1 står som "givet" og trin 3 og 4 som "vises" i
-trinlisten (`givet` i `js/niveauer.js`). Ionskemaet og Reaktionsskemaet har
+trinlisten (`givet` i `js/niveauer.js`).
+
+**Introduktion går også gennem trin 3 og 4** (17. dec. 2026). Brugeren: spillet
+"blev ved med at sidde fast i 2 - bundfaldet". Det frøs ikke, men efter trin 2
+kom knappen Ny opgave, og den nye opgave stod igen på trin 2, så trin 3 og 4
+aldrig kom på kortet. Nu giver trin 2 Næste trin, og trin 3 og 4 vises på hvert
+sit kort med Næste trin (`vises` i `js/niveauer.js`, motoren i `frem` i
+`js/opgave.js`). Trin 3 siger bundfaldets formel med ladningsregnskabet, og
+glasset får navnet; trin 4 sætter ionskemaet på tavlen og nævner
+tilskuerionerne. Kortets tekst er stille grå, ikke grøn, for det er ingen
+bedømmelse, og trinet lyser i trinlisten, mens kortet står på det. Uden bundfald
+slutter opgaven stadig efter trin 2 ("intet bundfald", "ingen reaktion").
+
+Ionskemaet og Reaktionsskemaet har
 altid ét bundfald, og de svære forhold (3 : 1, 3 : 2) kommer først, når eleven
 har løst to lette. Hintknappen i tekstboksen er `Giv et hint` → `Vis svaret`.
 Et vist svar tæller ikke med i "løst".

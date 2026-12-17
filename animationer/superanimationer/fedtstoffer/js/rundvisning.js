@@ -17,13 +17,13 @@
 
     var TURE = {
         "fane-fabrik": [
-            { sel: "#fabrik-anker-fliser", titel: "Fedtsyrerne", tekst: "Fire fedtsyrer med 18 C-atomer. Træk en op på glycerol, eller klik på den." },
-            { sel: "#fabrik-anker-glycerol", titel: "Glycerol", tekst: "Glycerol er en alkohol med tre OH-grupper, og hver OH-gruppe kan binde én fedtsyre. Der dannes ét vandmolekyle pr. binding." },
-            { sel: "#fabrik-skort", titel: "Ordren", tekst: "Kunden siger, hvor fedtet skal være fast eller flydende. Tryk Indsend svar, når der sidder tre fedtsyrer på glycerol." },
-            { sel: "#fabrik-ordrer", titel: "Ordrerne", tekst: "De fem ordrer. Et flueben viser, at ordren er leveret." },
+            { sel: "#fabrik-anker-fliser", titel: "Fedtsyrerne", tekst: "Fire fedtsyrer med 18 C-atomer. Når du har fundet ud af, om en fedtsyre er mættet eller umættet, står det på dens flise." },
+            { sel: "#fabrik-anker-glycerol", titel: "Glycerol", tekst: "Glycerol er en alkohol. Fedtsyrerne bindes til dens OH-grupper." },
+            { sel: "#fabrik-skort", titel: "Kortet", tekst: "Kortet stiller ét spørgsmål ad gangen. I ordrerne siger kunden, hvor fedtet skal være fast eller flydende, og du trykker Indsend svar, når der sidder tre fedtsyrer på glycerol." },
+            { sel: "#fabrik-ordrer", titel: "Opgaverne", tekst: "Først Fedtsyrerne og Byg et fedtstof, så de fem ordrer. Et flueben viser, at en opgave er klaret eller en ordre leveret." },
             { sel: "#fabrik-fedt-kort", titel: "Dit fedtstof", tekst: "Kortet viser smeltepunktet og tilstanden fire steder i køkkenet. Grøn betyder, at fedtet er, som kunden vil have det." },
             { sel: "#fabrik-anker-glas", titel: "Glasset", tekst: "Dit fedtstof ved 20 °C. Det følger med over på fane 2." },
-            { sel: "#fabrik-forfra", titel: "Start forfra", tekst: "Knappen starter forfra med ordre 1 og tager fedtsyrerne af glycerol." },
+            { sel: "#fabrik-forfra", titel: "Start forfra", tekst: "Knappen starter hele fanen forfra med Fedtsyrerne og tager fedtsyrerne af glycerol." },
             { sel: "#teoriknap", titel: "Teori", tekst: "Esterbindingen, mættet og umættet fedt og knækkene kort forklaret." },
             { sel: ".faneknapper", titel: "Fast eller flydende?", tekst: "På fane 2 sætter du fedtstofferne i fryseren, i køleskabet, på bordet eller i solen." }
         ],
@@ -128,7 +128,9 @@
     function start(faneId) {
         var liste = TURE[faneId];
         if (!liste || !liste.length) return;
-        trin = liste;
+        /* Kun det, der er paa skaermen nu, saa tallet 3/7 passer */
+        trin = liste.filter(function (t) { return !!samletRect(t.sel); });
+        if (!trin.length) return;
         trinNr = 0;
         erAktiv = true;
         NK.el("rundvisning").hidden = false;
