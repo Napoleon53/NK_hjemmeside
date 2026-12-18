@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {"mol-kul": [500, 213], "mol-salt": [489, 200], "mol-sukker": [500, 262]};
+    NK.BIL_MAAL = {"mol-kul": [500, 213], "mol-salt": [489, 200], "mol-sukker": [500, 262], "c5-poelse": [240, 35], "c5-broed": [240, 42], "c5-hotdog": [240, 68], "c5-gascylinder": [677, 1132], "c5-gastermometer": [105, 2134], "c5-dens-vand": [500, 813], "c5-vaegt": [600, 307], "c5-maaleglas": [300, 488], "c5-to-aeg": [600, 227], "c5-aeggebakke": [700, 239]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

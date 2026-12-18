@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {"b8-rec-adrenalin": [696, 720], "b8-rec-adrenalin-mol": [473, 240], "b8-rec-salbutamol": [696, 720], "b8-rec-propranolol": [696, 720], "b8-sugekolbe": [419, 676], "b8-omkryst-kolbe": [500, 738]};
+    NK.BIL_MAAL = {"b8-rec-adrenalin": [696, 720], "b8-rec-adrenalin-mol": [473, 240], "b8-rec-salbutamol": [696, 720], "b8-rec-propranolol": [696, 720], "b8-sugekolbe": [419, 676], "b8-omkryst-kolbe": [500, 738], "b8-skilletragt": [360, 741], "b8-tablet": [232, 125], "b8-tlc-kar": [640, 902], "b8-baeger": [600, 480], "b8-kaffefilter": [620, 745]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

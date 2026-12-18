@@ -5,8 +5,9 @@
    til dipeptidet Ala-Gly og vand. Peptidbindingen sidder i en grøn boks.
    Bogens tekst "dipeptidet Ala-Gly" og "peptidbindingen er markeret" er
    afløst af pladserne.
-   Øverst til højre bogens b7-denaturering i lille udgave: et foldet
-   protein bliver foldet ud, men kæden er hel. Pladsen denaturering
+   Øverst til højre bogens b7-denaturering i lille udgave med bogens
+   tegninger (b7-8-foldet og b7-8-denatureret): et foldet protein bliver
+   foldet ud, men kæden er hel. Pladsen denaturering
    peger på pilen.
    Nederst en ramme med titlen protein om bogens b7-proteinstruktur i fire
    kort: primær struktur (perlerne), sekundær struktur (helix og
@@ -14,10 +15,11 @@
    struktur (fire kæder). En regel med flere dele er en ramme om delene.
    I tredje lag kommer det, der holder formen: hydrogenbindingerne i
    helixen og mellem strengene (pladserne α-helix og β-foldeblad), den
-   lilla-grå sky af upolære sidekæder inde i proteinet (hydrofob
-   vekselvirkning) og den gule bro mellem to svovlatomer (disulfidbro)
-   som i bogens b7-sidekaede-bindinger.
-   Tolv fagord i tre lag.
+   lilla-grå sky af upolære sidekæder inde i proteinet (uden plads fra
+   18. dec. 2026, hvor hydrofob vekselvirkning ikke længere er fagord i
+   bogen) og den gule bro mellem to svovlatomer (disulfidbro) som i
+   bogens b7-sidekaede-bindinger.
+   Elleve fagord i tre lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -50,7 +52,7 @@
 
     /* ----- Lag 3: denatureringen --------------------------------------------- */
     var KN = { x: 728, y: 18, b: 418, h: 216 };
-    var DY = KN.y + 96, FX = KN.x + 74, DP0 = KN.x + 150, DP1 = KN.x + 216, UX0 = KN.x + 238, UX1 = KN.x + KN.b - 22;
+    var DY = KN.y + 100, FX = KN.x + 76, DP0 = KN.x + 148, DP1 = KN.x + 204, UX0 = KN.x + 214, UX1 = KN.x + KN.b - 12;
 
     /* ----- Lag 2: rammen med de fire niveauer --------------------------------- */
     var RM = { x: 14, y: 262, b: 1132, h: 378 };
@@ -86,7 +88,7 @@
               ros: "Alanin og glycin kondenserer til et dipeptid. Peptidbindingen sidder mellem et carbonatom og et nitrogenatom." },
             { navn: "Fire niveauer", pladser: ["protein", "primær struktur", "sekundær struktur", "tertiær struktur", "kvaternær struktur"],
               ros: "Et protein beskrives på fire niveauer: aminosyrernes rækkefølge, mønstrene i kæden, hele kædens foldning og flere kæder samlet." },
-            { navn: "Formen", pladser: ["α-helix", "β-foldeblad", "hydrofob vekselvirkning", "disulfidbro", "denaturering"],
+            { navn: "Formen", pladser: ["α-helix", "β-foldeblad", "disulfidbro", "denaturering"],
               ros: "Hydrogenbindinger, hydrofobe vekselvirkninger og disulfidbroer holder proteinet foldet. Ved denaturering folder proteinet sig ud." }
         ],
         pladser: [
@@ -136,20 +138,13 @@
               fejl: { "α-helix": "<b>α-helix</b> er kæden, der snor sig som en spiral. Pladsen peger på stykkerne, der ligger side om side.",
                       "sekundær struktur": NIV.s + "Pladsen peger kun på strengene side om side.",
                       "disulfidbro": "<b>disulfidbro</b> er en binding mellem to svovlatomer. Pladsen peger på strengene side om side." } },
-            { id: "hydrofob vekselvirkning", ord: ["hydrofob vekselvirkning"], x: PX3, y: C3.y + 60, maal: [SKY[0] + 46, SKY[1]], dele: ["sky"],
-              omr: [{ r: [SKY[0] - 44, SKY[1] - 18, 96, 36, 14] }],
-              fejl: { "disulfidbro": "<b>disulfidbro</b> er en binding mellem to svovlatomer. Pladsen peger på de upolære sidekæder inde i proteinet.",
-                      "tertiær struktur": NIV.t + "Pladsen peger på de upolære sidekæder, der samler sig inde i proteinet.",
-                      "β-foldeblad": "<b>β-foldeblad</b> er strengene side om side. Pladsen peger på den lilla-grå sky af upolære sidekæder." } },
             { id: "disulfidbro", ord: ["disulfidbro"], x: PX3, y: C3.y + 120, maal: [SS1[0] + 10, (SS1[1] + SS2[1]) / 2], dele: ["ss"],
               omr: [{ r: [SS1[0] - 10, SS1[1] - 10, 20, SS2[1] - SS1[1] + 20, 8] }],
-              fejl: { "hydrofob vekselvirkning": "<b>hydrofob vekselvirkning</b> er upolære sidekæder samlet. Pladsen peger på de to gule svovlatomer.",
-                      peptidbinding: "<b>peptidbinding</b> sidder mellem C og N i kæden. Pladsen peger på broen mellem to svovlatomer.",
+              fejl: { peptidbinding: "<b>peptidbinding</b> sidder mellem C og N i kæden. Pladsen peger på broen mellem to svovlatomer.",
                       "α-helix": "<b>α-helix</b> er en spiral. Pladsen peger på broen mellem to svovlatomer." } },
             { id: "denaturering", ord: ["denaturering"], x: (DP0 + DP1) / 2, y: KN.y + KN.h - 26, maal: [(DP0 + DP1) / 2, DY + 5], dele: ["udfoldet"],
               omr: [{ r: [DP0 - 6, DY - 32, DP1 - DP0 + 12, 44, 10] }],
               fejl: { "tertiær struktur": NIV.t + "Pladsen peger på pilen, hvor proteinet mister sin form.",
-                      "hydrofob vekselvirkning": "<b>hydrofob vekselvirkning</b> holder proteinet foldet. Pladsen peger på pilen, hvor formen går tabt.",
                       peptidbinding: "<b>peptidbinding</b> holder kæden sammen. Ved pilen er kæden stadig hel, men formen er væk." } }
         ],
 
@@ -279,7 +274,7 @@
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });
             api.del("sky", {
-                lag: 2,
+                lag: 2, auto: true,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     FP.glodEllipse(gg, SKY[0], SKY[1], 52, 22, "neu", 1);
@@ -310,22 +305,21 @@
                 fuld: function (g) {
                     FP.kort(g, KN.x, KN.y, KN.b, KN.h);
                     ORG.t(g, FX, KN.y + 36, "foldet", { fs: 14, fed: true, farve: F.accent });
-                    FP.fold(g, FX, DY, 0.62, FP.TEAL, { hbind: true });
+                    /* bogens tegning af det foldede protein (b7-8-foldet) */
+                    var m = NK.BIL_MAAL["b7-foldet"], b = 128;
+                    NK.BIL(g, "b7-foldet", FX - b / 2, DY - b * m[1] / m[0] / 2, b);
                     ORG.t(g, (DP0 + DP1) / 2, DY - 12, "varme", { fs: 13.5, fed: true, farve: F.daempet });
                 }
             });
             api.del("udfoldet", {
                 lag: 2,
                 fuld: function (g) {
-                    var gg = SV.g(g), P = [];
+                    var gg = SV.g(g), m = NK.BIL_MAAL["b7-denatureret"], b = UX1 - UX0;
                     FP.pil(gg, DP0, DY, DP1, DY, F.blaek, 2.4, 12);
-                    for (var i = 0; i <= 40; i++) {
-                        var t = i / 40;
-                        P.push([UX0 + (UX1 - UX0) * t, DY + 6 + 26 * Math.sin(t * Math.PI * 3.2) * (0.7 + 0.3 * Math.cos(t * 5))]);
-                    }
-                    FP.roer(gg, P, FP.TEAL, 5);
+                    /* bogens tegning af den udfoldede kæde (b7-8-denatureret) */
+                    NK.BIL(gg, "b7-denatureret", UX0, DY - b * m[1] / m[0] / 2, b);
                     ORG.t(gg, (UX0 + UX1) / 2, KN.y + 36, "foldet ud", { fs: 14, fed: true, farve: F.accent });
-                    ORG.t(gg, (UX0 + UX1) / 2 + 20, DY + 58, "kæden er hel", { fs: 13.5, farve: F.daempet });
+                    ORG.t(gg, (UX0 + UX1) / 2, DY + 62, "kæden er hel", { fs: 13.5, farve: F.daempet });
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.pop(r.g, 0, 450); }

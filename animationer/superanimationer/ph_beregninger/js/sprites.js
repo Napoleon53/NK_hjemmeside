@@ -35,6 +35,8 @@
         blod: { b: 100, h: 120, bund: 118 },
         saebevand: { b: 100, h: 120, bund: 118 },
         klorin: { b: 100, h: 120, bund: 118 },
+        energidrik: { b: 100, h: 120, bund: 118 },
+        danskvand: { b: 100, h: 120, bund: 118 },
         /* Udstyret */
         phmeter: { b: 80, h: 140, displayX: 40, displayY: 41, displayB: 52, displayH: 38, ledning: { x: 40, y: 6 } },
         flaske: { b: 90, h: 140, indV: 12, indH: 78, indTop: 40, indBund: 134, etiketV: 16, etiketH: 74, etiketTop: 70, etiketBund: 110, bund: 138 }
@@ -63,7 +65,7 @@
        naar et billede faar nyt indhold under samme navn. */
     var BIL = {};
     var BILLEDER = ["citron", "cola", "kaffe", "maelk", "natron", "afloebsrens", "phmeter", "elektrode", "flaske",
-        "mavesaft", "oel", "regnvand", "blod", "saebevand", "klorin"];
+        "mavesaft", "oel", "regnvand", "blod", "saebevand", "klorin", "energidrik", "danskvand"];
     function bil(navn) {
         var b = BIL[navn];
         if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp?v=4dec2"; }

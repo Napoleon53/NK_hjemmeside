@@ -28,10 +28,10 @@
             { sel: "#logd-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. I Fri leg vælger du selv et stof på listen over grafen." }
         ],
         "fane-tegn": [
-            { sel: "#tegn-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal tegne, eller stiller et spørgsmål om kurven." },
+            { sel: "#tegn-skort", titel: "Kortet", tekst: "Fanen er fri leg: Tegn, hvad du vil. Vælger du en opgave i rækken øverst, siger kortet, hvad du skal tegne, og stiller et spørgsmål om kurven." },
             { sel: "#tegn-laerred", titel: "Tavlen og kurven", tekst: "Træk fra et atom for at tegne en carbonkæde. Et klik på et atom sætter den valgte gruppe på, og højreklik sletter. Overslaget i midten lægger gruppernes bidrag sammen til log P, og grafen viser den anslåede kurve over log D." },
             { sel: "#fane-tegn .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#tegn-raekke", titel: "Opgaverne", tekst: "De to sidste opgaver er udfordringer. De låses op, når fanens andre opgaver er løst. I Fri leg kan du tegne dit eget stof eller skrive et navn." }
+            { sel: "#tegn-raekke", titel: "Opgaverne", tekst: "Fire små opgaver, du selv vælger. Ingen af dem er nødvendige. Efter hver opgave er du tilbage på den frie tavle. Fane 2 og 3 har de egentlige spørgsmål om log P og log D." }
         ]
     };
 

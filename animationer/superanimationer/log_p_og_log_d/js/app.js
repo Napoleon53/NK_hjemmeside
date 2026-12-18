@@ -1,12 +1,14 @@
 /* =====================================================================
    app.js - binder de tre faner sammen (sb5.3's app.js, runde T31 6. dec. 2026)
 
-   Generation 3 (REGELSAET R1-R32). Fra 18. dec. 2026 tre faner: fane 1
-   Log P, fane 2 Log D og pH (de to skilletragte og kurven) og fane 3 Tegn
-   et lægemiddel (tavlen med overslaget og udfordringen Beregn log D).
-   Fane 2 og 3 har to opstillinger hver (js/sim_skift.js). Ingen highscore
-   (der er ingen faerdighed, der er vaerd at oeve paa tid). Slutfejringen
-   kommer, naar fane 1-3 er klaret (R30).
+   Generation 3 (REGELSAET R1-R32). Fra 18. dec. 2026 tre faner, og fra
+   samme aften med tegnefanen foerst (Niels): fane 1 Tegn et lægemiddel
+   (tavlen med overslaget, begynder i fri leg med valgfrie opgaver), fane 2
+   Log P og fane 3 Log D og pH (de to skilletragte og kurven, to
+   opstillinger via js/sim_skift.js). Ingen highscore (der er ingen
+   faerdighed, der er vaerd at oeve paa tid). Slutfejringen kommer, naar
+   fane 2 og 3 er klaret (R30); fane 1 taeller som klaret fra start, fordi
+   alle dens opgaver er frivillige.
 
    Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
    Opgavemotor med sin egen scene.
@@ -17,7 +19,7 @@
     var NK = window.NK;
 
     var sims = {};
-    var faner = ["fane-logp", "fane-logd", "fane-tegn"];
+    var faner = ["fane-tegn", "fane-logp", "fane-logd"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -106,26 +108,27 @@
 
 
         var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-tegn"] = new M({ fane: "tegn", sim: new NK.SimTegn(), opgaver: D.TEGN_OPG, gem: "nk-sb8.4-tegn33", fejr: true,
+            fri: { pause: "Tegn et stof på tavlen, eller skriv et navn i feltet. Vil du prøve en opgave, så klik på en i rækken øverst.",
+                   alle: "Tegn et stof på tavlen, eller skriv et navn i feltet. Vil du prøve en opgave, så klik på en i rækken øverst." },
+            /* Ingen naeste: knappen efter en loest opgave hedder saa "Fri leg →" og gaar tilbage til tavlen i stedet for til fane 2 */
+            beskriv: "En tavle, hvor et molekyle tegnes. I midten et overslag over log P ud fra molekylets grupper, og til højre en graf med den anslåede kurve over log D som funktion af pH" });
         sims["fane-logp"] = new M({ fane: "logp", sim: new NK.SimLogP(), opgaver: D.LOGP_OPG, gem: "nk-sb8.4-logp31", fejr: true,
             fri: { pause: "Vælg et stof på log P-skalaen, og ryst skilletragten.", alle: "Du har løst opgaverne på fanen. Vælg et stof på log P-skalaen, og ryst skilletragten." },
-            naeste: { id: "fane-logd", navn: "fane 2" }, beskriv: "En skilletragt i et stativ med octan-1-ol over vand og en lup ved grænsen mellem lagene. Til højre et ark med fordelingskonstanten og log P" });
+            naeste: { id: "fane-logd", navn: "fane 3" }, beskriv: "En skilletragt i et stativ med octan-1-ol over vand og en lup ved grænsen mellem lagene. Til højre et ark med fordelingskonstanten og log P" });
         sims["fane-logd"] = new M({ fane: "logd", opgaver: D.LOGD_OPG, gem: "nk-sb8.4-logd32", fejr: true,
             sim: new NK.SimSkift([{ navn: "tragte", sim: new NK.SimLogD(), antal: 2 }, { navn: "kurve", sim: new NK.SimKurve(), antal: 3 }], "kurve"),
             fri: { pause: "Vælg et stof på listen over grafen, og træk pH-knappen.", alle: "Du har løst opgaverne på fanen. Vælg et stof på listen over grafen, og træk pH-knappen." },
-            naeste: { id: "fane-tegn", navn: "fane 3" }, beskriv: "To skilletragte med den samme syre ved lav og høj pH. Derefter en skilletragt med en lup og en graf over log D som funktion af pH med en pH-knap under pH-aksen" });
-        sims["fane-tegn"] = new M({ fane: "tegn", opgaver: D.TEGN_OPG, gem: "nk-sb8.4-tegn32", fejr: true,
-            sim: new NK.SimSkift([{ navn: "tavle", sim: new NK.SimTegn(), antal: 4 }, { navn: "regn", sim: new NK.SimRegn(), antal: 1 }], "tavle"),
-            fri: { pause: "Tegn et stof på tavlen, eller skriv et navn i feltet over tavlen.", alle: "Du har løst opgaverne på fanen. Tegn et stof på tavlen, eller skriv et navn i feltet over tavlen." },
-            beskriv: "En tavle, hvor et molekyle tegnes. I midten et overslag over log P ud fra molekylets grupper, og til højre en graf med den anslåede kurve over log D som funktion af pH" });
+            beskriv: "To skilletragte med den samme syre ved lav og høj pH. Derefter en skilletragt med en lup og en graf over log D som funktion af pH med en pH-knap under pH-aksen" });
         NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
-        /* Slutfejringen, naar fane 1-3 er klaret (R30) */
+        /* Slutfejringen, naar fane 2 og 3 er klaret (R30); fane 1 er altid klaret */
         M.slut({ navn: "Log P og log D",
             punkter: ["Beregne log P ud fra koncentrationerne i octan-1-ol og vand",
                       "Forklare forskellen på log P og log D",
                       "Aflæse en kurve over log D som funktion af pH",
                       "Vurdere ud fra strukturformlen, om et stof er en syre eller en base, og om det er hydrofobt"],
-            tekst: "Vil du prøve mere, kan du løse udfordringerne på fane 3 eller tegne dit eget lægemiddel i Fri leg." });
+            tekst: "Vil du prøve mere, kan du tegne dit eget lægemiddel på fane 1 og løse opgaverne der." });
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
@@ -146,14 +149,14 @@
 
         document.addEventListener("keydown", tastatur);
 
-        /* Man kan linke direkte til en fane med  index.html#tegn  (de gamle adresser virker stadig:
-           #kurve, #base og #syre er nu fane 2, og #regn og #beregn er fane 3) */
+        /* Man kan linke direkte til en fane med  index.html#logp  (de gamle adresser virker stadig:
+           #kurve, #base og #syre er nu fane 3, og #regn og #beregn gaar til tegnefanen) */
         var oenske = "";
         try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
-        var HASH = { logp: "fane-logp", "log-p": "fane-logp", p: "fane-logp", fordeling: "fane-logp", let: "fane-logp", "1": "fane-logp",
-                     logd: "fane-logd", "log-d": "fane-logd", d: "fane-logd", tragte: "fane-logd", middel: "fane-logd", "2": "fane-logd",
+        var HASH = { logp: "fane-logp", "log-p": "fane-logp", p: "fane-logp", fordeling: "fane-logp", let: "fane-logp", "2": "fane-logp",
+                     logd: "fane-logd", "log-d": "fane-logd", d: "fane-logd", tragte: "fane-logd", middel: "fane-logd", "3": "fane-logd",
                      kurve: "fane-logd", kurven: "fane-logd", base: "fane-logd", syre: "fane-logd", ph: "fane-logd",
-                     tegn: "fane-tegn", tavle: "fane-tegn", overslag: "fane-tegn", "3": "fane-tegn",
+                     tegn: "fane-tegn", tavle: "fane-tegn", overslag: "fane-tegn", "1": "fane-tegn",
                      regn: "fane-tegn", beregn: "fane-tegn", beregning: "fane-tegn", svaer: "fane-tegn", "svær": "fane-tegn", "4": "fane-tegn" };
         visFane(HASH[oenske] && sims[HASH[oenske]] ? HASH[oenske] : faner[0]);
 

@@ -17,6 +17,7 @@ Niels om de tegnede figurer: "billige og trælse". Tingene på bordet er nu deta
 |---|---|
 | `citron`, `cola`, `kaffe`, `maelk`, `natron`, `afloebsrens` | stoffet på bordet på fane 1 og 2 (de samme billeder som i sc7.2, gemt større) |
 | `mavesaft`, `oel`, `regnvand`, `blod`, `saebevand`, `klorin` | de seks andre stoffer på fane 1 og 2: en opskåret mavesæk med saften i bunden, en ølflaske og en blodpose med blanke etiketter, en tragt over et måleglas under en regnsky, en skål med sæbeskum og en gul klorindunk med faresymbolet for ætsende. Navnet står under stoffet som før |
+| `energidrik`, `danskvand` | bogens to eksempler (C 7.4), de første opgaver på fane 1 og 2: en slank, mørkeblå dåse med et sølvbånd og ingen skrift og en plastflaske med bobler, lyseblå skruelåg og blank lyseblå etiket. Lavet 18. dec. 2026 i `sc7.3-figurer` |
 | `phmeter`, `elektrode` | pH-metret med det store display og elektroden (de samme som i sc7.2); tallene i displayet og ledningen tegnes af koden |
 | `flaske` | flasken på fane 3: en reagensflaske med klar væske og blank etiket; formlen og koncentrationen skrives af koden |
 
@@ -157,41 +158,25 @@ også Maple-linjen. Valget huskes i browseren.
 
 ## Kemichael
 
-Han præsenterer hver fane, når eleven trykker Start præsentation.
-Præsentationen er den fælles (`../kemichael/praesentation.js`, brugerens regler
-4. nov. 2026): tre trin pr. fane med to til fire hele sætninger i Kemibogens sprog,
-en taleboble med Næste og Spring præsentationen over, og en gul ramme om det, han
-peger på (de usynlige `.anker` over lærredet, opgavekortet, knappen Giv hint og
-lommeregneren). Han går aldrig videre af sig selv; Enter og → er Næste, Esc
-springer over, og K viser præsentationen igen. Teksterne står i `D.INTRO` i
-`js/data.js`: fane 1 etiketten og stoffet, så regnevejen, opgavekortet og
-lommeregneren, så pH-metret og hintknappen; fane 2 pH-metret og etiketten, så
-regnevejen, så opgavekortet og lommeregneren; fane 3 flasken og etiketten, så
-regnevejen, så opgavekortet, lommeregneren og pH-metret. Under præsentationen
-står han til venstre for glasset eller flasken (`laererPlads` i `js/laerer.js`),
-så han ikke skjuler det, han taler om; ellers står han ved koppen som før.
-
-Ellers kommer han kun ind af sig selv to steder:
+Præsentationen er taget ud ved den lette gennemgang 18. dec. 2026 (R25, se
+sidste afsnit). Han kommer kun ind af sig selv to steder:
 
 * Efter fem opgaver, som eleven selv har regnet på en fane (én gang pr.
   browser), roser han tørt: "Du har selv regnet pH rigtigt i fem opgaver.
   pH-metret er begyndt at kede sig." (fane 1), "Du har udfyldt fem etiketter
   rigtigt. Så mange korrekte etiketter har kemikalielageret aldrig haft." (fane
   2) og "Du har regnet pH for fem flasker uden at åbne en eneste. Sådan skal
-  stærke syrer og baser behandles." (fane 3). Står præsentationen, venter rosen.
+  stærke syrer og baser behandles." (fane 3).
 * **Påskeæg:** giver lommeregneren 42, siger han "Lommeregneren viser 42. Det er
-  svaret på alt, men ikke på denne opgave." (én gang pr. besøg, aldrig midt i
-  præsentationen).
+  svaret på alt, men ikke på denne opgave." (én gang pr. besøg).
 
 Kaffekoppen er det fælles påskeæg.
 
 Direkte links: `index.html#konc` og `index.html#staerk`.
 
-Genveje: <kbd>T</kbd> teori · <kbd>H</kbd> rundvisning · <kbd>K</kbd>
-Kemichaels præsentation · <kbd>M</kbd> Maple · <kbd>Esc</kbd> luk eller spring
-præsentationen over (under præsentationen er <kbd>Enter</kbd> og <kbd>→</kbd>
-Næste). Resten af tastaturet går til lommeregneren (derfor skifter
-1, 2 og 3 ikke fane her).
+Genveje: <kbd>T</kbd> teori · <kbd>H</kbd> rundvisning · <kbd>M</kbd> Maple ·
+<kbd>Esc</kbd> luk. Resten af tastaturet går til lommeregneren (derfor skifter
+1, 2 og 3 ikke fane her), undtagen når et svarfelt på kortet har fokus.
 
 ### Det nye i forhold til den gamle animation
 
@@ -227,14 +212,14 @@ _selvtest.html      udviklerværktøj, indgår ikke i animationen
 
 ## At rette i den
 
-**Stofferne** står i `D.STOFFER` i `js/data.js` (samme som sc7.2) og
+**Stofferne** står i `D.STOFFER` i `js/data.js` (sc7.2's tolv og bogens energidrik og danskvand) og
 **flaskerne** i `D.SYRER` og `D.BASER` med deres koncentrationer. De første
 opgaver på hver fane står i `D.START_PH`, `D.START_KONC` og `D.START_STAERK`.
 **Trinene** bygges i `js/kemi.js` (`K.trinPhAfH`, `K.trinHAfPh`,
 `K.trinOhAfH`, `K.trinHAfOh`, `K.trinHAfSyre`, `K.trinNOh`, `K.trinOhAfBase`).
 Hvert trin har sit hint, sin pæne beregning, Maple-koden, tasterne og listen
 over typiske fejl (`fejl`: tal og besked). **Pilene** og deres formler står i
-`PILE` øverst i `js/sim_regn.js`. **Replikkerne** står i `D.INTRO` og `D.ROS`.
+`PILE` øverst i `js/sim_regn.js`. **Replikkerne** står i `D.ROS` og `D.AEG_42`.
 
 **`_selvtest.html`** åbner index.html i en iframe og tjekker tallene (pH, K<sub>v</sub>,
 to betydende cifre), at lommeregneren læser udtrykkene rigtigt (brøk uden
@@ -266,16 +251,16 @@ bagefter. Sidst kørt 6. november 2026: ALT OK (med påstande om papirkortet).
 * Maple-feltet efterligner Maples resultat med 10 cifre. Maple viser nogle
   gange flere nuller (0.040 i stedet for 0.04), og et eksakt udtryk med ln
   skrives ikke ud.
-* K<sub>v</sub> skrives med v som i Kemibogen (Niels 3. dec. 2026; før stod K<sub>w</sub> som i Basiskemi).
+* Vands ionprodukt skrives som i C-bogens afsnit 7.4, uden symbol:
+  [H₃O⁺] · [OH⁻] = 1,0 · 10⁻¹⁴ M², og formlen til den anden ion har
+  1,0 · 10⁻¹⁴ M² over en vandret brøkstreg (18. dec. 2026; 3. dec. stod
+  K<sub>v</sub> i stedet for Basiskemis K<sub>w</sub>, men formelknapperne havde stadig K<sub>w</sub>).
 
-## Tilbuddet om præsentationen
+## Tilbuddet om præsentationen (taget ud 18. dec. 2026)
 
-Kemichael kommer ikke af sig selv. Første gang en fane åbnes, står der Start
-præsentation og Nej tak midt foroven i scenen. Tilbuddet forsvinder også, når
-eleven har regnet det første trin. Koden er den fælles
-`../kemichael/praesentation.js`, koblet med `NK.Praesentation.kobl` på hver
-fanes underklasse nederst i `js/sim_regn.js` og `NK.Praesentation.trin` i
-`js/laerer.js`.
+Tilbuddet Start præsentation og Nej tak, `D.INTRO`, `praesentation.js` og
+`.css`, `NK.Praesentation.kobl` og `.trin` og genvejen K er taget ud ved den
+lette gennemgang (R25). Gamle `nk-sc7.3-intro-*` i browseren bruges ikke.
 
 ## Papirkortet (6. nov. 2026)
 
@@ -315,3 +300,78 @@ Reglen om låste opgavetitler (21. nov. 2026) har derfor intet at låse.
 
 I menuen fra 26. sept. 2026 som c7.3 i `kemi-c-filer/samling_c7.html`. Den gamle
 ligger i `kemi-c-filer/arkiv/c7.3_pH_beregninger_oldversion.html`.
+
+## Let gennemgang 18. dec. 2026
+
+Efter REGELSAET.md ("Den lette gennemgang"). Fanerne, lommeregneren, Maple,
+regnevejen, hverdagsstofferne og figurerne fra 4. dec. er uændrede.
+NB: Kopien i scratchpad var et link til den rigtige mappe, så der blev bygget
+direkte her.
+
+* **Præsentationen er taget ud** (R25). Kemichael kommer kun med rosen efter
+  fem opgaver og påskeægget med 42.
+* **Stort spørgsmål eller stor handling** (R6, `body.stort`): Hver bid har én
+  stor linje på kortet: "Hvilken formel går fra [H₃O⁺] til pH?", "Regn pH ud på
+  lommeregneren med [H₃O⁺] = 5,0 · 10⁻³." og "Rund af til to decimaler, og
+  skriv pH i feltet." Opgaven står over den i almindelig skrift, og trinet står
+  i etiketten foran ("Opgave 2 · Trin 3 af 4"). ✓ Rigtigt er stort og grønt
+  efter en formel, et trin og hele opgaven (R10).
+* **Feltet til svaret står på kortet** (R1), nederst til venstre for Giv hint
+  og Indsend svar, og beskeden står over dem i hele kortets bredde. Det, eleven
+  har skrevet, bliver stående, når kortet skifter bid, og feltet får fokus, når
+  svaret skal skrives (`felt` og `p-feltplads` i `js/skort.js`). Panelet har kun
+  de regnede trin og lommeregneren. Reaktionsskemaet til syren står på kortet,
+  mens formlen vælges.
+* **Bogens skrivemåde** (R7, R28, C 7.4): pH = −log₁₀[H₃O⁺] og
+  [H₃O⁺] = 10⁻ᵖᴴ M i formler og beregninger (tasten hedder stadig log);
+  vands ionprodukt uden symbol og med vandret brøkstreg, og pilen mellem
+  [OH⁻] og [H₃O⁺] hedder "vands ionprodukt" som i bogens figur af regnevejen;
+  [H₃O⁺] = c(HCl) og [OH⁻] = c(NaOH) i stedet for c alene; "to betydende
+  cifre" og "syrens formelle koncentration". Ingen skråstreg som brøkstreg på
+  kortet (kun i beskrivelsen af tasterne).
+* **Fane 3 begynder med bogens tal**: 0,020 M HCl (pH 1,70) og 0,010 M NaOH
+  (pH 12,00) fra eksemplerne og 0,050 M KOH fra opgave 7.4.6. Før var fjerde
+  flaske Ca(OH)₂.
+* **Fane 3's regnevej står på én række** som i bogens figur: c → [OH⁻] →
+  [H₃O⁺] → pH, og en syre går direkte fra c til [H₃O⁺]. Før stod c over
+  rækken, og flasken og pH-metret blev små på en lav skærm.
+* **Tre skærmstørrelser** (R3): `../faelles/skala.js` med `data-h="690"`;
+  lærredet, musen, kortets plads og rundvisningen regner med `NK_SKALA`. På en
+  stor skærm vokser stationerne, stoffet og pH-metret. Kortets plads er 204 px
+  (lav skærm) og 222 px (før 188 og 204), fordi spørgsmålet er større.
+* **Roen** (R23): Stationen og pilen, eleven er ved, pulserer ikke længere,
+  den stiplede pil står stille, og pH-metret viser ikke tilfældige tal under
+  målingen, men glider roligt fra 7,00 til facit.
+
+**Afvigelser, der står tilbage:** Calcium- og bariumhydroxid (to OH⁻ pr.
+formelenhed) står ikke i C-bogen. De kommer stadig blandt de tilfældige
+flasker efter de fire første. Opgaverne har ingen opgaveliste og intet loft (R14).
+(Hverdagsstofferne var fra sc7.2 og ikke bogens; rettet samme aften, se nedenfor.)
+
+Selvtest ALT OK (187 påstande, nye: ingen præsentation, skala.js, stort
+spørgsmål, stort ✓ Rigtigt, feltet på kortet og ikke i panelet, det skrevne
+bliver stående, fokus, bogens tal på fane 3, regnevejen på én række, vands
+ionprodukt, log₁₀, brøkstreg, c(HCl), roligt pH-meter). Start med gemte og
+ødelagte fremskridt (også gamle `nk-sc7.3-intro-*`) giver ingen fejl.
+
+## Niels' svar 18. dec. 2026: bogens eksempler først
+
+Niels sagde ja til begge spørgsmål efter den lette gennemgang: "Ja til begge,
+lav dem". Bygget i en rigtig kopi (ikke en genvej), selvtest ALT OK (189 påstande).
+
+* **Calcium- og bariumhydroxid bliver** på fane 3 efter bogens fire flasker.
+* **Bogens eksempler er de første opgaver:** energidrik med [H₃O⁺] = 0,0025 M
+  (pH 2,60) på fane 1 og danskvand med pH 4,30 ([H₃O⁺] = 5,0 · 10⁻⁵ M) på
+  fane 2 (`D.START_PH` og `D.START_KONC`). De er også med blandt de
+  tilfældige stoffer, så der er nu 14. Citronsaften og colaen, som før stod
+  først, er stadig med blandt de tilfældige.
+* **Den første opgave på fane 1 skriver 0,0025 M** som bogen, ikke
+  2,5 · 10⁻³ M. Beregningen bliver −log₁₀(0,0025) = 2,60, og Vis tasterne
+  taster −log(0,0025) som bogens lommeregnerboks (`kommatal` i
+  `K.trinPhAfH`). De næste opgaver skriver tierpotens som før.
+* **Nye ChatGPT-figurer** af energidrikken og danskvandet (R27) med
+  reservetegninger i `sprites/`, som de andre stoffer.
+* **Lommeregnerens linje "læst som"**: et udtryk uden mellemrum, som
+  −log(0,0025) eller 10^(−4,30), stod oven i resultatet. Nu rykker resultatet
+  ned på næste linje, og en brøks tæller og nævner knækker ikke midt i tallet
+  (`.r-udtryk` i `css/stil.css`). Fejlen fandtes før, men sås først med 0,0025.

@@ -31,6 +31,7 @@
 <pre id="ud">Kører …</pre>
 
 <script src="js/svg.js"></script>
+<script src="js/billeder.js"></script>
 <script src="js/data.js"></script>
 <script src="js/motor.js"></script>
 <script src="js/kurver.js"></script>
@@ -275,7 +276,7 @@
         });
         tekster.forEach(function (t) {
             ok(t[1].length <= t[2], t[0] + " er højst " + t[2] + " tegn (" + t[1].length + ")");
-            ok(!/\b1[+−-]/.test(t[1]), t[0] + " skriver ikke 1+ eller 1−");
+            ok(!/\b1(?:[+−]|-(?![a-zæøå]))/.test(t[1]), t[0] + " skriver ikke 1+ eller 1−");
             ok(!/[–—]/.test(t[1]), t[0] + " har ingen tankestreg");
         });
 

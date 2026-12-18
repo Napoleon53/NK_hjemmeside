@@ -291,3 +291,14 @@ Start forfra står aldrig, hvor Næste står (brugeren 3. nov. 2026): når alle 
 fejlkilder er løst, er knappen nederst på kortet væk (før stod der Forfra ↺).
 Kør igen står i kortets øverste række, og fejlkilderne kan åbnes igen i panelet
 (`intetVidere` i `js/fane.js`). Kørt 3. nov. 2026: ALT OK (159 påstande).
+
+## ChatGPT-figurerne (18. dec. 2026)
+
+Kolben, vægten, vejebåden, spatlen, morteren, muslingeskallen og luppen er
+ChatGPT-tegninger i `bil/` (REGELSAET R27). De er skåret til de gamle SVG'ers kasser
+(`animationsforslag/kalk-figurer/vaerktoej/proces.py`), så `MAAL` i `js/sprites.js`
+passer uden ændringer: `NK.Sprites.tegn` tegner billedet i SVG'ens sted, når det er
+hentet, ellers SVG'en. Vægtens T, I/O og linjen "Max 2200 g   d = 0,01 g" tegnes af
+koden oven på billedet. Vejebåden har to lag: hele båden bag pulveret og forkanten
+(`vejebaad_for.webp`) foran det (`T.bunke` i `js/tegning.js`). Selvtesten giver stadig
+én fejl, "mappen henter kun sine egne filer", som også var der før figurerne.

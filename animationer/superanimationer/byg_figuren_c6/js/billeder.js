@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {"maalekolbe": [345, 755], "fort-foer": [400, 674], "fort-efter": [400, 667], "baeger": [560, 428], "titrering": [400, 1036], "mohr-1": [300, 366], "mohr-2": [300, 366], "mohr-3": [300, 366]};
+    NK.BIL_MAAL = {"maalekolbe": [345, 755], "fort-foer": [400, 674], "fort-efter": [400, 667], "baeger": [560, 428], "titrering": [400, 1036], "mohr-1": [300, 366], "mohr-2": [300, 366], "mohr-3": [300, 366], "c6-salt": [320, 126], "c6-vand": [180, 249], "draabeflaske": [120, 275], "c6-rg-bundfald": [120, 731]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

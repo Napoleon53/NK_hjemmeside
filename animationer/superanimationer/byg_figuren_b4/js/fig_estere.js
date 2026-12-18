@@ -9,9 +9,10 @@
    hydrolyse og forsæbning i hvert sit kort. Hydrolyse er overskrift for
    begge, så ordet ikke står på samme ting som de to andre.
    Nederst bogens beregning af udbytteprocenten som superberegning:
-   formlen med pladserne for udbytteprocent og teoretisk udbytte og under
-   den tallene fra bogens eksempel (8,71 g og 14,52 g giver 60,0 %).
-   Otte fagord i tre lag.
+   formlen med pladserne for udbytteprocent, faktisk udbytte (18. dec.
+   2026; foer stod der "det udbytte, man fik") og teoretisk udbytte og
+   under den tallene fra bogens eksempel (8,71 g og 14,52 g giver 60,0 %).
+   Ni fagord i tre lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -60,7 +61,7 @@
               ros: "Ved en kondensation bliver ethansyre og ethanol til en ester og vand. Estergruppen −COO− holder de to dele sammen." },
             { navn: "Hydrolyse", pladser: ["hydrolyse", "sur hydrolyse", "forsæbning"],
               ros: "Hydrolyse spalter esteren med vand. Sur hydrolyse er en ligevægt, og forsæbning forløber fuldstændig." },
-            { navn: "Udbyttet", pladser: ["udbytteprocent", "teoretisk udbytte"],
+            { navn: "Udbyttet", pladser: ["udbytteprocent", "faktisk udbytte", "teoretisk udbytte"],
               ros: "Udbytteprocenten er det faktiske udbytte divideret med det teoretiske udbytte og ganget med 100 %." }
         ],
         pladser: [
@@ -96,10 +97,16 @@
 
             { id: "udbytteprocent", ord: ["udbytteprocent"], x: 156, y: BY1, maal: [156, BY1], titel: true, dele: ["resultat"],
               omr: [{ r: [26, BY1 - 24, 262, 48, 12] }, { r: [RX - 62, BY2 - 24, 124, 48, 12] }],
-              fejl: { "teoretisk udbytte": "<b>teoretisk udbytte</b> er den største masse, der kan dannes. Pladsen er resultatet i procent til venstre for lighedstegnet." } },
+              fejl: { "teoretisk udbytte": "<b>teoretisk udbytte</b> er den største masse, der kan dannes. Pladsen er resultatet i procent til venstre for lighedstegnet.",
+                      "faktisk udbytte": "<b>faktisk udbytte</b> er den masse, der blev vejet. Pladsen er resultatet i procent til venstre for lighedstegnet." } },
+            { id: "faktisk udbytte", ord: ["faktisk udbytte"], x: BRX, y: BY1 - 26, maal: [BRX, BY1 - 26], titel: true, dele: ["taeller"],
+              omr: [{ r: [BRX - 130, BY1 - 50, 260, 46, 12] }, { r: [BRX2 - 60, BY2 - 42, 120, 40, 12] }],
+              fejl: { "teoretisk udbytte": "<b>teoretisk udbytte</b> er den største masse, der kan dannes. Den står under brøkstregen. Over den står massen af det rensede produkt.",
+                      udbytteprocent: "<b>udbytteprocent</b> er resultatet i procent. Pladsen står over brøkstregen, hvor den vejede masse skal stå." } },
             { id: "teoretisk udbytte", ord: ["teoretisk udbytte"], x: BRX, y: BY1 + 26, maal: [BRX, BY1 + 26], titel: true, dele: ["naevner"],
               omr: [{ r: [BRX - 130, BY1 + 4, 260, 46, 12] }, { r: [BRX2 - 60, BY2 + 6, 120, 40, 12] }],
-              fejl: { udbytteprocent: "<b>udbytteprocent</b> er resultatet i procent. Pladsen står under brøkstregen, hvor den størst mulige masse skal stå." } }
+              fejl: { udbytteprocent: "<b>udbytteprocent</b> er resultatet i procent. Pladsen står under brøkstregen, hvor den størst mulige masse skal stå.",
+                      "faktisk udbytte": "<b>faktisk udbytte</b> er den masse, der blev vejet. Den står over brøkstregen. Under den står den størst mulige masse." } }
         ],
 
         tegn: function (api) {
@@ -200,11 +207,9 @@
                     ORG.t(g, KU.x + 24, KU.y + 30, "En gruppe fremstillede 8,71 g propyl(propanoat) ved en estersyntese.", { fs: 15, anker: "start", farve: F.daempet });
                     var A = { "font-size": 21, "font-weight": 700, fill: F.blaek };
                     SV.tekst(g, EQX, BY1 + 7, "=", A);
-                    SV.tekst(g, BRX, BY1 - 12, "det udbytte, man fik", { "font-size": 19, "font-weight": 700, fill: F.blaek });
                     SV.el("line", { x1: BRX - 136, y1: BY1, x2: BRX + 136, y2: BY1, stroke: F.blaek, "stroke-width": 2 }, g);
                     SV.tekst(g, BRX + 150, BY1 + 7, "· 100 %", Object.assign({ "text-anchor": "start" }, A));
                     SV.tekst(g, EQX, BY2 + 7, "=", A);
-                    SV.tekst(g, BRX2, BY2 - 12, "8,71 g", A);
                     SV.el("line", { x1: BRX2 - 56, y1: BY2, x2: BRX2 + 56, y2: BY2, stroke: F.blaek, "stroke-width": 2 }, g);
                     SV.tekst(g, BRX2 + 70, BY2 + 7, "· 100 %", Object.assign({ "text-anchor": "start" }, A));
                     SV.tekst(g, RX - 100, BY2 + 7, "=", A);
@@ -213,6 +218,11 @@
             api.del("resultat", {
                 lag: 2,
                 fuld: function (g) { return { t: SV.tekst(g, RX, BY2 + 7, "60,0 %", { "font-size": 22, "font-weight": 800, fill: F.accent }) }; },
+                byg: function (g, r, an) { an.pop(r.t, 0, 450); }
+            });
+            api.del("taeller", {
+                lag: 2,
+                fuld: function (g) { return { t: SV.tekst(g, BRX2, BY2 - 12, "8,71 g", { "font-size": 21, "font-weight": 700, fill: F.accent }) }; },
                 byg: function (g, r, an) { an.pop(r.t, 0, 450); }
             });
             api.del("naevner", {

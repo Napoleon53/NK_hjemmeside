@@ -112,3 +112,25 @@ dækker ingen plads, mens der spørges, og forklaringskortet dækker ikke figure
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
 udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøven.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+Brugeren: "gå videre og lave alle de resterende Byg-figuren-elementer".
+
+* Fagordene følger bogens liste til B4 (44 ord, `NK.ANTAL_FAGORD` 44) med bogens forklaringer. Makromolekyle er ikke
+  længere et fagord, så `NK.UDELADT` er tom. Carbonylgruppe (B3) og svag syre (afsnit 7.2 i bogen til C-niveau) står i
+  `NK.TIDLIGERE`.
+* Nye pladser efter bogen: mild oxidation og kraftig oxidation i et nyt lag i B4.2 (propan-1-ol, propanal og propansyre
+  som i bogens `b4-oxidation-oversigt`; pilen til aldehydet og klammen helt frem til syren), kompleks ved
+  [Ag(NH₃)₂]⁺ i kortet med Tollens' test (B4.3) og faktisk udbytte over brøkstregen i udbytteberegningen (B4.5).
+* Ord, der ikke er fagord i B4, er taget ud som pladser: sæbe (B7; kortet med natriumstearat er fjernet), aminosyre og
+  protein (B7; glycin og kæden kommer frem med amidgruppe og polykondensation, og kæden hedder "et protein") og
+  reduktion (i C-bogen et ord om elektroner; står som tekst under pilen i B4.7).
+* B4.3: Reagensglassene er bogens nye tegninger (`bil/b4-glas-dnph`, `-dnph-bundfald`, `-farveloes` og `-soelv` fra
+  `Kemibogen/vaerktoej/fotos/loeft17/ag-glas-*`). `js/billeder.js` er kopieret fra B2 og indlæst efter `data.js`.
+* Grupper omtalt for sig skrives uden streg i teksterne (OH, COOH, NH₂).
+* `_selvtest.html`: Kontrollen af "1+ og 1−" tillader propan-1-ol (som i B7). ALT OK (1534).
+
+## 18. dec. 2026, anden runde
+
+B4.4 (syrer) har ét lag med tre fagord; andet lag havde kun svag syre.

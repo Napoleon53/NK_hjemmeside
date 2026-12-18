@@ -161,45 +161,56 @@
        det, saa alt kan ses; der tegnes ingen bunker. */
     D.DISK_MAKS = 12;
 
-    /* Ordrerne. slags "disk": eleven laegger paa brættet og ringer med klokken.
+    /* Otte ordrer (Niels 18. dec. 2026: ti var lige i overkanten). De to, der
+       gentog en anden ordre, er taget ud: 12 poelser, 5 broed og 12
+       agurkeskiver (det, der er faerrest af, slipper op, saa den laerte intet
+       nyt) og 4 dobbeltburgere med felter (som ordre 3). Tilbage er fælderne:
+       8 poelser er faerrest, men agurkeskiverne slipper op; 9 skiver ost er
+       flest, men slipper op; 7 boeffer giver en rest af det, der slipper op.
+       Ordrerne. slags "disk": eleven laegger paa brættet og ringer med klokken.
        "tal": eleven skriver, hvor meget der skal bruges til antal stk.
        "begr": det, der ligger (fyld), og eleven finder den begraensende
        ingrediens, antallet og overskuddet. tomt: beholdere, der er tomme. */
     var RAA = [
         { o: "hotdog", slags: "disk", antal: 2, bon: "2 hotdogs",
-          tekst: "Bord 1 vil have 2 hotdogs. Læg det, der skal bruges, på brættet, og ring med klokken.",
+          tekst: "Bord 1 vil have 2 hotdogs.", handling: "Læg det, der skal bruges, på brættet, og ring med klokken.",
           hint: "Opskriften hænger på væggen: 1 pølse, 1 brød og 2 agurkeskiver pr. hotdog.",
           efter: "2 pølser, 2 brød og 4 agurkeskiver. Det er opskriften 2 gange." },
         { o: "hotdog", slags: "disk", antal: 3, bon: "Så mange som muligt", fyld: { agurk: 6 }, tomt: ["agurk"],
-          tekst: "Der er kun 6 agurkeskiver tilbage. Lav så mange hotdogs, som de rækker til.",
+          tekst: "Der er kun 6 agurkeskiver tilbage.", handling: "Lav så mange hotdogs, som de 6 agurkeskiver rækker til.",
           hint: "Hver hotdog skal have 2 agurkeskiver. Hvor mange gange går 2 op i 6?",
           efter: "6 agurkeskiver rækker til 3 hotdogs, og de 3 hotdogs skal have 3 pølser og 3 brød." },
         { o: "hotdog", slags: "tal", antal: 6, bon: "6 hotdogs",
-          tekst: "Bord 3 vil have 6 hotdogs. Hvor mange pølser, brød og agurkeskiver skal du bruge til 6 hotdogs?",
+          tekst: "Bord 3 vil have 6 hotdogs.",
           efter: "6 pølser, 6 brød og 12 agurkeskiver. Det er opskriften 6 gange." },
         { o: "hotdog", slags: "begr", bon: "Så mange som muligt", fyld: { poelse: 10, broed: 10, agurk: 10 },
-          tekst: "Det, der slipper op først, er den begrænsende ingrediens. Hvad slipper op først, når du laver hotdogs af 10 pølser, 10 brød og 10 agurkeskiver?",
-          tekst2: "Det, der bliver tilbage, er i overskud. Hvor mange hotdogs kan du lave af 10 pølser, 10 brød og 10 agurkeskiver?" },
-        { o: "hotdog", slags: "begr", bon: "Så mange som muligt", fyld: { poelse: 8, broed: 10, agurk: 12 },
-          tekst: "Det, der slipper op først, er den begrænsende ingrediens. Hvad slipper op først, når du laver hotdogs af 8 pølser, 10 brød og 12 agurkeskiver?",
-          tekst2: "Hvor mange hotdogs kan du lave af 8 pølser, 10 brød og 12 agurkeskiver?" },
-        { o: "hotdog", slags: "begr", bon: "Så mange som muligt", fyld: { poelse: 12, broed: 5, agurk: 12 },
-          tekst: "Det, der slipper op først, er den begrænsende ingrediens. Hvad slipper op først, når du laver hotdogs af 12 pølser, 5 brød og 12 agurkeskiver?",
-          tekst2: "Hvor mange hotdogs kan du lave af 12 pølser, 5 brød og 12 agurkeskiver?" },
+          indled: true },
+        { o: "hotdog", slags: "begr", bon: "Så mange som muligt", fyld: { poelse: 8, broed: 10, agurk: 12 } },
         { o: "burger", slags: "disk", antal: 2, bon: "2 dobbeltburgere",
-          tekst: "Vognen sælger nu også dobbeltburgere. Opskriften står på skiltet. Bord 7 vil have 2 dobbeltburgere.",
+          tekst: "Vognen sælger nu også dobbeltburgere. Bord 6 vil have 2 dobbeltburgere.",
+          handling: "Læg det, der skal bruges, på brættet, og ring med klokken.",
           hint: "1 bolle, 2 bøffer og 3 skiver ost pr. dobbeltburger.",
           efter: "2 boller, 4 bøffer og 6 skiver ost. Forholdet er stadig 1 : 2 : 3." },
-        { o: "burger", slags: "tal", antal: 4, bon: "4 dobbeltburgere",
-          tekst: "Bord 8 vil have 4 dobbeltburgere. Hvor mange boller, bøffer og skiver ost skal du bruge til 4 dobbeltburgere?",
-          efter: "4 boller, 8 bøffer og 12 skiver ost. Det er opskriften 4 gange." },
-        { o: "burger", slags: "begr", bon: "Så mange som muligt", fyld: { bolle: 5, boef: 8, ost: 9 },
-          tekst: "Det, der slipper op først, er den begrænsende ingrediens. Hvad slipper op først, når du laver dobbeltburgere af 5 boller, 8 bøffer og 9 skiver ost?",
-          tekst2: "Hvor mange dobbeltburgere kan du lave af 5 boller, 8 bøffer og 9 skiver ost?" },
-        { o: "burger", slags: "begr", bon: "Så mange som muligt", fyld: { bolle: 6, boef: 7, ost: 12 },
-          tekst: "Det, der slipper op først, er den begrænsende ingrediens. Hvad slipper op først, når du laver dobbeltburgere af 6 boller, 7 bøffer og 12 skiver ost?",
-          tekst2: "Hvor mange dobbeltburgere kan du lave af 6 boller, 7 bøffer og 12 skiver ost?" }
+        { o: "burger", slags: "begr", bon: "Så mange som muligt", fyld: { bolle: 5, boef: 8, ost: 9 } },
+        { o: "burger", slags: "begr", bon: "Så mange som muligt", fyld: { bolle: 6, boef: 7, ost: 12 } }
     ];
+
+    /* Kortets tekst paa en begraensende ordre foelger trinnet (let
+       gennemgang 18. dec. 2026): foerst den begraensende faktor, saa antallet
+       og saa overskuddet af hver ingrediens. Bogens ord (C 5.4): den
+       begraensende faktor, overskud og tilovers. */
+    function begrTekster(o) {
+        var ops = o.ops, fyld = D.liste(ops.led.map(function (l) { return D.stk(l[0], o.fyld[l[0]]); }));
+        return {
+            begr: (o.indled ? "Det, der slipper op først, er den begrænsende faktor. " : "") +
+                "Hvad slipper op først, når du laver " + ops.flertal + " af " + fyld + "?",
+            produkter: "Hvor mange " + ops.flertal + " kan du lave af " + fyld + "?",
+            overskud: function (id) {
+                return (o.indled ? "Det, der bliver tilovers, er i overskud. " : "") + "Hvor mange " + D.ingrediens(id).flertal +
+                    " bliver der tilovers, når du laver " + D.produkt(ops, o.P) + "?";
+            }
+        };
+    }
 
     /* Det, der regnes ud: hvor langt hver ingrediens raekker, den
        begraensende, antallet, overskuddet og trinnene i panelet */
@@ -230,45 +241,62 @@
                 }));
             var B = D.ingrediens(o.begr), over = ops.led.filter(function (l) { return o.over[l[0]] > 0; })
                 .map(function (l) { return D.stk(l[0], o.over[l[0]]); });
-            o.efter = D.stort(B.bestemt) + " er den begrænsende ingrediens, for " + D.stk(o.begr, r.fyld[o.begr]) + " rækker til " +
+            o.efter = D.stort(B.bestemt) + " er den begrænsende faktor, for " + D.stk(o.begr, r.fyld[o.begr]) + " rækker til " +
                 D.produkt(ops, o.P) + ". " + D.liste(over) + " er i overskud.";
             if (o.over[o.begr] > 0) {
                 o.efter += " " + D.stort(D.stk(o.begr, o.over[o.begr])) + " er ikke nok til en " + ops.navn + " mere.";
             }
         }
+        if (r.slags === "begr") {
+            o.tekster = begrTekster(o);
+            o.tekst = o.tekster.begr;
+        }
         return o;
     });
 
+    /* Kortets tekst til ordren og det trin, eleven er ved. En tal-ordre
+       spoerger om én ingrediens ad gangen, med feltet paa kortet (R1, Niels
+       18. dec. 2026). */
+    D.ordreTekst = function (o, t) {
+        if (o.slags === "tal" && t && t.art === "antal") {
+            return o.tekst + " Hvor mange " + D.ingrediens(t.id).flertal + " skal du bruge til " + D.produkt(o.ops, o.P) + "?";
+        }
+        if (!o.tekster || !t) return o.tekst;
+        if (t.art === "overskud") return o.tekster.overskud(t.id);
+        return o.tekster[t.art] || o.tekst;
+    };
+
     /* De to grupper af ordrer i panelet */
     D.GRUPPER = [
-        { navn: "Hotdogs", kort: "1 : 1 : 2, begrænsende og overskud", o: "hotdog", farve: "#d9731a" },
+        { navn: "Hotdogs", kort: "1 : 1 : 2, begrænsende faktor og overskud", o: "hotdog", farve: "#d9731a" },
         { navn: "Dobbeltburgere", kort: "1 : 2 : 3, skævere tal", o: "burger", farve: "#3fae72" }
     ];
 
     /* ----- Fane 2: molekylerne ------------------------------------------------
-       Fem maal. enhed "stk": hver figur er ét molekyle. enhed "mol": hver figur
+       Fem opgaver (i koden D.MAAL; eleven ser ordet opgave, Niels 18. dec.
+       2026). enhed "stk": hver figur er ét molekyle. enhed "mol": hver figur
        er 1 mol molekyler. krav: det, der skal dannes. Der maa intet blive
        tilbage. fyld: det, der ligger i kammeret fra start. */
     D.KAMMER_MAKS = 16;
     D.MAAL = [
         { r: "vand", enhed: "stk", krav: { H2O: 2 },
-          tekst: "Lav 2 vandmolekyler. Intet må blive tilbage.",
+          tekst: "", handling: "Lav 2 vandmolekyler, så der ikke bliver noget tilovers.",
           hint: "Opskriften står på skiltet: 2 H₂ og 1 O₂ giver 2 H₂O.",
           efter: "2 H₂ og 1 O₂ gav 2 H₂O. Alle atomerne blev brugt." },
         { r: "vand", enhed: "stk", krav: { H2O: 6 },
-          tekst: "Lav 6 vandmolekyler uden rester.",
+          tekst: "", handling: "Lav 6 vandmolekyler, så der ikke bliver noget tilovers.",
           hint: "6 H₂O er opskriften 3 gange, så der skal bruges 3 gange så meget af hvert stof.",
           efter: "6 H₂ og 3 O₂ gav 6 H₂O. Forholdet er stadig 2 : 1 : 2." },
         { r: "ammoniak", enhed: "stk", krav: { NH3: 4 }, fyld: { N2: 2 },
-          tekst: "Der er 2 N₂ i kammeret. Tilsæt det H₂, der skal til.",
+          tekst: "Der er 2 N₂ i kammeret.", handling: "Tilsæt det H₂, der skal til, for at alt N₂ reagerer.",
           hint: "Hvert N₂ skal bruge 3 H₂.",
           efter: "2 N₂ og 6 H₂ gav 4 NH₃. Forholdet er 1 : 3 : 2." },
         { r: "vand", enhed: "mol", krav: { H2O: 4 },
-          tekst: "Nu er hver figur 1 mol molekyler. Lav 4 mol vand.",
+          tekst: "Nu er hver figur 1 mol molekyler.", handling: "Lav 4 mol vand, så der ikke bliver noget tilovers.",
           hint: "Opskriften gælder også i mol: 2 mol H₂ og 1 mol O₂ giver 2 mol H₂O.",
           efter: "4 mol H₂ og 2 mol O₂ gav 4 mol H₂O. Samme forhold som med molekylerne." },
         { r: "methan", enhed: "mol", krav: { CO2: 2, H2O: 4 },
-          tekst: "Brænd 2 mol methan uden rester.",
+          tekst: "", handling: "Brænd 2 mol methan, så der ikke bliver noget tilovers.",
           hint: "Hvert mol CH₄ skal bruge 2 mol O₂.",
           efter: "2 mol CH₄ og 4 mol O₂ gav 2 mol CO₂ og 4 mol H₂O." }
     ];
@@ -309,6 +337,30 @@
         D.OPGAVER.forEach(function (o) { if (o.niveau === n) o.plads = i++; });
     });
 
+    /* ----- Fane 3, ekstraopgaverne: den begraensende faktor ------------------
+       Niels 18. dec. 2026. Bogens eksempel (C 5.4): 4,0 mol H₂ blandes med
+       3,0 mol O₂. Begge reaktanters stofmaengder er kendt; eleven vaelger den
+       begraensende faktor og regner produktet og det, der bliver tilovers.
+       Laases op, naar de tolv opgaver er loest (R14). [reaktion, n(foerste
+       reaktant), n(anden reaktant)]; facit regnes ud her. */
+    D.BEGR_OPGAVER = [
+        ["vand", "4,0", "3,0"], ["ammoniak", "1,5", "6,0"], ["vand", "5,0", "2,0"]
+    ].map(function (x, i) {
+        var r = D.reaktion(x[0]);
+        var nT = [x[1], x[2]], n = nT.map(function (t) { return parseFloat(t.replace(",", ".")); });
+        var per = [n[0] / r.led[0].k, n[1] / r.led[1].k];
+        var b = per[0] <= per[1] ? 0 : 1, a = 1 - b, jP = 2;
+        var pr = per[b];
+        var brugt = pr * r.led[a].k, prod = pr * r.led[jP].k, over = n[a] - brugt;
+        var maxBlok = 1;
+        r.led.forEach(function (l) { maxBlok = Math.max(maxBlok, l.k); });
+        maxBlok = Math.max(maxBlok, n[a] / pr);
+        return { nr: i, r: r, nT: nT, n: n, per: pr, begr: b, andet: a, jP: jP, maxBlok: maxBlok,
+            brugt: { v: brugt, tekst: NK.betydende(brugt, 2) },
+            prod: { v: prod, tekst: NK.betydende(prod, 2) },
+            over: { v: over, tekst: NK.betydende(over, 2) } };
+    });
+
     /* Hintet, naar skemaet skal afstemmes: hvor man begynder */
     D.AFSTEM_HINT = {
         vand: "Der er 2 O i O₂, så der skal 2 H₂O. Tæl så H.",
@@ -318,45 +370,17 @@
     };
 
     /* ----- Kemichael ----------------------------------------------------------
-       Praesentationen (../kemichael/praesentation.js): ét trin ad gangen,
-       og eleven trykker Naeste. Hvert trin er to til fire hele saetninger i
-       Kemibogens sprog: hvad fanen traener, og hvordan tingene bruges. sel:
-       det, han peger paa, og som faar en gul ramme, der blinker (CSS-
-       selectorer; tingene paa laerredet er de usynlige .anker fra
-       rundvisningen). Ingen vittigheder i praesentationen. */
-    D.INTRO_HOTDOG = [
-        { tekst: "I denne fane laver du hotdogs og dobbeltburgere efter en opskrift. Opskriften på væggen viser forholdet mellem tingene, og bonen viser den ordre, du skal lave.",
-          sel: ["#hotdog-anker-skilt", "#hotdog-anker-bon"] },
-        { tekst: "Du trækker tingene fra beholderne hen på skærebrættet, og et klik på en ting på brættet lægger tingen tilbage. Når du ringer med klokken, bliver retterne samlet efter opskriften, og overskuddet bliver liggende på brættet.",
-          sel: ["#hotdog-anker-beholdere", "#hotdog-anker-braet", "#hotdog-anker-klokke"] },
-        { tekst: "Kortet øverst i midten viser ordren og spørgsmålene. Du sender dit svar med Indsend svar, og knappen med gul kant giver et hint og derefter svaret. Med kortet Ordrerne i panelet kan du springe til hotdogs, dobbeltburgere eller frit valg.",
-          sel: ["#hotdog-skort", "#hotdog-ordrer"] }
-    ];
-    D.INTRO_MOLEKYLER = [
-        { tekst: "I denne fane laver du molekyler efter et reaktionsskema. Skemaet viser koefficienterne og lige så mange figurer under hver formel, og plakaten viser, hvad én figur står for.",
-          sel: ["#molekyler-anker-skilt", "#molekyler-anker-plakat"] },
-        { tekst: "Du trækker figurer fra kasserne ind i kammeret og trykker på Start. Figurerne reagerer i hele sæt efter skemaet, og figurer i overskud får en orange ring. Panelet til højre viser, hvor meget der er af hvert stof før og efter reaktionen.",
-          sel: ["#molekyler-anker-kasser", "#molekyler-anker-kammer", "#molekyler-maaling"] },
-        { tekst: "Kortet øverst i midten giver dig fem mål, og fra det fjerde mål er hver figur 1 mol. Du sender kammeret ind med Indsend svar, og knappen med gul kant giver et hint og derefter svaret.",
-          sel: "#molekyler-skort" }
-    ];
-    D.INTRO_REGN = [
-        { tekst: "I denne fane finder du stofmængden af hvert stof i et reaktionsskema, når du kender stofmængden af ét af stofferne. Den grønne boks viser den kendte stofmængde, og du skriver de andre stofmængder i felterne under formlerne.",
-          felt: "kendt", sel: ["#regn-anker-skema", "#regn-felter .tavlefelt"] },
-        { tekst: "Under hver formel står en søjle, hvor de stiplede blokke viser koefficienten. Et rigtigt svar fylder netop sine blokke og bliver blåt, mens et forkert svar bliver rødt og står for højt eller for lavt.",
-          sel: "#regn-anker-soejler" },
-        { tekst: "Kortet øverst i midten viser opgaven. Du sender et felt ind med Enter eller Indsend svar, og knappen med gul kant giver et hint og derefter svaret. Når et svar er rigtigt, står beregningen i panelet, og på niveauet Svær skriver du selv koefficienterne først.",
-          sel: ["#regn-skort", "#regn-beregninger"] }
-    ];
+       Praesentationen (D.INTRO_*) er taget ud ved den lette gennemgang
+       18. dec. 2026. */
 
     /* Paaskeaegget: en hotdog af lutter agurker */
     D.AEG_AGURK = "Der ligger kun agurker på brættet. Det er en salat og ikke en hotdog.";
 
     /* Han kommer kun ind af sig selv, naar en hel fane er klaret (brugerens
-       regel 4. nov. 2026): alle ti ordrer, alle fem maal eller alle tolv
+       regel 4. nov. 2026): alle otte ordrer, alle fem opgaver eller alle tolv
        opgaver paa tavlen. */
-    D.HOTDOG_FAERDIG = "Du har lavet alle ti ordrer. Opskriften holder, også når noget slipper op.";
-    D.MAAL_FAERDIG = "Du har nået alle fem mål. Opskriften er den samme for molekyler og for mol.";
+    D.HOTDOG_FAERDIG = "Du har lavet alle otte ordrer. Opskriften holder, også når noget slipper op.";
+    D.MAAL_FAERDIG = "Du har løst alle fem opgaver. Opskriften er den samme for molekyler og for mol.";
     D.OPGAVER_FAERDIG = "Du har løst alle tolv opgaver på tavlen. Jeg skriver det ind i regnskabet.";
 
     NK.Data = D;

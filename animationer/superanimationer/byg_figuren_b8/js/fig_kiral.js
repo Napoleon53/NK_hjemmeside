@@ -41,8 +41,7 @@
     var FY = 484;
     var BEGGE = [SP - 222, 388, 444, 172];
     var KC = { x: 660, y: 78, b: 484, h: 252 };
-    var GLAS = { cx: KC.x + 126, bund: KC.y + KC.h - 16, b: 170, h: 150 };
-    var VTOP = GLAS.bund - 106;
+    var GLAS = { cx: KC.x + 126, bund: KC.y + KC.h - 14, b: 190 };
 
     /* En form tegnet med kiler: H op, CH3 ned til venstre, Ar bagud og COOH
        frem (bogens b8-kiral-ibuprofen); spejl = -1 er spejlbilledet */
@@ -73,7 +72,6 @@
 
     var KIRAL_FEJL = {
         kiral: "<b>kiral</b> siges om hele molekylet. Pladsen peger på ét carbonatom med fire forskellige grupper.",
-        spejlbilledformer: "<b>spejlbilledformer</b> er to hele molekyler. Pladsen peger på ét carbonatom i ibuprofen.",
         spejlbilledisomerer: "<b>spejlbilledisomerer</b> er to hele molekyler. Pladsen peger på ét carbonatom i ibuprofen."
     };
     var FORM_FEJL = {
@@ -88,28 +86,25 @@
         lag: [
             { navn: "Ibuprofen", pladser: ["kiral", "kiralt center", "asymmetrisk carbonatom"],
               ros: "Ibuprofen er kiral, fordi ét carbonatom er bundet til fire forskellige grupper. Det er molekylets kirale center." },
-            { navn: "To former", pladser: ["spejlbilledformer", "spejlbilledisomerer", "racemisk blanding"],
-              ros: "De to spejlbilledformer er hinandens spejlbilleder. En racemisk blanding har lige meget af hver form." }
+            { navn: "To former", pladser: ["spejlbilledisomerer", "racemisk blanding"],
+              ros: "De to spejlbilledisomerer er hinandens spejlbilleder. En racemisk blanding har lige meget af hver form." }
         ],
         pladser: [
             { id: "kiral", ord: ["kiral"], x: 176, y: KA.y + KA.h - 30, maal: [HELT[0] + 14, HELT[1] + HELT[3]], dele: ["helt"],
               omr: [{ r: [HELT[0], HELT[1], HELT[2], HELT[3], 16] }],
               fejl: { "kiralt center": "<b>kiralt center</b> er ét carbonatom. Pladsen siger noget om hele molekylet, som ikke kan bringes til at dække sit spejlbillede.",
                       "asymmetrisk carbonatom": "<b>asymmetrisk carbonatom</b> er ét carbonatom. Pladsen siger noget om hele molekylet ibuprofen.",
-                      "racemisk blanding": "<b>racemisk blanding</b> er en blanding af to former. Pladsen siger noget om ét molekyle ibuprofen.",
-                      spejlbilledformer: "<b>spejlbilledformer</b> er to udgaver af molekylet. Pladsen siger noget om ét molekyle ibuprofen." } },
+                      "racemisk blanding": "<b>racemisk blanding</b> er en blanding af to former. Pladsen siger noget om ét molekyle ibuprofen." } },
             { id: "kiralt center", ord: ["kiralt center", "asymmetrisk carbonatom"], par: "asymmetrisk carbonatom", x: 330, y: 40, maal: [CX[0] - 6, CX[1] - 4], dele: ["stjerne"],
               omr: [{ c: [CX[0], CX[1], 17] }], fejl: KIRAL_FEJL },
             { id: "asymmetrisk carbonatom", ord: ["kiralt center", "asymmetrisk carbonatom"], x: 330, y: 40, maal: [CX[0] - 6, CX[1] - 4], dele: ["stjerne"],
               omr: [{ c: [CX[0], CX[1], 17] }], fejl: KIRAL_FEJL },
 
-            { id: "spejlbilledformer", ord: ["spejlbilledformer", "spejlbilledisomerer"], par: "spejlbilledisomerer", x: SP, y: 624, maal: [SP, BEGGE[1] + BEGGE[3]], dele: ["former"],
-              omr: [{ r: [BEGGE[0], BEGGE[1], BEGGE[2], BEGGE[3], 16], tom: true }], fejl: FORM_FEJL },
-            { id: "spejlbilledisomerer", ord: ["spejlbilledformer", "spejlbilledisomerer"], x: SP, y: 624, maal: [SP, BEGGE[1] + BEGGE[3]], dele: ["former"],
+            { id: "spejlbilledisomerer", ord: ["spejlbilledisomerer"], x: SP, y: 624, maal: [SP, BEGGE[1] + BEGGE[3]], dele: ["former"],
               omr: [{ r: [BEGGE[0], BEGGE[1], BEGGE[2], BEGGE[3], 16], tom: true }], fejl: FORM_FEJL },
             { id: "racemisk blanding", ord: ["racemisk blanding"], x: KC.x + KC.b / 2, y: KC.y, maal: [KC.x + KC.b / 2, KC.y], titel: true, dele: ["blanding"],
               omr: [{ r: [KC.x - 4, KC.y - 4, KC.b + 8, KC.h + 8, 18], tom: true }],
-              fejl: { spejlbilledformer: "<b>spejlbilledformer</b> er de to former hver for sig. Kortet viser et glas med lige meget af hver form.",
+              fejl: {
                       spejlbilledisomerer: "<b>spejlbilledisomerer</b> er de to former hver for sig. Kortet viser et glas med lige meget af hver form.",
                       kiral: "<b>kiral</b> siges om ét molekyle. Kortet viser et glas med to slags molekyler." } }
         ],
@@ -157,7 +152,8 @@
                     /* spejlet */
                     SV.el("rect", { x: SP - 5, y: 404, width: 10, height: 144, rx: 5, fill: "url(#glas)", stroke: "#9fb0c0", "stroke-width": 1.4 }, g);
                     ORG.t(g, SP, KB.y + 26, "Ar står for benzenringen med resten af molekylet.", { fs: 13, farve: F.daempet });
-                    LAB.baeger(g, GLAS.cx, GLAS.bund, GLAS.b, GLAS.h, { top: VTOP, fyld: "#e4eff8" });
+                    /* bogens bægerglas (c6-baeger.jpg, 18. dec. 2026) */
+                    NK.BIL(g, "b8-baeger", GLAS.cx - GLAS.b / 2, GLAS.bund - NK.BIL_H("b8-baeger", GLAS.b), GLAS.b);
                     ORG.t(g, KC.x + 360, KC.y + 62, "ibuprofen lavet i laboratoriet", { fs: 14, farve: F.daempet });
                 }
             });
@@ -178,7 +174,7 @@
                 fuld: function (g) {
                     var gg = SV.g(g);
                     KORN.forEach(function (k, i) {
-                        form(gg, GLAS.cx + k[0], GLAS.bund - 40 + k[1] * 0.85 + 8, i % 2 ? -1 : 1, 0.34, i % 2 ? ORANGE : GROEN);
+                        form(gg, GLAS.cx + k[0], GLAS.bund - 58 + k[1] * 0.7 + 8, i % 2 ? -1 : 1, 0.34, i % 2 ? ORANGE : GROEN);
                     });
                     [[GROEN, 1], [ORANGE, -1]].forEach(function (f, i) {
                         var y = KC.y + 116 + i * 64;

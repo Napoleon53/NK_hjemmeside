@@ -125,7 +125,7 @@
          etiket: formlen, eller null, saa laenge eleven ikke har den */
     T.station = function (ctx, s, tid) {
         var farve = T.FARVE[s.id] || "#dde3ea";
-        var puls = 0.5 + 0.5 * Math.sin(tid * 5);
+        var puls = 0.5;      /* fast: intet pulserer (R23, let gennemgang 18. dec. 2026) */
         ctx.save();
         if (s.status === "slukket") ctx.globalAlpha *= 0.28;
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
@@ -144,7 +144,7 @@
         ctx.strokeStyle = s.status === "maal" ? GUL : (s.status === "loest" ? GROEN : (s.lys ? GUL : farve));
         NK.rundtRekt(ctx, s.x - s.b / 2, s.y - s.h / 2, s.b, s.h, 9);
         ctx.stroke();
-        var px = T.formelPx(ctx, s.navn, s.b - 14, NK.klamp(s.h * 0.42, 12, 22), 10, "800");
+        var px = T.formelPx(ctx, s.navn, s.b - 14, NK.klamp(s.h * 0.42, 12, 28), 10, "800");
         T.formel(ctx, s.navn, s.x, s.y + 1, { px: px, vaegt: "800", farve: "#ffffff", justering: "center" });
 
         /* Maerket i hjoernet: ? paa maalet, ✓ naar det er regnet, givet */
@@ -165,7 +165,7 @@
 
     T.vejPil = function (ctx, p, tid) {
         var st = p.status;
-        var puls = 0.5 + 0.5 * Math.sin(tid * 5);
+        var puls = 0.5;      /* fast: intet pulserer (R23) */
         var farve = st === "aktiv" ? GUL : (st === "brugt" ? GROEN : (st === "klar" ? "rgba(221, 227, 234, 0.55)" : "rgba(221, 227, 234, 0.14)"));
         if (p.lys && st !== "aktiv") farve = GUL;
         var dx = p.x1 - p.x0, dy = p.y1 - p.y0, l = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -175,10 +175,7 @@
         ctx.fillStyle = farve;
         ctx.lineWidth = st === "aktiv" ? 3 + puls : 2.2;
         ctx.lineCap = "round";
-        if (st === "aktiv") {
-            ctx.setLineDash([9, 7]);
-            ctx.lineDashOffset = -(tid * 30 % 16);
-        }
+        if (st === "aktiv") ctx.setLineDash([9, 7]);      /* stiplet, men staar stille (R23) */
         ctx.beginPath();
         ctx.moveTo(p.x0, p.y0);
         ctx.lineTo(p.x1 - ux * 9, p.y1 - uy * 9);
@@ -210,9 +207,8 @@
 
     /* Vejen, der mangler: svag, stiplet og uden pilespids, med et ? paa midten */
     T.vejMangler = function (ctx, p, px, tid) {
-        var puls = 0.5 + 0.5 * Math.sin((tid || 0) * 4);
         ctx.save();
-        ctx.strokeStyle = "rgba(242, 197, 61, " + (0.25 + 0.2 * puls) + ")";
+        ctx.strokeStyle = "rgba(242, 197, 61, 0.38)";
         ctx.lineWidth = 2;
         ctx.setLineDash([4, 7]);
         ctx.beginPath();
@@ -243,7 +239,8 @@
        de samme som i sc7.2). Tallet er figurens hoejde i forhold til kassens
        hoejde h; brede figurer begraenses af kassens bredde. */
     var STOF_BIL = { citron: 0.72, cola: 0.9, kaffe: 0.84, maelk: 1, natron: 0.86, afloebsrens: 1,
-        mavesaft: 0.92, oel: 1, regnvand: 1, blod: 0.96, saebevand: 0.86, klorin: 1 };
+        mavesaft: 0.92, oel: 1, regnvand: 1, blod: 0.96, saebevand: 0.86, klorin: 1,
+        energidrik: 0.82, danskvand: 0.96 };
     T.STOF_BIL = STOF_BIL;
 
     T.stof = function (ctx, id, cx, bund, h, v) {
@@ -496,7 +493,7 @@
         ctx.arc(x + 10, y + 12, 3.2, 0, Math.PI * 2);
         ctx.fill();
 
-        var puls = 0.5 + 0.5 * Math.sin((tid || 0) * 5);
+        var puls = 0.5;      /* fast: feltet med ? pulserer ikke (R23) */
         var ly = y + 7 + px * 0.95;
         linjer.forEach(function (l) {
             var tx = x + 22;

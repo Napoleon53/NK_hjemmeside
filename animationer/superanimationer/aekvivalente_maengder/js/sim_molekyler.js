@@ -47,7 +47,6 @@
 
         this.bygPanel();
         this.bygKort();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.startMaal();
@@ -391,8 +390,8 @@
         var g = this.antal(hoved), t = m.krav[hoved], b;
         if (g === t) b = "Rigtigt antal " + D.stof(hoved).formel + ", men " + restTekst + " er i overskud.";
         else {
-            b = g < t ? "Kun " + this.tal(g, hoved) + ". Målet er " + this.tal(t, hoved) + "."
-                : this.tal(g, hoved) + " er for mange. Målet er " + this.tal(t, hoved) + ".";
+            b = g < t ? "Kun " + this.tal(g, hoved) + ". Der skal laves " + this.tal(t, hoved) + "."
+                : this.tal(g, hoved) + " er for mange. Der skal laves " + this.tal(t, hoved) + ".";
             if (rest.length) b += " " + restTekst + " er i overskud.";
         }
         this.besked(NK.html(b) + " Tryk på Tøm, og prøv igen.", "skidt");
@@ -427,7 +426,6 @@
         this.hjaelp = 0;
         this.fremhaev = null;
         this.besked("", "");
-        if (this.afvisTilbud) this.afvisTilbud();
         var gemt = NK.hent(NOEGLE, {}) || {};
         NK.gem(NOEGLE, { maal: Math.max(this.nr + 1, gemt.maal || 0) });
         /* Det sidste maal: Kemichael roser, mens eleven stadig er her */
@@ -570,13 +568,15 @@
         var k = this.kort;
         if (!k) return;
         var m = this.maal();
-        k.vis({ chip: m ? "Mål " + (this.nr + 1) + " af " + D.MAAL.length : "Frit valg",
-            tekst: NK.html(m ? m.tekst : "Vælg en reaktion i panelet, og fyld kammeret, som du vil.") });
+        /* Eleven ser ordet opgave, ikke maal (Niels 18. dec. 2026) */
+        k.vis({ chip: m ? "Opgave " + (this.nr + 1) + " af " + D.MAAL.length : "Frit valg",
+            tekst: NK.html(m ? m.tekst : "Vælg en reaktion i panelet, og fyld kammeret, som du vil."),
+            handling: NK.html(m ? m.handling || "" : "") });
         var bh = this.bH || this.trinTekst || "", bkl = this.bH ? this.bKl : "";
         var noegle = bh + "|" + bkl;
         if (noegle !== this.kortBesked) { this.kortBesked = noegle; k.besked(bh, bkl); }
         if (m && this.naaet) {
-            k.bliv(NK.html(m.efter), null, this.nr >= D.MAAL.length - 1 ? "Videre til tavlen" : "Næste mål", this.brugtSvar ? "svar" : "god");
+            k.bliv(NK.html(m.efter), this.brugtSvar ? "Svaret" : "Rigtigt", this.nr >= D.MAAL.length - 1 ? "Videre til tavlen" : "Næste opgave", this.brugtSvar ? "svar" : "god");
         } else {
             k.bliv(null);
             if (!m) k.knapper({});
@@ -643,7 +643,7 @@
     P.opdater = function (dt) {
         this.tid += dt;
         var mig = this, lay = this.lay;
-        if (!lay) { if (this.opdaterLaerer) this.opdaterLaerer(dt); this.opdaterIntro(dt); return; }
+        if (!lay) { if (this.opdaterLaerer) this.opdaterLaerer(dt); return; }
         if (this.ventFyld) { this.ventFyld = false; this.toem(true); }
         var ind = lay.ind;
 
@@ -732,7 +732,6 @@
             if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     P.figurPos = function (u) {
@@ -940,7 +939,6 @@
     };
 
     P.klik = function (pt) {
-        if (this.laererIntroKlik && this.laererIntroKlik(pt.x, pt.y)) return;
         if (this.laererKlik && this.laererKlik(pt.x, pt.y)) return;
         var u = this.hvadErUnder(pt);
         if (!u) return;
@@ -962,9 +960,6 @@
                 : "Hver figur er ét molekyle.", "");
         }
     };
-
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc5.4-intro-molekyler", tilbud: "molekyler-tilbud" });
 
     NK.SimMolekyler = SimMolekyler;
 }());

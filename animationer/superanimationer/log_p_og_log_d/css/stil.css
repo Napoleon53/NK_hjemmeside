@@ -1513,3 +1513,12 @@ html body.papirkort.papirkort .om-scene .scenekort.om-kort .om-svar .sk-knap .om
     font: 600 15px Lexend, "Segoe UI", sans-serif; color: #1d2433; }
 .ld-stof select { font: 600 15px Lexend, "Segoe UI", sans-serif; color: #1d2433; background: #ffffff; border: 1.5px solid #cfc9b9;
     border-radius: 8px; height: 32px; padding: 0 6px; width: 200px; cursor: pointer; }
+
+/* Fane 1 (tegnefanen, 18. dec. 2026 om aftenen) er fri leg fra start, saa knappen Fri leg giver ingen mening der */
+#fane-tegn .or-fri { display: none; }
+
+/* Tabelvaerdier paa tegnefanen (18. dec. 2026) */
+.ld-o-maerke { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600; color: #8a6d1a; letter-spacing: 0.01em; }
+.ld-bidrag .ld-tabel td { color: #1d2433; font-size: 14px; font-weight: 600; padding-top: 4px; }
+.ld-bidrag .ld-tabel td:first-child { font-weight: 500; color: #4f5868; }
+.ld-tabel-pks { display: block; font-size: 13px; font-weight: 600; opacity: 0.85; }

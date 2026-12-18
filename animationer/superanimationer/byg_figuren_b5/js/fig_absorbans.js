@@ -14,12 +14,13 @@
    afsloerer pladsen. Ved siden af de tre maalinger af permanganat fra
    bogens lambert-koncentration (1,0, 2,0 og 3,0 · 10⁻⁴ M, A = 0,25, 0,50 og
    0,75 fra 9. dec. 2026) som punkter paa en ret linje gennem (0, 0); de tre kuvetter er
-   taget ud for at spare plads, og ligefrem proportional peger paa linjen.
+   taget ud for at spare plads. Linjen staar i farver fra start (ligefrem
+   proportional er ikke fagord i bogen fra 18. dec. 2026).
    Nederst bogens lambert-lysvej (samme opløsning i en smal og en bred
    kuvette) og et kort med A = ε · l · c, som Lambert-Beers lov er titel
    paa (en regel med et navn er titel paa en boks med reglen), og
    ekstinktionskoefficient peger paa ε.
-   Ti fagord i fire lag.
+   Ni fagord i tre lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -81,10 +82,8 @@
               ros: "Spektrofotometeret sender lys gennem kuvetten og viser absorbansen, her 0,520." },
             { navn: "Blindprøve og spektrum", pladser: ["blindprøve", "absorptionsspektrum", "absorptionsmaksimum"],
               ros: "Med blindprøven nulstilles apparatet. Absorptionsspektret for E129 har sin top ved 504 nm." },
-            { navn: "Koncentration og lysvej", pladser: ["ligefrem proportional", "lysvej"],
-              ros: "Absorbansen er ligefrem proportional med koncentrationen. Dobbelt så lang lysvej giver dobbelt så stor absorbans." },
-            { navn: "Loven", pladser: ["Lambert-Beers lov", "ekstinktionskoefficient"],
-              ros: "Lambert-Beers lov er A = ε · l · c. Ekstinktionskoefficienten ε er en konstant for stoffet ved en bestemt bølgelængde." }
+            { navn: "Lysvejen og loven", pladser: ["lysvej", "Lambert-Beers lov", "ekstinktionskoefficient"],
+              ros: "Lambert-Beers lov er A = ε · l · c, hvor ε er en konstant for stoffet. Dobbelt så lang lysvej giver dobbelt så stor absorbans." }
         ],
         pladser: [
             { id: "spektrofotometer", ord: ["spektrofotometer"], x: KA.x + KA.b / 2, y: KA.y, maal: [KA.x + KA.b / 2, KA.y], titel: true, dele: ["apparat"],
@@ -120,28 +119,19 @@
               fejl: { "absorptionsspektrum": "<b>absorptionsspektrum</b> er hele grafen. Pladsen peger kun på toppen, hvor stoffet optager mest lys.",
                       "absorbans": "<b>absorbans</b> står på den lodrette akse. Pladsen peger på den bølgelængde, hvor kurven har sin top." } },
 
-            { id: "ligefrem proportional", ord: ["ligefrem proportional"], x: 902, y: 326 + NED, maal: [LX(1.5), LYa(0.25 * 1.5) - 4], dele: ["prop"],
-              omr: [{ linje: [[LX(0), LYa(0)], [LX(3.25), LYa(0.25 * 3.25)]], b: 18 }],
-              fejl: { "Lambert-Beers lov": "<b>Lambert-Beers lov</b> er hele formlen A = ε · l · c. Pladsen peger på den rette linje gennem (0, 0).",
-                      "lysvej": "<b>lysvej</b> er kuvettens bredde. Pladsen peger på den rette linje, der viser, hvordan A følger c.",
-                      "ekstinktionskoefficient": "<b>ekstinktionskoefficient</b> er ε. Pladsen peger på den rette linje, der viser, hvordan A følger c.",
-                      "absorptionsspektrum": "<b>absorptionsspektrum</b> har bølgelængden på den vandrette akse. Denne graf har koncentrationen på den vandrette akse og en linje gennem (0, 0)." } },
             { id: "lysvej", ord: ["lysvej"], x: 290, y: RC.y + 214, maal: [VEJ[1].cx - 16, PIL + 4], dele: ["vej"],
               omr: VEJ.map(function (v) { return { r: [v.cx - v.b / 2 - 5, PIL - 9, v.b + 10, 18, 6] }; }),
               fejl: { "ekstinktionskoefficient": "<b>ekstinktionskoefficient</b> siger, hvor kraftigt stoffet absorberer. Pladsen peger på kuvettens bredde.",
-                      "ligefrem proportional": "<b>ligefrem proportional</b> er en sammenhæng. Pladsen peger på kuvettens bredde, som lyset går igennem.",
                       "Lambert-Beers lov": "<b>Lambert-Beers lov</b> er formlen A = ε · l · c. Pladsen peger på kuvettens bredde.",
                       "kuvette": "<b>kuvette</b> er hele beholderen. Pladsen peger kun på dens bredde, den strækning lyset går igennem." } },
 
             { id: "Lambert-Beers lov", ord: ["Lambert-Beers lov"], x: RD.x + RD.b / 2, y: RD.y, maal: [RD.x + RD.b / 2, RD.y], titel: true, dele: ["lov"],
               omr: [{ r: [RD.x - 4, RD.y - 4, RD.b + 8, RD.h + 8, 18], tom: true }],
-              fejl: { "ligefrem proportional": "<b>ligefrem proportional</b> er en sammenhæng mellem to størrelser. Overskriften er navnet på formlen A = ε · l · c.",
-                      "ekstinktionskoefficient": "<b>ekstinktionskoefficient</b> er kun ε. Overskriften er navnet på hele formlen A = ε · l · c." } },
+              fejl: { "ekstinktionskoefficient": "<b>ekstinktionskoefficient</b> er kun ε. Overskriften er navnet på hele formlen A = ε · l · c." } },
             { id: "ekstinktionskoefficient", ord: ["ekstinktionskoefficient"], x: RD.x + RD.b / 2, y: RD.y + 176, maal: [0, 0], dele: ["eps"],
               omr: [],
               fejl: { "lysvej": "<b>lysvej</b> er l, kuvettens bredde. Pladsen peger på ε, der siger, hvor kraftigt stoffet absorberer lys.",
                       "Lambert-Beers lov": "<b>Lambert-Beers lov</b> er hele formlen. Pladsen peger kun på ε.",
-                      "ligefrem proportional": "<b>ligefrem proportional</b> er en sammenhæng. Pladsen peger på ε, en konstant for stoffet.",
                       "absorbans": "<b>absorbans</b> er A til venstre i formlen. Pladsen peger på ε, en konstant for stoffet." } }
         ],
 
@@ -240,7 +230,7 @@
 
             /* ----- Lag 3: koncentrationen og lysvejen ---------------------------- */
             api.del("prop", {
-                lag: 2,
+                lag: 2, auto: true,
                 fuld: function (g) {
                     KV.kort(g, RB.x, RB.y, RB.b, RB.h);
                     KV.flade(g, GL.xa, GL.ya - 8, GL.xb + 8, GL.yb);
@@ -294,7 +284,7 @@
 
             /* ----- Lag 4: Lambert-Beers lov -------------------------------------- */
             api.del("lov", {
-                lag: 3,
+                lag: 2,
                 fuld: function (g) {
                     KV.kort(g, RD.x, RD.y, RD.b, RD.h);
                     var gg = SV.g(g);
@@ -310,7 +300,7 @@
             });
 
             api.del("eps", {
-                lag: 3,
+                lag: 2,
                 fuld: function (g) {
                     var t = SV.tekst(g, EPS.x, FY, "ε", { "font-size": FS, "font-weight": 700, "font-style": "italic", "font-family": B5.FORMEL, fill: B5.F.eps, "text-anchor": "start" });
                     return { t: t };

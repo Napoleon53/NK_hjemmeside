@@ -19,8 +19,8 @@
             { sel: "#ph-anker-vej", titel: "Regnevejen", tekst: "Her står det, du kender, og det, du skal finde (med ?). Når du har valgt den rigtige formel, kommer den på en pil." },
             { sel: "#ph-anker-etiket", titel: "Etiketten", tekst: "Etiketten viser det, du ved. Dine rigtige svar bliver skrevet her." },
             { sel: "#ph-anker-meter", titel: "pH-metret", tekst: "pH-metret måler pH i glasset, når du har regnet pH ud. Den målte pH passer med dit svar." },
-            { sel: "#ph-skort", titel: "Opgaven", tekst: "Opgaven er delt i små trin: vælg formlen, tast på lommeregneren, skriv svaret. Giv hint hjælper med det trin, du er ved." },
-            { sel: "#ph-kort", titel: "Regnestykket", tekst: "Her skriver du svaret i feltet. Indsend svar eller Enter sender det. De regnede trin står her bagefter." },
+            { sel: "#ph-skort", titel: "Opgaven", tekst: "Opgaven er delt i små trin: vælg formlen, tast på lommeregneren, og skriv svaret i feltet på kortet. Giv hint hjælper med det trin, du er ved." },
+            { sel: "#ph-kort", titel: "Regnestykket", tekst: "De regnede trin står her bagefter med hele beregningen." },
             { sel: "#regner", titel: "Lommeregneren", tekst: "Øverst står det, du taster. Linjen under viser, hvordan den har læst det. Tastaturet virker også: L er log, Enter er =." },
             { sel: "#r-maple", titel: "Maple", tekst: "Viser det, du taster, som Maple-kode. Hint og svar får også Maple-linjen med." },
             { sel: "#teoriknap", titel: "Teori", tekst: "Formlerne og afrundingen kort." },
@@ -69,6 +69,9 @@
             right = Math.max(right, r2.right);
             bottom = Math.max(bottom, r2.bottom);
         }
+        /* Siden kan vaere skaleret af ../faelles/skala.js: maalene her er i skaermens punkter */
+        var z = window.NK_SKALA || 1;
+        top /= z; left /= z; right /= z; bottom /= z;
         return { top: top, left: left, right: right, bottom: bottom, width: right - left, height: bottom - top };
     }
 
@@ -78,7 +81,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var vb = window.innerWidth / (window.NK_SKALA || 1), vh = window.innerHeight / (window.NK_SKALA || 1);
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 

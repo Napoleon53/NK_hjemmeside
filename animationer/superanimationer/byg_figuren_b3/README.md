@@ -118,3 +118,7 @@ dækker ingen plads, mens der spørges. Træk og klik med en rigtig mus er ikke 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css`
 er indlæst i `index.html` og selvtesten, og `<body class="papirkort">`. Kun
 udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøven.
+
+## 18. dec. 2026, anden runde
+
+OH og COOH står uden streg, når grupperne nævnes alene (bogen: "OH i en alkohol er et eksempel"); R−OH beholder stregen.

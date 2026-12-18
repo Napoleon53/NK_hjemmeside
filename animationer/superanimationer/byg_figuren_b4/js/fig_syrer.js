@@ -7,9 +7,11 @@
    b4-syre-base: ethansyre og vand i ligevægt med ethanoat-ion og
    oxonium. Pladsen svag syre sidder ved ethansyre som bogens "en svag
    syre" under molekylet; carboxylsyre er overskriften for hele rækken
-   foroven, så de to ord står på hver sin ting. Forneden til højre et
-   natriumsalt af en fedtsyre (sæbe) med en lang kæde.
-   Fire fagord i to lag.
+   foroven, så de to ord står på hver sin ting. Kortet med natriumstearat
+   og pladsen sæbe er taget ud 18. dec. 2026, fordi sæbe er et fagord i
+   B7 og ikke står i B4.4; svag syre er et ord fra afsnit 7.2 i bogen til
+   C-niveau (NK.TIDLIGERE).
+   Tre fagord i ét lag (samlet 18. dec. 2026, et lag skal have mindst to fagord).
    ===================================================================== */
 (function () {
     "use strict";
@@ -39,47 +41,35 @@
     }
     var BOKSE = SY.map(cooh);
 
-    /* Ligevaegten og sæben */
-    var KL = { x: 14, y: 256, b: 660, h: 300 }, KS = { x: 690, y: 256, b: 456, h: 300 };
+    /* Ligevaegten */
+    var KL = { x: 250, y: 256, b: 660, h: 300 };
     var LY = KL.y + 168;
     var ES = { c: [KL.x + 110, LY - 4] };
     ES.a = ORG.fra(ES.c, L, 150); ES.o = ORG.fra(ES.c, L, -90); ES.oh = ORG.fra(ES.c, L, 30); ES.h = ORG.fra(ES.oh, 30, -30);
     var EI = { c: [KL.x + 420, LY - 4] };
     EI.a = ORG.fra(EI.c, L, 150); EI.o = ORG.fra(EI.c, L, -90); EI.om = ORG.fra(EI.c, L, 30);
     var ES_BOKS = [ES.a[0] - 16, ES.o[1] - 16, ES.h[0] - ES.a[0] + 32, ES.oh[1] - ES.o[1] + 34];
-    var SAEBE = ORG.zz(KS.x + 36, KS.y + 150, 17, 21, -30);
-    var SC = SAEBE[16];
 
     NK.FIGURER.syrer = {
         vb: [1160, 572],
         lag: [
-            { navn: "Stofklassen", pladser: ["carboxylsyre", "carboxylgruppe"],
-              ros: "Alle fire stoffer er carboxylsyrer. Carboxylgruppen −COOH har C=O og OH på samme carbonatom." },
-            { navn: "Syre og sæbe", pladser: ["svag syre", "sæbe"],
-              ros: "Ethansyre er en svag syre, så kun en lille del af molekylerne afgiver en hydron. Sæbe er natriumsalte af fedtsyrer." }
+            { navn: "Carboxylsyrerne", pladser: ["carboxylsyre", "carboxylgruppe", "svag syre"],
+              ros: "Carboxylgruppen COOH gør stofferne til carboxylsyrer. Ethansyre er en svag syre, så kun få molekyler afgiver en hydron." }
         ],
         pladser: [
             { id: "carboxylsyre", ord: ["carboxylsyre"], x: HX, y: 64, maal: [BX, 64], titel: true, dele: ["baand"],
               omr: [{ r: [BAAND[0], BAAND[1], BAAND[2], BAAND[3], 16], tom: true }],
-              fejl: { "svag syre": "<b>svag syre</b> siger, hvor meget stoffet afgiver hydroner i vand. Overskriften er stofklassen for stofferne med −COOH.",
-                      carboxylgruppe: "<b>carboxylgruppe</b> er kun −COOH. Overskriften gælder hele stofferne i rækken.",
-                      "sæbe": "<b>sæbe</b> er natriumsalte af fedtsyrer. Overskriften er stofklassen for stofferne med −COOH." } },
+              fejl: { "svag syre": "<b>svag syre</b> siger, hvor meget stoffet afgiver hydroner i vand. Overskriften er stofklassen for stofferne med COOH.",
+                      carboxylgruppe: "<b>carboxylgruppe</b> er kun COOH. Overskriften gælder hele stofferne i rækken." } },
             { id: "carboxylgruppe", ord: ["carboxylgruppe"], x: HX, y: 160, maal: [BOKSE[0][0] - 2, MY - 22], via: [BX - 12, 160], dele: ["bokse"],
               omr: BOKSE.map(function (b) { return { r: [b[0], b[1], b[2], b[3], 14] }; }),
-              fejl: { carboxylsyre: "<b>carboxylsyre</b> er hele stoffet. Pladsen peger kun på −COOH.",
-                      "svag syre": "<b>svag syre</b> siges om hele stoffet. Pladsen peger kun på gruppen −COOH.",
-                      "sæbe": "<b>sæbe</b> er et salt. Pladsen peger på gruppen −COOH i syrerne." } },
+              fejl: { carboxylsyre: "<b>carboxylsyre</b> er hele stoffet. Pladsen peger kun på COOH.",
+                      "svag syre": "<b>svag syre</b> siges om hele stoffet. Pladsen peger kun på gruppen COOH." } },
 
             { id: "svag syre", ord: ["svag syre"], x: ES.c[0] + 10, y: KL.y + 44, maal: [ES.c[0] + 10, ES_BOKS[1] - 2], dele: ["ethansyre"],
               omr: [{ r: [ES_BOKS[0], ES_BOKS[1], ES_BOKS[2], ES_BOKS[3], 14] }],
               fejl: { carboxylsyre: "<b>carboxylsyre</b> passer også på ethansyre og står foran rækken foroven. Pladsen spørger, hvor meget ethansyre afgiver hydroner.",
-                      "sæbe": "<b>sæbe</b> er natriumsalte af fedtsyrer. Pladsen peger på ethansyre, hvor kun få molekyler afgiver en hydron.",
-                      carboxylgruppe: "<b>carboxylgruppe</b> er kun −COOH. Pladsen peger på hele stoffet i ligevægten." } },
-            { id: "sæbe", ord: ["sæbe"], x: KS.x + KS.b / 2, y: KS.y, maal: [KS.x + KS.b / 2, KS.y], titel: true, dele: ["saebe"],
-              omr: [{ r: [KS.x - 5, KS.y - 5, KS.b + 10, KS.h + 10, 18], tom: true }],
-              fejl: { carboxylsyre: "<b>carboxylsyre</b> har −COOH. Her har syren afgivet sin hydron, og baseformen sidder sammen med Na⁺.",
-                      "svag syre": "<b>svag syre</b> afgiver kun få hydroner. Kortet viser natriumsaltet af en fedtsyre.",
-                      carboxylgruppe: "<b>carboxylgruppe</b> er −COOH. Kortet viser natriumsaltet af en fedtsyre med en lang kæde." } }
+                      carboxylgruppe: "<b>carboxylgruppe</b> er kun COOH. Pladsen peger på hele stoffet i ligevægten." } }
         ],
 
         tegn: function (api) {
@@ -119,10 +109,9 @@
 
             /* ----- Lag 2: ligevægten og sæben ------------------------------------------- */
             api.del("base2", {
-                lag: 1, auto: true,
+                lag: 0, auto: true,
                 fuld: function (g) {
                     ORG.kortB(g, KL.x, KL.y, KL.b, KL.h);
-                    ORG.kortB(g, KS.x, KS.y, KS.b, KS.h);
                     ORG.plus(g, KL.x + 218, LY);
                     ORG.f(g, KL.x + 262, LY, "H_2O");
                     ORG.reaktionspil(g, KL.x + 300, KL.x + 360, LY, { lig: true });
@@ -132,33 +121,16 @@
                     ORG.f(g, KL.x + 572, LY, "H_3O^+", { farve: F.pos });
                     ORG.navn(g, ES.c[0] + 4, KL.y + 250, "ethansyre");
                     ORG.navn(g, EI.c[0] + 10, KL.y + 250, "ethanoat-ion");
-                    /* sæben */
-                    var at = SAEBE.map(function (p) { return [p[0], p[1]]; });
-                    var bi = [];
-                    for (var i = 0; i < 16; i++) bi.push([i, i + 1]);
-                    at.push([SC[0], SC[1] - 34, "O", T]); bi.push([16, at.length - 1, 2, 0, F.accent]);
-                    var om = ORG.fra(SC, 34, 30);
-                    at.push([om[0], om[1], "O^−", { anker: "start", farve: F.accent }]); bi.push([16, at.length - 1, 1, 0, F.accent]);
-                    ORG.skelet(g, at, bi, { fs: 18 });
-                    ORG.f(g, om[0] + 54, om[1], "Na^+", { farve: "#6d3fb5", fs: 19 });
-                    ORG.navn(g, KS.x + KS.b / 2, KS.y + 250, "natriumstearat");
                 }
             });
             api.del("ethansyre", {
-                lag: 1,
+                lag: 0,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     syreTegn(gg, { c: ES.c, o: ES.o, oh: ES.oh, kaede: [ES.a] });
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.pop(r.g, 0, 450); }
-            });
-            api.del("saebe", {
-                lag: 1,
-                fuld: function (g) {
-                    return { r: SV.el("rect", { x: KS.x, y: KS.y, width: KS.b, height: KS.h, rx: 16, fill: "none", stroke: F.accent, "stroke-width": 2 }, g) };
-                },
-                byg: function (g, r, an) { an.fade(g, 0, 450); }
             });
         }
     };

@@ -17,23 +17,23 @@ window.NK = NK;
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det) */
     NK.KAPITEL = "7";
-    NK.ANTAL_FAGORD = 24;
+    NK.ANTAL_FAGORD = 23;
 
     NK.FORKLARING = {
         /* 7.1 Syrer og baser */
         "hydron": "Partiklen H⁺, som overføres fra en syre til en base. Den er en enkelt proton uden nogen elektron.",
-        "syre": "Stof, der kan afgive en hydron. Hydrogenchlorid, HCl, er et eksempel.",
-        "base": "Stof, der kan optage en hydron. Ammoniak, NH₃, er et eksempel.",
+        "syre": "Stof, der kan afgive en hydron. Et eksempel er hydrogenchlorid, HCl.",
+        "base": "Stof, der kan optage en hydron. Et eksempel er ammoniak, NH₃.",
         "oxoniumion": "Partiklen H₃O⁺. Den dannes, når et vandmolekyle optager en hydron.",
         "hydroxidion": "Partiklen OH⁻. Den dannes, når et vandmolekyle afgiver H⁺ til en base.",
         "syre/base-reaktion": "En hydron overføres fra ét stof til et andet. Det ene stof afgiver den, og det andet optager den.",
         "korresponderende syre/base-par": "To stoffer, hvis formler er ens bortset fra én hydron, for eksempel NH₄⁺ og NH₃. Det ene bliver til det andet ved at afgive hydronen.",
-        "amfolyt": "Stof, der både kan afgive og optage en hydron. Vand er et eksempel.",
+        "amfolyt": "Stof, der både kan afgive og optage en hydron. Et eksempel er vand.",
         /* 7.2 Stærke og svage syrer */
         "stærk syre": "Stof, der afgiver alle sine hydroner i vand, for eksempel HCl. Reaktionen skrives med en enkelt pil.",
         "svag syre": "Stof, der kun afgiver få af sine hydroner i vand, for eksempel CH₃COOH. Reaktionen skrives med en dobbeltpil.",
-        "stærk base": "Stof, der straks optager en hydron fra en syre. Hydroxidionen er et eksempel.",
-        "svag base": "Stof, hvor kun få af molekylerne har optaget en hydron i vand. Ammoniak er et eksempel.",
+        "stærk base": "Stof, der straks optager en hydron fra en syre. Et eksempel er hydroxidionen.",
+        "svag base": "Stof, hvor kun få af molekylerne har optaget en hydron i vand. Et eksempel er ammoniak.",
         "neutralisation": "Reaktion mellem en syre og en base, der gør blandingen mindre sur eller mindre basisk. Hældes ammoniakvand i saltsyre, dannes ammoniumioner, som kun er en svag syre.",
         /* 7.3 pH-skalaen */
         "sur": "Siges om en opløsning, der har flere oxoniumioner end hydroxidioner. Den har pH under 7 ved 25 °C.",
@@ -47,7 +47,6 @@ window.NK = NK;
         /* 7.5 Syre/base-titrering */
         "ækvivalenspunkt": "Det sted i en titrering, hvor tilsat hydroxid og syre har samme stofmængde. Her springer pH flere enheder.",
         "phenolphthalein": "Indikator, der er farveløs under pH 8 og lyserød over pH 10. Den bruges ofte til titreringer.",
-        "omslag": "Det øjeblik i en titrering, hvor én dråbe mere får indikatoren til at skifte farve. Med phenolphthalein bliver opløsningen svagt lyserød, og så lukkes burettens hane.",
         "titrerkurve": "Graf, der viser pH som funktion af det volumen, der er tilsat fra buretten."
     };
 

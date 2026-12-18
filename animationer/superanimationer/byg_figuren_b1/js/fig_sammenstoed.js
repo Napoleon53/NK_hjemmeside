@@ -1,12 +1,13 @@
 /* =====================================================================
    fig_sammenstoed.js - figuren til B1.2 Koncentration og sammenstød
 
-   Hastighedsudtrykket v = k · [A]ˣ · [B]ʸ som i afsnittet. k, x og y
-   staar lysegraa, til deres pladser er loest.
+   Hastighedsudtrykket v = k · [A]ˣ · [B]ʸ som i afsnittet. k staar
+   lysegraa, til pladsen er loest. Eksponent er ikke fagord i bogens liste
+   og staar ikke som plads fra 18. dec. 2026; x og y staar i farve.
    Vinduerne med sammenstoed (bogens sammenstoed-koncentration) og fagordet
    sammenstoedsmodel er taget ud paa brugerens oenske 1. nov. 2026 ("Fjern
    hele delen med sammenstødsmodel"); se NK.UDELADT i data.js.
-   Tre fagord i ét lag.
+   To fagord i ét lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -36,20 +37,15 @@
     NK.FIGURER.sammenstoed = {
         vb: [1000, 360],
         lag: [
-            { navn: "Hastighedsudtrykket", pladser: ["hastighedsudtryk", "hastighedskonstant", "eksponent"],
+            { navn: "Hastighedsudtrykket", pladser: ["hastighedsudtryk", "hastighedskonstant"],
               ros: "Hastighedsudtrykket viser, hvordan reaktionshastigheden afhænger af koncentrationerne. Eksponenterne x og y findes ved forsøg." }
         ],
         pladser: [
             { id: "hastighedsudtryk", ord: ["hastighedsudtryk"], x: K.x + K.b / 2, y: K.y, maal: [K.x + K.b / 2, K.y], titel: true, dele: ["formel"],
               omr: [{ r: [K.x - 5, K.y - 5, K.b + 10, K.h + 10, 18], tom: true }],
-              fejl: { hastighedskonstant: "<b>hastighedskonstant</b> er kun tallet k. Overskriften gælder hele formlen.",
-                      eksponent: "<b>eksponent</b> er kun de små tal x og y. Overskriften gælder hele formlen." } },
+              fejl: { hastighedskonstant: "<b>hastighedskonstant</b> er kun tallet k. Overskriften gælder hele formlen." } },
             { id: "hastighedskonstant", ord: ["hastighedskonstant"], x: 135, y: 262, maal: [0, 0], dele: ["k"],
-              omr: [], fejl: { eksponent: "<b>eksponent</b> er et tal, som en koncentration er opløftet til. Pladsen peger på tallet k foran.",
-                               hastighedsudtryk: "<b>hastighedsudtryk</b> er hele formlen. Pladsen peger kun på tallet k." } },
-            { id: "eksponent", ord: ["eksponent"], x: 868, y: 150, maal: [0, 0], dele: ["eks"],
-              omr: [], fejl: { hastighedskonstant: "<b>hastighedskonstant</b> er tallet k foran. Pladsen peger på de små tal oppe ved [A] og [B].",
-                               hastighedsudtryk: "<b>hastighedsudtryk</b> er hele formlen. Pladsen peger kun på de små tal x og y." } }
+              omr: [], fejl: { hastighedsudtryk: "<b>hastighedsudtryk</b> er hele formlen. Pladsen peger kun på tallet k." } }
         ],
 
         tegn: function (api) {
@@ -57,13 +53,9 @@
             /* Formlens stykker kan foerst maales nu, hvor siden er indlaest */
             FP = formel();
             var pk = this.pladser.filter(function (p) { return p.id === "hastighedskonstant"; })[0];
-            var pe = this.pladser.filter(function (p) { return p.id === "eksponent"; })[0];
             var kx = FP.k + FP.bk / 2, ky = FY - FS * 0.34;
             pk.omr = [{ c: [kx, ky, 30] }];
             pk.maal = [kx - 23, ky + 19];
-            var xx = FP.x + FP.bx / 2, yy = FP.y + FP.by / 2, ey = FY - HAEV - FS * LILLE * 0.3;
-            pe.omr = [{ c: [xx, ey, 20] }, { c: [yy, ey, 20] }];
-            pe.maal = [yy + 18, ey - 4];
 
             api.del("formel", {
                 lag: 0,
@@ -93,7 +85,7 @@
             });
 
             api.del("eks", {
-                lag: 0,
+                lag: 0, auto: true,
                 fuld: function (g) {
                     var o = { "font-size": FS * LILLE, "text-anchor": "start", "font-style": "italic", "font-weight": 700, fill: F.serieB };
                     return { x: SV.tekst(g, FP.x, FY - HAEV, "x", o), y: SV.tekst(g, FP.y, FY - HAEV, "y", o) };

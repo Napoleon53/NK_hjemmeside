@@ -2,11 +2,11 @@
    fig_syrebase.js - figuren til B8.3 Lægemidler som syrer og baser
 
    Foroven bogens b8-syre-base-former for acetylsalicylsyre: den uladede
-   form og ionen med den blaa gloed om O⁻. carboxylgruppe peger paa −COOH
+   form og ionen med den blaa gloed om O⁻. carboxylgruppe peger paa COOH
    og estergruppe (B4.5) paa estergruppen i samme molekyle, saa eleven
    skal skelne de to grupper.
    Forneden bogens b8-salt-oploeselighed: amfetamin + HCl → amfetamins ion
-   og Cl⁻. aminogruppe peger paa −NH₂, og hydrochlorid peger paa rammen om
+   og Cl⁻. aminogruppe peger paa NH₂, og hydrochlorid peger paa rammen om
    produkterne. Bogens navn "amfetamins ion" er taget af.
    Tre fagord og ét ord fra B4 i to lag.
    ===================================================================== */
@@ -48,22 +48,22 @@
         pladser: [
             { id: "estergruppe", ord: ["estergruppe"], x: 122, y: 84, maal: [ESTER[0] - 1, ESTER[1] + ESTER[3] / 2], dele: ["ester"],
               omr: [{ r: [ESTER[0], ESTER[1], ESTER[2], ESTER[3], 12] }],
-              fejl: { carboxylgruppe: "<b>carboxylgruppe</b> er −COOH med OH for enden. Pladsen peger på gruppen, hvor O sidder mellem to carbonatomer.",
-                      aminogruppe: "<b>aminogruppe</b> er −NH₂ med nitrogen. Pladsen peger på en gruppe i acetylsalicylsyre med to O." } },
+              fejl: { carboxylgruppe: "<b>carboxylgruppe</b> er COOH med OH for enden. Pladsen peger på gruppen, hvor O sidder mellem to carbonatomer.",
+                      aminogruppe: "<b>aminogruppe</b> er NH₂ med nitrogen. Pladsen peger på en gruppe i acetylsalicylsyre med to O." } },
             { id: "carboxylgruppe", ord: ["carboxylgruppe"], x: 450, y: 74, maal: [COOH[0] + COOH[2] / 2, COOH[1] - 1], dele: ["cooh"],
               omr: [{ r: [COOH[0], COOH[1], COOH[2], COOH[3], 12] }],
-              fejl: { estergruppe: "<b>estergruppe</b> er −COO− mellem to carbonatomer. Pladsen peger på gruppen −COOH, som kan afgive H⁺.",
-                      aminogruppe: "<b>aminogruppe</b> er −NH₂. Pladsen peger på gruppen −COOH i acetylsalicylsyre." } },
+              fejl: { estergruppe: "<b>estergruppe</b> er −COO− mellem to carbonatomer. Pladsen peger på gruppen COOH, som kan afgive H⁺.",
+                      aminogruppe: "<b>aminogruppe</b> er NH₂. Pladsen peger på gruppen COOH i acetylsalicylsyre." } },
 
             { id: "aminogruppe", ord: ["aminogruppe"], x: 236, y: 350, maal: [NH2[0] + NH2[2] / 2, NH2[1] - 1], dele: ["nh2"],
               omr: [{ r: [NH2[0], NH2[1], NH2[2], NH2[3], 12] }],
-              fejl: { carboxylgruppe: "<b>carboxylgruppe</b> er −COOH. Pladsen peger på gruppen med N i amfetamin.",
-                      hydrochlorid: "<b>hydrochlorid</b> er saltet, der dannes med saltsyre. Pladsen peger kun på gruppen −NH₂ i amfetamin.",
+              fejl: { carboxylgruppe: "<b>carboxylgruppe</b> er COOH. Pladsen peger på gruppen med N i amfetamin.",
+                      hydrochlorid: "<b>hydrochlorid</b> er saltet, der dannes med saltsyre. Pladsen peger kun på gruppen NH₂ i amfetamin.",
                       estergruppe: "<b>estergruppe</b> har to O. Pladsen peger på gruppen med N i amfetamin." } },
             { id: "hydrochlorid", ord: ["hydrochlorid"], x: SALT[0] + SALT[2] / 2, y: 344, maal: [SALT[0] + SALT[2] / 2, SALT[1] - 1], dele: ["salt"],
               omr: [{ r: [SALT[0], SALT[1], SALT[2], SALT[3], 16], tom: true }],
-              fejl: { aminogruppe: "<b>aminogruppe</b> er kun −NH₂. Pladsen peger på saltet til højre for pilen, som er dannet med saltsyre.",
-                      carboxylgruppe: "<b>carboxylgruppe</b> er −COOH. Pladsen peger på saltet af amfetamins ion og Cl⁻." } }
+              fejl: { aminogruppe: "<b>aminogruppe</b> er kun NH₂. Pladsen peger på saltet til højre for pilen, som er dannet med saltsyre.",
+                      carboxylgruppe: "<b>carboxylgruppe</b> er COOH. Pladsen peger på saltet af amfetamins ion og Cl⁻." } }
         ],
 
         tegn: function (api) {

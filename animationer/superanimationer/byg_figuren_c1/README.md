@@ -272,3 +272,10 @@ så de kan få kortet med de samme to linjer.
 Kuglerne i molekylerne (1.4) har fået dybde. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+- Glasset med vand, guldbarren og vanddråben i fanen 1.1 er ChatGPT-tegninger (`bil/c1-vand.webp`, `c1-guld.webp`,
+  `c1-draabe.webp`; glasset og dråben fra `Kemibogen/vaerktoej/fotos/bf18/`, guldet fra kompendiernes ko1-guld).
+- Forklaringerne følger bogens fagordliste. oktetreglen har bogens forklaring af ædelgasreglen, som det står i parentes
+  efter.

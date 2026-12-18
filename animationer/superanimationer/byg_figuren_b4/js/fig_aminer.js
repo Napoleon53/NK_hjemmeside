@@ -12,7 +12,10 @@
    to glycin giver et dipeptid og vand, med amidgruppen markeret.
    Nederst aminosyrer som perler, der ved polykondensation bliver til en
    lang kæde: et protein. Den figur er ikke i bogen.
-   Ti fagord i fire lag.
+   18. dec. 2026: Pladserne aminosyre og protein er taget ud, fordi ordene
+   er fagord i B7 og ikke i B4, og glycin og kæden kommer nu frem med
+   amidgruppe og polykondensation i ét lag.
+   Otte fagord i tre lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -67,8 +70,7 @@
         });
         o.amin = "<b>amin</b> passer på alle tre kort og står foran rækken. Titlen her siger, hvor mange carbonkæder nitrogenatomet har.";
         o["svag base"] = "<b>svag base</b> passer også på aminer. Titlen her siger, hvor mange carbonkæder nitrogenatomet har.";
-        o.aminogruppe = "<b>aminogruppe</b> er kun −NH₂. Kortets titel siger, hvor mange carbonkæder nitrogenatomet har.";
-        o.aminosyre = "<b>aminosyre</b> har både −NH₂ og −COOH. Stoffet her har ingen carboxylgruppe.";
+        o.aminogruppe = "<b>aminogruppe</b> er kun NH₂. Kortets titel siger, hvor mange carbonkæder nitrogenatomet har.";
         return o;
     }
 
@@ -79,10 +81,8 @@
               ros: "Nitrogenatomet har én carbonkæde i en primær amin, to i en sekundær og tre i en tertiær amin." },
             { navn: "Amin og base", pladser: ["amin", "aminogruppe", "svag base"],
               ros: "Alle tre stoffer er aminer, og methylamin har en aminogruppe. Ammoniak er en svag base ligesom aminerne." },
-            { navn: "Dipeptid", pladser: ["aminosyre", "amidgruppe"],
-              ros: "En aminosyre har både −NH₂ og −COOH. To aminosyrer kondenserer, og amidgruppen holder dem sammen." },
-            { navn: "Protein", pladser: ["protein", "polykondensation"],
-              ros: "Ved polykondensation bliver hundredvis af aminosyrer sat sammen til et protein, mens der fraspaltes vand." }
+            { navn: "Peptider og proteiner", pladser: ["amidgruppe", "polykondensation"],
+              ros: "To glycin kondenserer, og amidgruppen binder dem sammen. Ved polykondensation bliver mange aminosyrer til et protein." }
         ],
         pladser: [
             titel("primær amin", 0, ["n0"], typefejl("primær amin", "Methylamin har kun én carbonkæde og to H.")),
@@ -94,42 +94,27 @@
               fejl: { "primær amin": "<b>primær amin</b> er kun det første kort. Overskriften gælder alle tre stoffer i rækken.",
                       "sekundær amin": "<b>sekundær amin</b> er kun det midterste kort. Overskriften gælder alle tre stoffer i rækken.",
                       "tertiær amin": "<b>tertiær amin</b> er kun det sidste kort. Overskriften gælder alle tre stoffer i rækken.",
-                      aminogruppe: "<b>aminogruppe</b> er kun −NH₂. Overskriften gælder hele stofferne i rækken.",
+                      aminogruppe: "<b>aminogruppe</b> er kun NH₂. Overskriften gælder hele stofferne i rækken.",
                       "svag base": "<b>svag base</b> passer også på aminer, men overskriften er stofklassen for alle tre stoffer i rækken." } },
             { id: "aminogruppe", ord: ["aminogruppe"], x: HX, y: 196, maal: [NH2[0] - 2, NH2[1] + NH2[3] * 0.7], via: [BX - 12, 196], dele: ["nh2"],
               omr: [{ r: [NH2[0], NH2[1], NH2[2], NH2[3], 14] }],
-              fejl: { amin: "<b>amin</b> er hele stoffet. Pladsen peger kun på −NH₂.",
-                      "primær amin": "<b>primær amin</b> er hele stoffet. Pladsen peger kun på −NH₂.",
-                      amidgruppe: "<b>amidgruppe</b> er −CO−NH−. Pladsen peger på −NH₂ i methylamin, hvor der ikke er C=O.",
-                      "svag base": "<b>svag base</b> siges om hele stoffet. Pladsen peger kun på −NH₂." } },
+              fejl: { amin: "<b>amin</b> er hele stoffet. Pladsen peger kun på NH₂.",
+                      "primær amin": "<b>primær amin</b> er hele stoffet. Pladsen peger kun på NH₂.",
+                      amidgruppe: "<b>amidgruppe</b> er −CO−NH−. Pladsen peger på NH₂ i methylamin, hvor der ikke er C=O.",
+                      "svag base": "<b>svag base</b> siges om hele stoffet. Pladsen peger kun på NH₂." } },
             { id: "svag base", ord: ["svag base"], x: NX, y: KL.y + 44, maal: [NX, LY - 22], dele: ["nh3"],
               omr: [{ r: [NX - 30, LY - 20, 60, 40, 12] }],
               fejl: { amin: "<b>amin</b> har et nitrogenatom bundet til en carbonkæde. Ammoniak har ingen carbonkæde.",
                       "primær amin": "<b>primær amin</b> har én carbonkæde på nitrogenatomet. Ammoniak har ingen carbonkæde.",
-                      aminogruppe: "<b>aminogruppe</b> er −NH₂ på en carbonkæde. Pladsen peger på ammoniak, der optager en hydron fra vand.",
-                      aminosyre: "<b>aminosyre</b> har −NH₂ og −COOH. Pladsen peger på ammoniak, der optager en hydron fra vand." } },
+                      aminogruppe: "<b>aminogruppe</b> er NH₂ på en carbonkæde. Pladsen peger på ammoniak, der optager en hydron fra vand." } },
 
-            { id: "aminosyre", ord: ["aminosyre"], x: G1.c1[0] + 10, y: KP.y + 40, maal: [G1.c1[0] + 10, G1.o[1] - 18], dele: ["g1"],
-              omr: [{ r: [G1.n[0] - 40, G1.o[1] - 16, G1.oh[0] - G1.n[0] + 70, G1.c1[1] - G1.o[1] + 32, 14] }],
-              fejl: { amin: "<b>amin</b> passer på −NH₂, men glycin har også −COOH. Pladsen spørger om navnet for et molekyle med begge grupper.",
-                      "primær amin": "<b>primær amin</b> passer på −NH₂, men glycin har også −COOH. Pladsen spørger om navnet med begge grupper.",
-                      protein: "<b>protein</b> er hundredvis af enheder sat sammen. Pladsen peger på ét lille molekyle.",
-                      amidgruppe: "<b>amidgruppe</b> er −CO−NH− i dipeptidet. Pladsen peger på glycin før reaktionen." } },
-            { id: "amidgruppe", ord: ["amidgruppe"], x: DP.nh[0] - 4, y: KP.y + 40, maal: [AMID[0] + AMID[2] / 2, AMID[1] - 2], dele: ["amid"],
+            { id: "amidgruppe", ord: ["amidgruppe"], x: DP.nh[0] - 4, y: KP.y + 40, maal: [AMID[0] + AMID[2] / 2, AMID[1] - 2], dele: ["amid", "g1"],
               omr: [{ r: [AMID[0], AMID[1], AMID[2], AMID[3], 12] }],
-              fejl: { aminogruppe: "<b>aminogruppe</b> er −NH₂. Pladsen peger på −CO−NH−, der binder de to glycin sammen.",
-                      aminosyre: "<b>aminosyre</b> er et helt molekyle. Pladsen peger kun på −CO−NH−.",
+              fejl: { aminogruppe: "<b>aminogruppe</b> er NH₂. Pladsen peger på −CO−NH−, der binder de to glycin sammen.",
                       polykondensation: "<b>polykondensation</b> er en reaktion. Pladsen peger på atomerne −CO−NH−." } },
-            { id: "polykondensation", ord: ["polykondensation"], x: (PILX[0] + PILX[1]) / 2 - 12, y: KN.y + 44, maal: [(PILX[0] + PILX[1]) / 2, NYY - 10], dele: ["pilN"],
+            { id: "polykondensation", ord: ["polykondensation"], x: (PILX[0] + PILX[1]) / 2 - 12, y: KN.y + 44, maal: [(PILX[0] + PILX[1]) / 2, NYY - 10], dele: ["pilN", "kaede"],
               omr: [{ r: [PILX[0] - 6, NYY - 18, PILX[1] - PILX[0] + 12, 36, 10] }],
-              fejl: { protein: "<b>protein</b> er kæden, der dannes. Pladsen peger på reaktionen, hvor der fraspaltes vand.",
-                      amidgruppe: "<b>amidgruppe</b> er atomerne −CO−NH−. Pladsen peger på reaktionen, der sætter perlerne sammen.",
-                      aminosyre: "<b>aminosyre</b> er én perle. Pladsen peger på reaktionen, der sætter perlerne sammen." } },
-            { id: "protein", ord: ["protein"], x: K_MIDT + 14, y: KN.y + 44, maal: [K_MIDT, NYY - 28], dele: ["kaede"],
-              omr: [{ r: [KAEDE[0][0] - 18, NYY - 28, KS[0] - KAEDE[0][0] + 36, 56, 16] }],
-              fejl: { aminosyre: "<b>aminosyre</b> er én perle. Pladsen peger på den lange kæde af hundredvis af perler.",
-                      polykondensation: "<b>polykondensation</b> er reaktionen. Pladsen peger på kæden, der dannes.",
-                      amidgruppe: "<b>amidgruppe</b> holder perlerne sammen. Pladsen peger på hele den lange kæde." } }
+              fejl: { amidgruppe: "<b>amidgruppe</b> er atomerne −CO−NH−. Pladsen peger på reaktionen, der sætter perlerne sammen." } }
         ],
 
         tegn: function (api) {
@@ -208,7 +193,7 @@
                 byg: function (g, r, an) { an.pop(r.t, 0, 450); }
             });
 
-            /* ----- Lag 3: aminosyrer, amidgruppe og protein ----------------------------- */
+            /* ----- Lag 3: dipeptidet og kæden ----------------------------- */
             function glyTegn(g, gl) {
                 ORG.skelet(g, [[gl.n[0], gl.n[1], "H_2N", { anker: "end", farve: F.accent }], [gl.c1[0], gl.c1[1]], [gl.c2[0], gl.c2[1]],
                     [gl.o[0], gl.o[1], "O", { farve: F.accent }], [gl.oh[0], gl.oh[1], "OH", { anker: "start", farve: F.accent }]],
@@ -244,26 +229,27 @@
                 byg: function (g, r, an) { an.pop(r.b, 0, 450); }
             });
             api.del("baseN", {
-                lag: 3, auto: true,
+                lag: 2, auto: true,
                 fuld: function (g) {
                     ORG.kortB(g, KN.x, KN.y, KN.b, KN.h);
                     LOSE.forEach(function (p, i) { ORG.perle(g, KN.x + p[0], NYY + p[1], 13, i); });
                     ORG.t(g, KN.x + 96, KN.y + KN.h - 16, "glycin, alanin, serin …", { fs: 13.5, farve: F.daempet });
-                    /* (navne paa aminosyrer; ordet aminosyre staar ikke her, fordi det er pladsen i skemaet foroven) */
+                    /* (navne paa aminosyrer; aminosyre og protein er fagord i B7, ikke i B4) */
                 }
             });
             api.del("pilN", {
-                lag: 3,
+                lag: 2,
                 fuld: function (g) { return { p: ORG.reaktionspil(g, PILX[0], PILX[1], NYY, { under: "vand fraspaltes" }) }; },
                 byg: function (g, r, an) { an.fade(g, 0, 450); }
             });
             api.del("kaede", {
-                lag: 3,
+                lag: 2,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     SV.el("polyline", { points: KAEDE.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" "), fill: "none", stroke: "#7d8e8d", "stroke-width": 2.4 }, gg);
                     KAEDE.forEach(function (p, i) { ORG.perle(gg, p[0], p[1], 11, (i * 3 + 1) % 4); });
                     SV.el("line", { x1: KS[0] + 14, y1: KS[1], x2: KS[0] + 30, y2: KS[1], stroke: F.blaek, "stroke-width": 2.6, "stroke-dasharray": "1 6", "stroke-linecap": "round" }, gg);
+                    ORG.t(gg, K_MIDT, KN.y + KN.h - 16, "et protein", { fs: 13.5, farve: F.daempet });
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.fade(r.g, 0, 600); }

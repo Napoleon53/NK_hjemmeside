@@ -315,10 +315,10 @@ window.PANEL_MENU = {
         beskrivelse: 'Byg en peptidbinding, se et protein folde sig med bindinger mellem sidekæderne, og bryd det ned ved denaturering og hydrolyse.' },
     ] },
   { kode: 'B8', navn: 'Medicin', side: 'kemi-b-filer/samling_b8.html',
-    beskrivelse: 'Log P og log D med en pH-skyder, og tyndtlagschromatografi (TLC): hvorfor stofferne løber forskelligt, Rf-værdien, og hvordan man læser en TLC-plade.',
+    beskrivelse: 'Tegn et lægemiddel og se dets log D-kurve, log P og log D med en pH-knap, og tyndtlagschromatografi (TLC): hvorfor stofferne løber forskelligt, Rf-værdien, og hvordan man læser en TLC-plade.',
     animationer: [
       { nr: '8.2', emne: 'log_p_og_log_d', navn: 'Log P og log D', sti: 'superanimationer/log_p_og_log_d/index.html',
-        beskrivelse: 'Ryst et lægemiddel i octan-1-ol og vand, find log P, og se med en pH-skyder, hvorfor log D falder, når stoffet bliver ladet.' },
+        beskrivelse: 'Tegn et lægemiddel, og se et overslag over log P og kurven for log D. Ryst et lægemiddel i octan-1-ol og vand, find log P, og se med en pH-knap, hvorfor log D falder, når stoffet bliver ladet.' },
       { nr: '8.4', emne: 'tlc', navn: 'TLC', sti: 'superanimationer/tlc/index.html',
         beskrivelse: 'Se i en lup, hvorfor stofferne løber forskelligt på en TLC-plade, regn Rf-værdien ud med en lineal, og brug TLC til at genkende stoffer og se, om en prøve er ren.' },
     ] },

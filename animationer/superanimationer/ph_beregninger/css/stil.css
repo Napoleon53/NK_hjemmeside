@@ -936,7 +936,10 @@ select:focus-visible {
     color: var(--tekst-mat);
 }
 
-.r-udtryk { flex: 1; min-width: 0; }
+/* Et udtryk uden mellemrum, fx −log(0,0025), deles ikke: saa rykker
+   resultatet ned paa naeste linje i stedet for at staa oven i det. */
+.r-udtryk { flex: 1; min-width: auto; overflow-wrap: break-word; }
+.r-udtryk .brok-t, .r-udtryk .brok-n { white-space: nowrap; }
 .r-udtryk sup { font-size: 0.7em; vertical-align: 0.55em; line-height: 0; }
 
 .r-res {
@@ -1209,9 +1212,6 @@ select:focus-visible {
 .scenekort .sk-bund .knap.hjaelp { margin-left: auto; }
 .scenekort .sk-videre { font-family: inherit; white-space: nowrap; cursor: pointer; }
 
-/* Tilbuddet om Kemichaels praesentation staar nederst, saa kortet har toppen */
-.tilbud { top: auto; bottom: 16px; }
-
 @media (max-height: 720px) {
     .scenekort { top: 8px; }
     .scenekort .sk-knap { padding: 4px 9px; font-size: 0.88rem; }
@@ -1223,6 +1223,61 @@ select:focus-visible {
 .scenekort .sk-trin-nr { font-weight: 600; color: #1d2433; margin-right: 4px; }
 .scenekort .sk-knap .fo, .scenekort .sk-knap sub, .scenekort .sk-knap sup { color: inherit; }
 .trin-felt[hidden] { display: none; }
+
+/* ---------------------------------------------------------------------
+   LET GENNEMGANG 18. DEC. 2026. Spoergsmaalet eller handlingen staar stort
+   paa sin egen linje (body.stort, R6), og feltet til svaret staar paa
+   kortet (R1). Det, eleven har skrevet, bliver staaende, naar kortet
+   tegnes om (js/skort.js). Decimaltal med PUNKTUM.
+   --------------------------------------------------------------------- */
+.scenekort .sk-trin { margin: 6px 0 0; }
+.scenekort .sk-lille { display: block; margin-top: 2px; font-size: 0.92rem; color: #4a5160; }
+.scenekort .sk-skema { margin: 4px 0 0; font-size: 0.98rem; color: #1d2433; }
+/* Feltet staar nederst til venstre for Giv hint og Indsend svar; beskeden
+   staar saa over dem i hele kortets bredde (.sk-bund.med-felt) */
+.scenekort .sk-feltplads:empty { display: none; }
+.scenekort .sk-feltplads { flex: 0 1 auto; min-width: 0; }
+.scenekort .sk-bund.med-felt { flex-wrap: wrap; row-gap: 6px; }
+.scenekort .sk-bund.med-felt .st-tekst { order: -1; flex: 1 1 100%; }
+html body.papirkort.papirkort .scenekort .sk-felt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.1rem;
+    color: #1d2433;
+}
+html body.papirkort.papirkort .scenekort .sk-felt-pre,
+html body.papirkort.papirkort .scenekort .sk-felt-mid,
+html body.papirkort.papirkort .scenekort .sk-felt-enh { font-weight: 600; white-space: nowrap; }
+html body.papirkort.papirkort .scenekort .sk-felt-mid { margin-right: -4px; }
+html body.papirkort.papirkort .scenekort .sk-felt-in {
+    width: 6em;
+    padding: 5px 10px;
+    border: 1.5px solid #c9c3b3;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1d2433;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+html body.papirkort.papirkort .scenekort .sk-felt-in::placeholder { color: #9a968c; font-weight: 400; }
+/* Eksponenten staar haevet over linjen som i 10⁻³ */
+html body.papirkort.papirkort .scenekort .sk-felt-in.eksp { width: 3.4em; padding: 3px 7px; font-size: 0.95rem; align-self: flex-start; margin-top: -4px; }
+html body.papirkort.papirkort .scenekort .sk-felt-in.lille { width: 3em; text-align: center; }
+html body.papirkort.papirkort .scenekort .sk-felt-in:focus { outline: none; border-color: #2a76ac; box-shadow: 0 0 0 2px rgba(42, 118, 172, 0.2); }
+html body.papirkort.papirkort .scenekort .sk-felt.ryst .sk-felt-in { border-color: #c4493c; }
+html body.papirkort.papirkort .scenekort .sk-felt.ryst { animation: ryst 0.35s ease 1; }
+@media (max-height: 720px) {
+    html body.papirkort.papirkort .scenekort .sk-felt { font-size: 1rem; }
+    html body.papirkort.papirkort .scenekort .sk-felt-in { padding: 3px 9px; font-size: 1rem; }
+    html body.papirkort.papirkort .scenekort .sk-felt-in.eksp { padding: 2px 6px; font-size: 0.9rem; }
+}
+/* Broeken i formlerne paa kortet (vands ionprodukt): vandret broekstreg */
+.scenekort .brok { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; line-height: 1.1; }
+.scenekort .brok-t { padding: 0 2px 1px; border-bottom: 1.3px solid currentColor; }
+.scenekort .brok-n { padding: 1px 2px 0; }
+.scenekort .sk-knap .brok { font-size: 0.86em; line-height: 1.02; }
 
 /* Smalle skaerme: scenen er lidt hoejere, saa papirkortet, regnevejen og
    bordet kan vaere over hinanden (siden ruller alligevel) */

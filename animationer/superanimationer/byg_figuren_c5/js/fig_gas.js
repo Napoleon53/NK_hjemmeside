@@ -2,7 +2,10 @@
    fig_gas.js - figuren til 5.6 Gasser
 
    Øverst gassen i en cylinder med et stempel som i bogens figur
-   gas-cylinder: pilen, der presser stemplet ned, er trykket, og højden
+   gas-cylinder. Cylinderen med stempel og varmeplade og termometeret er
+   bogens ChatGPT-tegninger (r18-gas-cylinder-kort og r18-gas-termometer,
+   18. dec. 2026), sat sammen som i loeft17_rest18.py. Molekylerne er tegnet
+   i koden: pilen, der presser stemplet ned, er trykket, og højden
    af rummet med gas er volumenet (fra 5.1, sat på igen). Temperatur og
    stofmængde står der i forvejen. Nederst til venstre et termometer med
    grader celsius på venstre side og kelvin på højre, nederst til højre
@@ -17,12 +20,18 @@
     var ORG = NK.ORG;
     var LAB = NK.LAB;
 
-    var KG = { x: 20, y: 14, b: 960, h: 410 };           /* kortet med gassen */
-    var CX = 460, CB = 200, VTOP = 120, VBUND = 372;     /* cylinderen */
-    var STEMPEL = 178;                                   /* stemplets overkant */
-    var PIL = [CX - 30, 22, 60, 72];                     /* pilen, der presser ned */
-    var TERM = CX + 75;                                  /* termometeret i gassen */
-    var BRX = CX - CB / 2 - 18;                          /* klammen ved volumenet */
+    var KG = { x: 20, y: 14, b: 960, h: 418 };           /* kortet med gassen */
+    var CX = 460;                                        /* stangens midte */
+    /* Billedet c5-gascylinder: punkt (px, py) i bogens r18-gas-cylinder-kort ligger i (X(px), Y(py)) */
+    var S = 0.295, IX = CX - (340 - 3) * S, IY = 86;
+    function X(px) { return IX + (px - 3) * S; }
+    function Y(py) { return IY + (py - 3) * S; }
+    var GX0 = X(52), GX1 = X(618), STEMPEL = Y(285), GT = Y(370), GB = Y(843);   /* gassens rum */
+    var PIL = [CX - 30, 22, 60, 58];                     /* pilen, der presser ned */
+    var TERM = X(455);                                   /* termometeret sidder i stemplets hul */
+    var TS = (GB - 180 * S - (STEMPEL - 6)) / (2095 - 484);          /* termometerets skala */
+    var TY = STEMPEL - 6 - 300 * TS;                     /* stregen til T */
+    var BRX = GX0 - 18;                                  /* klammen ved volumenet */
     var LBL = 640;                                       /* de givne navne til højre */
 
     var KK = { x: 20, y: 452, b: 486, h: 238 };          /* kortet med kelvin */
@@ -32,7 +41,7 @@
     var FY = 548;
     var FX = { p: 616, d1: 642, V: 670, lig: 708, n: 746, d2: 772, R: 800, d3: 828, T: 856 };
 
-    var MOLEKYLER = [[392, 228], [470, 214], [520, 250], [410, 282], [476, 300], [372, 336], [436, 352], [512, 330], [548, 296], [396, 250], [500, 362], [548, 214]];
+    var MOLEKYLER = [[398, 212], [452, 214], [528, 214], [424, 250], [460, 258], [522, 256], [392, 290], [446, 292], [498, 310], [532, 292], [414, 318], [466, 318]];
 
     NK.FIGURER.gas = {
         vb: [1000, 700],
@@ -45,13 +54,13 @@
               ros: "Idealgasligningen kobler tryk, volumen, stofmængde og temperatur. R er den samme for alle gasser." }
         ],
         pladser: [
-            { id: "tryk", ord: ["tryk"], x: 790, y: 58, maal: [PIL[0] + PIL[2] + 4, 58], dele: ["pil"],
+            { id: "tryk", ord: ["tryk"], x: 790, y: 52, maal: [PIL[0] + PIL[2] + 4, 52], dele: ["pil"],
               omr: [{ r: PIL.concat([8]) }],
               fejl: { volumen: "<b>volumen</b> er, hvor meget gassen fylder. Pladsen peger på pilen, der presser stemplet ned.",
                       kelvin: "<b>kelvin</b> er en enhed for temperatur. Pladsen peger på pilen, der presser stemplet ned.",
                       gaskonstanten: "<b>gaskonstanten</b> er størrelsen R i ligningen. Pladsen peger på pilen, der presser stemplet ned." } },
-            { id: "volumen", ord: ["volumen"], x: 160, y: 286, maal: [BRX - 4, 286], dele: ["vbr"],
-              omr: [{ r: [BRX - 8, STEMPEL + 20, 20, VBUND - STEMPEL - 20, 6] }],
+            { id: "volumen", ord: ["volumen"], x: 160, y: 264, maal: [BRX - 4, 264], dele: ["vbr"],
+              omr: [{ r: [BRX - 8, GT, 20, GB - GT, 6] }],
               fejl: { tryk: "<b>tryk</b> er, hvor kraftigt gassen presser på beholderens vægge. Pladsen peger på højden af rummet med gas.",
                       kelvin: "<b>kelvin</b> er en enhed for temperatur. Pladsen peger på højden af rummet med gas." } },
 
@@ -82,39 +91,24 @@
                 lag: 0, auto: true,
                 fuld: function (g) {
                     ORG.kort(g, KG.x, KG.y, KG.b, KG.h);
-                    var x1 = CX - CB / 2, x2 = CX + CB / 2;
-                    /* Varmepladen */
-                    SV.el("rect", { x: x1 - 50, y: VBUND + 14, width: CB + 100, height: 30, rx: 8, fill: "#3f464e" }, g);
-                    SV.el("rect", { x: x1 - 44, y: VBUND + 6, width: CB + 88, height: 10, rx: 4, fill: "#d9692b" }, g);
-                    SV.el("circle", { cx: x2 + 30, cy: VBUND + 29, r: 8, fill: "#e9edf1" }, g);
-                    SV.el("circle", { cx: x1 - 30, cy: VBUND + 29, r: 4, fill: "#ff6a4d" }, g);
-                    /* Gassen og glasset */
-                    SV.el("rect", { x: x1, y: STEMPEL + 20, width: CB, height: VBUND - STEMPEL - 20, fill: "#e9f2fa" }, g);
-                    SV.el("path", { d: "M" + (x1 - 8) + "," + VTOP + " L" + x1 + "," + VTOP + " L" + x1 + "," + (VBUND - 14) + " Q" + x1 + "," + VBUND + " " + (x1 + 14) + "," + VBUND +
-                        " L" + (x2 - 14) + "," + VBUND + " Q" + x2 + "," + VBUND + " " + x2 + "," + (VBUND - 14) + " L" + x2 + "," + VTOP + " L" + (x2 + 8) + "," + VTOP,
-                        fill: "none", stroke: "#5f6b77", "stroke-width": 3, "stroke-linejoin": "round" }, g);
-                    /* Stemplet */
-                    SV.el("rect", { x: CX - 7, y: 112, width: 14, height: STEMPEL - 112, fill: "#aab4be", stroke: "#6f7a85", "stroke-width": 1 }, g);
-                    SV.el("rect", { x: CX - 62, y: 100, width: 124, height: 14, rx: 6, fill: "#b6bfc8", stroke: "#6f7a85", "stroke-width": 1.2 }, g);
-                    SV.el("rect", { x: x1 + 2, y: STEMPEL, width: CB - 4, height: 20, rx: 3, fill: "#9aa5b0", stroke: "#5f6b77", "stroke-width": 1.2 }, g);
-                    SV.el("rect", { x: x1 + 2, y: STEMPEL + 8, width: CB - 4, height: 5, fill: "#3a4048" }, g);
-                    /* Termometeret */
-                    SV.el("rect", { x: TERM - 6, y: 128, width: 12, height: 208, rx: 6, fill: "#f6f8fa", stroke: "#8d99a5", "stroke-width": 1.2 }, g);
-                    SV.el("rect", { x: TERM - 2, y: 170, width: 4, height: 170, fill: "#d9433a" }, g);
-                    SV.el("circle", { cx: TERM, cy: 342, r: 10, fill: "#d9433a", stroke: "#9c2a20", "stroke-width": 1 }, g);
+                    /* Gassen bag glasset, så cylinderen og varmepladen (bogens tegning) */
+                    SV.el("rect", { x: GX0 + 2, y: GT, width: GX1 - GX0 - 4, height: GB - GT, fill: "#edf4fa" }, g);
+                    NK.BIL(g, "c5-gascylinder", IX, IY, NK.BIL_MAAL["c5-gascylinder"][0] * S);
+                    /* Termometeret: proppen i stemplets hul, kuglen nede i gassen */
+                    NK.BIL(g, "c5-gastermometer", TERM - 105 * TS / 2, STEMPEL - 6 - 484 * TS, 105 * TS);
                     /* Molekylerne */
                     MOLEKYLER.forEach(function (m, i) {
                         var v = i * 1.7;
-                        SV.kugle(g, m[0] - 6 * Math.cos(v), m[1] - 6 * Math.sin(v), 8, "N");
-                        SV.kugle(g, m[0] + 6 * Math.cos(v), m[1] + 6 * Math.sin(v), 8, "N");
+                        SV.kugle(g, m[0] - 5.5 * Math.cos(v), m[1] - 5.5 * Math.sin(v), 7, "N");
+                        SV.kugle(g, m[0] + 5.5 * Math.cos(v), m[1] + 5.5 * Math.sin(v), 7, "N");
                     });
                     /* Temperatur og stofmængde står der i forvejen */
-                    SV.el("line", { x1: TERM + 8, y1: 190, x2: LBL - 8, y2: 190, stroke: "#5c6873", "stroke-width": 1.4 }, g);
-                    SV.tekst(g, LBL, 198, "T", { "font-size": 26, "font-weight": 700, "font-style": "italic", fill: "#c0560f", "text-anchor": "start" });
-                    SV.tekst(g, LBL + 24, 197, "temperatur", { "font-size": 18, fill: F.tekst, "text-anchor": "start" });
-                    SV.el("polyline", { points: (MOLEKYLER[7][0] + 14) + "," + MOLEKYLER[7][1] + " " + (LBL - 8) + ",318 " + (MOLEKYLER[8][0] + 14) + "," + MOLEKYLER[8][1], fill: "none", stroke: "#5c6873", "stroke-width": 1.4 }, g);
-                    SV.tekst(g, LBL, 326, "n", { "font-size": 26, "font-weight": 700, "font-style": "italic", fill: F.blaa, "text-anchor": "start" });
-                    SV.tekst(g, LBL + 24, 325, "stofmængde", { "font-size": 18, fill: F.tekst, "text-anchor": "start" });
+                    SV.el("line", { x1: TERM + 6, y1: TY, x2: LBL - 8, y2: TY, stroke: "#5c6873", "stroke-width": 1.4 }, g);
+                    SV.tekst(g, LBL, TY + 8, "T", { "font-size": 26, "font-weight": 700, "font-style": "italic", fill: "#c0560f", "text-anchor": "start" });
+                    SV.tekst(g, LBL + 24, TY + 7, "temperatur", { "font-size": 18, fill: F.tekst, "text-anchor": "start" });
+                    SV.el("polyline", { points: (MOLEKYLER[5][0] + 13) + "," + MOLEKYLER[5][1] + " " + (LBL - 8) + ",282 " + (MOLEKYLER[9][0] + 13) + "," + MOLEKYLER[9][1], fill: "none", stroke: "#5c6873", "stroke-width": 1.4 }, g);
+                    SV.tekst(g, LBL, 290, "n", { "font-size": 26, "font-weight": 700, "font-style": "italic", fill: F.blaa, "text-anchor": "start" });
+                    SV.tekst(g, LBL + 24, 289, "stofmængde", { "font-size": 18, fill: F.tekst, "text-anchor": "start" });
                 }
             });
 
@@ -124,7 +118,7 @@
                     var x = PIL[0] + PIL[2] / 2, y1 = PIL[1], y2 = PIL[1] + PIL[3];
                     var p = SV.el("path", { d: "M" + (x - 11) + "," + y1 + " L" + (x + 11) + "," + y1 + " L" + (x + 11) + "," + (y2 - 28) + " L" + (x + 26) + "," + (y2 - 28) + " L" + x + "," + y2 +
                         " L" + (x - 26) + "," + (y2 - 28) + " L" + (x - 11) + "," + (y2 - 28) + " Z", fill: "#e2554a", stroke: "#9c2a20", "stroke-width": 1.4 }, g);
-                    var t = SV.tekst(g, PIL[0] - 8, 66, "p", { "font-size": 30, "font-weight": 700, "font-style": "italic", fill: "#b8322a", "text-anchor": "end" });
+                    var t = SV.tekst(g, PIL[0] - 8, 60, "p", { "font-size": 30, "font-weight": 700, "font-style": "italic", fill: "#b8322a", "text-anchor": "end" });
                     return { p: p, t: t };
                 },
                 byg: function (g, r, an) { an.pop(r.p, 0, 450); an.pop(r.t, 250, 400); }
@@ -133,9 +127,9 @@
             api.del("vbr", {
                 lag: 0,
                 fuld: function (g) {
-                    var y1 = STEMPEL + 20, y2 = VBUND;
+                    var y1 = GT, y2 = GB;
                     var k = SV.el("path", { d: "M" + (BRX + 8) + "," + y1 + " L" + BRX + "," + y1 + " L" + BRX + "," + y2 + " L" + (BRX + 8) + "," + y2, fill: "none", stroke: F.teal, "stroke-width": 2.6 }, g);
-                    var t = SV.tekst(g, BRX - 10, 256, "V", { "font-size": 30, "font-weight": 700, "font-style": "italic", fill: F.teal, "text-anchor": "end" });
+                    var t = SV.tekst(g, BRX - 10, (GT + GB) / 2 + 10, "V", { "font-size": 30, "font-weight": 700, "font-style": "italic", fill: F.teal, "text-anchor": "end" });
                     return { k: k, t: t };
                 },
                 byg: function (g, r, an) { an.streg(r.k, 0, 600); an.pop(r.t, 300, 400); }

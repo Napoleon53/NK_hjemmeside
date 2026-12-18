@@ -128,7 +128,17 @@ billederne laves af `Kemibogen/vaerktoej/bil_fra_bogen.py` (`--flod` til hvide t
   (`b8-trin-4`) og vinduerne varm og kold med molekylerne. Destillationen er stadig tegnet af koden (bogen har den ikke
   længere; se nedenfor).
 * Fanernes numre følger bogens B8.1-B8.5 fra 7. dec. (`nr` og `NK.AFSNIT`); hash-adresserne er ikke ændret.
-* Ikke lavet: TLC-karret og skilletragten (bogen har AI-fotos med grå baggrund), bægerglasset i Kiralitet.
-* Indholdet er ikke rettet efter bogen: laget Destillation, ordene forsæbning, kompleks, kondensation, separation,
-  spejlbilledformer og asymmetrisk carbonatom står ikke på bogens fagordliste. Venter på brugeren.
-* Selvtest ALT OK (1318). Sikkerhedskopi før: scratchpad `foer-bygfig/`.
+* Log P/D: Skilletragten er bogens foto `b8-skilletragt.jpg` (som i `b8-fordeling-octanol`) i stedet for den tegnede.
+* TLC: Karret er bogens foto `b8-tlc-opstilling.jpg` (`bil/b8-tlc-kar.webp`); pladen, løbevæsken og fronten er lag
+  oven på fotoet, og mobil fase/løbevæske står under karret. Kaffefilteret er et nyt ChatGPT-foto i samme stil
+  (`b8-kaffefilter`, original i `NK_Undervisning_tungt/Kemibogen-billeder/byg-figuren-18dec/`).
+* Kiralitet: bogens bægerglas (`c6-baeger.jpg`). Lægemidler: bogens tablet (`b1o-tabletter.png`).
+* Fagord og lag efter bogens liste (brugeren 18. dec. 2026: "ret fagordene og lagene i B5 og B8"): forklaringerne er
+  bogens 27 ord plus TLC og løbevæske (synonymer). Lægemiddel, råprodukt, separation, destillation, destillat og
+  spejlbilledformer er taget ud, og laget Destillation med det. Ord fra B3, B4 og B5 står i `NK.TIDLIGERE`. Lægemidler
+  har tre lag (tabletten er lagt sammen med de tre stoffer), og Syntesen har to kort midt under reaktionen.
+* Selvtest ALT OK (1103). Sikkerhedskopi før: scratchpad `foer-bygfig/`.
+
+## 18. dec. 2026, anden runde
+
+COOH og NH₂ står uden streg i fejltekster og ros (lægemidler, syre og base).

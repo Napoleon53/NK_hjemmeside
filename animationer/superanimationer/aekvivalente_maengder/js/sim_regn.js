@@ -13,6 +13,9 @@
    og eleven afstemmer det foerst. Knappen giver et hint og saa svaret. En
    opgave, der er loest uden at se svaret, faar en stjerne. Svarene staar
    bagefter som paene beregninger i panelet. Fremskridtet huskes under NOEGLE.
+
+   Ekstraopgaverne med den begraensende faktor (Niels 18. dec. 2026) staar i
+   js/regn_ekstra.js. De har opg.begr; her er der kun smaa kroge til dem.
    ===================================================================== */
 (function () {
     "use strict";
@@ -42,7 +45,6 @@
 
         this.bygPanel();
         this.bygKort();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.vaelg(this.naesteUloeste(-1));
@@ -57,6 +59,8 @@
             var s = mig.status[i];
             if (s.loest) ud[o.nr] = { l: 1, s: s.stjerne ? 1 : 0 };
         });
+        /* Ekstraopgaverne gemmes som "e0", "e1" og "e2" */
+        if (this.eStatus) this.eStatus().forEach(function (s, i) { if (s.loest) ud["e" + i] = { l: 1, s: s.stjerne ? 1 : 0 }; });
         NK.gem(NOEGLE, ud);
     };
 
@@ -113,7 +117,7 @@
         lay.feltB = Math.round(NK.klamp(ib / (n * 1.22), 76, 132));
         var tegnB = NK.klamp(ib * 0.05, 18, 40);
         var ledB = (ib - (n - 1) * tegnB) / n;
-        lay.formelPx = Math.round(NK.klamp(Math.min(ledB * 0.24, t.h * 0.085), 16, 38));
+        lay.formelPx = Math.round(NK.klamp(Math.min(ledB * 0.24, t.h * 0.085), 16, 52));
         lay.forklaring = t.y + 12;
         lay.skemaY = t.y + Math.max(lay.formelPx * 0.9 + 30, t.h * 0.15);
         lay.feltY = t.y + t.h - 52;
@@ -121,9 +125,16 @@
         lay.soejleBund = lay.feltY - 16;
         var maxK = 1;
         r.led.forEach(function (l) { maxK = Math.max(maxK, l.k); });
+        /* Ekstraopgaverne: reaktanten i overskud fylder mere end sine blokke */
+        if (o.begr) maxK = Math.max(maxK, o.e.maxBlok);
         var loft = lay.soejleBund - lay.soejleTop;
         lay.loft = loft;
-        lay.blok = { b: NK.klamp(ledB * 0.42, 28, 66), h: NK.klamp(loft / (maxK + 0.8), 8, 48) };
+        /* Paa en stor skaerm vokser blokkene, saa tavlen ikke har et stort tomt
+           hul (R3, let gennemgang 18. dec. 2026). Den rigtige soejle fylder hoejst
+           halvdelen af hoejden, saa et svar, der er dobbelt saa stort, kan ses.
+           Blokkene bliver aldrig mindre end foer (48 px). */
+        lay.blok = { b: NK.klamp(ledB * 0.42, 28, 96),
+            h: NK.klamp(Math.min(loft / (maxK + 0.8), Math.max(48, loft / (2 * maxK))), 8, 96) };
         lay.midter = [];
         for (var i = 0; i < n; i++) lay.midter.push(t.x + pad + ledB / 2 + i * (ledB + tegnB));
         lay.tegnX = [];
@@ -154,6 +165,7 @@
 
     /* Stofmaengden pr. blok: den kendte stofmaengde delt paa dens koefficient */
     P.pr = function () {
+        if (this.opg.begr) return this.opg.e.per;
         var o = this.opg.o;
         return o.n / o.r.led[o.kendt].k;
     };
@@ -168,7 +180,9 @@
             niveauer: NK.el("regn-niveauer"),
             nulstil: NK.el("regn-nulstil")
         };
-        this.el.igen.addEventListener("click", function () { if (mig.opg && mig.opg.gennemsyn) mig.nyOpgave(false); });
+        this.el.igen.addEventListener("click", function () {
+            if (mig.opg && mig.opg.gennemsyn) { if (mig.opg.begr) mig.nyEkstra(false); else mig.nyOpgave(false); }
+        });
 
         D.NIVEAUER.forEach(function (nv, nr) {
             var knap = document.createElement("button");
@@ -181,6 +195,7 @@
             knap.addEventListener("click", function () { mig.vaelgNiveau(nr); });
             mig.el.niveauer.appendChild(knap);
         });
+        if (this.eBygPanel) this.eBygPanel();
 
         this.nulstilSikker = 0;
         this.el.nulstil.addEventListener("click", function () {
@@ -217,11 +232,12 @@
             NK.saetTekst("regn-n-stj-" + n, s ? "★ " + s : "");
         }
         NK.saetTekst("regn-loest", String(this.antalLoest()));
+        if (this.eFremskridt) this.eFremskridt();
     };
 
     /* ----- Opgaven ---------------------------------------------------------------- */
     P.vaelg = function (i) {
-        if (i === this.valgt && this.opg) return;
+        if (i === this.valgt && this.opg && !this.opg.begr) return;
         this.valgt = i;
         this.nyOpgave(this.status[i].loest);
     };
@@ -244,7 +260,8 @@
         this.fremhaev = null;
         this.besked("", "");
         if (gennemsyn) {
-            og.felter.forEach(function (f) { if (!f.kendt) { f.status = "ok"; f.v = o.svar[f.j].v; } });
+            /* En loest opgave vises med fyldte soejler (R12: alt er fremme fra start) */
+            og.felter.forEach(function (f) { if (!f.kendt) { f.status = "ok"; f.v = o.svar[f.j].v; f.vis = 1; } });
             og.faerdig = true;
         }
         this.layoutSkema();
@@ -270,6 +287,12 @@
         var mig = this, og = this.opg, r = og.o.r;
         var vaert = this.el.felter;
         vaert.innerHTML = "";
+        /* Ekstraopgaverne har felterne paa kortet */
+        if (og.begr) {
+            og.felter.forEach(function (f) { f.el = null; f.input = null; });
+            og.koef.forEach(function (k) { k.el = null; k.input = null; });
+            return;
+        }
         /* Koefficienterne, naar skemaet skal afstemmes */
         og.koef.forEach(function (k, j) {
             k.el = null;
@@ -344,7 +367,9 @@
         if (!og || og.faerdig || !NK.el("fane-regn").classList.contains("aktiv") ||
             document.querySelector(".overlay.vis") || (NK.Rundvisning && NK.Rundvisning.aktiv())) return;
         var inp = null;
-        if (!og.afstemt) {
+        if (og.begr) {
+            inp = this.kort.feltEl();
+        } else if (!og.afstemt) {
             og.koef.forEach(function (k) { if (!inp && k.input && !k.input.value) inp = k.input; });
             if (!inp && og.koef[0].input) inp = og.koef[0].input;
         } else {
@@ -380,9 +405,8 @@
         og.hjaelp = 0;
         if (maade === "svar") og.brugtSvar = true;
         this.fremhaev = null;
-        this.besked(maade === "ok" ? "Skemaet er afstemt: " + NK.html(D.skema(og.o.r)) + ". Skriv nu stofmængderne." :
+        this.besked(maade === "ok" ? '<span class="b-maerke">Rigtigt</span> Skemaet er afstemt.' :
             NK.html(D.skema(og.o.r)) + ".", maade === "ok" ? "god" : "gul");
-        if (this.afvisTilbud) this.afvisTilbud();
         this.bygFelter();
         this.visKort();
         this.visStatus();
@@ -419,9 +443,9 @@
         f.vis = 1;
         og.hjaelp = 0;
         this.fremhaev = null;
-        if (maade === "ok") this.besked("", "");
+        /* Rigtigt og beregningen paa kortet (let gennemgang 18. dec. 2026, R10) */
+        if (maade === "ok") this.besked('<span class="b-maerke">Rigtigt</span> ' + this.regnHTML(f.j), "god");
         if (maade === "svar") og.brugtSvar = true;
-        if (this.afvisTilbud) this.afvisTilbud();
         if (og.felter.every(function (x) { return x.kendt || x.status === "ok" || x.status === "svar"; })) this.loes();
         this.bygFelter();
         this.visKort();
@@ -451,6 +475,10 @@
     P.videre = function () {
         var og = this.opg;
         if (!og || !og.faerdig) return;
+        if (og.begr) { this.eVidere(); return; }
+        /* Er de tolv opgaver loest, gaar Naeste opgave til ekstraopgaverne (R14) */
+        var e = this.eNaeste ? this.eNaeste(-1) : -1;
+        if (this.antalLoest() === D.OPGAVER.length && e >= 0) { this.vaelgEkstra(e); return; }
         this.vaelg(this.naesteUloeste(this.valgt));
     };
 
@@ -458,6 +486,7 @@
     P.kanSende = function () {
         var og = this.opg;
         if (!og || og.faerdig) return false;
+        if (og.begr) return this.eKanSende();
         if (!og.afstemt) return og.koef.every(function (k) { return k.input && k.input.value.trim(); });
         var f = this.aktivtFelt();
         return !!(f && f.input && f.input.value.trim());
@@ -466,6 +495,7 @@
     P.indsend = function () {
         var og = this.opg;
         if (!this.kanSende()) return;
+        if (og.begr) { this.eIndsend(); return; }
         if (!og.afstemt) { this.tjekKoef(-1); return; }
         this.tjek(this.aktivtFelt().j);
     };
@@ -474,6 +504,7 @@
     P.knap = function () {
         var og = this.opg;
         if (!og || og.faerdig) return;
+        if (og.begr) { this.eKnap(); return; }
         var r = og.o.r;
         if (!og.afstemt) {
             if (og.hjaelp === 0) {
@@ -528,6 +559,7 @@
 
     P.visLinjer = function () {
         var og = this.opg, mig = this, html = "";
+        if (og.begr) { NK.saetHTML("regn-linjer", this.eLinjer()); return; }
         og.felter.forEach(function (f) {
             if (f.kendt || (f.status !== "ok" && f.status !== "svar")) return;
             html += '<div class="regn-linje' + (f.status === "svar" ? " svar" : "") + '">' + mig.regnHTML(f.j) + "</div>";
@@ -542,7 +574,9 @@
         this.kort = new NK.SceneKort("regn", {
             hint: function () { mig.knap(); },
             indsend: function () { mig.indsend(); },
-            videre: function () { mig.videre(); }
+            videre: function () { mig.videre(); },
+            valg: function (j) { if (mig.opg && mig.opg.begr) mig.eValg(j); },
+            skriv: function () { mig.visKnap(); }
         });
         this.el.besked = this.kort.beskedEl;
         this.bH = "";
@@ -552,11 +586,16 @@
 
     P.visKort = function () {
         var og = this.opg, o = og.o;
+        if (og.begr) { this.eVisKort(); return; }
         var nv = D.NIVEAUER[o.niveau];
-        var kendt = "Du kender " + o.nTekst + " mol " + D.stof(o.r.led[o.kendt].s).formel + ".";
+        /* Bogens ord (C 5.4): de ækvivalente stofmængder af de andre stoffer.
+           Spoergsmaalet staar stort paa sin egen linje (R6). */
+        var kendtTekst = o.nTekst + " mol " + D.stof(o.r.led[o.kendt].s).formel;
+        var andre = o.r.led.filter(function (l, j) { return j !== o.kendt; }).map(function (l) { return D.stof(l.s).formel; });
         this.kort.vis({ chip: nv.navn + ", opgave " + (o.plads + 1) + " af " + this.iNiveau(o.niveau),
-            tekst: NK.html(o.r.navn + ". " + kendt + (og.afstemt ? " Find de andre stofmængder, og skriv dem under formlerne."
-                : " Afstem skemaet først: skriv koefficienterne foran formlerne.")) });
+            tekst: NK.html(o.r.navn + ". " + (og.afstemt ? "Hvor store stofmængder af " + D.liste(andre) + " er ækvivalente med " + kendtTekst + "?"
+                : "Du kender " + kendtTekst + ".")),
+            handling: og.afstemt ? "" : "Afstem reaktionsskemaet først." });
         this.el.igen.hidden = !og.gennemsyn;
         this.visKnap();
         this.opdaterFremskridt();
@@ -569,11 +608,12 @@
         var bh = this.bH || this.trinTekst || "", bkl = this.bH ? this.bKl : "";
         var noegle = bh + "|" + bkl;
         if (noegle !== this.kortBesked) { this.kortBesked = noegle; k.besked(bh, bkl); }
+        if (og.begr) { this.eKnapper(); return; }
         if (og.faerdig) {
             var t = og.gennemsyn ? (this.status[this.valgt].stjerne ? "Løst uden hjælp. ★" : "Løst.") :
-                (og.brugtSvar ? "Alle stofmængderne er fundet." : "Alle stofmængderne passer med forholdet " + D.forhold(og.o.r) + ".") +
-                " Alle søjler fylder netop deres blokke.";
-            k.bliv(NK.html(t), null, "Næste opgave", og.brugtSvar && !og.gennemsyn ? "svar" : "god");
+                (og.brugtSvar ? "Alle stofmængderne er fundet." : "Stofmængderne står i forholdet " + D.forhold(og.o.r) +
+                    " ligesom koefficienterne, så de er ækvivalente.") + " Alle søjler fylder netop deres blokke.";
+            k.bliv(NK.html(t), og.gennemsyn ? null : (og.brugtSvar ? "Svaret" : "Rigtigt"), "Næste opgave", og.brugtSvar && !og.gennemsyn ? "svar" : "god");
         } else {
             k.bliv(null);
             k.knapper({ hint: og.hjaelp === 0 ? "Giv hint" : "Vis svaret", indsend: true, klar: this.kanSende() });
@@ -591,6 +631,7 @@
     P.visStatus = function () {
         var og = this.opg, t;
         if (!og) return;
+        if (og.begr) { this.trinTekst = ""; this.visKnap(); return; }
         if (og.faerdig) t = "Alle søjler fylder netop deres blokke. Det er det, forholdet betyder.";
         else if (!og.afstemt) t = "Skriv koefficienterne i felterne foran formlerne. Skriv 1, hvor der kun skal være én.";
         else t = "Skriv stofmængderne i felterne. Søjlerne viser, om de passer.";
@@ -601,11 +642,13 @@
     P.nulstil = function () {
         if (!this.opg) return;
         if (this.opg.faerdig && !this.opg.gennemsyn) return;
-        this.nyOpgave(false);
+        if (this.opg.begr) this.nyEkstra(false);
+        else this.nyOpgave(false);
     };
 
     P.nulstilAlt = function () {
         this.status.forEach(function (s) { s.loest = false; s.stjerne = false; });
+        if (this.eStatus) this.eStatus().forEach(function (s) { s.loest = false; s.stjerne = false; });
         this.rost = false;
         this.ventRos = 0;
         this.gem();
@@ -639,7 +682,6 @@
             if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     P.tegn = function () {
@@ -718,8 +760,14 @@
                 { px: 12, farve: "#f2c53d" });
         }
 
-        /* Den kendte stofmaengde: den groenne boks */
+        /* Ekstraopgaverne: to kendte stofmaengder, produktets boks og overskuddet */
+        if (og.begr) {
+            this.eTegn(ctx);
+            if (this.laererTegnOver) this.laererTegnOver(ctx);
+            return;
+        }
 
+        /* Den kendte stofmaengde: den groenne boks */
         var bx = lay.midter[og.o.kendt] - lay.feltB / 2, by = lay.feltY, bb = lay.feltB, bh = 40;
         ctx.save();
         ctx.fillStyle = "rgba(63, 174, 114, 0.14)";
@@ -762,11 +810,11 @@
         c.addEventListener("pointerleave", function () { mig.over = null; c.style.cursor = "default"; });
         c.addEventListener("click", function (e) {
             var pt = mig.L.punkt(e);
-            if (mig.laererIntroKlik && mig.laererIntroKlik(pt.x, pt.y)) return;
             if (mig.laererKlik && mig.laererKlik(pt.x, pt.y)) return;
             var u = mig.hvadErUnder(pt);
             if (!u) { mig.fokus(); return; }
             var og = mig.opg, l = og.o.r.led[u.j], st = D.stof(l.s), f = og.felter[u.j];
+            if (og.begr) { mig.eKlik(u.j); return; }
             if (f.kendt) {
                 mig.besked("Den kendte stofmængde er " + NK.html(og.o.nTekst) + " mol " + st.formel + ", og den fylder netop sine " + l.k +
                     (l.k === 1 ? " blok." : " blokke."), "");
@@ -783,9 +831,6 @@
             mig.fokus();
         });
     };
-
-    /* ----- Kemichaels praesentation ---------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc5.4-intro-regn", tilbud: "regn-tilbud" });
 
     NK.SimRegn = SimRegn;
 }());

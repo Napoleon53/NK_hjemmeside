@@ -89,6 +89,9 @@ window.NK_T28 = function (W, o, paastand, overskrift) {
         var loft = (o.loft && o.loft[f]) || 12;
         paastand(f + ": " + antal + " spørgsmål i det obligatoriske (loftet er ca. " + loft + ")", antal <= loft, antal);
         if (!ek.length) return;
+        /* En fane, hvor alle opgaver er frivillige, er fri leg med valgfrie opgaver (log_p_og_log_d fane 1,
+           18. dec. 2026): intet er laast, og der er ingen "sidste obligatoriske opgave" */
+        if (!obl.length) { paastand(f + ": alle opgaver er frivillige, og fanen er klaret fra start", m.alle()); return; }
         var forst = lister[f].indexOf(ek[0]);
         paastand(f + ": ekstraopgaverne står sidst i rækken", lister[f].slice(forst).every(function (x) { return x.frivillig; }));
         NK.visFane("fane-" + f); m.status = {}; m.aabn(0, true);
@@ -155,7 +158,9 @@ window.NK_T28 = function (W, o, paastand, overskrift) {
     var ja = d.querySelector(".om-nulstillag .om-slut-ja");
     if (ja) ja.click();
     paastand("Nulstil alt sletter fremskridtet på alle " + o.faner.length + " faner", o.faner.every(function (f) { var g = W.localStorage.getItem(M[f].opt.gem); return !Object.keys(M[f].status).length && (!g || g === "{}"); }));
-    paastand("efter Nulstil alt står fane 1 på opgave 1", d.getElementById("fane-" + o.faner[0]).classList.contains("aktiv") && M[o.faner[0]].nr === 0 && M[o.faner[0]].trinNr === 0);
+    /* En fane 1, hvor alle opgaver er frivillige, staar i fri leg i stedet (log_p_og_log_d, 18. dec. 2026) */
+    var m1 = M[o.faner[0]], fri1 = lister[o.faner[0]].every(function (x) { return x.frivillig; });
+    paastand("efter Nulstil alt står fane 1 på opgave 1" + (fri1 ? " (fri leg)" : ""), d.getElementById("fane-" + o.faner[0]).classList.contains("aktiv") && (fri1 ? m1.erFri() : (m1.nr === 0 && m1.trinNr === 0)));
     if (rekKey) { paastand("rekorden i highscoren bliver", W.localStorage.getItem(rekKey) === "777"); W.localStorage.removeItem(rekKey); }
     var ramme = document.getElementById("ramme"), bw = ramme.style.width, bh = ramme.style.height;
     [[1229, 552], [1536, 690], [1920, 1080]].forEach(function (g) {

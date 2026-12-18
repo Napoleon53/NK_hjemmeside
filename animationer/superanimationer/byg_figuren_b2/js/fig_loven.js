@@ -18,9 +18,12 @@
    Nederst to kort med bogens eksempler fra opgave B2.2.1 (25 °C):
    3 O₂(g) ⇌ 2 O₃(g) med K = 10⁻⁵⁶ M⁻¹ og 2 H₂(g) + O₂(g) ⇌ 2 H₂O(g) med
    K = 10⁸² M⁻¹. Hvert kort har reaktionsskemaet med "reaktanter" og
-   "produkter" under siderne, et vindue med molekylerne og saetningen
-   "ligevægten er [ ]" lige under K.
-   Fem fagord i to lag.
+   "produkter" under siderne, et vindue med molekylerne og bogens
+   saetning "ligevægten ligger langt mod venstre/højre" under K. Indtil
+   18. dec. 2026 var forskudt mod venstre og forskudt mod højre pladser
+   i et lag 2; bogen har dem ikke som fagord, saa kortene kommer nu frem
+   sammen med pladsen ligevægtskonstant.
+   Tre fagord i ét lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -46,8 +49,8 @@
     /* De to kort */
     var KY = 336, KB = 515, KH = 332, KXS = [25, 560];
     var KORT = [
-        { venstre: "3 O_2(g)", hoejre: "2 O_3(g)", k: "K = 10^{−56} M^{−1}", om: "er meget lille", mol: "O2", n: 11, tekst: "næsten kun reaktanter" },
-        { venstre: "2 H_2(g) + O_2(g)", hoejre: "2 H_2O(g)", k: "K = 10^{82} M^{−1}", om: "er meget stor", mol: "H2O", n: 11, tekst: "næsten kun produkter" }
+        { venstre: "3 O_2(g)", hoejre: "2 O_3(g)", k: "K = 10^{−56} M^{−1}", om: "er meget lille", mol: "O2", n: 11, tekst: "næsten kun reaktanter", ligger: "ligevægten ligger langt mod venstre" },
+        { venstre: "2 H_2(g) + O_2(g)", hoejre: "2 H_2O(g)", k: "K = 10^{82} M^{−1}", om: "er meget stor", mol: "H2O", n: 11, tekst: "næsten kun produkter", ligger: "ligevægten ligger langt mod højre" }
     ];
     var PL = KY + KH - 30;                                  /* pladserne */
     var B = 0;                                              /* pladsernes bredde (maales i tegn som i motoren) */
@@ -76,47 +79,28 @@
         var kx = cx - (wk + 8 + wo) / 2;
         KV.tekst(g, kx, KY + 266, d.k, { fs: 22, fed: true, farve: F.serieB, anker: "start" });
         KV.tekst(g, kx + wk + 8, KY + 266, d.om, { fs: 18, anker: "start" });
-        KV.tekst(g, pladsX(k) - B / 2 - 10, PL + 6, "ligevægten er", { fs: 17, anker: "end" });
-    }
-    /* "ligevægten er [plads]" staar samlet midt i kortet */
-    function pladsX(k) {
-        var w = B2.bredde("ligevægten er", 17, 400);
-        return KXS[k] + KB / 2 - (w + 10 + B) / 2 + w + 10 + B / 2;
+        KV.tekst(g, cx, PL + 6, d.ligger, { fs: 17, fed: true, farve: F.blaek });
     }
 
     NK.FIGURER.loven = {
         vb: [1100, 690],
         lag: [
             { navn: "Loven", pladser: ["ligevægtsloven", "reaktionsbrøk", "ligevægtskonstant"],
-              ros: "Reaktionsbrøken Y kan regnes ud på ethvert tidspunkt. Ligevægtsloven siger, at Y er lig med ligevægtskonstanten K ved ligevægt." },
-            { navn: "Hvor ligger ligevægten?", pladser: ["forskudt mod venstre", "forskudt mod højre"],
-              ros: "Er K meget lille, er ligevægten forskudt mod venstre. Er K meget stor, er den forskudt mod højre." }
+              ros: "Reaktionsbrøken Y kan regnes ud på ethvert tidspunkt. Ligevægtsloven siger, at Y er lig med ligevægtskonstanten K ved ligevægt." }
         ],
         pladser: [
             { id: "ligevægtsloven", ord: ["ligevægtsloven"], x: R.x + R.b / 2, y: R.y, maal: [R.x + R.b / 2, R.y], titel: true, dele: ["ramme"],
               omr: [{ r: [R.x - 5, R.y - 5, R.b + 10, R.h + 10, 18], tom: true }],
               fejl: { reaktionsbrøk: "<b>reaktionsbrøk</b> er Y og brøken til venstre, som kan regnes ud når som helst. Overskriften gælder Y = K ved ligevægt.",
-                      ligevægtskonstant: "<b>ligevægtskonstant</b> er kun K. Overskriften gælder hele udsagnet: ved ligevægt er Y lig med K.",
-                      "forskudt mod højre": "<b>forskudt mod højre</b> fortæller, hvor en ligevægt ligger. Overskriften gælder udsagnet i rammen." } },
+                      ligevægtskonstant: "<b>ligevægtskonstant</b> er kun K. Overskriften gælder hele udsagnet: ved ligevægt er Y lig med K." } },
             { id: "reaktionsbrøk", ord: ["reaktionsbrøk"], x: BR.x, y: PY, maal: [BR.x, BR.y + 52], dele: ["broek"],
               omr: [{ r: [314, BR.y - 54, 246, 106, 10] }],
               fejl: { ligevægtskonstant: "<b>ligevægtskonstant</b> er K i rammen til højre. Pladsen peger på Y og brøken, der er skrevet af efter reaktionsskemaet.",
-                      ligevægtsloven: "<b>ligevægtsloven</b> er udsagnet Y = K ved ligevægt. Pladsen peger på Y og brøken, som kan regnes ud på ethvert tidspunkt.",
-                      "forskudt mod venstre": "<b>forskudt mod venstre</b> fortæller, hvor en ligevægt ligger. Pladsen peger på Y og brøken." } },
-            { id: "ligevægtskonstant", ord: ["ligevægtskonstant"], x: KM[0], y: PY, maal: [KM[0], KM[1] + 26], dele: ["k"],
+                      ligevægtsloven: "<b>ligevægtsloven</b> er udsagnet Y = K ved ligevægt. Pladsen peger på Y og brøken, som kan regnes ud på ethvert tidspunkt." } },
+            { id: "ligevægtskonstant", ord: ["ligevægtskonstant"], x: KM[0], y: PY, maal: [KM[0], KM[1] + 26], dele: ["k", "lille", "stor"],
               omr: [{ c: [KM[0], KM[1], 26] }],
               fejl: { reaktionsbrøk: "<b>reaktionsbrøk</b> er Y og brøken til venstre. Pladsen peger på K, den værdi Y har ved ligevægt.",
-                      ligevægtsloven: "<b>ligevægtsloven</b> er hele udsagnet i rammen. Pladsen peger kun på K.",
-                      "forskudt mod højre": "<b>forskudt mod højre</b> siges om en ligevægt med meget produkt. Pladsen peger på bogstavet K." } },
-
-            { id: "forskudt mod venstre", ord: ["forskudt mod venstre"], x: 0, y: PL, maal: [0, PL], titel: true, dele: ["lille"],
-              omr: [{ r: [KXS[0] - 5, KY - 5, KB + 10, KH + 10, 18], tom: true }],
-              fejl: { "forskudt mod højre": "<b>forskudt mod højre</b> betyder meget produkt og en meget stor K. Her er K meget lille, og der er næsten kun reaktanter.",
-                      ligevægtskonstant: "<b>ligevægtskonstant</b> er K. Pladsen spørger, hvor ligevægten ligger, når K er meget lille." } },
-            { id: "forskudt mod højre", ord: ["forskudt mod højre"], x: 0, y: PL, maal: [0, PL], titel: true, dele: ["stor"],
-              omr: [{ r: [KXS[1] - 5, KY - 5, KB + 10, KH + 10, 18], tom: true }],
-              fejl: { "forskudt mod venstre": "<b>forskudt mod venstre</b> betyder meget reaktant og en meget lille K. Her er K meget stor, og der er næsten kun produkter.",
-                      ligevægtskonstant: "<b>ligevægtskonstant</b> er K. Pladsen spørger, hvor ligevægten ligger, når K er meget stor." } }
+                      ligevægtsloven: "<b>ligevægtsloven</b> er hele udsagnet i rammen. Pladsen peger kun på K." } }
         ],
 
         tegn: function (api) {
@@ -142,11 +126,6 @@
             pk.omr = [{ c: [KM[0], KM[1], 26] }];
             pk.maal = [KM[0], KM[1] + 26];
             pk.x = Math.min(KM[0], R.x + R.b - 16 - B / 2);
-            [0, 1].forEach(function (k) {
-                var p = self.pladser.filter(function (q) { return q.id === (k ? "forskudt mod højre" : "forskudt mod venstre"); })[0];
-                p.x = pladsX(k);
-                p.maal = [p.x, PL];
-            });
 
             /* ----- Lag 1: ligevægtsloven -------------------------------------------- */
             api.del("ramme", {
@@ -192,9 +171,9 @@
                 byg: function (g, r, an) { an.pop(r.t, 0, 500); }
             });
 
-            /* ----- Lag 2: to kort med K meget lille og meget stor -------------------- */
-            api.del("lille", { lag: 1, fuld: function (g) { kort(g, 0); return {}; }, byg: function (g, r, an) { an.fade(g, 0, 500); } });
-            api.del("stor", { lag: 1, fuld: function (g) { kort(g, 1); return {}; }, byg: function (g, r, an) { an.fade(g, 0, 500); } });
+            /* ----- To kort med K meget lille og meget stor (kommer med K) ----------- */
+            api.del("lille", { lag: 0, fuld: function (g) { kort(g, 0); return {}; }, byg: function (g, r, an) { an.fade(g, 0, 500); } });
+            api.del("stor", { lag: 0, fuld: function (g) { kort(g, 1); return {}; }, byg: function (g, r, an) { an.fade(g, 0, 500); } });
         }
     };
 }());

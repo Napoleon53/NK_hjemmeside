@@ -21,8 +21,10 @@
                           svar sender. De forkerte er de typiske fejl.
      2 Tast udregningen   lommeregneren i panelet siger til, naar tallet er
                           rigtigt (og hvad der er galt ved en typisk fejl)
-     3 Skriv svaret       rund af, og skriv det i feltet i panelet (kortet
-                          Regnestykket); Indsend svar eller Enter sender
+     3 Skriv svaret       rund af, og skriv det i feltet paa kortet;
+                          Indsend svar eller Enter sender (feltet flyttede
+                          fra panelet til kortet ved den lette gennemgang
+                          18. dec. 2026, R1; panelet har de regnede trin)
    Giv hint paa kortet hjaelper med den bid, man er ved: Giv hint, og saa
    Vis formlen, Vis tasterne eller Vis svaret. Efter en rigtig formel og et
    rigtigt trin bliver kortet staaende med forklaringen og Naeste; efter
@@ -45,9 +47,10 @@
 
     var NAVN = { h: "[H₃O⁺]", oh: "[OH⁻]", ph: "pH" };
 
-    /* Korte formler til pilene, naar der ikke er plads til de lange */
+    /* Korte formler til pilene, naar der ikke er plads til de lange.
+       Vands ionprodukt staar som i bogens figur af regnevejen. */
     var KORT = {
-        "h>ph": "−log", "ph>h": "10^{−pH}", "h>oh": "K_{w} / [H₃O⁺]", "oh>h": "K_{w} / [OH⁻]"
+        "h>ph": "−log₁₀", "ph>h": "10^{−pH} M", "h>oh": "vands ionprodukt", "oh>h": "vands ionprodukt"
     };
 
     var KNAP = {
@@ -75,7 +78,6 @@
         this.fast = { html: "", klasse: "" };
 
         this.bygPanel();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.nyOpgave();
@@ -101,16 +103,19 @@
         return NK.klamp(st.ph + NK.r(-D.VARIATION, D.VARIATION), 0.3, 13.7);
     };
 
-    /* Fane 1: [H₃O⁺] staar paa kortet, eleven regner pH */
+    /* Fane 1: [H₃O⁺] staar paa kortet, eleven regner pH. Den foerste opgave
+       er bogens eksempel og skriver koncentrationen som bogen: 0,0025 M. */
     P.lavPh = function (nr) {
         var st = this.naesteStof(D.START_PH, nr);
         var h = K.rund(K.h3o(this.variation(st, nr)));
-        var t = K.trinPhAfH(h);
+        var kommatal = nr === 0;
+        var t = K.trinPhAfH(h, null, kommatal);
+        var hT = kommatal ? K.decimal(h) + " M" : K.konc(h);
         return {
             navn: st.navn, stof: st.id, givet: "h",
-            tekst: "Hvad er pH i " + st.navn.toLowerCase() + " med [H₃O⁺] = " + K.konc(h) + "?",
-            udsagn: st.navn + " har [H₃O⁺] = " + K.konc(h) + ". Du skal finde pH.",
-            etiket: [{ id: "h", navn: "[H₃O⁺]", vaerdi: K.konc(h), trykt: true }, { id: "ph", navn: "pH", trin: 0 }],
+            tekst: "Hvad er pH i " + st.navn.toLowerCase() + " med [H₃O⁺] = " + hT + "?",
+            udsagn: st.navn + " har [H₃O⁺] = " + hT + ". Du skal finde pH.",
+            etiket: [{ id: "h", navn: "[H₃O⁺]", vaerdi: hT, trykt: true }, { id: "ph", navn: "pH", trin: 0 }],
             trin: [t],
             slutPh: t.facit
         };
@@ -166,8 +171,8 @@
             var b3 = K.trinHAfOh(oh);
             var h = K.rund(b3.facit);
             var b4 = K.trinPhAfH(h, [
-                [-K.log10(oh), "Du har regnet −log[OH⁻]. pH regnes ud fra [H₃O⁺]."],
-                [-K.log10(c), "Du har regnet −log af koncentrationen på flasken. pH regnes ud fra [H₃O⁺]."]
+                [-K.log10(oh), "Du har regnet −log₁₀[OH⁻]. pH regnes ud fra [H₃O⁺]."],
+                [-K.log10(c), "Du har regnet −log₁₀ af koncentrationen på flasken. pH regnes ud fra [H₃O⁺]."]
             ]);
             opg.trin = [b1, b2, b3, b4];
             opg.etiket = [{ id: "oh", navn: "[OH⁻]", trin: 1 }, { id: "h", navn: "[H₃O⁺]", trin: 2 }, { id: "ph", navn: "pH", trin: 3 }];
@@ -222,6 +227,7 @@
         this.valgtFormel = null;
         this.venter = null;
         this.pegKnap = false;
+        this.fokusNu = this.bid === "skriv";
         this.bygRaekker();
         this.visKort();
     };
@@ -231,6 +237,7 @@
         var i = this.bider.indexOf(this.bid);
         if (i < this.bider.length - 1) this.bid = this.bider[i + 1];
         this.hjaelp = 0;
+        this.fokusNu = this.bid === "skriv";
         this.visBider();
         this.visKort();
     };
@@ -303,7 +310,7 @@
         }
     };
 
-    /* Indsend svar: formlen, der er valgt, eller tallet i feltet i panelet */
+    /* Indsend svar: formlen, der er valgt, eller tallet i feltet paa kortet */
     P.indsend = function () {
         if (!this.kanSendes()) { this.kort.blink(); return; }
         this.pegKnap = false;
@@ -311,9 +318,9 @@
         this.tjek();
     };
 
+    /* Feltet paa kortet (R1): det staar der, naar formlen er valgt */
     P.feltInput = function () {
-        var raekke = this.el.raekker.querySelector('[data-i="' + this.trinNr + '"]');
-        return raekke ? raekke.querySelectorAll(".trin-felt:not([hidden]) input") : [];
+        return this.el.skort.querySelectorAll(".sk-feltplads .sk-felt input");
     };
 
     P.kanSendes = function () {
@@ -337,9 +344,8 @@
             if (!this.formelOk) this.kendte[this.pilNoegle(t)] = true;
             this.formelOk = true;
             this.tastVist = vis;
-            this.besked((R.iDemo() ? "Lommeregneren viser <b>" : "Rigtigt regnet. Lommeregneren viser <b>") + NK.html(vis) + "</b>. " +
-                K.formelHtml(t.skrivTekst), R.iDemo() ? "gul" : "god");
-            if (this.bid !== "skriv") { this.bid = "skriv"; this.hjaelp = 0; }
+            this.besked((R.iDemo() ? "Lommeregneren viser <b>" : "Rigtigt regnet. Lommeregneren viser <b>") + NK.html(vis) + "</b>.", R.iDemo() ? "gul" : "god");
+            if (this.bid !== "skriv") { this.bid = "skriv"; this.hjaelp = 0; this.fokusNu = true; }
             this.visBider();
             this.visKort();
             return;
@@ -367,7 +373,7 @@
             this.formelValgt(true);
             return;
         } else if (this.bid === "tast") {
-            this.besked("Se lommeregneren i panelet. Den taster selv, én tast ad gangen.", "gul");
+            this.besked("Se lommeregneren til højre. Den taster selv, én tast ad gangen.", "gul");
             R.demo(t.taster);
         } else {
             this.visSvar();
@@ -395,7 +401,6 @@
         var sidste = i >= this.opg.trin.length - 1;
         this.pegKnap = false;
         this.besked("", "");
-        if (this.afvisTilbud) this.afvisTilbud();
         if (sidste) {
             this.opgaveFaerdig();
             this.bygRaekker();
@@ -427,18 +432,16 @@
     P.tjek = function () {
         if (this.faerdig || this.venter) return;
         var t = this.trin();
-        var raekke = this.el.raekker.querySelector('[data-i="' + this.trinNr + '"]');
-        if (!raekke) return;
-        var felt = raekke.querySelector(".felt");
-        var ind = raekke.querySelectorAll("input");
-        if (!ind.length) return;
+        var felt = this.el.skort.querySelector(".sk-feltplads .sk-felt");
+        var ind = this.feltInput();
+        if (!felt || !ind.length) return;
         var tal;
         if (t.felt === "konc") {
             if (!ind[0].value.trim()) { this.besked("Skriv tallet foran · 10 i det store felt og eksponenten i det lille felt.", "peger"); return; }
             tal = K.laesKonc(ind[0].value, ind[1].value);
             if (!tal) { this.fejl(felt, "Det kan ikke læses som et tal. Skriv fx 3,8 i det store felt og −4 i det lille."); return; }
         } else {
-            if (!ind[0].value.trim()) { this.besked("Skriv svaret i feltet i panelet.", "peger"); return; }
+            if (!ind[0].value.trim()) { this.besked("Skriv svaret i feltet.", "peger"); return; }
             tal = K.laesTal(ind[0].value);
             if (!tal) { this.fejl(felt, "Det kan ikke læses som et tal. Skriv fx " + (t.felt === "ph" ? "2,30." : "2.")); return; }
             if (t.felt === "tal" && tal.v !== Math.round(tal.v)) { this.fejl(felt, "Skriv et helt tal."); return; }
@@ -460,6 +463,7 @@
         felt.classList.remove("ryst");
         void felt.offsetWidth;
         felt.classList.add("ryst");
+        this.fejlFelt = true;
     };
 
     /* ----- Panelet ------------------------------------------------------------------------ */
@@ -480,11 +484,15 @@
             indsend: function () { mig.indsend(); },
             videre: function () { mig.videre(); }
         });
-        /* Feltet i panelet: Enter er Indsend svar */
-        this.el.raekker.addEventListener("keydown", function (e) {
+        /* Feltet paa kortet: Enter er Indsend svar */
+        this.el.skort.addEventListener("keydown", function (e) {
             if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); mig.indsend(); }
         });
-        this.el.raekker.addEventListener("input", function () { mig.visKort(); });
+        this.el.skort.addEventListener("input", function () {
+            var f = mig.el.skort.querySelector(".sk-felt.ryst");
+            if (f) f.classList.remove("ryst");
+            mig.visKort();
+        });
     };
 
     /* Beskeden nederst paa kortet: hint, fejl eller et svar paa et klik */
@@ -509,36 +517,32 @@
             NK.html(t.maple) + ";</span>" + ud + "</span>";
     };
 
-    function feltHtml(t) {
-        var ok = "";      /* Indsend svar paa kortet (og Enter) sender feltet */
-        var ind = '<input type="text" inputmode="decimal" autocomplete="off" spellcheck="false"';
+    /* Feltet til svaret paa kortet. data-k holder det, eleven har skrevet,
+       naar kortet tegnes om (js/skort.js). */
+    function feltHtml(t, nr) {
+        var ind = '<input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-k="t' + nr;
         if (t.felt === "konc") {
-            return '<div class="felt aktiv felt-konc"><span class="felt-pre">' + t.stoerrelse + ' =</span>' +
-                ind + ' class="mant" placeholder="fx 2,5" aria-label="Tallet foran · 10">' +
-                '<span class="felt-mid">· 10</span>' +
-                ind + ' class="eksp" placeholder="−3" aria-label="Eksponenten">' +
-                '<span class="felt-efter">M</span>' + ok + "</div>";
+            return '<div class="sk-felt sk-felt-konc"><span class="sk-felt-pre">' + t.stoerrelse + ' =</span>' +
+                ind + 'm" class="sk-felt-in mant" placeholder="fx 2,5" aria-label="Tallet foran · 10">' +
+                '<span class="sk-felt-mid">· 10</span>' +
+                ind + 'e" class="sk-felt-in eksp" placeholder="−3" aria-label="Eksponenten">' +
+                '<span class="sk-felt-enh">M</span></div>';
         }
         if (t.felt === "tal") {
-            return '<div class="felt aktiv felt-tal"><span class="felt-pre">' + t.skemaFoer + "</span>" +
-                ind + ' class="lille" aria-label="Antal OH⁻">' +
-                '<span class="felt-efter">' + t.skemaEfter + "</span>" + ok + "</div>";
+            return '<div class="sk-felt sk-felt-tal"><span class="sk-felt-pre">' + t.skemaFoer + "</span>" +
+                ind + 't" class="sk-felt-in lille" aria-label="Antal OH⁻">' +
+                '<span class="sk-felt-enh">' + t.skemaEfter + "</span></div>";
         }
-        return '<div class="felt aktiv felt-ph"><span class="felt-pre">pH =</span>' +
-            ind + ' placeholder="fx 2,30" aria-label="pH">' + ok + "</div>";
+        return '<div class="sk-felt sk-felt-ph"><span class="sk-felt-pre">pH =</span>' +
+            ind + 'p" class="sk-felt-in" placeholder="fx 2,30" aria-label="pH"></div>';
     }
 
-    /* Det aktuelle trin i panelet: overskrift, evt. skemaet og feltet. Formlen
-       og det, der skal tastes, staar paa kortet i scenen. Feltet kommer frem,
-       saa snart formlen er valgt (visBider), og bygges ikke om, mens eleven
-       skriver i det. */
+    /* Det aktuelle trin i panelet: kun overskriften. Formlen, det, der skal
+       tastes, og feltet til svaret staar paa kortet i scenen. */
     P.trinHtml = function (t, i) {
         var flere = this.opg.trin.length > 1;
-        var html = flere ? '<div class="trin-hoved"><span class="trin-nr">Trin ' + (i + 1) + " af " + this.opg.trin.length + "</span>" +
-            '<span class="trin-spm">' + t.spm + "</span></div>" : "";
-        if (t.skema) html += '<div class="trin-skema">' + t.skema + "</div>";
-        return html + '<p class="note trin-vent"' + (this.formelOk ? " hidden" : "") + ">Feltet til svaret kommer her, når formlen er valgt på kortet.</p>" +
-            '<div class="trin-felt"' + (this.formelOk ? "" : " hidden") + ">" + feltHtml(t) + "</div>";
+        return flere ? '<div class="trin-hoved"><span class="trin-nr">Trin ' + (i + 1) + " af " + this.opg.trin.length + "</span>" +
+            '<span class="trin-spm">' + t.spm + "</span></div>" : '<div class="trin-hoved"><span class="trin-spm">' + t.spm + "</span></div>";
     };
 
     /* Formlerne i en fast, blandet raekkefoelge pr. trin */
@@ -570,15 +574,8 @@
         this.visBider();
     };
 
-    /* Feltet i panelet ses, saa snart formlen er valgt */
+    /* Feltet paa kortet ses, saa snart formlen er valgt (visKort) */
     P.visBider = function () {
-        if (!this.faerdig) {
-            var raekke = this.el.raekker.querySelector('[data-i="' + this.trinNr + '"]');
-            var felt = raekke && raekke.querySelector(".trin-felt");
-            if (felt && felt.hidden === !!this.formelOk) felt.hidden = !this.formelOk;
-            var vent = raekke && raekke.querySelector(".trin-vent");
-            if (vent && vent.hidden !== !!this.formelOk) vent.hidden = !!this.formelOk;
-        }
         this.rulNed();
         this.visKort();
     };
@@ -594,9 +591,15 @@
     P.bidTekst = function () {
         var t = this.trin();
         if (this.bid === "formel") return "Hvilken formel går fra " + this.stationNavn(this.fraNoegle(t)) + " til " + NAVN[t.til] + "?";
-        if (this.bid === "tast") return K.formelHtml(t.tastTekst) + " Lommeregneren står i panelet.";
-        return K.formelHtml(t.skrivTekst).replace(/ i (feltet|felterne)\.$/, " i $1 i panelet.");
+        if (this.bid === "tast") return K.formelHtml(t.tastTekst);
+        return K.formelHtml(t.spmKort || t.skrivTekst);
     };
+
+    /* Den lille linje under den store (bruges ikke nu: kortet skal vaere lavt) */
+    P.bidLille = function () { return ""; };
+
+    /* Den store linje paa kortet: spoergsmaalet eller handlingen (R6, body.stort) */
+    function stor(html) { return '<span class="sk-spm sk-linje">' + html + "</span>"; }
 
     /* Papirkortet: opgaven, trinet og bidden, formlerne, beskeden, Giv hint og
        Indsend svar. Efter en rigtig formel, et rigtigt trin og den sidste
@@ -606,11 +609,13 @@
         if (!this.kort || !this.opg) return;
         if (!this.faerdig && !this.opg.trin[this.trinNr]) return;      /* en ny opgave er ved at blive stillet op */
         var mig = this, opg = this.opg, flere = opg.trin.length > 1;
-        var o = { chip: "Opgave " + this.nr, tekst: opg.tekst, besked: this.fast, hint: null, indsend: null };
+        var o = { chip: "Opgave " + this.nr, tekst: opg.udsagn, besked: this.fast, hint: null, indsend: null };
         var l = this.linje();
         if (l && (this.info || !o.besked.html)) o.besked = { html: l, klasse: "peger" };
         if (this.faerdig) {
+            /* Kortet bliver paa opgavens spoergsmaal med ✓ Rigtigt og beregningen */
             var slut = this.opg.trin[this.opg.trin.length - 1];
+            o.tekst = opg.tekst;
             o.bliv = {
                 vist: this.vistNogen,
                 tekst: this.maaling ? K.hel(slut.beregning) + ". " + this.F.status.maaler :
@@ -621,32 +626,33 @@
             return;
         }
         var t = this.trin();
-        var nrTekst = flere ? '<span class="sk-trin-nr">Trin ' + (this.trinNr + 1) + " af " + opg.trin.length + "</span> " : "";
+        if (flere) o.chip += " · Trin " + (this.trinNr + 1) + " af " + opg.trin.length;
+        /* Reaktionsskemaet til syren staar paa kortet, mens formlen vaelges (formelHint og forkl henviser til det) */
+        var skema = t.skema && this.bid === "formel" ? '<p class="sk-skema">' + NK.html(t.skema) + "</p>" : "";
         if (this.venter === "trin") {
-            o.ekstra = '<p class="sk-trin">' + nrTekst + K.formelHtml(t.skrivTekst) + "</p>";
+            o.ekstra = '<p class="sk-trin">' + stor(K.formelHtml(t.spmKort || t.skrivTekst)) + "</p>";
             o.bliv = { vist: this.status[this.trinNr] === "vist", knap: "Næste trin →",
-                tekst: (this.status[this.trinNr] === "vist" ? "Svaret står i feltet. " : "") + K.hel(t.beregning) + "." + (this.trinNote ? " " + this.trinNote : "") };
+                tekst: (this.status[this.trinNr] === "vist" ? "Svaret står på etiketten. " : "") + K.hel(t.beregning) + "." + (this.trinNote ? " " + this.trinNote : "") };
             this.kort.vis(o);
             return;
         }
-        /* Ved formlen staar opgaven som indledning, og formlen er spoergsmaalet */
-        if (this.bid === "formel") {
-            o.tekst = opg.udsagn;
-            o.ekstra = '<p class="sk-trin">' + nrTekst + (NK.Papir ? NK.Papir.tekst(this.bidTekst()) : this.bidTekst()) + "</p>";
-        } else o.ekstra = '<p class="sk-trin">' + nrTekst + this.bidTekst() + "</p>";
+        var lille = this.bidLille();
+        o.ekstra = skema + '<p class="sk-trin">' + stor(this.bidTekst()) + (lille ? '<span class="sk-lille">' + lille + "</span>" : "") + "</p>";
         if (this.bid === "formel") {
             o.svar = this.formelOrden(t).map(function (k) {
                 var kl = "";
                 if (mig.venter === "formel") kl = t.formler[k].rigtig ? (mig.formelVist ? "svar-vist" : "rigtig") : (mig.forkerteFormler[k] ? "forkert" : "dim");
                 else if (mig.forkerteFormler[k]) kl = "forkert";
                 else if (mig.valgtFormel === k) kl = "valgt";
-                return { html: K.formelHtml(t.formler[k].f), kl: kl };
+                return { html: K.fHtml(t.formler[k]), kl: kl };
             });
             o.laast = this.venter === "formel";
+        } else {
+            o.felt = feltHtml(t, this.trinNr);
         }
         if (this.venter === "formel") {
             o.bliv = { vist: this.formelVist, knap: "Næste →",
-                tekst: "Formlen er " + K.formelHtml(rigtigFormel(t).f) + ". Den står nu på pilen i regnevejen." };
+                tekst: "Formlen er " + K.fHtml(rigtigFormel(t)) + ". Den står nu på pilen i regnevejen." };
             this.kort.vis(o);
             return;
         }
@@ -655,6 +661,11 @@
         o.indsend = { tekst: "Indsend svar", klar: this.kanSendes() };
         this.kort.vis(o);
         this.visKortIgen = demo;
+        if (this.fokusNu && this.bid === "skriv") {
+            this.fokusNu = false;
+            var ind = this.feltInput();
+            if (ind.length && document.activeElement !== ind[0]) ind[0].focus({ preventScroll: true });
+        }
     };
 
     /* Det, kortet siger ud over beskeden (der er ingen linje nederst): et svar
@@ -682,20 +693,22 @@
         lay.bordY = Math.round(H * 0.86);
         lay.px = NK.klamp(Math.min(W * 0.018, H * 0.03), 11, 17);
 
-        /* Regnevejen: oeverst, med luft til knapperne om praesentationen */
-        var sb = NK.klamp(W * 0.13, 76, 140), sh = NK.klamp(H * 0.085, 32, 58);
-        /* Under papirkortet */
+        /* Regnevejen: oeverst, lige under papirkortet, paa én raekke. Paa fane 3
+           staar flasken c til venstre som i bogens figur af regnevejen:
+           c(base) -> [OH⁻] -> [H₃O⁺] -> pH, og en syre gaar direkte fra c til
+           [H₃O⁺] (let gennemgang 18. dec. 2026; foer stod c over raekken, og
+           flasken og pH-metret blev smaa). Stationerne vokser paa en stor skaerm. */
+        var staerk = this.p === "staerk";
+        var sb = NK.klamp(W * (staerk ? 0.12 : 0.13), 76, 170), sh = NK.klamp(H * 0.085, 32, 70);
         var top = 10 + this.kortZone() + 8;
-        var raekkeY = top + lay.px * 1.9 + sh / 2;
-        if (this.p === "staerk") {
-            raekkeY = top + sh / 2 + sh + NK.klamp(H * 0.1, 40, 84);
-        }
-        var xs = { oh: W * 0.17, h: W * 0.5, ph: W * 0.83 };
+        lay.pilPx = NK.klamp(Math.max(lay.px - 1, sh * 0.27), 11, 19);
+        var raekkeY = top + lay.pilPx * 2 + sh / 2;
+        var xs = staerk ? { c: W * 0.11, oh: W * 0.37, h: W * 0.63, ph: W * 0.89 } : { oh: W * 0.17, h: W * 0.5, ph: W * 0.83 };
         lay.st = {};
         ["oh", "h", "ph"].forEach(function (id) { lay.st[id] = { id: id, x: xs[id], y: raekkeY, b: sb, h: sh }; });
-        if (this.p === "staerk") {
-            lay.st.cb = { id: "c", noegle: "cb", x: xs.oh, y: top + sh / 2, b: sb, h: sh };
-            lay.st.cs = { id: "c", noegle: "cs", x: xs.h, y: top + sh / 2, b: sb, h: sh };
+        if (staerk) {
+            lay.st.cb = { id: "c", noegle: "cb", x: xs.c, y: raekkeY, b: sb, h: sh };
+            lay.st.cs = { id: "c", noegle: "cs", x: xs.c, y: raekkeY, b: sb, h: sh };
         }
         var dy = sh * 0.2;
         var mel = function (a, b) { return { x0: a.x + a.b / 2 + 8, x1: b.x - b.b / 2 - 8 }; };
@@ -707,34 +720,34 @@
             "h>ph": { x0: m2.x0, y0: raekkeY - dy, x1: m2.x1, y1: raekkeY - dy, side: "over" },
             "ph>h": { x0: m2.x1, y0: raekkeY + dy, x1: m2.x0, y1: raekkeY + dy, side: "under" }
         };
-        if (this.p === "staerk") {
-            lay.pile["cb>oh"] = { x0: S.cb.x, y0: S.cb.y + sh / 2 + 5, x1: S.oh.x, y1: S.oh.y - sh / 2 - 5, side: "hoejre" };
-            lay.pile["cs>h"] = { x0: S.cs.x, y0: S.cs.y + sh / 2 + 5, x1: S.h.x, y1: S.h.y - sh / 2 - 5, side: "hoejre" };
+        if (staerk) {
+            var m0 = mel(S.cb, S.oh), ms = mel(S.cs, S.h);
+            lay.pile["cb>oh"] = { x0: m0.x0, y0: raekkeY - dy, x1: m0.x1, y1: raekkeY - dy, side: "over" };
+            lay.pile["cs>h"] = { x0: ms.x0, y0: raekkeY - dy, x1: ms.x1, y1: raekkeY - dy, side: "over" };
         }
         lay.pilPlads = m1.x1 - m1.x0 - 12;
-        lay.pilPx = NK.klamp(lay.px - 1, 11, 16);
-        lay.vejBund = raekkeY + sh / 2 + lay.px * 1.9;
+        lay.vejBund = raekkeY + sh / 2 + lay.pilPx * 2;
 
         /* Bordet: glasset, kortet og pH-metret */
         var ctx = this.L.ctx;
         var plads2 = lay.bordY - lay.vejBund - 30;
-        var hi = NK.klamp(Math.min(plads2, H * 0.4, W * 0.26, 280), 56, 280);
+        var hi = NK.klamp(Math.min(plads2, H * 0.4, W * 0.26, 360), 56, 360);
         lay.hi = hi;
         lay.kop = { x: kant + 24, y: lay.bordY };
-        var mh = NK.klamp(hi * 0.85, 60, 210), mb = mh * 80 / 140;
+        var mh = NK.klamp(hi * 0.85, 60, 290), mb = mh * 80 / 140;
         lay.meter = { x: W - kant - mb / 2 - 10, bund: lay.bordY, h: mh, b: mb };
         var gb = this.p === "staerk" ? hi * 90 / 140 : Tg.stofBredde(hi);
         lay.glas = { x: NK.klamp(W * 0.3, kant + 120, W * 0.5), b: gb };
         lay.etiketX = lay.glas.x + gb / 2 + 20;
-        lay.etiketPx = NK.klamp(Math.min(W * 0.02, hi * 0.11), 12, 19);
+        lay.etiketPx = NK.klamp(Math.min(W * 0.02, hi * 0.11), 12, 24);
         /* Kortet skal kunne vaere mellem glasset og pH-metret */
         var maks = lay.meter.x - mb / 2 - 16 - lay.etiketX;
         var proeve = this.opg ? this.opg.etiket.map(function (l) { return { navn: l.navn, vaerdi: "8,8 · 10⁻¹⁴ M" }; }) : [];
         while (proeve.length && lay.etiketPx > 10 && Tg.etiketMaal(ctx, proeve, lay.etiketPx).b > maks) lay.etiketPx -= 0.5;
         this.lay = lay;
 
-        var a = S.oh, c = S.ph;
-        var vejTop = this.p === "staerk" ? S.cb.y - sh / 2 : a.y - sh / 2 - lay.px * 1.9;
+        var a = staerk ? S.cb : S.oh, c = S.ph;
+        var vejTop = a.y - sh / 2 - lay.pilPx * 2;
         this.saetAnker(this.p + "-anker-vej", a.x - a.b / 2 - 6, vejTop - 4, c.x + c.b / 2 - a.x + a.b / 2 + 12, lay.vejBund - vejTop + 6);
         this.saetAnker(this.p + "-anker-glas", lay.glas.x - gb / 2 - 8, lay.bordY - hi - 10, gb + 16, hi + 30);
         this.saetAnker(this.p + "-anker-meter", lay.meter.x - mb / 2 - 6, lay.bordY - mh - 8, mb + 12, mh + 12);
@@ -743,7 +756,7 @@
     };
 
     /* Den plads, papirkortet har oeverst i scenen (selvtesten maaler den) */
-    P.kortZone = function () { return NK.Skort.zone(this.L.canvas, 188, 204); };
+    P.kortZone = function () { return NK.Skort.zone(this.L.canvas, 204, 222); };      /* foer 188 og 204; stort spoergsmaal og feltet paa kortet */
 
     P.etiketY = function () {
         var lay = this.lay;
@@ -806,7 +819,7 @@
         if (!this.kendte[n]) return null;
         var mig = this, f = null;
         this.opg.trin.forEach(function (t) {
-            if (mig.pilNoegle(t) === n && t.formler) f = rigtigFormel(t).f;
+            if (mig.pilNoegle(t) === n && t.formler) { var rf = rigtigFormel(t); f = rf.pil || rf.f; }
         });
         if (!f) return null;
         if (KORT[n] && this.lay && Tg.formelBredde(this.L.ctx, f, this.lay.pilPx, "700") > this.lay.pilPlads) return KORT[n];
@@ -835,7 +848,7 @@
         if (m) {
             m.t += dt / MAALER;
             if (m.t < 0.3) this.visning = "--,--";
-            else if (m.t < 0.8) this.visning = K.phTekst((Math.floor(this.tid * 17) % 1400) / 100);
+            else if (m.t < 0.8) this.visning = K.phTekst(NK.lerp(7, m.ph, NK.blod((m.t - 0.3) / 0.5)));   /* glider roligt fra 7,00 (R23) */
             else this.visning = K.phTekst(m.ph);
             if (m.t >= 1) {
                 this.maaling = null;
@@ -855,7 +868,6 @@
         this.visStatus();
         if (this.visKortIgen !== R.iDemo()) { this.visKortIgen = R.iDemo(); this.visKort(); }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     /* Elektrodens spids: i hvile over glasset, dykket under maalingen */
@@ -959,11 +971,13 @@
             var u = mig.fremme("p" + n, mig.pilSes(n));
             if (u <= 0) return;
             var p = lay.pile[n], v = NK.blod(u);
+            var et = u >= 1 ? mig.pilEtiket(n) : null;
+            var epx = et ? Tg.formelPx(ctx, et, Math.abs(p.x1 - p.x0) + 10, lay.pilPx, 10, "700") : lay.pilPx;
             ctx.save();
             ctx.globalAlpha *= v;
             Tg.vejPil(ctx, {
-                x0: p.x0, y0: p.y0, x1: NK.lerp(p.x0, p.x1, v), y1: NK.lerp(p.y0, p.y1, v), side: p.side, px: lay.pilPx,
-                status: mig.pilStatus(n), etiket: u >= 1 ? mig.pilEtiket(n) : null,
+                x0: p.x0, y0: p.y0, x1: NK.lerp(p.x0, p.x1, v), y1: NK.lerp(p.y0, p.y1, v), side: p.side, px: epx,
+                status: mig.pilStatus(n), etiket: et,
                 lys: mig.over && mig.over.slags === "pil" && mig.over.n === n
             }, mig.tid);
             ctx.restore();
@@ -1030,7 +1044,6 @@
     };
 
     P.klik = function (pt) {
-        if (this.laererIntroKlik && this.laererIntroKlik(pt.x, pt.y)) return;
         if (this.laererKlik && this.laererKlik(pt.x, pt.y)) return;
         var u = this.hvadErUnder(pt);
         if (!u) return;
@@ -1044,7 +1057,7 @@
         if (u.slags === "pil") {
             var f = this.pilEtiket(u.n);
             var dele = u.n.split(">");
-            this.visInfo("Formlen på pilen er <b>" + K.formelHtml(f || "") + "</b>. Den går fra " +
+            this.visInfo((u.n === "h>oh" || u.n === "oh>h" ? "Pilen er vands ionprodukt, <b>" : "Formlen på pilen er <b>") + K.formelHtml(f || "") + "</b>. Den går fra " +
                 this.stationNavn(dele[0] === "cs" || dele[0] === "cb" ? dele[0] : dele[0]) + " til " + NAVN[dele[1]] + ".");
             return;
         }
@@ -1073,16 +1086,14 @@
 
     P.nulstil = function () { this.nyOpgave(); };
 
-    /* ----- Kemichaels praesentation ---------------------------------------------------
-       Tilbuddet (../kemichael/praesentation.js) er bundet til én fane pr.
-       prototype, saa hver fane faar sin egen lille underklasse af SimRegn.
-       Trinnene og den gule ramme laegges paa i js/laerer.js. */
+    /* ----- De tre faner ------------------------------------------------------------------
+       Kemichaels praesentation er taget ud ved den lette gennemgang 18. dec.
+       2026 (R25). Han kommer kun med rosen og paaskeaegget (js/laerer.js). */
 
     function fane(p) {
         function Fane() { SimRegn.call(this, p); }
         Fane.prototype = Object.create(SimRegn.prototype);
         Fane.prototype.constructor = Fane;
-        NK.Praesentation.kobl(Fane.prototype, { noegle: "nk-sc7.3-intro-" + p, tilbud: p + "-tilbud" });
         return Fane;
     }
 

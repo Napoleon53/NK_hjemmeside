@@ -7,15 +7,16 @@
    Øverst til højre de ni aminosyrer, kroppen ikke selv kan danne (fra
    afsnittets tekst). Kortets titel er essentiel aminosyre.
    I midten bogens b7-aminosyrer-syv med fem af de syv: alanin og valin,
-   serin, asparaginsyre og lysin. Bogens kortitler er afløst af pladserne; de
-   sidder skiftevis øverst og nederst (1. dec. 2026, lange ord).
+   serin, asparaginsyre og lysin med bogens kortitler som tekst. De fire
+   slags sidekæder er ikke fagord fra 18. dec. 2026, saa raekken staar i
+   farver fra start i laget med amfoionen.
    Glycin og cystein er taget ud, så figuren bliver mindre.
    Nederst til venstre glycin, der reagerer med sig selv og bliver til
    en amfoion (afsnittets reaktionsskema). Nederst til højre bogens
    b7-aminosyre-fordeling for glycin. Kurvernes navn "amfoion" er taget af,
    og pladsen isoelektrisk punkt sidder, hvor bogen skriver det. Glycins
    isoelektriske punkt står ikke som tal (det er holdt ude af bogen).
-   Ti fagord i tre lag.
+   Seks fagord i to lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -40,15 +41,15 @@
     var ESS = ["histidin", "isoleucin", "leucin", "lysin", "methionin", "phenylalanin", "threonin", "tryptophan", "valin"];
 
     /* ----- Lag 2: sidekaederne ----------------------------------------------- */
-    var RY = 228, RH = 252;
+    var RY = 228, RH = 262;
     var KU = { x: 14, y: RY, b: 380, h: RH }, KP = { x: 408, y: RY, b: 236, h: RH },
         KS = { x: 658, y: RY, b: 236, h: RH }, KB = { x: 908, y: RY, b: 238, h: RH };
-    var LY = RY + 64, NAVN = RY + RH - 34, DY = 26;
+    var LY = RY + 74, NAVN = RY + RH - 20, DY = 26;
 
     /* ----- Lag 3 ------------------------------------------------------------- */
-    var KA = { x: 14, y: 526, b: 398, h: 210 };
+    var KA = { x: 14, y: 536, b: 398, h: 210 };
     var AY = KA.y + 72, AY2 = KA.y + 136;
-    var KD = { x: 426, y: 526, b: 720, h: 210 };
+    var KD = { x: 426, y: 536, b: 720, h: 210 };
     var DG = { xa: KD.x + 74, xb: KD.x + KD.b - 54, ya: KD.y + 74, yb: KD.y + 168, xmax: 14, ymax: 100 };
     function DX(v) { return DG.xa + (DG.xb - DG.xa) * v / DG.xmax; }
     function DYv(v) { return DG.yb - (DG.yb - DG.ya) * v / DG.ymax; }
@@ -76,54 +77,27 @@
         return { id: id, ord: [id], x: x, y: y, maal: [x, y], titel: true, dele: dele,
             omr: [{ r: [k.x - 5, k.y - 5, k.b + 10, k.h + 10, 18], tom: true }], fejl: fejl };
     }
-    var SIDE_FEJL = {
-        u: "<b>upolær sidekæde</b> består næsten kun af carbon og hydrogen. ",
-        p: "<b>polær sidekæde</b> kan danne hydrogenbindinger, for eksempel med OH. ",
-        s: "<b>sidekæde med syreegenskaber</b> har en carboxylgruppe. ",
-        b: "<b>sidekæde med baseegenskaber</b> har for eksempel en NH₂-gruppe. "
-    };
 
     NK.FIGURER.amino = {
-        vb: [1160, 750],
+        vb: [1160, 760],
         lag: [
             { navn: "Opbygningen", pladser: ["aminosyre", "sidekæde", "essentiel aminosyre"],
               ros: "En aminosyre har NH₂ og COOH på samme carbonatom. Sidekæden R gør de 20 aminosyrer forskellige, og ni af dem er essentielle." },
-            { navn: "Sidekæderne", pladser: ["upolær sidekæde", "polær sidekæde", "sidekæde med syreegenskaber", "sidekæde med baseegenskaber"],
-              ros: "Sidekæden kan være upolær eller polær eller have syre- eller baseegenskaber. Det afgør, hvordan proteinet folder sig." },
             { navn: "Amfoionen", pladser: ["amfoion", "fordelingsdiagram", "isoelektrisk punkt"],
               ros: "I neutral opløsning er aminosyrer amfoioner. Ved det isoelektriske punkt er næsten alle molekyler amfoioner." }
         ],
         pladser: [
             titel("aminosyre", KG, ["skabelon"], {
-                "sidekæde": "<b>sidekæde</b> er kun gruppen R. Kortets titel er navnet på hele molekylet med −NH₂ og −COOH.",
+                "sidekæde": "<b>sidekæde</b> er kun gruppen R. Kortets titel er navnet på hele molekylet med NH₂ og COOH.",
                 "essentiel aminosyre": "<b>essentiel aminosyre</b> er en af de ni, kroppen ikke selv kan danne. Kortets titel gælder alle 20.",
-                amfoion: "<b>amfoion</b> har ladninger i begge ender. Molekylet på kortet har −NH₂ og −COOH uden ladning." }),
+                amfoion: "<b>amfoion</b> har ladninger i begge ender. Molekylet på kortet har NH₂ og COOH uden ladning." }),
             { id: "sidekæde", ord: ["sidekæde"], x: RB[0] + RB[2] + 14 + 166, y: RB[1] + RB[3] / 2, maal: [RB[0] + RB[2] + 2, RB[1] + RB[3] / 2], dele: ["R"],
               omr: [{ r: [RB[0] - 4, RB[1] - 4, RB[2] + 8, RB[3] + 8, 10] }],
               fejl: { aminosyre: "<b>aminosyre</b> er hele molekylet. Pladsen peger kun på den fjerde gruppe, R.",
-                      "upolær sidekæde": "<b>upolær sidekæde</b> er én slags R. Her står R for alle slags, så pladsen spørger efter det generelle ord.",
                       "essentiel aminosyre": "<b>essentiel aminosyre</b> er en hel aminosyre. Pladsen peger kun på gruppen R." } },
             titel("essentiel aminosyre", KE, ["liste"], {
                 aminosyre: "<b>aminosyre</b> passer på alle 20. Kortets titel gælder kun de ni, kroppen ikke selv kan danne.",
-                "sidekæde med baseegenskaber": "<b>sidekæde med baseegenskaber</b> er en slags R. Kortet viser de ni aminosyrer, vi skal have fra maden.",
-                "upolær sidekæde": "<b>upolær sidekæde</b> er en slags R. Kortet viser de ni aminosyrer, vi skal have fra maden." }),
-
-            titel("upolær sidekæde", KU, ["upol"], {
-                "polær sidekæde": SIDE_FEJL.p + "Sidekæderne i alanin og valin har ingen OH-gruppe.",
-                "sidekæde med syreegenskaber": SIDE_FEJL.s + "Se på R i alanin og valin.",
-                "sidekæde med baseegenskaber": SIDE_FEJL.b + "Se på R i alanin og valin." }),
-            titel("polær sidekæde", KP, ["pol"], {
-                "upolær sidekæde": SIDE_FEJL.u + "Serins R har en OH-gruppe.",
-                "sidekæde med syreegenskaber": SIDE_FEJL.s + "Serins R har en OH-gruppe.",
-                "sidekæde med baseegenskaber": SIDE_FEJL.b + "Serins R har en OH-gruppe." }, undefined, true),
-            titel("sidekæde med syreegenskaber", KS, ["sur"], {
-                "upolær sidekæde": SIDE_FEJL.u + "R i asparaginsyre har en COOH-gruppe.",
-                "polær sidekæde": SIDE_FEJL.p + "R i asparaginsyre har en COOH-gruppe.",
-                "sidekæde med baseegenskaber": SIDE_FEJL.b + "R i asparaginsyre har en COOH-gruppe." }),
-            titel("sidekæde med baseegenskaber", KB, ["bas"], {
-                "upolær sidekæde": SIDE_FEJL.u + "Lysins R ender med en NH₂-gruppe.",
-                "polær sidekæde": SIDE_FEJL.p + "Lysins R ender med en NH₂-gruppe.",
-                "sidekæde med syreegenskaber": SIDE_FEJL.s + "Lysins R ender med en NH₂-gruppe." }, KB.x + KB.b - 172, true),
+                "sidekæde": "<b>sidekæde</b> er gruppen R. Kortet viser de ni aminosyrer, vi skal have fra maden." }),
 
             { id: "amfoion", ord: ["amfoion"], x: AMID, y: KA.y + KA.h - 28, maal: [AMID, AY2 + 20], dele: ["amfo"],
               omr: [{ r: [AX0 - 8, AY2 - 22, BA + 16, 40, 10] }],
@@ -197,11 +171,19 @@
             /* ----- Lag 2 ------------------------------------------------------ */
             api.del("baseX", {
                 lag: 1, auto: true,
-                fuld: function (g) { [KU, KP, KS, KB].forEach(function (k) { FP.kort(g, k.x, k.y, k.b, k.h); }); }
+                fuld: function (g) {
+                    /* Bogens kortitler staar som tekst: de fire slags sidekæder er ikke fagord fra 18. dec. 2026 */
+                    [[KU, "upolær sidekæde"], [KP, "polær sidekæde"], [KS, "sidekæde med", "syreegenskaber"], [KB, "sidekæde med", "baseegenskaber"]].forEach(function (k) {
+                        FP.kort(g, k[0].x, k[0].y, k[0].b, k[0].h);
+                        var y = k[2] ? k[0].y + 26 : k[0].y + 36;
+                        ORG.t(g, k[0].x + k[0].b / 2, y, k[1], { fs: 14, fed: true, farve: F.daempet });
+                        if (k[2]) ORG.t(g, k[0].x + k[0].b / 2, y + 19, k[2], { fs: 14, fed: true, farve: F.daempet });
+                    });
+                }
             });
             function aa(id, dele) {
                 api.del(id, {
-                    lag: 1,
+                    lag: 1, auto: true,
                     fuld: function (g) {
                         var gg = SV.g(g);
                         dele.forEach(function (d) {
@@ -220,7 +202,7 @@
 
             /* ----- Lag 3 ------------------------------------------------------ */
             api.del("baseA", {
-                lag: 2, auto: true,
+                lag: 1, auto: true,
                 fuld: function (g) {
                     FP.kort(g, KA.x, KA.y, KA.b, KA.h);
                     ORG.t(g, KA.x + 22, KA.y + 34, "Glycin reagerer med sig selv", { fs: 15, fed: true, farve: F.accent, anker: "start" });
@@ -229,7 +211,7 @@
                 }
             });
             api.del("amfo", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     FP.kaedeTekst(gg, AX0, AY2, [["^+H_3N", F.pos], ["CH_2", F.blaek], ["COO^−", F.neg]], AFS);
@@ -238,7 +220,7 @@
                 byg: function (g, r, an) { an.pop(r.g, 0, 450); }
             });
             api.del("baseD", {
-                lag: 2, auto: true,
+                lag: 1, auto: true,
                 fuld: function (g) {
                     FP.kort(g, KD.x, KD.y, KD.b, KD.h);
                     KV.diagram(g, { xa: DG.xa, xb: DG.xb, ya: DG.ya, yb: DG.yb, xmax: 14, ymax: 100, xtrin: 2, ytrin: 25, ydec: 0, fs: 12.5,
@@ -247,7 +229,7 @@
                 }
             });
             api.del("kurver", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) {
                     var gg = SV.g(g), P = [[], [], []];
                     for (var ph = 0; ph <= 14.0001; ph += 0.1) {
@@ -268,7 +250,7 @@
                 byg: function (g, r, an) { an.fade(r.g, 0, 500); }
             });
             api.del("iso", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) { return { l: FP.linje(g, DX(PI), DG.ya - 6, DX(PI), DG.yb, "#7f9190", 1.6) }; },
                 byg: function (g, r, an) { an.fade(g, 0, 400); }
             });

@@ -657,6 +657,31 @@
     const G = { top: 168, bund: 462, halvB: 48, vaeskeTop: 268 };
     function tubeX(i) { return 170 + i * 220; }
 
+    /* ChatGPT-figurerne (18. dec. 2026, REGELSAET R27): reagensglasset, stativet, kartoflerne og traespaanen
+       ligger i bil/katalyse/. Den tegnede figur bruges, til billedet er hentet. Maalene er broeker af billedet
+       og kommer fra vaerktoej/proces.py i NK_Undervisning/animationsforslag/katalyse-figurer. Vaesken, boblerne,
+       skummet, brunstenskornene, gloeden og flammen tegnes stadig her. */
+    const KAT_BIL = {};
+    ['reagensglas', 'stativ', 'kartoffel_frisk', 'kartoffel_kogt', 'traespaan'].forEach(function (n) {
+        const im = new Image();
+        im.src = 'bil/katalyse/' + n + '.webp?v=18dec';
+        KAT_BIL[n] = im;
+    });
+    function bil(n) {
+        const im = KAT_BIL[n];
+        return im && im.complete && im.naturalWidth > 0 ? im : null;
+    }
+    /* Glasset: ydervaeggene (vaeg0, vaeg1) staar ved cx -/+ halvB, laebens top ved y 164 og bunden ved G.bund.
+       Stativet: hullerne staar ud for glassene (x0 og bredden b er maalt paa hullernes midte); forsiden er
+       listens forside, som tegnes oven paa glassene, saa de staar i hullerne. */
+    const GLAS_BIL = { vaeg0: 0.0833, vaeg1: 0.9167, ind0: 0.1303, ind1: 0.8697, top: 164 };
+    const STATIV_BIL = { x0: 46.9, b: 906.9, y0: 342, forside: [0.083, 0.21] };
+    /* Kartoffelstykket ligger paa bunden af glasset, ligesom brunstenen */
+    const KART = { y: 429, b: 58 };
+    function glasBredde() { return 2 * G.halvB / (GLAS_BIL.vaeg1 - GLAS_BIL.vaeg0); }
+    /* Indersidens halve bredde: med ChatGPT-glasset er vaeggen tykkere end den tegnede streg */
+    function indreR() { return bil('reagensglas') ? (GLAS_BIL.ind1 - GLAS_BIL.ind0) / 2 * glasBredde() : G.halvB; }
+
     function resizeCanvas() {
         const wrap = document.getElementById('visuals');
         const availW = Math.max(300, wrap.clientWidth - 32);
@@ -690,12 +715,13 @@
     }
 
     /* Omridset af et reagensglas (åbent foroven, halvkugle forneden) */
-    function glasSti(cx) {
-        const w = G.halvB;
+    function glasSti(cx, w) {
+        w = w || G.halvB;
+        const my = G.bund - G.halvB;          // bundens midtpunkt er det samme for yder- og inderside
         ctx.beginPath();
         ctx.moveTo(cx - w, G.top);
-        ctx.lineTo(cx - w, G.bund - w);
-        ctx.arc(cx, G.bund - w, w, Math.PI, 0, true);
+        ctx.lineTo(cx - w, my);
+        ctx.arc(cx, my, w, Math.PI, 0, true);
         ctx.lineTo(cx + w, G.top);
     }
 
@@ -727,7 +753,7 @@
         }
         if (t.kilde === 'kartoffel') {        // langs kartoffelstykkets overflade
             const v = Math.random() * Math.PI * 2;
-            return { x: cx + Math.cos(v) * 31, y: 320 + Math.sin(v) * 21 };
+            return { x: cx + Math.cos(v) * 27, y: KART.y + Math.sin(v) * 15 };
         }
         return { x: cx + (Math.random() - 0.5) * 70, y: G.bund - 22 };
     }
@@ -796,6 +822,24 @@
         ctx.fillStyle = '#16161b';
         ctx.fillRect(0, 0, LW, LH);
 
+        const stativ = bil('stativ');
+        if (stativ) {
+            /* Hele stativet bag glassene, derefter listens forside oven paa dem */
+            const S = STATIV_BIL, sh = S.b * stativ.naturalHeight / stativ.naturalWidth;
+            ctx.drawImage(stativ, S.x0, S.y0, S.b, sh);
+            for (let i = 0; i < TUBES.length; i++) tegnGlas(i);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, S.y0 + S.forside[0] * sh, LW, (S.forside[1] - S.forside[0]) * sh);
+            ctx.clip();
+            ctx.drawImage(stativ, S.x0, S.y0, S.b, sh);
+            ctx.restore();
+            tegnValgt();
+            for (let i = 0; i < TUBES.length; i++) tegnStatus(i);
+            tegnSplint();
+            return;
+        }
+
         /* Stativets bagerste tværstang */
         ctx.fillStyle = '#3a3028';
         ctx.fillRect(48, 352, LW - 96, 20);
@@ -817,25 +861,27 @@
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
         ctx.fillRect(48, 482, LW - 96, 4);
 
+        tegnValgt();
         for (let i = 0; i < TUBES.length; i++) tegnStatus(i);
 
         tegnSplint();
     }
 
+    /* Markering af det valgte glas */
+    function tegnValgt() {
+        const cx = tubeX(state.valgt);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(52,152,219,0.75)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]);
+        rundtRekt(cx - 90, 40, 180, 434, 12);
+        ctx.stroke();
+        ctx.restore();
+    }
+
     function tegnGlas(i) {
         const cx = tubeX(i), g = glas[i], t = TUBES[i];
         const w = G.halvB;
-
-        /* Markering af det valgte glas */
-        if (i === state.valgt) {
-            ctx.save();
-            ctx.strokeStyle = 'rgba(52,152,219,0.75)';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([7, 5]);
-            rundtRekt(cx - 90, 40, 180, 434, 12);
-            ctx.stroke();
-            ctx.restore();
-        }
 
         /* Kort glimt, når der lige er tilsat noget */
         if (g.blink > 0) {
@@ -859,8 +905,9 @@
         }
 
         /* Væske (klippet til glassets indre) */
+        const glasBil = bil('reagensglas');
         ctx.save();
-        glasSti(cx);
+        glasSti(cx, indreR());
         ctx.lineTo(cx + w, G.top);
         ctx.closePath();
         ctx.clip();
@@ -885,15 +932,19 @@
                 ctx.fill();
             }
         }
-        if ((t.id === 'frisk' || t.id === 'kogt') && g.tilsat) {
+        const kartBil = (t.id === 'frisk' || t.id === 'kogt') ? bil('kartoffel_' + t.id) : null;
+        if (kartBil && g.tilsat) {
+            const kb = KART.b, kh = kb * kartBil.naturalHeight / kartBil.naturalWidth;
+            ctx.drawImage(kartBil, cx - kb / 2, KART.y - kh / 2, kb, kh);
+        } else if ((t.id === 'frisk' || t.id === 'kogt') && g.tilsat) {
             const frisk = t.id === 'frisk';
             ctx.fillStyle = frisk ? '#e8d391' : '#d5cdb4';
             ctx.strokeStyle = frisk ? '#b39a4e' : '#a49c88';
             ctx.lineWidth = 2;
-            rundtRekt(cx - 33, 300, 66, 40, 9);
+            rundtRekt(cx - 29, KART.y - 16, 58, 32, 8);
             ctx.fill();
             ctx.stroke();
-            tekst(frisk ? 'frisk' : 'kogt', cx, 320, frisk ? '#7a6828' : '#7d7666', 13, 'center', true);
+            tekst(frisk ? 'frisk' : 'kogt', cx, KART.y, frisk ? '#7a6828' : '#7d7666', 13, 'center', true);
         }
 
         /* Hvor foregår reaktionen? Heterogen: kun ved overfladen. Homogen: i hele væsken. */
@@ -910,12 +961,12 @@
                     ctx.fill();
                 }
             } else if (t.kilde === 'kartoffel') {
-                const gl = ctx.createRadialGradient(cx, 320, 20, cx, 320, 52);
+                const gl = ctx.createRadialGradient(cx, KART.y, 18, cx, KART.y, 46);
                 gl.addColorStop(0, 'rgba(243,156,18,' + puls + ')');
                 gl.addColorStop(1, 'rgba(243,156,18,0)');
                 ctx.fillStyle = gl;
                 ctx.beginPath();
-                ctx.arc(cx, 320, 52, 0, 6.283);
+                ctx.arc(cx, KART.y, 46, 0, 6.283);
                 ctx.fill();
             } else if (t.kilde === 'overalt') {
                 /* Homogen: reaktionen sker overalt i opløsningen på én gang */
@@ -963,19 +1014,24 @@
         ctx.restore();
 
         /* Selve glasset */
-        glasSti(cx);
-        ctx.strokeStyle = 'rgba(215,235,248,0.6)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(cx - w + 11, G.top + 22);
-        ctx.lineTo(cx - w + 11, G.bund - 70);
-        ctx.stroke();
+        if (glasBil) {
+            const B = glasBredde();
+            ctx.drawImage(glasBil, cx - w - B * GLAS_BIL.vaeg0, GLAS_BIL.top, B, G.bund - GLAS_BIL.top);
+        } else {
+            glasSti(cx);
+            ctx.strokeStyle = 'rgba(215,235,248,0.6)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cx - w + 11, G.top + 22);
+            ctx.lineTo(cx - w + 11, G.bund - 70);
+            ctx.stroke();
+        }
 
         /* Varme udvikles – reaktionen er exoterm */
-        if (!g.faerdig && g.o2 * t.rate > 0.18) tekst('🌡 varmt', cx, G.top - 6, '#f39c12', 14, 'center', true);
+        if (!g.faerdig && g.o2 * t.rate > 0.18) tekst('🌡 varmt', cx, (glasBil ? GLAS_BIL.top : G.top) - 14, '#f39c12', 14, 'center', true);
     }
 
     function hastighedsord(i) {
@@ -1090,13 +1146,23 @@
         const spids = lerp(G.top - 105, G.top + 58, p);
 
         ctx.save();
-        ctx.strokeStyle = '#a97a41';
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(cx + 74, spids - 116);
-        ctx.lineTo(cx, spids);
-        ctx.stroke();
+        const spaan = bil('traespaan');
+        if (spaan) {
+            /* Den forkullede ende (billedets venstre ende) i spidsen; pinden peger op mod hoejre */
+            ctx.save();
+            ctx.translate(cx, spids);
+            ctx.rotate(Math.atan2(-116, 74));
+            ctx.drawImage(spaan, -3, -3, Math.hypot(74, 116) + 3, 6);
+            ctx.restore();
+        } else {
+            ctx.strokeStyle = '#a97a41';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx + 74, spids - 116);
+            ctx.lineTo(cx, spids);
+            ctx.stroke();
+        }
 
         /* Glød i spidsen */
         const glod = ctx.createRadialGradient(cx, spids, 0, cx, spids, 16);
@@ -2024,14 +2090,14 @@
     });
 
     function lavKorn(i) {
-        const cx = tubeX(i), R = G.halvB;
+        const cx = tubeX(i), R = indreR();
         const korn = [];
         for (let j = 0; j < 11; j++) {
             const r = 4 + Math.random() * 3.5;
             const ang = Math.PI * (0.10 + 0.80 * j / 10);
             korn.push({
                 x: cx + Math.cos(ang) * (R - r - 2),
-                y: (G.bund - R) + Math.sin(ang) * (R - r - 2),
+                y: (G.bund - G.halvB) + Math.sin(ang) * (R - r - 2),
                 r: r,
                 v: Math.random() * 3
             });

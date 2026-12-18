@@ -204,6 +204,34 @@ Niels bad om at tage haworthformel, næringsstof, reducerende sukker og forsæbn
 bogens liste til B7 ("lad forsæbning og næringsstof udegå... og reducerende sukker.. men lad resten blive. Vi rydder
 resten op senere"). Rammen om næringsstofferne har den faste titel Næringsstoffer, og rammen om ringene har titlen
 Ringformer. Rammen om glucose og maltose (B7.4) og kortet med forsæbningen (B7.6) står uden titel. `NK.ANTAL_FAGORD` er
-58. Disse står stadig i spillet, selv om de ikke er i bogens liste, og ryddes op senere: Fehling I, Fehling II,
+58. Disse stod stadig i spillet, selv om de ikke var i bogens liste, og er ryddet op 18. dec. 2026: Fehling I, Fehling II,
 forsæbningstal, upolær sidekæde, polær sidekæde, sidekæde med syreegenskaber, sidekæde med baseegenskaber og hydrofob
 vekselvirkning.
+
+## Bogens tegninger og bogens fagord (18. dec. 2026)
+
+Brugeren: "gå videre og lave alle de resterende Byg-figuren-elementer". `js/billeder.js` (som i B8) sætter `bil/*.webp`
+ind med `NK.BIL`; billederne laves af `Kemibogen/vaerktoej/bil_fra_bogen.py`.
+
+* Fagordene følger bogens liste til B7 (50 ord, `NK.ANTAL_FAGORD` 50). Fehling I, Fehling II, forsæbningstal, de fire
+  slags sidekæder og hydrofob vekselvirkning er taget ud, og forklaringerne på umættet fedtsyre, iodtal, sæbe og
+  disulfidbro er bogens. Alkohol, keton, aldehyd og aromatisk står i `NK.TIDLIGERE` med B4's forklaringer.
+* Fanernes numre følger bogen efter sammenlægningen 7. dec.: fedt og iodtal er B7.5, amino B7.6 og protein B7.7
+  (`nr` og `NK.AFSNIT`). Adresserne `#b7.6` og `#b7.7` åbner nu aminosyrer og proteiner som i bogen.
+* B7.4 Fehlings test følger bogen: Kobber(II)sulfat og natriumhydroxid med tartrat blandes til Fehlings væske (pladsen
+  er kortets titel), og bogens foto af fire glas (`b7-fehling-glas-fire-stoffer.jpg`) står ved en tabel med
+  propan-1-ol, propanon, propanal (rødt bundfald) og benzaldehyd. Lag 1 er Fehlings væske og aldehyd, lag 2 alkohol,
+  keton og aromatisk. Reagensglassene i de tre øverste kort er bogens glas fra `loeft17`.
+* B7.5 Iodtal: Forsæbningstallet er taget ud, og de tre kolber er bogens tegninger fra `b7-tilbagetitrering.jpg`.
+* B7.3: Amylose, amylopectin, glykogen og cellulose er bogens tegninger (`b7-3-amylose`, `b7-3-forgrenet` delt i to og
+  `b7-3-cellulose`) i stedet for de kodede kæder.
+* B7.6 Aminosyrer: De fire sidekædekort har bogens titler som tekst (to linjer, hvor de er lange) og ingen pladser.
+* B7.7 Proteiner: Denatureringskortet har bogens tegninger `b7-8-foldet` og `b7-8-denatureret`. De fire niveauer er
+  stadig tegnet af koden, fordi hydrogenbindingerne, skyen og svovlbroen er lag oven på dem, og primær struktur har
+  aminosyrernes navne på perlerne.
+* Selvtestens tjek af "1+" tillader nu "propan-1-ol" (en bindestreg efterfulgt af et bogstav).
+* `_selvtest.html`: ALT OK (1761).
+
+## 18. dec. 2026, anden runde
+
+Iodtal-fanen har ét lag med tre fagord; andet lag havde kun sæbe. NH₂ og COOH står uden streg i aminosyrefanens fejltekster.

@@ -1,8 +1,9 @@
 /* =====================================================================
    fig_logd.js - figuren til B8.4 Log P og log D
 
-   Foroven til venstre bogens b8-fordeling-octanol: skilletragten med
-   octan-1-ol over vand og en lup paa graensen. I lag 2 kommer ionerne
+   Foroven til venstre bogens b8-fordeling-octanol: fotoet af
+   skilletragten (b8-skilletragt.jpg, fra 18. dec. 2026 i stedet for den
+   tegnede tragt) med octan-1-ol over vand og en lup paa graensen. I lag 2 kommer ionerne
    af syren til, og de er kun i vandet. I midten et kort med brøken for
    fordelingskonstanten og bogens eksempel (30,0), til hoejre et kort med
    brøken for fordelingsforholdet, hvor A⁻ tæller med i vandlaget. Begge
@@ -29,7 +30,7 @@
 
     /* ----- Lag 1: skilletragten og fordelingskonstanten ------------------- */
     var KS = { x: 16, y: 24, b: 424, h: 280 };
-    var TR = { cx: 106, top: 66 };
+    var FOTO = { x: 30, y: 36, b: 112 };
     var LUP = { x: 318, y: 156, r: 96 };
     var KK = { x: 456, y: 24, b: 328, h: 280 };
     var KD = { x: 800, y: 24, b: 344, h: 280 };
@@ -116,23 +117,22 @@
                 lag: 0, auto: true,
                 fuld: function (g) {
                     ORG.kortB(g, KS.x, KS.y, KS.b, KS.h);
-                    var t = B8.skilletragt(g, TR.cx, TR.top, { b: 122, h: 156 });
-                    ORG.t(g, TR.cx, t.oMidte + 5, "octan-1-ol", { fs: 13, fed: true, farve: GUL });
-                    ORG.t(g, TR.cx, t.vMidte - 14, "vand", { fs: 13, fed: true, farve: BLAA });
-                    /* holderen */
-                    var hy = t.spids - 22, hb = t.bredde(hy) + 5;
-                    SV.el("line", { x1: KS.x + 10, y1: hy, x2: TR.cx - hb, y2: hy, stroke: "#5c6873", "stroke-width": 4, "stroke-linecap": "round" }, g);
-                    SV.el("ellipse", { cx: TR.cx, cy: hy, rx: hb, ry: 4, fill: "none", stroke: "#5c6873", "stroke-width": 3 }, g);
-                    /* luppen paa graensen */
-                    var fra = [TR.cx + 26, t.graense];
+                    /* bogens foto af skilletragten (b8-skilletragt.jpg, som i b8-fordeling-octanol) med runde hjoerner */
+                    var fb = FOTO.b, fh = NK.BIL_H("b8-skilletragt", fb);
+                    var klip = SV.el("clipPath", { id: KV.id("tragtklip") }, g);
+                    SV.el("rect", { x: FOTO.x, y: FOTO.y, width: fb, height: fh, rx: 10 }, klip);
+                    NK.BIL(g, "b8-skilletragt", FOTO.x, FOTO.y, fb, { "clip-path": "url(#" + klip.getAttribute("id") + ")" });
+                    SV.el("rect", { x: FOTO.x, y: FOTO.y, width: fb, height: fh, rx: 10, fill: "none", stroke: "#9aa6b1", "stroke-width": 1.2 }, g);
+                    /* luppen paa graensen mellem de to lag (x 450, y 540 i det beskaarne foto, 700 bredt) */
+                    var fra = [FOTO.x + 450 / 700 * fb, FOTO.y + 540 / 700 * fb];
                     LAB.lup(g, LUP.x, LUP.y, LUP.r, fra);
                     SV.el("path", { d: halv(LUP.x, LUP.y, LUP.r - 2, true), fill: "url(#b8-octanol)" }, g);
                     SV.el("path", { d: halv(LUP.x, LUP.y, LUP.r - 2, false), fill: "url(#b8-vand)" }, g);
                     SV.el("line", { x1: LUP.x - LUP.r + 2, y1: LUP.y, x2: LUP.x + LUP.r - 2, y2: LUP.y, stroke: "#8aa4bb", "stroke-width": 1.4 }, g);
                     MOL.forEach(function (m) { molekyle(g, LUP.x + m[0], LUP.y + m[1]); });
                     SV.el("circle", { cx: LUP.x, cy: LUP.y, r: LUP.r, fill: "none", stroke: "#b7c3cf", "stroke-width": 3 }, g);
-                    ORG.t(g, LUP.x, LUP.y - LUP.r - 10, "upolært lag", { fs: 13, farve: GUL, fed: true });
-                    ORG.t(g, LUP.x, LUP.y + LUP.r + 20, "polært lag", { fs: 13, farve: BLAA, fed: true });
+                    ORG.t(g, LUP.x, LUP.y - LUP.r - 10, "octan-1-ol (upolært)", { fs: 13, farve: GUL, fed: true });
+                    ORG.t(g, LUP.x, LUP.y + LUP.r + 20, "vand (polært)", { fs: 13, farve: BLAA, fed: true });
                     molekyle(g, KS.x + 28, KS.y + KS.h - 18);
                     ORG.t(g, KS.x + 42, KS.y + KS.h - 13, "uladet molekyle", { fs: 13, farve: F.daempet, anker: "start" });
 
@@ -174,8 +174,8 @@
                 lag: 1, auto: true,
                 fuld: function (g) {
                     IONER.forEach(function (m) { ion(g, LUP.x + m[0], LUP.y + m[1]); });
-                    ion(g, KS.x + 230, KS.y + KS.h - 18);
-                    ORG.t(g, KS.x + 248, KS.y + KS.h - 13, "ion", { fs: 13, farve: F.daempet, anker: "start" });
+                    ion(g, KS.x + 166, KS.y + KS.h - 18);
+                    ORG.t(g, KS.x + 184, KS.y + KS.h - 13, "ion", { fs: 13, farve: F.daempet, anker: "start" });
 
                     /* brøken for D */
                     ORG.kortB(g, KD.x, KD.y, KD.b, KD.h);

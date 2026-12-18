@@ -1,14 +1,16 @@
 /* =====================================================================
    fig_katalyse.js - figuren til B1.4 Katalysatorer og enzymer
 
-   Øverst bogens enzym (substratet paa vej ned i lommen) og ved siden af
-   et enzym, hvor en inhibitor sidder i lommen, saa substratet preller af.
+   Øverst bogens enzym (b1-4-enzym-1, delt i substratet og enzymet, saa
+   substratet kan glide ned mod lommen) og ved siden af et enzym, hvor en
+   inhibitor sidder i lommen (ny tegning i samme stil, 18. dec. 2026).
    Nederst bogens enzym-temperatur med optimum og (Claudes tilfoejelse) et
-   lille enzym, der foldes ud af varmen.
+   lille enzym, der foldes ud af varmen. Denaturere er ikke fagord i
+   bogens liste og staar ikke som plads fra 18. dec. 2026.
    Energidiagrammet med og uden katalysator er taget ud paa brugerens oenske
    1. nov. 2026 ("fjern energidiagrammet fra 1.5"), og med det fagordet
    katalysator; se NK.UDELADT i data.js.
-   Seks fagord i to lag.
+   Fem fagord i ét lag (samlet 18. dec. 2026, et lag skal have mindst to fagord).
    ===================================================================== */
 (function () {
     "use strict";
@@ -20,10 +22,15 @@
 
     /* Enzymerne */
     var KE1 = { x: 30, y: 30, b: 520, h: 330 }, KE2 = { x: 570, y: 30, b: 500, h: 330 };
-    var R = 62, E1 = { x: 190, y: KE1.y + 220 }, E2 = { x: 740, y: KE2.y + 220 };
-    var L1 = KV.lomme(E1.x, E1.y, R, 0);
-    var L2 = KV.lomme(E2.x, E2.y, R, 0.4);
-    var SUB = [E1.x, KE1.y + 90];
+    /* Bogens enzym: 220 enheder bredt; lommens to fordybninger er maalt paa billedet */
+    var EB = 220, ES = EB / 600;
+    var EN1 = { x: 190 - EB / 2, y: 150 };
+    var DIP = [[EN1.x + 225 * ES, EN1.y + 55 * ES, 72 * ES, 40 * ES], [EN1.x + 380 * ES, EN1.y + 55 * ES, 70 * ES, 40 * ES]];
+    var L1 = [(DIP[0][0] + DIP[1][0]) / 2, DIP[0][1]];
+    var SUBB = 97, SUB = [190, 62 + 149 * SUBB / 300 / 2];
+    /* Enzymet med inhibitoren: enzymet er 600 af billedets 640 punkter, midten x 330 */
+    var EN2 = { x: 740 - 330 * ES, y: EN1.y + 438 * ES - 700 * ES, b: 640 * ES };
+    var L2 = [EN2.x + 335 * ES, EN2.y + 323 * ES], L2H = EN2.x + 473 * ES;
 
     /* Enzymets aktivitet */
     var KT = { x: 300, y: 390, b: 500, h: 300 };
@@ -38,41 +45,36 @@
     NK.FIGURER.katalyse = {
         vb: [1100, 720],
         lag: [
-            { navn: "Enzymet", pladser: ["enzym", "substrat", "aktivt center", "inhibitor"],
-              ros: "Substratet passer i enzymets aktive center som en nøgle i en lås. En inhibitor blokerer det aktive center." },
-            { navn: "Varmen", pladser: ["optimum", "denaturere"],
-              ros: "Enzymet arbejder hurtigst ved sit optimum. Ved højere temperatur denaturerer enzymet og mister sin form." }
+            { navn: "Enzymet", pladser: ["enzym", "substrat", "aktivt center", "inhibitor", "optimum"],
+              ros: "Substratet passer i enzymets aktive center, som en inhibitor kan blokere. Enzymet arbejder hurtigst ved sit optimum." }
         ],
         pladser: [
-            { id: "enzym", ord: ["enzym"], x: 420, y: KE1.y + 280, maal: [E1.x + R * 0.86, E1.y + R * 0.5], dele: ["enzym1"],
-              omr: [{ c: [E1.x, E1.y + 4, R + 8] }],
+            { id: "enzym", ord: ["enzym"], x: 420, y: 262, maal: [EN1.x + EB - 6, 262], dele: ["enzym1"],
+              omr: [{ r: [EN1.x, 192, EB, 120, 20] }],
               fejl: { "aktivt center": "<b>aktivt center</b> er kun fordybningen foroven. Pladsen peger på hele det store molekyle.",
                       substrat: "<b>substrat</b> er stoffet, der passer ned i fordybningen. Pladsen peger på det store molekyle.",
                       inhibitor: "<b>inhibitor</b> blokerer et enzym. Pladsen peger på det store molekyle, der selv får reaktionen til at gå hurtigere." } },
-            { id: "substrat", ord: ["substrat"], x: 420, y: SUB[1], maal: [SUB[0] + KV.SD / 2 + KV.SR + 3, SUB[1]], dele: ["substrat"],
-              omr: [{ c: [SUB[0], SUB[1], 34] }],
+            { id: "substrat", ord: ["substrat"], x: 420, y: SUB[1], maal: [SUB[0] + SUBB / 2 + 3, SUB[1]], dele: ["substrat"],
+              omr: [{ c: [SUB[0], SUB[1], 52] }],
               fejl: { enzym: "<b>enzym</b> er det store molekyle. Pladsen peger på stoffet, der skal ned i fordybningen.",
                       "aktivt center": "<b>aktivt center</b> er fordybningen i enzymet. Pladsen peger på stoffet, der skal ned i den.",
                       inhibitor: "<b>inhibitor</b> blokerer fordybningen. Stoffet her passer ind og bliver spaltet." } },
-            { id: "aktivt center", ord: ["aktivt center"], x: 420, y: KE1.y + 185, maal: [L1[0] + KV.SD / 2 + 12, L1[1] + 6], dele: ["lomme"],
-              omr: [{ c: [L1[0], L1[1] + 2, 26] }],
+            { id: "aktivt center", ord: ["aktivt center"], x: 420, y: L1[1], maal: [DIP[1][0] + DIP[1][2] + 2, L1[1]], dele: ["lomme"],
+              omr: [{ c: [L1[0], L1[1], 58] }],
               fejl: { substrat: "<b>substrat</b> er stoffet, der passer ind. Pladsen peger på selve fordybningen i enzymet.",
                       enzym: "<b>enzym</b> er hele det store molekyle. Pladsen peger kun på fordybningen foroven.",
                       inhibitor: "<b>inhibitor</b> er et stof, der sætter sig i fordybningen. Pladsen peger på selve fordybningen." } },
-            { id: "inhibitor", ord: ["inhibitor"], x: 960, y: KE2.y + 140, maal: [L2[0] + KV.SD / 2 + KV.SR + 3, L2[1] - 4], dele: ["enzym2", "inhib"],
-              omr: [{ c: [L2[0], L2[1] - 8, 34] }],
+            { id: "inhibitor", ord: ["inhibitor"], x: 960, y: L2[1], maal: [L2H + 3, L2[1]], dele: ["enzym2"],
+              omr: [{ c: [L2[0], L2[1], 52] }],
               fejl: { substrat: "<b>substrat</b> er stoffet, enzymet arbejder på. Det grå stof sidder fast i fordybningen, så substratet ikke kan komme ind.",
                       "aktivt center": "<b>aktivt center</b> er selve fordybningen. Pladsen peger på det grå stof, der sidder i den.",
                       enzym: "<b>enzym</b> er det store molekyle. Pladsen peger på det grå stof, der sidder fast i fordybningen." } },
 
             { id: "optimum", ord: ["optimum"], x: KT.x + 145, y: KT.y + 52, maal: [TX(TOPT) - 9, TY(AMAX)], dele: ["graf"],
               omr: [{ c: [TX(TOPT), TY(AMAX), 15] }],
-              fejl: { denaturere: "<b>denaturere</b> er det, der sker med et enzym ved for høj temperatur. Pladsen peger på toppen, hvor enzymet arbejder hurtigst.",
-                      inhibitor: "<b>inhibitor</b> er et stof. Pladsen peger på en temperatur, toppen af kurven." } },
-            { id: "denaturere", ord: ["denaturere"], x: UD.x, y: KT.y + 100, maal: [UD.x + 22, UD.y - 28], dele: ["udfoldet"],
-              omr: [{ r: [UD.x - 64, UD.y - 32, 124, 62, 10] }],
-              fejl: { optimum: "<b>optimum</b> er toppen, hvor enzymet arbejder hurtigst. Pladsen peger på enzymet, der har mistet sin form.",
-                      inhibitor: "<b>inhibitor</b> er et stof, der blokerer enzymet. Her har varmen foldet selve enzymet ud." } }
+              fejl: { inhibitor: "<b>inhibitor</b> er et stof. Pladsen peger på en temperatur, toppen af kurven.",
+                      substrat: "<b>substrat</b> er et stof. Pladsen peger på en temperatur, toppen af kurven.",
+                      enzym: "<b>enzym</b> er hele molekylet. Pladsen peger på temperaturen, hvor enzymet arbejder hurtigst." } }
         ],
 
         tegn: function (api) {
@@ -83,9 +85,10 @@
                 lag: 0,
                 fuld: function (g) {
                     KV.kort(g, KE1.x, KE1.y, KE1.b, KE1.h);
-                    var e = KV.enzym(g, E1.x, E1.y, R);
-                    KV.tekst(g, E1.x, KE1.y + KE1.h - 20, "Substratet passer som en nøgle i en lås.", { fs: 14.5 });
-                    return { e: e.g };
+                    var gg = SV.g(g);
+                    NK.BIL(gg, "b1-enzym", EN1.x, EN1.y, EB);
+                    KV.tekst(g, 190, KE1.y + KE1.h - 20, "Substratet passer som en nøgle i en lås.", { fs: 14.5 });
+                    return { e: gg };
                 },
                 byg: function (g, r, an) { an.pop(r.e, 0, 500); }
             });
@@ -93,12 +96,11 @@
             api.del("lomme", {
                 lag: 0,
                 fuld: function (g) {
-                    /* Lommens bund, tegnet tydeligt op */
-                    var gg = SV.g(g), rl = KV.SR + 2.2;
-                    [-1, 1].forEach(function (s) {
-                        var cx = L1[0] + s * KV.SD / 2;
-                        SV.el("path", { d: "M" + (cx - rl) + "," + L1[1] + " A" + rl + " " + rl + " 0 0 0 " + (cx + rl) + "," + L1[1],
-                            fill: "none", stroke: "#0b524c", "stroke-width": 3, "stroke-linecap": "round" }, gg);
+                    /* Bunden af de to fordybninger, tegnet tydeligt op */
+                    var gg = SV.g(g);
+                    DIP.forEach(function (d) {
+                        SV.el("path", { d: "M" + (d[0] - d[2] * 0.86) + "," + (d[1] - d[3] * 0.1) + " A" + (d[2] * 0.86) + " " + (d[3] * 0.92) + " 0 0 0 " + (d[0] + d[2] * 0.86) + "," + (d[1] - d[3] * 0.1),
+                            fill: "none", stroke: "#0b524c", "stroke-width": 3, "stroke-linecap": "round", opacity: 0.85 }, gg);
                     });
                     return { g: gg };
                 },
@@ -109,8 +111,8 @@
                 lag: 0,
                 fuld: function (g) {
                     var gg = SV.g(g);
-                    KV.substrat(gg, SUB[0], SUB[1]);
-                    KV.pil(gg, SUB[0], SUB[1] + 20, SUB[0], L1[1] - KV.SR - 8, F.daempet, 1.6, 9);
+                    NK.BIL(gg, "b1-substrat", SUB[0] - SUBB / 2, 62, SUBB);
+                    KV.pil(gg, SUB[0], 116, SUB[0], EN1.y - 4, F.daempet, 1.6, 9);
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.glid(r.g, 0, -30, 0, 600); }
@@ -120,27 +122,18 @@
                 lag: 0,
                 fuld: function (g) {
                     KV.kort(g, KE2.x, KE2.y, KE2.b, KE2.h);
-                    KV.enzym(g, E2.x, E2.y, R, { fro: 0.4 });
-                    /* Substratet preller af til siden */
-                    var sx = E2.x - 112, sy = KE2.y + 102;
-                    KV.fart(g, sx - KV.SD / 2, sy, 215, KV.SR, "#b8661f", 14, 0.55);
-                    KV.fart(g, sx + KV.SD / 2, sy, 215, KV.SR, "#6d3fa3", 14, 0.55);
-                    KV.substrat(g, sx, sy);
-                    KV.tekst(g, E2.x, KE2.y + KE2.h - 20, "Fordybningen er optaget.", { fs: 14.5 });
-                    return {};
+                    /* Ny tegning i bogens stil: inhibitoren sidder i fordybningen, substratet svæver udenfor */
+                    var gg = SV.g(g);
+                    NK.BIL(gg, "b1-enzym-inhibitor", EN2.x, EN2.y, EN2.b);
+                    KV.tekst(g, 740, KE2.y + KE2.h - 20, "Fordybningen er optaget.", { fs: 14.5 });
+                    return { e: gg };
                 },
-                byg: function (g, r, an) { an.fade(g, 0, 500); }
-            });
-
-            api.del("inhib", {
-                lag: 0,
-                fuld: function (g) { return { i: KV.inhibitor(g, L2[0], L2[1]) }; },
-                byg: function (g, r, an) { an.glid(r.i, 0, -24, 200, 600); }
+                byg: function (g, r, an) { an.pop(r.e, 0, 500); }
             });
 
             /* ----- Lag 2: enzymets aktivitet og temperaturen -------------------------- */
             api.del("graf", {
-                lag: 1,
+                lag: 0,
                 fuld: function (g) {
                     KV.kort(g, KT.x, KT.y, KT.b, KT.h);
                     KV.flade(g, T.xa, T.ya + 8, T.xb + 8, T.yb);
@@ -166,13 +159,11 @@
             });
 
             api.del("udfoldet", {
-                lag: 1,
+                lag: 0, auto: true,
                 fuld: function (g) {
                     /* Et lille, foldet enzym, en pil og den udfoldede kaede */
                     var gg = SV.g(g);
-                    SV.el("ellipse", { cx: UD.x - 42, cy: UD.y + 17, rx: 14, ry: 2.5, fill: "rgba(40,55,65,0.16)" }, gg);
-                    SV.el("circle", { cx: UD.x - 42, cy: UD.y, r: 15, fill: "url(#kv-enzym)", stroke: F.accent, "stroke-width": 1.6 }, gg);
-                    SV.el("path", { d: "M" + (UD.x - 50) + "," + (UD.y + 4) + " q 5,-12 9,-2 q 4,9 8,-4", fill: "none", stroke: "#3f9488", "stroke-width": 1.3, opacity: 0.6 }, gg);
+                    NK.BIL(gg, "b1-enzym", UD.x - 42 - 19, UD.y - 14, 38);
                     KV.pil(gg, UD.x - 22, UD.y, UD.x - 6, UD.y, F.daempet, 1.6, 8);
                     /* Bogens denaturerede enzym (30. nov. 2026) */
                     var u = NK.BIL(gg, "enzym-denatureret", UD.x - 4, UD.y - 34, 66);

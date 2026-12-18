@@ -5,14 +5,14 @@
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="ph_beregninger"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>pH-beregninger</title>
-<link rel="stylesheet" href="css/stil.css">
+<script src="../faelles/skala.js" data-h="690"></script>
+<link rel="stylesheet" href="css/stil.css?v=l18dec2">
 <link rel="stylesheet" href="../faelles/papirkort.css">
-<link rel="stylesheet" href="../kemichael/praesentation.css">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="papirkort">
+<body class="papirkort stort">
 
 <header class="top">
     <h1><span class="ikon">⚗</span> pH-beregninger</h1>
@@ -39,14 +39,11 @@
         <div class="anker" id="ph-anker-glas"></div>
         <div class="anker" id="ph-anker-etiket"></div>
         <div class="anker" id="ph-anker-meter"></div>
-        <div class="tilbud" id="ph-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet: opgaven, trinet, formlerne, hint og knapperne staar her (js/skort.js) -->
         <div class="scenekort opgave" id="ph-skort">
             <div class="sk-ind" id="ph-ind"></div>
             <div class="sk-bund tom" id="ph-status">
+                <div class="sk-feltplads" id="ph-feltplads"></div>
                 <p class="st-tekst" id="ph-besked" aria-live="polite" hidden></p>
                 <button class="knap hjaelp" id="ph-knap" type="button">Giv hint</button>
                 <button class="knap indsend ikke-klar" id="ph-indsend" type="button">Indsend svar</button>
@@ -55,7 +52,7 @@
     </div>
 
     <aside class="panel">
-        <!-- Regnestykket: de regnede trin og feltet til svaret. Opgaven, formlerne
+        <!-- Regnestykket: de regnede trin. Opgaven, formlerne, feltet til svaret
              og bedoemmelsen staar paa kortet i scenen; Enter er Indsend svar. -->
         <div class="kort opgavekort" id="ph-kort">
             <h2><span>Regnestykket</span><span class="taeller">løst <b id="ph-loest">0</b></span></h2>
@@ -123,14 +120,11 @@
         <div class="anker" id="konc-anker-glas"></div>
         <div class="anker" id="konc-anker-etiket"></div>
         <div class="anker" id="konc-anker-meter"></div>
-        <div class="tilbud" id="konc-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet: opgaven, trinet, formlerne, hint og knapperne staar her (js/skort.js) -->
         <div class="scenekort opgave" id="konc-skort">
             <div class="sk-ind" id="konc-ind"></div>
             <div class="sk-bund tom" id="konc-status">
+                <div class="sk-feltplads" id="konc-feltplads"></div>
                 <p class="st-tekst" id="konc-besked" aria-live="polite" hidden></p>
                 <button class="knap hjaelp" id="konc-knap" type="button">Giv hint</button>
                 <button class="knap indsend ikke-klar" id="konc-indsend" type="button">Indsend svar</button>
@@ -139,7 +133,7 @@
     </div>
 
     <aside class="panel">
-        <!-- Regnestykket: de regnede trin og feltet til svaret. Opgaven, formlerne
+        <!-- Regnestykket: de regnede trin. Opgaven, formlerne, feltet til svaret
              og bedoemmelsen staar paa kortet i scenen; Enter er Indsend svar. -->
         <div class="kort opgavekort" id="konc-kort">
             <h2><span>Regnestykket</span><span class="taeller">løst <b id="konc-loest">0</b></span></h2>
@@ -159,14 +153,11 @@
         <div class="anker" id="staerk-anker-glas"></div>
         <div class="anker" id="staerk-anker-etiket"></div>
         <div class="anker" id="staerk-anker-meter"></div>
-        <div class="tilbud" id="staerk-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
         <!-- Papirkortet: opgaven, trinet, formlerne, hint og knapperne staar her (js/skort.js) -->
         <div class="scenekort opgave" id="staerk-skort">
             <div class="sk-ind" id="staerk-ind"></div>
             <div class="sk-bund tom" id="staerk-status">
+                <div class="sk-feltplads" id="staerk-feltplads"></div>
                 <p class="st-tekst" id="staerk-besked" aria-live="polite" hidden></p>
                 <button class="knap hjaelp" id="staerk-knap" type="button">Giv hint</button>
                 <button class="knap indsend ikke-klar" id="staerk-indsend" type="button">Indsend svar</button>
@@ -175,7 +166,7 @@
     </div>
 
     <aside class="panel">
-        <!-- Regnestykket: de regnede trin og feltet til svaret. Opgaven, formlerne
+        <!-- Regnestykket: de regnede trin. Opgaven, formlerne, feltet til svaret
              og bedoemmelsen staar paa kortet i scenen; Enter er Indsend svar. -->
         <div class="kort opgavekort" id="staerk-kort">
             <h2><span>Regnestykket</span><span class="taeller">løst <b id="staerk-loest">0</b></span></h2>
@@ -193,9 +184,9 @@
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
         <h2>pH-beregninger</h2>
-        <div class="eksempel"><span class="eksempel-hoved">Definitionen</span>pH = −log[H₃O⁺] &nbsp;&nbsp; og &nbsp;&nbsp; [H₃O⁺] = 10<sup>−pH</sup> M</div>
-        <p>I alle vandige opløsninger ved 25 °C er vands ionprodukt K<sub>v</sub> = [H₃O⁺] · [OH⁻] = 1,0 · 10⁻¹⁴ M². En stærk syre reagerer fuldstændigt med vand, så [H₃O⁺] er syrens koncentration. I en stærk base som Ca(OH)₂ giver hver formelenhed to OH⁻, så [OH⁻] er to gange basens koncentration.</p>
-        <p>Koncentrationer skrives med to betydende cifre og pH med to decimaler.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Formlerne</span>pH = −log₁₀[H₃O⁺] &nbsp;&nbsp; og &nbsp;&nbsp; [H₃O⁺] = 10<sup>−pH</sup> M</div>
+        <p>Vands ionprodukt er [H₃O⁺] · [OH⁻] = 1,0 · 10⁻¹⁴ M² ved 25 °C. I en stærk syre er [H₃O⁺] lig med syrens formelle koncentration, fx [H₃O⁺] = c(HCl). I en stærk base findes først [OH⁻], fx [OH⁻] = c(NaOH), så [H₃O⁺] med vands ionprodukt og til sidst pH.</p>
+        <p>Når koncentrationen har to betydende cifre, skrives pH med to decimaler.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/7-4-ph-beregninger.html" target="_blank" rel="noopener">7.4 pH-beregninger</a></p>
         <p class="genveje">I Maple skrives log som log10 og decimaler med punktum: <code>-log10(5.0*10^(-3));</code></p>
         <div class="knapper" style="margin-top:14px;">
@@ -224,20 +215,19 @@
     </div>
 </div>
 
-<script src="js/kerne.js"></script>
+<script src="js/kerne.js?v=l18dec2"></script>
 <script src="js/regner.js"></script>
-<script src="js/kemi.js"></script>
-<script src="js/data.js"></script>
-<script src="js/sprites.js?v=fig4dec2"></script>
+<script src="js/kemi.js?v=l18dec2"></script>
+<script src="js/data.js?v=l18dec2"></script>
+<script src="js/sprites.js?v=l18dec2"></script>
 <script src="../../v2/kemichael/kemichael.js"></script>
 <script src="../kemichael/superanimation.js"></script>
-<script src="js/tegning.js?v=fig4dec2"></script>
+<script src="js/tegning.js?v=l18dec2"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/skort.js"></script>
-<script src="../kemichael/praesentation.js"></script>
-<script src="js/sim_regn.js"></script>
-<script src="js/laerer.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="js/skort.js?v=l18dec2"></script>
+<script src="js/sim_regn.js?v=l18dec2"></script>
+<script src="js/laerer.js?v=l18dec2"></script>
+<script src="js/rundvisning.js?v=l18dec2"></script>
+<script src="js/app.js?v=l18dec2"></script>
 </body>
 </html>

@@ -66,3 +66,16 @@ udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøv
 Fældningen (2.4) bruger bogens nye tegning, hvor kaliumiodid hældes i bly(II)nitrat, og de sammensatte ioner (2.2) bogens nye kugler. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+- Fanen 2.4 er tegnet efter bogens nye figur faeldning-blyiodid: Ionerne står i glassene i stedet for i en stor lup.
+  Bly(II)nitrat har Pb²⁺ og NO₃⁻ (1 : 2), en lille lup ved glasset, der hældes, viser K⁺ og I⁻ i kaliumiodid, og i
+  blandingen er K⁺ og NO₃⁻ frie over bundfaldet, som har et iongitter af Pb²⁺ og I⁻ (1 : 2). Pladsen tilskuerion
+  peger på en K⁺ i blandingen, og bundfald peger på det gule lag.
+- Ordet -id er taget ud, fordi det ikke er et fagord i bogen. Eksemplet brom → bromid står fast i fanen 2.2.
+- salt har bogens forklaring for ionforbindelse, fordi bogen skriver salt i parentes efter ionforbindelse.
+
+## 18. dec. 2026, anden runde
+
+Skålen med køkkensalt i 2.3 er en ChatGPT-tegning (c2-salt-skaal) i stedet for terninger tegnet i koden.

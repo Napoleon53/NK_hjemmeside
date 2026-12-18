@@ -1,9 +1,10 @@
 /* =====================================================================
    fig_titrering.js - figuren til B6.6 Titrering af en svag syre
 
-   Til venstre opstillingen fra C-bogens titrering-opstilling (stativ,
-   burette med 0,100 M NaOH, konisk kolbe med 25,0 mL 0,100 M ethansyre
-   paa en magnetomroerer) uden navnene paa delene. Titrering er titlen paa
+   Til venstre bogens tegning af opstillingen (stativ, burette med
+   0,100 M NaOH, konisk kolbe med 25,0 mL 0,100 M ethansyre paa en
+   magnetomroerer; fra 18. dec. 2026 bogens farveløse udgave, bil/
+   b6-titrering) uden navnene paa delene. Titrering er titlen paa
    kortet. I lag 3 kommer en draabeflaske med phenolphthalein, og
    indikator peger paa den.
    Til hoejre bogens b6-titrerkurve og b6-indikatorer i én graf: kurven
@@ -27,7 +28,7 @@
 
     /* ----- Opstillingen ----------------------------------------------------- */
     var RA = { x: 20, y: 30, b: 420, h: 590 };
-    var BX = 160, BTOP = 96, BBUND = 378, FOD = 574, KB = 540;
+    var BX = 158, BTOP = 66, FOD = 574;                   /* buretten, billedets top og bordet */
     var DF = { x: 330, y: 516, b: 44, h: 70 };            /* draabeflasken */
 
     /* ----- Grafen --------------------------------------------------------- */
@@ -85,9 +86,10 @@
                 lag: 0,
                 fuld: function (g) {
                     KV.kort(g, RA.x, RA.y, RA.b, RA.h);
-                    B6.burette(g, 64, BX, BTOP, BBUND, FOD, { farve: "#e4eef6" });
-                    B6.omroerer(g, BX, KB, 160, 32);
-                    B6.kolbe(g, BX, KB, 132, { farve: "#eef2f4", niveau: 0.26 });
+                    /* Bogens opstilling med 25 mL-burette og farveløs opløsning (c6-titrering-opstilling-25-farveloes,
+                       18. dec. 2026); buretten sidder 0,607 af bredden inde i billedet */
+                    var bh = FOD - BTOP, bb = bh * NK.BIL_MAAL["b6-titrering"][0] / NK.BIL_MAAL["b6-titrering"][1];
+                    NK.BIL(g, "b6-titrering", BX - 0.607 * bb, BTOP, bb);
                     KV.tekst(g, BX + 22, 156, "0,100 M NaOH", { fs: 16, fed: true, anker: "start" });
                     KV.tekst(g, BX + 22, 176, "i buretten", { fs: 14, farve: C.daempet, anker: "start" });
                     KV.tekst(g, BX, FOD + 32, "25,0 mL 0,100 M CH_3COOH", { fs: 14.5, fed: true });
@@ -159,7 +161,8 @@
             api.del("flaske", {
                 lag: 2,
                 fuld: function (g) {
-                    var f = B6.draabeflaske(g, DF.x, DF.y, DF.b, DF.h, "");
+                    var f = SV.g(g), H = DF.h + 19, w = H * NK.BIL_MAAL.draabeflaske[0] / NK.BIL_MAAL.draabeflaske[1];   /* ChatGPT-flasken */
+                    NK.BIL(f, "draabeflaske", DF.x + DF.b / 2 - w / 2, DF.y - 19, w);
                     KV.tekst(g, DF.x + DF.b / 2, FOD + 32, "phenolphthalein", { fs: 13.5, fed: true, farve: "#9b2a66" });
                     return { f: f };
                 },

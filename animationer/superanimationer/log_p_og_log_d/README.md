@@ -9,6 +9,66 @@ navnet sb8.4 fra dengang, afsnittet hed B8.4 (B-mapperne beholder numrene).
 log P beskriver den uladede form, mens log D er den faktiske fordeling ved en
 bestemt pH og falder 1 pr. pH-enhed, når stoffet er næsten helt ladet.
 
+## 18. dec. 2026 om aftenen: tegnefanen først, som fri leg
+
+Niels så udgaven med tre faner og sagde: "for mange spørgsmål og for meget
+info i nummer 3 ... lidt mere legende ... man skal selv vælge udfordringer",
+og: "tegnedelen (free-roam) som det allerførste ... en god illustrator til en
+gennemgang ... de teoretiske spørgsmål som fane 2 og fane 3 ... man kan
+stadig i tegnebrættet vælge en slags quiz-opgaver, men man bliver ikke
+nødvendigvis tvunget igennem".
+
+| Fane | Indhold |
+|---|---|
+| 1 Tegn et lægemiddel | **Fri leg fra start**: alle ni værktøjer, navnefeltet, kroppens tre steder på grafen. Fire små valgfrie opgaver i rækken (En carboxylsyre, Carbonkæden, En amin, udfordringen Gennem membranen): 3 spørgsmål og 1 tegneudfordring i alt. Efter en opgave hedder knappen "Fri leg →" og går tilbage til tavlen. |
+| 2 Log P | uændret |
+| 3 Log D og pH | uændret (tragtene og kurven, `js/sim_skift.js`) |
+
+* Teknik: alle opgaver på fane 1 har `frivillig: true`, så opgavemotoren
+  begynder i fri leg (`opt.fri`), holder alle opgaver åbne i rækken og vender
+  tilbage til fri leg efter hver. Fanen har ingen `naeste` (ellers ville
+  knappen hedde "Videre til fane 2" og forlade tavlen). Knappen Fri leg i
+  rækken er skjult på fanen (`css/stil.css`). Fanen tæller som klaret fra
+  start, så slutfejringen kommer, når fane 2 og 3 er klaret.
+* **Taget ud:** spørgsmålene om pKₛ og om 0,5 pr. carbonatom (svarene står nu
+  i de grønne forklaringer), OH-gruppen på aminen, membranens andet
+  spørgsmål, og hele beregningen Beregn log D med formlen (`js/sim_regn.js`
+  slettet). Bogen har kun formlen i udfordringsopgave B8.2.12.
+* Fælles selvtest `../faelles/_selvtest_t28.js` kender nu en fane, hvor alle
+  opgaver er frivillige (springer tjekkene af låste ekstraopgaver over).
+* Spørgsmålet om amfetamin i tyndtarmen på fane 3 er kortet ned (kortet
+  blev 179 px). Selvtesten: ALT OK, 188 påstande.
+* Gemt fremskridt: fane 1 har nøglen `…tegn33`. `#1` går til tegnefanen,
+  `#2` til Log P og `#3` til Log D; `#logp`, `#logd`, `#tegn` m.fl. som før.
+
+* **Senere samme aften:** Overslaget rettet, så acetylsalicylsyre rammer
+  bogens 1,2 (en ester med O på benzenringen får −1,2, som phenylethanoat
+  1,49; OH ved siden af COOH på en ring får +1,0 for hydrogenbindingen inde
+  i molekylet, så salicylsyre giver 2,2). Skilletragtens indhold tegnet
+  pænere (`js/tragt.js`): væsken ligger lidt inden for glasvæggen,
+  overfladen og grænsen er ellipser set lidt fra oven, siderne er mørkere
+  med en blank stribe, og dråberne under rystningen er spredt. Selvtest
+  ALT OK (189).
+
+* **Aminernes pKₛ** regnes nu efter naboerne (`aminPKs` i `js/overslag.js`):
+  primær 10,5, sekundær 10,8, tertiær 9,8, minus bidrag fra en benzenring,
+  C=O, OH/ether eller C=C tæt på N. Amfetamin 9,9 og lidocain 7,9 rammer
+  bogen; morfin (som navnelæseren ikke kan tegne) ville få 8,7 mod bogens
+  8,2. Lidocain rammer bogens log P 2,4: en amin og en gruppe højst 2 bindinger
+  væk deler kun en fjerdedel i nærhedskorrektionen. Selvtest ALT OK (191).
+
+* **Tabelværdier på tegnefanen** (Niels: "når man tegner et stof, som indgår
+  med tabelværdi, så kan man både se tabelværdien og den estimerede log
+  D-værdi ... tydeligere at det er en estimeret værdi"). Står det tegnede
+  stof i stoflisten (`js/stoffer.js`, 48 stoffer; navnet sammenlignes med
+  det systematiske navn, trivialnavnet og det, eleven skrev), viser arket
+  "tabelværdi" under log *P* og under pKₛ, grafen tegner tabellens kurve
+  stiplet med "tabelværdi" i signaturen, og skiltet i blodet viser begge
+  tal. Arket siger "Overslag ud fra grupperne", og signaturen "(overslag)".
+  Selvtest ALT OK (193).
+
+Det følgende beskriver udgaven fra 18. dec. om eftermiddagen med tegnefanen som fane 3.
+
 ## 18. dec. 2026: tre faner og en tegnefane
 
 Bygget sammen med udforskeren `logD.html` (Niels' fil i Dropbox med kendte

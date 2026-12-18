@@ -1,5 +1,9 @@
 /* =====================================================================
-   sim_tegn.js - fane 3: Tegn et lægemiddel (18. dec. 2026)
+   sim_tegn.js - fane 1: Tegn et lægemiddel (18. dec. 2026)
+
+   Fanen begynder i fri leg (Niels 18. dec. om aftenen: "tegnedelen
+   (free-roam) som det allerførste ... en god illustrator til en
+   gennemgang"). Opgaverne i raekken er smaa valgfrie quizzer.
 
    Eleven tegner et molekyle paa molekylemotorens tavle (som paa
    tegnebraettet), og animationen giver et overslag over log P og tegner
@@ -11,15 +15,15 @@
    Til hoejre grafen: kurven for tegningen, og svagt graa kurven fra foer,
    saa eleven kan se, hvad en aendring goer.
 
-   Opgaverne (data.js, D.TEGN_OPG):
+   Opgaverne (data.js, D.TEGN_OPG, alle frivillige):
      0  En carboxylsyre   COOH paa propan: kurven faar et knaek og falder
      1  Carbonkæden       to carbonatomer mere: hele kurven rykker op
-     2  En amin           NH₂ paa pentan, og bagefter en OH-gruppe
+     2  En amin           NH₂ paa pentan: mest ladet i blodet
      3  udfordring: Gennem membranen (en carboxylsyre med log D over 0
         i blodet)
-   Kun de vaerktoejer, opgaven bruger, er fremme (R13, R18). I fri leg er
-   alle vaerktoejer fremme, og et navn kan skrives i feltet over tavlen
-   (navnelaeseren tegner stoffet).
+   Kun de vaerktoejer, opgaven bruger, er fremme (R13, R18). I fri leg
+   (fanens grundtilstand) er alle vaerktoejer fremme, og et navn kan
+   skrives i feltet over tavlen (navnelaeseren tegner stoffet).
 
    Tavlen er motorens: traek fra et atom tegner en kaede, et klik saetter
    ét atom eller den valgte gruppe paa, et klik paa en binding goer den
@@ -110,7 +114,7 @@
         this.visDele();
     };
 
-    /* Fanen deles med beregningen (sim_skift.js): skjul HTML-delene, naar tavlen ikke er i brug */
+    /* Skjul HTML-delene, naar tavlen ikke er i brug (bruges ikke laengere, men sim_skift.js kalder vis) */
     P.vis = function (paa) {
         this.skjult = !paa;
         this.visDele();
@@ -184,6 +188,27 @@
         if (altid || !b.synlig(k)) b.tilpasTil(k, 1);
     };
 
+    /* Staar stoffet i stoflisten (js/stoffer.js) med bogens eller tabellens tal? Navnene sammenlignes:
+       det systematiske navn, trivialnavnet i parentesen og det navn, eleven skrev (18. dec. 2026, Niels:
+       "når man tegner et stof, som indgår med tabelværdi, så kan man både se tabelværdien og den
+       estimerede log D-værdi") */
+    function glat(t) { return String(t || "").toLowerCase().replace(/\s+/g, ""); }
+    P.findTabel = function (navn) {
+        if (!navn || !NK.Stoffer) return null;
+        var kand = [], m = /^(.*?)\s*\((.*)\)\s*$/.exec(navn);
+        if (m) { kand.push(glat(m[1])); m[2].split(",").forEach(function (x) { kand.push(glat(x)); }); }
+        else kand.push(glat(navn));
+        if (this.kendt) kand.push(glat(this.kendt.navn));
+        for (var i = 0; i < NK.Stoffer.liste.length; i++) {
+            var st = NK.Stoffer.liste[i], n = glat(st.navn);
+            if (kand.indexOf(n) >= 0) {
+                var d = M.STOF[st.id];
+                return { navn: st.navn, logP: d.logP, pKs: d.pKs, slags: d.slags, grupper: d.pKs !== undefined ? [{ slags: d.slags, pKs: d.pKs }] : [] };
+            }
+        }
+        return null;
+    };
+
     P.aendret = function () {
         var mol = this.braet.mol, r = OV.beregn(mol);
         r.navn = null;
@@ -198,6 +223,7 @@
             if (this.kendt && this.kendt.sys === r.navn && r.navn && r.navn.toLowerCase().indexOf(this.kendt.navn) < 0) r.navn = this.kendt.navn;
             r.formel = mol.formel();
         }
+        r.tabel = r.ok ? this.findTabel(r.navn) : null;
         this.res = r;
         if (!this.braet.traek) this.tilpasUdsnit(false);
     };
@@ -236,7 +262,7 @@
         this.nulstilVis();
         if (nr === 0) { this.saetMol("propan"); this.husk(); this.saetMol("butansyre"); this.sp.pks = true; }
         if (nr === 1) { this.saetMol("butansyre"); this.husk(); this.saetMol("hexansyre"); this.sp.pks = true; }
-        if (nr === 2) { this.saetMol("pentan-1-amin"); this.husk(); this.saetMol("5-aminopentan-1-ol"); this.sp.blod = true; }
+        if (nr === 2) { this.saetMol("pentan-1-amin"); this.sp.blod = true; this.sp.pks = true; }
         if (nr >= 3) { this.saetMol("decansyre"); this.sp.blod = true; this.sp.maal = true; }
         this.vt = [];
     };
@@ -298,19 +324,21 @@
                 (r && r.grund === "flere" ? "Tegn ét sammenhængende molekyle." : "Tegn et molekyle med carbonatomer på tavlen.") + "</p>";
         }
         h += '<div class="ld-o-navn">' + NK.html(r.navn || "Stoffet på tavlen") + "</div>";
-        h += '<div class="ld-o-formel">' + NK.html(r.formel) + "</div>";
+        h += '<div class="ld-o-formel">' + NK.html(r.formel) + '<span class="ld-o-maerke">Overslag ud fra grupperne</span></div>';
         h += '<table class="ld-bidrag">';
         r.bidrag.forEach(function (b) {
             h += "<tr><td>" + NK.html(b.navn) + "</td><td>" + fortegn(b.v, 2) + "</td></tr>";
         });
         h += '<tr class="ld-sum"><td>' + H.logP + " ≈</td><td>" + H.k(r.logP, 1) + "</td></tr>";
+        if (r.tabel) h += '<tr class="ld-tabel"><td>tabelværdi</td><td>' + H.k(r.tabel.logP, 1) + "</td></tr>";
         if (this.spoeg && Math.abs(this.spoeg.logP - r.logP) > 0.04) h += '<tr class="ld-foer"><td>før</td><td>' + H.k(this.spoeg.logP, 1) + "</td></tr>";
         h += "</table>";
         if (!r.grupper.length) h += '<div class="ld-gruppe neutral">Hverken syre eller base</div>';
         r.grupper.forEach(function (g) {
             h += '<div class="ld-gruppe ' + g.slags + '">' + NK.html(g.navn.charAt(0).toUpperCase() + g.navn.slice(1)) + (g.slags === "syre" ? " er en syre" : " er en base") +
-                "<br>" + H.pKs + " ≈ " + H.k(g.pKs, 1) + "</div>";
+                "<br>" + H.pKs + " ≈ " + H.k(g.pKs, 1) + (r.tabel && r.tabel.pKs !== undefined && r.grupper.length === 1 ? '<span class="ld-tabel-pks">tabelværdi ' + H.k(r.tabel.pKs, 1) + "</span>" : "") + "</div>";
         });
+        if (r.tabel && !r.grupper.length && r.tabel.pKs !== undefined) h += '<div class="ld-gruppe ' + r.tabel.slags + '">Tabellen: ' + (r.tabel.slags === "syre" ? "en syre" : "en base") + " med " + H.pKs + " " + H.k(r.tabel.pKs, 1) + "</div>";
         return h;
     };
 
@@ -386,8 +414,15 @@
             var yf = OV.logD(sg, 0.9);
             if (yf > g.ymin + 0.4 && Math.abs(yf - OV.logD(r, 0.9)) > 0.45) H.tekst(ctx, "før", g.X(0.9), g.Y(yf) - 12, 14, F.MAT, "center", "600");
         }
-        var farve = KURVE[r.slags];
+        var farve = KURVE[r.slags], tb = r.tabel;
         g.kurve(ctx, function (p) { return OV.logD(r, p); }, 0, 14, farve, 3.8, 1);
+        /* Tabellens kurve stiplet, saa overslaget kan sammenlignes med de maalte tal */
+        if (tb) {
+            g.kurve(ctx, function (p) { return OV.logD(tb, p); }, 0, 14, F.TEKST, 2.6, 0.8, true);
+            var yt = OV.logD(tb, 13.1), yo = OV.logD(r, 13.1);
+            if (yt > g.ymin + 0.4 && Math.abs(yt - yo) > 0.35) H.tekst(ctx, "tabel", g.X(13.1), g.Y(yt) + (yt > yo ? -12 : 16), 13, F.TEKST, "center", "600");
+            if (yo > g.ymin + 0.4 && Math.abs(yt - yo) > 0.35) H.tekst(ctx, "overslag", g.X(13.1), g.Y(yo) + (yo > yt ? -12 : 16), 13, farve, "center", "600");
+        }
         /* pKₛ staar ved knaekket */
         if (sp.pks) r.grupper.forEach(function (x) {
             var v = OV.logD(r, x.pKs), x0 = g.X(x.pKs);
@@ -410,10 +445,11 @@
         if (sp.blod || sp.steder) {
             var vb = OV.logD(r, 7.4), ok = sp.maal && mig.harSyre() && vb > 0;
             var yb = NK.klamp(g.Y(Math.max(vb, g.ymin)), g.y0 + 14, g.y1 - 14);
-            H.skilt(ctx, "log *D* i blodet ≈ " + H.k(vb, 1), Math.min(g.X(7.4) + 96, g.x1 - 70), yb - 20, 14, ok ? "god" : null, 1);
+            var tekstB = "log *D* i blodet ≈ " + H.k(vb, 1) + (tb ? " (tabel " + H.k(OV.logD(tb, 7.4), 1) + ")" : "");
+            H.skilt(ctx, tekstB, Math.min(g.X(7.4) + (tb ? 120 : 96), g.x1 - (tb ? 100 : 70)), yb - 20, 14, ok ? "god" : null, 1);
         }
-        /* Navnet og slagsen oeverst paa grafen */
-        var t = SLAGS[r.slags];
+        /* Slagsen oeverst paa grafen, og "overslag" ved stregen */
+        var t = SLAGS[r.slags] + " (overslag)";
         H.skilt(ctx, t, g.x1 - H.bredde(ctx, t, 14, "600") / 2 - 8, PAPIR.y + 22, 14, null, 1, "600");
         ctx.save();
         ctx.strokeStyle = farve;
@@ -421,6 +457,16 @@
         ctx.lineCap = "round";
         var lx = g.x1 - H.bredde(ctx, t, 14, "600") - 44;
         ctx.beginPath(); ctx.moveTo(lx, PAPIR.y + 22); ctx.lineTo(lx + 16, PAPIR.y + 22); ctx.stroke();
+        if (tb) {
+            /* Tabellens stiplede streg til venstre for overslagets */
+            var t2 = "tabelværdi", b2 = H.bredde(ctx, t2, 14, "600");
+            H.skilt(ctx, t2, lx - 14 - b2 / 2 - 8, PAPIR.y + 22, 14, null, 1, "600");
+            ctx.strokeStyle = F.TEKST;
+            ctx.lineWidth = 2.6;
+            ctx.setLineDash([5, 4]);
+            var lx2 = lx - 14 - b2 - 16 - 28;
+            ctx.beginPath(); ctx.moveTo(lx2, PAPIR.y + 22); ctx.lineTo(lx2 + 18, PAPIR.y + 22); ctx.stroke();
+        }
         ctx.restore();
     };
 

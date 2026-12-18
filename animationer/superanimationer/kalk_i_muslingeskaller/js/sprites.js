@@ -36,6 +36,36 @@
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
     });
 
+    /* ChatGPT-figurerne (18. dec. 2026) i bil/, skaaret til SVG'ernes kasser
+       (animationsforslag/kalk-figurer/vaerktoej/proces.py), saa MAAL ovenfor
+       passer uden aendringer. Er et billede ikke hentet endnu, tegnes SVG'en
+       som hidtil. Vejebaaden har to lag: hele baaden bag pulveret og
+       forkanten (vejebaad_for) foran det, se T.bunke i tegning.js. */
+    var BILLEDER = ["kolbe", "vaegt", "vejebaad", "vejebaad_for", "spatel", "morter", "muslingeskal", "lup"];
+    var bilLager = {};
+
+    function bil(navn) {
+        var im = bilLager[navn];
+        return im && im.complete && im.naturalWidth > 0 ? im : null;
+    }
+
+    /* Vaegtens bogstaver og tekstlinje som i SVG'en (ChatGPT tegner ikke tekst) */
+    function vaegtTekst(ctx, x, y, k) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(k, k);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#dfe4ea";
+        ctx.font = "700 8px Segoe UI, sans-serif";
+        ctx.fillText("T", 48, 83);
+        ctx.fillText("I/O", 192, 83);
+        ctx.fillStyle = "#aeb6c0";
+        ctx.font = "600 7px Segoe UI, sans-serif";
+        ctx.fillText("Max 2200 g   d = 0,01 g", 120, 109);
+        ctx.restore();
+    }
+
     /* Har en post sin egen mappe, hentes filen derfra. */
     function indlaes(navn, f) {
         var sti = (f.mappe || MAPPE) + f.fil;
@@ -56,6 +86,22 @@
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
+            BILLEDER.forEach(function (n) {
+                if (bilLager[n]) return;
+                bilLager[n] = new Image();
+                bilLager[n].src = "bil/" + n + ".webp?v=18dec";
+            });
+        },
+
+        /* ChatGPT-billedet, naar det er hentet, ellers null */
+        bil: bil,
+
+        /* Tegner kun ChatGPT-billedet (fx vejebaadens forkant), hvis det er hentet */
+        tegnBil: function (ctx, navn, x, y, b, h) {
+            var im = bil(navn);
+            if (!im) return false;
+            ctx.drawImage(im, x, y, b, h);
+            return true;
         },
 
         klar: function (navn) {
@@ -65,12 +111,20 @@
 
         /* Tegner spritet med oeverste venstre hjoerne i (x, y). Uden h
            foelger hoejden af filens eget forhold; uden b bruges filens
-           egen stoerrelse. */
-        tegn: function (ctx, navn, x, y, b, h) {
+           egen stoerrelse. ChatGPT-billedet tegnes i SVG'ens sted, naar det
+           er hentet; kunSvg tvinger SVG'en frem. */
+        tegn: function (ctx, navn, x, y, b, h, kunSvg) {
             var p = lager[navn], f = FILER[navn];
-            if (!p || !p.klar || !f) return false;
+            if (!f) return false;
             if (b === undefined) b = f.b;
             if (h === undefined) h = b * f.h / f.b;
+            var im = kunSvg ? null : bil(navn);
+            if (im) {
+                ctx.drawImage(im, x, y, b, h);
+                if (navn === "vaegt") vaegtTekst(ctx, x, y, b / f.b);
+                return true;
+            }
+            if (!p || !p.klar) return false;
             ctx.drawImage(p.img, x, y, b, h);
             return true;
         },

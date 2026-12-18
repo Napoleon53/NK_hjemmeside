@@ -1,5 +1,5 @@
 /* =====================================================================
-   fig_base.js - figuren til B6.2 Syre- og basestyrke (basestyrken)
+   fig_base.js - figuren til B6.4 Beregninger med baser (basestyrken; foer 14. dec. 2026 B6.2)
 
    Oeverst bogens formler for ammoniak: reaktionen med vand, udtrykket for
    K_b = 1,78 · 10⁻⁵ M og pK_b = −log K_b = 4,75. Pladserne staar til

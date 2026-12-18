@@ -31,14 +31,6 @@
             omr: [{ r: [ramme.x - 6, ramme.y - 6, ramme.b + 12, ramme.h + 12, 18], tom: true }], fejl: fejl };
     }
 
-    function terning(g, x, y, s) {
-        var gg = SV.g(g);
-        SV.el("path", { d: "M" + x + "," + (y - s) + " l" + s + "," + (s * 0.5) + " l0," + s + " l" + (-s) + "," + (s * 0.5) + " l" + (-s) + "," + (-s * 0.5) + " l0," + (-s) + " Z", fill: "#ffffff", stroke: "#aab6c2", "stroke-width": 1 }, gg);
-        SV.el("path", { d: "M" + x + "," + (y - s) + " l" + s + "," + (s * 0.5) + " l" + (-s) + "," + (s * 0.5) + " l" + (-s) + "," + (-s * 0.5) + " Z", fill: "#f1f4f7", stroke: "#aab6c2", "stroke-width": 1 }, gg);
-        SV.el("path", { d: "M" + x + "," + y + " l0," + s, stroke: "#aab6c2", "stroke-width": 1 }, gg);
-        return gg;
-    }
-
     /* Et stof som en lille brik: tegning til venstre, navn og formel til hoejre */
     function brik(g, x, y, b, tegn, navn, formel) {
         SV.el("rect", { x: x, y: y, width: b, height: 58, rx: 10, fill: "#ffffff", stroke: "#d0d8e0", "stroke-width": 1.3 }, g);
@@ -87,10 +79,10 @@
                 lag: 0,
                 fuld: function (g) {
                     var r = ORG.ramme(g, O.x, O.y, O.b, O.h, { fyld: "#f7fbfa", kant: "#5fb3a1" });
-                    /* Glucose: en sukkerknald og formlen med O */
+                    /* Glucose: en skål med sukker (ChatGPT-tegningen ko1-sukker, 18. dec. 2026) og formlen med O */
                     var gx = O.x + 100, gy = 300;
                     SV.el("rect", { x: gx - 82, y: gy - 66, width: 164, height: 132, rx: 12, fill: "#ffffff", stroke: "#d0d8e0", "stroke-width": 1.3 }, g);
-                    terning(g, gx - 14, gy - 22, 14); terning(g, gx + 14, gy - 22, 14); terning(g, gx, gy - 36, 14);
+                    NK.BIL(g, "c4-glucose", gx - 44, gy + 2 - NK.BIL_H("c4-glucose", 88), 88);
                     SV.tekst(g, gx, gy + 24, "glucose", { "font-size": 16, "font-weight": 700 });
                     SV.tekst(g, gx, gy + 48, "C_6H_12O_6", { "font-size": 16, fill: F.svag });
                     return { r: r };
@@ -174,14 +166,13 @@
                 lag: 1,
                 fuld: function (g) {
                     ORG.kort(g, K.x, K.y, K.b, K.h);
-                    var x = K.x + K.b / 2, y = K.y + 128;
+                    var x = K.x + K.b / 2, y = K.y + 108;
                     SV.tekst(g, x, K.y + 30, "benzin i en åben skål", { "font-size": 15, "font-weight": 700, fill: F.svag });
-                    SV.el("path", { d: "M" + (x - 78) + "," + y + " Q" + (x - 70) + "," + (y + 26) + " " + x + "," + (y + 27) + " Q" + (x + 70) + "," + (y + 26) + " " + (x + 78) + "," + y + " Z",
-                        fill: "#e7eef5", stroke: "#8fa3b5", "stroke-width": 1.8 }, g);
-                    SV.el("ellipse", { cx: x, cy: y, rx: 78, ry: 11, fill: "#f3d77a", stroke: "#8fa3b5", "stroke-width": 1.8 }, g);
+                    /* Ny ChatGPT-tegning af skålen (18. dec. 2026); dampen tegnes stadig her */
+                    NK.BIL(g, "c4-benzin", x - 75, y - 32, 150);
                     var damp = SV.g(g);
                     [-38, 0, 38].forEach(function (dx, i) {
-                        var x0 = x + dx, y0 = y - 14, h = 60 - (i % 2) * 10;
+                        var x0 = x + dx * 0.8, y0 = y - 14, h = 50 - (i % 2) * 8;
                         SV.el("path", { d: "M" + x0 + "," + y0 + " c-10,-10 10,-16 0,-26 c-10,-10 10,-16 0," + (-(h - 26)),
                             fill: "none", stroke: "#9fb4c8", "stroke-width": 2.4, "stroke-linecap": "round" }, damp);
                     });

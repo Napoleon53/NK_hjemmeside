@@ -8,7 +8,10 @@
    Glassene er mærket med stoffernes navne (ethanol, propanon, propanal)
    i stedet for bogens "alkohol", "aldehyd eller keton", "keton" og
    "aldehyd", som ville afsløre pladserne foroven.
-   Fem fagord i to lag.
+   18. dec. 2026: Glassene er bogens nye reagensglas (bil/b4-glas-*), og
+   kortet med Tollens' test har komplekset [Ag(NH₃)₂]⁺ med pladsen
+   kompleks. Carbonylgruppe er et fagord fra B3 (NK.TIDLIGERE).
+   Seks fagord i to lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -30,8 +33,14 @@
     var PO_O = ORG.fra(PO_C, L, -90);
     var CO1 = [PA[2][0] - 16, PA_O[1] - 16, 32, PA[2][1] - PA_O[1] + 28];
     var CO2 = [PO_C[0] - 16, PO_O[1] - 16, 32, PO_C[1] - PO_O[1] + 28];
-    /* Glassene */
-    var GX = [170, 390], GT = 64, GB = 222, GW = 46;
+    /* Glassene: bogens reagensglas fra loeftet 17. dec. 2026 (ag-glas-*) */
+    var GX = [170, 390], GX2 = [120, 280], GT = 50, GB = 226;
+    /* Komplekset i Tollens' reagens til hoejre i kortet */
+    var KPX = T2.x + 440, KPY = T2.y + 124;
+    function glas(g, navn, cx, k) {
+        var h = GB - GT, b = h * NK.BIL_MAAL[navn][0] / NK.BIL_MAAL[navn][1];
+        NK.BIL(g, navn, cx - b / 2, k.y + GT, b);
+    }
 
     function titel(id, k, dele, fejl) {
         return { id: id, ord: [id], x: k.x + k.b / 2, y: k.y, maal: [k.x + k.b / 2, k.y], titel: true, dele: dele,
@@ -43,8 +52,8 @@
         lag: [
             { navn: "Aldehyd og keton", pladser: ["aldehyd", "keton", "carbonylgruppe"],
               ros: "Et aldehyd har C=O for enden af kæden, og en keton har C=O inde i kæden. C=O er carbonylgruppen." },
-            { navn: "Testene", pladser: ["DNPH", "Tollens' test"],
-              ros: "DNPH giver orange bundfald med både aldehyder og ketoner. Tollens' test giver kun sølvspejl med et aldehyd." }
+            { navn: "Testene", pladser: ["DNPH", "Tollens' test", "kompleks"],
+              ros: "DNPH giver bundfald med aldehyder og ketoner. Tollens' test med komplekset [Ag(NH₃)₂]⁺ giver kun sølvspejl med et aldehyd." }
         ],
         pladser: [
             titel("aldehyd", K1, ["pa"], {
@@ -67,12 +76,19 @@
                 "Tollens' test": "<b>Tollens' test</b> giver sølvspejl med et aldehyd. Her giver propanon et orange bundfald, og ethanol giver intet.",
                 keton: "<b>keton</b> er en stofklasse. Titlen er navnet på stoffet, der giver orange bundfald med C=O.",
                 aldehyd: "<b>aldehyd</b> er en stofklasse. Titlen er navnet på stoffet, der giver orange bundfald med C=O.",
-                carbonylgruppe: "<b>carbonylgruppe</b> er C=O i et molekyle. Titlen er navnet på stoffet i de to glas." }),
+                carbonylgruppe: "<b>carbonylgruppe</b> er C=O i et molekyle. Titlen er navnet på stoffet i de to glas.",
+                kompleks: "<b>kompleks</b> er en metalion, der har bundet andre ioner eller molekyler. Titlen er navnet på stoffet, der giver orange bundfald." }),
             titel("Tollens' test", T2, ["glas2"], {
                 DNPH: "<b>DNPH</b> giver bundfald med både aldehyder og ketoner. Her giver propanal et sølvspejl, men propanon giver intet.",
                 aldehyd: "<b>aldehyd</b> er en stofklasse. Titlen er navnet på testen, der giver sølvspejl.",
                 keton: "<b>keton</b> er en stofklasse. Titlen er navnet på testen, der giver sølvspejl med et aldehyd.",
-                carbonylgruppe: "<b>carbonylgruppe</b> er C=O i et molekyle. Titlen er navnet på testen i de to glas." })
+                carbonylgruppe: "<b>carbonylgruppe</b> er C=O i et molekyle. Titlen er navnet på testen i de to glas.",
+                kompleks: "<b>kompleks</b> er kun ionen [Ag(NH₃)₂]⁺ i reagenset. Titlen er navnet på hele testen." }),
+            { id: "kompleks", ord: ["kompleks"], x: KPX, y: T2.y + 204, maal: [KPX, KPY + 14], dele: ["kompl"],
+              omr: [{ r: [KPX - 74, KPY - 26, 148, 40, 12] }],
+              fejl: { "Tollens' test": "<b>Tollens' test</b> er hele testen. Pladsen peger kun på ionen [Ag(NH₃)₂]⁺ i reagenset.",
+                      DNPH: "<b>DNPH</b> er et organisk stof, der giver bundfald. Pladsen peger på en sølv(I)ion, der har bundet to ammoniakmolekyler.",
+                      carbonylgruppe: "<b>carbonylgruppe</b> er C=O. Pladsen peger på en sølv(I)ion, der har bundet to ammoniakmolekyler." } }
         ],
 
         tegn: function (api) {
@@ -120,22 +136,22 @@
             });
 
             /* ----- Lag 2: testene ----------------------------------------------------- */
-            function panel(g, k, navne) {
+            function panel(g, k, xs, navne) {
                 ORG.kortB(g, k.x, k.y, k.b, k.h);
-                GX.forEach(function (x, i) { ORG.navn(g, k.x + x, k.y + GB + 36, navne[i][0], navne[i][1]); });
+                xs.forEach(function (x, i) { ORG.navn(g, k.x + x, k.y + GB + 30, navne[i][0], navne[i][1]); });
             }
             api.del("base2", {
                 lag: 1, auto: true,
                 fuld: function (g) {
-                    panel(g, T1, [["ethanol", "ingen ændring"], ["propanon", "orange bundfald"]]);
-                    panel(g, T2, [["propanon", "ingen ændring"], ["propanal", "sølvspejl på glasset"]]);
+                    panel(g, T1, GX, [["ethanol", "ingen ændring"], ["propanon", "orange bundfald"]]);
+                    panel(g, T2, GX2, [["propanon", "ingen ændring"], ["propanal", "sølvspejl på glasset"]]);
                 }
             });
             api.del("glas1", {
                 lag: 1,
                 fuld: function (g) {
-                    ORG.reagensglas(g, T1.x + GX[0], T1.y + GT, T1.y + GB, GW, { fyld: "#f6d58a", niveau: 0.5 });
-                    ORG.reagensglas(g, T1.x + GX[1], T1.y + GT, T1.y + GB, GW, { fyld: "#f6d58a", niveau: 0.5, bundfald: "#e8891c" });
+                    glas(g, "b4-glas-dnph", T1.x + GX[0], T1);
+                    glas(g, "b4-glas-dnph-bundfald", T1.x + GX[1], T1);
                     return {};
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 500); }
@@ -143,11 +159,22 @@
             api.del("glas2", {
                 lag: 1,
                 fuld: function (g) {
-                    ORG.reagensglas(g, T2.x + GX[0], T2.y + GT, T2.y + GB, GW, { fyld: "#e4eef6", niveau: 0.5 });
-                    ORG.reagensglas(g, T2.x + GX[1], T2.y + GT, T2.y + GB, GW, { niveau: 0.5, spejl: true });
+                    glas(g, "b4-glas-farveloes", T2.x + GX2[0], T2);
+                    glas(g, "b4-glas-soelv", T2.x + GX2[1], T2);
                     return {};
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 500); }
+            });
+            /* Komplekset [Ag(NH₃)₂]⁺ i reagenset (bogens B4.3) */
+            api.del("kompl", {
+                lag: 1,
+                fuld: function (g) {
+                    var gg = SV.g(g);
+                    ORG.t(gg, KPX, KPY - 40, "i reagenset", { fs: 14, farve: F.blaek });
+                    ORG.f(gg, KPX, KPY, "[Ag(NH_3)_2]^+", { fs: 22 });
+                    return { g: gg };
+                },
+                byg: function (g, r, an) { an.pop(r.g, 0, 450); }
             });
         }
     };

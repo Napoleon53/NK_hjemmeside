@@ -220,11 +220,121 @@
     var BAEGER = { u: 82, v: 4, s: 1.25 };       /* baegerglassets plads og stoerrelse i karret */
     var TERMO = { u: 58, v: 196, vinkel: -10 };  /* termometerets kugle og haeldning */
 
+    /* Vandet i ChatGPT-vandbadet: bagved (taet) og foran baegerglasset (svagt),
+       som i de gamle SVG'er */
+    function vandBil(c, X, Y, k, foran) {
+        c.save();
+        c.beginPath();
+        c.moveTo(X(26), Y(118));
+        c.bezierCurveTo(X(60), Y(120.5), X(260), Y(120.5), X(294), Y(118));
+        c.lineTo(X(294), Y(219));
+        c.quadraticCurveTo(X(294), Y(224), X(289), Y(224));
+        c.lineTo(X(31), Y(224));
+        c.quadraticCurveTo(X(26), Y(224), X(26), Y(219));
+        c.closePath();
+        var g = c.createLinearGradient(0, Y(118), 0, Y(224));
+        if (foran) {
+            g.addColorStop(0, "rgba(191, 226, 245, 0.22)");
+            g.addColorStop(1, "rgba(111, 169, 210, 0.34)");
+        } else {
+            g.addColorStop(0, "rgba(207, 233, 247, 0.5)");
+            g.addColorStop(0.55, "rgba(159, 205, 233, 0.62)");
+            g.addColorStop(1, "rgba(120, 178, 216, 0.78)");
+        }
+        c.fillStyle = g;
+        c.fill();
+        c.beginPath();
+        c.moveTo(X(26), Y(118));
+        if (foran) c.bezierCurveTo(X(60), Y(121), X(260), Y(121), X(294), Y(118));
+        else c.bezierCurveTo(X(60), Y(115.5), X(260), Y(115.5), X(294), Y(118));
+        c.strokeStyle = foran ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.5)";
+        c.lineWidth = (foran ? 1.6 : 1.4) * k;
+        c.stroke();
+        c.restore();
+    }
+
+    /* Vaesken (50 mL thiosulfat og syre, maelket af svovl) og skalaen i det tomme
+       ChatGPT-baegerglas, i baegerglassets egne enheder (130 x 176) */
+    function baegerVaeske(c, x, y, s) {
+        function bx(u) { return x + u * s; }
+        function by(v) { return y + v * s; }
+        c.save();
+        c.beginPath();
+        c.moveTo(bx(14.5), by(106));
+        c.lineTo(bx(14.5), by(159));
+        c.quadraticCurveTo(bx(14.5), by(169.5), bx(25), by(169.5));
+        c.lineTo(bx(105), by(169.5));
+        c.quadraticCurveTo(bx(115.5), by(169.5), bx(115.5), by(159));
+        c.lineTo(bx(115.5), by(106));
+        c.closePath();
+        var g = c.createLinearGradient(0, by(106), 0, by(169.5));
+        g.addColorStop(0, "rgba(247, 243, 220, 0.93)");
+        g.addColorStop(0.6, "rgba(239, 231, 196, 0.95)");
+        g.addColorStop(1, "rgba(228, 217, 173, 0.97)");
+        c.fillStyle = g;
+        c.fill();
+        var sk = c.createLinearGradient(bx(14.5), 0, bx(115.5), 0);
+        sk.addColorStop(0, "rgba(138, 122, 58, 0.22)");
+        sk.addColorStop(0.18, "rgba(138, 122, 58, 0)");
+        sk.addColorStop(0.82, "rgba(138, 122, 58, 0)");
+        sk.addColorStop(1, "rgba(138, 122, 58, 0.26)");
+        c.fillStyle = sk;
+        c.fill();
+        c.beginPath();
+        c.moveTo(bx(14.5), by(103));
+        c.quadraticCurveTo(bx(16), by(107.5), bx(22), by(108));
+        c.lineTo(bx(108), by(108));
+        c.quadraticCurveTo(bx(114), by(107.5), bx(115.5), by(103));
+        c.strokeStyle = "rgba(255, 255, 255, 0.9)";
+        c.lineWidth = 1.6 * s;
+        c.stroke();
+        c.restore();
+    }
+    function baegerSkala(c, x, y, s) {
+        c.save();
+        c.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        c.lineWidth = 1.3 * s;
+        c.lineCap = "round";
+        [[100, 46], [106, 58.1], [106, 70.2], [106, 82.3], [106, 94.4], [100, 106.5], [106, 118.6], [106, 130.7], [106, 142.8]].forEach(function (l) {
+            c.beginPath();
+            c.moveTo(x + l[0] * s, y + l[1] * s);
+            c.lineTo(x + 112 * s, y + l[1] * s);
+            c.stroke();
+        });
+        c.fillStyle = "rgba(255, 255, 255, 0.9)";
+        c.textAlign = "right";
+        c.font = "600 " + (9 * s).toFixed(1) + "px 'Segoe UI', Arial, sans-serif";
+        c.fillText("50", x + 98 * s, y + 104 * s);
+        c.fillStyle = "rgba(255, 255, 255, 0.75)";
+        c.font = "600 " + (8 * s).toFixed(1) + "px 'Segoe UI', Arial, sans-serif";
+        c.fillText("mL", x + 111 * s, y + 34 * s);
+        c.restore();
+    }
+
+    /* Den roede kugle i det tomme ChatGPT-termometer; (x, y) er kuglens midte */
+    NK.termoKugle = function (c, x, y, k) {
+        var g = c.createRadialGradient(x - 2.5 * k, y - 2.5 * k, 0.5 * k, x, y, 7.4 * k);
+        g.addColorStop(0, "#f39a88");
+        g.addColorStop(0.55, "#d63a26");
+        g.addColorStop(1, "#8f2a1b");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, 7.2 * k, 0, Math.PI * 2);
+        c.fill();
+    };
+
     P.vandbad = function (c) {
         var b = this.bad, k = b.k, S = NK.Sprites, t = this.Tv;
         function X(u) { return b.ox + u * k; }
         function Y(v) { return b.oy + v * k; }
-        S.tegn(c, "vandbad_bag", X(0), Y(0), k);
+        var badBil = S.bil && S.bil("vandbad"), badFor = S.bil && S.bil("vandbad_for");
+        if (badBil && badFor) {
+            c.drawImage(badBil, X(0), Y(0), 320 * k, 300 * k);
+            vandBil(c, X, Y, k, false);
+        } else {
+            badBil = null;
+            S.tegn(c, "vandbad_bag", X(0), Y(0), k);
+        }
 
         /* Termometeret i vandet: 0 °C ved y 200 og 50 °C ved y 40 i dets egen figur */
         c.save();
@@ -238,13 +348,22 @@
             gr.addColorStop(1, "#9e2617");
             c.fillStyle = gr;
             c.fillRect(-1.5 * k, (yT - 234) * k, 3 * k, (229 - yT) * k);
+            if (S.bil && S.bil("termometer")) NK.termoKugle(c, 0, 0, k);
         }
         c.restore();
 
         /* Baegerglasset */
         var bs = k * BAEGER.s;
+        var tomtGlas = S.bil && S.bil("baegerglas");
+        if (tomtGlas) baegerVaeske(c, X(BAEGER.u), Y(BAEGER.v), bs);
         S.tegn(c, "baegerglas", X(BAEGER.u), Y(BAEGER.v), bs);
-        S.tegn(c, "vandbad_for", X(0), Y(0), k);
+        if (tomtGlas) baegerSkala(c, X(BAEGER.u), Y(BAEGER.v), bs);
+        if (badBil) {
+            vandBil(c, X, Y, k, true);
+            c.drawImage(badFor, X(0), Y(0), 320 * k, 300 * k);
+        } else {
+            S.tegn(c, "vandbad_for", X(0), Y(0), k);
+        }
 
         /* Etiketten (regel 22) staar under karrets kant og over vandet, oven paa glasset,
            saa den altid kan laeses */

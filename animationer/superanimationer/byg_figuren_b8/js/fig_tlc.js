@@ -2,8 +2,9 @@
    fig_tlc.js - figuren til B8.6 TLC
 
    Foroven en ramme med to kort: kaffefilteret med sort tusch fra bogens
-   indledning og bogens b8-tlc-opstilling (karret med laag, pladen og
-   loebevaesken i bunden). chromatografi er rammens titel, fordi ordet er
+   indledning og bogens foto b8-tlc-opstilling (karret med laag, pladen og
+   loebevaesken i bunden; fotoet fra 18. dec. 2026 i stedet for den
+   tegnede udgave). Mobil fase og løbevæske staar under karret. chromatografi er rammens titel, fordi ordet er
    det faelles navn for begge metoder. Parret tyndtlagschromatografi eller
    TLC peger paa karret, stationær fase paa pladen, parret mobil fase eller
    løbevæske paa vaesken i bunden og væskefront paa kanten af den vaade
@@ -30,14 +31,14 @@
     var FR = { x: 16, y: 26, b: 1128, h: 450 };
     var KK = { x: 32, y: 104, b: 230, h: 356 };
     var KT = { x: 278, y: 104, b: 850, h: 356 };
-    var J = { x: 588, y: 128, b: 230, h: 250 };
-    var JV = J.y + J.h - 34;                                   /* vaeskens top */
-    var PL = { x: J.x + J.b * 0.22, y: J.y + 44, b: J.b * 0.56, h: J.h - 64 };
-    var START = JV - 16, FRONT = PL.y + 46;
-    var BANER = [0.25, 0.5, 0.75].map(function (t) { return PL.x + PL.b * t; });
-    var PLETTER = [[0, 236, "#7b3fb8"], [1, 262, "#e07b2a"], [2, 300, "#14806f"]];
-    var KF = { cx: 147, bund: 442, top: 184, vand: 414 };      /* kaffefilteret */
-    var STRIMMEL = { x: KF.cx - 25, b: 50, top: 192, bund: 436 };
+    /* Bogens foto af karret (b8-tlc-opstilling.jpg, beskaaret til 685 x 965). KP regner et punkt i fotoet om */
+    var KAR = { x: 596, y: 116, b: 214 }, KS = KAR.b / 685;
+    function KP(x, y) { return [KAR.x + x * KS, KAR.y + y * KS]; }
+    var PLADE = [[233, 248], [476, 250], [442, 880], [197, 880]];   /* pladens hjoerner */
+    var FR0 = KP(222, 450), FR1 = KP(465, 452);                       /* vaeskefronten */
+    var FRONT = FR0[1];
+    var VAESKE = { x0: 66, x1: 618, top: 812, bund: 918 };
+    var KF = { cx: 147 };                                      /* kaffefilteret */
 
     /* ----- Lag 3: Rf-vaerdien --------------------------------------------- */
     var KR = { x: 16, y: 502, b: 1128, h: 192 };
@@ -81,24 +82,24 @@
               omr: [{ r: [FR.x - 4, FR.y - 4, FR.b + 8, FR.h + 8, 20], tom: true }],
               fejl: { tyndtlagschromatografi: "<b>tyndtlagschromatografi</b> er kun metoden med pladen. Overskriften gælder både kaffefilteret og karret.",
                       TLC: "<b>TLC</b> er kun metoden med pladen. Overskriften gælder både kaffefilteret og karret med pladen." } },
-            { id: "tyndtlagschromatografi", ord: ["tyndtlagschromatografi", "TLC"], par: "TLC", x: J.x + J.b / 2, y: 70, maal: [J.x + J.b / 2, J.y - 12], dele: ["kar"],
-              omr: [{ r: [J.x - 14, J.y - 16, J.b + 28, J.h + 22, 14], tom: true }], fejl: TLC_FEJL },
-            { id: "TLC", ord: ["tyndtlagschromatografi", "TLC"], x: J.x + J.b / 2, y: 70, maal: [J.x + J.b / 2, J.y - 12], dele: ["kar"],
-              omr: [{ r: [J.x - 14, J.y - 16, J.b + 28, J.h + 22, 14], tom: true }], fejl: TLC_FEJL },
+            { id: "tyndtlagschromatografi", ord: ["tyndtlagschromatografi", "TLC"], par: "TLC", x: KAR.x + KAR.b / 2, y: 70, maal: [KAR.x + KAR.b / 2, KAR.y - 4], dele: ["kar"],
+              omr: [{ r: [KAR.x - 6, KAR.y - 6, KAR.b + 12, 965 * KS + 12, 14], tom: true }], fejl: TLC_FEJL },
+            { id: "TLC", ord: ["tyndtlagschromatografi", "TLC"], x: KAR.x + KAR.b / 2, y: 70, maal: [KAR.x + KAR.b / 2, KAR.y - 4], dele: ["kar"],
+              omr: [{ r: [KAR.x - 6, KAR.y - 6, KAR.b + 12, 965 * KS + 12, 14], tom: true }], fejl: TLC_FEJL },
 
-            { id: "stationær fase", ord: ["stationær fase"], x: 440, y: 290, maal: [PL.x + 2, 290], dele: ["plade"],
-              omr: [{ r: [PL.x - 4, PL.y - 4, PL.b + 8, PL.h + 8, 4] }],
+            { id: "stationær fase", ord: ["stationær fase"], x: 440, y: 290, maal: KP(216, 560), dele: ["plade"],
+              omr: [{ r: [KP(197, 248)[0], KP(0, 248)[1], (476 - 197) * KS, (880 - 248) * KS, 4] }],
               fejl: { "mobil fase": "<b>mobil fase</b> er væsken, der bevæger sig. Pladsen peger på pladen, som stofferne hænger fast på.",
                       "løbevæske": "<b>løbevæske</b> er væsken, der bevæger sig. Pladsen peger på pladen, som stofferne hænger fast på.",
                       "væskefront": "<b>væskefront</b> er kun den øverste kant af væsken. Pladsen peger på hele pladen.",
                       TLC: "<b>TLC</b> er hele metoden. Pladsen peger kun på pladen i karret." } },
-            { id: "mobil fase", ord: ["mobil fase", "løbevæske"], par: "løbevæske", x: J.x + J.b / 2, y: 422, maal: [J.x + J.b / 2, JV + 22], dele: ["vaeske"],
-              omr: [{ r: [J.x + 2, JV - 6, J.b - 4, J.h - (JV - J.y) + 4, 8] }], fejl: MOBIL_FEJL },
-            { id: "løbevæske", ord: ["mobil fase", "løbevæske"], x: J.x + J.b / 2, y: 422, maal: [J.x + J.b / 2, JV + 22], dele: ["vaeske"],
-              omr: [{ r: [J.x + 2, JV - 6, J.b - 4, J.h - (JV - J.y) + 4, 8] }], fejl: MOBIL_FEJL },
+            { id: "mobil fase", ord: ["mobil fase", "løbevæske"], par: "løbevæske", x: KAR.x + KAR.b / 2, y: 440, maal: KP(342, 905), dele: ["vaeske"],
+              omr: [{ r: [KP(VAESKE.x0, 0)[0], KP(0, VAESKE.top)[1], (VAESKE.x1 - VAESKE.x0) * KS, (VAESKE.bund - VAESKE.top) * KS, 8] }], fejl: MOBIL_FEJL },
+            { id: "løbevæske", ord: ["mobil fase", "løbevæske"], x: KAR.x + KAR.b / 2, y: 440, maal: KP(342, 905), dele: ["vaeske"],
+              omr: [{ r: [KP(VAESKE.x0, 0)[0], KP(0, VAESKE.top)[1], (VAESKE.x1 - VAESKE.x0) * KS, (VAESKE.bund - VAESKE.top) * KS, 8] }], fejl: MOBIL_FEJL },
 
-            { id: "væskefront", ord: ["væskefront"], x: 966, y: FRONT, maal: [PL.x + PL.b - 2, FRONT], dele: ["front"],
-              omr: [{ linje: [[PL.x + 2, FRONT], [PL.x + PL.b - 2, FRONT]], b: 16 }],
+            { id: "væskefront", ord: ["væskefront"], x: 966, y: FRONT, maal: [FR1[0], FR1[1]], dele: ["front"],
+              omr: [{ linje: [FR0, FR1], b: 16 }],
               fejl: { "mobil fase": "<b>mobil fase</b> er hele væsken. Pladsen peger kun på den øverste kant af den våde del af pladen.",
                       "løbevæske": "<b>løbevæske</b> er hele væsken. Pladsen peger kun på den øverste kant af den våde del af pladen.",
                       "stationær fase": "<b>stationær fase</b> er hele laget på pladen. Pladsen peger på linjen, hvor den våde del af pladen slutter." } },
@@ -118,23 +119,17 @@
                     ORG.kortB(g, KT.x, KT.y, KT.b, KT.h);
                     ORG.t(g, KF.cx, KK.y + 32, "sort tusch på", { fs: 13, farve: F.daempet });
                     ORG.t(g, KF.cx, KK.y + 50, "et kaffefilter", { fs: 13, farve: F.daempet });
-                    LAB.baeger(g, KF.cx, KF.bund, 150, KF.bund - KF.top, { top: KF.vand, fyld: "#d6e8f6" });
-                    /* glasstaven og papiret */
-                    SV.el("rect", { x: STRIMMEL.x, y: STRIMMEL.top, width: STRIMMEL.b, height: STRIMMEL.bund - STRIMMEL.top, fill: "#fbfaf4", stroke: "#c9c3ad", "stroke-width": 1.2 }, g);
-                    SV.el("line", { x1: KF.cx - 84, y1: STRIMMEL.top - 4, x2: KF.cx + 84, y2: STRIMMEL.top - 4, stroke: "#9fb0c0", "stroke-width": 6, "stroke-linecap": "round" }, g);
-                    SV.el("rect", { x: STRIMMEL.x + 6, y: STRIMMEL.top - 10, width: STRIMMEL.b - 12, height: 12, rx: 3, fill: "#5c6873" }, g);
                 }
             });
             api.del("filter", {
                 lag: 0,
                 fuld: function (g) {
-                    var gg = SV.g(g), x = KF.cx;
-                    SV.el("rect", { x: STRIMMEL.x + 1, y: 242, width: STRIMMEL.b - 2, height: STRIMMEL.bund - 243, fill: "#dfeaf3", opacity: 0.8 }, gg);
-                    /* tuschen er skilt ad i gult, roedt og blaat */
-                    [[270, "#f1d13a", 22], [314, "#df5b4f", 18], [356, "#3f74d6", 18]].forEach(function (s) {
-                        SV.el("ellipse", { cx: x, cy: s[0], rx: 17, ry: s[2] / 2, fill: s[1], opacity: 0.75 }, gg);
-                    });
-                    SV.el("circle", { cx: x, cy: 398, r: 5, fill: "#3b3f45", opacity: 0.35 }, gg);
+                    /* ChatGPT-foto i samme stil som karret (18. dec. 2026): tuschen er skilt ad i gult, lilla og blaat */
+                    var gg = SV.g(g), b = KK.b - 24, h = NK.BIL_H("b8-kaffefilter", b), x = KK.x + 12, y = KK.y + 76;
+                    var klip = SV.el("clipPath", { id: KV.id("kaffeklip") }, gg);
+                    SV.el("rect", { x: x, y: y, width: b, height: h, rx: 10 }, klip);
+                    NK.BIL(gg, "b8-kaffefilter", x, y, b, { "clip-path": "url(#" + klip.getAttribute("id") + ")" });
+                    SV.el("rect", { x: x, y: y, width: b, height: h, rx: 10, fill: "none", stroke: "#9aa6b1", "stroke-width": 1.2 }, gg);
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
@@ -149,18 +144,12 @@
             api.del("kar", {
                 lag: 0,
                 fuld: function (g) {
-                    var gg = SV.g(g), x = J.x, y = J.y, b = J.b, h = J.h, r = 10;
-                    SV.el("path", { d: "M" + (x + 3) + "," + JV + " L" + (x + 3) + "," + (y + h - r) + " Q" + (x + 3) + "," + (y + h - 2) + " " + (x + r + 3) + "," + (y + h - 2) +
-                        " L" + (x + b - r - 3) + "," + (y + h - 2) + " Q" + (x + b - 3) + "," + (y + h - 2) + " " + (x + b - 3) + "," + (y + h - r) + " L" + (x + b - 3) + "," + JV + " Z", fill: "#e6eef4" }, gg);
-                    SV.el("rect", { x: PL.x, y: PL.y, width: PL.b, height: PL.h, rx: 2, fill: "#fbfbf7", stroke: "#a8b0a6", "stroke-width": 1.4 }, gg);
-                    SV.el("line", { x1: PL.x + 8, y1: START, x2: PL.x + PL.b - 8, y2: START, stroke: "#6b7280", "stroke-width": 1.2 }, gg);
-                    BANER.forEach(function (bx) { SV.el("line", { x1: bx, y1: START - 4, x2: bx, y2: START + 4, stroke: "#6b7280", "stroke-width": 1.2 }, gg); });
-                    PLETTER.forEach(function (p) { plet(gg, BANER[p[0]], p[1], p[2], 6.5); });
-                    SV.el("path", { d: "M" + x + "," + (y + 10) + " L" + x + "," + (y + h - r) + " Q" + x + "," + (y + h) + " " + (x + r) + "," + (y + h) + " L" + (x + b - r) + "," + (y + h) +
-                        " Q" + (x + b) + "," + (y + h) + " " + (x + b) + "," + (y + h - r) + " L" + (x + b) + "," + (y + 10), fill: "url(#glas)", "fill-opacity": 0.4, stroke: LAB.KANT, "stroke-width": 1.8 }, gg);
-                    SV.el("line", { x1: x + 8, y1: y + 22, x2: x + 8, y2: y + h - 14, stroke: "#ffffff", "stroke-width": 3, "stroke-opacity": 0.6, "stroke-linecap": "round" }, gg);
-                    SV.el("rect", { x: x - 8, y: y - 2, width: b + 16, height: 12, rx: 6, fill: "#e6ecf1", stroke: LAB.KANT, "stroke-width": 1.5 }, gg);
-                    SV.el("rect", { x: x + b / 2 - 12, y: y - 10, width: 24, height: 9, rx: 3, fill: "#e6ecf1", stroke: LAB.KANT, "stroke-width": 1.3 }, gg);
+                    /* bogens foto af karret med laag, pladen og loebevaesken (b8-tlc-opstilling.jpg, 18. dec. 2026) */
+                    var gg = SV.g(g), h = NK.BIL_H("b8-tlc-kar", KAR.b);
+                    var klip = SV.el("clipPath", { id: KV.id("karklip") }, gg);
+                    SV.el("rect", { x: KAR.x, y: KAR.y, width: KAR.b, height: h, rx: 10 }, klip);
+                    NK.BIL(gg, "b8-tlc-kar", KAR.x, KAR.y, KAR.b, { "clip-path": "url(#" + klip.getAttribute("id") + ")" });
+                    SV.el("rect", { x: KAR.x, y: KAR.y, width: KAR.b, height: h, rx: 10, fill: "none", stroke: "#9aa6b1", "stroke-width": 1.2 }, gg);
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
@@ -171,10 +160,8 @@
                 lag: 1,
                 fuld: function (g) {
                     var gg = SV.g(g);
-                    SV.el("rect", { x: PL.x, y: PL.y, width: PL.b, height: PL.h, rx: 2, fill: "none", stroke: "#2e8b57", "stroke-width": 3 }, gg);
-                    for (var i = 0; i < 40; i++) {
-                        SV.el("circle", { cx: f1(PL.x + 6 + (i * 37 % (PL.b - 12))), cy: f1(PL.y + 6 + (i * 53 % (PL.h - 12))), r: 1.1, fill: "#9fb4a4" }, gg);
-                    }
+                    SV.el("polygon", { points: PLADE.map(function (p) { var q = KP(p[0], p[1]); return f1(q[0]) + "," + f1(q[1]); }).join(" "),
+                        fill: "rgba(46,139,87,0.10)", stroke: "#2e8b57", "stroke-width": 3, "stroke-linejoin": "round" }, gg);
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
@@ -182,13 +169,12 @@
             api.del("vaeske", {
                 lag: 1,
                 fuld: function (g) {
-                    var gg = SV.g(g), x = J.x, y = J.y, b = J.b, h = J.h, r = 10;
-                    SV.el("path", { d: "M" + (x + 3) + "," + JV + " L" + (x + 3) + "," + (y + h - r) + " Q" + (x + 3) + "," + (y + h - 2) + " " + (x + r + 3) + "," + (y + h - 2) +
-                        " L" + (x + b - r - 3) + "," + (y + h - 2) + " Q" + (x + b - 3) + "," + (y + h - 2) + " " + (x + b - 3) + "," + (y + h - r) + " L" + (x + b - 3) + "," + JV + " Z", fill: "#a9cdee", opacity: 0.85 }, gg);
-                    SV.el("ellipse", { cx: x + b / 2, cy: JV, rx: b / 2 - 3, ry: 4, fill: "#d6e8f7" }, gg);
-                    /* den vaade del af pladen fra vaesken op til fronten */
-                    SV.el("rect", { x: PL.x + 1, y: FRONT, width: PL.b - 2, height: PL.y + PL.h - FRONT - 1, fill: "#bcd8f0", opacity: 0.45 }, gg);
-                    PLETTER.forEach(function (p) { plet(gg, BANER[p[0]], p[1], p[2], 6.5); });
+                    var gg = SV.g(g), v = VAESKE;
+                    var p0 = KP(v.x0, v.top), p1 = KP(v.x1, v.bund);
+                    SV.el("rect", { x: p0[0], y: p0[1], width: p1[0] - p0[0], height: p1[1] - p0[1], rx: 8, fill: "#6fa8e0", opacity: 0.42 }, gg);
+                    /* den vaade del af pladen fra fronten ned til vaesken */
+                    var w = [FR0, FR1, KP(453, v.top), KP(207, v.top)];
+                    SV.el("polygon", { points: w.map(function (q) { return f1(q[0]) + "," + f1(q[1]); }).join(" "), fill: "#8ec0ec", opacity: 0.16 }, gg);
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
@@ -233,7 +219,7 @@
             api.del("front", {
                 lag: 2,
                 fuld: function (g) {
-                    return { l: SV.el("path", { d: vaesketop(g, PL.x + 2, PL.x + PL.b - 2, FRONT), fill: "none", stroke: "#1f5fbf", "stroke-width": 2.6, "stroke-linecap": "round" }, g) };
+                    return { l: SV.el("path", { d: vaesketop(g, FR0[0], FR1[0], FRONT), fill: "none", stroke: "#1f5fbf", "stroke-width": 2.6, "stroke-linecap": "round" }, g) };
                 },
                 byg: function (g, r, an) { an.streg(r.l, 0, 500); }
             });

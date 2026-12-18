@@ -134,17 +134,16 @@ function koerTest(W) {
     });
     paastand("ingen ordre bruger mere end 12 af en ting, så alt kan ses på brættet", forStore.length === 0,
         forStore.map(function (o) { return "ordre " + (o.nr + 1); }).join(", "));
-    paastand("seks ordrer med hotdogs (1 : 1 : 2) og fire med dobbeltburgere (1 : 2 : 3)",
-        D.ORDRER.filter(function (o) { return o.o === "hotdog"; }).length === 6 && D.ORDRER.filter(function (o) { return o.o === "burger"; }).length === 4 &&
+    paastand("otte ordrer (Niels 18. dec. 2026): fem med hotdogs (1 : 1 : 2) og tre med dobbeltburgere (1 : 2 : 3)",
+        D.ORDRER.length === 8 && D.ORDRER.filter(function (o) { return o.o === "hotdog"; }).length === 5 && D.ORDRER.filter(function (o) { return o.o === "burger"; }).length === 3 &&
         D.forhold({ led: D.OPSKRIFTER.burger.led.map(function (l) { return { k: l[1] }; }) }) === "1 : 2 : 3");
-    paastand("ordrerne med antal: 6, 6, 12 og 4, 8, 12", JSON.stringify(D.ORDRER[2].trin.map(function (t) { return t.svar; })) === "[6,6,12]" &&
-        JSON.stringify(D.ORDRER[7].trin.map(function (t) { return t.svar; })) === "[4,8,12]");
-    var BEGR = [[3, "agurk", 5, "5,5,0"], [4, "agurk", 6, "2,4,0"], [5, "broed", 5, "7,0,2"], [8, "ost", 3, "2,2,0"], [9, "boef", 3, "3,1,3"]];
+    paastand("ordren med antal: 6, 6, 12", JSON.stringify(D.ORDRER[2].trin.map(function (t) { return t.svar; })) === "[6,6,12]");
+    var BEGR = [[3, "agurk", 5, "5,5,0"], [4, "agurk", 6, "2,4,0"], [6, "ost", 3, "2,2,0"], [7, "boef", 3, "3,1,3"]];
     var begrFejl = BEGR.filter(function (b) {
         var o = D.ORDRER[b[0]];
         return o.slags !== "begr" || o.begr !== b[1] || o.P !== b[2] || o.ops.led.map(function (l) { return o.over[l[0]]; }).join(",") !== b[3];
     });
-    paastand("fem opgaver med den begrænsende ingrediens: ingrediensen, antallet og overskuddet passer", begrFejl.length === 0,
+    paastand("fire opgaver med den begrænsende faktor: ingrediensen, antallet og overskuddet passer", begrFejl.length === 0,
         begrFejl.map(function (b) { return "ordre " + (b[0] + 1); }).join(", "));
     paastand("den begrænsende er entydig i hver opgave", D.ORDRER.filter(function (o) { return o.slags === "begr"; }).every(function (o) {
         return o.ops.led.filter(function (l) { return o.rakker[l[0]] === o.P; }).length === 1;
@@ -153,6 +152,11 @@ function koerTest(W) {
         if (o.slags !== "begr") return false;
         var mindst = o.ops.led.reduce(function (a, l) { return o.fyld[l[0]] < o.fyld[a] ? l[0] : a; }, o.ops.led[0][0]);
         return mindst !== o.begr;
+    }));
+    paastand("i en opgave er der flest af det, der slipper op (9 skiver ost)", D.ORDRER.some(function (o) {
+        if (o.slags !== "begr") return false;
+        var flest = o.ops.led.reduce(function (a, l) { return o.fyld[l[0]] > o.fyld[a] ? l[0] : a; }, o.ops.led[0][0]);
+        return flest === o.begr;
     }));
     paastand("i en opgave er der rest af den begrænsende (7 bøffer til 3 burgere)", D.ORDRER.some(function (o) {
         return o.slags === "begr" && o.over[o.begr] > 0 && /ikke nok til en dobbeltburger mere/.test(o.efter);
@@ -202,16 +206,14 @@ function koerTest(W) {
         ["6", 2, "antal", "agurk", /antallet af hotdogs/], ["3", 2, "antal", "agurk", /divideret med 2/], ["8", 2, "antal", "agurk", /lagt 2 til/],
         ["13", 2, "antal", "agurk", /Opskriften: 2 agurkeskiver pr\. hotdog/], ["12,5", 2, "antal", "agurk", /helt antal/], ["x", 2, "antal", "agurk", /Skriv et tal/],
         ["12", 2, "antal", "poelse", /kun 1 pølse/], ["3", 2, "antal", "broed", /lige så mange/],
-        ["4", 7, "antal", "ost", /antallet af dobbeltburgere\. Hver dobbeltburger skal have 3 skiver ost/], ["2", 7, "antal", "boef", /divideret med 2/],
-        ["7", 7, "antal", "ost", /lagt 3 til/],
         ["poelse", 4, "begr", null, /færrest pølser, men de rækker til 8 hotdogs/], ["broed", 4, "begr", null, /Brødene rækker til 10 hotdogs/],
-        ["poelse", 3, "begr", null, /^Pølserne rækker til 10 hotdogs/], ["ost", 9, "begr", null, /Osteskiverne rækker til 4 dobbeltburgere/],
+        ["poelse", 3, "begr", null, /^Pølserne rækker til 10 hotdogs/], ["ost", 7, "begr", null, /Osteskiverne rækker til 4 dobbeltburgere/],
         ["12", 4, "produkter", null, /antallet af agurkeskiver\. Der går 2/], ["24", 4, "produkter", null, /ganget med 2/],
         ["8", 4, "produkter", null, /antallet af pølser\. Men agurkeskiverne slipper op før/], ["30", 4, "produkter", null, /lagt sammen/],
-        ["7", 4, "produkter", null, /ikke agurkeskiver til/], ["5", 4, "produkter", null, /til flere end det/], ["3,5", 9, "produkter", null, /helt antal/],
-        ["7", 9, "produkter", null, /antallet af bøffer/],
+        ["7", 4, "produkter", null, /ikke agurkeskiver til/], ["5", 4, "produkter", null, /til flere end det/], ["3,5", 7, "produkter", null, /helt antal/],
+        ["7", 7, "produkter", null, /antallet af bøffer/],
         ["6", 4, "overskud", "poelse", /der bliver brugt/], ["8", 4, "overskud", "poelse", /alle pølserne/], ["-2", 4, "overskud", "poelse", /under 0/],
-        ["4", 9, "overskud", "boef", /Der går 2 bøffer på hver dobbeltburger/], ["5", 4, "overskud", "broed", /minus det, der bliver brugt/]
+        ["4", 7, "overskud", "boef", /Der går 2 bøffer på hver dobbeltburger/], ["5", 4, "overskud", "broed", /minus det, der bliver brugt/]
     ];
     var pvFejl = PV.filter(function (f) { var r = pv(f[0], f[1], f[2], f[3]); return r.ok || !f[4].test(r.besked || ""); });
     paastand(PV.length + " typiske fejl ved pølsevognen giver den rigtige besked", pvFejl.length === 0,
@@ -222,15 +224,15 @@ function koerTest(W) {
     paastand("et overskud på 0 godkendes, og et tomt felt er ikke en fejl", T.overskud("0", "agurk", D.ORDRER[3]).ok && T.produkter("", D.ORDRER[3]).tom);
 
     overskrift("6. Sproget");
-    var INTRO = [].concat(D.INTRO_HOTDOG, D.INTRO_MOLEKYLER, D.INTRO_REGN);
     var ROS = [D.HOTDOG_FAERDIG, D.MAAL_FAERDIG, D.OPGAVER_FAERDIG, D.AEG_AGURK];
-    var replikker = INTRO.map(function (l) { return l.tekst; }).concat(ROS);
+    var replikker = ROS;
     var tekster = replikker.concat(
-        D.ORDRER.map(function (o) { return o.tekst + " " + (o.hint || "") + " " + o.efter + " " + o.bon; }),
+        D.ORDRER.map(function (o) { return o.tekst + " " + (o.handling || "") + " " + (o.hint || "") + " " + o.efter + " " + o.bon; }),
+        [].concat.apply([], D.ORDRER.map(function (o) { return (o.trin || []).map(function (t) { return D.ordreTekst(o, t); }); })),
         [].concat.apply([], D.ORDRER.map(function (o) {
             return (o.trin || []).map(function (t) { return H.hint(o, t) + " " + H.svarTekst(o, t); });
         })),
-        D.MAAL.map(function (m) { return m.tekst + " " + m.hint + " " + m.efter; }),
+        D.MAAL.map(function (m) { return m.tekst + " " + (m.handling || "") + " " + m.hint + " " + m.efter; }),
         Object.keys(D.AFSTEM_HINT).map(function (k) { return D.AFSTEM_HINT[k]; }),
         D.NIVEAUER.map(function (n) { return n.kort; }));
     var krop = d.body.innerText + " " + d.getElementById("teori").innerText;
@@ -238,11 +240,6 @@ function koerTest(W) {
     paastand("ingen tankestreger i replikker, hints og forklaringer", streg.length === 0, streg.join(" | "));
     paastand("ingen tankestreger på siden", !/[–—]/.test(krop));
     paastand("ingen 1+ eller 1− nogen steder", !tekster.concat([krop]).some(function (t) { return /[A-Za-z]1[+−]|¹[⁺⁻]/.test(t); }));
-    /* Brugerens regel 4. nov. 2026: han siger mere ad gangen, i hele saetninger */
-    var lange = INTRO.filter(function (l) { var n = l.tekst.split(/[.?] /).length; return l.tekst.length > 420 || n < 2 || n > 4; });
-    paastand("hvert trin i præsentationen er to til fire sætninger (højst 420 tegn)", lange.length === 0, lange[0] && lange[0].tekst);
-    var halve = INTRO.filter(function (l) { return !/^[A-ZÆØÅ].*\.$/.test(l.tekst) || /^Her\b/.test(l.tekst); });
-    paastand("præsentationens trin er hele sætninger, og ingen begynder med 'Her'", halve.length === 0, halve[0] && halve[0].tekst);
     var korte = ROS.filter(function (t) { return t.length > 130 || !/^[A-ZÆØÅ].*\.$/.test(t); });
     paastand("ros og påskeæg er hele sætninger på højst 130 tegn", korte.length === 0, korte[0]);
     paastand("teorien er lukket fra start", !d.getElementById("teori").classList.contains("vis"));
@@ -253,14 +250,21 @@ function koerTest(W) {
     overskrift("7. Pølsevognen kan gennemføres");
     klik('[data-fane="fane-hotdog"]');
     H.tilpas();
-    H.afvisTilbud();
     H.nulstilAlt(); H.tilpas(); tik(H, 0.3);
     var c = d.getElementById("hotdog-laerred"), lay = H.lay, i;
+    /* Niels 18. dec. 2026: beholderne staar lige under deres ting paa opskriften,
+       og en gul ramme med boblen Klik viser, hvor man klikker */
+    var pl = H.opsPladser || {};
+    paastand("beholderne står lige under deres ting på opskriften", ["poelse", "broed", "agurk"].every(function (id) {
+        return Math.abs(lay.beholdere[id].x - (lay.skilt.x + pl[id])) < 2;
+    }) && lay.beholdere.poelse.y - lay.beholdere.poelse.h > lay.skilt.y + lay.skilt.h);
+    paastand("ordre 1 viser den gule ramme om beholderne og boblen Klik", H.opfordring());
     function mus(canvas, type, x, y) {
         var r = canvas.getBoundingClientRect();
         canvas.dispatchEvent(new W.PointerEvent(type, { clientX: r.left + x, clientY: r.top + y, pointerId: 7, bubbles: true, isPrimary: true }));
     }
     function felt(j, v) { H.trin[j].input.value = v; H.indsend(); }
+    function feltPaaKortet() { var f = H.kort.feltEl(); return !!f && !!f.closest("#hotdog-skort"); }
     function kortTekst(sim) { return sim.kort.e.textContent.replace(/\u00a0/g, " "); }
     function videreTekst(sim) { var b = sim.kort.e.querySelector("[data-videre]"); return b && !b.closest("[hidden]") ? b.textContent : ""; }
     var gr = lay.beholdere.poelse, ku = lay.beholdere.broed, gl = lay.beholdere.agurk;
@@ -270,6 +274,7 @@ function koerTest(W) {
     mus(c, "pointerup", lay.braet.x + lay.braet.b / 2, lay.braet.y + lay.braet.h / 2);
     tik(H, 1);
     paastand("en pølse kan trækkes fra gryden hen på brættet", H.antal("poelse") === 1);
+    paastand("den gule ramme og boblen Klik er væk, når eleven har lagt noget på brættet", !H.opfordring());
     mus(c, "pointerdown", ku.x, ku.y - ku.h * 0.5); mus(c, "pointerup", ku.x, ku.y - ku.h * 0.5);
     mus(c, "pointerdown", gl.x, gl.y - gl.h * 0.5); mus(c, "pointerup", gl.x, gl.y - gl.h * 0.5);
     tik(H, 1);
@@ -301,13 +306,19 @@ function koerTest(W) {
     H.videre(); tik(H, 0.3);
     H.laegPaa("poelse");
     paastand("ordre 3: brættet er låst, mens der regnes", H.antal("poelse") === 0 && /Brættet viser opgaven/.test(kortTekst(H)));
+    paastand("ordre 3: kortet spørger om pølserne til 6 hotdogs, og feltet står på kortet (R1)",
+        /Hvor mange pølser skal du bruge til 6 hotdogs\?/.test(d.getElementById("hotdog-ind").textContent) && feltPaaKortet() &&
+        H.trin[0].input === H.kort.feltEl() && d.getElementById("hotdog-svar").hidden);
     felt(0, "12");
-    paastand("12 pølser til 6 hotdogs giver en besked om opskriften", /kun 1 pølse/.test(kortTekst(H)) && H.k === 0);
+    paastand("12 pølser til 6 hotdogs giver en besked om opskriften, og tallet bliver stående i feltet",
+        /kun 1 pølse/.test(kortTekst(H)) && H.k === 0 && H.kort.feltEl().value === "12" && H.kort.feltEl().classList.contains("fejl"));
     felt(0, "6"); felt(1, "6"); felt(2, "12"); tik(H, 5);
     paastand("6, 6 og 12: brættet fyldes, 6 hotdogs samles, og ordren er klaret", H.naaet && H.serveret && H.serveret.h === 6);
     H.videre(); tik(H, 0.3);
     paastand("ordre 4: 10 af hver ligger på brættet, og første trin er at vælge", H.antal("poelse") === 10 && H.antal("broed") === 10 &&
-        H.antal("agurk") === 10 && H.aktivtTrin().art === "begr" && /begrænsende ingrediens/.test(d.getElementById("hotdog-ind").textContent));
+        H.antal("agurk") === 10 && H.aktivtTrin().art === "begr" && /begrænsende faktor/.test(d.getElementById("hotdog-ind").textContent));
+    paastand("ordre 4: kortet viser kun det første trin, så overskuddet ikke røber svaret (R13)",
+        !H.kort.feltEl() && !/tilovers/.test(d.getElementById("hotdog-ind").textContent) && d.getElementById("hotdog-svar").hidden);
     klik('#hotdog-skort [data-valg="poelse"]');
     paastand("et svar på kortet vælger kun: intet er bedømt, og Indsend svar er klar", H.k === 0 && H.valgtBegr === "poelse" &&
         d.getElementById("hotdog-indsend").classList.contains("klar") && !/rækker til/.test(kortTekst(H)));
@@ -315,7 +326,12 @@ function koerTest(W) {
     paastand("pølserne er forkert: de rækker til 10 hotdogs", /Pølserne rækker til 10 hotdogs/.test(kortTekst(H)) && H.k === 0);
     klik('#hotdog-skort [data-valg="agurk"]'); H.indsend();
     paastand("agurkeskiverne er begrænsende, og brættet markerer dem", H.k === 1 && H.begrFundet() === "agurk");
-    felt(1, "5"); felt(2, "5"); felt(3, "5"); tik(H, 3);
+    paastand("✓ Rigtigt står stort på kortet efter et rigtigt trin, og spørgsmålet går videre til antallet",
+        !!d.querySelector("#hotdog-bund.god .b-maerke") && /Hvor mange hotdogs kan du lave af 10 pølser/.test(d.getElementById("hotdog-ind").textContent));
+    felt(1, "5");
+    paastand("overskuddets trin: kortet spørger om pølserne og har feltet",
+        /Hvor mange pølser bliver der tilovers, når du laver 5 hotdogs\?/.test(d.getElementById("hotdog-ind").textContent) && feltPaaKortet());
+    felt(2, "5"); felt(3, "5"); tik(H, 3);
     paastand("5 hotdogs, og 5 pølser og 5 brød er i overskud", H.naaet && H.serveret.h === 5 && H.serveret.rest.join(",") === "5 pølser,5 brød" &&
         H.ting.filter(function (t) { return t.rest; }).length === 10);
     H.videre(); tik(H, 0.3);
@@ -327,44 +343,38 @@ function koerTest(W) {
     H.knap();
     paastand("hintet siger, hvad der bestemmer antallet", /bestemmer, hvor mange/.test(kortTekst(H)));
     H.knap();
-    paastand("Vis svaret skriver udregningen: 12 agurkeskiver / 2 = 6 hotdogs", H.trin[1].status === "svar" &&
-        /12 agurkeskiver \/ 2 = 6 hotdogs/.test(kortTekst(H)));
+    paastand("Vis svaret skriver udregningen med vandret brøkstreg: 12 agurkeskiver rækker til 12/2 = 6 hotdogs", H.trin[1].status === "svar" &&
+        /12 agurkeskiver rækker til 122 = 6 hotdogs/.test(kortTekst(H)) && !!d.querySelector("#hotdog-besked .broek"));
     felt(2, "8");
     paastand("overskud 8 pølser: det er alle pølserne", /alle pølserne/.test(kortTekst(H)));
     felt(2, "2"); felt(3, "4"); tik(H, 3);
     paastand("ordre 5 er klaret: 6 hotdogs, 2 pølser og 4 brød i overskud", H.naaet && H.serveret.h === 6);
     H.videre(); tik(H, 0.3);
-    H.vaelg("broed"); H.indsend(); felt(1, "5"); felt(2, "7"); felt(3, "2"); tik(H, 3);
-    paastand("ordre 6: brødene er begrænsende, 5 hotdogs, 7 pølser og 2 skiver i overskud", H.naaet && H.serveret.rest.join(",") === "7 pølser,2 agurkeskiver");
-    H.videre(); tik(H, 0.3);
-    paastand("ordre 7: dobbeltburgeren med bolle, bøf og ost og en stegeplade", H.ops().id === "burger" &&
-        H.ids().join(",") === "bolle,boef,ost" && H.lay.beholdere.boef.navn === "stegeplade");
+    paastand("ordre 6: dobbeltburgeren med bolle, bøf og ost og en stegeplade", H.ops().id === "burger" &&
+        H.ids().join(",") === "bolle,boef,ost" && H.lay.beholdere.boef.navn === "stegeplade" && H.opfordring());
     for (i = 0; i < 2; i++) H.laegPaa("bolle");
     for (i = 0; i < 4; i++) H.laegPaa("boef");
     for (i = 0; i < 6; i++) H.laegPaa("ost");
     tik(H, 1); H.server(); tik(H, 2);
     paastand("2 boller, 4 bøffer og 6 skiver ost: 2 dobbeltburgere", H.naaet && H.serveret.h === 2);
     H.videre(); tik(H, 0.3);
-    felt(0, "4"); felt(1, "8"); felt(2, "12"); tik(H, 5);
-    paastand("ordre 8: 4, 8 og 12 giver 4 dobbeltburgere", H.naaet && H.serveret.h === 4);
-    H.videre(); tik(H, 0.3);
     H.vaelg("boef"); H.indsend();
-    paastand("ordre 9: bøfferne er forkert, de rækker til 4", /Bøfferne rækker til 4 dobbeltburgere/.test(kortTekst(H)));
+    paastand("ordre 7: bøfferne er forkert, de rækker til 4", /Bøfferne rækker til 4 dobbeltburgere/.test(kortTekst(H)));
     H.vaelg("ost"); H.indsend(); felt(1, "3"); felt(2, "2"); felt(3, "2"); tik(H, 3);
     paastand("osteskiverne er begrænsende: 3 dobbeltburgere", H.naaet && H.serveret.h === 3);
     H.videre(); tik(H, 0.3);
     H.vaelg("boef"); H.indsend(); felt(1, "3");
-    paastand("ordre 10: også den begrænsende har overskud (1 bøf)", H.trin.length === 5 && H.trin[3].id === "boef" && H.trin[3].svar === 1);
+    paastand("ordre 8: også den begrænsende har overskud (1 bøf)", H.trin.length === 5 && H.trin[3].id === "boef" && H.trin[3].svar === 1);
     felt(2, "3"); felt(3, "1"); felt(4, "3"); tik(H, 3);
     paastand("og det står bagefter, at den ene bøf ikke er nok", H.naaet && /1 bøf er ikke nok til en dobbeltburger mere/.test(kortTekst(H)));
     tik(H, 3);
-    paastand("efter alle ti ordrer kommer Kemichael (hele fanen er klaret)", !!(H.laerer.scene && H.laerer.scene.navn === "faerdig"));
+    paastand("efter alle otte ordrer kommer Kemichael (hele fanen er klaret)", !!(H.laerer.scene && H.laerer.scene.navn === "faerdig"));
     paastand("knappen går videre til molekylerne", videreTekst(H) === "Videre til molekylerne");
     H.videre();
     paastand("og fane 2 vises", d.getElementById("fane-molekyler").classList.contains("aktiv"));
     klik('[data-fane="fane-hotdog"]');
     paastand("fane 1 har nu frit valg med de to opskrifter", !H.ordre() && !d.getElementById("hotdog-opskrifter").hidden);
-    paastand("ordrekortet viser 6/6 og 4/4", d.getElementById("hotdog-g-0").textContent === "6/6" && d.getElementById("hotdog-g-1").textContent === "4/4");
+    paastand("ordrekortet viser 5/5 og 3/3", d.getElementById("hotdog-g-0").textContent === "5/5" && d.getElementById("hotdog-g-1").textContent === "3/3");
     tik(H, 10);
     function ingenOverlap() {
         var fejl = 0;
@@ -399,9 +409,9 @@ function koerTest(W) {
     paastand("og giver 4 dobbeltburgere med 8 boller og 4 bøffer i overskud", H.serveret.h === 4 && H.serveret.rest.join(",") === "8 boller,4 bøffer");
     tik(H, 2);
     H.vaelgGruppe("burger");
-    paastand("ordrekortet springer til dobbeltburgerne", H.nr === 6);
+    paastand("ordrekortet springer til dobbeltburgerne", H.nr === 5);
     H.nulstilAlt(); tik(H, 0.3);
-    paastand("Start forfra", H.nr === 0 && !H.loest.some(Boolean) && d.getElementById("hotdog-g-0").textContent === "0/6");
+    paastand("Start forfra", H.nr === 0 && !H.loest.some(Boolean) && d.getElementById("hotdog-g-0").textContent === "0/5");
     H.knap(); H.knap(); tik(H, 3);
     paastand("Vis svaret på en ordre lægger det rigtige på og ringer", H.naaet);
     tik(H, 2);
@@ -410,7 +420,6 @@ function koerTest(W) {
     overskrift("8. Molekylerne kan gennemføres");
     klik('[data-fane="fane-molekyler"]');
     M.tilpas();
-    M.afvisTilbud();
     M.nr = 0; M.startMaal(); M.tilpas(); tik(M, 0.3);
     var cm = d.getElementById("molekyler-laerred");
     var lm = M.lay, k0 = lm.kasser[0], k1 = lm.kasser[1];
@@ -437,7 +446,8 @@ function koerTest(W) {
     tik(M, 3);
     paastand("2 H₂ og 1 O₂ gav 2 H₂O, og mål 1 er nået", M.fase === "efter" && M.antal("H2O") === 2 && M.naaet);
     paastand("atomerne er de samme før og efter", atomer() === foer, foer + " / " + atomer());
-    paastand("mål 1: kortet bliver på målet med forklaringen og Næste mål", videreTekst(M) === "Næste mål" && M.kort.blivAaben());
+    paastand("opgave 1: kortet bliver på opgaven med forklaringen og Næste opgave (Niels 18. dec. 2026: opgave, ikke mål)",
+        videreTekst(M) === "Næste opgave" && M.kort.blivAaben() && /^Opgave 1 af 5/.test(M.kort.e.querySelector(".sk-chip").textContent));
     M.videre();
     for (i = 0; i < 6; i++) M.tilsaet("H2");
     for (i = 0; i < 4; i++) M.tilsaet("O2");
@@ -487,12 +497,11 @@ function koerTest(W) {
     M.toem(true);
     klik('#molekyler-reaktioner [data-r="vand"]');
     klik("#molekyler-forfra");
-    paastand("Start målene forfra (knappen i panelet)", M.nr === 0 && M.maal() === D.MAAL[0]);
+    paastand("Start opgaverne forfra (knappen i panelet)", M.nr === 0 && M.maal() === D.MAAL[0] && d.getElementById("molekyler-forfra").textContent === "Start opgaverne forfra");
 
     overskrift("9. Tavlen kan gennemføres");
     klik('[data-fane="fane-regn"]');
     R.tilpas();
-    R.afvisTilbud();
     R.nulstilAlt();
     function loes(i) {
         R.vaelg(i);
@@ -518,18 +527,25 @@ function koerTest(W) {
     R.vaelg(4); R.tilpas(); tik(R, 1.5);
     var og = R.opg;
     var blok = R.lay.blok.h;
+    paastand("kortet spørger med bogens ord: Hvor store stofmængder af O₂ og H₂O er ækvivalente med 3,0 mol H₂?",
+        /Hvor store stofmængder af O₂ og H₂O er ækvivalente med 3,0 mol H₂\?/.test(d.getElementById("regn-ind").textContent.replace(/\u00a0/g, " ")) &&
+        !!d.querySelector("#regn-ind .sk-spm"));
     paastand("den kendte stofmængde fylder netop sine 2 blokke", Math.abs(og.felter[0].fyld - 2 * blok) < 1);
     og.felter[1].input.value = "6"; R.tjek(1); tik(R, 2);
     paastand("den omvendte brøk: rød søjle, 4 gange for høj, og besked", og.felter[1].forkert &&
         Math.abs(og.felter[1].fyld - 4 * blok) < 1 && /vendt om/.test(kortTekst(R)));
+    paastand("brøken i beskeden har vandret brøkstreg, ikke skråstreg", !!d.querySelector("#regn-besked .broek") && !/\d\/\d/.test(kortTekst(R)));
     og.felter[1].input.value = "1,5"; R.tjek(1); tik(R, 2);
     paastand("1,5 mol: søjlen fylder netop sin ene blok", og.felter[1].status === "ok" && Math.abs(og.felter[1].fyld - blok) < 1);
+    paastand("✓ Rigtigt og beregningen står på kortet efter et rigtigt felt", !!d.querySelector("#regn-bund.god .b-maerke") &&
+        /1,5 mol/.test(d.getElementById("regn-besked").textContent.replace(/\u00a0/g, " ")));
     R.knap();
     paastand("hintet giver brøken og hvad en blok er", R.fremhaev === 2 && /Hver stiplet blok er 1,5 mol/.test(kortTekst(R)));
     R.knap();
     paastand("Vis svaret løser opgaven, men uden stjerne", R.status[4].loest && !R.status[4].stjerne);
     R.vaelg(9); tik(R, 0.3);
     og = R.opg;
+    paastand("Svær: kortet beder først om afstemningen, stort på egen linje", /Afstem reaktionsskemaet først\./.test(d.querySelector("#regn-ind .sk-spm").textContent));
     ["1", "5", "3", "3"].forEach(function (v, j) { og.koef[j].input.value = v; });
     R.tjekKoef(3);
     paastand("Svær: forkerte koefficienter giver en optælling af H", !og.afstemt && /8 H til venstre og 6 H til højre/.test(kortTekst(R)));
@@ -544,15 +560,68 @@ function koerTest(W) {
     tik(R, 3);
     paastand("fire opgaver på Let: Kemichael kommer ikke (kun når alle tolv er løst)", !R.laerer.scene);
     R.vaelg(0);
+    tik(R, 2);
+    paastand("en løst opgave vises med fyldte søjler", R.opg.felter.every(function (f) { return f.kendt || Math.abs(f.fyld - f.v / R.pr() * R.lay.blok.h) < 1; }));
     paastand("en løst opgave vises færdig, og Regn opgaven igen står i panelet", R.opg.gennemsyn && R.opg.faerdig && videreTekst(R) === "Næste opgave" &&
         !d.getElementById("regn-igen").hidden && !R.kort.e.contains(d.getElementById("regn-igen")));
     D.OPGAVER.forEach(function (o, i) { if (!R.status[i].loest) loes(i); });
     tik(R, 3);
     paastand("alle tolv opgaver er løst: Kemichael kommer", !!(R.laerer.scene && R.laerer.scene.navn === "faerdig"));
     tik(R, 15);
+
+    /* Ekstraopgaverne med den begraensende faktor (Niels 18. dec. 2026) */
+    paastand("Næste opgave efter de tolv går til ekstraopgaverne (R14)", (function () {
+        R.vaelg(11); R.opg.faerdig = true; R.videre(); return !!(R.opg && R.opg.begr && R.opg.i === 0);
+    })());
+    var eTekst = function () { return d.getElementById("regn-ind").textContent.replace(/\u00a0/g, " "); };
+    paastand("bogens eksempel: 4,0 mol H₂ blandes med 3,0 mol O₂. Hvad er den begrænsende faktor?",
+        /4,0 mol H₂ blandes med 3,0 mol O₂\. Hvad er den begrænsende faktor\?/.test(eTekst()) &&
+        d.querySelectorAll('#regn-ind [data-valg]').length === 2 && !d.getElementById("regn-ekstra").disabled);
+    paastand("søjlerne er tomme, til den begrænsende faktor er fundet (de ville røbe svaret)", R.opg.felter[0].vis === 0 && R.opg.felter[1].vis === 0);
+    klik('#regn-skort [data-valg="1"]'); R.indsend();
+    paastand("O₂ er forkert: beskeden peger på bogens vej", R.opg.trin === 0 && /Hvor stor en stofmængde O₂ skal de 4,0 mol H₂ bruge\?/.test(kortTekst(R)));
+    klik('#regn-skort [data-valg="0"]'); R.indsend(); tik(R, 2);
+    var eo = R.opg, eb = R.lay.blok.h;
+    paastand("H₂ er den begrænsende faktor: H₂ fylder netop sine 2 blokke, og O₂ når en halv blok over sin ene", eo.trin === 1 &&
+        Math.abs(eo.felter[0].fyld - 2 * eb) < 1 && Math.abs(eo.felter[1].fyld - 1.5 * eb) < 1 && /Der dannes/.test(eTekst()) && !!R.kort.feltEl());
+    R.kort.feltEl().value = "6,0"; R.indsend();
+    paastand("6,0 mol H₂O er regnet ud fra O₂", eo.trin === 1 && /regnet ud fra O₂/.test(kortTekst(R)));
+    R.kort.feltEl().value = "4,0"; R.indsend(); tik(R, 2);
+    paastand("4,0 mol H₂O: produktets søjle fylder sine blokke, og spørgsmålet går videre til det, der bliver tilovers", eo.trin === 2 &&
+        Math.abs(eo.felter[2].fyld - 2 * eb) < 1 && /Hvor stor en stofmængde O₂ bliver der tilovers\?/.test(eTekst()));
+    R.kort.feltEl().value = "2,0"; R.indsend();
+    paastand("2,0 mol O₂ er det, der reagerer", eo.trin === 2 && /der reagerer/.test(kortTekst(R)));
+    R.kort.feltEl().value = "1,0"; R.indsend();
+    paastand("1,0 mol O₂ tilovers: konklusionen med bogens ord og en stjerne", eo.faerdig && R.eStatus()[0].loest && R.eStatus()[0].stjerne &&
+        /Dihydrogen er den begrænsende faktor, og der dannes 4,0 mol vand\. Dioxygen er i overskud, og der bliver 1,0 mol tilovers\./.test(kortTekst(R)));
+    paastand("beregningerne står i panelet med vandret brøkstreg", d.querySelectorAll("#regn-linjer .regn-linje").length === 3 &&
+        /1,0 mol O₂ tilovers/.test(d.getElementById("regn-linjer").textContent) && !!d.querySelector("#regn-linjer .broek"));
+    paastand("ekstraopgaven er gemt", !!(NK.hent("nk-sc5.4-regn", {}) || {}).e0);
+    var eFejl = [];
+    D.BEGR_OPGAVER.forEach(function (E, i) {
+        R.vaelgEkstra(i);
+        if (R.opg.gennemsyn) return;
+        R.eValg(String(E.begr)); R.indsend();
+        R.kort.feltEl().value = E.prod.tekst; R.indsend();
+        R.kort.feltEl().value = E.over.tekst; R.indsend();
+        if (!R.opg.faerdig) eFejl.push(i);
+    });
+    paastand("alle tre ekstraopgaver kan løses (N₂ og O₂ er også begrænsende faktor én gang)", eFejl.length === 0 &&
+        D.BEGR_OPGAVER.map(function (E) { return E.r.led[E.begr].s; }).join(",") === "H2,N2,O2", eFejl.join(","));
     R.nulstilAlt();
     paastand("Start forfra nulstiller alt", R.antalLoest() === 0);
+    paastand("og ekstraopgaverne låses igen", !R.eStatus().some(function (s) { return s.loest; }) && d.getElementById("regn-ekstra").disabled &&
+        /låses op, når de tolv opgaver er løst/.test(d.getElementById("regn-ekstra").textContent));
     tik(R, 3);
+    (function () {
+        var rm = document.getElementById("ramme");
+        rm.style.width = "1500px"; rm.style.height = "900px";
+        R.vaelg(0); R.tilpas();
+        paastand("på en stor skærm vokser blokkene på tavlen (R3), og den rigtige søjle fylder højst halvdelen", R.lay.blok.h > 48 &&
+            2 * R.lay.blok.h <= R.lay.loft / 2 + 1, "blok " + Math.round(R.lay.blok.h) + ", loft " + Math.round(R.lay.loft));
+        rm.style.width = ""; rm.style.height = "";
+        R.tilpas();
+    })();
 
     overskrift("9b. Papirkortet (6. nov. 2026)");
     [["fane-hotdog", "hotdog", H], ["fane-molekyler", "molekyler", M], ["fane-regn", "regn", R]].forEach(function (x) {
@@ -560,7 +629,7 @@ function koerTest(W) {
         var kort = d.getElementById(x[1] + "-skort"), fane = d.getElementById(x[0]);
         paastand(x[0] + ": kortet står i scenen og ikke i panelet", !!kort && !!kort.closest(".scene") && !kort.closest(".panel"));
         paastand(x[0] + ": ingen statuslinje nederst og intet opgavekort i panelet", !fane.querySelector(".scene-mrk, .opgavekort, .panel .besked"));
-        paastand(x[0] + ": Start forfra står ikke på kortet", !kort.querySelector(".nulstil, .igen") && !/Start forfra|Start målene forfra|Regn opgaven igen/.test(kort.textContent));
+        paastand(x[0] + ": Start forfra står ikke på kortet", !kort.querySelector(".nulstil, .igen") && !/Start forfra|Start opgaverne forfra|Regn opgaven igen/.test(kort.textContent));
     });
     paastand("papirkortet er slået til (body.papirkort)", d.body.classList.contains("papirkort"));
     /* Indsend svar er graa, til der er noget at sende */
@@ -595,7 +664,7 @@ function koerTest(W) {
     M.tilsaet("H2"); M.tilsaet("H2"); M.tilsaet("O2"); tik(M, 1);
     paastand("og klar, når der er noget i kammeret", mind.classList.contains("klar"));
     M.indsend(); tik(M, 3.5);
-    paastand("Indsend svar sætter reaktionen i gang og bedømmer den", M.naaet && M.kort.blivAaben() && videreTekst(M) === "Næste mål");
+    paastand("Indsend svar sætter reaktionen i gang og bedømmer den", M.naaet && M.kort.blivAaben() && videreTekst(M) === "Næste opgave");
     M.nr = 0; M.startMaal();
     /* Kortet holder sig i kortZone paa en hoej og en lav skaerm */
     var rammeK = document.getElementById("ramme");
@@ -613,26 +682,15 @@ function koerTest(W) {
     });
     rammeK.style.width = ""; rammeK.style.height = "";
 
-    overskrift("10. Kemichaels præsentation (fælles test) og rundvisningen");
-    [["fane-hotdog", H], ["fane-molekyler", M], ["fane-regn", R]].forEach(function (x) {
-        klik('[data-fane="' + x[0] + '"]');
-        var sim = x[1];
-        sim.tilpas();
-        tik(sim, 2.5);
-        NK.Praesentation.selvtest(sim, function (sek) { tik(sim, sek); }).forEach(function (r) {
-            paastand(x[0] + ": " + r[0], r[1], r[2]);
-        });
-    });
+    overskrift("10. Ingen præsentation (let gennemgang 18. dec. 2026) og rundvisningen");
+    paastand("intet tilbud om en præsentation og ingen præsentationskode",
+        !d.querySelector(".tilbud") && !NK.Praesentation && !D.INTRO_HOTDOG && !D.INTRO_MOLEKYLER && !D.INTRO_REGN &&
+        !H.startIntro && !M.startIntro && !R.startIntro);
+    klik('[data-fane="fane-molekyler"]');
     klik('[data-fane="fane-hotdog"]');
-    H.startIntro(true); tik(H, 2.5);
-    H.laegPaa("poelse"); tik(H, 1);
-    paastand("man kan lægge på brættet, mens han præsenterer", H.antal("poelse") >= 1 && H.laererIIntro());
-    H.springIntro(); tik(H, 3);
-    paastand("den gamle knap Spring præsentationen over i scenen er væk", !d.querySelector(".spring-over"));
-    paastand("tilbuddet skjules med display: none efter Nej tak", (function () {
-        H.visTilbud(true); H.afvisTilbud();
-        return W.getComputedStyle(d.getElementById("hotdog-tilbud")).display === "none";
-    })());
+    tik(H, 5);
+    paastand("Kemichael kommer ikke af sig selv, når man skifter fane", !(H.laerer && H.laerer.scene));
+    paastand("body.stort giver det store spørgsmål og ✓ Rigtigt", d.body.classList.contains("stort"));
     var tur = ["#hotdog-anker-skilt", "#hotdog-anker-bon", "#hotdog-anker-beholdere", "#hotdog-anker-braet", "#hotdog-anker-klokke", "#hotdog-skort", "#hotdog-ordrer",
         "#molekyler-anker-skilt", "#molekyler-anker-plakat", "#molekyler-anker-kasser", "#molekyler-anker-kammer", "#molekyler-maaling", "#molekyler-skort",
         "#regn-anker-skema", "#regn-anker-soejler", "#regn-felter", "#regn-skort", "#regn-beregninger", "#regn-fremskridt"];
@@ -681,7 +739,6 @@ function koerTest(W) {
                     if (sidste.y + NK.Tegn.tingHoejde(ops, iw) / 2 > lay.bakke.y + lay.bakke.h || sidste.x + pw / 2 > lay.bakke.x + lay.bakke.b) {
                         problemer.push(id + ": " + nMaks + " " + ops + " er ikke på bakken");
                     }
-                    if (Hc >= 700 && lay.skilt.y < 70) problemer.push(id + ": tilbuddet dækker opskriften");
                 });
                 sim.friOps = "hotdog"; sim.vaelgOrdre(0);
             }

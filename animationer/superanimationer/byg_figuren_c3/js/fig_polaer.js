@@ -4,9 +4,10 @@
    Øverst et vandmolekyle med δ+ og δ− og pile, der viser, hvor
    elektronerne trækkes hen (bogens figur polaere-molekyler), og
    propan-1-ol som stregformel med den upolære del i en grå kasse og
-   −OH i en teal kasse (bogens figur tommelfinger-trin).
-   Nederst to reagensglas som i bogens figur blandbarhed-glas: vand og
-   ethanol giver ét lag, vand og heptan to lag.
+   OH i en teal kasse (bogens figur tommelfinger-trin).
+   Nederst tre reagensglas med lupper som i bogens figur blandbarhed-glas
+   (18. dec. 2026): vand og ethanol giver ét lag, heptan og diiod ét
+   violet lag, og vand og heptan to lag.
    Fem fagord i to lag.
    ===================================================================== */
 (function () {
@@ -22,12 +23,37 @@
     var CXS = [450, 510, 570], OX = 632, HX = 684;       /* atomerne i propan-1-ol */
     var OH = { x: OX - 20, y: PY - 20, b: HX + 18 - (OX - 20), h: 40 };
 
-    var RA = { x: 30, y: 318, b: 940, h: 304 };          /* rammen om glassene */
-    var GA = 250, GB = 520;                              /* glassenes midte */
+    var RA = { x: 24, y: 312, b: 958, h: 382 };          /* rammen om glassene */
+    var GX = [86, 332, 578];                             /* glassenes midte */
+    var LO = 112, LR = 58, LY = 522;                     /* lupperne til hoejre for glassene */
+    var L3 = GX[2] + LO;                                 /* luppen ved glasset med to lag */
+    var SX = 866;                                        /* pladserne til de to lag */
     /* Bogens nye glas (30. nov. 2026): billedet er 250 x 814 og staar med 0.33 enheder pr. punkt */
-    var GK = 0.33, GT = 336;
+    var GK = 0.33, GT = 372;
     var GL = GT + 352 * GK, GS = GT + 488 * GK, GBUND = GT + 717 * GK;
     var GR = 22;
+
+    /* Molekylerne i lupperne som kugler [x, y, r, slags] */
+    var ETHANOL = [[-13, 4, 8, "C"], [0, -4, 8, "C"], [13, 4, 8.6, "O"], [21, -2, 5.2, "H"]];
+    var HEPTAN = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return [i * 10.5 - 31.5, i % 2 ? -4.5 : 4.5, 7, "C"]; });
+    var DIIOD = [[-8, 0, 9, "I"], [8, 0, 9, "I"]];
+    function mol(g, liste, s) {
+        liste.forEach(function (m) { NK.BO.gruppe(g, m[1], m[2], m[3] || 0, m[0], s || 0.8); });
+    }
+    /* Luppen: lille ring paa glasset, to streger og selve luppen */
+    function lup(g, i, fra, fyld) {
+        var s = { stroke: "#9fb0c4", "stroke-width": 1.2, "stroke-dasharray": "5 4" }, lx = GX[i] + LO;
+        SV.el("circle", { cx: GX[i], cy: fra, r: 7, fill: "none", stroke: "#6d7d8d", "stroke-width": 1.4 }, g);
+        SV.el("line", Object.assign({ x1: GX[i] + 5, y1: fra - 5, x2: lx - LR * 0.55, y2: LY - LR * 0.84 }, s), g);
+        SV.el("line", Object.assign({ x1: GX[i] + 5, y1: fra + 5, x2: lx - LR * 0.62, y2: LY + LR * 0.78 }, s), g);
+        SV.el("circle", { cx: lx, cy: LY, r: LR + 6, fill: "#e5ebf2", stroke: "#8796a8", "stroke-width": 2, filter: "url(#skygge)" }, g);
+        SV.el("circle", { cx: lx, cy: LY, r: LR, fill: fyld || "url(#lup)", stroke: "#b8c4d2", "stroke-width": 1 }, g);
+    }
+    /* Den oeverste eller nederste halvdel af luppen ved glasset med to lag */
+    function halv(g, op, fyld) {
+        var d = "M" + (L3 - LR) + "," + LY + " A" + LR + "," + LR + " 0 0," + (op ? 1 : 0) + " " + (L3 + LR) + "," + LY + " Z";
+        return SV.el("path", { d: d, fill: fyld }, g);
+    }
 
     function sym(g, x, y, s, f) { return SV.tekst(g, x, y + 8, s, { "font-size": 22, "font-weight": 700, fill: f || F.tekst }); }
     function streg(g, x1, y1, x2, y2) {
@@ -54,10 +80,10 @@
     }
 
     NK.FIGURER.polaer = {
-        vb: [1000, 644],
+        vb: [1000, 714],
         lag: [
             { navn: "Molekylerne", pladser: ["polært molekyle", "polær gruppe"],
-              ros: "Vandmolekylet har en positiv og en negativ ende. I et større molekyle er det −OH-gruppen, der er polær." },
+              ros: "Vandmolekylet har en positiv og en negativ ende. I et større molekyle er det OH-gruppen, der er polær." },
             { navn: "Ét lag eller to", pladser: ["blandbarhed", "upolært stof", "polært stof"],
               ros: "Polære stoffer blandes med hinanden, og upolære med hinanden. Et polært og et upolært stof giver to lag." }
         ],
@@ -67,22 +93,20 @@
               fejl: { "polær gruppe": "<b>polær gruppe</b> er kun en del af et større molekyle. Kortet viser et helt vandmolekyle." } },
             { id: "polær gruppe", ord: ["polær gruppe"], x: 880, y: PY, maal: [OH.x + OH.b + 4, PY], dele: ["oh"],
               omr: [{ r: [OH.x - 3, OH.y - 3, OH.b + 6, OH.h + 6, 10] }],
-              fejl: { "polært molekyle": "<b>polært molekyle</b> er en hel partikel. Pladsen peger kun på −OH i enden af molekylet." } },
+              fejl: { "polært molekyle": "<b>polært molekyle</b> er en hel partikel. Pladsen peger kun på OH i enden af molekylet." } },
 
-            /* Overskriften staar midt mellem glassene, ikke over glasset med to lag
-               (brugeren 1. nov. 2026) */
-            { id: "blandbarhed", ord: ["blandbarhed"], x: (GA + GB) / 2, y: RA.y, maal: [(GA + GB) / 2, RA.y], titel: true, dele: ["glas"],
+            { id: "blandbarhed", ord: ["blandbarhed"], x: RA.x + RA.b / 2, y: RA.y, maal: [RA.x + RA.b / 2, RA.y], titel: true, dele: ["glas"],
               omr: [{ r: [RA.x - 6, RA.y - 6, RA.b + 12, RA.h + 12, 18], tom: true }],
-              fejl: { "polært stof": "<b>polært stof</b> er ét af stofferne. Overskriften gælder begge glas: Bliver de to væsker til én?",
-                      "upolært stof": "<b>upolært stof</b> er ét af stofferne. Overskriften gælder begge glas: Bliver de to væsker til én?" } },
-            { id: "upolært stof", ord: ["upolært stof"], x: 770, y: (GL + GS) / 2, maal: [GB + GR + 6, (GL + GS) / 2], dele: ["heptan"],
-              omr: [{ r: [GB - GR - 2, GL - 2, 2 * GR + 4, GS - GL + 2, 4] }],
+              fejl: { "polært stof": "<b>polært stof</b> er ét af stofferne. Overskriften gælder alle tre glas: Bliver de to væsker til én?",
+                      "upolært stof": "<b>upolært stof</b> er ét af stofferne. Overskriften gælder alle tre glas: Bliver de to væsker til én?" } },
+            { id: "upolært stof", ord: ["upolært stof"], x: SX, y: LY - 40, maal: [L3 + LR * 0.82, LY - 30], dele: ["heptan"],
+              omr: [{ r: [L3 - LR, LY - LR, 2 * LR, LR - 2, 10] }, { r: [GX[2] - GR - 2, GL - 2, 2 * GR + 4, GS - GL + 2, 4] }],
               fejl: { "polært stof": "<b>polært stof</b> kan opløses i vand. Heptan lægger sig som et lag oven på vandet.",
-                      blandbarhed: "<b>blandbarhed</b> er overskrift for begge glas. Pladsen peger kun på det øverste lag." } },
-            { id: "polært stof", ord: ["polært stof"], x: 770, y: (GS + GBUND) / 2, maal: [GB + GR + 6, (GS + GBUND) / 2 - 4], dele: ["vandlag"],
-              omr: [{ r: [GB - GR - 2, GS + 1, 2 * GR + 4, GBUND - GS + 1, 14] }],
-              fejl: { "upolært stof": "<b>upolært stof</b> kan ikke opløses i vand. Pladsen peger på selve vandet i bunden.",
-                      blandbarhed: "<b>blandbarhed</b> er overskrift for begge glas. Pladsen peger kun på vandet i bunden." } }
+                      blandbarhed: "<b>blandbarhed</b> er overskrift for alle tre glas. Pladsen peger kun på det øverste lag." } },
+            { id: "polært stof", ord: ["polært stof"], x: SX, y: LY + 40, maal: [L3 + LR * 0.82, LY + 30], dele: ["vandlag"],
+              omr: [{ r: [L3 - LR, LY + 2, 2 * LR, LR - 2, 10] }, { r: [GX[2] - GR - 2, GS + 1, 2 * GR + 4, GBUND - GS + 1, 14] }],
+              fejl: { "upolært stof": "<b>upolært stof</b> kan ikke opløses i vand. Pladsen peger på vandet i det nederste lag.",
+                      blandbarhed: "<b>blandbarhed</b> er overskrift for alle tre glas. Pladsen peger kun på vandet i det nederste lag." } }
         ],
 
         tegn: function (api) {
@@ -112,7 +136,7 @@
                 byg: function (g, r, an) { an.fade(g, 0, 400); an.pop(r.p, 300, 450); an.pop(r.t, 500, 450); }
             });
 
-            /* ----- Lag 1: propan-1-ol; kun −OH venter paa sit ord --------------- */
+            /* ----- Lag 1: propan-1-ol; kun OH venter paa sit ord ---------------- */
             api.del("propanol", {
                 lag: 0, auto: true,
                 fuld: function (g) {
@@ -148,20 +172,37 @@
                 byg: function (g, r, an) { an.pop(r.k, 0, 450); an.fade(r.t, 200, 400); }
             });
 
-            /* ----- Lag 2: glassene ---------------------------------------------- */
+            /* ----- Lag 2: de tre glas med lupper -------------------------------- */
             api.del("glas", {
                 lag: 1,
                 fuld: function (g) {
                     var ramme = SV.el("rect", { x: RA.x, y: RA.y, width: RA.b, height: RA.h, rx: 16, fill: "#f7f9fb", stroke: "#c5d1dc", "stroke-width": 1.6 }, g);
-                    /* Glas A: vand og ethanol er blevet til én vaeske */
-                    NK.BIL(g, "glas-et-lag", GA - 125 * GK, GT, 250 * GK);
-                    SV.tekst(g, GA - GR - 30, (GL + GBUND) / 2 + 5, "vand og ethanol", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
-                    SV.tekst(g, GA, GBUND + 41, "ét lag", { "font-size": 16, "font-weight": 700 });
-                    /* Glas B: kun glasset; lagene er hver sin del */
-                    NK.BIL(g, "glas-to-lag", GB - 125 * GK, GT, 250 * GK);
-                    SV.tekst(g, GB - GR - 30, (GL + GS) / 2 + 5, "heptan", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
-                    SV.tekst(g, GB - GR - 30, (GS + GBUND) / 2 + 1, "vand", { "font-size": 15, "font-weight": 600, fill: F.svag, "text-anchor": "end" });
-                    SV.tekst(g, GB, GBUND + 41, "to lag", { "font-size": 16, "font-weight": 700 });
+                    ["vand og ethanol", "heptan og diiod", "vand og heptan"].forEach(function (s, i) {
+                        SV.tekst(g, GX[i] + LO / 2, RA.y + 42, s, { "font-size": 15.5, "font-weight": 700 });
+                        SV.tekst(g, GX[i] + LO, LY + LR + 34, i < 2 ? "ét lag" : "to lag", { "font-size": 16, "font-weight": 700 });
+                    });
+                    /* Glas 1: vand og ethanol er blevet til én vaeske */
+                    NK.BIL(g, "glas-et-lag", GX[0] - 125 * GK, GT, 250 * GK);
+                    lup(g, 0, GS + 20, "#e4f0fa");
+                    mol(g, [[NK.BO.VAND, GX[0] + LO - 30, LY - 30, 10], [NK.BO.VAND, GX[0] + LO + 36, LY - 22, -20], [NK.BO.VAND, GX[0] + LO - 6, LY + 4, 30],
+                            [NK.BO.VAND, GX[0] + LO + 30, LY + 22, 0], [NK.BO.VAND, GX[0] + LO - 36, LY + 30, -10]]);
+                    mol(g, [[ETHANOL, GX[0] + LO + 2, LY - 36, 0], [ETHANOL, GX[0] + LO + 20, LY + 2, 20], [ETHANOL, GX[0] + LO - 2, LY + 38, -10], [ETHANOL, GX[0] + LO - 34, LY - 4, 70]], 0.72);
+                    /* Glas 2: heptan og diiod er én violet vaeske */
+                    NK.BIL(g, "glas-et-lag", GX[1] - 125 * GK, GT, 250 * GK);
+                    vaeske(g, GX[1], GL, GBUND, "rgba(150, 92, 196, 0.55)");
+                    lup(g, 1, GS + 20, "#f1e9fa");
+                    mol(g, [[HEPTAN, GX[1] + LO - 6, LY - 34, 0], [HEPTAN, GX[1] + LO + 4, LY + 2, 0], [HEPTAN, GX[1] + LO - 4, LY + 36, 0]], 0.72);
+                    mol(g, [[DIIOD, GX[1] + LO - 42, LY - 14, 70], [DIIOD, GX[1] + LO + 34, LY - 22, 20], [DIIOD, GX[1] + LO + 32, LY + 22, -30], [DIIOD, GX[1] + LO - 38, LY + 22, 0]], 0.72);
+                    /* Glas 3: kun glasset og luppen; lagene er hver sin del */
+                    NK.BIL(g, "glas-to-lag", GX[2] - 125 * GK, GT, 250 * GK);
+                    lup(g, 2, GS);
+                    /* Forklaringen til molekylerne */
+                    var y = RA.y + RA.h - 26, x = RA.x + RA.b / 2 - 300;
+                    [["vand", [NK.BO.VAND], 0, 12], ["ethanol", [ETHANOL], 0.72, 20], ["heptan", [HEPTAN], 0.72, 29], ["diiod", [DIIOD], 0.72, 14]].forEach(function (f, i) {
+                        var x0 = x + i * 150;
+                        mol(g, [[f[1][0], x0 + 30, y - 5, 0]], f[2] || 0.8);
+                        SV.tekst(g, x0 + 30 + f[3] + 10, y, f[0], { "font-size": 15, "text-anchor": "start" });
+                    });
                     return { ramme: ramme };
                 },
                 byg: function (g, r, an) { an.streg(r.ramme, 0, 800); }
@@ -170,20 +211,28 @@
             api.del("heptan", {
                 lag: 1,
                 fuld: function (g) {
-                    var v = vaeske(g, GB, GL, GS, "rgba(246, 223, 140, 0.55)");
-                    return { v: v };
+                    var gg = SV.g(g);
+                    vaeske(gg, GX[2], GL, GS, "rgba(246, 223, 140, 0.55)");
+                    halv(gg, true, "#fbf3d2");
+                    mol(gg, [[HEPTAN, L3 - 4, LY - 38, 0], [HEPTAN, L3 + 2, LY - 16, 0]], 0.72);
+                    return { g: gg };
                 },
-                byg: function (g, r, an) { an.fade(r.v, 0, 500); }
+                byg: function (g, r, an) { an.fade(r.g, 0, 500); }
             });
 
             api.del("vandlag", {
                 lag: 1,
                 fuld: function (g) {
-                    var v = vaeske(g, GB, GS, GBUND, "rgba(120, 178, 226, 0.5)");
-                    SV.el("line", { x1: GB - GR + 2, y1: GS, x2: GB + GR - 2, y2: GS, stroke: "#8fb2cf", "stroke-width": 1.6 }, g);
-                    return { v: v };
+                    var gg = SV.g(g);
+                    vaeske(gg, GX[2], GS, GBUND, "rgba(120, 178, 226, 0.5)");
+                    SV.el("line", { x1: GX[2] - GR + 2, y1: GS, x2: GX[2] + GR - 2, y2: GS, stroke: "#8fb2cf", "stroke-width": 1.6 }, gg);
+                    halv(gg, false, "#e4f0fa");
+                    SV.el("line", { x1: L3 - LR, y1: LY, x2: L3 + LR, y2: LY, stroke: "#8fb2cf", "stroke-width": 1.6 }, gg);
+                    mol(gg, [[NK.BO.VAND, L3 - 32, LY + 18, 10], [NK.BO.VAND, L3, LY + 16, -20], [NK.BO.VAND, L3 + 32, LY + 20, 0],
+                             [NK.BO.VAND, L3 - 16, LY + 42, 20], [NK.BO.VAND, L3 + 18, LY + 42, -10]]);
+                    return { g: gg };
                 },
-                byg: function (g, r, an) { an.fade(r.v, 0, 500); }
+                byg: function (g, r, an) { an.fade(r.g, 0, 500); }
             });
         }
     };

@@ -146,31 +146,50 @@
         ctx.rotate(opt.vinkel || 0);
         ctx.translate(-cx, -cy);
 
+        /* Vaeskens kant ligger lidt inden for glassets profil, saa glasvaeggen kan ses (18. dec. 2026) */
+        var VAEG = 2.2;
         function indre() {
             ctx.beginPath();
-            for (var v = TR.top; v <= TR.bund; v += 2) ctx.lineTo(x(TR.midt - TR.r(v)), y(v));
-            for (var v2 = TR.bund; v2 >= TR.top; v2 -= 2) ctx.lineTo(x(TR.midt + TR.r(v2)), y(v2));
+            for (var v = TR.top; v <= TR.bund; v += 2) ctx.lineTo(x(TR.midt - Math.max(1, TR.r(v) - VAEG)), y(v));
+            for (var v2 = TR.bund; v2 >= TR.top; v2 -= 2) ctx.lineTo(x(TR.midt + Math.max(1, TR.r(v2) - VAEG)), y(v2));
             ctx.closePath();
+        }
+        /* Overfladerne ses lidt fra oven: ellipser med en lille hoejde (18. dec. 2026, Niels:
+           "skilletragtens indhold er lidt off ... tegne den pænere") */
+        var PERSP = 0.16;
+        function ellipse(v, fra, til) {
+            var rx = Math.max(1, TR.r(v) - VAEG) * s, ry = Math.max(1.5, rx * PERSP);
+            ctx.beginPath();
+            ctx.ellipse(x(TR.midt), y(v), rx, ry, 0, fra === undefined ? 0 : fra, til === undefined ? Math.PI * 2 : til);
         }
         /* Lagene */
         ctx.save();
         indre();
         ctx.clip();
         var cO = blandFarve(OCT, BLAND, m), cV = blandFarve(VAND, BLAND, m);
-        var go = ctx.createLinearGradient(0, y(TR.over), 0, y(TR.graense));
-        go.addColorStop(0, rgb(blandFarve(cO, [255, 255, 255], 0.25)));
-        go.addColorStop(1, rgb(cO));
-        ctx.fillStyle = go;
-        ctx.fillRect(x(0), y(TR.over), 200 * s, (TR.graense - TR.over) * s);
+        var ryO = Math.max(1.5, Math.max(1, TR.r(TR.over) - VAEG) * s * PERSP);
+        /* Vandet nederst */
         var gv = ctx.createLinearGradient(0, y(TR.graense), 0, y(TR.bund));
         gv.addColorStop(0, rgb(cV));
         gv.addColorStop(1, rgb(blandFarve(cV, [170, 200, 228], 0.5)));
         ctx.fillStyle = gv;
-        ctx.fillRect(x(0), y(TR.graense), 200 * s, (TR.bund + 2 - TR.graense) * s);
+        ctx.fillRect(x(0), y(TR.graense) - ryO, 200 * s, (TR.bund + 2 - TR.graense) * s + ryO);
+        /* Octan-1-ol oven paa, med forkanten af graensen buet nedad */
+        var go = ctx.createLinearGradient(0, y(TR.over), 0, y(TR.graense));
+        go.addColorStop(0, rgb(blandFarve(cO, [255, 255, 255], 0.18)));
+        go.addColorStop(1, rgb(cO));
+        ctx.fillStyle = go;
+        ctx.fillRect(x(0), y(TR.over), 200 * s, (TR.graense - TR.over) * s);
+        ellipse(TR.graense, 0, Math.PI);
+        ctx.fill();
+        /* Overfladen af octan-1-ol: en lys ellipse */
+        ellipse(TR.over);
+        ctx.fillStyle = rgb(blandFarve(cO, [255, 255, 255], 0.42));
+        ctx.fill();
         if (m > 0.02) {
             /* Draaber, mens lagene er blandet */
             for (var i = 0; i < 26; i++) {
-                var dv = ((i * 0.618) % 1), du = ((i * 0.377) % 1) * 2 - 1;
+                var dv = ((i * 0.618) % 1), du = (((i * 7919) % 97) / 97) * 2 - 1;   /* spredt, ikke paa en skraa linje */
                 var v = TR.over + (TR.bund - 10 - TR.over) * dv, rr = TR.r(v) * 0.85;
                 ctx.beginPath();
                 ctx.arc(x(TR.midt + du * rr), y(v), (3 + (i % 4)) * s, 0, Math.PI * 2);
@@ -178,11 +197,24 @@
                 ctx.fill();
             }
         }
-        ctx.strokeStyle = "rgba(60, 90, 120, " + (0.55 * (1 - m)).toFixed(3) + ")";
-        ctx.lineWidth = Math.max(1, 1.6 * s);
-        ctx.beginPath(); ctx.moveTo(x(0), y(TR.graense)); ctx.lineTo(x(200), y(TR.graense)); ctx.stroke();
-        ctx.strokeStyle = "rgba(160, 130, 40, 0.6)";
-        ctx.beginPath(); ctx.moveTo(x(0), y(TR.over)); ctx.lineTo(x(200), y(TR.over)); ctx.stroke();
+        /* Rundingen: moerkere ved siderne, en blank stribe til venstre */
+        var gs = ctx.createLinearGradient(x(TR.midt - 85), 0, x(TR.midt + 85), 0);
+        gs.addColorStop(0, "rgba(40, 60, 90, 0.20)");
+        gs.addColorStop(0.18, "rgba(40, 60, 90, 0.04)");
+        gs.addColorStop(0.26, "rgba(255, 255, 255, 0.22)");
+        gs.addColorStop(0.36, "rgba(255, 255, 255, 0)");
+        gs.addColorStop(0.72, "rgba(40, 60, 90, 0)");
+        gs.addColorStop(1, "rgba(40, 60, 90, 0.22)");
+        ctx.fillStyle = gs;
+        ctx.fillRect(x(0), y(TR.over) - ryO, 200 * s, (TR.bund + 2 - TR.over) * s + ryO);
+        /* Kanterne: forkanten af graensen og overfladens rand */
+        ctx.lineWidth = Math.max(1, 1.4 * s);
+        ctx.strokeStyle = "rgba(60, 90, 120, " + (0.5 * (1 - m)).toFixed(3) + ")";
+        ellipse(TR.graense, 0, Math.PI);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(160, 130, 40, 0.45)";
+        ellipse(TR.over);
+        ctx.stroke();
         /* Kuglerne direkte i glasset (fane 2, R22: glas, der sammenlignes) */
         if (opt.kugler && m < 0.05) {
             opt.kugler.forEach(function (q) { H.kugle(ctx, x(q.u), y(q.v), q.r * s, q.form, q.alfa); });

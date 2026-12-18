@@ -1546,10 +1546,35 @@
         }
     }
 
+    // Bægerglasset er en tegning fra ChatGPT (18. dec. 2026), skåret til lærredets
+    // mål, så indervæggene står ved x = 15 og 689 og bundens inderside ved y = 513.
+    // Indtil billedet er hentet, tegnes de gamle grå kanter.
+    const GLAS_BIL = new Image();
+    GLAS_BIL.src = "bil/ligevaegt_simulation/glas.webp?v=18dec";
+
     function drawBeaker() {
         // Lys baggrund, så opløsningens farver ses tydeligt (som et bægerglas i lys)
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        if (GLAS_BIL.complete && GLAS_BIL.naturalWidth > 0) {
+            // Væsken følger glassets runde hjørner forneden
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(15, 0);
+            ctx.lineTo(15, 513 - 14);
+            ctx.quadraticCurveTo(15, 513, 29, 513);
+            ctx.lineTo(689 - 14, 513);
+            ctx.quadraticCurveTo(689, 513, 689, 513 - 14);
+            ctx.lineTo(689, 0);
+            ctx.closePath();
+            ctx.clip();
+            drawSolutionLayers();
+            ctx.restore();
+            ctx.drawImage(GLAS_BIL, 0, 0, WIDTH, HEIGHT);
+            drawVolumeMark();
+            return;
+        }
 
         ctx.strokeStyle = "rgba(70, 82, 96, 0.35)";
         ctx.lineWidth = 10;
@@ -1565,8 +1590,11 @@
 
         // Væskeniveau - farven afspejler den faktiske sammensætning i opløsningen
         drawSolutionLayers();
+        drawVolumeMark();
+    }
 
-        // Volumenmarkering på kolben: 1 L fra start, 2 L efter en fordobling osv.
+    // Volumenmarkering på kolben: 1 L fra start, 2 L efter en fordobling osv.
+    function drawVolumeMark() {
         ctx.strokeStyle = "rgba(70, 82, 96, 0.5)";
         ctx.lineWidth = 2;
         ctx.beginPath();

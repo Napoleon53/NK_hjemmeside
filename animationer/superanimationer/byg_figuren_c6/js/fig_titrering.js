@@ -119,13 +119,9 @@
                     LAB.kort(g, k.x, k.y, k.b, k.h);
                     SV.tekst(g, k.x + 24, k.y + 32, "Er der salt i chipsene?", t({ "font-size": 17, "font-weight": 700 }));
                     SV.tekst(g, k.x + 24, k.y + 60, "Ja: sølv(I)nitrat giver et hvidt bundfald.", t({ "font-size": 14.5, fill: F.svag }));
-                    /* Et reagensglas med det hvide bundfald */
-                    var x = k.x + k.b - 40, top = k.y + 14, bund = k.y + 84;
-                    var d = "M" + (x - 10) + "," + top + " L" + (x - 10) + "," + (bund - 10) + " A10,10 0 0,0 " + (x + 10) + "," + (bund - 10) + " L" + (x + 10) + "," + top;
-                    SV.el("path", { d: "M" + (x - 9) + "," + (top + 26) + " L" + (x - 9) + "," + (bund - 10) + " A9,9 0 0,0 " + (x + 9) + "," + (bund - 10) + " L" + (x + 9) + "," + (top + 26) + " Z", fill: "#eef2f5" }, g);
-                    SV.el("path", { d: "M" + (x - 9) + "," + (bund - 18) + " L" + (x - 9) + "," + (bund - 10) + " A9,9 0 0,0 " + (x + 9) + "," + (bund - 10) + " L" + (x + 9) + "," + (bund - 18) + " Z", fill: "#ffffff", stroke: "#c3ccd4", "stroke-width": 0.8 }, g);
-                    SV.el("path", { d: d, fill: "none", stroke: LAB.KANT, "stroke-width": 1.6 }, g);
-                    SV.el("line", { x1: x - 13, y1: top, x2: x + 13, y2: top, stroke: LAB.KANT, "stroke-width": 2, "stroke-linecap": "round" }, g);
+                    /* Et reagensglas med det hvide bundfald (ChatGPT-tegningen rg-bundfald, 18. dec. 2026) */
+                    var rh = 76, rb = rh * NK.BIL_MAAL["c6-rg-bundfald"][0] / NK.BIL_MAAL["c6-rg-bundfald"][1];
+                    NK.BIL(g, "c6-rg-bundfald", k.x + k.b - 40 - rb / 2, k.y + 10, rb);
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 450); }
             });
@@ -204,12 +200,8 @@
             api.del("ind", {
                 lag: 1,
                 fuld: function (g) {
-                    var x = DF.x, y = DF.y, b = DF.b, h = DF.h, cx = x + b / 2;
-                    var gg = SV.g(g);
-                    SV.el("rect", { x: x, y: y + 18, width: b, height: h - 18, rx: 6, fill: "#9a6a3c", stroke: "#5e3d1d", "stroke-width": 1.2 }, gg);
-                    SV.el("rect", { x: x + 4, y: y + 32, width: b - 8, height: 18, rx: 2, fill: "#ffffff" }, gg);
-                    SV.el("rect", { x: cx - 5, y: y + 10, width: 10, height: 9, fill: "#f2f2f2", stroke: "#8a949e", "stroke-width": 0.9 }, gg);
-                    SV.el("path", { d: "M" + (cx - 5) + "," + (y + 11) + " L" + (cx - 5) + "," + (y - 6) + " Q" + cx + "," + (y - 14) + " " + (cx + 5) + "," + (y - 6) + " L" + (cx + 5) + "," + (y + 11) + " Z", fill: "#c94a3c", stroke: "#8e2d22", "stroke-width": 1 }, gg);
+                    var gg = SV.g(g), H = DF.h + 14, w = H * NK.BIL_MAAL.draabeflaske[0] / NK.BIL_MAAL.draabeflaske[1];   /* ChatGPT-flasken */
+                    NK.BIL(gg, "draabeflaske", DF.x + DF.b / 2 - w / 2, DF.y - 14, w);
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.pop(r.g, 0, 450); }

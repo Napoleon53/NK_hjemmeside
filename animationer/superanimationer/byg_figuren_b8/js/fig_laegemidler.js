@@ -66,36 +66,28 @@
     NK.FIGURER.laegemidler = {
         vb: [1160, 700],
         lag: [
-            { navn: "Tabletten", pladser: ["lægemiddel", "virksomt stof"],
-              ros: "Tabletten er et lægemiddel. Det virksomme stof virker mod sygdommen, og resten er hjælpestoffer." },
-            { navn: "Tre smertestillende stoffer", pladser: ["acetylsalicylsyre", "paracetamol", "ibuprofen"],
-              ros: "Acetylsalicylsyre har en estergruppe, paracetamol en amidgruppe, og ibuprofen har en lang, upolær del." },
+            { navn: "Tre smertestillende stoffer", pladser: ["virksomt stof", "acetylsalicylsyre", "paracetamol", "ibuprofen"],
+              ros: "Acetylsalicylsyre har en estergruppe, paracetamol en amidgruppe og ibuprofen en lang, upolær del." },
             { navn: "Receptoren", pladser: ["signalstof", "receptor", "bindingslomme"],
               ros: "Signalstoffet passer i receptorens bindingslomme. Receptoren er et protein i cellens membran." },
             { navn: "Stoffer i lommen", pladser: ["agonist", "antagonist"],
               ros: "En agonist tænder receptoren som signalstoffet. En antagonist sidder i lommen uden at tænde den." }
         ],
         pladser: [
-            { id: "lægemiddel", ord: ["lægemiddel"], x: TAB.cx, y: KT.y, maal: [TAB.cx, KT.y], titel: true, dele: ["kortT"],
-              omr: [{ r: [KT.x - 4, KT.y - 4, KT.b + 8, KT.h + 8, 18], tom: true }],
-              fejl: { "virksomt stof": "<b>virksomt stof</b> er kun den del af tabletten, der virker. Overskriften gælder hele tabletten mod sygdom." } },
             { id: "virksomt stof", ord: ["virksomt stof"], x: BAR.x + BLAA / 2, y: KT.y + KT.h - 26, maal: [BAR.x + BLAA / 2, BAR.y + BAR.h + 2], dele: ["blaa"],
               omr: [{ r: [BAR.x - 3, BAR.y - 3, BLAA + 6, BAR.h + 6, 7] }],
-              fejl: { "lægemiddel": "<b>lægemiddel</b> er hele tabletten mod sygdom. Pladsen peger kun på den del af tabletten, der virker mod sygdommen.",
+              fejl: {
                       paracetamol: "<b>paracetamol</b> er navnet på ét bestemt stof. Pladsen spørger, hvad den del af tabletten kaldes, der virker." } },
 
             navneplads(KM[0], {
-                paracetamol: "<b>paracetamol</b> har OH på ringen og en gruppe med N. Molekylet over skiltet har en estergruppe og −COOH.",
-                ibuprofen: "<b>ibuprofen</b> har −COOH og en lang kæde uden oxygen. Molekylet over skiltet har også en estergruppe.",
-                "lægemiddel": "<b>lægemiddel</b> passer på alle tre stoffer. Skiltet spørger om navnet på netop dette molekyle." }),
+                paracetamol: "<b>paracetamol</b> har OH på ringen og en gruppe med N. Molekylet over skiltet har en estergruppe og COOH.",
+                ibuprofen: "<b>ibuprofen</b> har COOH og en lang kæde uden oxygen. Molekylet over skiltet har også en estergruppe." }),
             navneplads(KM[1], {
-                acetylsalicylsyre: "<b>acetylsalicylsyre</b> har −COOH og en estergruppe. Molekylet over skiltet har OH på ringen og en gruppe med N.",
-                ibuprofen: "<b>ibuprofen</b> har −COOH. Molekylet over skiltet har OH på ringen og en amidgruppe med N.",
-                "lægemiddel": "<b>lægemiddel</b> passer på alle tre stoffer. Skiltet spørger om navnet på netop dette molekyle." }),
+                acetylsalicylsyre: "<b>acetylsalicylsyre</b> har COOH og en estergruppe. Molekylet over skiltet har OH på ringen og en gruppe med N.",
+                ibuprofen: "<b>ibuprofen</b> har COOH. Molekylet over skiltet har OH på ringen og en amidgruppe med N." }),
             navneplads(KM[2], {
-                acetylsalicylsyre: "<b>acetylsalicylsyre</b> har også en estergruppe. Molekylet over skiltet har kun −COOH og en lang kæde uden oxygen.",
-                paracetamol: "<b>paracetamol</b> har en gruppe med N. Molekylet over skiltet har −COOH og en lang kæde uden oxygen.",
-                "lægemiddel": "<b>lægemiddel</b> passer på alle tre stoffer. Skiltet spørger om navnet på netop dette molekyle." }),
+                acetylsalicylsyre: "<b>acetylsalicylsyre</b> har også en estergruppe. Molekylet over skiltet har kun COOH og en lang kæde uden oxygen.",
+                paracetamol: "<b>paracetamol</b> har en gruppe med N. Molekylet over skiltet har COOH og en lang kæde uden oxygen." }),
 
             { id: "signalstof", ord: ["signalstof"], x: LX, y: 420, maal: RP(150, 100), dele: ["signal"],
               omr: [{ r: [MOL[0][0], MOL[0][1], MOL[1][0] - MOL[0][0], MOL[1][1] - MOL[0][1], 12] }],
@@ -129,7 +121,8 @@
                 lag: 0, auto: true,
                 fuld: function (g) {
                     ORG.kortB(g, KT.x, KT.y, KT.b, KT.h);
-                    B8.tablet(g, TAB.cx, TAB.cy, TAB.r);
+                    /* bogens tablet (b1o-tabletter.png, 18. dec. 2026) */
+                    NK.BIL(g, "b8-tablet", TAB.cx - 78, TAB.cy - NK.BIL_H("b8-tablet", 156) / 2 + 6, 156);
                     ORG.t(g, TAB.cx, 176, "hovedpinetablet, 0,6 g", { fs: 15, fed: true });
                     SV.el("rect", { x: BAR.x + BLAA, y: BAR.y, width: BAR.b - BLAA, height: BAR.h, rx: 0, fill: "#d5dbe1", stroke: "#9aa6b1", "stroke-width": 1.2 }, g);
                     ORG.t(g, BAR.x + BAR.b, BAR.y - 10, "hjælpestoffer, 100 mg", { fs: 13, farve: F.daempet, anker: "end" });
@@ -145,22 +138,14 @@
                 },
                 byg: function (g, r, an) { an.pop(r.g, 0, 450); }
             });
-            api.del("kortT", {
-                lag: 0,
-                fuld: function (g) {
-                    return { r: SV.el("rect", { x: KT.x, y: KT.y, width: KT.b, height: KT.h, rx: 16, fill: "none", stroke: F.accent, "stroke-width": 2 }, g) };
-                },
-                byg: function (g, r, an) { an.fade(g, 0, 450); }
-            });
-
             /* ----- Lag 2 ---------------------------------------------------- */
             api.del("base2", {
-                lag: 1, auto: true,
+                lag: 0, auto: true,
                 fuld: function (g) { KM.forEach(function (k) { ORG.kortB(g, k.x, MY, k.b, MH); }); }
             });
             function molDel(k, m, bokse) {
                 api.del("mol-" + k.id, {
-                    lag: 1,
+                    lag: 0,
                     fuld: function (g) {
                         var gg = SV.g(g);
                         bokse.forEach(function (b) { var r = B8.omkring(m, b[0], [13, 15]); ORG.boks(gg, r[0], r[1], r[2], r[3], { farve: b[1], rx: 12 }); });
@@ -176,16 +161,16 @@
 
             /* ----- Lag 3 ---------------------------------------------------- */
             api.del("base3", {
-                lag: 2, auto: true,
+                lag: 1, auto: true,
                 fuld: function (g) { ORG.kortB(g, PA.x, PA.y, PA.b, PA.h); }
             });
             api.del("receptorA", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) { return { g: NK.BIL(g, "b8-rec-adrenalin", BA.x, BA.y, BA.b) }; },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });
             api.del("lomme", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) {
                     /* lommens bund og sider fremhaeves med en lys streg */
                     var P = [RP(96, 150), RP(112, 372), RP(250, 398), RP(690, 398), RP(825, 372), RP(842, 150)];
@@ -197,14 +182,14 @@
                 byg: function (g, r, an) { an.streg(r.g.firstChild, 0, 500); }
             });
             api.del("signal", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) { return { g: NK.BIL(g, "b8-rec-adrenalin-mol", MOL[0][0], MOL[0][1], MOL[1][0] - MOL[0][0]) }; },
                 byg: function (g, r, an) { an.pop(r.g, 0, 450); }
             });
 
             /* ----- Lag 4 ---------------------------------------------------- */
             api.del("base4", {
-                lag: 3, auto: true,
+                lag: 2, auto: true,
                 fuld: function (g) {
                     ORG.kortB(g, PB.x, PB.y, PB.b, PB.h);
                     ORG.kortB(g, PC.x, PC.y, PC.b, PC.h);
@@ -215,12 +200,12 @@
                 }
             });
             api.del("agonist", {
-                lag: 3,
+                lag: 2,
                 fuld: function (g) { return { g: NK.BIL(g, "b8-rec-salbutamol", PB.x + (PB.b - BB) / 2, PB.y + 50, BB) }; },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });
             api.del("antagonist", {
-                lag: 3,
+                lag: 2,
                 fuld: function (g) { return { g: NK.BIL(g, "b8-rec-propranolol", PC.x + (PC.b - BB) / 2, PC.y + 50, BB) }; },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });

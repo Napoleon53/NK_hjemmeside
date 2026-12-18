@@ -24,7 +24,7 @@
     var FARVER = {
         O: ["#f4998a", "#d4493b", "#8e2017", "#ab3a2e"], H: ["#ffffff", "#eef1f3", "#b3bec6", "#d0d8dd"],
         C: ["#939ba2", "#4b5258", "#1d2226", "#3b4147"], N: ["#9db6f3", "#4a6bcb", "#22398a", "#3c58ad"],
-        S: ["#ffee9c", "#ecc83a", "#a67c0c", "#c79e28"], P: ["#ffcd97", "#ea9138", "#a3560f", "#c67622"],
+        S: ["#ffee9c", "#ecc83a", "#a67c0c", "#c79e28"], I: ["#dcc8f4", "#8f62c8", "#4e2a85", "#6b45a3"], P: ["#ffcd97", "#ea9138", "#a3560f", "#c67622"],
         neutron: ["#f6f8fa", "#c2cad0", "#7a848d", "#9aa4ad"], elektron: ["#cfe0fb", "#6f9ae0", "#2f5aa6", "#4a74bd"]
     };
     var IONER = { pos: ["#fde3dc", "#f7b9a9", "#e88d77", "#b04a34"], neg: ["#cfe1f9", "#9dc2f0", "#6f9fdc", "#3f6cae"],

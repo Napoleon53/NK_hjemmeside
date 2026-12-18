@@ -16,17 +16,13 @@
      this.L                laerredet
      laererPladsPx()       hvor laereren stiller sig, i pixels fra venstre
 
-   Scener:
-     intro     hver fane: praesentationen (D.INTRO_*), naar eleven vil.
-               Ét trin ad gangen med Naeste og Spring praesentationen over;
-               han gaar aldrig videre af sig selv. Koden er faelles:
-               NK.Praesentation.trin (../kemichael/praesentation.js).
-     faerdig   en hel fane er klaret: alle ti ordrer (fane 1), alle fem
+   Scener (praesentationen er taget ud ved den lette gennemgang
+   18. dec. 2026; resten er som foer):
+     faerdig   en hel fane er klaret: alle otte ordrer (fane 1), alle fem
                maal (fane 2) eller alle tolv opgaver (fane 3). Én gang.
      aeg       paaskeaegget: eleven ringer med lutter agurker (fane 1)
    Ellers kommer han ikke af sig selv (brugerens regel 4. nov. 2026).
-   Kaffen staar paa disken (fane 1) og paa bordet (fane 2) og er det
-   faelles paaskeaeg.
+   Kaffekoppen er skjult (../kemichael/superanimation.js).
    ===================================================================== */
 (function () {
     "use strict";
@@ -130,10 +126,8 @@
     PH.laererPladsPx = function () {
         return this.lay ? Math.max(90, this.lay.kop.x + 70) : 150;
     };
-    PH.introLinjer = function () { return D.INTRO_HOTDOG; };
-    NK.Praesentation.trin(PH);
 
-    /* Alle ti ordrer er lavet */
+    /* Alle otte ordrer er lavet */
     PH.laererFaerdig = function () {
         if (!this.laerer) return;
         this.laererKoer("faerdig", rosTrin(PH, D.HOTDOG_FAERDIG), false);
@@ -141,7 +135,7 @@
 
     /* Paaskeaegget: eleven ringer med lutter agurker paa braettet. Én gang pr. besoeg. */
     PH.laererAeg = function () {
-        if (!this.laerer || this.aegVist || this.laerer.scene || this.kmIntro) return;
+        if (!this.laerer || this.aegVist || this.laerer.scene) return;
         this.aegVist = true;
         var l = D.AEG_AGURK;
         this.laererKoer("aeg", [
@@ -164,8 +158,6 @@
     PM.laererPladsPx = function () {
         return this.lay ? Math.max(90, this.lay.kop.x + 70) : 150;
     };
-    PM.introLinjer = function () { return D.INTRO_MOLEKYLER; };
-    NK.Praesentation.trin(PM);
 
     /* Alle fem maal er naaet */
     PM.laererFaerdig = function () {
@@ -178,21 +170,11 @@
     kobl(PR, { fredet: ["faerdig"] });
 
     /* Han staar mellem de to foerste soejler, saa han ikke daekker en
-       hel soejle og dens felt, mens han praesenterer tavlen */
+       hel soejle og dens felt */
     PR.laererPladsPx = function () {
         var m = this.lay && this.lay.midter;
         return m && m.length > 1 ? (m[0] + m[1]) / 2 : 110;
     };
-    PR.introLinjer = function () { return D.INTRO_REGN; };
-
-    /* Det, han peger paa paa tavlen: den groenne boks med den kendte
-       stofmaengde, i laerredets pixels (som tegningen i sim_regn.js) */
-    PR.introFelt = function (navn) {
-        var lay = this.lay, og = this.opg;
-        if (navn !== "kendt" || !lay || !og || !lay.midter) return null;
-        return { x: lay.midter[og.o.kendt] - lay.feltB / 2, y: lay.feltY, b: lay.feltB, h: 40 };
-    };
-    NK.Praesentation.trin(PR);
 
     /* Alle tolv opgaver er loest */
     PR.laererFaerdig = function () {

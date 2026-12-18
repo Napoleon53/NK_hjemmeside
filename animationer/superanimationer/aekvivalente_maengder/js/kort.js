@@ -21,7 +21,14 @@
      </div>
 
    new NK.SceneKort(navn, { valg(j), hint(), indsend(), videre() })
-     .vis({ kl, chip, tekst, efter, svar: [{ j, t, valgt, rigtig, forkert, dim }], laast })
+     .vis({ kl, chip, tekst, handling, efter, svar: [{ j, t, valgt, rigtig, forkert, dim }], laast, felt })
+                                  handling: det, eleven skal goere, halvfedt paa
+                                  sin egen linje som et spoergsmaal (R6)
+                                  felt: { n, pre, enh, navn, mode }: et talfelt paa
+                                  kortet (R1, Niels 18. dec. 2026). n er en noegle;
+                                  feltet laves kun om, naar kortet skifter, saa
+                                  det, eleven skriver, bliver staaende.
+     .feltEl()                    feltets input (eller null)
      .besked(html, klasse)        "", "skidt", "gul", "god" eller "peger"
      .knapper({ hint, peg, indsend, klar, indsendTekst })
      .bliv(tekst, maerke, knap, slags)   slags: "god", "svar" (gul) eller "nej"
@@ -33,12 +40,17 @@
 
     var NK = window.NK;
 
-    /* Et tal og dets enhed deles ikke over to linjer ("28,06 g/mol") */
+    /* Et tal og dets enhed deles ikke over to linjer ("28,06 g/mol").
+       En broek mellem to hele tal ("2/1", "10/2") faar vandret broekstreg
+       (Niels 24. nov. 2026: aldrig "/" som division). Enheder som g/mol
+       roeres ikke. */
     function fast(html) {
-        return String(html).replace(/(\d) (g\/mol|g|mol|mL|L|u)(?![A-Za-zæøå])/g, "$1 $2");
+        return String(html).replace(/(\d) (g\/mol|g|mol|mL|L|u)(?![A-Za-zæøå])/g, "$1 $2")
+            .replace(/(\d+)\/(\d+)/g, '<span class="broek"><span>$1</span><span>$2</span></span>');
     }
 
     function SceneKort(navn, cb) {
+        /* cb: valg(j), hint(), indsend(), videre() og skriv() (der skrives i feltet) */
         var mig = this;
         this.navn = navn;
         this.cb = cb || {};
@@ -60,6 +72,19 @@
             if (t.closest("#" + navn + "-knap")) { if (mig.cb.hint) mig.cb.hint(); return; }
             if (t.closest("#" + navn + "-indsend")) { if (mig.cb.indsend) mig.cb.indsend(); }
         });
+        /* Enter i feltet paa kortet er det samme som Indsend svar */
+        this.e.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" && ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-kfelt")) {
+                ev.preventDefault();
+                if (mig.cb.indsend) mig.cb.indsend();
+            }
+        });
+        this.e.addEventListener("input", function (ev) {
+            if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-kfelt")) {
+                ev.target.classList.remove("fejl");
+                if (mig.cb.skriv) mig.cb.skriv();
+            }
+        });
     }
 
     var P = SceneKort.prototype;
@@ -72,6 +97,7 @@
             this.e.className = kl + (blinker ? " blink" : "");
         }
         var tekst = NK.Papir ? NK.Papir.tekst(d.tekst || "") : (d.tekst || "");
+        if (d.handling) tekst += (tekst ? " " : "") + '<span class="sk-spm' + (tekst ? " sk-linje" : "") + '">' + d.handling + "</span>";
         var html = '<p class="sk-tekst">' + (d.chip ? '<span class="sk-chip">' + NK.html(d.chip) + "</span>" : "") +
             tekst + "</p>" + (d.efter || "");
         if (d.svar) {
@@ -83,6 +109,12 @@
                     (d.laast ? " disabled" : "") + ">" + s.t + "</button>";
             });
             html += "</div>";
+        }
+        if (d.felt) {
+            var f = d.felt;
+            html += '<div class="sk-felt" data-n="' + NK.html(String(f.n || "")) + '"><span class="sk-felt-pre">' + f.pre + "</span>" +
+                '<input type="text" class="sk-felt-in" data-kfelt="1" inputmode="' + (f.mode || "numeric") + '" autocomplete="off" spellcheck="false" aria-label="' +
+                NK.html(f.navn || "Svaret") + '">' + (f.enh ? '<span class="sk-felt-enh">' + f.enh + "</span>" : "") + "</div>";
         }
         html = fast(html);
         if (html !== this.sidst) {
@@ -152,6 +184,8 @@
     };
 
     P.blivAaben = function () { return !this.blivEl.hidden; };
+
+    P.feltEl = function () { return this.ind.querySelector("[data-kfelt]"); };
 
     /* Et klik i scenen, foer kortet er klaret: ét bloedt blink */
     P.blink = function () {

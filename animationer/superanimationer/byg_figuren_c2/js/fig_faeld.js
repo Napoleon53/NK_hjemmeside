@@ -3,9 +3,11 @@
 
    Bogens eksempel (figuren faeldning-blyiodid og ionskemaet i teksten):
    bly(II)nitrat og kaliumiodid haeldes sammen og giver et gult bundfald
-   af bly(II)iodid. Luppen viser Pb²⁺ og I⁻ i et iongitter paa bunden og
-   K⁺ og NO₃⁻ frit i vandet. Nederst et udsnit af faeldningstabellen og
-   ionskemaet Pb²⁺(aq) + 2 I⁻(aq) → PbI₂(s).
+   af bly(II)iodid. Fra 18. dec. 2026 som bogens nye figur: Ionerne staar
+   i glassene (Pb²⁺ og NO₃⁻ i bly(II)nitrat, K⁺ og NO₃⁻ frit i blandingen
+   og Pb²⁺ og I⁻ i et iongitter i bundfaldet), og en lup ved glasset, der
+   haeldes, viser K⁺ og I⁻ i kaliumiodid. Nederst et udsnit af
+   faeldningstabellen og ionskemaet Pb²⁺(aq) + 2 I⁻(aq) → PbI₂(s).
    ===================================================================== */
 (function () {
     "use strict";
@@ -14,22 +16,37 @@
     var SV = NK.SV;
     var F = SV.F;
 
-    var RAMME = { x: 20, y: 40, b: 630, h: 298 };
-    /* Bogens nye tegning (30. nov. 2026): 0.245 enheder pr. punkt i billedet */
-    var SK_B = 0.245, TOPB = 56;
-    var A = { x: 62, b: 181 }, C = { x: 439, b: 139 };
-    var BUND = 302;
-    var BF = { y: 252 };                              /* bundfaldets top i glas C */
-    var LUP = { x: 822, y: 210, r: 116 };
-    var TAB = { x: 30, y: 410, b: 370, h: 200 };      /* kortet med tabellen */
+    var RAMME = { x: 20, y: 40, b: 1000, h: 440 };
+    /* Bogens tegninger med 0,5 enheder pr. punkt i billedet */
+    var S = 0.5;
+    var A = { x: 50, y: 56 }, C = { x: 545, y: 54 };
+    function ia(x, y) { return [A.x + x * S, A.y + y * S]; }          /* punkt i faeld-foer */
+    function ic(x, y) { return [C.x + x * S, C.y + y * S]; }          /* punkt i faeld-glas */
+    var CX = ic(250, 0)[0];                                            /* midten af glas C */
+    var BF = { y0: ic(0, 539 + 46)[1], y1: ic(0, 539 + 236)[1] };      /* bundfaldet i glas C */
+    var LUP = { x: 440, y: 150, r: 76 }, LILLE = ia(200, 120);
+    var TAB = { x: 30, y: 530, b: 370, h: 200 };      /* kortet med tabellen */
     var KOL = [50, 150, 260, 370];                    /* tabellens kolonner (kanter) */
-    var RK = [442, 484, 532, 580];                    /* tabellens raekker (kanter) */
-    var SK = { x: 628, y: 470, b: 362, h: 96 };       /* ionskemaet */
+    var RK = [562, 604, 652, 700];                    /* tabellens raekker (kanter) */
+    var SK = { x: 640, y: 590, b: 362, h: 96 };       /* ionskemaet */
+    var SX = 902;                                     /* pladserne til hoejre for glas C */
 
-    /* Ionerne i luppen: de frie (tilskuerionerne) og gitteret paa bunden */
-    var FRIE = [["kalium", 776, 152, "K^+"], ["N", 860, 128, "NO_3^−"], ["kalium", 892, 196, "K^+"],
-                ["N", 760, 222, "NO_3^−"], ["kalium", 836, 240, "K^+"], ["N", 900, 258, "NO_3^−"]];
-    var K0 = FRIE[0];
+    /* Ionerne. "N" er NO₃⁻, "P" Pb²⁺, "K" K⁺ og "I" I⁻ */
+    var ION = { N: [15.5, "NO_3^−", "neg", 10.5], P: [12.5, "Pb^2+", "pos", 9], K: [13, "K^+", "kal", 11], I: [14.5, "I^−", "jod", 11.5] };
+    var A_IONER = [], RA = ["NPN", "PNN", "NNP", "NPN"];
+    RA.forEach(function (rk, i) { rk.split("").forEach(function (s, j) { A_IONER.push([s, 100 + j * 38, 290 + i * 36]); }); });
+    var KI = [["K", -34, -36], ["K", 40, -30], ["K", -12, 0], ["K", 10, 44], ["I", 4, -46], ["I", -50, 6], ["I", 28, 6], ["I", -30, 40]]
+        .map(function (k) { return [k[0], LUP.x + k[1], LUP.y + k[2]]; });
+    var FRIE = [], RF = [["KNKNK", 0], ["NKNKN", 0], ["KNKN", 21]];
+    RF.forEach(function (rk, i) { rk[0].split("").forEach(function (s, j) { FRIE.push([s, CX - 84 + rk[1] + j * 42, 248 + i * 34]); }); });
+    var K0 = FRIE[4];                                 /* kaliumionen, tilskuerion peger paa */
+    var GITTER = [];
+    [["I", 366, 0], ["P", 390, 16], ["I", 414, 0]].forEach(function (rk) {
+        for (var j = 0; j < 5; j++) GITTER.push([rk[0], CX - 64 + rk[2] + j * 32, rk[1]]);
+    });
+    function ioner(g, liste) {
+        return liste.map(function (k) { var d = ION[k[0]]; return NK.BO.ion(g, k[1], k[2], d[0], d[1], d[2], d[3]); });
+    }
 
     function gradient(id, stops) {
         if (document.getElementById(id)) return;
@@ -42,7 +59,7 @@
     var L_CELLE = celle(2, 1), T_CELLE = celle(2, 2);
 
     NK.FIGURER.faeld = {
-        vb: [1000, 640],
+        vb: [1040, 760],
         lag: [
             { navn: "Fældningen", pladser: ["fældningsreaktion", "bundfald", "tilskuerion"],
               ros: "Pb²⁺ og I⁻ sætter sig sammen til et gult bundfald, mens K⁺ og NO₃⁻ bliver i vandet." },
@@ -54,11 +71,11 @@
               omr: [{ r: [RAMME.x - 6, RAMME.y - 6, RAMME.b + 12, RAMME.h + 12, 18], tom: true }],
               fejl: { ionskema: "<b>ionskema</b> skrives med formler og en pil. Rammen her viser glassene, der hældes sammen.",
                       bundfald: "<b>bundfald</b> er kun det faste stof på bunden. Rammen viser hele reaktionen." } },
-            { id: "bundfald", ord: ["bundfald"], x: C.x + C.b / 2, y: 368, maal: [C.x + C.b / 2, BUND + 4], dele: ["bf"],
-              omr: [{ r: [C.x - 2, BF.y - 6, C.b + 4, BUND - BF.y + 10, 8] }],
+            { id: "bundfald", ord: ["bundfald"], x: SX, y: 404, maal: [ic(452, 0)[0], 404], dele: ["bf"],
+              omr: [{ r: [ic(20, 0)[0], BF.y0, ic(460, 0)[0] - ic(20, 0)[0], BF.y1 - BF.y0, 8] }],
               fejl: { tungtopløselig: "<b>tungtopløselig</b> siger, hvordan saltet opfører sig. Pladsen peger på selve det faste stof på bunden.",
                       tilskuerion: "<b>tilskuerion</b> bliver i vandet. Pladsen peger på det faste stof på bunden." } },
-            { id: "tilskuerion", ord: ["tilskuerion"], x: LUP.x - 60, y: 30, maal: [K0[1], K0[2] - 18], dele: ["lup"],
+            { id: "tilskuerion", ord: ["tilskuerion"], x: SX, y: K0[2], maal: [K0[1] + 14, K0[2]], dele: ["frie"],
               omr: [{ c: [K0[1], K0[2], 18] }],
               fejl: { bundfald: "<b>bundfald</b> er det faste stof på bunden. Kaliumionen svømmer frit rundt i vandet." } },
 
@@ -87,10 +104,19 @@
             api.del("glassene", {
                 lag: 0, auto: true,
                 fuld: function (g) {
-                    NK.BIL(g, "faeld-foer", A.x, TOPB, A.b);
-                    SV.tekst(g, A.x + 80, 330, "bly(II)nitrat, Pb(NO_3)_2(aq)", { "font-size": 14, "font-weight": 700 });
-                    SV.tekst(g, A.x + 124, 92, "kaliumiodid", { "font-size": 15, "font-weight": 700, "text-anchor": "start" });
-                    SV.tekst(g, A.x + 124, 111, "KI(aq)", { "font-size": 13.5, fill: F.svag, "text-anchor": "start" });
+                    NK.BIL(g, "faeld-foer", A.x, A.y, 560 * S);
+                    ioner(g, A_IONER);
+                    SV.tekst(g, ia(250, 0)[0], 470, "bly(II)nitrat, Pb(NO_3)_2(aq)", { "font-size": 14.5, "font-weight": 700 });
+                    /* Luppen ved glasset, der haeldes: kaliumiodid */
+                    var s = { stroke: "#9fb0c4", "stroke-width": 1.2, "stroke-dasharray": "5 4" };
+                    SV.el("circle", { cx: LILLE[0], cy: LILLE[1], r: 8, fill: "none", stroke: "#6d7d8d", "stroke-width": 1.4 }, g);
+                    SV.el("line", Object.assign({ x1: LILLE[0] + 5, y1: LILLE[1] - 6, x2: LUP.x - LUP.r * 0.5, y2: LUP.y - LUP.r * 0.87 }, s), g);
+                    SV.el("line", Object.assign({ x1: LILLE[0] + 5, y1: LILLE[1] + 6, x2: LUP.x - LUP.r * 0.6, y2: LUP.y + LUP.r * 0.8 }, s), g);
+                    SV.el("circle", { cx: LUP.x, cy: LUP.y, r: LUP.r + 7, fill: "#e5ebf2", stroke: "#8796a8", "stroke-width": 2, filter: "url(#skygge)" }, g);
+                    SV.el("circle", { cx: LUP.x, cy: LUP.y, r: LUP.r, fill: "url(#lup)", stroke: "#b8c4d2", "stroke-width": 1 }, g);
+                    ioner(g, KI);
+                    SV.tekst(g, LUP.x, LUP.y + LUP.r + 32, "kaliumiodid", { "font-size": 15, "font-weight": 700 });
+                    SV.tekst(g, LUP.x, LUP.y + LUP.r + 51, "KI(aq)", { "font-size": 13.5, fill: F.tekst });
                 }
             });
 
@@ -98,56 +124,41 @@
                 lag: 0,
                 fuld: function (g) {
                     var r = SV.el("rect", { x: RAMME.x, y: RAMME.y, width: RAMME.b, height: RAMME.h, rx: 18, fill: "none", stroke: "#8fc7bb", "stroke-width": 2 }, g);
-                    var y = 232, x1 = 292, x2 = 404;
+                    var y = 340, x1 = 368, x2 = 528;
                     var pil = SV.g(g);
                     SV.el("line", { x1: x1, y1: y, x2: x2 - 12, y2: y, stroke: "#4b5560", "stroke-width": 2.8, "stroke-linecap": "round" }, pil);
                     SV.el("polygon", { points: x2 + "," + y + " " + (x2 - 15) + "," + (y - 8) + " " + (x2 - 15) + "," + (y + 8), fill: "#4b5560" }, pil);
-                    SV.tekst(g, (x1 + x2) / 2, y + 26, "hældes sammen", { "font-size": 13.5, fill: F.svag });
+                    SV.tekst(g, (x1 + x2) / 2, y + 26, "hældes sammen", { "font-size": 14, fill: F.tekst });
                     var c = SV.g(g);
-                    NK.BIL(c, "faeld-glas", C.x - 9, TOPB, 650 * SK_B);
-                    SV.tekst(c, C.x + C.b / 2, 92, "blandingen", { "font-size": 15, "font-weight": 700 });
-                    SV.tekst(c, C.x + C.b / 2, 111, "PbI_2(s) og KNO_3(aq)", { "font-size": 13.5, fill: F.svag });
+                    NK.BIL(c, "faeld-glas", C.x, C.y, 500 * S);
+                    SV.tekst(c, CX, 112, "blandingen", { "font-size": 15, "font-weight": 700 });
+                    SV.tekst(c, CX, 131, "PbI_2(s) og KNO_3(aq)", { "font-size": 14, fill: F.tekst });
                     return { r: r, pil: pil, c: c };
                 },
                 byg: function (g, r, an) { an.streg(r.r, 0, 800); an.glid(r.pil, -20, 0, 200, 400); an.fade(r.c, 400, 500); }
             });
 
+            /* Bundfaldet med iongitteret af Pb²⁺ og I⁻ */
             api.del("bf", {
                 lag: 0,
                 fuld: function (g) {
                     var lagG = SV.g(g);
-                    NK.BIL(lagG, "faeld-bund", C.x - 9, TOPB + 700 * SK_B, 650 * SK_B);
+                    NK.BIL(lagG, "faeld-bund", C.x, C.y + 539 * S, 500 * S);
+                    ioner(lagG, GITTER);
                     return { lag: lagG };
                 },
                 byg: function (g, r, an) { an.glid(r.lag, 0, -30, 0, 800); }
             });
 
-            api.del("lup", {
+            /* K⁺ og NO₃⁻ frit i vandet over bundfaldet */
+            api.del("frie", {
                 lag: 0,
                 fuld: function (g) {
-                    var s = { stroke: "#9fb0c4", "stroke-width": 1.2, "stroke-dasharray": "5 4" };
-                    /* Luppen ser ind i opløsningen lige over bundfaldet, hvor
-                       tilskuerionerne er, og fanger toppen af gitteret nederst
-                       (brugeren 1. nov. 2026: linjen skal gå til opløsningen) */
-                    var fx = C.x + C.b - 30, fy = BF.y - 7;
-                    SV.el("circle", { cx: fx, cy: fy, r: 9, fill: "none", stroke: "#6d7d8d", "stroke-width": 1.4 }, g);
-                    SV.el("line", Object.assign({ x1: fx + 6, y1: fy - 7, x2: LUP.x - LUP.r + 18, y2: LUP.y - 60 }, s), g);
-                    SV.el("line", Object.assign({ x1: fx + 6, y1: fy + 7, x2: LUP.x - LUP.r + 30, y2: LUP.y + 80 }, s), g);
-                    SV.el("circle", { cx: LUP.x, cy: LUP.y, r: LUP.r + 7, fill: "#e5ebf2", stroke: "#8796a8", "stroke-width": 2, filter: "url(#skygge)" }, g);
-                    SV.el("circle", { cx: LUP.x, cy: LUP.y, r: LUP.r, fill: "url(#lup)", stroke: "#b8c4d2", "stroke-width": 1 }, g);
-                    /* Gitteret paa bunden: I⁻ store og lilla, Pb²⁺ smaa og roede */
-                    var git = SV.g(g);
-                    for (var i = 0; i < 5; i++) NK.BO.ion(git, LUP.x - 64 + i * 32, LUP.y + 84, 15, "I^−", "jod");
-                    for (var j = 0; j < 4; j++) NK.BO.ion(git, LUP.x - 48 + j * 32, LUP.y + 61, 13, "Pb^2+", "pos", 9.5);
-                    var frie = FRIE.map(function (f) {
-                        return f[0] === "kalium" ? NK.BO.ion(g, f[1], f[2], 13.5, f[3], "kal") : NK.BO.ion(g, f[1], f[2], 16.5, f[3], "neg", 12);
-                    });
-                    return { git: git, frie: frie };
+                    var gg = SV.g(g);
+                    var k = ioner(gg, FRIE);
+                    return { g: gg, k: k };
                 },
-                byg: function (g, r, an) {
-                    an.glid(r.git, 0, -24, 0, 600);
-                    r.frie.forEach(function (k, i) { an.pop(k, 300 + i * 90, 360); });
-                }
+                byg: function (g, r, an) { r.k.forEach(function (k, i) { an.pop(k, i * 70, 360); }); }
             });
 
             /* ----- Lag 2: faeldningstabellen og ionskemaet ----------------------- */

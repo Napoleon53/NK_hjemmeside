@@ -80,3 +80,11 @@ udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøv
 Blandbarhed (3.4) bruger bogens nye reagensglas; heptan- og vandlaget farves, når ordet sidder. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+- Fanen 3.4 har tre reagensglas med lupper som bogens figur blandbarhed-glas: Vand og ethanol giver ét lag, heptan og
+  diiod ét violet lag, og vand og heptan to lag. Lupperne viser molekylerne som kugler (diiod er violette kugler, `I` i
+  `NK.BO`), og en forklaring nederst viser de fire molekyler. Pladserne upolært stof og polært stof peger på hver sin
+  halvdel af luppen ved glasset med to lag.
+- Forklaringerne til polær binding og polær gruppe følger bogen (OH uden streg).

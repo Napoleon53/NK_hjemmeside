@@ -100,3 +100,15 @@ udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøv
 Bunkerne af carbon, salt og sukker (5.3) er bogens nye. Vægtene og måleglasset er beholdt, for brugeren bad selv om dem. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+- Fanen 5.4 bruger bogens tegninger af pølser, brød og hotdogs (`bil/c5-poelse.webp`, `c5-broed.webp`,
+  `c5-hotdog.webp`), stablet som i bogens figur begraensende.
+- Bogen har taget volumen ud af fagordlisten til 5.1. Ordet bliver i animationen som masse (i `NK.TIDLIGERE`, med den
+  gamle forklaring), så pladserne i 5.1 og 5.6 er uændrede.
+- Forklaringen til mængdeberegningsskema følger bogen (stort efter kolon).
+
+## 18. dec. 2026, anden runde
+
+5.6: Cylinder med stempel, varmeplade og termometer er bogens ChatGPT-tegninger (c5-gascylinder, c5-gastermometer fra r18), sat sammen som i loeft17_rest18.py; molekylerne er tegnet i koden. 5.1: Måleglasset på vægten er bogens r18-dens-vand med 40,5 g i displayet. 5.3: Vægtene (c5-vaegt), måleglassene (c5-maaleglas med 25 mL-mærkat), de to æg (c5-to-aeg) og æggebakken (c5-aeggebakke) er nye ChatGPT-tegninger; bunkerne ligger direkte på skålen.

@@ -22,23 +22,18 @@
     var BLAA = "#1d4ed8";
     var GX = [175, 415, 655, 895], BUND = 312, GB = 132, GH = 150;
     var GLAS = [
-        { f: "MnO_4^−", tal: "+VII", fyld: "#9a4fc4" },
-        { f: "MnO_4^{2−}", tal: "+VI", fyld: "#3e9e6c", navn: "manganat" },
-        { f: "MnO_2", tal: "+IV", fyld: "#efe7da", navn: "mangan(IV)oxid", bundfald: true },
-        { f: "Mn^{2+}", tal: "+II", fyld: "#f1f5f8", navn: "mangan(II)ion" }
+        { f: "MnO_4^−", tal: "+VII", bil: "c8-mn-lilla" },
+        { f: "MnO_4^{2−}", tal: "+VI", bil: "c8-mn-groen", navn: "manganat" },
+        { f: "MnO_2", tal: "+IV", bil: "c8-mn-brun", navn: "mangan(IV)oxid" },
+        { f: "Mn^{2+}", tal: "+II", bil: "c8-mn-farveloes", navn: "mangan(II)ion" }
     ];
     var TY = 132, FY = 348, NY = 378, PY = 420;
 
     function glas(g, i) {
         var G = GLAS[i], gg = SV.g(g);
-        SV.el("ellipse", { cx: GX[i], cy: BUND + 4, rx: GB / 2 + 6, ry: 5, fill: "rgba(60,70,80,0.15)" }, gg);
-        LAB.baeger(gg, GX[i], BUND, GB, GH, { top: BUND - GH * 0.72, fyld: G.fyld });
-        if (G.bundfald) {
-            SV.el("path", { d: "M" + (GX[i] - GB / 2 + 4) + "," + (BUND - 4) + " Q" + GX[i] + "," + (BUND - 26) + " " + (GX[i] + GB / 2 - 4) + "," + (BUND - 4) + " Z", fill: "#6b4a2b" }, gg);
-            for (var k = 0; k < 16; k++) {
-                SV.el("circle", { cx: GX[i] - 48 + (k * 37) % 96, cy: BUND - 34 - (k * 23) % 62, r: 1.8, fill: "#7a5634", opacity: 0.7 }, gg);
-            }
-        }
+        /* Bægerglassene er ChatGPT-tegninger (18. dec. 2026), 150 høje med bunden lige under BUND */
+        var h = 150, b = h * 240 / NK.BIL_H(G.bil, 240);
+        NK.BIL(gg, G.bil, GX[i] - b / 2, BUND + 6 - h, b);
         SV.tekst(gg, GX[i], FY, G.f, { "font-size": 24, "font-weight": 700 });
         return gg;
     }

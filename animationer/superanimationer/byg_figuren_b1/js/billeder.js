@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {"enzym-denatureret": [300, 300]};
+    NK.BIL_MAAL = {"enzym-denatureret": [300, 300], "b1-substrat": [300, 149], "b1-enzym": [600, 438], "b1-enzym-inhibitor": [640, 703], "b1-term-varm": [60, 1389], "b1-term-kold": [60, 1389]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

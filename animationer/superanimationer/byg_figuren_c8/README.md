@@ -85,3 +85,9 @@ udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøv
 Kuglerne i 8.1 har fået dybde. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens tegninger (18. dec. 2026)
+
+- De fire bægerglas i fanen 8.3 (MnO₄⁻ violet, MnO₄²⁻ grøn, MnO₂ med brunt bundfald og Mn²⁺ næsten farveløs) er nye
+  ChatGPT-tegninger af samme glas (`bil/c8-mn-*.webp` fra `Kemibogen/vaerktoej/fotos/bf18/`). Glassene var tegnet i
+  koden. Fagordene er de samme som i bogen.

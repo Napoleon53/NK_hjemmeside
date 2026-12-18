@@ -9,16 +9,10 @@
    saa benene ikke bliver lange).
 
    De tre faner er af samme slags (SimRegn), saa han kobles paa én gang.
-   Replikkerne staar i D.INTRO[p] og D.ROS[p].
+   Replikkerne staar i D.ROS[p] og D.AEG_42.
 
-   Scener:
-     intro   praesentationen, naar eleven vil: tre trin pr. fane med to
-             til fire hele saetninger. Han peger paa det, der blinker
-             (sel: de usynlige .anker over laerredet, opgavekortet og
-             lommeregneren), og bliver staaende, til eleven trykker Naeste.
-             Taleboblen er et HTML-element med Naeste og Spring
-             praesentationen over. Koden er faelles:
-             NK.Praesentation.trin (../kemichael/praesentation.js).
+   Scener (praesentationen er taget ud ved den lette gennemgang 18. dec.
+   2026, R25):
      faerdig ros efter fem opgaver paa en fane (én gang pr. browser)
      aeg     lommeregneren gav 42 (én gang pr. besoeg)
    Kaffen staar paa bordet og er det faelles paaskeaeg.
@@ -95,25 +89,13 @@
         return this.lay ? Math.max(90, this.lay.kop.x + 70) : 150;
     };
 
-    /* Under praesentationen staar han til venstre for glasset eller
-       flasken, saa han ikke skjuler det, han taler om (kitlen er ca. 100
-       enheder bred til hver side). Ellers ved koppen som foer. */
+    /* Han staar ved koppen som foer */
     P.laererPlads = function () {
-        var s = this.laererLaerredSkala(), plads = Math.max(150, this.laererPladsPx() / s);
-        if (!this.kmIntro || !this.lay) return plads;
-        var gl = this.lay.glas;
-        return Math.max(80, Math.min(plads, (gl.x - gl.b / 2) / s - 100));
+        return Math.max(150, this.laererPladsPx() / this.laererLaerredSkala());
     };
-
-    /* ----- Praesentationen: ét trin ad gangen med Naeste og Spring
-             praesentationen over (faelles, ../kemichael/praesentation.js) -- */
-    P.introLinjer = function () { return D.INTRO[this.p]; };
-    NK.Praesentation.trin(P);
 
     /* ----- Ros og bemaerkninger ---------------------------------------------------- */
     P.laererRos = function (replik) {
-        /* Under praesentationen venter rosen, til han er faerdig */
-        if (this.kmIntro) { this.ventRos = 1.5; return; }
         if (!this.laerer || this.laerer.scene) return;
         this.laererKoer("faerdig", [
             { udtryk: { vrede: 0, humoer: 0.8, roed: 0, skeptisk: 0, briller: 0 } },
@@ -132,7 +114,7 @@
 
     /* Paaskeaegget: 42 paa lommeregneren. Én gang pr. besoeg. */
     P.laererAeg = function (replik) {
-        if (!this.laerer || this.laerer.scene || this.kmIntro || NK.aeg42Vist) return;
+        if (!this.laerer || this.laerer.scene || NK.aeg42Vist) return;
         NK.aeg42Vist = true;
         this.laererKoer("aeg", [
             { udtryk: { vrede: 0, humoer: -0.2, roed: 0, skeptisk: 1, briller: 1 } },

@@ -17,14 +17,13 @@ window.NK = NK;
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det) */
     NK.KAPITEL = "5";
-    NK.ANTAL_FAGORD = 20;
+    NK.ANTAL_FAGORD = 19;
 
     NK.FORKLARING = {
         /* 5.1 Beregninger i kemi */
         "størrelse": "Noget, man kan måle, for eksempel masse eller volumen. Har et symbol og en enhed.",
         "symbol": "Bogstav, der står for en størrelse, for eksempel m for masse og V for volumen.",
         "enhed": "Fortæller, hvad en størrelse er målt i, for eksempel gram eller milliliter.",
-        "volumen": "Hvor meget noget fylder. Symbolet er V, og enheden er milliliter eller liter.",
         "densitet": "Hvor meget én milliliter af et stof vejer. Findes ved at dividere massen med volumenet.",
         "betydende cifre": "De tal i et måleresultat, der viser, hvor præcist der er målt. 10,00 g har fire, og 0,92 g/mL har to.",
         /* 5.2 Molarmasse */
@@ -38,7 +37,7 @@ window.NK = NK;
         "begrænsende faktor": "Det stof, der slipper op først i en reaktion. Det bestemmer, hvor meget produkt der kan dannes.",
         /* 5.5 Mængdeberegning */
         "mængdeberegning": "Fremgangsmåde, der fører fra massen af ét stof i en reaktion til massen af et andet. Vejen går over stofmængden.",
-        "mængdeberegningsskema": "Tabel under reaktionsskemaet med tre rækker: massen, molarmassen og stofmængden.",
+        "mængdeberegningsskema": "Tabel under reaktionsskemaet med tre rækker: Massen, molarmassen og stofmængden.",
         "vejeanalyse": "Metode, hvor man finder mængden af et stof ved at veje. En ion kan for eksempel fældes ud, og bundfaldet filtreres fra, tørres og vejes.",
         /* 5.6 Gasser */
         "tryk": "Fortæller, hvor kraftigt en gas presser på beholderens vægge. Symbolet er p, og enheden er bar.",
@@ -61,8 +60,11 @@ window.NK = NK;
         "koefficient": "Det store tal foran en formel. Det viser, hvor mange molekyler der er.",
         /* masse står ikke på nogen af bogens fagordlister. Brugeren bad om den i
            5.3 ved vægtene 1. nov. 2026; forklaringen er skrevet som bogens
-           forklaring af volumen i 5.1 */
-        "masse": "Hvor meget noget vejer. Symbolet er m, og enheden er gram eller kilogram."
+           gamle forklaring af volumen i 5.1. volumen stod på listen til 5.1,
+           til bogen tog den ud (set 18. dec. 2026); den bliver her som masse,
+           med bogens gamle forklaring */
+        "masse": "Hvor meget noget vejer. Symbolet er m, og enheden er gram eller kilogram.",
+        "volumen": "Hvor meget noget fylder. Symbolet er V, og enheden er milliliter eller liter."
     };
     Object.keys(NK.TIDLIGERE).forEach(function (o) { NK.FORKLARING[o] = NK.TIDLIGERE[o]; });
 

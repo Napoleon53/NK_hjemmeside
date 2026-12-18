@@ -87,3 +87,15 @@ udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøv
 Stærk og svag syre (7.2), de tre glas og tingene over pH-skalaen (7.3) og kolberne (7.5) er bogens nye. 7.3 siger nu "lige få af hver". Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+- Fanen 7.3 har ChatGPT-tegninger af BTB-flasken (ny, med tom etiket; "BTB" skrives i koden), de to reagensglas og
+  pH-metret med elektroden i en flaske (fra kompendierne: op-glas-gul, ao-glas-cobalt-blaa og ko7-ph-meter). Tallet
+  4,2 skrives på displayet i koden.
+- Bogen har taget omslag ud af fagordlisten til kapitel 7, så pladsen er fjernet, og kolben med én dråbe mere står fast i
+  fanen 7.5. Forklaringerne følger bogen ("Et eksempel er ...").
+
+## 18. dec. 2026, anden runde
+
+7.5 har ét lag med tre fagord (omslag blev taget ud, så andet lag havde kun phenolphthalein). Dråbeflasken er ChatGPT-tegningen c7-btb i stedet for LAB.draabeflaske.

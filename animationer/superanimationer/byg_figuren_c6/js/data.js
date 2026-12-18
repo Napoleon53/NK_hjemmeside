@@ -21,9 +21,9 @@ window.NK = NK;
 
     NK.FORKLARING = {
         /* 6.1 Koncentration */
-        "opløsning": "Blanding, hvor et stof har fordelt sig jævnt i en væske. Salt, der er rørt ud i vand, er et eksempel.",
+        "opløsning": "Blanding, hvor et stof har fordelt sig jævnt i en væske. Et eksempel er salt, der er rørt ud i vand.",
         "opløst stof": "Det, der er rørt ud og har fordelt sig jævnt i væsken, for eksempel saltet i saltvand.",
-        "opløsningsmiddel": "Væsken, som noget andet bliver rørt ud i og fordeler sig i. Vandet i saltvand er et eksempel.",
+        "opløsningsmiddel": "Væsken, som noget andet bliver rørt ud i og fordeler sig i. Et eksempel er vandet i saltvand.",
         "masseprocent": "Fortæller, hvor stor en del af en blandings vægt et stof udgør. 1,2 g salt i 100 g brød giver 1,2 %.",
         "stofmængdekoncentration": "Antallet af mol af et stof i én liter opløsning. Symbolet er c, og enheden er mol/L.",
         "molær": "Sådan læses bogstavet M, når det står i stedet for enheden mol/L.",

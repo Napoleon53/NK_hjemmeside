@@ -315,6 +315,9 @@
             var iw = Math.min(d.b * u * 0.92 / mal.b, u * 0.95 / mal.h);
             if (d.produkt) T.produkt(ctx, d.ting, mx, my, iw);
             else T.ting(ctx, d.ting, mx, my, iw);
+            /* v.pladser: hvor tingen staar paa skiltet (fra skiltets venstre kant),
+               saa beholderne kan stilles lige under den */
+            if (v.pladser && !d.produkt) v.pladser[d.ting] = mx - x;
             cx += d.b * u + MELLEM * u;
         });
         ctx.restore();
@@ -561,6 +564,13 @@
         var F = FIG.agurkglas, gb = gh * im.width / im.height, gx = x - gb / 2, gy = y - gh;
         var iv = gx + F.iV * gb, ih = gx + F.iH * gb, it = gy + F.iT * gh, ib = gy + F.iB * gh, bw = ih - iv;
         ctx.save();
+        /* Et fuldt glas (18. dec. 2026): ChatGPT's glas med skiverne i. Er der
+           kun faa skiver tilbage, tegnes de i det tomme glas. */
+        var fuld = antal >= 6 ? BIL("agurkglas_fuld") : null;
+        if (fuld) {
+            ctx.drawImage(fuld, gx, gy, gb, gh);
+            antal = -1;
+        }
         if (antal > 0) {
             ctx.fillStyle = "rgba(196, 214, 120, 0.35)";
             NK.rundtRekt(ctx, iv, it + (ib - it) * 0.12, bw, (ib - it) * 0.88, bw * 0.1);
@@ -577,7 +587,7 @@
             if (!tingBil(ctx, "agurk", 0, 0, bw * 0.3)) NK.Sprites.tegnMidt(ctx, "agurk", 0, 0, bw * 0.3);
             ctx.restore();
         }
-        ctx.drawImage(im, gx, gy, gb, gh);
+        if (!fuld) ctx.drawImage(im, gx, gy, gb, gh);
         /* Etiketten midt paa glasset */
         var e = { x: iv + bw * 0.06, y: gy + gh * 0.45, b: bw * 0.88, h: gh * 0.24 };
         ctx.fillStyle = "#f4eed8";

@@ -172,3 +172,24 @@ Bogens B2 fik en ny grænse mellem B2.1 og B2.2 (B2.2 hedder Ligevægtskonstante
 B2.3 og B2.6 (`NK.FANER` og `NK.AFSNIT` i `js/data.js`). Fanen loven har reaktionsbrøk, ligevægtskonstant og
 ligevægtsloven fra B2.1 og forskudt mod højre og mod venstre fra B2.2; `#b2.2` åbner den. Figurerne er ikke ændret.
 Selvtesten: ALT OK (645). De ældre afsnitsnumre længere oppe i denne fil er fra før omnummereringerne.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+Brugeren: "gå videre og lave alle de resterende Byg-figuren-elementer".
+
+* Fagordene følger bogens liste til B2 (13 ord) med bogens forklaringer. Dynamisk ligevægt står i bogen i parentes
+  efter ligevægt og har bogens forklaring, så `NK.ANTAL_FAGORD` er 14. Fældningsreaktion, bundfald og tungtopløselig er
+  fagord fra afsnit 2.4 i bogen til C-niveau og står i `NK.TIDLIGERE` med C-bogens forklaringer. Mættet, umættet og
+  overmættet hedder som i bogen mættet opløsning, umættet opløsning og overmættet opløsning.
+* Indstille sig, forskudt og forskudt mod højre og mod venstre er ikke fagord i bogen og er ikke længere pladser.
+  B2.1 har lagene "Skemaet og grafen" (reversibel og ligevægt) og "Ind i gassen" (dynamisk ligevægt). I fanen loven
+  kommer de to kort frem sammen med ligevægtskonstant med bogens "ligevægten ligger langt mod venstre/højre". I B2.3
+  kommer kurverne efter springet frem med indgreb, og under dem står "ligevægten forskydes".
+* B2.6: De tre glas øverst er bogens foto (`blyiodid-faeldning.jpg`) skåret til ét glas pr. flise (`bil/b2-glas-1`
+  til `-3`), og de tre kolber nederst er bogens `gyldenregn-tegning` (`bil/b2-kolbe-umaettet`, `-maettet` og
+  `-overmaettet`). Vinduet viser som bogens figur fra 15. dec. én bly(II)ion og to iodidioner ved hver pil.
+* `_selvtest.html`: ALT OK (527).
+
+## 18. dec. 2026, anden runde
+
+B2.1 (ligevaegt) har ét lag med tre fagord; andet lag havde kun dynamisk ligevægt.

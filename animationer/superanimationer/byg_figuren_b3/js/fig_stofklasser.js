@@ -4,7 +4,7 @@
    Foroven bogens b3-alkohol-og-syre: propan, propan-1-ol og propansyre
    som zigzagformler i hvert sit kort, med den funktionelle gruppe i
    groent. Under kortene to raekker som i bogens tabel: den funktionelle
-   gruppe (ingen, −OH, −COOH) og stofklassen (alkan, alkohol,
+   gruppe (ingen, OH, COOH) og stofklassen (alkan, alkohol,
    carboxylsyre). Raekkernes overskrifter er pladser, og ordene i
    raekkerne er graa skilte, fordi de er fra kemi C.
    Forneden to kort: ethansyre som strukturformel og zigzagformel (bogens
@@ -54,7 +54,7 @@
         vb: [1100, 720],
         lag: [
             { navn: "Stofklasserne", pladser: ["carbonhydrid", "funktionel gruppe", "stofklasse"],
-              ros: "Propan er et carbonhydrid. En funktionel gruppe som −OH eller −COOH bestemmer stoffets stofklasse." },
+              ros: "Propan er et carbonhydrid. En funktionel gruppe som OH eller COOH bestemmer stoffets stofklasse." },
             { navn: "Formlerne", pladser: ["zigzagformel", "carbonylgruppe"],
               ros: "I zigzagformlen er hvert knæk og hver ende et carbonatom. C=O i propanon er en carbonylgruppe." }
         ],
@@ -62,22 +62,22 @@
             { id: "carbonhydrid", ord: ["carbonhydrid"], x: KX[0], y: KY + KH - 30, maal: [KX[0], MY + 20], dele: ["propan"],
               omr: [{ r: [PROPAN[0][0] - 16, PROPAN[1][1] - 16, PROPAN[2][0] - PROPAN[0][0] + 32, PROPAN[0][1] - PROPAN[1][1] + 32, 12] }],
               fejl: { stofklasse: "<b>stofklasse</b> er en familie af stoffer og står foran rækken. Pladsen peger på propan, som kun har C og H.",
-                      "funktionel gruppe": "<b>funktionel gruppe</b> er nogle få atomer som −OH. Propan har ingen, og pladsen peger på hele molekylet.",
+                      "funktionel gruppe": "<b>funktionel gruppe</b> er nogle få atomer som OH. Propan har ingen, og pladsen peger på hele molekylet.",
                       zigzagformel: "<b>zigzagformel</b> er navnet på en tegnemåde. Pladsen spørger, hvad slags stof propan er." } },
             { id: "funktionel gruppe", ord: ["funktionel gruppe"], x: HX, y: RA, maal: [RX, RA], titel: true, dele: ["raekkeA"],
               omr: [{ r: [RX, RA - 22, RE - RX, 44, 12], tom: true }],
               fejl: { stofklasse: "<b>stofklasse</b> er navnet på en familie som alkohol. Rækken her viser de få atomer, der giver stoffet dets egenskaber.",
-                      carbonhydrid: "<b>carbonhydrid</b> er et stof med kun C og H. Rækken viser atomgrupper som −OH og −COOH.",
-                      carbonylgruppe: "<b>carbonylgruppe</b> er kun C=O. Overskriften gælder både −OH og −COOH i rækken." } },
+                      carbonhydrid: "<b>carbonhydrid</b> er et stof med kun C og H. Rækken viser atomgrupper som OH og COOH.",
+                      carbonylgruppe: "<b>carbonylgruppe</b> er kun C=O. Overskriften gælder både OH og COOH i rækken." } },
             { id: "stofklasse", ord: ["stofklasse"], x: HX, y: RB, maal: [RX, RB], titel: true, dele: ["raekkeB"],
               omr: [{ r: [RX, RB - 22, RE - RX, 44, 12], tom: true }],
-              fejl: { "funktionel gruppe": "<b>funktionel gruppe</b> er de få atomer som −OH. Rækken her er navne på hele familier af stoffer.",
+              fejl: { "funktionel gruppe": "<b>funktionel gruppe</b> er de få atomer som OH. Rækken her er navne på hele familier af stoffer.",
                       carbonhydrid: "<b>carbonhydrid</b> passer kun på alkan. Overskriften gælder også alkohol og carboxylsyre i rækken." } },
 
             { id: "zigzagformel", ord: ["zigzagformel"], x: UP2.x + UP2.b / 2, y: UP2.y + UP2.h, maal: [UP2.x + UP2.b / 2, UP2.y + UP2.h], titel: true, dele: ["zigzag"],
               omr: [{ r: [UP2.x - 5, UP2.y - 5, UP2.b + 10, UP2.h + 10, 16], tom: true }],
               fejl: { carbonylgruppe: "<b>carbonylgruppe</b> er kun C=O. Skiltet er navnet på hele tegningen, hvor knæk og ender er carbonatomer.",
-                      "funktionel gruppe": "<b>funktionel gruppe</b> er de få atomer som −COOH. Skiltet er navnet på hele tegningen.",
+                      "funktionel gruppe": "<b>funktionel gruppe</b> er de få atomer som COOH. Skiltet er navnet på hele tegningen.",
                       carbonhydrid: "<b>carbonhydrid</b> er et stof med kun C og H. Ethansyre har også O, og skiltet er navnet på tegnemåden." } },
             { id: "carbonylgruppe", ord: ["carbonylgruppe"], x: KC.x + KC.b / 2, y: KC.y + KC.h - 40, maal: [PRO_O[0], PRO_O[1] + 16], dele: ["co"],
               omr: [{ r: [PRO[1][0] - 17, PRO[1][1] - 12, 34, PRO_O[1] - PRO[1][1] + 28, 12] }],
@@ -130,7 +130,7 @@
             api.del("raekkeA", {
                 lag: 0,
                 fuld: function (g) {
-                    raekke(g, RA, ["ingen", "−OH", "−COOH"]);
+                    raekke(g, RA, ["ingen", "OH", "COOH"]);
                     var a = SV.el("rect", { x: G.oh[0], y: G.oh[1], width: G.oh[2], height: G.oh[3], rx: 15, fill: F.accent, "fill-opacity": 0.13, stroke: F.accent, "stroke-width": 2.2 }, g);
                     var b = SV.el("rect", { x: G.cooh[0], y: G.cooh[1], width: G.cooh[2], height: G.cooh[3], rx: 15, fill: F.accent, "fill-opacity": 0.13, stroke: F.accent, "stroke-width": 2.2 }, g);
                     return { a: a, b: b };

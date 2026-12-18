@@ -6,11 +6,15 @@
    3. nov. 2026 med et lille script og igen 10. nov. 2026, da kapitlet fik tre
    afsnit (B5.1 til B5.3 slået sammen til to, chromofor er ikke fagord
    længere); λ~max~ er skrevet som λₘₐₓ, og kursiv er taget af.
+   18. dec. 2026 igen efter bogens liste: hvidt lys, absorbere og
+   ligefrem proportional er ikke fagord længere, og massekoncentration
+   er kommet til (udeladt, se NK.UDELADT).
    Rettes en forklaring i bogen, skal den rettes her med. Selvtesten
    tjekker, at alle fagord fra listen sidder paa en plads, undtagen dem
    i NK.UDELADT.
    ===================================================================== */
 var NK = window.NK || {};
+NK.SORT_TEKST = true;                 /* ingen grå tekst i B (se SV.el i svg.js, 18. dec. 2026) */
 window.NK = NK;
 
 (function () {
@@ -18,14 +22,12 @@ window.NK = NK;
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det) */
     NK.KAPITEL = "B5";
-    NK.ANTAL_FAGORD = 22;
+    NK.ANTAL_FAGORD = 20;
 
     NK.FORKLARING = {
         /* B5.1 Lys og farver */
         "bølgelængde": "Afstanden fra én top til den næste i lyset. Den har symbolet λ, angives i nanometer og bestemmer lysets farve og energi.",
         "synligt lys": "Den del af den elektromagnetiske stråling, øjet kan opfatte. Bølgelængderne går fra omkring 400 nm, som er violet, til omkring 700 nm, som er rødt.",
-        "hvidt lys": "Blanding af alle farverne fra violet til rød. Det udsendes af Solen og af almindelige lamper.",
-        "absorbere": "Optage lys, så lysets energi overføres til stoffet. Et farvet stof optager kun nogle af bølgelængderne i det synlige lys.",
         "farvecirkel": "Ring, der viser, hvad vi ser, når en bestemt del af lyset er absorberet. Rød står lige over for blågrøn.",
         "komplementærfarver": "Par som rød og blågrøn, der står lige over for hinanden i cirklen. Når et stof absorberer den ene, ser vi den anden.",
         "konjugerede dobbeltbindinger": "To bindinger af typen C=C, C=O eller N=N med præcis én enkeltbinding imellem. Molekylerne i farvestoffer har en lang række af dem.",
@@ -37,7 +39,6 @@ window.NK = NK;
         "blindprøve": "Kuvette med opløsningsmidlet uden det farvede stof, ofte demineraliseret vand. Med den nulstilles spektrofotometeret, før der måles.",
         "absorptionsspektrum": "Graf, der viser, hvor meget lys et stof optager ved hver bølgelængde. Hvert farvet stof har sin egen, så den kan bruges til at genkende stoffet.",
         "absorptionsmaksimum": "Den bølgelængde, hvor et stof optager mest lys. Den skrives λₘₐₓ og ses som toppen på grafen.",
-        "ligefrem proportional": "Sammenhæng, hvor den ene størrelse er en konstant gange den anden. Absorbansen bliver for eksempel 2 gange så stor, når koncentrationen bliver det.",
         "lysvej": "Kuvettens bredde med symbolet l, som regel 1,00 cm. Jo bredere kuvetten er, jo større bliver absorbansen.",
         "ekstinktionskoefficient": "Konstant, der viser, hvor kraftigt et stof absorberer lys ved en bestemt bølgelængde. Symbolet er ε.",
         "Lambert-Beers lov": "Siger, at absorbansen er ekstinktionskoefficienten ganget med lysvejen og koncentrationen. Gælder kun for fortyndede opløsninger.",
@@ -45,11 +46,13 @@ window.NK = NK;
         "standardopløsning": "Væske med en præcist kendt koncentration af det stof, der skal bestemmes. En række af dem med stigende koncentration måles i spektrofotometeret.",
         "stamopløsning": "Væske med en høj, præcist kendt koncentration af stoffet. Rækken af standarder fremstilles ved at fortynde den med vand.",
         "standardkurve": "Graf over absorbansen af en række kendte opløsninger som funktion af koncentrationen. I det lineære område ligger punkterne på en ret linje.",
-        "lineært område": "Koncentrationsinterval, hvor absorbansen er proportional med koncentrationen. Kun her kan en standardkurve bruges til at bestemme en koncentration."
+        "massekoncentration": "Antal gram af et opløst stof pr. liter opløsning. Symbolet er γ, og enheden er g/L eller mg/L.",
+        "lineært område": "Koncentrationsinterval, hvor absorbansen stiger i samme forhold som koncentrationen. Kun her kan en standardkurve bruges til at bestemme en koncentration."
     };
 
-    /* Alle fagord fra listen sidder paa en figur */
-    NK.UDELADT = [];
+    /* Massekoncentration er en stoerrelse i beregningerne i B5.3 og ingen del
+       af en figur (standardkurven har koncentrationen i µM) */
+    NK.UDELADT = ["massekoncentration"];
 
     /* Ingen ord fra andre kapitler */
     NK.TIDLIGERE = {};

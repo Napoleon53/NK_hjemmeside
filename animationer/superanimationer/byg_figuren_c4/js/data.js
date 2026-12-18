@@ -16,7 +16,7 @@ window.NK = NK;
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det) */
     NK.KAPITEL = "4";
-    NK.ANTAL_FAGORD = 43;
+    NK.ANTAL_FAGORD = 42;
 
     NK.FORKLARING = {
         /* 4.1 Carbonhydrider og alkaner */
@@ -25,20 +25,19 @@ window.NK = NK;
         "carbonhydrid": "Stof, der kun består af C-atomer og H-atomer. Methan og butan er eksempler.",
         "alkan": "Carbonhydrid, hvor alle bindinger er enkeltbindinger. Navnet ender på -an, for eksempel methan og propan.",
         "molekylformel": "Tæller kun, hvor mange atomer der er af hver slags i et stof, for eksempel C₅H₁₂. Den viser ikke, hvordan atomerne sidder sammen.",
-        "flygtig": "Siges om et stof, der fordamper let. Jo lavere kogepunkt stoffet har, jo lettere fordamper det, og benzin er et eksempel.",
+        "flygtig": "Siges om et stof, der fordamper let. Jo lavere kogepunkt stoffet har, jo lettere fordamper det. Et eksempel er benzin.",
         /* 4.2 Zigzagformler og navngivning */
         "zigzagformel": "Hurtig måde at tegne en carbonkæde på. Hver ende og hvert knæk på stregen er et carbonatom, og hydrogenatomerne tegnes ikke.",
-        "uforgrenet": "Siges om en alkan, hvor alle carbonatomerne sidder i én lang kæde. Butan er et eksempel.",
-        "forgrenet": "Siges om en alkan, hvor korte kæder sidder ude på siden af den lange kæde. 2-methylpropan er et eksempel.",
-        "isomerer": "Stoffer med samme molekylformel, men forskellig strukturformel. Butan og 2-methylpropan er et eksempel.",
+        "uforgrenet": "Siges om en alkan, hvor alle carbonatomerne sidder i én lang kæde. Et eksempel er butan.",
+        "forgrenet": "Siges om en alkan, hvor korte kæder sidder ude på siden af den lange kæde. Et eksempel er 2-methylpropan.",
+        "isomerer": "Stoffer med samme molekylformel, men forskellig strukturformel. Et eksempel er butan og 2-methylpropan.",
         "hovedkæde": "Den længste række af carbonatomer i et molekyle. Den giver den sidste del af navnet.",
         "sidegruppe": "Kort kæde, der sidder ude på den længste kæde i en alkan. Navnet ender på -yl, for eksempel methyl.",
         /* 4.3 Alkaners reaktioner */
         "forbrænding": "Reaktion, hvor et stof reagerer med dioxygen fra luften, og der bliver afgivet varme.",
         "fuldstændig": "Siges om en forbrænding, hvor der er dioxygen nok. Alt carbon bliver til carbondioxid, og alt hydrogen bliver til vand.",
-        "afstemt": "Siges om et reaktionsskema med lige mange atomer af hver slags på begge sider af pilen. Det klares med koefficienter foran formlerne.",
         "ufuldstændig": "Siges om en forbrænding, hvor der er for lidt dioxygen. Der dannes også carbonmonoxid og sod, og soden gør flammen gul.",
-        "carbonmonoxid": "Giftig gas med formlen CO, som hverken kan ses eller lugtes. Den dannes, når noget brænder med for lidt dioxygen, og kaldes også kulilte.",
+        "carbonmonoxid": "Giftig gas med formlen CO, som hverken kan ses eller lugtes. Den dannes ved forbrænding med for lidt dioxygen.",
         "substitution": "Reaktion, hvor et hydrogenatom i en alkan bliver skiftet ud med et chlor- eller bromatom. Den kræver lys.",
         /* 4.4 Alkener og addition */
         "alken": "Carbonhydrid med en dobbeltbinding mellem to carbonatomer. Navnet ender på -en, for eksempel ethen.",
@@ -52,19 +51,19 @@ window.NK = NK;
         "cycloalkan": "Carbonhydrid, hvor carbonatomerne sidder i en ring og kun er bundet med enkeltbindinger. Hvert carbonatom har to hydrogenatomer.",
         "aromatisk": "Siges om stoffer med en benzenring, som er en særlig stabil ring af seks carbonatomer.",
         /* 4.5 Alkoholer og carboxylsyrer */
-        "funktionel gruppe": "Nogle få atomer i et organisk molekyle, som giver stoffet særlige egenskaber. −OH i ethanol er et eksempel.",
-        "stofklasse": "Familie af organiske forbindelser med den samme funktionelle gruppe. Alkoholer er et eksempel.",
+        "funktionel gruppe": "Nogle få atomer i et organisk molekyle, som giver stoffet særlige egenskaber. Et eksempel er OH i ethanol.",
+        "stofklasse": "Familie af organiske forbindelser med den samme funktionelle gruppe. Et eksempel er alkoholer.",
         "alkohol": "Organisk stof med en OH-gruppe, der sidder på et carbonatom. Navnet ender på -ol, for eksempel ethanol.",
-        "hydroxygruppe": "Atomerne −OH, som sidder på et carbonatom i en alkohol. De gør den del af molekylet polær.",
-        "carboxylsyre": "Organisk stof med gruppen −COOH. Det giver den sure smag i eddike, citroner og yoghurt.",
-        "carboxylgruppe": "Atomerne −COOH, som sidder for enden af en organisk syre. C-atomet er bundet til et oxygenatom med dobbeltbinding og til OH.",
+        "hydroxygruppe": "Atomerne OH, som sidder på et carbonatom i en alkohol. De gør den del af molekylet polær.",
+        "carboxylsyre": "Organisk stof med en COOH-gruppe. Det giver den sure smag i eddike, citroner og yoghurt.",
+        "carboxylgruppe": "Atomerne COOH, som sidder for enden af en organisk syre. C-atomet er bundet til et oxygenatom med dobbeltbinding og til OH.",
         /* 4.6 Fedtstoffer */
         "fedtsyre": "Carboxylsyre med en lang carbonkæde. De fleste i maden har 16 eller 18 carbonatomer.",
-        "monoumættet": "Siges om en fedtsyre med én dobbeltbinding. Oliesyre er et eksempel.",
-        "polyumættet": "Siges om en fedtsyre med mere end én dobbeltbinding. Linolsyre er et eksempel.",
+        "monoumættet": "Siges om en fedtsyre med én dobbeltbinding. Et eksempel er oliesyre.",
+        "polyumættet": "Siges om en fedtsyre med mere end én dobbeltbinding. Et eksempel er linolsyre.",
         "fedtstof": "Stof bygget af ét molekyle glycerol og tre carboxylsyrer med lange kæder. Smør og olivenolie er eksempler.",
         "glycerol": "Alkohol med tre OH-grupper. Hver af dem kan binde en fedtsyre, så der dannes et fedtstof.",
-        "triglycerid": "Andet navn for et fedtstof. Navnet fortæller, hvor mange fedtsyrer der sidder i molekylet.",
+        "triglycerid": "Stof bygget af ét molekyle glycerol og tre carboxylsyrer med lange kæder. Smør og olivenolie er eksempler.",
         "hydrolyse": "Spaltning af et fedtstof til glycerol og fedtsyrer. Den bruger vand og sker blandt andet i fordøjelsen.",
         "olie": "Fedtstof, der er flydende ved stuetemperatur. Det har mange umættede fedtsyrer med knæk på kæden.",
         "hærdning": "Metode, hvor dobbeltbindingerne i en planteolie reagerer med dihydrogen. Olien bliver til fast fedt, og sådan har man lavet margarine."
@@ -72,6 +71,13 @@ window.NK = NK;
 
     /* Fagord fra listen, der med vilje ikke er paa en figur */
     NK.UDELADT = [];
+
+    /* Fagord fra kapitel 1, som eleven saetter paa igen. Forklaringen er
+       fra kapitel 1's fagordliste (18. dec. 2026) */
+    NK.TIDLIGERE = {
+        "afstemt": "Siges om et reaktionsskema, når der er lige mange atomer af hver slags før og efter pilen."
+    };
+    Object.keys(NK.TIDLIGERE).forEach(function (o) { NK.FORKLARING[o] = NK.TIDLIGERE[o]; });
 
     /* Fagord, der med vilje staar paa mere end én figur: mættet i 4.4 ved
        alkanerne og igen i 4.6 ved stearinsyre (brugeren 1. nov. 2026: "lad

@@ -13,11 +13,12 @@
    [CO] = [H₂O] = 0,10 M, saa pumpes dihydrogen ind til 0,45 M, og
    bagefter flytter ligevægten sig til [H₂] = 0,42 M, [CO₂] = 0,17 M og
    [CO] = [H₂O] = 0,13 M (regnet med K = 4,0). Pladsen indgreb sidder paa
-   springet, og pladsen forskudt paa de krumme stykker bagefter (gult felt
-   langs kurverne, kurver.js).
+   springet, og kurverne bagefter kommer frem med den. Pladsen forskudt paa
+   de krumme stykker er taget ud 18. dec. 2026, fordi bogen ikke har ordet
+   som fagord; under kurverne staar i stedet "ligevægten forskydes".
    Til hoejre bogens boks med Le Chateliers princip. Den laa foerst i et lag
    for sig, men brugeren 2. nov. 2026: "ved 2.4 skal Le Chateliers princip
-   komme med det samme.. ellers er den alene". Tre fagord i ét lag.
+   komme med det samme.. ellers er den alene". To fagord i ét lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -55,23 +56,17 @@
     NK.FIGURER.indgreb = {
         vb: [1100, 580],
         lag: [
-            { navn: "Indgreb og forskydning", pladser: ["indgreb", "forskudt", "Le Chateliers princip"],
+            { navn: "Indgreb og forskydning", pladser: ["indgreb", "Le Chateliers princip"],
               ros: "Indgrebet får [H₂] til at springe op. Ligevægten forskydes, så den modvirker indgrebet, og noget af dihydrogenet forbruges." }
         ],
         pladser: [
-            { id: "indgreb", ord: ["indgreb"], x: X(6.1), y: Y(0.31), maal: [X(T1) + 2, Y(0.31)], dele: ["graf", "spring"],
+            { id: "indgreb", ord: ["indgreb"], x: X(6.1), y: Y(0.31), maal: [X(T1) + 2, Y(0.31)], dele: ["graf", "spring", "skift"],
               omr: [{ r: [X(T1) - 11, Y(0.45) - 8, 22, Y(0.20) - Y(0.45) + 16, 8] }],
-              fejl: { forskudt: "<b>forskudt</b> siges om ligevægten, der flytter sig bagefter. Pladsen peger på springet, da dihydrogen pumpes ind.",
+              fejl: {
                       "Le Chateliers princip": "<b>Le Chateliers princip</b> er en huskeregel. Pladsen peger på det, der bliver gjort udefra: dihydrogen pumpes ind." } },
-            { id: "forskudt", ord: ["forskudt"], x: X(6.4), y: Y(0.045), maal: PF, dele: ["graf", "skift"],
-              omr: BUER.map(function (b) { return { linje: b, b: 15 }; }),
-              fejl: { indgreb: "<b>indgreb</b> er springet, da dihydrogen pumpes ind. Pladsen peger på kurverne bagefter, hvor ligevægten flytter sig.",
-                      "Le Chateliers princip": "<b>Le Chateliers princip</b> er en huskeregel. Pladsen peger på kurverne, hvor ligevægten flytter sig." } },
-
             { id: "Le Chateliers princip", ord: ["Le Chateliers princip"], x: BK.x + BK.b / 2, y: BK.y, maal: [BK.x + BK.b / 2, BK.y], titel: true, dele: ["boks"],
               omr: [{ r: [BK.x - 5, BK.y - 5, BK.b + 10, BK.h + 10, 18], tom: true }],
-              fejl: { indgreb: "<b>indgreb</b> er kun det, der bliver gjort udefra. Overskriften gælder hele reglen i boksen.",
-                      forskudt: "<b>forskudt</b> siger kun, at ligevægten flytter sig. Overskriften gælder hele reglen i boksen." } }
+              fejl: { indgreb: "<b>indgreb</b> er kun det, der bliver gjort udefra. Overskriften gælder hele reglen i boksen." } }
         ],
 
         tegn: function (api) {
@@ -116,6 +111,7 @@
                         KV.tekst(g, G.xb + 14, y, s.navn, { fs: 15, fed: true, farve: s.farve, anker: "start" });
                     });
                     KV.tekst(g, X(8.6), G.ya + 22, "ny ligevægt", { fs: 15, fed: true, farve: F.daempet });
+                    KV.tekst(g, X(5.6), Y(0.05), "ligevægten forskydes", { fs: 16, fed: true, farve: F.blaek });
                     return { k: k };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 300); r.k.forEach(function (k) { an.streg(k, 100, 1000); }); }

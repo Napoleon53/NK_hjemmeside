@@ -4,7 +4,8 @@
    Øverst reaktionsskemaet for ammoniak med stofmængderne under, som i
    bogens figur ammoniak-forhold: 2,0 mol N₂, 6,0 mol H₂ og 4,0 mol NH₃
    står i forholdet 1 : 3 : 2. Koefficient er fra kapitel 1 og sættes på
-   igen. Nederst pølser og brød som i bogens figur begraensende:
+   igen. Nederst pølser og brød som i bogens figur begraensende (med
+   bogens tegninger fra 18. dec. 2026):
    brødene slipper op først, og én pølse er i overskud.
    ===================================================================== */
 (function () {
@@ -25,23 +26,11 @@
     var KH = { x: 30, y: 362, b: 940, h: 218 };          /* kortet med pølser og brød */
     var BRX = 400;                                       /* brødenes midte */
 
-    function polse(g, x, y) {
-        var gg = SV.g(g);
-        SV.el("rect", { x: x - 40, y: y - 12, width: 80, height: 24, rx: 12, fill: "#b8452f", stroke: "#7a2617", "stroke-width": 1.4 }, gg);
-        SV.el("line", { x1: x - 28, y1: y - 6, x2: x + 26, y2: y - 6, stroke: "#e58a74", "stroke-width": 2.4, "stroke-linecap": "round" }, gg);
-        [-14, 0, 14].forEach(function (d) {
-            SV.el("line", { x1: x + d - 4, y1: y + 8, x2: x + d + 4, y2: y - 2, stroke: "#7a2617", "stroke-width": 1.6, "stroke-linecap": "round" }, gg);
-        });
-        return gg;
-    }
-    function broed(g, x, y) {
-        var gg = SV.g(g);
-        SV.el("rect", { x: x - 50, y: y - 20, width: 100, height: 40, rx: 20, fill: "#efc27c", stroke: "#a8722a", "stroke-width": 1.6 }, gg);
-        SV.el("path", { d: "M" + (x - 34) + "," + (y + 2) + " Q" + x + "," + (y + 9) + " " + (x + 34) + "," + (y + 2), fill: "none", stroke: "#a8722a", "stroke-width": 1.8 }, gg);
-        SV.el("ellipse", { cx: x - 16, cy: y - 10, rx: 22, ry: 4, fill: "#ffffff", "fill-opacity": 0.45 }, gg);
-        return gg;
-    }
-    function hotdog(g, x, y) { broed(g, x, y + 6); polse(g, x, y - 4); }
+    /* Bogens tegninger af pølser, brød og hotdogs (18. dec. 2026), midten i (x, y) */
+    function bil(g, navn, x, y, b) { return NK.BIL(g, navn, x - b / 2, y - NK.BIL_H(navn, b) / 2, b); }
+    function polse(g, x, y) { return bil(g, "c5-poelse", x, y, 112); }
+    function broed(g, x, y) { return bil(g, "c5-broed", x, y, 112); }
+    function hotdog(g, x, y) { return bil(g, "c5-hotdog", x, y, 118); }
 
     NK.FIGURER.aekv = {
         vb: [1000, 600],
@@ -113,23 +102,23 @@
                 lag: 0, auto: true,
                 fuld: function (g) {
                     ORG.kort(g, KH.x, KH.y, KH.b, KH.h);
-                    [[110, 424], [206, 424], [110, 466], [206, 466]].forEach(function (p) { polse(g, p[0], p[1]); });
+                    [404, 430, 456, 482].forEach(function (y) { polse(g, 158, y); });
                     SV.tekst(g, 158, 520, "4 pølser", { "font-size": 17, "font-weight": 700 });
                     SV.tekst(g, 278, 452, "+", { "font-size": 28, fill: F.svag });
                     ORG.pil(g, 528, 592, 446, { farve: F.tekst, bredde: 2.6 });
-                    [[660, 424], [770, 424], [715, 472]].forEach(function (p) { hotdog(g, p[0], p[1]); });
+                    [408, 444, 480].forEach(function (y) { hotdog(g, 715, y); });
                     SV.tekst(g, 715, 520, "3 hotdogs", { "font-size": 17, "font-weight": 700 });
-                    SV.tekst(g, 838, 452, "+", { "font-size": 28, fill: F.svag });
-                    polse(g, 900, 446);
-                    SV.tekst(g, 900, 520, "1 pølse", { "font-size": 17, "font-weight": 700 });
-                    SV.tekst(g, 900, 544, "i overskud", { "font-size": 15, fill: F.svag });
+                    SV.tekst(g, 826, 452, "+", { "font-size": 28, fill: F.svag });
+                    polse(g, 906, 446);
+                    SV.tekst(g, 906, 520, "1 pølse", { "font-size": 17, "font-weight": 700 });
+                    SV.tekst(g, 906, 544, "i overskud", { "font-size": 15, fill: F.svag });
                 }
             });
 
             api.del("broed", {
                 lag: 0,
                 fuld: function (g) {
-                    var b = [[BRX - 54, 424], [BRX + 54, 424], [BRX, 470]].map(function (p) { return broed(g, p[0], p[1]); });
+                    var b = [414, 445, 476].map(function (y) { return broed(g, BRX, y); });
                     SV.tekst(g, BRX, 520, "3 brød", { "font-size": 17, "font-weight": 700 });
                     return { b: b };
                 },

@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {"baeger": [560, 428], "sur": [480, 589], "neutral": [480, 618], "basisk": [480, 628], "ph-citron": [160, 168], "ph-vand": [160, 196], "ph-afloeb": [160, 306], "kolbe-1": [400, 486], "kolbe-2": [400, 486], "kolbe-3": [400, 486]};
+    NK.BIL_MAAL = {"baeger": [560, 428], "sur": [480, 589], "neutral": [480, 618], "basisk": [480, 628], "ph-citron": [160, 168], "ph-vand": [160, 196], "ph-afloeb": [160, 306], "kolbe-1": [400, 486], "kolbe-2": [400, 486], "kolbe-3": [400, 486], "c7-btb": [120, 275], "c7-glas-gul": [60, 439], "c7-glas-blaa": [60, 407], "c7-ph-meter": [520, 347]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

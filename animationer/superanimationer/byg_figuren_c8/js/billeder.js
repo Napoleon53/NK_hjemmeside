@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {};
+    NK.BIL_MAAL = {"c8-mn-lilla": [240, 332], "c8-mn-groen": [240, 332], "c8-mn-brun": [240, 332], "c8-mn-farveloes": [240, 332]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

@@ -46,7 +46,8 @@
         KV.tekst(g, x0 + 36, yr + 19, "reaktanter", { fs: 13.5, farve: F.daempet });
         KV.tekst(g, x1 - 32, yp + 19, "produkter", { fs: 13.5, farve: F.daempet });
         var tx = K.x + K.b - 56;
-        KV.termometer(g, tx, K.y + 46, 136, exo ? 0.78 : 0.22, farve, exo ? "roed" : "blaa");
+        var tn = exo ? "b1-term-varm" : "b1-term-kold", th = 152, tw = th * NK.BIL_MAAL[tn][0] / NK.BIL_MAAL[tn][1];   /* ChatGPT-termometre (18. dec. 2026) */
+        NK.BIL(g, tn, tx - tw / 2, K.y + 46, tw);
         var ym = (yr + yp) / 2;
         [-14, 14].forEach(function (dy) {
             if (exo) KV.boelge(g, xp + 12, ym + dy, tx - 16, ym + dy * 1.6, farve);

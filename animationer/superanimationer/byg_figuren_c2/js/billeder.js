@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {"faeld-foer": [560, 795], "faeld-glas": [500, 808], "faeld-bund": [500, 269]};
+    NK.BIL_MAAL = {"faeld-foer": [560, 795], "faeld-glas": [500, 808], "faeld-bund": [500, 269], "c2-salt-skaal": [600, 400]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

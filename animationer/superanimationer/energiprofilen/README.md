@@ -89,3 +89,13 @@ Gjort 27. nov. 2026: knap 2 i `kemi-b-filer/samling_b1.html` peger hertil (`data
 uændret), `FEEDBACK_EMNER` siger Energiprofilen, og sb1.1, sb1.4 og sb1.5 henviser til den nye.
 Tilbage: Når bogen lægges ud igen (A2.1 på kemibogen.dk linker stadig til den gamle fil), flyttes
 `kemi-b-filer/b1.2_energidiagram.html` med `git mv` til `kemi-c-filer/arkiv/b1.2_energidiagram_oldversion.html`.
+
+## ChatGPT-figurerne (18. dec. 2026)
+
+Vandbadet, bægerglasset og termometeret på fane 2 er ChatGPT-tegninger i `bil/` (REGELSAET R27),
+skåret til de gamle SVG'ers kasser (`animationsforslag/energiprofilen-figurer/vaerktoej/proces.py`),
+så koordinaterne i `js/sim_temp.js` passer: displayet, knapbrøndene til − og + og lamperne ligger,
+hvor de lå. Vandbadet har to lag: hele badet bagved og `vandbad_for.webp` (kanten, væggene og soklen)
+foran bægerglasset og termometeret. Vandet, væsken i bægerglasset (50 mL), skalaen og termometerets
+røde kugle tegnes nu af koden (`vandBil`, `baegerVaeske`, `baegerSkala`, `NK.termoKugle`). Er et
+billede ikke hentet, tegnes SVG'erne som før. Selvtesten: ALT OK (209 påstande).

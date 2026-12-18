@@ -11,8 +11,10 @@
    Nederst bogens b7-forsaebning med kortere kæder: et fedtstof og 3 KOH
    giver glycerol og tre fedtsyreioner med K⁺. Kortets titel er
    forsæbning, og sæbe peger på ionerne, hvor bogen skriver "sæbe".
-   Til højre forsæbningstal med kokosfedt og olivenolie og deres kæder
-   (syretal er ikke fagord fra 1. dec. 2026). Fem fagord i tre lag.
+   Forsæbningstal er ikke fagord i bogen fra 18. dec. 2026, saa kortet med
+   kokosfedt og olivenolie er taget ud, og forsæbningen staar i midten.
+   Kolberne er bogens foto b7-tilbagetitrering.jpg i tre udsnit.
+   Tre fagord i ét lag (samlet 18. dec. 2026, et lag skal have mindst to fagord).
    ===================================================================== */
 (function () {
     "use strict";
@@ -38,7 +40,7 @@
     var IY = KI.y + 246;
 
     /* ----- Lag 2: forsaebningen --------------------------------------------- */
-    var KF = { x: 14, y: 316, b: 740, h: 214 };
+    var KF = { x: 210, y: 316, b: 740, h: 214 };
     var FS = 15, L = 12, N = 9, COS = Math.cos(Math.PI / 6);
     var R = [KF.y + 52, KF.y + 104, KF.y + 156];
     var ESTER_H = (L + 0.5 * FS + 3) * COS + (N - 1) * L * COS;
@@ -55,8 +57,6 @@
     var OMR_S = [KX - 10, R[0] - 46, I_HOEJRE - KX + 22, R[2] - R[0] + 58];
     var SAEBE_X = OMR_S[0] + OMR_S[2] / 2;
 
-    /* ----- Lag 3: tallene ----------------------------------------------------- */
-    var KN1 = { x: 768, y: 316, b: 378, h: 214 };
 
     function titel(id, k, dele, fejl) {
         return { id: id, ord: [id], x: k.x + k.b / 2, y: k.y, maal: [k.x + k.b / 2, k.y], titel: true, dele: dele,
@@ -66,27 +66,18 @@
     NK.FIGURER.iodtal = {
         vb: [1160, 544],
         lag: [
-            { navn: "Iodtal", pladser: ["tilbagetitrering", "iodtal"],
-              ros: "Iodtallet er det antal gram diiod, 100 g fedtstof kan addere. Ved en tilbagetitrering findes forbruget af dibrom som en forskel." },
-            { navn: "Forsæbning", pladser: ["sæbe"],
-              ros: "Ved forsæbningen spalter KOH de tre estergrupper. Der dannes glycerol og sæbe, som er saltene af fedtsyrerne." },
-            { navn: "Forsæbningstal", pladser: ["forsæbningstal"],
-              ros: "Forsæbningstallet er højt, når fedtsyrekæderne er korte. Kokosfedt har kortere kæder end olivenolie." }
+            { navn: "Fedtstoffets reaktioner", pladser: ["tilbagetitrering", "iodtal", "sæbe"],
+              ros: "Iodtallet er gram diiod pr. 100 g fedtstof og findes ved tilbagetitrering. Ved forsæbning med KOH dannes glycerol og sæbe." }
         ],
         pladser: [
             titel("tilbagetitrering", KT, ["kolber", "bjaelker"], {
-                iodtal: "<b>iodtal</b> er et tal. Kortets titel er navnet på metoden, hvor resten af et kendt overskud titreres bagefter.",
-                "forsæbningstal": "<b>forsæbningstal</b> er et tal. Kortets titel er metoden, hvor resten af et kendt overskud titreres bagefter." }),
+                iodtal: "<b>iodtal</b> er et tal. Kortets titel er navnet på metoden, hvor resten af et kendt overskud titreres bagefter." }),
             { id: "iodtal", ord: ["iodtal"], x: (SX0 + SX1) / 2, y: IY, maal: [SXv(70), SY + SH / 2 + 2], dele: ["skala"],
               omr: [{ r: [SX0 - 6, SY - SH / 2 - 6, SX1 - SX0 + 12, SH + 12, 14] }],
-              fejl: { tilbagetitrering: "<b>tilbagetitrering</b> er en metode. Pladsen er titlen på skalaen, der viser antallet af dobbeltbindinger.",
-                      "forsæbningstal": "<b>forsæbningstal</b> handler om mg KOH og kædernes længde. Skalaen viser, hvor meget diiod fedtstoffet kan addere." } },
+              fejl: { tilbagetitrering: "<b>tilbagetitrering</b> er en metode. Pladsen er titlen på skalaen, der viser antallet af dobbeltbindinger." } },
 
             { id: "sæbe", ord: ["sæbe"], x: SAEBE_X, y: KF.y + KF.h - 20, maal: [SAEBE_X, OMR_S[1] + OMR_S[3]], dele: ["pilF", "produkter", "ioner"],
               omr: [{ r: [OMR_S[0], OMR_S[1], OMR_S[2], OMR_S[3], 12] }] },
-
-            titel("forsæbningstal", KN1, ["kaeder"], {
-                iodtal: "<b>iodtal</b> er gram diiod pr. 100 g fedtstof. Her måles milligram KOH pr. gram fedtstof, og tallet er højt, når kæderne er korte." })
         ],
 
         tegn: function (api) {
@@ -104,11 +95,14 @@
                 lag: 0,
                 fuld: function (g) {
                     var gg = SV.g(g);
-                    [["#cf9325", 0.34], ["#e3b955", 0.34], ["#f1dc9c", 0.34]].forEach(function (k, i) {
-                        FP.kolbe(gg, KOLBER[i], KB, KH, { fyld: k[0], niveau: k[1] });
+                    /* bogens foto b7-tilbagetitrering.jpg, skaaret til som i bogen (18. dec. 2026) */
+                    [["b7-tt-1", 118], ["b7-tt-2", 118], ["b7-tt-3", 143]].forEach(function (k, i) {
+                        var h = k[1], b = h * NK.BIL_MAAL[k[0]][0] / NK.BIL_MAAL[k[0]][1], x = KOLBER[i] - b / 2, y = KB + 2 - h;
+                        var klip = SV.el("clipPath", { id: "fp-tt-klip-" + i }, gg);
+                        SV.el("rect", { x: x, y: y, width: b, height: h, rx: 8 }, klip);
+                        NK.BIL(gg, k[0], x, y, b, { "clip-path": "url(#fp-tt-klip-" + i + ")" });
+                        SV.el("rect", { x: x, y: y, width: b, height: h, rx: 8, fill: "none", stroke: "#9aa6b1", "stroke-width": 1.1 }, gg);
                     });
-                    FP.burette(gg, KOLBER[2], KT.y + 62, KT.y + 104, "#eef3f7");
-                    SV.el("ellipse", { cx: KOLBER[2], cy: KB - KH + 10, rx: 2.4, ry: 3.4, fill: "#cfe0ea", stroke: "#8aa3b3", "stroke-width": 0.8 }, gg);
                     [["Dibrom i overskud", 1], ["Dibrom adderer", 2], ["Resten titreres", 3]].forEach(function (c, i) {
                         var b = bred(c[0], 14), x = KOLBER[i] - (b + 28) / 2;
                         FP.nummer(gg, x + 11, KB + 20, c[1]);
@@ -171,7 +165,7 @@
 
             /* ----- Lag 2 ------------------------------------------------------ */
             api.del("baseF", {
-                lag: 1, auto: true,
+                lag: 0, auto: true,
                 fuld: function (g) {
                     FP.kort(g, KF.x, KF.y, KF.b, KF.h);
                     FP.fedtstof(g, GX, R, N, { fs: FS });
@@ -181,7 +175,7 @@
                 }
             });
             api.del("pilF", {
-                lag: 1,
+                lag: 0,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     ORG.t(gg, (P0 + P1) / 2, R[1] - 12, "varme", { fs: 13.5, fed: true, farve: F.daempet });
@@ -191,7 +185,7 @@
                 byg: function (g, r, an) { an.fade(r.g, 0, 400); }
             });
             api.del("produkter", {
-                lag: 1,
+                lag: 0,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     FP.glycerolOH(gg, GX2, R, FS);
@@ -202,7 +196,7 @@
                 byg: function (g, r, an) { an.pop(r.g, 100, 450); }
             });
             api.del("ioner", {
-                lag: 1,
+                lag: 0,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     R.forEach(function (y) {
@@ -212,30 +206,6 @@
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.pop(r.g, 200, 450); }
-            });
-
-            /* ----- Lag 3 ------------------------------------------------------ */
-            api.del("baseN", {
-                lag: 2, auto: true,
-                fuld: function (g) {
-                    FP.kort(g, KN1.x, KN1.y, KN1.b, KN1.h);
-                    ORG.t(g, KN1.x + KN1.b / 2, KN1.y + KN1.h - 18, "mg KOH pr. g fedtstof", { fs: 14, farve: F.daempet });
-                }
-            });
-            api.del("kaeder", {
-                lag: 2,
-                fuld: function (g) {
-                    var gg = SV.g(g);
-                    [["kokosfedt", "255", 12], ["olivenolie", "190", 18]].forEach(function (c, i) {
-                        var x = KN1.x + 44, y = KN1.y + 58 + 72 * i;
-                        ORG.t(gg, x, y + 5, c[0], { fs: 16, fed: true, anker: "start" });
-                        ORG.t(gg, x + bred(c[0], 16) + 12, y + 5, c[1], { fs: 17, fed: true, anker: "start", farve: F.accent });
-                        ORG.t(gg, x - 1, y + 36, "HOOC", { fs: 14, fed: true, anker: "start", farve: F.accent });
-                        kaede(gg, x + bred("HOOC", 14) + 2, y + 31, c[2], 11);
-                    });
-                    return { g: gg };
-                },
-                byg: function (g, r, an) { an.pop(r.g, 0, 450); }
             });
         }
     };

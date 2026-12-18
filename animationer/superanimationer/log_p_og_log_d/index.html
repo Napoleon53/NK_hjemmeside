@@ -7,7 +7,7 @@
 <script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Log P og log D</title>
-<link rel="stylesheet" href="css/stil.css?v=t45">
+<link rel="stylesheet" href="css/stil.css?v=t50">
 <link rel="stylesheet" href="../faelles/papirkort.css">
 <link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
 <link rel="stylesheet" href="../faelles/teori.css">
@@ -20,9 +20,9 @@
     <h1>Log P og log D</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-logp" role="tab" aria-selected="true"><span class="nr">1</span>Log P</button>
-        <button class="faneknap" data-fane="fane-logd" role="tab" aria-selected="false"><span class="nr">2</span>Log D og pH</button>
-        <button class="faneknap" data-fane="fane-tegn" role="tab" aria-selected="false"><span class="nr">3</span>Tegn et lægemiddel</button>
+        <button class="faneknap aktiv" data-fane="fane-tegn" role="tab" aria-selected="true"><span class="nr">1</span>Tegn et lægemiddel</button>
+        <button class="faneknap" data-fane="fane-logp" role="tab" aria-selected="false"><span class="nr">2</span>Log P</button>
+        <button class="faneknap" data-fane="fane-logd" role="tab" aria-selected="false"><span class="nr">3</span>Log D og pH</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
@@ -32,14 +32,13 @@
 <main>
 
 <!-- Generation 3 (REGELSAET R1-R32). 18. dec. 2026: tre faner i stedet for fire.
-     Opgaveraekken, kortet, laerredet og laget bygges af ../faelles/opgavemotor.js
-     i hver .scene. Scenerne staar i js/sim_logp.js (fane 1), js/sim_logd.js og
-     js/sim_kurve.js (fane 2) og js/sim_tegn.js og js/sim_regn.js (fane 3);
-     js/sim_skift.js skifter mellem de to opstillinger paa fane 2 og 3.
-     Opgaverne staar i js/data.js. -->
-<section class="fane uden-panel aktiv" id="fane-logp" role="tabpanel" aria-label="Log P"><div class="scene"></div></section>
+     Samme aften kom tegnefanen foerst (Niels). Hver fane er en Opgavemotor med sin egen scene
+     i hver .scene. Scenerne staar i js/sim_tegn.js (fane 1), js/sim_logp.js (fane 2) og
+     js/sim_logd.js og js/sim_kurve.js (fane 3); js/sim_skift.js skifter mellem de to
+     opstillinger paa fane 3. -->
+<section class="fane uden-panel aktiv" id="fane-tegn" role="tabpanel" aria-label="Tegn et lægemiddel"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-logp" role="tabpanel" aria-label="Log P"><div class="scene"></div></section>
 <section class="fane uden-panel" id="fane-logd" role="tabpanel" aria-label="Log D og pH"><div class="scene"></div></section>
-<section class="fane uden-panel" id="fane-tegn" role="tabpanel" aria-label="Tegn et lægemiddel"><div class="scene"></div></section>
 
 </main>
 
@@ -60,7 +59,7 @@
             <i>D</i> = <span class="vbroek"><span>[S]<sub>octanol</sub></span><span>[S]<sub>vand</sub> + [B]<sub>vand</sub></span></span>
         </div>
         <p>En syre med COOH er uladet ved lav pH, så kurven over log <i>D</i> er vandret under p<i>K</i><sub>s</sub> og falder over p<i>K</i><sub>s</sub>. En amin er uladet ved høj pH, så kurven er omvendt.</p>
-        <p>Log <i>P</i> kan vurderes ud fra strukturformlen. Benzenringe og lange carbonkæder hæver log <i>P</i>, og grupper som OH sænker log <i>P</i>. Overslaget på fane 3 lægger gruppernes bidrag sammen. Det rammer for det meste inden for 0,5 fra den målte værdi.</p>
+        <p>Log <i>P</i> kan vurderes ud fra strukturformlen. Benzenringe og lange carbonkæder hæver log <i>P</i>, og grupper som OH sænker log <i>P</i>. Overslaget på fane 1 lægger gruppernes bidrag sammen. Det rammer for det meste inden for 0,5 fra den målte værdi.</p>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b8-2-log-p-og-log-d.html" target="_blank" rel="noopener">B8.2 Log P og log D</a></p>
         <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
         <div class="knapper">
@@ -89,31 +88,30 @@
     </div>
 </div>
 
-<script src="js/kerne.js?v=t45"></script>
-<script src="../../molekylemotor/js/molekyle.js?v=t45"></script>
-<script src="../../molekylemotor/js/navngivning.js?v=t45"></script>
-<script src="../../molekylemotor/js/smiles.js?v=t45"></script>
-<script src="../../molekylemotor/js/trivialnavne.js?v=t45"></script>
-<script src="../../molekylemotor/js/layout.js?v=t45"></script>
-<script src="../../molekylemotor/js/struktur.js?v=t45"></script>
-<script src="../../molekylemotor/js/navnlaeser.js?v=t45"></script>
-<script src="../../molekylemotor/js/tegnebraet.js?v=t45"></script>
+<script src="js/kerne.js?v=t50"></script>
+<script src="../../molekylemotor/js/molekyle.js?v=t50"></script>
+<script src="../../molekylemotor/js/navngivning.js?v=t50"></script>
+<script src="../../molekylemotor/js/smiles.js?v=t50"></script>
+<script src="../../molekylemotor/js/trivialnavne.js?v=t50"></script>
+<script src="../../molekylemotor/js/layout.js?v=t50"></script>
+<script src="../../molekylemotor/js/struktur.js?v=t50"></script>
+<script src="../../molekylemotor/js/navnlaeser.js?v=t50"></script>
+<script src="../../molekylemotor/js/tegnebraet.js?v=t50"></script>
 <script src="../faelles/papirkort.js"></script>
 <script src="../faelles/opgavemotor.js?v=t28d"></script>
-<script src="js/hj.js?v=t45"></script>
-<script src="js/model.js?v=t45"></script>
-<script src="js/stoffer.js?v=t45"></script>
-<script src="js/overslag.js?v=t45"></script>
-<script src="js/tragt.js?v=t45"></script>
-<script src="js/struktur.js?v=t45"></script>
-<script src="js/sim_skift.js?v=t45"></script>
-<script src="js/sim_logp.js?v=t45"></script>
-<script src="js/sim_logd.js?v=t45"></script>
-<script src="js/sim_kurve.js?v=t45"></script>
-<script src="js/sim_tegn.js?v=t45"></script>
-<script src="js/sim_regn.js?v=t45"></script>
-<script src="js/data.js?v=t46"></script>
-<script src="js/rundvisning.js?v=t45"></script>
-<script src="js/app.js?v=t45"></script>
+<script src="js/hj.js?v=t50"></script>
+<script src="js/model.js?v=t50"></script>
+<script src="js/stoffer.js?v=t50"></script>
+<script src="js/overslag.js?v=t50"></script>
+<script src="js/tragt.js?v=t50"></script>
+<script src="js/struktur.js?v=t50"></script>
+<script src="js/sim_skift.js?v=t50"></script>
+<script src="js/sim_logp.js?v=t50"></script>
+<script src="js/sim_logd.js?v=t50"></script>
+<script src="js/sim_kurve.js?v=t50"></script>
+<script src="js/sim_tegn.js?v=t50"></script>
+<script src="js/data.js?v=t50"></script>
+<script src="js/rundvisning.js?v=t50"></script>
+<script src="js/app.js?v=t50"></script>
 </body>
 </html>

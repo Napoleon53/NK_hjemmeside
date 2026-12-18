@@ -44,26 +44,26 @@
         vb: [1000, 440],
         lag: [
             { navn: "Grupperne", pladser: ["funktionel gruppe", "hydroxygruppe", "carboxylgruppe"],
-              ros: "De funktionelle grupper −OH og −COOH giver stofferne deres egenskaber. Ethan har ingen funktionel gruppe." },
+              ros: "De funktionelle grupper OH og COOH giver stofferne deres egenskaber. Ethan har ingen funktionel gruppe." },
             { navn: "Stofklasserne", pladser: ["stofklasse", "alkohol", "carboxylsyre"],
-              ros: "Stoffer med −OH er alkoholer og ender på -ol. Stoffer med −COOH er carboxylsyrer." }
+              ros: "Stoffer med en OH-gruppe er alkoholer og ender på -ol. Stoffer med en COOH-gruppe er carboxylsyrer." }
         ],
         pladser: [
             { id: "funktionel gruppe", ord: ["funktionel gruppe"], x: HX, y: RB, maal: [RX, RB], titel: true, dele: ["rb"],
               omr: [{ r: [RX, RB - 24, 958 - RX, 48, 12], tom: true }],
               fejl: { stofklasse: "<b>stofklasse</b> er en familie af stoffer. Rækken her viser de få atomer, der giver stoffet dets egenskaber.",
-                      hydroxygruppe: "<b>hydroxygruppe</b> er kun −OH i ethanol. Pladsen står foran hele rækken.",
-                      carboxylgruppe: "<b>carboxylgruppe</b> er kun −COOH i ethansyre. Pladsen står foran hele rækken." } },
+                      hydroxygruppe: "<b>hydroxygruppe</b> er kun OH i ethanol. Pladsen står foran hele rækken.",
+                      carboxylgruppe: "<b>carboxylgruppe</b> er kun COOH i ethansyre. Pladsen står foran hele rækken." } },
             { id: "hydroxygruppe", ord: ["hydroxygruppe"], x: KX[1], y: RB, maal: [OH[0] + OH[2] / 2, OH[1] + OH[3] + 3], dele: ["oh"],
               omr: [{ r: [OH[0] - 2, OH[1] - 2, OH[2] + 4, OH[3] + 4, 17] }],
-              fejl: { carboxylgruppe: "<b>carboxylgruppe</b> er −COOH med to O. I ethanol er gruppen kun −OH.",
-                      alkohol: "<b>alkohol</b> er hele stoffet. Pladsen peger kun på −OH i enden af molekylet.",
-                      "funktionel gruppe": "<b>funktionel gruppe</b> passer på både −OH og −COOH og står foran rækken. Her er gruppens eget navn." } },
+              fejl: { carboxylgruppe: "<b>carboxylgruppe</b> er COOH med to O. I ethanol er gruppen kun OH.",
+                      alkohol: "<b>alkohol</b> er hele stoffet. Pladsen peger kun på OH i enden af molekylet.",
+                      "funktionel gruppe": "<b>funktionel gruppe</b> passer på både OH og COOH og står foran rækken. Her er gruppens eget navn." } },
             { id: "carboxylgruppe", ord: ["carboxylgruppe"], x: KX[2], y: RB, maal: [COOH[0] + COOH[2] / 2 + 10, COOH[1] + COOH[3] + 3], dele: ["cooh"],
               omr: [{ r: [COOH[0] - 2, COOH[1] - 2, COOH[2] + 4, COOH[3] + 4, 14] }],
-              fejl: { hydroxygruppe: "<b>hydroxygruppe</b> er kun −OH. Her er der også et O med dobbeltbinding til C.",
-                      carboxylsyre: "<b>carboxylsyre</b> er hele stoffet. Pladsen peger kun på −COOH i enden af molekylet.",
-                      "funktionel gruppe": "<b>funktionel gruppe</b> passer på både −OH og −COOH og står foran rækken. Her er gruppens eget navn." } },
+              fejl: { hydroxygruppe: "<b>hydroxygruppe</b> er kun OH. Her er der også et O med dobbeltbinding til C.",
+                      carboxylsyre: "<b>carboxylsyre</b> er hele stoffet. Pladsen peger kun på COOH i enden af molekylet.",
+                      "funktionel gruppe": "<b>funktionel gruppe</b> passer på både OH og COOH og står foran rækken. Her er gruppens eget navn." } },
 
             { id: "stofklasse", ord: ["stofklasse"], x: HX, y: RC, maal: [RX, RC], titel: true, dele: ["rc"],
               omr: [{ r: [RX, RC - 22, 958 - RX, 44, 12], tom: true }],
@@ -71,11 +71,11 @@
                       alkohol: "<b>alkohol</b> er kun én af familierne. Pladsen står foran hele rækken.",
                       carboxylsyre: "<b>carboxylsyre</b> er kun én af familierne. Pladsen står foran hele rækken." } },
             skilt("alkohol", 1, ["ol"], {
-                carboxylsyre: "<b>carboxylsyre</b> har −COOH. Ethanol har kun −OH.",
-                hydroxygruppe: "<b>hydroxygruppe</b> er kun −OH. Skiltet er navnet på den familie, som ethanol hører til, ligesom alkan." }),
+                carboxylsyre: "<b>carboxylsyre</b> har COOH. Ethanol har kun OH.",
+                hydroxygruppe: "<b>hydroxygruppe</b> er kun OH. Skiltet er navnet på den familie, som ethanol hører til, ligesom alkan." }),
             skilt("carboxylsyre", 2, ["syre"], {
-                alkohol: "<b>alkohol</b> har kun −OH. Ethansyre har −COOH.",
-                carboxylgruppe: "<b>carboxylgruppe</b> er kun −COOH. Skiltet er navnet på den familie, som ethansyre hører til, ligesom alkan." })
+                alkohol: "<b>alkohol</b> har kun OH. Ethansyre har COOH.",
+                carboxylgruppe: "<b>carboxylgruppe</b> er kun COOH. Skiltet er navnet på den familie, som ethansyre hører til, ligesom alkan." })
         ],
 
         tegn: function (api) {

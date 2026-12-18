@@ -10,6 +10,7 @@
    i NK.UDELADT.
    ===================================================================== */
 var NK = window.NK || {};
+NK.SORT_TEKST = true;                 /* ingen grå tekst i B (se SV.el i svg.js, 18. dec. 2026) */
 window.NK = NK;
 
 (function () {
@@ -24,7 +25,7 @@ window.NK = NK;
         /* B3.1 Alkoholer og carboxylsyrer */
         "carbonhydrid": "Stof, der kun indeholder de to grundstoffer C og H. Alkaner, alkener og alkyner er eksempler.",
         "zigzagformel": "Tegning af et molekyle, hvor hvert knæk og hver ende er et carbonatom. Hydrogenatomerne på carbon tegnes ikke.",
-        "funktionel gruppe": "Bestemt kombination af atomer, som giver et organisk stof dets særlige egenskaber. −OH i en alkohol er et eksempel.",
+        "funktionel gruppe": "Bestemt kombination af atomer, som giver et organisk stof dets særlige egenskaber. OH i en alkohol er et eksempel.",
         "stofklasse": "Familie af stoffer med samme funktionelle gruppe. Alkoholer og carboxylsyrer er to eksempler.",
         "R": "Bogstav, der står for resten af molekylet, når kun den funktionelle gruppe er vigtig. Resten er en carbonkæde af en eller anden længde.",
         "carbonylgruppe": "Et C-atom og et O-atom bundet med en dobbeltbinding, C=O. Findes blandt andet i aldehyder og ketoner.",

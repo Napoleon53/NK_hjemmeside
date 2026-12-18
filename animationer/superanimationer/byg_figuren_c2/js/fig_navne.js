@@ -80,14 +80,13 @@
 
     var J2 = { "jern(III)ion": "<b>jern(III)ion</b> er Fe³⁺. Ionen på kortet har ladningen 2+." };
     var J3 = { "jern(II)ion": "<b>jern(II)ion</b> er Fe²⁺. Ionen på kortet har ladningen 3+." };
-    var HELT = function (o) { return "<b>" + o + "</b> er navnet på en hel ion. Pladsen peger kun på de to sidste bogstaver."; };
 
     NK.FIGURER.navne = {
         vb: [1000, 792],
         lag: [
             { navn: "Positive ioner", pladser: ["natriumion", "jern(II)ion", "jern(III)ion"], ekstra: ["ammonium"],
               ros: "Positive ioner af ét atom hedder grundstoffets navn og ion. Jern kan danne to slags ioner, så ladningen står i parentes." },
-            { navn: "Negative ioner", pladser: ["-id", "fluorid", "chlorid", "oxid", "sulfid", "nitrid"], ekstra: ["sulfat"],
+            { navn: "Negative ioner", pladser: ["fluorid", "chlorid", "oxid", "sulfid", "nitrid"], ekstra: ["sulfat"],
               ros: "Negative ioner af ét atom ender på -id og bygger på grundstoffets internationale navn." },
             { navn: "Sammensatte ioner", pladser: ["sammensat ion", "hydroxid", "nitrat", "carbonat"],
               ros: "En sammensat ion er en gruppe atomer med én fælles ladning." },
@@ -100,9 +99,6 @@
             navn("jern(II)ion", null, KOL5[1], R1, ["fe2"], J2),
             navn("jern(III)ion", null, KOL5[2], R1, ["fe3"], J3),
 
-            { id: "-id", ord: ["-id"], x: ID.x + ID.b / 2, y: ID.y + ID.h + 34, maal: [IDT.idX + IDT.idB / 2, IDT.y + 8], dele: ["id"],
-              omr: [{ r: [IDT.idX - 4, IDT.y - 24, IDT.idB + 8, 32, 6] }],
-              fejl: { chlorid: HELT("chlorid"), fluorid: HELT("fluorid"), oxid: HELT("oxid"), sulfid: HELT("sulfid"), nitrid: HELT("nitrid") } },
             navn("fluorid", null, KOL5[0], R2, ["f"]),
             navn("chlorid", null, KOL5[1], R2, ["cl"]),
             navn("oxid", null, KOL5[2], R2, ["o"]),
@@ -134,9 +130,9 @@
             api.del("fe2", { lag: 0, fuld: function (g) { return { k: enkel(g, KOL5[1], R1, "Fe", "Fe^2+", 22, true) }; }, byg: pop });
             api.del("fe3", { lag: 0, fuld: function (g) { return { k: enkel(g, KOL5[2], R1, "Fe", "Fe^3+", 19, true) }; }, byg: pop });
 
-            /* ----- Lag 2: de negative ioner af ét atom og -id ------------------- */
+            /* ----- Lag 2: de negative ioner af ét atom (eksemplet med -id staar fast) */
             api.del("id", {
-                lag: 1,
+                lag: 1, auto: true,
                 fuld: function (g) {
                     SV.el("rect", { x: ID.x, y: ID.y, width: ID.b, height: ID.h, rx: 12, fill: "#f7f9fb", stroke: "#d4dbe2", "stroke-width": 1.5 }, g);
                     SV.tekst(g, ID.x + 70, ID.y + 26, "grundstof", { "font-size": 13, fill: F.mat });

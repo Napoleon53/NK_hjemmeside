@@ -43,7 +43,7 @@ Brugeren har ikke set figurerne endnu.
 
 | Fane | Figur | Pladser |
 |:--|:--|:--|
-| B1.1 | to grafer over [BrO₃⁻] med bogens kurve (k = 0,0116 s⁻¹): til venstre tangenten i t = 0 s med "v₀ = 1,2 · 10⁻⁵ M/s" og i lag 2 tangenten i t = 120 s med "v = 2,9 · 10⁻⁶ M/s"; til højre linjen gennem punkterne ved 0 s og 60 s med hældningstrekanten | tangent (linjen i t = 0 s, gult felt langs linjen), starthastighed (tallet v₀), reaktionshastighed (tallet ved 120 s), gennemsnitshastighed (linjen og trekanten) |
+| B1.1 | to grafer over [BrO₃⁻] (fra 18. dec. 2026 [E133], se nederst) med bogens kurve (k = 0,0116 s⁻¹): til venstre tangenten i t = 0 s med "v₀ = 1,2 · 10⁻⁵ M/s" og i lag 2 tangenten i t = 120 s med "v = 2,9 · 10⁻⁶ M/s"; til højre linjen gennem punkterne ved 0 s og 60 s med hældningstrekanten | tangent (linjen i t = 0 s, gult felt langs linjen), starthastighed (tallet v₀), reaktionshastighed (tallet ved 120 s), gennemsnitshastighed (linjen og trekanten) |
 | B1.2 | et kort med v = k · [A]ˣ · [B]ʸ (fanen hedder Koncentration) | hastighedsudtryk (titel på kortet), hastighedskonstant (k), eksponent (x og y) |
 | B1.3 | energiprofilen med A₂ og B₂, det aktiverede kompleks i et glimt og to AB, dobbeltpilen Eₐ og den røde pil for energien, der afgives; to små profiler med termometer | energiprofil (titel), det aktiverede kompleks (molekylerne på toppen), aktiveringsenergi (dobbeltpilen), exoterm og endoterm (titler på de små kort) |
 | B1.4 | energifordelingen ved 20 °C og 30 °C med Eₐ og de farvede haler; søjlerne 1, 2, 4 og 8 gange ved 20, 30, 40 og 50 °C | temperatur (20 °C og 30 °C ved kurverne), aktiveringsenergi (stregen ved Eₐ), reaktionshastighed (titel over søjlerne) |
@@ -112,3 +112,25 @@ udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøv
 Det denaturerede enzym og aksetitlerne i B1.4 er bogens nye. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+Brugeren: "gå videre og lave alle de resterende Byg-figuren-elementer".
+
+* Fagordene følger bogens liste til B1 (16 ord, `NK.ANTAL_FAGORD` 16) med bogens forklaringer. Gennemsnitshastighed hedder
+  gennemsnitlig reaktionshastighed som i bogen. Tangent, eksponent, temperatur og denaturere er ikke fagord i bogen og står
+  ikke som pladser: tangenten hører til starthastigheden, x og y står i farve, 20 °C og 30 °C står fast, og det lille
+  enzym, der foldes ud, står fast. Sammenstødsmodel er ude af `NK.UDELADT`, som nu kun har katalysator.
+* B1.1 følger bogens nye graf: [E133] (brilliant blue) i µM fra 10 µM med samme k, v₀ = 1,2 · 10⁻⁷ M/s og
+  v = 2,9 · 10⁻⁸ M/s, og gennemsnittet er fra 60 s til 120 s (Δ[E133] = −2,5 µM). Akserne hedder Tid / s og
+  [E133] / µM. Lagene er "Hastigheden i ét øjeblik" (starthastighed og reaktionshastighed) og "Et tidsrum".
+* B1.4 Enzymer: Enzymet og substratet er bogens `b1-4-enzym-1` delt i to (`bil/b1-enzym`, `bil/b1-substrat`), så
+  substratet kan glide ned mod lommen, og lommens bund er tegnet op over billedet. Enzymet med inhibitoren er en ny
+  tegning i samme stil (`bil/b1-enzym-inhibitor`, original i
+  `NK_Undervisning_tungt/Kemibogen-billeder/byg-figuren-18dec/inhibitor/`). Det lille foldede enzym ved grafen er også
+  bogens enzym.
+* `_selvtest.html`: ALT OK (544).
+
+## 18. dec. 2026, anden runde
+
+Lagene i B1.1 (hastighed) og B1.4 (katalyse) er samlet til ét lag, fordi andet lag kun havde ét fagord (Niels: "Et lag skal mindst bestå af 2-3 fagord"). Termometrene i B1.3 (aktivering) er ChatGPT-tegninger (b1-term-varm, b1-term-kold fra vaerktoej/fotos/bf18).

@@ -74,3 +74,16 @@ udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøv
 Forbrænding (4.3) bruger bogens nye bunsenbrændere, hvor man ser, om lufthullet er åbent. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+- Forklaringerne følger bogens fagordliste (fx "Et eksempel er ...", OH og COOH uden streg). triglycerid har bogens
+  forklaring af fedtstof, som det står i parentes efter. afstemt er et fagord fra kapitel 1 og står i `NK.TIDLIGERE`.
+- Nye tegninger: Bromvandstesten (4.4) bruger bogens reagensglas c4-bromvand-1 (før, alkenen som et farveløst lag oven
+  på bromvandet) og c4-bromvand-4 (efter omrystning). Olien og margarinen (4.6) er ChatGPT-tegningerne fra
+  kompendierne (ko4-olie og ko4-smoer), og skålen med benzin (4.1) er en ny ChatGPT-tegning
+  (`Kemibogen/vaerktoej/fotos/bf18/benzin.png`); dampen tegnes stadig i koden.
+
+## 18. dec. 2026, anden runde
+
+Sukkerterningerne ved glucose i 4.1 er skiftet til ChatGPT-skålen med sukker (c4-glucose, fra ko1-sukker).

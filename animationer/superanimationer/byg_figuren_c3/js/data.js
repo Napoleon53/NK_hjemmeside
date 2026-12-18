@@ -37,10 +37,10 @@ window.NK = NK;
         /* 3.3 Elektronegativitet og polære bindinger */
         "elektronegativitet": "Mål for, hvor kraftigt et atom trækker i de fælles elektroner i en binding. Fluor har den højeste af alle grundstoffer.",
         "upolær binding": "Her deler to atomer elektronparret ligeligt. Forskellen i elektronegativitet er under 0,5, som i C−H.",
-        "polær binding": "Her ligger det fælles elektronpar tættest på det ene atom, som bliver delvist negativt. O−H i vand er et eksempel.",
+        "polær binding": "Her ligger det fælles elektronpar tættest på det ene atom, som bliver delvist negativt. Et eksempel er O−H i vand.",
         /* 3.4 Polære molekyler og blandbarhed */
         "polært molekyle": "Partikel af flere atomer med en positiv og en negativ ende. Vand og ammoniak er eksempler.",
-        "polær gruppe": "Del af et stort molekyle med et oxygenatom, for eksempel −OH. Der skal 4 carbonatomer til at ophæve virkningen af én.",
+        "polær gruppe": "Del af et stort molekyle med et oxygenatom, for eksempel OH. Der skal 4 carbonatomer til at ophæve virkningen af én.",
         "blandbarhed": "Fortæller, om to væsker bliver til én, når de hældes sammen. Det gør de, når begge er polære, eller begge er upolære.",
         "polært stof": "Består af molekyler med en positiv og en negativ ende. Det kan opløses i vand, som ethanol og sukker.",
         "upolært stof": "Består af molekyler uden ladede ender. Det kan ikke opløses i vand, som olie og heptan."

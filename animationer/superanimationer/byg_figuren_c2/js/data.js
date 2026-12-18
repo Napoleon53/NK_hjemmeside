@@ -16,7 +16,7 @@ window.NK = NK;
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det) */
     NK.KAPITEL = "2";
-    NK.ANTAL_FAGORD = 32;
+    NK.ANTAL_FAGORD = 31;
 
     NK.FORKLARING = {
         /* 2.1 Ioner */
@@ -28,7 +28,6 @@ window.NK = NK;
         "natriumion": "Partiklen Na⁺, som findes i maden. Den er ufarlig og livsnødvendig, mens selve metallet reagerer voldsomt med vand.",
         "jern(II)ion": "Partiklen Fe²⁺. Tallet i parentesen viser, at ladningen er +2.",
         "jern(III)ion": "Partiklen Fe³⁺. Tallet i parentesen viser, at ladningen er +3.",
-        "-id": "De to bogstaver, som navnet på en negativ ion ender på. Ordet ion udelades da.",
         "fluorid": "Den negative ion F⁻. Den er harmløs og findes i tandpasta.",
         "chlorid": "Den negative ion Cl⁻. Sammen med Na⁺ danner den køkkensalt.",
         "oxid": "Den negative ion af oxygen, O²⁻. Atomet har optaget to elektroner.",
@@ -43,7 +42,7 @@ window.NK = NK;
         "ammonium": "Den sammensatte ion NH₄⁺. Den er den eneste positive blandt de seks, der er værd at lære udenad.",
         /* 2.3 Ionforbindelser */
         "ionforbindelse": "Stof, der består af positive og negative partikler, som tiltrækker hinanden. Dannes typisk af et metal og et ikke-metal.",
-        "salt": "Andet navn for en ionforbindelse. Det, der bruges i køkkenet, hedder natriumchlorid.",
+        "salt": "Stof, der består af positive og negative partikler, som tiltrækker hinanden. Dannes typisk af et metal og et ikke-metal.",
         "ionbinding": "Den elektriske tiltrækning mellem partikler med modsat ladning, for eksempel Na⁺ og Cl⁻.",
         "iongitter": "Det regelmæssige mønster, som partiklerne i et salt sidder tæt pakket i. De er skiftevis positive og negative.",
         "formelenhed": "Den mindste portion af et salt med ionerne i det rigtige forhold. I NaCl består den af én natriumion og én chloridion.",

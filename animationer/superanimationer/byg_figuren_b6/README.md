@@ -120,3 +120,19 @@ musehændelser (B6.1 og B6.8).
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css` er
 indlæst i `index.html` og selvtesten, og `<body class="papirkort">`.
+
+## Bogens afsnit, forklaringer og opstilling (18. dec. 2026)
+
+Brugeren: "gå videre og lave alle de resterende Byg-figuren-elementer".
+
+* Basestyrken står fra 14. dec. 2026 i bogens B6.4 Beregninger med baser, så fanen Basestyrke har nr. B6.4 (`NK.FANER`,
+  `NK.AFSNIT`, `#b6.4`). Fagordene er de samme 32 som bogens; forklaringerne til stærk syre, svag syre, stærk base og
+  indikator er bogens nye.
+* B6.6: Opstillingen er bogens tegning med 25 mL-burette og farveløs opløsning (`bil/b6-titrering` fra
+  `Kemibogen/vaerktoej/fotos/c-figurer/c6-titrering-opstilling-25-farveloes.jpg`), fordi phenolphthalein er farveløs før
+  omslaget. `js/billeder.js` er kopieret fra B4 og indlæst efter `data.js`.
+* `_selvtest.html`: ALT OK (995).
+
+## 18. dec. 2026, anden runde
+
+Dråbeflasken med phenolphthalein i B6.6 er ChatGPT-tegningen fra C7.2 (bil/draabeflaske.webp).

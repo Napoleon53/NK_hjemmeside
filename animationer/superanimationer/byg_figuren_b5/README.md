@@ -152,4 +152,12 @@ Brugeren: "Du må gerne begynde med Bygfiguren. Tag gerne B8 og B5 med det samme
 * B5.1: Lampen, den røde kuvette og øjet er fra bogens `b5-1-lys-absorption.jpg`.
 * B5.3: Kuvetterne er bogens standardrække (`standardraekke-tegnet-1.png`, lyserøde som i bogen) uden stativ, og
   stamopløsningen er bogens flaske (`r18-std-flaske`).
-* Selvtest ALT OK (716). Sikkerhedskopi af mappen før: scratchpad `foer-bygfig/`.
+* Fagord og lag efter bogens liste (samme dag): hvidt lys, absorbere og ligefrem proportional er ikke fagord i bogen
+  længere og er taget ud. Lyset gennem den røde opløsning står i farver i laget med farvecirklen ("bliver absorberet"
+  er tekst), og linjen gennem (0, 0) står i farver i laget med lysvejen og loven. Massekoncentration er på bogens
+  liste, men står i `NK.UDELADT` (kun i beregningerne). 20 fagord, tre lag i hver af de to første faner.
+* Selvtest ALT OK (583). Sikkerhedskopi af mappen før: scratchpad `foer-bygfig/`.
+
+## 18. dec. 2026, anden runde
+
+De små kuvetter ved konjugeringen i B5.1 er ChatGPT-tegninger (b5-std-0, b5-kuv-gul, b5-kuv-orange).

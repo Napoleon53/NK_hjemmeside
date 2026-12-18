@@ -6,20 +6,21 @@
    spørgsmål" og "en animation, hvor man kan tegne, og så kommer der et
    estimat af en log D kurve"). Bogens afsnit er nu B8.2 Log *P* og log *D*
    (R28):
-     Fane 1 Log *P*        uaendret fra runde T31: 10 kugler i octan-1-ol og
+     Fane 1 Tegn et lægemiddel  ny: fanen begynder i fri leg paa tavlen, og
+                         overslaget giver log *P* og kurven (js/overslag.js).
+                         Fire smaa valgfrie opgaver (3 spoergsmaal og en
+                         tegneudfordring), som eleven selv klikker paa.
+     Fane 2 Log *P*        uaendret fra runde T31: 10 kugler i octan-1-ol og
                          1 i vand, K_F = 10 og log *P* = 1. Glucose og
                          ibuprofen fra log *P*-skalaen.
-     Fane 2 Log *D* og pH  de gamle faner 2 og 3 lagt sammen: tragt A og
+     Fane 3 Log *D* og pH  de gamle faner 2 og 3 lagt sammen: tragt A og
                          tragt B (opgave B8.2.7) og saa kurven for
                          acetylsalicylsyre (1,2 og 3,5, blodet −2,7) og
                          amfetamin (1,8 og 9,9). Syv spoergsmaal, der
-                         gentog sig, er taget ud (se README).
-     Fane 3 Tegn et lægemiddel  ny: eleven tegner, og overslaget giver log *P*
-                         og kurven (js/overslag.js). Formlen staar siden
-                         13. dec. kun i bogens udfordringsopgave B8.2.12,
-                         saa den gamle fane 4 er blevet til udfordringen
-                         Beregn log *D* (amfetamin i tyndtarmen, −1,6; ikke
-                         bogens opgavetal).
+                         gentog sig, er taget ud (se README). Beregningen
+                         med formlen (den gamle fane 4) er taget ud 18. dec.
+                         om aftenen: bogen har kun formlen i udfordrings-
+                         opgave B8.2.12.
    Hvert trin har tre hint og svar paa hoejst 36 tegn (R7, R8).
    ===================================================================== */
 (function () {
@@ -29,7 +30,7 @@
     var D = NK.Data = NK.Data || {};
     function naer(v, f, tol) { return Math.abs(v - f) <= Math.max(Math.abs(f) * (tol || 0.02), 0.03); }
 
-    /* Fane 2 og 3 har to opstillinger hver (js/sim_skift.js). Opgaverne til en opstilling er
+    /* Fane 3 har to opstillinger (js/sim_skift.js). Opgaverne til en opstilling er
        skrevet, som om den stod alene, og faar her deres egen opstilling som "sim". */
     function paa(del, opgaver) {
         function om(f, navn) {
@@ -50,7 +51,7 @@
     }
 
     /* =================================================================
-       FANE 1: LOG P
+       FANE 2: LOG P
        ================================================================= */
     D.LOGP_OPG = [
         { id: "ryst", navn: "Ryst skilletragten",
@@ -167,7 +168,7 @@
     ];
 
     /* =================================================================
-       FANE 2: LOG D OG pH. Foerst de to skilletragte ...
+       FANE 3: LOG D OG pH. Foerst de to skilletragte ...
        ================================================================= */
     var TRAGT_OPG = [
         { id: "a", navn: "Tragt A med lav pH",
@@ -323,13 +324,13 @@
                        { t: "Basen er mest hydrofob her", forkl: "Ved lav pH er basen ladet. En ion er hydrofil og bliver i vandet." }],
                 hint: ["Ved lav pH er der mange hydroner i vandet.", "En base optager en hydron og bliver til S⁺.", "S⁺ er ladet og bliver i vandet."],
                 slut: "Basens kurve er spejlvendt. Ved lav pH har basen optaget en hydron og er blevet til ionen S⁺." },
-              { type: "valg", spm: "Hvor går amfetamin lettest gennem en cellemembran og bliver dermed optaget, i mavesækken eller i tyndtarmen?",
+              { type: "valg", spm: "Hvor bliver amfetamin optaget gennem cellemembranen, i mavesækken eller i tyndtarmen?",
                 start: function (s) { s.steder.tarm = true; },
                 svar: [{ t: "I tyndtarmen", ok: true },
                        { t: "I mavesækken", forkl: "Ved pH 1,5 er basen næsten helt ladet, og log *D* er meget lav." },
                        { t: "Lige godt begge steder", forkl: "Kurven ligger højere ved pH 6,5 end ved pH 1,5." }],
                 hint: ["Tyndtarmen har pH 6,5, og mavesækken har pH 1,5.", "Basens kurve stiger mod højre.", "Kurven ligger højere ved pH 6,5 end ved pH 1,5."],
-                slut: "Amfetamin går lettest gennem membranen i tyndtarmen, hvor mere af basen er uladet. Derfor bliver den optaget der." }
+                slut: "I tyndtarmen er mere af basen uladet, så amfetamin bliver optaget der." }
           ],
           faerdig: function (s) { s.saetOp(2); } }
     ];
@@ -337,7 +338,12 @@
     D.LOGD_OPG = paa("tragte", TRAGT_OPG).concat(paa("kurve", KURVE_OPG));
 
     /* =================================================================
-       FANE 3: TEGN ET LÆGEMIDDEL. Foerst tavlen ...
+       FANE 1: TEGN ET LÆGEMIDDEL. Fanen begynder i fri leg; opgaverne er
+       smaa valgfrie quizzer, eleven selv klikker paa i raekken (frivillig:
+       true, saa motoren begynder i fri leg og vender tilbage dertil efter
+       hver opgave). Niels 18. dec. 2026: "tegnedelen (free-roam) som det
+       allerførste", "en slags quiz-opgaver ... men man bliver ikke
+       nødvendigvis tvunget igennem den", "færre spørgsmål".
        ================================================================= */
     function tegn(spm, boble, maal, goer, hint, svarTekst, start) {
         return { type: "handling", spm: spm, el: "tavle", boble: boble,
@@ -346,8 +352,8 @@
             goer: goer, hint: hint, svarTekst: svarTekst };
     }
 
-    var TAVLE_OPG = [
-        { id: "syre", navn: "En carboxylsyre",
+    D.TEGN_OPG = [
+        { id: "syre", navn: "En carboxylsyre", frivillig: true, knap: "Næste opgave →",
           trin: [
               tegn("Sæt en COOH-gruppe på propan.", "Klik på et C",
                   function (s) { return s.harSyre(); },
@@ -360,20 +366,14 @@
                        { t: "Den stiger ved høj pH", forkl: "Den røde kurve er vandret ved lav pH og falder ved høj pH. Det er en base, der har en kurve, som stiger." },
                        { t: "Den er stadig vandret", forkl: "Den grå linje er propan fra før. Den røde kurve knækker og falder." }],
                 hint: ["Den grå linje er propan fra før. Den røde kurve er stoffet på tavlen nu.", "Følg den røde kurve mod højre.", "Ved høj pH afgiver COOH-gruppen en hydron, og stoffet bliver ladet."],
-                slut: "COOH-gruppen gør stoffet til en syre. Ved høj pH er syren ladet, og log *D* falder." },
-              { type: "valg", spm: "Hvilken størrelse bestemmer, ved hvilken pH kurven knækker?",
-                svar: [{ t: "Syrens pKₛ", ok: true },
-                       { t: "Stoffets log *P*", forkl: "Log *P* bestemmer, hvor højt den vandrette del af kurven ligger." },
-                       { t: "Blodets pH", forkl: "Kurven er den samme i hele kroppen. Blodets pH er kun ét sted på pH-aksen." }],
-                hint: ["Kurven knækker, hvor syren begynder at blive ladet.", "En syre er halvt ladet, når pH er lig med pKₛ.", "Overslaget i midten viser pKₛ for COOH-gruppen."],
                 efter: function (s) { s.sp.pks = true; },
-                slut: "Kurven knækker ved pKₛ. En carboxylsyre har pKₛ omkring 4,8." }
+                slut: "COOH-gruppen gør stoffet til en syre. Over pKₛ er syren ladet, og log *D* falder." }
           ],
           faerdig: function (s) { s.saetOp(0); } },
 
-        { id: "kaede", navn: "Carbonkæden",
+        { id: "kaede", navn: "Carbonkæden", frivillig: true, knap: "Næste opgave →",
           trin: [
-              tegn("Forlæng carbonkæden med to carbonatomer.", "Træk fra et C",
+              tegn("Forlæng carbonkæden i butansyre med to carbonatomer.", "Træk fra et C",
                   function (s) { return s.harSyre() && s.antalC() >= s.startC + 2; },
                   function (s) { s.saetMol("hexansyre"); },
                   ["Værktøjet C er valgt til venstre for tavlen.", "Træk fra det yderste carbonatom i kæden.", "Et klik på et carbonatom sætter ét carbonatom på."],
@@ -383,17 +383,11 @@
                        { t: "Knækket rykkede mod højre", forkl: "Knækket ligger stadig ved pKₛ. COOH-gruppen er den samme som før." },
                        { t: "Hele kurven rykkede ned", forkl: "Den grå kurve er stoffet fra før. Den røde kurve ligger højere." }],
                 hint: ["Den grå kurve er stoffet fra før.", "Sammenlign den røde og den grå kurve ved pH 2.", "Den røde kurve ligger over den grå ved alle pH."],
-                slut: "En længere carbonkæde gør stoffet mere hydrofobt. Log *P* stiger, og hele kurven rykker op." },
-              { type: "valg", spm: "Hvor meget steg log *P* for hvert carbonatom, kæden blev længere?",
-                svar: [{ t: "Ca. 0,5", ok: true },
-                       { t: "Ca. 0,1", forkl: "Log *P* steg med ca. 1 for to carbonatomer. Det er ca. 0,5 for hvert." },
-                       { t: "Ca. 2", forkl: "Log *P* steg med ca. 1 for to carbonatomer tilsammen." }],
-                hint: ["Overslaget i midten viser log *P* nu og før.", "Træk log *P* fra før fra log *P* nu.", "Stigningen er for to carbonatomer. Divider med 2."],
-                slut: "Hvert carbonatom i kæden hæver log *P* med ca. 0,5." }
+                slut: "En længere carbonkæde gør stoffet mere hydrofobt. Log *P* stiger med ca. 0,5 pr. carbonatom, og hele kurven rykker op." }
           ],
           faerdig: function (s) { s.saetOp(1); } },
 
-        { id: "amin", navn: "En amin",
+        { id: "amin", navn: "En amin", frivillig: true, knap: "Næste opgave →",
           trin: [
               tegn("Sæt en NH₂-gruppe på pentan.", "Klik på et C",
                   function (s) { return s.harAmin(); },
@@ -406,19 +400,7 @@
                        { t: "Mest uladet", forkl: "pH 7,4 ligger under aminens pKₛ på ca. 10,5. Så har aminen optaget en hydron." },
                        { t: "Lige meget af hver", forkl: "Der er lige meget af hver form, når pH er lig med pKₛ." }],
                 hint: ["En amin er en base. Den optager en hydron og bliver positivt ladet.", "En base er mest ladet, når pH er lavere end pKₛ.", "Overslaget viser pKₛ omkring 10,5 for NH₂-gruppen."],
-                slut: "I blodet er aminen mest ladet, for pH 7,4 ligger langt under pKₛ. Derfor er log *D* lav i blodet." },
-              tegn("Sæt også en OH-gruppe på aminen.", "Klik på et C",
-                  function (s) { return s.harAmin() && s.harOH(); },
-                  function (s) { s.saetMol("5-aminopentan-1-ol"); },
-                  ["Værktøjet −OH er valgt til venstre for tavlen.", "OH-gruppen kan sidde på et hvilket som helst carbonatom.", "Klik på et carbonatom i kæden."],
-                  "Stoffet har nu både en NH₂-gruppe og en OH-gruppe.",
-                  function (s) { s.husk(); s.vt = ["gruppe:OH"]; s.vaelg("gruppe:OH"); }),
-              { type: "valg", spm: "Hvordan flyttede kurven sig, da stoffet fik en OH-gruppe?",
-                svar: [{ t: "Hele kurven rykkede ned", ok: true },
-                       { t: "Hele kurven rykkede op", forkl: "Den grå kurve er aminen fra før. Den blå kurve ligger lavere." },
-                       { t: "Knækket rykkede mod venstre", forkl: "Knækket ligger stadig ved aminens pKₛ. En OH-gruppe på en carbonkæde er hverken syre eller base." }],
-                hint: ["Den grå kurve er aminen fra før.", "Sammenlign den blå og den grå kurve ved pH 12.", "Den blå kurve ligger under den grå ved alle pH."],
-                slut: "OH-gruppen danner hydrogenbindinger til vand. Stoffet bliver mere hydrofilt, og log *P* falder." }
+                slut: "I blodet er aminen mest ladet, for pH 7,4 ligger langt under pKₛ. Derfor er log *D* lav i blodet." }
           ],
           faerdig: function (s) { s.saetOp(2); } },
 
@@ -429,60 +411,8 @@
                 goer: function (s) { s.saetMol("decansyre"); },
                 hint: ["Punktet på kurven viser log *D* i blodet ved pH 7,4.", "Log *D* stiger, når stoffet bliver mere hydrofobt.", "Gør carbonkæden længere, eller sæt en benzenring på."],
                 svarTekst: "Decansyre har en lang carbonkæde og log *D* over 0 i blodet.",
-                slut: "Stoffet er så hydrofobt, at log *D* er over 0 i blodet, selv om syren er næsten helt ladet." },
-              { type: "valg", spm: "Hvorfor ligger log *D* i blodet ca. 2,6 under log *P* for en carboxylsyre?",
-                svar: [{ t: "pH 7,4 ligger 2,6 over pKₛ", ok: true },
-                       { t: "Blodet er upolært", forkl: "Blodet er en vandig opløsning. Det er syrens ladning, der sænker log *D*." },
-                       { t: "Carbonkæden er for kort", forkl: "Carbonkæden ændrer log *P*. Afstanden mellem log *P* og log *D* afhænger af pH og pKₛ." }],
-                hint: ["Over pKₛ falder log *D* med 1 for hver pH-enhed.", "En carboxylsyre har pKₛ omkring 4,8.", "Træk 4,8 fra 7,4."],
-                slut: "Over pKₛ falder log *D* med 1 for hver pH-enhed, og blodets pH ligger 2,6 over pKₛ." }
+                slut: "Stoffet er så hydrofobt, at log *D* er over 0 i blodet, selv om syren er næsten helt ladet. Blodets pH ligger 2,6 over pKₛ, så log *D* ligger 2,6 under log *P*." }
           ],
           faerdig: function (s) { s.saetOp(3); } }
     ];
-
-    /* ... og saa beregningen med formlen (den gamle fane 4). Formlen for en base er bogens
-       (opgave B8.2.12); tyndtarmen med pH 6,5 er ikke blandt opgavens pH-vaerdier. */
-    var REGN_OPG = [
-        { id: "regn", navn: "Beregn log D", frivillig: true, knap: "Udfordring →",
-          trin: [
-              { type: "handling", spm: "Klik på tyndtarmen.", el: "sted_tarm", boble: "Klik",
-                maal: function (s) { return s.aktiv === "tarm"; },
-                goer: function (s) { s.klik("sted_tarm"); },
-                hint: ["Kroppens tre steder står i midten.", "Kortet med tyndtarmen har en gul ramme.", "Klik på kortet."],
-                svarTekst: "Tyndtarmen er valgt, og pH står på kortet." },
-              { type: "valg", spm: "Amfetamin er en base. Hvilken eksponent står i formlen for log *D* for en base?",
-                svar: [{ t: "pKₛ − pH", ok: true },
-                       { t: "pH − pKₛ", forkl: "pH − pKₛ står i formlen for en syre. For en base står pKₛ først." },
-                       { t: "pKₛ + pH", forkl: "Eksponenten er en forskel mellem pKₛ og pH." }],
-                hint: ["En base er mest ladet, når pH er lavere end pKₛ.", "Eksponenten er positiv, når stoffet er mest ladet.", "For en base står pKₛ først."],
-                efter: function (s) { s.a.formel = true; },
-                slut: "For en base står pKₛ − pH i eksponenten. Formlen står nu på arket." },
-              { type: "valg", spm: "Hvad er eksponenten pKₛ − pH i tyndtarmen?",
-                start: function (s) { s.a.eks = "spm"; },
-                svar: [{ t: "3,4", ok: true },
-                       { t: "−3,4", forkl: "pKₛ står først. pKₛ er større end tyndtarmens pH, så eksponenten er positiv." },
-                       { t: "16,4", forkl: "Eksponenten er en forskel. Træk pH fra pKₛ." }],
-                hint: ["pKₛ står på kortet med amfetamin.", "Tyndtarmens pH står på kortet med tyndtarmen.", "Træk 6,5 fra 9,9."],
-                til: "eks", flyvTekst: "3,4",
-                efter: function (s) { s.a.eks = true; },
-                slut: "Eksponenten er 9,9 − 6,5 = 3,4." },
-              { type: "felt", spm: "Beregn log *D* for amfetamin i tyndtarmen.",
-                start: function (s) { s.a.logd = "spm"; },
-                pre: "log *D* =", enhed: "", facit: -1.6, tol: 0.02, facitTekst: "−1,6",
-                fejl: function (v) {
-                    if (naer(v, 1.6)) return "Logaritmen skal trækkes fra log *P*, så log *D* bliver negativ.";
-                    if (naer(v, 5.2)) return "Logaritmen skal trækkes fra log *P*, ikke lægges til.";
-                    if (naer(v, -3.4)) return "Husk log *P* = 1,8 forrest i formlen.";
-                    if (naer(v, 1.8)) return "1,8 er log *P*. Træk logaritmen fra 1,8.";
-                    return "";
-                },
-                forkert: "Regn 10 opløftet til 3,4, læg 1 til, og tag logaritmen. Træk resultatet fra 1,8.",
-                hint: ["Formlen står på arket.", "log(1 + 10 opløftet til 3,4) er 3,4.", "Træk 3,4 fra 1,8."],
-                til: "logd", efter: function (s) { s.a.logd = true; s.res.tarm = true; },
-                slut: "I tyndtarmen er log *D* = −1,6. Det er samme tal, som kurven for amfetamin viser på fane 2." }
-          ],
-          faerdig: function (s) { s.saetOp(0); } }
-    ];
-
-    D.TEGN_OPG = paa("tavle", TAVLE_OPG).concat(paa("regn", REGN_OPG));
 }());

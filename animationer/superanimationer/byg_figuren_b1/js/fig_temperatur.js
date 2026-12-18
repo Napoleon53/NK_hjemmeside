@@ -9,11 +9,12 @@
    (Eₐ = 3,5 og 1,0 mod 1,3 i bogens formel), som tommelfingerreglen siger.
    Til hoejre bogens tommelfinger: soejler for 1, 2, 4 og 8 gange saa stor
    hastighed ved 20, 30, 40 og 50 °C.
-   B1.4 har kun ét fagord, temperatur. Som i 7.4 er der ord med igen fra
-   tidligere afsnit: reaktionshastighed (B1.1) og aktiveringsenergi (B1.3).
+   Fanen har ingen nye fagord (temperatur er ikke fagord i bogens liste
+   fra 18. dec. 2026). Ordene er med igen fra tidligere afsnit:
+   reaktionshastighed (B1.1) og aktiveringsenergi (B1.3).
    Ordet tommelfingerregel som titel paa soejlerne er taget ud paa
    brugerens oenske 1. nov. 2026 ("fjern ordet tommelfingerregel").
-   Tre ord i ét lag.
+   To ord i ét lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -40,23 +41,17 @@
     NK.FIGURER.temperatur = {
         vb: [1100, 540],
         lag: [
-            { navn: "Varmere og hurtigere", pladser: ["temperatur", "aktiveringsenergi", "reaktionshastighed"],
+            { navn: "Varmere og hurtigere", pladser: ["aktiveringsenergi", "reaktionshastighed"],
               ros: "Ved 30 °C har dobbelt så mange molekyler energi nok til at reagere. For hver 10 °C bliver reaktionshastigheden omtrent fordoblet." }
         ],
         pladser: [
-            { id: "temperatur", ord: ["temperatur"], x: 175, y: 62, maal: [L20.x + 22, L20.y - 17], dele: ["grader"],
-              omr: [{ r: [L20.x - 6, L20.y - 19, 58, 26, 7] }, { r: [L30.x - 6, L30.y - 19, 58, 26, 7] }],
-              fejl: { aktiveringsenergi: "<b>aktiveringsenergi</b> er den lodrette streg ved Eₐ. Pladsen peger på 20 °C og 30 °C ved kurverne.",
-                      reaktionshastighed: "<b>reaktionshastighed</b> måles i M/s. Pladsen peger på 20 °C og 30 °C ved de to kurver." } },
             { id: "aktiveringsenergi", ord: ["aktiveringsenergi"], x: 420, y: 62, maal: [X(EA) + 1, D.ya + 22], dele: ["ea"],
               omr: [{ r: [X(EA) - 9, D.ya + 2, 18, D.yb - D.ya - 2, 7] }],
-              fejl: { temperatur: "<b>temperatur</b> står ved kurverne som 20 °C og 30 °C. Pladsen peger på stregen ved Eₐ.",
-                      reaktionshastighed: "<b>reaktionshastighed</b> måles i M/s. Pladsen peger på stregen ved Eₐ, den energi, molekylerne skal have." } },
+              fejl: { reaktionshastighed: "<b>reaktionshastighed</b> måles i M/s. Pladsen peger på stregen ved Eₐ, den energi, molekylerne skal have." } },
 
             { id: "reaktionshastighed", ord: ["reaktionshastighed"], x: 840, y: 118, maal: [840, 118], titel: true, dele: ["soejler", "gange"],
               omr: [{ r: [SX[0] - SB / 2 - 14, 118, SX[3] - SX[0] + SB + 28, SY - 118 + 6, 12], tom: true }],
-              fejl: { temperatur: "<b>temperatur</b> står under søjlerne i °C. Pladsen er det, søjlernes højde viser.",
-                      aktiveringsenergi: "<b>aktiveringsenergi</b> er stregen ved Eₐ til venstre. Pladsen er det, søjlernes højde viser." } }
+              fejl: { aktiveringsenergi: "<b>aktiveringsenergi</b> er stregen ved Eₐ til venstre. Pladsen er det, søjlernes højde viser." } }
         ],
 
         tegn: function (api) {
@@ -84,7 +79,7 @@
             });
 
             api.del("grader", {
-                lag: 0,
+                lag: 0, auto: true,
                 fuld: function (g) {
                     return {
                         a: KV.tekst(g, L20.x, L20.y, "20 °C", { fs: 15, fed: true, farve: "#1b4aa3", anker: "start", halo: true }),

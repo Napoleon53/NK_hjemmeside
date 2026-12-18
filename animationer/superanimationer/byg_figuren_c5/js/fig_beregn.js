@@ -18,7 +18,12 @@
     var LAB = NK.LAB;
 
     var KA = { x: 30, y: 30, b: 420, h: 330 };           /* kortet med spritten */
-    var GX = 120, GTOP = 70, GBUND = 262, GB = 50, FYLD = 134;
+    /* Måleglasset på vægten er bogens ChatGPT-tegning r18-dens-vand (c5-dens-vand, 500 x 813 punkter):
+       glasset fylder x 207-293, væsken y 82-530, displayet x 118-382 og y 668-728 i billedet (18. dec. 2026) */
+    var GX = 150, BK = 0.364, BX = GX - 250 * BK, BY = 56;
+    function BXp(px) { return BX + px * BK; }
+    function BYp(py) { return BY + py * BK; }
+    var GL = BXp(209), GR = BXp(291), FYLD = BYp(82), VBUND = BYp(530);
     var RHO = { x: 330, y: 262 };                        /* densiteten */
     var KC = { x: 480, y: 30, b: 490, h: 330 };          /* kortet med måleresultatet */
     var NX = 700, NY = 160;                              /* grænsen mellem grå og teal cifre */
@@ -40,8 +45,8 @@
               ros: "Hver størrelse har et symbol, der skrives i beregningen, og en enhed, den måles i." }
         ],
         pladser: [
-            { id: "volumen", ord: ["volumen"], x: RHO.x, y: 150, maal: [GX + GB / 2 + 3, 198], dele: ["glas"],
-              omr: [{ r: [GX - GB / 2 + 1, FYLD - 4, GB - 2, GBUND - FYLD + 4, 4] }],
+            { id: "volumen", ord: ["volumen"], x: RHO.x, y: 150, maal: [GR + 3, 170], dele: ["glas"],
+              omr: [{ r: [GL, FYLD - 4, GR - GL, VBUND - FYLD + 4, 4] }],
               fejl: { densitet: "<b>densitet</b> er massen af én milliliter. Pladsen peger på, hvor meget spritten fylder i måleglasset.",
                       "betydende cifre": "<b>betydende cifre</b> er cifre i et tal. Pladsen peger på spritten i måleglasset.",
                       "størrelse": "<b>størrelse</b> passer på alt, der kan måles. Her spørges om den størrelse, der siger, hvor meget spritten fylder." } },
@@ -75,17 +80,18 @@
                 fuld: function (g) {
                     ORG.kort(g, KA.x, KA.y, KA.b, KA.h);
                     SV.tekst(g, KA.x + 20, KA.y + 30, "sprit", { "font-size": 16, "font-weight": 700, fill: F.svag, "text-anchor": "start" });
-                    LAB.vaegt(g, GX, GBUND + 10, 150, "40,5 g");
+                    NK.BIL(g, "c5-dens-vand", BX, BY, 500 * BK);
+                    SV.tekst(g, GX, BYp(698) + 5.5, "40,5 g", { "font-size": 15, "font-weight": 700, fill: "#bff2c8" });
                 }
             });
 
             api.del("glas", {
                 lag: 0,
                 fuld: function (g) {
-                    var m = LAB.maaleglas(g, GX, GTOP, GBUND, GB, FYLD, "#d6e8f7");
-                    SV.el("line", { x1: GX - GB / 2 - 14, y1: FYLD, x2: GX - GB / 2 - 4, y2: FYLD, stroke: F.svag, "stroke-width": 1.4 }, g);
-                    var t = SV.tekst(g, GX - GB / 2 - 17, FYLD + 5, "50,0 mL", { "font-size": 14, "font-weight": 700, fill: F.svag, "text-anchor": "end" });
-                    return { v: m.vaeske, t: t };
+                    var v = SV.el("rect", { x: GL + 2, y: FYLD, width: GR - GL - 4, height: VBUND - FYLD, rx: 3, fill: "#a9cdef", "fill-opacity": 0.35 }, g);
+                    SV.el("line", { x1: GL - 14, y1: FYLD, x2: GL - 4, y2: FYLD, stroke: F.svag, "stroke-width": 1.4 }, g);
+                    var t = SV.tekst(g, GL - 17, FYLD + 5, "50,0 mL", { "font-size": 14, "font-weight": 700, fill: F.svag, "text-anchor": "end" });
+                    return { v: v, t: t };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 400); an.pop(r.v, 150, 500); an.fade(r.t, 450, 400); }
             });

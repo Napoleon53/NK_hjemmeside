@@ -27,8 +27,11 @@
     var SL = 612;                                       /* pladserne nederst */
     var BF = { x: 486, y: 438, b: 36, h: 74 };          /* dråbeflasken */
     var RG = [590, 664], RG_TOP = 440, RG_BUND = 540;  /* reagensglassene */
-    var PM = { x: 732, y: 426, b: 124, h: 76 };         /* pH-metret */
-    var BG = { cx: 916, bund: 552, b: 76, h: 74 };      /* bægerglasset med elektroden */
+    /* pH-metret er en ChatGPT-tegning (ko7-ph-meter, 18. dec. 2026) med apparatet til venstre og
+       elektroden i en flaske til højre. Den er 1297 x 863 i originalen og står 228 bred fra (732, 400) */
+    var PMB = { x: 732, y: 400, b: 228 }, PMS = PMB.b / 1297;
+    var PM = { x: PMB.x, y: PMB.y + 410 * PMS, b: 770 * PMS, h: 453 * PMS };   /* selve apparatet */
+    var DISP = { x: PMB.x + 380 * PMS, y: PMB.y + 575 * PMS };                 /* midten af displayet */
 
     function midt(k) { return k.x + k.b / 2; }
     function skilt(id, k, dele, fejl) {
@@ -147,37 +150,34 @@
             api.del("glas", {
                 lag: 1, auto: true,
                 fuld: function (g) {
-                    LAB.reagensglas(g, RG[0], RG_TOP, RG_BUND, 30, "#f1cf45", 0.55);
-                    LAB.reagensglas(g, RG[1], RG_TOP, RG_BUND, 30, "#3f7bd8", 0.55);
-                    SV.tekst(g, RG[0], RG_BUND + 22, "citronsaft", { "font-size": 13, fill: F.svag });
-                    SV.tekst(g, RG[1], RG_BUND + 22, "sæbevand", { "font-size": 13, fill: F.svag });
-                    /* Bægerglasset, som elektroden står i */
-                    LAB.baeger(g, BG.cx, BG.bund, BG.b, BG.h, { top: BG.bund - BG.h * 0.55, fyld: "#f6e3a8" });
+                    /* Reagensglassene er ChatGPT-tegninger (18. dec. 2026), 120 høje fra RG_TOP - 10 */
+                    [["c7-glas-gul", RG[0]], ["c7-glas-blaa", RG[1]]].forEach(function (d) {
+                        var h = 120, b = h * 60 / NK.BIL_H(d[0], 60);
+                        NK.BIL(g, d[0], d[1] - b / 2, RG_TOP - 10, b);
+                    });
+                    SV.tekst(g, RG[0], RG_BUND + 30, "citronsaft", { "font-size": 13, fill: F.svag });
+                    SV.tekst(g, RG[1], RG_BUND + 30, "sæbevand", { "font-size": 13, fill: F.svag });
                 }
             });
 
             api.del("ind", {
                 lag: 1,
-                fuld: function (g) { return { f: LAB.draabeflaske(g, BF.x, BF.y, BF.b, BF.h, "BTB") }; },
+                fuld: function (g) {
+                    /* Dråbeflasken er en ChatGPT-tegning med en tom etiket (18. dec. 2026) */
+                    var f = SV.g(g), h = 92, b = h * 120 / 275, x = BF.x + BF.b / 2, y = BF.y - 14;
+                    NK.BIL(f, "c7-btb", x - b / 2, y, b);
+                    SV.tekst(f, x, y + 0.655 * h + 3.5, "BTB", { "font-size": 10, "font-weight": 700, fill: "#2b3036" });
+                    return { f: f };
+                },
                 byg: function (g, r, an) { an.pop(r.f, 0, 450); }
             });
 
             api.del("meter", {
                 lag: 1,
                 fuld: function (g) {
-                    var gg = SV.g(g), x = PM.x, y = PM.y;
-                    /* Kablet fra apparatet ned til elektroden i bægerglasset */
-                    SV.el("path", { d: "M" + (x + PM.b - 16) + "," + (y + PM.h) + " C" + (x + PM.b) + "," + (y + PM.h + 40) + " " + (BG.cx - 30) + "," + (y - 24) + " " + BG.cx + "," + (y - 6),
-                        fill: "none", stroke: "#3b4650", "stroke-width": 2.6, "stroke-linecap": "round" }, gg);
-                    SV.el("rect", { x: BG.cx - 6, y: y - 8, width: 12, height: BG.bund - y - 14, rx: 5, fill: "#dfe6ec", stroke: "#6b7782", "stroke-width": 1.3 }, gg);
-                    SV.el("ellipse", { cx: BG.cx, cy: BG.bund - 20, rx: 6, ry: 8, fill: "#eef3f7", stroke: "#6b7782", "stroke-width": 1.2 }, gg);
-                    /* Selve apparatet med display og knapper */
-                    SV.el("rect", { x: x, y: y, width: PM.b, height: PM.h, rx: 10, fill: "#eef2f5", stroke: "#5f6b75", "stroke-width": 1.5 }, gg);
-                    SV.el("rect", { x: x + 12, y: y + 12, width: PM.b - 24, height: 34, rx: 5, fill: "#1c262c" }, gg);
-                    SV.tekst(gg, x + PM.b / 2, y + 37, "4,2", { "font-size": 22, "font-weight": 700, fill: "#a8f5c8" });
-                    [0, 1, 2].forEach(function (i) {
-                        SV.el("circle", { cx: x + 30 + i * 32, cy: y + 61, r: 6, fill: "#c3cbd3", stroke: "#6b7782", "stroke-width": 1 }, gg);
-                    });
+                    var gg = SV.g(g);
+                    NK.BIL(gg, "c7-ph-meter", PMB.x, PMB.y, PMB.b);
+                    SV.tekst(gg, DISP.x, DISP.y + 9, "4,2", { "font-size": 26, "font-weight": 700, fill: "#26323a" });
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.pop(r.g, 0, 450); }

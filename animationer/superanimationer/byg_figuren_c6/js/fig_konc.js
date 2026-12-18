@@ -21,6 +21,12 @@
     var V = { x: 355, y: 50, b: 290, h: 160 };            /* vandet */
     var O = { x: 690, y: 50, b: 290, h: 160 };            /* saltvandet */
     function mid(k) { return k.x + k.b / 2; }
+    /* Et bægerglas med vand (ChatGPT-tegning, 18. dec. 2026): 100 høj fra y = 90, vandet fra y = 143 */
+    function glas(g, cx) {
+        var gg = SV.g(g), h = 100, b = h * 180 / NK.BIL_H("c6-vand", 180);
+        NK.BIL(gg, "c6-vand", cx - b / 2, 90, b);
+        return gg;
+    }
 
     var E = { x: 200, y: 258, b: 380, h: 192 };           /* etiketten */
     var LX = E.x + 34, LY = [329, 379, 429];              /* linjernes start og midte */
@@ -123,17 +129,9 @@
                     LAB.kort(g, S.x, S.y, S.b, S.h);
                     SV.tekst(g, mid(S), S.y + 30, "9,0 g salt, NaCl", { "font-size": 15, "font-weight": 700, fill: F.svag });
                     var x = mid(S), y = S.y + 118;
-                    /* Urglasset */
-                    SV.el("path", { d: "M" + (x - 62) + "," + y + " Q" + x + "," + (y + 30) + " " + (x + 62) + "," + y + " Q" + x + "," + (y + 21) + " " + (x - 62) + "," + y + " Z",
-                        fill: "#e8eef3", stroke: LAB.KANT, "stroke-width": 1.4 }, g);
-                    /* Bunken af salt */
-                    var b = SV.g(g);
-                    SV.el("path", { d: "M" + (x - 40) + "," + (y + 9) + " C" + (x - 30) + "," + (y - 4) + " " + (x - 16) + "," + (y - 34) + " " + x + "," + (y - 35) +
-                        " C" + (x + 16) + "," + (y - 34) + " " + (x + 30) + "," + (y - 4) + " " + (x + 40) + "," + (y + 9) + " Q" + x + "," + (y + 16) + " " + (x - 40) + "," + (y + 9) + " Z",
-                        fill: "#fbfcfd", stroke: "#98a4ab", "stroke-width": 1.1 }, b);
-                    [[-14, -8], [8, -20], [18, -2], [-4, -26], [-24, 2], [2, -6]].forEach(function (p) {
-                        SV.el("rect", { x: x + p[0] - 2, y: y + p[1] - 2, width: 4, height: 4, fill: "#e3e9ee", stroke: "#b6c0c8", "stroke-width": 0.5 }, b);
-                    });
+                    /* Bunken af salt er bogens tegning fra 5.3 (18. dec. 2026) */
+                    var b = SV.g(g), bb = 150;
+                    NK.BIL(b, "c6-salt", x - bb / 2, y + 22 - NK.BIL_H("c6-salt", bb), bb);
                     return { b: b };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 400); an.pop(r.b, 200, 450); }
@@ -144,8 +142,8 @@
                 fuld: function (g) {
                     LAB.kort(g, V.x, V.y, V.b, V.h);
                     SV.tekst(g, mid(V), V.y + 30, "991 g vand, H_2O", { "font-size": 15, "font-weight": 700, fill: F.svag });
-                    var r = LAB.baeger(g, mid(V), V.y + 136, 84, 80, { top: V.y + 76 });
-                    return { v: r.v };
+                    var v = glas(g, mid(V));
+                    return { v: v };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 400); an.fade(r.v, 200, 500); }
             });
@@ -155,7 +153,7 @@
                 fuld: function (g) {
                     LAB.kort(g, O.x, O.y, O.b, O.h);
                     SV.tekst(g, mid(O), O.y + 30, "1000 g saltvand", { "font-size": 15, "font-weight": 700, fill: F.svag });
-                    var bx = O.x + 76, r = LAB.baeger(g, bx, O.y + 136, 84, 80, { top: O.y + 76 });
+                    var bx = O.x + 76, v = glas(g, bx);
                     var zx = O.x + 214, zy = O.y + 92;
                     LAB.lup(g, zx, zy, 46, [bx + 10, O.y + 108]);
                     var ioner = SV.g(g);
@@ -166,7 +164,7 @@
                     LAB.na(ioner, zx - 16, zy + 13, 7.5);
                     LAB.cl(ioner, zx + 2, zy + 30, 10);
                     LAB.na(ioner, zx - 2, zy - 2, 7.5);
-                    return { v: r.v, i: ioner };
+                    return { v: v, i: ioner };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 400); an.pop(r.i, 250, 500); }
             });

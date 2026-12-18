@@ -60,13 +60,15 @@
     /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ (WebP). Den gamle
        SVG tegnes, til billedet er hentet (regel R27). Kun billederne i
        BILLEDER hentes; et nyt billede skal skrives paa listen. ?v= skiftes,
-       naar et billede faar nyt indhold under samme navn. */
+       naar et billede faar nyt indhold under samme navn. 18. dec. 2026 (Niels:
+       "Agurkerne er lidt grimme"): en frisk agurkeskive i stedet for den
+       syltede og et fyldt agurkglas (agurkglas_fuld). */
     var BIL = {};
     var BILLEDER = ["gryde", "kurv", "kurv_bolle", "stegeplade", "ostepakke", "klokke", "braet", "agurkglas", "kammer", "kasse",
-        "poelse", "broed", "agurk", "bolle", "boef", "ost"];
+        "poelse", "broed", "agurk", "bolle", "boef", "ost", "agurkglas_fuld"];
     function bil(navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp?v=4dec2"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp?v=18dec"; }
         return b;
     }
 

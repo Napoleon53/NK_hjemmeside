@@ -10,6 +10,7 @@
    i NK.UDELADT.
    ===================================================================== */
 var NK = window.NK || {};
+NK.SORT_TEKST = true;                 /* ingen grå tekst i B (se SV.el i svg.js, 18. dec. 2026) */
 window.NK = NK;
 
 (function () {
@@ -20,44 +21,40 @@ window.NK = NK;
     NK.KAPITEL = "B1";
     /* Fanernes afsnit: B1.3 har to faner (aktiveringsenergi og temperatur), 24. nov. 2026 */
     NK.AFSNIT = ["B1.1", "B1.2", "B1.3", "B1.3", "B1.4"];
-    NK.ANTAL_FAGORD = 21;
+    NK.ANTAL_FAGORD = 16;
 
     NK.FORKLARING = {
         /* B1.1 Reaktionshastighed */
-        "reaktionshastighed": "Angiver, hvor meget koncentrationen af et stof ændrer sig pr. sekund. Symbolet er v, og enheden er M/s.",
-        "gennemsnitshastighed": "Ændringen i koncentrationen i et tidsrum divideret med den tid, der er gået. På grafen er det hældningen på linjen mellem to punkter på kurven.",
-        "tangent": "Ret linje, der rører kurven i et punkt og har samme hældning som kurven dér. Hældningen viser reaktionshastigheden til netop det tidspunkt.",
-        "starthastighed": "Reaktionshastigheden i det øjeblik, reaktionen begynder (t = 0 s). Symbolet er v₀.",
-        /* B1.2 Koncentration og sammenstød */
-        "sammenstødsmodel": "Forklaring, der siger, at partikler kun kan reagere, når de rammer hinanden. Jo oftere det sker, jo hurtigere går reaktionen.",
-        "hastighedsudtryk": "Formel, der viser, hvordan reaktionshastigheden afhænger af koncentrationerne. Eksponenterne i formlen kan kun findes ved forsøg.",
-        "hastighedskonstant": "Konstanten k i formlen for reaktionshastigheden. Den har én værdi for den enkelte reaktion ved en bestemt temperatur.",
-        "eksponent": "Tal, som en koncentration er opløftet til i formlen for reaktionshastigheden. Tallet findes ved forsøg og er som regel 0, 1 eller 2.",
+        "reaktionshastighed": "Ændringen i et stofs koncentration pr. sekund. Symbolet er v, og enheden er M/s.",
+        "gennemsnitlig reaktionshastighed": "Ændringen i koncentrationen i et tidsrum divideret med den tid, der er gået. På grafen er det hældningen af linjen mellem to punkter på kurven, regnet uden fortegn.",
+        "starthastighed": "Ændringen i koncentration pr. sekund ved tiden 0, lige når reaktionen begynder. Den skrives v₀.",
+        /* B1.2 Koncentration */
+        "hastighedsudtryk": "Formel, der angiver v som funktion af koncentrationerne. Eksponenterne i formlen kan kun findes ved forsøg.",
+        "hastighedskonstant": "Tallet k i formlen for v. Det er fast for den enkelte reaktion ved en bestemt temperatur.",
         /* B1.3 Aktiveringsenergi */
-        "energiprofil": "Graf, der viser stoffernes energi under en reaktion. Vejen fra reaktanter til produkter går over en bakke.",
+        "energiprofil": "Graf over stoffernes energi som funktion af, hvor langt reaktionen er nået. Vejen fra reaktanter til produkter går over en bakke.",
         "det aktiverede kompleks": "Tilstanden på toppen af bakken i en energiprofil. De gamle bindinger er ved at blive brudt, og de nye er ved at blive dannet.",
-        "aktiveringsenergi": "Den mindste energi, molekylerne skal støde sammen med for at kunne reagere. Symbolet er Eₐ, og enheden er kJ/mol.",
-        "exoterm": "Siges om en reaktion, hvor produkterne har mindre energi end reaktanterne. Energiforskellen afgives til omgivelserne, som regel som varme.",
-        "endoterm": "Siges om en reaktion, hvor produkterne har mere energi end reaktanterne. Reaktionen optager energi fra omgivelserne, som i en kuldepose.",
-        /* B1.4 Temperatur */
-        "temperatur": "Mål for, hvor meget bevægelsesenergi molekylerne har i gennemsnit. Jo højere temperaturen er, jo hurtigere bevæger molekylerne sig.",
-        /* B1.5 Katalysatorer og enzymer */
-        "katalysator": "Stof, der får en reaktion til at gå hurtigere uden selv at blive brugt. Stoffet giver reaktionen en vej med lavere aktiveringsenergi.",
-        "inhibitor": "Stof, der får en reaktion til at gå langsommere. Mange inhibitorer binder sig til katalysatoren, så den mister sin virkning.",
+        "aktiveringsenergi": "Energiforskellen mellem reaktanterne og toppen af energiprofilen. Molekylerne skal støde sammen med mindst denne energi for at reagere. Symbolet er Eₐ, og enheden er kJ/mol.",
+        "exoterm": "Siges om en reaktion, der afgiver energi til omgivelserne, som regel som varme. Produkterne ligger lavere end reaktanterne på energiprofilen.",
+        "endoterm": "Siges om en reaktion, der optager energi fra omgivelserne, for eksempel fotosyntesen. Produkterne ligger højere end reaktanterne på energiprofilen.",
+        /* B1.4 Katalysatorer og enzymer */
+        "katalysator": "Stof, der øger en reaktions hastighed uden selv at blive forbrugt. Det giver reaktionen et forløb med lavere aktiveringsenergi.",
         "enzym": "Protein, der virker som katalysator i en levende organisme. Navnet ender som regel på -ase.",
-        "substrat": "Stoffet, som et enzym arbejder på. For enzymet amylase i spyt er det stivelse.",
+        "substrat": "Stof, hvis reaktion et enzym katalyserer. For enzymet amylase i spyt er det stivelse.",
         "aktivt center": "Fordybning i et enzym, hvor substratet passer præcis ind som en nøgle i en lås.",
         "optimum": "Den temperatur, hvor et enzym er mest aktivt. Ved højere temperaturer mister enzymet sin foldning.",
-        "denaturere": "At miste sin form, som et enzym gør ved for høj temperatur. Bagefter virker enzymet ikke."
+        "inhibitor": "Stof, der nedsætter en reaktions hastighed. Mange af dem binder sig til katalysatoren, så den mister sin virkning."
     };
 
     /* Fagord fra listen, der med vilje ikke er paa en figur. Brugeren
-       1. nov. 2026, da figurerne var lavet: "Fjern hele delen med
-       sammenstødsmodel" (vinduerne med sammenstoed i B1.2) og "fjern
-       energidiagrammet fra 1.5", hvor katalysator sad paa den lave kurve.
+       1. nov. 2026, da figurerne var lavet: "fjern energidiagrammet fra
+       1.5", hvor katalysator sad paa den lave kurve. Sammenstødsmodel er
+       ikke fagord i bogens liste fra 18. dec. 2026, og forklaringerne er
+       bogens (tangent, eksponent, temperatur og denaturere er taget ud, og
+       gennemsnitshastighed hedder gennemsnitlig reaktionshastighed).
        Brugeren vil senere slaa afsnit i kapitel B1 sammen (B1.2 og B1.4),
        saa kapitlet faar 3 eller 4 afsnit. */
-    NK.UDELADT = ["sammenstødsmodel", "katalysator"];
+    NK.UDELADT = ["katalysator"];
 
     /* Ingen ord fra andre kapitler. Ordet tommelfingerregel (titlen paa
        bogens boks i B1.4) var med som ord, der er vaerd at traene, men er

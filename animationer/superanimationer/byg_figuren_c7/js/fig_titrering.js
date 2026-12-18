@@ -11,7 +11,7 @@
    og Én dråbe mere) og en dråbeflaske uden navn. Under hver kolbe står
    kort, hvad man ser, og i grafen står der, at indikatoren skifter farve
    i det lyserøde bånd (tilføjet 1. nov. 2026).
-   Fire fagord i to lag.
+   Tre fagord i ét lag (samlet 18. dec. 2026, et lag skal have mindst to fagord).
    ===================================================================== */
 (function () {
     "use strict";
@@ -47,29 +47,20 @@
     NK.FIGURER.titrering = {
         vb: [1000, 640],
         lag: [
-            { navn: "Kurven", pladser: ["titrerkurve", "ækvivalenspunkt"],
-              ros: "Titrerkurven viser pH i kolben. Ved ækvivalenspunktet efter 17,0 mL springer pH flere enheder." },
-            { navn: "Farven", pladser: ["phenolphthalein", "omslag"],
-              ros: "Phenolphthalein er farveløs i syren. Ved omslaget gør én dråbe mere opløsningen svagt lyserød." }
+            { navn: "Titreringen", pladser: ["titrerkurve", "ækvivalenspunkt", "phenolphthalein"],
+              ros: "Titrerkurven viser pH i kolben. Ved ækvivalenspunktet springer pH, og phenolphthalein gør opløsningen svagt lyserød." }
         ],
         pladser: [
             { id: "titrerkurve", ord: ["titrerkurve"], x: G.x + G.b / 2, y: G.y, maal: [G.x + G.b / 2, G.y], titel: true, dele: ["graf"],
               omr: [{ r: [G.x - 6, G.y - 6, G.b + 12, G.h + 12, 18], tom: true }],
-              fejl: { "ækvivalenspunkt": "<b>ækvivalenspunkt</b> er ét punkt på kurven. Overskriften gælder hele grafen med pH og volumen.",
-                      omslag: "<b>omslag</b> er farveskiftet i kolben. Overskriften gælder hele grafen med pH og volumen." } },
+              fejl: { "ækvivalenspunkt": "<b>ækvivalenspunkt</b> er ét punkt på kurven. Overskriften gælder hele grafen med pH og volumen." } },
             { id: "ækvivalenspunkt", ord: ["ækvivalenspunkt"], x: SX, y: Y(PE), maal: [X(17) + 10, Y(PE)], dele: ["aekv"],
               omr: [{ c: [X(17), Y(PE), 14] }],
-              fejl: { omslag: "<b>omslag</b> er farveskiftet, man ser i kolben. Pladsen peger på punktet på kurven, hvor pH springer.",
-                      titrerkurve: "<b>titrerkurve</b> er hele grafen. Pladsen peger kun på punktet, hvor pH springer." } },
+              fejl: { titrerkurve: "<b>titrerkurve</b> er hele grafen. Pladsen peger kun på punktet, hvor pH springer." } },
 
             { id: "phenolphthalein", ord: ["phenolphthalein"], x: SX, y: DF.y + 22, maal: [DF.x + DF.b + 8, DF.y + 22], dele: ["draabe"],
               omr: [{ r: [DF.x - 6, DF.y - 24, DF.b + 12, DF.h + 30, 8] }],
-              fejl: { omslag: "<b>omslag</b> er selve farveskiftet. Pladsen peger på flasken med stoffet, der skifter farve.",
-                      "ækvivalenspunkt": "<b>ækvivalenspunkt</b> er punktet på kurven. Pladsen peger på flasken med stoffet, der skifter farve." } },
-            { id: "omslag", ord: ["omslag"], x: SX, y: 596, maal: [KX[2] + 50, KB - 22], dele: ["lyseroed"],
-              omr: [{ r: [KX[2] - 56, KB - KH - 8, 112, KH + 16, 10] }],
-              fejl: { "ækvivalenspunkt": "<b>ækvivalenspunkt</b> er punktet på kurven, hvor pH springer. Pladsen peger på kolben, hvor én dråbe mere har gjort opløsningen lyserød.",
-                      phenolphthalein: "<b>phenolphthalein</b> er stoffet i flasken. Pladsen peger på selve farveskiftet i kolben." } }
+              fejl: { "ækvivalenspunkt": "<b>ækvivalenspunkt</b> er punktet på kurven. Pladsen peger på flasken med stoffet, der skifter farve." } }
         ],
 
         tegn: function (api) {
@@ -126,7 +117,7 @@
             }
 
             api.del("kolber", {
-                lag: 1, auto: true,
+                lag: 0, auto: true,
                 fuld: function (g) {
                     kolbe(g, 0, "Før", "#eef4f8", "eddikesyre og indikator");
                     kolbe(g, 1, "Under", "#eef4f8", "farven forsvinder igen");
@@ -134,13 +125,17 @@
             });
 
             api.del("draabe", {
-                lag: 1,
-                fuld: function (g) { return { f: LAB.draabeflaske(g, DF.x, DF.y, DF.b, DF.h, "") }; },
+                lag: 0,
+                fuld: function (g) {                                   /* ChatGPT-dråbeflasken fra 7.2 (c7-btb) */
+                    var gg = SV.g(g), H = DF.h + 19, w = H * NK.BIL_MAAL["c7-btb"][0] / NK.BIL_MAAL["c7-btb"][1];
+                    NK.BIL(gg, "c7-btb", DF.x + DF.b / 2 - w / 2, DF.y - 19, w);
+                    return { f: gg };
+                },
                 byg: function (g, r, an) { an.pop(r.f, 0, 450); }
             });
 
             api.del("lyseroed", {
-                lag: 1,
+                lag: 0, auto: true,
                 fuld: function (g) { return { k: kolbe(g, 2, "Én dråbe mere", "#f6c2d7", "al syren er brugt").g }; },
                 byg: function (g, r, an) { an.fade(g, 0, 500); }
             });

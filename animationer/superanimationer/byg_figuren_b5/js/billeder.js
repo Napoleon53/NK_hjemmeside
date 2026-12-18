@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {"b5-spektrofotometer": [1400, 424], "b5-sf-kuvette": [106, 267], "b5-lampe": [366, 291], "b5-kuvette-roed": [108, 298], "b5-oeje": [372, 305], "b5-std-0": [159, 477], "b5-std-1": [158, 477], "b5-std-2": [158, 478], "b5-std-3": [159, 479], "b5-std-4": [159, 479], "b5-std-5": [159, 479], "b5-std-proeve": [159, 479], "b5-std-flaske": [400, 917]};
+    NK.BIL_MAAL = {"b5-spektrofotometer": [1400, 424], "b5-sf-kuvette": [106, 267], "b5-lampe": [366, 291], "b5-kuvette-roed": [108, 298], "b5-oeje": [372, 305], "b5-std-0": [159, 477], "b5-std-1": [158, 477], "b5-std-2": [158, 478], "b5-std-3": [159, 479], "b5-std-4": [159, 479], "b5-std-5": [159, 479], "b5-std-proeve": [159, 479], "b5-std-flaske": [400, 917], "b5-kuv-gul": [120, 407], "b5-kuv-orange": [120, 423]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

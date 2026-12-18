@@ -43,22 +43,16 @@
         return k;
     }
 
+    /* Guldbarren og vanddråben er ChatGPT-tegninger (18. dec. 2026) med midten i (x, y) */
     function guldbarre(g, x, y, s) {
-        var gg = SV.g(g);
-        var b = 26 * s, h = 13 * s, t = 7 * s;
-        SV.el("path", { d: "M" + (x - b) + "," + (y + h) + " L" + (x + b) + "," + (y + h) + " L" + (x + b - t) + "," + (y - h) + " L" + (x - b + t) + "," + (y - h) + " Z",
-            fill: "url(#k-guld)", stroke: "#a87b0c", "stroke-width": 1.2 }, gg);
-        SV.el("path", { d: "M" + (x - b + t + 3) + "," + (y - h + 3) + " L" + (x + b - t - 3) + "," + (y - h + 3), stroke: "#fff6cf", "stroke-width": 2, "stroke-linecap": "round" }, gg);
+        var gg = SV.g(g), b = 62 * s;
+        NK.BIL(gg, "c1-guld", x - b / 2, y - NK.BIL_H("c1-guld", b) / 2, b);
         return gg;
     }
 
     function draabe(g, x, y, s) {
-        var gg = SV.g(g);
-        var r = 12 * s;
-        SV.el("path", { d: "M" + x + "," + (y - 2.2 * r) + " C" + (x + 0.4 * r) + "," + (y - 1.3 * r) + " " + (x + r) + "," + (y - 0.7 * r) + " " + (x + r) + "," + y +
-            " A" + r + "," + r + " 0 1 1 " + (x - r) + "," + y + " C" + (x - r) + "," + (y - 0.7 * r) + " " + (x - 0.4 * r) + "," + (y - 1.3 * r) + " " + x + "," + (y - 2.2 * r) + " Z",
-            fill: "url(#vand)", stroke: "#3f7fb5", "stroke-width": 1.2 }, gg);
-        SV.el("ellipse", { cx: x - 0.4 * r, cy: y - 0.2 * r, rx: 0.22 * r, ry: 0.4 * r, fill: "#ffffff", "fill-opacity": 0.6 }, gg);
+        var gg = SV.g(g), h = 40 * s, b = h * 100 / 120;
+        NK.BIL(gg, "c1-draabe", x - b / 2, y - 26 * s, b);
         return gg;
     }
 
@@ -133,11 +127,7 @@
             api.del("glas", {
                 lag: 0,
                 fuld: function (g) { return glasForm(g); },
-                byg: function (g, r, an) {
-                    an.fade(r.krop, 0, 300);
-                    r.vand.classList.add("anim");
-                    an.glid(r.vand, 0, 40, 150, 700);
-                }
+                byg: function (g, r, an) { an.fade(r.krop, 0, 500); }
             });
 
             api.del("lup", {
@@ -246,22 +236,12 @@
             });
 
             /* ----- Tegnehjaelp ----------------------------------------------- */
+            /* Glasset med vand er en ChatGPT-tegning (18. dec. 2026); vandet står fra y 216 */
             function glasForm(g) {
-                var x = GLAS.x, y = GLAS.y, b = GLAS.b, bund = GLAS.bund - 2;
-                var krop = "M" + x + "," + y + " L" + x + "," + (bund - 12) + " Q" + x + "," + bund + " " + (x + 12) + "," + bund +
-                    " L" + (x + b - 12) + "," + bund + " Q" + (x + b) + "," + bund + " " + (x + b) + "," + (bund - 12) + " L" + (x + b) + "," + y;
-                var vandY = y + 46;
-                var vandG = SV.g(g);
-                SV.el("path", { d: "M" + (x + 2) + "," + vandY + " L" + (x + 2) + "," + (bund - 12) + " Q" + (x + 2) + "," + (bund - 2) + " " + (x + 13) + "," + (bund - 2) +
-                    " L" + (x + b - 13) + "," + (bund - 2) + " Q" + (x + b - 2) + "," + (bund - 2) + " " + (x + b - 2) + "," + (bund - 12) + " L" + (x + b - 2) + "," + vandY + " Z", fill: "url(#vand)" }, vandG);
-                SV.el("ellipse", { cx: x + b / 2, cy: vandY, rx: b / 2 - 2, ry: 6, fill: "#cfe8f8", stroke: "#8cc0e3", "stroke-width": 1 }, vandG);
-                var kropG = SV.g(g);
-                SV.el("path", { d: krop, fill: "url(#glas)", stroke: "#7f93a6", "stroke-width": 1.8 }, kropG);
-                SV.el("ellipse", { cx: x + b / 2, cy: y, rx: b / 2, ry: 7, fill: "none", stroke: "#7f93a6", "stroke-width": 1.8 }, kropG);
-                SV.el("line", { x1: x + 12, y1: y + 18, x2: x + 12, y2: bund - 20, stroke: "#ffffff", "stroke-width": 5, "stroke-opacity": 0.55, "stroke-linecap": "round" }, kropG);
-                for (var i = 0; i < 4; i++) SV.el("line", { x1: x + b - 22, y1: y + 40 + i * 24, x2: x + b - 8, y2: y + 40 + i * 24, stroke: "#8fa3b5", "stroke-width": 1.2 }, kropG);
-                SV.el("circle", { cx: x + 50, cy: 236, r: 9, fill: "none", stroke: "#6d7d8d", "stroke-width": 1.4 }, kropG);
-                return { krop: kropG, vand: vandG };
+                var kropG = SV.g(g), b = 110;
+                NK.BIL(kropG, "c1-vand", GLAS.x + GLAS.b / 2 - b / 2, GLAS.bund - NK.BIL_H("c1-vand", b), b);
+                SV.el("circle", { cx: GLAS.x + 50, cy: 236, r: 9, fill: "none", stroke: "#6d7d8d", "stroke-width": 1.4 }, kropG);
+                return { krop: kropG };
             }
 
             function keglen(g) {

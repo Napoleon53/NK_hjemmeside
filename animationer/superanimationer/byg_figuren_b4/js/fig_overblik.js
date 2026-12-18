@@ -8,7 +8,9 @@
    ethyl(ethanoat). Pilene er mærket med trin 1 til 3 i stedet for
    reaktionstyperne, så trin 2 ikke siger oxidation. En stiplet pil under
    ruten viser, at planen laves baglæns fra produktet.
-   Tre fagord i ét lag.
+   18. dec. 2026: Reduktion er ikke et fagord i B4 (i bogen til C-niveau
+   handler ordet om elektroner), så den nederste pil har ordet som tekst.
+   To fagord i ét lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -28,22 +30,16 @@
     NK.FIGURER.overblik = {
         vb: [1160, 536],
         lag: [
-            { navn: "Reaktioner og syntese", pladser: ["oxidation", "reduktion", "syntese"],
+            { navn: "Reaktioner og syntese", pladser: ["oxidation", "syntese"],
               ros: "Den øverste pil er en oxidation, og den nederste pil er en reduktion. En syntese er en rute i flere trin." }
         ],
         pladser: [
             { id: "oxidation", ord: ["oxidation"], x: (PX[0] + PX[1]) / 2, y: KO.y + 46, maal: [(PX[0] + PX[1]) / 2, OY - 22], dele: ["pilO"],
               omr: [{ r: [PX[0] - 8, OY - 24, PX[1] - PX[0] + 16, 24, 10] }],
-              fejl: { reduktion: "<b>reduktion</b> er det omvendte af en oxidation. Ad den øverste pil får carbonatomet en binding mere til oxygen og færre til hydrogen.",
-                      syntese: "<b>syntese</b> er en fremstilling i flere trin. Pladsen peger på én reaktion, hvor OH bliver til C=O." } },
-            { id: "reduktion", ord: ["reduktion"], x: (PX[0] + PX[1]) / 2, y: KO.y + KO.h - 34, maal: [(PX[0] + PX[1]) / 2, OY + 22], dele: ["pilR"],
-              omr: [{ r: [PX[0] - 8, OY, PX[1] - PX[0] + 16, 24, 10] }],
-              fejl: { oxidation: "<b>oxidation</b> går den anden vej. Ad den nederste pil bliver C=O i propanon til OH i propan-2-ol.",
-                      syntese: "<b>syntese</b> er en fremstilling i flere trin. Pladsen peger på én reaktion, hvor C=O bliver til OH." } },
+              fejl: { syntese: "<b>syntese</b> er en fremstilling i flere trin. Pladsen peger på én reaktion, hvor OH bliver til C=O." } },
             { id: "syntese", ord: ["syntese"], x: KS.x + KS.b / 2, y: KS.y, maal: [KS.x + KS.b / 2, KS.y], titel: true, dele: ["rute"],
               omr: [{ r: [KS.x - 5, KS.y - 5, KS.b + 10, KS.h + 10, 18], tom: true }],
-              fejl: { oxidation: "<b>oxidation</b> er kun ét af trinnene. Kortets titel gælder hele ruten fra ethen til ethyl(ethanoat).",
-                      reduktion: "<b>reduktion</b> er én reaktion. Kortets titel gælder hele ruten i flere trin." } }
+              fejl: { oxidation: "<b>oxidation</b> er kun ét af trinnene. Kortets titel gælder hele ruten fra ethen til ethyl(ethanoat)." } }
         ],
 
         tegn: function (api) {
@@ -86,9 +82,11 @@
                 byg: function (g, r, an) { an.fade(g, 0, 450); }
             });
             api.del("pilR", {
-                lag: 0,
-                fuld: function (g) { return { p: ORG.reaktionspil(g, PX[1], PX[0], OY + 10) }; },
-                byg: function (g, r, an) { an.fade(g, 0, 450); }
+                lag: 0, auto: true,
+                fuld: function (g) {
+                    ORG.reaktionspil(g, PX[1], PX[0], OY + 10);
+                    ORG.t(g, (PX[0] + PX[1]) / 2, OY + 38, "reduktion", { fs: 15, farve: F.blaek });
+                }
             });
             api.del("rute", {
                 lag: 0,

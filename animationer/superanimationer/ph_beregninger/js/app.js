@@ -6,8 +6,8 @@
    fanes panel, saa Ans og det tastede foelger med fra fane til fane.
 
    Tastaturet: tal og regnetegn gaar til lommeregneren (Enter er =), naar
-   man ikke staar i et svarfelt. T teori, H rundvisning, K Kemichaels
-   praesentation, M Maple, Esc lukker.
+   man ikke staar i et svarfelt. T teori, H rundvisning, M Maple, Esc
+   lukker.
    ===================================================================== */
 (function () {
     "use strict";
@@ -35,10 +35,7 @@
         R.stopDemo();
         R.flyt(NK.el(id.replace("fane-", "") + "-regnerplads"));
         if (NK.Rundvisning) NK.Rundvisning.luk();
-        if (sims[id]) {
-            sims[id].tilpas();
-            if (sims[id].startIntro) sims[id].startIntro(false);   /* tilbuddet, foerste gang i browseren */
-        }
+        if (sims[id]) sims[id].tilpas();
     }
     NK.visFane = visFane;
     NK.aktivSim = function () { return sims[aktivFane]; };
@@ -77,7 +74,6 @@
         if (e.key === "Escape") {
             lukAlle();
             if (NK.Rundvisning) NK.Rundvisning.luk();
-            if (sim && sim.springIntro) sim.springIntro();
             return;
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -88,7 +84,6 @@
         }
         /* Enter paa en knap uden for lommeregneren trykker paa knappen */
         if ((e.key === "Enter" || e.key === " ") && e.target && e.target.tagName === "BUTTON") return;
-        if (e.key === "k" || e.key === "K") { if (sim && sim.startIntro) sim.startIntro(true); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (sim && sim.tast && sim.tast(e)) { e.preventDefault(); }

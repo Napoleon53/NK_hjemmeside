@@ -7,7 +7,9 @@
    infrarødt; farvernes navne er taget af, og aksen siger kun nm, for
    "bølgelængde i nm" ville afsloere pladsen ved bølgerne).
    I midten bogens lys-absorption: hvidt lys fra en lampe gennem en rød
-   opløsning til oejet. "bliver absorberet" er pladsen.
+   opløsning til oejet. Den staar i farver fra start i laget med
+   farvecirklen, for hvidt lys og absorbere er ikke fagord i bogen fra
+   18. dec. 2026.
    Nederst til venstre bogens farvecirkel med permanganat: det grønne lys
    er mørkt i ringen, og pilen gaar tvaers over til lilla. Farvecirkel er
    titel paa en ramme om ringen, saa den ikke staar over forklaringen om
@@ -19,7 +21,7 @@
    chromofor gruppe peger paa én C=C i kæden med 11. Lycopen og chromofor
    er taget ud: chromofor er ikke fagord længere, og lycopen var der kun
    for chromoforens skyld.
-   Otte fagord i fire lag.
+   Seks fagord i tre lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -73,8 +75,6 @@
         lag: [
             { navn: "Lyset", pladser: ["bølgelængde", "synligt lys"],
               ros: "Bølgelængden er afstanden fra top til top. Øjet kan se lys fra omkring 400 til 700 nm." },
-            { navn: "Lys gennem en opløsning", pladser: ["hvidt lys", "absorbere"],
-              ros: "Hvidt lys har alle farverne. Den røde opløsning absorberer violet, blåt og grønt lys." },
             { navn: "Farvecirklen", pladser: ["farvecirkel", "komplementærfarver"],
               ros: "Grøn og lilla står over for hinanden i farvecirklen. Permanganat absorberer grønt lys og ser lilla ud." },
             { navn: "Farvestoffets molekyle", pladser: ["konjugerede dobbeltbindinger", "chromofor gruppe"],
@@ -83,21 +83,11 @@
         pladser: [
             { id: "bølgelængde", ord: ["bølgelængde"], x: 290, y: 44, maal: [0, 0], dele: ["boelger"],
               omr: [],
-              fejl: { "synligt lys": "<b>synligt lys</b> er alle de farver, øjet kan se. Pladsen peger på afstanden fra én top til den næste i bølgen.",
-                      "hvidt lys": "<b>hvidt lys</b> er alle farverne blandet. Pladsen peger på afstanden fra én top til den næste i bølgen." } },
+              fejl: { "synligt lys": "<b>synligt lys</b> er alle de farver, øjet kan se. Pladsen peger på afstanden fra én top til den næste i bølgen." } },
             { id: "synligt lys", ord: ["synligt lys"], x: (XA + XB) / 2, y: 52, maal: [(XA + XB) / 2, BY - 2], dele: ["spektrum"],
               omr: [{ r: [XA - 4, BY - 4, XB - XA + 8, BH + 8, 6] }],
-              fejl: { "bølgelængde": "<b>bølgelængde</b> er afstanden fra top til top i én bølge. Pladsen peger på hele den farvede del af båndet.",
-                      "hvidt lys": "<b>hvidt lys</b> er farverne blandet sammen, som fra en lampe. Her er farverne lagt ud fra 400 til 700 nm." } },
+              fejl: { "bølgelængde": "<b>bølgelængde</b> er afstanden fra top til top i én bølge. Pladsen peger på hele den farvede del af båndet." } },
 
-            { id: "hvidt lys", ord: ["hvidt lys"], x: 300, y: 256, maal: [300, YS[0] - 6], dele: ["lampe"],
-              omr: [{ r: [LAMPE + 46, YS[0] - 8, K0 - LAMPE - 52, YS[5] - YS[0] + 16, 8] }],
-              fejl: { "absorbere": "<b>absorbere</b> er det, opløsningen gør ved noget af lyset. Pladsen peger på lyset fra lampen, før det når glasset.",
-                      "synligt lys": "<b>synligt lys</b> er båndet af farver fra 400 til 700 nm. Pladsen peger på lyset fra lampen med alle farverne blandet." } },
-            { id: "absorbere", ord: ["absorbere"], x: 750, y: 272, maal: [K0 + 20, YS[1]], dele: ["glas"],
-              omr: [{ r: [K0 + 1, YS[0] - 7, 42, YS[2] - YS[0] + 14, 6] }],
-              fejl: { "hvidt lys": "<b>hvidt lys</b> er alle farverne blandet. Pladsen peger på det lys, der forsvinder inde i den røde opløsning.",
-                      "komplementærfarver": "<b>komplementærfarver</b> står over for hinanden i farvecirklen. Pladsen peger på lys, der forsvinder i opløsningen." } },
 
             { id: "farvecirkel", ord: ["farvecirkel"], x: RAMME.x + RAMME.b / 2, y: RAMME.y, maal: [RAMME.x + RAMME.b / 2, RAMME.y], titel: true, dele: ["ring"],
               omr: [{ r: [RAMME.x - 4, RAMME.y - 4, RAMME.b + 8, RAMME.h + 8, 16], tom: true }],
@@ -105,8 +95,7 @@
                       "synligt lys": "<b>synligt lys</b> er båndet fra 400 til 700 nm. Overskriften gælder ringen, der viser, hvilken farve vi ser." } },
             { id: "komplementærfarver", ord: ["komplementærfarver"], x: 540, y: 510, maal: [GROEN[0], GROEN[1]], dele: ["pil", "noegle"],
               omr: [{ linje: [GROEN, LILLA], b: 14 }, { c: [GROEN[0], GROEN[1], 14] }, { c: [LILLA[0], LILLA[1], 17] }],
-              fejl: { "farvecirkel": "<b>farvecirkel</b> er hele ringen. Pladsen peger på to farver, der står lige over for hinanden i ringen.",
-                      "absorbere": "<b>absorbere</b> er det, stoffet gør ved lyset. Pladsen peger på to farver, der står lige over for hinanden." } },
+              fejl: { "farvecirkel": "<b>farvecirkel</b> er hele ringen. Pladsen peger på to farver, der står lige over for hinanden i ringen." } },
 
             { id: "konjugerede dobbeltbindinger", ord: ["konjugerede dobbeltbindinger"], x: KJ.x + KJ.b / 2, y: KJ.y + 38, maal: [NX, RY[0] - 22], dele: ["kaeder"],
               omr: [{ r: [NX - 20, RY[0] - 24, 40, RY[3] - RY[0] + 40, 8] }],
@@ -115,8 +104,7 @@
                       "bølgelængde": "<b>bølgelængde</b> er afstanden fra top til top i lyset. Pladsen står over tallene, der tæller noget i kæderne." } },
             { id: "chromofor gruppe", ord: ["chromofor gruppe"], x: KJ.x + KJ.b / 2, y: KJ.y + KJ.h - 30, maal: [0, 0], dele: ["gruppe"],
               omr: [],
-              fejl: { "konjugerede dobbeltbindinger": "<b>konjugerede dobbeltbindinger</b> er to C=C med én enkeltbinding imellem. Pladsen peger på én enkelt C=C.",
-                      "absorbere": "<b>absorbere</b> er det, stoffet gør ved lyset. Pladsen peger på én enkelt C=C i den lange kæde." } }
+              fejl: { "konjugerede dobbeltbindinger": "<b>konjugerede dobbeltbindinger</b> er to C=C med én enkeltbinding imellem. Pladsen peger på én enkelt C=C." } }
         ],
 
         tegn: function (api) {
@@ -194,7 +182,7 @@
 
             /* ----- Lag 2 -------------------------------------------------------- */
             api.del("lampe", {
-                lag: 1,
+                lag: 1, auto: true,
                 fuld: function (g) {
                     KV.kort(g, RC.x, RC.y, RC.b, RC.h);
                     SV.el("rect", { x: LAMPE + 40, y: LY - 34, width: K0 - 96, height: 68, rx: 34, fill: "#fff8dc", opacity: 0.7, filter: "url(#b5-glod)" }, g);
@@ -213,7 +201,7 @@
             });
 
             api.del("glas", {
-                lag: 1,
+                lag: 1, auto: true,
                 fuld: function (g) {
                     var kh = NK.BIL_H("b5-kuvette-roed", KB);
                     NK.BIL(g, "b5-kuvette-roed", K0, KBUND - kh, KB);
@@ -232,6 +220,8 @@
                     NK.BIL(g, "b5-oeje", OX - 18, OY - NK.BIL_H("b5-oeje", 76) / 2, 76);
                     KV.tekst(g, KX, KBUND + 22, "rød opløsning", { fs: 15, fed: true });
                     KV.tekst(g, 740, RC.y + 24, "violet, blåt og grønt lys", { fs: 14.5, fed: true });
+                    KV.tekst(g, 740, RC.y + 42, "bliver absorberet", { fs: 14, farve: F.daempet });
+                    SV.el("path", { d: "M" + 664 + "," + (RC.y + 37) + " L" + (K1 + 6) + "," + (YS[1] - 2), fill: "none", stroke: "#5b6670", "stroke-width": 1.4 }, g);
                     KV.tekst(g, 720, YS[5] + 28, "gult, orange og rødt lys", { fs: 14.5, fed: true });
                     KV.tekst(g, 720, YS[5] + 46, "slipper igennem", { fs: 14, farve: F.daempet });
                     KV.tekst(g, OX + 6, YS[5] + 28, "vi ser rød", { fs: 14.5, fed: true, farve: F.accent });
@@ -242,7 +232,7 @@
 
             /* ----- Lag 3 -------------------------------------------------------- */
             api.del("ring", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) {
                     KV.kort(g, RD.x, RD.y, RD.b, RD.h);
                     SV.el("rect", { x: RAMME.x, y: RAMME.y, width: RAMME.b, height: RAMME.h, rx: 14, fill: "#ffffff", "fill-opacity": 0.55, stroke: "#9fb3bd", "stroke-width": 1.3 }, g);
@@ -267,7 +257,7 @@
             });
 
             api.del("pil", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) {
                     /* Det groenne lys, permanganat absorberer, er moerkt i ringen */
                     var t1 = B5.lystone(570), t2 = B5.lystone(495);
@@ -288,7 +278,7 @@
             });
 
             api.del("noegle", {
-                lag: 2,
+                lag: 1,
                 fuld: function (g) {
                     var ly0 = 588, lilla = B5.tonefarve(TA + 180);
                     SV.el("rect", { x: LX, y: ly0 - 12, width: 26, height: 14, rx: 3, fill: B5.tonefarve(TA) }, g);
@@ -304,7 +294,7 @@
 
             /* ----- Lag 4: kæderne -------------------------------------------- */
             api.del("kaeder", {
-                lag: 3,
+                lag: 2,
                 fuld: function (g) {
                     KV.kort(g, KJ.x, KJ.y, KJ.b, KJ.h);
                     RAEKKER.forEach(function (r, i) {
@@ -313,8 +303,9 @@
                         var Q = kaede(n, y);
                         var orden = Q.slice(1).map(function (q, j) { return j % 2 === 0 ? 2 : 1; });
                         B5.kaede(g, Q, orden, { sw: 1.8 });
-                        var farve = r[1] ? B5.fortyndet(r[1], 0.9) : "#eef4f8";
-                        B5.kuvette(g, 1046, y + 16, 22, 34, { farve: farve, niveau: 0.8 });
+                        /* ChatGPT-kuvetter (18. dec. 2026): farveløs, gul og orange */
+                        var kn = [null, null, "b5-kuv-gul", "b5-kuv-orange"][i] || "b5-std-0", kh = 38, kb = kh * NK.BIL_MAAL[kn][0] / NK.BIL_MAAL[kn][1];
+                        NK.BIL(g, kn, 1046 - kb / 2, y + 17 - kh, kb);
                     });
                     return {};
                 },
@@ -323,7 +314,7 @@
 
             /* Den chromofore gruppe: én C=C, der faar farve, naar ordet sidder */
             api.del("gruppe", {
-                lag: 3,
+                lag: 2,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     B5.kaede(gg, [G0, G1], [2], { sw: 3, farve: B5.F.eps });

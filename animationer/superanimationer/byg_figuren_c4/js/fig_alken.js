@@ -27,7 +27,9 @@
     var BZ = { x: 710, y: R3, b: 270, h: R3H };        /* benzen */
     var MY = R1 + 100;                                  /* molekylerne i raekke 1 */
     var EN = 360, YN = 580, AN = 125;                   /* ethen, ethyn, ethan */
-    var T1 = 770, T2 = 920, TT = R1 + 48, TB = R1 + 152;   /* reagensglassene */
+    var T1 = 770, T2 = 920, TT = R1 + 32, TB = R1 + 156;   /* reagensglassene (bogens tegninger) */
+    var TS = (TB - TT) / 319;                           /* tegningen er 84 x 319, glasset midt i x = 36 */
+    var BRV = [TT + 216 * TS, TT + 310 * TS];           /* bromvandet i glasset foer */
     var KY = R3 + 140;                                  /* polyethenkaeden */
 
     function felt(k, x, b) { return [x - b / 2, k.y + 26, b, k.h - 24, 12]; }
@@ -93,8 +95,8 @@
             titel("addition", AD, AD.x + AD.b / 2, ["ad"], {
                 polymerisation: "<b>polymerisation</b> sætter mange små molekyler sammen til en kæde. Her sætter to Br sig på ét ethenmolekyle.",
                 bromvand: "<b>bromvand</b> er væsken i glasset. Rammen viser selve reaktionen, hvor to Br sætter sig på ethen." }),
-            { id: "bromvand", ord: ["bromvand"], x: (T1 + T2) / 2, y: BV.y + BV.h - 30, maal: [T1 + 17, TB - 28], dele: ["bv"],
-              omr: [{ r: [T1 - 17, TB - 58, 34, 60, 8] }],
+            { id: "bromvand", ord: ["bromvand"], x: (T1 + T2) / 2, y: BV.y + BV.h - 30, maal: [T1 + 14, (BRV[0] + BRV[1]) / 2], dele: ["bv"],
+              omr: [{ r: [T1 - 15, BRV[0] - 2, 30, BRV[1] - BRV[0] + 2, 6] }],
               fejl: { addition: "<b>addition</b> er en reaktion. Pladsen peger på den gule væske i glasset.",
                       polymer: "<b>polymer</b> er et langt molekyle. Pladsen peger på den gule væske i glasset." } },
             titel("polymerisation", PO, PO.x + PO.b / 2, ["po"], {
@@ -182,16 +184,12 @@
                     var a = { "font-size": 13, fill: F.mat, "font-weight": 700 };
                     SV.tekst(g, T1, BV.y + 26, "før", a);
                     SV.tekst(g, T2, BV.y + 26, "efter", a);
-                    [[T1, TB - 56, "#f2c33d"], [T2, TB - 82, "#eef4f8"]].forEach(function (t) {
-                        var x = t[0], w = 17;
-                        SV.el("path", { d: "M" + (x - w + 2) + "," + t[1] + " L" + (x - w + 2) + "," + (TB - w) + " A" + (w - 2) + "," + (w - 2) + " 0 0,0 " + (x + w - 2) + "," + (TB - w) + " L" + (x + w - 2) + "," + t[1] + " Z", fill: t[2] }, g);
-                        SV.el("path", { d: "M" + (x - w) + "," + TT + " L" + (x - w) + "," + (TB - w) + " A" + w + "," + w + " 0 0,0 " + (x + w) + "," + (TB - w) + " L" + (x + w) + "," + TT,
-                            fill: "none", stroke: "#8fa3b5", "stroke-width": 2 }, g);
-                        SV.el("ellipse", { cx: x, cy: TT, rx: w + 2, ry: 3.5, fill: "#eef3f7", stroke: "#8fa3b5", "stroke-width": 1.6 }, g);
-                    });
-                    ORG.pil(g, T1 + 30, T2 - 30, TB - 50);
-                    SV.tekst(g, (T1 + T2) / 2, TB - 62, "+ alken, ryst", { "font-size": 12.5, fill: F.svag });
-                    SV.tekst(g, (T1 + T2) / 2, TB - 30, "farveløs", { "font-size": 12.5, fill: F.svag, "font-style": "italic" });
+                    /* Bogens tegninger: foer med alkenen som et farveløst lag oven på bromvandet, efter omrystning */
+                    NK.BIL(g, "c4-bromvand-1", T1 - 36 * TS, TT, 84 * TS);
+                    NK.BIL(g, "c4-bromvand-4", T2 - 36 * TS, TT, 84 * TS);
+                    ORG.pil(g, T1 + 30, T2 - 30, TT + 80);
+                    SV.tekst(g, (T1 + T2) / 2, TT + 68, "alken, ryst", { "font-size": 12.5, fill: F.svag });
+                    SV.tekst(g, (T1 + T2) / 2, TT + 100, "farveløs", { "font-size": 12.5, fill: F.svag, "font-style": "italic" });
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 500); }
             });

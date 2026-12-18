@@ -186,3 +186,5 @@ De gamle filer `fane.js`, `sim.js`, `plade.js`, `lup.js`, `rundvisning.js` og
   `~/NK_Undervisning/animationsforslag/reagensglas-figurer/`).
 * **8. dec. 2026** runde T33 (ovenfor): hele animationen på opgavemotoren med
   fem faner.
+* **18. dec. 2026** godkendt efter runde T33e. Niels: "Den er godkendt og
+  færdig nu."

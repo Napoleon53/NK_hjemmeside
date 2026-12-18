@@ -18,6 +18,11 @@
      chip      etiketten foran teksten ("Reaktion 3 af 10")
      tekst     opgaveteksten som HTML (spoergsmaalet bliver halvfedt)
      ekstra    HTML mellem teksten og svarene
+     felt      HTML til feltet med svaret. Det staar nederst til venstre for
+               Giv hint og Indsend svar (p-feltplads), og beskeden staar saa
+               over dem i hele kortets bredde. Inputfelterne har data-k; det,
+               eleven har skrevet, bliver staaende, naar kortet tegnes om, og
+               fokus ogsaa (let gennemgang 18. dec. 2026, R1)
      svar      [{ html, kl }], kl: valgt, forkert, rigtig, svar-vist, dim
      laast     svarknapperne er laast
      bliv      { tekst, knap, vist, maerke }: opgaven er klaret
@@ -39,7 +44,8 @@
         this.h = h || {};
         this.e = {
             kort: NK.el(p + "-skort"), ind: NK.el(p + "-ind"), bund: NK.el(p + "-status"),
-            besked: NK.el(p + "-besked"), knap: NK.el(p + "-knap"), indsend: NK.el(p + "-indsend")
+            besked: NK.el(p + "-besked"), knap: NK.el(p + "-knap"), indsend: NK.el(p + "-indsend"),
+            felt: NK.el(p + "-feltplads")
         };
         this.sidst = {};
         this.klar = false;
@@ -91,10 +97,26 @@
         }
         this.saet("ind", e.ind, "innerHTML", html);
 
+        /* Feltet med svaret: det skrevne og fokus bliver staaende */
+        var felt = bliv ? "" : (o.felt || "");
+        if (e.felt && this.sidst.felt !== felt) {
+            var gemt = {}, fokus = null;
+            Array.prototype.forEach.call(e.felt.querySelectorAll("input[data-k]"), function (i) {
+                gemt[i.getAttribute("data-k")] = i.value;
+                if (document.activeElement === i) fokus = i.getAttribute("data-k");
+            });
+            this.saet("felt", e.felt, "innerHTML", felt);
+            Array.prototype.forEach.call(e.felt.querySelectorAll("input[data-k]"), function (i) {
+                var k = i.getAttribute("data-k");
+                if (gemt[k] !== undefined) i.value = gemt[k];
+                if (k === fokus) i.focus({ preventScroll: true });
+            });
+        }
+
         /* Den nederste raekke: beskeden, Giv hint og Indsend svar */
         var bs = o.besked || { html: "", klasse: "" };
         this.saet("bundSkjult", e.bund, "hidden", !!bliv);
-        var bkl = "sk-bund" + (bs.klasse ? " " + bs.klasse : "") + (bs.html ? "" : " tom");
+        var bkl = "sk-bund" + (bs.klasse ? " " + bs.klasse : "") + (bs.html ? "" : " tom") + (felt ? " med-felt" : "");
         if (e.bund.classList.contains("ryster")) bkl += " ryster";
         this.saet("bundKl", e.bund, "className", bkl);
         this.saet("besked", e.besked, "innerHTML", bs.html || "");
@@ -140,7 +162,7 @@
        smal, saa teksten faar flere linjer. Laerredet tegner det, eleven skal
        se, under 10 + zone + 8. */
     Skort.zone = function (canvas, lav, hoej, smal) {
-        var z = window.innerHeight <= 720 ? lav : hoej;
+        var z = window.innerHeight / (window.NK_SKALA || 1) <= 720 ? lav : hoej;
         var b = canvas ? canvas.clientWidth : 1000;
         if (b && b < 720) z += smal === undefined ? 28 : smal;
         return z;

@@ -9,15 +9,15 @@
 
    Nederst bogens ligevaegt-kurver: [N₂O₄] og [NO₂] med samme model som
    bogens lige_n2o4() og det groenne felt fra 35 s. Bogens ord "ligevægt"
-   i feltet er pladsen; "kurverne er vandrette" staar under den. Pladsen
-   indstille sig sidder paa de krumme stykker af kurverne, foer de bliver
-   vandrette, og har et gult felt langs kurverne (kurver.js).
+   i feltet er pladsen; "kurverne er vandrette" staar under den.
+   18. dec. 2026: Pladsen indstille sig er taget ud, fordi bogen ikke har
+   ordet som fagord, og reaktionsskemaet er rykket op i lag 1.
    Øverst til venstre reaktionsskemaet N₂O₄(g) ⇌ 2 NO₂(g); dobbeltpilen
    er den eneste i figuren. Øverst til hoejre (Claudes tilfoejelse) et kort
    ind i gassen, mens kurverne er vandrette: ét N₂O₄, der deler sig, og to
    NO₂, der gaar sammen, begge 5 gange pr. sekund. Kortet er forbundet med
    en lup til den vandrette del af kurven for NO₂.
-   Fire fagord i to lag.
+   Tre fagord i ét lag (samlet 18. dec. 2026, et lag skal have mindst to fagord).
    ===================================================================== */
 (function () {
     "use strict";
@@ -60,33 +60,23 @@
     NK.FIGURER.ligevaegt = {
         vb: [1100, 640],
         lag: [
-            { navn: "Grafen", pladser: ["indstille sig", "ligevægt"],
-              ros: "Kurverne bøjer af, mens ligevægten indstiller sig. Når de er blevet vandrette, er reaktionen i ligevægt." },
-            { navn: "Begge veje", pladser: ["reversibel", "dynamisk ligevægt"],
-              ros: "Reaktionen er reversibel og skrives med en dobbeltpil. Ved en dynamisk ligevægt forløber begge reaktioner lige hurtigt." }
+            { navn: "Ligevægten", pladser: ["reversibel", "ligevægt", "dynamisk ligevægt"],
+              ros: "Reaktionen er reversibel. Ved dynamisk ligevægt forløber den mod højre og mod venstre lige hurtigt, så kurverne er vandrette." }
         ],
         pladser: [
-            { id: "indstille sig", ord: ["indstille sig"], x: X(22), y: Y(0.022), maal: [X(19), Y(P20[1])], dele: ["graf"],
-              omr: [{ linje: BUE_A, b: 16 }, { linje: BUE_B, b: 16 }],
-              fejl: { ligevægt: "<b>ligevægt</b> er tiden, hvor kurverne er vandrette. Pladsen peger på kurverne, mens de bøjer af mod deres endelige værdier.",
-                      "dynamisk ligevægt": "<b>dynamisk ligevægt</b> handler om to reaktioner, der går lige hurtigt. Pladsen peger på kurverne, mens de bøjer af.",
-                      reversibel: "<b>reversibel</b> siges om en reaktion, der kan gå begge veje. Pladsen peger på kurverne, mens de bøjer af." } },
             { id: "ligevægt", ord: ["ligevægt"], x: X(46.5), y: Y(0.074), maal: [X(46.5), Y(0.074)], titel: true, dele: ["graf", "felt"],
               omr: [{ r: [X(TL) + 2, G.ya - 8, G.xb + 8 - X(TL) - 2, G.yb - G.ya + 8, 7], tom: true }],
-              fejl: { "indstille sig": "<b>indstille sig</b> er det, kurverne gør, mens de bøjer af. Feltet er tiden, hvor de er blevet vandrette.",
-                      "dynamisk ligevægt": "<b>dynamisk ligevægt</b> handler om to reaktioner, der går lige hurtigt. Feltet viser, at koncentrationerne ikke ændrer sig.",
+              fejl: { "dynamisk ligevægt": "<b>dynamisk ligevægt</b> handler om to reaktioner, der går lige hurtigt. Feltet viser, at koncentrationerne ikke ændrer sig.",
                       reversibel: "<b>reversibel</b> siges om en reaktion, der kan gå begge veje. Feltet på grafen er tiden, hvor kurverne er vandrette." } },
 
             { id: "reversibel", ord: ["reversibel"], x: SK.x, y: SK.y - 62, maal: [SK.x, PIL.y - 13], dele: ["skema"],
               omr: [{ r: [PIL.x0 - 6, PIL.y - 13, PIL.x1 - PIL.x0 + 12, 26, 8] }],
               fejl: { "dynamisk ligevægt": "<b>dynamisk ligevægt</b> er en tilstand, hvor begge reaktioner forløber lige hurtigt. Pladsen peger på dobbeltpilen i reaktionsskemaet.",
-                      ligevægt: "<b>ligevægt</b> er en tilstand. Pladsen peger på dobbeltpilen, som viser, at reaktionen kan gå begge veje.",
-                      "indstille sig": "<b>indstille sig</b> siges om koncentrationerne, der når deres endelige værdier. Pladsen peger på dobbeltpilen." } },
+                      ligevægt: "<b>ligevægt</b> er en tilstand. Pladsen peger på dobbeltpilen, som viser, at reaktionen kan gå begge veje." } },
             { id: "dynamisk ligevægt", ord: ["dynamisk ligevægt"], x: KD.x + KD.b / 2, y: KD.y, maal: [KD.x + KD.b / 2, KD.y], titel: true, dele: ["inde"],
               omr: [{ r: [KD.x - 5, KD.y - 5, KD.b + 10, KD.h + 10, 18], tom: true }],
               fejl: { reversibel: "<b>reversibel</b> siges om en reaktion, der kan gå begge veje. Kortet viser mere, nemlig at begge reaktioner forløber hele tiden og lige hurtigt.",
-                      ligevægt: "<b>ligevægt</b> ses på grafen, hvor kurverne er vandrette. Kortet viser, at begge reaktioner hele tiden sker lige hurtigt.",
-                      "indstille sig": "<b>indstille sig</b> handler om kurverne, der bøjer af. Kortet viser gassen, når kurverne er vandrette." } }
+                      ligevægt: "<b>ligevægt</b> ses på grafen, hvor kurverne er vandrette. Kortet viser, at begge reaktioner hele tiden sker lige hurtigt." } }
         ],
 
         tegn: function (api) {
@@ -120,7 +110,7 @@
 
             /* ----- Lag 2: reaktionsskemaet og kortet ind i gassen ------------------ */
             api.del("skema", {
-                lag: 1,
+                lag: 0,
                 fuld: function (g) {
                     var gg = SV.g(g);
                     KV.tekst(gg, PIL.x0 - 12, SK.y, "N_2O_4(g)", { fs: SK.fs, fed: true, anker: "end" });
@@ -132,7 +122,7 @@
             });
 
             api.del("inde", {
-                lag: 1,
+                lag: 0,
                 fuld: function (g) {
                     /* Luppen fra den vandrette del af kurven for NO₂ op til kortet */
                     var kx0 = KD.x + 120, kx1 = KD.x + KD.b - 120, ky = KD.y + KD.h;

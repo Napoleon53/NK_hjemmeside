@@ -18,11 +18,11 @@
         "fane-hotdog": [
             { sel: "#hotdog-anker-skilt", titel: "Opskriften", tekst: "Hvad én ret skal have. Tallene er opskriftens forhold, fx 1 : 1 : 2." },
             { sel: "#hotdog-anker-bon", titel: "Bonen", tekst: "Ordren, du skal lave. Den bliver stemplet, når kunden er tilfreds." },
-            { sel: "#hotdog-anker-beholdere", titel: "Beholderne", tekst: "Træk en ting hen på brættet. Et klik virker også." },
+            { sel: "#hotdog-anker-beholdere", titel: "Beholderne", tekst: "De står under deres ting på opskriften. Klik på en beholder, eller træk en ting hen på brættet." },
             { sel: "#hotdog-anker-braet", titel: "Skærebrættet", tekst: "Plads til 12 af hver ting. Klik på en ting for at lægge den tilbage." },
             { sel: "#hotdog-anker-klokke", titel: "Klokken", tekst: "Ring, når brættet er klar. Så samles retterne efter opskriften, og overskuddet bliver liggende." },
             { sel: "#hotdog-skort", titel: "Ordren", tekst: "Ordren og spørgsmålene. Indsend svar sender dit svar. Giv hint giver et hint og derefter svaret." },
-            { sel: "#hotdog-ordrer", titel: "Ordrerne", tekst: "Seks med hotdogs og fire med dobbeltburgere. Klik for at springe til dem, eller vælg frit." },
+            { sel: "#hotdog-ordrer", titel: "Ordrerne", tekst: "Fem med hotdogs og tre med dobbeltburgere. Klik for at springe til dem, eller vælg frit." },
             { sel: "#teoriknap", titel: "Teori", tekst: "Ækvivalente mængder kort forklaret." },
             { sel: ".faneknapper", titel: "De andre faner", tekst: "Molekylerne: samme slags opskrift med molekyler og mol. Tavlen: regn stofmængderne ud." }
         ],
@@ -32,7 +32,7 @@
             { sel: "#molekyler-anker-kasser", titel: "Kasserne", tekst: "Træk en figur ind i kammeret. Et klik på kassen virker også." },
             { sel: "#molekyler-anker-kammer", titel: "Kammeret", tekst: "Tryk på Start. Figurerne reagerer i hele sæt efter skemaet. Overskuddet får en orange ring." },
             { sel: "#molekyler-maaling", titel: "I kammeret", tekst: "Hvor meget der er af hvert stof før og efter reaktionen." },
-            { sel: "#molekyler-skort", titel: "Målene", tekst: "Fem mål. Indsend svar sender kammeret ind. Giv hint giver et hint og derefter svaret." }
+            { sel: "#molekyler-skort", titel: "Opgaverne", tekst: "Fem opgaver. Indsend svar sender kammeret ind. Giv hint giver et hint og derefter svaret." }
         ],
         "fane-regn": [
             { sel: "#regn-anker-skema", titel: "Skemaet", tekst: "På Svær skriver du selv koefficienterne først." },
@@ -71,6 +71,9 @@
             right = Math.max(right, r2.right);
             bottom = Math.max(bottom, r2.bottom);
         }
+        /* Siden kan vaere skaleret af ../faelles/skala.js: maalene her er i skaermens punkter */
+        var z = window.NK_SKALA || 1;
+        top /= z; left /= z; right /= z; bottom /= z;
         return { top: top, left: left, right: right, bottom: bottom, width: right - left, height: bottom - top };
     }
 
@@ -80,7 +83,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var vb = window.innerWidth / (window.NK_SKALA || 1), vh = window.innerHeight / (window.NK_SKALA || 1);
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 

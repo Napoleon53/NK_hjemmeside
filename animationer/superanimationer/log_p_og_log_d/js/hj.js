@@ -338,10 +338,11 @@
     };
 
     /* Kurven for fn(pH) fra pH a til b */
-    G.kurve = function (ctx, fn, a, b, farve, bredde, alfa) {
+    G.kurve = function (ctx, fn, a, b, farve, bredde, alfa, stiplet) {
         if (b <= a) return;
         ctx.save();
         if (alfa !== undefined) ctx.globalAlpha *= alfa;
+        if (stiplet) ctx.setLineDash([9, 7]);
         ctx.beginPath();
         ctx.rect(this.x0, this.y0 - 4, this.x1 - this.x0 + 2, this.y1 - this.y0 + 4);
         ctx.clip();

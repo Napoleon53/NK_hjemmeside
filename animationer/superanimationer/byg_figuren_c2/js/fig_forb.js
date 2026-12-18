@@ -137,29 +137,11 @@
             });
 
             /* ----- Tegnehjaelp ---------------------------------------------- */
+            /* Skaalen med koekkensalt er en ChatGPT-tegning (c2-salt-skaal, 600 x 400 punkter, 18. dec. 2026):
+               skaalen fylder x 65-535 og bunden er ved y 355 i billedet */
             function skaal(g) {
-                var x = SKAAL.x, y = SKAAL.y;
-                /* Skaalen */
-                SV.el("path", { d: "M" + (x - 110) + "," + y + " Q" + (x - 100) + "," + (y + 74) + " " + x + "," + (y + 76) + " Q" + (x + 100) + "," + (y + 74) + " " + (x + 110) + "," + y + " Z",
-                    fill: "#e7eef5", stroke: "#8fa3b5", "stroke-width": 2, filter: "url(#skygge)" }, g);
-                SV.el("ellipse", { cx: x, cy: y, rx: 110, ry: 14, fill: "#d3dee8", stroke: "#8fa3b5", "stroke-width": 2 }, g);
-                /* Saltkornene: smaa hvide terninger i en bunke */
-                var korn = [];
-                /* Raekker nedefra: antal korn, halv bredde og hoejde over skaalen */
-                [[9, 84, -2], [7, 64, -16], [5, 44, -30], [3, 24, -44], [1, 0, -58]].forEach(function (r, ri) {
-                    for (var i = 0; i < r[0]; i++) {
-                        var kx = r[0] === 1 ? x : x - r[1] + i * (2 * r[1]) / (r[0] - 1);
-                        korn.push(terning(g, kx, y + r[2] + ((i * 3 + ri) % 3) - 1, 9 + ((i + ri) % 3)));
-                    }
-                });
-                return { korn: korn };
-            }
-
-            function terning(g, x, y, s) {
-                var gg = SV.g(g);
-                SV.el("path", { d: "M" + x + "," + (y - s) + " l" + s + "," + (s * 0.5) + " l0," + s + " l" + (-s) + "," + (s * 0.5) + " l" + (-s) + "," + (-s * 0.5) + " l0," + (-s) + " Z", fill: "#ffffff", stroke: "#aab6c2", "stroke-width": 0.9 }, gg);
-                SV.el("path", { d: "M" + x + "," + (y - s) + " l" + s + "," + (s * 0.5) + " l" + (-s) + "," + (s * 0.5) + " l" + (-s) + "," + (-s * 0.5) + " Z", fill: "#f3f6f9", stroke: "#aab6c2", "stroke-width": 0.9 }, gg);
-                return gg;
+                var k = 236 / 470, b = NK.BIL(g, "c2-salt-skaal", SKAAL.x - 300 * k, 330 - 355 * k, 600 * k);
+                return { korn: [b] };
             }
         }
     };

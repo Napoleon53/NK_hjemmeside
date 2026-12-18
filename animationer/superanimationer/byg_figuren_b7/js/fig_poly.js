@@ -10,8 +10,8 @@
    "glucose" under hver ring.
    I midten bogens b7-disaccharider: lactose og saccharose med navnene på
    enhederne under ringene og bindingens navn ved oxygenatomet.
-   Forneden bogens b7-polysaccharider med ét kort pr. stof: amylose som
-   spiral, amylopectin og glykogen som træer med få og mange
+   Forneden bogens tegninger af polysacchariderne med ét kort pr. stof:
+   amylose som spiral, amylopectin og glykogen med få og mange
    forgreninger, og cellulose som lige kæder med hydrogenbindinger.
    stivelse er titlen på en ramme om amylose og amylopectin, og
    polysaccharid er overskrift til venstre for båndet med alle fire.
@@ -65,16 +65,6 @@
     function navn(id, k, dele, fejl) {
         return { id: id, ord: [id], x: k.x + k.b / 2, y: k.y + k.h, maal: [k.x + k.b / 2, k.y + k.h], titel: true, dele: dele,
             omr: [{ r: [k.x - 5, k.y - 5, k.b + 10, k.h + 10, 18] }], fejl: fejl };
-    }
-    /* Et trae af sekskanter midt paa kortet (over navneskiltet) */
-    function midtTrae(g, k, gren, r, af) {
-        var enh = KH.trae(SV.el("g"), gren, r, af);
-        var xs = enh.map(function (p) { return p[0]; }), ys = enh.map(function (p) { return p[1]; });
-        var dx = k.x + k.b / 2 - (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2;
-        var dy = k.y + (k.h - 22) / 2 - (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
-        var gg = SV.g(g, { transform: "translate(" + dx.toFixed(1) + " " + dy.toFixed(1) + ")" });
-        KH.trae(gg, gren, r, af);
-        return gg;
     }
 
     var POLYFEJL = {
@@ -250,43 +240,23 @@
                 lag: 3, auto: true,
                 fuld: function (g) { ORG.kortB(g, KGLY.x, KGLY.y, KGLY.b, KGLY.h); ORG.kortB(g, KCEL.x, KCEL.y, KCEL.b, KCEL.h); }
             });
-            api.del("spiral", {
-                lag: 2,
-                fuld: function (g) { var gg = SV.g(g); KH.spiral(gg, KAMY.x + 16, KAMY.x + KAMY.b - 16, KAMY.y + 80, { A: 32, prTur: 6, ture: 3.4, r: 8.4 }); return { g: gg }; },
-                byg: function (g, r, an) { an.fade(r.g, 0, 600); }
-            });
-            api.del("trae1", {
-                lag: 2,
-                fuld: function (g) {
-                    return { g: midtTrae(g, KPEC, [0, 0, 0, 7, [[1, [-60, 3, [[2, [0, 2, []]]]]], [4, [-60, 3, [[2, [0, 2, []]]]]]]], 7.4, 19) };
-                },
-                byg: function (g, r, an) { an.fade(r.g, 0, 600); }
-            });
-            api.del("trae2", {
-                lag: 3,
-                fuld: function (g) {
-                    return { g: midtTrae(g, KGLY, [0, 0, 0, 7, [
-                        [0, [-60, 4, [[3, [0, 2, []]]]]], [3, [-60, 2, [[1, [0, 2, []]]]]],
-                        [1, [60, 4, [[3, [0, 2, []]]]]], [4, [60, 2, [[1, [0, 2, []]]]]]]], 7.4, 17) };
-                },
-                byg: function (g, r, an) { an.fade(r.g, 0, 600); }
-            });
-            api.del("cell", {
-                lag: 3,
-                fuld: function (g) {
-                    var gg = SV.g(g), x0 = KCEL.x + 32, d = 21;
-                    var xs = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return x0 + d * i; });
-                    var rk = [KCEL.y + 46, KCEL.y + 80, KCEL.y + 114];
-                    rk.forEach(function (y, j) {
-                        if (j < 2) for (var i = 1; i < 8; i += 2) KH.hbinding(gg, xs[i] - 4, y + 10, xs[i] - 4, rk[j + 1] - 10);
-                    });
-                    rk.forEach(function (y) {
-                        KH.linje(gg, xs[0] - 12, y, xs[7] + 12, y, F.sukker, 2.2);
-                        xs.forEach(function (x) { KH.hex(gg, x, y, 9.4); });
-                    });
-                    return { g: gg };
-                },
-                byg: function (g, r, an) { an.fade(r.g, 0, 600); }
+            /* Bogens tegninger af de fire polysaccharider (b7-3-amylose,
+               b7-3-forgrenet delt i amylopectin og glykogen, b7-3-cellulose),
+               saa store som kortet tillader over navneskiltet */
+            function polyBil(g, k, navn) {
+                var m = NK.BIL_MAAL[navn], fb = k.b - 20, fh = k.h - 40;
+                var b = Math.min(fb, fh * m[0] / m[1]), h = b * m[1] / m[0];
+                var gg = SV.g(g);
+                NK.BIL(gg, navn, k.x + k.b / 2 - b / 2, k.y + 10 + (fh - h) / 2, b);
+                return { g: gg };
+            }
+            [["spiral", KAMY, "b7-amylose", 2], ["trae1", KPEC, "b7-amylopectin", 2],
+             ["trae2", KGLY, "b7-glykogen", 3], ["cell", KCEL, "b7-cellulose", 3]].forEach(function (d) {
+                api.del(d[0], {
+                    lag: d[3],
+                    fuld: function (g) { return polyBil(g, d[1], d[2]); },
+                    byg: function (g, r, an) { an.fade(r.g, 0, 600); }
+                });
             });
         }
     };

@@ -222,6 +222,9 @@
         var bredde = (ix1 - ix0) * (0.45 + 0.55 * tt);
         var a0 = x - bredde / 2, a1 = x + bredde / 2;
         ctx.save();
+        /* ChatGPT-baaden i to lag: hele baaden bag pulveret, forkanten foran */
+        var toLag = NK.Sprites.bil("vejebaad") && NK.Sprites.bil("vejebaad_for");
+        if (toLag) NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
         if (hh > 0.5) {
             var g = ctx.createLinearGradient(0, bundY - hh, 0, bundY);
             g.addColorStop(0, nuance(farve, 0.12));
@@ -245,7 +248,8 @@
             }
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
+        if (toLag) NK.Sprites.tegnBil(ctx, "vejebaad_for", x0, y0, bb, h);
+        else NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h, true);
         ctx.restore();
         return { x0: x0, y0: y0, b: bb, h: h, top: bundY - hh };
     };

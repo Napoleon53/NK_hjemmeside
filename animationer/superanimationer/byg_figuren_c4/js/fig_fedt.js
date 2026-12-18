@@ -212,11 +212,8 @@
                 lag: 2, auto: true,
                 fuld: function (g) {
                     ORG.kort(g, FA.x, FA.y, FA.b, FA.h);
-                    var x = FA.x + FA.b / 2, y = FA.y + 92, b = 96, h = 44, d = 22;
-                    SV.el("ellipse", { cx: x, cy: y + h / 2 + 6, rx: 86, ry: 10, fill: "#e3e9ef" }, g);
-                    SV.el("path", { d: "M" + (x - b / 2) + "," + (y - h / 2) + " l" + d + "," + (-d * 0.6) + " l" + b + ",0 l" + (-d) + "," + (d * 0.6) + " Z", fill: "#fbe9a6", stroke: "#d9b44a", "stroke-width": 1.4 }, g);
-                    SV.el("path", { d: "M" + (x + b / 2) + "," + (y - h / 2) + " l" + d + "," + (-d * 0.6) + " l0," + h + " l" + (-d) + "," + (d * 0.6) + " Z", fill: "#efcf63", stroke: "#d9b44a", "stroke-width": 1.4 }, g);
-                    SV.el("rect", { x: x - b / 2, y: y - h / 2, width: b, height: h, fill: "#f8de85", stroke: "#d9b44a", "stroke-width": 1.4 }, g);
+                    var x = FA.x + FA.b / 2;
+                    NK.BIL(g, "c4-margarine", x - 66, FA.y + 40, 132);
                     SV.tekst(g, x, FA.y + 26, "margarine", { "font-size": 15, "font-weight": 700, fill: F.svag });
                     ORG.givet(g, x, FA.y + FA.h, "fast fedt", B);
                 }
@@ -228,11 +225,7 @@
                     ORG.kort(g, OL.x, OL.y, OL.b, OL.h);
                     var x = OL.x + OL.b / 2, top = OL.y + 34, bund = OL.y + 126;
                     SV.tekst(g, OL.x + 22, OL.y + 26, "planteolie", { "font-size": 15, "font-weight": 700, fill: F.svag, "text-anchor": "start" });
-                    var krop = "M" + (x - 8) + "," + top + " L" + (x - 8) + "," + (top + 16) + " Q" + (x - 26) + "," + (top + 26) + " " + (x - 26) + "," + (top + 40) +
-                        " L" + (x - 26) + "," + bund + " L" + (x + 26) + "," + bund + " L" + (x + 26) + "," + (top + 40) + " Q" + (x + 26) + "," + (top + 26) + " " + (x + 8) + "," + (top + 16) + " L" + (x + 8) + "," + top + " Z";
-                    SV.el("path", { d: krop, fill: "url(#glas)", stroke: "#8fa3b5", "stroke-width": 2 }, g);
-                    SV.el("rect", { x: x - 23, y: top + 44, width: 46, height: bund - top - 47, rx: 3, fill: "#f2cf55", "fill-opacity": 0.92 }, g);
-                    SV.el("rect", { x: x - 10, y: top - 9, width: 20, height: 10, rx: 2, fill: "#3f8f4f" }, g);
+                    NK.BIL(g, "c4-olie", x - 41, top - 4, 82);
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 450); }
             });

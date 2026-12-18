@@ -39,8 +39,22 @@ window.NK = NK;
         ark:        "#fcfcfa"
     };
 
+    /* Grå tekst bliver næsten sort i B-mapperne (NK.SORT_TEKST i data.js), som moerk_graa_tekst
+       gør i B-bogens figurer: gråtoner med lyshed 0,25-0,56 bliver #262626. Brugeren 18. dec. 2026:
+       "Ja tak, gør den grå tekst næsten sort." De lyse grå (tomme felter) og alle farver bliver. */
+    function graaTekst(f) {
+        var m = /^#([0-9a-f]{6})$/i.exec(String(f || "").trim());
+        if (!m) return false;
+        var r = parseInt(m[1].slice(0, 2), 16), g = parseInt(m[1].slice(2, 4), 16), b = parseInt(m[1].slice(4, 6), 16);
+        var lys = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        return Math.max(r, g, b) - Math.min(r, g, b) < 40 && lys > 0.25 && lys < 0.56;
+    }
+
     SV.el = function (tag, attr, foraelder) {
         var e = document.createElementNS(NS, tag);
+        if (attr && window.NK.SORT_TEKST && (tag === "text" || tag === "tspan") && graaTekst(attr.fill)) {
+            attr = Object.assign({}, attr, { fill: "#262626" });
+        }
         if (attr) {
             for (var k in attr) {
                 if (Object.prototype.hasOwnProperty.call(attr, k) && attr[k] !== undefined && attr[k] !== null) {

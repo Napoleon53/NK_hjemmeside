@@ -18,14 +18,16 @@
    Sidder gruppen på en benzenring, er bidraget et andet (phenol 1,46,
    anilin 0,90, benzoesyre 1,87, chlorbenzen 2,84).
 
-   Overslaget rammer typisk inden for ± 0,5. Grupper, der påvirker
-   hinanden (to grupper ved siden af hinanden på en ring), regnes ikke
-   med, så acetylsalicylsyre får 1,9 mod målt 1,2.
+   Overslaget rammer typisk inden for ± 0,5. To rettelser 18. dec. 2026:
+   en ester med O paa benzenringen (acetylsalicylsyre) faar −1,2, saa
+   acetylsalicylsyre rammer bogens 1,2, og OH ved siden af COOH paa en
+   ring (salicylsyre) faar +1,0 for hydrogenbindingen inde i molekylet.
 
    pKₛ kan ikke regnes ud af tegningen. Hver syre- eller basegruppe får
    den typiske værdi for sin slags:
      carboxylsyre 4,8 (på en benzenring 4,2), phenol 10,0,
-     amin 10,5 (på en benzenring 4,6)
+     amin 10,5 (på en benzenring 4,6); for aminer på en carbonkæde
+     rettes efter naboerne (se aminPKs: lidocain 7,9, amfetamin 9,9)
    Amider, alkoholer, ethere, estere, ketoner og aldehyder regnes som
    hverken syrer eller baser, som i bogen.
 
@@ -135,7 +137,9 @@
                     post("cooh", "COOH", arom ? 0.10 : -1.1, [c.id]);
                     gruppe("syre", "COOH", arom ? O.PKS.syreArom : O.PKS.syre);
                 } else {
-                    post("ester", "ester", arom || g.vedArom(o.id, c.id) ? -0.55 : -1.6, [c.id, o.id]);
+                    /* En ester paa en benzenring: med C=O paa ringen (methylbenzoat 2,12) −0,55, med O paa
+                       ringen (phenylethanoat 1,49, acetylsalicylsyre 1,19) −1,2 (18. dec. 2026, Niels: bogens 1,2) */
+                    post("ester", "ester", g.vedArom(o.id, c.id) ? -1.2 : (arom ? -0.55 : -1.6), [c.id, o.id]);
                 }
                 return;
             }
@@ -155,6 +159,38 @@
             if (g.h[c.id] >= 1) post("aldehyd", "aldehyd", arom ? -0.3 : -1.0, [c.id]);
             else post("keton", "keton", arom ? -1.1 : -2.05, [c.id]);
         });
+
+        /* pKₛ for en amin paa en carbonkaede (18. dec. 2026, Niels: lidocain og morfin skal ramme bogen).
+           Udgangspunkt: primaer 10,5, sekundaer 10,8, tertiaer 9,8 (methylamin 10,6, dimethylamin 10,7,
+           trimethylamin 9,8). Elektrontiltraekkende naboer taet paa N saenker pKₛ:
+             benzenring 2 bindinger vaek (benzylamin 9,3)        −1,2
+             benzenring 3 bindinger vaek (amfetamin 9,9)         −0,6
+             C=O 2 bindinger vaek (lidocain 7,9)                 −1,9
+             O (OH eller ether) 3 bindinger vaek (ethanolamin 9,5) −1,1
+             C=C 2 bindinger vaek (allylamin 9,5)                −1,1
+             C=C 3 bindinger vaek                                −0,5
+           Hver slags taelles én gang. Morfin faar 8,7 (bogen 8,2). */
+        function aminPKs(nId, nC) {
+            var v = nC <= 1 ? O.PKS.amin : (nC === 2 ? 10.8 : 9.8);
+            var dist = {}, koe = [nId], i;
+            dist[nId] = 0;
+            for (i = 0; i < koe.length; i++) {
+                var id = koe[i];
+                if (dist[id] >= 3) continue;
+                nb(id).forEach(function (x) { if (dist[x.id] === undefined) { dist[x.id] = dist[id] + 1; koe.push(x.id); } });
+            }
+            var korr = {};
+            Object.keys(dist).forEach(function (k) {
+                var id = parseInt(k, 10), d = dist[id], a = g.atom(id);
+                if (!a || d === 0) return;
+                if (a.el === "C" && g.arom[id]) { if (d === 2) korr.arom = Math.min(korr.arom || 0, -1.2); else if (d === 3) korr.arom = Math.min(korr.arom || 0, -0.6); }
+                if (a.el === "C" && d === 2 && nb(id).some(function (x) { return x.el === "O" && x.orden === 2; })) korr.co = -1.9;
+                if (a.el === "O" && d === 3 && nb(id).every(function (x) { return x.orden === 1; })) korr.o = -1.1;   /* ikke O i C=O */
+                if (a.el === "C" && !g.arom[id] && nb(id).some(function (x) { return x.el === "C" && x.orden === 2; })) { if (d === 2) korr.cc = Math.min(korr.cc || 0, -1.1); else if (d === 3) korr.cc = Math.min(korr.cc || 0, -0.5); }
+            });
+            Object.keys(korr).forEach(function (k) { v += korr[k]; });
+            return Math.round(Math.max(6.5, v) * 10) / 10;
+        }
 
         /* 2. Nitrogen: nitro, nitril, aminer */
         tunge.forEach(function (n) {
@@ -180,7 +216,7 @@
                 gruppe("base", nC <= 1 ? "NH₂" : "amin", O.PKS.aminArom);
             } else {
                 post("amin", nC <= 1 ? "NH₂" : "amin", nC <= 1 ? -1.55 : (nC === 2 ? -2.25 : -2.7), [n.id]);
-                gruppe("base", nC <= 1 ? "NH₂" : "amin", O.PKS.amin);
+                gruppe("base", nC <= 1 ? "NH₂" : "amin", aminPKs(n.id, nC));
             }
         });
 
@@ -229,10 +265,29 @@
             }
             return 99;
         }
+        /* OH ved siden af COOH paa en benzenring (salicylsyre 2,26): hydrogenbindingen inde i molekylet
+           goer stoffet mere hydrofobt, end grupperne hver for sig siger */
+        var phenoler = poster.filter(function (p) { return p.noegle === "phenol"; }), syrerArom = poster.filter(function (p) { return p.noegle === "cooh" && p.v > 0; });
+        var hbind = 0;
+        phenoler.forEach(function (ph) {
+            var ringC = nb(ph.ids[0]).map(function (n) { return n.id; });
+            syrerArom.forEach(function (sy) {
+                var ringC2 = nb(sy.ids[0]).map(function (n) { return n.id; });
+                if (ringC.some(function (a) { return ringC2.some(function (b) { return !!g.mol.binding(a, b); }); })) hbind += 1.0;
+            });
+        });
         var hydrofile = poster.filter(function (p) { return p.v < 0 && p.ids.length; }).sort(function (a, b) { return a.v - b.v; });
         var naer = 0;
+        /* En amin og en anden gruppe hoejst 2 bindinger fra hinanden (lidocain: N-CH2-C=O) deler kun
+           en fjerdedel, saa lidocain rammer bogens 2,4 (18. dec. 2026) */
         hydrofile.forEach(function (p, i) {
-            for (var j = 0; j < i; j++) if (afstand(hydrofile[j].ids, p.ids) <= 4) { naer += -p.v / 2; return; }
+            for (var j = 0; j < i; j++) {
+                var d = afstand(hydrofile[j].ids, p.ids);
+                if (d > 4) continue;
+                var amin = p.noegle === "amin" || hydrofile[j].noegle === "amin";
+                naer += -p.v * (amin && d <= 2 ? 0.25 : 0.5);
+                return;
+            }
         });
 
         /* Saml bidragene til faa linjer: carbonkæden, benzenringen og hver slags gruppe */
@@ -245,9 +300,10 @@
             else bidrag.push({ noegle: p.noegle, navn: p.navn, antal: 1, v: p.v });
         });
         bidrag.forEach(function (b) {
-            if (b.noegle !== "kaede" && b.noegle !== "ring" && b.noegle !== "naer") b.navn = (b.antal > 1 ? b.antal + " " : "") + b.navn + (/^[A-Z]/.test(b.navn) ? "" : (b.antal > 1 ? "grupper" : "gruppe"));
+            if (b.noegle !== "kaede" && b.noegle !== "ring" && b.noegle !== "naer" && b.noegle !== "hbind") b.navn = (b.antal > 1 ? b.antal + " " : "") + b.navn + (/^[A-Z]/.test(b.navn) ? "" : (b.antal > 1 ? "grupper" : "gruppe"));
         });
         if (naer > 0.005) bidrag.push({ noegle: "naer", navn: "grupper tæt på hinanden", antal: 1, v: naer });
+        if (hbind > 0) bidrag.push({ noegle: "hbind", navn: "hydrogenbinding i molekylet", antal: 1, v: hbind });
         var logP = bidrag.reduce(function (s, b) { return s + b.v; }, 0);
         var syrer = grupper.filter(function (x) { return x.slags === "syre"; }).length, baser = grupper.length - syrer;
         return { ok: true, logP: logP, bidrag: bidrag, grupper: grupper, nC: nKaede + nRing,

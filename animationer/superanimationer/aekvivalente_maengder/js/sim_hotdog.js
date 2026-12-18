@@ -12,10 +12,15 @@
    det, saa alt kan ses. Tingene pakkes i raekker, saa de aldrig ligger
    oven i hinanden.
 
-   Ti ordrer (D.ORDRER) i tre slags: paa brættet ("disk"), hvor meget der
-   skal bruges ("tal"), og den begraensende ingrediens med antal og
+   Otte ordrer (D.ORDRER) i tre slags: paa brættet ("disk"), hvor meget der
+   skal bruges ("tal"), og den begraensende faktor med antal og
    overskud ("begr"). Knappen giver et hint og saa svaret. Loeste ordrer
    huskes under NOEGLE, og panelet kan springe til hotdogs eller burgere.
+
+   Niels 18. dec. 2026: felterne staar paa kortet (ét ad gangen) og ikke i
+   panelet; beholderne staar lige under deres ting paa opskriften, og en
+   gul ramme med boblen "Klik" viser, hvor man klikker, til eleven har lagt
+   den foerste ting paa brættet i ordren.
    ===================================================================== */
 (function () {
     "use strict";
@@ -44,14 +49,16 @@
         this.serveret = null;
         this.g = { kaffekop: { skjult: false, iHaand: false } };
         var gemt = NK.hent(NOEGLE, {}) || {};
-        this.loest = D.ORDRER.map(function (o, i) { return !!(gemt.l && gemt.l[i]); });
+        var l = Array.isArray(gemt.l) ? gemt.l : [];
+        /* Foer 18. dec. 2026 var der ti ordrer; nr. 6 og 8 er taget ud */
+        if (gemt.v !== 2 && l.length > D.ORDRER.length) l = [l[0], l[1], l[2], l[3], l[4], l[6], l[8], l[9]];
+        this.loest = D.ORDRER.map(function (o, i) { return !!l[i]; });
         this.rost = this.loest.every(Boolean);
         this.friOps = "hotdog";
         this.nr = this.naesteUloeste(-1);
 
         this.bygPanel();
         this.bygKort();
-        this.bygTilbud();
         this.koblMus();
         if (this.laererStart) this.laererStart();
         this.startOrdre();
@@ -101,17 +108,42 @@
         var dd = lay.y1 - lay.y0;
         lay.bagY = lay.y0 + Math.round(dd * 0.1);
         var hc = NK.klamp(Math.min(W * 0.11, lay.bagY - (lay.skilt.y + lay.skilt.h) - 12, H * 0.2), 44, 130);
-        lay.hc = hc;
-        var M = NK.Sprites.MAAL, mellem = hc * 0.14;
+        var M = NK.Sprites.MAAL, ids0 = this.ids(), pl = this.opsPladser || {};
         lay.kop = { x: kant + 24, y: lay.bagY };
-        var x = kant + 60;
+        /* Hver beholder staar lige under sin ting paa opskriften (Niels 18. dec.
+           2026), saa opskriften laeses som et reaktionsskema med beholderne
+           under. Er der for lidt plads mellem tingene, bliver beholderne lidt
+           mindre, og ellers skubbes de til siden. */
+        var bpr = ids0.map(function (id) { var n = D.ingrediens(id).beholder; return HOEJDE[n] * M[n].b / M[n].h; });
+        var hc0 = hc;
+        for (var i = 0; i < ids0.length - 1; i++) {
+            var dx = (pl[ids0[i + 1]] || 0) - (pl[ids0[i]] || 0);
+            if (dx > 0) hc = Math.min(hc, Math.max(hc0 * 0.75, (dx - 12) * 2 / (bpr[i] + bpr[i + 1])));
+        }
+        lay.hc = hc;
+        /* Paa en stor skaerm rykker skiltet ned, saa beholderne staar lige under det */
+        var tomt = lay.bagY - hc * 1.05 - 14 - (lay.skilt.y + lay.skilt.h);
+        if (tomt > 0) lay.skilt.y += tomt;
         lay.beholdere = {};
-        this.ids().forEach(function (id) {
+        var forrige = null;
+        ids0.forEach(function (id, j) {
             var navn = D.ingrediens(id).beholder, h = hc * HOEJDE[navn], b = M[navn].b * h / M[navn].h;
-            lay.beholdere[id] = { navn: navn, x: x + b / 2, y: lay.bagY, h: h, b: b };
-            x += b + mellem;
+            var x = pl[id] !== undefined ? lay.skilt.x + pl[id] : kant + 60 + b / 2 + j * hc * 1.5;
+            x = Math.max(x, kant + 4 + b / 2);
+            if (forrige) x = Math.max(x, forrige.x + forrige.b / 2 + 10 + b / 2);
+            lay.beholdere[id] = forrige = { navn: navn, x: x, y: lay.bagY, h: h, b: b };
         });
-        lay.beholdereX1 = x - mellem;
+        var bx0 = Infinity, bx1 = -Infinity, btop = Infinity;
+        ids0.forEach(function (id) {
+            var b = lay.beholdere[id];
+            bx0 = Math.min(bx0, b.x - b.b / 2);
+            bx1 = Math.max(bx1, b.x + b.b / 2);
+            btop = Math.min(btop, b.y - b.h * 1.02);
+        });
+        lay.beholdereX0 = bx0;
+        lay.beholdereX1 = bx1;
+        /* Den gule ramme om beholderne (klik-opfordringen) */
+        lay.opfRamme = { x: bx0 - 8, y: btop - 6, b: bx1 - bx0 + 16, h: lay.bagY - btop + 12 };
         var kb = NK.klamp(W * 0.065, 40, 64);
         lay.klokke = { x: W - kant - kb / 2 - 10, y: lay.bagY, b: kb };
 
@@ -128,8 +160,7 @@
 
         this.saetAnker("hotdog-anker-skilt", lay.skilt.x, lay.skilt.y, lay.skilt.b, lay.skilt.h);
         this.saetAnker("hotdog-anker-bon", lay.bon.x, lay.bon.y - 8, lay.bon.b, lay.bon.h + 8);
-        var ids = this.ids(), b0 = lay.beholdere[ids[0]];
-        this.saetAnker("hotdog-anker-beholdere", b0.x - b0.b / 2, lay.bagY - hc * 1.05, lay.beholdereX1 - (b0.x - b0.b / 2), hc * 1.05);
+        this.saetAnker("hotdog-anker-beholdere", lay.beholdereX0, lay.bagY - hc * 1.05, lay.beholdereX1 - lay.beholdereX0, hc * 1.05);
         this.saetAnker("hotdog-anker-braet", lay.braet.x, lay.braet.y, lay.braet.b, lay.braet.h);
         this.saetAnker("hotdog-anker-klokke", lay.klokke.x - kb * 0.7, lay.bagY - kb * 0.9, kb * 1.4, kb * 1.0);
         this.saetAnker("hotdog-anker-bakke", lay.bakke.x, lay.bakke.y, lay.bakke.b, lay.bakke.h);
@@ -174,11 +205,12 @@
 
     /* Opskriftens hoejde uden at tegne den */
     P.opskriftHoejde = function (b) {
-        var ctx = this.L.ctx;
+        var ctx = this.L.ctx, pl = {};
         ctx.save();
         ctx.globalAlpha = 0;
-        var h = Tg.opskrift(ctx, -9999, -9999, b, this.ops(), {});
+        var h = Tg.opskrift(ctx, -9999, -9999, b, this.ops(), { pladser: pl });
         ctx.restore();
+        this.opsPladser = pl;
         return h;
     };
 
@@ -264,7 +296,7 @@
         if (this.serv) { this.besked("Vent, til kunden har fået sin bestilling.", "gul"); return false; }
         var o = this.ordre();
         if (!tving && o && o.slags !== "disk" && !this.naaet) {
-            this.besked("Brættet viser opgaven. Skriv svaret i panelet til højre.", "gul"); this.kort.blink();
+            this.besked("Brættet viser opgaven. Skriv svaret på kortet.", "gul"); this.kort.blink();
             return false;
         }
         this.ryddRester();
@@ -279,6 +311,7 @@
             }
         }
         if (this.beholdning[id] !== Infinity && !tving) this.beholdning[id]--;
+        if (!tving) this.brugtBeholder = true;
         var start = fra || this.mund(id);
         this.ting.push({ id: id, x: start.x, y: start.y, fra: { x: start.x, y: start.y }, t: 0, maal: null,
             venter: venter || 0, hjem: false, produkt: -1, plads: 0, rest: false,
@@ -293,7 +326,7 @@
         if (!t || t.hjem || this.serv) return;
         var o = this.ordre();
         if (o && o.slags !== "disk" && !this.naaet) {
-            this.besked("Brættet viser opgaven. Skriv svaret i panelet til højre.", "gul"); this.kort.blink();
+            this.besked("Brættet viser opgaven. Skriv svaret på kortet.", "gul"); this.kort.blink();
             return;
         }
         this.ryddRester();
@@ -458,6 +491,7 @@
         this.fremhaev = null;
         this.ventServer = 0;
         this.svarRing = 0;
+        this.brugtBeholder = false;
         this.beholdning = {};
         var mig = this;
         this.ids().forEach(function (id) { mig.beholdning[id] = Infinity; });
@@ -479,7 +513,6 @@
             if (this.lay) this.fyld(o.fyld, false);
             else this.ventFyld = o.fyld;
         }
-        this.bygTrin();
         this.visOrdre();
         this.visDisken();
         this.visGrupper();
@@ -504,9 +537,8 @@
         this.bonOk = 0.001;
         var o = this.ordre();
         this.besked("", "");
-        if (this.afvisTilbud) this.afvisTilbud();
         this.loest[this.nr] = true;
-        NK.gem(NOEGLE, { l: this.loest.map(function (x) { return x ? 1 : 0; }) });
+        NK.gem(NOEGLE, { v: 2, l: this.loest.map(function (x) { return x ? 1 : 0; }) });
         /* Alle ordrer: Kemichael roser, mens eleven stadig er her */
         if (!this.rost && this.loest.every(Boolean)) {
             this.rost = true;
@@ -577,14 +609,14 @@
                 D.produkt(ops, o.P) + " skal der bruges " + o.P + " · " + k + ".";
         }
         if (t.art === "begr") {
-            return "Hvor mange " + ops.flertal + " rækker hver ingrediens til? " + D.liste(ops.led.map(function (l) {
-                return D.ingrediens(l[0]).flertal + " " + o.fyld[l[0]] + " / " + l[1];
-            })) + ".";
+            return "Hvor mange " + ops.flertal + " rækker hver ingrediens til? " + D.stort(D.liste(ops.led.map(function (l) {
+                return D.ingrediens(l[0]).bestemt + " rækker til " + o.fyld[l[0]] + "/" + l[1];
+            }))) + ".";
         }
         if (t.art === "produkter") {
             var B = D.ingrediens(o.begr);
-            return D.stort(B.bestemt) + " bestemmer, hvor mange der kan laves: " + o.fyld[o.begr] + " " + B.flertal + " / " + o.k[o.begr] +
-                " pr. " + ops.navn + ".";
+            return D.stort(B.bestemt) + " bestemmer, hvor mange der kan laves. Hver " + ops.navn + " skal have " +
+                D.stk(o.begr, o.k[o.begr]) + ".";
         }
         return D.produkt(ops, o.P) + " bruger " + o.P + " · " + k + " " + ing.flertal + ". Der lå " + o.fyld[t.id] + " på brættet.";
     };
@@ -592,14 +624,14 @@
     /* Svaret paa et trin, skrevet som en udregning */
     P.svarTekst = function (o, t) {
         var ops = o.ops;
-        if (t.art === "begr") return D.stort(D.ingrediens(o.begr).bestemt) + " er den begrænsende ingrediens.";
+        if (t.art === "begr") return D.stort(D.ingrediens(o.begr).bestemt) + " er den begrænsende faktor.";
         if (t.art === "antal") {
             var k = o.k[t.id];
-            return "Til " + D.produkt(ops, o.P) + ": " + o.P + " · " + k + " = " + D.stk(t.id, t.svar) + ".";
+            return "Til " + D.produkt(ops, o.P) + " skal der bruges " + o.P + " · " + k + " = " + D.stk(t.id, t.svar) + ".";
         }
         if (t.art === "produkter") {
             var nB = o.fyld[o.begr], kB = o.k[o.begr], rest = nB % kB;
-            return D.stk(o.begr, nB) + " / " + kB + " = " + (rest ? String(nB / kB).replace(".", ",") + ". Der kan kun laves hele retter, altså " +
+            return D.stk(o.begr, nB) + " rækker til " + nB + "/" + kB + " = " + (rest ? String(nB / kB).replace(".", ",") + ". Der kan kun laves hele retter, altså " +
                 D.produkt(ops, o.P) : D.produkt(ops, o.P)) + ".";
         }
         return o.fyld[t.id] + " − " + o.P + " · " + o.k[t.id] + " = " + D.stk(t.id, t.svar) + " i overskud.";
@@ -625,15 +657,10 @@
         this.fremhaev = null;
         this.valgtBegr = null;
         if (maade === "svar") this.brugtSvar = true;
-        if (this.afvisTilbud) this.afvisTilbud();
-        if (t.art === "begr") {
-            var B = D.ingrediens(o.begr);
-            this.besked(NK.html((maade === "ok" ? "Rigtigt. " : "") + D.stort(B.bestemt) + " er den begrænsende ingrediens."), maade === "ok" ? "god" : "gul");
-        } else if (maade === "svar") {
-            this.besked(NK.html(this.svarTekst(o, t)), "gul");
-        } else {
-            this.besked("", "");
-        }
+        /* Kortet siger Rigtigt og udregningen, mens det naeste spoergsmaal staar
+           over (let gennemgang 18. dec. 2026, R10) */
+        if (maade === "svar") this.besked(NK.html(this.svarTekst(o, t)), "gul");
+        else this.besked('<span class="b-maerke">Rigtigt</span> ' + NK.html(this.svarTekst(o, t)), "god");
         this.k++;
         if (this.k < this.trin.length) {
             this.trin[this.k].status = "aktiv";
@@ -648,7 +675,6 @@
         } else {
             this.server(true);
         }
-        this.bygTrin();
         this.visOrdre();
         this.visStatus();
         this.fokus();
@@ -663,7 +689,11 @@
         if (res.ok) { this.trinRigtigt(t, "ok"); return; }
         t.forsoeg++;
         this.besked(NK.html(res.besked), "skidt");
-        this.ryst(t.el);
+        if (t.input) {
+            t.input.classList.remove("fejl");
+            void t.input.offsetWidth;
+            t.input.classList.add("fejl");
+        }
         this.fokus();
     };
 
@@ -686,7 +716,6 @@
         t.forkert = id;
         this.valgtBegr = null;
         this.besked(NK.html(res.besked), "skidt");
-        this.bygTrin();
         return true;
     };
 
@@ -702,7 +731,6 @@
         var mig = this;
         this.el = {
             svar: NK.el("hotdog-svar"),
-            raekker: NK.el("hotdog-raekker"),
             grupper: NK.el("hotdog-grupper"),
             nulstil: NK.el("hotdog-nulstil"),
             opskrifter: NK.el("hotdog-opskrifter")
@@ -757,7 +785,7 @@
 
     P.nulstilAlt = function () {
         this.loest = D.ORDRER.map(function () { return false; });
-        NK.gem(NOEGLE, { l: [] });
+        NK.gem(NOEGLE, { v: 2, l: [] });
         this.vaelgOrdre(0);
     };
 
@@ -796,7 +824,8 @@
             valg: function (id) { mig.vaelg(id); },
             hint: function () { mig.knap(); },
             indsend: function () { mig.indsend(); },
-            videre: function () { mig.videre(); }
+            videre: function () { mig.videre(); },
+            skriv: function () { mig.visKort(); }
         });
         this.el.besked = this.kort.beskedEl;
         this.bH = "";
@@ -809,88 +838,32 @@
         if (!k) return;
         var o = this.ordre(), t = this.aktivtTrin(), mig = this;
         var d = { chip: o ? "Ordre " + (this.nr + 1) + " af " + D.ORDRER.length : "Frit valg",
-            tekst: NK.html(o ? (o.tekst2 && !(t && t.art === "begr") ? o.tekst2 : o.tekst) : "Læg på brættet, og ring med klokken.") };
+            tekst: NK.html(o ? D.ordreTekst(o, t) : ""),
+            handling: NK.html(o ? o.handling || "" : "Læg på brættet, og ring med klokken.") };
         if (o && !this.naaet && t && t.art === "begr") {
             d.svar = o.ops.led.map(function (l) {
                 return { j: l[0], t: NK.html(D.stort(D.ingrediens(l[0]).flertal)), valgt: mig.valgtBegr === l[0],
                     forkert: t.forkert === l[0] && mig.valgtBegr !== l[0] };
             });
         }
+        /* Feltet paa kortet: ét ad gangen, under spoergsmaalet (R1) */
+        if (o && !this.naaet && t && t.art !== "begr" && t.status === "aktiv") {
+            var navn = t.art === "produkter" ? D.stort(o.ops.flertal) : D.stort(D.ingrediens(t.id).flertal);
+            d.felt = { n: this.nr + "-" + this.k, pre: NK.html(navn), enh: "stk.", navn: navn };
+        }
         k.vis(d);
+        if (t) { t.input = d.felt ? k.feltEl() : null; t.el = t.input; }
         var bh = this.bH || this.trinTekst || "", bkl = this.bH ? this.bKl : "";
         var noegle = bh + "|" + bkl;
         if (noegle !== this.kortBesked) { this.kortBesked = noegle; k.besked(bh, bkl); }
         if (this.naaet && o) {
             var sidste = this.naesteUloeste(this.nr) >= D.ORDRER.length;
-            k.bliv(NK.html(o.efter), null, sidste ? "Videre til molekylerne" : "Næste ordre", this.brugtSvar ? "svar" : "god");
+            k.bliv(NK.html(o.efter), this.brugtSvar ? "Svaret" : "Rigtigt", sidste ? "Videre til molekylerne" : "Næste ordre", this.brugtSvar ? "svar" : "god");
         } else {
             k.bliv(null);
             if (!o) k.knapper({ indsend: true, klar: true, indsendTekst: "Videre til molekylerne" });
             else k.knapper({ hint: this.hjaelp === 0 ? "Giv hint" : "Vis svaret", indsend: true, klar: this.kanSende() });
         }
-    };
-
-    var ETIKET = { antal: "Det skal du bruge", begr: "Hvad slipper op først?", produkter: "Så mange kan du lave", overskud: "Overskud" };
-
-    /* Trinnene i panelet: valget af den begraensende og felterne */
-    P.bygTrin = function () {
-        var mig = this, vaert = this.el.raekker, o = this.ordre();
-        vaert.innerHTML = "";
-        var sidsteArt = null;
-        (this.trin || []).forEach(function (t) {
-            var rk = document.createElement("div");
-            rk.className = "raekke";
-            if (t.art !== sidsteArt) {
-                var hv = document.createElement("div");
-                hv.className = "raekke-hoved";
-                hv.innerHTML = '<span class="raekke-etiket">' + ETIKET[t.art] + "</span>";
-                rk.appendChild(hv);
-            }
-            sidsteArt = t.art;
-            t.input = null;
-            if (t.art === "begr") {
-                t.el = null;
-                var klar = t.status === "ok" || t.status === "svar";
-                var fb = document.createElement("div");
-                fb.className = "felter";
-                if (klar) {
-                    fb.innerHTML = '<div class="felt ' + t.status + '"><span class="felt-pre">' + NK.html(D.stort(D.ingrediens(t.svar).flertal)) +
-                        '</span><span class="felt-svar"><b>slipper op</b></span><span class="felt-maerke">' + (t.status === "ok" ? "✓" : "↩") + "</span></div>";
-                } else {
-                    fb.innerHTML = '<p class="note">' + (t.status === "aktiv" ? "Vælg på kortet, og tryk på Indsend svar." : "Kommer bagefter.") + "</p>";
-                }
-                rk.appendChild(fb);
-                vaert.appendChild(rk);
-                return;
-            }
-            var navn = t.art === "produkter" ? D.stort(o.ops.flertal) : D.stort(D.ingrediens(t.id).flertal);
-            var fe = document.createElement("div");
-            t.el = fe;
-            if (t.status === "ok" || t.status === "svar") {
-                fe.className = "felt " + t.status;
-                fe.innerHTML = '<span class="felt-pre">' + navn + '</span><span class="felt-svar"><b>' + t.svar +
-                    '</b></span><span class="felt-maerke">' + (t.status === "ok" ? "✓" : "↩") + "</span>";
-            } else {
-                var fra = t.status === "aktiv" ? "" : " disabled";
-                fe.className = "felt " + t.status;
-                fe.innerHTML = '<span class="felt-pre">' + navn + '</span>' +
-                    '<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="' + navn + '"' + fra + '>' +
-                    '<span class="felt-efter">stk.</span>' +
-                    '<button type="button" class="felt-ok" aria-label="Tjek svaret" tabindex="-1"' + fra + '>↵</button>';
-                var inp = fe.querySelector("input");
-                inp.addEventListener("keydown", function (e) {
-                    if (e.key === "Enter") { e.preventDefault(); mig.tjek(); }
-                });
-                inp.addEventListener("input", function () { mig.visKort(); });
-                fe.querySelector(".felt-ok").addEventListener("click", function () { mig.tjek(); });
-                t.input = inp;
-            }
-            var fs = document.createElement("div");
-            fs.className = "felter";
-            fs.appendChild(fe);
-            rk.appendChild(fs);
-            vaert.appendChild(rk);
-        });
     };
 
     P.fokus = function () {
@@ -903,16 +876,12 @@
 
     P.visOrdre = function () {
         var o = this.ordre();
-        NK.saetTekst("hotdog-nr", String(Math.min(this.nr + 1, D.ORDRER.length)));
-        NK.saetTekst("hotdog-antal", String(D.ORDRER.length));
-        NK.el("hotdog-taeller").hidden = !o;
-        this.el.opskrifter.hidden = !!o;
         var mig = this;
         Array.prototype.forEach.call(this.el.opskrifter.querySelectorAll(".vaelger"), function (b) {
             b.classList.toggle("valgt", b.getAttribute("data-ops") === mig.ops().id);
         });
-        /* Panelets kort med felterne: kun naar ordren har noget at skrive, og i frit valg */
-        this.el.svar.hidden = !!o && !(this.trin && this.trin.length);
+        /* Panelets kort med opskriften: kun i frit valg (felterne staar paa kortet) */
+        this.el.svar.hidden = !!o;
         this.visKort();
     };
 
@@ -937,8 +906,8 @@
         else if (this.serv && !this.serv.faerdig) t = "Retterne samles efter opskriften.";
         else if (this.serv && this.serv.retur > 0) t = "Kunden tæller efter og sender retterne tilbage.";
         else if (o && trin && trin.art === "begr") t = "Vælg den ingrediens, der slipper op først, på kortet eller på brættet.";
-        else if (o && o.slags !== "disk" && !this.naaet) t = "Skriv svaret i panelet til højre. Opskriften hænger på væggen.";
-        else if (tom && !this.serv) t = "Træk en ting fra en beholder hen på skærebrættet. Klik på en ting for at tage den af igen.";
+        else if (o && o.slags !== "disk" && !this.naaet) t = "";
+        else if (tom && !this.serv) t = "Klik på en beholder for at lægge en ting på brættet.";
         else if (this.naaet && o) t = "";
         else t = "Tryk på Indsend svar eller ring med klokken, når brættet er klar.";
         this.trinTekst = t;
@@ -1018,7 +987,6 @@
             if (this.ventRos <= 0 && this.laererFaerdig) this.laererFaerdig();
         }
         if (this.opdaterLaerer) this.opdaterLaerer(dt);
-        this.opdaterIntro(dt);
     };
 
     /* Tingens plads lige nu (ogsaa i luften) */
@@ -1069,8 +1037,7 @@
         var o = this.ordre();
         Tg.rum(ctx, lay.W, lay.H, lay.y0);
 
-        /* Opskriften og bonen paa vaeggen */
-        Tg.opskrift(ctx, lay.skilt.x, lay.skilt.y, lay.skilt.b, ops, { lys: this.fremhaev === "skilt" ? puls : 0 });
+        /* Bonen paa vaeggen (opskriften tegnes efter beholderne, saa dampen gaar bag den) */
         var bonLinjer;
         if (o) {
             bonLinjer = [{ t: "ORDRE " + (this.nr + 1), px: NK.klamp(lay.bon.b * 0.1, 11, 15), vaegt: "700", farve: "#8a7f66" },
@@ -1115,6 +1082,7 @@
                 if (b.navn === "stegeplade") Tg.damp(ctx, b.x, b.y - b.h * 0.55, b.b * 0.8, mig.tid * 1.3);
             }
         });
+        Tg.opskrift(ctx, lay.skilt.x, lay.skilt.y, lay.skilt.b, ops, { lys: this.fremhaev === "skilt" ? puls : 0 });
         Tg.klokke(ctx, lay.klokke.x, lay.klokke.y, lay.klokke.b, {
             ding: this.ding,
             lys: (this.over && this.over.slags === "klokke") ? 0.8 :
@@ -1191,14 +1159,53 @@
         var tr = this.traek;
         if (tr && tr.flyttet) Tg.ting(ctx, tr.id, tr.x, tr.y, this.baneIw(tr.id), { lys: this.overBraet(tr) ? 1 : 0 });
 
-        /* Pilen viser, hvad der kan traekkes, saa laenge brættet er tomt */
-        if (!tr && o && o.slags === "disk" && !this.naaet && !this.ting.length && (this.nr === 0 || this.nr === 6)) {
-            var bg = lay.beholdere[this.ids()[0]];
-            Tg.buePil(ctx, bg.x, bg.y - bg.h * 0.5, lay.braet.x + lay.braet.b * 0.35, this.baneY(this.ids()[0]) - 6, this.tid,
-                bg.x + (lay.braet.b * 0.35) * 0.5, bg.y - bg.h * 0.9);
-        }
+        /* Den gule ramme om beholderne og boblen "Klik" */
+        this.tegnOpfordring(ctx);
 
         if (this.laererTegnOver) this.laererTegnOver(ctx);
+    };
+
+    /* Klik-opfordringen (Niels 18. dec. 2026: det var ikke oplagt, at man
+       skal klikke paa beholderne). En gul ramme om beholderne og boblen
+       "Klik" ved siden af, til eleven selv har lagt noget paa brættet i
+       ordren. Et klik paa boblen eller inden for rammen taeller som et klik
+       paa en beholder (R20). Samme udseende som i ../faelles/opgavemotor.js. */
+    P.opfordring = function () {
+        var o = this.ordre();
+        return !!this.lay && !this.brugtBeholder && !this.serv && !this.naaet && !this.traek && (!o || o.slags === "disk");
+    };
+
+    P.tegnOpfordring = function (ctx) {
+        this.oKasser = null;
+        if (!this.opfordring()) return;
+        var r = this.lay.opfRamme;
+        ctx.save();
+        ctx.strokeStyle = "rgba(242, 197, 61, 0.95)";
+        ctx.lineWidth = 3.5;
+        NK.rundtRekt(ctx, r.x, r.y, r.b, r.h, 10);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(242, 197, 61, " + (0.22 + 0.16 * Math.sin(this.tid * 3)) + ")";
+        ctx.lineWidth = 9;
+        ctx.stroke();
+        var tekst = "Klik", hop = Math.sin(this.tid * 4) * 2.5;
+        ctx.font = "600 17px Lexend, 'Segoe UI', sans-serif";
+        var b = ctx.measureText(tekst).width + 26, h = 32;
+        var x = r.x + r.b + 14 + hop, y = r.y + r.h / 2 - h / 2;
+        ctx.fillStyle = "#ffdf6b";
+        ctx.beginPath();
+        ctx.moveTo(x - 10, y + h / 2);
+        ctx.lineTo(x + 2, y + 8);
+        ctx.lineTo(x + 2, y + h - 8);
+        ctx.closePath();
+        ctx.fill();
+        NK.rundtRekt(ctx, x, y, b, h, 8);
+        ctx.fill();
+        ctx.fillStyle = "#33290a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(tekst, x + b / 2, y + h / 2 + 1);
+        ctx.restore();
+        this.oKasser = { ramme: r, boble: { x: x - 12, y: y - 12, b: b + 24, h: h + 24 } };
     };
 
     /* Er der noget paa brættet, der kan serveres? */
@@ -1225,6 +1232,19 @@
         for (i = 0; i < ids.length; i++) {
             var b = lay.beholdere[ids[i]];
             if (Math.abs(pt.x - b.x) <= b.b / 2 + 4 && pt.y <= b.y + 4 && pt.y >= b.y - b.h * 1.05) return { slags: "beholder", id: ids[i] };
+        }
+        /* Boblen og rammen taeller som beholderne (R20) */
+        if (this.oKasser && this.opfordring()) {
+            var ok = this.oKasser, kb = ok.boble, rr = ok.ramme;
+            if (pt.x >= kb.x && pt.x <= kb.x + kb.b && pt.y >= kb.y && pt.y <= kb.y + kb.h) return { slags: "beholder", id: ids[0] };
+            if (pt.x >= rr.x && pt.x <= rr.x + rr.b && pt.y >= rr.y && pt.y <= rr.y + rr.h) {
+                var naer = ids[0], afst = Infinity;
+                ids.forEach(function (id) {
+                    var d = Math.abs(pt.x - lay.beholdere[id].x);
+                    if (d < afst) { afst = d; naer = id; }
+                });
+                return { slags: "beholder", id: naer };
+            }
         }
         var k = lay.klokke;
         if (Math.abs(pt.x - k.x) <= k.b * 0.6 && pt.y <= k.y + 4 && pt.y >= k.y - k.b * 0.85) return { slags: "klokke" };
@@ -1299,7 +1319,6 @@
     };
 
     P.klik = function (pt) {
-        if (this.laererIntroKlik && this.laererIntroKlik(pt.x, pt.y)) return;
         if (this.laererKlik && this.laererKlik(pt.x, pt.y)) return;
         var u = this.hvadErUnder(pt);
         if (!u) return;
@@ -1313,7 +1332,7 @@
         if (u.slags === "ting") { this.tagAf(u.t); this.over = null; return; }
         if (u.slags === "klokke") {
             var o = this.ordre();
-            if (o && o.slags !== "disk" && !this.naaet) { this.ding = 0.001; this.besked("Skriv svaret i panelet til højre først.", "gul"); this.kort.blink(); return; }
+            if (o && o.slags !== "disk" && !this.naaet) { this.ding = 0.001; this.besked("Skriv svaret på kortet først.", "gul"); this.kort.blink(); return; }
             this.server();
             return;
         }
@@ -1349,9 +1368,6 @@
         if (this.naaet) { this.videre(); return; }
         if (!o || o.slags === "disk") { if (this.klarTilKlokke() && !this.serv) this.server(); }
     };
-
-    /* ----- Kemichaels praesentation ------------------------------------------- */
-    NK.Praesentation.kobl(P, { noegle: "nk-sc5.4-intro-hotdog", tilbud: "hotdog-tilbud" });
 
     NK.SimHotdog = SimHotdog;
 }());

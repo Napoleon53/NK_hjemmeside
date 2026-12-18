@@ -12,7 +12,7 @@
     "use strict";
     var NK = window.NK, SV = NK.SV;
 
-    NK.BIL_MAAL = {"braender-blaa": [420, 739], "braender-gul": [420, 793]};
+    NK.BIL_MAAL = {"braender-blaa": [420, 739], "braender-gul": [420, 793], "c4-bromvand-1": [84, 319], "c4-bromvand-4": [84, 319], "c4-olie": [260, 306], "c4-margarine": [320, 188], "c4-benzin": [360, 180], "c4-glucose": [266, 196]};
 
     NK.BIL = function (g, navn, x, y, b, attr) {
         var m = NK.BIL_MAAL[navn], o = { x: x, y: y, width: b, height: b * m[1] / m[0], href: "bil/" + navn + ".webp", preserveAspectRatio: "none" };

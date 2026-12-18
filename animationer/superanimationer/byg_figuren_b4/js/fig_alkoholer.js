@@ -11,7 +11,11 @@
    hydroxygruppe kommer ind.
    Forneden phenol (OH på en benzenring) og gæring af sukker. Navnet
    phenol står ikke under ringen, fordi det er pladsen.
-   Syv fagord i to lag.
+   Nederst (18. dec. 2026) bogens b4-oxidation-oversigt for en primær
+   alkohol: propan-1-ol bliver til propanal og propansyre. Pilen til
+   aldehydet er mild oxidation, og klammen helt frem til syren er kraftig
+   oxidation.
+   Ni fagord i tre lag.
    ===================================================================== */
 (function () {
     "use strict";
@@ -40,6 +44,15 @@
     /* Phenol og gæring */
     var PH = [KPH.x + KPH.b / 2, KPH.y + 138], R6 = 30;
     var GY = KG.y + 118;
+    /* Oxidationen af propan-1-ol som i bogens b4-oxidation-oversigt (18. dec. 2026) */
+    var KO = { x: 14, y: 586, b: 1132, h: 222 };
+    var OY = KO.y + 84, ON = KO.y + 140;                   /* molekylerne og navnene */
+    var OX = [250, 580, 910];                              /* propan-1-ol, propanal, propansyre */
+    var P1 = ORG.zz(OX[0] - 1.5 * L * 0.866, OY + 10, 4, L, -30);
+    function tre(cx) { return ORG.zz(cx - L * 0.866, OY - 8, 3, L, 30); }
+    var PA = tre(OX[1]), PS = tre(OX[2]);
+    var PILE = [[OX[0] + 92, OX[1] - 92], [OX[1] + 92, OX[2] - 92]];
+    var BK = { x0: OX[0], x1: OX[2], y0: ON + 12, y1: ON + 34 };  /* klammen under raekken */
 
     function ohBoks() {
         var w = NK.tekstBredde("HO", 20, 700), wO = NK.tekstBredde("O", 20, 700);
@@ -59,18 +72,20 @@
         });
         o.alkohol = "<b>alkohol</b> passer på alle tre kort og står foran rækken. Titlen her siger, hvor mange naboer carbonatomet med OH har.";
         o.phenol = "<b>phenol</b> har OH direkte på en benzenring. Stoffet her har OH på en kæde.";
-        o.hydroxygruppe = "<b>hydroxygruppe</b> er kun −OH. Kortets titel siger, hvor mange naboer carbonatomet med OH har.";
+        o.hydroxygruppe = "<b>hydroxygruppe</b> er kun OH. Kortets titel siger, hvor mange naboer carbonatomet med OH har.";
         return o;
     };
     function udenSig(o, ord) { delete o[ord]; return o; }
 
     NK.FIGURER.alkoholer = {
-        vb: [1160, 568],
+        vb: [1160, 822],
         lag: [
             { navn: "Primær, sekundær og tertiær", pladser: ["primær alkohol", "sekundær alkohol", "tertiær alkohol"],
               ros: "Carbonatomet med OH har én carbonnabo i en primær alkohol, to i en sekundær og tre i en tertiær alkohol." },
             { navn: "Alkohol og phenol", pladser: ["alkohol", "hydroxygruppe", "phenol", "gæring"],
-              ros: "Alle tre er alkoholer med en hydroxygruppe. Phenol har OH på en benzenring. Ved gæring dannes ethanol." }
+              ros: "Alle tre er alkoholer med en hydroxygruppe. Phenol har OH på en benzenring. Ved gæring dannes ethanol." },
+            { navn: "Oxidation", pladser: ["mild oxidation", "kraftig oxidation"],
+              ros: "Ved en mild oxidation bliver propan-1-ol kun til aldehydet propanal. Ved en kraftig oxidation bliver det til propansyre." }
         ],
         pladser: [
             titel("primær alkohol", kort(0), ["prikker0"], udenSig(TYPEFEJL("kun én orange nabo"), "primær alkohol")),
@@ -82,23 +97,32 @@
               fejl: { "primær alkohol": "<b>primær alkohol</b> er kun det første kort. Overskriften gælder alle tre stoffer i rækken.",
                       "sekundær alkohol": "<b>sekundær alkohol</b> er kun det midterste kort. Overskriften gælder alle tre stoffer i rækken.",
                       "tertiær alkohol": "<b>tertiær alkohol</b> er kun det sidste kort. Overskriften gælder alle tre stoffer i rækken.",
-                      hydroxygruppe: "<b>hydroxygruppe</b> er kun −OH. Overskriften gælder hele stofferne i rækken.",
+                      hydroxygruppe: "<b>hydroxygruppe</b> er kun OH. Overskriften gælder hele stofferne i rækken.",
                       phenol: "<b>phenol</b> har OH på en benzenring. Stofferne i rækken har OH på en kæde." } },
             { id: "hydroxygruppe", ord: ["hydroxygruppe"], x: HX, y: 188, maal: [OHB[0] - 2, OHB[1] + OHB[3] / 2], via: [BX - 12, 188], dele: ["ohboks"],
               omr: [{ r: [OHB[0], OHB[1], OHB[2], OHB[3], 14] }],
-              fejl: { alkohol: "<b>alkohol</b> er hele stoffet. Pladsen peger kun på −OH i enden af kæden.",
-                      phenol: "<b>phenol</b> er et stof med OH på en benzenring. Pladsen peger kun på gruppen −OH.",
-                      "primær alkohol": "<b>primær alkohol</b> er hele stoffet. Pladsen peger kun på −OH.",
-                      gæring: "<b>gæring</b> er en proces. Pladsen peger på gruppen −OH i enden af kæden." } },
+              fejl: { alkohol: "<b>alkohol</b> er hele stoffet. Pladsen peger kun på OH i enden af kæden.",
+                      phenol: "<b>phenol</b> er et stof med OH på en benzenring. Pladsen peger kun på gruppen OH.",
+                      "primær alkohol": "<b>primær alkohol</b> er hele stoffet. Pladsen peger kun på OH.",
+                      gæring: "<b>gæring</b> er en proces. Pladsen peger på gruppen OH i enden af kæden." } },
             titel("phenol", KPH, ["ring"], {
                 alkohol: "<b>alkohol</b> har OH på en kæde. Her sidder OH direkte på en benzenring, og stoffet er en svag syre.",
-                hydroxygruppe: "<b>hydroxygruppe</b> er kun −OH. Kortets titel er navnet på hele stoffet med benzenringen.",
+                hydroxygruppe: "<b>hydroxygruppe</b> er kun OH. Kortets titel er navnet på hele stoffet med benzenringen.",
                 "primær alkohol": "<b>primær alkohol</b> har OH på en kæde. Her sidder OH direkte på en benzenring.",
                 gæring: "<b>gæring</b> er en proces. Kortets titel er navnet på stoffet med OH på en benzenring." }),
             titel("gæring", KG, ["pilG"], {
                 alkohol: "<b>alkohol</b> er et stof. Kortets titel er navnet på processen, hvor gærceller omdanner sukker til ethanol.",
                 phenol: "<b>phenol</b> er et stof med OH på en benzenring. Kortets titel er navnet på en proces.",
-                hydroxygruppe: "<b>hydroxygruppe</b> er gruppen −OH. Kortets titel er navnet på processen med sukker og gærceller." })
+                hydroxygruppe: "<b>hydroxygruppe</b> er gruppen OH. Kortets titel er navnet på processen med sukker og gærceller." }),
+
+            { id: "mild oxidation", ord: ["mild oxidation"], x: (PILE[0][0] + PILE[0][1]) / 2, y: KO.y + 30, maal: [(PILE[0][0] + PILE[0][1]) / 2, OY - 4], dele: ["pilM"],
+              omr: [{ r: [PILE[0][0] - 6, OY - 16, PILE[0][1] - PILE[0][0] + 12, 32, 10] }],
+              fejl: { "kraftig oxidation": "<b>kraftig oxidation</b> fører helt frem til carboxylsyren. Pladsen peger på pilen, der stopper ved aldehydet propanal.",
+                      "primær alkohol": "<b>primær alkohol</b> er et stof. Pladsen peger på pilen fra propan-1-ol til propanal." } },
+            { id: "kraftig oxidation", ord: ["kraftig oxidation"], x: OX[1], y: BK.y1 + 30, maal: [OX[1], BK.y1], dele: ["pilK"],
+              omr: [{ r: [BK.x0 - 8, BK.y0 - 6, BK.x1 - BK.x0 + 16, BK.y1 - BK.y0 + 12, 8] }],
+              fejl: { "mild oxidation": "<b>mild oxidation</b> stopper ved aldehydet. Pladsen peger på klammen, der fører helt frem til propansyre.",
+                      "primær alkohol": "<b>primær alkohol</b> er et stof. Pladsen peger på klammen fra propan-1-ol til propansyre." } }
         ],
 
         tegn: function (api) {
@@ -190,6 +214,41 @@
                 lag: 1,
                 fuld: function (g) { return { p: ORG.reaktionspil(g, KG.x + 170, KG.x + 240, GY, { over: "gærceller" }) }; },
                 byg: function (g, r, an) { an.fade(g, 0, 450); }
+            });
+
+            /* ----- Lag 3: oxidation af propan-1-ol ----------------------------------- */
+            api.del("base3", {
+                lag: 2, auto: true,
+                fuld: function (g) {
+                    ORG.kortB(g, KO.x, KO.y, KO.b, KO.h);
+                    ORG.skelet(g, [[P1[0][0], P1[0][1]], [P1[1][0], P1[1][1]], [P1[2][0], P1[2][1]], [P1[3][0], P1[3][1], "OH", OH]],
+                        [[0, 1], [1, 2], [2, 3, 1, 0, F.accent]]);
+                    var aO = ORG.fra(PA[2], L, -90), aH = ORG.fra(PA[2], L, 30);
+                    ORG.skelet(g, [[PA[0][0], PA[0][1]], [PA[1][0], PA[1][1]], [PA[2][0], PA[2][1]], [aO[0], aO[1], "O", { farve: F.accent }], [aH[0], aH[1], "H", { farve: F.accent }]],
+                        [[0, 1], [1, 2], [2, 3, 2, 0, F.accent], [2, 4, 1, 0, F.accent]]);
+                    var sO = ORG.fra(PS[2], L, -90), sOH = ORG.fra(PS[2], L, 30);
+                    ORG.skelet(g, [[PS[0][0], PS[0][1]], [PS[1][0], PS[1][1]], [PS[2][0], PS[2][1]], [sO[0], sO[1], "O", { farve: F.accent }], [sOH[0], sOH[1], "OH", OH]],
+                        [[0, 1], [1, 2], [2, 3, 2, 0, F.accent], [2, 4, 1, 0, F.accent]]);
+                    ORG.navn(g, OX[0], ON, "propan-1-ol");
+                    ORG.navn(g, OX[1], ON, "propanal");
+                    ORG.navn(g, OX[2], ON, "propansyre");
+                    ORG.reaktionspil(g, PILE[1][0], PILE[1][1], OY - 4);
+                }
+            });
+            api.del("pilM", {
+                lag: 2,
+                fuld: function (g) { return { p: ORG.reaktionspil(g, PILE[0][0], PILE[0][1], OY - 4) }; },
+                byg: function (g, r, an) { an.fade(g, 0, 450); }
+            });
+            api.del("pilK", {
+                lag: 2,
+                fuld: function (g) {
+                    var gg = SV.g(g), f = F.blaek;
+                    SV.el("path", { d: "M" + BK.x0 + "," + BK.y0 + " V" + BK.y1 + " H" + BK.x1 + " V" + (BK.y0 + 10), fill: "none", stroke: f, "stroke-width": 2.2, "stroke-linejoin": "round" }, gg);
+                    SV.el("polygon", { points: BK.x1 + "," + BK.y0 + " " + (BK.x1 - 5.5) + "," + (BK.y0 + 11) + " " + (BK.x1 + 5.5) + "," + (BK.y0 + 11), fill: f }, gg);
+                    return { g: gg };
+                },
+                byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });
         }
     };

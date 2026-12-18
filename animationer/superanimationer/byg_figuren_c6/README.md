@@ -88,3 +88,13 @@ udseendet er ændret; motoren er den samme som i `byg_figuren_c1`, som var prøv
 Målekolben og fortyndingen (6.1), bægerglassene i stedet for lupper (6.2) og opstillingen med en 25 mL-burette og Mohrtitreringens kolber (6.3) er bogens nye. Lupperne under Mohrtitreringen er beholdt, så omslag og ækvivalenspunkt peger på hver sin ting. Billederne ligger i `bil/` (bogens ChatGPT-tegninger fra
 `Kemibogen/vaerktoej/fotos/c-figurer` med gennemsigtig baggrund), og `js/billeder.js` sætter dem ind
 (`NK.BIL`) og tegner kugler og ioner som i bogen (`NK.BO`). `svg.js`, `motor.js` og `app.js` er ikke rørt. Selvtest ALT OK.
+
+## Bogens fagord og tegninger (18. dec. 2026)
+
+- Øverst i fanen 6.1 er saltbunken bogens tegning fra 5.3 (`bil/c6-salt.webp` fra c5-mol-salt), og de to bægerglas
+  med vand og saltvand er en ny ChatGPT-tegning (`bil/c6-vand.webp` fra `Kemibogen/vaerktoej/fotos/bf18/vand.png`).
+- Forklaringerne til opløsning og opløsningsmiddel følger bogen ("Et eksempel er ...").
+
+## 18. dec. 2026, anden runde
+
+Dråbeflasken (draabeflaske) og reagensglasset med hvidt bundfald (c6-rg-bundfald) i 6.3 er ChatGPT-tegninger.
