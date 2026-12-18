@@ -27,8 +27,11 @@
 
     /* ----- Pladserne i scenen ------------------------------------------------------- */
     var G1 = { cx: 270, cy: 200, R: 118, D: 420, tan: 74, s: 1.1, solR: 32, par: 160, straale: 200 };
-    var G2 = { cx: 562, cy: 200, R: 100, D: 330, tan: 58, s: 0.92, solR: 24, par: 118, straale: 150 };   /* solen staar i banen */
-    var BANE = { cx: 192, cy: 194, a: 132, b: 56 };
+    /* Fane 2 og 3: Jorden til venstre og banen med Solen til hoejre, saa solstraalerne
+       kommer fra Solens side (foer stod Solen til venstre, og straalerne kom fra hoejre).
+       Straalerne begynder lige foran banen (D). */
+    var G2 = { cx: 214, cy: 204, R: 114, D: 236, tan: 64, s: 1.0, solR: 24, par: 132, straale: 172 };
+    var BANE = { cx: 624, cy: 194, a: 124, b: 56 };
     var RUM = { x: -4, y: 0, b: 802, h: 400 };
     var TAVLE = { x: 808, y: 6, b: 386, h: 172 };
     var UDSIGT = { x: 808, y: 188, b: 386, h: 206 };
@@ -61,6 +64,31 @@
     /* Breddegrader, personen "klikker" fast paa, og deklinationer, solen klikker fast paa */
     var MAGNET_L = [0, 23.5, -23.5, 66.5, -66.5, 56, -34, 71, 50, 45];
     var MAGNET_D = [0, 23.5, -23.5];
+
+    /* ----- ChatGPT-figurerne (R27, 18. dec. 2026) ------------------------------------
+       Kloden, solen, personen, jorden i udsigten og stjernehimlen er ChatGPT-figurer
+       i bil/. Prompterne, originalerne og vaerktoej/proces.py ligger i
+       ~/NK_Undervisning/animationsforslag/solhoejde-figurer/. Billederne er beskaaret,
+       saa kloden og solskiven fylder kvadratet (midten er midten), og personens fodsaaler
+       staar midt paa billedets underkant. MAAL er maalt af proces.py. Er et billede ikke
+       hentet endnu, tegnes den gamle figur. Vinkler, linjer, tal og navne tegnes stadig
+       her, saa de kan aendre sig. */
+    var BIL_V = "?v=sol18c";
+    var MAAL = {
+        jorden: { r: 0.5 },                  /* klodens radius i forhold til billedets bredde */
+        sol: { r: 0.2608 },                  /* solskivens radius i forhold til billedets bredde (gloeden fylder resten) */
+        person: { h: 1, fod: 0.4162 },       /* hoejden er hele billedet; foedderne staar ved fod * bredden */
+        /* jordpladen i udsigten: toppens ellipse (midte cx, cy og halvakse rx i forhold til
+           billedets bredde og hoejde) og k = ellipsens hoejde / bredde paa skaermen */
+        plade: { cx: 0.5036, cy: 0.4945, rx: 0.4667, k: 0.335 }
+    };
+    var BIL = {};
+    ["jorden", "jorden_oest", "sol", "person", "plade", "rum"].forEach(function (n) {
+        var im = new Image();
+        im.src = "bil/" + n + ".webp" + BIL_V;
+        BIL[n] = im;
+    });
+    function klar(n) { var im = BIL[n]; return !!im && im.complete && im.naturalWidth > 0; }
 
     /* ----- Smaa tegnehjaelpere ------------------------------------------------------- */
     function font(px, v) { return (v || "600") + " " + px + "px Lexend, 'Segoe UI', sans-serif"; }
@@ -110,12 +138,12 @@
         if (r0 > 0) ctx.arc(c.x, c.y, r0, -a1 * RAD, -a0 * RAD, a1 <= a0);
         else ctx.lineTo(c.x, c.y);
         ctx.closePath();
-        ctx.globalAlpha = 0.32;
+        ctx.globalAlpha = 0.42;
         ctx.fillStyle = farve;
         ctx.fill();
         ctx.globalAlpha = 1;
         ctx.strokeStyle = farve;
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.arc(c.x, c.y, r1, -a0 * RAD, -a1 * RAD, a1 > a0);
         ctx.stroke();
@@ -235,6 +263,13 @@
         ctx.translate(x, y);
         ctx.rotate(vinkel);
         ctx.scale(spejl ? -s : s, s);
+        if (klar("person")) {
+            /* ChatGPT-personen er 36 enheder hoej (den tegnede er 33) og ser mod +x */
+            var im = BIL.person, h = 36 / MAAL.person.h, b = h * im.naturalWidth / im.naturalHeight;
+            ctx.drawImage(im, -MAAL.person.fod * b, -h, b, h);
+            ctx.restore();
+            return;
+        }
         ctx.lineCap = "round";
         ctx.strokeStyle = "#24324d";
         ctx.lineWidth = 3.2;
@@ -669,6 +704,14 @@
         ctx.fillStyle = g;
         rundt(ctx, RUM.x, RUM.y, RUM.b, RUM.h, 14);
         ctx.fill();
+        if (klar("rum")) {
+            /* ChatGPT-stjernehimlen dækker rummet (beskåret i midten) */
+            var im = BIL.rum, sk = Math.max(RUM.b / im.naturalWidth, RUM.h / im.naturalHeight);
+            var bw = im.naturalWidth * sk, bh = im.naturalHeight * sk;
+            ctx.drawImage(im, RUM.x + (RUM.b - bw) / 2, RUM.y + (RUM.h - bh) / 2, bw, bh);
+            ctx.restore();
+            return;
+        }
         STJERNER.forEach(function (s) {
             ctx.globalAlpha = s.a;
             ctx.fillStyle = "#dfe8ff";
@@ -699,21 +742,33 @@
         ctx.beginPath();
         ctx.arc(c.x, c.y, R, 0, Math.PI * 2);
         ctx.clip();
-        var jg = ctx.createRadialGradient(c.x + R * 0.3, c.y - R * 0.35, R * 0.1, c.x, c.y, R * 1.05);
-        jg.addColorStop(0, "#5aa8e2");
-        jg.addColorStop(1, "#1d4b82");
-        ctx.fillStyle = jg;
-        ctx.fillRect(c.x - R, c.y - R, 2 * R, 2 * R);
-        /* Svage breddekredse, saa Jorden ligner en globus */
-        [-60, -30, 30, 60].forEach(function (lat) {
-            kreds(ctx, c.x, c.y - R * Math.sin(lat * RAD), R * Math.cos(lat * RAD), "rgba(255, 255, 255, 0.16)", 1, "rgba(255, 255, 255, 0.07)");
-        });
+        if (klar("jorden")) {
+            /* ChatGPT-kloden: Nordpolen opad, Amerika i midten og Danmark ved højre rand.
+               Ved Sydney er kloden set fra Det Indiske Ocean, så Australien står ved randen */
+            var rr = R / MAAL.jorden.r / 2, kl = this.maerke && this.maerke.klode === "oest" && klar("jorden_oest") ? BIL.jorden_oest : BIL.jorden;
+            ctx.drawImage(kl, c.x - rr, c.y - rr, 2 * rr, 2 * rr);
+        } else {
+            var jg = ctx.createRadialGradient(c.x + R * 0.3, c.y - R * 0.35, R * 0.1, c.x, c.y, R * 1.05);
+            jg.addColorStop(0, "#5aa8e2");
+            jg.addColorStop(1, "#1d4b82");
+            ctx.fillStyle = jg;
+            ctx.fillRect(c.x - R, c.y - R, 2 * R, 2 * R);
+            /* Svage breddekredse, saa Jorden ligner en globus */
+            [-60, -30, 30, 60].forEach(function (lat) {
+                kreds(ctx, c.x, c.y - R * Math.sin(lat * RAD), R * Math.cos(lat * RAD), "rgba(255, 255, 255, 0.16)", 1, "rgba(255, 255, 255, 0.07)");
+            });
+        }
         if (solVis) {
-            /* Nattesiden vender vaek fra solen */
+            /* Nattesiden vender vaek fra solen. En blød overgang, så skyggegrænsen ikke
+               ligner en vinkel eller en linje i figuren */
             ctx.translate(c.x, c.y);
             ctx.rotate(-d * RAD);
-            ctx.fillStyle = "rgba(3, 7, 20, 0.5)";
-            ctx.fillRect(-R - 2, -R - 2, R + 2, 2 * R + 4);
+            var ng = ctx.createLinearGradient(-R, 0, R, 0);
+            ng.addColorStop(0, "rgba(3, 7, 20, 0.62)");
+            ng.addColorStop(0.42, "rgba(3, 7, 20, 0.5)");
+            ng.addColorStop(0.56, "rgba(3, 7, 20, 0)");
+            ctx.fillStyle = ng;
+            ctx.fillRect(-R - 2, -R - 2, 2 * R + 4, 2 * R + 4);
         }
         ctx.restore();
         ctx.save();
@@ -780,7 +835,8 @@
 
         /* Personen og et markeret sted (Danmark) */
         if (this.maerke) this.tegnMaerke(ctx, g);
-        tegnPerson(ctx, g.P.x, g.P.y, (90 - g.L) * RAD, G.s, g.side === "nord");
+        /* ChatGPT-personen er slank, så den står lidt større på kloden end den tegnede */
+        tegnPerson(ctx, g.P.x, g.P.y, (90 - g.L) * RAD, G.s * (klar("person") ? 1.2 : 1), g.side === "nord");
         if (over === "person") {
             var pm = this.personMidte(g);
             ctx.save();
@@ -825,6 +881,20 @@
 
     P.tegnSol = function (ctx, s, r, over) {
         ctx.save();
+        if (klar("sol")) {
+            /* ChatGPT-solen: skiven har radius r, gløden fylder resten af billedet */
+            var rr = r / MAAL.sol.r / 2;
+            ctx.drawImage(BIL.sol, s.x - rr, s.y - rr, 2 * rr, 2 * rr);
+            if (over) {
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, r + 6, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+            return;
+        }
         var gl = ctx.createRadialGradient(s.x, s.y, r * 0.6, s.x, s.y, r * 2.3);
         gl.addColorStop(0, "rgba(255, 210, 80, 0.38)");
         gl.addColorStop(1, "rgba(255, 210, 80, 0)");
@@ -1059,54 +1129,115 @@
         return { navn: "Ved middag" + (this.fane !== 1 ? " " + S.dato(this.dag()) : ""), tekst: "β = 90° − " + led(L) + " + " + led(d) + " = ", svar: S.grad(b), tilstand: "vis" };
     };
 
-    /* ----- Udsigten ved middag (slidens venstre figur) ----------------------------------- */
+    /* ----- Udsigten ved middag, set skraat oppefra fra oest (Niels 18. dec. 2026) --------
+       Foer var udsigten tegnet lige fra siden, og det var svaert at se, om personen saa mod
+       syd, og om solen stod i syd eller i oest ("er det 2D?"). Nu staar personen midt paa en
+       rund jordplade med Nord, Syd, Oest og Vest, set skraat oppefra fra oest. Nord-syd-linjen
+       gaar vandret (Nord til venstre, Syd til hoejre), og Oest vender mod eleven.
+
+       Projektionen er skraa (kabinet): en lodret flade gennem nord-syd-linjen tegnes i sand
+       stoerrelse, saa solhoejden β ved middag ses med sin rigtige vinkel. Et punkt (syd, oest,
+       op) tegnes i (F0.x + syd, F0.y − op + oest * k), hvor k er pladens hoejde/bredde.
+       Solens bane over dagen er en svag prikket bue (fra solopgang til solnedgang). */
+    var PLADE = { r: 120, op: 152 };     /* pladens radius og hvor langt nede i udsigten midten staar */
     P.tegnUdsigt = function (ctx) {
         var U = UDSIGT, L = this.Lr(), d = this.delta(), b = S.beta(L, d), side = S.side(L, d);
-        var gy = U.y + U.h - 40, F0 = { x: U.x + U.b / 2, y: gy }, s = side === "nord" ? -1 : 1, Ds = 132;
+        var k = MAAL.plade.k, rP = PLADE.r, F0 = { x: U.x + U.b / 2, y: U.y + PLADE.op }, s = side === "nord" ? -1 : 1, Ds = rP;
+        function proj(syd, oest, op) { return { x: F0.x + syd, y: F0.y - op + oest * k }; }
         var hp = himmel(b);
         ctx.save();
         rundt(ctx, U.x, U.y, U.b, U.h, 12);
         ctx.clip();
-        var hg = ctx.createLinearGradient(0, U.y, 0, gy);
+        var hg = ctx.createLinearGradient(0, U.y, 0, U.y + U.h);
         hg.addColorStop(0, hp[0]);
         hg.addColorStop(1, hp[1]);
         ctx.fillStyle = hg;
-        ctx.fillRect(U.x, U.y, U.b, gy - U.y);
-        var sol = { x: F0.x + s * Ds * Math.cos(b * RAD), y: gy - Ds * Math.sin(b * RAD) };
-        if (b > -8) this.tegnSol(ctx, sol, 15, false);
-        /* Jorden under horisonten */
-        ctx.fillStyle = "#33503a";
-        ctx.fillRect(U.x, gy, U.b, U.y + U.h - gy);
-        ctx.fillStyle = "#3d6145";
-        ctx.fillRect(U.x, gy, U.b, 6);
-        streg(ctx, { x: U.x, y: gy }, { x: U.x + U.b, y: gy }, "rgba(255, 255, 255, 0.55)", 1.5);
-        tekst(ctx, "← Nord", U.x + 14, gy + 22, 14, "rgba(255, 255, 255, 0.9)", "left", "600");
-        tekst(ctx, "Syd →", U.x + U.b - 14, gy + 22, 14, "rgba(255, 255, 255, 0.9)", "right", "600");
-        /* Skyggen paa jorden vender vaek fra solen */
-        if (b > 0.3) {
-            var ls = Math.min(64 / Math.tan(b * RAD), U.b / 2 - 18);
-            streg(ctx, { x: F0.x, y: gy + 2 }, { x: F0.x - s * ls, y: gy + 2 }, "rgba(10, 20, 12, 0.5)", 8);
+        ctx.fillRect(U.x, U.y, U.b, U.h);
+
+        /* Staar solen under horisonten, tegnes den bag pladen */
+        var sol = proj(s * Ds * Math.cos(b * RAD), 0, Ds * Math.sin(b * RAD));
+        if (b <= 0.05 && b > -8) this.tegnSol(ctx, sol, 13, false);
+        /* Jordpladen (ChatGPT-figur): toppens ellipse er rP bred og rP * k hoej */
+        if (klar("plade")) {
+            var pm = BIL.plade, M = MAAL.plade, pb = 2 * rP / (2 * M.rx), ph = pb * pm.naturalHeight / pm.naturalWidth;
+            ctx.drawImage(pm, F0.x - M.cx * pb, F0.y - M.cy * ph, pb, ph);
+        } else {
+            ctx.fillStyle = "#5b3d24";
+            ctx.beginPath();
+            ctx.ellipse(F0.x, F0.y + 8, rP, rP * k, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#5e8f3e";
+            ctx.beginPath();
+            ctx.ellipse(F0.x, F0.y, rP, rP * k, 0, 0, Math.PI * 2);
+            ctx.fill();
         }
-        this.rekt.skygge = { x: F0.x - 80, y: gy - 16, b: 160, h: 32 };
-        /* Solstraalen og solhoejden β */
+        /* Verdenshjoernerne: nord-syd-linjen vandret, oest-vest-linjen ind i dybden */
+        streg(ctx, proj(-rP + 6, 0, 0), proj(rP - 6, 0, 0), "rgba(255, 255, 255, 0.75)", 1.8, [7, 5]);
+        streg(ctx, proj(0, rP - 6, 0), proj(0, -rP + 6, 0), "rgba(255, 255, 255, 0.45)", 1.4, [5, 5]);
+        /* Navnene staar under linjerne, saa en lav sol og β ikke daekker dem. Vest staar paa
+           den side af personen, hvor solen ikke er */
+        tekst(ctx, "Nord", F0.x - rP + 8, F0.y + 12, 14, "#ffffff", "left", "700", true);
+        tekst(ctx, "Syd", F0.x + rP - 8, F0.y + 12, 14, "#ffffff", "right", "700", true);
+        var pO = proj(0, rP - 10, 0), pV = proj(0, -rP + 8, 0);
+        tekst(ctx, "Øst", pO.x - 8, pO.y - 1, 13, "#ffffff", "right", "600", true);
+        tekst(ctx, "Vest", pV.x - s * 10, pV.y + 3, 12, "rgba(255, 255, 255, 0.85)", s > 0 ? "right" : "left", "600", true);
+        this.rekt.skygge = { x: F0.x - 80, y: F0.y - 16, b: 160, h: 32 };
+
+        /* Solens bane over dagen (timevinklen H fra −180° til 180°), kun over horisonten */
+        var fi = L * RAD, de = d * RAD;
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 232, 140, 0.8)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([2, 5]);
+        ctx.beginPath();
+        var inde = false;
+        for (var H = -180; H <= 180; H += 3) {
+            var h = H * RAD;
+            var op = Math.sin(fi) * Math.sin(de) + Math.cos(fi) * Math.cos(de) * Math.cos(h);
+            var syd = Math.sin(fi) * Math.cos(de) * Math.cos(h) - Math.cos(fi) * Math.sin(de);
+            var oest = -Math.cos(de) * Math.sin(h);
+            if (op < 0) { inde = false; continue; }
+            var q = proj(Ds * syd, Ds * oest, Ds * op);
+            if (inde) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+            inde = true;
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        /* Skyggen ligger langs nord-syd-linjen, vaek fra solen: personens hoejde / tan β */
+        if (b > 0.3) {
+            var ls = Math.min(76 / Math.tan(b * RAD), rP - 8), xs = F0.x - s * ls;
+            ctx.save();
+            ctx.fillStyle = "rgba(12, 24, 10, 0.45)";
+            ctx.beginPath();
+            ctx.moveTo(F0.x + s * 4, F0.y - 3);
+            ctx.lineTo(xs, F0.y - 1.2);
+            ctx.lineTo(xs, F0.y + 1.2);
+            ctx.lineTo(F0.x + s * 4, F0.y + 3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+        /* Solen ved middag staar i den lodrette flade gennem nord-syd-linjen */
+        if (b > 0.05) this.tegnSol(ctx, sol, 13, false);
         if (b > 0.05) {
             streg(ctx, F0, sol, "rgba(255, 226, 120, 0.95)", 2, [6, 5]);
             var a0 = s > 0 ? 0 : 180, a1 = s > 0 ? b : 180 - b;
             ctx.save();
-            ctx.globalAlpha = 0.28;
+            ctx.globalAlpha = 0.32;
             ctx.fillStyle = F.B;
-            sektor(ctx, F0, 46, a0, a1);
+            sektor(ctx, F0, 52, a0, a1);
             ctx.fill();
             ctx.globalAlpha = 1;
             ctx.strokeStyle = F.B;
             ctx.lineWidth = 3;
-            bue(ctx, F0, 46, a0, a1);
+            bue(ctx, F0, 52, a0, a1);
             ctx.stroke();
             ctx.restore();
         }
-        tegnPerson(ctx, F0.x, gy, 0, 2.15, s < 0);
-        tekst(ctx, "Personen ved middag, set fra siden", U.x + 12, U.y + 16, 13.5, "rgba(255, 255, 255, 0.9)", "left", "600", true);
-        if (b <= 0.05) tekst(ctx, b < -0.05 ? "Solen står ikke op" : "Solen står i horisonten", F0.x, U.y + 58, 16, "#ffe9a3", "center", "600", true);
+        tegnPerson(ctx, F0.x, F0.y, 0, 2.1, s < 0);
+        tekst(ctx, "Middag set fra øst", U.x + 12, U.y + 16, 13.5, "rgba(255, 255, 255, 0.95)", "left", "600", true);
+        if (b <= 0.05) tekst(ctx, b < -0.05 ? "Solen står ikke op" : "Solen står i horisonten", F0.x, U.y + 44, 16, "#ffe9a3", "center", "600", true);
         ctx.restore();
         ctx.save();
         ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
@@ -1115,8 +1246,8 @@
         ctx.stroke();
         ctx.restore();
         /* Tallet ved buen, eller oeverst, naar solen ikke staar op */
-        var lp = b > 0.05 ? pkt(F0, 82, s > 0 ? b / 2 : 180 - b / 2) : { x: F0.x, y: U.y + 86 };
-        if (b > 0.05 && b < 12) lp.y -= 8;
+        var vb = b < 24 ? 34 : b / 2;   /* ved lav sol staar tallet over buen, ikke ved solen */
+        var lp = b > 0.05 ? pkt(F0, 84, s > 0 ? vb : 180 - vb) : { x: F0.x + 96, y: U.y + 74 };
         if (b > 0.05) lp.x = NK.klamp(lp.x, U.x + 70, U.x + U.b - 70);
         this.vaerdi(ctx, "b", "β", S.grad(b), lp.x, lp.y, F.B);
     };
@@ -1208,20 +1339,32 @@
             ctx.restore();
             var y = m.id === "foraar" ? p.y - 62 : p.y + 40;
             if (m.id === "efteraar") y = p.y + 44;
-            tekst(ctx, m.navn, p.x, y, 14, her ? "#ffe9a3" : F.LYS, "center", her ? "700" : "600", true);
-            tekst(ctx, m.dato.replace("september", "sept.").replace("december", "dec."), p.x, y + 16, 13, her ? "#ffe9a3" : "rgba(233, 238, 244, 0.75)", "center", "500", true);
+            /* Navnene ved banens yderpunkter holdes inde i rummet */
+            var xm = NK.klamp(p.x, RUM.x + 70, RUM.x + RUM.b - 66);
+            tekst(ctx, m.navn, xm, y, 14, her ? "#ffe9a3" : F.LYS, "center", her ? "700" : "600", true);
+            tekst(ctx, m.dato.replace("september", "sept.").replace("december", "dec."), xm, y + 16, 13, her ? "#ffe9a3" : "rgba(233, 238, 244, 0.75)", "center", "500", true);
         });
         this.tegnSol(ctx, { x: B.cx, y: B.cy }, 22, false);
         /* Jorden med nattesiden og den skraa akse */
         var E = this.jordPos(), re = 15 + 3 * (E.y - B.cy) / B.b;
         ctx.save();
-        var jg = ctx.createRadialGradient(E.x - re * 0.3, E.y - re * 0.3, re * 0.1, E.x, E.y, re);
-        jg.addColorStop(0, "#6bb6ec");
-        jg.addColorStop(1, "#1f5390");
-        ctx.fillStyle = jg;
-        ctx.beginPath();
-        ctx.arc(E.x, E.y, re, 0, Math.PI * 2);
-        ctx.fill();
+        if (klar("jorden")) {
+            /* Samme ChatGPT-klode som den store, drejet, saa Nordpolen hælder 23,5° som aksen */
+            ctx.save();
+            ctx.translate(E.x, E.y);
+            ctx.rotate(S.EPS * RAD);
+            var rj = re / MAAL.jorden.r / 2;
+            ctx.drawImage(BIL.jorden, -rj, -rj, 2 * rj, 2 * rj);
+            ctx.restore();
+        } else {
+            var jg = ctx.createRadialGradient(E.x - re * 0.3, E.y - re * 0.3, re * 0.1, E.x, E.y, re);
+            jg.addColorStop(0, "#6bb6ec");
+            jg.addColorStop(1, "#1f5390");
+            ctx.fillStyle = jg;
+            ctx.beginPath();
+            ctx.arc(E.x, E.y, re, 0, Math.PI * 2);
+            ctx.fill();
+        }
         ctx.translate(E.x, E.y);
         ctx.rotate(Math.atan2(B.cy - E.y, B.cx - E.x));
         ctx.fillStyle = "rgba(3, 7, 20, 0.55)";

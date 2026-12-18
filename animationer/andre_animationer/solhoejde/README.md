@@ -18,6 +18,10 @@ Kører på den fælles opgavemotor i `../../superanimationer/faelles/`.
 Fri leg på alle faner: personen og solen (fane 1) eller Jorden (fane 2 og 3) trækkes,
 og tavlen regner solhøjden ud.
 
+Formlen har 7 trin (R14 siger 6): efter "β ved ækvator er 90°" trækker eleven selv personen op
+til 40° N. Før fløj personen derop af sig selv lige efter svaret (Niels 18. dec. 2026: "ingen når
+at læse hvad der sker"). Det ekstra trin er en handling, ikke et spørgsmål.
+
 ## Fysikken
 
 * β = 90° − L + δ. Står solen mod nord ved middag (kun syd for 23,5° N), er β = 90° − (δ − L).
@@ -37,7 +41,28 @@ og tavlen regner solhøjden ud.
 
 * β skrives uden N (motoren kan ikke sænke skrift efter β).
 * Solen er ikke tegnet ved globussen i fane 2 og 3. Den står i banen.
-* Ingen highscore og ingen ChatGPT-figurer endnu.
+* Ingen highscore.
+
+## ChatGPT-figurerne (R27, 18. dec. 2026)
+
+Kloden, solen, personen, jorden i udsigten og stjernehimlen er ChatGPT-figurer i `bil/`
+(WebP). Vinkler, linjer, tal og navne tegnes stadig i `js/scene.js`, og den tegnede
+figur er reserve, til billedet er hentet. Prompter, originaler og `vaerktoej/proces.py`
+(beskæring og målene i `MAAL`) ligger i
+`~/NK_Undervisning/animationsforslag/solhoejde-figurer/`.
+
+* Kloden er set lidt over ækvator med Amerika i midten, så Skandinavien står ved højre rand,
+  hvor personen står på 56° N. I Sydney-udfordringen er kloden set fra Det Indiske Ocean
+  (`bil/jorden_oest.webp`, `maerke.klode = "oest"`), så Sydney står på Australiens østkyst.
+  Kloden er jævnt belyst; natsiden lægges på i koden med en blød overgang.
+* Personen ser mod højre og skygger for øjnene, så den kigger mod solen.
+* Udsigten er set skråt oppefra fra øst (Niels: "er det 2D? ... er solen så faktisk i øst?"):
+  personen står på en rund jordplade (`bil/plade.webp`) med Nord til venstre, Syd til højre,
+  Øst forrest og Vest bagest. Projektionen er skrå, så den lodrette flade gennem nord-syd-linjen
+  står i sand størrelse og β ved middag har sin rigtige vinkel. Solens bane over dagen er en
+  svag prikket bue.
+* Fane 2 og 3: Jorden står til venstre og banen med Solen til højre, så solstrålerne kommer
+  fra Solens side (før stod Solen til venstre, og strålerne kom fra højre).
 
 ## Filer
 

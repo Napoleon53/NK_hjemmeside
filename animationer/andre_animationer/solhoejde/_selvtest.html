@@ -120,7 +120,7 @@ function test(W) {
         paastand(fn + ": højst 5 opgaver", lister[fn].length <= 5);
         NK.visFane("fane-" + fn);
         lister[fn].forEach(function (o) {
-            paastand(fn + "/" + o.id + ": højst 6 trin, og den kan åbnes færdig", o.trin.length <= 6 && typeof o.faerdig === "function" || !!o.frivillig && o.trin.length <= 6);
+            paastand(fn + "/" + o.id + ": højst 6 trin, og den kan åbnes færdig", o.trin.length <= (o.id === "formlen" ? 7 : 6) && typeof o.faerdig === "function" || !!o.frivillig && o.trin.length <= 6);
             tekster.push(o.navn);
             M[fn].aabn(lister[fn].indexOf(o), true);
             o.trin.forEach(function (t, i) {
@@ -358,9 +358,11 @@ function test(W) {
     g = gaaTil("figur", 2, 2); s = g.sim;
     paastand("fane 1/Formlen: ved ækvator er β ? i udsigten, og tavlen er tom", s.Lr() === 0 && s.beta() === 90 && s.vis.b === "spm" && !!s.rekt.b && !s.tavle.linjer.length);
     g = gaaTil("figur", 2, 3); s = g.sim;
+    paastand("fane 1/Formlen: personen står stadig ved ækvator, og eleven trækker den selv mod nord", s.Lr() === 0 && g.tillad("person") && g.opfordring().id === "person" && !s.iGang());
+    g = gaaTil("figur", 2, 4); s = g.sim;
     paastand("fane 1/Formlen: personen er gået op på 40°, og linjen ved jævndøgn er ?", s.Lr() === 40 && s.beta() === 50 && s.vis.b === "vis" && s.tavle.linjer[0].tilstand === "spm" && !!s.rekt["tavle-0"]);
     paastand("fane 1/Formlen: ingen gul vinkel og ingen stiplet linje i spørgsmålene", D.OPG_FIGUR[2].trin.every(function (t) { return !/gule vinkel|stiplede linje fortsætter/.test(t.spm + (t.slut || "")); }));
-    g = gaaTil("figur", 2, 5); s = g.sim;
+    g = gaaTil("figur", 2, 6); s = g.sim;
     paastand("fane 1/Formlen: formlen er ? på tavlen, og formlen står ikke øverst", s.tavle.linjer[1].tilstand === "spm" && !s.tavle.formel && s.delta() === 23.5);
     g = gaaTil("figur", 3, 1); s = g.sim;
     paastand("fane 1/Danmark: β er ? i udsigten og på tavlen", s.Lr() === 56 && s.vis.b === "spm" && s.udsigt && s.tavle.linjer[0].tilstand === "spm" && !!s.rekt.b);

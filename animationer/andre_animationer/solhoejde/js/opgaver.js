@@ -125,13 +125,17 @@
                            { t: "0°", forkl: "Ved 0° står solen i horisonten. Se på udsigten." },
                            { t: "45°", forkl: "Solen står højere end halvvejs op. Se på udsigten." }],
                     efter: function (s) { s.vis.b = "vis"; },
-                    film: function (s) { s.animL(40, 1.8); },
-                    seIgen: function (s) { s.L = 0; s.animL(40, 1.8); },
                     hint: ["Se på udsigten til højre.",
                            "Solen står lodret over personens hoved.",
                            "Lodret op er 90° over horisonten."],
                     slut: "Ved ækvator står solen lodret ved jævndøgn. Se, hvad der sker, når personen går mod nord."
                 },
+                /* Eleven flytter selv personen mod nord (Niels 18. dec. 2026: før fløj personen
+                   op i Europa af sig selv lige efter svaret, "ingen når at læse hvad der sker") */
+                personTil(40, "Træk personen op mod nord til 40° N. Se, hvad der sker med solen i udsigten.",
+                    ["Træk personen langs Jordens overflade mod nord.",
+                     "40° N ligger lidt under halvvejs fra ækvator op til Nordpolen.",
+                     "Personen klikker fast på 40° N."]),
                 {
                     type: "valg", til: "tavle-0",
                     spm: "Personen står nu på breddegraden L. Hvor stor er solhøjden β ved jævndøgn?",
@@ -548,8 +552,8 @@
         },
         {
             id: "sydney", navn: "Sydney", frivillig: true, knap: "Udfordring →",
-            opsaet: function (s) { s.L = 56; s.saetDag(355); s.vis.b = "ingen"; s.maerke = { L: -34, navn: "Sydney" }; },
-            faerdig: function (s) { s.L = -34; s.saetDag(355); s.vis.b = "vis"; s.maerke = { L: -34, navn: "Sydney" }; },
+            opsaet: function (s) { s.L = 56; s.saetDag(355); s.vis.b = "ingen"; s.maerke = { L: -34, navn: "Sydney", klode: "oest" }; },
+            faerdig: function (s) { s.L = -34; s.saetDag(355); s.vis.b = "vis"; s.maerke = { L: -34, navn: "Sydney", klode: "oest" }; },
             trin: [{
                 type: "valg",
                 spm: "Sydney ligger på 34° S. Hvor stor er solhøjden β ved middag i Sydney 21. december?",
