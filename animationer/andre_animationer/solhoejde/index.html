@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../superanimationer/faelles/rolig.js?v=vh4" data-start="normal"></script>
+<script src="../../superanimationer/faelles/skala.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solhøjden ved middag</title>
+<link rel="stylesheet" href="css/stil.css?v=sol1">
+<link rel="stylesheet" href="../../superanimationer/faelles/papirkort.css">
+<link rel="stylesheet" href="../../superanimationer/faelles/opgavemotor.css?v=t28d">
+<link rel="stylesheet" href="../../superanimationer/faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort">
+
+<header class="top">
+    <h1>Solhøjden ved middag</h1>
+
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-figur" role="tab" aria-selected="true"><span class="nr">1</span>Byg figuren</button>
+        <button class="faneknap" data-fane="fane-aar" role="tab" aria-selected="false"><span class="nr">2</span>Årstiderne</button>
+        <button class="faneknap" data-fane="fane-jorden" role="tab" aria-selected="false"><span class="nr">3</span>Rundt om Jorden</button>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+</header>
+
+<main>
+
+<!-- Generation 3 (REGELSAET.md) paa den faelles opgavemotor i ../../superanimationer/faelles.
+     Scenen staar i js/scene.js og opgaverne i js/opgaver.js. -->
+<section class="fane uden-panel aktiv" id="fane-figur" role="tabpanel" aria-label="Byg figuren"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-aar" role="tabpanel" aria-label="Årstiderne"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-jorden" role="tabpanel" aria-label="Rundt om Jorden"><div class="scene"></div></section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Solhøjden ved middag</h2>
+        <p>Solhøjden β er vinklen mellem horisonten og solstrålen. Ved middag står solen højest på himlen.</p>
+        <h3 class="teori-hoved">Breddegraden og deklinationen</h3>
+        <p>Breddegraden L er vinklen ved Jordens centrum fra ækvator op til stedet. Danmark ligger på 56° N.</p>
+        <p>Deklinationen δ er vinklen mellem solstrålen og ækvators plan. Den skifter med årstiden, fordi jordaksen hælder 23,5°.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Solhøjden ved middag</span>
+            β = 90° − L + δ
+        </div>
+        <table class="teori-tabel">
+            <tr><th>Dato</th><th>Årstid</th><th>δ</th></tr>
+            <tr><td>20. marts</td><td>forårsjævndøgn</td><td>0°</td></tr>
+            <tr><td>21. juni</td><td>sommersolhverv</td><td>+23,5°</td></tr>
+            <tr><td>22. september</td><td>efterårsjævndøgn</td><td>0°</td></tr>
+            <tr><td>21. december</td><td>vintersolhverv</td><td>−23,5°</td></tr>
+        </table>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Danmark til sommersolhverv</span>
+            β = 90° − 56° + 23,5° = 57,5°
+        </div>
+        <p>Står solen mod nord ved middag, er β = 90° − (δ − L). Det sker kun syd for 23,5° N.</p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/kerne.js?v=sol2"></script>
+<script src="../../superanimationer/faelles/papirkort.js"></script>
+<script src="../../superanimationer/faelles/opgavemotor.js?v=t28d"></script>
+<script src="js/sol.js?v=sol2"></script>
+<script src="js/scene.js?v=sol2"></script>
+<script src="js/opgaver.js?v=sol2"></script>
+<script src="js/app.js?v=sol2"></script>
+</body>
+</html>

@@ -16,8 +16,11 @@
    = 1,2", "falder 1 for hver pH-enhed" og punkterne) staar med "?", til
    eleven har svaret (R13).
 
-   Fri leg: Fire stoffer kan vaelges oeverst paa grafen, og hvert stof
-   beholder sin kurve over det stykke, skyderen har vaeret paa.
+   Fri leg (18. dec. 2026): Stoffet vaelges paa en liste oeverst paa
+   grafen (js/stoffer.js, godt 45 stoffer fra Niels' side logD.html). Hele
+   kurven staar der straks, og de tre stoffer, der blev valgt foer, bliver
+   staaende svagt, saa kurverne kan sammenlignes. Skyderen flytter punktet
+   og luppen.
    ===================================================================== */
 (function () {
     "use strict";
@@ -26,7 +29,8 @@
     var N = 12;
     var PAPIR = { x: 440, y: 8, b: 752, h: 384 };
     var FARVE = { asa: F.SYRE, amf: F.BASE, ibu: "#c0661a", morf: "#6a4fc4" };
-    var FRI_STOF = ["asa", "ibu", "amf", "morf"];
+    var FRI_FARVER = [F.SYRE, F.BASE, "#c0661a", "#6a4fc4"];
+    var SLAGS = { syre: "syre", base: "base", neutral: "hverken syre eller base" };
     /* Navnene paa stederne flyttes lidt til siden, saa tyndtarm og blod ikke rammer hinanden */
     var STED_DX = { mave: 0, tarm: -24, blod: 24 };
 
@@ -41,7 +45,40 @@
     }
     var P = Sim.prototype;
 
-    P.byg = function () { };
+    /* Listen med stoffer i fri leg (HTML oven paa grafen) */
+    P.byg = function (lag) {
+        var mig = this, e = this.eStof = document.createElement("label");
+        e.className = "ld-stof";
+        e.style.left = (this.graf.x0 - 34) + "px";
+        e.style.top = (PAPIR.y + 10) + "px";
+        var h = "<span>Stof</span><select aria-label=\"Vælg et stof\">", gruppe = null;
+        NK.Stoffer.liste.forEach(function (x) {
+            if (x.gruppe !== gruppe) { h += (gruppe ? "</optgroup>" : "") + '<optgroup label="' + x.gruppe + '">'; gruppe = x.gruppe; }
+            h += '<option value="' + x.id + '">' + NK.html(x.navn) + "</option>";
+        });
+        e.innerHTML = h + "</optgroup></select>";
+        e.querySelector("select").addEventListener("change", function () { mig.vaelgStof(this.value); });
+        /* Piletasterne i listen maa ikke blive til genveje */
+        e.addEventListener("keydown", function (ev) { ev.stopPropagation(); });
+        e.style.display = "none";
+        lag.appendChild(e);
+    };
+    /* Fanen deles med de to skilletragte (sim_skift.js) */
+    P.vis = function (paa) { this.skjult = !paa; if (this.eStof && !paa) this.eStof.style.display = "none"; };
+    P.vaelgStof = function (id) {
+        if (!M.STOF[id] || id === this.stof) return;
+        this.foer = [this.stof].concat((this.foer || []).filter(function (x) { return x !== id; })).slice(0, 3);
+        this.foer = this.foer.filter(function (x) { return x !== id; });
+        this.stof = id;
+        if (this.eStof) this.eStof.querySelector("select").value = id;
+        this.sidstFord = "";
+        this.saetLup(false);
+    };
+    P.farve = function (id) {
+        if (!this.fri) return FARVE[id];
+        var i = id === this.stof ? 0 : 1 + (this.foer || []).indexOf(id);
+        return FRI_FARVER[i] || "#8a93a0";
+    };
 
     P.st = function () { return M.STOF[this.stof]; };
 
@@ -58,6 +95,8 @@
         this.steder = {};         /* de steder i kroppen, der er fremme */
         this.spoegelse = false;   /* syrens kurve svagt bag basens (opgave 3) */
         this.fri = false;
+        this.foer = [];
+        this.graf.ymax = 4;
         this.sidstFord = "";
         this.saetLup(true);
     };
@@ -65,8 +104,9 @@
     /* Hver opgave begynder, som den forrige sluttede */
     P.nulstil = function (nr) {
         this.nulstilVis();
-        /* 12. dec. 2026: maerket "log D = log P = 1,2" er skjult i Mavesæk og blod, til mavesækken er besvaret (svaret stod fremme, R13) */
-        if (nr >= 1) { this.omr.asa = { fra: 0, til: 14 }; this.m = { falder: true }; this.saetPH(14, true); this.steder = { mave: true, blod: true }; }
+        /* 18. dec. 2026: spoergsmaalet om mavesækken er taget ud (det gentog den vandrette del i opgaven foer),
+           saa punktet i mavesækken og maerket "log D = log P = 1,2" staar fremme fra start */
+        if (nr >= 1) { this.omr.asa = { fra: 0, til: 14 }; this.m = { vandret: true, falder: true, mave: true }; this.saetPH(14, true); this.steder = { mave: true, blod: true }; }
         if (nr >= 2) {
             this.m = {};
             this.spoegelse = true;
@@ -84,9 +124,10 @@
     P.friStart = function () {
         this.nulstilVis();
         this.fri = true;
+        this.graf.ymax = 5;
         this.steder = { mave: true, tarm: true, blod: true };
-        this.saetPH(7, true);
-        this.omr.asa = { fra: 7, til: 7 };
+        this.saetPH(7.4, true);
+        if (this.eStof) this.eStof.querySelector("select").value = "asa";
     };
 
     P.iGang = function () { return this.koe.gang() || Math.abs(this.pH - this.maalPH) > 1e-6 || !this.lup.iRo(); };
@@ -137,13 +178,6 @@
     P.klik = function (id) {
         var m = /^sted_(\w+)$/.exec(id || "");
         if (m) { this.glidTil(M.sted(m[1]).pH); return; }
-        m = /^st_(\w+)$/.exec(id || "");
-        if (m && this.fri) {
-            this.stof = m[1];
-            this.udvid();
-            this.sidstFord = "";
-            this.saetLup(false);
-        }
     };
 
     /* ----- Steder ---------------------------------------------------------------------- */
@@ -158,7 +192,6 @@
             if (Math.abs(pt.x - x) < 9 && pt.y > mig.graf.y0 && pt.y < mig.graf.y1) ud = "sted_" + s.id;
         });
         if (ud) return ud;
-        if (this.fri) FRI_STOF.forEach(function (id) { if (!ud && mig.boks["st_" + id] && H.inden(pt, mig.boks["st_" + id], 2)) ud = "st_" + id; });
         return ud;
     };
     P.sted = function (id) {
@@ -175,6 +208,7 @@
         }
         this.saetLup(false);
         this.lup.opdater(dt);
+        if (this.eStof) this.eStof.style.display = this.fri && !this.skjult ? "" : "none";
     };
 
     /* ----- Tegningen ------------------------------------------------------------------- */
@@ -196,15 +230,19 @@
         });
         /* Kurverne */
         if (this.spoegelse) g.kurve(ctx, function (p) { return M.logD(M.STOF.asa, p); }, 0, 14, FARVE.asa, 3, 0.3);
-        Object.keys(this.omr).forEach(function (id) {
-            var o = mig.omr[id], valgt = id === mig.stof;
-            if (!valgt && !mig.fri) return;
-            g.kurve(ctx, function (p) { return M.logD(M.STOF[id], p); }, o.fra, o.til, FARVE[id], valgt ? 3.8 : 2.6, valgt ? 1 : 0.55);
-        });
+        if (this.fri) {
+            this.foer.slice().reverse().concat([this.stof]).forEach(function (id) {
+                var valgt = id === mig.stof;
+                g.kurve(ctx, function (p) { return M.logD(M.STOF[id], p); }, 0, 14, mig.farve(id), valgt ? 3.8 : 2.6, valgt ? 1 : 0.5);
+            });
+        } else {
+            var o = this.omr[this.stof];
+            if (o) g.kurve(ctx, function (p) { return M.logD(M.STOF[mig.stof], p); }, o.fra, o.til, FARVE[this.stof], 3.8, 1);
+        }
         this.tegnMaerker(ctx);
         /* Punktet paa kurven ved skyderen */
         var v = M.logD(this.st(), this.pH);
-        if (v >= g.ymin) g.punkt(ctx, this.pH, v, FARVE[this.stof], 7);
+        if (v >= g.ymin) g.punkt(ctx, this.pH, v, this.farve(this.stof), 7);
         var sk = g.skyder(ctx, this.pH, {});
         if (over === "skyder") H.over(ctx, sk.x, sk.y, sk.b, sk.h);
         this.tegnStoffer(ctx, over);
@@ -231,7 +269,8 @@
     /* Stofferne oeverst paa grafen: i opgaverne kun det stof, der vises, i fri leg alle fire */
     P.tegnStoffer = function (ctx, over) {
         var mig = this, g = this.graf, x = g.x0 - 30, y = PAPIR.y + 28;
-        var liste = this.fri ? FRI_STOF : (this.spoegelse ? ["asa", "amf"] : [this.stof]);
+        if (this.fri) { this.tegnFri(ctx); return; }
+        var liste = this.spoegelse ? ["asa", "amf"] : [this.stof];
         liste.forEach(function (id) {
             var st = M.STOF[id], valgt = id === mig.stof, svag = !mig.fri && !valgt;
             var t = mig.fri ? st.navn : st.navn + " (" + (st.slags === "syre" ? "syre" : "base") + ")";
@@ -254,6 +293,36 @@
             mig.boks["st_" + id] = r;
             if (over === "st_" + id) H.over(ctx, r.x - 2, r.y - 2, r.b + 4, r.h + 4);
             x += b + 10;
+        });
+    };
+
+    /* Fri leg: tallene for det valgte stof ved listen, log D ved skyderen og de stoffer, der blev valgt foer */
+    P.tegnFri = function (ctx) {
+        var mig = this, g = this.graf, st = this.st(), y = PAPIR.y + 28;
+        var t = "log *P* = " + H.k(st.logP, 1) + (st.pKs !== undefined ? "   p*K*_s = " + H.k(st.pKs, 1) : "") + "   " + SLAGS[st.slags];
+        H.formel(ctx, t, g.x0 + 236, y, 15, F.TEKST, "left", "600");
+        H.skilt(ctx, "log *D* = " + H.k(M.logD(st, this.pH), 1), g.x1 - 52, y + 36, 15, "god", 1);
+        var x = g.x0 + 12, yy = g.y1 - 16, bred = 0;
+        this.foer.forEach(function (id) { bred += 20 + H.bredde(ctx, M.STOF[id].navn, 13, "500") + 16; });
+        if (bred) {
+            ctx.save();
+            ctx.globalAlpha = 0.86;
+            ctx.fillStyle = F.PAPIR;
+            H.rundt(ctx, x - 8, yy - 12, bred + 4, 24, 6);
+            ctx.fill();
+            ctx.restore();
+        }
+        this.foer.forEach(function (id) {
+            var navn = M.STOF[id].navn;
+            ctx.save();
+            ctx.globalAlpha = 0.75;
+            ctx.strokeStyle = mig.farve(id);
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + 14, yy); ctx.stroke();
+            ctx.restore();
+            H.tekst(ctx, navn, x + 20, yy + 1, 13, F.MAT, "left", "500");
+            x += 20 + H.bredde(ctx, navn, 13, "500") + 16;
         });
     };
 

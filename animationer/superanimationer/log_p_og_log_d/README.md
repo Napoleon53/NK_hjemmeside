@@ -2,12 +2,58 @@
 
 En superanimation i sin egen mappe. Åbn **`index.html`**. Den henter kun
 filer fra sin egen mappe og `../faelles/`. Afsnittet i Kemibogen B er
-**B8.3 Log *P* og log *D*** (`b8-3-log-p-og-log-d.qmd`); mappen beholder
+**B8.2 Log *P* og log *D*** (`b8-2-log-p-og-log-d.qmd`, før B8.3 og B8.4); mappen beholder
 navnet sb8.4 fra dengang, afsnittet hed B8.4 (B-mapperne beholder numrene).
 
 **Pointen i én sætning:** Kun den uladede form går over i octan-1-ol, så
 log P beskriver den uladede form, mens log D er den faktiske fordeling ved en
 bestemt pH og falder 1 pr. pH-enhed, når stoffet er næsten helt ladet.
+
+## 18. dec. 2026: tre faner og en tegnefane
+
+Bygget sammen med udforskeren `logD.html` (Niels' fil i Dropbox med kendte
+stoffer, egen kurve og "fra struktur til log P"). Niels: højst tre faner,
+færre gentagne spørgsmål, og en fane, hvor man tegner og får et overslag over
+kurven for log D. Afsnittet hedder nu **B8.2** i bogen. Ikke set af Niels endnu.
+
+| Fane | Opgaver | Opstilling |
+|---|---|---|
+| 1 Log P | uændret (4 opgaver, 11 svar) | skilletragt og lup |
+| 2 Log D og pH | Tragt A, Tragt B (opgave B8.2.7), Kurven for en syre, Mavesæk og blod, En base (5 opgaver, 12 svar) | først de to tragte, så kurven (`js/sim_skift.js`) |
+| 3 Tegn et lægemiddel | En carboxylsyre, Carbonkæden, En amin (6 svar), udfordringerne Gennem membranen og Beregn log D | tavlen fra `../../molekylemotor/`, overslaget og grafen; udfordring 2 er den gamle fane 4 |
+
+* **Tegnefanen** (`js/sim_tegn.js`): eleven tegner på molekylemotorens tavle.
+  `js/overslag.js` lægger gruppernes bidrag sammen til log P (carbonatomer,
+  benzenring, COOH, OH, amin, ester, amid, keton, ether, halogen; grupper tæt
+  på hinanden tæller mindre) og giver en typisk pKₛ: carboxylsyre 4,8
+  (4,2 på en benzenring), phenol 10,0, amin 10,5 (4,6 på en benzenring).
+  Kurven er bogens formel med de tal. Kurven fra før står svagt grå, så en
+  ændring kan ses. Kun opgavens værktøj er fremme (R13); i fri leg alle ni
+  og et navnefelt (navnelæseren tegner fx ibuprofen).
+* Overslaget rammer inden for ca. 0,5 for de fleste stoffer (middelafvigelse
+  0,19 for 39 stoffer). Kendte skævheder: acetylsalicylsyre 1,9 (bogen 1,2),
+  salicylsyre 1,2 (målt 2,3), glucose −3,9 (−3,0). Aminers pKₛ er altid 10,5,
+  så lidocain (7,9) og morfin (8,2) får for høj pKₛ. Et stof med både COOH og
+  amin regnes ladet ved alle pH (glycin ca. −7).
+* **Stoflisten** (`js/stoffer.js`, 48 stoffer fra `logD.html`, bogens tal for
+  bogens stoffer) er fri leg på fane 2: vælg et stof på listen, og de tre
+  seneste kurver bliver stående.
+* **Væk for at undgå gentagelser:** "Hvilken form er i vandlaget", "Log P
+  eller log D" (glucose), "Hvorfor falder log D ved høj pH" på kurven,
+  mavesækken som eget spørgsmål, og fra den gamle fane 4: acetylsalicylsyre
+  med formlen, tilnærmelsen, ibuprofen i tyndtarmen og CAS-udfordringen.
+  Bogen har siden 13. dec. kun formlen i udfordringsopgave B8.2.12, så
+  beregningen (amfetamin i tyndtarmen, −1,6) er nu en udfordring.
+* Fra `logD.html` er "Egen kurve" og benzenring-fanen ikke med som egne
+  dele: tegnefanen dækker begge.
+* Animationens egen strukturtegner hedder nu `NK.StofTegning`
+  (`js/struktur.js`), fordi molekylemotoren bruger navnet `NK.Struktur`.
+* Gemt fremskridt: fane 2 og 3 har nye nøgler (`…logd32`, `…tegn32`); fane 1
+  beholder sin. Gamle adresser (`#kurve`, `#base`, `#regn`) virker stadig.
+* Selvtesten (200 påstande) løser alle opgaver med klik og træk, også på
+  tavlen, og tjekker overslaget mod ti kendte stoffer.
+
+Det følgende beskriver udgaven med fire faner fra 6.-12. dec.
 
 ## Runde T31 (6. dec. 2026): generation 3
 

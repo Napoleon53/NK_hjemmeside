@@ -295,5 +295,5 @@
         H.formel(ctx, "optager H^+", (px0 + px1) / 2, py + 17, fsP, "#3c4a49", "center", 700);
     };
 
-    NK.Struktur = ST;
+    NK.StofTegning = ST;
 }());

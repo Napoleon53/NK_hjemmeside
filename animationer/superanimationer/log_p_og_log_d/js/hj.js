@@ -324,7 +324,7 @@
         /* log D = 0 og akserne */
         ctx.strokeStyle = "#7d8592";
         ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(this.x0, this.Y(0)); ctx.lineTo(this.x1, this.Y(0)); ctx.stroke();
+        if (this.ymin <= 0 && this.ymax >= 0) { ctx.beginPath(); ctx.moveTo(this.x0, this.Y(0)); ctx.lineTo(this.x1, this.Y(0)); ctx.stroke(); }
         ctx.strokeStyle = F.TEKST;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(this.x0, this.y0 - 6); ctx.lineTo(this.x0, this.y1); ctx.lineTo(this.x1 + 6, this.y1); ctx.stroke();

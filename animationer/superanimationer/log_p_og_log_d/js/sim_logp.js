@@ -18,7 +18,7 @@
 (function () {
     "use strict";
 
-    var NK = window.NK, H = NK.Hj, TT = NK.TT, M = NK.Model, ST = NK.Struktur;
+    var NK = window.NK, H = NK.Hj, TT = NK.TT, M = NK.Model, ST = NK.StofTegning;
     var N = 11;
     var ARK = { x: 690, y: 18, b: 494 };
     var KORT = [{ id: "glu", x: 690, navn: "Glucose", mol: "glu" }, { id: "ibu", x: 944, navn: "Ibuprofen", mol: "ibu" }];

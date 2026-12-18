@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<title>Selvtest: Solhøjden ved middag</title>
+<style>
+    body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
+    pre { margin:0; line-height:1.4; white-space:pre-wrap; }
+    .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; }
+    iframe { position:fixed; left:0; top:0; width:1536px; height:690px; opacity:0.001; pointer-events:none; border:0; }
+</style>
+</head>
+<body>
+<pre id="ud">Kører …</pre>
+<iframe id="ramme" src="index.html?alene&amp;ingenNet"></iframe>
+<script src="../../superanimationer/faelles/_selvtest_t28.js"></script>
+<script>
+/* =====================================================================
+   Udviklerværktøj. Indgår ikke i animationen og kan slettes.
+
+   Testen tjekker fysikken (deklinationen og solhoejden sammenlignes med
+   opgavernes svar), loftet og sproget, at alle opgaver kan loeses med
+   musen (traek), ved forkerte svar og ved Vis svaret, at svaret ikke
+   staar i scenen foer (R13), Byg figuren (forkerte ord glider tilbage,
+   klik virker som traek), fri leg, og at kortet er paa plads i fire
+   skaerme. Til sidst genindlaeses siden med oedelagt gemt fremskridt.
+   Slutfejringen, ekstraopgaverne og Nulstil alt tjekkes af
+   ../../superanimationer/faelles/_selvtest_t28.js.
+   ===================================================================== */
+var linjer = [], fejl = 0, antal = 0;
+function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
+function paastand(navn, sand, note) {
+    antal++;
+    if (sand) skriv("  ok    " + navn, "ok");
+    else { fejl++; skriv("  FEJL  " + navn + (note !== undefined ? "   (" + note + ")" : ""), "fejl"); }
+}
+function overskrift(t) { skriv("\n" + t, "h"); }
+function vis() {
+    skriv("\n" + antal + " påstande");
+    skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
+    document.getElementById("ud").innerHTML = linjer.join("\n");
+}
+var NOEGLER = ["nk-sol-figur1", "nk-sol-aar1", "nk-sol-jorden1"];
+var FANER = ["figur", "aar", "jorden"];
+var gemt = {};
+window.addEventListener("load", function () { setTimeout(koer, 1500); });
+
+function koer() {
+    var R = document.getElementById("ramme"), W = R.contentWindow;
+    NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); W.localStorage.removeItem(n); });
+    try { test(W); } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
+    overskrift("10. Siden starter med ødelagt gemt fremskridt");
+    W.localStorage.setItem("nk-sol-figur1", "{ødelagt");
+    W.localStorage.setItem("nk-sol-aar1", "[1,2");
+    W.localStorage.setItem("nk-sol-jorden1", JSON.stringify({ vendekreds: "stjerne", polarcirkel: "hmm", nr: 99 }));
+    var fejlI = [];
+    R.onload = function () {
+        setTimeout(function () {
+            var W2 = R.contentWindow;
+            try {
+                var NK2 = W2.NK;
+                paastand("alle tre faner er bygget", !!NK2 && FANER.every(function (f) { return NK2.sims && NK2.sims["fane-" + f]; }));
+                FANER.forEach(function (f) {
+                    var m = NK2.sims["fane-" + f];
+                    NK2.visFane("fane-" + f);
+                    m.aabn(0, true); m.opdater(0.05); m.tegn();
+                    paastand(f + ": første opgave kan åbnes", m.nr === 0 && m.tilstand === "trin");
+                });
+                var mj = NK2.sims["fane-jorden"];
+                NK2.visFane("fane-jorden"); mj.aabn(0); mj.opdater(0.05); mj.tegn();
+                paastand("jorden: en gemt løst opgave åbner grøn med alt fremme", mj.tilstand === "bliv" && mj.sim.Lr() === 23.5 && mj.sim.tavle.linjer[0].tilstand === "vis");
+                paastand("ingen fejl i konsollen under indlæsningen", !fejlI.length, fejlI[0]);
+            } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message, "fejl"); }
+            NOEGLER.forEach(function (n) { if (gemt[n] === null) W2.localStorage.removeItem(n); else W2.localStorage.setItem(n, gemt[n]); });
+            vis();
+        }, 1500);
+    };
+    R.contentWindow.location.reload();
+    setTimeout(function () { try { R.contentWindow.addEventListener("error", function (e) { fejlI.push(e.message); }); } catch (e) {} }, 50);
+}
+
+var ASCII_ORD = /\b(foer|faerdig|naeste|gaa|staa|paa|foerst|hoejre|hoejde\w*|solhoejde\w*|aekvator|jaevndoegn|doegn|haelder|vaek|stoerre)\b/i;
+
+function test(W) {
+    var NK = W.NK, D = NK.Data, S = NK.Sol, d = W.document, M = {};
+    FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; M[f].status = {}; });
+    var lister = { figur: D.OPG_FIGUR, aar: D.OPG_AAR, jorden: D.OPG_JORD };
+    function af(v, s) { return typeof v === "function" ? v(s) : v; }
+    function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
+    function til(m, hvad, maks) { for (var t = 0; t < (maks || 60); t += 0.05) { m.opdater(0.05); if (m.tilstand === hvad) return true; } return false; }
+    function ventSim(m) { for (var w = 0; w < 3000 && m.sim.iGang(); w++) m.opdater(0.05); }
+    function rigtigt(t) { return t.svar.filter(function (x) { return x.ok; })[0].t; }
+    function opg(fn, id) { return lister[fn].filter(function (o) { return o.id === id; })[0]; }
+    function grad(v) { return S.grad(v); }
+
+    /* ----- 1. Fysikken ------------------------------------------------------------------ */
+    overskrift("1. Fysikken: deklinationen, solhøjden og opgavernes svar");
+    paastand("δ er 0° ved jævndøgn, +23,5° og −23,5° ved solhverv", S.deltaAfDag(79) === 0 && S.deltaAfDag(265) === 0 && S.deltaAfDag(172) === 23.5 && S.deltaAfDag(355) === -23.5);
+    paastand("Danmark (56° N): 57,5°, 10,5° og 34°", S.beta(56, 23.5) === 57.5 && S.beta(56, -23.5) === 10.5 && S.beta(56, 0) === 34);
+    paastand("vendekredsen 90°, polarcirklen 0°, Nordkap −4,5° og Sydney 79,5° mod nord",
+        S.beta(23.5, 23.5) === 90 && S.beta(66.5, -23.5) === 0 && S.beta(71, -23.5) === -4.5 && S.beta(-34, -23.5) === 79.5 && S.side(-34, -23.5) === "nord");
+    var dagFejl = 0;
+    for (var n = 1; n <= 365; n++) if (S.helDag(S.lamAfDag(n)) !== n) dagFejl++;
+    paastand("dag og plads i banen passer for alle 365 dage", !dagFejl, dagFejl);
+    paastand("datoerne skrives på dansk", S.dato(172) === "21. juni" && S.dato(355) === "21. december" && S.dato(1) === "1. januar");
+    paastand("tal med komma og minus", S.grad(-23.5) === "−23,5°" && S.gradFortegn(23.5) === "+23,5°" && S.bredde(-34) === "34° S");
+    paastand("fane 1: Danmark til sommersolhverv er 57,5°", rigtigt(opg("figur", "danmark").trin[1]) === grad(S.beta(56, 23.5)));
+    paastand("fane 2: δ, β og forskellen passer med modellen",
+        opg("aar", "vinter").trin[1].facit === S.deltaAfDag(355) && opg("aar", "vinter").trin[2].facit === S.beta(56, -23.5) &&
+        opg("aar", "jaevndoegn").trin[1].facit === S.beta(56, 0) && opg("aar", "aaret").trin[1].facit === S.beta(56, 23.5) - S.beta(56, -23.5));
+    paastand("fane 3: vendekredsen, polarcirklen og stedet passer med modellen",
+        S.beta(opg("jorden", "vendekreds").trin[0].facit, 23.5) === 90 && S.beta(opg("jorden", "polarcirkel").trin[1].facit, -23.5) === 0 &&
+        S.beta(opg("jorden", "find-stedet").trin[0].facit, 0) === 40 && opg("jorden", "find-stedet").trin[2].facit === S.beta(50, 23.5));
+    paastand("fane 3: Sydney 79,5° mod nord", rigtigt(opg("jorden", "sydney").trin[0]) === grad(S.beta(-34, -23.5)) + " mod nord");
+
+    /* ----- 2. Loftet og sproget -------------------------------------------------------- */
+    overskrift("2. Loftet, svarmulighederne og sproget (R6-R8, R14)");
+    var tekster = [];
+    FANER.forEach(function (fn) {
+        paastand(fn + ": højst 5 opgaver", lister[fn].length <= 5);
+        NK.visFane("fane-" + fn);
+        lister[fn].forEach(function (o) {
+            paastand(fn + "/" + o.id + ": højst 6 trin, og den kan åbnes færdig", o.trin.length <= 6 && typeof o.faerdig === "function" || !!o.frivillig && o.trin.length <= 6);
+            tekster.push(o.navn);
+            M[fn].aabn(lister[fn].indexOf(o), true);
+            o.trin.forEach(function (t, i) {
+                var s = M[fn].sim;
+                if (t.start) t.start(s);
+                var h = af(t.hint, s) || [];
+                if (h.length !== 3) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": tre hint", false, h.length);
+                if (t.type === "valg") {
+                    var ok = t.svar.filter(function (x) { return x.ok; }).length;
+                    var fo = t.svar.every(function (x) { return x.ok || !!af(x.forkl, s); });
+                    var korte = t.svar.every(function (x) { return af(x.t, s).length <= 40; });
+                    var ens = {}; t.svar.forEach(function (x) { ens[af(x.t, s)] = 1; });
+                    var forklEns = {}; t.svar.forEach(function (x) { if (!x.ok) forklEns[af(x.forkl, s)] = 1; });
+                    if (t.svar.length !== 3 || ok !== 1 || !fo || !korte || Object.keys(ens).length !== 3 || Object.keys(forklEns).length !== 2) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": tre korte, forskellige svar, ét rigtigt, hver sin forklaring", false, JSON.stringify(t.svar.map(function (x) { return af(x.t, s); })));
+                }
+                if (t.type === "felt") [0, 2, 10.5, 23.5, 34, 40, 57.5, 66.5, 68, 90].forEach(function (v) { if (v !== af(t.facit, s)) { var f = t.fejl(v, s); if (f) tekster.push(f); } });
+                if (!af(t.slut, s) && (t.type !== "handling" || t.erSvar)) paastand(fn + "/" + o.id + " trin " + (i + 1) + ": en forklaring på det grønne kort", false);
+                [t.indl, t.spm, t.slut, t.forkert, t.svarTekst].concat(h.map(function (x) { return af(x, s); }), (t.svar || []).map(function (x) { return af(x.t, s); }), (t.svar || []).map(function (x) { return af(x.forkl, s); })).forEach(function (x) {
+                    x = af(x, s); if (x) tekster.push(x);
+                });
+            });
+        });
+    });
+    tekster.push(D.FRI_FIGUR.pause, D.FRI_FIGUR.alle, D.FRI_AAR.pause);
+    Object.keys(NK.SimSol.ORD).forEach(function (k) { tekster.push(NK.SimSol.ORD[k].forkl); });
+    tekster.push(d.getElementById("teori").textContent.replace(/\s+/g, " "));
+    paastand(tekster.length + " tekster er læst", tekster.length > 150, tekster.length);
+    [["ingen tankestreger", /[–—]/], ["ingen ord uden æ, ø og å", ASCII_ORD], ["ingen dobbelte mellemrum", / {2}/],
+     ["intet 'ikke endnu' eller 'desværre'", /desværre|ikke endnu/i], ["intet kolon i teksterne (R7)", /[a-zæøå]: \S/],
+     ["intet påhængt ', og det'", /, og (det|der) /], ["intet bindestreg-minus foran tal", /(^|[ (])-\d/],
+     ["β uden N (β_N kan ikke skrives)", /β_|βN/], ["intet zenit og ingen længdegrad (taget ud 18. dec.)", /zenit|længdegrad/i], ["intet 'vinder'", /\bvinder/i]].forEach(function (r) {
+        var ramt = tekster.filter(function (x) { return r[1].test(x); });
+        paastand(r[0], !ramt.length, ramt.slice(0, 3).join(" | "));
+    });
+    var iTitel = [];
+    FANER.forEach(function (fn) {
+        lister[fn].forEach(function (o) {
+            var titel = String(o.navn).toLowerCase();
+            o.trin.forEach(function (t) {
+                if (t.type !== "valg") return;
+                var iT = (t.svar || []).filter(function (x) { var ord = String(x.t).toLowerCase(); return ord.length > 2 && titel.indexOf(ord) >= 0; });
+                if (iT.length === 1 && iT[0].ok) iTitel.push(fn + "/" + o.id + ": " + iT[0].t);
+            });
+        });
+    });
+    paastand("intet rigtigt svar står i opgavens titel (R32)", !iTitel.length, iTitel.join("; "));
+    var spm = tekster.filter(function (x) { return /\?$/.test(x); });
+    paastand("intet spørgsmål er over 100 tegn", spm.every(function (x) { return x.length <= 100; }), spm.filter(function (x) { return x.length > 100; })[0]);
+    var ORD = ["horisont", "breddegrad", "deklination", "solhøjde", "ækvator", "jævndøgn", "solhverv", "vendekreds", "polarcirkl"];
+    var samlet = tekster.join(" ").toLowerCase();
+    paastand("fagordene: " + ORD.join(", "), ORD.every(function (o) { return samlet.indexOf(o) >= 0; }), ORD.filter(function (o) { return samlet.indexOf(o) < 0; }).join());
+
+    /* ----- Musen: traek som eleven --------------------------------------------------------- */
+    function midt(r) { return { x: r.x + r.b / 2, y: r.y + r.h / 2 }; }
+    function traek(m, id, fra, tilPkt, mellem) {
+        if (!m.tillad(id)) return false;
+        var s = m.sim;
+        s.grib(id, fra);
+        s.flyt(id, { x: fra.x + 12, y: fra.y + 12 });
+        (mellem || []).forEach(function (p) { s.flyt(id, p); m.opdater(0.02); });
+        s.flyt(id, tilPkt);
+        s.slip(id, tilPkt);
+        return true;
+    }
+    function personPkt(s, L) { var G = s.G(); return { x: G.cx + G.R * Math.cos(L * Math.PI / 180), y: G.cy - G.R * Math.sin(L * Math.PI / 180) }; }
+    function solPkt(s, dd) { var G = s.G(); return { x: G.cx + G.D * Math.cos(dd * Math.PI / 180), y: G.cy - G.D * Math.sin(dd * Math.PI / 180) }; }
+    function ordPkt(o) { return { x: o.x + 30, y: o.y + 20 }; }
+    /* Byg figuren: hvert ord paa sin plads, eller et forkert ord paa en plads */
+    function bygLag(m, ret) {
+        var s = m.sim;
+        if (!ret) {
+            var p0 = s.aabnePladser()[0], forkert = s.loseOrd().filter(function (o) { return o.id !== p0.ord; })[0];
+            traek(m, "ord-" + forkert.id, ordPkt(forkert), midt(p0.boks));
+            m.opdater(0.05);
+            return;
+        }
+        s.aabnePladser().forEach(function (p) {
+            var o = s.ordAf(p.ord);
+            traek(m, "ord-" + o.id, ordPkt(o), midt(p.boks));
+            ventSim(m);
+        });
+        frem(m, 1);
+    }
+    function handling(m, ret) {
+        var t = m.trin(), s = m.sim, el = af(t.el, s), g = s.geo(), maal;
+        if (el === "bakke") { bygLag(m, ret); return; }
+        if (!ret) { frem(m, 0.2); return; }
+        /* Eleven slipper med vilje lidt ved siden af: magneten skal fange det (Niels 18. dec.) */
+        if (el === "person") {
+            maal = t.magnet.L;
+            traek(m, "person", s.personMidte(g), personPkt(s, maal - 3.6));
+        } else if (el === "sol") {
+            maal = t.magnet.d;
+            traek(m, "sol", g.sol, solPkt(s, maal === 0 ? 4.2 : maal - 4.2));
+        } else if (el === "jord") {
+            var fra = s.jordPos(), lam0 = s.lam, vej = [], k;
+            if (/hel omgang/.test(af(t.spm, s))) {
+                for (k = 1; k <= 74; k++) vej.push(s.banePkt(lam0 + k * 5));
+                traek(m, "jord", fra, s.banePkt(lam0 + 370), vej);
+            } else if (/fødselsdag/.test(af(t.spm, s))) {
+                traek(m, "jord", fra, s.banePkt(S.lamAfDag(141)), [s.banePkt(S.lamAfDag(100))]);
+            } else {
+                var nMaal = 0;
+                for (k = 1; k <= 365; k++) if (t.maal({ dag: (function (q) { return function () { return q; }; }(k)) })) { nMaal = k; break; }
+                traek(m, "jord", fra, s.banePkt(S.lamAfDag(nMaal + 7)));
+            }
+        }
+        frem(m, 1);
+    }
+    function svar(m, ret) {
+        var t = m.trin(), i;
+        if (t.type !== "handling") ventSim(m);
+        if (t.type === "valg") {
+            for (i = 0; i < t.svar.length; i++) if (!!t.svar[i].ok === ret && !m.forkerte[i]) break;
+            m.vaelg(i); m.indsend();
+        } else if (t.type === "felt") {
+            m.udkast = ret ? m.facitTekst(t) : "7"; m.indsend();
+        } else handling(m, ret);
+    }
+    var LAAST = ["person", "sol", "jord", "bakke"];
+
+    overskrift("3. Alle opgaver løses rigtigt med musen (✓ Rigtigt, forklaring, Næste)");
+    FANER.forEach(function (fn) {
+        var m = M[fn], fejlHer = [];
+        NK.visFane("fane-" + fn);
+        m.status = {};
+        m.aabn(0, true);
+        lister[fn].forEach(function (o, i) {
+            if (m.nr !== i) m.aabn(i, true);
+            o.trin.forEach(function (t, j) {
+                m.tegn();
+                if (m.nr !== i || m.trinNr !== j || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " er ikke åben");
+                if (t.type !== "handling") {
+                    if (LAAST.some(function (x) { return m.tillad(x); })) fejlHer.push(o.id + "/" + (j + 1) + " scenen er ikke låst");
+                    if (m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " opfordring under et spørgsmål");
+                    if (!m.kVidere.hidden) fejlHer.push(o.id + "/" + (j + 1) + " Næste før svaret");
+                } else if (!m.opfordring()) fejlHer.push(o.id + "/" + (j + 1) + " ingen opfordring");
+                else if (!m.sim.sted(m.opfordring().id)) fejlHer.push(o.id + "/" + (j + 1) + " opfordringen har intet sted");
+                if (t.til && !m.sim.sted(af(t.til, m.sim))) fejlHer.push(o.id + "/" + (j + 1) + " svaret har intet sted at flyve hen (" + af(t.til, m.sim) + ")");
+                svar(m, true);
+                if (t.type === "handling" && !t.erSvar) {
+                    for (var w = 0; w < 400 && m.trinNr === j && m.tilstand === "trin"; w++) m.opdater(0.05);
+                    if (m.trinNr !== j + 1 || m.tilstand !== "trin") fejlHer.push(o.id + "/" + (j + 1) + " går ikke selv videre (" + m.trinNr + " " + m.tilstand + ")");
+                    if (/Rigtigt/.test(m.kort.textContent)) fejlHer.push(o.id + "/" + (j + 1) + " siger Rigtigt efter en handling");
+                    return;
+                }
+                if (m.tilstand !== "bliv" && !til(m, "bliv", 90)) { fejlHer.push(o.id + "/" + (j + 1) + " bliver ikke grøn (" + m.tilstand + " " + m.besked.h + ")"); return; }
+                if (m.eBesked.textContent.indexOf("✓ Rigtigt") !== 0 || m.eBesked.textContent.length < 25) fejlHer.push(o.id + "/" + (j + 1) + " mangler ✓ Rigtigt og forklaring");
+                if (t.seIgen) {
+                    m.visIgen();
+                    if (!m.sim.iGang()) fejlHer.push(o.id + "/" + (j + 1) + " Se igen gør ikke noget");
+                    ventSim(m); m.opdater(0.05);
+                }
+                if (m.kVidere.hidden && !(i === lister[fn].length - 1 && j === o.trin.length - 1)) fejlHer.push(o.id + "/" + (j + 1) + " ingen Næste");
+                if (j < o.trin.length - 1) m.videre();
+            });
+        });
+        paastand(fn + ": alle trin i alle opgaver", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
+        paastand(fn + ": alle opgaver har en stjerne", lister[fn].every(function (o) { return m.status[o.id] === "stjerne"; }), JSON.stringify(m.status));
+        lister[fn].forEach(function (o, i) {
+            m.aabn(i); m.tegn();
+            if (m.tilstand !== "bliv") paastand(fn + "/" + o.id + ": en løst opgave åbner grøn", false, m.tilstand);
+        });
+    });
+
+    overskrift("4. Forkerte svar, hint og Vis svaret");
+    FANER.forEach(function (fn) {
+        var m = M[fn], fejlHer = [];
+        NK.visFane("fane-" + fn);
+        m.status = {};
+        lister[fn].forEach(function (o, i) {
+            m.aabn(i, true); m.tegn();
+            o.trin.forEach(function (t, j) {
+                m.tegn();
+                var kanFejle = t.type === "valg" || t.type === "felt" || (t.type === "handling" && af(t.el, m.sim) === "bakke");
+                if (kanFejle) {
+                    svar(m, false);
+                    if (m.tilstand !== "trin" || m.besked.kl !== "skidt") fejlHer.push(o.id + "/" + (j + 1) + " et forkert svar bliver ikke afvist");
+                }
+                for (var k3 = 0; k3 < 4; k3++) m.hjaelpKlik();
+                if (t.type === "handling" && !t.erSvar) {
+                    for (var w = 0; w < 3000 && m.trin() === t; w++) m.opdater(0.05);
+                    if (m.trinNr !== j + 1) fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret gør ikke handlingen");
+                    return;
+                }
+                if (m.tilstand !== "bliv" && !til(m, "bliv", 90)) { fejlHer.push(o.id + "/" + (j + 1) + " Vis svaret virker ikke (" + m.tilstand + ")"); return; }
+                if (m.eBesked.textContent.indexOf("Svaret") !== 0) fejlHer.push(o.id + "/" + (j + 1) + " siger ikke Svaret (" + m.eBesked.textContent.slice(0, 30) + ")");
+                if (j < o.trin.length - 1) m.videre();
+            });
+        });
+        paastand(fn + ": alle trin med fejl, tre hint og Vis svaret", !fejlHer.length, fejlHer.slice(0, 4).join("; "));
+        paastand(fn + ": ingen stjerner, når svaret er vist", lister[fn].every(function (o) { return m.status[o.id] === "loest"; }), JSON.stringify(m.status));
+    });
+
+    overskrift("5. Svaret står ikke i scenen før (R13), og fane 1 bygger før den spørger (R12)");
+    paastand("fane 1: de to første opgaver er kun fagord, og spørgsmålene kommer bagefter",
+        D.OPG_FIGUR.slice(0, 2).every(function (o) { return o.trin.length === 1 && o.trin[0].type === "handling" && o.trin[0].erSvar; }) &&
+        D.OPG_FIGUR.slice(2).every(function (o) { return o.trin.every(function (t) { return t.type === "valg" || (t.type === "handling" && !t.erSvar); }); }));
+    paastand("fane 1: fem fagord i alt, og zenit, jordaksen og længdegraden er væk", Object.keys(NK.SimSol.ORD).length === 5 && NK.SimSol.PLADSER.length === 5 && !NK.SimSol.ORD.zenit && !NK.SimSol.ORD.akse && !NK.SimSol.ORD.laengde);
+    paastand("ingen opgave på nogen fane slutter med en handling", FANER.every(function (fn) { return lister[fn].every(function (o) { var t = o.trin[o.trin.length - 1]; return t.type !== "handling" || t.erSvar; }); }));
+    paastand("fane 2 og 3 har skrivefelter, fane 1 kun valg", FANER.slice(1).every(function (fn) { return lister[fn].some(function (o) { return o.trin.some(function (t) { return t.type === "felt"; }); }); }));
+    function gaaTil(fn, i, j) {
+        var m = M[fn]; NK.visFane("fane-" + fn); m.status = {}; m.aabn(i, true);
+        var o = m.opg[i];
+        for (var k = 0; k < j; k++) {
+            var t = o.trin[k]; m.trinNr = k; m.nytTrin();
+            if (t.type === "handling" && t.goer) t.goer(m.sim);
+            for (var w = 0; w < 600 && m.sim.iGang(); w++) m.sim.opdater(0.05);
+            if (t.efter) t.efter(m.sim);
+            if (t.film) t.film(m.sim);
+            for (w = 0; w < 600 && m.sim.iGang(); w++) m.sim.opdater(0.05);
+        }
+        m.trinNr = j; m.nytTrin(); m.opdater(0.05); m.tegn(); return m;
+    }
+    var g, s;
+    g = gaaTil("figur", 0, 0); s = g.sim;
+
+    paastand("fane 1/Jorden: tre ord i bakken, tre gule pladser, og solen er skjult", s.loseOrd().length === 3 && s.aabnePladser().length === 3 && s.stat("sol") === "skjult" && s.stat("aekv") === "graa" && s.stat("horisont") === "graa");
+    paastand("fane 1/Jorden: bakken har den gule ramme, og ordene og pladserne kan bruges", g.opfordring().id === "bakke" && g.tillad("ord-horisont") && g.tillad("plads-aekv") && !g.tillad("person"));
+    var oA = s.ordAf("horisont");
+    traek(g, "ord-horisont", ordPkt(oA), midt(s.pladsAf("bredde").boks)); g.opdater(0.05);
+    paastand("et forkert ord giver en kort besked og glider tilbage", g.besked.kl === "skidt" && /Horisonten/.test(g.kort.textContent) && !s.pladsAf("bredde").sat && !!oA.anim);
+    ventSim(g);
+    var oB = s.ordAf("aekv");
+    s.grib("ord-aekv", ordPkt(oB)); s.slip("ord-aekv", ordPkt(oB));
+    paastand("et klik på et ord vælger det med en gul ring", s.valgt === "aekv");
+    s.klik("plads-aekv"); ventSim(g);
+    paastand("et klik på pladsen bagefter sætter ordet, og delen får farve", s.pladsAf("aekv").sat && s.stat("aekv") === "farve" && s.stat("horisont") === "graa");
+    g = gaaTil("figur", 1, 0); s = g.sim;
+    paastand("fane 1/Solen: solen og solstrålerne kommer, og δ og β er grå", s.stat("sol") !== "skjult" && s.stat("d") === "graa" && s.stat("b") === "graa" && s.stat("horisont") === "farve");
+    g = gaaTil("figur", 2, 0); s = g.sim;
+    paastand("fane 1/Formlen: tavlen er tom, og solen kan trækkes", s.tavle && !s.tavle.formel && !s.tavle.linjer.length && g.tillad("sol") && !g.tillad("person"));
+    g = gaaTil("figur", 2, 1); s = g.sim;
+    paastand("fane 1/Formlen: personen trækkes til ækvator, og udsigten kommer", s.delta() === 0 && s.udsigt && g.tillad("person") && !g.tillad("sol") && s.vis.b === "ingen");
+    g = gaaTil("figur", 2, 2); s = g.sim;
+    paastand("fane 1/Formlen: ved ækvator er β ? i udsigten, og tavlen er tom", s.Lr() === 0 && s.beta() === 90 && s.vis.b === "spm" && !!s.rekt.b && !s.tavle.linjer.length);
+    g = gaaTil("figur", 2, 3); s = g.sim;
+    paastand("fane 1/Formlen: personen er gået op på 40°, og linjen ved jævndøgn er ?", s.Lr() === 40 && s.beta() === 50 && s.vis.b === "vis" && s.tavle.linjer[0].tilstand === "spm" && !!s.rekt["tavle-0"]);
+    paastand("fane 1/Formlen: ingen gul vinkel og ingen stiplet linje i spørgsmålene", D.OPG_FIGUR[2].trin.every(function (t) { return !/gule vinkel|stiplede linje fortsætter/.test(t.spm + (t.slut || "")); }));
+    g = gaaTil("figur", 2, 5); s = g.sim;
+    paastand("fane 1/Formlen: formlen er ? på tavlen, og formlen står ikke øverst", s.tavle.linjer[1].tilstand === "spm" && !s.tavle.formel && s.delta() === 23.5);
+    g = gaaTil("figur", 3, 1); s = g.sim;
+    paastand("fane 1/Danmark: β er ? i udsigten og på tavlen", s.Lr() === 56 && s.vis.b === "spm" && s.udsigt && s.tavle.linjer[0].tilstand === "spm" && !!s.rekt.b);
+    g = gaaTil("aar", 0, 0); s = g.sim;
+    paastand("fane 2/Sommersolhverv: Jorden står ved 1. februar, og δ og β er skjult", s.dag() === 32 && s.vis.d === "ingen" && s.vis.b === "ingen" && g.opfordring().id === "jord");
+    g = gaaTil("aar", 0, 2); s = g.sim;
+    paastand("fane 2/Sommersolhverv: δ er ?", s.dag() === 172 && s.vis.d === "spm" && !!s.rekt.d);
+    g = gaaTil("aar", 1, 1); s = g.sim;
+    paastand("fane 2/Vintersolhverv: δ er ?, og β er skjult", s.dag() === 355 && s.vis.d === "spm" && s.vis.b === "ingen");
+    g = gaaTil("aar", 1, 2); s = g.sim;
+    paastand("fane 2/Vintersolhverv: β er ? i udsigten og på tavlen", s.vis.b === "spm" && s.tavle.linjer[0].tilstand === "spm" && s.vis.d === "vis");
+    g = gaaTil("aar", 2, 1); s = g.sim;
+    paastand("fane 2/Jævndøgn: β er ?, og tavlen giver kun β =", s.dag() === 79 && s.vis.b === "spm" && s.tavle.linjer[0].tekst === "β = ");
+    g = gaaTil("aar", 3, 0); s = g.sim;
+    paastand("fane 2/Hele året: grafen er næsten tom", !!s.graf && s.grafAntal() <= 2 && s.graf.forskel === "ingen");
+    g = gaaTil("aar", 3, 1); s = g.sim;
+    paastand("fane 2/Hele året: grafen er fuld, og forskellen er ?", s.grafFaerdig() && s.graf.forskel === "spm" && !!s.rekt["graf-forskel"]);
+    g = gaaTil("jorden", 0, 0); s = g.sim;
+    paastand("fane 3/Vendekredsen: personen står i Danmark, og 23,5° N er ikke markeret", s.Lr() === 56 && !s.maerke && s.tavle.linjer[0].tilstand === "spm");
+    g = gaaTil("jorden", 0, 2); s = g.sim;
+    paastand("fane 3/Vendekredsen: personen står på 23,5° N, og solhøjden er 90°", s.Lr() === 23.5 && s.beta() === 90 && s.om === "skygge");
+    g = gaaTil("jorden", 1, 1); s = g.sim;
+    paastand("fane 3/Polarcirklen: personen står stadig i Danmark, og L er ?", s.Lr() === 56 && s.dag() === 355 && s.tavle.linjer[0].tilstand === "spm" && !s.maerke);
+    g = gaaTil("jorden", 2, 0); s = g.sim;
+    paastand("fane 3/Find stedet: L er ?, og β = 40° står i udsigten", s.vis.L === "spm" && s.vis.b === "vis" && s.beta() === 40 && !!s.rekt.L);
+    g = gaaTil("jorden", 2, 2); s = g.sim;
+    paastand("fane 3/Find stedet: β er ? efter sommersolhverv", s.dag() === 172 && s.vis.b === "spm" && s.tavle.linjer[1].tilstand === "spm");
+    g = gaaTil("jorden", 3, 0); s = g.sim;
+    paastand("fane 3/Nordkap: personen står ikke på Nordkap, og β er skjult", s.Lr() === 56 && s.vis.b === "ingen" && s.maerke && s.maerke.L === 71);
+    g = gaaTil("jorden", 4, 0); s = g.sim;
+    paastand("fane 3/Sydney: personen står ikke i Sydney", s.Lr() === 56 && s.vis.b === "ingen" && s.maerke.L === -34);
+
+    overskrift("5b. Tilgivende træk og afrundede tal (Niels 18. dec.)");
+    g = gaaTil("figur", 0, 0); s = g.sim;
+    var pA = s.pladsAf("aekv"), oA2 = s.ordAf("aekv"), bm = midt(pA.boks);
+    /* Grebet yderst til højre i ordet: musen er langt fra pladsen, men ordets midte er over den */
+    var grebX = oA2.x + 245, grebY = oA2.y + 21, slipPkt = { x: bm.x + (245 - 125), y: bm.y };
+    traek(g, "ord-aekv", { x: grebX, y: grebY }, slipPkt); ventSim(g);
+    paastand("et ord sættes, når ordets midte er over pladsen, selvom musen ikke er", pA.sat, JSON.stringify(slipPkt));
+    g = gaaTil("figur", 3, 0); s = g.sim;
+    s.grib("person", s.personMidte(s.geo())); s.greb.flyttet = true;
+    s.flyt("person", personPkt(s, 51.6));
+    paastand("Danmark: personen 4,4° fra 56° N klikker fast på Danmark", s.Lr() === 56, s.Lr());
+    s.flyt("person", personPkt(s, 30.4));
+    paastand("Danmark: andre steder har kun en smal magnet", s.Lr() === 30, s.Lr());
+    s.slip("person", personPkt(s, 30.4)); g.opdater(0.05);
+    g = gaaTil("aar", 0, 0); s = g.sim;
+    s.grib("jord", s.jordPos()); s.greb.flyttet = true;
+    s.flyt("jord", s.banePkt(S.lamAfDag(181)));
+    paastand("Årstiderne: Jorden 9 dage fra sommersolhverv klikker fast på 21. juni", s.dag() === 172, s.dag());
+    s.slip("jord", s.banePkt(S.lamAfDag(181))); g.opdater(0.05);
+    g.friLeg(false); g.opdater(0.05); s = g.sim;
+    s.grib("jord", s.jordPos()); s.greb.flyttet = true;
+    s.flyt("jord", s.banePkt(S.lamAfDag(181)));
+    paastand("Fri leg: uden opgave er magneten smal, så 30. juni kan vælges", Math.abs(s.dag() - 181) <= 1, s.dag());
+    s.slip("jord", s.banePkt(S.lamAfDag(181))); g.tilbage(); g.opdater(0.05);
+    function proevTal(fn, i, j, tekst) {
+        var m = gaaTil(fn, i, j);
+        m.udkast = tekst; m.indsend();
+        return !m.fejlIFelt && m.besked.kl !== "skidt";
+    }
+    paastand("10,5° må skrives som 10 og 11", proevTal("aar", 1, 2, "10") && proevTal("aar", 1, 2, "11") && proevTal("aar", 1, 2, "10,5"));
+    paastand("men 12 er forkert", !proevTal("aar", 1, 2, "12"));
+    paastand("66,5° N må skrives som 66 og 67, og −23,5° som −24", proevTal("jorden", 1, 1, "66") && proevTal("jorden", 1, 1, "67") && proevTal("aar", 1, 1, "-24"));
+    paastand("+23,5 er stadig forkert for δ ved vintersolhverv", !proevTal("aar", 1, 1, "23,5"));
+    g = gaaTil("aar", 4, 1); s = g.sim;
+    var fb = s.beta(); g.udkast = String(Math.round(fb)); g.indsend();
+    paastand("fødselsdagen: solhøjden må rundes til hele grader (" + S.tal(fb) + "° → " + Math.round(fb) + ")", !g.fejlIFelt && g.besked.kl !== "skidt");
+
+    overskrift("6. Fri leg (R18)");
+    FANER.forEach(function (fn) {
+        var m = M[fn]; NK.visFane("fane-" + fn); m.status = {}; m.aabn(0, true);
+        m.friLeg(false); m.opdater(0.05); m.tegn(); s = m.sim;
+        var g2 = s.geo();
+        paastand(fn + ": fri leg viser hele figuren og regner live på tavlen", s.bygget && s.lag === 2 && s.tavle.live && s.udsigt && m.tillad("person"));
+        traek(m, "person", s.personMidte(g2), personPkt(s, -10)); m.opdater(0.05);
+        var ll = s.liveLinje();
+        paastand(fn + ": personen kan trækkes syd for ækvator, og tavlen følger med", s.Lr() === -10 && ll.svar === S.grad(S.beta(-10, s.delta())), s.Lr() + " " + ll.svar);
+        if (fn === "figur") {
+            traek(m, "sol", s.geo().sol, solPkt(s, -23.5)); m.opdater(0.05);
+            paastand("figur: solen kan trækkes til vintersolhverv i fri leg", s.delta() === -23.5);
+        } else {
+            traek(m, "jord", s.jordPos(), s.banePkt(S.lamAfDag(355))); m.opdater(0.05);
+            paastand(fn + ": Jorden kan trækkes til vintersolhverv i fri leg", s.dag() === 355 && s.delta() === -23.5);
+        }
+        m.tilbage(); m.opdater(0.05);
+        paastand(fn + ": tilbage til opgaven åbner den igen", m.tilstand === "trin" && m.nr === 0);
+    });
+
+    overskrift("8. Tal, eleven skriver");
+    [["57,5", 57.5], ["57.5", 57.5], ["-23,5", -23.5], ["−23,5", -23.5], [" 34 ", 34], ["", null]].forEach(function (x) {
+        var v = NK.Opgavemotor.laesTal(x[0]);
+        paastand("'" + x[0] + "' læses som " + x[1], x[1] === null ? v === null : Math.abs(v - x[1]) < 1e-12);
+    });
+
+    overskrift("9. Kortet i fire skærme (R3, R6)");
+    var ramme = document.getElementById("ramme");
+    [[1229, 552], [1536, 690], [1920, 1080], [1024, 460]].forEach(function (gg) {
+        ramme.style.width = gg[0] + "px";
+        ramme.style.height = gg[1] + "px";
+        void ramme.offsetHeight;
+        W.dispatchEvent(new W.Event("resize"));
+        var hoejst = 0, hvor = "", hvor3 = "", linjerMaks = 0, over = [];
+        FANER.forEach(function (fn) {
+            NK.visFane("fane-" + fn);
+            var m2 = M[fn];
+            m2.status = {};
+            m2.tilpas(); m2.layout();
+            function maal(navn) {
+                var h = m2.kort.offsetHeight, sp = m2.kort.querySelector(".sk-spm");
+                if (h > 168) over.push(fn + "/" + navn + " " + h);
+                if (h > hoejst) { hoejst = h; hvor = fn + "/" + navn; }
+                if (sp) {
+                    var lin = Math.round(sp.offsetHeight / 26);
+                    if (lin > linjerMaks) { linjerMaks = lin; hvor3 = fn + "/" + navn; }
+                }
+            }
+            lister[fn].forEach(function (o, i) {
+                m2.aabn(i, true);
+                o.trin.forEach(function (t, j) {
+                    var navn = o.id + "-" + (j + 1), s2 = m2.sim;
+                    m2.trinNr = j; m2.nytTrin(); m2.opdater(0.05); maal(navn);
+                    (af(t.hint, s2) || []).forEach(function (h, q) { m2.hjaelp = q + 1; m2.sig("<b>Hint 3 af 3.</b> " + NK.Opgavemotor.rig(af(h, s2)), "hint"); maal(navn + " hint"); });
+                    (t.svar || []).forEach(function (x) { if (!x.ok) { m2.fejl(af(x.forkl, s2)); maal(navn + " fejl"); } });
+                    if (t.type === "felt") [10.5, 23.5, 57.5, 7].forEach(function (v) { var f = t.fejl(v, s2); if (f) { m2.fejl(f); maal(navn + " fejl " + v); } });
+                    if (t.type === "handling" && af(t.el, s2) === "bakke") Object.keys(NK.SimSol.ORD).forEach(function (k) { m2.fejl(NK.SimSol.ORD[k].forkl); maal(navn + " fejl " + k); });
+                    if (t.type === "valg") m2.valgt = t.svar.map(function (x) { return !!x.ok; }).indexOf(true);
+                    if (t.type === "felt") m2.rettet = m2.facitTekst(t);
+                    m2.besked = { h: "", kl: "" };
+                    if (t.efter) t.efter(s2);
+                    m2.tilstand = "bliv"; m2.vis(); s2.opdater(0.01); maal(navn + " rigtigt");
+                });
+                if (o.faerdig) { m2.aabn(i, true); o.faerdig(m2.sim); m2.sim.opdater(0.01); maal(o.id + " færdig"); }
+            });
+        });
+        paastand(gg.join(" x ") + ": kortet er højst 168 px (" + hoejst + " ved " + (over.length ? over.join(" | ") : hvor) + ")", hoejst <= 168 || gg[0] < 1100, hoejst);
+        paastand(gg.join(" x ") + ": spørgsmålet fylder højst to linjer (" + linjerMaks + " ved " + hvor3 + ")", linjerMaks <= 2, linjerMaks);
+        paastand(gg.join(" x ") + ": siden kan ikke scrolles", d.documentElement.scrollHeight <= d.documentElement.clientHeight + 1 && d.documentElement.scrollWidth <= d.documentElement.clientWidth + 1);
+    });
+    ramme.style.width = "1536px"; ramme.style.height = "690px";
+    W.dispatchEvent(new W.Event("resize"));
+
+    /* Ekstraopgaverne, slutfejringen og Nulstil alt (T28c) */
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER, runde: function () {} }, paastand, overskrift);
+}
+</script>
+</body>
+</html>

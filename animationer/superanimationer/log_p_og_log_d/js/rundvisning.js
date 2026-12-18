@@ -23,21 +23,15 @@
         ],
         "fane-logd": [
             { sel: "#logd-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
-            { sel: "#logd-laerred", titel: "To skilletragte", tekst: "Begge tragte indeholder den samme syre. Vandlaget har lav pH i tragt A og høj pH i tragt B. Grå kugler er den uladede syreform S, og blå kugler er den ladede baseform B⁻." },
+            { sel: "#logd-laerred", titel: "Tragtene og kurven", tekst: "Først to skilletragte med den samme syre ved lav og høj pH. Bagefter en graf: Træk pH-knappen under grafen, så tegnes kurven, mens luppen viser, hvordan stoffet fordeler sig og skifter form." },
             { sel: "#fane-logd .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#logd-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
+            { sel: "#logd-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. I Fri leg vælger du selv et stof på listen over grafen." }
         ],
-        "fane-kurve": [
-            { sel: "#kurve-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
-            { sel: "#kurve-laerred", titel: "Kurven", tekst: "Træk pH-knappen under grafen. Kurven tegnes, mens luppen viser, hvordan stoffet fordeler sig og skifter form. Et klik på mavesæk, tyndtarm eller blod flytter knappen derhen." },
-            { sel: "#fane-kurve .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#kurve-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. I Fri leg vælger du selv et stof øverst på grafen." }
-        ],
-        "fane-regn": [
-            { sel: "#regn-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Tal skriver du i feltet på kortet." },
-            { sel: "#regn-laerred", titel: "Beregningen", tekst: "Kortet til venstre viser stoffet med log P og pKₛ. I midten står kroppens tre steder med pH, og arket til højre viser beregningen linje for linje." },
-            { sel: "#fane-regn .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
-            { sel: "#regn-raekke", titel: "Opgaverne", tekst: "Den sidste opgave er en udfordring. Den låses op, når fanens andre opgaver er løst, og fanen er klaret uden den." }
+        "fane-tegn": [
+            { sel: "#tegn-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal tegne, eller stiller et spørgsmål om kurven." },
+            { sel: "#tegn-laerred", titel: "Tavlen og kurven", tekst: "Træk fra et atom for at tegne en carbonkæde. Et klik på et atom sætter den valgte gruppe på, og højreklik sletter. Overslaget i midten lægger gruppernes bidrag sammen til log P, og grafen viser den anslåede kurve over log D." },
+            { sel: "#fane-tegn .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#tegn-raekke", titel: "Opgaverne", tekst: "De to sidste opgaver er udfordringer. De låses op, når fanens andre opgaver er løst. I Fri leg kan du tegne dit eget stof eller skrive et navn." }
         ]
     };
 

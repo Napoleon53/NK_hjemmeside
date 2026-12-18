@@ -1475,3 +1475,41 @@ html body.papirkort.papirkort .om-scene .scenekort.om-kort .om-svar .sk-knap .om
 .sb84-tabel th span { font-size: 14px; font-weight: 500; color: #1f5f99; }
 .sb84-tabel td { padding: 6px 14px; text-align: center; border-top: 1px solid #e4e0d4; white-space: nowrap; }
 .sb84-tabel td:first-child { color: #3a4150; text-align: left; padding-left: 0; }
+
+/* ----- 18. dec. 2026: fane 3 Tegn et lægemiddel og listen med stoffer paa fane 2 ----- */
+/* Vaerktoejerne til venstre paa tavlen */
+.ld-vt { position: absolute; width: 68px; display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
+.ld-knap { font: 600 15px Lexend, "Segoe UI", sans-serif; color: #1d2433; background: #ffffff; border: 1.5px solid #cfc9b9;
+    border-radius: 8px; height: 28px; padding: 0 4px; cursor: pointer; line-height: 1; white-space: nowrap; }
+.ld-knap sub { font-size: 0.72em; }
+.ld-knap:hover:not(:disabled) { border-color: #8a93a0; background: #f6f4ec; }
+.ld-knap.valgt { background: #e3f3ea; border-color: #2b7d51; box-shadow: inset 0 0 0 1.5px #2b7d51; color: #1f4d35; }
+.ld-knap:disabled { opacity: 0.45; cursor: default; }
+.ld-knap.ld-lille { font-size: 13px; font-weight: 500; height: 26px; }
+.ld-knap[hidden], .ld-streg[hidden] { display: none; }
+.ld-streg { display: block; height: 1px; background: #d9d4c6; margin: 2px 4px; }
+/* Navnefeltet over tavlen i fri leg */
+.ld-navn { position: absolute; display: flex; gap: 6px; pointer-events: auto; }
+.ld-navn input { flex: 1; min-width: 0; font: 500 15px Lexend, "Segoe UI", sans-serif; color: #1d2433; background: #ffffff;
+    border: 1.5px solid #cfc9b9; border-radius: 8px; height: 31px; padding: 0 10px; }
+.ld-navn input:focus { outline: none; border-color: #2b7d51; }
+.ld-navn .ld-knap { padding: 0 12px; }
+/* Overslaget i midten */
+.om-ark.ld-overslag { font-size: 15px; padding: 12px 14px; pointer-events: none; }
+.ld-o-navn { font-size: 17px; font-weight: 600; color: #1d2433; line-height: 1.2; overflow-wrap: anywhere; }
+.ld-o-formel { font-size: 14px; color: #4f5868; margin: 2px 0 8px; }
+.ld-o-tom { font-size: 14px; color: #4f5868; margin: 8px 0 0; line-height: 1.35; }
+.ld-bidrag { border-collapse: collapse; width: 100%; font-size: 14px; }
+.ld-bidrag td { padding: 3px 0; color: #3a4150; line-height: 1.2; }
+.ld-bidrag td:last-child { text-align: right; white-space: nowrap; padding-left: 8px; font-variant-numeric: tabular-nums; }
+.ld-bidrag .ld-sum td { border-top: 1.5px solid #1d2433; color: #1d2433; font-size: 18px; font-weight: 600; padding-top: 6px; }
+.ld-bidrag .ld-foer td { color: #6b7683; font-size: 14px; }
+.ld-gruppe { margin-top: 9px; padding: 6px 9px; border-radius: 8px; font-size: 14px; font-weight: 500; line-height: 1.35; }
+.ld-gruppe.syre { background: #fbe9e6; color: #8c2a1d; }
+.ld-gruppe.base { background: #e6edfb; color: #1c4296; }
+.ld-gruppe.neutral { background: #eef1ee; color: #3a4150; }
+/* Listen med stoffer oeverst paa grafen (fane 2, fri leg) */
+.ld-stof { position: absolute; display: flex; align-items: center; gap: 8px; pointer-events: auto;
+    font: 600 15px Lexend, "Segoe UI", sans-serif; color: #1d2433; }
+.ld-stof select { font: 600 15px Lexend, "Segoe UI", sans-serif; color: #1d2433; background: #ffffff; border: 1.5px solid #cfc9b9;
+    border-radius: 8px; height: 32px; padding: 0 6px; width: 200px; cursor: pointer; }
