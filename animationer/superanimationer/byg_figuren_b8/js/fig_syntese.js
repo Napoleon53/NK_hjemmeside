@@ -47,7 +47,7 @@
     var KO = { x: 310, y: KY, b: 356, h: KH };
     var KD = { x: 682, y: KY, b: 446, h: KH };
     var TRAGT = { cx: KF.x + KF.b / 2, top: 434 };
-    var VARM = { cx: KO.x + 92, bund: 566 }, KOLD = { cx: KO.x + 266, bund: 566 };
+    var VARM = { cx: KO.x + 164, bund: 586 }, KOLD = { cx: KO.x + 292, bund: 586 };
     var DK = { cx: 744, cy: 540, r: 40 };                     /* destillationskolben */
     var SV0 = [DK.cx + 46, 448], SV1 = [DK.cx + 282, 546];   /* svalerens akse */
     var ERL = { cx: 1052, bund: 628, h: 74 };
@@ -205,7 +205,11 @@
             });
             api.del("tragt", {
                 lag: 1,
-                fuld: function (g) { var gg = SV.g(g); B8.filtrering(gg, TRAGT.cx, TRAGT.top, { tom: true }); return { g: gg }; },
+                fuld: function (g) {
+                    /* bogens sugekolbe (b8-trin-3.jpg); tragtens kant staar i TRAGT.top */
+                    var h = 200, b = NK.BIL_MAAL["b8-sugekolbe"][0] * h / NK.BIL_MAAL["b8-sugekolbe"][1];
+                    return { g: NK.BIL(g, "b8-sugekolbe", TRAGT.cx - 0.344 * b, TRAGT.top - 0.06 * h, b) };
+                },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });
             api.del("krystaller", {
@@ -227,19 +231,21 @@
                 lag: 1,
                 fuld: function (g) {
                     var gg = SV.g(g);
-                    varmeplade(gg, VARM.cx, VARM.bund + 2, 120);
-                    LAB.baeger(gg, VARM.cx, VARM.bund, 104, 128, { top: VARM.bund - 84, fyld: "url(#b8-varm)" });
-                    B8.damp(gg, VARM.cx, VARM.bund - 136, 3);
-                    B8.partikler(gg, [[-34, -64], [-8, -70], [22, -60], [-26, -40], [6, -46], [34, -34], [-36, -16], [-4, -20], [26, -12], [14, -66, true], [-16, -28, true]].map(function (p) { return [VARM.cx + p[0], VARM.bund + p[1], p[2]]; }));
-                    LAB.pil(gg, VARM.cx + 66, KOLD.cx - 66, VARM.bund - 50);
-                    LAB.baeger(gg, KOLD.cx, KOLD.bund, 104, 128, { top: KOLD.bund - 84, fyld: "#dbeaf6" });
-                    B8.partikler(gg, [[-24, -62, true], [20, -48, true]].map(function (p) { return [KOLD.cx + p[0], KOLD.bund + p[1], p[2]]; }));
-                    for (var i = 0; i < 13; i++) {
-                        var kx = KOLD.cx - 38 + i * 6.3, ky = KOLD.bund - 8 - (i % 3) * 3;
-                        SV.el("polygon", { points: f1(kx - 5) + "," + f1(ky + 4) + " " + f1(kx) + "," + f1(ky - 5) + " " + f1(kx + 5) + "," + f1(ky + 4), fill: "#ffffff", stroke: "#7d8b96", "stroke-width": 1 }, gg);
-                    }
-                    ORG.t(gg, VARM.cx, VARM.bund + 44, "varm", { fs: 14, fed: true, farve: "#b4661b" });
-                    ORG.t(gg, KOLD.cx, KOLD.bund + 44, "kold", { fs: 14, fed: true, farve: "#1f5fbf" });
+                    /* Som bogens figur over syntesen: kolben med krystallerne (b8-trin-4.jpg) og to vinduer, der viser
+                       molekylerne varmt og koldt. Hvide er acetylsalicylsyre, orange salicylsyre. */
+                    var kb = 78;
+                    NK.BIL(gg, "b8-omkryst-kolbe", KO.x + 54 - kb / 2, KOLD.bund + 30 - NK.BIL_H("b8-omkryst-kolbe", kb), kb);
+                    [[VARM, "#f8e4d7", "#b4661b", "varm"], [KOLD, "#dcecf6", "#1f5fbf", "kold"]].forEach(function (v) {
+                        SV.el("rect", { x: v[0].cx - 50, y: v[0].bund - 132, width: 100, height: 140, rx: 12, fill: v[1], stroke: "#5b6670", "stroke-width": 1.6 }, gg);
+                        ORG.t(gg, v[0].cx, v[0].bund - 112, v[3], { fs: 14, fed: true, farve: v[2] });
+                    });
+                    B8.partikler(gg, [[-36, -84], [-12, -90], [16, -82], [38, -88], [-30, -60], [0, -64], [28, -56], [-38, -34], [-14, -38], [14, -30], [38, -22], [-26, -10], [2, -6], [26, -2, true], [-8, -76, true], [38, -54]].map(function (p) { return [VARM.cx + p[0], VARM.bund + p[1], p[2]]; }));
+                    LAB.pil(gg, VARM.cx + 52, KOLD.cx - 52, VARM.bund - 62);
+                    var gitter = [];
+                    [[10, 0], [9, 4.6], [8, 9.2]].forEach(function (rk, i) {
+                        for (var k = 0; k < rk[0]; k++) gitter.push([KOLD.cx - (rk[0] - 1) * 4.6 + k * 9.2, KOLD.bund - 2 - i * 8]);
+                    });
+                    B8.partikler(gg, gitter.concat([[-30, -80, true], [24, -66, true], [40, -92]].map(function (p) { return [KOLD.cx + p[0], KOLD.bund + p[1], p[2]]; })));
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }

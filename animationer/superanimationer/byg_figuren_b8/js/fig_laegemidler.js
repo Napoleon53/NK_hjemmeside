@@ -47,10 +47,16 @@
     var PA = { x: 16, y: RY, b: 504, h: RH };
     var PB = { x: 536, y: RY, b: 296, h: RH };
     var PC = { x: 848, y: RY, b: 296, h: RH };
-    var RA = 268, RB = PB.x + PB.b / 2, RC = PC.x + PC.b / 2 - 34;
-    var SIG = { x: 104, bund: 516 };
-    var LB = B8.LOMME.b, LD = B8.LOMME.d;
-    var KROP = [RA - 52, RTOP, 104, RBUND - RTOP];
+    /* Bogens receptorfigurer (b8-receptor-agonist og -antagonist, 18. dec. 2026): receptoren med adrenalin,
+       salbutamol og propranolol i lommen. RP regner et punkt i bogens figur (4 gange forstoerret og beskaaret
+       fra (32, 190)) om til figuren her. */
+    var BA = { x: 226, y: 372, b: 288 }, BB = 244;
+    var KA_ = BA.b / 928;
+    function RP(x4, y4) { return [BA.x + x4 * KA_, BA.y + y4 * KA_]; }
+    var MOL = [RP(130, 60), RP(760, 380)];                     /* adrenalin */
+    var LOM = [RP(250, 380), RP(700, 440)];                    /* lommens bund */
+    var KROP = [RP(190, 420), RP(740, 840)];                   /* receptorens krop */
+    var LX = PA.x + 112;                                       /* pladsernes midte i kort A */
 
     function navneplads(k, fejl) {
         return { id: k.id, ord: [k.id], x: k.cx, y: MY + MH, maal: [k.cx, MY + MH], titel: true, dele: ["mol-" + k.id],
@@ -91,17 +97,17 @@
                 paracetamol: "<b>paracetamol</b> har en gruppe med N. Molekylet over skiltet har −COOH og en lang kæde uden oxygen.",
                 "lægemiddel": "<b>lægemiddel</b> passer på alle tre stoffer. Skiltet spørger om navnet på netop dette molekyle." }),
 
-            { id: "signalstof", ord: ["signalstof"], x: SIG.x + 6, y: 382, maal: [SIG.x, SIG.bund - LD - 52], dele: ["signal"],
-              omr: [{ r: [SIG.x - 46, SIG.bund - LD - 64, 92, LD + 70, 18] }],
+            { id: "signalstof", ord: ["signalstof"], x: LX, y: 420, maal: RP(150, 100), dele: ["signal"],
+              omr: [{ r: [MOL[0][0], MOL[0][1], MOL[1][0] - MOL[0][0], MOL[1][1] - MOL[0][1], 12] }],
               fejl: { receptor: "<b>receptor</b> er proteinet i membranen. Pladsen peger på det lille molekyle over membranen.",
                       agonist: "<b>agonist</b> er et andet stof, der ligner signalstoffet. Pladsen peger på det molekyle, cellen selv udskiller.",
                       bindingslomme: "<b>bindingslomme</b> er et hul i proteinet. Pladsen peger på det lille molekyle over membranen." } },
-            { id: "bindingslomme", ord: ["bindingslomme"], x: RA, y: 442, maal: [RA, RTOP + LD - 6], dele: ["lomme"],
-              omr: [{ r: [RA - LB / 2 - 6, RTOP - 6, LB + 12, LD + 12, 8] }],
+            { id: "bindingslomme", ord: ["bindingslomme"], x: LX, y: 512, maal: RP(262, 410), dele: ["lomme"],
+              omr: [{ r: [LOM[0][0], LOM[0][1], LOM[1][0] - LOM[0][0], LOM[1][1] - LOM[0][1], 10] }],
               fejl: { receptor: "<b>receptor</b> er hele proteinet. Pladsen peger kun på hullet foroven, hvor et stof kan bindes.",
                       signalstof: "<b>signalstof</b> er molekylet til venstre. Pladsen peger på hullet i proteinet, hvor molekylet kan bindes." } },
-            { id: "receptor", ord: ["receptor"], x: 412, y: 494, maal: [KROP[0] + KROP[2] - 2, 550], dele: ["receptorA"],
-              omr: [{ r: [KROP[0] - 6, KROP[1] - 6, KROP[2] + 12, KROP[3] + 12, 24] }],
+            { id: "receptor", ord: ["receptor"], x: LX, y: 620, maal: RP(205, 820), dele: ["receptorA"],
+              omr: [{ r: [KROP[0][0], KROP[0][1], KROP[1][0] - KROP[0][0], KROP[1][1] - KROP[0][1], 24] }],
               fejl: { signalstof: "<b>signalstof</b> er det lille molekyle, som cellen udskiller. Pladsen peger på proteinet, der sidder i membranen.",
                       bindingslomme: "<b>bindingslomme</b> er kun hullet foroven. Pladsen peger på hele proteinet i membranen." } },
 
@@ -171,31 +177,29 @@
             /* ----- Lag 3 ---------------------------------------------------- */
             api.del("base3", {
                 lag: 2, auto: true,
-                fuld: function (g) {
-                    ORG.kortB(g, PA.x, PA.y, PA.b, PA.h);
-                    B8.membran(g, PA.x + 1, PA.x + PA.b - 1, YM);
-                }
-            });
-            api.del("signal", {
-                lag: 2,
-                fuld: function (g) { var gg = SV.g(g); B8.stof(gg, SIG.x, SIG.bund, "signal"); return { g: gg }; },
-                byg: function (g, r, an) { an.pop(r.g, 0, 450); }
+                fuld: function (g) { ORG.kortB(g, PA.x, PA.y, PA.b, PA.h); }
             });
             api.del("receptorA", {
                 lag: 2,
-                fuld: function (g) { var gg = SV.g(g); B8.receptor(gg, RA, RTOP, RBUND); return { g: gg }; },
+                fuld: function (g) { return { g: NK.BIL(g, "b8-rec-adrenalin", BA.x, BA.y, BA.b) }; },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });
             api.del("lomme", {
                 lag: 2,
                 fuld: function (g) {
+                    /* lommens bund og sider fremhaeves med en lys streg */
+                    var P = [RP(96, 150), RP(112, 372), RP(250, 398), RP(690, 398), RP(825, 372), RP(842, 150)];
+                    var d = "M" + P[0] + " C" + P[1] + " " + P[2] + " " + P[2] + " L" + P[3] + " C" + P[3] + " " + P[4] + " " + P[5];
                     var gg = SV.g(g);
-                    SV.el("path", { d: "M" + (RA - LB / 2) + "," + (RTOP + 3) + " L" + (RA - LB / 2) + "," + (RTOP + LD - 8) + " Q" + (RA - LB / 2) + "," + (RTOP + LD) + " " + (RA - LB / 2 + 8) + "," + (RTOP + LD) +
-                        " L" + (RA + LB / 2 - 8) + "," + (RTOP + LD) + " Q" + (RA + LB / 2) + "," + (RTOP + LD) + " " + (RA + LB / 2) + "," + (RTOP + LD - 8) + " L" + (RA + LB / 2) + "," + (RTOP + 3),
-                        fill: "none", stroke: "#1f6f63", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, gg);
+                    SV.el("path", { d: d, fill: "none", stroke: "#8ff0d6", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.75 }, gg);
                     return { g: gg };
                 },
                 byg: function (g, r, an) { an.streg(r.g.firstChild, 0, 500); }
+            });
+            api.del("signal", {
+                lag: 2,
+                fuld: function (g) { return { g: NK.BIL(g, "b8-rec-adrenalin-mol", MOL[0][0], MOL[0][1], MOL[1][0] - MOL[0][0]) }; },
+                byg: function (g, r, an) { an.pop(r.g, 0, 450); }
             });
 
             /* ----- Lag 4 ---------------------------------------------------- */
@@ -204,31 +208,20 @@
                 fuld: function (g) {
                     ORG.kortB(g, PB.x, PB.y, PB.b, PB.h);
                     ORG.kortB(g, PC.x, PC.y, PC.b, PC.h);
-                    B8.membran(g, PB.x + 1, PB.x + PB.b - 1, YM);
-                    B8.membran(g, PC.x + 1, PC.x + PC.b - 1, YM);
-                    ORG.t(g, PB.x + PB.b / 2, PB.y + 52, "Et andet stof giver signal.", { fs: 14, farve: F.daempet });
-                    ORG.t(g, PC.x + PC.b / 2, PC.y + 52, "Et andet stof giver intet signal.", { fs: 14, farve: F.daempet });
+                    ORG.t(g, PB.x + PB.b / 2, PB.y + 40, "Et andet stof giver signal.", { fs: 14, farve: F.daempet });
+                    ORG.t(g, PC.x + PC.b / 2, PC.y + 40, "Et andet stof giver intet signal.", { fs: 14, farve: F.daempet });
+                    ORG.t(g, PB.x + PB.b / 2, PB.y + PB.h - 16, "salbutamol", { fs: 15, fed: true });
+                    ORG.t(g, PC.x + PC.b / 2, PC.y + PC.h - 16, "propranolol", { fs: 15, fed: true });
                 }
             });
             api.del("agonist", {
                 lag: 3,
-                fuld: function (g) {
-                    var gg = SV.g(g);
-                    B8.receptor(gg, RB, RTOP, RBUND, { gloed: true });
-                    B8.stof(gg, RB, RTOP + LD, "agonist");
-                    return { g: gg };
-                },
+                fuld: function (g) { return { g: NK.BIL(g, "b8-rec-salbutamol", PB.x + (PB.b - BB) / 2, PB.y + 50, BB) }; },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });
             api.del("antagonist", {
                 lag: 3,
-                fuld: function (g) {
-                    var gg = SV.g(g);
-                    B8.receptor(gg, RC, RTOP, RBUND);
-                    B8.stof(gg, RC, RTOP + LD, "antagonist");
-                    B8.stof(gg, PC.x + PC.b - 52, 500, "signal");
-                    return { g: gg };
-                },
+                fuld: function (g) { return { g: NK.BIL(g, "b8-rec-propranolol", PC.x + (PC.b - BB) / 2, PC.y + 50, BB) }; },
                 byg: function (g, r, an) { an.fade(r.g, 0, 450); }
             });
         }

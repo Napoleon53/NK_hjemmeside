@@ -114,3 +114,21 @@ lag og i den svære udgave ved 1400 × 860 og 1280 × 720 er set igennem.
 
 Kortet er det lyse papirkort (se Fælles krav i `../README.md`): `../faelles/papirkort.css` er
 indlæst i `index.html` og selvtesten, og `<body class="papirkort">`.
+
+## Bogens tegninger (18. dec. 2026)
+
+Brugeren: "Tag gerne B8 og B5 med det samme". `js/billeder.js` (som i B1 og B5) sætter `bil/*.webp` ind med `NK.BIL`;
+billederne laves af `Kemibogen/vaerktoej/bil_fra_bogen.py` (`--flod` til hvide ting som porcelænstragten).
+
+* B8.1 Lægemidler: Receptorerne er bogens figurer `b8-receptor-agonist` og `-antagonist` (gengivet 4 gange forstørret og
+  klippet ud uden tekst og baggrund): adrenalin, salbutamol og propranolol i lommen som i bogen. `RP()` regner bogens
+  punkter om. Adrenalin er et udsnit for sig (`b8-rec-adrenalin-mol`), så signalstof kan få farve før receptoren, og
+  bindingslomme er en lys streg langs lommen. Signalstoffet uden for receptoren er taget ud.
+* B8.3 Syntese: Sugekolben er bogens `b8-trin-3`, og omkrystalliseringen er som i bogens trinfigur: kolben med krystaller
+  (`b8-trin-4`) og vinduerne varm og kold med molekylerne. Destillationen er stadig tegnet af koden (bogen har den ikke
+  længere; se nedenfor).
+* Fanernes numre følger bogens B8.1-B8.5 fra 7. dec. (`nr` og `NK.AFSNIT`); hash-adresserne er ikke ændret.
+* Ikke lavet: TLC-karret og skilletragten (bogen har AI-fotos med grå baggrund), bægerglasset i Kiralitet.
+* Indholdet er ikke rettet efter bogen: laget Destillation, ordene forsæbning, kompleks, kondensation, separation,
+  spejlbilledformer og asymmetrisk carbonatom står ikke på bogens fagordliste. Venter på brugeren.
+* Selvtest ALT OK (1318). Sikkerhedskopi før: scratchpad `foer-bygfig/`.

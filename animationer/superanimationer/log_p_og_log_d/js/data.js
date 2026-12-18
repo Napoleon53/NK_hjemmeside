@@ -323,13 +323,13 @@
                        { t: "Basen er mest hydrofob her", forkl: "Ved lav pH er basen ladet. En ion er hydrofil og bliver i vandet." }],
                 hint: ["Ved lav pH er der mange hydroner i vandet.", "En base optager en hydron og bliver til S⁺.", "S⁺ er ladet og bliver i vandet."],
                 slut: "Basens kurve er spejlvendt. Ved lav pH har basen optaget en hydron og er blevet til ionen S⁺." },
-              { type: "valg", spm: "Hvor i kroppen bliver amfetamin bedst optaget?",
+              { type: "valg", spm: "Hvor går amfetamin lettest gennem en cellemembran og bliver dermed optaget, i mavesækken eller i tyndtarmen?",
                 start: function (s) { s.steder.tarm = true; },
                 svar: [{ t: "I tyndtarmen", ok: true },
                        { t: "I mavesækken", forkl: "Ved pH 1,5 er basen næsten helt ladet, og log *D* er meget lav." },
                        { t: "Lige godt begge steder", forkl: "Kurven ligger højere ved pH 6,5 end ved pH 1,5." }],
                 hint: ["Tyndtarmen har pH 6,5, og mavesækken har pH 1,5.", "Basens kurve stiger mod højre.", "Kurven ligger højere ved pH 6,5 end ved pH 1,5."],
-                slut: "Amfetamin optages bedst i tyndtarmen, hvor mere af basen er uladet." }
+                slut: "Amfetamin går lettest gennem membranen i tyndtarmen, hvor mere af basen er uladet. Derfor bliver den optaget der." }
           ],
           faerdig: function (s) { s.saetOp(2); } }
     ];

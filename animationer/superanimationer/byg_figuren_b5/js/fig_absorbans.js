@@ -12,8 +12,8 @@
    I midten bogens spektrum-roed (E129, toppen ved 504 nm). Teksten
    "λmax = 504 nm / her absorberer farvestoffet mest" er taget af, for den
    afsloerer pladsen. Ved siden af de tre maalinger af permanganat fra
-   bogens lambert-koncentration (1, 2 og 3 · 10⁻⁴ M, A = 0,245, 0,490 og
-   0,735) som punkter paa en ret linje gennem (0, 0); de tre kuvetter er
+   bogens lambert-koncentration (1,0, 2,0 og 3,0 · 10⁻⁴ M, A = 0,25, 0,50 og
+   0,75 fra 9. dec. 2026) som punkter paa en ret linje gennem (0, 0); de tre kuvetter er
    taget ud for at spare plads, og ligefrem proportional peger paa linjen.
    Nederst bogens lambert-lysvej (samme opløsning i en smal og en bred
    kuvette) og et kort med A = ε · l · c, som Lambert-Beers lov er titel
@@ -34,42 +34,48 @@
     function lilla(styrke) { return B5.fortyndet(B5.F.lilla, styrke); }
 
     /* ----- Lag 1: apparatet ------------------------------------------------- */
-    var KA = { x: 20, y: 34, b: 700, h: 188 };                 /* kassen */
-    var RUM = { x: 34, y: 50, b: 514, h: 156 };                /* det moerke rum */
-    var LY = 128, XL = 74, XP = 178, XS = 284, XK = 384, XD = 480;
-    var KB = 54, KH = 96, KBUND = 194;
-    var DI = { x: 566, y: 62, b: 140, h: 74 };                 /* displayet */
-    var BL = { x: 740, y: 34, b: 340, h: 188 };                /* kortet med blindproeven */
+    /* Bogens tegning af spektrofotometret (b5-2-spektrofotometer.jpg, 18. dec. 2026), beskaaret til apparatet
+       (punkt 8-1526 x 78-538 i originalen). BP regner et punkt i originalen om til figuren. */
+    var IMG = { x: 20, y: 32, b: 700 }, S_IMG = 700 / 1518;
+    function BP(px, py) { return [IMG.x + (px - 8) * S_IMG, IMG.y + (py - 78) * S_IMG]; }
+    var KA = { x: 20, y: BP(0, 82)[1], b: 700, h: BP(0, 534)[1] - BP(0, 82)[1] };   /* apparatet */
+    var K0 = BP(872, 175), K1 = BP(978, 442);                  /* kuvetten i tegningen */
+    var XK = (K0[0] + K1[0]) / 2, KBUND = K1[1];
+    var D0 = BP(1284, 190), D1 = BP(1496, 332);                /* skaermen, som displayet tegnes oven paa */
+    var DI = { x: D0[0], y: D0[1], b: D1[0] - D0[0], h: D1[1] - D0[1] };
+    var KB = 54, KH = 96;                                      /* kuvetten med rent vand */
+    var BL = { x: 740, y: 34, b: 340, h: KA.y + KA.h - 34 };   /* kortet med blindproeven */
+    var NED = 24;                                              /* resten af figuren er rykket ned */
 
     /* ----- Lag 2: spektret -------------------------------------------------- */
-    var SP = { x: 20, y: 290, b: 640, h: 250 };
-    var GS = { xa: 110, xb: 620, ya: 344, yb: 474, ymax: 0.6, ytrin: 0.1 };
+    var SP = { x: 20, y: 290 + NED, b: 640, h: 250 };
+    var GS = { xa: 110, xb: 620, ya: 344 + NED, yb: 474 + NED, ymax: 0.6, ytrin: 0.1 };
     function SX(l) { return GS.xa + (GS.xb - GS.xa) * (l - 400) / 300; }
     function SY(a) { return GS.yb - (GS.yb - GS.ya) * a / GS.ymax; }
     var TOP = [SX(504), SY(B5.e129(504))];
 
     /* ----- Lag 3: koncentrationen som graf ---------------------------------- */
-    var RB = { x: 680, y: 290, b: 400, h: 250 };
-    var GL = { xa: 762, xb: 1040, ya: 364, yb: 466, xmax: 3.5, ymax: 0.8 };
+    var RB = { x: 680, y: 290 + NED, b: 400, h: 250 };
+    var GL = { xa: 762, xb: 1040, ya: 364 + NED, yb: 466 + NED, xmax: 3.5, ymax: 0.8 };
     function LX(c) { return GL.xa + (GL.xb - GL.xa) * c / GL.xmax; }
     function LYa(a) { return GL.yb - (GL.yb - GL.ya) * a / GL.ymax; }
-    var MAALT = [0.245, 0.49, 0.735];                           /* A ved 1, 2 og 3 · 10⁻⁴ M */
+    var MAALT = [0.25, 0.50, 0.75];                             /* A ved 1,0, 2,0 og 3,0 · 10⁻⁴ M (bogen fra 9. dec. 2026) */
 
     /* ----- Lag 3: lysvejen -------------------------------------------------- */
-    var RC = { x: 20, y: 560, b: 540, h: 240 };
+    var RC = { x: 20, y: 560 + NED, b: 540, h: 240 };
     var LY2 = RC.y + 96, BUND2 = RC.y + 152, PIL = RC.y + 170;
     var VEJ = [
-        { cx: 128, b: 64, T: 0.324, pct: "32 %", l: "l = 1,00 cm", A: "A = 0,490", n: 12, fro: 21 },
-        { cx: 360, b: 128, T: 0.105, pct: "10 %", l: "l = 2,00 cm", A: "A = 0,980", n: 24, fro: 22 }
+        { cx: 128, b: 64, T: 0.316, pct: "32 %", l: "l = 1,00 cm", A: "A = 0,50", n: 12, fro: 21 },
+        { cx: 360, b: 128, T: 0.1, pct: "10 %", l: "l = 2,00 cm", A: "A = 1,0", n: 24, fro: 22 }
     ];
 
     /* ----- Lag 4: loven ----------------------------------------------------- */
-    var RD = { x: 580, y: 560, b: 500, h: 240 };
+    var RD = { x: 580, y: 560 + NED, b: 500, h: 240 };
     var FY = RD.y + 108, FS = 50;                               /* formlen */
     var EPS = { x: 0, b: 0 };                                     /* ε i formlen (maales i tegn) */
 
     NK.FIGURER.absorbans = {
-        vb: [1100, 818],
+        vb: [1100, 818 + NED],
         lag: [
             { navn: "Spektrofotometeret", pladser: ["spektrofotometer", "kuvette", "absorbans"],
               ros: "Spektrofotometeret sender lys gennem kuvetten og viser absorbansen, her 0,520." },
@@ -86,13 +92,13 @@
               fejl: { "kuvette": "<b>kuvette</b> er kun den lille beholder med prøven. Overskriften gælder hele apparatet med lampe, prisme og display.",
                       "absorbans": "<b>absorbans</b> er den størrelse, displayet viser. Overskriften gælder hele apparatet, der måler lyset.",
                       "blindprøve": "<b>blindprøve</b> er en kuvette uden farvestof. Overskriften gælder hele apparatet, der måler lyset." } },
-            { id: "kuvette", ord: ["kuvette"], x: 290, y: 240, maal: [XK - 10, KBUND + 4], dele: ["kuvette"],
-              omr: [{ r: [XK - KB / 2 - 6, KBUND - KH - 12, KB + 12, KH + 18, 6] }],
+            { id: "kuvette", ord: ["kuvette"], x: 290, y: 266, maal: [XK - 6, KBUND + 3], dele: ["kuvette"],
+              omr: [{ r: [K0[0] - 5, K0[1] - 5, K1[0] - K0[0] + 10, K1[1] - K0[1] + 10, 6] }],
               fejl: { "blindprøve": "<b>blindprøve</b> er en kuvette uden farvestof. Pladsen peger på beholderen med den røde prøve i apparatet.",
                       "spektrofotometer": "<b>spektrofotometer</b> er hele apparatet. Pladsen peger kun på den lille beholder, prøven står i.",
                       "absorbans": "<b>absorbans</b> er den størrelse, displayet viser. Pladsen peger på den lille beholder, prøven står i.",
                       "lysvej": "<b>lysvej</b> er kuvettens bredde. Pladsen peger på hele beholderen med den røde prøve i apparatet." } },
-            { id: "absorbans", ord: ["absorbans"], x: 640, y: 240, maal: [DI.x + DI.b / 2 - 4, DI.y + DI.h + 4], dele: ["display"],
+            { id: "absorbans", ord: ["absorbans"], x: 640, y: 266, maal: [DI.x + DI.b / 2 - 4, DI.y + DI.h + 4], dele: ["display"],
               omr: [{ r: [DI.x - 4, DI.y - 4, DI.b + 8, DI.h + 8, 10] }],
               fejl: { "absorptionsmaksimum": "<b>absorptionsmaksimum</b> er en bølgelængde. Pladsen peger på tallet A, der viser, hvor meget lys prøven optager.",
                       "spektrofotometer": "<b>spektrofotometer</b> er hele apparatet. Pladsen peger kun på tallet A på displayet.",
@@ -109,13 +115,13 @@
               fejl: { "absorptionsmaksimum": "<b>absorptionsmaksimum</b> er kun toppen. Overskriften gælder hele grafen med absorbansen ved hver bølgelængde.",
                       "absorbans": "<b>absorbans</b> står på den lodrette akse. Overskriften gælder hele grafen.",
                       "spektrofotometer": "<b>spektrofotometer</b> er apparatet, der måler. Overskriften gælder grafen med målingerne." } },
-            { id: "absorptionsmaksimum", ord: ["absorptionsmaksimum"], x: 474, y: 328, maal: [TOP[0] + 9, TOP[1] - 6], dele: ["top"],
+            { id: "absorptionsmaksimum", ord: ["absorptionsmaksimum"], x: 474, y: 328 + NED, maal: [TOP[0] + 9, TOP[1] - 6], dele: ["top"],
               omr: [{ c: [TOP[0], TOP[1], 14] }, { r: [TOP[0] - 5, TOP[1], 10, GS.yb - TOP[1], 4] }],
               fejl: { "absorptionsspektrum": "<b>absorptionsspektrum</b> er hele grafen. Pladsen peger kun på toppen, hvor stoffet optager mest lys.",
                       "absorbans": "<b>absorbans</b> står på den lodrette akse. Pladsen peger på den bølgelængde, hvor kurven har sin top." } },
 
-            { id: "ligefrem proportional", ord: ["ligefrem proportional"], x: 902, y: 326, maal: [LX(1.5), LYa(0.245 * 1.5) - 4], dele: ["prop"],
-              omr: [{ linje: [[LX(0), LYa(0)], [LX(3.25), LYa(0.245 * 3.25)]], b: 18 }],
+            { id: "ligefrem proportional", ord: ["ligefrem proportional"], x: 902, y: 326 + NED, maal: [LX(1.5), LYa(0.25 * 1.5) - 4], dele: ["prop"],
+              omr: [{ linje: [[LX(0), LYa(0)], [LX(3.25), LYa(0.25 * 3.25)]], b: 18 }],
               fejl: { "Lambert-Beers lov": "<b>Lambert-Beers lov</b> er hele formlen A = ε · l · c. Pladsen peger på den rette linje gennem (0, 0).",
                       "lysvej": "<b>lysvej</b> er kuvettens bredde. Pladsen peger på den rette linje, der viser, hvordan A følger c.",
                       "ekstinktionskoefficient": "<b>ekstinktionskoefficient</b> er ε. Pladsen peger på den rette linje, der viser, hvordan A følger c.",
@@ -159,39 +165,10 @@
             api.del("apparat", {
                 lag: 0,
                 fuld: function (g) {
-                    var groen = B5.lysfarve(504);
-                    SV.el("rect", { x: KA.x + 3, y: KA.y + 7, width: KA.b, height: KA.h, rx: 16, fill: "#3c4a52", opacity: 0.25, filter: "url(#b5-blur)" }, g);
-                    SV.el("rect", { x: KA.x, y: KA.y, width: KA.b, height: KA.h, rx: 16, fill: "url(#b5-krop)", stroke: "#9aa7ae", "stroke-width": 1.3 }, g);
-                    SV.el("rect", { x: RUM.x, y: RUM.y, width: RUM.b, height: RUM.h, rx: 10, fill: "url(#b5-rum)", stroke: "#0b0f14", "stroke-width": 1.2 }, g);
-                    /* lampen og det hvide lys */
-                    B5.straale(g, XL + 10, XP - 6, LY, 10, "#fff6d6", { spids: false, glod: 1.4 });
-                    B5.lampe(g, XL, LY, 15);
-                    /* prismet og farvevifte */
-                    var fan = [660, 620, 585, 545, 504, 470, 430];
-                    fan.forEach(function (nm, k) {
-                        var farve = B5.lysfarve(nm), y = LY + (k - 4) * 14, ex = XP + 9, ey = LY + 2;
-                        SV.el("path", { d: "M" + ex + "," + ey + " L" + (XS - 6) + "," + (y - 2.4) + " L" + (XS - 6) + "," + (y + 2.4) + " Z", fill: farve, opacity: 0.5, filter: "url(#b5-glod-lille)" }, g);
-                        SV.el("path", { d: "M" + ex + "," + ey + " L" + (XS - 6) + "," + (y - 1.6) + " L" + (XS - 6) + "," + (y + 1.6) + " Z", fill: farve }, g);
-                    });
-                    SV.el("polygon", { points: (XP - 28) + "," + (LY + 34) + " " + (XP + 28) + "," + (LY + 34) + " " + XP + "," + (LY - 42),
-                        fill: "url(#b5-prisme)", stroke: "#cfe3f0", "stroke-width": 1.6, "stroke-linejoin": "round" }, g);
-                    /* spalten */
-                    SV.el("rect", { x: XS - 6, y: RUM.y + 10, width: 12, height: LY - 5 - RUM.y - 10, rx: 2, fill: "url(#b5-staal)", stroke: "#3d4549", "stroke-width": 1 }, g);
-                    SV.el("rect", { x: XS - 6, y: LY + 5, width: 12, height: RUM.y + RUM.h - 10 - LY - 5, rx: 2, fill: "url(#b5-staal)", stroke: "#3d4549", "stroke-width": 1 }, g);
-                    /* det blaagroenne lys til kuvetten og videre til detektoren */
-                    B5.straale(g, XS + 6, XK - KB / 2, LY, 9, groen, { spids: false, glod: 1.3 });
-                    B5.straale(g, XK + KB / 2, XD - 14, LY, 5.2, groen, { spids: false, op: 0.6 });
-                    /* detektoren og ledningen */
-                    var led = "M" + (XD + 14) + "," + (LY + 14) + " C" + (XD + 50) + "," + (LY + 14) + " " + (XD + 40) + "," + (LY + 52) + " " + (RUM.x + RUM.b + 4) + "," + (LY + 52);
-                    SV.el("path", { d: led, fill: "none", stroke: "#0b0f14", "stroke-width": 4 }, g);
-                    SV.el("path", { d: led, fill: "none", stroke: "#5b6670", "stroke-width": 2 }, g);
-                    SV.el("rect", { x: XD - 14, y: LY - 24, width: 28, height: 48, rx: 4, fill: "url(#b5-staal-v)", stroke: "#4a5359", "stroke-width": 1.2 }, g);
-                    SV.el("rect", { x: XD - 15, y: LY - 9, width: 7, height: 18, rx: 1.5, fill: "#1d2b22", stroke: "#0b0f14", "stroke-width": 1 }, g);
-                    /* knapperne */
-                    for (var k = 0; k < 3; k++) SV.el("circle", { cx: DI.x + 24 + k * 46, cy: 182, r: 10, fill: "url(#b5-knap)", stroke: "#6c767c", "stroke-width": 1 }, g);
+                    NK.BIL(g, "b5-spektrofotometer", IMG.x, IMG.y, IMG.b);
                     /* smaa navne i rummet (kuvetten har intet: den er pladsen) */
-                    [[XL, "lampe"], [XP, "prisme"], [XS, "spalte"], [XD, "detektor"]].forEach(function (n) {
-                        KV.tekst(g, n[0], RUM.y + RUM.h - 6, n[1], { fs: 12.5, farve: "#a9bcc6" });
+                    [[BP(200, 0)[0], "lampe"], [BP(398, 0)[0], "prisme"], [BP(723, 0)[0], "spalte"], [BP(1142, 0)[0], "detektor"]].forEach(function (n) {
+                        KV.tekst(g, n[0], BP(0, 474)[1], n[1], { fs: 12.5, farve: "#c3d0d6" });
                     });
                     return {};
                 },
@@ -201,11 +178,8 @@
             api.del("kuvette", {
                 lag: 0,
                 fuld: function (g) {
-                    var groen = B5.lysfarve(504), k0 = XK - KB / 2, k1 = XK + KB / 2;
-                    var k = B5.kuvette(g, XK, KBUND, KB, KH, { farve: B5.fortyndet(B5.F.roed, 0.62), niveau: 0.84, inde: function (ig) {
-                        B5.svind(ig, k0, k1, LY, 9, 5.2, groen, 1, 0.45);
-                    } });
-                    return { k: k.g };
+                    var k = NK.BIL(g, "b5-sf-kuvette", K0[0], K0[1], K1[0] - K0[0]);
+                    return { k: k };
                 },
                 byg: function (g, r, an) { an.pop(r.k, 0, 500); }
             });
@@ -213,9 +187,9 @@
             api.del("display", {
                 lag: 0,
                 fuld: function (g) {
-                    SV.el("rect", { x: DI.x, y: DI.y, width: DI.b, height: DI.h, rx: 8, fill: "url(#b5-display)", stroke: "#0b0f14", "stroke-width": 1.5 }, g);
-                    KV.tekst(g, DI.x + DI.b / 2, DI.y + 25, "λ = 504 nm", { fs: 14, farve: "#9fb3bd" });
-                    var t = KV.tekst(g, DI.x + DI.b / 2, DI.y + 58, "A = 0,520", { fs: 22, fed: true, farve: "#bdf5d0" });
+                    SV.el("rect", { x: DI.x, y: DI.y, width: DI.b, height: DI.h, rx: 6, fill: "url(#b5-display)", stroke: "#0b0f14", "stroke-width": 1.5 }, g);
+                    KV.tekst(g, DI.x + DI.b / 2, DI.y + 24, "λ = 504 nm", { fs: 12.5, farve: "#b3c4cc" });
+                    var t = KV.tekst(g, DI.x + DI.b / 2, DI.y + 50, "A = 0,520", { fs: 16, fed: true, farve: "#bdf5d0" });
                     return { t: t };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 300); an.pop(r.t, 150, 500); }
@@ -227,7 +201,8 @@
                 fuld: function (g) {
                     KV.kort(g, BL.x, BL.y, BL.b, BL.h);
                     var kx = BL.x + 80;
-                    B5.kuvette(g, kx, 186, KB, KH, { farve: "#e4eff6", niveau: 0.84 });
+                    var kb = 120 * NK.BIL_MAAL["b5-std-0"][0] / NK.BIL_MAAL["b5-std-0"][1];
+                    NK.BIL(g, "b5-std-0", kx - kb / 2, 190 - 120, kb);      /* bogens kuvette med rent vand */
                     KV.tekst(g, kx, 210, "rent vand", { fs: 14.5, farve: F.daempet });
                     var dx = BL.x + 158;
                     SV.el("rect", { x: dx, y: 78, width: 162, height: 56, rx: 8, fill: "url(#b5-display)", stroke: "#0b0f14", "stroke-width": 1.5 }, g);
@@ -284,7 +259,7 @@
                     KV.tekst(g, (GL.xa + GL.xb) / 2, GL.yb + 43, "c(permanganat) i 10^{−4} M", { fs: 13.5, farve: F.daempet });
                     var yx = GL.xa - 44, ym = (GL.ya + GL.yb) / 2;
                     KV.tekst(g, yx, ym, "absorbans", { fs: 13.5, farve: F.daempet, transform: "rotate(-90 " + yx + " " + ym + ")" });
-                    var l = KV.kurve(g, [[LX(0), LYa(0)], [LX(3.3), LYa(0.245 * 3.3)]], F.accent, 2.4);
+                    var l = KV.kurve(g, [[LX(0), LYa(0)], [LX(3.3), LYa(0.25 * 3.3)]], F.accent, 2.4);
                     var pk = SV.g(g);
                     MAALT.forEach(function (a, i) { KV.punkt(pk, LX(i + 1), LYa(a), "a"); });
                     return { l: l, pk: pk };
@@ -328,7 +303,7 @@
                         SV.tekst(gg, xs[i], FY, d[0], { "font-size": FS, "font-weight": 700, "font-style": /[Alc]/.test(d[0]) ? "italic" : "normal",
                             "font-family": B5.FORMEL, fill: d[1], "text-anchor": "start" });
                     });
-                    KV.tekst(g, RD.x + RD.b / 2, RD.y + 222, "permanganat ved 525 nm: ε = 2,45 · 10^{3} M^{−1} · cm^{−1}", { fs: 15, farve: F.daempet });
+                    KV.tekst(g, RD.x + RD.b / 2, RD.y + 222, "permanganat ved 525 nm: ε = 2,50 · 10^{3} M^{−1} · cm^{−1}", { fs: 15, farve: F.daempet });
                     return { gg: gg };
                 },
                 byg: function (g, r, an) { an.fade(g, 0, 400); an.pop(r.gg, 100, 500); }

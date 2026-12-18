@@ -46,7 +46,7 @@
 
     /* ----- Lag 2: hvidt lys gennem en rød opløsning -------------------------- */
     var RC = { x: 20, y: 220, b: 1060, h: 190 };
-    var LY = 316, LAMPE = 72, KX = 520, KB = 96, KH = 128, KBUND = 378;
+    var LY = 316, LAMPE = 72, KX = 520, KB = 54, KH = 150, KBUND = 386;   /* kuvetten er bogens tegning (b5-kuvette-roed) */
     var K0 = KX - KB / 2, K1 = KX + KB / 2;
     var STRAALER = [420, 470, 530, 580, 605, 660];
     var YS = STRAALER.map(function (nm, k) { return LY - 25 + 10 * k; });
@@ -91,11 +91,11 @@
                       "hvidt lys": "<b>hvidt lys</b> er farverne blandet sammen, som fra en lampe. Her er farverne lagt ud fra 400 til 700 nm." } },
 
             { id: "hvidt lys", ord: ["hvidt lys"], x: 300, y: 256, maal: [300, YS[0] - 6], dele: ["lampe"],
-              omr: [{ r: [118, YS[0] - 8, K0 - 124, YS[5] - YS[0] + 16, 8] }],
+              omr: [{ r: [LAMPE + 46, YS[0] - 8, K0 - LAMPE - 52, YS[5] - YS[0] + 16, 8] }],
               fejl: { "absorbere": "<b>absorbere</b> er det, opløsningen gør ved noget af lyset. Pladsen peger på lyset fra lampen, før det når glasset.",
                       "synligt lys": "<b>synligt lys</b> er båndet af farver fra 400 til 700 nm. Pladsen peger på lyset fra lampen med alle farverne blandet." } },
-            { id: "absorbere", ord: ["absorbere"], x: 750, y: 272, maal: [K0 + 46, YS[1]], dele: ["glas"],
-              omr: [{ r: [K0 + 3, YS[0] - 7, 80, YS[2] - YS[0] + 14, 6] }],
+            { id: "absorbere", ord: ["absorbere"], x: 750, y: 272, maal: [K0 + 20, YS[1]], dele: ["glas"],
+              omr: [{ r: [K0 + 1, YS[0] - 7, 42, YS[2] - YS[0] + 14, 6] }],
               fejl: { "hvidt lys": "<b>hvidt lys</b> er alle farverne blandet. Pladsen peger på det lys, der forsvinder inde i den røde opløsning.",
                       "komplementærfarver": "<b>komplementærfarver</b> står over for hinanden i farvecirklen. Pladsen peger på lys, der forsvinder i opløsningen." } },
 
@@ -197,15 +197,15 @@
                 lag: 1,
                 fuld: function (g) {
                     KV.kort(g, RC.x, RC.y, RC.b, RC.h);
-                    SV.el("rect", { x: 96, y: LY - 34, width: K0 - 96, height: 68, rx: 34, fill: "#fff8dc", opacity: 0.7, filter: "url(#b5-glod)" }, g);
+                    SV.el("rect", { x: LAMPE + 40, y: LY - 34, width: K0 - 96, height: 68, rx: 34, fill: "#fff8dc", opacity: 0.7, filter: "url(#b5-glod)" }, g);
                     var gg = SV.g(g);
                     STRAALER.forEach(function (nm, k) {
                         var farve = B5.lysfarve(nm), y = YS[k];
-                        SV.el("path", { d: "M" + (LAMPE + 16) + "," + LY + " C" + (LAMPE + 40) + "," + LY + " " + (LAMPE + 46) + "," + y + " " + (LAMPE + 70) + "," + y,
+                        SV.el("path", { d: "M" + (LAMPE + 36) + "," + LY + " C" + (LAMPE + 52) + "," + LY + " " + (LAMPE + 46) + "," + y + " " + (LAMPE + 70) + "," + y,
                             fill: "none", stroke: farve, "stroke-width": 4, "stroke-linecap": "round" }, gg);
                         B5.straale(gg, LAMPE + 69, K0, y, 4.2, farve, { spids: false, glod: 0.8 });
                     });
-                    B5.lampe(g, LAMPE, LY, 17);
+                    NK.BIL(g, "b5-lampe", LAMPE - 46, LY - NK.BIL_H("b5-lampe", 92) / 2, 92);
                     KV.tekst(g, 300, YS[5] + 28, "alle farver", { fs: 14, farve: F.daempet });
                     return { gg: gg };
                 },
@@ -215,20 +215,21 @@
             api.del("glas", {
                 lag: 1,
                 fuld: function (g) {
-                    B5.kuvette(g, KX, KBUND, KB, KH, { farve: B5.fortyndet(B5.F.roed, 0.9), niveau: 0.86, inde: function (ig) {
-                        STRAALER.forEach(function (nm, k) {
-                            var farve = B5.lysfarve(nm);
-                            if (k < 3) B5.svind(ig, K0, K0 + 64 + 4 * k, YS[k], 4.2, 2.6, farve, 1, 0, true);
-                            else B5.straale(ig, K0, K1, YS[k], 4.2, farve, { spids: false });
-                        });
-                    } });
+                    var kh = NK.BIL_H("b5-kuvette-roed", KB);
+                    NK.BIL(g, "b5-kuvette-roed", K0, KBUND - kh, KB);
+                    var ig = SV.g(g, { opacity: 0.9 });
+                    STRAALER.forEach(function (nm, k) {
+                        var farve = B5.lysfarve(nm);
+                        if (k < 3) B5.svind(ig, K0 + 4, K0 + 26 + 5 * k, YS[k], 4.2, 2.6, farve, 1, 0, true);
+                        else B5.straale(ig, K0 + 4, K1 - 4, YS[k], 4.2, farve, { spids: false });
+                    });
                     STRAALER.slice(3).forEach(function (nm, j) {
                         var farve = B5.lysfarve(nm), y = YS[j + 3];
                         B5.straale(g, K1, OX - 62, y, 4.2, farve, { spids: false });
                         SV.el("path", { d: "M" + (OX - 63) + "," + y + " C" + (OX - 40) + "," + y + " " + (OX - 40) + "," + OY + " " + (OX - 14) + "," + OY,
                             fill: "none", stroke: farve, "stroke-width": 4, "stroke-linecap": "round" }, g);
                     });
-                    B5.oeje(g, OX + 8, OY, 26);
+                    NK.BIL(g, "b5-oeje", OX - 18, OY - NK.BIL_H("b5-oeje", 76) / 2, 76);
                     KV.tekst(g, KX, KBUND + 22, "rød opløsning", { fs: 15, fed: true });
                     KV.tekst(g, 740, RC.y + 24, "violet, blåt og grønt lys", { fs: 14.5, fed: true });
                     KV.tekst(g, 720, YS[5] + 28, "gult, orange og rødt lys", { fs: 14.5, fed: true });

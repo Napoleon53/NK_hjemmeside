@@ -138,3 +138,18 @@ chromofor er taget ud af bogen. Figuren:
 - `_selvtest.html`: ALT OK (716) 10. nov. 2026. Skærmbilleder af hver fane (lag 1, færdig og svær
   udgave) ved 1400 × 860 og 1280 × 720 er set igennem. Ikke prøvet med en rigtig mus.
 
+
+## Bogens tegninger (18. dec. 2026)
+
+Brugeren: "Du må gerne begynde med Bygfiguren. Tag gerne B8 og B5 med det samme". Bogens ChatGPT-tegninger ligger i
+`bil/` og sættes ind med `NK.BIL` fra `js/billeder.js` (samme fil som i B1; målene står i `NK.BIL_MAAL`). De laves af
+`Kemibogen/vaerktoej/bil_fra_bogen.py`, der også skriver målene.
+
+* B5.2: Spektrofotometret er bogens tegning (`b5-spektrofotometer`, `BP()` regner originalens punkter om). Kuvetten er et
+  udsnit af samme tegning (`b5-sf-kuvette`), og displayet tegnes oven på tegningens skærm. Rent vand er bogens blindprøve
+  (`b5-std-0`). Resten af figuren er rykket 24 ned (`NED`). Tallene følger bogen fra 9. dec.: A = 0,25, 0,50 og 0,75,
+  lysvejen A = 0,50 og 1,0 og ε = 2,50 · 10³ M⁻¹ · cm⁻¹.
+* B5.1: Lampen, den røde kuvette og øjet er fra bogens `b5-1-lys-absorption.jpg`.
+* B5.3: Kuvetterne er bogens standardrække (`standardraekke-tegnet-1.png`, lyserøde som i bogen) uden stativ, og
+  stamopløsningen er bogens flaske (`r18-std-flaske`).
+* Selvtest ALT OK (716). Sikkerhedskopi af mappen før: scratchpad `foer-bygfig/`.

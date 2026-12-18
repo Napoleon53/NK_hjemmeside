@@ -34,7 +34,9 @@
     var KO = { cx: 140, bund: 228 };                           /* kolben med stamopløsningen */
     var BX = 390, SX = [490, 580, 670, 760, 850], PX = 986;
     var KB = 40, KH = 100, KBUND = 214, STOP = KBUND - 24;
-    var KLAMME = 102;
+    var KLAMME = 90;
+    var KUV_H = 112;                                           /* bogens kuvetter (standardraekke-tegnet-1.png) */
+    function kuv(g, navn, cx) { var b = KUV_H * NK.BIL_MAAL[navn][0] / NK.BIL_MAAL[navn][1]; return NK.BIL(g, navn, cx - b / 2, KBUND - KUV_H, b); }
 
     /* ----- Lag 2: graferne --------------------------------------------------- */
     var RB = { x: 20, y: 310, b: 520, h: 300 };
@@ -87,7 +89,8 @@
                 lag: 0,
                 fuld: function (g) {
                     KV.kort(g, RA.x, RA.y, RA.b, RA.h);
-                    B5.maalekolbe(g, KO.cx, KO.bund, { farve: B5.fortyndet(B5.F.roed, 1), hoejde: 128, R: 44 });
+                    var fb = 64;                                       /* bogens flaske med stamopløsningen (r18-std-flaske) */
+                    NK.BIL(g, "b5-std-flaske", KO.cx - fb / 2, KO.bund - NK.BIL_H("b5-std-flaske", fb), fb);
                     KV.tekst(g, KO.cx, KO.bund + 26, "100 µM", { fs: 15, fed: true });
                     KV.tekst(g, KO.cx, KO.bund + 45, "fortyndes med vand", { fs: 13.5, farve: F.daempet });
                     return {};
@@ -95,8 +98,6 @@
                 byg: function (g, r, an) { an.fade(g, 0, 500); }
             });
 
-            var st1 = B5.stativ(BX - 38, SX[4] + 38, STOP, [BX].concat(SX), KB);
-            var st2 = B5.stativ(PX - 38, PX + 38, STOP, [PX], KB);
             function under(g, cx, c, a, proeve) {
                 KV.tekst(g, cx, 248, c, { fs: 14.5, fed: !!proeve, farve: proeve ? F.serieB : F.blaek });
                 KV.tekst(g, cx, 269, "A = " + a, { fs: 14, fed: true, farve: F.accent });
@@ -105,8 +106,7 @@
             api.del("blind", {
                 lag: 0,
                 fuld: function (g) {
-                    st1.over(g);
-                    B5.kuvette(g, BX, KBUND, KB, KH, { farve: B5.fortyndet(B5.F.roed, 0), niveau: 0.8 });
+                    kuv(g, "b5-std-0", BX);
                     under(g, BX, "0 µM", "0,000");
                     return {};
                 },
@@ -117,19 +117,16 @@
                 lag: 0,
                 fuld: function (g) {
                     SX.forEach(function (cx, k) {
-                        B5.kuvette(g, cx, KBUND, KB, KH, { farve: B5.fortyndet(B5.F.roed, 0.16 * (k + 1)), niveau: 0.8 });
+                        kuv(g, "b5-std-" + (k + 1), cx);
                         under(g, cx, dk(STANDARDER[k][0], STANDARDER[k][0] < 10 ? 2 : 1) + " µM", dk(STANDARDER[k][1], 3));
                     });
-                    st1.foran(g);
                     /* Klammen over de fem */
                     var k0 = SX[0] - 22, k1 = SX[4] + 22;
                     SV.el("path", { d: "M" + k0 + "," + (KLAMME + 8) + " V" + KLAMME + " H" + k1 + " V" + (KLAMME + 8) + " M" + SX[2] + "," + KLAMME + " V" + (KLAMME - 8),
                         fill: "none", stroke: F.daempet, "stroke-width": 1.6, "stroke-linejoin": "round" }, g);
                     /* Proeven i sit eget stativ */
                     KV.tekst(g, PX, 54, "prøven", { fs: 16, fed: true });
-                    st2.over(g);
-                    B5.kuvette(g, PX, KBUND, KB, KH, { farve: B5.fortyndet(B5.F.roed, 0.42), niveau: 0.8 });
-                    st2.foran(g);
+                    kuv(g, "b5-std-proeve", PX);
                     under(g, PX, "ukendt", "0,350", true);
                     return {};
                 },
