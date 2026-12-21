@@ -330,6 +330,8 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   samme side på kemibogen.dk. Læg ikke bogen her igen.
   Brugeren 9. okt. 2026: "Uden links dertil indtil videre", så lav ingen links
   til bogen fra resten af sitet, før brugeren beder om det.
+- `sig-ikke-det-samme/` er familieudgaven af legen (brugeren 21. dec. 2026: så den kan deles). Ret ikke i mappen:
+  den skrives over fra `NK_Undervisning/Selskabsleg/kilde` med `python3 byg.py`. Der er ingen links til den fra resten af sitet.
 - `kompendier/` er en kopi af siden, hvor en lærer sætter sit eget kompendium
   til Kemibogen sammen og får en PDF til print (kemiformler.dk/kompendier). Ret
   ikke i mappen: den skrives over fra `NK_Undervisning/Kemibogen` med
