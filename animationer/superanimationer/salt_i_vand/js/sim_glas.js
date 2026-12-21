@@ -38,8 +38,8 @@
     var KURVE_SEK = 1.8;                             /* saa lang tid tager det at tegne en ny kurve ind */
     var FRI_SALTE = ["NaCl", "KNO3", "CaCl2", "CuSO4", "CaCO3", "AgCl"];
 
-    var KRUKKE = { x: 40, y: BORD - 132, b: 108, h: 132 };
-    var SG = 1.15;                                   /* glassets skala (sprite 200 x 240) */
+    var KRUKKE = { x: 40, y: BORD - 139, b: 108, h: 139 };
+    var SG = 1;                                      /* glassets skala (fotoet er 200 enheder bredt) */
     var HOEJRE = { x: 470, y: 8, b: 718, h: 360 };   /* papiret til hoejre */
 
     /* "36 g", "0,0014 g", "0,00015 g" */
@@ -190,30 +190,30 @@
         var g = {};
         g.s = SG;
         g.bw = MB.b * SG;
-        g.x = 196;
+        g.x = 211;
         if (this.plade) {
             g.pladeB = g.bw * 1.2;
             g.pladeH = g.pladeB * MP.h / MP.b;
             g.pladeY = BORD - g.pladeH;
             g.pladeX = g.x + g.bw / 2 - g.pladeB / 2;
-            g.y = g.pladeY - 231 * SG;
+            g.y = g.pladeY - (MB.fod - 3) * SG;
         } else {
-            g.y = BORD - 236 * SG;
+            g.y = BORD - (MB.fod - 1) * SG;
         }
         g.glasX = g.x + MB.indV * SG;
         g.glasB = (MB.indH - MB.indV) * SG;
         g.bund = g.y + MB.bund * SG;
         g.overflade = g.y + MB.ml100 * SG;
-        g.hjoerne = 9 * SG;
+        g.hjoerne = 14 * SG;
         g.termoH = (MB.bund - 6 + 14) * SG;
         g.termoB = g.termoH * MT.b / MT.h;
-        g.termoX = g.x + 150 * SG;
+        g.termoX = g.x + 152 * SG - g.termoB / 2;
         g.termoY = g.y - 14 * SG;
         g.etiket = { x: 8, y: KRUKKE.y - 90, b: 140, h: 86 };   /* over krukken, saa skalaen og ionerne ses */
         /* Skeen hviler over glasset og haelder ind fra venstre */
         g.spatelPX = g.glasX - 6;
         g.spatelPY = g.y - 22;
-        g.spatelB = 150;
+        g.spatelB = 122;
         return g;
     };
 
@@ -281,7 +281,7 @@
     };
 
     /* ----- Fane 2: hylderne ------------------------------------------------------ */
-    var KB = 84, KH = 103;
+    var KB = 84, KH = 108;
     P.bygHylder = function (liste) {
         this.krukker = liste.map(function (id, i) {
             var x = 18 + i * 104, y = BORD - KH;
@@ -312,7 +312,7 @@
         if (paa === rigtig) {
             var h = this.hylde(paa), plads = this.krukker.filter(function (a) { return a.paaHylde === paa; }).length;
             k.paaHylde = paa;
-            k.glid = { fx: k.x, fy: k.y, tx: h.x + 30 + plads * (KB + 26), ty: h.y + h.h - KH - 18, t: 0 };
+            k.glid = { fx: k.x, fy: k.y, tx: h.x + 30 + plads * (KB + 26), ty: h.y + h.h - KH - 22, t: 0 };
             return;
         }
         k.glid = { fx: k.x, fy: k.y, tx: k.hx, ty: k.hy, t: 0 };
@@ -333,7 +333,7 @@
             k.paaHylde = paa;
             k.glid = null;
             k.x = h.x + 30 + tael[paa] * (KB + 26);
-            k.y = h.y + h.h - KH - 18;
+            k.y = h.y + h.h - KH - 22;
             tael[paa]++;
         });
     };
@@ -463,8 +463,10 @@
     P.tegnGlasset = function (ctx, over) {
         var g = this.glas(), salt = this.salt, i;
         if (this.plade) this.tegnPlade(ctx, g, over);
+        else T.skygge(ctx, g.x + g.bw / 2, g.y + S.MAAL.baegerglas.fod * SG - 1, g.bw * 0.86);
         this.tegnIndhold(ctx, g, salt);
         if (this.plade) T.termometer(ctx, g.termoX, g.termoY, g.termoB, this.visTemp);
+        T.streger(ctx, g.x, g.y, SG);
         S.tegn(ctx, "baegerglas", g.x, g.y, g.bw);
         ctx.save();
         ctx.fillStyle = D.pulverfarve(salt);
@@ -486,7 +488,7 @@
     P.tegnIndhold = function (ctx, g, salt) {
         var x0 = g.glasX, x1 = g.glasX + g.glasB, top = g.overflade, bund = g.bund, i;
         ctx.save();
-        T.vandSti(ctx, x0, x1, top, bund, g.hjoerne);
+        T.vandSti(ctx, x0, x1, top, bund + 4 * SG, g.hjoerne);
         var v = ctx.createLinearGradient(0, top, 0, bund);
         v.addColorStop(0, "rgba(58, 110, 150, 0.34)");
         v.addColorStop(1, "rgba(30, 66, 96, 0.52)");
@@ -503,7 +505,7 @@
         }
         ctx.clip();
         if (this.bunke > 0.6 && NK.tegnSaltBunke(ctx, salt, x0, x1, bund, this.bunke * 0.8)) {
-            /* bundfaldet er ChatGPT-bunken (bil/bundfald.webp) */
+            /* bundfaldet er et foto */
         } else if (this.bunke > 0.6) {
             var b = this.bunke;
             ctx.save();
@@ -530,14 +532,7 @@
             NK.ladningsprik(ctx, p.x, p.y, 5.2, p.positiv, 0.92);
         }
         ctx.restore();
-        ctx.save();
-        ctx.strokeStyle = "rgba(180, 220, 250, 0.6)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x0, top);
-        ctx.lineTo(x1, top);
-        ctx.stroke();
-        ctx.restore();
+        T.overflade(ctx, x0, x1, top, 5);
     };
 
     /* Etiketten paa glasset (R21): store sorte bogstaver paa lyst papir. Et tal,
@@ -585,7 +580,7 @@
         ctx.scale(-1, 1);
         S.tegn(ctx, "spatel", -MS.skaftX * ss, -MS.bladY * ss, g.spatelB);
         if (bunke > 0 && NK.tegnSaltBunke(ctx, salt, bx - 15 * ss, bx + 14 * ss, -2 * ss, 9 * ss)) {
-            /* saltet paa skeen er en lille ChatGPT-bunke */
+            /* saltet paa skeen er den samme bunke, bare lille */
         } else if (bunke > 0) {
             ctx.fillStyle = D.pulverfarve(salt);
             ctx.beginPath();
@@ -599,8 +594,9 @@
     };
 
     P.tegnKrukke = function (ctx, salt, x, y, b, over, tal) {
-        var MG = S.MAAL.pulverglas, s = b / MG.b, h = MG.h * s;
+        var MG = S.MAAL.pulverglas, s = b / MG.b, h = MG.fod * s;
         var fx = x + MG.pulverV * s, fy = y + MG.pulverTop * s, fb = (MG.pulverH - MG.pulverV) * s, fh = (MG.pulverBund - MG.pulverTop) * s;
+        T.skygge(ctx, x + b / 2, y + h - 1, b);
         if (!NK.tegnSaltFyld(ctx, salt, fx, fy, fb, fh, 6 * s)) {
             ctx.save();
             ctx.fillStyle = D.pulverfarve(salt);
@@ -617,18 +613,7 @@
             ctx.stroke();
             ctx.restore();
         }
-        var px = 19;
-        ctx.save();
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        do {
-            ctx.font = "600 " + px.toFixed(1) + "px " + LEX;
-            if (ctx.measureText(salt.formel).width <= 56 * s) break;
-            px -= 0.5;
-        } while (px > 9);
-        ctx.fillStyle = "#1f2733";
-        ctx.fillText(salt.formel, x + MG.etiketX * s, y + (MG.etiketY + 3) * s);
-        ctx.restore();
+        T.etiket(ctx, salt.formel, x, y, s);
         if (tal) {
             /* Det, 100 mL vand hoejst kan opløse, paa et lille skilt over laaget */
             ctx.save();
@@ -647,8 +632,9 @@
     /* Varmepladen med − og + og temperaturen imellem (paa selve pladen, R1) */
     P.tegnPlade = function (ctx, g, over) {
         var gloed = NK.klamp((this.visTemp - 25) / 75, 0, 1);
-        S.tegn(ctx, "varmeplade", g.pladeX, g.pladeY, g.pladeB);
         var MP = S.MAAL.varmeplade, s = g.pladeB / MP.b;
+        T.skygge(ctx, g.pladeX + g.pladeB / 2, g.pladeY + g.pladeH - 2, g.pladeB * 0.95);
+        S.tegn(ctx, "varmeplade", g.pladeX, g.pladeY, g.pladeB);
         if (gloed > 0) {
             ctx.save();
             ctx.globalAlpha = gloed;
@@ -666,7 +652,10 @@
             ctx.save();
             ctx.beginPath();
             ctx.arc(k.x, k.y, k.r, 0, Math.PI * 2);
-            ctx.fillStyle = aktiv ? (id === "plus" ? "#d9573e" : "#3f86c6") : "#e9edf2";
+            var kg = ctx.createRadialGradient(k.x - k.r * 0.35, k.y - k.r * 0.4, k.r * 0.1, k.x, k.y, k.r * 1.05);
+            kg.addColorStop(0, aktiv ? (id === "plus" ? "#ee7a61" : "#69a8e0") : "#ffffff");
+            kg.addColorStop(1, aktiv ? (id === "plus" ? "#c4442c" : "#2f73b2") : "#c9ced6");
+            ctx.fillStyle = kg;
             ctx.fill();
             ctx.lineWidth = 2;
             ctx.strokeStyle = over === id ? "rgba(242, 197, 61, 0.95)" : "#2a2f38";
@@ -677,12 +666,7 @@
             });
         });
         var v = kn.vis;
-        ctx.save();
-        NK.rundtRekt(ctx, v.x - 34, v.y - 14, 68, 28, 6);
-        ctx.fillStyle = "#11161d";
-        ctx.fill();
-        ctx.restore();
-        NK.tekst(ctx, Math.round(this.visTemp) + " °C", v.x, v.y + 1, { justering: "center", linje: "middle", farve: "#ffd27a", font: "600 15px " + LEX });
+        NK.tekst(ctx, Math.round(this.visTemp) + " °C", v.x, v.y + 1, { justering: "center", linje: "middle", farve: "#ffd27a", font: "600 16px " + LEX });
     };
 
     /* ----- Fane 2: tavlen med opløseligheden ved 20 °C --------------------------- */
@@ -746,8 +730,15 @@
             NK.tekst(ctx, slags === "let" ? "2 g eller mere i 100 mL vand" : "under 2 g i 100 mL vand", h.x + h.b / 2, h.y + 56,
                 { justering: "center", farve: BLAEK_SVAG, font: "400 14px " + LEX });
             ctx.save();
-            ctx.fillStyle = "#cfc3a6";
-            ctx.fillRect(h.x + 14, h.y + h.h - 18, h.b - 28, 6);
+            /* Moerk niche med en traehylde, saa krukkernes glas kan ses */
+            var ng = ctx.createLinearGradient(0, h.y + 70, 0, h.y + h.h);
+            ng.addColorStop(0, "#10151d");
+            ng.addColorStop(1, "#2b3442");
+            NK.rundtRekt(ctx, h.x + 10, h.y + 70, h.b - 20, h.h - 80, 6);
+            ctx.fillStyle = ng;
+            ctx.fill();
+            var hy = NK.bil("hylde");
+            if (hy) ctx.drawImage(hy, h.x + 10, h.y + h.h - 24, h.b - 20, 14);
             ctx.restore();
         });
         NK.tekst(ctx, "Opløst højst i 100 mL vand ved 20 °C", 18, BORD - KH - 42, { farve: "rgba(220, 228, 238, 0.9)", font: "500 14px " + LEX });

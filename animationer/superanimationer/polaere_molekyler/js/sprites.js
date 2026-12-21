@@ -35,21 +35,20 @@
         uldklud:         { fil: "uldklud.svg", b: 150, h: 56 }
     };
 
-    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -----------------
-       Vasken, de to stave og uldkluden paa fane 3 er tegnet af ChatGPT og
-       ligger som WebP i bil/. SVG'erne bruges, indtil billederne er hentet.
-       Billederne har andre forhold end SVG'erne, saa BILMAAL siger, hvordan
-       de laegges i SVG'ernes rektangel (prompter i
-       ~/NK_Undervisning/animationsforslag/diverse-figurer/):
-         vask: billedet (900 x 255) skaeres i tre baand, der straekkes hver for
-               sig: bagkanten og bunden (y 0-66) gaar op over rektanglet
-               (y -10 til 9), forkanten (66-82) ligger i y 9-16, saa straalen
-               forsvinder bag den i scenens y 466 som foer, og forsiden
-               (82-255) fylder resten ned til bordet.
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026) --------------------------------
+       Hanerne, grebet, vasken, de to stave og uldkluden paa fane 3. SVG'erne
+       bruges, indtil fotoene er hentet. BILMAAL siger, hvordan de laegges i
+       SVG'ernes rektangel (prompter, originaler og vaerktoej:
+       ~/NK_Undervisning/animationsforslag/loeft-19-dec/):
+         vask: fotoet skaeres i tre baand (hoejder ud af 401): bagkanten og det
+               indre, forkanten, der ligger i scenens y 466, hvor straalen
+               forsvinder, og forsiden ned til bordet.
          stavene: samme laengde og hoejde som SVG'ernes stav.
-         uldklud: lidt bredere end rektanglet, med eget forhold, paa bunden. */
+         uldklud: lidt bredere end rektanglet, med eget forhold, paa bunden.
+         haner og greb tegnes af vand_tegning.js (NK.Sprites.foto). */
     var BILMAAL = {
-        vask: { baand: [[0, 66, -10, 9], [66, 82, 9, 16], [82, 255, 16, 84]] },
+        haner: {}, greb: {},
+        vask: { baand: [[0, 66, -10.6, 10], [66, 99, 10, 20.3], [99, 401, 20.3, 88]] },
         plastikstav: { hoejde: 1 },
         glasstav: { hoejde: 1 },
         uldklud: { bredde: 1.04 }
@@ -65,7 +64,7 @@
         if (M.baand) {
             var k = h / f.h;
             M.baand.forEach(function (bd) {
-                var sy = bd[0] * ih / 255, sh = (bd[1] - bd[0]) * ih / 255;
+                var sy = bd[0] * ih / 401, sh = (bd[1] - bd[0]) * ih / 401;
                 ctx.drawImage(im, 0, sy, iw, sh, x, y + bd[2] * k, b, (bd[3] - bd[2]) * k);
             });
         } else if (M.hoejde) {
@@ -97,6 +96,9 @@
     NK.Sprites = {
         FILER: FILER,
 
+        /* Et foto, eller null, til det er hentet */
+        foto: function (navn) { return bilKlar(navn) ? BIL[navn] : null; },
+
         start: function () {
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn)) indlaes(navn, FILER[navn]);
@@ -104,7 +106,7 @@
             Object.keys(BILMAAL).forEach(function (n) {
                 if (BIL[n]) return;
                 BIL[n] = new Image();
-                BIL[n].src = "bil/" + n + ".webp";
+                BIL[n].src = "foto/" + n + ".webp?v=19dec";
             });
         },
 

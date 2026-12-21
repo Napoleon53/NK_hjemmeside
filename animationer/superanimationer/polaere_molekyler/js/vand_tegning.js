@@ -20,7 +20,7 @@
         HANER: [{ vaeske: "vand", x: 290 }, { vaeske: "ethanol", x: 400 }, { vaeske: "heptan", x: 510 }],
         GREB_Y: 196,        /* hanegrebet midt paa ventilen */
         TUD_Y: 246,         /* hvor straalen kommer ud */
-        SKILT_Y: 86,        /* skiltenes overkant */
+        SKILT_Y: 62,        /* skiltenes overkant */
         VASK: { venstre: 196, hoejre: 604, top: 466 },
         KLUD: { x: 825, y: 572, b: 150, h: 56 },
         STAV_L: 200,
@@ -41,6 +41,12 @@
     function stort(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
     /* ----- Rummet ---------------------------------------------------------- */
+    /* Fotoet af laboratoriet (hele laerredet, foer scenens egen skala). Svarer
+       false, til det er hentet; saa tegnes vaeggen og bordet som foer. */
+    T.rum = function (ctx, b, h, bordY, s) {
+        return !!(NK.Fotorum && NK.Fotorum.tegn(ctx, b, h, bordY, s));
+    };
+
     T.vaeg = function (ctx, b, h) {
         var g = ctx.createLinearGradient(0, 0, 0, h);
         g.addColorStop(0, "#252a32");
@@ -63,23 +69,49 @@
        aaben: vaesken, hvis hane er aaben (eller null). fremhaev: hanen under
        musen. Grebet paa langs af tuden er aabent, paa tvaers er lukket. */
     T.haner = function (ctx, aaben, fremhaev) {
-        S.tegn(ctx, "haner", 120, 60, 520, 480);
+        var ror = S.foto("haner"), greb = S.foto("greb");
+        if (ror && greb) {
+            /* Roeret: tuderne staar i x 290, 400 og 510 med bunden i TUD_Y */
+            var k = 110 / 299;
+            ctx.drawImage(ror, 290 - 427 * k, MAAL.TUD_Y - 369 * k, 1180 * k, 1181 * k);
+        } else S.tegn(ctx, "haner", 120, 60, 520, 480);
 
         MAAL.HANER.forEach(function (h) {
             var v = D.VAESKER[h.vaeske];
             if (fremhaev === h.vaeske) {
-                NK.rundtRekt(ctx, h.x - 50, MAAL.SKILT_Y - 6, 100, 172, 10);
+                NK.rundtRekt(ctx, h.x - 50, MAAL.SKILT_Y - 6, 100, MAAL.TUD_Y - MAAL.SKILT_Y + 14, 10);
                 ctx.fillStyle = "rgba(61, 158, 224, 0.14)";
                 ctx.fill();
                 ctx.strokeStyle = "rgba(242, 197, 61, 0.8)";
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(h.x, MAAL.GREB_Y, 25, 0, Math.PI * 2);
+                ctx.arc(h.x, ror && greb ? 168 : MAAL.GREB_Y, 25, 0, Math.PI * 2);
                 ctx.stroke();
+            }
+            if (ror && greb) {
+                /* Skiltet er et stykke emaljeret metal, der sidder paa roeret */
+                var sg = ctx.createLinearGradient(0, MAAL.SKILT_Y, 0, MAAL.SKILT_Y + 48);
+                sg.addColorStop(0, "#fbfaf5");
+                sg.addColorStop(1, "#dcd8ca");
+                ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+                NK.rundtRekt(ctx, h.x - 43, MAAL.SKILT_Y + 3, 88, 49, 5);
+                ctx.fill();
+                ctx.fillStyle = sg;
+                NK.rundtRekt(ctx, h.x - 44, MAAL.SKILT_Y, 88, 49, 5);
+                ctx.fill();
             }
             NK.tekst(ctx, stort(v.navn), h.x, MAAL.SKILT_Y + 17, { font: "700 15px 'Segoe UI', sans-serif", justering: "center", linje: "middle", farve: "#2b2f36" });
             NK.tekst(ctx, NK.formel(v.formel), h.x, MAAL.SKILT_Y + 34, { font: "600 13px 'Segoe UI', sans-serif", justering: "center", linje: "middle", farve: "#4a505a" });
 
+            if (ror && greb) {
+                /* Grebet langs tuden er aabent, paa tvaers er det lukket */
+                ctx.save();
+                ctx.translate(h.x, MAAL.TUD_Y - (405 - 193) * k);
+                ctx.rotate(aaben === h.vaeske ? 0 : -Math.PI / 2);
+                ctx.drawImage(greb, -28 * k * 1.12, -28 * k * 1.12, 56 * k * 1.12, 152 * k * 1.12);
+                ctx.restore();
+                return;
+            }
             ctx.save();
             ctx.translate(h.x, MAAL.GREB_Y);
             ctx.rotate(aaben === h.vaeske ? Math.PI / 2 : 0);
@@ -99,10 +131,12 @@
     };
 
     T.vask = function (ctx) {
+        if (S.foto("vask") && NK.Fotorum) NK.Fotorum.skygge(ctx, 400, 544, 430);
         S.tegn(ctx, "vask", 180, 456, 440, 84);
     };
 
     T.klud = function (ctx) {
+        if (S.foto("uldklud") && NK.Fotorum) NK.Fotorum.skygge(ctx, MAAL.KLUD.x + MAAL.KLUD.b / 2, MAAL.KLUD.y + MAAL.KLUD.h - 2, MAAL.KLUD.b);
         S.tegn(ctx, "uldklud", MAAL.KLUD.x, MAAL.KLUD.y, MAAL.KLUD.b, MAAL.KLUD.h);
     };
 

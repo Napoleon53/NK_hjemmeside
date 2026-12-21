@@ -73,7 +73,7 @@ function koer() {
                 NK2.visFane("fane-kog"); mk.aabn(1); mk.opdater(0.05); mk.tegn();
                 paastand("kog: en gemt løst opgave åbner grøn med alt fremme", mk.tilstand === "bliv" && mk.sim.kol.every(function (k) { return k.vis && k.maalt; }));
                 paastand("ingen fejl i konsollen under indlæsningen", !fejlI.length, fejlI[0]);
-                paastand("reagensglasset på fane 3 er hentet (ChatGPT-glasset med prop, T33d)", NK2.Sprites.bil("reagensglas"));
+                paastand("reagensglasset på fane 3 er hentet (fotoet)", NK2.Sprites.bil("reagensglas"));
             } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message, "fejl"); }
             NOEGLER.forEach(function (n) { if (gemt[n] === null) W2.localStorage.removeItem(n); else W2.localStorage.setItem(n, gemt[n]); });
             vis();

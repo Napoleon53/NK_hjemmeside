@@ -1,16 +1,17 @@
 /* =====================================================================
-   sprites.js - indlaeser SVG-sprites fra mappen sprites/
+   sprites.js - fotoudstyret i foto/ (19. dec. 2026, R27)
 
-   Sprites hentes med <img>, ikke med fetch, saa de ogsaa virker, naar
-   siden aabnes direkte fra harddisken (file://). Er en fil ikke klar
-   endnu, springes den bare over i det billede.
+   Fotoene hentes med <img>, ikke med fetch, saa de ogsaa virker, naar
+   siden aabnes direkte fra harddisken (file://). Er et foto ikke klar
+   endnu, springes det bare over i det billede. Prompter, originaler og
+   vaerktoej: NK_Undervisning/animationsforslag/loeft-19-dec
+   (lav_montre.py og ret_grundstof.py).
 
    ../../v2/kemichael/kemichael.js tilfoejer laererens sprites (og
    kaffekoppen) med deres egen mappe, derfor startes indlaesningen
    foerst fra app.js.
 
-   MAAL er de koordinater, der staar i kommentaren oeverst i hver
-   SVG-fil. Aendres en fil, skal tallene her foelge med.
+   MAAL er beholdernes ramme og det indre i rammens enheder.
    ===================================================================== */
 (function () {
     "use strict";
@@ -18,57 +19,51 @@
     var NK = window.NK;
     var lager = {};
 
-    var MAPPE = "sprites/";
-
     var MAAL = {
-        /* Akrylkuben: proeven staar i forsidens indre */
-        kube: { b: 60, h: 60, indV: 8, indH: 48, indTop: 14, indBund: 54 },
-        /* Ampullen: omridset staar i AMPUL i tegning.js */
-        ampul: { b: 40, h: 100 },
-        /* Glasset med olie */
-        olie: { b: 44, h: 80, indV: 6, indH: 38, indTop: 22, indBund: 76, indR: 5 },
+        /* Akrylkuben: fotoet fylder hele rammen */
+        kube: { b: 60, h: 60, indV: 5, indH: 54.4, indTop: 5, indBund: 54.2 },
+        /* Den tilsmeltede ampul: fotoet x 2-26; omridset staar i tegning.js */
+        ampul: { b: 28, h: 100 },
+        /* Praeparatglasset med olie og sort laag: fotoet x 0,85-39,15 */
+        olie: { b: 40, h: 80, indV: 3.2, indH: 36.4, indTop: 25, indBund: 75, indR: 5 },
         /* Reagensflasken paa fane 2 */
-        flaske: { b: 100, h: 150, indV: 13, indH: 87, indTop: 56, indBund: 143, indR: 9,
-                  etiketV: 18, etiketH: 82, etiketTop: 78, etiketBund: 128 }
+        flaske: { b: 100, h: 150 }
     };
 
-    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -----------------
-       Tavlen, kassen med proeverne og flasken paa fane 2 er tegnet af ChatGPT
-       (flasken er sc6.1's) og ligger som WebP i bil/. De gamle tegninger
-       bruges, indtil billederne er hentet. Maalene er brøkdele af billedet,
-       maalt med ~/NK_Undervisning/animationsforslag/diverse-figurer/vaerktoej/proces.py. */
+    /* Maalene i fotoene (brøkdele af billedet) */
     var BILMAAL = {
-        /* Tavlen: rammen er 3,2 % af bredden i siderne, 7,1 % af hoejden foroven
-           og 7,9 % forneden (med kridtrenden); den tegnes i ni stykker */
-        tavle: { v: 55 / 1710, h: 55 / 1710, top: 58 / 815, bund: 64 / 815 },
-        /* Kassen: forsiden begynder i 50 % af hoejden; enderne (7,4 % af bredden
-           i hver side) strækkes ikke i bredden */
-        kasse: { for: 338 / 677, ende: 160 / 2155 },
-        /* Flasken (360 x 560) tegnes 150 hoej midt i MAAL.flaske; etiketten
-           x 10-90, y 72-121 i flaskens enheder, det indre som i SVG'en */
-        flaske: { etiketV: 11, etiketH: 89, etiketTop: 73, etiketBund: 120 }
+        /* Tavlen tegnes i ni stykker, saa rammen ikke strækkes */
+        tavle: { v: 28 / 1497, h: 30 / 1497, top: 25 / 651, bund: 34 / 651 },
+        /* Kassen: forsiden begynder i 30 % af hoejden; enderne strækkes ikke i bredden */
+        kasse: { for: 122 / 409, ende: 0.105 },
+        /* Reolens stykker [x, y, b, h] i px: udstillingen er bygget af dem */
+        reol: { ramme: [0, 0, 1471, 638, 27, 32, 26, 29], rum: [130, 34, 1200, 176] },
+        /* Flasken til vaesker og glasset til pulver, i fotoets egen bredde 90 og 100 */
+        flaske: { b: 90, h: 166.5, indV: 4.66, indH: 85.34, indTop: 59.92, indBund: 149.25, niveau: 75.8, etiketV: 5.72, etiketH: 84.28, etiketTop: 94.16, etiketBund: 131.27 },
+        pulverglas: { b: 100, h: 131.4, indV: 5.74, indH: 94.26, indTop: 40.6, indBund: 118.81, niveau: 62, etiketV: 3.98, etiketH: 96.02, etiketTop: 54.65, etiketBund: 102.2 },
+        /* De 26 faste grundstoffer efter atomnummer: 7 felter a 200 x 170 px i hver raekke */
+        proever: { b: 200, h: 170, soejler: 7 },
+        kube: {}, ampul: {}, praeparatglas: {}
     };
     var BIL = {};
     Object.keys(BILMAAL).forEach(function (n) {
         var im = new Image();
-        im.src = "bil/" + n + ".webp";
+        im.src = "foto/" + n + ".webp?v=19dec";
         BIL[n] = im;
     });
     function bilKlar(n) { var im = BIL[n]; return !!(im && im.complete && im.naturalWidth > 0); }
 
+    /* Kemichaels filer (kemichael.js) */
     var FILER = {};
-    Object.keys(MAAL).forEach(function (navn) {
-        FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
-    });
 
     /* Har en post sin egen mappe, hentes filen derfra. */
     function indlaes(navn, f) {
-        var sti = (f.mappe || MAPPE) + f.fil;
+        var sti = (f.mappe || "sprites/") + f.fil;
         var post = { img: new Image(), klar: false };
         lager[navn] = post;
         post.img.addEventListener("load", function () { post.klar = true; });
         post.img.addEventListener("error", function () {
-            if (window.console) console.warn("sc1.2: kunne ikke indlaese " + sti);
+            if (window.console) console.warn("grundstofudstilling: kunne ikke indlaese " + sti);
         });
         post.img.src = sti;
     }
@@ -87,6 +82,8 @@
         },
 
         klar: function (navn) {
+            if (navn === "olie") navn = "praeparatglas";
+            if (BIL[navn]) return bilKlar(navn);
             var p = lager[navn];
             return !!(p && p.klar);
         },

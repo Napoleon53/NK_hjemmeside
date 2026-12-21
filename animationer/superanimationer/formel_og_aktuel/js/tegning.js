@@ -69,12 +69,9 @@
     T.krukke = function (ctx, x, y, h, st, v) {
         v = v || {};
         var M = MAAL.pulverglas, k = h / M.h, b = M.b * k;
-        var x0 = x - b / 2, y0 = y - h;
+        var x0 = x - b / 2, y0 = y - M.bund * k;
         ctx.save();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
-        ctx.beginPath();
-        ctx.ellipse(x, y - 1, b * 0.46, Math.max(2, 4 * k), 0, 0, Math.PI * 2);
-        ctx.fill();
+        skygge(ctx, x, y, b);
         if (v.lys) {
             ctx.strokeStyle = "rgba(242, 197, 61, " + (0.35 + 0.5 * v.lys) + ")";
             ctx.lineWidth = Math.max(2, 3 * k);
@@ -82,7 +79,7 @@
             ctx.stroke();
         }
         var iv = x0 + M.indV * k, ih = x0 + M.indH * k, it = y0 + M.indTop * k, ib = y0 + M.indBund * k;
-        var fyld = v.fyld === undefined ? 0.62 : v.fyld;
+        var fyld = v.fyld === undefined ? 0.9 : v.fyld;
         var top = ib - (ib - it) * fyld;
         ctx.save();
         NK.rundtRekt(ctx, iv, it, ih - iv, ib - it, M.indR * k);
@@ -106,7 +103,7 @@
         }
         ctx.restore();
         NK.Sprites.tegn(ctx, "pulverglas", x0, y0, b, h);
-        var e = { x: x0 + 9 * k, y: y0 + M.etiketTop * k, b: 82 * k, h: (M.etiketBund - M.etiketTop) * k };
+        var e = { x: x0 + M.etiketV * k, y: y0 + M.etiketTop * k, b: (M.etiketH - M.etiketV) * k, h: (M.etiketBund - M.etiketTop) * k };
         ctx.fillStyle = "#fbfbf7";
         NK.rundtRekt(ctx, e.x, e.y, e.b, e.h, 3 * k);
         ctx.fill();
@@ -114,6 +111,15 @@
             ctx.fillStyle = "rgba(242, 197, 61, " + (0.45 * v.fremhaev) + ")";
             ctx.fill();
         }
+        /* Papiret foelger krukkens runding */
+        var pg = ctx.createLinearGradient(e.x, 0, e.x + e.b, 0);
+        pg.addColorStop(0, "rgba(40, 46, 60, 0.42)");
+        pg.addColorStop(0.1, "rgba(40, 46, 60, 0.1)");
+        pg.addColorStop(0.3, "rgba(40, 46, 60, 0)");
+        pg.addColorStop(0.72, "rgba(40, 46, 60, 0.04)");
+        pg.addColorStop(0.9, "rgba(40, 46, 60, 0.16)");
+        pg.addColorStop(1, "rgba(40, 46, 60, 0.48)");
+        var papir = pg;
         ctx.strokeStyle = v.fremhaev ? "rgba(242, 197, 61, 0.95)" : "rgba(0, 0, 0, 0.25)";
         ctx.lineWidth = v.fremhaev ? 2.5 : 1;
         ctx.stroke();
@@ -135,17 +141,40 @@
             ctx.fillStyle = v.linje3Farve || "#1d7a48";
             ctx.fillText(l3, e.x + e.b / 2, t0 + rest * 0.84);
         }
+        ctx.fillStyle = papir;
+        NK.rundtRekt(ctx, e.x, e.y, e.b, e.h, 3 * k);
+        ctx.fill();
         ctx.restore();
         return { x: x0, y: y0, b: b, h: h, etiket: e };
     };
 
     /* ----- Vaegten og pulveret i vejebaaden (som sc5.5) ------------------------------ */
+    /* Pulverets foto er graat og farves her, én gang pr. farve */
+    var FARVET = {};
+    function pulverFoto(farve) {
+        if (FARVET[farve]) return FARVET[farve];
+        var im = NK.Sprites.foto("pulver");
+        if (!im) return null;
+        var c = document.createElement("canvas"), x;
+        c.width = im.naturalWidth; c.height = im.naturalHeight;
+        x = c.getContext("2d");
+        x.drawImage(im, 0, 0);
+        x.globalCompositeOperation = "multiply";
+        x.fillStyle = farve;
+        x.fillRect(0, 0, c.width, c.height);
+        x.globalCompositeOperation = "destination-in";
+        x.drawImage(im, 0, 0);
+        return (FARVET[farve] = c);
+    }
+    function skygge(ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); }
+
     T.vaegtHoejde = function (b) { return MAAL.vaegt.h * b / MAAL.vaegt.b; };
 
     T.vaegt = function (ctx, x, y, b, tekst, v) {
         v = v || {};
         var M = MAAL.vaegt, k = b / M.b, h = M.h * k;
         var x0 = x - b / 2, y0 = y - M.bund * k;
+        skygge(ctx, x, y, b);
         NK.Sprites.tegn(ctx, "vaegt", x0, y0, b, h);
         var dx = x0 + M.dispV * k, dy = y0 + M.dispTop * k, db = (M.dispH - M.dispV) * k, dh = (M.dispBund - M.dispTop) * k;
         ctx.save();
@@ -156,7 +185,7 @@
         ctx.shadowBlur = 6;
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        var px = NK.klamp(dh * 0.62, 10, 30);
+        var px = NK.klamp(dh * 0.74, 12, 30);
         ctx.font = "700 " + px + "px " + DISPLAY;
         var t = tekst || "";
         while (px > 8 && ctx.measureText(t).width > db - 10) { px -= 0.5; ctx.font = "700 " + px + "px " + DISPLAY; }
@@ -168,14 +197,17 @@
     T.bunke = function (ctx, x, y, bb, st, t, hoejde, nr) {
         var M = MAAL.vejebaad, k = bb / M.b, h = M.h * k;
         var x0 = x - bb / 2, y0 = y - M.bund * k;
-        var bundY = y0 + M.indBund * k + 4 * k;
+        var bundY = y0 + M.indBund * k;
         var tt = Math.sqrt(NK.klamp(t, 0, 1));
         var hh = hoejde * tt;
         var ix0 = x0 + (M.indV + 4) * k, ix1 = x0 + (M.indH - 4) * k;
         var bredde = (ix1 - ix0) * (0.45 + 0.55 * tt);
         var a0 = x - bredde / 2, a1 = x + bredde / 2;
         ctx.save();
-        if (hh > 0.5) {
+        var foran = NK.Sprites.foto("vejebaad_for"), foto = pulverFoto(nuance(st.pulver, 0.06));
+        if (foran) NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
+        if (hh > 0.5 && foto) ctx.drawImage(foto, a0, bundY - hh, bredde, hh + 2 * k);
+        else if (hh > 0.5) {
             var g = ctx.createLinearGradient(0, bundY - hh, 0, bundY);
             g.addColorStop(0, nuance(st.pulver, 0.12));
             g.addColorStop(1, nuance(st.pulver, -0.22));
@@ -198,13 +230,16 @@
             }
             ctx.restore();
         }
-        NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
+        if (foran) ctx.drawImage(foran, x0, y0, bb, h);
+        else NK.Sprites.tegn(ctx, "vejebaad", x0, y0, bb, h);
         ctx.restore();
     };
 
     /* En lille bunke pulver (paa spatlen, paa vej ned, paa bunden) */
     T.pulver = function (ctx, x, y, b, h, st, nr) {
         if (b < 1 || h < 0.5) return;
+        var foto = pulverFoto(nuance(st.pulver, 0.06));
+        if (foto) { ctx.drawImage(foto, x - b / 2, y - h, b, h); return; }
         ctx.save();
         var g = ctx.createLinearGradient(0, y - h, 0, y);
         g.addColorStop(0, nuance(st.pulver, 0.15));
@@ -259,7 +294,7 @@
         ctx.translate(x, y);
         ctx.rotate(vinkel || 0);
         NK.Sprites.tegn(ctx, "spatel", -M.bladX * k, -M.bladY * k, b, M.h * k);
-        if (pulver > 0.01) T.pulver(ctx, 0, -2 * k, 30 * k, 12 * k * Math.sqrt(pulver), st, 9);
+        if (pulver > 0.01) T.pulver(ctx, 1 * k, 1 * k, 24 * k, 10 * k * Math.sqrt(pulver), st, 9);
         ctx.restore();
     };
 
@@ -301,6 +336,7 @@
 
     T.kolbe = function (ctx, g, v) {
         var M = MAAL.maalekolbe, k = g.k;
+        skygge(ctx, g.cx, g.y0 + M.bund * k, 84 * k);
         ctx.save();
         if (v.lys) {
             ctx.fillStyle = "rgba(242, 197, 61, " + (0.12 * v.lys) + ")";
@@ -312,7 +348,7 @@
         if (v.fyld > 0.001 || v.pulver > 0) {
             ctx.save();
             ctx.beginPath();
-            ctx.rect(g.x0 + M.halsV * k, g.y0 + M.halsTop * k, (M.halsH - M.halsV) * k, (M.halsBund - M.halsTop + 20) * k);
+            ctx.rect(g.x0 + M.halsV * k, g.y0 + M.halsTop * k, (M.halsH - M.halsV) * k, (M.halsBund - M.halsTop + 8) * k);
             kolbeBoble(ctx, g);
             ctx.clip();
             ctx.beginPath();
@@ -370,11 +406,12 @@
     T.flaskeGeo = function (cx, y, h) {
         var M = MAAL.flaske, k = h / M.h, b = M.b * k;
         return { k: k, x0: cx - b / 2, y0: y - M.bund * k, b: b, h: h, cx: cx,
-                 hals: { x: cx, y: y - M.bund * k + 22 * k } };
+                 hals: { x: cx, y: y - M.bund * k + M.halsY * k } };
     };
 
     T.flaske = function (ctx, g, farve, linjer, lysV) {
         var M = MAAL.flaske, k = g.k;
+        skygge(ctx, g.cx, g.y0 + M.bund * k, 88 * k);
         ctx.save();
         if (lysV) {
             ctx.fillStyle = "rgba(242, 197, 61, " + (0.14 * lysV) + ")";
@@ -384,9 +421,11 @@
         ctx.save();
         NK.rundtRekt(ctx, g.x0 + M.indV * k, g.y0 + M.indTop * k, (M.indH - M.indV) * k, (M.indBund - M.indTop) * k, 9 * k);
         ctx.clip();
-        var ly = g.y0 + (M.indTop + 18) * k;
+        var ly = g.y0 + M.vaeskeTop * k;
         ctx.fillStyle = farve;
         ctx.fillRect(g.x0, ly, g.b, g.y0 + M.indBund * k - ly);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.fillRect(g.x0, ly, g.b, Math.max(1.2, 1.4 * k));
         ctx.restore();
         NK.Sprites.tegn(ctx, "flaske", g.x0, g.y0, g.b, g.h);
         if (linjer) {
@@ -451,6 +490,7 @@
         var tekstA = v.tekst === undefined ? 1 : v.tekst;
         ctx.save();
         var base = ctx.getTransform();
+        if (!F.a && !v.dy) skygge(ctx, g.x0 + 90 * k + (v.dx || 0), g.y0 + M.bund * k, 144 * k);
         if (v.lys && !F.a) {
             ctx.fillStyle = "rgba(242, 197, 61, " + (0.12 * v.lys) + ")";
             NK.rundtRekt(ctx, g.x0 - 8 + (v.dx || 0), g.y0 - 8 + (v.dy || 0), g.b + 16, g.h + 12, 12);

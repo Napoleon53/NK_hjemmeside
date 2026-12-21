@@ -1278,18 +1278,21 @@
         ctx.setTransform(d, 0, 0, d, 0, 0);
         ctx.clearRect(0, 0, this.b, this.h);
         var bordY = this.y0 + (this.sim.bordY || 372) * this.k;
-        /* Rummet og bordet i hele bredden */
-        var g = ctx.createLinearGradient(0, 0, 0, bordY);
-        g.addColorStop(0, "#262833");
-        g.addColorStop(1, "#1b1d24");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, this.b, bordY);
-        ctx.fillStyle = "#2a2e37";
-        ctx.fillRect(0, bordY, this.b, this.h - bordY);
-        ctx.fillStyle = "#3b404c";
-        ctx.fillRect(0, bordY, this.b, 10 * this.k);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-        ctx.fillRect(0, bordY, this.b, 2);
+        /* Rummet og bordet i hele bredden. Har animationen indlaest faelles/fotorum.js,
+           er det fotoet af laboratoriet (19. dec. 2026). */
+        if (!(window.NK.Fotorum && window.NK.Fotorum.tegn(ctx, this.b, this.h, bordY, this.k, this.sim.forkant ? this.y0 + this.sim.forkant * this.k : 0))) {
+            var g = ctx.createLinearGradient(0, 0, 0, bordY);
+            g.addColorStop(0, "#262833");
+            g.addColorStop(1, "#1b1d24");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, this.b, bordY);
+            ctx.fillStyle = "#2a2e37";
+            ctx.fillRect(0, bordY, this.b, this.h - bordY);
+            ctx.fillStyle = "#3b404c";
+            ctx.fillRect(0, bordY, this.b, 10 * this.k);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+            ctx.fillRect(0, bordY, this.b, 2);
+        }
         ctx.save();
         ctx.translate(this.x0, this.y0);
         ctx.scale(this.k, this.k);

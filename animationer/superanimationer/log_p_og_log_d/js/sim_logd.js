@@ -25,7 +25,7 @@
 
     function Sim() {
         this.bordY = 392;
-        this.K = { A: TT.kasse(14, 12, 172, 375, false), B: TT.kasse(308, 12, 172, 375, false) };
+        this.K = { A: TT.kasse(4, -34, 230, 426, true), B: TT.kasse(300, -34, 230, 426, true) };
         this.koe = new H.Koe();
         var mig = this;
         this.plads = {};
@@ -143,8 +143,8 @@
             if (over === "tragt" + t) { var g = TT.glas(k); H.over(ctx, g.x, g.y, g.b, g.h); }
             /* Navnet til hoejre for halsen, over glassets skulder, og pH under navnet til hoejre for glasset */
             var x = TT.X(k, 128);
-            H.skilt(ctx, "Tragt " + t, x + 46, 28, 17, null, 1, "700");
-            H.tekst(ctx, t === "A" ? "lav pH" : "høj pH", TT.X(k, 186), TT.Y(k, TT.TR.graense + 92), 16, H.FARVE.VAND, "left", "700");
+            H.skilt(ctx, "Tragt " + t, x + 46, TT.Y(k, 26), 17, null, 1, "700");
+            H.tekst(ctx, t === "A" ? "lav pH" : "høj pH", TT.X(k, TT.TR.midt + TT.TR.r(140) + 14), TT.Y(k, TT.TR.graense + 92), 16, TT.NAVN.VAND, "left", "700");
             if (mig.gul && mig.gul.t === t && mig.rystet[t] && !mig.koe.gang()) {
                 var l = TT.lag(k, mig.gul.lag);
                 H.gulKant(ctx, l.x, l.y, l.b, l.h, 10);

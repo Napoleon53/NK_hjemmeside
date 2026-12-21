@@ -17,20 +17,21 @@
    tiden står under det). Så hældes der kun i de andre, og uret måler kun dem
    (Niels: et fjerde glas ved 50 °C ved siden af de tre fra før).
 
-   Figurerne er ChatGPT's (bil/, R27): baegerglas_oppefra, maaleglas og
-   stopur. Papiret, krydset, væsken, uklarheden, viseren og tallene
-   tegnes her. Indtil et billede er hentet, tegnes en enkel figur.
+   Glasset, måleglasset, stopuret, termometeret, papiret og krydset er fotos
+   (foto/, 19. dec. 2026, R27). Væsken, uklarheden, viseren og tallene
+   tegnes her. Indtil et foto er hentet, tegnes en enkel figur.
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK, H = NK.Hj, K = NK.Kemi, rundt = NK.Opgavemotor.rundt;
 
-    /* Mål i baegerglas_oppefra.webp 560 x 665 (brøkdele af bredde og højde, målt 3. dec. 2026): indersiden ved bunden
-       (cx, yb, rxb, ryb) og ved randen (yt, rxt, ryt); 1 mL flytter overfladen ml af højden */
-    var BO = { r: 1157 / 975, cx: 0.47, rxb: 0.385, yb: 0.742, ryb: 0.234, rxt: 0.44, yt: 0.324, ryt: 0.303, ml: 0.0040 };
-    var MG = { r: 620 / 153, lx: 0.15, ly: 0.006, x0: 0.20, x1: 0.80, yb: 0.900, ml: 0.0099 };
-    var UR = { r: 495 / 420, cx: 0.5026, cy: 0.5789, rs: 0.429 };
+    /* Mål i fotoene som brøkdele af bredde og højde. Glasset: indersiden ved bunden (cx, yb, rxb, ryb) og ved
+       randen (yt, rxt, ryt); 1 mL flytter overfladen ml af højden. Måleglasset: læben (lx, ly), indersiden
+       (x0, x1) og bunden (yb). Uret: skivens midte og radius */
+    var BO = { r: 593 / 620, cx: 0.46, rxb: 0.379, yb: 0.742, ryb: 0.2226, rxt: 0.413, yt: 0.274, ryt: 0.245, ml: 0.0046 };
+    var MG = { r: 3.024, lx: 0.142, ly: 0.089, x0: 0.262, x1: 0.746, yb: 0.8525, ry: 0.042, ml: 0.017 };
+    var UR = { r: 560 / 374, cx: 0.4987, cy: 0.6607, rs: 0.433 };
     var MAELK = [246, 241, 214];
 
     function lerp(a, b, u) { return a + (b - a) * u; }
@@ -230,6 +231,15 @@
 
     /* Papiret ligger lidt på skrå under glasset */
     P.tegnPapir = function (ctx, g) {
+        var pa = H.bil("papir");
+        if (H.klar(pa)) {
+            var pb = g.b * 1.26, ph = g.b * 0.62;
+            ctx.save();
+            ctx.shadowColor = "rgba(0, 0, 0, 0.6)"; ctx.shadowBlur = 9; ctx.shadowOffsetY = 4;
+            ctx.drawImage(pa, g.x - pb / 2, g.y + g.b * 0.02 - ph / 2, pb, ph);
+            ctx.restore();
+            return;
+        }
         var b = g.b, x = g.x, y = g.y + b * 0.02, hb = b * 0.6, hh = b * 0.3;
         ctx.save();
         ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
@@ -253,6 +263,13 @@
         var h = g.b * BO.r, a = BO.rxb * g.b * 0.6, ay = BO.ryb * h * 0.6, u = Math.min(1, this.f(g.i));
         ctx.save();
         if (u > 0.02 && "filter" in ctx) ctx.filter = "blur(" + (u * g.b * 0.022).toFixed(1) + "px)";
+        var kr = H.bil("kryds");
+        if (H.klar(kr)) {
+            ctx.globalAlpha = 0.92;
+            ctx.drawImage(kr, g.x - a * 1.08, g.y - ay * 1.08, a * 2.16, ay * 2.16);
+            ctx.restore();
+            return;
+        }
         ctx.strokeStyle = "#15181d";
         ctx.lineWidth = g.b * 0.05;
         ctx.lineCap = "round";
@@ -283,6 +300,14 @@
             ctx.closePath();
             ctx.fillStyle = "rgba(" + Math.round(k.r) + "," + Math.round(k.g) + "," + Math.round(k.b) + "," + k.alfa.toFixed(3) + ")";
             ctx.fill();
+            ctx.save();
+            ctx.clip();
+            var gd = ctx.createLinearGradient(cx - o.rx, 0, cx + o.rx, 0), da = 0.1 + 0.22 * k.alfa;
+            gd.addColorStop(0, "rgba(20, 26, 36, " + da.toFixed(3) + ")"); gd.addColorStop(0.2, "rgba(20, 26, 36, 0)");
+            gd.addColorStop(0.8, "rgba(20, 26, 36, 0)"); gd.addColorStop(1, "rgba(20, 26, 36, " + da.toFixed(3) + ")");
+            ctx.fillStyle = gd;
+            ctx.fillRect(cx - o.rx, o.y - o.ry, 2 * o.rx, yb + ryb - o.y + o.ry);
+            ctx.restore();
             /* Overfladen er lidt lysere end væsken under den */
             ctx.beginPath();
             ctx.ellipse(cx, o.y, o.rx, o.ry, 0, 0, Math.PI * 2);
@@ -317,7 +342,16 @@
         ctx.save();
         ctx.translate(x, yBund);
         ctx.rotate(0.22);
-        var L = yBund - yTop;
+        var L = yBund - yTop, te = H.bil("termometer");
+        if (H.klar(te)) {
+            /* Fotoet er 104 x 1000: kuglen forneden er rød, og søjlen i midten tegnes her */
+            var tb = L * 0.104 * 1.12, s0 = -0.09 * L, sh = 0.8 * L * Math.max(0, Math.min(1, g.T / 60));
+            ctx.drawImage(te, -tb / 2, -L, tb, L);
+            ctx.fillStyle = "#c01818";
+            ctx.fillRect(-1.3, s0 - sh, 2.6, sh + 3);
+            ctx.restore();
+            return;
+        }
         ctx.fillStyle = "rgba(235, 242, 248, 0.92)";
         rundt(ctx, -b / 2, -L, b, L, b / 2);
         ctx.fill();
@@ -363,8 +397,16 @@
         ctx.translate(-MG.lx * b, -MG.ly * h);
         if (m.V > 0.05) {
             var yb = MG.yb * h, top = yb - MG.ml * h * m.V * 4;
-            ctx.fillStyle = "rgba(214, 230, 242, 0.6)";
-            ctx.fillRect(MG.x0 * b + 1, top, (MG.x1 - MG.x0) * b - 2, yb - top);
+            var mx = (MG.x0 + MG.x1) / 2 * b, mr = (MG.x1 - MG.x0) / 2 * b, my = MG.ry * h;
+            ctx.fillStyle = "rgba(196, 218, 236, 0.55)";
+            ctx.beginPath();
+            ctx.ellipse(mx, top, mr, my, 0, Math.PI, Math.PI * 2);
+            ctx.lineTo(mx + mr, yb);
+            ctx.ellipse(mx, yb, mr, my, 0, 0, Math.PI);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath(); ctx.ellipse(mx, top, mr, my, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.28)"; ctx.fill();
         }
         var im = H.bil("maaleglas");
         if (H.klar(im)) ctx.drawImage(im, 0, 0, b, h);
@@ -374,7 +416,7 @@
             ctx.strokeRect(MG.x0 * b, 2, (MG.x1 - MG.x0) * b, MG.yb * h);
         }
         ctx.restore();
-        if (p.a === 0 && !m.tom) H.etiket(ctx, "HCl", m.x, m.y - h * 0.56, 14);
+        if (p.a === 0 && !m.tom) H.etiket(ctx, "HCl", m.x, m.y - h * 0.62, 14);
     };
 
     P.tegnUr = function (ctx) {
@@ -389,9 +431,20 @@
             ctx.beginPath(); ctx.arc(u.x, u.y, r, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
         }
+        ctx.save();
+        ctx.strokeStyle = "#2a2f38";
+        for (var i = 0; i < 60; i++) {
+            var vi = i / 30 * Math.PI, stor = i % 5 === 0, r1 = r * (stor ? 0.84 : 0.9);
+            ctx.lineWidth = stor ? Math.max(1.6, r * 0.035) : Math.max(0.8, r * 0.014);
+            ctx.beginPath();
+            ctx.moveTo(u.x + Math.cos(vi) * r1, u.y + Math.sin(vi) * r1);
+            ctx.lineTo(u.x + Math.cos(vi) * r * 0.96, u.y + Math.sin(vi) * r * 0.96);
+            ctx.stroke();
+        }
+        ctx.restore();
         [[0, "60"], [15, "15"], [30, "30"], [45, "45"]].forEach(function (z) {
             var v = z[0] / 60 * Math.PI * 2 - Math.PI / 2;
-            H.tekst(ctx, z[1], u.x + Math.cos(v) * r * 0.66, u.y + Math.sin(v) * r * 0.66 + 1, Math.max(11, r * 0.24), "#2a2f38", "center", "600");
+            H.tekst(ctx, z[1], u.x + Math.cos(v) * r * 0.63, u.y + Math.sin(v) * r * 0.63 + 1, Math.max(11, r * 0.24), "#2a2f38", "center", "600");
         });
         var t = this.ur.t, a = (t % 60) / 60 * Math.PI * 2 - Math.PI / 2;
         ctx.save();

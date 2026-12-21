@@ -1985,30 +1985,30 @@ function opdaterBar() {
     elBarRef.style.opacity = delingT;
 }
 
-/* --- Tegninger af udstyret fra ChatGPT (18. dec. 2026). Indtil et billede er
-   hentet, tegnes den gamle kodetegning. Væske, gas, pulver, flamme, damp og
-   termometerets søjle tegnes stadig af koden. --- */
+/* --- Udstyret er fotos (foto_indgreb/, 19. dec. 2026, se animationsforslag/loeft-19-dec).
+   Væske, gas, pulver, flamme, damp og termometerets søjle tegnes af koden, så de kan
+   ændre sig. Alt står på en bordplade i et lyst laboratorium, der er baggrund for hele
+   scenen (saetRum). --- */
 var IG_BIL = {};
-["reagensglas", "baegerglas", "bad", "termometer", "varmeplade", "braender",
-    "sprojte", "stempel", "isterning1", "isterning2", "isterning3"].forEach(function (n) {
+["reagensglas", "baegerglas", "bad", "termometer", "varmeplade", "varmeplade_spejl", "braender",
+    "braender_spejl", "sprojte", "stempel", "klemme", "stang", "fod", "fod_spejl",
+    "isterning1", "isterning2", "isterning3", "korn"].forEach(function (n) {
     var im = new Image();
-    im.src = "bil/indgreb/" + n + ".webp?v=18dec";
+    im.src = "foto_indgreb/" + n + ".webp?v=19dec";
     IG_BIL[n] = im;
 });
 function igBil(n) {
     var im = IG_BIL[n];
     return im && im.complete && im.naturalWidth > 0 ? im : null;
 }
-/* Brøkdele af billedets bredde og højde: ydervægge (vaeg), indervægge (ind),
+/* Brøkdele af fotoets bredde og højde: ydervægge (vaeg), indervægge (ind),
    hvor kanten foroven slutter (k0), hvor bunden begynder (k1) og bundlinjen (bund) */
 var IG_MAAL = {
-    reagensglas: { vaeg0: 0.0679, vaeg1: 0.9321, ind0: 0.0929, ind1: 0.9107, k0: 0.0229, k1: 0.8933, bund: 1.0 },
-    baegerglas: { vaeg0: 0.0214, vaeg1: 0.9211, ind0: 0.0316, ind1: 0.9109, k0: 0.0948, k1: 0.9653, bund: 0.9715 },
-    bad: { vaeg0: 0.0176, vaeg1: 0.9824, ind0: 0.0251, ind1: 0.9768, k0: 0.0405, k1: 0.9662, bund: 0.972 },
-    sprojte: { vaeg0: 0.141, vaeg1: 0.859, ind0: 0.1598, ind1: 0.844, k0: 0.0311, k1: 0.8336, bund: 0.8379 },
-    termometer: { vaeg0: 0, vaeg1: 1, k0: 0.03, k1: 0.8778, bund: 0.9403 },
-    braender: { vaeg0: 0.412, vaeg1: 0.58, k0: 0.08, k1: 0.64, bund: 1 },
-    stempel: { k0: 0.0342, k1: 0.9116 }
+    reagensglas: { vaeg0: 0.055, vaeg1: 0.937, ind0: 0.11, ind1: 0.885, k0: 0.045, k1: 0.885, bund: 0.995 },
+    baegerglas: { vaeg0: 0.0371, vaeg1: 0.903, ind0: 0.058, ind1: 0.882, k0: 0.162, k1: 0.865, bund: 0.993 },
+    bad: { vaeg0: 0.0158, vaeg1: 0.9827, ind0: 0.03, ind1: 0.968, flade: 0.159, k0: 0.21, k1: 0.833, bund: 0.986 },
+    sprojte: { vaeg0: 0.155, vaeg1: 0.837, ind0: 0.185, ind1: 0.81, k0: 0.056, k1: 0.826, bund: 0.851 },
+    termometer: { vaeg0: 0, vaeg1: 1, k0: 0.06, k1: 0.86, bund: 1 }
 };
 function igSkala(im, m, x0, x1) {
     return (x1 - x0) / ((m.vaeg1 - m.vaeg0) * im.naturalWidth);
@@ -2017,7 +2017,7 @@ function igSkala(im, m, x0, x1) {
 function igX(m, brok, x0, x1) {
     return x0 + (brok - m.vaeg0) / (m.vaeg1 - m.vaeg0) * (x1 - x0);
 }
-/* Billedet tegnes i tre vandrette skiver: kanten foroven og bunden i naturlig
+/* Fotoet tegnes i tre vandrette skiver: kanten foroven og bunden i naturlig
    størrelse, midten strakt, så glasset kan få den højde, koden beder om.
    yTop er billedets øverste række, yBund er rækken m.bund. */
 function igTegn3(ctx, im, m, x0, x1, yTop, yBund) {
@@ -2027,48 +2027,67 @@ function igTegn3(ctx, im, m, x0, x1, yTop, yBund) {
     var a = m.k0 * Hn, b = m.k1 * Hn;
     var yA = yTop + a * s, yB = yBund - (m.bund * Hn - b) * s;
     ctx.drawImage(im, 0, 0, W, a, dx, yTop, dw, a * s);
-    if (yB > yA) { ctx.drawImage(im, 0, a, W, b - a, dx, yA - 0.5, dw, yB - yA + 1); }
+    if (yB > yA) { ctx.drawImage(im, 0, a, W, b - a, dx, yA - 0.25, dw, yB - yA + 0.5); }
     ctx.drawImage(im, 0, b, W, Hn - b, dx, yB, dw, (Hn - b) * s);
 }
 
-/* Beholderen placeres lodret centreret i sin egen halvdel af tegnefeltet,
-   så referenceglasset og elevens eget glas står side om side. */
+/* Laboratoriet bag hele scenen: bordpladens bagkant (758 af 1024 i fotoet) staar 34 px
+   over den linje, tingene staar paa. Øverst et lyst slør, så ligningen kan læses. */
+var rumSidst = "";
+function saetRum(linje, k) {
+    var s = elScene.getBoundingClientRect(), c = labCanvas.getBoundingClientRect();
+    var by = c.top - s.top + linje - 34 * k;
+    var z = Math.max(s.width / 1536, by / 758, (s.height - by) / 266);
+    var ny = [Math.round((s.width - 1536 * z) * 0.36), Math.round(by - 758 * z), Math.round(1536 * z), Math.round(1024 * z)].join("px ") + "px";
+    if (ny === rumSidst) { return; }
+    rumSidst = ny;
+    var d = ny.split(" ");
+    elScene.style.background = "linear-gradient(rgba(246,248,250,0.86), rgba(246,248,250,0.5) 90px, rgba(246,248,250,0) 220px), " +
+        "url('foto_indgreb/bord_lys.webp?v=19dec') " + d[0] + " " + d[1] + " / " + d[2] + " " + d[3] + " no-repeat, #e4e8ed";
+}
+
+/* Opstillingens mål. Alt står på bordet i y = H (i tegningens egne enheder);
+   g.bund er beholderens bund, g.top dens kant og g.fyld væskens højde. */
 function beholderGeometri(B, H, cx, t) {
-    var g = { cx: cx };
+    var g = { cx: cx, bord: H, arm: beg(B * 0.165, 82, 122) };
     if (sys.beholder === "reagensglas") {
-        g.indreH = beg(H - 110, 130, 300);
-        g.hw = 36;
-        g.badBredde = 68;
-        g.bund = (H + g.indreH) / 2 - 22;
+        g.hw = 37;
+        g.bund = H - 34;
+        g.indreH = beg(g.bund - 66, 150, 350);
         g.top = g.bund - g.indreH;
-        g.fyld = beg(g.indreH * 0.55 * t.volumen, 38, g.indreH - 42);
+        g.fyld = beg(g.indreH * 0.52 * t.volumen, 38, g.indreH - 70);
+        g.badH = beg(g.indreH * 0.62, 110, 215);
+        g.badHw = g.hw + 60;
+        g.klemme = g.top + 36;
     } else if (sys.beholder === "baegerglas") {
-        g.indreH = beg(H - 120, 120, 240);
-        g.hw = 68;
-        g.badBredde = 74;
-        g.bund = (H + g.indreH) / 2 - 26;
+        g.pladeB = Math.min(268, B / 2 - 26);
+        g.pladeH = g.pladeB * 214 / 620;
+        g.hw = g.pladeB * 0.32;
+        g.bund = H - g.pladeH + 3;
+        g.indreH = beg(g.bund - 26, 120, g.hw * 2.75);
         g.top = g.bund - g.indreH;
-        g.fyld = beg(g.indreH * 0.58 * t.volumen, 36, g.indreH - 26);
+        g.fyld = beg(g.indreH * 0.55 * t.volumen, 36, g.indreH - 34);
     } else if (sys.beholder === "fastStof") {
-        /* reagensglas med pulver — der skal være plads til gasbrænderen under */
-        g.indreH = beg(H - 180, 110, 250);
-        g.hw = 36;
-        g.badBredde = 68;
-        g.bund = (H + g.indreH) / 2 - 62;
+        /* reagensglas med pulver over gasbrænderen */
+        g.hw = 35;
+        g.braenderH = beg(H * 0.29, 86, 150);
+        g.mund = H - g.braenderH;
+        g.bund = g.mund - 30;
+        g.indreH = beg(g.bund - 56, 110, 290);
         g.top = g.bund - g.indreH;
-        g.fyld = beg(g.indreH * 0.28 * t.volumen, 24, g.indreH - 54);
-        g.tekstY = 110;
+        g.fyld = beg(g.indreH * 0.25 * t.volumen, 24, g.indreH - 60);
+        g.klemme = g.top + 34;
     } else {
-        /* gassprøjten skal have plads til stempelstangen over cylinderen
-           og til spidsen med proppen under den */
-        g.indreH = beg(H - 180, 120, 270);
-        g.hw = 44;
-        g.badBredde = 76;
-        g.bund = (H + g.indreH) / 2 - 30;
+        /* gassprøjten med spidsen nedad: under cylinderen er der spids og prop,
+           over den skal der være plads til stemplet */
+        g.hw = 43;
+        g.bund = H - 92;
+        g.indreH = beg((g.bund - 8) / 1.55, 112, 262);
         g.top = g.bund - g.indreH;
-        g.fyld = beg(g.indreH * 0.36 * t.volumen, 24, g.indreH - 30);
-        g.tekstY = 84;
-        g.badUnder = 60;
+        g.fyld = beg(g.indreH * 0.34 * t.volumen, 18, g.indreH - 30);
+        g.badH = beg(92 + g.indreH * 0.5, 130, 235);
+        g.badHw = g.hw + 62;
+        g.klemme = g.top + 30;
     }
     return g;
 }
@@ -2083,6 +2102,11 @@ function tegnLab() {
     var ctx = labCtx, B = d.b, H = d.h;
     ctx.clearRect(0, 0, B, H);
 
+    /* Lave tegnefelter (med grafen fremme) tegnes lidt mindre. Billedteksten beholder
+       sin størrelse og står på bordet nederst. */
+    var linje = H - 48, k = beg(linje / 440, 0.68, 1);
+    saetRum(linje, k);
+
     var udfoert = fase === "udfoert" || fase === "faerdig";
     var delingMaal = udfoert ? 1 : 0;
     delingT += (delingMaal - delingT) * 0.12;
@@ -2092,794 +2116,513 @@ function tegnLab() {
     if (e > 0) {
         ctx.save();
         ctx.globalAlpha = e;
-        /* Skillelinje mellem de to glas */
-        ctx.strokeStyle = "rgba(120,132,145,0.28)";
-        ctx.setLineDash([5, 6]);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(B / 2, 18);
-        ctx.lineTo(B / 2, H - 14);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        tegnGlas(ctx, B, H, B * 0.26, refTilstand, boblerRef, null, "Reference", "før indgrebet");
+        tegnGlas(ctx, B, linje, k, B * 0.25, refTilstand, boblerRef, null, "Reference", "før indgrebet");
         ctx.restore();
     }
-    tegnGlas(ctx, B, H, lerp(B * 0.5, B * 0.74, e), tilstand, boblerNu, partikler, "Dit glas",
+    tegnGlas(ctx, B, linje, k, lerp(B * 0.5, B * 0.75, e), tilstand, boblerNu, partikler, "Dit glas",
         udfoert ? "efter indgrebet" : "før indgrebet");
 }
 
-function tegnGlas(ctx, B, H, cx, t, bobler, faldende, titel, undertitel) {
-    var g = beholderGeometri(B, H, cx, t);
+function tegnGlas(ctx, B, linje, k, cx, t, bobler, faldende, titel, undertitel) {
+    ctx.save();
+    ctx.scale(k, k);
+    var g = beholderGeometri(B / k, linje / k, cx / k, t);
     var fr = sys.farve(t);
 
-    if (sys.beholder === "reagensglas") {
-        tegnBad(ctx, g, t, g.badBredde, Math.min(g.indreH * 0.72, 190));
-        tegnReagensglas(ctx, g, fr, t, bobler, faldende);
-    } else if (sys.beholder === "baegerglas") {
+    if (sys.beholder === "baegerglas") {
         tegnVarmeplade(ctx, g, t);
         tegnBaegerglas(ctx, g, fr, t, bobler, faldende);
-    } else if (sys.beholder === "fastStof") {
-        tegnFlamme(ctx, g, t);
-        tegnPulverglas(ctx, g, fr, t);
     } else {
-        tegnBad(ctx, g, t, g.badBredde, Math.min(g.indreH * 0.68, 195) + 46);
-        tegnSproejte(ctx, g, fr, t);
+        tegnStativ(ctx, g);
+        if (sys.beholder === "fastStof") { tegnBraender(ctx, g, t); }
+        else { tegnBad(ctx, g, t); }
+        tegnHaengendeTermometer(ctx, g, t);
+        if (sys.beholder === "reagensglas") { tegnReagensglas(ctx, g, fr, t, bobler, faldende); }
+        else if (sys.beholder === "fastStof") { tegnPulverglas(ctx, g, fr, t); }
+        else { tegnSproejte(ctx, g, fr, t); }
+        tegnKlemme(ctx, g);
+        if (g.bad) { tegnBadForan(ctx, g); }
     }
-    tegnLilleTermometer(ctx, g, t);
-    if (g.bad) { tegnBadForan(ctx, g); }
-    tegnBilledtekst(ctx, g, t, titel, undertitel);
+    ctx.restore();
+    tegnBilledtekst(ctx, cx, linje, t, titel, undertitel);
 }
 
-/* Navn og tilstand under hvert glas */
-function tegnBilledtekst(ctx, g, t, titel, undertitel) {
+/* Navn og tilstand under hvert glas, på bordpladen */
+function tegnBilledtekst(ctx, cx, linje, t, titel, undertitel) {
     var linje2 = undertitel + " · " + Math.round(t.temp) + " °C";
     if (sys.beholder === "sproejte") { linje2 += " · V = " + dk(t.volumen, 1) + "×"; }
     if (sys.beholder === "fastStof") { linje2 += " · pulver " + dk(t.volumen, 1) + "×"; }
-    var y = g.tekstY || 52;
     ctx.save();
     ctx.textAlign = "center";
-    ctx.fillStyle = "#2b3540";
-    ctx.font = "bold 13px Segoe UI, sans-serif";
-    ctx.fillText(titel, g.cx, g.bund + y);
-    ctx.fillStyle = "#6a7580";
-    ctx.font = "11px Segoe UI, sans-serif";
-    ctx.fillText(linje2, g.cx, g.bund + y + 16);
+    ctx.fillStyle = "#1f2730";
+    ctx.font = "bold 14px Segoe UI, sans-serif";
+    ctx.fillText(titel, cx, linje + 23);
+    ctx.fillStyle = "#46505b";
+    ctx.font = "12px Segoe UI, sans-serif";
+    ctx.fillText(linje2, cx, linje + 40);
     ctx.restore();
 }
 
+/* Skyggen under noget, der står på bordet: midten x, bordet y, halv bredde r */
+function tegnSkygge(ctx, x, y, r, styrke) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, 0.085);
+    var sk = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.16);
+    sk.addColorStop(0, "rgba(38,48,60," + styrke + ")");
+    sk.addColorStop(1, "rgba(38,48,60,0)");
+    ctx.fillStyle = sk;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+/* --- stativet: fod, stang og klemmen om beholderen --- */
+function tegnStativ(ctx, g) {
+    var fod = igBil("fod"), stang = igBil("stang"), spejl = igBil("fod_spejl");
+    var x = g.cx - g.arm, b = 2 * g.arm + 8;
+    tegnSkygge(ctx, g.cx, g.bord - 1, b * 0.52, 0.5);
+    if (spejl) { ctx.drawImage(spejl, x - 22, g.bord - 1, b, b * 29 / 424); }
+    if (stang) {
+        var top = g.klemme - 34;
+        ctx.drawImage(stang, x - 4, top, 8, g.bord - 10 - top);
+    }
+    if (fod) { ctx.drawImage(fod, x - 22, g.bord - b * 32 / 424, b, b * 32 / 424); }
+}
+function tegnKlemme(ctx, g) {
+    var im = igBil("klemme");
+    if (!im) { return; }
+    /* fingeren går om glassets forside; armen strækkes til stangen */
+    var W = im.naturalWidth, Hn = im.naturalHeight;
+    var a = W * 0.215, b = W * 0.632, s = (2 * g.hw + 10) / (W * 0.276);
+    var h = Hn * s, y = g.klemme - h / 2, slut = g.cx + g.hw + 5;
+    var x2 = slut - (W - b) * s, x0 = g.cx - g.arm - W * 0.131 * s, x1 = x0 + a * s;
+    ctx.drawImage(im, 0, 0, a, Hn, x0, y, a * s, h);
+    if (x2 > x1) { ctx.drawImage(im, a, 0, b - a, Hn, x1 - 0.5, y, x2 - x1 + 1, h); }
+    ctx.drawImage(im, b, 0, W - b, Hn, x2, y, (W - b) * s, h);
+}
+
 /* --- gasbrænder under reagensglasset med fast stof --- */
-function tegnFlamme(ctx, g, t) {
-    var cx = g.cx, y = g.bund + 8;
-    var bil = igBil("braender");
+function tegnBraender(ctx, g, t) {
+    var bil = igBil("braender"), spejl = igBil("braender_spejl");
+    var h = g.braenderH, b = h * 330 / 511, x = g.cx - b * 0.3946, m = g.mund;
+    tegnSkygge(ctx, x + b * 0.42, g.bord - 1, b * 0.5, 0.55);
+    if (t.temp > 35) {
+        var f = 1 + 0.035 * Math.sin(performance.now() / 260);
+        var r = b * 0.1, top = g.bund - 14 * f, cx = g.cx;
+        ctx.save();
+        /* den ydre kegle breder sig om glassets bund */
+        var fg = ctx.createLinearGradient(0, m, 0, top);
+        fg.addColorStop(0, "rgba(44,92,214,0.75)");
+        fg.addColorStop(0.5, "rgba(86,128,232,0.5)");
+        fg.addColorStop(1, "rgba(150,140,230,0.05)");
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(cx - r, m + 2);
+        ctx.bezierCurveTo(cx - r * 1.9, m - 14, cx - r * 2.5, g.bund + 2, cx - r * 1.5, top);
+        ctx.quadraticCurveTo(cx, top - 8, cx + r * 1.5, top);
+        ctx.bezierCurveTo(cx + r * 2.5, g.bund + 2, cx + r * 1.9, m - 14, cx + r, m + 2);
+        ctx.closePath();
+        ctx.fill();
+        /* den indre, lyseblå kegle */
+        var ig = ctx.createLinearGradient(0, m, 0, m - 24 * f);
+        ig.addColorStop(0, "rgba(70,150,255,0.95)");
+        ig.addColorStop(1, "rgba(196,238,255,0.95)");
+        ctx.fillStyle = ig;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.8, m + 2);
+        ctx.quadraticCurveTo(cx - r * 0.7, m - 12, cx, m - 24 * f);
+        ctx.quadraticCurveTo(cx + r * 0.7, m - 12, cx + r * 0.8, m + 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+    if (spejl) { ctx.drawImage(spejl, x, g.bord - 1, b, h * 0.18); }
+    if (bil) { ctx.drawImage(bil, x, m, b, h); }
+}
+
+/* Vanddamp: bløde puste, der stiger langsomt fra y op til y - h */
+function tegnDamp(ctx, x0, x1, y, h, styrke) {
+    var tid = performance.now() / 5200, i;
+    ctx.save();
+    for (i = 0; i < 7; i++) {
+        var u = (tid + i * 0.39) % 1, plads = ((i * 0.37) % 1) * 0.8 + 0.1;
+        var x = x0 + (x1 - x0) * plads + 5 * Math.sin(u * 5 + i), r = 14 + 16 * u;
+        var a = styrke * Math.sin(Math.PI * u);
+        var p = ctx.createRadialGradient(x, y - u * h, 0, x, y - u * h, r);
+        p.addColorStop(0, "rgba(168,184,200," + a.toFixed(3) + ")");
+        p.addColorStop(0.5, "rgba(176,191,206," + (a * 0.45).toFixed(3) + ")");
+        p.addColorStop(1, "rgba(184,198,212,0)");
+        ctx.fillStyle = p;
+        ctx.fillRect(x - r, y - u * h - r, 2 * r, 2 * r);
+    }
+    ctx.restore();
+}
+
+/* Kornene fra fotoet af fine krystaller lægges som skygger oven på en farve */
+function tegnKorn(ctx, x, y, b, h) {
+    var im = igBil("korn");
+    if (!im) { return; }
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    var s = 150, i, j;
+    for (i = 0; i * s < b; i++) { for (j = 0; j * s < h; j++) { ctx.drawImage(im, x + i * s, y + j * s, s, s); } }
+    ctx.restore();
+}
+
+/* Rund skygge i et cylindrisk glas: mørkere mod siderne */
+function tegnRunding(ctx, x0, x1, y0, y1, styrke) {
+    var s = ctx.createLinearGradient(x0, 0, x1, 0);
+    s.addColorStop(0, "rgba(16,24,34," + 0.46 * styrke + ")");
+    s.addColorStop(0.14, "rgba(16,24,34," + 0.16 * styrke + ")");
+    s.addColorStop(0.3, "rgba(255,255,255," + 0.16 * styrke + ")");
+    s.addColorStop(0.5, "rgba(255,255,255,0)");
+    s.addColorStop(0.86, "rgba(16,24,34," + 0.13 * styrke + ")");
+    s.addColorStop(1, "rgba(16,24,34," + 0.46 * styrke + ")");
+    ctx.fillStyle = s;
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+}
+
+/* Vejen rundt langs indersiden af et reagensglas */
+function rundSti(ctx, g, ri) {
+    return function () {
+        ctx.beginPath();
+        ctx.moveTo(g.cx - ri, g.top);
+        ctx.lineTo(g.cx - ri, g.bund - g.hw);
+        ctx.arc(g.cx, g.bund - g.hw, ri, Math.PI, 0, true);
+        ctx.lineTo(g.cx + ri, g.top);
+        ctx.closePath();
+    };
+}
+function tegnGlasset(ctx, navn, g, sti) {
+    var bil = igBil(navn);
     if (bil) {
-        /* brænderen fra ChatGPT: munden 24 px under glasset, røret gjort kortere */
-        var m = IG_MAAL.braender;
-        var s = igSkala(bil, m, cx - 5, cx + 5);
-        var mund = g.bund + 24;
-        var Hn = bil.naturalHeight;
-        igTegn3(ctx, bil, m, cx - 5, cx + 5, mund, mund + m.k0 * Hn * s + 6 + (1 - m.k1) * Hn * s);
-        if (t.temp > 35) {
-            var f = 1 + 0.06 * Math.sin(performance.now() / 110);
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(cx - 6.5, mund + 1);
-            ctx.quadraticCurveTo(cx - 8, mund - 16, cx, g.bund - 8 * f);
-            ctx.quadraticCurveTo(cx + 8, mund - 16, cx + 6.5, mund + 1);
-            ctx.closePath();
-            ctx.fillStyle = "rgba(96,152,228,0.62)";
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(cx - 3.5, mund + 1);
-            ctx.quadraticCurveTo(cx - 3.5, mund - 8, cx, mund - 13 * f);
-            ctx.quadraticCurveTo(cx + 3.5, mund - 8, cx + 3.5, mund + 1);
-            ctx.closePath();
-            ctx.fillStyle = "rgba(158,206,255,0.92)";
-            ctx.fill();
-            ctx.restore();
-        }
+        igTegn3(ctx, bil, IG_MAAL[navn], g.cx - g.hw, g.cx + g.hw, g.top - 6, g.bund);
         return;
     }
     ctx.save();
-    ctx.fillStyle = "#5d646d";
-    ctx.fillRect(cx - 6, y + 30, 12, 20);
-    ctx.fillRect(cx - 19, y + 48, 38, 8);
-    if (t.temp > 35) {
-        var f = 1 + 0.09 * Math.sin(performance.now() / 110);
-        ctx.beginPath();
-        ctx.moveTo(cx - 14, y + 32);
-        ctx.quadraticCurveTo(cx - 12, y + 4, cx, y - 12 * f);
-        ctx.quadraticCurveTo(cx + 12, y + 4, cx + 14, y + 32);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(96,152,228,0.7)";
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(cx - 6, y + 32);
-        ctx.quadraticCurveTo(cx - 5, y + 14, cx, y + 4 * f);
-        ctx.quadraticCurveTo(cx + 5, y + 14, cx + 6, y + 32);
-        ctx.closePath();
-        ctx.fillStyle = "rgba(158,206,255,0.92)";
-        ctx.fill();
-    }
+    sti();
+    ctx.strokeStyle = "rgba(60,72,84,0.6)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.restore();
 }
 
 /* --- reagensglas med fast stof og vanddamp --- */
 function tegnPulverglas(ctx, g, fr, t) {
-    var cx = g.cx, r = g.hw, top = g.top, bund = g.bund;
-    var pTop = bund - g.fyld;
-    var i;
-    var bil = igBil("reagensglas");
-    var m = IG_MAAL.reagensglas;
-    /* med billedet klippes pulver og damp til glassets indervægge */
-    var ri = bil ? r * (m.ind1 - m.ind0) / (m.vaeg1 - m.vaeg0) : r;
-
-    var sti = function () {
-        ctx.beginPath();
-        ctx.moveTo(cx - ri, top);
-        ctx.lineTo(cx - ri, bund - r);
-        ctx.arc(cx, bund - r, ri, Math.PI, 0, true);
-        ctx.lineTo(cx + ri, top);
-    };
+    var cx = g.cx, m = IG_MAAL.reagensglas;
+    var ri = g.hw * (m.ind1 - m.ind0) / (m.vaeg1 - m.vaeg0);
+    var pTop = g.bund - g.fyld, sti = rundSti(ctx, g, ri), i;
 
     ctx.save();
     sti();
-    ctx.closePath();
-    ctx.fillStyle = "rgba(255,255,255,0.62)";
-    ctx.fill();
-    ctx.restore();
-
-    /* vanddamp over pulveret */
-    if (t.bobler > 0.05) {
-        ctx.save();
-        sti();
-        ctx.closePath();
-        ctx.clip();
-        var tid = performance.now() / 700;
-        ctx.strokeStyle = "rgba(150,182,210," + (0.25 + 0.45 * beg(t.bobler, 0, 1)) + ")";
-        ctx.lineWidth = 4;
-        ctx.lineCap = "round";
-        for (i = 0; i < 3; i++) {
-            var bx = cx - r + (i + 0.5) * (2 * r / 3);
-            ctx.beginPath();
-            ctx.moveTo(bx, pTop - 6);
-            ctx.quadraticCurveTo(bx + 8 * Math.sin(tid + i), pTop - 34, bx - 6 * Math.sin(tid + i), pTop - 62);
-            ctx.stroke();
-        }
-        ctx.restore();
+    ctx.clip();
+    if (t.bobler > 0.05) { tegnDamp(ctx, cx - ri, cx + ri, pTop, 110, 0.5 * beg(0.35 + t.bobler, 0, 1)); }
+    /* pulveret ligger med en ujævn overflade */
+    ctx.beginPath();
+    ctx.moveTo(cx - ri, g.bund + 6);
+    ctx.lineTo(cx - ri, pTop + 3);
+    for (i = 0; i <= 24; i++) {
+        ctx.lineTo(cx - ri + i * ri / 12, pTop + 1.1 * Math.sin(i * 0.9) + 0.6 * Math.sin(i * 2.3) - 4 * Math.sin(Math.PI * i / 24));
     }
-
-    /* selve pulveret */
-    ctx.save();
-    sti();
+    ctx.lineTo(cx + ri, g.bund + 6);
     ctx.closePath();
     ctx.clip();
     ctx.fillStyle = rgbTekst(fr.farve);
-    ctx.fillRect(cx - r, pTop, 2 * r, bund - pTop + 8);
-    for (i = 0; i < 9; i++) {
-        var kx = cx - r + (i + 0.5) * (2 * r / 9);
-        ctx.beginPath();
-        ctx.arc(kx, pTop + (i % 2 === 0 ? 0 : 3), 4.5, 0, Math.PI * 2);
-        ctx.fill();
-    }
-    ctx.fillStyle = "rgba(0,0,0,0.13)";
-    ctx.fillRect(cx - r, bund - 12, 2 * r, 18);
-    /* kant langs pulverets overflade, så hvidt pulver også kan ses */
-    ctx.strokeStyle = "rgba(74,86,99,0.55)";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    for (i = 0; i <= 9; i++) {
-        var sx = cx - r + i * (2 * r / 9);
-        if (i === 0) { ctx.moveTo(sx, pTop + 2); } else { ctx.lineTo(sx, pTop + (i % 2 === 0 ? 2 : 5)); }
-    }
-    ctx.stroke();
+    ctx.fillRect(cx - ri, pTop - 8, 2 * ri, g.bund - pTop + 14);
+    tegnKorn(ctx, cx - ri, pTop - 8, 2 * ri, g.bund - pTop + 14);
+    tegnRunding(ctx, cx - ri, cx + ri, pTop - 8, g.bund + 6, 0.65);
+    var ov = ctx.createLinearGradient(0, pTop - 5, 0, pTop + 9);
+    ov.addColorStop(0, "rgba(40,50,62,0.34)");
+    ov.addColorStop(1, "rgba(40,50,62,0)");
+    ctx.fillStyle = ov;
+    ctx.fillRect(cx - ri, pTop - 8, 2 * ri, 18);
     ctx.restore();
-
-    if (bil) {
-        igTegn3(ctx, bil, m, cx - r, cx + r, top - 5, bund);
-        return;
-    }
-
-    tegnGlaskant(ctx, sti, 3);
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(cx, top, r, 8, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(60,72,84,0.75)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
-    ctx.lineWidth = 6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(cx - r + 12, top + 22);
-    ctx.lineTo(cx - r + 12, bund - 40);
-    ctx.stroke();
-    ctx.restore();
+    tegnGlasset(ctx, "reagensglas", g, sti);
 }
 
-/* --- vandbad / isbad bag beholderen --- */
-function tegnBad(ctx, g, t, halvBredde, hoejde) {
-    var varm = t.temp > 35;
-    var kold = t.temp < 10;
+/* --- vandbad eller isbad: vandet og isen bag beholderen --- */
+function tegnBad(ctx, g, t) {
+    var varm = t.temp > 35, kold = t.temp < 10;
     if (!varm && !kold) { return; }
-    var x = g.cx - halvBredde - 18;
-    var w = 2 * (halvBredde + 18);
-    var y = g.bund + (g.badUnder || 14) - hoejde;
-    var h = hoejde;
-
-    var bil = igBil("bad");
-    if (bil) {
-        tegnBadBil(ctx, g, bil, varm, x, y, w, h);
-        g.bad = { bil: bil, varm: varm, x: x, y: y, w: w, h: h };
-        return;
-    }
-
+    var bil = igBil("bad"), m = IG_MAAL.bad;
+    var x0 = g.cx - g.badHw, x1 = g.cx + g.badHw, bund = g.bord - 2, y = g.bord - g.badH;
+    var s = bil ? igSkala(bil, m, x0, x1) : 0.35, Hn = bil ? bil.naturalHeight : 363;
+    var bd = g.bad = { varm: varm, x0: x0, x1: x1, y: y, bund: bund, bil: bil, flade: y + m.flade * Hn * s };
+    bd.xi0 = igX(m, m.ind0, x0, x1);
+    bd.xi1 = igX(m, m.ind1, x0, x1);
+    tegnSkygge(ctx, g.cx, g.bord - 1, g.badHw, 0.5);
+    var gb = bund - (m.bund - 0.93) * Hn * s;
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, y + h - 12);
-    ctx.quadraticCurveTo(x, y + h, x + 12, y + h);
-    ctx.lineTo(x + w - 12, y + h);
-    ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - 12);
-    ctx.lineTo(x + w, y);
+    ctx.moveTo(bd.xi0, bd.flade);
+    ctx.lineTo(bd.xi0, gb - 12);
+    ctx.quadraticCurveTo(bd.xi0, gb, bd.xi0 + 14, gb);
+    ctx.lineTo(bd.xi1 - 14, gb);
+    ctx.quadraticCurveTo(bd.xi1, gb, bd.xi1, gb - 12);
+    ctx.lineTo(bd.xi1, bd.flade);
     ctx.closePath();
-    var g = ctx.createLinearGradient(0, y, 0, y + h);
+    var v = ctx.createLinearGradient(0, bd.flade, 0, gb);
     if (varm) {
-        g.addColorStop(0, "rgba(236,150,90,0.32)");
-        g.addColorStop(1, "rgba(214,88,48,0.42)");
+        v.addColorStop(0, "rgba(240,168,120,0.30)");
+        v.addColorStop(1, "rgba(226,120,78,0.34)");
     } else {
-        g.addColorStop(0, "rgba(150,205,240,0.42)");
-        g.addColorStop(1, "rgba(96,168,222,0.5)");
+        v.addColorStop(0, "rgba(150,204,236,0.40)");
+        v.addColorStop(1, "rgba(86,158,212,0.44)");
     }
-    ctx.fillStyle = g;
+    ctx.fillStyle = v;
     ctx.fill();
-    ctx.strokeStyle = "rgba(90,105,120,0.45)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    if (kold) {
-        var terninger = [[0.16, 0.14], [0.72, 0.1], [0.42, 0.3], [0.86, 0.34], [0.06, 0.42]];
-        ctx.fillStyle = "rgba(255,255,255,0.75)";
-        ctx.strokeStyle = "rgba(120,170,205,0.8)";
-        ctx.lineWidth = 1.4;
-        var i;
-        for (i = 0; i < terninger.length; i++) {
-            var tx = x + terninger[i][0] * w;
-            var ty = y + 10 + terninger[i][1] * h;
-            ctx.beginPath();
-            ctx.rect(tx, ty, 20, 15);
-            ctx.fill();
-            ctx.stroke();
-        }
-    } else {
-        /* damp */
-        var t = performance.now() / 900;
-        ctx.strokeStyle = "rgba(158,172,186,0.55)";
-        ctx.lineWidth = 3;
-        var j;
-        for (j = 0; j < 3; j++) {
-            var bx = x + w * (0.24 + 0.26 * j);
-            ctx.beginPath();
-            ctx.moveTo(bx, y - 4);
-            ctx.quadraticCurveTo(bx + 9 * Math.sin(t + j), y - 22, bx - 6 * Math.sin(t + j), y - 40);
-            ctx.stroke();
-        }
-    }
     ctx.restore();
-}
-
-/* Badet som glasskål fra ChatGPT, bagerste lag: vandet og isterningerne, der
-   flyder i overfladen på begge sider af beholderen. Glasset og dampen kommer
-   i tegnBadForan. */
-function tegnBadBil(ctx, g, bil, varm, x, y, w, h) {
-    var m = IG_MAAL.bad;
-    var xi0 = igX(m, m.ind0, x, x + w), xi1 = igX(m, m.ind1, x, x + w);
-    var flade = y + 12, bundI = y + h - 4, rr = 10;
-    var i;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(xi0, flade);
-    ctx.lineTo(xi0, bundI - rr);
-    ctx.quadraticCurveTo(xi0, bundI, xi0 + rr, bundI);
-    ctx.lineTo(xi1 - rr, bundI);
-    ctx.quadraticCurveTo(xi1, bundI, xi1, bundI - rr);
-    ctx.lineTo(xi1, flade);
-    ctx.closePath();
-    var vg = ctx.createLinearGradient(0, flade, 0, bundI);
-    if (varm) {
-        vg.addColorStop(0, "rgba(236,150,90,0.28)");
-        vg.addColorStop(1, "rgba(214,88,48,0.38)");
-    } else {
-        vg.addColorStop(0, "rgba(150,205,240,0.38)");
-        vg.addColorStop(1, "rgba(96,168,222,0.46)");
-    }
-    ctx.fillStyle = vg;
-    ctx.fill();
-
     if (!varm) {
-        /* isterninger: to i hver side af beholderen */
-        var v0 = xi0 + 3, v1 = g.cx - g.hw + 4;
-        var h0 = g.cx + g.hw - 4, h1 = xi1 - 3;
-        var terninger = [[v0, v1, 0.0, -6, 25, 1], [v0, v1, 1.0, 10, 21, 2],
-            [h0, h1, 0.0, -4, 23, 3], [h0, h1, 1.0, 12, 20, 1]];
-        for (i = 0; i < terninger.length; i++) {
-            var tn = terninger[i];
-            var im = igBil("isterning" + tn[5]);
-            var sz = tn[4];
-            var tx = tn[0] + tn[2] * Math.max(0, tn[1] - tn[0] - sz);
-            if (im) {
-                ctx.drawImage(im, tx, flade + tn[3], sz, sz * im.naturalHeight / im.naturalWidth);
-            } else {
-                ctx.fillStyle = "rgba(255,255,255,0.75)";
-                ctx.fillRect(tx, flade + tn[3], sz, sz * 0.75);
-            }
+        /* isterninger flyder på begge sider af beholderen: kun lidt rager op */
+        var v0 = bd.xi0 + 3, v1 = g.cx - g.hw - 2, h0 = g.cx + g.hw + 2, h1 = bd.xi1 - 3, i;
+        var is = [[v0, v1, 0, -5, 31, 1, -0.1], [v0, v1, 1, 2, 27, 2, 0.25], [h0, h1, 0, -3, 29, 3, 0.15], [h0, h1, 1, -6, 30, 1, 0.4],
+            [v0, v1, 0.5, 24, 25, 3, 0.5], [h0, h1, 0.45, 22, 26, 2, -0.35]];
+        for (i = 0; i < is.length; i++) {
+            var q = is[i], im = igBil("isterning" + q[5]);
+            if (!im) { continue; }
+            ctx.save();
+            ctx.translate(q[0] + q[4] / 2 + q[2] * Math.max(0, q[1] - q[0] - q[4]), bd.flade + q[3] + q[4] / 2);
+            ctx.rotate(q[6]);
+            ctx.drawImage(im, -q[4] / 2, -q[4] / 2, q[4], q[4] * im.naturalHeight / im.naturalWidth);
+            ctx.restore();
         }
     }
-    ctx.restore();
 }
 
-/* Badets glas, vandoverfladen og dampen tegnes foran beholderen og
-   termometeret, så de står nede i vandet. Glasset farver ikke væsken bag det. */
+/* Badets glas, vandets overflade og dampen foran beholderen og termometeret */
 function tegnBadForan(ctx, g) {
-    var bd = g.bad, m = IG_MAAL.bad;
-    var x = bd.x, y = bd.y, w = bd.w, h = bd.h;
-    var xi0 = igX(m, m.ind0, x, x + w), xi1 = igX(m, m.ind1, x, x + w);
-    ctx.save();
-    ctx.strokeStyle = bd.varm ? "rgba(214,120,80,0.4)" : "rgba(90,150,200,0.45)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(xi0, y + 12);
-    ctx.lineTo(xi1, y + 12);
-    ctx.stroke();
-    ctx.restore();
-    igTegn3(ctx, bd.bil, m, x, x + w, y - 2, y + h);
-    if (bd.varm) {
-        /* damp */
-        var tid = performance.now() / 900, i;
-        ctx.save();
-        ctx.strokeStyle = "rgba(158,172,186,0.55)";
-        ctx.lineWidth = 3;
-        ctx.lineCap = "round";
-        for (i = 0; i < 3; i++) {
-            var bx = x + w * (0.24 + 0.26 * i);
-            ctx.beginPath();
-            ctx.moveTo(bx, y - 6);
-            ctx.quadraticCurveTo(bx + 9 * Math.sin(tid + i), y - 24, bx - 6 * Math.sin(tid + i), y - 42);
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
+    var bd = g.bad;
+    if (bd.bil) { igTegn3(ctx, bd.bil, IG_MAAL.bad, bd.x0, bd.x1, bd.y, bd.bund); }
+    if (bd.varm) { tegnDamp(ctx, bd.xi0, bd.xi1, bd.flade - 4, 62, 0.42); }
 }
 
 function tegnVarmeplade(ctx, g, t) {
-    var varm = t.temp > 35;
-    var x = g.cx - 92, w = 184, y = g.bund + 8, h = 26;
-    var bil = igBil("varmeplade");
-    if (bil) {
-        var hb = w * bil.naturalHeight / bil.naturalWidth;
-        var yb = g.bund - 3;
-        ctx.drawImage(bil, x, yb, w, hb);
-        if (varm) {
-            /* den varme plade gløder rødt */
-            ctx.save();
-            ctx.fillStyle = "rgba(226,89,60,0.78)";
-            ctx.shadowColor = "rgba(226,89,60,0.8)";
-            ctx.shadowBlur = 18;
-            ctx.beginPath();
-            ctx.rect(x + w * 0.03, yb + 0.5, w * 0.94, hb * 0.13);
-            ctx.fill();
-            ctx.restore();
-        }
-        return;
+    var bil = igBil("varmeplade"), spejl = igBil("varmeplade_spejl");
+    var b = g.pladeB, h = g.pladeH, x = g.cx - b / 2, y = g.bord - h;
+    tegnSkygge(ctx, g.cx, g.bord - 2, b * 0.48, 0.6);
+    if (spejl) { ctx.drawImage(spejl, x, g.bord - 2, b, h * 0.45); }
+    if (!bil) { return; }
+    ctx.drawImage(bil, x, y, b, h);
+    if (t.temp > 35) {
+        /* pladen er varm: et rødligt skær i kanten og temperaturen i displayet */
+        ctx.save();
+        ctx.globalCompositeOperation = "multiply";
+        var v = ctx.createLinearGradient(x, 0, x + b, 0);
+        v.addColorStop(0, "rgba(255,214,196,1)");
+        v.addColorStop(0.5, "rgba(255,132,92,1)");
+        v.addColorStop(1, "rgba(255,214,196,1)");
+        ctx.fillStyle = v;
+        ctx.fillRect(x + b * 0.045, y + h * 0.005, b * 0.91, h * 0.108);
+        ctx.restore();
+        ctx.save();
+        ctx.fillStyle = "#ff7a5c";
+        ctx.shadowColor = "rgba(255,110,80,0.8)";
+        ctx.shadowBlur = 5;
+        ctx.textAlign = "center";
+        ctx.font = "600 " + Math.round(b * 0.068) + "px Consolas, monospace";
+        ctx.fillText(Math.round(t.temp) + " °C", x + b * 0.5, y + h * 0.625);
+        ctx.restore();
     }
-    ctx.save();
-    ctx.fillStyle = "#5d646d";
-    ctx.beginPath();
-    ctx.rect(x, y, w, h);
-    ctx.fill();
-    ctx.fillStyle = varm ? "#e2593c" : "#8b929a";
-    ctx.beginPath();
-    ctx.rect(x + 14, y - 6, w - 28, 8);
-    ctx.fill();
-    if (varm) {
-        ctx.shadowColor = "rgba(226,89,60,0.8)";
-        ctx.shadowBlur = 22;
-        ctx.beginPath();
-        ctx.rect(x + 14, y - 6, w - 28, 8);
-        ctx.fill();
-    }
-    ctx.restore();
 }
 
 /* --- fælles væskeindhold --- */
 function tegnVaeske(ctx, klipSti, venstre, hoejre, top, bund, fr, t, bobler, faldende) {
+    var midt = (venstre + hoejre) / 2, halv = (hoejre - venstre) / 2, ry = beg(halv * 0.1, 3, 6);
+    var i;
     ctx.save();
     klipSti();
     ctx.clip();
 
+    ctx.beginPath();
+    ctx.ellipse(midt, top, halv, ry, 0, Math.PI, 0, true);
+    ctx.lineTo(hoejre, bund + 8);
+    ctx.lineTo(venstre, bund + 8);
+    ctx.closePath();
     var g = ctx.createLinearGradient(0, top, 0, bund);
-    g.addColorStop(0, rgba(fr.farve, Math.min(1, fr.alfa * 0.82)));
+    g.addColorStop(0, rgba(fr.farve, Math.min(1, fr.alfa * 0.86)));
     g.addColorStop(1, rgba(fr.farve, Math.min(1, fr.alfa * 1.05)));
     ctx.fillStyle = g;
-    ctx.fillRect(venstre, top, hoejre - venstre, bund - top + 6);
-
-    /* overflade */
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.beginPath();
-    ctx.ellipse((venstre + hoejre) / 2, top, (hoejre - venstre) / 2, 7, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.save();
+    ctx.clip();
+    tegnRunding(ctx, venstre, hoejre, top - ry, bund + 8, 0.35 + 0.45 * Math.min(1, fr.alfa));
+    ctx.restore();
 
-    /* bundfald */
+    /* overfladen set lidt oppefra, med en lys rand, hvor væsken kryber op ad glasset */
+    ctx.beginPath();
+    ctx.ellipse(midt, top, halv, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = rgba(fr.farve, Math.min(1, fr.alfa * 0.6));
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.38)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    /* bundfald: fine krystaller på bunden */
     if (t.bundfald > 0.01) {
         var mh = 8 + 30 * beg(t.bundfald, 0, 1);
+        ctx.save();
         ctx.beginPath();
-        ctx.moveTo(venstre, bund + 4);
-        ctx.quadraticCurveTo((venstre + hoejre) / 2, bund - mh * 2.1, hoejre, bund + 4);
+        ctx.moveTo(venstre, bund + 8);
+        ctx.lineTo(venstre, bund - mh * 0.35);
+        ctx.quadraticCurveTo(midt, bund - mh * 1.9, hoejre, bund - mh * 0.35);
+        ctx.lineTo(hoejre, bund + 8);
         ctx.closePath();
-        var bg = ctx.createLinearGradient(0, bund - mh, 0, bund + 4);
-        bg.addColorStop(0, sys.bundfaldFarve);
-        bg.addColorStop(1, "rgba(120,128,138,0.9)");
-        ctx.fillStyle = bg;
-        ctx.fill();
-        ctx.strokeStyle = "rgba(45,55,66,0.55)";
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
+        ctx.clip();
+        ctx.fillStyle = sys.bundfaldFarve;
+        ctx.fillRect(venstre, bund - mh * 2, hoejre - venstre, mh * 2 + 10);
+        tegnKorn(ctx, venstre, bund - mh * 2, hoejre - venstre, mh * 2 + 10);
+        tegnRunding(ctx, venstre, hoejre, bund - mh * 2, bund + 10, 0.8);
+        ctx.restore();
     }
 
     /* faldende partikler (kun i elevens eget glas) */
     var vaeskeHoejde = bund - top;
-    var i;
     ctx.fillStyle = sys.bundfaldFarve;
     if (faldende) {
         for (i = 0; i < faldende.length; i++) {
             var p = faldende[i];
             if (p.y > vaeskeHoejde - 8) { continue; }
             ctx.beginPath();
-            ctx.arc(venstre + p.rx * (hoejre - venstre), top + p.y, p.r, 0, Math.PI * 2);
+            ctx.arc(venstre + p.rx * (hoejre - venstre), top + p.y, p.r * 0.8, 0, Math.PI * 2);
             ctx.fill();
         }
     }
 
-    /* bobler */
-    ctx.strokeStyle = "rgba(255,255,255,0.85)";
-    ctx.fillStyle = "rgba(255,255,255,0.45)";
-    ctx.lineWidth = 1.2;
+    /* bobler med en lysplet */
     for (i = 0; i < bobler.length; i++) {
         var b = bobler[i];
         if (b.y > vaeskeHoejde - 6) { continue; }
+        var bx = venstre + b.rx * (hoejre - venstre), by = bund - b.y;
         ctx.beginPath();
-        ctx.arc(venstre + b.rx * (hoejre - venstre), bund - b.y, b.r, 0, Math.PI * 2);
+        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.26)";
         ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.85)";
+        ctx.lineWidth = 1;
         ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(bx - b.r * 0.35, by - b.r * 0.35, b.r * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
+        ctx.fill();
     }
-    ctx.restore();
-}
-
-function tegnGlaskant(ctx, sti, bredde) {
-    ctx.save();
-    sti();
-    ctx.strokeStyle = "rgba(60,72,84,0.75)";
-    ctx.lineWidth = bredde;
-    ctx.stroke();
     ctx.restore();
 }
 
 function tegnReagensglas(ctx, g, fr, t, bobler, faldende) {
-    var cx = g.cx, r = g.hw;
-    var top = g.top, bund = g.bund;
-    var vTop = bund - g.fyld;
-
-    var bil = igBil("reagensglas");
-    if (bil) {
-        var m = IG_MAAL.reagensglas;
-        var ri = r * (m.ind1 - m.ind0) / (m.vaeg1 - m.vaeg0);
-        var stiInd = function () {
-            ctx.beginPath();
-            ctx.moveTo(cx - ri, top);
-            ctx.lineTo(cx - ri, bund - r);
-            ctx.arc(cx, bund - r, ri, Math.PI, 0, true);
-            ctx.lineTo(cx + ri, top);
-            ctx.closePath();
-        };
-        ctx.save();
-        stiInd();
-        ctx.fillStyle = "rgba(255,255,255,0.55)";
-        ctx.fill();
-        ctx.restore();
-        tegnVaeske(ctx, stiInd, cx - ri, cx + ri, vTop, bund - 2, fr, t, bobler, faldende);
-        igTegn3(ctx, bil, m, cx - r, cx + r, top - 5, bund);
-        return;
-    }
-
-    var sti = function () {
-        ctx.beginPath();
-        ctx.moveTo(cx - r, top);
-        ctx.lineTo(cx - r, bund - r);
-        ctx.arc(cx, bund - r, r, Math.PI, 0, true);
-        ctx.lineTo(cx + r, top);
-    };
-
-    /* glasset bagfra */
-    ctx.save();
-    sti();
-    ctx.closePath();
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
-    ctx.fill();
-    ctx.restore();
-
-    tegnVaeske(ctx, function () { sti(); ctx.closePath(); }, cx - r, cx + r, vTop, bund - 2, fr, t, bobler, faldende);
-
-    tegnGlaskant(ctx, sti, 3);
-
-    /* kant foroven */
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(cx, top, r, 8, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(60,72,84,0.75)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.fill();
-    ctx.restore();
-
-    /* glans */
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,0.75)";
-    ctx.lineWidth = 6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(cx - r + 13, top + 22);
-    ctx.lineTo(cx - r + 13, bund - 40);
-    ctx.stroke();
-    ctx.restore();
-
-    /* holder */
-    ctx.save();
-    ctx.fillStyle = "rgba(120,132,145,0.55)";
-    ctx.fillRect(cx - r - 16, top + 30, 2 * r + 32, 12);
-    ctx.restore();
+    var m = IG_MAAL.reagensglas;
+    var ri = g.hw * (m.ind1 - m.ind0) / (m.vaeg1 - m.vaeg0);
+    var sti = rundSti(ctx, g, ri);
+    tegnVaeske(ctx, sti, g.cx - ri, g.cx + ri, g.bund - g.fyld, g.bund - 2, fr, t, bobler, faldende);
+    tegnGlasset(ctx, "reagensglas", g, sti);
 }
 
 function tegnBaegerglas(ctx, g, fr, t, bobler, faldende) {
-    var cx = g.cx, hw = g.hw;
-    var top = g.top, bund = g.bund;
-    var vTop = bund - g.fyld;
-    var i;
-
-    var bil = igBil("baegerglas");
-    if (bil) {
-        var m = IG_MAAL.baegerglas;
-        var xi0 = igX(m, m.ind0, cx - hw, cx + hw), xi1 = igX(m, m.ind1, cx - hw, cx + hw);
-        var bi = bund - 3, rr = 9;
-        var stiInd = function () {
-            ctx.beginPath();
-            ctx.moveTo(xi0, top);
-            ctx.lineTo(xi0, bi - rr);
-            ctx.quadraticCurveTo(xi0, bi, xi0 + rr, bi);
-            ctx.lineTo(xi1 - rr, bi);
-            ctx.quadraticCurveTo(xi1, bi, xi1, bi - rr);
-            ctx.lineTo(xi1, top);
-            ctx.closePath();
-        };
-        ctx.save();
-        stiInd();
-        ctx.fillStyle = "rgba(255,255,255,0.55)";
-        ctx.fill();
-        ctx.restore();
-        tegnVaeske(ctx, stiInd, xi0, xi1, vTop, bi, fr, t, bobler, faldende);
-        igTegn3(ctx, bil, m, cx - hw, cx + hw, top - 6, bund);
-        /* målestreger */
-        ctx.save();
-        ctx.strokeStyle = "rgba(70,84,96,0.38)";
-        ctx.lineWidth = 1.6;
-        for (i = 1; i <= 3; i++) {
-            var ym = bund - (bund - top) * (i / 4.2);
-            ctx.beginPath();
-            ctx.moveTo(xi1 - 22, ym);
-            ctx.lineTo(xi1 - 4, ym);
-            ctx.stroke();
-        }
-        ctx.restore();
-        return;
-    }
-
+    var m = IG_MAAL.baegerglas, cx = g.cx, hw = g.hw, bil = igBil("baegerglas");
+    var xi0 = igX(m, m.ind0, cx - hw, cx + hw), xi1 = igX(m, m.ind1, cx - hw, cx + hw);
+    var bi = g.bund - hw * 0.12, rr = 10, i;
     var sti = function () {
         ctx.beginPath();
-        ctx.moveTo(cx - hw, top);
-        ctx.lineTo(cx - hw + 4, bund - 14);
-        ctx.quadraticCurveTo(cx - hw + 4, bund, cx - hw + 18, bund);
-        ctx.lineTo(cx + hw - 18, bund);
-        ctx.quadraticCurveTo(cx + hw - 4, bund, cx + hw - 4, bund - 14);
-        ctx.lineTo(cx + hw, top);
+        ctx.moveTo(xi0, g.top);
+        ctx.lineTo(xi0, bi - rr);
+        ctx.quadraticCurveTo(xi0, bi, xi0 + rr, bi);
+        ctx.lineTo(xi1 - rr, bi);
+        ctx.quadraticCurveTo(xi1, bi, xi1, bi - rr);
+        ctx.lineTo(xi1, g.top);
+        ctx.closePath();
     };
-
+    tegnVaeske(ctx, sti, xi0, xi1, g.bund - g.fyld, bi, fr, t, bobler, faldende);
+    /* termometeret står skråt i væsken */
+    ctx.save();
+    ctx.translate(xi1 - 26, bi - 8);
+    ctx.rotate(0.17);
+    tegnTermometer(ctx, 0, 0, g.indreH + 34, t.temp);
+    ctx.restore();
+    /* væsken foran termometeret */
     ctx.save();
     sti();
-    ctx.closePath();
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
-    ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = rgba(fr.farve, fr.alfa * 0.3);
+    ctx.fillRect(xi0, g.bund - g.fyld, xi1 - xi0, g.fyld);
     ctx.restore();
-
-    tegnVaeske(ctx, function () { sti(); ctx.closePath(); }, cx - hw + 4, cx + hw - 4, vTop, bund - 3, fr, t, bobler, faldende);
-    tegnGlaskant(ctx, sti, 3);
-
-    /* hældetud */
-    ctx.save();
-    ctx.strokeStyle = "rgba(60,72,84,0.75)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(cx + hw, top);
-    ctx.lineTo(cx + hw + 14, top - 8);
-    ctx.stroke();
-    ctx.restore();
-
+    tegnGlasset(ctx, "baegerglas", g, sti);
+    if (!bil) { return; }
     /* målestreger */
     ctx.save();
-    ctx.strokeStyle = "rgba(70,84,96,0.4)";
-    ctx.lineWidth = 2;
-    for (i = 1; i <= 3; i++) {
-        var y = bund - (bund - top) * (i / 4.2);
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.shadowColor = "rgba(30,40,52,0.6)";
+    ctx.shadowBlur = 1.5;
+    ctx.lineWidth = 1.5;
+    for (i = 1; i <= 5; i++) {
+        var ym = bi - (bi - g.top) * (i / 6.6);
         ctx.beginPath();
-        ctx.moveTo(cx + hw - 30, y);
-        ctx.lineTo(cx + hw - 8, y);
+        ctx.moveTo(xi0 + 16, ym);
+        ctx.lineTo(xi0 + (i % 2 ? 32 : 40), ym);
         ctx.stroke();
     }
-    ctx.restore();
-
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,0.7)";
-    ctx.lineWidth = 6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(cx - hw + 18, top + 24);
-    ctx.lineTo(cx - hw + 16, bund - 34);
-    ctx.stroke();
     ctx.restore();
 }
 
 function tegnSproejte(ctx, g, fr, t) {
-    var cx = g.cx, hw = g.hw;
-    var top = g.top, bund = g.bund;
-    var gasH = g.fyld;
-    var stempelY = bund - gasH;
-
-    var bil = igBil("sprojte"), stBil = igBil("stempel");
-    if (bil && stBil) {
-        var m = IG_MAAL.sprojte, ms = IG_MAAL.stempel;
-        var xi0 = igX(m, m.ind0, cx - hw, cx + hw), xi1 = igX(m, m.ind1, cx - hw, cx + hw);
-        /* cylinderen indefra */
-        ctx.save();
-        ctx.fillStyle = "rgba(255,255,255,0.55)";
-        ctx.fillRect(xi0, top, xi1 - xi0, bund - 2 - top);
-        /* gas */
-        ctx.fillStyle = rgba(fr.farve, fr.alfa);
-        ctx.fillRect(xi0, stempelY, xi1 - xi0, bund - 2 - stempelY);
-        ctx.restore();
-        /* stemplet: grebet øverst, stangen strakt, gummiskiven ved gassen */
-        var W = stBil.naturalWidth, Hn = stBil.naturalHeight;
-        var sp = (xi1 - xi0 - 1) / W;
-        var dx = cx - W * sp / 2, dw = W * sp;
-        var a = ms.k0 * Hn, b = ms.k1 * Hn;
-        var yGreb = top - 44, yStang = yGreb + a * sp, yHoved = stempelY - 16;
-        ctx.drawImage(stBil, 0, 0, W, a, dx, yGreb, dw, a * sp);
-        ctx.drawImage(stBil, 0, a, W, b - a, dx, yStang - 0.5, dw, yHoved - yStang + 1);
-        ctx.drawImage(stBil, 0, b, W, Hn - b, dx, yHoved, dw, 17);
-        /* cylinderen med spids og prop */
-        igTegn3(ctx, bil, m, cx - hw, cx + hw, top - 3, bund);
-        return;
-    }
-
-    /* cylinder */
+    var cx = g.cx, hw = g.hw, m = IG_MAAL.sprojte;
+    var bil = igBil("sprojte"), st = igBil("stempel");
+    var xi0 = igX(m, m.ind0, cx - hw, cx + hw), xi1 = igX(m, m.ind1, cx - hw, cx + hw);
+    var y = g.bund - g.fyld;
+    /* gassen */
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(cx - hw, top, 2 * hw, bund - top);
-    ctx.fillStyle = "rgba(255,255,255,0.6)";
-    ctx.fill();
-    ctx.restore();
-
-    /* gas */
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(cx - hw + 4, stempelY, 2 * hw - 8, bund - stempelY);
-    ctx.clip();
     ctx.fillStyle = rgba(fr.farve, fr.alfa);
-    ctx.fillRect(cx - hw, stempelY, 2 * hw, bund - stempelY);
+    ctx.fillRect(xi0, y, xi1 - xi0, g.bund - y);
+    tegnRunding(ctx, xi0, xi1, y, g.bund, 0.5);
     ctx.restore();
-
-    /* dyse og prop */
-    ctx.save();
-    ctx.fillStyle = "rgba(120,132,145,0.85)";
-    ctx.beginPath();
-    ctx.moveTo(cx - 16, bund);
-    ctx.lineTo(cx + 16, bund);
-    ctx.lineTo(cx + 8, bund + 20);
-    ctx.lineTo(cx - 8, bund + 20);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#c0563f";
-    ctx.beginPath();
-    ctx.rect(cx - 11, bund + 18, 22, 12);
-    ctx.fill();
-    ctx.restore();
-
-    /* stempel: skive i cylinderen, stang og greb stikker op over kanten */
-    var rodTop = top - 34;
-    ctx.save();
-    ctx.fillStyle = "#79838d";
-    ctx.fillRect(cx - hw + 3, stempelY - 13, 2 * hw - 6, 14);
-    ctx.fillRect(cx - 9, rodTop, 18, stempelY - 13 - rodTop);
-    ctx.fillRect(cx - 34, rodTop - 10, 68, 10);
-    ctx.restore();
-
-    /* cylinderkant */
-    ctx.save();
-    ctx.strokeStyle = "rgba(60,72,84,0.75)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(cx - hw, top, 2 * hw, bund - top);
-    ctx.restore();
-
-    /* glans */
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,0.7)";
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(cx - hw + 13, top + 16);
-    ctx.lineTo(cx - hw + 13, bund - 12);
-    ctx.stroke();
-    ctx.restore();
-
+    /* stemplet er stift: det samme stykke, der skubbes ned og trækkes op */
+    if (st) {
+        var W = st.naturalWidth, Hn = st.naturalHeight, s = (xi1 - xi0 + 1) / W, L = g.indreH * 0.86;
+        var a = 0.075 * Hn, b = 0.84 * Hn, x = xi0 - 0.5, dw = W * s, yT = y - L, yH = y - (Hn - b) * s;
+        ctx.drawImage(st, 0, 0, W, a, x, yT, dw, a * s);
+        ctx.drawImage(st, 0, a, W, b - a, x, yT + a * s - 0.5, dw, yH - yT - a * s + 1);
+        ctx.drawImage(st, 0, b, W, Hn - b, x, yH, dw, (Hn - b) * s);
+    }
+    /* cylinderen med spids og rød prop */
+    if (bil) { igTegn3(ctx, bil, m, cx - hw, cx + hw, g.top - 5, g.bund); }
 }
 
-/* Lille termometer, der står nede i badet ved siden af beholderen */
-function tegnLilleTermometer(ctx, g, tilst) {
-    var x = g.cx + g.hw + 24, bund = g.bund + 2;
-    var hoej = beg(g.indreH * 0.5, 74, 130);
-    var t = beg(tilst.temp, 0, 100);
-    var bil = igBil("termometer");
-    if (bil) {
-        /* søjlen tegnes først, glasset fra ChatGPT ovenpå */
-        ctx.save();
-        ctx.fillStyle = t < 12 ? "#3f8ecc" : "#d0413a";
-        ctx.beginPath();
-        ctx.arc(x, bund - 3, 5.2, 0, Math.PI * 2);
-        ctx.fill();
-        var hs = (hoej - 18) * (t / 100);
-        ctx.fillRect(x - 1.3, bund - 10 - hs, 2.6, hs + 5);
-        ctx.restore();
-        igTegn3(ctx, bil, IG_MAAL.termometer, x - 8, x + 8, bund - hoej - 3, bund - 3);
-        return;
-    }
+/* Termometeret: (x, bund) er spidsen, h højden. Søjlen når fra 0 °C til 100 °C. */
+function tegnTermometer(ctx, x, bund, h, temp) {
+    var bil = igBil("termometer"), b = 12, t = beg(temp, 0, 100);
+    if (!bil) { return; }
+    var farve = t < 12 ? "#2f7fc4" : "#cf2f28";
+    igTegn3(ctx, bil, IG_MAAL.termometer, x - b / 2, x + b / 2, bund - h, bund);
+    var s = b / bil.naturalWidth, Hn = bil.naturalHeight;
+    var y0 = bund - 0.19 * Hn * s, y100 = bund - h + 0.1 * Hn * s;
     ctx.save();
-    ctx.strokeStyle = "rgba(70,84,96,0.7)";
-    ctx.lineWidth = 1.6;
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = farve;
+    ctx.fillRect(x - 1.1, y0 - (y0 - y100) * t / 100, 2.2, bund - 8 - (y0 - (y0 - y100) * t / 100));
     ctx.beginPath();
-    ctx.moveTo(x - 4, bund - hoej);
-    ctx.lineTo(x + 4, bund - hoej);
-    ctx.lineTo(x + 4, bund - 10);
-    ctx.lineTo(x - 4, bund - 10);
+    ctx.moveTo(x - 1.9, bund - 14);
+    ctx.lineTo(x - 1.9, bund - 4);
+    ctx.quadraticCurveTo(x, bund - 1, x + 1.9, bund - 4);
+    ctx.lineTo(x + 1.9, bund - 14);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x, bund - 3, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = t < 12 ? "#3f8ecc" : "#d0413a";
-    ctx.beginPath();
-    ctx.arc(x, bund - 3, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    var h = (hoej - 18) * (t / 100);
-    ctx.fillRect(x - 2, bund - 10 - h, 4, h + 5);
     ctx.restore();
+}
+
+/* Termometeret hænger i en snor fra klemmens arm, så det kommer ned i badet */
+function tegnHaengendeTermometer(ctx, g, t) {
+    var x = g.cx - g.hw - 27, bund = g.bund - 4;
+    var h = beg(bund - g.klemme - 34, 60, 215), top = bund - h;
+    ctx.save();
+    ctx.strokeStyle = "rgba(90,100,112,0.8)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, g.klemme);
+    ctx.lineTo(x, top + 3);
+    ctx.stroke();
+    ctx.restore();
+    tegnTermometer(ctx, x, bund, h, t.temp);
 }
 
 /* =========================================================================

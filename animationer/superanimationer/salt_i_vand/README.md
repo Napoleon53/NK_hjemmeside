@@ -16,6 +16,14 @@ direkte fra harddisken. Den står i menuen som `c2.1` (`panel/menu.js`) og høre
 Kemibogen C 2.3 (ionerne slipper iongitteret) og 2.4 (let- og tungtopløselige salte,
 bundfald, gylden regn). Bogen linker til den fra 2.4 (8. dec. 2026).
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. Bægerglasset, varmepladen, termometeret, krukkerne, spatlen, morteren, luppen og saltkornene er fotos i `foto/`. Krukkerne står på en træhylde i en mørk niche, lavet
+uden den gamle figur som forlæg, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+formler, tal og etiketternes tekst tegnes af koden. Opgaver, tekster og forløb er uændrede. SVG'erne i `sprites/` bruges ikke længere. Det, der
+står om `bil/` i de andre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/vaerktoej/` (`ret_saltivand.py` og `lav_salt.py`). Selvtesten: ALT OK (126 påstande).
+
 ## Runde T32c (8. dec. 2026, aften): intet salt før tid, tæt gitter, ny lup og bundfald
 
 Niels: "er det ikke som om der allerede er salt i bægerglasset før man har knust det og

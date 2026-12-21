@@ -13,23 +13,24 @@
     var D = {};
 
     /* ----- Hverdagsstofferne (fane 1 og 2) -------------------------------------
-       id er ogsaa navnet paa spritet. Opgaven laegger hoejst 0,25 til eller
+       id er ogsaa navnet paa spritet. i: "I <i> er koncentrationen ...",
+       best: "<best> har pH 2,60." i konklusionen paa tavlen. Opgaven laegger hoejst 0,25 til eller
        fra, saa det ikke er de samme tal hver gang. */
     D.STOFFER = [
-        { id: "citron", navn: "Citronsaft", ph: 2.3 },
-        { id: "cola", navn: "Cola", ph: 2.5 },
-        { id: "kaffe", navn: "Kaffe", ph: 5.0 },
-        { id: "maelk", navn: "Mælk", ph: 6.7 },
-        { id: "natron", navn: "Natron i vand", ph: 8.3 },
-        { id: "afloebsrens", navn: "Afløbsrens", ph: 13.5 },
-        { id: "mavesaft", navn: "Mavesaft", ph: 1.5 },
-        { id: "oel", navn: "Øl", ph: 4.5 },
-        { id: "regnvand", navn: "Regnvand", ph: 5.6 },
-        { id: "blod", navn: "Blod", ph: 7.4 },
-        { id: "saebevand", navn: "Sæbevand", ph: 9.5 },
-        { id: "klorin", navn: "Klorin", ph: 12.5 },
-        { id: "energidrik", navn: "Energidrik", ph: 2.6 },
-        { id: "danskvand", navn: "Danskvand", ph: 4.3 }
+        { id: "citron", navn: "Citronsaft", i: "citronsaft", best: "Citronsaften", ph: 2.3 },
+        { id: "cola", navn: "Cola", i: "cola", best: "Colaen", ph: 2.5 },
+        { id: "kaffe", navn: "Kaffe", i: "kaffe", best: "Kaffen", ph: 5.0 },
+        { id: "maelk", navn: "Mælk", i: "mælk", best: "Mælken", ph: 6.7 },
+        { id: "natron", navn: "Natron i vand", i: "en opløsning af natron", best: "Opløsningen af natron", ph: 8.3 },
+        { id: "afloebsrens", navn: "Afløbsrens", i: "afløbsrens", best: "Afløbsrensen", ph: 13.5 },
+        { id: "mavesaft", navn: "Mavesaft", i: "mavesaft", best: "Mavesaften", ph: 1.5 },
+        { id: "oel", navn: "Øl", i: "øl", best: "Øllet", ph: 4.5 },
+        { id: "regnvand", navn: "Regnvand", i: "regnvand", best: "Regnvandet", ph: 5.6 },
+        { id: "blod", navn: "Blod", i: "blod", best: "Blodet", ph: 7.4 },
+        { id: "saebevand", navn: "Sæbevand", i: "sæbevand", best: "Sæbevandet", ph: 9.5 },
+        { id: "klorin", navn: "Klorin", i: "klorin", best: "Klorinen", ph: 12.5 },
+        { id: "energidrik", navn: "Energidrik", i: "en energidrik", best: "Energidrikken", ph: 2.6 },
+        { id: "danskvand", navn: "Danskvand", i: "danskvand", best: "Danskvandet", ph: 4.3 }
     ];
     D.VARIATION = 0.25;
 
@@ -82,7 +83,7 @@
             titel: "Find koncentrationen",
             status: {
                 maaler: "pH-metret måler pH.",
-                faerdig: "Begge koncentrationer står nu på etiketten ved glasset."
+                faerdig: "Begge koncentrationer står nu på tavlen."
             }
         },
         staerk: {
@@ -94,13 +95,21 @@
         }
     };
 
-    /* Klik paa en station paa regnevejen: hvad stoerrelsen er */
-    D.STATION = {
-        h: "[H₃O⁺] er koncentrationen af H₃O⁺-ioner. Den måles i M, som betyder mol pr. liter.",
-        oh: "[OH⁻] er koncentrationen af OH⁻-ioner. Den måles i M, som betyder mol pr. liter.",
-        ph: "pH er et tal uden enhed. Jo mindre pH, jo surere er væsken.",
-        c: "c er syrens eller basens formelle koncentration. Den står på flasken."
+    /* Stoerrelsernes fulde navne paa tavlen (som overskrifterne i bogens
+       eksempler, C 7.4). Eleven skal kunne se, hvad [H₃O⁺] er. */
+    D.STOERRELSE = {
+        h: "Koncentrationen af oxoniumioner",
+        oh: "Koncentrationen af hydroxidioner",
+        ph: "pH",
+        cs: "Syrens formelle koncentration",
+        cb: "Basens formelle koncentration"
     };
+
+    /* De to maader at regne paa (kortet i panelet). Teksten staar under navnet. */
+    D.MAADER = [
+        { id: "trin", navn: "Trin for trin", tekst: "Kortet hjælper dig med ét skridt ad gangen." },
+        { id: "fri", navn: "Regn selv", tekst: "Du skriver selv svarene på tavlen." }
+    ];
 
     /* ----- Kemichael -----------------------------------------------------------------
        Praesentationen (D.INTRO) er taget ud ved den lette gennemgang 18. dec.
@@ -111,7 +120,7 @@
        han kommer ind af sig selv (brugerens regel 4. nov. 2026). */
     D.ROS = {
         ph: "Du har selv regnet pH rigtigt i fem opgaver. pH-metret er begyndt at kede sig.",
-        konc: "Du har udfyldt fem etiketter rigtigt. Så mange korrekte etiketter har kemikalielageret aldrig haft.",
+        konc: "Du har selv regnet koncentrationerne i fem væsker. Så mange korrekte tal har tavlen sjældent set.",
         staerk: "Du har regnet pH for fem flasker uden at åbne en eneste. Sådan skal stærke syrer og baser behandles."
     };
     D.ROS_ANTAL = 5;

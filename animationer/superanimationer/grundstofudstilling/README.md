@@ -7,6 +7,16 @@ Kemichael (`../../v2/kemichael/kemichael.js` og de fælles filer i
 `../kemichael/`). Ingen `fetch` og ingen moduler,
 så den virker fra harddisken.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. Montreskabet, akrylkuberne, ampullerne, glassene med olie, trækassen, tavlen og flaskerne er fotos i `foto/`, og de 26 faste grundstoffer har hver sit foto (`proever.webp`, 7 felter i hver række efter atomnummer). Formerne i `data.js` (klump, blok osv.) bruges derfor ikke længere. Væsker står i reagensflasken og faste stoffer i pulverglasset, lavet
+uden den gamle figur som forlæg, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+formler, tal og etiketternes tekst tegnes af koden. Opgaver, tekster og forløb er uændrede. SVG'erne i `sprites/` bruges ikke længere. Det, der
+står om `bil/` i de andre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/vaerktoej/` (`ret_grundstof.py` og `lav_montre.py`). Selvtesten: ALT OK.
+20. dec. rettet: I et lille vindue (under 860 px bredt) fylder scenen vinduet ud, så symbolerne i montren kan
+læses; før var rummene kun 18 px ved 700 x 600.
+
 ## Bestillingen
 
 1. **Pointen:** et symbol står for ét grundstof med ét navn og én plads i det

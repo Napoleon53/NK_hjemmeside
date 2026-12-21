@@ -97,7 +97,7 @@
 
     /* ----- Scenens handlinger ------------------------------------------------------------ */
     P.hvad = function (pt) {
-        if (this.har && this.har("vaegt") && Math.abs(pt.x - this.vX) < 110 && pt.y > BORD - 150 && pt.y < BORD) return "vaegt";
+        if (this.har && this.har("vaegt") && Math.abs(pt.x - this.vX) < 110 && pt.y > BORD - 114 && pt.y < BORD) return "vaegt";
         if (this.har && this.har("sproejte") && H.inden(pt, this.sted("sproejte"), 6)) return "sproejte";
         var g = this.kg;
         if (g && Math.abs(pt.x - g.cx) < g.b / 2 && pt.y > g.y0 && pt.y < BORD) return "kolbe";
@@ -107,14 +107,14 @@
     P.sted = function (id) {
         var g = this.kg;
         if (id === "n" || id === "c" || id === "V" || id === "m") return this.motor.domSted(this.ark.find(id));
-        if (id === "vaegt") return { x: this.vX - 108, y: BORD - 146, b: 216, h: 144 };
+        if (id === "vaegt") return { x: this.vX - 108, y: BORD - 112, b: 216, h: 110 };
         if (id === "sproejte") return { x: this.sg.x0 + 14, y: this.sg.y0 + 2, b: this.sg.b - 8, h: this.sg.h - 6 };
         if (id === "etiket") return { x: g.cx - 54, y: g.boble.y - g.boble.r * 0.3 - 23, b: 108, h: 46 };
         return null;
     };
 
     P.haeldPulver = function () {
-        var mig = this, x0 = this.vX, y0 = BORD - 128, g = this.kg;
+        var mig = this, x0 = this.vX, y0 = BORD - 90, g = this.kg;
         this.koe.paa(1.0, function (u) { mig.flyv = { x: NK.lerp(x0, g.cx, u), y: NK.lerp(y0, g.hals.y - 6, u) - Math.sin(u * Math.PI) * 50 }; mig.bunke = 1 - u; }, function () { mig.vaegtM = 0; });
         this.koe.paa(0.6, function (u) { mig.flyv = { x: g.cx, y: NK.lerp(g.hals.y, g.bund - 8, u * u) }; }, function () { mig.flyv = null; mig.pulver = 1; });
     };
@@ -161,7 +161,7 @@
                 ctx.save();
                 ctx.strokeStyle = "#e0a91a";
                 ctx.lineWidth = 3.5;
-                NK.Opgavemotor.rundt(ctx, this.vX - 48, BORD - 58, 96, 34, 6);
+                NK.Opgavemotor.rundt(ctx, this.vX - 53, BORD - 54, 106, 32, 6);
                 ctx.stroke();
                 ctx.restore();
             }

@@ -120,7 +120,8 @@
                     spor: Math.random(),
                     baerer: false,
                     fart: 0.10 + Math.random() * 0.05,
-                    vare: (Math.random() * VARER.length) | 0
+                    vare: (Math.random() * VARER.length) | 0,
+                    person: this.naestePerson = ((this.naestePerson || 0) + 1 + (Math.random() * 3 | 0)) % 6
                 });
             }
         }
@@ -163,95 +164,59 @@
 
         ctx.clearRect(0, 0, b, h);
 
-        /* --- aftenhimmel over torvet -------------------------------- */
-        var himmel = ctx.createLinearGradient(0, 0, 0, jordY);
-        himmel.addColorStop(0, "#3b2a52");
-        himmel.addColorStop(0.55, "#7c4a63");
-        himmel.addColorStop(1, "#d68f5e");
-        ctx.fillStyle = himmel;
-        ctx.fillRect(0, 0, b, jordY);
-
-        /* Bygninger i silhuet */
-        var r = NK.froe(808);
-        ctx.fillStyle = "#3a2b45";
-        var x = -10;
-        while (x < b) {
-            var bb = 40 + r() * 60;
-            var bh = (0.10 + r() * 0.16) * h;
-            ctx.fillRect(x, jordY - bh, bb, bh);
-            ctx.fillStyle = "rgba(255, 214, 150, 0.5)";
-            for (var vi = 0; vi < 3; vi++) {
-                if (r() > 0.45) ctx.fillRect(x + 8 + vi * 14, jordY - bh + 12 + (r() * bh * 0.5), 7, 9);
-            }
-            ctx.fillStyle = "#3a2b45";
-            x += bb + 6;
-        }
-
-        /* --- brosten ------------------------------------------------ */
-        var jord = ctx.createLinearGradient(0, jordY, 0, h);
-        jord.addColorStop(0, "#5c5049");
-        jord.addColorStop(1, "#3d352f");
-        ctx.fillStyle = jord;
-        ctx.fillRect(0, jordY, b, h - jordY);
-        /* Brosten: raekker af smaa buer, der bliver stoerre nedad. */
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
-        ctx.lineWidth = 1;
-        var raekker = 9;
-        for (i = 0; i < raekker; i++) {
-            var brok = i / raekker;
-            var sy = jordY + brok * (h - jordY);
-            var sten = 16 + brok * 26;
-            for (var sx = (i % 2) * sten / 2; sx < b; sx += sten) {
-                ctx.beginPath();
-                ctx.arc(sx + sten / 2, sy + sten * 0.5, sten * 0.5, Math.PI, 0);
-                ctx.stroke();
-            }
+        /* --- torvet efter solnedgang; husraekkens fod ligger 59 % nede i fotoet --- */
+        var foto = NK.Sprites.bil("torv");
+        if (foto) {
+            var FH = 0.592 * 1024, fs = Math.max(b / 1536, jordY / FH, (h - jordY) / (1024 - FH));
+            ctx.drawImage(foto, (b - 1536 * fs) / 2, jordY - FH * fs, 1536 * fs, 1024 * fs);
+        } else {
+            ctx.fillStyle = "#5a3a4c";
+            ctx.fillRect(0, 0, b, jordY);
+            ctx.fillStyle = "#3d352f";
+            ctx.fillRect(0, jordY, b, h - jordY);
         }
 
         /* --- boden -------------------------------------------------- */
-        var bodB = NK.klamp(b * 0.26, 150, 260);
-        var bodX = b * 0.32;
-        NK.Sprites.tegnStaaende(ctx, "bod", bodX, jordY + (h - jordY) * 0.42, bodB, 1, "#b8563f");
+        var bodB = NK.klamp(Math.min(b * 0.35, h * 0.52), 200, 480);
+        var bodX = b * 0.3;
+        var bodY = jordY + (h - jordY) * 0.34;
+        var bodH = NK.Sprites.hoejde("bod", bodB);
+        NK.Sprites.skygge(ctx, bodX, bodY, bodB * 1.15, bodB * 0.14, 0.85);
+        NK.Sprites.tegnStaaende(ctx, "bod", bodX, bodY, bodB, 1, "#b8563f");
 
-        /* Prisskilt */
-        this.tegnPrisskilt(ctx, bodX + bodB * 0.46, jordY - 6);
+        /* Pristavlen staar ved siden af boden */
+        this.tegnPrisskilt(ctx, bodX + bodB * 0.5 + NK.klamp(bodB * 0.23, 58, 96), bodY + 4, NK.klamp(bodB * 0.4, 104, 168));
 
-        /* --- hojbede med varer -------------------------------------- */
-        var bedB = NK.klamp(b * 0.17, 100, 170);
-        var bedY = h - 46;
-        var bedX = [b * 0.14, b * 0.58, b * 0.84];
+        /* --- kunderne og bedene: de forreste tegnes sidst ------------ */
+        var bedB = NK.klamp(Math.min(b * 0.2, h * 0.3), 120, 280);
+        var bedY = h - 40;
+        var bedX = [b * 0.14, b * 0.5, b * 0.84];
         var vist = Math.min(Math.floor(this.lager), 72);
         var pr = Math.ceil(vist / bedX.length);
+        var vb = bedB * 0.15;
+
+        var personH = bodH * 0.69;
+        var folk = this.kunder.slice().sort(function (p, q) { return p.spor - q.spor; });
+        for (i = 0; i < folk.length; i++) this.tegnKunde(ctx, folk[i], b, bodY + 10 + folk[i].spor * (bedY - bodY - 34), personH * (1 + folk[i].spor * 0.22));
 
         for (var bi = 0; bi < bedX.length; bi++) {
+            NK.Sprites.skygge(ctx, bedX[bi], bedY - 1, bedB * 1.16, bedB * 0.13, 0.85);
             NK.Sprites.tegnStaaende(ctx, "hoejbed", bedX[bi], bedY, bedB, 1, "#a87a4e");
             var bedH = NK.Sprites.hoejde("hoejbed", bedB);
-            var toppen = bedY - bedH + bedH * 0.30;
+            /* Jorden i bedet ligger ca. en sjettedel nede; varerne ligger i en bunke paa den */
+            var toppen = bedY - bedH * 0.86;
             var antal = NK.klamp(vist - bi * pr, 0, pr);
-            for (i = 0; i < antal; i++) {
-                var kol = i % 6;
-                var raek = Math.floor(i / 6);
-                var vx = bedX[bi] - bedB * 0.36 + kol * (bedB * 0.145);
-                var vy = toppen - raek * 16 - 4;
-                var t = (i + bi) % VARER.length;
-                NK.Sprites.tegn(ctx, VARER[t], vx, vy, 17, 0, 1, VARE_FARVER[t]);
-            }
-        }
-
-        /* --- kunder ------------------------------------------------- */
-        for (i = 0; i < this.kunder.length; i++) {
-            var k = this.kunder[i];
-            var kx = k.x * b;
-            var ky = jordY + (h - jordY) * (0.42 + k.spor * 0.5);
-            var kb = 20 + k.spor * 8;
-            var kh = NK.Sprites.hoejde("kunde", kb);
-            var hop = Math.abs(Math.sin(this.tid * 5 + k.spor * 6)) * 1.6;
-            ctx.save();
-            ctx.translate(kx, ky - kh / 2 - hop);
-            NK.Sprites.tegn(ctx, "kunde", 0, 0, kb, 0, 1, "#4e79a8");
-            ctx.restore();
-            if (k.baerer) {
-                NK.Sprites.tegn(ctx, VARER[k.vare], kx - kb * 0.42, ky - kh * 0.55 - hop, 12, 0, 1, VARE_FARVER[k.vare]);
+            /* Bunken: 8, 7, 5 og 4 varer i raekkerne, de bageste tegnes foerst */
+            for (i = antal - 1; i >= 0; i--) {
+                var raek = i < 8 ? 0 : i < 15 ? 1 : i < 20 ? 2 : 3;
+                var plads = [8, 7, 5, 4][raek], kol = i - [0, 8, 15, 20][raek];
+                /* Raekken fyldes fra midten og udad */
+                kol = (kol % 2 ? 1 : -1) * Math.ceil(kol / 2) + (plads % 2 ? 0 : 0.5);
+                var skaev = (i * 37 % 11 - 5) / 5;
+                var vx = bedX[bi] + kol * bedB * 0.107 + skaev * vb * 0.08;
+                var vy = toppen - raek * vb * 0.5 + (i * 23 % 7 - 3) / 3 * vb * 0.07;
+                /* En slags i hvert bed; hver vare ligger lidt drejet */
+                NK.Sprites.tegn(ctx, VARER[bi % VARER.length], vx, vy, vb, skaev * 0.4, 1, VARE_FARVER[bi % VARER.length]);
             }
         }
 
@@ -265,23 +230,46 @@
         this.graf.tegn();
     };
 
-    NK.SimMarked.prototype.tegnPrisskilt = function (ctx, x, y) {
-        var b = 92, h = 42;
+    /* Kurvens eller posens kant hos de seks personer: midte (x) og hoejde (y)
+       som andel af cellen, og om det er en pose */
+    var KURVE = [[0.545, 0.655], [0.39, 0.69, 1], [0.51, 0.645], [0.465, 0.69, 1], [0.515, 0.665], [0.47, 0.69, 1]];
+
+    /* En kunde med foedderne i y. De to gangstillinger skifter i takt med farten. */
+    NK.SimMarked.prototype.tegnKunde = function (ctx, k, b, y, hoej) {
+        var x = k.x * b, bred = hoej / 2;
+        var skridt = (1.07 - k.x) * b / (hoej * 0.3);
+        var navn = "kunde" + (k.person + 1) + (Math.floor(skridt) % 2 ? "b" : "a");
+        NK.Sprites.skygge(ctx, x, y - 1, bred * 1.05, bred * 0.17, 0.7);
+        NK.Sprites.tegnStaaende(ctx, navn, x, y + hoej * 0.0075, bred, 1, "#4e79a8");
+        if (!k.baerer) return;
+        /* Varerne stikker op over kanten af kurven */
+        var K = KURVE[k.person], kx = x - bred / 2 + K[0] * bred, ky = y - hoej + K[1] * hoej, v = hoej * 0.062;
         ctx.save();
-        ctx.fillStyle = "#6b4a2f";
-        ctx.fillRect(x - 3, y, 6, 34);
-        ctx.fillStyle = "#f4ecd8";
-        NK.rundtRekt(ctx, x - b / 2, y - h, b, h, 5);
-        ctx.fill();
-        ctx.strokeStyle = "#8a6440";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
+        ctx.beginPath();
+        ctx.rect(kx - v * 2, ky - v * 2, v * 4, v * 2 + 1);
+        ctx.clip();
+        for (var i = 0; i < 3; i++) {
+            NK.Sprites.tegn(ctx, VARER[k.vare], kx + (i - 1) * v * (K[2] ? 0.55 : 0.8), ky - v * (i === 1 ? 0.3 : 0.12), v, (i - 1) * 0.3, 1, VARE_FARVER[k.vare]);
+        }
         ctx.restore();
-        NK.tekst(ctx, "PRIS", x, y - h + 14, {
-            justering: "center", farve: "#8a6440", kant: false, font: "700 10px 'Segoe UI', sans-serif"
+    };
+
+    /* Pristavlen: fotoet af en lille tavle paa en stolpe, teksten med kridt */
+    NK.SimMarked.prototype.tegnPrisskilt = function (ctx, x, y, b) {
+        var h = NK.Sprites.hoejde("tavle", b), top = y - h - b * 1.14;   /* over kundernes hoveder */
+        NK.Sprites.skygge(ctx, x, y, b * 0.4, b * 0.06, 0.8);
+        var g = ctx.createLinearGradient(x - 4, 0, x + 4, 0);
+        g.addColorStop(0, "#4a3220");
+        g.addColorStop(0.4, "#a8794c");
+        g.addColorStop(1, "#4a3220");
+        ctx.fillStyle = g;
+        ctx.fillRect(x - 4, top + h * 0.5, 8, y - top - h * 0.5);
+        NK.Sprites.tegn(ctx, "tavle", x, top + h / 2, b, 0, 1, "#2b2522");
+        NK.tekst(ctx, "Pris", x, top + h * 0.37, {
+            justering: "center", farve: "#f2d9a6", kant: false, font: "600 " + Math.round(b * 0.1) + "px 'Segoe UI', sans-serif"
         });
-        NK.tekst(ctx, NK.tal(this.pris, 2) + " kr.", x, y - 12, {
-            justering: "center", farve: "#3d352f", kant: false, font: "700 17px 'Segoe UI', sans-serif"
+        NK.tekst(ctx, NK.tal(this.pris, 2) + " kr.", x, top + h * 0.72, {
+            justering: "center", farve: "#ffffff", kant: false, font: "700 " + Math.round(b * 0.165) + "px 'Segoe UI', sans-serif"
         });
     };
 

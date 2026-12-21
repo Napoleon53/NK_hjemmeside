@@ -28,8 +28,12 @@
    facit i hundredvis af opgaver, at alle tre faner kan gennemføres, at
    tastaturet går til lommeregneren, at sproget overholder reglerne, at
    den lette gennemgang 18. dec. 2026 holder (ingen præsentation, stort
-   spørgsmål, feltet på kortet, bogens formler, roligt pH-meter), og at
-   layoutet holder fra 520 × 380 til 1500 × 900.
+   spørgsmål, feltet på kortet, bogens formler, roligt pH-meter), at
+   ombygningen 19. dec. 2026 holder (tavlen skrives op trin for trin som i
+   bogens eksempler, pH-skalaen følger opgaven, og Regn selv kan løses på
+   tavlen med hint og fejlforklaringer; spørgsmålet på sin egen linje og
+   hvide felter med Skriv svaret her), og at layoutet holder fra 520 × 780
+   til 1900 × 1020.
 
    Kræver en lokal server eller Chrome med --allow-file-access-from-files.
    Testen gemmer elevens fremskridt og lægger det tilbage bagefter.
@@ -51,7 +55,7 @@ function vis() {
 
 window.addEventListener("load", function () { setTimeout(koer, 1500); });
 
-var NOEGLER = ["nk-sc7.3-ph", "nk-sc7.3-konc", "nk-sc7.3-staerk", "nk-sc7.3-maple"];
+var NOEGLER = ["nk-sc7.3-ph", "nk-sc7.3-konc", "nk-sc7.3-staerk", "nk-sc7.3-maple", "nk-sc7.3-maade"];
 
 function koer() {
     var W = document.getElementById("ramme").contentWindow;
@@ -74,12 +78,13 @@ function koerTest(W) {
     var d = W.document;
     var NK = W.NK;
     if (NK && NK.Kemichael) NK.Kemichael.baggrundsliv(false);
+    if (NK && NK.skiftMaade) NK.skiftMaade("trin");
 
     overskrift("1. Indlæsning");
     paastand("NK findes", !!NK);
     if (!NK) return;
     var D = NK.Data, K = NK.Kemi, R = NK.Regner, Tg = NK.Tegn;
-    paastand("data.js, kemi.js, regner.js og tegning.js er kørt", !!(D && D.STOFFER && K && K.trinPhAfH && R && R.parse && Tg && Tg.station));
+    paastand("data.js, kemi.js, regner.js, tegning.js og tavle.js er kørt", !!(D && D.STOFFER && K && K.trinPhAfH && R && R.parse && Tg && Tg.hylde && NK.Tavle && NK.Phskala));
     paastand("alle tre faner er bygget", !!(NK.sims && NK.sims["fane-ph"] && NK.sims["fane-konc"] && NK.sims["fane-staerk"]));
     var sprites = D.STOFFER.map(function (s) { return s.id; }).concat(["phmeter", "flaske", "kaffekop", "laererKrop", "laererHoved", "laererArm"]);
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
@@ -208,7 +213,7 @@ function koerTest(W) {
     var t4 = K.trinHAfSyre(hcl, 0.050);
     paastand("HCl 0,050 M: [H₃O⁺] = 5,0 · 10⁻² er rigtig", svar(t4, 0.05).rigtig);
     paastand("HCl: 0,10 giver: én H₃O⁺", /én H₃O⁺/.test(besked(t4, 0.1)));
-    paastand("HCl: 5,0 · 10⁻³ giver: eksponenten i det lille felt", /Eksponenten i det lille felt/.test(besked(t4, 5e-3)), besked(t4, 5e-3));
+    paastand("HCl: 0,0050 giver: kommaet står forkert", /kommaet står forkert. På flasken står 0,050 M/.test(besked(t4, 5e-3)), besked(t4, 5e-3));
     paastand("HCl: 1,30 giver: Det er pH", /Det er pH/.test(besked(t4, 1.30)));
 
     var caoh = D.BASER.filter(function (b) { return b.formel === "Ca(OH)₂"; })[0], naoh = D.BASER[0];
@@ -223,7 +228,7 @@ function koerTest(W) {
 
     overskrift("7. Hundredvis af opgaver: tasterne og Maple giver facit");
     var fane = { ph: S1, konc: S2, staerk: S3 };
-    var tasterFejl = [], mapleFejl = [], tekstFejl = [], antalTrin = 0, stofSet = {};
+    var deleFejl = [], tasterFejl = [], mapleFejl = [], tekstFejl = [], antalTrin = 0, stofSet = {};
     ["ph", "konc", "staerk"].forEach(function (p) {
         var sim = fane[p];
         for (var n = 0; n < 60; n++) {
@@ -249,6 +254,8 @@ function koerTest(W) {
                     if (v === null || (t.felt === "ph" ? !naer(v, t.facit, 0.006) : !naerRel(v, t.facit, 0.03))) mapleFejl.push("værdi " + t.maple + " = " + v);
                 }
                 if (!K.tjek(t, { v: t.facit, d: 2, bc: 2 }).rigtig) tekstFejl.push("facit er ikke rigtigt: " + t.slags);
+                if (t.slags !== "n_oh" && (!t.dele || t.dele.length < 2 || t.dele[t.dele.length - 1][0] !== t.facitTekst || t.dele.some(function (x) { return !x[0] || !x[1]; }))) deleFejl.push(p + " " + t.slags);
+                if (t.slags !== "n_oh" && t.stoerrelse + " = " + t.dele.map(function (x) { return x[0]; }).join(" = ") !== t.beregning && !/ionprodukt/.test(t.dele[0][1])) deleFejl.push(t.beregning + " ≠ " + t.dele.map(function (x) { return x[0]; }).join(" = "));
             });
         }
     });
@@ -256,11 +263,12 @@ function koerTest(W) {
     paastand(antalTrin + " trin: tasterne i Vis tasterne giver facit", tasterFejl.length === 0, tasterFejl.slice(0, 3).join(" | "));
     paastand("tasterne giver præcis trinets Maple-kode, og Maple-koden giver facit", mapleFejl.length === 0, mapleFejl.slice(0, 3).join(" | "));
     paastand("alle trin har spørgsmål, hint, pæn beregning med facit, og facit godkendes", tekstFejl.length === 0, tekstFejl.slice(0, 3).join(" | "));
+    paastand("tavlens dele (formlen, tallet sat ind, svaret) er den samme beregning som facitlinjen", deleFejl.length === 0, deleFejl.slice(0, 3).join(" | "));
     paastand("alle 14 stoffer og alle 6 flasker kommer med", Object.keys(stofSet).length === 20, Object.keys(stofSet).length);
     var foerste = [S1.lavPh(0), S2.lavKonc(0), S3.lavStaerk(0), S3.lavStaerk(1)];
     var fjerde = S3.lavStaerk(3);
     paastand("første opgaver som bogen: energidrik 0,0025 M, danskvand pH 4,30, 0,020 M HCl, 0,010 M NaOH og 0,050 M KOH",
-        foerste[0].stof === "energidrik" && /= 0,0025 M\?/.test(foerste[0].tekst) && foerste[0].etiket[0].vaerdi === "0,0025 M" &&
+        foerste[0].stof === "energidrik" && /=\s0,0025 M\. Hvad er pH\?/.test(foerste[0].tekst) && foerste[0].hTekst === "0,0025 M" &&
         foerste[1].stof === "danskvand" && /pH 4,30/.test(foerste[1].tekst) &&
         foerste[2].flaske.formel === "HCl" && foerste[2].c === 0.020 && foerste[3].flaske.formel === "NaOH" && foerste[3].c === 0.010 &&
         fjerde.flaske.formel === "KOH" && fjerde.c === 0.050);
@@ -270,7 +278,7 @@ function koerTest(W) {
         eTrin.taster.join("") === "−log(0,0025)" && eTrin.maple === "-log10(0.0025)" &&
         K.konc(K.rund(dTrin[0].facit)) === "5,0 · 10⁻⁵ M", eTrin.beregning + " | " + eTrin.taster.join("") + " | " + K.konc(dTrin[0].facit));
     paastand("kun den første opgave på fane 1 skriver kommatal; de næste skriver tierpotens",
-        S1.lavPh(1).etiket[0].vaerdi.indexOf("· 10") > 0 && S1.lavPh(5).etiket[0].vaerdi.indexOf("· 10") > 0);
+        S1.lavPh(1).hTekst.indexOf("· 10") > 0 && S1.lavPh(5).hTekst.indexOf("· 10") > 0);
     paastand("bogens tal: 0,020 M HCl giver pH 1,70, og 0,010 M NaOH giver pH 12,00",
         K.phTekst(foerste[2].slutPh) === "1,70" && K.phTekst(foerste[3].slutPh) === "12,00", K.phTekst(foerste[2].slutPh) + " / " + K.phTekst(foerste[3].slutPh));
 
@@ -289,6 +297,7 @@ function koerTest(W) {
     }
     function kor(sim, n) { for (var i = 0; i < n; i++) { R.opdater(1 / 30); sim.opdater(1 / 30); } }
     function felterAf(t) {
+        if (t.enkelt) return [K.decimal(t.facit)];
         if (t.felt === "konc") { var m = K.mantisse(t.facit); return [m.m, String(m.e)]; }
         return [t.facit === Math.round(t.facit) && t.felt === "tal" ? String(t.facit) : K.phTekst(t.facit)];
     }
@@ -309,17 +318,25 @@ function koerTest(W) {
         return sim.faerdig;
     }
 
+    /* Tavlen: teksten i en linje ("pH", "[H₃O⁺]" ...), og hvor mange dele der er skrevet */
+    function linje(sim, i) { return sim.tavle.ind.querySelector('.tv-r[data-i="' + i + '"]'); }
+    function tavleT(sim) { return sim.tavle.ind.textContent.replace(/\s+/g, " "); }
+    function dele(sim, i) { var l = linje(sim, i); return l ? l.querySelectorAll(".td-h").length - 1 : -1; }
+    function skalaT(sim) { return sim.skala.rod.querySelector(".ps-m.ph").textContent + " | " + sim.skala.rod.querySelector(".ps-m.konc").textContent; }
+
     NK.visFane("fane-ph");
     S1.nyOpgave();
     kor(S1, 30);
     var foer = S1.loest;
     var tp = S1.trin();
-    paastand("papirkortet står øverst i scenen; panelet har regnestykket og lommeregneren, men ingen opgavetekst eller hintknap",
+    paastand("papirkortet står øverst i scenen; panelet har måden at regne på og lommeregneren, men ingen opgavetekst eller hintknap",
         d.body.classList.contains("papirkort") && !!S1.el.skort.closest(".scene") && S1.el.skort.offsetTop <= 12 && !d.querySelector(".scene-mrk") &&
         !d.querySelector(".panel .knap.hjaelp") && !d.querySelector(".panel .maal-tekst") && !d.querySelector(".panel [data-formel]"));
-    paastand("fane 1: kun [H₃O⁺] og pH står på regnevejen, og der er ingen pil", S1.stationSes("h") && S1.stationSes("ph") && !S1.stationSes("oh") && !S1.pilSes("h>ph"));
+    paastand("fane 1: tavlen har størrelsens fulde navn, det kendte tal og pH = ?", /Koncentrationen af oxoniumioner/.test(tavleT(S1)) &&
+        tavleT(S1).indexOf("[H₃O⁺] = " + S1.opg.hTekst) >= 0 && dele(S1, 0) === 0 && /pH=\?/.test(linje(S1, 0).textContent.replace(/\s/g, "")), tavleT(S1));
+    paastand("fane 1: pH-skalaen har en streg ved opgavens væske og pH = ?", S1.skala.rod.classList.contains("med-sted") && !S1.skala.rod.classList.contains("med-oh") && /pH = \?/.test(skalaT(S1)), skalaT(S1));
     paastand("fane 1: kortet har opgaven og første bid (vælg formlen); feltet til svaret ses ikke endnu",
-        S1.bid === "formel" && /Du skal finde pH\./.test(kortT(S1)) && /Hvilken formel går fra \[H₃O⁺\] til pH\?/.test(kortT(S1)) && !feltBoks(S1) && S1.el.knap.textContent === "Giv hint");
+        S1.bid === "formel" && /Du skal finde pH\./.test(kortT(S1)) && /Hvilken formel giver pH, når du kender \[H₃O⁺\]\?/.test(kortT(S1)) && !feltBoks(S1) && S1.el.knap.textContent === "Giv hint");
     paastand("spørgsmålet står stort på sin egen linje (body.stort, R6)", d.body.classList.contains("stort") &&
         /Hvilken formel/.test((S1.el.skort.querySelector(".sk-spm.sk-linje") || {}).textContent || "") &&
         parseFloat(W.getComputedStyle(S1.el.skort.querySelector(".sk-spm.sk-linje")).fontSize) > parseFloat(W.getComputedStyle(S1.el.skort.querySelector(".sk-tekst")).fontSize));
@@ -335,8 +352,8 @@ function koerTest(W) {
         knapFor(S1, fNr).classList.contains("forkert") && knapFor(S1, fNr).disabled && S1.el.knap.classList.contains("peg"));
     knapFor(S1, rNr).click(); klik("#ph-indsend");
     kor(S1, 30);
-    paastand("den rigtige formel: pilen kommer frem, og kortet bliver med formlen i grønt og Næste, hvor Indsend svar stod",
-        S1.pilSes("h>ph") && S1.pilEtiket("h>ph") === "pH = −log₁₀[H₃O⁺]" && S1.venter === "formel" && knapFor(S1, rNr).classList.contains("rigtig") &&
+    paastand("den rigtige formel: den skrives på tavlen, og kortet bliver med formlen i grønt og Næste, hvor Indsend svar stod",
+        dele(S1, 0) === 1 && /−log₁₀\[H₃O⁺\]/.test(linje(S1, 0).textContent) && S1.venter === "formel" && knapFor(S1, rNr).classList.contains("rigtig") &&
         !!videre(S1) && videre(S1).textContent === "Næste →" && !vises(S1.el.indsend));
     paastand("den rigtige formel giver et stort ✓ Rigtigt (R10)", /Rigtigt/.test((S1.el.skort.querySelector(".sk-bund.bliv .b-maerke") || {}).textContent || "") &&
         W.getComputedStyle(S1.el.skort.querySelector(".sk-bund.bliv .b-maerke"), "::before").content.indexOf("✓") >= 0);
@@ -349,8 +366,8 @@ function koerTest(W) {
     paastand("lommeregneren uden minus: kortet siger, at minusset mangler", /Minusset/.test(S1.el.besked.innerHTML) && S1.bid === "tast", S1.el.besked.textContent);
     R.tryk("AC");
     tp.taster.concat(["="]).forEach(function (k) { R.tryk(k); });
-    paastand("lommeregneren rigtigt: bid 2 er klaret, og næste bid er at skrive svaret",
-        S1.bid === "skriv" && S1.tastVist === R.tiTekst(R.resultat) && /Rigtigt regnet/.test(S1.el.besked.innerHTML) && /Rund af til to decimaler/.test(kortT(S1)));
+    paastand("lommeregneren rigtigt: tallet står sat ind på tavlen, og næste bid er at skrive svaret",
+        S1.bid === "skriv" && dele(S1, 0) === 2 && /Rigtigt regnet/.test(S1.el.besked.innerHTML) && /Rund af til to decimaler/.test(kortT(S1)));
     paastand("det, eleven skrev i feltet, bliver stående, når kortet skifter bid", S1.feltInput()[0].value === "2,3", S1.feltInput()[0].value);
     paastand("feltet får fokus, når svaret skal skrives", d.activeElement === S1.feltInput()[0]);
     S1.feltInput()[0].value = "";
@@ -368,10 +385,11 @@ function koerTest(W) {
     var monoton = tal.every(function (v, i) { return i === 0 || (v - tal[i - 1]) * (S1.opg.slutPh - 7) >= -1e-9; });
     paastand("pH-metret glider roligt fra 7,00 til facit uden tilfældige tal (R23)", tal.length > 5 && monoton && naer(tal[tal.length - 1], K.phRund(S1.opg.slutPh), 0.006), tal.slice(0, 8).join(" "));
     paastand("fane 1: pH-metret viser facit bagefter, og kortet bliver med Ny opgave", S1.visning === K.phTekst(S1.opg.slutPh) && !!videre(S1) &&
-        videre(S1).textContent === "Ny opgave →" && /pH-metret viser/.test(kortT(S1)) && /Hvad er pH i /.test(kortT(S1)));
-    paastand("fane 1: pilen er brugt, og stationen pH er regnet", S1.pilStatus("h>ph") === "brugt" && S1.stationStatus("ph") === "loest");
+        videre(S1).textContent === "Ny opgave →" && /pH-metret viser/.test(kortT(S1)) && /Hvad er pH\?/.test(kortT(S1)));
+    paastand("fane 1: hele beregningen og konklusionen står på tavlen, og skalaen viser pH", dele(S1, 0) === 3 && /Konklusion.* har pH/.test(tavleT(S1)) &&
+        linje(S1, 0).textContent.indexOf(S1.trinNr === 1 ? S1.opg.trin[0].elevSvar : "?") > 0 && skalaT(S1).indexOf("pH = " + S1.opg.trin[0].elevSvar) === 0, tavleT(S1));
     videre(S1).click();
-    paastand("fane 1: Ny opgave giver en ny opgave, og pilen er væk igen", !S1.faerdig && S1.trinNr === 0 && !S1.pilSes("h>ph"));
+    paastand("fane 1: Ny opgave giver en ny opgave, og tavlen er visket ren", !S1.faerdig && S1.trinNr === 0 && dele(S1, 0) === 0 && !/Konklusion/.test(tavleT(S1)));
 
     /* En elev med sin egen lommeregner kan skrive svaret, så snart formlen er valgt */
     vaelgOgSend(S1, formelNr(S1.trin(), true)); S1.videre();
@@ -382,15 +400,15 @@ function koerTest(W) {
     /* En elev, der regner rigtigt uden at vælge formlen, springer valget over */
     R.tryk("AC");
     S1.trin().taster.concat(["="]).forEach(function (k) { R.tryk(k); });
-    paastand("regnes der rigtigt før formlen er valgt, er formlen klaret, og pilen kommer", S1.formelOk && S1.bid === "skriv" && S1.pilSes("h>ph"));
+    paastand("regnes der rigtigt før formlen er valgt, er formlen klaret og står på tavlen", S1.formelOk && S1.bid === "skriv" && dele(S1, 0) === 2);
     kor(S1, 10);
     S1.nyOpgave();
 
     /* Hjaelpen til hver bid */
     klik("#ph-knap");
-    paastand("formel: Giv hint giver et hint og så Vis formlen", /^Hint/.test(S1.el.besked.textContent) && S1.el.knap.textContent === "Vis formlen" && !S1.pilSes("h>ph"));
+    paastand("formel: Giv hint giver et hint og så Vis formlen", /^Hint/.test(S1.el.besked.textContent) && S1.el.knap.textContent === "Vis formlen" && dele(S1, 0) === 0);
     klik("#ph-knap");
-    paastand("Vis formlen: formlen står på pilen, og kortet bliver med formlen i gult og Næste", S1.formelOk && S1.pilSes("h>ph") && S1.venter === "formel" &&
+    paastand("Vis formlen: formlen står på tavlen, og kortet bliver med formlen i gult og Næste", S1.formelOk && dele(S1, 0) === 1 && S1.venter === "formel" &&
         S1.el.skort.classList.contains("svar") && knapFor(S1, formelNr(S1.trin(), true)).classList.contains("svar-vist"));
     S1.knap();
     paastand("… og Næste går til lommeregneren", S1.bid === "tast" && S1.el.knap.textContent === "Giv hint");
@@ -413,31 +431,34 @@ function koerTest(W) {
     S2.nyOpgave();
     kor(S2, 60);
     paastand("fane 2: pH-metret har målt, før eleven regner", S2.maalt && S2.visning === K.phTekst(S2.opg.maalFoer));
-    paastand("fane 2: [OH⁻] står ikke på regnevejen endnu", !S2.stationSes("oh"));
+    paastand("fane 2: tavlen har pH og begge koncentrationer med ?, og [OH⁻] har ikke fået sit nummer endnu",
+        /Koncentrationen af oxoniumioner/.test(tavleT(S2)) && /Koncentrationen af hydroxidioner/.test(tavleT(S2)) && dele(S2, 0) === 0 && dele(S2, 1) === 0 &&
+        linje(S2, 0).querySelector(".tv-nr").textContent === "1" && linje(S2, 1).querySelector(".tv-nr").textContent === "");
+    paastand("fane 2: skalaen har rækken med [OH⁻] og stregen ved den målte pH", S2.skala.rod.classList.contains("med-oh") && skalaT(S2).indexOf("pH = " + K.phTekst(S2.opg.ph)) === 0 && /\[OH⁻\] = \?/.test(skalaT(S2)), skalaT(S2));
     vaelgOgSend(S2, formelNr(S2.trin(), true)); S2.videre();
     skrivSvar(S2, felterAf(S2.trin()));
     paastand("fane 2: et rigtigt trin bliver stående med beregningen og Næste trin", S2.venter === "trin" && S2.trinNr === 0 && /Trin 1 af 2/.test(kortT(S2)) &&
-        !!videre(S2) && videre(S2).textContent === "Næste trin →" && /\[H₃O⁺\] =/.test(S2.el.skort.querySelector(".sk-bund.bliv").textContent));
+        !!videre(S2) && videre(S2).textContent === "Næste trin →" && dele(S2, 0) === 3);
     videre(S2).click();
-    paastand("fane 2: Næste trin: trin 2 kommer, og [OH⁻] kommer på regnevejen", S2.trinNr === 1 && S2.bid === "formel" && S2.stationSes("oh") && !S2.pilSes("h>oh") &&
+    paastand("fane 2: Næste trin: trin 2 kommer og får sit nummer på tavlen", S2.trinNr === 1 && S2.bid === "formel" && linje(S2, 1).querySelector(".tv-nr").textContent === "2" && dele(S2, 1) === 0 &&
         /Trin 2 af 2/.test(kortT(S2)));
     loesTrin(S2);
-    paastand("fane 2: [OH⁻] rigtig, og opgaven er løst", S2.faerdig && S2.stationStatus("oh") === "loest" && S2.pilSes("h>oh"));
+    paastand("fane 2: [OH⁻] rigtig, og opgaven er løst", S2.faerdig && dele(S2, 1) === 3 && linje(S2, 1).querySelectorAll(".brok").length === 2 && /Konklusion.* er (surt?|basisk), fordi/.test(tavleT(S2)), tavleT(S2));
     S2.nyOpgave(); kor(S2, 60);
 
     NK.visFane("fane-staerk");
     S3.nyOpgave(); S3.nyOpgave(); S3.nyOpgave();
     while (S3.opg.syre || S3.opg.flaske.n !== 2) S3.nyOpgave();
-    paastand("fane 3 base: kun c og [OH⁻] står på regnevejen i trin 1", S3.stationSes("cb") && S3.stationSes("oh") && !S3.stationSes("h") && !S3.stationSes("ph") && !S3.stationSes("cs"));
+    paastand("fane 3 base: tavlen har c(" + S3.opg.flaske.formel + "), reaktionsskemaet med ? foran OH⁻ og målet pH = ?, men ikke de næste trin",
+        /Basens formelle koncentration/.test(tavleT(S3)) && /\+ \? ?OH⁻\(aq\)/.test(tavleT(S3)) && !linje(S3, 1) && !linje(S3, 2) && !!linje(S3, 3), tavleT(S3));
+    paastand("fane 3 base: skalaen har ingen streg, før en af størrelserne er fundet", !S3.skala.rod.classList.contains("med-sted"));
     loesTrin(S3);
-    paastand("fane 3 base: efter afstemningen står formlen for [OH⁻] ikke på pilen endnu", S3.trinNr === 1 && !S3.pilSes("cb>oh") && S3.bid === "formel");
+    paastand("fane 3 base: 2 OH⁻ står i skemaet på tavlen, men formlen for [OH⁻] gør ikke endnu", S3.trinNr === 1 && /\+ 2 OH⁻\(aq\)/.test(tavleT(S3)) && dele(S3, 1) === 0 && S3.bid === "formel", tavleT(S3));
     loesTrin(S3);
-    paastand("fane 3 base: [OH⁻] rigtig; pilen har 2 · c(" + S3.opg.flaske.formel + "), og [H₃O⁺] kommer frem", S3.pilEtiket("cb>oh") === "[OH⁻] = 2 · c(" + S3.opg.flaske.formel + ")" && S3.stationSes("h"));
-    paastand("fane 3: regnevejen står på én række som i bogens figur (c, [OH⁻], [H₃O⁺], pH)",
-        ["cb", "cs", "oh", "h", "ph"].every(function (n) { return naer(S3.lay.st[n].y, S3.lay.st.h.y, 0.5); }) &&
-        S3.lay.st.cb.x < S3.lay.st.oh.x && S3.lay.st.oh.x < S3.lay.st.h.x && S3.lay.st.h.x < S3.lay.st.ph.x);
+    paastand("fane 3 base: [OH⁻] = 2 · c(" + S3.opg.flaske.formel + ") er regnet, og stregen er kommet på skalaen", dele(S3, 1) === 3 &&
+        linje(S3, 1).textContent.indexOf("2 · c(" + S3.opg.flaske.formel + ")") > 0 && S3.skala.rod.classList.contains("med-sted") && dele(S3, 2) === 0, tavleT(S3));
     loesTrin(S3);
-    paastand("fane 3 base: pilen fra [OH⁻] til [H₃O⁺] er vands ionprodukt", /ionprodukt|1,0 · 10/.test(S3.pilEtiket("oh>h") || ""), S3.pilEtiket("oh>h"));
+    paastand("fane 3 base: [H₃O⁺] er regnet med vands ionprodukt som en brøk med vandret streg", linje(S3, 2).querySelectorAll(".brok").length === 2 && /1,0 · 10⁻¹⁴ M²/.test(linje(S3, 2).textContent));
     var sy = 0, ba = 0;
     for (var n2 = 0; n2 < 8; n2++) {
         S3.nyOpgave();
@@ -473,7 +494,9 @@ function koerTest(W) {
     var tekster = [];
     Object.keys(D.ROS).forEach(function (p) { tekster.push(D.ROS[p]); });
     Object.keys(D.FANER).forEach(function (p) { Object.keys(D.FANER[p].status).forEach(function (k) { tekster.push(D.FANER[p].status[k]); }); });
-    Object.keys(D.STATION).forEach(function (k) { tekster.push(D.STATION[k]); });
+    D.MAADER.forEach(function (m) { tekster.push(m.navn, m.tekst); });
+    Object.keys(D.STOERRELSE).forEach(function (k) { tekster.push(D.STOERRELSE[k]); });
+    foerste.concat([fjerde]).forEach(function (o) { tekster.push(o.tekst, o.udsagn, o.konklusion()); });
     tekster.push(D.AEG_42);
     [t1, t2, t3, t4, t5].forEach(function (t) {
         tekster.push(t.beregning, t.spm, t.formelHint || "", t.tastTekst || "", t.tastHint || "", t.skrivTekst, t.skrivHint);
@@ -506,6 +529,89 @@ function koerTest(W) {
     });
     paastand("ingen tekst under 12 px i kortene og lommeregneren", smaa.length === 0, smaa.slice(0, 3).join(" | "));
 
+    overskrift("10b. Regn selv: opgaven løses på tavlen");
+    function friSkriv(sim, i, v) { var f = sim.tavle.felter(i); v.forEach(function (x, k) { f[k].value = x; f[k].dispatchEvent(new W.Event("input", { bubbles: true })); f = sim.tavle.felter(i); }); }
+    function friKnap(sim, hvad) { return sim.tavle.bund.querySelector('[data-tv="' + hvad + '"]'); }
+    function friBesked(sim) { return sim.tavle.bund.querySelector(".tv-besked"); }
+    NK.visFane("fane-ph");
+    S1.nyOpgave(); kor(S1, 20);
+    var opgFoer = S1.opg;
+    d.querySelector('#ph-maader [data-maade="fri"]').click();
+    S1.tilpas(); kor(S1, 2);
+    paastand("knappen Regn selv skjuler kortet, beholder opgaven og huskes på alle tre faner", S1.maade() === "fri" && S2.maade() === "fri" && S1.el.skort.hidden && S1.opg === opgFoer && JSON.parse(W.localStorage.getItem("nk-sc7.3-maade")) === "fri" &&
+        d.querySelectorAll('.maade[data-maade="fri"].til').length === 3);
+    paastand("tavlen har opgaven, feltet, Giv hint og Indsend svar, og der er stadig intet felt i panelet (R1)", /Opgave \d+ .*Hvad er pH\?/.test(tavleT(S1)) && S1.tavle.felter(0).length === 1 &&
+        friKnap(S1, "hjaelp").textContent === "Giv hint" && friKnap(S1, "indsend").textContent === "Indsend svar" && !d.querySelector("#fane-ph .panel input"), tavleT(S1));
+    function herLinjer(sim) { return Array.prototype.map.call(sim.tavle.ind.querySelectorAll(".tv-r.her"), function (l) { return l.getAttribute("data-i"); }).join(); }
+    paastand("spørgsmålet står på sin egen linje under det, opgaven giver", (function () { var spm = S1.tavle.ind.querySelector(".tv-spm"), chip = S1.tavle.ind.querySelector(".tv-chip"); return spm.textContent === "Hvad er pH?" && spm.getBoundingClientRect().top >= chip.getBoundingClientRect().bottom - 2; }()));
+    paastand("feltet er tomt og hvidt med mørk tekst, og Skriv svaret her står ved det", !S1.tavle.felter(0)[0].placeholder && W.getComputedStyle(S1.tavle.felter(0)[0]).backgroundColor === "rgb(255, 253, 245)" &&
+        herLinjer(S1) === "0" && /Skriv svaret her/.test(linje(S1, 0).textContent) && W.getComputedStyle(linje(S1, 0).querySelector(".tv-her")).visibility === "visible");
+    paastand("Indsend svar er grå, til der står noget i et felt", friKnap(S1, "indsend").classList.contains("ikke-klar"));
+    var fT = S1.opg.trin[0], fFoer = S1.loest;
+    friSkriv(S1, 0, ["−" + K.phTekst(fT.facit)]);
+    paastand("mærket er væk, når der står noget i feltet", herLinjer(S1) === "");
+    paastand("… og klar bagefter; det skrevne bliver stående", friKnap(S1, "indsend").classList.contains("klar") && S1.tavle.felter(0)[0].value === "−" + K.phTekst(fT.facit));
+    friKnap(S1, "indsend").click();
+    paastand("et forkert svar: rød kant og den samme forklaring som på kortet", linje(S1, 0).classList.contains("fejl") && /Ikke endnu/.test(friBesked(S1).textContent) && /Minusset/.test(friBesked(S1).textContent) && !S1.faerdig, friBesked(S1).textContent);
+    friSkriv(S1, 0, [K.phTekst(fT.facit)]);
+    S1.tavle.felter(0)[0].dispatchEvent(new W.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    paastand("Enter sender: hele beregningen, konklusionen og ✓ Rigtigt står på tavlen, og løst tæller op", S1.faerdig && S1.loest === fFoer + 1 && dele(S1, 0) === 3 && /Konklusion/.test(tavleT(S1)) && /✓ Rigtigt/.test(friBesked(S1).textContent));
+    paastand("Ny opgave er klar med det samme (man venter ikke på pH-metret)", !!S1.maaling && !!friKnap(S1, "videre"));
+    friKnap(S1, "videre").click();
+    paastand("… og giver en ny opgave med et tomt felt", !S1.faerdig && S1.tavle.felter(0)[0].value === "" && dele(S1, 0) === 0);
+    R.tryk("AC"); S1.opg.trin[0].taster.slice(1).concat(["="]).forEach(function (k) { R.tryk(k); }); kor(S1, 2);
+    paastand("lommeregneren blander sig ikke, når man regner selv", friBesked(S1).textContent === "" && dele(S1, 0) === 0, friBesked(S1).textContent);
+    var hintNavne = [], hintDele = [];
+    for (var hn = 0; hn < 4; hn++) { hintNavne.push(friKnap(S1, "hjaelp").textContent); friKnap(S1, "hjaelp").click(); R.spolDemo(); kor(S1, 2); hintDele.push(dele(S1, 0)); }
+    paastand("hintene kommer ét ad gangen: Giv hint, Vis formlen, Vis tasterne, Vis svaret", hintNavne.join() === "Giv hint,Vis formlen,Vis tasterne,Vis svaret" && hintDele.join() === "0,1,2,3", hintNavne.join() + " / " + hintDele.join());
+    paastand("et vist svar tæller ikke som løst, og tavlen skriver Svaret i stedet for ✓ Rigtigt", S1.faerdig && S1.loest === fFoer + 1 && !/Rigtigt/.test(friBesked(S1).textContent) && /Svaret/.test(friBesked(S1).textContent));
+
+    NK.visFane("fane-konc"); S2.tilpas(); S2.nyOpgave(); kor(S2, 60);
+    var herGang = [herLinjer(S2)];
+    friSkriv(S2, 0, [felterAf(S2.opg.trin[0])[0]]); herGang.push(herLinjer(S2));
+    friSkriv(S2, 0, felterAf(S2.opg.trin[0])); herGang.push(herLinjer(S2));
+    paastand("fane 2: Skriv svaret her bliver ved [H₃O⁺], til eksponenten også er skrevet, og går så ned til [OH⁻]", herGang.join(" ") === "0 0 1", herGang.join(" "));
+    friKnap(S2, "indsend").click();
+    paastand("fane 2: én rigtig koncentration skrives op, og tavlen siger, at [OH⁻] mangler", !S2.faerdig && dele(S2, 0) === 3 && /Nu mangler \[OH⁻\]\./.test(friBesked(S2).textContent), friBesked(S2).textContent);
+    d.querySelector('#konc-maader [data-maade="trin"]').click(); S2.tilpas(); kor(S2, 2);
+    paastand("skift til Trin for trin midt i opgaven: kortet fortsætter ved trin 2", !S2.el.skort.hidden && S2.trinNr === 1 && S2.bid === "formel" && dele(S2, 0) === 3 && /Trin 2 af 2/.test(kortT(S2)));
+    NK.skiftMaade("fri"); S2.tilpas(); kor(S2, 2);
+    friSkriv(S2, 1, felterAf(S2.opg.trin[1])); friKnap(S2, "indsend").click();
+    paastand("… og tilbage igen: den anden koncentration gør opgaven færdig", S2.faerdig && dele(S2, 1) === 3);
+
+    NK.visFane("fane-staerk"); S3.tilpas(); S3.nyOpgave();
+    while (S3.opg.syre || S3.opg.flaske.n !== 2) S3.nyOpgave();
+    S3.tilpas(); kor(S3, 2);
+    paastand("fane 3: alle tre linjer har felter fra start, og tavlen siger, at man må nøjes med pH", S3.tavle.felter(1).length === 1 && S3.tavle.felter(2).length === 2 && S3.tavle.felter(3).length === 1 && /nøjes med at skrive pH/.test(friBesked(S3).textContent));
+    paastand("fane 3: Skriv svaret her står ved pH, fordi mellemregningerne er frivillige", herLinjer(S3) === "3", herLinjer(S3));
+    friSkriv(S3, 3, [K.phTekst(14 + K.log10(S3.opg.c))]); friKnap(S3, "indsend").click();
+    paastand("fane 3: glemmer man, at der er 2 OH⁻, siger tavlen det og råder til mellemregningerne", /giver 2 OH⁻/.test(friBesked(S3).textContent) && /mellemregningerne/.test(friBesked(S3).textContent) && !S3.faerdig, friBesked(S3).textContent);
+    friSkriv(S3, 3, felterAf(S3.opg.trin[3])); friKnap(S3, "indsend").click();
+    paastand("fane 3: kun pH er nok; tavlen skriver selv mellemregningerne og skemaet", S3.faerdig && dele(S3, 1) === 3 && dele(S3, 2) === 3 && dele(S3, 3) === 3 && /\+ 2 OH⁻\(aq\)/.test(tavleT(S3)) && S3.status.join() === "udfyldt,udfyldt,udfyldt,loest", S3.status.join());
+    paastand("… og kun det, eleven selv har regnet, får ✓", !linje(S3, 1).querySelector(".tv-ok") && !!linje(S3, 3).querySelector(".tv-ok"));
+    /* Det, der er skrevet, men ikke sendt, overlever et skift frem og tilbage */
+    NK.visFane("fane-konc"); S2.nyOpgave(); S2.tilpas(); kor(S2, 2);
+    friSkriv(S2, 0, ["1,2", "-3"]);
+    NK.skiftMaade("trin"); kor(S2, 2); NK.skiftMaade("fri"); kor(S2, 2);
+    paastand("det skrevne på tavlen overlever et skift til Trin for trin og tilbage", S2.tavle.felter(0)[0].value === "1,2" && S2.tavle.felter(0)[1].value === "-3");
+
+    /* R33: uden et eget valg er den foerste opgave i trin, og resten er frie */
+    NK.maadeValg = null;
+    var raekke = [S1, S2, S3].map(function (sim) {
+        sim.nr = 0;
+        return [1, 2, 3].map(function () { sim.nyOpgave(); return sim.maade(); }).join("-");
+    });
+    paastand("uden eget valg: første opgave i Trin for trin, så Regn selv (fane 3: den første syre og den første base i trin)",
+        raekke[0] === "trin-fri-fri" && raekke[1] === "trin-fri-fri" && raekke[2] === "trin-trin-fri", raekke.join(" | "));
+    NK.visFane("fane-ph"); S1.nr = 0; S1.nyOpgave(); S1.tilpas(); kor(S1, 2);
+    while (!S1.faerdig) loesTrin(S1);
+    kor(S1, 60);
+    paastand("kortet siger efter den første opgave, at man regner selv i den næste", /I den næste opgave regner du selv på tavlen\./.test(kortT(S1)), kortT(S1));
+    videre(S1).click(); S1.tilpas(); kor(S1, 2);
+    paastand("… og tavlen siger, hvordan man får kortet igen", S1.el.skort.hidden && /vælg Trin for trin til højre/.test(friBesked(S1).textContent) && d.querySelector('#ph-maader [data-maade="fri"]').classList.contains("til"));
+    NK.skiftMaade("trin");
+    S1.nyOpgave(); S2.nyOpgave(); S3.nyOpgave();
+
     overskrift("11. Den lette gennemgang 18. dec. 2026: ingen præsentation");
     paastand("Kemichaels præsentation er taget ud (R25): ingen tilbud, ingen D.INTRO, intet NK.Praesentation",
         !d.querySelector(".tilbud") && !D.INTRO && !NK.Praesentation && !S1.startIntro && !d.querySelector('link[href*="praesentation"]'));
@@ -516,23 +622,48 @@ function koerTest(W) {
 
     overskrift("12. Layoutet");
     var ramme = document.getElementById("ramme");
-    [[520, 380], [1024, 640], [1366, 700], [1500, 900]].forEach(function (str) {
+    function rekt(e) { return { v: e.offsetLeft, t: e.offsetTop, h: e.offsetLeft + e.offsetWidth, b: e.offsetTop + e.offsetHeight }; }
+    /* Felterne og maerket Skriv svaret her: inden for tavlen og fri af al anden tekst, ogsaa ved hver af linjerne og efter Vis formlen */
+    function herTjek(sim, g, galt) {
+        var kant = sim.tavle.flade.getBoundingClientRect();
+        function ind(a, b) { return a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1; }
+        function boks(e) { return e.getBoundingClientRect(); }
+        sim.linjer().forEach(function (i, n) {
+            Array.prototype.forEach.call(sim.tavle.ind.querySelectorAll(".tv-r"), function (l) { l.classList.toggle("her", l.getAttribute("data-i") === String(i)); });
+            var l = linje(sim, i), felter = [].slice.call(sim.tavle.ind.querySelectorAll("input"));
+            var maerker = [boks(l.querySelector(".tv-her-boble")), boks(l.querySelector(".tv-her-fx"))];
+            var andet = felter.map(boks).concat([].map.call(sim.tavle.ind.querySelectorAll(".td-h, .tv-opg, .tv-felt-enh"), boks), [].map.call(sim.tavle.bund.querySelectorAll("button"), boks));
+            maerker.forEach(function (m) {
+                if (m.right > kant.right - 8 || m.bottom > kant.bottom - 8) galt.push(g + ": mærket ved linje " + (n + 1) + " går ud over tavlen");
+                if (andet.some(function (a) { return ind(a, m); })) galt.push(g + ": mærket ved linje " + (n + 1) + " dækker andet");
+            });
+            var navne = [].map.call(sim.tavle.ind.querySelectorAll(".tv-navn"), function (e) { var r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); });
+            if (felter.some(function (f) { return navne.some(function (a) { return ind(a, boks(f)); }); })) galt.push(g + ": et felt dækker et navn");
+        });
+        sim.tavle.visHer();
+    }
+    [[520, 780], [1024, 690], [1366, 700], [1536, 690], [1900, 1020]].forEach(function (str) {
         ramme.style.width = str[0] + "px";
         ramme.style.height = str[1] + "px";
-        ["fane-ph", "fane-konc", "fane-staerk"].forEach(function (f) {
-            NK.visFane(f);
-            var sim = NK.sims[f];
-            sim.tilpas();
-            sim.layout();
-            var lay = sim.lay;
-            var ok = lay.vejBund <= sim.etiketY() + 2 && lay.etiketX > lay.glas.x && lay.st.ph.x + lay.st.ph.b / 2 <= lay.W;
-            var em = Tg.etiketMaal(sim.L.ctx, sim.opg.etiket.map(function (l) { return { navn: l.navn, vaerdi: "8,8 · 10⁻¹⁴ M" }; }), lay.etiketPx);
-            var fri = lay.etiketX + em.b <= lay.meter.x - lay.meter.b / 2 + 4;
-            var vejTop = lay.st.h.y - lay.st.h.h / 2 - lay.pilPx * 2;
-            if (vejTop < 10 + sim.kortZone()) ok = false;
-            paastand(str[0] + " × " + str[1] + " " + f + ": vejen over etiketten, etiketten mellem glas og pH-meter", ok && fri,
-                "vejBund " + Math.round(lay.vejBund) + ", etiketY " + Math.round(sim.etiketY()) + ", etiket " + Math.round(lay.etiketX + em.b) + " / meter " + Math.round(lay.meter.x - lay.meter.b / 2));
+        ["trin", "fri"].forEach(function (maade) {
+            NK.skiftMaade(maade);
+            ["fane-ph", "fane-konc", "fane-staerk"].forEach(function (f) {
+                NK.visFane(f);
+                var sim = NK.sims[f], galt = [], px = 99;
+                for (var g = 0; g < 6; g++) {
+                    sim.nyOpgave(); sim.tilpas(); kor(sim, 1);
+                    var lay = sim.lay, tv = rekt(sim.tavle.rod), sk = rekt(sim.skala.rod);
+                    px = Math.min(px, lay.tavlePx);
+                    if (!sim.tavle.passede) galt.push(g + ": tavlen er for lille (" + sim.tavle.maaler.clientHeight + ")");
+                    if (tv.t < (maade === "fri" ? 0 : 10 + sim.kortZone())) galt.push(g + ": tavlen ligger under kortet");
+                    if (tv.b > sk.t || sk.b > lay.bordY || sk.h > lay.W || tv.h > lay.W) galt.push(g + ": skalaen eller tavlen går ud over sin plads");
+                    if (maade === "fri") herTjek(sim, g, galt);
+                    if (!lay.smal && (lay.glas.x + lay.glas.b / 2 > tv.v + 2 || lay.hylde.x1 > tv.v || lay.hylde.y - lay.meter.h < 0)) galt.push(g + ": glasset eller pH-metret går ind over tavlen");
+                }
+                paastand(str[0] + " × " + str[1] + " " + f + " (" + maade + "): hele opskrivningen er på tavlen, skrift " + px + " px", galt.length === 0, galt.slice(0, 2).join(" | "));
+            });
         });
+        NK.skiftMaade("trin");
         if (str[0] >= 1024) {
             NK.visFane("fane-staerk");
             var lig = d.querySelector('[data-t="="]').getBoundingClientRect();

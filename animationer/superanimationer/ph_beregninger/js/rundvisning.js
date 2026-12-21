@@ -16,26 +16,25 @@
 
     var TURE = {
         "fane-ph": [
-            { sel: "#ph-anker-vej", titel: "Regnevejen", tekst: "Her står det, du kender, og det, du skal finde (med ?). Når du har valgt den rigtige formel, kommer den på en pil." },
-            { sel: "#ph-anker-etiket", titel: "Etiketten", tekst: "Etiketten viser det, du ved. Dine rigtige svar bliver skrevet her." },
-            { sel: "#ph-anker-meter", titel: "pH-metret", tekst: "pH-metret måler pH i glasset, når du har regnet pH ud. Den målte pH passer med dit svar." },
+            { sel: "#ph-tavle", titel: "Tavlen", tekst: "Her bliver beregningen skrevet op: først det, du kender, så formlen, tallet sat ind, svaret og konklusionen. Sådan skal du også selv skrive den op." },
             { sel: "#ph-skort", titel: "Opgaven", tekst: "Opgaven er delt i små trin: vælg formlen, tast på lommeregneren, og skriv svaret i feltet på kortet. Giv hint hjælper med det trin, du er ved." },
-            { sel: "#ph-kort", titel: "Regnestykket", tekst: "De regnede trin står her bagefter med hele beregningen." },
+            { sel: "#ph-skala", titel: "pH-skalaen", tekst: "Den gule streg viser, hvor væsken ligger på skalaen. pH og [H₃O⁺] står over hinanden, så du kan se, om dit svar passer." },
+            { sel: "#ph-kort", titel: "To måder at regne på", tekst: "Trin for trin hjælper med ét skridt ad gangen. I Regn selv skriver du svarene direkte på tavlen." },
             { sel: "#regner", titel: "Lommeregneren", tekst: "Øverst står det, du taster. Linjen under viser, hvordan den har læst det. Tastaturet virker også: L er log, Enter er =." },
             { sel: "#r-maple", titel: "Maple", tekst: "Viser det, du taster, som Maple-kode. Hint og svar får også Maple-linjen med." },
-            { sel: "#teoriknap", titel: "Teori", tekst: "Formlerne og afrundingen kort." },
+            { sel: "#ph-anker-meter", titel: "pH-metret", tekst: "pH-metret måler pH i glasset, når du har regnet pH ud. Den målte pH passer med dit svar." },
             { sel: ".faneknapper", titel: "De andre faner", tekst: "Find koncentrationen: fra pH til [H₃O⁺] og [OH⁻]. Stærke syrer og baser: fra flasken til pH." }
         ],
         "fane-konc": [
             { sel: "#konc-anker-meter", titel: "pH-metret", tekst: "pH-metret har målt pH i glasset. Koncentrationerne skal du selv regne ud." },
-            { sel: "#konc-anker-vej", titel: "Regnevejen", tekst: "Fra pH til [H₃O⁺] og videre til [OH⁻]. Pilene kommer, efterhånden som du vælger formlerne." },
-            { sel: "#konc-anker-etiket", titel: "Etiketten", tekst: "Koncentrationerne bliver skrevet på etiketten, når de er rigtige." },
+            { sel: "#konc-tavle", titel: "Tavlen", tekst: "Først regnes koncentrationen af oxoniumioner ud fra pH. Så regnes koncentrationen af hydroxidioner med vands ionprodukt." },
             { sel: "#konc-skort", titel: "Opgaven", tekst: "Små trin: vælg formlen, tast på lommeregneren, skriv svaret. Tallet foran · 10 skrives i det store felt, eksponenten i det lille." },
+            { sel: "#konc-skala", titel: "pH-skalaen", tekst: "De tre rækker hører sammen: Under hver pH står [H₃O⁺] og [OH⁻] ved 25 °C." },
             { sel: "#regner", titel: "Lommeregneren", tekst: "10ˣ-tasten skriver 10^( . Husk at lukke parentesen, før du ganger videre." }
         ],
         "fane-staerk": [
-            { sel: "#staerk-anker-glas", titel: "Flasken", tekst: "Koncentrationen står på flasken. Syren eller basen er stærk, så den reagerer fuldstændigt." },
-            { sel: "#staerk-anker-vej", titel: "Regnevejen", tekst: "Fra flasken til pH. Hvert trin er en pil, og den kommer, når du har valgt formlen." },
+            { sel: "#staerk-anker-glas", titel: "Flasken", tekst: "Den formelle koncentration står på flasken. Syren eller basen er stærk, så den reagerer fuldstændigt." },
+            { sel: "#staerk-tavle", titel: "Tavlen", tekst: "Øverst står flaskens koncentration og reaktionsskemaet. Hver linje derunder er ét trin på vejen til pH." },
             { sel: "#staerk-skort", titel: "Trinene", tekst: "Hvert trin er delt i små bider. Det næste trin kommer, når svaret er rigtigt." },
             { sel: "#staerk-anker-meter", titel: "pH-metret", tekst: "pH-metret måler pH i flasken, når du har regnet pH ud." },
             { sel: "#regner", titel: "Lommeregneren", tekst: "Ans er det sidste resultat, så du behøver ikke at taste det igen." }

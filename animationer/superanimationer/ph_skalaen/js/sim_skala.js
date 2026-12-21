@@ -97,7 +97,9 @@
     /* ----- Steder ----------------------------------------------------------------------- */
     P.kasse = function (id) {
         var b = Tg.stofBredde(STOF_H);
-        return { x: X[id] - b / 2, y: BORD - STOF_H, b: b, h: STOF_H, luft: 4, side: "over" };
+        /* Rammen foelger tingens egen hoejde */
+        var h = STOF_H * Math.min(1, Tg.STOF_BIL[id] || 1);
+        return { x: X[id] - b / 2, y: BORD - h, b: b, h: h, luft: 4, side: "over" };
     };
     P.hvad = function (pt) {
         if (this.maaling) return null;
@@ -150,10 +152,12 @@
         H.tekst(ctx, t, x, bund + 12, 14, "#14181f", "center", "700");
     };
 
+    /* Hvor langt nede den forreste kant er, som andel af tingens hoejde */
+    var KANT = { cola: 0.025, kaffe: 0.085, maelk: 0.004, afloebsrens: 0.01 };
     P.elektrodeSted = function () {
         var hvile = { x: MX - 92, y: BORD - 70 }, m = this.maaling;
         if (!m) return hvile;
-        var k = this.kasse(m.id), maal = { x: X[m.id], y: k.y + 26 }, t = m.t, u;
+        var k = this.kasse(m.id), maal = { x: X[m.id] - (m.id === "natron" ? 24 : 0), y: k.y + (m.id === "natron" ? 52 : KANT[m.id] !== undefined ? 36 : 26) }, t = m.t, u;
         if (t < FLYT) { u = NK.blod(t / FLYT); return { x: NK.lerp(hvile.x, maal.x, u), y: NK.lerp(hvile.y, maal.y, u) - Math.sin(u * Math.PI) * 60 }; }
         t -= FLYT + RUL + FLYV;
         if (t < 0) return maal;
@@ -175,7 +179,7 @@
         var mig = this, m = this.maaling;
         Tg.skala(ctx, S, { px: 14, ord: true });
         /* Diskret: pH 7 er neutral ved 25 °C (Niels 5. dec. 2026) */
-        H.tekst(ctx, "ved 25 °C", Tg.skalaX(S, 7), S.y + S.h + 38, 12, "#9aa3ad", "center", "500");
+        H.tekst(ctx, "ved 25 °C", Tg.skalaX(S, 7), S.y - 11, 13, "#b9c2cd", "center", "500");
         /* Ikonerne paa skalaen */
         D.STOFFER.forEach(function (s) {
             if (!mig.malt[s.id]) return;
@@ -193,7 +197,17 @@
         /* pH-metret og elektroden */
         var fra = Tg.phmeter(ctx, MX, BORD, MH, this.display(), {});
         var e = this.elektrodeSted();
-        Tg.elektrode(ctx, fra, e.x, e.y, 64);
+        /* Nede i en ting, man ikke kan se igennem, forsvinder elektroden bag den forreste kant */
+        var kant = m ? KANT[m.id] : undefined;
+        ctx.save();
+        if (kant !== undefined && Math.abs(e.x - X[m.id]) < 24) {
+            var ks = this.kasse(m.id);
+            ctx.beginPath();
+            ctx.rect(0, -400, 2000, 400 + ks.y + kant * ks.h);
+            ctx.clip();
+        }
+        Tg.elektrode(ctx, fra, e.x, e.y, 92);
+        ctx.restore();
         /* Ikonet flyver fra bordet op til skalaen */
         if (m && m.t > FLYT + RUL) {
             var u = NK.blod(Math.min(1, (m.t - FLYT - RUL) / FLYV)), p = this.ikonPlads(m.id);

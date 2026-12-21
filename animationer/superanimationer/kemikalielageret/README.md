@@ -5,6 +5,14 @@ til navn. Åbn `index.html`. Mappen henter kun filer inde fra sig selv, bortset
 fra Kemichael (`../../v2/kemichael/kemichael.js` og `../kemichael/`). Ingen `fetch` og ingen
 moduler, så den virker fra harddisken.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. Pulverglassene, reolen, etiketmaskinen, papkassen, samlebåndet og stålbenene er fotos i `foto/`. Reolen og båndet er delt i stykker, der strækkes hver for sig (`STYKKE` i `js/sprites.js`), lavet
+uden den gamle figur som forlæg, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+formler, tal og etiketternes tekst tegnes af koden. Opgaver, tekster og forløb er uændrede. I `sprites/` bruges kun faremærkerne i `ghs/`. Det, der
+står om `bil/` i de andre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/vaerktoej/` (`ret_lager.py` og `lav_montre.py`). Selvtesten: ALT OK.
+
 ## Bestillingen
 
 1. **Pointen:** navnet fortæller, hvilke ioner stoffet er bygget af, og

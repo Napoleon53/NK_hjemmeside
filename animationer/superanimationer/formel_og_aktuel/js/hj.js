@@ -381,9 +381,11 @@
        (som figuren i Kemibogen 6.2). x0, x1: indersiden. bund: bunden (bordet). h: hoejden.
        maks: det volumen i mL, hvor 90 % af hoejden er fyldt. tud: -1 (venstre) eller 1 (højre). */
     H.baegerGeo = function (x0, x1, bund, h, maks, tud) {
-        var ib = bund - 6;
+        /* Fotoet er 768 bredt mellem vaeggene, og bunden (trykket
+           lidt sammen, saa der er plads til ionerne) er 112 * 0,6 tyk */
+        var k = (x1 - x0) / 768, ib = bund - 67 * k;
         return { x0: x0, x1: x1, cx: (x0 + x1) / 2, top: ib - h, bund: ib, h: h, maks: maks, tud: tud || 1,
-                 spids: { x: tud < 0 ? x0 - 9 : x1 + 9, y: ib - h - 5 },
+                 spids: { x: tud < 0 ? x0 - 94 * k : x1 + 94 * k, y: ib - h + 46 * k }, k: k,
                  y: function (V) { return ib - h * 0.9 * V / maks; } };
     };
     /* Et punkt i glasset, naar glasset er flyttet (dx, dy) og drejet om tuden */
@@ -391,9 +393,29 @@
         var c = Math.cos(p.vinkel || 0), s = Math.sin(p.vinkel || 0), dx = x - g.spids.x, dy = y - g.spids.y;
         return { x: g.spids.x + (p.dx || 0) + dx * c - dy * s, y: g.spids.y + (p.dy || 0) + dx * s + dy * c };
     };
+    /* Glasset i maalene g: midten af fotoet straekkes, saa kant, tud og bund beholder
+       formen. Fotoets tud vender mod venstre, saa det spejles til den anden side. */
+    var GLASLAGER = {};
+    function glasFoto(g) {
+        var im = NK.Sprites.foto("baeger"), n = [g.x1 - g.x0, g.h, g.tud].join(), c = GLASLAGER[n], x, f, t, b, mh;
+        if (!im) return null;
+        if (c) return c;
+        f = 2 * g.k;                                     /* to pixels pr. enhed */
+        t = Math.round(200 * f); b = Math.round(208 * 0.6 * f); mh = Math.round((g.h - (130 + 54) * g.k) * 2);
+        c = document.createElement("canvas");
+        c.width = Math.round(926 * f); c.height = t + mh + b;
+        x = c.getContext("2d");
+        var s = im.naturalWidth / 926;
+        if (g.tud > 0) { x.translate(c.width, 0); x.scale(-1, 1); }
+        x.drawImage(im, 0, 0, im.naturalWidth, 200 * s, 0, 0, c.width, t);
+        x.drawImage(im, 0, 200 * s, im.naturalWidth, 870 * s, 0, t, c.width, mh);
+        x.drawImage(im, 0, 1070 * s, im.naturalWidth, im.naturalHeight - 1070 * s, 0, t + mh, c.width, b);
+        return (GLASLAGER[n] = c);
+    }
     /* v: { V (mL), pose: {dx, dy, vinkel, tekst}, etiket: {stor, linjer}, gammel (mL), lys, indhold(ctx) } */
     H.baeger = function (ctx, g, v) {
         var p = v.pose || {}, a = p.vinkel || 0, tA = p.tekst === undefined ? 1 : p.tekst, b = g.x1 - g.x0, V, y;
+        if (!a && !p.dy && NK.Fotorum) NK.Fotorum.skygge(ctx, g.cx + (p.dx || 0), g.bund + 67 * g.k, b + 20);
         ctx.save();
         var base = ctx.getTransform();
         if (v.lys && !a) {
@@ -423,28 +445,8 @@
             }
             ctx.restore();
         }
-        var lg = ctx.createLinearGradient(g.x0, 0, g.x1, 0);
-        lg.addColorStop(0, "rgba(212, 235, 250, 0.2)");
-        lg.addColorStop(0.12, "rgba(212, 235, 250, 0.03)");
-        lg.addColorStop(0.88, "rgba(212, 235, 250, 0.03)");
-        lg.addColorStop(1, "rgba(212, 235, 250, 0.16)");
-        krop();
-        ctx.fillStyle = lg;
-        ctx.fill();
-        /* Det tykke glas med tuden */
-        ctx.strokeStyle = "rgba(228, 240, 249, 0.95)";
-        ctx.lineWidth = 5;
-        ctx.lineJoin = ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(g.x0 - (g.tud < 0 ? 11 : 6), g.top - 7);
-        ctx.quadraticCurveTo(g.x0 - 2, g.top - 7, g.x0 - 2, g.top + 6);
-        ctx.lineTo(g.x0 - 2, g.bund - 12);
-        ctx.quadraticCurveTo(g.x0 - 2, g.bund + 3, g.x0 + 13, g.bund + 3);
-        ctx.lineTo(g.x1 - 13, g.bund + 3);
-        ctx.quadraticCurveTo(g.x1 + 2, g.bund + 3, g.x1 + 2, g.bund - 12);
-        ctx.lineTo(g.x1 + 2, g.top + 6);
-        ctx.quadraticCurveTo(g.x1 + 2, g.top - 7, g.x1 + (g.tud > 0 ? 11 : 6), g.top - 7);
-        ctx.stroke();
+        var foto = glasFoto(g), gx = g.tud < 0 ? g.x0 - 109 * g.k : g.x1 + 109 * g.k - 926 * g.k;
+        if (foto) ctx.drawImage(foto, gx, g.top - 70 * g.k, foto.width / 2, foto.height / 2);
         ctx.strokeStyle = "rgba(240, 248, 255, 0.9)";
         for (V = 50; V <= g.maks; V += 50) {
             ctx.lineWidth = V % 100 ? 1.6 : 2.6;

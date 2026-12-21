@@ -80,6 +80,7 @@
         foer: "Klik på vægten under vejebåden. Så skrives m(før) i skemaet.",
         haeld: "Klik på pulveret i vejebåden. Så kommer en spatelfuld i kolben med saltsyre.",
         haeldVent: "Det bruser i kolben, når pulveret rammer saltsyren. Vent lidt, før du kommer mere i.",
+        haeldLup: "Det bruser i kolben. Vent lidt, og klik imens på luppen for at se reaktionen.",
         haeldMere: "Klik på pulveret i vejebåden igen. Alt pulveret skal i kolben.",
         vent: "Alt pulveret er i kolben. Vent, til vægten under kolben står stille.",
         efter: "Vægten står stille. Klik på vægten under kolben. Så skrives m(efter) i skemaet."
@@ -87,7 +88,15 @@
 
     /* Skiltene i scenen ved det, der skal klikkes paa */
     D.SKILT = { foer: "Klik for at aflæse", haeld: "Klik: en spatelfuld i kolben", mere: "Klik: en spatelfuld mere",
-                efter: "Klik for at aflæse" };
+                efter: "Klik for at aflæse", lup: "Klik: se reaktionen i trin" };
+
+    /* Den store lup: de to trin og hele reaktionen som i Kemibogen C 7.2.
+       t er navnet i rækken øverst på kortet, tekst er kortets linje. */
+    D.MIKRO = [
+        { t: "Kulsyre dannes", tekst: "To H₃O⁺ overfører hver en hydron til en carbonation i kalken. Carbonationen bliver til kulsyre." },
+        { t: "Kulsyren går i stykker", tekst: "Kulsyren går i stykker til vand og carbondioxid. Carbondioxid er en gas, der stiger op." },
+        { t: "Hele reaktionen", tekst: "De to trin lagt sammen opløser kalken. CO₂ forlader kolben, mens Ca²⁺ og vand bliver tilbage." }
+    ];
 
     D.HINT = {
         foer: "Massen står på displayet på vægten under vejebåden. Klik på vægten, eller skriv tallet i skemaet til højre.",

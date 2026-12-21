@@ -19,15 +19,19 @@
     var NK = window.NK, H = NK.Hj, F = H.FARVE, Fa = NK.Farve;
 
     var ARK = { x: 14, y: 8, b: 752, h: 384 };
-    var LAMPE = { x: 796, y: 44, h: 120 };
+    /* Lampen, kuvetten og detektoren staar paa den samme hylde (HYLDE er braettets overkant) */
+    var HYLDE = 148;
+    var LAMPE = { x: 800, h: 112 };
+    LAMPE.y = HYLDE - LAMPE.h;
     LAMPE.b = LAMPE.h * H.MAAL.lampe.b / H.MAAL.lampe.h;
     var STRAALE_Y = LAMPE.y + H.MAAL.lampe.ly * LAMPE.h;
-    var DET = { x: 1036, h: 120 };
+    var DET = { x: 1040 };
+    DET.h = (HYLDE - STRAALE_Y) / (1 - H.MAAL.detektor.sy);
     DET.b = DET.h * H.MAAL.detektor.b / H.MAAL.detektor.h;
-    DET.y = STRAALE_Y - H.MAAL.detektor.sy * DET.h;
-    var KUV = { cx: 972, h: 108 };
-    KUV.y = STRAALE_Y - 0.56 * KUV.h;
-    var SPEKTRO = { x: LAMPE.x - 6, y: LAMPE.y - 4, b: DET.x + DET.b - LAMPE.x + 12, h: LAMPE.h + 10 };
+    DET.y = HYLDE - DET.h;
+    var KUV = { cx: 990, h: 106 };
+    KUV.y = HYLDE - KUV.h;
+    var SPEKTRO = { x: LAMPE.x - 6, y: LAMPE.y - 4, b: DET.x + DET.b - LAMPE.x + 12, h: LAMPE.h + 40 };
     var PAPIR = { x: 784, y: 206, b: 406, h: 186 };
     var CIRKEL = { cx: 900, cy: 299, R: 62, r: 44 };
     var TOP = { w: 30, h: 1.4 };
@@ -198,14 +202,15 @@
             ctx.stroke();
             ctx.restore();
         }
-        if (this.scan !== null) H.straale(ctx, LAMPE.x + LAMPE.b - 8, STRAALE_Y, DET.x + 6, STRAALE_Y, H.lysCss(this.scan), 0.95, 5);
+        H.hylde(ctx, SPEKTRO.x + SPEKTRO.b / 2, HYLDE - 1, SPEKTRO.b + 40);
+        if (this.scan !== null) H.straale(ctx, LAMPE.x + LAMPE.b - 3, STRAALE_Y, DET.x + 3, STRAALE_Y, H.lysCss(this.scan), 0.95, 5);
         H.figur(ctx, "lampe", LAMPE.x, LAMPE.y, LAMPE.b, LAMPE.h, kasse);
         H.figur(ctx, "detektor", DET.x, DET.y, DET.b, DET.h, kasse);
         /* Kuvetten med opløsningen: graa, til farven er fundet */
         var fc = this.farveVist ? H.glasFarve(this.toppe()) : "#9aa3ad";
         var fl = this.farveVist && this.navn() === "farveløs";
         H.glas(ctx, "kuvette", KUV.cx, KUV.y, KUV.h, { farve: fc, alfa: !this.farveVist ? 0.6 : (fl ? 0.8 : 0.92), niveau: 0.86 });
-        var yl = KUV.y + KUV.h + 16;
+        var yl = KUV.y + KUV.h + 15;
         H.skilt(ctx, st.navn, KUV.cx, yl, 15);
         var y2 = yl + 28;
         if (this.farveSpm) H.spm(ctx, KUV.cx, y2, 15, 54);

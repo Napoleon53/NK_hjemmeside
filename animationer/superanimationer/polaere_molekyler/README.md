@@ -272,3 +272,13 @@ Hanerne (`haner.svg`) og skiltene er uændrede. Prompter og originaler:
 `~/NK_Undervisning/animationsforslag/diverse-figurer/`.
 
 Selvtesten: 87 påstande, ALT OK (som før).
+
+## Fotoudstyret (19. dec. 2026)
+
+Niels om figurerne fra de foregående dage: "meget svage moderationer", og om fotoprøven: "Ja wauvv!!!". Rørene
+med de tre haner, stålvasken, plastikstaven og glasstaven er fotos i `foto/`, og rummet er laboratoriet fra
+`../faelles/fotorum.js`. Hanernes greb er et foto for sig, så de kan drejes. Væsker, tal, streger og
+etiketternes tekst tegnes af koden. Er et foto ikke hentet, tegnes de gamle SVG-figurer. Opgaver, tekster og
+forløb er uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og
+værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_polaere.py`). Selvtesten: ALT OK
+(87 påstande).

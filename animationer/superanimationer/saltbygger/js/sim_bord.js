@@ -27,7 +27,7 @@
        stiplet skillelinje, den positive højere oppe og den negative længere nede end rækkerne */
     var KILDE = 44;                     /* puljens venstre kant mindst */
     var POOL = { hoejre: 290, y: { kat: 62, an: 218 }, skel: 320 };
-    var KRUKKE = { x: 958, y: 146, b: 178, h: 226 };
+    var KRUKKE = { x: 958, y: 146, b: 175, h: 226 };
     var BADGE = { x: 862, y: ZIP };
     var SUMX = 728;
     var MAKS = 7;                       /* enheder pr. raekke */

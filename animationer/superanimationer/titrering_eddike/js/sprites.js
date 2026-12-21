@@ -24,10 +24,9 @@
     var MAAL = {
         buret: { b: 40, h: 600, indV: 14, indH: 26, top: 8, nulY: 40, prML: 18, roerBund: 522,
                  hane: { x: 20, y: 533 }, spids: { x: 20, y: 596 } },
-        kolbe: { b: 150, h: 200, halsV: 60, halsH: 90, halsBund: 62, bundY: 192, bundV: 15, bundH: 135, top: 4 },
+        kolbe: { b: 150, h: 200, halsV: 60, halsH: 90, halsBund: 62, bundY: 187, bundV: 15, bundH: 135, top: 4 },
         omroerer: { b: 170, h: 50, plade: 5, pladeV: 12, pladeH: 158, bund: 49 },
-        eddike: { b: 70, h: 150, etiketV: 10, etiketH: 60, etiketTop: 78, etiketBund: 112, bund: 148 },
-        sproejteflaske: { b: 110, h: 130, dyse: { x: 8, y: 34 }, bund: 128 }
+        eddike: { b: 70, h: 150, etiketV: 10, etiketH: 60, etiketTop: 78, etiketBund: 112, bund: 148 }
     };
 
     var FILER = {};
@@ -47,21 +46,19 @@
         post.img.src = sti;
     }
 
-    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -------------------
-       Stativ, burette, klemme, hanens greb, kolbe og omroerer er sc6.3's
-       godkendte tegninger (skaaret i dele), eddikeflasken er ny (eddike2,
-       den lave, brede udgave fra kl. 12.50). Prompterne og
-       originalerne ligger i ~/NK_Undervisning/animationsforslag/titrering-figurer/.
-       Indtil et billede er hentet, tegner tegning.js den gamle SVG. */
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026) ------------------------------------
+       Prompter, originaler og vaerktoej (lav_ting.py, ret_titrering.py):
+       ~/NK_Undervisning/animationsforslag/loeft-19-dec/. Indtil et foto er
+       hentet, tegner tegning.js den gamle SVG. */
     var BIL = {};
-    var BILLEDER = ["buret", "klemme", "stang", "stang_top", "fod", "greb", "greb_lys", "kolbe", "omroerer", "eddike2"];
+    var BILLEDER = ["buret", "klemme", "stang", "fod", "greb", "greb_lys", "kolbe", "omroerer", "eddike"];
     NK.Bil = {
         NAVNE: BILLEDER,
         start: function () {
             BILLEDER.forEach(function (n) {
                 if (BIL[n]) return;
                 var im = new Image();
-                im.src = "bil/" + n + ".webp";
+                im.src = "foto/" + n + ".webp?v=19dec";
                 BIL[n] = im;
             });
         },

@@ -14,6 +14,14 @@ gruppe).
 **I menuen** som C4 nr. 5 "Alkoholer og syrer" (koden `c4.alkoholer`) fra 13.
 nov. 2026.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. Reagensglasset med prop, træstativet (fane 3) og termometeret (fane 4) er fotos i `foto/`. Ét lag eller To lag står nu over glasset, så stativet kan stå på bordet, og termometeret har et mørkt felt bag sig på papiret, lavet
+uden den gamle figur som forlæg, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+formler, tal og etiketternes tekst tegnes af koden. Opgaver, tekster og forløb er uændrede. SVG'erne i `sprites/` bruges ikke længere. Det, der
+står om `bil/` i de andre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/vaerktoej/` (`ret_alkoholer.py` og `lav_stativ.py`). Selvtesten: ALT OK (204 påstande).
+
 ## Runde T33 (8. dec. 2026): generation 3
 
 Bygget om efter `../REGELSAET.md` (R1-R31) på `../faelles/opgavemotor.js` og

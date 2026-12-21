@@ -77,8 +77,13 @@ _sprites.html         udviklerværktøj: tegningerne alene
 * Luppen på fane 2 viser forholdet mellem ionerne og ikke koncentrationen. På fane 3 er hver tegnet ion 0,010 mol.
 * Stofmængder fra en masse er afrundet til tre betydende cifre, før der regnes videre, så tallene passer med arket.
 
-## Figurrunde 4. dec. 2026
+## Fotoudstyret (19. dec. 2026)
 
-Glasset på 1 L er nu sc6.3's godkendte ChatGPT-glas (`bil/glas1l.webp`, 180 x 240), foldet ind, så indersiden ligger, hvor `MAAL.glas1l` siger (x 22-158, y 18-222). Stregerne ligger i `sprites/glas1l_streger.svg` og tegnes oven på. Indtil billedet er hentet, tegnes `sprites/glas1l.svg`. Anden runde samme dag: Målekolben, flasken, krukken og skeen er de samme ChatGPT-tegninger som i sc6.1 (`bil/maalekolbe.webp`, `bil/flaske.webp`, `bil/pulverglas.webp`, `bil/spatel.webp`). Væsken i målekolben klippes til `MAAL.maalekolbe.indre` (boblens inderside målt i billedet); mærket ligger i `sprites/maalekolbe_streger.svg`. De store glas på fane 3 tegnes stadig af koden.
-
-Billederne, prompterne og `proces.py` ligger samlet for hele gruppen af animationer med bægerglas (sc2.1, sc2.2, sc2.4, sc7.5, sc8.2, sc6.1, sc6.2) i `~/NK_Undervisning/animationsforslag/baegerglas-figurer/`.
+Niels om figurerne fra de foregående dage: "meget svage moderationer", og om fotoprøven: "Ja wauvv!!!".
+Vægten, vejebåden, krukken, skeen, flasken, målekolben og glassene er fotos i `foto/`, de samme som i
+`koncentration`, og bordet er laboratoriet fra `../faelles/fotorum.js`. Samme dag rettet: efter "Vis svaret"
+og "Se igen" standsede blandingen på 100 mL i stedet for 200 mL. Væsker, tal, streger og etiketternes tekst
+tegnes af koden. Er et foto ikke hentet, tegnes de gamle SVG-figurer. Opgaver, tekster og forløb er uændrede.
+Det, der står om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_konc.py`). Selvtesten: ALT OK (239
+påstande).

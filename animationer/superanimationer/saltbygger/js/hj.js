@@ -1,6 +1,6 @@
 /* =====================================================================
    hj.js - det, de tre scener har til faelles: klodserne, kuglerne,
-   krukken, arket, skiltene og ChatGPT-figurerne i bil/
+   krukken, arket, skiltene og fotoudstyret i foto/
 
    Runde T44 (4. dec. 2026): sc2.2 bygget om paa ../faelles/opgavemotor.js.
    Klodserne er Kemibogens figur (ladningsblokke.svg i C 2.3): en roed
@@ -225,15 +225,16 @@
         ctx.restore();
     };
 
-    /* ----- ChatGPT-figurerne i bil/ (R27) ---------------------------------------------------
-       Kilder: NK_Undervisning/animationsforslag/sc2.2-figurer (saltbunke, glasstav,
-       varmeplade) og figurrunden 4. dec. 2026 (bægerglas, pulverglas og spatel fra sc2.1). */
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026, R27) ------------------------------------------
+       Samme udstyr som i Koncentration. Prompter, originaler og vaerktoej:
+       NK_Undervisning/animationsforslag/loeft-19-dec (ret_saltbygger.py). */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b;
     };
+    H.skygge = function (ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); };
     H.klar = function (im) { return im && im.complete && im.naturalWidth > 0; };
     ["baegerglas", "pulverglas", "spatel", "varmeplade", "saltbunke", "glasstav"].forEach(H.bil);
 
@@ -258,18 +259,26 @@
     };
 
     /* ----- Krukken: pulverglasset med salt og en etiket ----------------------------------
-       Maal (broekdele af billedet, maalt paa alfa): glasset indvendigt 0,142-0,892 af bredden,
-       laaget 0-0,235 af hoejden, bunden ved 0,94, etiketten 0,156-0,842 og 0,409-0,718. */
-    H.KRUKKE = { ind0: 0.142, ind1: 0.892, top: 0.24, bund: 0.94, e0x: 0.156, e1x: 0.842, e0y: 0.409, e1y: 0.718 };
+       Maal i broekdele af fotoet (400 x 526). Etiketten tegnes her. */
+    H.KRUKKE = { ind0: 0.0574, ind1: 0.9426, top: 0.309, bund: 0.904, fod: 0.982, e0x: 0.04, e1x: 0.96, e0y: 0.42, e1y: 0.775, hb: 1.314 };
+    /* Krukken staar paa bunden af kassen k og beholder fotoets form */
+    H.krukkeKasse = function (k) {
+        var b = Math.min(k.b, k.h / H.KRUKKE.hb / H.KRUKKE.fod), h = b * H.KRUKKE.hb;
+        return { x: k.x + (k.b - b) / 2, y: k.y + k.h - h * H.KRUKKE.fod, b: b, h: h };
+    };
     H.etiketKasse = function (k) {
         var M = H.KRUKKE;
+        k = H.krukkeKasse(k);
         return { x: k.x + k.b * M.e0x, y: k.y + k.h * M.e0y, b: k.b * (M.e1x - M.e0x), h: k.h * (M.e1y - M.e0y) };
     };
     /* k = { x, y, b, h }, salt: { farve } eller null (tom), fyld 0-1,
        etiket: { navn, formel } (null = "?" med gul ramme, "" = tom linje) */
     H.krukke = function (ctx, k, fyld, farve, etiket, opt) {
         opt = opt || {};
+        var hel = k;
+        k = H.krukkeKasse(k);
         var M = H.KRUKKE, im = H.bil("pulverglas");
+        H.skygge(ctx, k.x + k.b / 2, k.y + k.h * M.fod - 1, k.b);
         var ix = k.x + k.b * M.ind0, ib = k.b * (M.ind1 - M.ind0), iy = k.y + k.h * M.top, ibund = k.y + k.h * M.bund;
         ctx.save();
         ctx.globalAlpha = opt.alpha === undefined ? 1 : opt.alpha;
@@ -300,8 +309,10 @@
             ctx.fillRect(k.x + k.b * 0.1, k.y, k.b * 0.8, k.h * 0.22);
         }
         if (etiket) {
-            var e = H.etiketKasse(k);
-            if (!H.klar(im)) { ctx.fillStyle = "#f7f6f1"; ctx.fillRect(e.x, e.y, e.b, e.h); }
+            var e = H.etiketKasse(hel), ru = Math.max(2, k.b * 0.025);
+            ctx.fillStyle = "#f7f4ea";
+            rundt(ctx, e.x, e.y, e.b, e.h, ru);
+            ctx.fill();
             var midt = e.x + e.b / 2, enLinje = etiket.navn === "", fy = enLinje ? e.y + e.h / 2 + 1 : e.y + e.h * 0.36;
             if (etiket.formel === null) {
                 if (etiket.spmF) H.spm(ctx, midt - 44, fy - 19, 88, 38, 24);
@@ -320,6 +331,17 @@
                 while (np > 10 && H.bredde(ctx, etiket.navn, np, "500") > e.b - 10) np -= 0.5;
                 H.tekst(ctx, etiket.navn, midt, ny, np, "#3d3a32", "center", "500");
             }
+            /* Papiret foelger krukkens runding */
+            var pg = ctx.createLinearGradient(e.x, 0, e.x + e.b, 0);
+            pg.addColorStop(0, "rgba(40, 46, 60, 0.42)");
+            pg.addColorStop(0.1, "rgba(40, 46, 60, 0.08)");
+            pg.addColorStop(0.3, "rgba(40, 46, 60, 0)");
+            pg.addColorStop(0.72, "rgba(40, 46, 60, 0.03)");
+            pg.addColorStop(0.9, "rgba(40, 46, 60, 0.14)");
+            pg.addColorStop(1, "rgba(40, 46, 60, 0.46)");
+            ctx.fillStyle = pg;
+            rundt(ctx, e.x, e.y, e.b, e.h, ru);
+            ctx.fill();
         }
         ctx.restore();
     };

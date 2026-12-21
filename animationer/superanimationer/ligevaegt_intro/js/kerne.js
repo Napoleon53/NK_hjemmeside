@@ -89,6 +89,7 @@ window.NK = NK;
         this.canvas.height = Math.round(h * dpr);
         // Alt tegnearbejde sker herefter i CSS-pixels.
         this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.ctx.imageSmoothingQuality = "high";
         return true;
     };
 

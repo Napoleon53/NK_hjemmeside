@@ -297,3 +297,13 @@ sc7.4, sb6.1, sb6.2 og sb6.5.
   Klikfeltet (bredde 70/150 af højden) passer til den nye flaske (0,44 af højden).
 - Sprøjteflasken er ikke skiftet.
 - `_selvtest.html` har fået én påstand mere: at billederne i `bil/` er indlæst (153 i alt).
+
+## Fotoudstyret (19. dec. 2026)
+
+Niels om figurerne fra de foregående dage: "meget svage moderationer", og om fotoprøven: "Ja wauvv!!!".
+Buretten med hane, kolben, omrøreren, stativet og eddikeflasken er fotos i `foto/`, og rummet er laboratoriet
+fra `../faelles/fotorum.js`. Hanens greb er sit eget foto, så det kan drejes. Væsker, tal, streger og
+etiketternes tekst tegnes af koden. Er et foto ikke hentet, tegnes de gamle SVG-figurer. Opgaver, tekster og
+forløb er uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og
+værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_titrering.py`). Selvtesten: ALT
+OK (153 påstande).

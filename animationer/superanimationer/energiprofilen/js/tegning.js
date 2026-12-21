@@ -304,7 +304,5 @@
         gr.addColorStop(1, "#9e2617");
         c.fillStyle = gr;
         c.fillRect(x - 1.5 * k, y + (yT - 2) * k, 3 * k, (229 - yT) * k);
-        /* ChatGPT-termometeret er tomt: den roede kugle tegnes her (js/sim_temp.js) */
-        if (NK.Sprites.bil && NK.Sprites.bil("termometer") && NK.termoKugle) NK.termoKugle(c, x, y + 232 * k, k);
     };
 }());

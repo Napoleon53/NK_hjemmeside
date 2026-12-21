@@ -1,12 +1,13 @@
 /* =====================================================================
-   sprites.js - glasset og stativet som ChatGPT-tegninger (stilprøve T18b)
+   sprites.js - udstyret som fotos (19. dec. 2026, R27)
 
-   bil/kolbe.png: den koniske kolbe paa sort, gjort gennemsigtig (glas = lys
-   oven i sort). bil/buret.png: stativ, klemme og burette i ét billede, som
-   tegnes i vandrette skiver, saa roeret og stangen kan straekkes.
+   foto/kolbe: den koniske kolbe. foto/buret tegnes i vandrette skiver, saa
+   roeret kan straekkes; stang, fod, klemme og greb er egne fotos (de samme
+   som i titrering_eddike). Proeverne og baegerglasset staar i VARER.
+   Prompter, originaler og vaerktoej: NK_Undervisning/animationsforslag/
+   loeft-19-dec (ret_mohr.py, lav_proever.py).
 
-   Maalene er maalt i ChatGPT's originaler (kolbe 1254 x 1254, buret
-   1024 x 1536). Udsnittene i bil/ er beskaaret og skaleret (se KOL og BUR).
+   Maalene er i originalfotoenes pixels (1024 x 1536).
    Overskriver kolbeGeo, kolbeSti, kolbeVaeske, kolbeGlas, buretGeo, buret,
    haneSted og stativ i tegning.js.
    ===================================================================== */
@@ -14,9 +15,16 @@
     "use strict";
 
     var NK = window.NK, T = NK.Tegn;
-    var KOL = { src: "bil/kolbe.png", x0: 230, y0: 30, s: 0.6, cx: 627.5, rand: 38, bund: 950, ib: 926 };
-    var BUR = { src: "bil/buret.png", x0: 60, y0: 40, s: 0.5, cx: 629.5, ind: 11.5, stang: 191 };
-    var STRAEK = 1.3;          /* kolben er tegnet bredere end i virkeligheden, saa ionerne kan vaere der */
+    /* Kolben: billedet er fotoet fra (50, 64), 924 x 1416. INDRE: halve indvendige bredder */
+    var KOL = { src: "foto/kolbe.webp?v=19dec", x0: 50, y0: 64, b: 924, h: 1416, cx: 510.5, rand: 74, bund: 1471, ib: 1405 };
+    var INDRE = [[80, 138], [374, 138], [424, 147], [524, 180], [624, 214], [724, 247], [824, 281], [924, 314], [1024, 347],
+                 [1124, 379], [1174, 394], [1224, 408], [1274, 420], [1324, 424], [1364, 414], [1390, 388], [1405, 350]];
+    var VAEG = 22;             /* glassets tykkelse */
+    /* Buretten: billedet er fotoet fra (440, 14), 144 bredt. Roerets inderside er 491-534 */
+    var BUR = { src: "foto/buret.webp?v=19dec", x0: 440, y0: 14, b: 144, cx: 512.3, ind: 21.5 };
+    var DELE = {};
+    ["stang", "fod", "klemme", "greb", "greb_lys"].forEach(function (n) { DELE[n] = { src: "foto/" + n + ".webp?v=19dec" }; });
+    var STRAEK = 1.38;         /* kolben er bredere end i virkeligheden, saa ionerne kan vaere der */
 
     function hent(o) {
         o.img = new Image();
@@ -25,17 +33,18 @@
     }
     hent(KOL);
     hent(BUR);
+    Object.keys(DELE).forEach(function (n) { hent(DELE[n]); });
+    function skygge(ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); }
 
     function lerp(a, b, u) { return a + (b - a) * u; }
 
     /* Den indvendige halve bredde i originalens pixels i hoejden Y */
     function hwS(Y) {
-        if (Y < 44 || Y > KOL.ib) return 0;
-        if (Y < 245) return 85;
-        if (Y < 300) return lerp(85, 109, (Y - 245) / 55);
-        var w = 147 + 0.383 * (Math.min(Y, 880) - 400);
-        if (Y > 880) { var d = Y - 880, r = 46; w -= r - Math.sqrt(Math.max(0, r * r - d * d)); }
-        return w;
+        if (Y < INDRE[0][0] || Y > KOL.ib) return 0;
+        for (var i = 1; i < INDRE.length; i++) {
+            if (Y <= INDRE[i][0]) return lerp(INDRE[i - 1][1], INDRE[i][1], (Y - INDRE[i - 1][0]) / (INDRE[i][0] - INDRE[i - 1][0]));
+        }
+        return 0;
     }
 
     T.kolbeGeo = function (cx, bund, h, b, Vfuld) {
@@ -45,12 +54,12 @@
         g.Y = function (y) { return KOL.bund - (bund - y) / g.sy; };
         g.yy = function (Y) { return bund - (KOL.bund - Y) * g.sy; };
         g.top = bund - h;
-        g.b = 2 * 352 * g.sx;
-        g.nb = 2 * 85 * g.sx;
-        g.halsBund = g.yy(245);
-        g.keglBund = g.yy(880);
+        g.b = 2 * 446 * g.sx;
+        g.nb = 2 * 138 * g.sx;
+        g.halsBund = g.yy(374);
+        g.keglBund = g.yy(1324);
         g.ib = g.yy(KOL.ib);
-        g.r = 46 * g.sy;
+        g.r = 81 * g.sy;
         g.hw = function (y) { return Math.max(0, hwS(g.Y(y)) * g.sx - 1); };
         g.Vfuld = Vfuld || 40;
         g.niveau = function (V) {
@@ -61,11 +70,11 @@
 
     /* Indersiden (ind) eller ydersiden af kolben som sti */
     function sti(ctx, g, ind) {
-        var y, ud = ind ? 0 : 36 * g.sx, y0 = g.top + 6 * g.sy, step = 2;
+        var y, ud = ind ? 0 : VAEG * g.sx, y0 = g.top + 6 * g.sy, step = 2;
         ctx.beginPath();
         ctx.moveTo(g.cx - g.hw(y0 + 1) - ud, y0);
         for (y = y0; y <= g.ib; y += step) ctx.lineTo(g.cx - g.hw(y) - ud, y);
-        ctx.lineTo(g.cx, g.ib + (ind ? 0 : 24 * g.sy));
+        ctx.lineTo(g.cx, g.ib + (ind ? 0 : 60 * g.sy));
         for (y = g.ib; y >= y0; y -= step) ctx.lineTo(g.cx + g.hw(y) + ud, y);
     }
     T.kolbeSti = sti;
@@ -90,9 +99,9 @@
         ctx.fillRect(g.cx - w, y, 2 * w, g.bund - y);
         /* Overfladen: en lys, flad ellipse */
         var hw = g.hw(y);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
         ctx.beginPath();
-        ctx.ellipse(g.cx, y, hw, 2.6, 0, 0, Math.PI * 2);
+        ctx.ellipse(g.cx, y, hw, 3.4, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
     };
@@ -100,6 +109,7 @@
     T.kolbeGlas = function (ctx, g, lys) {
         if (!KOL.klar || !g.sx) return;
         ctx.save();
+        skygge(ctx, g.cx, g.bund - 1, g.b * 1.05);
         if (lys) {
             sti(ctx, g, false);
             ctx.strokeStyle = "rgba(242, 197, 61, " + (0.3 * lys) + ")";
@@ -107,8 +117,7 @@
             ctx.lineJoin = "round";
             ctx.stroke();
         }
-        var im = KOL.img, W = im.width / KOL.s, H = im.height / KOL.s;
-        ctx.drawImage(im, g.cx - (KOL.cx - KOL.x0) * g.sx, g.yy(KOL.y0), W * g.sx, H * g.sy);
+        ctx.drawImage(KOL.img, g.cx - (KOL.cx - KOL.x0) * g.sx, g.yy(KOL.y0), KOL.b * g.sx, KOL.h * g.sy);
         if (lys) {
             sti(ctx, g, false);
             ctx.strokeStyle = "rgba(242, 197, 61, 0.95)";
@@ -121,60 +130,81 @@
 
     /* ----- Buretten og stativet ---------------------------------------------------------
        cx: aksen, top: ubrugt, y0: stregen ved 0 mL, prML: enheder pr. mL, hane: hanens midte.
-       Skiverne (originalens raekker): A roer over klemmen (toner ud foroven), B klemmen,
-       C roeret (straekkes), D hanen, E spidsen (60 %), F stangen, G foden. */
+       Skiverne (originalens raekker): kanten 14-120, roeret 120-1270, hanen 1270-1370
+       (dens midte er 1331) og spidsen 1370-1522. */
     T.buretGeo = function (cx, top, y0, prML, hane, bord) {
-        var g = { cx: cx, y0: y0, prML: prML, hane: hane, bord: bord || 372, sb: 0.36 };
+        var g = { cx: cx, y0: y0, prML: prML, hane: hane, bord: bord || 372, sb: 0.37 };
         var sb = g.sb;
-        g.b = 59 * sb;
+        g.b = 57 * sb;
         g.iw = 2 * BUR.ind * sb;
-        g.dTop = hane - (763 - 680) * sb;
-        g.eTop = g.dTop + 110 * sb;
-        g.spids = g.eTop + 105 * sb * 0.6;
-        g.bBund = y0 - 5;
-        g.bTop = g.bBund - 100 * sb;
-        g.roerBund = g.dTop + 12 * sb;
-        g.stang = cx + (BUR.stang - BUR.cx) * sb;
+        g.dTop = hane - 61 * sb;
+        g.eTop = hane + 39 * sb;
+        g.spids = g.eTop + 26;
+        g.klemme = y0 - 23;
+        g.roerBund = g.dTop;
+        g.stang = cx - 158;
         g.y = function (V) { return y0 + V * prML; };
         return g;
     };
 
-    function skive(ctx, g, Y0, Y1, y, h, a) {
-        var im = BUR.img, s = BUR.s, sb = g.sb;
+    function skive(ctx, g, Y0, Y1, y, h) {
         if (h <= 0) return;
-        ctx.globalAlpha = a === undefined ? 1 : a;
-        ctx.drawImage(im, 0, (Y0 - BUR.y0) * s, im.width, (Y1 - Y0) * s,
-            g.cx - (BUR.cx - BUR.x0) * sb, y, im.width / s * sb, h + 0.6);
-        ctx.globalAlpha = 1;
+        ctx.drawImage(BUR.img, 0, Y0 - BUR.y0, BUR.b, Y1 - Y0, g.cx - (BUR.cx - BUR.x0) * g.sb, y, BUR.b * g.sb, h + 0.6);
+    }
+
+    /* Stang, fod, muffe og arm. Klemmens baand foran buretten tegnes i T.buret */
+    var KS = 0.29;             /* klemmens stoerrelse: enheder pr. pixel i klemme.webp (560 x 62) */
+    function tegnStativ(ctx, g) {
+        var x = g.stang, b = 11, st = DELE.stang, fb = 100, fh = fb * 32 / 424, kl = DELE.klemme;
+        skygge(ctx, x + 22, g.bord, fb);
+        if (st.klar) {
+            var fra = g.klemme - 34;
+            ctx.drawImage(st.img, x - b / 2, fra, b, g.bord - fra - fh * 0.5);
+        }
+        if (DELE.fod.klar) ctx.drawImage(DELE.fod.img, x - 28, g.bord - fh, fb, fh);
+        if (kl.klar) {
+            var ky = g.klemme - 31 * KS, aV = x + 37 * KS, aH = g.cx - 130 * KS;
+            ctx.drawImage(kl.img, 0, 0, 131, 62, x - 94 * KS, ky, 131 * KS, 62 * KS);
+            ctx.drawImage(kl.img, 146, 0, 168, 62, aV - 0.5, ky, aH - aV + 1, 62 * KS);
+        }
     }
 
     T.buret = function (ctx, g, v) {
         if (!BUR.klar) return;
         var cx = g.cx, sb = g.sb, iw = g.iw;
         ctx.save();
+        tegnStativ(ctx, g);
         /* Vaesken bag glasset (sølv(I)nitrat er farveløs; svagt blaa, saa den kan ses) */
         var ny = g.y(v.V);
         ctx.fillStyle = "rgba(160, 200, 236, 0.55)";
         if (ny < g.roerBund) ctx.fillRect(cx - iw / 2, ny, iw, g.roerBund - ny);
         ctx.beginPath();
         ctx.moveTo(cx - iw / 2, g.roerBund);
-        ctx.lineTo(cx - 2, g.dTop + 40 * sb);
+        ctx.lineTo(cx - 4, g.dTop + 26 * sb);
+        ctx.lineTo(cx - 4, g.eTop);
         ctx.lineTo(cx - 1.5, g.spids - 2);
         ctx.lineTo(cx + 1.5, g.spids - 2);
-        ctx.lineTo(cx + 2, g.dTop + 40 * sb);
+        ctx.lineTo(cx + 4, g.eTop);
+        ctx.lineTo(cx + 4, g.dTop + 26 * sb);
         ctx.lineTo(cx + iw / 2, g.roerBund);
         ctx.closePath();
         ctx.fill();
-        /* Glasset og stativet i skiver */
-        var n = 10, yA = -50, hA = g.bTop - yA;
-        for (var i = 0; i < n; i++) skive(ctx, g, 60 + (240 * i) / n, 60 + (240 * (i + 1)) / n, yA + hA * i / n, hA / n, Math.min(1, (i + 0.5) / (n * 0.7)));
-        skive(ctx, g, 300, 400, g.bTop, g.bBund - g.bTop);
-        skive(ctx, g, 400, 680, g.bBund, g.dTop - g.bBund);
-        skive(ctx, g, 680, 790, g.dTop, g.eTop - g.dTop);
-        skive(ctx, g, 790, 895, g.eTop, g.spids - g.eTop);
-        var fod = 50 * sb, fBund = g.bord - fod;
-        skive(ctx, g, 1000, 1010, g.spids, fBund - g.spids);
-        skive(ctx, g, 1480, 1530, fBund, fod);
+        /* Glasset i skiver: kanten, roeret, hanen og spidsen */
+        var yA = g.klemme - 62, yB = yA + 106 * sb;
+        skive(ctx, g, 14, 120, yA, yB - yA);
+        skive(ctx, g, 120, 1270, yB, g.dTop - yB);
+        skive(ctx, g, 1270, 1370, g.dTop, g.eTop - g.dTop);
+        skive(ctx, g, 1370, 1522, g.eTop, g.spids - g.eTop + 0.5);
+        if (DELE.klemme.klar) ctx.drawImage(DELE.klemme.img, 350, 0, 210, 62, cx - 130 * KS, g.klemme - 31 * KS, 210 * KS, 62 * KS);
+        /* Grebet: vandret er lukket, lodret er aaben */
+        var gr = v.haneLys && DELE.greb_lys.klar ? DELE.greb_lys : DELE.greb;
+        if (gr.klar) {
+            ctx.save();
+            ctx.translate(cx, g.hane);
+            ctx.rotate(-Math.max(0, Math.min(1, v.aaben || 0)) * Math.PI / 2);
+            ctx.drawImage(gr.img, -28, -28 * 70 / 307, 56, 56 * 70 / 307);
+            ctx.restore();
+        }
         /* Inddelingen: en streg pr. mL, lange streger og tal for hver 5 mL */
         var x0 = cx - iw / 2;
         ctx.strokeStyle = "rgba(244, 248, 252, 0.9)";
@@ -183,7 +213,7 @@
             ctx.lineWidth = lang ? 1.5 : 0.9;
             ctx.beginPath();
             ctx.moveTo(x0, y);
-            ctx.lineTo(x0 + (lang ? iw + 2 : iw * 0.6), y);
+            ctx.lineTo(x0 + (lang ? iw * 0.75 : iw * 0.4), y);
             ctx.stroke();
         }
         if (v.tal !== false) {
@@ -211,7 +241,7 @@
         if (v.haneLys) {
             ctx.strokeStyle = "rgba(242, 197, 61, 0.9)";
             ctx.lineWidth = 3;
-            T.rundt(ctx, cx - 26 * sb * 2.2, g.hane - 20, 120 * sb + 14, 40, 8);
+            T.rundt(ctx, cx - 34, g.hane - 20, 68, 40, 8);
             ctx.stroke();
         }
         ctx.restore();
@@ -219,19 +249,20 @@
 
     T.haneSted = function (g) {
         var sb = g.sb || 0.36;
-        return { x: g.cx - 65 * sb, y: g.hane - 22, b: 150 * sb, h: 44, luft: 4, side: "hoejre" };
+        void sb;
+        return { x: g.cx - 32, y: g.hane - 20, b: 64, h: 40, luft: 4, side: "hoejre" };
     };
 
 
     /* ----- Prøverne og bægerglasset (3. dec. 2026) ---------------------------------------
        VARER: billede og etikettens plads som broekdele af billedet (x0, x1, y0, y1). */
     var VARER = {
-        skaal: { src: "bil/skaal.png" },
-        havvand: { src: "bil/havvand.png", et: [0.10, 0.90, 0.48, 0.71] },
-        oeje: { src: "bil/oeje.png", et: [0.12, 0.89, 0.47, 0.82] },
-        pose: { src: "bil/pose.png", et: [0.22, 0.79, 0.37, 0.69] },
-        salt: { src: "bil/salt.png", et: [0.09, 0.93, 0.39, 0.74] },
-        baeger: { src: "bil/baeger.png", ind: [0.098, 0.933, 0.03, 0.94], tud: [0.02, 0.035] }
+        skaal: { src: "foto/skaal.webp?v=19dec" },
+        havvand: { src: "foto/havvand.webp?v=19dec", et: [0.03, 0.975, 0.44, 0.735] },
+        oeje: { src: "foto/oeje.webp?v=19dec", et: [0.03, 0.97, 0.565, 0.885] },
+        pose: { src: "foto/pose.webp?v=19dec", et: [0.13, 0.855, 0.345, 0.64] },
+        salt: { src: "foto/salt.webp?v=19dec", et: [0.02, 0.98, 0.44, 0.73] },
+        baeger: { src: "foto/baegerglas.webp?v=19dec", form: 1, ind: [0.1125, 0.8875, 0.078, 0.907], tud: [0.01, 0.07] }
     };
     Object.keys(VARER).forEach(function (k) { hent(VARER[k]); });
     T.VARER = VARER;
@@ -243,10 +274,7 @@
         var b = h * v.img.width / v.img.height, x0 = x - b / 2, y0 = bund - h;
         ctx.save();
         ctx.globalAlpha = a === undefined ? 1 : a;
-        ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
-        ctx.beginPath();
-        ctx.ellipse(x + 3, bund - 1, b * 0.46, 4.5, 0, 0, Math.PI * 2);
-        ctx.fill();
+        skygge(ctx, x, bund - 1, b);
         ctx.drawImage(v.img, x0, y0, b, h);
         if (v.et && linjer && linjer.length) {
             var ex0 = x0 + v.et[0] * b, ex1 = x0 + v.et[1] * b, ey0 = y0 + v.et[2] * h, ey1 = y0 + v.et[3] * h;
@@ -268,13 +296,14 @@
 
     /* Bægerglasset: x midten, bund, h hoejden, fyld 0-1, farve [r,g,b], linjer paa etiketten,
        vinkel (radianer, med uret) om tuden. Tuden vender mod hoejre (billedet spejles). */
-    T.baegerMaal = function (h) { var v = VARER.baeger; return { b: h * (v.klar ? v.img.width / v.img.height : 0.9), h: h }; };
+    T.baegerMaal = function (h) { var v = VARER.baeger; return { b: h * v.form, h: h }; };
     T.baeger = function (ctx, x, bund, h, fyld, farve, linjer, vinkel, lys) {
         var v = VARER.baeger;
         if (!v.klar) return;
         var m = T.baegerMaal(h), b = m.b, x0 = -b / 2, y0 = -h;
         var tx = b / 2 - v.tud[0] * b, ty = -h + v.tud[1] * h;   /* tuden (spejlet) */
         ctx.save();
+        if (!vinkel) skygge(ctx, x, bund - 1, b * 0.88);
         ctx.translate(x, bund);
         if (vinkel) { ctx.translate(tx, ty); ctx.rotate(vinkel); ctx.translate(-tx, -ty); }
         var ix0 = x0 + (1 - v.ind[1]) * b, ix1 = x0 + (1 - v.ind[0]) * b, iy0 = y0 + v.ind[2] * h, iy1 = y0 + v.ind[3] * h;
@@ -284,22 +313,26 @@
             ctx.rect(ix0, iy0, ix1 - ix0, iy1 - iy0);
             ctx.clip();
             var top = iy1 - (iy1 - iy0) * 0.62 * fyld;
-            ctx.fillStyle = T.rgba(farve, 0.8);
+            ctx.fillStyle = T.rgba(farve, 0.5);
             ctx.fillRect(ix0, top, ix1 - ix0, iy1 - top);
+            ctx.fillStyle = "rgba(235, 245, 255, 0.35)";
+            ctx.beginPath();
+            ctx.ellipse((ix0 + ix1) / 2, top, (ix1 - ix0) / 2 - 1, 3, 0, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
         }
         ctx.scale(-1, 1);
         ctx.drawImage(v.img, x0, y0, b, h);
         ctx.scale(-1, 1);
         if (linjer && linjer.length && !vinkel) {
-            var ew = (ix1 - ix0) * 0.92, eh = 14 + 16 * linjer.length, ey = y0 + h * 0.42;
+            var ew = ix1 - ix0 + 2, eh = 14 + 16 * linjer.length, ey = y0 + h * 0.42;
             ctx.fillStyle = "#fbfaf5";
             ctx.fillRect(-ew / 2, ey, ew, eh);
             ctx.strokeStyle = "#a79e88";
             ctx.lineWidth = 1;
             ctx.strokeRect(-ew / 2, ey, ew, eh);
             linjer.forEach(function (l, j) {
-                var px = NK.passendeSkrift(ctx, l, ew - 8, 14, 10, j ? "500" : "600");
+                var px = NK.passendeSkrift(ctx, l, ew - 4, 14, 9, j ? "500" : "600");
                 T.tekst(ctx, l, 0, ey + 15 + j * 16, px, "#14181f", "center", j ? "500" : "600");
             });
         }
@@ -313,6 +346,6 @@
         return { x: x - b / 2, y: bund - h, b: b, h: h, tud: { x: x + tx, y: bund + ty } };
     };
 
-    var gammeltStativ = T.stativ;
-    T.stativ = function () { if (!BUR.klar) gammeltStativ.apply(null, arguments); };
+    /* Stativet hoerer til buretten og tegnes sammen med den */
+    T.stativ = function () {};
 }());

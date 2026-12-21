@@ -49,7 +49,7 @@
     T.etiketRekt = function (x, y, h, bred) {
         var k = h / MAAL.pulverglas.h;
         var x0 = x - MAAL.pulverglas.b * k / 2, y0 = y - h;
-        return bred ? { x: x0 + 9 * k, y: y0 + 50 * k, b: 82 * k, h: 62 * k } : etiketRekt(x0, y0, k);
+        return bred ? { x: x0 + 4 * k, y: y0 + 49 * k, b: 92 * k, h: 60 * k } : etiketRekt(x0, y0, k);
     };
 
     T.glasBredde = function (h) { return h * MAAL.pulverglas.b / MAAL.pulverglas.h; };
@@ -68,9 +68,11 @@
         ctx.quadraticCurveTo(mx, top - 8 * k, ih, top + 5 * k);
         ctx.lineTo(ih, ib + 2);
         ctx.closePath();
-        var g = ctx.createLinearGradient(0, top - 8 * k, 0, ib);
-        g.addColorStop(0, nuance(st.farve, 0.1));
-        g.addColorStop(1, nuance(st.farve, -0.2));
+        var g = ctx.createLinearGradient(iv, 0, ih, 0);
+        g.addColorStop(0, nuance(st.farve, -0.5));
+        g.addColorStop(0.22, nuance(st.farve, -0.08));
+        g.addColorStop(0.6, nuance(st.farve, -0.02));
+        g.addColorStop(1, nuance(st.farve, -0.55));
         ctx.fillStyle = g;
         ctx.fill();
         if (korn) {
@@ -124,12 +126,7 @@
             ctx.translate(-x, -y);
         }
 
-        if (!v.udenSkygge) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
-            ctx.beginPath();
-            ctx.ellipse(x, y - 1, b * 0.46, Math.max(2, 4 * k), 0, 0, Math.PI * 2);
-            ctx.fill();
-        }
+        if (!v.udenSkygge && NK.Fotorum) NK.Fotorum.skygge(ctx, x, y - 1, b * 1.1);
 
         if (v.lys) {
             ctx.save();
@@ -142,15 +139,7 @@
 
         tegnStof(ctx, x0, y0, k, st, v.fyld === undefined ? 0.6 : v.fyld, h > 70);
 
-        if (!NK.Sprites.tegn(ctx, "pulverglas", x0, y0, b, h)) {
-            ctx.strokeStyle = "rgba(220, 236, 248, 0.7)";
-            ctx.lineWidth = 1.4;
-            NK.rundtRekt(ctx, x0 + 8 * k, y0 + 29 * k, 84 * k, 99 * k, 10 * k);
-            ctx.stroke();
-            ctx.fillStyle = "#2c313d";
-            NK.rundtRekt(ctx, x0 + 15 * k, y0 + 2 * k, 70 * k, 20 * k, 3 * k);
-            ctx.fill();
-        }
+        NK.Sprites.tegn(ctx, "pulverglas", x0, y0, b, h);
 
         /* En bred etiket gaar lidt om paa siderne af glasset, saa teksten
            kan laeses paa et mindre glas (hylderne). Paa et lille glas
@@ -159,6 +148,18 @@
         var medTekst = v.tekst !== undefined ? v.tekst : true;
         if (v.etiket === "ny") T.nyEtiket(ctx, e.x, e.y, e.b, e.h, st, { tekst: medTekst });
         else if (v.etiket !== "ingen") T.gammelEtiket(ctx, e.x, e.y, e.b, e.h, st, { tekst: medTekst, retning: v.retning || st.retning, opgave: v.opgave, stor: v.stor });
+
+        /* Etiketten ligger rundt om glasset: skygge ud mod siderne */
+        if (v.etiket !== "ingen") {
+            var ge = ctx.createLinearGradient(e.x, 0, e.x + e.b, 0);
+            ge.addColorStop(0, "rgba(12, 16, 26, 0.55)");
+            ge.addColorStop(0.1, "rgba(12, 16, 26, 0.14)");
+            ge.addColorStop(0.22, "rgba(12, 16, 26, 0)");
+            ge.addColorStop(0.82, "rgba(12, 16, 26, 0.04)");
+            ge.addColorStop(1, "rgba(12, 16, 26, 0.6)");
+            ctx.fillStyle = ge;
+            ctx.fillRect(e.x, e.y, e.b, e.h);
+        }
 
         if (st.fare && v.fare !== false) T.faremaerke(ctx, st.fare, x, y0 + 41 * k, 9 * k);
         if (v.stjerne) T.stjerne(ctx, x + b * 0.36, y0 + 3 * k, Math.max(6, 9 * k), v.stjerne);
@@ -466,13 +467,8 @@
     T.maskine = function (ctx, x, y, b, v) {
         v = v || {};
         var M = NK.Sprites.maal("etiketmaskine"), m = T.maskineMaal(x, y, b), k = m.k;
-        if (!NK.Sprites.tegn(ctx, "etiketmaskine", x, y, b, m.h)) {
-            ctx.fillStyle = "#e0a526";
-            NK.rundtRekt(ctx, x + 8 * k, y + 8 * k, 224 * k, 132 * k, 18 * k);
-            ctx.fill();
-            ctx.fillStyle = "#b9c9a3";
-            ctx.fillRect(m.lcd.x, m.lcd.y, m.lcd.b, m.lcd.h);
-        }
+        if (NK.Fotorum) NK.Fotorum.skygge(ctx, x + b / 2, y + m.h - 3, b * 1.04);
+        NK.Sprites.tegn(ctx, "etiketmaskine", x, y, b, m.h);
         (v.taster || []).forEach(function (t) {
             var raekke = Math.floor(t.i / M.tastSoejler), soejle = t.i % M.tastSoejler;
             var tx = x + (M.tastV + soejle * (M.tastB + M.tastMellem)) * k;
@@ -510,51 +506,16 @@
     };
 
     /* ----- Rummet ----------------------------------------------------------- */
-    T.rum = function (ctx, W, H, gulvY) {
-        var g = ctx.createLinearGradient(0, 0, 0, gulvY);
-        g.addColorStop(0, "#262833");
-        g.addColorStop(1, "#1b1d24");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, gulvY);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
-        for (var x = 0; x < W; x += 64) ctx.fillRect(x, 0, 1, gulvY);
-        ctx.fillStyle = "#121318";
-        ctx.fillRect(0, gulvY, W, H - gulvY);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
-        ctx.fillRect(0, gulvY, W, 2);
-    };
-
-    /* Arbejdsbordet: bordpladen i hoejden y og skabe ned til gulvet */
-    T.bord = function (ctx, x0, x1, y, gulv) {
-        var plade = 12;
-        ctx.fillStyle = "#2a2e37";
-        ctx.fillRect(x0, y + plade, x1 - x0, gulv - y - plade);
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.4)";
-        ctx.lineWidth = 1;
-        var doer = Math.max(120, (x1 - x0) / 6);
-        for (var x = x0 + doer; x < x1 - 20; x += doer) {
-            ctx.beginPath();
-            ctx.moveTo(Math.round(x) + 0.5, y + plade + 6);
-            ctx.lineTo(Math.round(x) + 0.5, gulv);
-            ctx.stroke();
-        }
-        ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-        for (x = x0 + doer; x < x1 - 20; x += doer) {
-            ctx.fillRect(x - 14, y + plade + 18, 8, 3);
-            ctx.fillRect(x + 6, y + plade + 18, 8, 3);
-        }
-        ctx.fillStyle = "#3b404c";
-        ctx.fillRect(x0, y, x1 - x0, plade);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-        ctx.fillRect(x0, y, x1 - x0, 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-        ctx.fillRect(x0, y + plade, x1 - x0, 4);
+    /* Laboratoriet om aftenen (faelles/fotorum.js). Tingene staar paa linjen bordY. */
+    T.rum = function (ctx, W, H, bordY) {
+        if (NK.Fotorum && NK.Fotorum.tegn(ctx, W, H, bordY, 1)) return;
+        ctx.fillStyle = "#14161d";
+        ctx.fillRect(0, 0, W, H);
     };
 
     /* Reolen: to stolper og en hylde i hver hoejde i hylder (oversiden).
-       8. dec. 2026: ChatGPT-reolen (bil/reol.webp) i stykker, der strakkes:
-       bagvaeggen i hvert rum, hyldebraetterne, stolperne og topbraettet.
-       Er billedet ikke hentet, tegnes den gamle, flade reol. */
+       fotoet i stykker, der strækkes: bagvaeggen i hvert rum, hyldebraetterne,
+       stolperne og topbraettet. */
     T.reol = function (ctx, x, y, b, h, hylder, tyk) {
         var stolpe = Math.max(8, b * 0.012);
         if (NK.Sprites.stykkerKlar("reol")) {
@@ -570,30 +531,10 @@
             T.braet(ctx, x - 3, y, b + 6, tyk);
             return;
         }
-        ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
-        ctx.fillRect(x, y, b, h);
-        ctx.fillStyle = "#5c3f27";
-        ctx.fillRect(x, y, stolpe, h);
-        ctx.fillRect(x + b - stolpe, y, stolpe, h);
-        /* Toppen af reolen */
-        ctx.fillStyle = "#6b4a2e";
-        ctx.fillRect(x - 3, y, b + 6, tyk);
-        ctx.fillStyle = "#8a6240";
-        ctx.fillRect(x - 3, y, b + 6, 3);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
-        ctx.fillRect(x + stolpe, y + tyk, b - 2 * stolpe, 6);
-        hylder.forEach(function (py) {
-            ctx.fillStyle = "#8a6240";
-            ctx.fillRect(x, py, b, tyk * 0.35);
-            ctx.fillStyle = "#6b4a2e";
-            ctx.fillRect(x, py + tyk * 0.35, b, tyk * 0.65);
-            ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
-            ctx.fillRect(x + stolpe, py + tyk, b - 2 * stolpe, 5);
-        });
     };
 
     /* Et braet med ender (reolens topbraet og hylden paa vaeggen paa fane 2):
-       ChatGPT-topbraettet i tre dele, saa enderne ikke strakkes */
+       fotoet af topbraettet i tre dele, saa enderne ikke strækkes */
     T.braet = function (ctx, x, y, b, h) {
         if (NK.Sprites.stykkerKlar("reol")) {
             var S = NK.Sprites, m = S.stykkeMaal("reol", "top");
@@ -603,23 +544,12 @@
             S.stykke(ctx, "reol", "top", x + b - eb, y, eb, h, m.b - e, m.b);
             return;
         }
-        ctx.fillStyle = "#8a6240";
-        ctx.fillRect(x, y, b, h * 0.35);
-        ctx.fillStyle = "#6b4a2e";
-        ctx.fillRect(x, y + h * 0.35, b, h * 0.65);
     };
 
-    /* Et staalben af bredden b fra y0 ned til y1 med en fodplade (ChatGPT) */
+    /* Et staalben af bredden b fra y0 ned til y1 */
     T.ben = function (ctx, x, y0, y1, b) {
-        if (NK.Sprites.stykkerKlar("baand")) {
-            var S = NK.Sprites, mb = S.stykkeMaal("baand", "ben"), mf = S.stykkeMaal("baand", "fod");
-            var k = b / mb.b, fh = mf.h * k, fb = mf.b * k;
-            S.stykke(ctx, "baand", "ben", x, y0, b, y1 - fh - y0 + 1);
-            S.stykke(ctx, "baand", "fod", x + b / 2 - fb / 2, y1 - fh, fb, fh);
-            return;
-        }
-        ctx.fillStyle = "#3b4049";
-        ctx.fillRect(x, y0, b, y1 - y0);
+        if (NK.Fotorum) NK.Fotorum.skygge(ctx, x + b / 2, y1 - 1, b * 2.4);
+        if (NK.Sprites.stykkerKlar("ben")) NK.Sprites.stykke(ctx, "ben", "ben", x, y0, b, y1 - y0);
     };
 
     /* Skiltet under en hylde: hyldens navn og hvor mange der er loest */
@@ -725,11 +655,10 @@
     };
 
     /* ----- Samlebaandet og kassen ------------------------------------------- */
-    /* 8. dec. 2026: ChatGPT-baandet (bil/baand.webp): enderne med rullerne,
-       rammen gentaget med én bolt ad gangen og staalben. Gummibaandet
-       ovenpaa er det tynde moerke baand, og stregerne, der viser, at det
-       koerer, tegnes paa det. Uden billedet tegnes det gamle baand. */
-    var BAAND_H = 26;
+    /* Fotoet: enderne med rullerne, rammen gentaget med tre ruller ad gangen
+       og staalben. Gummibaandet er det moerke lag oeverst, og stregerne, der
+       viser, at det koerer, tegnes paa det. */
+    var BAAND_H = 34;
     T.baand = function (ctx, x0, x1, y, fase, gulv) {
         if (NK.Sprites.stykkerKlar("baand")) {
             var S = NK.Sprites, mv = S.stykkeMaal("baand", "v"), mh = S.stykkeMaal("baand", "h"), mm = S.stykkeMaal("baand", "midte");
@@ -745,7 +674,7 @@
             S.stykke(ctx, "baand", "v", x0 - 10, yt, mv.b * k, BAAND_H);
             S.stykke(ctx, "baand", "h", xb, yt, mh.b * k, BAAND_H);
             /* Stregerne paa gummibaandet mellem rullerne */
-            var gh = 9.5 * k, g0 = x0 - 10 + mv.b * k * 0.55, g1 = xb + mh.b * k * 0.45;
+            var gh = 24 * k, g0 = x0 - 10 + mv.b * k * 0.55, g1 = xb + mh.b * k * 0.45;
             ctx.save();
             ctx.beginPath();
             ctx.rect(g0, y, g1 - g0, gh);
@@ -762,68 +691,34 @@
             ctx.restore();
             return;
         }
-        var th = 16;
-        ctx.fillStyle = "#3b4049";
-        for (var lx = x0 + 40; lx < x1 - 20; lx += 200) ctx.fillRect(lx, y + th, 10, gulv - y - th);
-        ctx.fillStyle = "#565d69";
-        NK.rundtRekt(ctx, x0 - 10, y - 2, x1 - x0 + 20, th + 8, 8);
-        ctx.fill();
-        ctx.fillStyle = "#23262c";
-        NK.rundtRekt(ctx, x0, y, x1 - x0, th, th / 2);
-        ctx.fill();
-        ctx.save();
-        NK.rundtRekt(ctx, x0, y, x1 - x0, th, th / 2);
-        ctx.clip();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
-        ctx.lineWidth = 2;
-        var sp = 22, off = ((fase % sp) + sp) % sp;
-        for (var xx = x0 - sp + off; xx < x1; xx += sp) {
-            ctx.beginPath();
-            ctx.moveTo(xx, y + 2);
-            ctx.lineTo(xx, y + th - 2);
-            ctx.stroke();
-        }
-        ctx.restore();
-        ctx.fillStyle = "#8a919c";
-        [x0 + th / 2, x1 - th / 2].forEach(function (rx) {
-            ctx.beginPath();
-            ctx.arc(rx, y + th / 2, th * 0.34, 0, Math.PI * 2);
-            ctx.fill();
-        });
-        ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
-        ctx.fillRect(x0 + 8, y + 1, x1 - x0 - 16, 2);
     };
 
     /* Kassen med oeverste venstre hjoerne i (x, y). Giver kanten tilbage,
        saa et glas, der falder ned i den, kan klippes dér. */
     T.kasse = function (ctx, x, y, b, tekst) {
         var M = NK.Sprites.maal("kasse"), k = b / M.b;
-        if (!NK.Sprites.tegn(ctx, "kasse", x, y, b, M.h * k)) {
-            ctx.fillStyle = "#b8864f";
-            ctx.fillRect(x + 10 * k, y + 34 * k, 150 * k, 92 * k);
-        }
+        NK.Sprites.tegn(ctx, "kasse", x, y, b, M.h * k);
         if (tekst) {
             ctx.save();
             ctx.translate(x + M.maerkeX * k, y + M.maerkeY * k);
-            if (!M.lige) ctx.rotate(-0.035);
             ctx.fillStyle = "#3a3020";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             if (tekst.length === 3) {
                 /* To linjer med fed skrift og en lille under (SORTERES /
                    SNART / skrevet i 2009) */
-                var px = Math.min(NK.passendeSkrift(ctx, tekst[0], 84 * k, 13 * k, 8, "700"),
-                    NK.passendeSkrift(ctx, tekst[1], 84 * k, 13 * k, 8, "700"));
+                var px = Math.min(NK.passendeSkrift(ctx, tekst[0], M.maerkeB * k, 13 * k, 8, "700"),
+                    NK.passendeSkrift(ctx, tekst[1], M.maerkeB * k, 13 * k, 8, "700"));
                 ctx.font = "700 " + px + "px 'Segoe UI', sans-serif";
                 ctx.fillText(tekst[0], 0, -11 * k);
                 ctx.fillText(tekst[1], 0, 1.5 * k);
-                NK.passendeSkrift(ctx, tekst[2], 84 * k, 9.5 * k, 7, "italic 600");
+                NK.passendeSkrift(ctx, tekst[2], M.maerkeB * k, 9.5 * k, 7, "italic 600");
                 ctx.fillText(tekst[2], 0, 13 * k);
             } else {
-                NK.passendeSkrift(ctx, tekst[0], 84 * k, 15 * k, 9, "700");
+                NK.passendeSkrift(ctx, tekst[0], M.maerkeB * k, 15 * k, 9, "700");
                 ctx.fillText(tekst[0], 0, tekst[1] ? -6 * k : 0);
                 if (tekst[1]) {
-                    NK.passendeSkrift(ctx, tekst[1], 84 * k, 11 * k, 8, "italic 600");
+                    NK.passendeSkrift(ctx, tekst[1], M.maerkeB * k, 11 * k, 8, "italic 600");
                     ctx.fillText(tekst[1], 0, 9 * k);
                 }
             }

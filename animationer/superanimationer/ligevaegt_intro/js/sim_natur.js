@@ -126,17 +126,21 @@
                 y: Math.random(),
                 fart: 0.008 + Math.random() * 0.016,
                 retning: Math.random() > 0.5 ? 1 : -1,
-                fase: Math.random() * 6.28
+                fase: Math.random() * 6.28,
+                /* 0 og 1 gaar, 2 staar, 3 graesser */
+                art: Math.random() < 0.55 ? (Math.random() * 2) | 0 : 2 + (Math.random() < 0.65 ? 1 : 0)
             });
         }
         while (this.dyr.length > maal) this.dyr.pop();
 
         for (var i = 0; i < this.dyr.length; i++) {
             var d = this.dyr[i];
+            if (d.art > 1) continue;
+            d.gang = (d.gang || 0) + d.fart * dt * 75;
             d.x += d.retning * d.fart * dt;
             if (d.x < 0.04) { d.x = 0.04; d.retning = 1; }
             if (d.x > 0.96) { d.x = 0.96; d.retning = -1; }
-            if (Math.random() < 0.0025) d.retning *= -1;
+            if (Math.random() < 0.001) d.retning *= -1;
         }
 
         for (var j = 0; j < this.fnug.length; j++) {
@@ -176,84 +180,73 @@
 
         ctx.clearRect(0, 0, b, h);
 
-        /* --- himmel ------------------------------------------------- */
-        var himmel = ctx.createLinearGradient(0, 0, 0, jordY);
-        himmel.addColorStop(0, "#1b3450");
-        himmel.addColorStop(0.6, "#365a7d");
-        himmel.addColorStop(1, "#7f9cb5");
-        ctx.fillStyle = himmel;
-        ctx.fillRect(0, 0, b, jordY);
-
-        /* --- fjelde i baggrunden ------------------------------------ */
-        var r = NK.froe(4711);
-        ctx.fillStyle = "#2b4763";
-        ctx.beginPath();
-        ctx.moveTo(0, jordY);
-        for (i = 0; i <= 10; i++) {
-            var mx = (i / 10) * b;
-            var my = jordY - (0.10 + r() * 0.16) * h;
-            ctx.lineTo(mx, my);
-        }
-        ctx.lineTo(b, jordY);
-        ctx.closePath();
-        ctx.fill();
-
-        /* --- sne paa jorden ----------------------------------------- */
-        var jord = ctx.createLinearGradient(0, jordY, 0, h);
-        jord.addColorStop(0, "#e7eef4");
-        jord.addColorStop(1, "#b9c8d6");
-        ctx.fillStyle = jord;
-        ctx.beginPath();
-        ctx.moveTo(0, jordY + 6);
-        ctx.quadraticCurveTo(b * 0.3, jordY - 8, b * 0.62, jordY + 4);
-        ctx.quadraticCurveTo(b * 0.85, jordY + 12, b, jordY - 2);
-        ctx.lineTo(b, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
-
-        /* --- graner ------------------------------------------------- */
-        var rt = NK.froe(2024);
-        var antalTraeer = Math.max(5, Math.floor(b / 95));
-        for (i = 0; i < antalTraeer; i++) {
-            var tx = 20 + (i + rt() * 0.7) * ((b - 40) / antalTraeer);
-            var st = 44 + rt() * 30;
-            NK.Sprites.tegnStaaende(ctx, "gran", tx, jordY + 12 + rt() * 6, st, 1, "#1f7a4f");
+        /* --- vidden i aftenlys; horisonten i fotoet ligger 60 % nede --- */
+        var foto = NK.Sprites.bil("fjeld");
+        if (foto) {
+            var FH = 0.602 * 1024, fs = Math.max(b / 1536, jordY / FH, (h - jordY) / (1024 - FH));
+            ctx.drawImage(foto, (b - 1536 * fs) / 2, jordY - FH * fs, 1536 * fs, 1024 * fs);
+        } else {
+            ctx.fillStyle = "#274a78";
+            ctx.fillRect(0, 0, b, jordY);
+            ctx.fillStyle = "#b9c8de";
+            ctx.fillRect(0, jordY, b, h - jordY);
         }
 
-        /* --- mos: taettere jo mere foede ---------------------------- */
+        /* --- laven: taettere jo mere foede --------------------------- */
         var andel = this.foede / this.baereevne;
         var rm = NK.froe(99);
         var pladser = 46;
+        var tuer = [];
         for (i = 0; i < pladser; i++) {
             var mxp = 0.02 + rm() * 0.96;
             var myp = rm();
+            var vokset = rm();
             var traerskel = i / pladser;
-            if (andel <= traerskel) { rm(); continue; }
-            var styrke = NK.klamp((andel - traerskel) * 4, 0, 1);
-            var my2 = jordY + 26 + myp * (h - jordY - 80);
-            NK.Sprites.tegnStaaende(ctx, "mos", mxp * b, my2, 20 + rm() * 12, 0.35 + styrke * 0.65, "#5f9e52");
+            if (andel <= traerskel) continue;
+            tuer.push({ x: mxp * b, y: myp, s: NK.klamp((andel - traerskel) * 4, 0, 1), nr: i % 3 + 1, v: vokset });
+        }
+        tuer.sort(function (p, q) { return p.y - q.y; });
+        for (i = 0; i < tuer.length; i++) {
+            var m = tuer[i];
+            NK.Sprites.tegnStaaende(ctx, "lav" + m.nr, m.x, jordY + 22 + m.y * (h - jordY - 74),
+                (20 + m.y * 26 + m.v * 8) * (0.5 + 0.5 * m.s), 0.55 + m.s * 0.45, "#5f9e52");
         }
 
-        /* --- rensdyr ------------------------------------------------ */
-        for (i = 0; i < this.dyr.length; i++) {
-            var d = this.dyr[i];
+        /* --- rensdyr: de naermeste forrest --------------------------- */
+        var flok = this.dyr.slice().sort(function (p, q) { return p.y - q.y; });
+        for (i = 0; i < flok.length; i++) {
+            var d = flok[i];
             var dx = d.x * b;
-            var dy = jordY + 30 + d.y * (h - jordY - 86) + Math.sin(this.tid * 5 + d.fase) * 1.2;
-            var dbred = 30 + d.y * 14;
-            var dhoej = NK.Sprites.hoejde("rensdyr", dbred);
+            var dy = jordY + 24 + d.y * (h - jordY - 78);
+            var dbred = NK.klamp(b * 0.052, 44, 72) * (0.78 + d.y * 0.75);
+            var dhoej = NK.Sprites.hoejde("ren3", dbred);
+            var stil = d.art > 1 ? "ren" + (d.art + 1) : "ren" + (d.art + 1) + (Math.floor((d.gang || 0) + d.fase) % 2 ? "b" : "a");
+            NK.Sprites.skygge(ctx, dx - d.retning * dbred * 0.07, dy - 1, dbred * 0.78, dbred * 0.13, 0.42);
             ctx.save();
             ctx.translate(dx, dy - dhoej / 2);
             if (d.retning < 0) ctx.scale(-1, 1);
-            NK.Sprites.tegn(ctx, "rensdyr", 0, 0, dbred, 0, 1, "#9c6739");
+            NK.Sprites.tegn(ctx, stil, 0, 0, dbred, 0, 1, "#7a6250");
             ctx.restore();
         }
 
-        /* --- snefnug ------------------------------------------------ */
+        /* --- snefnug: smaa bloede prikker ---------------------------- */
+        if (!this.flage) {
+            this.flage = document.createElement("canvas");
+            this.flage.width = this.flage.height = 24;
+            var fc = this.flage.getContext("2d"), fg = fc.createRadialGradient(12, 12, 1, 12, 12, 12);
+            fg.addColorStop(0, "rgba(255, 255, 255, 1)");
+            fg.addColorStop(0.45, "rgba(255, 255, 255, 0.7)");
+            fg.addColorStop(1, "rgba(255, 255, 255, 0)");
+            fc.fillStyle = fg;
+            fc.fillRect(0, 0, 24, 24);
+        }
+        ctx.save();
         for (i = 0; i < this.fnug.length; i++) {
             var f = this.fnug[i];
-            NK.Sprites.tegn(ctx, "snefnug", f.x * b, f.y * h, 6 * f.s, 0, 0.55 + f.s * 0.25, "#ffffff");
+            ctx.globalAlpha = Math.min(1, 0.5 + f.s * 0.25);
+            ctx.drawImage(this.flage, f.x * b - 2.5 * f.s, f.y * h - 2.5 * f.s, 5 * f.s, 5 * f.s);
         }
+        ctx.restore();
 
         /* --- overskrifter ------------------------------------------- */
         NK.tekst(ctx, "Rensdyr: " + NK.tal(this.rensdyr), 18, 30, {
@@ -262,8 +255,8 @@
         NK.tekst(ctx, "Føde: " + NK.tal(this.foede) + " af " + NK.tal(this.baereevne), 18, 52, {
             farve: "#a8e6bd", font: "600 14px 'Segoe UI', sans-serif"
         });
-        NK.tekst(ctx, "1 figur ≈ 8 rensdyr", 18, h - 46, {
-            farve: "#5c6b7a", font: "11px 'Segoe UI', sans-serif"
+        NK.tekst(ctx, "1 figur ≈ 8 rensdyr", 18, h - 62, {
+            farve: "#e6eef8", font: "600 12px 'Segoe UI', sans-serif"
         });
 
         this.graf.tegn();

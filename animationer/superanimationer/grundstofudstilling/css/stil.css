@@ -675,7 +675,8 @@ select:focus-visible {
     main { overflow: visible; }
     .fane { position: static; grid-template-columns: minmax(0, 1fr); }
     .fane.aktiv { display: grid; }
-    .scene { height: 66vh; min-height: 440px; }
+    /* Scenen fylder et lille vindue ud, saa symbolerne i montren kan laeses */
+    .scene { height: max(66vh, min(100vh - 90px, 640px)); min-height: 440px; }
     .panel { border-left: none; border-top: 1px solid #1f1f27; }
     .pt-celle { font-size: 0.66rem; }
 }

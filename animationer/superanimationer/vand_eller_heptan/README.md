@@ -5,6 +5,14 @@ C3 nr. 3.4, koden `vand_eller_heptan`). Den afløste `kemi-c-filer/c3.5_eksperim
 ("Gæt polaritet") 26. sept. 2026 og fik den store gennemgang 10. dec. 2026 efter
 generation 3-opskriften (`../REGELSAET.md`). Den bygger på `../faelles/opgavemotor.js`.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. Reagensglassene, træstativet, pipetten, spatlen og prøveglassene er fotos i `foto/`. Den lyse flisevæg er blevet til fotolaboratoriet, og væskernes farver er valgt til det mørke rum, lavet
+uden den gamle figur som forlæg, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+formler, tal og etiketternes tekst tegnes af koden. Opgaver, tekster og forløb er uændrede. SVG'erne i `sprites/` bruges ikke længere. Det, der
+står om `bil/` i de andre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/vaerktoej/` (`ret_vandheptan.py` og `lav_stativ.py`). Selvtesten: ALT OK (157 påstande).
+
 ## Stor gennemgang 10. dec. 2026
 
 Niels, efter den lette gennemgang samme aften: "Jeg tror egentlig godt den her animation

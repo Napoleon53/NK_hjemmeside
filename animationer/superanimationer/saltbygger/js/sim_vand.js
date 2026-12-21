@@ -16,12 +16,12 @@
     var NK = window.NK, H = NK.Hj, I = NK.Ioner, F = H.F;
     var LUP = { x: 880, y: 196, r: 168 };
     var S = 21;                                     /* pixels pr. radius-enhed i luppen */
-    var KRUKKE = { x: 40, y: 168, b: 166, h: 204 };
-    var BAEGER = { x: 300, y: 104, b: 236, h: 268 };          /* paa bordet */
-    var BAEGER_P = { x: 300, y: 36, b: 236, h: 268 };         /* paa varmepladen */
-    var PLADE = { x: 288, y: 298, b: 260, h: 74 };            /* ChatGPT-varmepladen, 3,5 : 1 */
+    var KRUKKE = { x: 40, y: 168, b: 158, h: 204 };
+    var BAEGER = { x: 300, y: 96, b: 217, h: 278 };          /* paa bordet */
+    var BAEGER_P = { x: 318, y: 22, b: 206, h: 264 };         /* paa varmepladen */
+    var PLADE = { x: 296, y: 283, b: 260, h: 89.5 };
     /* Glassets inderside (broekdele af bægerglasset, maalt paa alfa) */
-    var G = { v: 0.105, h: 0.897, bund: 0.94 };
+    var G = { v: 0.1125, h: 0.8875, bund: 0.907 };
 
     function SimVand() {
         this.bordY = 372;
@@ -180,7 +180,7 @@
 
     /* ----- Hvad er under musen, og hvor staar tingene ---------------------------------- */
     var FRI = [["Na", "Cl"], ["Ca", "Cl"], ["Na", "SO4"], ["Cu", "NO3"]];
-    function friKrukke(i) { return { x: 6 + i * 72, y: 250, b: 70, h: 122 }; }
+    function friKrukke(i) { return { x: 6 + i * 72, y: 276, b: 70, h: 96 }; }
     function inde(pt, r) { return pt.x >= r.x && pt.x <= r.x + r.b && pt.y >= r.y && pt.y <= r.y + r.h; }
     P.baeger = function () { return this.plade ? BAEGER_P : BAEGER; };
     P.hvad = function (pt) {
@@ -229,6 +229,7 @@
     };
 
     P.tegnBaeger = function (ctx, B, over) {
+        if (!this.plade) H.skygge(ctx, B.x + B.b * 0.5, B.y + B.h * 0.99, B.b * 0.86);
         var g = this.inderside(B), lvl = g.bund - (g.bund - g.top) * 0.72 * this.vand;
         /* Vandet (bag glasset) */
         var oploest = this.fase === "oploest" || this.fase === "roer" ? (this.loesnet / this.antalEnheder) : (this.fase === "fordamp" ? this.vand : 0);
@@ -247,11 +248,18 @@
                 ctx.fillRect(g.x0 + 2, lvl, g.x1 - g.x0 - 4, g.bund - lvl);
                 ctx.globalAlpha = 1;
             }
-            ctx.strokeStyle = "rgba(200, 230, 255, 0.55)";
-            ctx.lineWidth = 2;
+            /* Overfladen er en flad ellipse, og vandet naar ned i bundens runding */
+            var mx = (g.x0 + g.x1) / 2, rx = (g.x1 - g.x0) / 2 - 2;
+            ctx.fillStyle = gr;
             ctx.beginPath();
-            ctx.moveTo(g.x0 + 2, lvl);
-            ctx.lineTo(g.x1 - 2, lvl);
+            ctx.ellipse(mx, g.bund, rx, 6, 0, 0, Math.PI);
+            ctx.fill();
+            ctx.fillStyle = "rgba(205, 230, 248, 0.22)";
+            ctx.strokeStyle = "rgba(215, 236, 255, 0.5)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.ellipse(mx, lvl, rx, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
             ctx.stroke();
             ctx.restore();
         }
@@ -261,7 +269,7 @@
         if (this.fase === "roer") rest = 1 - this.loesnet / this.antalEnheder * 0.92 - Math.min(0.08, this.t * 0.02);
         if (this.fase === "inddampet" || this.fase === "fordamp") rest = this.fase === "inddampet" ? 0.55 : Math.max(0, (this.t - 1.2) / 2.2) * 0.55;
         if (rest > 0.02) {
-            var bu = H.bunke(farve), bb = (g.x1 - g.x0) * (0.42 + 0.3 * rest), bh = bb * 0.283 * (0.5 + 0.5 * rest);
+            var bu = H.bunke(farve), bb = (g.x1 - g.x0) * (0.42 + 0.3 * rest), bh = bb * 0.317 * (0.5 + 0.5 * rest);
             if (bu) ctx.drawImage(bu, (g.x0 + g.x1) / 2 - bb / 2, g.bund - bh + 2, bb, bh);
             else { ctx.fillStyle = farve || "#eef0f2"; ctx.fillRect((g.x0 + g.x1) / 2 - bb / 2, g.bund - bh, bb, bh); }
         }
@@ -271,7 +279,7 @@
             ctx.save();
             ctx.translate(cx, g.bund - 26);
             ctx.rotate(0.28 + v);
-            if (H.klar(st)) ctx.drawImage(st, -5, -300, 10, 310);
+            if (H.klar(st)) { ctx.rotate(-Math.PI / 2); ctx.drawImage(st, -8, -9.5, 290, 19); }
             else { ctx.strokeStyle = "rgba(220, 240, 255, 0.8)"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -300); ctx.stroke(); }
             ctx.restore();
         }
@@ -306,14 +314,14 @@
         var x0 = KRUKKE.x + KRUKKE.b * 0.5, y0 = KRUKKE.y + 20, g = this.inderside(B);
         var x1 = (g.x0 + g.x1) / 2, y1 = B.y - 18;
         var x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 60;
-        var b = 210, h = b * 0.25;
+        var b = 190, h = b * 39 / 480;
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(vip * 0.6);
-        if (H.klar(im)) ctx.drawImage(im, -b * 0.13, -h * 0.5, b, h);
+        ctx.rotate(-vip * 0.6);      /* bladet ned, skaftet op */
+        if (H.klar(im)) ctx.drawImage(im, -b * 0.08, -h * 0.5, b, h);
         if (vip < 0.6) {
             var bu = H.bunke(this.salt.farve);
-            if (bu) ctx.drawImage(bu, -b * 0.11, -h * 0.55, b * 0.2, b * 0.2 * 0.283);
+            if (bu) ctx.drawImage(bu, -b * 0.07, -b * 0.045, b * 0.15, b * 0.15 * 0.317);
         }
         ctx.restore();
         if (vip > 0.3) {
@@ -378,21 +386,20 @@
 
     P.tegnPlade = function (ctx, over) {
         var im = H.bil("varmeplade");
+        H.skygge(ctx, PLADE.x + PLADE.b / 2, PLADE.y + PLADE.h - 2, PLADE.b * 0.95);
         if (H.klar(im)) ctx.drawImage(im, PLADE.x, PLADE.y, PLADE.b, PLADE.h);
         else { ctx.fillStyle = "#c9ccd2"; H.rundt(ctx, PLADE.x, PLADE.y, PLADE.b, PLADE.h, 6); ctx.fill(); }
         if (this.fase === "fordamp") {
-            /* Pladen er taendt: lampen paa forsiden lyser roedt */
-            var lx = PLADE.x + PLADE.b * 0.309, ly = PLADE.y + PLADE.h * 0.555, lr = PLADE.b * 0.021;
+            /* Pladen er taendt: den gloeder svagt, og displayet viser det */
             ctx.save();
-            var gl = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr * 2.6);
-            gl.addColorStop(0, "rgba(255, 120, 80, 0.95)");
-            gl.addColorStop(0.4, "rgba(235, 50, 30, 0.85)");
-            gl.addColorStop(1, "rgba(235, 50, 30, 0)");
+            var gl = ctx.createLinearGradient(0, PLADE.y - 2, 0, PLADE.y + PLADE.h * 0.14);
+            gl.addColorStop(0, "rgba(255, 110, 60, 0.75)");
+            gl.addColorStop(1, "rgba(235, 60, 30, 0.35)");
             ctx.fillStyle = gl;
-            ctx.beginPath();
-            ctx.arc(lx, ly, lr * 2.6, 0, Math.PI * 2);
+            H.rundt(ctx, PLADE.x + PLADE.b * 0.043, PLADE.y + 1, PLADE.b * 0.915, PLADE.h * 0.1, 4);
             ctx.fill();
             ctx.restore();
+            H.tekst(ctx, "varm", PLADE.x + PLADE.b * 0.5, PLADE.y + PLADE.h * 0.575, 17, "#ff9a6b", "center", "600");
         }
         if (over === "plade") this.ramme(ctx, PLADE);
     };

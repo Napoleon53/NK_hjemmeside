@@ -184,7 +184,7 @@
 
         var kb = NK.klamp(W * 0.17, 120, 200), kk = kb / 170;
         lay.kasse = { x: W - kb - Math.max(8, W * 0.012), y: lay.baandY + 30 - 34 * kk, b: kb };
-        lay.kasseBund = lay.kasse.y + 130 * kk;
+        lay.kasseBund = lay.kasse.y + 124 * kk;
 
         /* Plakaterne haenger i en soejle til hoejre over kassen, og hylden
            foroven slutter foer dem */
@@ -807,7 +807,7 @@
         var ctx = this.L.ctx, lay = this.lay;
         if (!lay) return;
         var mig = this;
-        Tg.rum(ctx, lay.W, lay.H, lay.bordY + 4);
+        Tg.rum(ctx, lay.W, lay.H, lay.bordY);
 
         /* Plakaterne, de samme som paa lageret */
         ["pt", "ioner"].forEach(function (slags) {
@@ -820,7 +820,7 @@
 
         /* Hylden foroven med de glas, der har faaet etiket */
         var hb = lay.hyldeX1 - 8;
-        /* Braettet er reolens topbraet fra lageret (ChatGPT, 8. dec. 2026) */
+        /* Braettet er reolens topbraet fra lageret */
         Tg.braet(ctx, 8, lay.hyldeY, hb, 13);
         ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
         ctx.fillRect(8, lay.hyldeY + 13, hb, 4);
@@ -837,7 +837,7 @@
 
         /* Kassen staar paa et stativ for enden af baandet */
         var kk = lay.kasse.b / 170;
-        /* Staalbenene er de samme som baandets (ChatGPT, 8. dec. 2026) */
+        /* Staalbenene er de samme som baandets */
         Tg.ben(ctx, lay.kasse.x + 22 * kk, lay.kasseBund - 4, lay.bordY, 9);
         Tg.ben(ctx, lay.kasse.x + lay.kasse.b - 30 * kk, lay.kasseBund - 4, lay.bordY, 9);
         var kant = Tg.kasse(ctx, lay.kasse.x, lay.kasse.y, lay.kasse.b,
@@ -887,12 +887,6 @@
 
         /* Etiketmaskinen med det, der er skrevet */
         var m = lay.maskine;
-        ctx.fillStyle = "#2a2e37";
-        ctx.fillRect(0, lay.bordY, lay.W, lay.H - lay.bordY);
-        ctx.fillStyle = "#3b404c";
-        ctx.fillRect(0, lay.bordY, lay.W, 8);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
-        ctx.fillRect(0, lay.bordY, lay.W, 2);
         Tg.maskine(ctx, m.x, m.y, m.b, this.displayIndhold(forreste));
 
         /* Point, der stiger op */

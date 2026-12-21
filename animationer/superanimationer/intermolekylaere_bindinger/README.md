@@ -343,3 +343,13 @@ Niels: "Her kan makrofiguren godt være en lille smule større.. og lidt mere de
 * **Displayet:** teksten gøres mindre, hvis den ellers ikke kan være i displayet ("−100 °C" i et lille kammer).
 * **Selvtesten:** kravet "forklaringen eller kontakten rører ballonen" måler nu glasset med ballonen og kammeret som kasser (før kun højden, da kammeret altid stod under forklaringen); står kammeret under forklaringen, er kravet det samme som før. Ny påstand: kammeret er større end før og rører intet i 1229 × 552, 1536 × 690 og 1920 × 1080. ALT OK (102 påstande).
 * Prompterne, ChatGPT's originaler og `proces.py` ligger i `~/NK_Undervisning/animationsforslag/sb3.2_intermolekylaere_bindinger-figurer/`.
+
+## Fotoudstyret (19. dec. 2026)
+
+Niels om figurerne fra de foregående dage: "meget svage moderationer", og om fotoprøven: "Ja wauvv!!!".
+Kammeret, glasset, ballonen, termometeret og stålringen om luppen er fotos fra `../faelles/fotokammer.js`
+(fælles med `kogepunkt`), og rummet er laboratoriet fra `../faelles/fotorum.js`. Kamrene er lidt større end
+før. Væsker, tal, streger og etiketternes tekst tegnes af koden. Er et foto ikke hentet, tegnes de gamle
+SVG-figurer. Opgaver, tekster og forløb er uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke
+længere. Prompter, originaler og værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/`
+(`vaerktoej/ret_kogepunkt.py` og `lav_kammer.py`). Selvtesten: ALT OK (102 påstande).

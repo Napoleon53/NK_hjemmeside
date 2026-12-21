@@ -135,6 +135,11 @@
         var oenske = (window.location.hash || "").replace(/^#/, "").toLowerCase();
         visFane(sims["fane-" + oenske] ? "fane-" + oenske : faner[0]);
 
+        /* Skriften paa tavlen maales foerst rigtigt, naar Lexend er hentet */
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+            for (var n in sims) if (Object.prototype.hasOwnProperty.call(sims, n)) sims[n].skalLayout = true;
+        });
+
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;
             window.requestAnimationFrame(loekke);

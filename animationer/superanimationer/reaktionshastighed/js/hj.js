@@ -497,25 +497,34 @@
         return { x: x + 8, y: top + 6, b: b - 16, h: y + h - top - 14 };
     };
 
-    /* ----- ChatGPT-figurerne i bil/ (runde T22b, 3. dec. 2026, R27) -----------------------
-       Glassene er gennemsigtige: væsken, partiklerne og farverne tegnes først, og glasset
-       lægges ovenpå. MAAL er glassenes inderside som brøkdele af billedet (målt af
-       proces.py i NK_Undervisning/animationsforslag/sb1.1-figurer). Indtil et billede er
-       hentet, tegnes den gamle figur. */
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026, R27) --------------------------------------
+       Baegerglas, glaskar, gaskammer, flaske og laboratorieur er fotos uden den gamle tegning
+       som forlaeg (NK_Undervisning/animationsforslag/loeft-19-dec, ret_reaktion.py). Glassene er
+       gennemsigtige: vaesken, partiklerne og farverne tegnes foerst, og glasset laegges ovenpaa.
+       MAAL er glassenes inderside som broekdele af billedet. Indtil et foto er hentet, tegnes
+       den gamle figur. */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b.complete && b.naturalWidth ? b : null;
     };
     ["baegerglas", "glas_bredt", "beholder", "flaske", "stopur"].forEach(H.bil);
     H.MAAL = {
-        baegerglas: { v: 0.094, h: 0.94, bund: 0.9651, top: 0.0269 },
+        baegerglas: { v: 0.118, h: 0.955, bund: 0.928, top: 0.06, oval: 0.028 },
         glas_bredt: { v: 0.07, h: 0.942, bund: 0.9426, top: 0.0294 },
-        beholder: { v: 0.03, h: 0.97, bund: 0.937, top: 0.1471 },
-        stopur: { x0: 0.11, x1: 0.8867, y0: 0.1432, y1: 0.517, forhold: 412 / 300 },
-        flaske: { etiket: 0.567, hals: 0.11, forhold: 520 / 184 }
+        beholder: { v: 0.073, h: 0.927, bund: 0.895, top: 0.312 },
+        stopur: { x0: 0.108, x1: 0.892, y0: 0.167, y1: 0.5125, forhold: 480 / 332 },
+        flaske: { etiket: 0.567, hals: 0.117, forhold: 640 / 228 }
     };
+    /* Glaskarret: partiklernes plads (glas_bredt ovenfor) er uaendret, saa forsoegene giver de samme
+       tal. Fotoet laegges uden om den plads; det her er fotoets egne indre maal. */
+    var KAR = { v: 0.036, h: 0.964, top: 0.03, bund: 0.93, glasbund: 0.952 };
+    H.karRekt = function (x, y, b, h) {
+        var I = H.inderside("glas_bredt", x, y, b, h), fb = I.b / (KAR.h - KAR.v), fh = I.h / (KAR.bund - KAR.top);
+        return { x: I.x - KAR.v * fb, y: I.y - KAR.top * fh, b: fb, h: fh };
+    };
+    function skygge(ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); }
     /* Glassets inderside i scenen, når billedet fylder (x, y, b, h) */
     H.inderside = function (navn, x, y, b, h) {
         var M = H.MAAL[navn];
@@ -525,20 +534,46 @@
        Uden billede tegnes den gamle figur med væsken. */
     H.vaeske = function (ctx, navn, x, y, b, h, fyld, farve, lys) {
         if (!H.bil(navn)) return H.glas(ctx, x, y, b, h, fyld, farve, lys);
-        var I = H.inderside(navn, x, y, b, h), top = I.y + I.h * (1 - fyld);
+        var I = H.inderside(navn, x, y, b, h), top = I.y + I.h * (1 - fyld), oval = (H.MAAL[navn].oval || 0) * b * 1.4;
+        var bund = I.y + I.h;
+        if (navn === "glas_bredt") { var R = H.karRekt(x, y, b, h); bund = R.y + KAR.glasbund * R.h; skygge(ctx, R.x + R.b / 2, R.y + R.h, R.b * 1.02); }
+        else skygge(ctx, I.x + I.b / 2, y + h - 2, I.b * 1.15);
         if (fyld > 0) {
             ctx.save();
-            ctx.fillStyle = farve;
             ctx.beginPath();
             ctx.moveTo(I.x, top);
             ctx.lineTo(I.x + I.b, top);
-            ctx.lineTo(I.x + I.b, I.y + I.h - 6);
-            ctx.quadraticCurveTo(I.x + I.b, I.y + I.h, I.x + I.b - 6, I.y + I.h);
-            ctx.lineTo(I.x + 6, I.y + I.h);
-            ctx.quadraticCurveTo(I.x, I.y + I.h, I.x, I.y + I.h - 6);
+            if (oval) {
+                /* Det runde baegerglas: buet bund og en blank overflade */
+                ctx.lineTo(I.x + I.b, bund);
+                ctx.ellipse(I.x + I.b / 2, bund, I.b / 2, oval, 0, 0, Math.PI);
+            } else {
+                ctx.lineTo(I.x + I.b, bund - 4);
+                ctx.quadraticCurveTo(I.x + I.b, bund, I.x + I.b - 4, bund);
+                ctx.lineTo(I.x + 4, bund);
+                ctx.quadraticCurveTo(I.x, bund, I.x, bund - 4);
+            }
             ctx.closePath();
+            ctx.fillStyle = farve;
             ctx.fill();
-            if (fyld < 0.995) { ctx.fillStyle = "rgba(255, 255, 255, 0.45)"; ctx.fillRect(I.x, top, I.b, 2); }
+            ctx.clip();
+            /* Dybden: lidt moerkere mod siderne og bunden */
+            var g = ctx.createLinearGradient(I.x, 0, I.x + I.b, 0);
+            g.addColorStop(0, "rgba(16, 26, 46, 0.3)"); g.addColorStop(0.09, "rgba(16, 26, 46, 0)");
+            g.addColorStop(0.91, "rgba(16, 26, 46, 0)"); g.addColorStop(1, "rgba(16, 26, 46, 0.3)");
+            if (fyld < 0.995) { ctx.fillStyle = g; ctx.fillRect(I.x, top, I.b, bund - top + oval); }
+            g = ctx.createLinearGradient(0, top, 0, bund);
+            g.addColorStop(0, "rgba(255, 255, 255, 0.12)"); g.addColorStop(0.5, "rgba(255, 255, 255, 0)"); g.addColorStop(1, "rgba(16, 26, 46, 0.16)");
+            if (fyld < 0.995) { ctx.fillStyle = g; ctx.fillRect(I.x, top, I.b, bund - top + oval); }
+            ctx.restore();
+            ctx.save();
+            if (fyld < 0.995 && oval) {
+                ctx.beginPath();
+                ctx.ellipse(I.x + I.b / 2, top, I.b / 2, oval, 0, 0, Math.PI * 2);
+                ctx.fillStyle = farve; ctx.fill();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.2)"; ctx.fill();
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.5)"; ctx.lineWidth = 1.2; ctx.stroke();
+            } else if (fyld < 0.995) { ctx.fillStyle = "rgba(255, 255, 255, 0.55)"; ctx.fillRect(I.x, top, I.b, 2); }
             ctx.restore();
         }
         return { x: I.x + 4, y: top + 4, b: I.b - 8, h: I.y + I.h - top - 8 };
@@ -547,6 +582,7 @@
     H.glasOver = function (ctx, navn, x, y, b, h, lys) {
         var im = H.bil(navn);
         if (!im) return;
+        if (navn === "glas_bredt") { var R = H.karRekt(x, y, b, h); x = R.x; y = R.y; b = R.b; h = R.h; }
         ctx.drawImage(im, x, y, b, h);
         if (lys) {
             ctx.save();
@@ -561,6 +597,7 @@
     H.stopur = function (ctx, x, y, b, tekst) {
         var im = H.bil("stopur"), M = H.MAAL.stopur, h = b * M.forhold;
         if (!im) { H.etiket(ctx, tekst, x + b / 2, y + h / 2, 15); return; }
+        skygge(ctx, x + b / 2, y + h - 1, b * 1.05);
         ctx.drawImage(im, x, y, b, h);
         var dx = x + b * (M.x0 + M.x1) / 2, dy = y + h * (M.y0 + M.y1) / 2, db = b * (M.x1 - M.x0);
         ctx.save();
@@ -576,12 +613,15 @@
     };
 
     /* Flasken: (x, y) er bunden i midten, v er hældningen i radianer. Mens der hældes, er
-       låget skruet af, og strålen kommer fra halsen 147 px over bunden. */
-    H.FLASKE_H = 165;
+       låget skruet af, og strålen kommer fra halsen, FLASKE_HALS over bunden. */
+    H.FLASKE_H = 190;
+    H.FLASKE_HALS = H.FLASKE_H * (1 - H.MAAL.flaske.hals);
+    H.FLASKE_B = H.FLASKE_H / H.MAAL.flaske.forhold;
     H.flaske = function (ctx, x, y, v, navn, lys) {
         var im = H.bil("flaske");
         if (!im) return H.flaskeTegnet(ctx, x, y, v, navn, lys);
         var M = H.MAAL.flaske, fh = H.FLASKE_H, fb = fh / M.forhold;
+        if (!v) skygge(ctx, x, y - 1, fb * 1.1);
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(v || 0);
@@ -596,7 +636,7 @@
             rundt(ctx, -fb / 2 - 6, -fh - 6, fb + 12, fh + 12, 10);
             ctx.stroke();
         }
-        var t = navn || "klorin", px = 15;
+        var t = navn || "klorin", px = 18;
         ctx.font = font(px, "600");
         var w = ctx.measureText(t).width;
         if (w > fb * 0.86) px = Math.max(11, px * fb * 0.86 / w);

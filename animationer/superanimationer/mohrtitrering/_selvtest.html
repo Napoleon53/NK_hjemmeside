@@ -134,7 +134,7 @@ function test(W) {
     });
 
     overskrift("2b. Tegningerne, bordet og bægerglasset");
-    paastand("ChatGPT-tegningerne er hentet (kolbe, buret, bægerglas og fem prøver)", ["skaal", "havvand", "oeje", "pose", "salt", "baeger"].every(function (n) { return NK.Tegn.VARER[n].klar; }) && W.document.readyState === "complete");
+    paastand("fotoene er hentet (kolbe, buret, bægerglas og fem prøver)", ["skaal", "havvand", "oeje", "pose", "salt", "baeger"].every(function (n) { return NK.Tegn.VARER[n].klar; }) && W.document.readyState === "complete");
     var mb0 = M.ber; NK.visFane("fane-ber"); mb0.status = {}; mb0.aabn(0, true);
     paastand("fane 2 begynder med chipsene, og bordet er lukket", mb0.nr === 0 && mb0.tilstand === "trin" && !mb0.bordAktiv());
     mb0.status = { chips: "stjerne" }; mb0.tilBord();

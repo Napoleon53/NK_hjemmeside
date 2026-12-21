@@ -207,7 +207,7 @@
            Kamrene er smaa, saa lupperne kan vaere store. */
         var etiket = 50;
         var top = lay.top + etiket;
-        var r = Math.max(50, Math.min(colB / 2 - 14, (lay.bordY - top - 140) / 2));
+        var r = Math.max(50, Math.min(colB / 2 - 14, (lay.bordY - top - NK.klamp((lay.bordY - top) * 0.38, 122, 172)) / 2));
         var kamH = lay.bordY - (top + 2 * r) - 12;
         /* Kammerets hoejde med glas og fuld ballon kommer fra figurerne (Tg.kammerHoejde) */
         var sk = NK.klamp(Math.min(kamH / Tg.kammerHoejde(1.6), colB * 0.5 / Tg.KAMMER_B), 0.2, 0.6);

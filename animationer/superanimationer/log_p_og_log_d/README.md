@@ -9,6 +9,15 @@ navnet sb8.4 fra dengang, afsnittet hed B8.4 (B-mapperne beholder numrene).
 log P beskriver den uladede form, mens log D er den faktiske fordeling ved en
 bestemt pH og falder 1 pr. pH-enhed, når stoffet er næsten helt ladet.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels valgte fotostilen som den foretrukne for alle animationer og bad om en runde i kemi B.
+Skilletragten, ringen, stativet og bægerglasset er ægte fotos i `foto/`, lavet uden den gamle figur som forlæg,
+og bordet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler, molekyler, tal og etiketternes tekst
+tegnes af koden. Opgaver og tekster er uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke
+længere. Prompter, originaler og værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/`
+(`vaerktoej/ret_logp.py`). Selvtesten: ALT OK (193 påstande).
+
 ## 18. dec. 2026 om aftenen: tegnefanen først, som fri leg
 
 Niels så udgaven med tre faner og sagde: "for mange spørgsmål og for meget

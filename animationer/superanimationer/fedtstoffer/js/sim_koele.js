@@ -227,14 +227,15 @@
         /* Koeleskabet staar paa gulvet til venstre */
         var zone = this.kortZone();
         lay.zone = zone;
-        var fh = Math.min(H - zone - 4, Wc * 0.24 * 520 / 220);
-        lay.K = Tg.koeleskabMaal(ox + kant, H - 1 - 4 * fh / 520, fh);
+        var fh = Math.min(H - zone - 4, Wc * 0.24 * 520 / 208);
+        lay.K = Tg.koeleskabMaal(ox + kant, H - 2, fh);
         var K = lay.K;
         /* Vinduet til hoejre, med karmen et stykke over bordet */
         var vb = NK.klamp(Wc * 0.19, 140, 250);
         var karmY = lay.bordY - Math.max(gh + 48, H * 0.2);
         var vs = vb / 240;
-        if (karmY - 306 * vs < zone) { vs = (karmY - zone) / 306; vb = 240 * vs; }
+        var vk = NK.Sprites.MAAL.vindue.karmY;
+        if (karmY - vk * vs < zone) { vs = (karmY - zone) / vk; vb = 240 * vs; }
         lay.V = Tg.vindueMaal(ox + Wc - kant - vb, karmY, vb);
         var V = lay.V;
         /* Pladserne */
@@ -249,13 +250,13 @@
                runde T10b; foer stod der 2 her, saa det tredje glas landede
                oven i det andet: Niels' fejl "solsikken vil gerne staa oven i
                olivenolien", T10e) */
-            fryser: raekke(K.rumV + 6, K.rumH - 6, K.fryserGulv, D.sted("fryser").plads),
-            koele: raekke(K.rumV + 6, K.rumH - 6, K.koeleGulv, D.sted("koele").plads),
+            fryser: raekke(K.rumV + 1, K.rumH - 1, K.fryserGulv, D.sted("fryser").plads),
+            koele: raekke(K.rumV + 1, K.rumH - 1, K.koeleGulv, D.sted("koele").plads),
             bord: raekke(K.x + K.b + 16, ox + Wc - kant - 8, lay.bordY, 6),
             sol: raekke(V.karmV + 16, V.karmH - 16, V.karmY, 2)
         };
         /* Glassene maa ikke vaere hoejere end rummene i skabet */
-        var rum = Math.min(K.fryserGulv - K.fryserTop, K.koeleGulv - K.koeleTop) - 44;
+        var rum = Math.min(K.fryserGulv - K.fryserTop, K.koeleGulv - K.koeleTop) - 26;
         lay.gh = Math.min(gh, rum);
         /* Zonerne, der lyser, naar et glas holdes over dem */
         lay.zoner = {
@@ -531,9 +532,9 @@
         /* Skiltene ved stederne */
         var px = NK.klamp(lay.H * 0.021, 12, 14);
         function lys(id) { return lysZ === id || maalSted === id; }
-        Tg.stedSkilt(ctx, (K.rumV + K.rumH) / 2, K.fryserTop + px * 1.5, D.sted("fryser"), { px: px, lys: lys("fryser") });
-        Tg.stedSkilt(ctx, (K.rumV + K.rumH) / 2, K.koeleTop + px * 2.4, D.sted("koele"), { px: px, lys: lys("koele") });
-        Tg.stedSkilt(ctx, (V.x + V.b / 2), V.top + px * 2.2, D.sted("sol"), { px: px, lys: lys("sol") });
+        Tg.stedSkilt(ctx, (K.rumV + K.rumH) / 2, K.fryserTop + px * 0.55, D.sted("fryser"), { px: px, lys: lys("fryser") });
+        Tg.stedSkilt(ctx, (K.rumV + K.rumH) / 2, K.koeleTop + px * 2.9, D.sted("koele"), { px: px, lys: lys("koele") });
+        Tg.stedSkilt(ctx, (V.x + V.b / 2), V.top + px * 1.5, D.sted("sol"), { px: px, lys: lys("sol") });
         Tg.stedSkilt(ctx, K.x + K.b + 16, lay.bordY + px * 2.9 + 16, D.sted("bord"), { px: px, lys: lys("bord"), justering: "left" });
 
         /* Vinduet med molekylerne (en stiplet plads, til det bruges) */
@@ -563,21 +564,21 @@
                 boble = { x: M.x, y: M.top - 12, tekst: opf.tekst };
             }
         });
-        if (tr && tr.flyttet) this.tegnGlas(ctx, tr.gl, 0);
+        if (tr && tr.flyttet) this.tegnGlas(ctx, tr.gl, 0, true);
         this.visBoble(boble);
 
         /* Kaffekoppen er der ikke plads til her */
         if (this.laererTegnOver) this.laererTegnOver(ctx);
     };
 
-    P.tegnGlas = function (ctx, gl, puls) {
+    P.tegnGlas = function (ctx, gl, puls, loeftet) {
         var G = this.glasMaal(gl), f = gl.fedt;
         var over = this.fri() && this.over && this.over.slags === "glas" && this.over.gl === gl;
         ctx.save();
         ctx.globalAlpha = NK.klamp(gl.alfa, 0, 1);
         Tg.glas(ctx, G, {
             tom: !!f.tom, fast: gl.fastVis, farve: f.farve, laag: f.laag, vinkel: gl.vinkel,
-            lys: over ? 1 : (puls || (this.valgt === gl && this.fri() ? 0.25 : 0)), harsk: gl.harsk, tid: this.tid,
+            lys: over ? 1 : (puls || (this.valgt === gl && this.fri() ? 0.25 : 0)), harsk: gl.harsk, tid: this.tid, loeftet: loeftet,
             alfa: f.tom ? 0.55 : 1
         });
         /* Navnet deles paa to linjer, hvis det er bredere end pladsen */

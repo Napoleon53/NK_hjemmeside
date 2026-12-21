@@ -342,7 +342,7 @@
         var gab = NK.klamp(W * 0.022, 12, 24);
         var R = NK.klamp(raad * 0.3, 80, 220);
         var gh = R * 0.68, hBakke = gh * 0.5;
-        var under = gh * 1.4 + 6;       /* glasset, ballonen og lidt luft under vinduet (14 foer zigzagformlerne) */
+        var under = gh * 1.47 + 6;       /* glasset, ballonen og lidt luft under vinduet (14 foer zigzagformlerne) */
         var stativB = Math.round(NK.klamp(gh * 0.9, 56, 110));
         var omr0 = kant + stativB + gab, omr1 = tx - 42;
         var zb = (omr1 - omr0 - 2 * gab) / 3, zh = zb * KASSE.H / KASSE.W;
@@ -536,11 +536,12 @@
             var G = Tg.glasMaal(her.x, her.y, lay.gh), p = mig.proever[i];
             Tg.glas(ctx, G, p.makro(), mig.tid, { ballonFarve: FARVER[i], udenBallon: true });
             Tg.ballon(ctx, G.mund.x, G.mund.y, G.s, p.makro().ballon, mig.tid + i, FARVER[i], {});
-            Tg.skilt(ctx, sp.x, S.y + 14, [D.ISOMERER[i].navn], { px: NK.klamp(lay.W * 0.0095, 12, 14), lexend: true, farve: "#eef2f6" });
+            ctx.font = "600 " + NK.klamp(lay.W * 0.0095, 12, 14) + "px Lexend, 'Segoe UI', sans-serif";
+            Tg.skilt(ctx, Math.max(sp.x, ctx.measureText(D.ISOMERER[i].navn).width / 2 + 6), S.y + 14, [D.ISOMERER[i].navn], { px: NK.klamp(lay.W * 0.0095, 12, 14), lexend: true, farve: "#eef2f6" });
             if (opf && opf.el === "glas:" + i && !(tr && tr.slags === "glas")) {
                 var top = G.top - 26 * G.s;
                 var rb = Math.max(G.b + 22, S.b * 0.9);
-                gulRamme(ctx, sp.x - rb / 2, top, rb, S.y + 22 - top, mig.tid);
+                gulRamme(ctx, sp.x - rb / 2, top, rb, S.y + 9 - top, mig.tid);
                 var M = lay.glas[i];
                 Tg.buePil(ctx, sp.x + rb / 2 + 2, top + 22, M.mund.x - 6, M.top - 4, mig.tid,
                     (sp.x + M.mund.x) / 2, Math.min(top, M.top) - lay.gh * 0.5);

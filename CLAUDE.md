@@ -156,7 +156,9 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   `REGELSAET_BILAG.md`. Hvor regelsættet siger noget andet end README'en eller
   denne fil, vinder regelsættet. Hele animationen tages ad gangen.
   Brugeren 3. dec. 2026 ("husk det"): En gennemgang laver altid nye, detaljerede
-  ChatGPT-figurer af glas, flasker og apparater i scenen (R27).
+  ChatGPT-figurer af glas, flasker og apparater i scenen (R27). Fra 19. dec. 2026 er
+  fotostilen den foretrukne ("Ja wauvv!!!"): ægte fotos af udstyr og rum, lavet uden den
+  gamle figur som forlæg, så de ikke bliver varianter af den. Mønster: `koncentration`.
   Brugeren 3. dec. 2026 ("Husk også dette"): Elementer afsløres først, når man
   kommer dertil, også glas, forsøg og rækker i tabeller (R13), og et skift til
   næste forsøg er tydeligt ("Forsøg 1 er færdigt").

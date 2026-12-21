@@ -15,12 +15,12 @@
 
     var NK = window.NK, H = NK.Hj;
     var BORD = 384;
-    var GLAS = { x: 76, y: 150, b: 157, h: 234 };       /* bægerglassets billede: 157 × 234 */
-    var UR = { x: 252, b: 58 };
-    var FLASKE = { x: 360, y: BORD };
-    var HAELD = { x: 300, y: 92, v: -1.95 };
+    var GLAS = { x: 46, y: 138, b: 178, h: 246 };       /* bægerglassets foto */
+    var UR = { x: 246, b: 64 };
+    var FLASKE = { x: 366, y: BORD };
+    var HAELD = { x: 326, y: 62, v: -1.95 };           /* halsen lige over glassets kant */
     var T_MAKS = 300, FART = 40;          /* 300 s på 7,5 s */
-    var BEH = { x: 130, y: 70, b: 650, h: 310 };       /* beholderens billede */
+    var BEH = { x: 50, y: -7, b: 720, h: 391 };        /* gaskammerets foto */
 
     function konc(t) { return 10 * Math.pow(2, -t / 60); }
     /* Bogens tabel er afrundet: 1,3 og 0,6 og 0,3 µM */
@@ -195,7 +195,7 @@
     };
     P.sted = function (id) {
         var G = this.G;
-        if (id === "flaske") return { x: FLASKE.x - 36, y: FLASKE.y - 172, b: 72, h: 176, luft: 4, side: "hoejre" };
+        if (id === "flaske") return { x: FLASKE.x - H.FLASKE_B / 2 - 3, y: FLASKE.y - H.FLASKE_H - 4, b: H.FLASKE_B + 6, h: H.FLASKE_H + 8, luft: 4, side: "hoejre" };
         if (id === "glas") return { x: GLAS.x, y: GLAS.y, b: GLAS.b, h: GLAS.h };
         if (id === "p60") return this.punktSted(60);
         if (id === "p120") return this.punktSted(120);
@@ -230,10 +230,10 @@
         var c = this.haeldt ? konc(this.t) : 10;
         /* Blå ved 10 µM, næsten farveløs (og gennemsigtig) til sidst */
         var u = c / 10, f = function (a, b) { return Math.round(NK.lerp(b, a, u)); };
-        var farve = "rgba(" + f(38, 214) + ", " + f(104, 226) + ", " + f(226, 238) + ", " + NK.lerp(0.2, 0.93, u).toFixed(3) + ")";
+        var farve = "rgba(" + f(38, 214) + ", " + f(104, 226) + ", " + f(226, 238) + ", " + NK.lerp(0.14, 0.86, u).toFixed(3) + ")";
         H.vaeske(ctx, "baegerglas", GLAS.x, GLAS.y, GLAS.b, GLAS.h, 0.74, farve, false);
         H.glasOver(ctx, "baegerglas", GLAS.x, GLAS.y, GLAS.b, GLAS.h, false);
-        H.etiket(ctx, "brilliant blue", GLAS.x + GLAS.b / 2, GLAS.y + GLAS.h * 0.62, 17);
+        H.etiket(ctx, "brilliant blue", GLAS.x + GLAS.b * 0.537, GLAS.y + GLAS.h * 0.62, 17);
         /* Stopuret ved siden af glasset */
         H.stopur(ctx, UR.x, BORD - UR.b * H.MAAL.stopur.forhold, UR.b, Math.round(this.haeldt ? this.t : 0) + " s");
         /* Flasken: på bordet, eller over glasset, mens der hældes */
@@ -242,13 +242,13 @@
             var u = this.haeld.t, w = u < 0.3 ? NK.blod(u / 0.3) : (u > 0.75 ? 1 - NK.blod((u - 0.75) / 0.25) : 1);
             x = NK.lerp(FLASKE.x, HAELD.x, w); y = NK.lerp(FLASKE.y, HAELD.y, w); v = NK.lerp(0, HAELD.v, w);
             if (u > 0.32 && u < 0.72) {
-                var mx = x + 147 * Math.sin(v), my = y - 147 * Math.cos(v);
+                var mx = x + H.FLASKE_HALS * Math.sin(v), my = y - H.FLASKE_HALS * Math.cos(v);
                 ctx.save();
                 ctx.strokeStyle = "rgba(220, 240, 225, 0.75)";
                 ctx.lineWidth = 5;
                 ctx.beginPath();
                 ctx.moveTo(mx, my);
-                ctx.quadraticCurveTo(mx - 4, my + 30, mx - 6, GLAS.y + GLAS.h * 0.3);
+                ctx.quadraticCurveTo(mx - 4, my + 30, mx - 6, GLAS.y + GLAS.h * 0.29);
                 ctx.stroke();
                 ctx.restore();
             }

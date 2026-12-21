@@ -2,6 +2,14 @@
 
 Superanimation til Kemibogen C 6.3 Titrering: sølv(I)ioner fra en burette fælder chloridionerne i en prøve, indikatoren viser omslaget, og forbruget giver saltindholdet. Åbn `index.html`. Indikatoren vælges i toplinjen (dichlorfluorescein fra start, kaliumchromat som Mohr brugte) eller med tasten <kbd>I</kbd>.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. Buretten, stativet, kolberne, bægerglasset og prøverne (chips, havvand, øjenskyllevand og saltvand) er fotos i `foto/`, lavet
+uden den gamle figur som forlæg, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+formler, tal og etiketternes tekst tegnes af koden. Opgaver, tekster og forløb er uændrede. Samtidig rettet: "før" og "efter" ved buretten stod oven i hinanden, før titreringen begyndte. Det, der
+står om `bil/` i de andre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/vaerktoej/` (`ret_mohr.py` og `lav_proever.py`). Selvtesten: ALT OK (202 påstande).
+
 ## Runde T28c (5. dec. 2026): highscore på egen fane, slutfejring og Nulstil alt
 
 Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".

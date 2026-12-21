@@ -171,40 +171,37 @@
        Billedet er 96 x 800: roeret fra 3 % til 90 % af hoejden, kuglen med midte i 93 %.
        Soejlen tegnes af animationen. Skalaen gaar fra lav til hoej (°C) langs roeret. */
     var TERMO = new Image();
-    TERMO.src = "bil/termometer.webp";
+    TERMO.src = "foto/termometer.webp?v=19dec";
     H.termometer = function (ctx, x, y, h, temp, lav, hoej) {
         var b = h * 96 / 800, cx = x + b / 2;
-        var top = y + h * 0.06, bund = y + h * 0.88, bulbY = y + h * 0.93;
+        var top = y + h * 0.06, bund = y + h * 0.88;
         var u = NK.klamp((temp - lav) / (hoej - lav), 0, 1), sy = bund - u * (bund - top);
-        /* Roeret som et lyst felt med en tynd kant, saa det kan ses paa det lyse papir */
+        /* Et moerkt felt i papiret, saa fotoets glas kan ses */
         ctx.save();
-        rundt(ctx, cx - b * 0.2, y + h * 0.005, b * 0.4, bulbY - y, b * 0.2);
-        ctx.fillStyle = "#eef2f6";
+        var g = ctx.createLinearGradient(x, 0, x + b, 0);
+        g.addColorStop(0, "#151b25");
+        g.addColorStop(0.5, "#2a3342");
+        g.addColorStop(1, "#151b25");
+        rundt(ctx, x, y - 2, b, h + 4, 8);
+        ctx.fillStyle = g;
         ctx.fill();
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = "#aebbc8";
-        ctx.stroke();
-        ctx.restore();
-        /* Soejlen og kuglen bag glasset */
-        ctx.save();
-        ctx.fillStyle = "#d6312b";
-        ctx.fillRect(cx - b * 0.12, sy, b * 0.24, bulbY - sy);
-        ctx.beginPath();
-        ctx.arc(cx, bulbY, b * 0.38, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        if (TERMO.complete && TERMO.naturalWidth) ctx.drawImage(TERMO, x, y, b, h);
-        else {
-            ctx.save();
-            ctx.strokeStyle = "#cfd6de";
-            ctx.lineWidth = 2;
-            rundt(ctx, cx - b * 0.28, y + 2, b * 0.56, h * 0.88, b * 0.28);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(cx, bulbY, b * 0.45, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
+        if (TERMO.complete && TERMO.naturalWidth) {
+            /* Termometeret (48 x 1000): den hvide strimmel er 16-33 bred */
+            var tb = h * 0.078, e = tb / 48, x0 = cx - 24.5 * e;
+            ctx.drawImage(TERMO, x0, y, tb, h);
+            ctx.strokeStyle = "rgba(40, 46, 58, 0.7)";
+            for (var t = lav; t <= hoej; t += 10) {
+                var yy = bund - (t - lav) / (hoej - lav) * (bund - top), stor = t % 50 === 0;
+                ctx.lineWidth = stor ? 1.3 : 0.8;
+                ctx.beginPath();
+                ctx.moveTo(x0 + 16.5 * e, yy);
+                ctx.lineTo(x0 + (stor ? 33 : 22) * e, yy);
+                ctx.stroke();
+            }
+            ctx.fillStyle = "#cf2a20";
+            ctx.fillRect(x0 + 21.5 * e, sy, 6 * e, y + h * 0.945 - sy);
         }
+        ctx.restore();
         return { x: x, y: y, b: b, h: h, cx: cx, top: top, bund: bund, yAf: function (t) { return bund - NK.klamp((t - lav) / (hoej - lav), 0, 1) * (bund - top); } };
     };
 }());

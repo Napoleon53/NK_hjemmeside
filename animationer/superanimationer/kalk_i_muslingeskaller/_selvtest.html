@@ -344,6 +344,43 @@ function koerTest(W) {
         Math.abs(foer - A.baad - D.SPATEL) < 1e-9 && A.kolbe.ind > 0 && A.kolbe.rate > 0 && A.lupFremme(), A.baad + " " + A.kolbe.rate);
     paastand("vægten under kolben falder under det, der kom i", A.kolbe.visning() < A.kolbe.ind);
     paastand("mens det bruser, siger kortet: vent lidt", !A.roligt() && /Vent lidt/.test(A.kortTekst()), A.kortTekst());
+    /* Den store lup: reaktionen i trin som i Kemibogen C 7.2 */
+    A.tegn();
+    paastand("mens det bruser, har luppen et gult skilt, og kortet peger på den", A.skiltNu && A.skiltNu.hvad === "zoom" && /luppen/.test(A.kortTekst()), A.kortTekst());
+    var M = NK.Mikro, kalkFoer = A.kolbe.kalk;
+    klik(A, lay.zoom.x, lay.zoom.y);
+    tik(A, 2);
+    paastand("et klik på luppen gør den stor: trin 1 på kortet og knappen Næste trin", A.naerAaben() && A.naer.trin === 1 && A.naer.u === 1 &&
+        /hydron/.test(A.kortTekst()) && A.el.knap.textContent === "Næste trin →" && d.querySelectorAll("#forsoeg-skridt li").length === 3, A.kortTekst());
+    paastand("kolben går næsten i stå imens", kalkFoer - A.kolbe.kalk < 0.02, kalkFoer + " " + A.kolbe.kalk);
+    pulver();
+    paastand("pulveret kan ikke røres, mens luppen er stor", !A.flyv.length && !A.spatel);
+    A.knap(); tik(A, 1);
+    paastand("Næste trin: kulsyren går i stykker", A.naer.trin === 2 && /Kulsyren går i stykker/.test(A.kortTekst()));
+    A.forfra();
+    paastand("Se trinnet igen starter trinnet forfra og ikke målingen", A.naer.trin === 2 && A.naer.t === 0 && A.noteret.mf !== null && A.kolbe.ind > 0);
+    d.querySelector('#forsoeg-skridt [data-trin="1"]').click();
+    paastand("trinnene øverst på kortet kan klikkes", A.naer.trin === 1);
+    A.naerTrin(3); tik(A, 14); A.tegn();
+    paastand("hele reaktionen: knappen Tilbage til forsøget, og Luk luppen er væk", A.el.knap.textContent === "Tilbage til forsøget →" && d.getElementById("forsoeg-luk").hidden);
+    A.knap(); tik(A, 1); A.tegn();
+    paastand("luppen er lille igen, og kortet viser de fire skridt", !A.naer && d.querySelectorAll("#forsoeg-skridt li").length === 4 && !kortA.classList.contains("naer"));
+    A.aabnNaer(); tik(A, 1); A.escape(); tik(A, 1);
+    paastand("Luk luppen og Escape lukker den", !A.naer);
+    paastand("reaktionsskemaerne stemmer: grundstoffer og ladning", [1, 2, 3].every(function (n) {
+        function tael(side) {
+            var ud = {};
+            side.forEach(function (s) {
+                var t = s[0].replace(/[₀-₉]/g, function (c) { return c.charCodeAt(0) - 0x2080; }), g = /^(\d) /.exec(t), x = g ? +g[1] : 1;
+                t = t.replace(/^\d /, "");
+                var l = /(²?)([⁺⁻])$/.exec(t);
+                if (l) { ud.q = (ud.q || 0) + x * (l[1] ? 2 : 1) * (l[2] === "⁺" ? 1 : -1); t = t.slice(0, l.index); }
+                t.replace(/([A-Z][a-z]?)(\d*)/g, function (a, e, m) { ud[e] = (ud[e] || 0) + x * (m ? +m : 1); });
+            });
+            return ["C", "Ca", "H", "O", "q"].map(function (e) { return ud[e] || 0; }).join();
+        }
+        return tael(M.SKEMA[n].foer) === tael(M.SKEMA[n].efter);
+    }));
     vaegt2();
     paastand("vægten under kolben aflæst for tidligt: alt pulveret skal i kolben først", A.noteret.me === null && /stadig pulver/.test(besked(A)), besked(A));
     tik(A, 4);
@@ -623,6 +660,18 @@ function koerTest(W) {
                 for (var q = 0; q < 100 && sim.koerer; q++) tik(sim, 1);
                 if (stor && kortBund(sim) > L.top) problemer.push(navn + " kortet med den længste forklaring går " + (kortBund(sim) - L.top) + " px ned over forsøget");
                 maalt.push(s[0] + "×" + s[1] + " forklaring " + kortBund(sim) + "/" + L.top);
+            }
+            if (id === "fane-forsoeg" && stor) {
+                /* Den store lup: under kortet, fri af skemaet og inde i scenen */
+                sim.kolbe.tilsaet(0.26); sim.aabnNaer();
+                [1, 2, 3].forEach(function (n) {
+                    sim.naerTrin(n); tik(sim, 1.2); sim.tegn();
+                    var N = sim.lay.naer, ry = N.r / 0.925;
+                    if (N.r < 110) problemer.push(navn + " den store lup er kun " + Math.round(N.r));
+                    if (N.y - ry < kortBund(sim) - 1 || N.y + ry > N.skema.y + 1 || N.x + ry > Wc || N.skema.y + N.skema.h > Hc) problemer.push(navn + " den store lup, trin " + n);
+                    if (NK.Mikro.skema(sim.L.ctx, N.skema.x, N.skema.y, N.skema.b, N.skema.h, n, 20).bredde > N.skema.b) problemer.push(navn + " skemaet, trin " + n);
+                });
+                sim.lukNaer(); tik(sim, 1);
             }
             try { sim.tegn(); } catch (e) { problemer.push(navn + " tegn: " + e.message); }
             if (!(Hc > 100)) problemer.push(navn + " højde " + Hc);

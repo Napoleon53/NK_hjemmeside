@@ -18,16 +18,15 @@
     var MAPPE = "sprites/";
 
     var MAAL = {
-        /* Den koniske kolbe (som sc7.4): aabningen (75, 4), indersidens bund y 192 */
-        kolbe: { b: 150, h: 200, bund: 197 },
-        /* Morteren og hjertemuslingen: de staar paa y 116 og 100 */
-        morter: { b: 140, h: 120, bund: 116 },
-        muslingeskal: { b: 120, h: 104, bund: 100 },
-        /* Vaegten og vejebaaden (som sc5.5) */
-        vaegt: { b: 240, h: 130, skaalX: 120, skaalY: 13, skaalB: 156, dispV: 72, dispH: 168, dispTop: 68, dispBund: 94, bund: 128 },
-        vejebaad: { b: 120, h: 36, indV: 16, indH: 104, indBund: 14, bund: 34 },
-        /* Spatlen og luppen (som sc2.1) */
-        spatel: { b: 160, h: 40, bladX: 22, bladY: 20, spidsX: 3, endeX: 157 },
+        /* Maalene foelger fotoene i foto/ (19. dec. 2026). Den koniske kolbe:
+           halsen er 33 bred ned til y 43, overfladen af de 20 mL staar i y 173,
+           og indersidens bund er y 191 */
+        kolbe: { b: 120.3, h: 200, bund: 199 },
+        morter: { b: 140, h: 111, bund: 109 },
+        muslingeskal: { b: 120, h: 80, bund: 78.5 },
+        vaegt: { b: 240, h: 85.9, skaalX: 120, skaalY: 2.2, skaalB: 156, dispV: 64.9, dispH: 175.6, dispTop: 29.9, dispBund: 56.9, bund: 85.4 },
+        vejebaad: { b: 120, h: 35.4, indV: 12, indH: 108, indBund: 21, bund: 35 },
+        spatel: { b: 160, h: 13.1, bladX: 12, bladY: 6, spidsX: 1, endeX: 159 },
         lup: { b: 140, h: 140, midtX: 52, midtY: 52, r: 38 }
     };
 
@@ -36,12 +35,10 @@
         FILER[navn] = { fil: navn + ".svg", b: MAAL[navn].b, h: MAAL[navn].h };
     });
 
-    /* ChatGPT-figurerne (18. dec. 2026) i bil/, skaaret til SVG'ernes kasser
-       (animationsforslag/kalk-figurer/vaerktoej/proces.py), saa MAAL ovenfor
-       passer uden aendringer. Er et billede ikke hentet endnu, tegnes SVG'en
-       som hidtil. Vejebaaden har to lag: hele baaden bag pulveret og
-       forkanten (vejebaad_for) foran det, se T.bunke i tegning.js. */
-    var BILLEDER = ["kolbe", "vaegt", "vejebaad", "vejebaad_for", "spatel", "morter", "muslingeskal", "lup"];
+    /* Fotoudstyret (19. dec. 2026) i foto/. Er et billede ikke hentet endnu,
+       tegnes SVG'en. Se README, "Fotoudstyret". */
+    var BILLEDER = ["bord", "kolbe", "vaegt", "vaegt_spejl", "vejebaad", "vejebaad_for", "spatel", "morter", "morter_spejl",
+        "muslingeskal", "muslingeskal_spejl", "pulver", "stykker", "lupring"];
     var bilLager = {};
 
     function bil(navn) {
@@ -56,13 +53,9 @@
         ctx.scale(k, k);
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = "#dfe4ea";
-        ctx.font = "700 8px Segoe UI, sans-serif";
-        ctx.fillText("T", 48, 83);
-        ctx.fillText("I/O", 192, 83);
-        ctx.fillStyle = "#aeb6c0";
-        ctx.font = "600 7px Segoe UI, sans-serif";
-        ctx.fillText("Max 2200 g   d = 0,01 g", 120, 109);
+        ctx.fillStyle = "#4b5058";
+        ctx.font = "600 6.6px Segoe UI, sans-serif";
+        ctx.fillText("Max 2200 g   d = 0,01 g", 120, 74);
         ctx.restore();
     }
 
@@ -89,7 +82,7 @@
             BILLEDER.forEach(function (n) {
                 if (bilLager[n]) return;
                 bilLager[n] = new Image();
-                bilLager[n].src = "bil/" + n + ".webp?v=18dec";
+                bilLager[n].src = "foto/" + n + ".webp?v=19dec";
             });
         },
 

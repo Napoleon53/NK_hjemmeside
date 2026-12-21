@@ -97,9 +97,8 @@ kort: hvad viser vægten under kolben, når det er holdt op med at bruse? Så
 følger de fire skridt. Eleven klikker på vægten under vejebåden, og m(før)
 skrives i skemaet. Et klik på pulveret sender en spatelfuld (0,26 g) over i
 kolben; spatlen kan også trækkes. Det bruser, pulveret gør syren uklar, pust
-af CO₂ stiger op af halsen, og luppen viser bunden af kolben: to H₃O⁺
-svømmer hen til en CO₃²⁻ i kornet, den bliver til CO₂, der stiger op og ud,
-og Ca²⁺ slipper fri. Mens det bruser, beder kortet eleven vente lidt; når
+af CO₂ stiger op af halsen, og luppen viser kalkens overflade (se "Den store
+lup" nedenfor). Mens det bruser, beder kortet eleven vente lidt; når
 der er ro (`D.ROLIG`), kommer skiltet "Klik: en spatelfuld mere". m(efter)
 aflæses med et klik på vægten under kolben, når den står stille; et klik,
 mens det bruser, giver forklaringen om, at kalkindholdet så bliver for
@@ -171,8 +170,9 @@ js/kemi.js          kolben (reaktionen, sprøjt, hvad vægten viser), facit og d
 js/tjek.js          formlen og tallet i hvert regnetrin, de typiske fejl og de pæne beregninger
 js/sprites.js       indlæser SVG-filerne; MAAL har koordinaterne i dem
 js/tegning.js       rummet, bordet, tavlen, vægten, vejebåden, kolben med bobler, skum, pust og dråber,
-                    morteren, muslingen, luppen med ionerne, CO₂-skyen, søjlen og pilene, den gule ring
+                    morteren, muslingen, luppens ring, CO₂-skyen, søjlen og pilene, den gule ring
                     og skiltet ved det, der skal klikkes på
+js/mikro.js         det, luppen viser: kalkens overflade, trinnene og reaktionsskemaet
 js/fane.js          det, fanerne deler: opgavelisten, kortet (i scenen på fane 1 og 3, i panelet på fane 2),
                     gættet og blinket, den gule knap, linjen med hint, fejl og ros, og musen
 js/regning.js       regnetrinene i kortet (formlen valgt eller skrevet, og tallet) og tavlen på fane 2
@@ -240,10 +240,9 @@ bagefter. Sidst kørt 9. oktober 2026: ALT OK (155 påstande).
 * Det sprøjter, når der dannes mere end 0,07 g CO₂ pr. sekund; så
   forsvinder 0,75 g væske pr. gram CO₂ over grænsen.
 * Syren er i overskud (0,080 mol HCl mod ca. 0,02 mol til 1 g skal) og
-  slipper aldrig op. Antallet af H₃O⁺ i luppen følger syren, der er
-  tilbage.
-* Luppen er et billede, ikke et antal: én gitterplads er 0,028 g kalk, og
-  CO₃²⁻ og CO₂ er hver én kugle.
+  slipper aldrig op.
+* Luppen er et billede, ikke et antal: den viser én carbonation ad gangen og
+  to lag af gitteret. Cl⁻ og vandet omkring ionerne er ikke tegnet, som i bogen.
 * Atommasserne har to decimaler (som sc5.1): M(CaCO₃) = 100,09 g/mol og
   M(CO₂) = 44,01 g/mol. Vejledningens 2,27 er 100,09 / 44,01 afrundet.
 * Masser, der er aflæst, har to decimaler; regnede masser, stofmængder og
@@ -292,13 +291,35 @@ fejlkilder er løst, er knappen nederst på kortet væk (før stod der Forfra �
 Kør igen står i kortets øverste række, og fejlkilderne kan åbnes igen i panelet
 (`intetVidere` i `js/fane.js`). Kørt 3. nov. 2026: ALT OK (159 påstande).
 
-## ChatGPT-figurerne (18. dec. 2026)
+## Fotoudstyret (19. dec. 2026)
 
-Kolben, vægten, vejebåden, spatlen, morteren, muslingeskallen og luppen er
-ChatGPT-tegninger i `bil/` (REGELSAET R27). De er skåret til de gamle SVG'ers kasser
-(`animationsforslag/kalk-figurer/vaerktoej/proces.py`), så `MAAL` i `js/sprites.js`
-passer uden ændringer: `NK.Sprites.tegn` tegner billedet i SVG'ens sted, når det er
-hentet, ellers SVG'en. Vægtens T, I/O og linjen "Max 2200 g   d = 0,01 g" tegnes af
-koden oven på billedet. Vejebåden har to lag: hele båden bag pulveret og forkanten
-(`vejebaad_for.webp`) foran det (`T.bunke` i `js/tegning.js`). Selvtesten giver stadig
-én fejl, "mappen henter kun sine egne filer", som også var der før figurerne.
+Brugeren om tegningerne fra 18. dec.: "meget svage moderationer". Om fotoprøven: "Ja wauvv!!!".
+Laboratoriebordet, kolben, vægten, vejebåden, spatlen, morteren, muslingeskallerne, pulveret,
+stykkerne og luppens ring er nu fotos (ChatGPT) i `foto/`. Glasset er fotograferet på ensfarvet
+baggrund og gjort gennemsigtigt bagefter, så væske og bobler, som koden tegner, ses igennem det.
+Koden retter sig efter billedernes egne mål (`MAAL` i `js/sprites.js`) og ikke efter de gamle
+SVG'er. Spejlingerne i bordpladen er egne billeder (`*_spejl.webp`). Vejebåden har to lag: hele
+båden bag pulveret og forkanten (`vejebaad_for`) foran det. Skiltet "Klik for at aflæse" står under
+vægtens display. Er et billede ikke hentet endnu, tegnes SVG'en.
+Prompter, originaler og værktøj: `NK_Undervisning/animationsforslag/loeft-19-dec/`
+(`vaerktoej/lav_kalk.py` skærer billederne). Selvtesten giver stadig én fejl, "mappen henter kun
+sine egne filer", som også var der før figurerne.
+
+## Den store lup (19. dec. 2026)
+
+Niels: "kan vi ikke også få nogle mere sigende mikrofigurer.. jeg har jo netop lavet nogle i
+C-bogen ... måske er det mere pædagogisk af den viser i mikro langsomt og i trin sammen med et
+reaktionsskema.. end bare nogle bolde i luften." De farvede prikker og farveforklaringen er væk.
+
+* `js/mikro.js` tegner kalkens overflade som figurerne `kalk-trin-1` til `-3` i Kemibogen C 7.2:
+  kuglemodeller med bogstaver, Ca²⁺ med formlen i kuglen, orange hydroner, der kan følges fra
+  H₃O⁺ over kulsyren til vandet, og stiplede huller, hvor ionerne sad. Rettes bogens figur,
+  rettes den også her.
+* **Den lille lup** viser hele reaktionen langsomt (18 s) om og om igen, så længe der er kalk i
+  kolben. Er kalken væk, viser den Ca²⁺, vand og den H₃O⁺, der er i overskud.
+* **Den store lup** kommer ved et klik. Kortet peger på den, mens eleven alligevel venter efter
+  den første spatelfuld. Den har tre trin (`D.MIKRO`): kulsyre dannes, kulsyren går i stykker og
+  hele reaktionen. Reaktionsskemaet står under luppen, og produkterne er "?", til de er dannet.
+* Se trinnet igen spiller trinnet forfra, trinnene øverst på kortet kan klikkes, og Luk luppen
+  eller Escape går tilbage. Tiden i kolben går næsten i stå imens (1/20).
+* Den er et tilbud: Eleven kan fortsætte med pulveret uden at åbne den.

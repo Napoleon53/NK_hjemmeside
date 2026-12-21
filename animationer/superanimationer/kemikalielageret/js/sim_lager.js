@@ -1107,7 +1107,7 @@
         var L = this.L, ctx = L.ctx, lay = this.lay;
         if (!lay) return;
         var mig = this, o = this.opg;
-        Tg.rum(ctx, lay.W, lay.H, lay.bordY + 6);
+        Tg.rum(ctx, lay.W, lay.H, lay.bordY);
 
         /* Plakaterne */
         ["pt", "ioner"].forEach(function (slags) {
@@ -1145,7 +1145,6 @@
         });
 
         /* Bordet, koppen og etiketmaskinen */
-        Tg.bord(ctx, 0, lay.W, lay.bordY, lay.H + 10);
         if (this.retur) {
             var rt = NK.blod(this.retur.t / FLYV_TID), rp = lay.pladser[this.retur.i];
             var rs = this.status[this.retur.i];

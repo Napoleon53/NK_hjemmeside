@@ -2,12 +2,9 @@
    tegning.js - det, fanerne tegner
 
    Fra sc7.2: rummet og bordet, hverdagsstofferne, pH-metret med
-   elektroden og reagensflasken. Nyt her: regnevejen (stationerne
-   [OH⁻], [H₃O⁺], pH og c med pilene imellem) og etiketten, hvor
-   svarene skrives. Funktionerne tegner én ting et bestemt sted og
-   husker intet selv; fanen bestemmer, hvor tingene staar.
-
-   Tekst med haevet og saenket skrift skrives "10^{−pH}" og "K_{w}".
+   elektroden og reagensflasken, og hylden til pH-metret. Funktionerne
+   tegner én ting et bestemt sted og husker intet selv; fanen bestemmer,
+   hvor tingene staar. Beregningen staar paa tavlen (js/tavle.js).
    ===================================================================== */
 (function () {
     "use strict";
@@ -19,10 +16,6 @@
 
     function font(vaegt, px) { return vaegt + " " + px + "px " + SKRIFT; }
     T.font = font;
-
-    /* Farverne paa regnevejen: H₃O⁺ roed og OH⁻ blaa som i sc7.2 */
-    T.FARVE = { h: "#e8574a", oh: "#3d8fe0", ph: "#f2c53d", c: "#b58be8" };
-    var GUL = "#f2c53d", GROEN = "#5fd394";
 
     /* ----- Rummet og bordet (som sc7.2) -------------------------------------- */
     T.rum = function (ctx, W, H, gulvY) {
@@ -60,175 +53,16 @@
         ctx.fillRect(x0, y + plade, x1 - x0, 4);
     };
 
-    /* ----- Tekst med haevet og saenket skrift -------------------------------- */
-    function segmenter(tekst) {
-        var ud = [], re = /([\^_])\{([^}]*)\}/g, sidst = 0, m;
-        while ((m = re.exec(tekst))) {
-            if (m.index > sidst) ud.push({ t: tekst.slice(sidst, m.index), s: 0 });
-            ud.push({ t: m[2], s: m[1] === "^" ? 1 : -1 });
-            sidst = re.lastIndex;
-        }
-        if (sidst < tekst.length) ud.push({ t: tekst.slice(sidst), s: 0 });
-        return ud;
-    }
-
-    T.formelBredde = function (ctx, tekst, px, vaegt) {
-        var b = 0;
+    /* ----- Hylden, pH-metret staar paa --------------------------------------- */
+    T.hylde = function (ctx, x0, x1, y) {
         ctx.save();
-        segmenter(tekst).forEach(function (s) {
-            ctx.font = font(vaegt || "700", s.s ? px * 0.72 : px);
-            b += ctx.measureText(s.t).width;
-        });
-        ctx.restore();
-        return b;
-    };
-
-    /* y er midten af linjen. v: { px, vaegt, farve, justering, kant } */
-    T.formel = function (ctx, tekst, x, y, v) {
-        v = v || {};
-        var px = v.px || 14, vaegt = v.vaegt || "700";
-        var b = T.formelBredde(ctx, tekst, px, vaegt);
-        var x0 = v.justering === "center" ? x - b / 2 : (v.justering === "right" ? x - b : x);
-        ctx.save();
-        ctx.textBaseline = "middle";
-        ctx.textAlign = "left";
-        ctx.lineJoin = "round";
-        segmenter(tekst).forEach(function (s) {
-            var p = s.s ? px * 0.72 : px;
-            var dy = s.s === 1 ? -px * 0.36 : (s.s === -1 ? px * 0.26 : 0);
-            ctx.font = font(vaegt, p);
-            if (v.kant) {
-                ctx.lineWidth = 3.5;
-                ctx.strokeStyle = "rgba(10, 10, 16, 0.85)";
-                ctx.strokeText(s.t, x0, y + dy);
-            }
-            ctx.fillStyle = v.farve || "#ffffff";
-            ctx.fillText(s.t, x0, y + dy);
-            x0 += ctx.measureText(s.t).width;
-        });
-        ctx.restore();
-        return b;
-    };
-
-    /* Den stoerste skrift, hvor formlen er hoejst b bred */
-    T.formelPx = function (ctx, tekst, b, stoerst, mindst, vaegt) {
-        var px = stoerst;
-        while (px > mindst && T.formelBredde(ctx, tekst, px, vaegt) > b) px -= 0.5;
-        return px;
-    };
-
-    /* ----- Regnevejen -------------------------------------------------------------
-       En station: { id, x, y, b, h, navn, status, puls }
-         status: slukket, neutral, givet, maal, loest
-       En pil: { x0, y0, x1, y1, status, etiket, side, lys }
-         status: slukket, klar, aktiv, brugt
-         etiket: formlen, eller null, saa laenge eleven ikke har den */
-    T.station = function (ctx, s, tid) {
-        var farve = T.FARVE[s.id] || "#dde3ea";
-        var puls = 0.5;      /* fast: intet pulserer (R23, let gennemgang 18. dec. 2026) */
-        ctx.save();
-        if (s.status === "slukket") ctx.globalAlpha *= 0.28;
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-        NK.rundtRekt(ctx, s.x - s.b / 2 + 2, s.y - s.h / 2 + 3, s.b, s.h, 9);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+        ctx.fillRect(x0 + 3, y + 9, x1 - x0 - 6, 5);
+        ctx.fillStyle = "#4a4f5c";
+        NK.rundtRekt(ctx, x0, y, x1 - x0, 9, 2);
         ctx.fill();
-        ctx.fillStyle = s.status === "givet" ? "#39404f" : "#1f222b";
-        NK.rundtRekt(ctx, s.x - s.b / 2, s.y - s.h / 2, s.b, s.h, 9);
-        ctx.fill();
-        if (s.status === "givet") {
-            ctx.fillStyle = farve;
-            ctx.globalAlpha *= 0.22;
-            ctx.fill();
-            ctx.globalAlpha /= 0.22;
-        }
-        ctx.lineWidth = s.status === "maal" ? 2.5 + 1.5 * puls : (s.lys ? 3 : 2);
-        ctx.strokeStyle = s.status === "maal" ? GUL : (s.status === "loest" ? GROEN : (s.lys ? GUL : farve));
-        NK.rundtRekt(ctx, s.x - s.b / 2, s.y - s.h / 2, s.b, s.h, 9);
-        ctx.stroke();
-        var px = T.formelPx(ctx, s.navn, s.b - 14, NK.klamp(s.h * 0.42, 12, 28), 10, "800");
-        T.formel(ctx, s.navn, s.x, s.y + 1, { px: px, vaegt: "800", farve: "#ffffff", justering: "center" });
-
-        /* Maerket i hjoernet: ? paa maalet, ✓ naar det er regnet, givet */
-        var mx = s.x + s.b / 2 - 2, my = s.y - s.h / 2 + 2;
-        if (s.status === "maal" || s.status === "loest") {
-            ctx.fillStyle = s.status === "maal" ? GUL : GROEN;
-            ctx.beginPath();
-            ctx.arc(mx, my, 10, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#1c1f26";
-            ctx.font = font("800", 13);
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(s.status === "maal" ? "?" : "✓", mx, my + 1);
-        }
-        ctx.restore();
-    };
-
-    T.vejPil = function (ctx, p, tid) {
-        var st = p.status;
-        var puls = 0.5;      /* fast: intet pulserer (R23) */
-        var farve = st === "aktiv" ? GUL : (st === "brugt" ? GROEN : (st === "klar" ? "rgba(221, 227, 234, 0.55)" : "rgba(221, 227, 234, 0.14)"));
-        if (p.lys && st !== "aktiv") farve = GUL;
-        var dx = p.x1 - p.x0, dy = p.y1 - p.y0, l = Math.sqrt(dx * dx + dy * dy) || 1;
-        var ux = dx / l, uy = dy / l;
-        ctx.save();
-        ctx.strokeStyle = farve;
-        ctx.fillStyle = farve;
-        ctx.lineWidth = st === "aktiv" ? 3 + puls : 2.2;
-        ctx.lineCap = "round";
-        if (st === "aktiv") ctx.setLineDash([9, 7]);      /* stiplet, men staar stille (R23) */
-        ctx.beginPath();
-        ctx.moveTo(p.x0, p.y0);
-        ctx.lineTo(p.x1 - ux * 9, p.y1 - uy * 9);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.moveTo(p.x1, p.y1);
-        ctx.lineTo(p.x1 - ux * 13 - uy * 7, p.y1 - uy * 13 + ux * 7);
-        ctx.lineTo(p.x1 - ux * 13 + uy * 7, p.y1 - uy * 13 - ux * 7);
-        ctx.closePath();
-        ctx.fill();
-
-        /* Formlen, eller et ? paa den pil, man skal ad nu */
-        var tekst = p.etiket || (st === "aktiv" ? "?" : "");
-        if (tekst && st !== "slukket") {
-            var mx = (p.x0 + p.x1) / 2, my = (p.y0 + p.y1) / 2;
-            var px = p.px || 14;
-            var lodret = Math.abs(dy) > Math.abs(dx);
-            var tf = st === "brugt" ? "#b8f0cf" : (st === "aktiv" || p.lys ? "#fff1bf" : "#dde3ea");
-            if (lodret) {
-                T.formel(ctx, tekst, mx + 10, my, { px: px, farve: tf, justering: "left", kant: true });
-            } else {
-                var y = p.side === "under" ? my + px * 0.95 : my - px * 0.95;
-                T.formel(ctx, tekst, mx, y, { px: px, farve: tf, justering: "center", kant: true });
-            }
-        }
-        ctx.restore();
-    };
-
-    /* Vejen, der mangler: svag, stiplet og uden pilespids, med et ? paa midten */
-    T.vejMangler = function (ctx, p, px, tid) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(242, 197, 61, 0.38)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 7]);
-        ctx.beginPath();
-        ctx.moveTo(p.x0, p.y0);
-        ctx.lineTo(p.x1, p.y1);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        var mx = (p.x0 + p.x1) / 2, my = (p.y0 + p.y1) / 2;
-        ctx.fillStyle = "#1f222b";
-        ctx.beginPath();
-        ctx.arc(mx, my, px * 0.85, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(242, 197, 61, 0.8)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillStyle = GUL;
-        ctx.font = font("800", px);
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("?", mx, my + 1);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.fillRect(x0 + 1, y, x1 - x0 - 2, 2);
         ctx.restore();
     };
 
@@ -445,111 +279,6 @@
             y += l.px * 1.2;
         });
         return { x: x0, y: y0, b: b, h: h, halsY: y0 + 22 * k };
-    };
-
-    /* ----- Etiketten ---------------------------------------------------------------
-       Et lyst kort med et hul og en snor hen til glasset. linjer:
-         [{ navn, vaerdi, trykt, ny, maal }]
-       trykt: vaerdien er givet (sort tryk); ellers er den skrevet af eleven
-       (blaa skrift) og toner frem med ny (0-1). maal: den, der skal regnes nu.
-       Returnerer kortets rektangel. */
-    T.etiketMaal = function (ctx, linjer, px) {
-        var b = 0;
-        ctx.save();
-        linjer.forEach(function (l) {
-            ctx.font = font("700", px);
-            var foer = ctx.measureText(l.navn + " = ").width;
-            ctx.font = "italic 700 " + (px + 1) + "px " + SKRIFT;
-            var vaerdi = l.vaerdi ? ctx.measureText(l.vaerdi).width : px * 3.2;
-            b = Math.max(b, foer + vaerdi);
-        });
-        ctx.restore();
-        return { b: b + 34, h: linjer.length * px * 1.75 + 14 };
-    };
-
-    T.etiket = function (ctx, x, y, linjer, px, snor, tid) {
-        var maal = T.etiketMaal(ctx, linjer, px);
-        var b = maal.b, h = maal.h;
-        ctx.save();
-        if (snor) {
-            ctx.strokeStyle = "rgba(236, 232, 221, 0.7)";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(x + 10, y + 12);
-            ctx.quadraticCurveTo((x + snor.x) / 2, Math.max(y, snor.y) + 18, snor.x, snor.y);
-            ctx.stroke();
-        }
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-        NK.rundtRekt(ctx, x + 3, y + 4, b, h, 5);
-        ctx.fill();
-        ctx.fillStyle = "#f4f1e8";
-        NK.rundtRekt(ctx, x, y, b, h, 5);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.3)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = "#1b1d24";
-        ctx.beginPath();
-        ctx.arc(x + 10, y + 12, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        var puls = 0.5;      /* fast: feltet med ? pulserer ikke (R23) */
-        var ly = y + 7 + px * 0.95;
-        linjer.forEach(function (l) {
-            var tx = x + 22;
-            ctx.textBaseline = "middle";
-            ctx.textAlign = "left";
-            ctx.font = font("700", px);
-            ctx.fillStyle = "#2a2d35";
-            var foer = l.navn + " = ";
-            ctx.fillText(foer, tx, ly);
-            tx += ctx.measureText(foer).width;
-            if (l.vaerdi) {
-                ctx.save();
-                ctx.globalAlpha *= l.trykt ? 1 : NK.klamp(l.ny === undefined ? 1 : l.ny, 0, 1);
-                ctx.font = l.trykt ? font("700", px) : "italic 700 " + (px + 1) + "px " + SKRIFT;
-                ctx.fillStyle = l.trykt ? "#2a2d35" : (l.vist ? "#9a6a00" : "#1f4fa0");
-                ctx.fillText(l.vaerdi, tx, ly);
-                ctx.restore();
-            } else {
-                var fb = px * 3.2;
-                ctx.fillStyle = l.maal ? "rgba(242, 197, 61, " + (0.35 + 0.35 * puls) + ")" : "rgba(0, 0, 0, 0.08)";
-                NK.rundtRekt(ctx, tx, ly - px * 0.7, fb, px * 1.4, 4);
-                ctx.fill();
-                ctx.fillStyle = "#6b6450";
-                ctx.textAlign = "center";
-                ctx.fillText("?", tx + fb / 2, ly + 1);
-            }
-            ly += px * 1.75;
-        });
-        ctx.restore();
-        return { x: x, y: y, b: b, h: h };
-    };
-
-    /* Buet, stiplet pil, der viser vejen (som sc7.2) */
-    T.buePil = function (ctx, x0, y0, x1, y1, tid, kx, ky) {
-        var mx = kx !== undefined ? kx : (x0 + x1) / 2;
-        var my = ky !== undefined ? ky : Math.min(y0, y1) - Math.abs(x1 - x0) * 0.25 - 20;
-        ctx.save();
-        ctx.strokeStyle = "rgba(242, 197, 61, 0.85)";
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([8, 7]);
-        ctx.lineDashOffset = -((tid || 0) * 30 % 15);
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.quadraticCurveTo(mx, my, x1, y1);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        var vx = x1 - mx, vy = y1 - my, l = Math.sqrt(vx * vx + vy * vy) || 1;
-        vx /= l; vy /= l;
-        ctx.fillStyle = "rgba(242, 197, 61, 0.95)";
-        ctx.beginPath();
-        ctx.moveTo(x1 + vx * 4, y1 + vy * 4);
-        ctx.lineTo(x1 - vx * 12 - vy * 7, y1 - vy * 12 + vx * 7);
-        ctx.lineTo(x1 - vx * 12 + vy * 7, y1 - vy * 12 - vx * 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
     };
 
     NK.Tegn = T;

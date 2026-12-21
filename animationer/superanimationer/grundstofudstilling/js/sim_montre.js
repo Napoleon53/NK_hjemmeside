@@ -233,8 +233,8 @@
     /* Kassen har to raekker: forreste raekke er de naeste i tur */
     P.kasseMaal = function () {
         var k = this.lay.kasse;
-        var soejler = Math.max(4, Math.floor((k.b - 16) / NK.klamp(k.h * 0.4, 20, 40)));
-        return { soejler: soejler, slot: (k.b - 16) / soejler, hoejde: k.h * 0.62 };
+        var soejler = Math.max(4, Math.floor(k.b * 0.82 / NK.klamp(k.h * 0.4, 20, 40)));
+        return { soejler: soejler, slot: k.b * 0.82 / soejler, hoejde: k.h * 0.62 };
     };
 
     P.kasseSlot = function (g, i) {
@@ -243,7 +243,7 @@
         /* De skjulte ligger bag den bageste raekke, saa de ikke glider
            ind udefra, naar de rykker frem */
         var j = raekke === 0 ? i : Math.min(i - km.soejler, km.soejler - 1);
-        var x = k.x + 8 + km.slot * (j + 0.5) + (raekke === 1 ? km.slot * 0.3 : 0);
+        var x = k.x + k.b * 0.08 + km.slot * (j + 0.5) + (raekke === 1 ? km.slot * 0.3 : 0);
         var y = k.y + k.h * (raekke === 0 ? 0.97 : 0.74);
         return { x: x, y: y, h: Tg.proeveHoejde(g, km.slot * 0.92, km.hoejde), raekke: raekke, synlig: i < km.soejler * 2 };
     };
@@ -850,7 +850,7 @@
         var L = this.L, ctx = L.ctx, lay = this.lay;
         if (!lay) return;
         var mig = this, o = this.opg, f = this.aktivtFelt();
-        Tg.rum(ctx, lay.W, lay.H, lay.bordY + 6);
+        Tg.rum(ctx, lay.W, lay.H, lay.bordY);
 
         /* Montren */
         var struktur = f && f.slags === "struktur";
@@ -882,8 +882,7 @@
         /* Tavlen med atommodellen */
         this.tegnTavle(ctx);
 
-        /* Bordet, kassen, koppen */
-        Tg.bord(ctx, 0, lay.W, lay.bordY, lay.H + 10);
+        /* Kassen og koppen */
         this.tegnKasse(ctx);
         var kop = this.g.kaffekop;
         if (!kop.skjult && !kop.iHaand) {

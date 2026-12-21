@@ -278,7 +278,7 @@
         var sigBund = lay.top + (sig.offsetHeight || 150) + 10 + kontH + 8;
         var rum = lay.bordY - sigBund - 12;
         var skU = Math.min(rum / H1, vB * 0.92 / Tg.KAMMER_B);
-        var skMaal = NK.klamp((lay.bordY - lay.top) * 0.53 / H1, 0.22, 1);
+        var skMaal = NK.klamp((lay.bordY - lay.top) * 0.6 / H1, 0.22, 1);
         var sk = NK.klamp(Math.min(skU, skMaal), 0.22, 1), kx = kant + vB / 2;
         if (skU < skMaal) {
             /* Ved siden af forklaringen: glasset og ballonen (halv bredde

@@ -510,3 +510,15 @@ andre stoffers væske; i metan + ethan sad alle 13 metanmolekyler fast i over
 Målt 7-10 s efter svaret i alle 16 blandinger: i gennemsnit under 3 fangede
 gasmolekyler i alt (før 118). Selvtesten tjekker fire af blandingerne.
 Cacheversion `?v=kog12decf`.
+
+## Fotoudstyret (19. dec. 2026)
+
+Niels om figurerne fra de foregående dage: "meget svage moderationer", og om fotoprøven: "Ja wauvv!!!".
+Kammeret, glassene med prop, hylden, stativet, ballonerne, termometeret, vandbadet, tændstikkerne og ilden er
+fotos fra `../faelles/fotokammer.js` (fælles med `intermolekylaere_bindinger`), og rummet er laboratoriet fra
+`../faelles/fotorum.js`. Ballonen er fotograferet hvid og farves af koden. Navnet under glasset yderst til
+venstre bliver ikke længere skåret af. Væsker, tal, streger og etiketternes tekst tegnes af koden. Er et foto
+ikke hentet, tegnes de gamle SVG-figurer. Opgaver, tekster og forløb er uændrede. Det, der står om `bil/` i de
+ældre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_kogepunkt.py` og `lav_kammer.py`).
+Selvtesten: ALT OK.

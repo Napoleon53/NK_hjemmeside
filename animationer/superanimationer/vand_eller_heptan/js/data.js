@@ -28,9 +28,9 @@
     var NK = window.NK;
     var D = {};
 
-    var KLAR_VAND = [110, 165, 215, 0.16];
-    var KLAR_OLIE = [205, 188, 128, 0.15];
-    var KLAR_POLAER = [140, 172, 206, 0.17];
+    var KLAR_VAND = [104, 170, 232, 0.34];      /* tonerne er valgt til det moerke rum */
+    var KLAR_OLIE = [246, 222, 142, 0.40];
+    var KLAR_POLAER = [150, 194, 236, 0.36];
 
     D.STOFFER = {
         vand: {
@@ -45,7 +45,7 @@
         },
         heptan: {
             navn: "heptan", etiket: "heptan", formel: "C7H16", sum: "C7H16",
-            tilstand: "vaeske", rho: 0.684, blandes: "heptan", tint: [215, 195, 120, 0.14],
+            tilstand: "vaeske", rho: 0.684, blandes: "heptan", tint: [240, 222, 164, 0.34],
             mol: [
                 "  H H H H H H H  ",
                 "  | | | | | | |  ",
@@ -57,7 +57,7 @@
         },
         glycerol: {
             navn: "glycerol", andet: "propan-1,2,3-triol", etiket: "glycerol", formel: "C3H5(OH)3", sum: "C3H8O3",
-            tilstand: "vaeske", rho: 1.261, blandes: "vand", tint: [150, 176, 204, 0.22],
+            tilstand: "vaeske", rho: 1.261, blandes: "vand", tint: [158, 196, 232, 0.42],
             mol: [
                 "  H H H  ",
                 "  | | |  ",
@@ -206,7 +206,7 @@
         },
         hexan: {
             navn: "hexan", etiket: "hexan", formel: "C6H14", sum: "C6H14",
-            tilstand: "vaeske", rho: 0.655, blandes: "heptan", tint: [215, 195, 120, 0.14],
+            tilstand: "vaeske", rho: 0.655, blandes: "heptan", tint: [240, 222, 164, 0.34],
             mol: [
                 "  H H H H H H  ",
                 "  | | | | | |  ",

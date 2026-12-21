@@ -474,7 +474,7 @@
         lay.lup = { cx: lx, cy: ly, R: R };
 
         /* Eddikeflasken foran stativets fod og koppen yderst */
-        var eh = NK.klamp(g.s * 160, 70, 150);
+        var eh = NK.klamp(g.s * 230, 96, 205);
         lay.eddike = { cx: Math.max(kant + 90, g.stang.x - 44 * g.s - 42), bund: lay.bordY, h: eh };
         lay.kop = { x: kant + 22, y: lay.bordY };
         this.lay = lay;
@@ -631,7 +631,7 @@
         if (pt.x >= g.kolbe.x + 8 * g.k && pt.x <= g.kolbe.x + 142 * g.k && pt.y >= g.kolbe.y && pt.y <= g.pladeY) return { slags: "kolbe" };
         var L = lay.lup, dx = pt.x - L.cx, dy = pt.y - L.cy;
         if (dx * dx + dy * dy <= L.R * L.R) return { slags: "lup" };
-        var e = lay.eddike, eb = e.h * 70 / 150;
+        var e = lay.eddike, eb = e.h * 300 / 931;
         if (Math.abs(pt.x - e.cx) <= eb / 2 && pt.y <= e.bund && pt.y >= e.bund - e.h) return { slags: "eddike" };
         return null;
     };

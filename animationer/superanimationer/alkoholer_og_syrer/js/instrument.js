@@ -86,7 +86,7 @@
             ctx.fillStyle = gr;
             ctx.fillRect(g.x0, yS, g.x1 - g.x0, kugleY - yS);
         }
-        NK.Sprites.tegn(ctx, "termometer", x, y, b, M.h * k);
+        
 
         /* 20 °C: en stiplet streg tvaers over */
         var y20 = this.yFor(g, D.STUE);
@@ -148,9 +148,9 @@
 
     Glas.prototype.opdater = function (dt) { this.t += dt; };
 
-    var VAND_FARVE = "#cfe6f6";
-    var STOF_FARVE = "#f5ecc8";
-    var BLANDET = "#dbeaf0";
+    var VAND_FARVE = "rgba(104, 170, 232, 0.42)";
+    var STOF_FARVE = "rgba(246, 222, 142, 0.5)";
+    var BLANDET = "rgba(150, 190, 226, 0.42)";
 
     /* R: hele feltet. Giver glassets rektangel (til ringen) */
     Glas.prototype.tegn = function (ctx, R, valg) {
@@ -159,25 +159,25 @@
         if (!stof) return null;
         var M = NK.Sprites.MAAL.reagensglas;
         var titelH = 30, bundH = 58;
-        /* Den hvide plade bag glasset, saa lagene kan ses (som sc4.6) */
-        var plade = { x: R.x + 6, y: R.y + titelH, b: R.b - 12, h: R.h - titelH - bundH };
+        /* Glasset staar i sit stativ paa bordet (y = R's bund + 6), og teksterne staar over det */
+        var plade = { x: R.x + 6, y: R.y + titelH + bundH, b: R.b - 12, h: R.h - titelH - bundH + 6 };
+        var tekstY = R.y + titelH;
         var titel = valg.skjult ? "Vand og stoffet" : "Vand og " + stof.navn;
         NK.tekst(ctx, titel, R.x + R.b / 2, R.y + 19, { font: font("700", NK.Tegn.passer(ctx, titel, R.b - 6, "700", 15, 11)), justering: "center", farve: "#e6eaef" });
-        ctx.save();
-        NK.rundtRekt(ctx, plade.x, plade.y, plade.b, plade.h, 10);
-        ctx.fillStyle = "#f3f5f8";
-        ctx.fill();
-        ctx.restore();
-
-        var h = Math.min(plade.h - 20, (plade.b - 20) * M.h / M.b, 300);
-        var k = h / M.h, b = M.b * k;
-        var x = plade.x + plade.b / 2 - b / 2, y = plade.y + (plade.h - h) / 2;
+        var k = Math.min(plade.h / (M.fod + 6), plade.b / 112), h = M.h * k, b = M.b * k;
+        var x = plade.x + plade.b / 2 - b / 2, y = plade.y + plade.h - M.fod * k;
+        if (NK.Fotorum) NK.Fotorum.skygge(ctx, x + b / 2, y + M.fod * k - 1, 110 * k);
+        function glasset() {
+            NK.Sprites.tegn(ctx, "prop", x, y, k);
+            NK.Sprites.tegn(ctx, "reagensglas", x, y, k);
+        }
 
         if (valg.skjult) {
-            NK.Sprites.tegn(ctx, "reagensglas", x, y, b, h);
+            glasset();
+            NK.Sprites.tegn(ctx, "stativ", x, y, k);
             if (!valg.utenSpm) NK.tekst(ctx, "?", plade.x + plade.b / 2, plade.y + plade.h / 2 + 12, { font: font("700", 40), justering: "center", farve: "#b8860b" });
             var t2 = valg.skjultTekst === undefined ? "Glasset vises, når du har indsendt" : valg.skjultTekst;
-            if (t2) NK.tekst(ctx, t2, R.x + R.b / 2, plade.y + plade.h + 22, { font: font("600", NK.Tegn.passer(ctx, t2, R.b - 6, "600", 13, 10.5)), justering: "center", farve: "#aab3bf" });
+            if (t2) NK.tekst(ctx, t2, R.x + R.b / 2, tekstY + 22, { font: font("600", NK.Tegn.passer(ctx, t2, R.b - 6, "600", 13, 10.5)), justering: "center", farve: "#aab3bf" });
             return { x: plade.x, y: plade.y, b: plade.b, h: plade.h };
         }
 
@@ -203,6 +203,16 @@
             ctx.closePath();
         }
         var hoej = bund - top;
+        /* En overflade eller graensen mellem to lag: en lys, flad ellipse */
+        function flade(yy, a) {
+            ctx.beginPath();
+            ctx.ellipse((ix0 + ix1) / 2, yy, (ix1 - ix0) / 2 - 1, 4.2, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(220, 236, 250, " + 0.3 * a + ")";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(228, 240, 252, " + a + ")";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
         if (noegle === "gas") {
             /* Kun vandet; gassen bobler op og forsvinder */
             var vTop = top + hoej * 0.35;
@@ -215,7 +225,7 @@
                 var by = bund - 6 - fase * (bund - vTop);
                 ctx.beginPath();
                 ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2);
-                ctx.strokeStyle = "rgba(90, 130, 170, 0.75)";
+                ctx.strokeStyle = "rgba(220, 238, 252, 0.8)";
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
             }
@@ -228,15 +238,13 @@
                hele en uklar blanding. */
             var andel = noegle === "delvist" ? 0.3 : 0.5;
             var graense = top + hoej * andel;
-            form(top); ctx.fillStyle = STOF_FARVE; ctx.fill();
-            form(graense); ctx.fillStyle = noegle === "delvist" ? "#d6e8ec" : VAND_FARVE; ctx.fill();
-            ctx.strokeStyle = "rgba(120, 110, 70, 0.8)";
-            ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.moveTo(ix0, graense); ctx.lineTo(ix1, graense); ctx.stroke();
+            ctx.fillStyle = STOF_FARVE; ctx.fillRect(ix0, top, ix1 - ix0, graense - top);
+            form(graense); ctx.fillStyle = noegle === "delvist" ? "rgba(140, 186, 222, 0.44)" : VAND_FARVE; ctx.fill();
+            flade(graense, 0.9);
             if (skil < 1) {
                 ctx.save();
                 ctx.globalAlpha = 1 - skil;
-                form(top); ctx.fillStyle = "#e7ecea"; ctx.fill();
+                form(top); ctx.fillStyle = "rgba(196, 208, 212, 0.75)"; ctx.fill();
                 ctx.save();
                 form(top); ctx.clip();
                 for (var d = 0; d < 26; d++) {
@@ -252,20 +260,19 @@
             }
         }
         /* Menisken oeverst */
-        ctx.strokeStyle = "rgba(90, 120, 150, 0.55)";
-        ctx.lineWidth = 1.2;
         var mTop = noegle === "gas" ? top + hoej * 0.35 : top;
-        ctx.beginPath(); ctx.moveTo(ix0, mTop); ctx.lineTo(ix1, mTop); ctx.stroke();
-        NK.Sprites.tegn(ctx, "reagensglas", x, y, b, h);
+        flade(mTop, 0.65);
+        glasset();
         ctx.restore();
+        NK.Sprites.tegn(ctx, "stativ", x, y, k);
 
-        /* Teksten under pladen */
+        /* Teksten over glasset */
         if (this.t > 1.1 || noegle === "ja" || noegle === "vand" || noegle === "gas") {
             var linje = D.OPL_TEKST[noegle];
             /* REGELSAET 66: rødt kun om noget forkert, så tilstanden staar neutralt */
             var farve = "#e6eaef";
-            NK.tekst(ctx, linje[0], R.x + R.b / 2, plade.y + plade.h + 22, { font: font("700", NK.Tegn.passer(ctx, linje[0], R.b - 6, "700", 16, 12)), justering: "center", farve: farve });
-            NK.tekst(ctx, linje[1], R.x + R.b / 2, plade.y + plade.h + 41, { font: font("600", NK.Tegn.passer(ctx, linje[1], R.b - 6, "600", 12.5, 10)), justering: "center", farve: "#c3c9d2" });
+            NK.tekst(ctx, linje[0], R.x + R.b / 2, tekstY + 22, { font: font("700", NK.Tegn.passer(ctx, linje[0], R.b - 6, "700", 16, 12)), justering: "center", farve: farve });
+            NK.tekst(ctx, linje[1], R.x + R.b / 2, tekstY + 41, { font: font("600", NK.Tegn.passer(ctx, linje[1], R.b - 6, "600", 12.5, 10)), justering: "center", farve: "#c3c9d2" });
         }
         return { x: plade.x, y: plade.y, b: plade.b, h: plade.h };
     };

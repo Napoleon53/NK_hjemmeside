@@ -145,8 +145,9 @@
         var s = this.laererLaerredSkala(), halv = 130 * s, tr = this.traek;
         ctx.save();
         ctx.beginPath();
-        ctx.rect(L.x * s - halv, lay.bordY, 2 * halv, lay.H - lay.bordY + 10);
+        ctx.rect(L.x * s - halv, lay.bordY - Tg.BAGKANT, 2 * halv, lay.H - lay.bordY + Tg.BAGKANT + 10);
         ctx.clip();
+        Tg.rum(ctx, lay.W, lay.H, lay.bordY + 6);
         Tg.bord(ctx, 0, lay.W, lay.bordY, lay.H + 10);
         D.SYRER.forEach(function (syre, i) {
             var lys = (mig.over && mig.over.slags === "flise" && mig.over.i === i) || (tr && tr.slags === "ny" && tr.id === syre.id);

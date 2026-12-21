@@ -10,6 +10,14 @@ Den afløser den gamle c2.4, som nu ligger i
 `sc2.4_faeldningsreaktioner` til 10. dec. 2026; den gamle adresse og koden `c2.4`
 sendes stadig videre (se "I menuen").
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. De tre bægerglas og bordet er fotos i `foto/`. Glasset til venstre er spejlvendt, så begge tude vender ind mod det store glas. Ionerne tegnes foran glassets genskin, så formlerne kan læses, lavet
+uden den gamle figur som forlæg, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+formler, tal og etiketternes tekst tegnes af koden. Opgaver, tekster og forløb er uændrede. SVG'erne i `sprites/` bruges ikke længere. Det, der
+står om `bil/` i de andre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/vaerktoej/` (`ret_faeldning.py`). Selvtesten: ALT OK.
+
 ## Bestillingen
 
 1. **Pointen:** når to saltopløsninger blandes, finder ionerne nye partnere.

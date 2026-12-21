@@ -449,7 +449,7 @@
         var L = this.L, ctx = L.ctx, lay = this.lay;
         if (!lay) return;
         var mig = this, o = this.opraab;
-        Tg.rum(ctx, lay.W, lay.H, lay.gulvY);
+        Tg.rum(ctx, lay.W, lay.H, lay.gulvY + 34);
 
         var maal = 0;
         if (o && o.slags === "symbol" && !this.svar) maal = o.g.z;

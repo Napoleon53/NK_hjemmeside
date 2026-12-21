@@ -37,10 +37,7 @@
         klorin: { b: 100, h: 120, bund: 118 },
         /* Udstyret */
         phmeter: { b: 80, h: 140, displayX: 40, displayY: 41, displayB: 52, displayH: 38, ledning: { x: 40, y: 6 } },
-        baegerglas: { b: 200, h: 240, indV: 21, indH: 179, bund: 229, top: 10, pr100mL: 120 },
-        flaske: { b: 90, h: 140, indV: 12, indH: 78, indTop: 40, indBund: 134, etiketV: 16, etiketH: 74, etiketTop: 70, etiketBund: 110, bund: 138 },
-        pipette: { b: 30, h: 130, spids: { x: 15, y: 128 }, roerTop: 60, roerBund: 124 },
-        sproejteflaske: { b: 110, h: 130, dyse: { x: 8, y: 34 }, bund: 128 }
+        baegerglas: { b: 200, h: 240, indV: 21, indH: 179, bund: 229, top: 10, pr100mL: 120 }
     };
 
     var FILER = {};
@@ -60,15 +57,14 @@
         post.img.src = sti;
     }
 
-    /* Figurrunde 4. dec. 2026: ChatGPT-figurerne i bil/ (WebP). Den gamle
-       SVG tegnes, til billedet er hentet (regel R27). Kun billederne i
-       BILLEDER hentes; et nyt billede skal skrives paa listen. ?v= skiftes,
-       naar et billede faar nyt indhold under samme navn. */
+    /* Fotoudstyret (19. dec. 2026) i foto/ (WebP). Den gamle SVG tegnes, til fotoet er
+       hentet (regel R27). Kun navnene i BILLEDER hentes. Prompter og originaler:
+       ~/NK_Undervisning/animationsforslag/loeft-19-dec/ (lav_ting.py, ret_ph.py). */
     var BIL = {};
     var BILLEDER = ["citron", "cola", "kaffe", "maelk", "natron", "afloebsrens", "phmeter", "elektrode", "baegerglas"];
     function bil(navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp?v=4dec2"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b;
     }
 
@@ -83,7 +79,7 @@
             BILLEDER.forEach(bil);
         },
 
-        /* Billedet fra bil/, eller null, til det er hentet */
+        /* Fotoet fra foto/, eller null, til det er hentet */
         bil: function (navn) {
             if (BILLEDER.indexOf(navn) < 0) return null;
             var im = bil(navn);

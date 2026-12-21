@@ -245,11 +245,11 @@
     H.pKs = "p<i>K</i><sub>s</sub>";
     H.pot = function (grund, eks) { return grund + "<sup>" + eks + "</sup>"; };
 
-    /* ----- ChatGPT-figurerne i bil/ (R27) ------------------------------------------------- */
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026, R27) ------------------------------------------------- */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b;
     };
     H.klar = function (im) { return !!im && im.complete && im.naturalWidth > 0; };

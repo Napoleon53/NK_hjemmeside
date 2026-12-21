@@ -199,30 +199,42 @@
     H.broek = function (a, b) { return '<span class="om-broek"><span>' + a + "</span><span>" + b + "</span></span>"; };
     H.i = function (s) { return "<i>" + s + "</i>"; };
 
-    /* ----- ChatGPT-figurerne i bil/ (R27) ------------------------------------------------- */
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026, R27) -----------------------------------------
+       Spektrofotometer, kuvette, stativ, draabeflaske, sodavand, flaske, pipette, maalekolbe
+       og sproejteflaske er fotos uden den gamle tegning som forlaeg (NK_Undervisning/
+       animationsforslag/loeft-19-dec, ret_spektro.py). Glassene er gennemsigtige: vaesken
+       tegnes foerst, og glasset laegges ovenpaa. Tallene i displayet og paa etiketterne
+       tegnes her. */
+    /* ------------------------------------------------- */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b;
     };
     H.klar = function (im) { return !!im && im.complete && im.naturalWidth > 0; };
-    ["spektro20", "kuvette", "stativ_v", "stativ_m", "stativ_h", "draabeflaske", "sodavand", "sodavand_inde",
-     "flaske", "pipette", "maalekolbe", "maalekolbe_inde", "sproejteflaske"].forEach(H.bil);
+    ["spektro", "kuvette", "stativ", "draabeflaske", "sodavand", "flaske", "pipette", "maalekolbe", "sproejteflaske", "stang", "fod", "klemme"].forEach(H.bil);
 
-    /* Maalt med vaerktoej/proces.py i sb5.3-figurer og spektro-figurer (broekdele af billedet) */
+    /* Maalt i fotoene (broekdele af billedet) */
     var MAAL = {
-        spektro20: { b: 900, h: 463, display: [0.0722, 0.2937, 0.5544, 0.6436], aabning: [0.7378, 0.0173, 0.8178, 0.121],
-                     skilt: [0.0489, 0.7387, 0.3744, 0.8575], panel: [0.6133, 0.2916, 0.9633, 0.8596] },
-        kuvette: { b: 172, h: 520, ix0: 0.0988, ix1: 0.9012, bund: 0.9481, top: 0.0519 },
-        stativ: { b: 181, h: 134, hulV: 0.1436, hulH: 0.8564, hulBund: 0.4328, vb: 26, hb: 25 },
-        draabeflaske: { b: 80, h: 240, etiket: [0.025, 0.4542, 0.975, 0.875] },
-        sodavand: { b: 98, h: 320, etiket: [0.0204, 0.6188, 0.949, 0.7937], vTop: 0.4 },
-        flaske: { b: 236, h: 540, ix0: 0.062, ix1: 0.942, bund: 0.925, top: 0.37, etiket: [0.105, 0.42, 0.895, 0.70] },
-        pipette: { b: 99, h: 900, ix0: 0.405, ix1: 0.515, boldBund: 0.209, top0: 0.25, bund0: 0.93, spids: 0.995 },
-        maalekolbe: { b: 234, h: 600, maerke: 0.3367, hals: [0.4359, 0.5684], bund: 0.9817 },
-        sproejteflaske: { b: 182, h: 360, spids: [0.005, 0.122] }
+        spektro: { b: 1100, h: 433, display: [0.094, 0.305, 0.4585, 0.795], aabning: [0.699, 0.069, 0.8246, 0.1686], skilt: [0.62, 0.5, 0.93, 0.68] },
+        kuvette: { b: 260, h: 950, ix0: 0.15, ix1: 0.85, bund: 0.945, top: 0.03 },
+        stativ: { b: 972, h: 119, hulBund: 44, S: 129.75, midt: [97.5, 230, 360.5, 489.5, 618, 747.5, 876] },
+        draabeflaske: { b: 154, h: 640 },
+        sodavand: { b: 300, h: 1141, etiket: [0.02, 0.459, 0.98, 0.748], vTop: 0.3,
+                    indre: [[0.27, 0.17], [0.3, 0.215], [0.333, 0.36], [0.36, 0.42], [0.386, 0.447], [0.43, 0.45], [0.93, 0.45], [0.945, 0.42]] },
+        flaske: { b: 90, h: 151, ix0: 0.061, ix1: 0.94, bund: 0.909, top: 0.322, fod: 0.983, etiket: [0.053, 0.56, 0.949, 0.795] },
+        pipette: { b: 40, h: 262, maerke: 37.85, stilk: 1.8, bobleTop: 101.69, nedreTop: 161.2, spids: 0.9916,
+                   indre: [[99.6, 1.7], [103.8, 2.34], [105.8, 3.89], [107.9, 5.62], [110, 7.01], [112.1, 8.04], [114.1, 8.74], [116.2, 9.08], [143.2, 8.91],
+                           [147.4, 8.91], [149.4, 8.39], [151.5, 7.53], [153.6, 6.31], [155.7, 4.58], [157.7, 2.94], [159.8, 1.82], [161.9, 1.7]] },
+        maalekolbe: { b: 120, h: 260, hals: 6.16, halsTop: 5.2, halsBund: 128.32, maerke: 92.32, bund: 244.26, fod: 255.88,
+                      indre: [[130, 8.5], [134.1, 10.3], [138.2, 12.7], [142.3, 15.7], [146.4, 19.2], [150.6, 22.7], [154.7, 26.3], [158.8, 29.8], [162.9, 33],
+                              [167, 36.1], [171.1, 38.8], [175.2, 41.4], [179.3, 43.5], [183.4, 45.5], [187.5, 47.2], [191.6, 48.6], [195.7, 49.8], [199.8, 50.9],
+                              [203.9, 51.5], [208, 51.8], [212.1, 51.7], [216.2, 51.5], [220.3, 50.9], [224.4, 50.1], [228.5, 48.8], [232.6, 47.2], [236.7, 45.4],
+                              [240.8, 43], [244.6, 25.7]] },
+        sproejteflaske: { b: 404, h: 520, spids: [0.0149, 0.3564], midt: 0.745 }
     };
+    function skygge(ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); }
     H.MAAL = MAAL;
 
     H.figur = function (ctx, navn, x, y, b, h, reserve, alfa) {
@@ -257,49 +269,43 @@
        nulstillet), maaler (true: "..."), over }. Giver aabningen (hvor kuvetten skal ned)
        og kassen. */
     H.spektroGeo = function (I) {
-        var M = MAAL.spektro20, h = I.b * M.h / M.b;
+        var M = MAAL.spektro, h = I.b * M.h / M.b;
         function R(f) { return { x: I.x + f[0] * I.b, y: I.y + f[1] * h, b: (f[2] - f[0]) * I.b, h: (f[3] - f[1]) * h }; }
-        return { x: I.x, y: I.y, b: I.b, h: h, aab: R(M.aabning), disp: R(M.display), panel: R(M.panel), skilt: R(M.skilt) };
+        return { x: I.x, y: I.y, b: I.b, h: h, aab: R(M.aabning), disp: R(M.display), skilt: R(M.skilt) };
     };
     H.spektro = function (ctx, I, o) {
         var g = H.spektroGeo(I);
-        H.figur(ctx, "spektro20", g.x, g.y, g.b, g.h, function (c, x, y, b, h) {
+        skygge(ctx, g.x + g.b / 2, g.y + g.h - 2, g.b * 0.96);
+        H.figur(ctx, "spektro", g.x, g.y, g.b, g.h, function (c, x, y, b, h) {
             c.fillStyle = "#cfd3d8"; rundt(c, x, y + h * 0.12, b, h * 0.88, 10); c.fill();
             c.fillStyle = "#b9bec5"; rundt(c, x + b * 0.6, y, b * 0.36, h * 0.16, 6); c.fill();
             c.fillStyle = "#0b120c"; rundt(c, g.disp.x, g.disp.y, g.disp.b, g.disp.h, 6); c.fill();
         });
         /* Displayet */
-        var d = g.disp, gr = "#7ef0a0", px = d.h * 0.3;
-        H.tekst(ctx, "λ = " + o.lambda + " nm", d.x + d.b * 0.08, d.y + d.h * 0.22, d.h * 0.16, "#9fdcb2", "left", "600");
+        var d = g.disp, gr = "#7ef0a0", px = Math.min(d.h * 0.36, d.b * 0.165);
+        H.tekst(ctx, "λ = " + o.lambda + " nm", d.x + d.b * 0.08, d.y + d.h * 0.18, d.h * 0.21, o.lambdaSkift ? "#ffe07a" : "#9fdcb2", "left", "600");
         var at;
         if (o.maaler) at = "A = …";
         else if (o.A === null || o.A === undefined) at = "A = –";
         else at = "A = " + H.k(o.A, 3);
-        H.tekst(ctx, at, d.x + d.b * 0.08, d.y + d.h * 0.56, px, o.A === null || o.A === undefined ? "#e6c06a" : gr, "left", "700");
-        H.tekst(ctx, o.nul ? "nulstillet" : "ikke nulstillet", d.x + d.b * 0.08, d.y + d.h * 0.85, d.h * 0.14, o.nul ? "#9fdcb2" : "#f09a8a", "left", "600");
-        /* Bølgelængden i panelet til hoejre */
-        var p = g.panel;
-        H.tekst(ctx, "Bølgelængde", p.x + p.b / 2, p.y + p.h * 0.2, Math.min(p.h * 0.13, p.b * 0.13), "#3a4250", "center", "600");
-        ctx.save();
-        ctx.fillStyle = "#1d2329";
-        rundt(ctx, p.x + p.b * 0.14, p.y + p.h * 0.36, p.b * 0.72, p.h * 0.3, 6);
-        ctx.fill();
-        ctx.restore();
-        H.tekst(ctx, o.lambda + " nm", p.x + p.b / 2, p.y + p.h * 0.51, p.h * 0.17, o.lambdaSkift ? "#ffe07a" : "#9fdcb2", "center", "700");
-        /* Skiltet */
+        H.tekst(ctx, at, d.x + d.b * 0.08, d.y + d.h * 0.52, px, o.A === null || o.A === undefined ? "#e6c06a" : gr, "left", "700");
+        H.tekst(ctx, o.nul ? "nulstillet" : "ikke nulstillet", d.x + d.b * 0.08, d.y + d.h * 0.84, d.h * 0.175, o.nul ? "#9fdcb2" : "#f09a8a", "left", "600");
+        /* Navnet trykt paa kabinettet */
         var s = g.skilt;
-        H.tekst(ctx, "Spektrofotometer", s.x + s.b / 2, s.y + s.h / 2 + 1, Math.min(s.h * 0.62, s.b * 0.1), "#e7eaee", "center", "600");
+        H.tekst(ctx, "Spektrofotometer", s.x + s.b / 2, s.y + s.h / 2, s.b * 0.117, "#3c414c", "center", "600");
         if (o.over) H.over(ctx, g.x - 4, g.y - 4, g.b + 8, g.h + 8);
         return g;
     };
 
     /* ----- Kuvetten: vaesken tegnes bag figuren ------------------------------------------------
-       (cx, y) er midten foroven, h hoejden. v = { farve, niveau (0-1 af indersiden) } */
-    H.kuvette = function (ctx, cx, y, h, v, alfa) {
+       (cx, y) er midten foroven, h hoejden. v = { farve, niveau (0-1 af indersiden) }. klip: forkanten
+       af hullet, kuvetten staar i (det, der er under den, ses ikke) */
+    H.kuvette = function (ctx, cx, y, h, v, alfa, klip) {
         var M = MAAL.kuvette, b = h * M.b / M.h, x = cx - b / 2;
         var ix0 = x + M.ix0 * b, ix1 = x + M.ix1 * b, bund = y + M.bund * h, top = y + M.top * h;
         ctx.save();
         if (alfa !== undefined) ctx.globalAlpha *= alfa;
+        if (klip !== undefined) { ctx.beginPath(); ctx.rect(x - 20, y - 20, b + 40, klip - y + 20); ctx.clip(); }
         if (v && v.farve) {
             var yv = bund - (bund - top) * (v.niveau === undefined ? 0.8 : v.niveau);
             ctx.fillStyle = v.farve;
@@ -313,167 +319,158 @@
         return { x: x, y: y, b: b, h: h };
     };
 
-    /* ----- Stativet til kuvetterne: en venstre ende, ét stykke pr. plads og en hoejre ende.
-       Hullet i hvert stykke straekkes til kuvettens bredde (kb). Giver pladsernes midter. */
-    H.stativGeo = function (x0, yTop, n, S, sh) {
-        var M = MAAL.stativ, ve = sh * M.vb / M.h, he = sh * M.hb / M.h, ud = { x0: x0, y: yTop, h: sh, ve: ve, he: he, S: S, n: n, midt: [] };
-        for (var i = 0; i < n; i++) ud.midt.push(x0 + ve + S * (i + 0.5));
-        ud.b = ve + n * S + he;
-        return ud;
+    /* ----- Stativet til kuvetterne: syv huller med afstanden S. x0 er venstre kant, bund er bordet.
+       klip er hullernes forkant. Giver pladsernes midter. */
+    H.stativGeo = function (x0, bund, S) {
+        var M = MAAL.stativ, k = S / M.S, h = M.h * k;
+        return { x0: x0, y: bund - h, b: M.b * k, h: h, S: S, klip: bund - h + (M.hulBund - 3) * k,
+                 midt: M.midt.map(function (m) { return x0 + m * k; }) };
     };
-    function stativStykke(ctx, im, x, y, S, sh, kb, fra) {
-        var M = MAAL.stativ, W = im.naturalWidth, Hh = im.naturalHeight, sy = fra * Hh, dy = y + fra * sh, hh = sh * (1 - fra);
-        var vB = (S - kb) / 2;
-        var a = M.hulV * W, b = M.hulH * W;
-        ctx.drawImage(im, 0, sy, a, Hh - sy, x, dy, vB, hh);
-        ctx.drawImage(im, a, sy, b - a, Hh - sy, x + vB, dy, kb, hh);
-        ctx.drawImage(im, b, sy, W - b, Hh - sy, x + vB + kb, dy, S - vB - kb, hh);
-    }
-    /* foran: tegn kun forkanten (oven paa kuvetterne) */
-    H.stativ = function (ctx, g, kb, foran) {
-        var M = MAAL.stativ, iv = H.bil("stativ_v"), im = H.bil("stativ_m"), ih = H.bil("stativ_h");
-        var fra = foran ? M.hulBund : 0;
-        if (!(H.klar(iv) && H.klar(im) && H.klar(ih))) {
-            if (foran) return;
-            ctx.save();
-            ctx.fillStyle = "#9ea4ac";
-            rundt(ctx, g.x0, g.y + g.h * 0.3, g.b, g.h * 0.7, 6);
-            ctx.fill();
-            ctx.restore();
-            return;
-        }
-        var W = iv.naturalWidth, Hh = iv.naturalHeight;
-        ctx.drawImage(iv, 0, fra * Hh, W, Hh * (1 - fra), g.x0, g.y + fra * g.h, g.ve, g.h * (1 - fra));
-        for (var i = 0; i < g.n; i++) stativStykke(ctx, im, g.x0 + g.ve + i * g.S, g.y, g.S, g.h, kb, fra);
-        W = ih.naturalWidth; Hh = ih.naturalHeight;
-        ctx.drawImage(ih, 0, fra * Hh, W, Hh * (1 - fra), g.x0 + g.ve + g.n * g.S, g.y + fra * g.h, g.he, g.h * (1 - fra));
+    H.stativ = function (ctx, g) {
+        skygge(ctx, g.x0 + g.b / 2, g.y + g.h - 2, g.b);
+        H.figur(ctx, "stativ", g.x0, g.y, g.b, g.h, reserveKasse);
+    };
+    /* Laboratoriestativet bag pipetten: stangen ved x, foden fra fx0 til fx1, klemmen i hoejden yk hen til gx */
+    H.labstativ = function (ctx, x, top, bund, fx0, fx1, yk, gx) {
+        var st = H.bil("stang"), fo = H.bil("fod"), kl = H.bil("klemme");
+        if (!H.klar(st) || !H.klar(fo) || !H.klar(kl)) return;
+        var fh = (fx1 - fx0) * 32 / 424;
+        skygge(ctx, (fx0 + fx1) / 2, bund, fx1 - fx0);
+        ctx.drawImage(st, x - 3.5, top, 7, bund - top - fh * 0.5);
+        ctx.drawImage(fo, fx0, bund - fh, fx1 - fx0, fh);
+        var B = kl.naturalWidth, Hk = kl.naturalHeight, s = 0.15, hb = Hk * s, v = B * 0.235 * s, f = B * 0.375 * s, slut = gx - f * 0.62;
+        ctx.drawImage(kl, 0, 0, B * 0.235, Hk, x - v * 0.72, yk - hb / 2, v, hb);
+        ctx.drawImage(kl, B * 0.26, 0, B * 0.3, Hk, x + v * 0.28 - 0.5, yk - hb / 2, Math.max(1, slut - x - v * 0.28 + 1), hb);
+        ctx.drawImage(kl, B * 0.625, 0, B * 0.375, Hk, slut, yk - hb / 2, f, hb);
     };
 
     /* ----- Dråbeflasken med et navn under ---------------------------------------------------- */
     H.draabe = function (ctx, cx, bund, h, navn, over) {
         var M = MAAL.draabeflaske, b = h * M.b / M.h, x = cx - b / 2, y = bund - h;
+        if (navn) skygge(ctx, cx, bund - 1, b);
         H.figur(ctx, "draabeflaske", x, y, b, h, reserveKasse);
         if (over) H.over(ctx, x - 6, y - 6, b + 12, h + 12);
         return { x: x, y: y, b: b, h: h };
     };
 
-    /* ----- Sodavandsflasken: vaesken tegnes gennem masken fra skulderen --------------------- */
-    var maskeL = null;
-    function iMaske(ctx, maske, x, y, b, h, farve, top) {
-        if (!H.klar(maske)) return false;
-        var W = Math.max(1, Math.ceil(b)), Hh = Math.max(1, Math.ceil(h));
-        if (!maskeL) maskeL = document.createElement("canvas");
-        if (maskeL.width < W || maskeL.height < Hh) { maskeL.width = Math.max(maskeL.width, W); maskeL.height = Math.max(maskeL.height, Hh); }
-        var mc = maskeL.getContext("2d");
-        mc.clearRect(0, 0, maskeL.width, maskeL.height);
-        mc.globalCompositeOperation = "source-over";
-        mc.drawImage(maske, 0, 0, W, Hh);
-        mc.globalCompositeOperation = "source-in";
-        mc.fillStyle = farve;
-        mc.fillRect(0, Math.max(0, top - y), W, Hh);
-        mc.globalCompositeOperation = "destination-in";
-        mc.fillStyle = "#000";
-        mc.fillRect(0, Math.max(0, top - y), W, Hh);
-        mc.globalCompositeOperation = "source-over";
-        ctx.drawImage(maskeL, 0, 0, W, Hh, x, y, W, Hh);
-        return true;
+    /* Vaesken i et rundt glas: indre er [y, halv bredde] oppefra og ned, saa fyldes fra top og ned.
+       Dybden er lidt moerkere ud mod vaeggen, og overfladen er en tynd, lys oval. */
+    function vaeskeI(ctx, cx, indre, top, farve, oval) {
+        var n = indre.length, i, bund = indre[n - 1][0], m = 0, ht = null;
+        for (i = 0; i < n; i++) {
+            m = Math.max(m, indre[i][1]);
+            if (ht === null && indre[i][0] >= top) {
+                var p = indre[Math.max(0, i - 1)], q = indre[i];
+                ht = q[0] === p[0] ? q[1] : p[1] + (q[1] - p[1]) * NK.klamp((top - p[0]) / (q[0] - p[0]), 0, 1);
+            }
+        }
+        if (ht === null) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx - ht, top); ctx.lineTo(cx + ht, top);
+        for (i = 0; i < n; i++) if (indre[i][0] > top) ctx.lineTo(cx + indre[i][1], indre[i][0]);
+        for (i = n - 1; i >= 0; i--) if (indre[i][0] > top) ctx.lineTo(cx - indre[i][1], indre[i][0]);
+        ctx.closePath();
+        ctx.fillStyle = farve;
+        ctx.fill();
+        ctx.clip();
+        var g = ctx.createLinearGradient(cx - m, 0, cx + m, 0);
+        g.addColorStop(0, "rgba(10, 16, 30, 0.35)"); g.addColorStop(0.2, "rgba(10, 16, 30, 0)");
+        g.addColorStop(0.8, "rgba(10, 16, 30, 0)"); g.addColorStop(1, "rgba(10, 16, 30, 0.35)");
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - m, top, m * 2, bund - top);
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(cx, top, ht, Math.max(0.8, ht * (oval === undefined ? 0.09 : oval)), 0, 0, Math.PI * 2);
+        ctx.fillStyle = farve; ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.28)"; ctx.fill();
+        ctx.restore();
     }
+
+    /* ----- Sodavandsflasken ------------------------------------------------------------------ */
     H.sodavand = function (ctx, cx, bund, h, farve, tekst) {
         var M = MAAL.sodavand, b = h * M.b / M.h, x = cx - b / 2, y = bund - h;
-        iMaske(ctx, H.bil("sodavand_inde"), x, y, b, h, farve, y + M.vTop * h);
+        skygge(ctx, cx, bund - 1, b * 0.95);
+        vaeskeI(ctx, cx, M.indre.map(function (p) { return [y + p[0] * h, p[1] * b]; }), y + M.vTop * h, farve);
         H.figur(ctx, "sodavand", x, y, b, h, reserveKasse);
         if (tekst) {
             var e = M.etiket;
-            H.tekst(ctx, tekst, x + b * (e[0] + e[2]) / 2, y + h * (e[1] + e[3]) / 2 + 1, Math.min(h * (e[3] - e[1]) * 0.6, b * 0.26), F.TEKST, "center", "700");
+            H.tekst(ctx, tekst, x + b * (e[0] + e[2]) / 2, y + h * (e[1] + e[3]) / 2 + 1, Math.min(h * (e[3] - e[1]) * 0.6, b * 0.31), F.TEKST, "center", "700");
         }
         return { x: x, y: y, b: b, h: h };
     };
 
     /* ----- Flasken med stamopløsningen: etiket med to linjer ------------------------------------ */
     H.flaske = function (ctx, cx, bund, h, farve, linjer, niveau, over) {
-        var M = MAAL.flaske, b = h * M.b / M.h, x = cx - b / 2, y = bund - h;
+        var M = MAAL.flaske, b = h * M.b / M.h, x = cx - b / 2, y = bund - h * M.fod;
         var ix0 = x + M.ix0 * b, ix1 = x + M.ix1 * b, yb = y + M.bund * h, yt = y + M.top * h;
+        skygge(ctx, cx, bund - 1, b);
         if (farve && niveau > 0) {
             var yv = yb - (yb - yt) * niveau;
-            ctx.save();
-            ctx.fillStyle = farve;
-            rundt(ctx, ix0, yv, ix1 - ix0, yb - yv, Math.min(10, (yb - yv) / 2));
-            ctx.fill();
-            ctx.restore();
+            var hb = (ix1 - ix0) / 2, r = h * 0.05;
+            vaeskeI(ctx, (ix0 + ix1) / 2, [[yt, hb], [yb - r, hb], [yb - r * 0.3, hb - r * 0.3], [yb, hb - r]], yv, farve, 0.05);
         }
         H.figur(ctx, "flaske", x, y, b, h, reserveKasse);
         var e = M.etiket, ex = x + b * (e[0] + e[2]) / 2, ey0 = y + h * e[1], eh = h * (e[3] - e[1]);
         if (linjer && linjer.length) {
-            H.tekst(ctx, linjer[0], ex, ey0 + eh * 0.36, Math.min(eh * 0.34, b * 0.2), F.TEKST, "center", "700");
-            if (linjer[1]) H.tekst(ctx, linjer[1], ex, ey0 + eh * 0.72, Math.min(eh * 0.24, b * 0.15), F.TEKST, "center", "600");
+            H.tekst(ctx, linjer[0], ex, ey0 + eh * 0.36, Math.min(eh * 0.4, b * 0.2), F.TEKST, "center", "700");
+            if (linjer[1]) H.tekst(ctx, linjer[1], ex, ey0 + eh * 0.74, Math.min(eh * 0.33, b * 0.15), F.TEKST, "center", "600");
         }
         if (over) H.over(ctx, x - 6, y - 6, b + 12, h + 12);
         return { x: x, y: y, b: b, h: h, hals: { x: cx, y: y + h * 0.05 }, yv: farve ? yb - (yb - yt) * niveau : yb };
     };
 
-    /* ----- Maalepipetten med pipettebold: v = rumfanget i pipetten (mL af 25) --------------- */
-    H.pipetteGeo = function (cx, top, h) {
-        var M = MAAL.pipette, b = h * M.b / M.h;
-        return { cx: cx, x: cx - b / 2, y: top, b: b, h: h, spids: top + M.spids * h, y25: top + M.top0 * h, y0: top + M.bund0 * h };
+    /* ----- Fuldpipetten. fyld: 0-1 op til maerket; bred: breddefaktor (en pipette til 15 mL er
+       tykkere end en til 5 mL) ------------------------------------------------------------- */
+    H.pipetteGeo = function (cx, top, h, bred) {
+        var M = MAAL.pipette, k = h / M.h, kx = k * (bred || 1), b = M.b * kx;
+        return { cx: cx, x: cx - b / 2, y: top, b: b, h: h, k: k, kx: kx, spids: top + M.spids * h };
     };
-    H.pipette = function (ctx, g, v, farve, over) {
+    H.pipette = function (ctx, g, fyld, farve, over) {
         var M = MAAL.pipette;
-        if (v > 0.001 && farve) {
-            var yv = g.y0 - (g.y0 - g.y25) * NK.klamp(v / 25, 0, 1.04);
-            var ix0 = g.x + M.ix0 * g.b, ix1 = g.x + M.ix1 * g.b;
-            ctx.save();
-            ctx.fillStyle = farve;
-            ctx.fillRect(ix0, yv, ix1 - ix0, g.y0 - yv);
-            ctx.beginPath();
-            ctx.moveTo(ix0, g.y0); ctx.lineTo(ix1, g.y0);
-            ctx.lineTo(g.cx + 0.6, g.spids - 2); ctx.lineTo(g.cx - 0.6, g.spids - 2);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
+        if (fyld > 0.001 && farve) {
+            var f = NK.klamp(fyld, 0, 1.02), s = M.spids * M.h, yy, L;
+            if (f <= 0.08) yy = s - (s - M.nedreTop) * (f / 0.08);
+            else if (f <= 0.92) yy = M.nedreTop - (M.nedreTop - M.bobleTop) * ((f - 0.08) / 0.84);
+            else yy = M.bobleTop - (M.bobleTop - M.maerke) * ((f - 0.92) / 0.08);
+            L = [[M.maerke - 4, M.stilk]].concat(M.indre, [[238, M.stilk], [s - 1, 0.9]]).map(function (p) { return [g.y + p[0] * g.k, p[1] * g.kx]; });
+            vaeskeI(ctx, g.cx, L, g.y + yy * g.k, farve, 0.12);
         }
         H.figur(ctx, "pipette", g.x, g.y, g.b, g.h, reserveKasse);
         if (over) H.over(ctx, g.x - 8, g.y - 6, g.b + 16, g.h + 12);
     };
 
-    /* ----- Maalekolben: vaesken gennem masken op til et niveau -------------------------------
-       Rumfanget fordeles efter maskens bredde (en kolbe er rund), saa 5 mL ligger i bunden.
-       andel = 1 er op til maerket. */
+    /* ----- Maalekolben -----------------------------------------------------------------------
+       Rumfanget fordeles efter glassets indre bredde (en kolbe er rund), saa 5 mL ligger i
+       bunden. andel = 1 er op til maerket. */
+    var KOLBE = [[MAAL.maalekolbe.halsTop, MAAL.maalekolbe.hals], [MAAL.maalekolbe.halsBund, MAAL.maalekolbe.hals]].concat(MAAL.maalekolbe.indre);
     var profil = null;
     function kolbeProfil() {
         if (profil) return profil;
-        var m = H.bil("maalekolbe_inde");
-        if (!H.klar(m)) return null;
-        var c = document.createElement("canvas"), W = m.naturalWidth, Hh = m.naturalHeight;
-        c.width = W; c.height = Hh;
-        var cx = c.getContext("2d");
-        cx.drawImage(m, 0, 0);
-        var d;
-        try { d = cx.getImageData(0, 0, W, Hh).data; } catch (e) { return null; }
-        var rad = [], sum = 0, cum = [];
-        for (var y = Hh - 1; y >= 0; y--) {
-            var n = 0;
-            for (var x = 0; x < W; x++) if (d[(y * W + x) * 4] > 128) n++;
-            var r = n / 2;
+        var M = MAAL.maalekolbe, sum = 0, ud = [], y, i = KOLBE.length - 1;
+        for (y = M.bund; y >= M.maerke; y -= 0.5) {
+            while (i > 1 && KOLBE[i - 1][0] > y) i--;
+            var p = KOLBE[i - 1], q = KOLBE[i], r = p[1] + (q[1] - p[1]) * NK.klamp((y - p[0]) / (q[0] - p[0]), 0, 1);
             sum += r * r;
-            rad.push(y); cum.push(sum);
+            ud.push([y, sum]);
         }
-        profil = { y: rad, cum: cum, tot: sum, H: Hh };
-        return profil;
+        profil = ud;
+        return ud;
     }
     /* y-broekdelen af billedet, hvor vaesken staar, naar andel af rumfanget op til maerket er fyldt */
     H.kolbeNiveau = function (andel) {
-        var p = kolbeProfil(), M = MAAL.maalekolbe;
-        if (!p) return M.bund - (M.bund - M.maerke) * Math.pow(NK.klamp(andel, 0, 1), 0.6);
-        var maal = NK.klamp(andel, 0, 1) * p.tot;
-        for (var i = 0; i < p.cum.length; i++) if (p.cum[i] >= maal) return p.y[i] / p.H;
-        return M.maerke;
+        var p = kolbeProfil(), M = MAAL.maalekolbe, maal = NK.klamp(andel, 0, 1) * p[p.length - 1][1];
+        for (var i = 0; i < p.length; i++) if (p[i][1] >= maal) return p[i][0] / M.h;
+        return M.maerke / M.h;
     };
     H.kolbeGeo = function (cx, bund, h) {
-        var M = MAAL.maalekolbe, b = h * M.b / M.h;
-        return { cx: cx, x: cx - b / 2, y: bund - h, b: b, h: h, hals: { x: cx, y: bund - h }, maerke: bund - h + M.maerke * h };
+        var M = MAAL.maalekolbe, k = h / M.h, b = M.b * k, y = bund - M.fod * k;
+        return { cx: cx, x: cx - b / 2, y: y, b: b, h: h, k: k, hals: { x: cx, y: y }, maerke: y + M.maerke * k };
     };
     H.kolbe = function (ctx, g, andel, farve, tekst, over) {
-        if (andel > 0.001 && farve) iMaske(ctx, H.bil("maalekolbe_inde"), g.x, g.y, g.b, g.h, farve, g.y + H.kolbeNiveau(andel) * g.h);
+        var M = MAAL.maalekolbe;
+        skygge(ctx, g.cx, g.y + M.fod * g.k, 84 * g.k);
+        if (andel > 0.001 && farve) vaeskeI(ctx, g.cx, KOLBE.map(function (p) { return [g.y + p[0] * g.k, p[1] * g.k]; }), g.y + H.kolbeNiveau(andel) * g.h, farve);
         H.figur(ctx, "maalekolbe", g.x, g.y, g.b, g.h, reserveKasse);
         if (tekst) H.tekst(ctx, tekst, g.cx, g.y + g.h * 0.83, Math.max(13, g.h * 0.045), "#1d2433", "center", "700", 0.85);
         if (over) H.over(ctx, g.x - 6, g.y - 6, g.b + 12, g.h + 12);
@@ -482,6 +479,7 @@
     /* ----- Sproejteflasken med demineraliseret vand ------------------------------------------ */
     H.sproejte = function (ctx, x, bund, h, over, vip) {
         var M = MAAL.sproejteflaske, b = h * M.b / M.h, y = bund - h;
+        if (bund > 0 && over !== "loeftet") skygge(ctx, x + b * M.midt, bund - 1, b * 0.48);
         ctx.save();
         if (vip) {
             var px = x + b * 0.5, py = bund;
@@ -489,7 +487,7 @@
         }
         H.figur(ctx, "sproejteflaske", x, y, b, h, reserveKasse);
         ctx.restore();
-        if (over) H.over(ctx, x - 6, y - 6, b + 12, h + 12);
+        if (over === true) H.over(ctx, x - 6, y - 6, b + 12, h + 12);
         return { x: x, y: y, b: b, h: h };
     };
 

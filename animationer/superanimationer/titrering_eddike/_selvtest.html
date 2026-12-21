@@ -80,7 +80,7 @@ function koerTest(W) {
     paastand("data.js, kemi.js, tjek.js, tegning.js, lup.js og graf.js er kørt",
         !!(D && D.SITUATIONER && K && K.ph && T && T.trin && Tg && Tg.opstilling && NK.Lup && NK.Kurve && NK.Aflaes));
     paastand("alle tre faner er bygget", !!(NK.sims && NK.sims["fane-titrering"] && NK.sims["fane-beregning"] && NK.sims["fane-forbrug"]));
-    var sprites = ["buret", "kolbe", "omroerer", "eddike", "sproejteflaske", "kaffekop", "laererKrop", "laererHoved", "laererArm"];
+    var sprites = ["buret", "kolbe", "omroerer", "eddike", "kaffekop", "laererKrop", "laererHoved", "laererArm"];
     var mangler = sprites.filter(function (n) { return !NK.Sprites.klar(n); });
     paastand("alle " + sprites.length + " sprites er indlæst", mangler.length === 0, "mangler: " + mangler.join(", "));
     var bilMangler = (NK.Bil ? NK.Bil.NAVNE : ["NK.Bil"]).filter(function (n) { return !(NK.Bil && NK.Bil.klar(n)); });

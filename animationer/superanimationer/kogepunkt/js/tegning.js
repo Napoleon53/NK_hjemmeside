@@ -7,9 +7,9 @@
    og kurven i panelet. Funktionerne tegner én ting et bestemt sted og
    husker intet selv; fanerne bestemmer, hvor tingene staar.
 
-   Figurrunde 4. dec. 2026: kammeret og reagensglasset er ChatGPT-figurer
-   (som i sb3.2, se js/sprites.js). Rummet bag ruden, vaesken, boblerne,
-   rimen, ballonen og tallene i displayet tegnes stadig her.
+   19. dec. 2026: udstyret er fotoene i faelles/fotokammer.js, og rummet er
+   faelles/fotorum.js. Vaesken, boblerne, rimen, varmen, skalaen og tallene i
+   displayet tegnes stadig her.
    ===================================================================== */
 (function () {
     "use strict";
@@ -62,7 +62,11 @@
     };
 
     /* ----- Rummet og bordet (som sc5.1 og sc5.2) ------------------------------ */
+    /* Fotoet af laboratoriet (faelles/fotorum.js); indtil det er hentet, den gamle vaeg og bordet */
+    var FK = NK.Fotokammer, fotorum = false;
     T.rum = function (ctx, W, H, gulvY) {
+        fotorum = !!(NK.Fotorum && NK.Fotorum.tegn(ctx, W, H, gulvY - 4, NK.klamp(H / 640, 0.6, 1.3)));
+        if (fotorum) return;
         var g = ctx.createLinearGradient(0, 0, 0, gulvY);
         g.addColorStop(0, "#262833");
         g.addColorStop(1, "#1b1d24");
@@ -77,6 +81,7 @@
     };
 
     T.bord = function (ctx, x0, x1, y, gulv) {
+        if (fotorum) return;
         var plade = 12;
         ctx.fillStyle = "#2a2e37";
         ctx.fillRect(x0, y + plade, x1 - x0, gulv - y - plade);
@@ -106,6 +111,7 @@
        y: hyldens overside. h: glassenes hoejde; stativets holder sidder i
        glassenes midte. */
     T.hylde = function (ctx, x0, x1, y) {
+        if (FK.klar("hylde")) { FK.hylde(ctx, x0, x1, y); return; }
         ctx.save();
         ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
         ctx.fillRect(x0 + 4, y + 10, x1 - x0, 5);
@@ -132,6 +138,7 @@
     /* Stativets holder: en liste med huller, som glassene staar i. Tegnes
        efter glassene, saa den ligger foran dem. */
     T.stativ = function (ctx, x0, x1, yHylde, h, xs) {
+        if (FK.klar("stativ")) { FK.stativ(ctx, x0, x1, yHylde, h * 0.9); return yHylde - h * 0.9; }
         var yH = yHylde - h * 0.42, tyk = Math.max(5, h * 0.07);
         ctx.save();
         /* Benene */
@@ -267,17 +274,33 @@
        som vektorer (skarpt i alle stoerrelser) og er lidt bredere end
        glasset i kammeret. (x, y): midten af bunden. h: glassets hoejde. */
     T.hyldeGlasMaal = function (x, y, h) {
-        var s = h / 200, k = 1.4, r = 18 * s * k, top = y - 190 * s;
+        /* Maalt i fotoet glas_kort: 1393 pixels hoejt, inderradius 164, ydre bredde 385 */
+        var s = h / 200, u = 190 * s / 1393, r = 164 * u, top = y - 190 * s;
         return {
-            s: s, x: x, bund: y, top: top, h: 190 * s, b: (r + 4 * s) * 2, venstre: x - r - 4 * s,
+            s: s, x: x, bund: y, top: top, h: 190 * s, b: 385 * u, venstre: x - 192.5 * u,
             mund: { x: x, y: top + 7 * s },
-            ind: { x0: x - r, x1: x + r, top: top + 14 * s, midte: y - 2 * s - r, r: r, bund: y - 2 * s },
+            ind: { x0: x - r, x1: x + r, top: top + 3 * s, midte: y - 35 * u - r, r: r, bund: y - 35 * u },
             fuld: 84 * s
         };
     };
 
     T.proppetGlas = function (ctx, G, mk, tid, v) {
         v = v || {};
+        if (FK.klar("glas_kort") && FK.klar("prop")) {
+            ctx.save();
+            if (!v.udenProp) FK.prop(ctx, G.x, G.top, G.s);
+            T.glasIndhold(ctx, G, v.udenProp ? mk : { fast: mk.fast || 0, vaeske: mk.vaeske || 0, koger: 0 }, tid, v.frost || 0);
+            FK.glasKort(ctx, G.x, G.bund, G.h);
+            var pTop = G.top - (v.udenProp ? 2 : 15) * G.s;
+            if (v.lys) {
+                ctx.strokeStyle = "rgba(242, 197, 61, " + NK.klamp(v.lys, 0, 1) + ")";
+                ctx.lineWidth = 2;
+                NK.rundtRekt(ctx, G.venstre - 4, pTop - 4, G.b + 8, G.bund - pTop + 7, 8);
+                ctx.stroke();
+            }
+            ctx.restore();
+            return { top: pTop, bund: G.ind.bund, venstre: G.venstre, hoejre: G.venstre + G.b };
+        }
         var ind = G.ind, s = G.s, vaeg = Math.max(1.6, 3.2 * s);
         var x0 = ind.x0 - vaeg / 2, x1 = ind.x1 + vaeg / 2, r = (x1 - x0) / 2, top = G.top + 6 * s;
         function sti() {
@@ -372,7 +395,7 @@
        tom, 1 er fuld ved 20 °C (varmere gas fylder mere). v.pop: 0-1, den er
        lige sprunget. */
     T.ballonMaal = function (mx, my, s, fyld) {
-        var r = 28 * s * Math.cbrt(NK.klamp(fyld, 0, 1.6));
+        var r = FK.BALLON_R * s * Math.cbrt(NK.klamp(fyld, 0, 1.6));
         return { x: mx, y: my - 12 * s - r * 1.08, r: r };
     };
 
@@ -397,6 +420,19 @@
             return;
         }
         if (v.vaek) { ctx.restore(); return; }
+        if (FK.klar("ballon") && FK.klar("ballon_glans") && FK.klar("slap")) {
+            var op = NK.klamp((fyld - 0.02) / 0.12, 0, 1), Bf = T.ballonMaal(mx, my, s, Math.max(fyld, 0.02));
+            FK.ballon(ctx, mx, my, s, Bf.r * (1 + Math.sin(tid * 1.4) * 0.008), op, farve);
+            if (op > 0 && v.lysBallon) {
+                ctx.strokeStyle = "rgba(242, 197, 61, " + NK.klamp(v.lysBallon, 0, 1) + ")";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(Bf.x, Bf.y, Bf.r + 5, Bf.r * 1.1 + 5, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+            return;
+        }
         /* Halsen, der er rullet ned over glassets krave */
         var hb = 24 * s;
         ctx.fillStyle = nuance(farve, -0.15);
@@ -498,12 +534,14 @@
     T.kammerBag = function (ctx, K, temp, tid) {
         var r = K.rum, s = K.s;
         ctx.save();
+        var foto = FK.klar("kammer") && FK.klar("kammer_for");
+        if (foto) FK.kammerBag(ctx, K);
         var g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
         g.addColorStop(0, "#161920");
         g.addColorStop(1, "#1e222b");
         ctx.fillStyle = g;
-        NK.rundtRekt(ctx, r.x, r.y, r.b, r.h, 8 * s);
-        ctx.fill();
+        NK.rundtRekt(ctx, r.x, r.y, r.b, r.h, (foto ? 18 : 8) * s);
+        if (!foto) ctx.fill();
         ctx.clip();
         /* Kulden: et blaaligt skaer */
         var kold = NK.klamp(-temp / 220, 0, 1);
@@ -520,6 +558,7 @@
             ctx.fillStyle = gl;
             ctx.fillRect(r.x, r.y, r.b, r.h);
         }
+        if (foto) { ctx.restore(); return; }
         /* Varmelegemet: en spiral langs bunden */
         var yV = r.y + r.h - 12 * s;
         ctx.strokeStyle = varm > 0.05 ? "rgb(" + Math.round(90 + 165 * varm) + "," + Math.round(70 + 40 * varm) + ",50)" : "#3a3f4b";
@@ -537,7 +576,8 @@
     T.kammerFront = function (ctx, K, temp, v) {
         v = v || {};
         var s = K.s;
-        NK.Sprites.tegn(ctx, "kammer", K.x, K.y, K.b, K.h);
+        if (FK.klar("kammer") && FK.klar("kammer_for")) FK.kammerFor(ctx, K);
+        else NK.Sprites.tegn(ctx, "kammer", K.x, K.y, K.b, K.h);
         /* Rim i rudens hjoerner, naar det er koldt */
         var rim = NK.klamp((-temp - 30) / 150, 0, 1);
         if (rim > 0) {
@@ -603,13 +643,14 @@
 
     /* v: { trin, store, maerker: [{ t, tekst, farve }], haandtag: 0-1 lys,
            puls: 0-1, traekker, stue } */
-    var KUGLE = [[426.5, 7], [429.5, 8.5], [432.5, 10], [435.5, 12.5], [438.5, 15], [441.5, 16.5], [444.5, 18],
-                 [447.5, 18.5], [450.5, 19], [453.5, 19], [456.5, 18.5], [459.5, 17.5], [462.5, 16.5], [465.5, 14.5],
-                 [468.5, 11.5], [471.5, 7], [473.5, 0]];
     T.termometer = function (ctx, TM, temp, v) {
         v = v || {};
         var s = TM.s, x = TM.x;
-        NK.Sprites.tegn(ctx, "termometer", TM.venstre, TM.top, TM.b, TM.h);
+        var fotoT = FK.klar("termometer");
+        if (fotoT) {
+            FK.termometer(ctx, TM);
+            FK.streger(ctx, TM, v.trin || 50, v.store || 100);
+        } else NK.Sprites.tegn(ctx, "termometer", TM.venstre, TM.top, TM.b, TM.h);
         /* Soejlen */
         var yT = TM.yFor(temp);
         ctx.save();
@@ -622,23 +663,11 @@
         /* Skalaen til hoejre */
         var trin = v.trin || 50, store = v.store || 100;
         var skrift = NK.klamp(11 * s * 1.25, 11, 14);
-        /* 8. dec. 2026: ChatGPT-kuglen er stoerre end SVG'ens, og halsen over den
-           bliver bredere end roeret. En streg, der ville ramme glasset, rykkes ud,
-           saa den begynder 2 px uden for glassets kant; teksten foelger med.
-           KUGLE: glassets halve bredde (enheder) i y (enheder), maalt i billedet. */
-        var bil = NK.Sprites.bilKlar("termometer");
-        function halv(yu) {
-            if (!bil) { var d = yu - 460; return Math.abs(d) < 13 ? Math.sqrt(169 - d * d) : 0; }
-            var K = KUGLE;
-            if (yu <= K[0][0] || yu >= K[K.length - 1][0]) return 0;
-            for (var i = 1; i < K.length; i++) {
-                if (yu <= K[i][0]) return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * (yu - K[i - 1][0]) / (K[i][0] - K[i - 1][0]);
-            }
-            return 0;
-        }
+        /* Fotoets roer er 18 enheder bredt: tallene staar lige uden for det. SVG'ens
+           kugle er bredere end roeret, saa stregerne rykkes ud omkring den. */
         function ud(y, x0) {
-            var yu = (y - TM.top) / s;
-            var hb = Math.max(halv(yu - 1), halv(yu), halv(yu + 1)) * s;
+            if (fotoT) return 3 * s;
+            var d = (y - TM.top) / s - 460, hb = Math.abs(d) < 13 ? Math.sqrt(169 - d * d) * s : 0;
             return hb ? Math.max(0, hb + 2 - x0) : 0;
         }
         ctx.font = font("600", skrift);
@@ -768,6 +797,13 @@
         }
         ctx.stroke();
         ctx.restore();
+        if (fotorum) {
+            var yB = g.y + g.h, sk = ctx.createLinearGradient(0, yB - 7, 0, yB + 9);
+            sk.addColorStop(0, "rgba(0, 0, 0, 0.75)");
+            sk.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = sk;
+            ctx.fillRect(g.x + 4, yB - 7, g.b - 8, 16);
+        }
         NK.Sprites.tegnBad(ctx, g.x, g.y, g.b, g.h);
     };
 
@@ -1054,6 +1090,8 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(vk);
+        if (FK.klar("taendstik") && !v.braendt) ctx.drawImage(FK.bil("taendstik"), -1.95 * s, -2.6 * s, 3.9 * s, 48.5 * s);
+        else {
         ctx.strokeStyle = v.braendt ? "#3a3026" : "#e8d3a6";
         ctx.lineWidth = 3.2 * s;
         ctx.lineCap = "round";
@@ -1065,6 +1103,7 @@
         ctx.beginPath();
         ctx.ellipse(0, 0, 3.4 * s, 4.4 * s, 0, 0, Math.PI * 2);
         ctx.fill();
+        }
         ctx.restore();
         if (v.braender) T.flamme(ctx, x, y - 3 * s, 12 * s, v.tid || 0);
     };
@@ -1077,6 +1116,12 @@
         g.addColorStop(1, "rgba(255, 150, 60, 0)");
         ctx.fillStyle = g;
         ctx.fillRect(x - h * 2, y - h * 2.4, h * 4, h * 4);
+        if (FK.klar("flamme")) {
+            var fh = h * 2.3 * (1 + Math.sin(tid * 5) * 0.04), fb = fh * 340 / 1380;
+            ctx.drawImage(FK.bil("flamme"), x - fb / 2, y + h * 0.35 - fh, fb, fh);
+            ctx.restore();
+            return;
+        }
         [["#ff8a2a", 1], ["#ffd76a", 0.62], ["#fff6d8", 0.32]].forEach(function (lag) {
             var hh = h * lag[1] * fl, bb = h * 0.42 * lag[1];
             ctx.fillStyle = lag[0];
@@ -1096,6 +1141,11 @@
         var a = t < 0.3 ? 1 : 1 - (t - 0.3) / 0.7;
         ctx.save();
         ctx.globalAlpha *= NK.klamp(a, 0, 1);
+        if (FK.klar("ildkugle")) {
+            ctx.drawImage(FK.bil("ildkugle"), x - rr * 1.1, y - t * r * 0.6 - rr * 1.1, rr * 2.2, rr * 2.2);
+            ctx.restore();
+            return;
+        }
         var g = ctx.createRadialGradient(x, y, rr * 0.05, x, y, rr);
         g.addColorStop(0, "rgba(255, 250, 220, 1)");
         g.addColorStop(0.3, "rgba(255, 210, 90, 0.95)");

@@ -71,24 +71,23 @@
     /* Scenens faste maal (motoren skalerer det hele som én helhed) */
     var BORD = 372;
     var ZOOM = { x: 418, y: 4, b: 774, h: 362 };
-    var KRUKKE = { x: 34, y: BORD - 110, b: 90, h: 110 };
-    var MORTER = { x: 10, y: BORD - 84, b: 132, h: 84 };
+    var KRUKKE = { x: 34, y: BORD - 116, b: 90, h: 116 };
+    var MORTER = { x: 10, y: BORD - 65, b: 132, h: 66 };
     var TIDER = { x: 4, y: 6, b: 150 };
     var LEX = "'Lexend', 'Segoe UI', sans-serif";
     var PAPIR = "#fbfaf6", PAPIR_KANT = "#d9d4c6", BLAEK = "#1d2433", BLAEK_SVAG = "#4a5160";
     var FRI_SALTE = ["NaCl", "KNO3", "CaCl2", "CuSO4", "CaCO3", "AgCl"];
 
-    /* ChatGPT-figurer i bil/ (morteren og pistillen); null, til billedet er hentet */
+    /* Fotoene i foto/ (morteren, pistillen og saltet); null, til fotoet er hentet */
     var BILLEDER = {};
     NK.bil = NK.bil || function (navn) {
         var b = BILLEDER[navn];
-        if (!b) { b = BILLEDER[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BILLEDER[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b.complete && b.naturalWidth ? b : null;
     };
     NK.bil("morter"); NK.bil("pistil");
 
-    /* Saltkrystallerne i glasset, i luften og i morteren er ChatGPT-tegninger
-       (8. dec. 2026, Niels: "Krystallerne må gerne laves med ChatGPT"): én hel
+    /* Saltkrystallerne i glasset, i luften og i morteren er fotos: én hel
        krystal og seks stykker til knust salt. Farvede salte (CuSO₄) toenes med
        saltets pulverfarve. Den tegnede sekskant er reserve, til billedet er hentet. */
     var STYKKER = 6;
@@ -115,7 +114,7 @@
     }
     NK.tonBillede = krystalBillede;
 
-    /* Saltet i en krukke: ChatGPT-saltet (bil/saltfyld.webp) klippet ind i
+    /* Saltet i en krukke: fotoet saltfyld klippet ind i
        rektanglet. Billedet svarer til 140 enheder i bredden, saa kornene er
        lige store i alle krukker. */
     NK.tegnSaltFyld = function (ctx, salt, x, y, b, h, r) {
@@ -131,7 +130,7 @@
         return true;
     };
 
-    /* Et bundfald eller en lille bunke salt: ChatGPT-bunken (bil/bundfald.webp)
+    /* Et bundfald eller en lille bunke salt: fotoet bundfald
        med bunden paa linjen fra x0 til x1 og toppen hoejde over. Er bunken
        lav, ses kun toppen af den, saa en lille maengde bliver en lille bunke
        midt paa bunden. */
@@ -430,13 +429,13 @@
     P.layoutMakro = function () {
         var MB = S.MAAL.baegerglas, MP = S.MAAL.varmeplade, MT = S.MAAL.termometer;
         var m = {};
-        m.bw = 200;
+        m.bw = 180;
         m.s = m.bw / MB.b;
         m.pladeB = m.bw * 1.2;
         m.pladeH = m.pladeB * MP.h / MP.b;
         m.pladeY = BORD - m.pladeH;
-        m.x = 168;
-        m.y = m.pladeY - 231 * m.s;
+        m.x = 178;
+        m.y = m.pladeY - (MB.fod - 3) * m.s;
         m.glasX = m.x + MB.indV * m.s;
         m.glasB = (MB.indH - MB.indV) * m.s;
         m.bund = m.y + MB.bund * m.s;
@@ -449,7 +448,7 @@
         m.roerX = m.glasX + m.glasB * 0.36;
         m.termoH = (MB.bund - 6 + 14) * m.s;
         m.termoB = m.termoH * MT.b / MT.h;
-        m.termoX = m.x + 70 * m.s;
+        m.termoX = m.x + 82 * m.s - m.termoB / 2;
         m.termoY = m.y - 14 * m.s;
         this.makro = m;
     };
@@ -1373,11 +1372,11 @@
 
         var x0 = m.glasX, x1 = m.glasX + m.glasB;
         var overflade = m.overflade + this.vandTab * 1.2 * m.s;
-        var rand = m.y + 10 * m.s;
+        var rand = m.y + S.MAAL.baegerglas.rand * m.s;
         var koger = max && this.kogeTid > 2;
 
         ctx.save();
-        T.vandSti(ctx, x0, x1, overflade, m.bund, 7 * m.s);
+        T.vandSti(ctx, x0, x1, overflade, m.bund + 4 * m.s, 14 * m.s);
         var v = ctx.createLinearGradient(0, overflade, 0, m.bund);
         v.addColorStop(0, "rgba(58, 110, 150, 0.34)");
         v.addColorStop(1, "rgba(30, 66, 96, 0.52)");
@@ -1433,19 +1432,23 @@
         ctx.restore();
 
         /* Overfladen - urolig, naar vandet koger */
-        ctx.save();
-        ctx.strokeStyle = "rgba(180, 220, 250, 0.6)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        for (var i = 0; i <= 24; i++) {
-            var sx = x0 + m.glasB * i / 24;
-            var sy = overflade + (koger ? Math.sin(this.tid * 11 + i * 1.7) * 1.6 * m.s : 0);
-            if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        if (!koger) T.overflade(ctx, x0, x1, overflade, 4.5);
+        else {
+            ctx.save();
+            ctx.strokeStyle = "rgba(215, 236, 255, 0.6)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (var i = 0; i <= 24; i++) {
+                var sx = x0 + m.glasB * i / 24;
+                var sy = overflade + Math.sin(this.tid * 11 + i * 1.7) * 1.6 * m.s;
+                if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+            ctx.restore();
         }
-        ctx.stroke();
-        ctx.restore();
 
         T.termometer(ctx, m.termoX, m.termoY, m.termoB, this.vandTemp);
+        T.streger(ctx, m.x, m.y, m.s);
         S.tegn(ctx, "baegerglas", m.x, m.y, m.bw);
 
         this.tegnOverkog(ctx, m, x0, overflade, rand);
@@ -1504,9 +1507,9 @@
                 ctx.fillStyle = "rgba(200, 228, 248, 0.9)";
                 var tyk = Math.max(3, 5 * m.s);
                 var tilY = m.pladeY + 2 * m.s;
-                NK.rundtRekt(ctx, m.x + 15 * m.s - tyk, rand, tyk, tilY - rand, tyk / 2);
+                NK.rundtRekt(ctx, m.x + 20 * m.s - tyk, rand, tyk, tilY - rand, tyk / 2);
                 ctx.fill();
-                NK.rundtRekt(ctx, m.x + 185 * m.s, rand + 8 * m.s, tyk, tilY - rand - 8 * m.s, tyk / 2);
+                NK.rundtRekt(ctx, m.x + 180 * m.s, rand + 8 * m.s, tyk, tilY - rand - 8 * m.s, tyk / 2);
                 ctx.fill();
                 ctx.restore();
             }
@@ -1598,10 +1601,11 @@
         ctx.restore();
     };
 
-    /* Krukken med saltet (ChatGPT-krukken fra figurrunden 4. dec. 2026) */
+    /* Krukken med saltet */
     P.tegnKrukke = function (ctx, salt, over) {
         var MG = S.MAAL.pulverglas, s = KRUKKE.b / MG.b, x = KRUKKE.x, y = KRUKKE.y;
         var fx = x + MG.pulverV * s, fy = y + MG.pulverTop * s, fb = (MG.pulverH - MG.pulverV) * s, fh = (MG.pulverBund - MG.pulverTop) * s;
+        T.skygge(ctx, x + KRUKKE.b / 2, y + KRUKKE.h - 1, KRUKKE.b);
         if (!NK.tegnSaltFyld(ctx, salt, fx, fy, fb, fh, 6 * s)) {
             ctx.save();
             ctx.fillStyle = D.pulverfarve(salt);
@@ -1618,24 +1622,9 @@
             ctx.stroke();
             ctx.restore();
         }
-        etiketTekst(ctx, salt.formel, x + MG.etiketX * s, y + (MG.etiketY + 3) * s, 54 * s);
+        T.etiket(ctx, salt.formel, x, y, s);
         if (over) ramme(ctx, x, y, KRUKKE.b, KRUKKE.h);
     };
-
-    function etiketTekst(ctx, tekst, x, y, maks) {
-        var px = 19;
-        ctx.save();
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        do {
-            ctx.font = "600 " + px.toFixed(1) + "px " + LEX;
-            if (ctx.measureText(tekst).width <= maks) break;
-            px -= 0.5;
-        } while (px > 9);
-        ctx.fillStyle = "#1f2733";
-        ctx.fillText(tekst, x, y);
-        ctx.restore();
-    }
 
     function ramme(ctx, x, y, b, h) {
         ctx.save();
@@ -1651,11 +1640,12 @@
     P.tegnMorter = function (ctx, salt, over) {
         var t = this.morterT, x = MORTER.x, y = MORTER.y, b = MORTER.b, h = MORTER.h;
         var im = NK.bil("morter"), pi = NK.bil("pistil");
-        var cx = x + b / 2, top = y + h * 0.13;
+        var cx = x + b * 0.475, top = y + h * 0.11;
         /* Kornet eller pulveret i morteren (tegnes, saa det ses over kanten) */
         var knust = this.knust || (t >= 0 && t > 1.4);
         var tom = this.kornI || this.kornFlyv >= 0;
-        if (im) ctx.drawImage(im, x, y, b, h);
+        T.skygge(ctx, cx, y + h - 1, b * 0.62);
+        if (im) ctx.drawImage(im, x, y, b, b * im.naturalHeight / im.naturalWidth);
         else {
             ctx.save();
             ctx.fillStyle = "#e9edf1";
@@ -1664,18 +1654,29 @@
             ctx.fill();
             ctx.restore();
         }
+        /* Det, der er nede i morteren, klippes af den forreste kant */
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x - 40, y - 200);
+        ctx.lineTo(x - 40, top);
+        ctx.lineTo(cx - b * 0.435, top);
+        ctx.ellipse(cx, top, b * 0.435, h * 0.1, 0, Math.PI, 0, true);
+        ctx.lineTo(x + b + 80, top);
+        ctx.lineTo(x + b + 80, y - 200);
+        ctx.closePath();
+        ctx.clip();
         if (!tom) {
             ctx.save();
             ctx.fillStyle = D.pulverfarve(salt);
             ctx.strokeStyle = "rgba(0, 0, 0, 0.3)";
             if (knust) {
-                if (!NK.tegnSaltBunke(ctx, salt, cx - b * 0.34, cx + b * 0.34, top + 7, 13)) {
+                if (!NK.tegnSaltBunke(ctx, salt, cx - b * 0.3, cx + b * 0.3, top + 9, 14)) {
                     ctx.beginPath();
                     ctx.ellipse(cx, top + 3, b * 0.26, 5, 0, 0, Math.PI * 2);
                     ctx.fill();
                 }
-            } else if (tegnKrystal(ctx, "krystal", salt, cx, top + 5, 20, 0)) {
-                /* den hele krystal fra ChatGPT */
+            } else if (tegnKrystal(ctx, "krystal", salt, cx - 14, top + 5, 20, 0)) {
+                /* den hele krystal */
             } else {
                 ctx.beginPath();
                 for (var k = 0; k < 6; k++) {
@@ -1693,7 +1694,7 @@
         var gnid = t >= 0 && t < 1.4 ? Math.sin(t * 14) : 0;
         var pb = 26, ph = 120;
         ctx.save();
-        ctx.translate(cx + 18 + gnid * 10, top + 6);
+        ctx.translate(cx + 18 + gnid * 10, top + 14);
         ctx.rotate(0.5 + gnid * 0.12);
         if (pi) ctx.drawImage(pi, -pb / 2, -ph, pb, ph);
         else {
@@ -1701,6 +1702,7 @@
             NK.rundtRekt(ctx, -5, -ph, 10, ph, 5);
             ctx.fill();
         }
+        ctx.restore();
         ctx.restore();
         if (over) ramme(ctx, x, y - 30, b, h + 30);
     };

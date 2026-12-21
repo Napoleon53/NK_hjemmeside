@@ -19,13 +19,10 @@
     };
     var lager = {};
 
-    /* ChatGPT-figurerne (18. dec. 2026) i bil/, skaaret til SVG'ernes kasser
-       (animationsforslag/energiprofilen-figurer/vaerktoej/proces.py). Er et
-       billede ikke hentet endnu, tegnes SVG'en. Baegerglasset og termometeret
-       er tomme: vaesken, skalaen og den roede kugle tegnes i js/sim_temp.js og
-       js/tegning.js. Vandbadet (vandbad og vandbad_for) tegnes i P.vandbad. */
-    var BILLEDER = ["vandbad", "vandbad_for", "baegerglas", "termometer"];
-    var I_STEDET = { baegerglas: true, termometer: true };
+    /* Fotoudstyret (19. dec. 2026) i foto/. Er et billede ikke hentet endnu,
+       tegnes SVG'en. Se README, "Fotoudstyret". */
+    var BILLEDER = ["bord", "vandbad_bag", "vandbad_for", "baegerglas", "termometer"];
+    var I_STEDET = { termometer: true };
     var bilLager = {};
     function bil(navn) {
         var im = bilLager[navn];
@@ -44,7 +41,7 @@
             BILLEDER.forEach(function (n) {
                 if (bilLager[n]) return;
                 bilLager[n] = new Image();
-                bilLager[n].src = "bil/" + n + ".webp?v=18dec";
+                bilLager[n].src = "foto/" + n + ".webp?v=19dec";
             });
         },
         /* ChatGPT-billedet, naar det er hentet, ellers null */

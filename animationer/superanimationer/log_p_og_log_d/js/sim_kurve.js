@@ -36,7 +36,7 @@
 
     function Sim() {
         this.bordY = 392;
-        this.K = TT.kasse(4, 14, 150, 372, false);
+        this.K = TT.kasse(2, 30, 194, 360, true);
         this.lup = new TT.Lup(300, 205, 116, 13);
         this.graf = new H.Graf({ x: PAPIR.x, y: PAPIR.y, b: PAPIR.b, h: PAPIR.h, top: 80, bund: 96, ymax: 4, skyder: 40 });
         this.koe = new H.Koe();

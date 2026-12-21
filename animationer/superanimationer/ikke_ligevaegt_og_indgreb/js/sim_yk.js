@@ -97,9 +97,9 @@
     function rigTekst(ctx, t, x, y, px, farve, just, v) { return dele(ctx, rigDele(t, farve, v), x, y, px, just); }
 
     /* ----- Opstillingen (faelles for fane 3 og 4) ----------------------------------------------- */
-    var B = { x: 66, y: 120, b: 400, h: 192 };               /* beholderen (bil/beholder.webp) */
-    var FL = { x: 4, y: 72, b: 67, h: 240 };                 /* gasflasken (bil/gasflaske.webp) */
-    var STUD = { x: B.x + 0.1273 * B.b, y: B.y + 2 };        /* venstre studs paa laaget */
+    var B = { x: 66, y: 120, b: 400, h: 192 };               /* beholderen (foto) */
+    var FL = { x: 6, y: 72, b: 57.4, h: 240, ud: 0.12, hoejre: 0.86 };   /* gasflasken (foto) med studsens hoejde og ende */
+    var STUD = { x: B.x + 0.1155 * B.b, y: B.y + 2 };        /* venstre studs paa laaget */
 
     function tegnSkema(ctx, R, cx, y) {
         var px = 26, d = [];
@@ -127,7 +127,8 @@
     }
 
     function tegnBeholder(ctx) {
-        H.figur(ctx, "beholder", B.x, B.y, B.b, B.h, function (c, x, y, b, h) {
+        H.skygge(ctx, B.x + B.b / 2, B.y + B.h - 2, B.b);
+        H.figur(ctx, "beholder_lille", B.x, B.y, B.b, B.h, function (c, x, y, b, h) {
             c.save();
             c.fillStyle = "#4b5160";
             c.fillRect(x, y + h * 0.16, b, h * 0.09);
@@ -142,7 +143,7 @@
 
     function skiltSted(R, s) {
         var p = R.skilt[s];
-        return { x: B.x + B.b * (p[0] ? 0.73 : 0.27), y: B.y + B.h * (p[1] ? 0.745 : 0.44) };
+        return { x: B.x + B.b * (p[0] ? 0.73 : 0.27), y: B.y + B.h * (p[1] ? 0.76 : 0.49) };
     }
     /* Ét skilt: "[CO] = 0,30 M". slags "ind" = det stof, indgrebet aendrede */
     function tegnSkilt(ctx, R, s, v, alfa, slags) {
@@ -156,26 +157,18 @@
     }
 
     function tegnFlaske(ctx, formel, lys) {
-        var ud = { x: FL.x + FL.b - 2, y: FL.y + 0.1234 * FL.h };
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = "#5d6470";
-        ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(ud.x, ud.y); ctx.lineTo(STUD.x, ud.y); ctx.lineTo(STUD.x, STUD.y + 4); ctx.stroke();
-        ctx.strokeStyle = "#8b929d";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(ud.x, ud.y - 1.5); ctx.lineTo(STUD.x - 1.5, ud.y - 1.5); ctx.lineTo(STUD.x - 1.5, STUD.y + 4); ctx.stroke();
-        ctx.restore();
+        var ud = { x: FL.x + FL.hoejre * FL.b - 1, y: FL.y + FL.ud * FL.h };
+        H.skygge(ctx, FL.x + FL.b / 2, FL.y + FL.h - 1, FL.b * 1.2);
+        H.roer(ctx, [ud, { x: STUD.x, y: ud.y }, { x: STUD.x, y: STUD.y + 4 }]);
         H.figur(ctx, "gasflaske", FL.x, FL.y, FL.b, FL.h, function (c, x, y, b, h) {
             c.save(); c.fillStyle = "#7c828c"; H.rundt(c, x, y + h * 0.12, b * 0.9, h * 0.88, 14); c.fill(); c.restore();
         });
-        H.tekst(ctx, formel, FL.x + FL.b * 0.458, FL.y + FL.h * 0.436, 21, "#111", "center", "700");
+        H.tekst(ctx, formel, FL.x + FL.b * 0.5, FL.y + FL.h * 0.403, 21, "#111", "center", "700");
         void lys;
     }
     /* Vejen, et molekyle fra gasflasken tager ind i beholderen */
     function flaskeVej(i) {
-        var ud = { x: FL.x + FL.b - 2, y: FL.y + 0.1234 * FL.h };
+        var ud = { x: FL.x + FL.hoejre * FL.b - 1, y: FL.y + FL.ud * FL.h };
         var maal = { x: B.x + B.b * (0.2 + 0.13 * (i % 5)), y: B.y + B.h * (0.36 + 0.11 * ((i * 3) % 4)) };
         return [ud, { x: STUD.x, y: ud.y }, { x: STUD.x, y: B.y + B.h * 0.3 }, maal];
     }

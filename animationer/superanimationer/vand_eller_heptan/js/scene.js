@@ -14,8 +14,8 @@
        Polære grupper, Carbonatomer og Carbonatomer pr. polær gruppe (R24),
        der kommer frem én ad gangen (R13)
 
-   Glassene (js/glas.js), formlerne (js/molekyle.js) og ChatGPT-figurerne
-   (js/sprites.js) er de samme som foer gennemgangen.
+   Glassene (js/glas.js), formlerne (js/molekyle.js) er de samme som
+   foer gennemgangen; udstyret er fotos (js/sprites.js, 19. dec. 2026).
 
    Opgaverne (js/opgaver.js) styrer scenen gennem metoderne her. Fanen
    bestemmer intet selv: en opgave saetter stoffet, kortet og linjerne i
@@ -31,18 +31,17 @@
     var K = 0.76;                           /* glassene og stativet */
     var PK = 0.7;                           /* pipetten (saa den kan naa ned i glasset under kortet) */
     var RACK_CX = 250;
-    var GLASY = BORD - 375 * K;             /* glassenes top */
+    var GLASY = BORD - 383 * K;             /* glassenes top */
     var GLAS = [
         { opl: "vand", cx: RACK_CX - 50 * K, side: -1 },
         { opl: "heptan", cx: RACK_CX + 50 * K, side: 1 }
     ];
     var RACK = { x: RACK_CX - 120 * K, y: BORD - 230 * K, b: 240 * K, h: 230 * K };
     var VK = 1.1;
-    var VIAL = { x: 492, y: BORD - 110 * VK, b: 90 * VK, h: 110 * VK, k: VK };
+    var VIAL = { x: 492, y: BORD - 112 * VK, b: 90 * VK, h: 110 * VK, k: VK };
     VIAL.cx = VIAL.x + VIAL.b / 2;
     var KORT = { x: 624, y: 8, b: 568, h: 356 };
     var LINJE_H = 40;
-    var FLISE_TOP = 150;
     var FLYV = 0.32, HJEM = 0.35;
 
     var F = { PAPIR: "#fbfaf6", PAPIR_K: "#d9d4c6", TEKST: "#1d2433", MAT: "#5f5a4c", GUL_L: "#fff8e1", GUL_M: "#8a6510",
@@ -504,42 +503,15 @@
 
     /* ----- Tegningen ------------------------------------------------------------------- */
     P.tegn = function (ctx, tid, over) {
-        this.tegnFliser(ctx);
         if (this.kort !== "skjult") this.tegnKort(ctx, over);
         this.tegnStativ(ctx, over);
         if (this.visVial) this.tegnVial(ctx);
         if (this.om) { var r = this.sted(this.om); if (r) omRing(ctx, r, this.om === "kort" ? 4 : 8); }
     };
 
-    /* Hvide fliser bag glassene: man holder et reagensglas op mod noget hvidt for at se lagene */
-    P.tegnFliser = function (ctx) {
-        var x1 = KORT.x - 10, s = 42;
-        ctx.save();
-        ctx.fillStyle = "#dfe3e8";
-        ctx.fillRect(0, FLISE_TOP, x1, BORD - FLISE_TOP);
-        ctx.strokeStyle = "rgba(120, 130, 142, 0.35)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (var y = BORD; y > FLISE_TOP; y -= s) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(x1, Math.round(y) + 0.5); }
-        for (var x = s / 2; x < x1; x += s) { ctx.moveTo(Math.round(x) + 0.5, FLISE_TOP); ctx.lineTo(Math.round(x) + 0.5, BORD); }
-        ctx.stroke();
-        var lys = ctx.createLinearGradient(0, FLISE_TOP, 0, BORD);
-        lys.addColorStop(0, "rgba(255, 255, 255, 0)");
-        lys.addColorStop(1, "rgba(255, 255, 255, 0.25)");
-        ctx.fillStyle = lys;
-        ctx.fillRect(0, FLISE_TOP, x1, BORD - FLISE_TOP);
-        ctx.fillStyle = "#9aa2ab";
-        ctx.fillRect(0, FLISE_TOP - 5, x1, 5);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-        ctx.fillRect(0, FLISE_TOP - 5, x1, 1);
-        ctx.fillStyle = "#9aa2ab";
-        ctx.fillRect(x1, FLISE_TOP - 5, 4, BORD - FLISE_TOP + 5);
-        ctx.restore();
-    };
-
     P.tegnStativ = function (ctx, over) {
         var mig = this, spil = this.runde && this.runde.valgt >= 0 ? this.runde : null;
-        S.tegn(ctx, "stativ", RACK.x, RACK.y, RACK.b, RACK.h);
+        if (NK.Fotorum) NK.Fotorum.skygge(ctx, RACK_CX, BORD - 2, RACK.b);
         this.glas.forEach(function (g, i) {
             var gl = GLAS[i], x = gl.cx - 30 * K;
             if (over === "glas-" + i) {
@@ -567,7 +539,7 @@
             S.tegn(ctx, "reagensglas", 0, 0, 60, 360);
             ctx.restore();
         });
-        S.tegn(ctx, "stativ_forkant", RACK.x, RACK.y + 22 * K, RACK.b, 14 * K);
+        S.tegn(ctx, "stativ", RACK.x, RACK.y, RACK.b, RACK.h);
 
         /* Navnene og polaert/upolaert */
         this.glas.forEach(function (g, i) {
@@ -609,7 +581,7 @@
     };
     P.lagNavn = function (ctx, x, y, tilX, t, side) {
         ctx.save();
-        ctx.strokeStyle = "rgba(40, 48, 58, 0.75)";
+        ctx.strokeStyle = "rgba(214, 224, 236, 0.8)";
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(x, y);
@@ -617,15 +589,16 @@
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(tilX, y, 2.4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(40, 48, 58, 0.9)";
+        ctx.fillStyle = "rgba(232, 240, 248, 0.95)";
         ctx.fill();
         ctx.restore();
-        tekst(ctx, t, x + (side < 0 ? -6 : 6), y, 15, "#1f252d", side < 0 ? "right" : "left", "600");
+        tekst(ctx, t, x + (side < 0 ? -6 : 6), y, 15, F.LYS, side < 0 ? "right" : "left", "600");
     };
 
     /* Proeveglasset; pipetten eller spatlen staar i det, naar den er hjemme */
     P.tegnVial = function (ctx) {
         var mig = this, s = D.stof(this.stof), hjemme = this.pip.tilstand === "hjemme";
+        if (NK.Fotorum) NK.Fotorum.skygge(ctx, VIAL.cx, BORD - 1, VIAL.b * 0.9);
         T.proeveglas(ctx, VIAL.x, VIAL.y, VK, s, hjemme ? function () { mig.tegnPip(ctx); } : null);
         if (!hjemme) this.tegnPip(ctx);
     };
@@ -652,11 +625,9 @@
         ind.forEach(function (r, i) { if (i === 0) ctx.moveTo(r[1], r[0]); else ctx.lineTo(r[1], r[0]); });
         for (var i = ind.length - 1; i >= 0; i--) ctx.lineTo(ind[i][2], ind[i][0]);
         ctx.closePath();
-        ctx.fillStyle = "rgba(207, 227, 243, 0.55)";
-        ctx.fill();
         if (s && s.tint) {
             var t = s.tint;
-            ctx.fillStyle = "rgba(" + t[0] + "," + t[1] + "," + t[2] + "," + Math.min(0.6, t[3] * 2.6) + ")";
+            ctx.fillStyle = "rgba(" + t[0] + "," + t[1] + "," + t[2] + "," + 0.5 + ")";
             ctx.fill();
         }
     }

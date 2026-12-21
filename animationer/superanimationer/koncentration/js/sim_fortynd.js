@@ -41,7 +41,7 @@
         this.kn = 0;
         this.gmL = o.glas ? t.V1 : 0;
         this.sp = { dx: 0, dy: 0, v: 0, straale: 0 };
-        this.fl = Tg.flaskeGeo(100, BORD, 224);
+        this.fl = Tg.flaskeGeo(98, BORD, 226);
         this.kg = Tg.kolbeGeo(432, BORD, 310 * NK.klamp(Math.pow(f.V2 / 250, 1 / 3), 0.94, 1.12));
         this.sg = Tg.sproejteGeo(586, BORD, 160);
         this.gg = o.glas ? Tg.glasGeo(190, BORD, 318) : null;
@@ -136,13 +136,7 @@
         H.tekst(ctx, "Flasken", this.fl.cx, BORD + 22, 16, "#b9c2cd");
         /* Stativet */
         ctx.save();
-        ctx.fillStyle = "#59606e";
-        NK.Opgavemotor.rundt(ctx, 192, BORD - 9, 236, 9, 3);
-        ctx.fill();
-        ctx.fillRect(196, 100, 7, BORD - 106);
-        ctx.fillStyle = "#7d8594";
-        NK.Opgavemotor.rundt(ctx, 192, 126, 224, 9, 4);
-        ctx.fill();
+        Tg.stativ(ctx, 198, 92, BORD, 188, 436, 130, 0, 414);
         ctx.restore();
         SP.forEach(function (v, i) {
             var valgt = s.p === i, pg = Tg.pipetteGeo(234 + i * 74, PT, PH, [1.1, 1.45, 1.8][i]);
@@ -275,6 +269,27 @@
         if (this.vis.spil) { this.tegnSpil(ctx, over); return; }
         var v = this.vis, f = this.f, t = this.t, g = this.kg, mig = this, tillad = this.motor.tillad.bind(this.motor);
 
+        /* Pipetten i sit stativ. Nede i flasken er den bag glasset, saa der tegnes den foerst */
+        function pipetten() {
+            if (!v.pipette) return;
+            ctx.save();
+            Tg.stativ(ctx, 212, 92, BORD, 200, 306, 130, 250);
+            ctx.restore();
+            var w = NK.klamp(Math.sqrt(f.V1 / 11), 1.15, 1.9), pg = Tg.pipetteGeo(mig.p.x, mig.p.top, PH, w);
+            var spm = v.pipette === "spm";
+            Tg.pipette(ctx, pg, { fyld: mig.p.fyld, farve: Tg.vaeske(ST, f.c1), tekst: null, lys: over === "pipette" && tillad("pipette") ? 1 : 0 });
+            if (mig.p.fyld > 0.1) {
+                var M = NK.Sprites.MAAL.pipette;
+                mig.ku.forEach(function (q, i) {
+                    if (i >= Math.round(mig.antal * mig.p.fyld)) return;
+                    H.kugle(ctx, pg.cx + q.u * M.bobleRx * pg.kx * 0.62, pg.y0 + M.bobleY * pg.k + q.v * M.bobleRy * pg.k * 0.8, mig.antal > 10 ? 4.5 : 6, 0);
+                });
+            }
+            H.skilt(ctx, spm ? "? mL" : D.bet(f.V1, 2) + " mL", 250, BORD + 21, spm ? "spm" : "V", 17);
+        }
+        var iFlasken = v.flaske && Math.abs(this.p.x - this.fl.cx) < 34;
+        if (iFlasken) pipetten();
+
         if (v.flaske) {
             Tg.flaske(ctx, this.fl, Tg.vaeske(ST, D.STAM), [ST.formel, D.bet(D.STAM) + " M"], 0);
             H.tekst(ctx, "Flasken", this.fl.cx, BORD + 22, 16, "#b9c2cd");
@@ -349,32 +364,10 @@
             }
         }
 
-        /* Pipetten i sit stativ */
-        if (v.pipette) {
-            ctx.save();
-            ctx.fillStyle = "#59606e";
-            NK.Opgavemotor.rundt(ctx, 206, BORD - 9, 96, 9, 3);
-            ctx.fill();
-            ctx.fillRect(212, 100, 7, BORD - 106);
-            ctx.fillStyle = "#7d8594";
-            NK.Opgavemotor.rundt(ctx, 208, 126, 46, 9, 4);
-            ctx.fill();
-            ctx.restore();
-            var w = NK.klamp(Math.sqrt(f.V1 / 11), 1.15, 1.9), pg = Tg.pipetteGeo(this.p.x, this.p.top, PH, w);
-            var spm = v.pipette === "spm";
-            Tg.pipette(ctx, pg, { fyld: this.p.fyld, farve: Tg.vaeske(ST, f.c1), tekst: null, lys: over === "pipette" && tillad("pipette") ? 1 : 0 });
-            if (this.p.fyld > 0.1) {
-                var M = NK.Sprites.MAAL.pipette;
-                this.ku.forEach(function (q, i) {
-                    if (i >= Math.round(mig.antal * mig.p.fyld)) return;
-                    H.kugle(ctx, pg.cx + q.u * M.bobleRx * pg.kx * 0.62, pg.y0 + M.bobleY * pg.k + q.v * M.bobleRy * pg.k * 0.8, mig.antal > 10 ? 4.5 : 6, 0);
-                });
-            }
-            H.skilt(ctx, spm ? "? mL" : D.bet(f.V1, 2) + " mL", 250, BORD + 21, spm ? "spm" : "V", 17);
-        }
+        if (!iFlasken) pipetten();
         /* Det, pipetten havde foer (opgave 1, sidste trin) */
         if (v.genfaerd) {
-            this.ku.forEach(function (q) { H.kugle(ctx, 250 + q.u * 10, PT + 124 * PH / 260 + q.v * 24, 5.5, 0); });
+            this.ku.forEach(function (q) { H.kugle(ctx, 250 + q.u * 10, PT + 131 * PH / 262 + q.v * 22, 5.5, 0); });
             H.tekst(ctx, "før", 285, PT + 112, 16, "#b9c2cd", "left");
         }
         if (v.skilte && !this.gg) { /* tallene staar paa flasken, pipetten, kolben og etiketten */ }

@@ -585,12 +585,13 @@
     P.tegn = function () {
         var ctx = this.laerred.ctx;
         var mig = this;
-        T.vaeg(ctx, this.laerred.b, this.laerred.h);
+        var rum = T.rum(ctx, this.laerred.b, this.laerred.h, this.oy + MAAL.BORD * this.s, this.s);
+        if (!rum) T.vaeg(ctx, this.laerred.b, this.laerred.h);
         ctx.save();
         ctx.translate(this.ox, this.oy);
         ctx.scale(this.s, this.s);
 
-        T.bord(ctx);
+        if (!rum) T.bord(ctx);
         T.klud(ctx);
         T.vask(ctx);
         T.haner(ctx, this.aaben, this.hover && this.hover.slags === "hane" ? this.hover.vaeske : null);

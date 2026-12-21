@@ -9,6 +9,17 @@ efter `../REGELSAET.md` (R1-R27).
 Den gamle udgave fra 24. sept. 2026 (bromat og bromid, lineal som tangent,
 skydere for A og B) er afløst; den ligger i git-historikken.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels valgte fotostilen som den foretrukne for alle animationer og bad om en runde i kemi B.
+Bægerglassene, glaskarret, gaskammeret med stempel, flasken og laboratorieuret er ægte fotos i `foto/`, lavet
+uden den gamle figur som forlæg, og bordet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+molekyler, tal og etiketternes tekst tegnes af koden. Partiklernes plads i karret (`MAAL.glas_bredt`) er
+uændret, så forsøgene giver de samme tal som før; fotoet er lagt uden om den plads (`H.karRekt`). Opgaver og
+tekster er uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og
+værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_reaktion.py`). Selvtesten: ALT OK
+(94 påstande).
+
 ## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
 
 Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".

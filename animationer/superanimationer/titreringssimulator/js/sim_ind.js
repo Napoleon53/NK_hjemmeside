@@ -96,7 +96,7 @@
     /* ----- Steder ------------------------------------------------------------------- */
     P.flSted = function (id) {
         /* Navnet over flasken hoerer med, saa boblen "Klik" ikke daekker det */
-        return { x: FL[id] - 50, y: T.BORDY - T.FLASKE_H - 26, b: 100, h: T.FLASKE_H + 26, side: "over", luft: 5 };
+        return { x: FL[id] - 68, y: T.BORDY - T.FLASKE_H - 26, b: 136, h: T.FLASKE_H + 26, side: "over", luft: 5 };
     };
     P.hvad = function (pt) {
         if (H.inden(pt, T.HANE, 4)) return "hane";

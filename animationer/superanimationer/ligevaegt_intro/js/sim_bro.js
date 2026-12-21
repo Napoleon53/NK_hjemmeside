@@ -116,7 +116,7 @@
         return (t < 10 ? "0" : "") + t + ":" + (m < 10 ? "0" : "") + m;
     }
 
-    /* Rute = bro og retning. Retning +1 er mod Jylland (mod hoejre). */
+    /* Rute = bro og retning. Retning +1 er mod Fyn (mod hoejre, nord er opad). */
     function rute(bro, retning) {
         return bro * 2 + (retning > 0 ? 0 : 1);
     }
@@ -252,13 +252,13 @@
         g.yGl = h * 0.76;
         g.tykNy = NK.klamp(h * 0.2, 66, 132);
         g.tykGl = NK.klamp(h * 0.09, 36, 60);
-        g.midte = 4;
+        g.midte = 6;
 
         function saetY(bane, y0, tyk, spor) {
             var halv = (tyk - g.midte) / 2;
             var raekkeH = halv / spor;
-            /* Mod Fyn (venstre) koeres i den oeverste halvdel, mod
-               Jylland i den nederste. Spor 0 er det yderste. */
+            /* Mod Jylland (venstre) koeres i den oeverste halvdel, mod
+               Fyn i den nederste. Spor 0 er det yderste. */
             if (bane.retning < 0) {
                 bane.y = y0 + (bane.nr + 0.5) * raekkeH;
             } else {
@@ -789,175 +789,214 @@
     }
 
     /* Vej fra kant til kant: asfalt, midterrabat og striber. */
-    NK.SimBro.prototype.tegnVej = function (ctx, bro, y, tyk) {
-        var g = this.g;
-        var b = this.l.b;
-        var top = y - tyk / 2;
-        var spor = BROER[bro].spor;
-        var halv = (tyk - g.midte) / 2;
-        var r, x;
+    /* Fotoene af de to broer (19. dec. 2026): raekker i fotoet, top og
+       bund af asfalten og autovaernet i midten, og taarnene set fra oven */
+    var FOTO_NY = { top: 143, vaern0: 249, vaern1: 265, bund: 372, h: 516,
+                    taarne: [[276, 452], [1086, 1262]], bjaelker: [[338, 392], [1146, 1200]] };
+    var FOTO_GL = { top: 106, bund: 228, h: 330, b: 1536 };
 
-        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
-        ctx.fillRect(0, top + 4, b, tyk);
-        ctx.fillStyle = "#4a525c";
-        ctx.fillRect(0, top, b, tyk);
-        ctx.fillStyle = "#98a3ad";
-        ctx.fillRect(0, top - 2, b, 2.5);
-        ctx.fillRect(0, top + tyk - 0.5, b, 2.5);
+    function lag(l) {
+        var c = document.createElement("canvas");
+        c.width = l.canvas.width;
+        c.height = l.canvas.height;
+        var x = c.getContext("2d");
+        x.setTransform(l._dpr || 1, 0, 0, l._dpr || 1, 0, 0);
+        x.imageSmoothingQuality = "high";
+        return x;
+    }
 
-        ctx.fillStyle = bro === NY ? "#c9d1d8" : "#e8d27a";
-        ctx.fillRect(0, top + halv + 0.5, b, g.midte - 1);
-
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([10, 9]);
-        for (r = 1; r < spor; r++) {
-            var y1 = top + r * (halv / spor);
-            var y2 = top + halv + g.midte + r * (halv / spor);
-            ctx.beginPath();
-            ctx.moveTo(0, y1); ctx.lineTo(b, y1);
-            ctx.moveTo(0, y2); ctx.lineTo(b, y2);
-            ctx.stroke();
+    /* Et stykke asfalt eller autovaern fra fotoet, gentaget langs hele vejen
+       (hvert andet stykke spejlvendt, saa samlingerne ikke ses) */
+    function laengs(c, im, sx, sb, sy, sh, y, h, b) {
+        var bred = sb * h / sh;
+        if (bred < 60) bred = sb * 0.5;
+        for (var x = 0, nr = 0; x < b; x += bred, nr++) {
+            c.save();
+            c.translate(nr % 2 ? x + bred : x, 0);
+            if (nr % 2) c.scale(-1, 1);
+            c.drawImage(im, sx, sy, sb, sh, 0, y, bred + 0.5, h);
+            c.restore();
         }
-        ctx.setLineDash([]);
+    }
 
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, top + 2.5); ctx.lineTo(b, top + 2.5);
-        ctx.moveTo(0, top + tyk - 2.5); ctx.lineTo(b, top + tyk - 2.5);
-        ctx.stroke();
+    function stribe(c, b, y, dash, bred, farve) {
+        c.save();
+        c.setLineDash(dash || []);
+        c.lineWidth = bred;
+        c.strokeStyle = farve || "rgba(236, 238, 236, 0.8)";
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(b, y);
+        c.stroke();
+        c.restore();
+    }
 
-        ctx.fillStyle = "#6c7884";
-        for (x = g.xVand0; x < g.xVand1; x += 16) {
-            ctx.fillRect(x, top - 4, 2, 3);
-            ctx.fillRect(x, top + tyk + 1, 2, 3);
-        }
-    };
-
-    /* Den nye bro: haengebro med to hoeje pyloner. */
-    NK.SimBro.prototype.tegnHaengebro = function (ctx) {
-        var g = this.g;
-        var spaend = g.xVand1 - g.xVand0;
-        var top = g.yNy - g.tykNy / 2;
-        var px1 = g.xVand0 + spaend * 0.24;
-        var px2 = g.xVand0 + spaend * 0.76;
-        var pylonTop = top - g.tykNy * 0.8;
-        var bred = Math.max(6, g.tykNy * 0.08);
-
-        ctx.fillStyle = "#9aa6b0";
-        ctx.fillRect(px1 - bred / 2, pylonTop, bred, g.tykNy * 1.8);
-        ctx.fillRect(px2 - bred / 2, pylonTop, bred, g.tykNy * 1.8);
-
-        var ky = top - g.tykNy * 0.05;
-        ctx.strokeStyle = "rgba(200, 210, 218, 0.7)";
-        ctx.lineWidth = 1;
-        for (var t = 0.05; t < 1; t += 0.05) {
-            var u = 1 - t;
-            var kx = u * u * px1 + 2 * u * t * (px1 + px2) / 2 + t * t * px2;
-            var kyy = u * u * pylonTop + 2 * u * t * ky + t * t * pylonTop;
-            ctx.beginPath();
-            ctx.moveTo(kx, kyy);
-            ctx.lineTo(kx, top);
-            ctx.stroke();
-        }
-
-        ctx.strokeStyle = "#cfd8df";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(g.xVand0 - 6, top);
-        ctx.lineTo(px1, pylonTop);
-        ctx.quadraticCurveTo((px1 + px2) / 2, ky, px2, pylonTop);
-        ctx.lineTo(g.xVand1 + 6, top);
-        ctx.stroke();
-    };
-
-    /* Den gamle bro: gitterbro med buede overdragere. */
-    NK.SimBro.prototype.tegnGitterbro = function (ctx) {
-        var g = this.g;
-        var top = g.yGl - g.tykGl / 2;
-        var buer = 5;
-        var spaend = (g.xVand1 - g.xVand0 + 24) / buer;
-        var hoej = g.tykGl * 0.75;
-        var i, j;
-
-        ctx.strokeStyle = "#8c9ba7";
-        ctx.lineWidth = 1.4;
-        for (i = 0; i < buer; i++) {
-            var a = g.xVand0 - 12 + i * spaend;
-            ctx.beginPath();
-            ctx.moveTo(a, top);
-            ctx.quadraticCurveTo(a + spaend / 2, top - hoej * 1.6, a + spaend, top);
-            ctx.stroke();
-            for (j = 1; j < 6; j++) {
-                var fx = a + spaend * j / 6;
-                var tt = j / 6;
-                var by = top - hoej * 1.6 * 2 * tt * (1 - tt);
-                ctx.beginPath();
-                ctx.moveTo(fx, top);
-                ctx.lineTo(fx, by);
-                ctx.lineTo(a + spaend * (j + 1) / 6, top);
-                ctx.stroke();
+    /* Den nye bro set fra oven. Stykkerne foran, mellem og bag taarnene klippes
+       til, saa taarnene har samme stoerrelse i alle vinduer. */
+    NK.SimBro.prototype.nyBro = function (c, kunBjaelker) {
+        var g = this.g, F = FOTO_NY, im = NK.Sprites.bil("broNy");
+        var halv = g.tykNy / 2, m = g.midte / 2;
+        var s = (halv - m) / (F.vaern0 - F.top);
+        var x0 = g.xVand0 - 12, x1 = g.xVand1 + 12;
+        var baand = [
+            [0, F.vaern0, g.yNy - halv - F.top * s, F.vaern0 * s],
+            [F.vaern0, F.vaern1 - F.vaern0, g.yNy - m, 2 * m],
+            [F.vaern1, F.h - F.vaern1, g.yNy + m, (F.h - F.vaern1) * (halv - m) / (F.bund - F.vaern1)]
+        ];
+        function stykke(sx0, sx1, dx0, dx1) {
+            if (dx1 - dx0 < 0.5) return;
+            for (var i = 0; i < 3; i++) {
+                c.drawImage(im, sx0, baand[i][0], sx1 - sx0, baand[i][1], dx0, baand[i][2], dx1 - dx0, baand[i][3]);
             }
         }
-        ctx.fillStyle = "#7b858e";
-        for (i = 0; i <= buer; i++) {
-            ctx.fillRect(g.xVand0 - 12 + i * spaend - 4, top + g.tykGl - 2, 8, 10);
+        var midt = [], i;
+        for (i = 0; i < 2; i++) {
+            var taarn = F.taarne[i], tc = (taarn[0] + taarn[1]) / 2;
+            var cx = g.xVand0 + (g.xVand1 - g.xVand0) * (i ? 0.77 : 0.23);
+            midt.push([cx - (tc - taarn[0]) * s, cx + (taarn[1] - tc) * s, cx, tc]);
         }
+        if (kunBjaelker) {
+            /* Tvaerbjaelkerne igen oven paa bilerne, saa bilerne koerer under dem */
+            c.save();
+            c.beginPath();
+            c.rect(0, g.yNy - halv - 1, this.l.b, g.tykNy + 2);
+            c.clip();
+            for (i = 0; i < 2; i++) {
+                var bj = F.bjaelker[i];
+                stykke(bj[0], bj[1], midt[i][2] + (bj[0] - midt[i][3]) * s, midt[i][2] + (bj[1] - midt[i][3]) * s);
+            }
+            c.restore();
+            return;
+        }
+        var foer = Math.min(F.taarne[0][0], (midt[0][0] - x0) / s);
+        stykke(F.taarne[0][0] - foer, F.taarne[0][0], x0, midt[0][0]);
+        var mellem = Math.min(F.taarne[1][0] - F.taarne[0][1], (midt[1][0] - midt[0][1]) / s);
+        stykke(F.taarne[0][1], F.taarne[0][1] + mellem, midt[0][1], midt[1][0]);
+        var efter = Math.min(1536 - F.taarne[1][1], (x1 - midt[1][1]) / s);
+        stykke(F.taarne[1][1], F.taarne[1][1] + efter, midt[1][1], x1);
+        for (i = 0; i < 2; i++) stykke(F.taarne[i][0], F.taarne[i][1], midt[i][0], midt[i][1]);
+    };
+
+    /* Den gamle gitterbro med murede bropiller */
+    NK.SimBro.prototype.gammelBro = function (c) {
+        var g = this.g, F = FOTO_GL, s = g.tykGl / (F.bund - F.top);
+        var x0 = g.xVand0 - 10, x1 = g.xVand1 + 10;
+        var sb = Math.min(F.b, (x1 - x0) / s);
+        c.drawImage(NK.Sprites.bil("broGl"), (F.b - sb) / 2, 0, sb, F.h,
+            x0, g.yGl - g.tykGl / 2 - F.top * s, x1 - x0, F.h * s);
+    };
+
+    /* Alt det, der staar stille: luftfotoet i et lag og vejene og broerne i et
+       andet. Lagene tegnes kun igen, naar vinduet aendrer stoerrelse. */
+    NK.SimBro.prototype.faste = function () {
+        var l = this.l, g = this.g, b = l.b, h = l.h;
+        var noegle = [l.canvas.width, l.canvas.height, l._dpr, NK.Sprites.antal()].join("|");
+        if (this.lagene && this.lagene.noegle === noegle) return this.lagene;
+        var luft = NK.Sprites.bil("luft"), ny = NK.Sprites.bil("broNy"), gl = NK.Sprites.bil("broGl");
+        if (!luft || !ny || !gl) return null;
+
+        var a = lag(l), H = Math.max(h, b * 2 / 3);
+        a.drawImage(luft, 0, (h - H) / 2, b, H);
+        a.fillStyle = "rgba(8, 20, 24, 0.1)";
+        a.fillRect(0, 0, b, h);
+
+        var c = lag(l), mig = this;
+        /* Broernes skygge paa vandet */
+        var sk = lag(l);
+        mig.nyBro(sk);
+        mig.gammelBro(sk);
+        sk.globalCompositeOperation = "source-in";
+        sk.fillStyle = "#04161c";
+        sk.fillRect(0, 0, b, h);
+        c.save();
+        c.beginPath();
+        c.rect(g.xVand0 - 4, 0, g.xVand1 - g.xVand0 + 8, h);
+        c.clip();
+        c.globalAlpha = 0.4;
+        c.filter = "blur(3px)";
+        c.drawImage(sk.canvas, 8, 13, b, h);
+        c.restore();
+
+        /* Vejene paa land: rabat, asfalt og autovaern */
+        function vej(y, tyk, im, sx, sb, top, bund, vaern) {
+            var y0 = y - tyk / 2, m = g.midte / 2, gr;
+            for (var k = 0; k < 2; k++) {
+                gr = c.createLinearGradient(0, k ? y0 + tyk : y0, 0, k ? y0 + tyk + 11 : y0 - 11);
+                gr.addColorStop(0, "rgba(120, 112, 92, 0.95)");
+                gr.addColorStop(0.35, "rgba(96, 100, 66, 0.75)");
+                gr.addColorStop(1, "rgba(60, 80, 40, 0)");
+                c.fillStyle = gr;
+                c.fillRect(0, k ? y0 + tyk : y0 - 11, b, 11);
+            }
+            if (vaern) {
+                laengs(c, im, sx, sb, top + 4, vaern[0] - top - 4, y0, tyk / 2 - m, b);
+                laengs(c, im, sx, sb, vaern[1], bund - 4 - vaern[1], y + m, tyk / 2 - m, b);
+                laengs(c, im, sx, sb, vaern[0], vaern[1] - vaern[0], y - m, 2 * m, b);
+            } else laengs(c, im, sx, sb, top + 6, bund - top - 12, y0, tyk, b);
+        }
+        vej(g.yGl, g.tykGl, gl, 200, 1100, FOTO_GL.top, FOTO_GL.bund);
+        vej(g.yNy, g.tykNy, ny, 470, 600, FOTO_NY.top, FOTO_NY.bund, [FOTO_NY.vaern0, FOTO_NY.vaern1]);
+        this.gammelBro(c);
+        this.nyBro(c);
+
+        /* Vejstriberne */
+        var halv = (g.tykNy - g.midte) / 2, r, spor = BROER[NY].spor, top = g.yNy - g.tykNy / 2;
+        for (r = 1; r < spor; r++) {
+            stribe(c, b, top + r * halv / spor, [12, 14], 1.5);
+            stribe(c, b, top + halv + g.midte + r * halv / spor, [12, 14], 1.5);
+        }
+        [top + 2, top + halv - 1, top + halv + g.midte + 1, top + g.tykNy - 2].forEach(function (y) { stribe(c, b, y, null, 1.3); });
+        stribe(c, b, g.yGl, [18, 8], 1.6);
+        stribe(c, b, g.yGl - g.tykGl / 2 + 2.5, null, 1.2);
+        stribe(c, b, g.yGl + g.tykGl / 2 - 2.5, null, 1.2);
+        this.nyBro(c, true);
+
+        return (this.lagene = { noegle: noegle, luft: a.canvas, vej: c.canvas });
     };
 
     NK.SimBro.prototype.tegnVand = function (ctx) {
-        var g = this.g;
-        var h = this.l.h;
-        var vand = ctx.createLinearGradient(0, 0, 0, h);
-        vand.addColorStop(0, this.storm ? "#1b4563" : "#1f5f8f");
-        vand.addColorStop(1, this.storm ? "#10324b" : "#15476c");
-        ctx.fillStyle = vand;
-        ctx.fillRect(g.xVand0, 0, g.xVand1 - g.xVand0, h);
+        var g = this.g, b = this.l.b, h = this.l.h, i;
+        var L = this.faste();
+        if (!L) {
+            /* Indtil fotoene er hentet */
+            ctx.fillStyle = "#3f6b45";
+            ctx.fillRect(0, 0, b, h);
+            ctx.fillStyle = "#17536a";
+            ctx.fillRect(g.xVand0, 0, g.xVand1 - g.xVand0, h);
+            ctx.fillStyle = "#45494d";
+            ctx.fillRect(0, g.yNy - g.tykNy / 2, b, g.tykNy);
+            ctx.fillRect(0, g.yGl - g.tykGl / 2, b, g.tykGl);
+            return;
+        }
+        ctx.drawImage(L.luft, 0, 0, b, h);
 
-        var bredde = g.xVand1 - g.xVand0;
-        var antal = this.storm ? 30 : 14;
-        var fart = this.storm ? 46 : 12;
-        ctx.strokeStyle = this.storm ? "rgba(255, 255, 255, 0.28)" : "rgba(255, 255, 255, 0.12)";
-        ctx.lineWidth = this.storm ? 1.8 : 1.4;
-        for (var i = 0; i < antal; i++) {
-            var by = (i / antal) * h + Math.sin(this.sek * 0.9 + i) * (this.storm ? 6 : 3);
-            var bx = g.xVand0 + ((this.sek * fart + i * 57) % Math.max(1, bredde - 40));
-            ctx.beginPath();
-            ctx.moveTo(bx, by);
-            ctx.quadraticCurveTo(bx + 14, by - (this.storm ? 6 : 3), bx + 30, by);
-            ctx.stroke();
-        }
-    };
+        /* Vandet lever lidt: den samme flade igen, ganske lidt forskudt */
+        var x0 = g.xVand0 + 14, bredde = g.xVand1 - g.xVand0 - 24, q = L.luft.width / b;
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.drawImage(L.luft, x0 * q, 0, bredde * q, L.luft.height,
+            x0 + Math.sin(this.sek * 0.7) * 3, Math.cos(this.sek * 0.5) * 3, bredde, h);
+        ctx.restore();
 
-    /* Land med huse og graner. */
-    NK.SimBro.prototype.tegnLand = function (ctx, x0, x1, h, froeTal) {
-        var g = this.g;
-        var gr = ctx.createLinearGradient(0, 0, 0, h);
-        gr.addColorStop(0, "#4d8f57");
-        gr.addColorStop(1, "#3f7a4a");
-        ctx.fillStyle = gr;
-        ctx.fillRect(x0, 0, x1 - x0, h);
-
-        var r = NK.froe(froeTal);
-        var antal = Math.max(3, Math.floor((x1 - x0) / 54));
-        var i;
-        for (i = 0; i < antal; i++) {
-            var hx = x0 + 22 + (i + r() * 0.5) * ((x1 - x0 - 40) / antal);
-            NK.Sprites.tegnStaaende(ctx, r() > 0.5 ? "husRoed" : "husGul", hx, h * (0.13 + r() * 0.03), 26, 1, "#c0392b");
+        if (this.storm) {
+            ctx.fillStyle = "rgba(10, 24, 34, 0.38)";
+            ctx.fillRect(0, 0, b, h);
+            ctx.save();
+            ctx.lineCap = "round";
+            for (i = 0; i < 34; i++) {
+                var liv = (this.sek * 0.22 + i * 0.37) % 1;
+                var by = (i + 0.5) / 34 * h + Math.sin(this.sek * 0.9 + i) * 5;
+                var bx = x0 + (this.sek * 26 + i * 97) % Math.max(1, bredde - 44);
+                ctx.strokeStyle = "rgba(235, 244, 246, " + (0.5 * Math.sin(liv * Math.PI)).toFixed(3) + ")";
+                ctx.lineWidth = 1.4 + (i % 3) * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(bx, by);
+                ctx.quadraticCurveTo(bx + 9 + i % 5, by - 4, bx + 20 + i % 7, by + 1);
+                ctx.stroke();
+            }
+            ctx.restore();
         }
-        /* Graner i rabatten mellem vejene */
-        var yTop = g.yNy + g.tykNy / 2 + 26;
-        var yBund = g.yGl - g.tykGl / 2 - 8;
-        for (i = 0; i < antal + 2; i++) {
-            var tx = x0 + 14 + r() * (x1 - x0 - 28);
-            var ty = yTop + r() * (yBund - yTop);
-            NK.Sprites.tegnStaaende(ctx, "gran", tx, ty, 16 + r() * 8, 0.9, "#2f6b3a");
-        }
-        for (i = 0; i < antal; i++) {
-            NK.Sprites.tegnStaaende(ctx, r() > 0.5 ? "husRoed" : "husGul",
-                x0 + 20 + r() * (x1 - x0 - 40), g.yGl + g.tykGl / 2 + 34 + r() * 20, 24, 1, "#c0392b");
-        }
+        ctx.drawImage(L.vej, 0, 0, b, h);
     };
 
     /* Roede baand under strækninger, hvor bilerne holder i koe. */
@@ -1010,18 +1049,22 @@
         var r = bil.retning;
         var vinkel = (r > 0 ? 0 : Math.PI) + r * haeld;
 
-        if (bil.lang) {
-            var cx = x - r * g.bilB * 0.95;
-            ctx.fillStyle = "#3a3f46";
-            ctx.fillRect(Math.min(x, cx) + g.bilB * 0.2, y - 1, g.bilB * 0.5, 2);
-            ctx.fillStyle = "#ece6d6";
-            NK.rundtRekt(ctx, cx - g.bilB * 0.4, y - g.bilH * 0.5, g.bilB * 0.8, g.bilH, 3);
-            ctx.fill();
-            ctx.fillStyle = "#c98b3a";
-            ctx.fillRect(cx - g.bilB * 0.4, y - 1.5, g.bilB * 0.8, 3);
+        var fra = -g.bilB * (bil.lang ? 1.36 : 0.5), lb = bil.lang && NK.Sprites.bil("lastbil");
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(vinkel);
+        /* Skyggen falder nedad til hoejre som paa luftfotoet */
+        ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+        NK.rundtRekt(ctx, fra + 2 + r, -g.bilH * 0.42 + 2 * r, g.bilB * 0.48 - fra, g.bilH * 0.88, 4);
+        ctx.fill();
+        if (lb) {
+            /* Lastbilen: foererhuset i rigtigt maal, kassen strakt bagud */
+            var lh = g.bilB * 0.56, ls = lh / lb.naturalHeight, hus = 100 * ls;
+            ctx.drawImage(lb, 200, 0, 100, lb.naturalHeight, g.bilB * 0.5 - hus, -lh / 2, hus, lh);
+            ctx.drawImage(lb, 0, 0, 201, lb.naturalHeight, fra, -lh / 2, g.bilB * 0.5 - hus - fra + 0.4, lh);
         }
-
-        NK.Sprites.tegn(ctx, bil.sprite, x, y, g.bilB, vinkel, 1, "#dfe7ee");
+        ctx.restore();
+        if (!lb) NK.Sprites.tegn(ctx, bil.sprite, x, y, g.bilB * 1.04, vinkel, 1, "#dfe7ee");
 
         if (bil.koe) {
             var bagX = x - r * (bil.lang ? g.bilB * 1.36 : g.bilB * 0.5);
@@ -1036,20 +1079,29 @@
     /* Forlygter, naar det er moerkt. Tegnes oven paa moerket. */
     NK.SimBro.prototype.tegnLys = function (ctx, styrke) {
         var g = this.g;
+        if (!this.kegle) {
+            /* Lyskeglen: skarp ved bilen og toner ud fremad og til siderne */
+            var k = this.kegle = document.createElement("canvas");
+            k.width = 96; k.height = 64;
+            var c = k.getContext("2d"), gr;
+            for (var sy = 0; sy < 64; sy++) {
+                for (var sx = 0; sx < 96; sx += 2) {
+                    var t = sx / 96, side = Math.abs(sy - 32) / (10 + 22 * t);
+                    var a = Math.max(0, 1 - side) * Math.pow(1 - t, 1.4);
+                    if (a > 0.01) { c.fillStyle = "rgba(255, 240, 196, " + a.toFixed(3) + ")"; c.fillRect(sx, sy, 2, 1); }
+                }
+            }
+        }
         ctx.save();
-        ctx.fillStyle = "rgba(255, 236, 160, " + (0.55 * styrke).toFixed(3) + ")";
         for (var i = 0; i < this.paaVej.length; i++) {
             var bil = this.paaVej[i];
             var r = bil.retning;
-            var x = this.xFraP(bil.p, r) + r * g.bilB * 0.5;
-            var y = bil.visY;
-            ctx.beginPath();
-            ctx.moveTo(x, y - g.bilH * 0.3);
-            ctx.lineTo(x + r * g.bilB * 1.3, y - g.bilH * 0.75);
-            ctx.lineTo(x + r * g.bilB * 1.3, y + g.bilH * 0.75);
-            ctx.lineTo(x, y + g.bilH * 0.3);
-            ctx.closePath();
-            ctx.fill();
+            ctx.save();
+            ctx.globalAlpha = 0.85 * styrke;
+            ctx.translate(this.xFraP(bil.p, r) + r * g.bilB * 0.47, bil.visY);
+            ctx.scale(r, 1);
+            ctx.drawImage(this.kegle, 0, -g.bilH * 0.75, g.bilB * 1.7, g.bilH * 1.5);
+            ctx.restore();
         }
         ctx.restore();
     };
@@ -1089,7 +1141,7 @@
         var g = this.g;
         var x = this.xFraP(u.p, u.bane.retning);
         var y = u.bane.y;
-        var blink = (Math.sin(this.sek * 9) + 1) / 2;
+        var blink = (Math.sin(this.sek * 2.4) + 1) / 2;
 
         ctx.save();
         ctx.globalAlpha = 0.25 + blink * 0.35;
@@ -1164,7 +1216,7 @@
             ctx.fillText(linjer[i].tid + " min", x + bred / 2 - 9, ly);
         }
         ctx.restore();
-        NK.tekst(ctx, retning > 0 ? "MOD JYLLAND" : "MOD FYN", x, y - hoej / 2 - 7, {
+        NK.tekst(ctx, retning > 0 ? "MOD FYN" : "MOD JYLLAND", x, y - hoej / 2 - 7, {
             justering: "center", farve: "#e8f0e8", font: "700 10px " + FONT
         });
     };
@@ -1179,15 +1231,18 @@
         var bred = R * 2 + 12 + tekstB;
         var x = cx - bred / 2 + R;
 
-        ctx.beginPath();
-        ctx.arc(x, cy, R, 0, Math.PI * 2);
-        ctx.fillStyle = "#f6f4ee";
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#2c313a";
-        ctx.stroke();
-        ctx.strokeStyle = "#2c313a";
-        for (var i = 0; i < 12; i++) {
+        var foto = NK.Sprites.bil("ur");
+        if (foto) {
+            NK.Sprites.skygge(ctx, x + 2, cy + 4, R * 2.5, R * 2.5, 0.5);
+            ctx.drawImage(foto, x - R * 1.05, cy - R * 1.05, R * 2.1, R * 2.1);
+        } else {
+            ctx.beginPath();
+            ctx.arc(x, cy, R, 0, Math.PI * 2);
+            ctx.fillStyle = "#f6f4ee";
+            ctx.fill();
+        }
+        ctx.strokeStyle = "#20242a";
+        for (var i = 0; i < (foto ? 0 : 12); i++) {
             var v = i / 12 * Math.PI * 2;
             ctx.lineWidth = i % 3 === 0 ? 2 : 1;
             ctx.beginPath();
@@ -1280,19 +1335,12 @@
         ctx.clearRect(0, 0, b, h);
 
         this.tegnVand(ctx);
-        this.tegnLand(ctx, 0, g.xVand0, h, 11);
-        this.tegnLand(ctx, g.xVand1, b, h, 77);
-
-        this.tegnGitterbro(ctx);
-        this.tegnVej(ctx, GAMMEL, g.yGl, g.tykGl);
-        this.tegnHaengebro(ctx);
-        this.tegnVej(ctx, NY, g.yNy, g.tykNy);
-
         if (this.vejarbejde) this.tegnVejarbejde(ctx);
         var koeMaerkater = this.tegnKoeZoner(ctx);
 
         for (i = 0; i < this.paaVej.length; i++) this.tegnBil(ctx, this.paaVej[i]);
         this.tegnUlykke(ctx);
+        if (this.lagene) this.nyBro(ctx, true);
 
         /* --- doegnets lys ------------------------------------------- */
         var moerke = moerkeVed(this.klokke);
@@ -1338,15 +1386,16 @@
             midtX, g.yNy - g.tykNy * 1.3 - 8,
             { justering: "center", farve: "#dfe7ee", font: "600 12px " + FONT });
         NK.tekst(ctx, BROER[GAMMEL].navn + "  ·  " + (100 - pct) + " %",
-            midtX, g.yGl + g.tykGl / 2 + 22,
+            midtX, g.yGl + g.tykGl / 2 + Math.min(22 + g.tykGl * 0.84, h - 52 - g.yGl - g.tykGl / 2),
             { justering: "center", farve: "#dfe7ee", font: "600 12px " + FONT });
 
-        this.tegnUr(ctx, midtX, yMidt);
+        /* Uret staar paa vandet mellem brotaarnene og den gamle bros piller */
+        this.tegnUr(ctx, midtX + 12, (g.yNy + g.tykNy * 1.13 + g.yGl - g.tykGl * 1.37) / 2);
 
-        NK.tekst(ctx, "FYN", g.xVand0 * 0.5, 30, { justering: "center", farve: "#ffffff", font: "700 20px " + FONT });
-        NK.tekst(ctx, "Middelfart", g.xVand0 * 0.5, 48, { justering: "center", farve: "#d5e6d8", font: "13px " + FONT });
-        NK.tekst(ctx, "JYLLAND", b - g.xVand0 * 0.5, 30, { justering: "center", farve: "#ffffff", font: "700 20px " + FONT });
-        NK.tekst(ctx, "Fredericia", b - g.xVand0 * 0.5, 48, { justering: "center", farve: "#d5e6d8", font: "13px " + FONT });
+        NK.tekst(ctx, "JYLLAND", g.xVand0 * 0.5, 30, { justering: "center", farve: "#ffffff", font: "700 20px " + FONT });
+        NK.tekst(ctx, "Fredericia", g.xVand0 * 0.5, 48, { justering: "center", farve: "#d5e6d8", font: "13px " + FONT });
+        NK.tekst(ctx, "FYN", b - g.xVand0 * 0.5, 30, { justering: "center", farve: "#ffffff", font: "700 20px " + FONT });
+        NK.tekst(ctx, "Middelfart", b - g.xVand0 * 0.5, 48, { justering: "center", farve: "#d5e6d8", font: "13px " + FONT });
 
         for (i = 0; i < this.paaVej.length; i++) {
             var bil = this.paaVej[i];

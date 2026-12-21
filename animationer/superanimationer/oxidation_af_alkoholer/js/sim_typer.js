@@ -26,14 +26,14 @@
     var MX = [252, 480, 696], ARR = [[322, 410], [552, 630]];
     var ZS = 33, MY = 50, BUND = 80, TOP = 4;
     var BORD = 372;
-    var TUBE = { x: 930, y0: 176, b: 60, h: 200 };
+    var TUBE = { x: 936, y0: 152, b: 64, h: 213 };
     var MAAL = document.createElement("canvas").getContext("2d");
-    var FL = { b: 62, h: 204, hjem: { x: 1117, y: 168, rot: 0 }, dryp: { x: 942, y: 148, rot: -2.25 } };
+    var FL = { b: 50, h: 50 * 640 / 154, hjem: { x: 1108, rot: 0 }, dryp: { x: 948, y: 126, rot: -2.25 } };
+    FL.hjem.y = BORD - FL.h;
     var FARVE = { alk: "#d9e6ee", alkL: "#ffffff", lilla: "#6d2a8f", lillaL: "#b06ad6", brun: "#a8844f", brunL: "#d4b483" };
     var A_ALK = 0.42, A_LILLA = 0.9;                  /* farveloes vaeske og violet permanganat (brun som paa fane 3) */
     /* Den brune sky stiger og lægger sig, og bundfaldet vokser (som glas A og B paa fane 3) */
     function sky(u) { return u < 0.5 ? NK.klamp(u * 2, 0, 1) * 0.9 : NK.lerp(0.9, 0.22, (u - 0.5) * 2); }
-    var KLODS = { forhold: 0.1629, hulY: 0.1333 };
 
     /* ----- Molekylerne: zigzag med den funktionelle gruppe i groenblaa -------------------- */
     function gruppe(mol) {
@@ -380,12 +380,11 @@
     };
 
     P.tegnLab = function (ctx, over) {
-        var g = this.glas, T = TUBE, kb = 44.94 * T.b / 60 * 1.56, kh = kb * KLODS.forhold, ky = BORD - kh;
-        /* Klodsen bag glasset, glasset, forkanten foran */
-        H.figur(ctx, "traeklods", T.x - kb / 2, ky, kb, kh, function (c, x, y, b, h) { c.fillStyle = "#a8743f"; c.fillRect(x, y, b, h); });
+        var g = this.glas, T = TUBE;
+        /* Glasset sidder i en klemme paa et stativ, saa bundfaldet kan ses */
+        H.labstativ(ctx, 866, T.y0 + 4, BORD, 850, 978, T.y0 + 34, T.x);
         H.reagensglas(ctx, T.x - T.b / 2, T.y0, T.b, T.h, { farve: g.c, lys: g.l, top: g.top, alfa: g.a, sky: g.sky, bund: g.bund,
             band: g.band ? { h: g.band, farve: g.bc, lys: g.bl, alfa: g.ba === undefined ? A_LILLA : g.ba } : null });
-        H.figur(ctx, "traeklods_forkant", T.x - kb / 2, ky + kh * KLODS.hulY, kb, kh * (1 - KLODS.hulY));
         H.skilt(ctx, g.navn, T.x, T.y0 - 18, 15);
 
         /* Draaberne */
@@ -401,6 +400,7 @@
 
         /* Flasken: spidsen er (fl.x, fl.y), og flasken drejes om den */
         var fl = this.fl, lys = over === "flaske";
+        if (fl.rot === 0) H.skygge(ctx, fl.x, BORD - 1, FL.b);
         ctx.save();
         ctx.translate(fl.x, fl.y);
         ctx.rotate(fl.rot);
@@ -409,7 +409,7 @@
             c.fillStyle = "#6b3a17"; c.fillRect(x, y + h * 0.3, b, h * 0.7); c.fillStyle = "#eee"; c.fillRect(x + b * 0.4, y, b * 0.2, h * 0.3);
         });
         ctx.shadowBlur = 0;
-        var e0 = 0.5596 * FL.h, e1 = 0.8558 * FL.h;
+        var e0 = 0.664 * FL.h, e1 = 0.923 * FL.h;
         /* Kun KMnO₄ som paa fane 3 (mærkaten "(sur)" er væk fra 14. dec. 2026: neutral opløsning) */
         H.tekst(ctx, "KMnO₄", 0, (e0 + e1) / 2, 12, F.TEKST, "center", "700");
         ctx.restore();

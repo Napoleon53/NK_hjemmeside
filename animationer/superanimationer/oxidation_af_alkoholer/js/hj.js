@@ -190,26 +190,40 @@
     /* Det trin, kortet staar ved (null i fri leg) */
     H.trin = function (sim) { return sim.motor && sim.motor.trin ? sim.motor.trin() : null; };
 
-    /* ----- ChatGPT-figurerne i bil/ (R27) ------------------------------------------------
-       Hentes alle med det samme; tegnefunktionerne tegner en enkel reserve,
-       indtil billedet er klar. Kilder: NK_Undervisning/animationsforslag/sb4.4-figurer
-       (stativ3, varmebad, draabeflaske, pipette) og reagensglas-figurer
-       (reagensglas, traeklods, traeklods_forkant). */
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026, R27) --------------------------------------
+       Reagensglas, stativer, varmebad, varmeplade, draabeflaske og pipette er fotos uden den
+       gamle tegning som forlaeg (NK_Undervisning/animationsforslag/loeft-19-dec, ret_oxidation.py).
+       Glassene er gennemsigtige: vaesken, draaberne og bundfaldet tegnes foerst. Hentes alle med
+       det samme; tegnefunktionerne tegner en enkel reserve, indtil billedet er klar. */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b;
     };
     H.klar = function (im) { return !!im && im.complete && im.naturalWidth > 0; };
-    ["reagensglas", "traeklods", "traeklods_forkant", "stativ3", "varmebad", "draabeflaske", "pipette"].forEach(H.bil);
+    ["reagensglas", "stativ", "varmebad", "varmeplade", "draabeflaske", "pipette", "stang", "fod", "klemme"].forEach(H.bil);
+    H.skygge = function (ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); };
+    /* Laboratoriestativet bag et glas: stangen ved x, foden fra fx0 til fx1, klemmen i hoejden yk hen til gx */
+    H.labstativ = function (ctx, x, top, bund, fx0, fx1, yk, gx) {
+        var st = H.bil("stang"), fo = H.bil("fod"), kl = H.bil("klemme");
+        if (!H.klar(st) || !H.klar(fo) || !H.klar(kl)) return;
+        var fh = (fx1 - fx0) * 32 / 424;
+        H.skygge(ctx, (fx0 + fx1) / 2, bund, fx1 - fx0);
+        ctx.drawImage(st, x - 3.5, top, 7, bund - top - fh * 0.5);
+        ctx.drawImage(fo, fx0, bund - fh, fx1 - fx0, fh);
+        var B = kl.naturalWidth, Hk = kl.naturalHeight, s = 0.2, hb = Hk * s, v = B * 0.235 * s, f = B * 0.375 * s, slut = gx - f * 0.62;
+        ctx.drawImage(kl, 0, 0, B * 0.235, Hk, x - v * 0.72, yk - hb / 2, v, hb);
+        ctx.drawImage(kl, B * 0.26, 0, B * 0.3, Hk, x + v * 0.28 - 0.5, yk - hb / 2, Math.max(1, slut - x - v * 0.28 + 1), hb);
+        ctx.drawImage(kl, B * 0.625, 0, B * 0.375, Hk, slut, yk - hb / 2, f, hb);
+    };
 
     /* ----- Reagensglasset --------------------------------------------------------------
        Glasset tegnes i et felt paa b x h (60 x 200 i bil-glassets enheder):
        indersiden er x 13-47, bunden inderst y 189 (som sprites/*.svg i den
        gamle udgave). BIL_MAAL er billedets plads i de enheder. Vaesken, farven og
        bundfaldet tegnes af koden (R27). */
-    var BIL_MAAL = { x: 6.29, y: 4.09, b: 44.94, h: 188.69 };
+    var BIL_MAAL = { x: 8.64, y: 5, b: 42.72, h: 190.6 };
     /* v = { farve, top (y i glassets enheder, fx 110), bund: brunsten 0-1, klar } */
     H.reagensglas = function (ctx, x, y, b, h, v, alfa) {
         ctx.save();
@@ -232,6 +246,12 @@
             g.addColorStop(1, v.farve);
             ctx.globalAlpha *= v.alfa === undefined ? 0.92 : v.alfa;
             ctx.fillStyle = g;
+            ctx.fillRect(13, top, 34, 200 - top);
+            /* Dybden: lidt moerkere ud mod glasset */
+            var gd = ctx.createLinearGradient(13, 0, 47, 0);
+            gd.addColorStop(0, "rgba(10, 14, 28, 0.42)"); gd.addColorStop(0.22, "rgba(10, 14, 28, 0)");
+            gd.addColorStop(0.78, "rgba(10, 14, 28, 0)"); gd.addColorStop(1, "rgba(10, 14, 28, 0.42)");
+            ctx.fillStyle = gd;
             ctx.fillRect(13, top, 34, 200 - top);
             /* Et lag oeverst (fx violette draaber, der ikke reagerer) */
             if (v.band && v.band.h > 0.2) {
@@ -257,15 +277,20 @@
             }
             if (v.bund) {
                 var bh = 26 * v.bund;
-                ctx.fillStyle = "#2a1a0c";
+                /* Finkornet brunsten, der har lagt sig: overfladen er ujaevn */
+                var gm = ctx.createLinearGradient(0, 189 - bh, 0, 190), i;
+                gm.addColorStop(0, "#4a2f18"); gm.addColorStop(0.35, "#2c1b0d"); gm.addColorStop(1, "#160d06");
+                ctx.fillStyle = gm;
                 ctx.beginPath();
-                ctx.ellipse(30, 189 - bh / 2, 17, bh / 2 + 3, 0, 0, Math.PI * 2);
+                ctx.moveTo(13, 200);
+                for (i = 0; i <= 17; i++) ctx.lineTo(13 + i * 2, 189 - bh * (0.86 + 0.05 * Math.sin(i * 0.62 + 0.4) + 0.025 * Math.sin(i * 1.5 + 1)) - 2 * Math.pow((i - 8.5) / 8.5, 2));
+                ctx.lineTo(47, 200);
+                ctx.closePath();
                 ctx.fill();
-                ctx.fillStyle = "rgba(90, 58, 30, 0.85)";
-                for (var i = 0; i < 9 * v.bund; i++) {
-                    ctx.beginPath();
-                    ctx.arc(16 + (i * 7.3) % 28, 189 - bh - 1 + (i % 3) * 2, 1.6, 0, Math.PI * 2);
-                    ctx.fill();
+                for (i = 0; i < 70 * v.bund; i++) {
+                    var kx = 14 + (i * 7.37) % 32, ky = 189 - bh * 0.8 + ((i * 0.618) % 1) * bh * 0.9;
+                    ctx.fillStyle = i % 3 ? "rgba(112, 76, 42, 0.5)" : "rgba(8, 4, 2, 0.55)";
+                    ctx.beginPath(); ctx.arc(kx, ky, 0.45 + (i % 4) * 0.16, 0, Math.PI * 2); ctx.fill();
                 }
             }
             ctx.restore();

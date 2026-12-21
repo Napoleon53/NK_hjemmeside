@@ -17,21 +17,26 @@
 
     var MAPPE = "sprites/";
 
-    /* Figurrunde 4. dec. 2026: glassene er ChatGPT-tegninger (bil/<navn>.webp).
-       Hvert billede har samme ramme som SVG'en, og glassets inderside er
-       foldet ind, saa den ligger praecis, hvor MAAL siger (se
-       ~/NK_Undervisning/animationsforslag/baegerglas-figurer/vaerktoej/proces.py).
-       over: stregerne og tallene (maalekolbens maerke) som SVG oven paa
-       billedet. Indtil billedet og stregerne er hentet, tegnes SVG'en som foer.
-       Anden runde (samme dag): karret med hane og sokkel, maalekolben, flasken,
-       krukken og spatlen er ogsaa ChatGPT-tegninger. */
+    /* Fotoudstyret (19. dec. 2026) i foto/. MAAL nedenfor er maalt i fotoene, saa
+       vaesken staar inde i glasset. over: stregerne og tallene som SVG oven paa
+       fotoet, i den ramme (ob x oh), de er tegnet i. Indtil et foto er hentet, tegnes
+       den gamle SVG. Prompter, originaler og vaerktoej:
+       ~/NK_Undervisning/animationsforslag/loeft-19-dec/ (lav_kit.py, ret_konc.py). */
     var BIL = {
-        glas1l: { over: "glas1l_streger.svg" },
-        maalekolbe: { over: "maalekolbe_streger.svg" },
+        glas1l: { over: "glas1l_streger.svg", ob: 180, oh: 240 },
+        maalekolbe: {},
         flaske: {},
         pulverglas: {},
-        spatel: {}
+        spatel: {},
+        vaegt: {},
+        vejebaad: {}
     };
+    /* Fotos uden en gammel SVG: hentes af sig selv og tegnes med NK.Sprites.foto */
+    var FOTO = {};
+    ["vejebaad_for", "pulver", "baeger"].forEach(function (n) {
+        FOTO[n] = new Image();
+        FOTO[n].src = "foto/" + n + ".webp?v=19dec";
+    });
 
     function hentBil(post, navn, b) {
         var mangler = b.over ? 2 : 1;
@@ -41,7 +46,7 @@
         }
         post.bil = new Image();
         post.bil.addEventListener("load", hentet);
-        post.bil.src = "bil/" + navn + ".webp";
+        post.bil.src = "foto/" + navn + ".webp?v=19dec";
         if (b.over) {
             post.over = new Image();
             post.over.addEventListener("load", hentet);
@@ -51,22 +56,16 @@
 
     var MAAL = {
         /* Baegerglasset paa 1 L paa fane 1: det indre, skalaen og tuden */
-        glas1l: { b: 180, h: 240, indV: 22, indH: 158, indTop: 18, indBund: 222, indR: 10, prL: 180, tudX: 14, tudY: 12, bund: 227 },
+        glas1l: { b: 180, h: 242.8, indV: 22, indH: 158, indTop: 18, indBund: 222, indR: 10, prL: 180, tudX: 14, tudY: 12, bund: 241.48 },
         /* Maalekolben paa fane 2: halsen, boblen og maerket */
-        maalekolbe: { b: 120, h: 260, halsV: 54, halsH: 66, halsTop: 10, halsBund: 150, bobleX: 60, bobleY: 202,
-                      bobleR: 48, bundY: 248, maerke: 60, tekstY: 214, bund: 256,
-                      /* Figurrunde 4. dec.: boblens inderside i bil/maalekolbe.webp, [y, halv bredde] fra
-                         halsen til bunden (maalt i billedet). Vaesken klippes til den; SVG'en havde cirklen. */
-                      indre: [[146,6],[150,6.9],[154,10.5],[158,17.3],[162,25.5],[166,31.1],[170,36.3],[174,40.5],[178,43.2],[182,45.3],[186,47.1],[190,48.5],[194,49.3],[198,50.0],[202,50.1],[206,50.1],[210,49.7],[214,49.2],[218,48.6],[222,47.8],[226,47.0],[230,45.8],[234,44.6],[238,43.3],[242,41.8],[246,40.1],[248,39.5]] },
+        maalekolbe: { b: 120, h: 260, halsV: 53.84, halsH: 66.16, halsTop: 5.2, halsBund: 128.32, bobleX: 60, bobleY: 201.85, bobleR: 50, bundY: 244.26, maerke: 92.32, tekstY: 216, bund: 255.88, indre: [[130.0, 8.5], [134.1, 10.3], [138.2, 12.7], [142.3, 15.7], [146.4, 19.2], [150.6, 22.7], [154.7, 26.3], [158.8, 29.8], [162.9, 33.0], [167.0, 36.1], [171.1, 38.8], [175.2, 41.4], [179.3, 43.5], [183.4, 45.5], [187.5, 47.2], [191.6, 48.6], [195.7, 49.8], [199.8, 50.9], [203.9, 51.5], [208.0, 51.8], [212.1, 51.7], [216.2, 51.5], [220.3, 50.9], [224.4, 50.1], [228.5, 48.8], [232.6, 47.2], [236.7, 45.4], [240.8, 43.0], [244.6, 25.7]] },
         /* Flasken paa fane 2 */
-        flaske: { b: 90, h: 140, indV: 12, indH: 78, indTop: 40, indBund: 134, etiketV: 16, etiketH: 74, etiketTop: 70,
-                  etiketBund: 110, bund: 138 },
+        flaske: { b: 90, h: 166.5, indV: 4.66, indH: 85.34, indTop: 59.92, indBund: 149.25, vaeskeTop: 75.84, etiketV: 5.72, etiketH: 84.28, etiketTop: 94.16, etiketBund: 131.27, bund: 163.45, halsY: 17.45 },
         /* Krukken, vaegten, vejebaaden og spatlen */
-        pulverglas: { b: 100, h: 130, indV: 10, indH: 90, indTop: 34, indBund: 126, indR: 9,
-                      etiketV: 12, etiketH: 88, etiketTop: 54, etiketBund: 108 },
-        vaegt: { b: 240, h: 130, skaalX: 120, skaalY: 13, skaalB: 156, dispV: 72, dispH: 168, dispTop: 68, dispBund: 94, bund: 128 },
-        vejebaad: { b: 120, h: 36, indV: 16, indH: 104, indBund: 14, bund: 34 },
-        spatel: { b: 160, h: 40, bladX: 22, bladY: 20, spidsX: 3, endeX: 157 }
+        pulverglas: { b: 100, h: 131.4, indV: 5.74, indH: 94.26, indTop: 40.6, indBund: 118.81, indR: 7, etiketV: 3.98, etiketH: 96.02, etiketTop: 54.65, etiketBund: 102.2, bund: 129.01 },
+        vaegt: { b: 240, h: 85.9, skaalX: 120, skaalY: 2.2, skaalB: 156, dispV: 64.9, dispH: 175.6, dispTop: 29.9, dispBund: 56.9, bund: 85.4 },
+        vejebaad: { b: 120, h: 35.4, indV: 12, indH: 108, indBund: 21, bund: 35 },
+        spatel: { b: 160, h: 13.1, bladX: 12, bladY: 6, spidsX: 1, endeX: 159 }
     };
 
     var FILER = {};
@@ -97,6 +96,13 @@
             }
         },
 
+        /* Et foto, eller null, til det er hentet */
+        foto: function (navn) {
+            var im = FOTO[navn];
+            if (!im && lager[navn] && lager[navn].bilKlar) im = lager[navn].bil;
+            return im && im.complete && im.naturalWidth > 0 ? im : null;
+        },
+
         klar: function (navn) {
             var p = lager[navn];
             return !!(p && p.klar);
@@ -112,7 +118,7 @@
             if (h === undefined) h = b * f.h / f.b;
             if (p.bilKlar) {
                 ctx.drawImage(p.bil, x, y, b, h);
-                if (p.over) ctx.drawImage(p.over, x, y, b, h);
+                if (p.over) ctx.drawImage(p.over, x, y, b * BIL[navn].ob / f.b, h * BIL[navn].oh / f.h);
             } else {
                 ctx.drawImage(p.img, x, y, b, h);
             }

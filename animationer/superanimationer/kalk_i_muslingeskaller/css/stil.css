@@ -1252,3 +1252,15 @@ html body.papirkort.papirkort .scenekort .sk-bund .knap.blaa:hover:not(:disabled
     html body.papirkort.papirkort .scenekort .sk-bund .besked { padding: 4px 9px; font-size: 0.88rem; line-height: 1.32; }
     html body.papirkort.papirkort .scenekort .sk-bund .knap.blaa { padding: 7px 14px; font-size: 0.92rem; }
 }
+
+/* ----- Den store lup (19. dec. 2026): kortet er lavt, med teksten og knapperne side om side ----- */
+html body.papirkort.papirkort .scenekort.naer { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; }
+html body.papirkort.papirkort .scenekort.naer .sk-hoved { grid-column: 1 / -1; }
+html body.papirkort.papirkort .scenekort.naer .sk-bund { margin: 0; }
+html body.papirkort.papirkort .scenekort.naer .sk-bund .besked { display: none; }
+html body.papirkort.papirkort .scenekort .sk-skridt li button {
+    display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+html body.papirkort.papirkort .scenekort .sk-bund .naerluk { min-width: 0; border: 1px solid #c9c2b0; background-color: transparent; color: var(--pk-tekst-svag); }
+html body.papirkort.papirkort .scenekort .sk-bund .naerluk[hidden] { display: none; }
+@media (max-width: 760px) { html body.papirkort.papirkort .scenekort.naer { display: block; } }

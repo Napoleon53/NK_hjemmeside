@@ -54,50 +54,18 @@
     T.SLAGS_FARVE = { m: "#9fb8d8", i: "#9fd8a9", h: "#d8d39f", a: "#c7a9dd" };
 
     /* ----- Rummet og bordet ------------------------------------------------ */
-    T.rum = function (ctx, W, H, gulvY) {
-        var g = ctx.createLinearGradient(0, 0, 0, gulvY);
-        g.addColorStop(0, "#262833");
-        g.addColorStop(1, "#1b1d24");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, gulvY);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
-        for (var x = 0; x < W; x += 64) ctx.fillRect(x, 0, 1, gulvY);
-        ctx.fillStyle = "#121318";
-        ctx.fillRect(0, gulvY, W, H - gulvY);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
-        ctx.fillRect(0, gulvY, W, 2);
+    /* Laboratoriet om aftenen (faelles/fotorum.js). Tingene staar paa linjen bordY. */
+    T.rum = function (ctx, W, H, bordY) {
+        if (NK.Fotorum && NK.Fotorum.tegn(ctx, W, H, bordY, 1)) return;
+        ctx.fillStyle = "#14161d";
+        ctx.fillRect(0, 0, W, H);
     };
 
-    /* Arbejdsbordet: bordpladen i hoejden y og skabe ned til gulvet */
-    T.bord = function (ctx, x0, x1, y, gulv) {
-        var plade = 12;
-        ctx.fillStyle = "#2a2e37";
-        ctx.fillRect(x0, y + plade, x1 - x0, gulv - y - plade);
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.4)";
-        ctx.lineWidth = 1;
-        var doer = Math.max(120, (x1 - x0) / 6);
-        for (var x = x0 + doer; x < x1 - 20; x += doer) {
-            ctx.beginPath();
-            ctx.moveTo(Math.round(x) + 0.5, y + plade + 6);
-            ctx.lineTo(Math.round(x) + 0.5, gulv);
-            ctx.stroke();
-        }
-        ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-        for (x = x0 + doer; x < x1 - 20; x += doer) {
-            ctx.fillRect(x - 14, y + plade + 18, 8, 3);
-            ctx.fillRect(x + 6, y + plade + 18, 8, 3);
-        }
-        ctx.fillStyle = "#3b404c";
-        ctx.fillRect(x0, y, x1 - x0, plade);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
-        ctx.fillRect(x0, y, x1 - x0, 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-        ctx.fillRect(x0, y + plade, x1 - x0, 4);
-    };
+    function skygge(ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); }
 
     /* ----- Proeverne --------------------------------------------------------
        En proeve tegnes med bundmidte (x, y) og hoejden h. Indholdet tegnes
-       foerst, og beholderens SVG lægges oven paa, saa glasset ligger foran. */
+       foerst, og fotoet af beholderen lægges oven paa, saa glasset ligger foran. */
 
     /* Den hoejde, en proeve kan have i en kasse, der er b bred og h hoej */
     T.proeveHoejde = function (g, b, h) {
@@ -110,192 +78,55 @@
         return h * M.b / M.h;
     };
 
-    /* En uregelmaessig klump med flad bund. (cx, bund) er bundmidten. */
-    function klump(ctx, r, cx, bund, rx, ry, farve, k) {
-        var n = 8, pkt = [];
-        for (var i = 0; i < n; i++) {
-            var v = Math.PI + i / n * Math.PI * 2 + (r() - 0.5) * 0.4;
-            var f = 0.78 + r() * 0.3;
-            var px = cx + Math.cos(v) * rx * f;
-            var py = bund - ry + Math.sin(v) * ry * f;
-            pkt.push([px, Math.min(py, bund)]);
-        }
-        ctx.beginPath();
-        pkt.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
-        ctx.closePath();
-        var g = ctx.createLinearGradient(cx - rx, bund - ry * 2, cx + rx, bund);
-        g.addColorStop(0, nuance(farve, 0.38));
-        g.addColorStop(0.55, farve);
-        g.addColorStop(1, nuance(farve, -0.4));
-        ctx.fillStyle = g;
-        ctx.fill();
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
-        ctx.lineWidth = Math.max(0.6, 0.8 * k);
-        ctx.stroke();
-        /* En flade, der fanger lyset */
-        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
-        ctx.beginPath();
-        ctx.moveTo(pkt[1][0], pkt[1][1]);
-        ctx.lineTo(pkt[2][0], pkt[2][1]);
-        ctx.lineTo(pkt[3][0], pkt[3][1]);
-        ctx.lineTo(cx, bund - ry * 0.9);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-        ctx.beginPath();
-        ctx.ellipse(cx - rx * 0.35, bund - ry * 1.35, rx * 0.16, ry * 0.12, -0.5, 0, Math.PI * 2);
-        ctx.fill();
+    /* Fotoet af det faste grundstof, staaende midt paa (cx, bund) og hoejst b x h stort */
+    var FASTE = D.GRUNDSTOFFER.filter(function (g) { return g.proeve.b !== "ampul"; }).map(function (g) { return g.z; });
+    function stykke(ctx, g, cx, bund, b, h) {
+        if (!S.bilKlar("proever")) return;
+        var P = S.BILMAAL.proever, i = FASTE.indexOf(g.z), k = Math.min(b / P.b, h / P.h);
+        ctx.drawImage(S.BIL.proever, i % P.soejler * P.b, Math.floor(i / P.soejler) * P.h, P.b, P.h, cx - P.b * k / 2, bund - (P.h - 2) * k, P.b * k, P.h * k);
     }
 
-    function kubeIndhold(ctx, g, x0, y0, k, tid) {
-        var M = MAAL.kube;
-        var ix = x0 + M.indV * k, iy = y0 + M.indTop * k;
-        var ib = (M.indH - M.indV) * k, ih = (M.indBund - M.indTop) * k;
-        var f = g.proeve.farve, r = froe(g.z);
-        var bund = iy + ih - 2 * k, mx = ix + ib / 2;
-        ctx.save();
+    function kubeIndhold(ctx, g, x0, y0, k) {
+        var M = MAAL.kube, mx = x0 + (M.indV + M.indH) / 2 * k, bund = y0 + M.indBund * k;
+        /* Lys bagfra i akrylen, saa ogsaa de moerke stoffer kan ses */
+        var gl = ctx.createRadialGradient(mx, bund - 20 * k, 2 * k, mx, bund - 20 * k, 30 * k);
+        gl.addColorStop(0, "rgba(196, 214, 236, 0.34)");
+        gl.addColorStop(1, "rgba(196, 214, 236, 0.07)");
+        ctx.fillStyle = gl;
+        ctx.fillRect(x0 + M.indV * k, y0 + M.indTop * k, (M.indH - M.indV) * k, (M.indBund - M.indTop) * k);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
         ctx.beginPath();
-        ctx.rect(ix, iy, ib, ih);
-        ctx.clip();
-        /* Kubens bund, der skinner lidt igennem */
-        ctx.fillStyle = "rgba(210, 230, 245, 0.06)";
-        ctx.fillRect(ix, iy, ib, ih);
-        var form = g.proeve.form, i;
-        if (form === "klump") {
-            klump(ctx, r, mx - 1 * k, bund, 15 * k, 11 * k, f, k);
-            if (g.z % 3 === 0) klump(ctx, r, mx + 11 * k, bund, 5 * k, 3.5 * k, nuance(f, -0.08), k);
-        } else if (form === "blok") {
-            var s = 17 * k, bx = mx - s / 2 - 2 * k, by = bund - s, d = 5 * k;
-            ctx.fillStyle = nuance(f, 0.4);
-            ctx.beginPath();
-            ctx.moveTo(bx, by); ctx.lineTo(bx + d, by - d); ctx.lineTo(bx + s + d, by - d); ctx.lineTo(bx + s, by);
-            ctx.closePath(); ctx.fill();
-            ctx.fillStyle = nuance(f, -0.32);
-            ctx.beginPath();
-            ctx.moveTo(bx + s, by); ctx.lineTo(bx + s + d, by - d); ctx.lineTo(bx + s + d, bund - d); ctx.lineTo(bx + s, bund);
-            ctx.closePath(); ctx.fill();
-            var gf = ctx.createLinearGradient(bx, by, bx + s, bund);
-            gf.addColorStop(0, nuance(f, 0.25));
-            gf.addColorStop(0.5, f);
-            gf.addColorStop(1, nuance(f, -0.2));
-            ctx.fillStyle = gf;
-            ctx.fillRect(bx, by, s, s);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-            ctx.beginPath();
-            ctx.moveTo(bx + s * 0.15, by + s * 0.85); ctx.lineTo(bx + s * 0.55, by + s * 0.15);
-            ctx.lineTo(bx + s * 0.72, by + s * 0.15); ctx.lineTo(bx + s * 0.32, by + s * 0.85);
-            ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
-            ctx.lineWidth = Math.max(0.6, 0.8 * k);
-            ctx.strokeRect(bx, by, s, s);
-        } else if (form === "krystal") {
-            var antal = 4 + Math.floor(r() * 2);
-            for (i = 0; i < antal; i++) {
-                var cx = ix + ib * (0.18 + 0.64 * (i + r() * 0.6) / antal);
-                var hh = (9 + r() * 14) * k, bb = (4 + r() * 4) * k;
-                var skaev = (r() - 0.5) * 5 * k;
-                ctx.fillStyle = nuance(f, 0.3);
-                ctx.beginPath();
-                ctx.moveTo(cx - bb, bund); ctx.lineTo(cx + skaev, bund - hh); ctx.lineTo(cx, bund);
-                ctx.closePath(); ctx.fill();
-                ctx.fillStyle = nuance(f, -0.28);
-                ctx.beginPath();
-                ctx.moveTo(cx, bund); ctx.lineTo(cx + skaev, bund - hh); ctx.lineTo(cx + bb, bund);
-                ctx.closePath(); ctx.fill();
-            }
-            /* Et glimt, der kommer og gaar */
-            var glimt = 0.5 + 0.5 * Math.sin((tid || 0) * 2.2 + g.z);
-            ctx.fillStyle = "rgba(255, 255, 255, " + (0.25 + 0.5 * glimt) + ")";
-            var gx = mx + 3 * k, gy = bund - 13 * k, gs = 2.4 * k;
-            ctx.beginPath();
-            ctx.moveTo(gx, gy - gs * 2); ctx.lineTo(gx + gs * 0.5, gy); ctx.lineTo(gx, gy + gs * 2); ctx.lineTo(gx - gs * 0.5, gy);
-            ctx.closePath(); ctx.fill();
-        } else if (form === "pulver") {
-            var gp = ctx.createLinearGradient(0, bund - 14 * k, 0, bund);
-            gp.addColorStop(0, nuance(f, 0.15));
-            gp.addColorStop(1, nuance(f, -0.25));
-            ctx.fillStyle = gp;
-            ctx.beginPath();
-            ctx.moveTo(ix + 2 * k, bund);
-            ctx.quadraticCurveTo(mx - 8 * k, bund - 4 * k, mx - 2 * k, bund - 13 * k);
-            ctx.quadraticCurveTo(mx + 3 * k, bund - 15 * k, mx + 8 * k, bund - 7 * k);
-            ctx.quadraticCurveTo(mx + 14 * k, bund - 2 * k, ix + ib - 2 * k, bund);
-            ctx.closePath();
-            ctx.fill();
-            for (i = 0; i < 26; i++) {
-                ctx.fillStyle = r() < 0.5 ? nuance(f, 0.3) : nuance(f, -0.35);
-                var px = mx + (r() - 0.5) * 22 * k, py = bund - r() * 9 * k;
-                ctx.fillRect(px, py, Math.max(0.8, 1.2 * k), Math.max(0.8, 1.2 * k));
-            }
-        } else if (form === "baand") {
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            var sti = function () {
-                ctx.beginPath();
-                ctx.moveTo(ix + 6 * k, bund - 3 * k);
-                for (var t = 0; t <= 1.001; t += 0.05) {
-                    var a = t * Math.PI * 5;
-                    ctx.lineTo(ix + 6 * k + t * 26 * k + Math.cos(a) * 3 * k, bund - 9 * k - Math.sin(a) * 7 * k);
-                }
-            };
-            ctx.strokeStyle = nuance(f, -0.35);
-            ctx.lineWidth = 4 * k;
-            sti();
-            ctx.stroke();
-            ctx.strokeStyle = nuance(f, 0.25);
-            ctx.lineWidth = 2.2 * k;
-            sti();
-            ctx.stroke();
-        } else if (form === "draabe") {
-            var gd = ctx.createRadialGradient(mx - 3 * k, bund - 8 * k, 1 * k, mx, bund - 4 * k, 14 * k);
-            gd.addColorStop(0, "#ffffff");
-            gd.addColorStop(0.25, nuance(f, 0.2));
-            gd.addColorStop(1, nuance(f, -0.45));
-            ctx.fillStyle = gd;
-            ctx.beginPath();
-            ctx.moveTo(mx - 13 * k, bund);
-            ctx.bezierCurveTo(mx - 13 * k, bund - 9 * k, mx - 4 * k, bund - 12 * k, mx + 2 * k, bund - 11 * k);
-            ctx.bezierCurveTo(mx + 11 * k, bund - 10 * k, mx + 13 * k, bund - 5 * k, mx + 13 * k, bund);
-            ctx.closePath();
-            ctx.fill();
-            ctx.fillStyle = gd;
-            ctx.beginPath();
-            ctx.ellipse(mx + 15 * k, bund - 1.6 * k, 2.6 * k, 1.6 * k, 0, 0, Math.PI * 2);
-            ctx.fill();
-        }
+        ctx.ellipse(mx, bund - 1 * k, 19 * k, 2.2 * k, 0, 0, Math.PI * 2);
+        ctx.fill();
+        stykke(ctx, g, mx, bund - 0.5 * k, 47 * k, 42 * k);
+    }
+
+    /* Ampullens indre i rammens enheder (28 x 100) */
+    function ampulSti(ctx, x0, y0, k) {
+        ctx.save();
+        ctx.translate(x0, y0);
+        ctx.scale(k, k);
+        ctx.beginPath();
+        ctx.moveTo(14, 3);
+        ctx.bezierCurveTo(14.6, 13, 24, 13, 24.1, 24);
+        ctx.lineTo(24.1, 86);
+        ctx.bezierCurveTo(24.1, 101, 3.9, 101, 3.9, 86);
+        ctx.lineTo(3.9, 24);
+        ctx.bezierCurveTo(4, 13, 13.4, 13, 14, 3);
+        ctx.closePath();
         ctx.restore();
     }
 
-    /* Ampullens omrids i filens enheder (samme som ampul.svg) */
-    function ampulSti(ctx, x0, y0, k) {
-        function p(x, y) { return [x0 + x * k, y0 + y * k]; }
-        var a;
-        ctx.beginPath();
-        a = p(18, 5); ctx.moveTo(a[0], a[1]);
-        var c = p(20, 1), e = p(22, 5); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]);
-        a = p(22, 22); ctx.lineTo(a[0], a[1]);
-        c = p(22, 30); e = p(30, 34); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]);
-        c = p(34, 37); e = p(34, 45); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]);
-        a = p(34, 88); ctx.lineTo(a[0], a[1]);
-        c = p(34, 97); e = p(25, 97); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]);
-        a = p(15, 97); ctx.lineTo(a[0], a[1]);
-        c = p(6, 97); e = p(6, 88); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]);
-        a = p(6, 45); ctx.lineTo(a[0], a[1]);
-        c = p(6, 37); e = p(10, 34); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]);
-        c = p(18, 30); e = p(18, 22); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]);
-        ctx.closePath();
-    }
-
-    function ampulIndhold(ctx, g, x0, y0, k, tid) {
+    function ampulIndhold(ctx, g, x0, y0, k) {
         var f = g.proeve.farve;
         ctx.save();
         ampulSti(ctx, x0, y0, k);
         ctx.clip();
         if (g.proeve.fyld === "vaeske") {
-            var dampY = y0 + 8 * k, vY = y0 + 72 * k + Math.sin((tid || 0) * 1.3) * 0.6 * k;
+            var dampY = y0 + 8 * k, vY = y0 + 72 * k;
             var gd = ctx.createLinearGradient(0, dampY, 0, vY);
-            gd.addColorStop(0, "rgba(180, 85, 42, 0.12)");
-            gd.addColorStop(1, "rgba(180, 85, 42, 0.5)");
+            gd.addColorStop(0, "rgba(196, 84, 34, 0.3)");
+            gd.addColorStop(1, "rgba(196, 84, 34, 0.66)");
             ctx.fillStyle = gd;
             ctx.fillRect(x0, dampY, 40 * k, vY - dampY);
             var gv = ctx.createLinearGradient(0, vY, 0, y0 + 97 * k);
@@ -319,29 +150,30 @@
             ctx.fillRect(x0, y0, 40 * k, 100 * k);
         } else {
             var gg = ctx.createLinearGradient(0, y0, 0, y0 + 97 * k);
-            gg.addColorStop(0, rgba(f, 0.3));
-            gg.addColorStop(1, rgba(f, 0.62));
+            gg.addColorStop(0, rgba(f, 0.28));
+            gg.addColorStop(1, rgba(f, 0.6));
             ctx.fillStyle = gg;
             ctx.fillRect(x0, y0, 40 * k, 100 * k);
         }
         ctx.restore();
     }
 
-    function olieIndhold(ctx, g, x0, y0, k, tid) {
-        var M = MAAL.olie, f = g.proeve.farve, r = froe(g.z + 5);
+    function olieIndhold(ctx, g, x0, y0, k) {
+        var M = MAAL.olie;
         var ix = x0 + M.indV * k, iy = y0 + M.indTop * k, ib = (M.indH - M.indV) * k, ih = (M.indBund - M.indTop) * k;
         ctx.save();
         NK.rundtRekt(ctx, ix, iy, ib, ih, M.indR * k);
         ctx.clip();
-        var oy = iy + ih * 0.22;
-        ctx.fillStyle = "rgba(233, 205, 110, 0.3)";
+        var oy = iy + ih * 0.2;
+        ctx.fillStyle = "rgba(196, 214, 236, 0.12)";
+        ctx.fillRect(ix, iy, ib, ih);
+        stykke(ctx, g, ix + ib / 2, iy + ih - 1.5 * k, 29 * k, 25 * k);
+        ctx.fillStyle = "rgba(226, 184, 70, 0.3)";
         ctx.fillRect(ix, oy, ib, ih);
-        ctx.fillStyle = "rgba(255, 240, 190, 0.45)";
-        ctx.fillRect(ix, oy, ib, Math.max(1, 1.2 * k));
-        var bund = iy + ih - 1.5 * k;
-        /* Metallet er matteret af en tynd hinde, derfor lidt graat */
-        klump(ctx, r, ix + ib * 0.36, bund, 9 * k, 6 * k, f, k);
-        klump(ctx, r, ix + ib * 0.72, bund, 6 * k, 4 * k, nuance(f, -0.06), k);
+        ctx.beginPath();
+        ctx.ellipse(ix + ib / 2, oy, ib / 2, 2 * k, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 232, 160, 0.5)";
+        ctx.fill();
         ctx.restore();
     }
 
@@ -355,12 +187,7 @@
         var x0 = x - b / 2, y0 = y - h;
         ctx.save();
         if (v.alfa !== undefined) ctx.globalAlpha *= NK.klamp(v.alfa, 0, 1);
-        if (v.skygge !== false) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
-            ctx.beginPath();
-            ctx.ellipse(x, y - 0.5, b * 0.44, Math.max(1.5, 3 * k), 0, 0, Math.PI * 2);
-            ctx.fill();
-        }
+        if (v.skygge !== false) skygge(ctx, x, y - 1, b * 1.1);
         if (v.lys) {
             ctx.strokeStyle = "rgba(242, 197, 61, " + (0.9 * v.lys) + ")";
             ctx.lineWidth = Math.max(1.5, 3 * k);
@@ -370,11 +197,14 @@
         if (p.b === "ampul") ampulIndhold(ctx, g, x0, y0, k, v.tid);
         else if (p.b === "olie") olieIndhold(ctx, g, x0, y0, k, v.tid);
         else kubeIndhold(ctx, g, x0, y0, k, v.tid);
-        if (!NK.Sprites.tegn(ctx, p.b, x0, y0, b, h)) {
-            ctx.strokeStyle = "rgba(220, 236, 248, 0.6)";
-            ctx.lineWidth = 1;
-            NK.rundtRekt(ctx, x0, y0, b, h, 4);
-            ctx.stroke();
+        if (S.klar(p.b)) {
+            if (p.b === "ampul") ctx.drawImage(S.BIL.ampul, x0 + 2 * k, y0, 24 * k, h);
+            else if (p.b === "olie") ctx.drawImage(S.BIL.praeparatglas, x0 + 0.85 * k, y0, 38.3 * k, h);
+            else {
+                /* I de smaa rum er kubens kanter svagere, saa stoffet ses bedst */
+                ctx.globalAlpha *= NK.klamp(0.45 + (h - 40) / 120, 0.45, 1);
+                ctx.drawImage(S.BIL.kube, x0, y0, b, h);
+            }
         }
         ctx.restore();
         return { x: x0, y: y0, b: b, h: h };
@@ -469,22 +299,23 @@
         ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
         NK.rundtRekt(ctx, m.x + 4, m.y + 6, m.b, m.h, 8);
         ctx.fill();
-        var gt = ctx.createLinearGradient(0, m.y, 0, m.y + m.h);
-        gt.addColorStop(0, "#5a3d27");
-        gt.addColorStop(1, "#3e2919");
-        ctx.fillStyle = gt;
-        NK.rundtRekt(ctx, m.x, m.y, m.b, m.h, 7);
-        ctx.fill();
-        ctx.fillStyle = "rgba(255, 220, 170, 0.12)";
-        ctx.fillRect(m.x + 6, m.y + 1, m.b - 12, 2);
-        /* Bagklaedningen */
         var ix = m.x + m.fr, iy = m.y + m.fr, ib = m.b - 2 * m.fr, ih = m.h - 2 * m.fr;
-        var gb = ctx.createLinearGradient(0, iy, 0, iy + ih);
-        gb.addColorStop(0, "#1f1b26");
-        gb.addColorStop(1, "#16131c");
-        ctx.fillStyle = gb;
-        NK.rundtRekt(ctx, ix, iy, ib, ih, 4);
-        ctx.fill();
+        ctx.fillStyle = "#2a1a12";
+        ctx.fillRect(m.x, m.y, m.b, m.h);
+        if (S.bilKlar("reol")) {
+            /* Rammen og bagklaedningen er skaaret af fotoet af reolen */
+            var im = S.BIL.reol, R = S.BILMAAL.reol.ramme, Q = S.BILMAAL.reol.rum, f = m.fr;
+            ctx.drawImage(im, Q[0], Q[1] + 50, Q[2], Q[3] - 50, ix, iy, ib, ih);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+            ctx.fillRect(ix, iy, ib, ih);
+            ctx.drawImage(im, 0, R[5], R[4], R[3] - R[5] - R[7], m.x, m.y, f, m.h);
+            ctx.drawImage(im, R[2] - R[6], R[5], R[6], R[3] - R[5] - R[7], m.x + m.b - f, m.y, f, m.h);
+            ctx.drawImage(im, 0, 0, R[2], R[5], m.x, m.y, m.b, f);
+            ctx.drawImage(im, 0, R[3] - R[7], R[2], R[7], m.x, m.y + m.h - f, m.b, f);
+        }
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ix, iy, ib, ih);
 
         /* Hovedgruppe og periode */
         var lpx = NK.klamp(m.cb * 0.3, 11, 15);
@@ -493,13 +324,13 @@
         m.gruppe.forEach(function (gp) {
             var lys = v.gruppeLys === gp.soejle;
             ctx.font = font(lys ? "800" : "700", lys ? lpx + 2 : lpx);
-            ctx.fillStyle = lys ? "#f2c53d" : "#8e8798";
+            ctx.fillStyle = lys ? "#f2c53d" : "#cfc3b6";
             ctx.fillText(String(gp.hg), gp.x, gp.y + 1);
         });
         m.periodeY.forEach(function (py, i) {
             var lys = v.periodeLys === i + 1;
             ctx.font = font(lys ? "800" : "700", lys ? lpx + 2 : lpx);
-            ctx.fillStyle = lys ? "#f2c53d" : "#8e8798";
+            ctx.fillStyle = lys ? "#f2c53d" : "#cfc3b6";
             ctx.fillText(String(i + 1), m.periodeX, py);
         });
 
@@ -530,7 +361,7 @@
 
         if (m.cb >= 26) {
             ctx.font = font("600", NK.klamp(m.cb * 0.24, 10, 13));
-            ctx.fillStyle = "#8e8798";
+            ctx.fillStyle = "#cfc3b6";
             ctx.fillText("overgangsmetaller", m.ovg.x, m.ovg.y);
         }
 
@@ -568,18 +399,16 @@
     T.montreRumTegn = function (ctx, m, g, v, tid) {
         var r = m.rum[g.z], n = r.niche, s = r.skilt;
         var inde = v.inde ? v.inde(g.z) : false;
-        var gn = ctx.createLinearGradient(0, n.y, 0, n.y + n.h);
-        gn.addColorStop(0, inde ? "#2e2937" : "#211d28");
-        gn.addColorStop(1, inde ? "#1d1a24" : "#18151e");
-        ctx.fillStyle = gn;
-        NK.rundtRekt(ctx, n.x, n.y, n.b, n.h, 3);
-        ctx.fill();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-        ctx.fillRect(n.x + 2, n.y, n.b - 4, 2);
+        if (S.bilKlar("reol")) {
+            /* Nichen: et udsnit af reolens rum, forskelligt fra rum til rum */
+            var Q = S.BILMAAL.reol.rum, qb = Q[3] * n.b / n.h;
+            ctx.drawImage(S.BIL.reol, Q[0] + (g.z * 173) % (Q[2] - qb), Q[1], qb, Q[3], n.x, n.y, n.b, n.h);
+        } else { ctx.fillStyle = "#3a2419"; ctx.fillRect(n.x, n.y, n.b, n.h); }
+        if (!inde) { ctx.fillStyle = "rgba(0, 0, 0, 0.3)"; ctx.fillRect(n.x, n.y, n.b, n.h); }
         if (inde) {
             /* Lille spot fra loftet af nichen */
             var sp = ctx.createRadialGradient(n.x + n.b / 2, n.y, 1, n.x + n.b / 2, n.y, n.h * 0.9);
-            sp.addColorStop(0, "rgba(255, 240, 210, 0.16)");
+            sp.addColorStop(0, "rgba(255, 232, 196, 0.42)");
             sp.addColorStop(1, "rgba(255, 240, 210, 0)");
             ctx.fillStyle = sp;
             ctx.fillRect(n.x, n.y, n.b, n.h);
@@ -644,15 +473,16 @@
     };
 
     /* ----- Kassen med proeverne -------------------------------------------- */
-    /* ChatGPT-kassen i tre stykker paa tvaers (enderne strækkes ikke i
-       bredden) og to paa langs: bagvaeggen over forsidens kant (y + 0,66 h)
-       og forsiden under den, saa proeverne staar, hvor de altid har staaet.
+    /* Trækassen i tre stykker paa tvaers (enderne strækkes ikke i bredden)
+       og to paa langs: bagvaeggen over forsidens kant (y + KANT h)
+       og forsiden under den, saa proeverne staar nede i kassen.
        kunFor: kun forsiden (tegnes oven paa proeverne). */
+    var KANT = 0.6;
     function kasseBil(ctx, x, y, b, h, kunFor) {
         var im = S.BIL.kasse, K = S.BILMAAL.kasse, W = im.naturalWidth, H = im.naturalHeight;
         var e = W * K.ende, f = H * K.for;
         var ed = Math.min(b * 0.2, e * h / H);
-        var dele = kunFor ? [[f, H, y + h * 0.66, y + h]] : [[0, f, y, y + h * 0.66], [f, H, y + h * 0.66, y + h]];
+        var dele = kunFor ? [[f, H, y + h * KANT, y + h]] : [[0, f, y + h * 0.3, y + h * KANT], [f, H, y + h * KANT, y + h]];
         dele.forEach(function (d) {
             var sh = d[1] - d[0], dh = d[3] - d[2];
             ctx.drawImage(im, 0, d[0], e, sh, x, d[2], ed, dh);
@@ -663,45 +493,18 @@
 
     /* Bagsiden og bunden. (x, y) er oeverste venstre hjoerne. */
     T.kasseBag = function (ctx, x, y, b, h) {
-        if (S.bilKlar("kasse")) { kasseBil(ctx, x, y, b, h, false); return; }
-        ctx.fillStyle = "#5a3f25";
-        ctx.fillRect(x + 4, y, b - 8, h);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-        for (var i = 1; i < 3; i++) ctx.fillRect(x + 4, y + h * i / 3, b - 8, 1.5);
-        ctx.fillStyle = "#3a2717";
-        ctx.fillRect(x + 4, y + h - 6, b - 8, 6);
+        skygge(ctx, x + b / 2, y + h - 3, b * 1.05);
+        if (S.bilKlar("kasse")) kasseBil(ctx, x, y, b, h, false);
     };
 
     /* Forsiden: to brede planker med stencileret tekst */
     T.kasseFor = function (ctx, x, y, b, h, tekst) {
-        var top = y + h * 0.66;
+        var top = y + h * KANT;
         var ph = (y + h - top) / 2;
-        var bil = S.bilKlar("kasse");
-        if (bil) kasseBil(ctx, x, y, b, h, true);
-        for (var i = 0; i < 2 && !bil; i++) {
-            var py = top + i * ph;
-            var gp = ctx.createLinearGradient(0, py, 0, py + ph);
-            gp.addColorStop(0, "#b98a55");
-            gp.addColorStop(1, "#946638");
-            ctx.fillStyle = gp;
-            ctx.fillRect(x, py + 1, b, ph - 2);
-            ctx.fillStyle = "rgba(255, 230, 190, 0.18)";
-            ctx.fillRect(x, py + 1, b, 1.5);
-            ctx.fillStyle = "#4b3420";
-            [x + 8, x + b - 8].forEach(function (nx) {
-                ctx.beginPath();
-                ctx.arc(nx, py + ph / 2, 1.8, 0, Math.PI * 2);
-                ctx.fill();
-            });
-        }
-        if (!bil) {
-            ctx.fillStyle = "#6d4a28";
-            ctx.fillRect(x, top - 2, 6, y + h - top + 2);
-            ctx.fillRect(x + b - 6, top - 2, 6, y + h - top + 2);
-        }
+        if (S.bilKlar("kasse")) kasseBil(ctx, x, y, b, h, true);
         if (tekst) {
             ctx.save();
-            ctx.fillStyle = "rgba(40, 24, 10, 0.72)";
+            ctx.fillStyle = "rgba(40, 22, 8, 0.85)";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             NK.passendeSkrift(ctx, tekst, b - 30, NK.klamp(ph * 0.62, 11, 18), 9, "800");
@@ -783,7 +586,7 @@
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
         ctx.fillRect(x + 4, y + 5, b, h);
         if (S.bilKlar("tavle")) {
-            /* ChatGPT-tavlen i ni stykker: rammen er 7 px som foer (forneden lidt
+            /* Tavlen i ni stykker: rammen er 7 px som foer (forneden lidt
                mere med kridtrenden), skiferen strækkes */
             var im = S.BIL.tavle, M = S.BILMAAL.tavle, W = im.naturalWidth, H = im.naturalHeight;
             var sv = W * M.v, sh = W * M.h, st = H * M.top, sb = H * M.bund;
@@ -795,24 +598,9 @@
                     ctx.drawImage(im, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
                 }
             }
-            ctx.restore();
-            return { x: x + 7, y: y + 7, b: b - 14, h: h - 14 };
         }
-        ctx.fillStyle = "#6b4a2e";
-        NK.rundtRekt(ctx, x, y, b, h, 4);
-        ctx.fill();
-        var r = 7;
-        var gt = ctx.createLinearGradient(x, y, x + b, y + h);
-        gt.addColorStop(0, "#27463a");
-        gt.addColorStop(1, "#1d362c");
-        ctx.fillStyle = gt;
-        ctx.fillRect(x + r, y + r, b - 2 * r, h - 2 * r);
-        ctx.fillStyle = "#5a3d25";
-        ctx.fillRect(x + 10, y + h - 3, b - 20, 6);
-        ctx.fillStyle = "#eeeeea";
-        ctx.fillRect(x + b * 0.18, y + h - 3, 14, 3.5);
         ctx.restore();
-        return { x: x + r, y: y + r, b: b - 2 * r, h: h - 2 * r };
+        return { x: x + 7, y: y + 7, b: b - 14, h: h - 14 };
     };
 
     var KRIDT = "#eef2ea";
@@ -880,66 +668,64 @@
     };
 
     /* ----- Flasken med stoffet (fane 2) --------------------------------- */
+    /* Vaesker staar i reagensflasken og faste stoffer i pulverglasset (fotos).
+       Etiketten skrives af koden og skygges ud mod siderne, saa den ligger rundt om glasset. */
     T.flaske = function (ctx, x, y, h, fo, v) {
         v = v || {};
-        var M = MAAL.flaske, k = h / M.h, b = M.b * k;
-        var x0 = x - b / 2, y0 = y - h;
+        var navn = fo.form === "vaeske" ? "flaske" : "pulverglas", M = S.BILMAAL[navn];
+        var k = fo.form === "vaeske" ? h / M.h : h * 0.88 / M.h, b = M.b * k;
+        var x0 = x - b / 2, y0 = y - M.h * k;
         ctx.save();
-        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
-        ctx.beginPath();
-        ctx.ellipse(x, y - 1, b * 0.44, Math.max(2, 4 * k), 0, 0, Math.PI * 2);
-        ctx.fill();
+        skygge(ctx, x, y - 1, b * 1.1);
         var ix = x0 + M.indV * k, iy = y0 + M.indTop * k, ib = (M.indH - M.indV) * k, ih = (M.indBund - M.indTop) * k;
+        var top = y0 + M.niveau * k;
         ctx.save();
-        NK.rundtRekt(ctx, ix, iy, ib, ih, M.indR * k);
+        NK.rundtRekt(ctx, ix, iy, ib, ih, 7 * k);
         ctx.clip();
         if (fo.form === "vaeske") {
-            var vy = iy + ih * 0.32;
-            var gv = ctx.createLinearGradient(0, vy, 0, iy + ih);
-            gv.addColorStop(0, rgba(fo.farve, 0.42));
-            gv.addColorStop(1, rgba(fo.farve, 0.62));
-            ctx.fillStyle = gv;
-            ctx.fillRect(ix, vy, ib, ih);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-            ctx.fillRect(ix, vy, ib, Math.max(1, 1.5 * k));
+            ctx.fillStyle = rgba(fo.farve, 0.42);
+            ctx.fillRect(ix, top, ib, ih);
+            ctx.beginPath();
+            ctx.ellipse(ix + ib / 2, top, ib / 2, 3 * k, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(228, 240, 252, 0.35)";
+            ctx.fill();
         } else {
             var r = froe(fo.nr + 40);
-            var py = iy + ih * 0.58;
-            var gp = ctx.createLinearGradient(0, py, 0, iy + ih);
-            gp.addColorStop(0, nuance(fo.farve, 0.05));
-            gp.addColorStop(1, nuance(fo.farve, -0.18));
+            var gp = ctx.createLinearGradient(ix, 0, ix + ib, 0);
+            gp.addColorStop(0, nuance(fo.farve, -0.5));
+            gp.addColorStop(0.25, nuance(fo.farve, -0.06));
+            gp.addColorStop(0.6, nuance(fo.farve, -0.02));
+            gp.addColorStop(1, nuance(fo.farve, -0.55));
             ctx.fillStyle = gp;
             ctx.beginPath();
             ctx.moveTo(ix, iy + ih);
-            ctx.lineTo(ix, py + 6 * k);
-            ctx.quadraticCurveTo(ix + ib / 2, py - 10 * k, ix + ib, py + 6 * k);
+            ctx.lineTo(ix, top + 5 * k);
+            ctx.bezierCurveTo(ix + ib * 0.3, top - 3 * k, ix + ib * 0.55, top - 5 * k, ix + ib, top + 3 * k);
             ctx.lineTo(ix + ib, iy + ih);
             ctx.closePath();
             ctx.fill();
-            for (var i = 0; i < 70; i++) {
-                ctx.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.12)";
-                ctx.fillRect(ix + r() * ib, py + r() * (ih * 0.42), 1.4 * k, 1.4 * k);
+            ctx.clip();
+            for (var i = 0; i < 260; i++) {
+                ctx.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.16)";
+                ctx.fillRect(ix + r() * ib, top - 4 * k + r() * (iy + ih - top), 1.1 * k, 1.1 * k);
             }
         }
         ctx.restore();
-        /* ChatGPT-flasken (sc6.1's) er lidt smallere og staar midt i kassen;
-           etiketten skrives oven paa dens blanke etiket */
-        var E = M;
-        if (S.bilKlar("flaske")) {
-            var fb = h * S.BIL.flaske.naturalWidth / S.BIL.flaske.naturalHeight;
-            ctx.drawImage(S.BIL.flaske, x - fb / 2, y0, fb, h);
-            E = S.BILMAAL.flaske;
-        } else NK.Sprites.tegn(ctx, "flaske", x0, y0, b, h);
+        if (S.bilKlar(navn)) ctx.drawImage(S.BIL[navn], x0, y0, b, M.h * k);
         /* Etiketten */
-        var ex = x0 + E.etiketV * k, ey = y0 + E.etiketTop * k, eb = (E.etiketH - E.etiketV) * k, eh = (E.etiketBund - E.etiketTop) * k;
-        ctx.fillStyle = "#fbfbf7";
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
-        ctx.lineWidth = 1;
-        NK.rundtRekt(ctx, ex, ey, eb, eh, 3);
-        ctx.fill();
-        ctx.stroke();
+        var ex = x0 + M.etiketV * k, ey = y0 + M.etiketTop * k, eb = (M.etiketH - M.etiketV) * k, eh = (M.etiketBund - M.etiketTop) * k;
+        ctx.fillStyle = "#f6f3ea";
+        ctx.fillRect(ex, ey, eb, eh);
         ctx.fillStyle = D.NIVEAUER[fo.niveau].farve;
-        ctx.fillRect(ex + 1, ey + 1, eb - 2, Math.max(2, eh * 0.08));
+        ctx.fillRect(ex, ey, eb, Math.max(2, eh * 0.08));
+        var ge = ctx.createLinearGradient(ex, 0, ex + eb, 0);
+        ge.addColorStop(0, "rgba(12, 16, 26, 0.62)");
+        ge.addColorStop(0.14, "rgba(12, 16, 26, 0.16)");
+        ge.addColorStop(0.3, "rgba(12, 16, 26, 0)");
+        ge.addColorStop(0.75, "rgba(12, 16, 26, 0.04)");
+        ge.addColorStop(1, "rgba(12, 16, 26, 0.68)");
+        ctx.fillStyle = ge;
+        ctx.fillRect(ex, ey, eb, eh);
         if (v.udenTekst) {
             ctx.fillStyle = "rgba(40, 44, 52, 0.35)";
             ctx.fillRect(ex + eb * 0.2, ey + eh * 0.34, eb * 0.6, Math.max(1, eh * 0.06));
@@ -953,9 +739,9 @@
         NK.passendeSkrift(ctx, fo.formelTekst, eb * 0.9, NK.klamp(eh * 0.3, 10, 24), 8, "700");
         ctx.fillText(fo.formelTekst, ex + eb / 2, ey + eh * 0.7);
         }
-        if (v.stjerne) T.stjerne(ctx, x + b * 0.36, y0 + 60 * k, Math.max(6, 9 * k), v.stjerne);
+        if (v.stjerne) T.stjerne(ctx, x + b * 0.38, y0 + M.indTop * k, Math.max(6, 9 * k), v.stjerne);
         ctx.restore();
-        return { x: x0, y: y0, b: b, h: h };
+        return { x: x0, y: y0, b: b, h: M.h * k };
     };
 
     T.flaskeBredde = function (h) { return h * MAAL.flaske.b / MAAL.flaske.h; };

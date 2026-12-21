@@ -179,35 +179,33 @@
     H.trin = function (sim) { return sim.motor && sim.motor.trin ? sim.motor.trin() : null; };
     H.fri = function (sim) { return !!sim.motor && sim.motor.erFri && sim.motor.erFri(); };
 
-    /* ----- ChatGPT-figurerne i bil/ (R27) ------------------------------------------------
-       Kilder: NK_Undervisning/animationsforslag/sb5.1-figurer (lommelygte, prisme,
-       drikkeglas, maaleglas, tomat), spektro-figurer (lampe, detektor, kuvette, oeje,
-       draabeflaske) og baegerglas-figurer (baegerglas). Tegnefunktionerne tegner en
-       enkel reserve, indtil billedet er hentet. */
+    /* ----- Fotos i foto/ (19. dec. 2026, R27) ---------------------------------------------
+       Lommelygte, prisme, drikkeglas, baegerglas, kuvette, lampehus, detektor, oeje, tomat,
+       stativ og hylde er fotos uden de gamle tegninger som forlaeg (NK_Undervisning/
+       animationsforslag/loeft-19-dec, ret_absorption.py). Glassene er gennemsigtige; vaesken og
+       lyset tegnes her. Tegnefunktionerne tegner en enkel reserve, indtil fotoet er hentet. */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b;
     };
     H.klar = function (im) { return !!im && im.complete && im.naturalWidth > 0; };
-    /* maaleglas og draabeflaske ligger i bil/ til tomatregnbuen, som ikke er med lige nu */
-    ["lommelygte", "prisme", "drikkeglas", "tomat", "baegerglas", "lampe", "detektor", "kuvette", "oeje"].forEach(H.bil);
+    ["lommelygte", "prisme", "drikkeglas", "tomat", "baegerglas", "lampe", "detektor", "kuvette", "oeje", "stang", "fod", "hylde"].forEach(H.bil);
 
-    /* Maalt med vaerktoej/proces.py (andel af billedets bredde og hoejde): vaeggenes
-       inderside (ix0, ix1), bunden inderst (bund) og kanten foroven (top) */
+    /* Maalt i fotoene (andel af billedets bredde og hoejde): vaeggenes inderside foroven (ix0, ix1)
+       og ved bunden (bx0, bx1, hvis glasset er smallere forneden), bunden inderst (bund), kanten
+       foroven (top) og hvor buet bunden og overfladen er (oval) */
     var MAAL = {
-        drikkeglas: { b: 313, h: 840, ix0: 0.085, ix1: 0.918, bund: 0.933, top: 0.012 },
-        maaleglas: { b: 199, h: 1100, ix0: 0.312, ix1: 0.683, bund: 0.933, top: 0.01 },
-        baegerglas: { b: 400, h: 480, ix0: 0.118, ix1: 0.858, bund: 0.915, top: 0.05 },
-        lommelygte: { b: 900, h: 173 },
-        prisme: { b: 520, h: 454 },
-        tomat: { b: 408, h: 420 },
-        oeje: { b: 240, h: 116 },
-        lampe: { b: 340, h: 360, ly: 0.4389 },
-        detektor: { b: 293, h: 360, sy: 0.4431 },
-        kuvette: { b: 172, h: 520, ix0: 0.0988, ix1: 0.9012, bund: 0.9481, top: 0.0519 },
-        draabeflaske: { b: 80, h: 240 }
+        drikkeglas: { b: 420, h: 1057, ix0: 0.06, ix1: 0.94, bx0: 0.115, bx1: 0.885, bund: 0.862, top: 0.02, oval: 0.035 },
+        baegerglas: { b: 620, h: 856, ix0: 0.118, ix1: 0.955, bund: 0.928, top: 0.06, oval: 0.028 },
+        lommelygte: { b: 900, h: 205 },
+        prisme: { b: 700, h: 607 },
+        tomat: { b: 500, h: 508 },
+        oeje: { b: 480, h: 294 },
+        lampe: { b: 560, h: 449, ly: 0.485 },
+        detektor: { b: 400, h: 518, sy: 0.448 },
+        kuvette: { b: 260, h: 950, ix0: 0.15, ix1: 0.85, bund: 0.945, top: 0.03 }
     };
     H.MAAL = MAAL;
 
@@ -218,6 +216,23 @@
         if (H.klar(im)) ctx.drawImage(im, x, y, b, h);
         else if (reserve) reserve(ctx, x, y, b, h);
         ctx.restore();
+    };
+    /* Hylden under noget, der staar frit: y er braettets overkant */
+    H.hylde = function (ctx, cx, y, w) {
+        var im = H.bil("hylde"), s = 0.36;
+        if (!H.klar(im)) return;
+        var hb = w / 2 / s, ih = im.naturalHeight;
+        ctx.drawImage(im, 0, 0, hb, ih, cx - w / 2, y, w / 2 + 0.5, ih * s);
+        ctx.drawImage(im, im.naturalWidth - hb, 0, hb, ih, cx, y, w / 2, ih * s);
+    };
+    /* Et stativ bag en ting: stangen ved x fra y0 ned til foden paa bordet ved y1 */
+    H.stativ = function (ctx, x, y0, y1, b) {
+        var st = H.bil("stang"), fo = H.bil("fod");
+        if (!H.klar(st) || !H.klar(fo)) return;
+        var hf = b * fo.naturalHeight / fo.naturalWidth;
+        if (NK.Fotorum) NK.Fotorum.skygge(ctx, x + b * 0.36, y1, b);
+        ctx.drawImage(st, x - 5, y0, 10, y1 - hf * 0.7 - y0);
+        ctx.drawImage(fo, x - b * 0.13, y1 - hf, b, hf);
     };
     function reserveKasse(ctx, x, y, b, h) {
         ctx.strokeStyle = "rgba(220, 230, 235, 0.6)";
@@ -235,31 +250,36 @@
         var ind = { x0: ix0, x1: ix1, top: top, bund: bund, x: x, y: y, b: b, h: h };
         ctx.save();
         if (alfa !== undefined) ctx.globalAlpha *= alfa;
+        if (NK.Fotorum && alfa === undefined) NK.Fotorum.skygge(ctx, (ix0 + ix1) / 2, y + h - 1, (ix1 - ix0) * 1.2);
         if (v && (v.niveau || 0) > 0) {
-            var hv = (bund - top) * v.niveau, yv = bund - hv;
+            var hv = (bund - top) * v.niveau, yv = bund - hv, ov = (M.oval || 0) * b * 1.4, bx0 = M.bx0 ? x + M.bx0 * b : ix0, bx1 = M.bx1 ? x + M.bx1 * b : ix1;
+            /* Vaeggen ved overfladen (drikkeglasset er smallere forneden) */
+            var vx0 = bx0 + (ix0 - bx0) * v.niveau, vx1 = bx1 + (ix1 - bx1) * v.niveau, mx = (vx0 + vx1) / 2;
             ctx.save();
             ctx.beginPath();
-            ctx.rect(ix0, yv, ix1 - ix0, bund - yv);
+            ctx.moveTo(vx0, yv); ctx.lineTo(vx1, yv); ctx.lineTo(bx1, bund);
+            if (ov) ctx.ellipse((bx0 + bx1) / 2, bund, (bx1 - bx0) / 2, ov, 0, 0, Math.PI); else ctx.lineTo(bx0, bund);
+            ctx.closePath();
+            ctx.globalAlpha *= v.alfa === undefined ? 0.85 : v.alfa;
+            ctx.fillStyle = v.spm ? "#9aa3ad" : (v.farve || "rgba(220, 235, 245, 0.35)");
+            ctx.fill();
             ctx.clip();
-            if (v.lag) {
-                v.lag.forEach(function (l) {
-                    var y0 = bund - (bund - top) * l.til, y1 = bund - (bund - top) * l.fra;
-                    ctx.fillStyle = l.farve;
-                    ctx.fillRect(ix0, Math.max(yv, y0), ix1 - ix0, y1 - Math.max(yv, y0) + 0.5);
-                });
-            } else {
-                ctx.globalAlpha *= v.alfa === undefined ? 0.85 : v.alfa;
-                ctx.fillStyle = v.spm ? "#9aa3ad" : (v.farve || "rgba(220, 235, 245, 0.35)");
-                ctx.fillRect(ix0, yv, ix1 - ix0, bund - yv);
-            }
+            /* Dybden: lidt moerkere ud mod vaeggen */
+            var gs = ctx.createLinearGradient(vx0, 0, vx1, 0);
+            gs.addColorStop(0, "rgba(10, 16, 30, 0.35)"); gs.addColorStop(0.16, "rgba(10, 16, 30, 0)");
+            gs.addColorStop(0.84, "rgba(10, 16, 30, 0)"); gs.addColorStop(1, "rgba(10, 16, 30, 0.35)");
+            ctx.fillStyle = gs;
+            ctx.fillRect(vx0, yv, vx1 - vx0, bund - yv + ov);
             ctx.restore();
             /* Overfladen */
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(ix0 + 1, yv + 1);
-            ctx.lineTo(ix1 - 1, yv + 1);
-            ctx.stroke();
+            ctx.save();
+            if (ov) {
+                ctx.beginPath(); ctx.ellipse(mx, yv, (vx1 - vx0) / 2, ov, 0, 0, Math.PI * 2);
+                ctx.fillStyle = v.spm ? "#9aa3ad" : (v.farve || "rgba(220, 235, 245, 0.35)"); ctx.fill();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.22)"; ctx.fill();
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.5)"; ctx.lineWidth = 1.2; ctx.stroke();
+            } else { ctx.fillStyle = "rgba(255, 255, 255, 0.6)"; ctx.fillRect(vx0, yv, vx1 - vx0, 1.6); }
+            ctx.restore();
             ind.yv = yv;
         }
         H.figur(ctx, navn, x, y, b, h, reserveKasse);

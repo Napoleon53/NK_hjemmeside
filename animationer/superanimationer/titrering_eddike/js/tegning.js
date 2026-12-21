@@ -21,65 +21,51 @@
     function font(vaegt, px) { return vaegt + " " + px + "px " + SKRIFT; }
     T.font = font;
 
-    /* ----- ChatGPT-figurerne (figurrunde 4. dec. 2026) ------------------------------
-       Maalene er i originalernes pixels: sc6.3's burette paa stativ (1024 x 1536)
-       og kolbe paa magnetomroerer (1254 x 1254), se
-       ~/NK_Undervisning/animationsforslag/titrering-figurer/. Billederne i bil/
-       er skaaret ud af dem (vaerktoej/proces.py), og tegnes i skiver, saa de
-       passer til de gamle maal i MAAL. Vaesken, menisken, inddelingen, tallene
-       og draaberne tegnes stadig her.
+    /* ----- Fotoudstyret (19. dec. 2026) ---------------------------------------------
+       Maalene er i originalfotoenes pixels (1024 x 1536). Vaesken, menisken,
+       inddelingen, tallene og draaberne tegnes her.
 
        Buretten: F enheder (som i MAAL.buret) pr. pixel, saa roerets ydre bredde
-       (x 598-656) er 16 enheder som i SVG'en, og aksen x 627,5 er x = 20.
-       Skiverne (raekker i originalen, billedet begynder i raekke 30):
-         A 30-120   kanten og toppen (naturlig stoerrelse)
-         B 120-676  roeret (strakt, saa 0-25 mL passer med inddelingen)
-         C 676-790  indsnaevringen og hanen (naturlig; hanens midte 765 er y 533)
-         D 790-898  spidsen (strakt, saa den ender i y 596 som i SVG'en) */
-    var F = 16 / 58;
-    var BUR = { y0: 30, b: 129, x0: 560 };
-    var yA0 = 2 + (30 - 34) * F, yA1 = 2 + (120 - 34) * F;
-    var yC0 = 533 - (765 - 676) * F, yC1 = 533 + (790 - 765) * F;
-    var sD = (596 - yC1) / (894 - 790);
-    var SKIVER = [[30, 120, yA0, yA1], [120, 676, yA1, yC0], [676, 790, yC0, yC1], [790, 898, yC1, yC1 + 108 * sD]];
-    function bx(X) { return 20 + (X - 627.5) * F; }
-    /* Vaesken bag glasset: roeret mellem de indre glaslinjer (x 609-647), stilken
-       gennem hanen (x 622-633) og spidsen (x 622-632 -> 626-628) */
-    var BUR_IND = [[bx(609), 8], [bx(647), 8], [bx(647), yC0], [bx(633), yC0 + 38 * F], [bx(633), yC1],
-                   [bx(628), yC1 + 98 * sD], [bx(626), yC1 + 98 * sD], [bx(622), yC1], [bx(622), yC0 + 38 * F], [bx(609), yC0]];
-    /* Hanens greb (x 686-712, raekke 710-821) drejer om sin midte (698,5; 765,5) */
-    var GREB = { x: bx(698.5), y: 533 + 0.5 * F, b: 26 * F, h: 111 * F };
-    /* Klemmen (x 80-690, raekke 300-392, midt 345): muffe og skrue om stangen
-       (x 190,5), armen (strakt) og de to gummikaeber om buretten (x 627) */
-    var KL = { y0: 300, h: 92, midt: 345, stang: 190.5, buret: 627, x0: 80, armV: 245, armH: 570, x1: 690 };
-    /* Kolben: billedet er originalen x 255-1000, raekke 30-953 i 0,6. Kanten
-       (raekke 36) er y 0, og den indre bund (926) er y 192 som i SVG'en. */
-    var FK = 192 / (926 - 36);
-    var KOL = { x0: 255, y0: 30, b: 745, h: 923, midt: 627.5 };
-    function lerp(a, b, u) { return a + (b - a) * u; }
-    /* Den indvendige halve bredde i originalens pixels i hoejden Y (maalt i sc6.3) */
-    function hwS(Y) {
-        if (Y < 44 || Y > 926) return 0;
-        if (Y < 245) return 85;
-        if (Y < 300) return lerp(85, 109, (Y - 245) / 55);
-        var w = 147 + 0.383 * (Math.min(Y, 880) - 400);
-        if (Y > 880) { var d = Y - 880, r = 46; w -= r - Math.sqrt(Math.max(0, r * r - d * d)); }
-        return w;
-    }
-    /* Omroereren: originalen x 224-1030, raekke 953-1224 (billedet i 0,65).
-       Kolbens bund staar i raekke 967; foedderne ender i 1222. Skiver x: lampen
-       224-560, midten 560-620 (strakt) og knappen 620-1030. */
-    var OMR = { x0: 224, y0: 953, s: 0.65, plade: 967, bund: 1222, v: 560, h: 620, x1: 1030, y1: 1224 };
-    /* Eddikeflasken: etikettens cremefarvede felt mellem de roede baand */
-    /* eddike2 (627 x 1423): etikettens cremefarvede felt, eddikens overflade, vaeskens
-       sider og bund og hjoernerne, alt som broek af billedets bredde b og hoejde h */
-    var EDD = { etTop: 0.5285, etBund: 0.7955, vaeske: 0.34, vx: 0.035, vb: 0.93, vbund: 0.95, vr: 0.07 };
+       (x 484-541) er 16 enheder, og aksen x 512,3 er x = 20. Skiver (raekker):
+         A 14-120     kanten (naturlig stoerrelse)
+         B 120-1270   roeret (strakt, saa 0-25 mL passer med inddelingen)
+         C 1270-1370  hanen (naturlig; dens midte 1331 er y 533)
+         D 1370-1522  spidsen (strakt, saa den ender i y 596) */
+    var F = 16 / 57;
+    var BUR = { y0: 14, b: 144, x0: 440 };
+    var yA0 = 2 + (14 - 17) * F, yA1 = 2 + (120 - 17) * F;
+    var yC0 = 533 - (1331 - 1270) * F, yC1 = 533 + (1370 - 1331) * F;
+    var sD = (596 - yC1) / (1518 - 1370);
+    var SKIVER = [[14, 120, yA0, yA1], [120, 1270, yA1, yC0], [1270, 1370, yC0, yC1], [1370, 1522, yC1, yC1 + 152 * sD]];
+    function bx(X) { return 20 + (X - 512.3) * F; }
+    var IV = 491, IH = 534;             /* roerets inderside */
+    /* Vaesken bag glasset: roeret, stilken gennem hanen og spidsen */
+    var BUR_IND = [[bx(IV), 8], [bx(IH), 8], [bx(IH), yC0], [bx(524), yC0 + 26 * F], [bx(524), yC1],
+                   [bx(517), yC1 + 144 * sD], [bx(507), yC1 + 144 * sD], [bx(500), yC1], [bx(500), yC0 + 26 * F], [bx(IV), yC0]];
+    /* Hanens greb foran proppen: vandret er lukket, lodret (langs roeret) er aaben */
+    var GREB = { b: 58, h: 58 * 70 / 307 };
+    /* Klemmen (560 x 62): muffe og skrue om stangen (0-131, stangen i 94), armen
+       (146-314, strakt) og baandet foran buretten (350-560, midt i 480) */
+    var KL = { b: 560, h: 62, s: 0.22 };
+    /* Kolben: billedet er fotoet x 50-974, raekke 64-1480. Foden (1471) staar i
+       y 197, og den indre bund (1405) er y 187. INDRE: halve indvendige bredder. */
+    var FK = 0.154;
+    var KOL = { x0: 50, y0: 64, b: 924, h: 1416, midt: 510.5, fod: 1471 };
+    var INDRE = [[110, 138], [374, 138], [424, 147], [524, 180], [624, 214], [724, 247], [824, 281], [924, 314], [1024, 347],
+                 [1124, 379], [1174, 394], [1224, 408], [1274, 420], [1324, 424], [1364, 414], [1390, 388], [1405, 350]];
+    /* Eddikeflasken: etikettens felt, eddikens overflade, vaeskens sider og bund og
+       hjoernerne, alt som broek af billedets bredde og hoejde */
+    var EDD = { etTop: 0.494, etBund: 0.784, vaeske: 0.372, vx: 0.066, vb: 0.872, vbund: 0.944, vr: 0.06 };
+    function skygge(ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); }
 
     function bil() { return !!(NK.Bil && NK.Bil.klar.apply(null, arguments)); }
     function im(n) { return NK.Bil.im(n); }
 
     /* ----- Rummet og bordet (som sc7.2) ----------------------------------------- */
+    var fotorum = false;
     T.rum = function (ctx, W, H, gulvY) {
+        fotorum = !!(NK.Fotorum && NK.Fotorum.tegn(ctx, W, H, gulvY - 12, NK.klamp(H / 640, 0.6, 1.3)));
+        if (fotorum) return;
         var g = ctx.createLinearGradient(0, 0, 0, gulvY);
         g.addColorStop(0, "#262833");
         g.addColorStop(1, "#1b1d24");
@@ -94,6 +80,7 @@
     };
 
     T.bord = function (ctx, x0, x1, y, gulv) {
+        if (fotorum) return;
         var plade = 12;
         ctx.fillStyle = "#2a2e37";
         ctx.fillRect(x0, y + plade, x1 - x0, gulv - y - plade);
@@ -156,21 +143,15 @@
        klemmens muffe og arm her og gummikaeberne foran buretten i T.buret. */
     T.stativ = function (ctx, g) {
         var s = g.s, x = g.stang.x;
-        if (bil("stang", "stang_top", "fod", "klemme")) {
-            var fs = F * s, fh = 36 * fs, fy = g.bordY - fh, fx0 = x - 44 * s, fx1 = x + 106 * s;
-            var st = im("stang_top"), sp = im("stang"), fo = im("fod"), kl = im("klemme");
-            var sx = x - 22.5 * fs, sb = 46 * fs, th = 80 * fs;
-            ctx.drawImage(sp, sx, g.stang.top + th - 1, sb, fy - g.stang.top - th + 3 * fs);
-            ctx.drawImage(st, sx, g.stang.top, sb, th);
-            /* Foden i tre skiver: endestykkerne i naturlig bredde, midten strakt */
-            ctx.drawImage(fo, 0, 0, 30, 36, fx0, fy, 30 * fs, fh);
-            ctx.drawImage(fo, 30, 0, 50, 36, fx0 + 30 * fs - 0.5, fy, fx1 - fx0 - 60 * fs + 1, fh);
-            ctx.drawImage(fo, 80, 0, 30, 36, fx1 - 30 * fs, fy, 30 * fs, fh);
-            /* Klemmens muffe og arm */
-            var ky = g.klemme - (KL.midt - KL.y0) * fs, kh = KL.h * fs;
-            var aV = x + (KL.armV - KL.stang) * fs, aH = g.cx + (KL.armH - KL.buret) * fs;
-            ctx.drawImage(kl, KL.armV - KL.x0, 0, KL.armH - KL.armV, KL.h, aV - 0.5, ky, Math.max(1, aH - aV + 1), kh);
-            ctx.drawImage(kl, 0, 0, KL.armV - KL.x0, KL.h, x - (KL.stang - KL.x0) * fs, ky, (KL.armV - KL.x0) * fs, kh);
+        if (bil("stang", "fod", "klemme")) {
+            var fb = 150 * s, fh = fb * 32 / 424, kl = im("klemme"), ks = KL.s * s, ky = g.klemme - KL.h / 2 * ks;
+            skygge(ctx, x - 44 * s + fb / 2, g.bordY, fb);
+            ctx.drawImage(im("stang"), x - 4 * s, g.stang.top, 8 * s, g.bordY - g.stang.top - fh * 0.5);
+            ctx.drawImage(im("fod"), x - 44 * s, g.bordY - fh, fb, fh);
+            /* Klemmens muffe om stangen og armen hen mod buretten */
+            var aV = x + (131 - 94) * ks, aH = g.cx - (480 - 350) * ks;
+            ctx.drawImage(kl, 0, 0, 131, KL.h, x - 94 * ks, ky, 131 * ks, KL.h * ks);
+            ctx.drawImage(kl, 146, 0, 168, KL.h, aV - 0.5, ky, Math.max(1, aH - aV + 1), KL.h * ks);
             return;
         }
         ctx.save();
@@ -293,7 +274,7 @@
 
     function K_BURET_TOM() { return 26.5; }
 
-    /* Buretten med ChatGPT-billedet: vaesken bag glasset, glasset i skiver,
+    /* Buretten med fotoet: vaesken bag glasset, glasset i skiver,
        inddelingen, tallene, klemmens kaeber foran, grebet og skiltet */
     function buretBil(ctx, g, v, a, opt) {
         var mb = MAAL.buret, s = g.s, x0 = g.buret.x, y0 = g.buret.y;
@@ -325,7 +306,7 @@
             ctx.drawImage(b, 0, k[0] - BUR.y0, BUR.b, k[1] - k[0], X(bx(BUR.x0)), Y(k[2]), BUR.b * F * s, (k[3] - k[2]) * s + 0.6);
         });
         /* Inddelingen: en streg pr. mL, lange streger ved hver 5. mL (som i SVG'en) */
-        var iv = bx(609) + 0.4;
+        var iv = bx(IV) + 0.4;
         ctx.lineCap = "round";
         for (var m = 0; m <= 25; m++) {
             var lang = m % 5 === 0, y = Y(mb.nulY + m * mb.prML);
@@ -341,8 +322,8 @@
             ctx.strokeStyle = "rgba(235, 245, 252, 0.9)";
             ctx.lineWidth = Math.max(1, 1.2 * s);
             ctx.beginPath();
-            ctx.moveTo(X(bx(609)), ny - 2.2 * s);
-            ctx.quadraticCurveTo(g.cx, ny + 2.2 * s, X(bx(647)), ny - 2.2 * s);
+            ctx.moveTo(X(bx(IV)), ny - 2.2 * s);
+            ctx.quadraticCurveTo(g.cx, ny + 2.2 * s, X(bx(IH)), ny - 2.2 * s);
             ctx.stroke();
         }
         /* Tallene ved de lange streger */
@@ -354,19 +335,17 @@
                 });
             }
         }
-        /* Klemmens to gummikaeber foran roeret */
+        /* Klemmens baand foran roeret */
         if (g.klemme && bil("klemme")) {
-            var fs = F * s;
-            ctx.drawImage(im("klemme"), KL.armH - KL.x0, 0, KL.x1 - KL.armH, KL.h,
-                g.cx + (KL.armH - KL.buret) * fs, g.klemme - (KL.midt - KL.y0) * fs, (KL.x1 - KL.armH) * fs, KL.h * fs);
+            var ks = KL.s * s;
+            ctx.drawImage(im("klemme"), 350, 0, 210, KL.h, g.cx - 130 * ks, g.klemme - KL.h / 2 * ks, 210 * ks, KL.h * ks);
         }
-        /* Grebet paa hanen: lodret er lukket (som i sc6.3), det drejer om til
-           vandret, naar hanen aabnes */
+        /* Grebet paa hanen: vandret er lukket, og det drejer op langs roeret, naar hanen aabnes */
         var gr = im(opt.haneLys && bil("greb_lys") ? "greb_lys" : "greb");
         if (gr && gr.complete && gr.naturalWidth > 0) {
             ctx.save();
-            ctx.translate(X(GREB.x), Y(GREB.y));
-            ctx.rotate(NK.klamp(a, 0, 1) * Math.PI / 2);
+            ctx.translate(X(20), Y(533));
+            ctx.rotate(-NK.klamp(a, 0, 1) * Math.PI / 2);
             ctx.drawImage(gr, -GREB.b * s / 2, -GREB.h * s / 2, GREB.b * s, GREB.h * s);
             ctx.restore();
         }
@@ -393,15 +372,8 @@
     /* Omroereren */
     T.omroerer = function (ctx, g) {
         if (bil("omroerer")) {
-            /* Billedet i tre skiver, saa det er 170 enheder bredt, og kolbens
-               bund (raekke 967) staar paa pladen */
-            var o = im("omroerer"), fo = 44 / (OMR.bund - OMR.plade) * g.ko, k = OMR.s;
-            var y = g.pladeY - (OMR.plade - OMR.y0) * fo, h = (OMR.y1 - OMR.y0) * fo;
-            var x0 = g.omr.x, x1 = g.omr.x + g.omr.b, bv = (OMR.v - OMR.x0) * fo, bh = (OMR.x1 - OMR.h) * fo;
-            var sy = 0, sh = (OMR.y1 - OMR.y0) * k;
-            ctx.drawImage(o, (OMR.v - OMR.x0) * k, sy, (OMR.h - OMR.v) * k, sh, x0 + bv - 0.5, y, x1 - x0 - bv - bh + 1, h);
-            ctx.drawImage(o, 0, sy, (OMR.v - OMR.x0) * k, sh, x0, y, bv, h);
-            ctx.drawImage(o, (OMR.h - OMR.x0) * k, sy, (OMR.x1 - OMR.h) * k, sh, x1 - bh, y, bh, h);
+            skygge(ctx, g.cx, g.bordY, g.omr.b);
+            ctx.drawImage(im("omroerer"), g.omr.x, g.pladeY, g.omr.b, g.bordY - g.pladeY);
             return;
         }
         NK.Sprites.tegn(ctx, "omroerer", g.omr.x, g.omr.y, g.omr.b, g.omr.h);
@@ -411,13 +383,11 @@
     function kolbeIndre(ctx, g) {
         var k = g.k, x = g.kolbe.x, y = g.kolbe.y;
         if (bil("kolbe")) {
-            /* Indersiden maalt i billedet (hwS), i kolbens enheder */
-            var Yv, fk = FK * k, cx = x + 75 * k;
+            /* Indersiden maalt i fotoet */
+            var fk = FK * k, cx = x + 75 * k, n;
             ctx.beginPath();
-            ctx.moveTo(cx - hwS(48) * fk, y + (48 - 36) * fk);
-            for (Yv = 48; Yv <= 926; Yv += 6) ctx.lineTo(cx - hwS(Yv) * fk, y + (Yv - 36) * fk);
-            ctx.lineTo(cx, y + 192 * k);
-            for (Yv = 926; Yv >= 48; Yv -= 6) ctx.lineTo(cx + hwS(Yv) * fk, y + (Yv - 36) * fk);
+            for (n = 0; n < INDRE.length; n++) ctx[n ? "lineTo" : "moveTo"](cx - INDRE[n][1] * fk, y + 197 * k - (KOL.fod - INDRE[n][0]) * fk);
+            for (n = INDRE.length - 1; n >= 0; n--) ctx.lineTo(cx + INDRE[n][1] * fk, y + 197 * k - (KOL.fod - INDRE[n][0]) * fk);
             ctx.closePath();
             return;
         }
@@ -460,7 +430,7 @@
             ctx.fillStyle = "#f4f6f8";
             ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
             ctx.lineWidth = 1;
-            NK.rundtRekt(ctx, g.cx - l / 2, y + 184 * k, l, 7 * k, 3.5 * k);
+            NK.rundtRekt(ctx, g.cx - l / 2, y + 179 * k, l, 7 * k, 3.5 * k);
             ctx.fill();
             ctx.stroke();
         }
@@ -475,7 +445,7 @@
         }
         if (bil("kolbe")) {
             var fk = FK * k;
-            ctx.drawImage(im("kolbe"), x + 75 * k - (KOL.midt - KOL.x0) * fk, y + (KOL.y0 - 36) * fk, KOL.b * fk, KOL.h * fk);
+            ctx.drawImage(im("kolbe"), x + 75 * k - (KOL.midt - KOL.x0) * fk, y + 197 * k - (KOL.fod - KOL.y0) * fk, KOL.b * fk, KOL.h * fk);
         } else {
             NK.Sprites.tegn(ctx, "kolbe", x, y, 150 * k, 200 * k);
         }
@@ -603,13 +573,14 @@
         }
         var eb, y, ialt = 0;
         linjer.forEach(function (l) { ialt += l.px * 1.15; });
-        if (bil("eddike2")) {
-            /* ChatGPT-flasken: eddiken tegnes bag plastikken, teksten paa
+        if (bil("eddike")) {
+            /* Fotoet: eddiken tegnes bag glasset, teksten paa
                etikettens cremefarvede felt */
-            var e = im("eddike2");
+            var e = im("eddike");
             b = h * e.naturalWidth / e.naturalHeight;
             x0 = cx - b / 2;
-            y0 = bund - h;
+            y0 = bund - h * 0.996;
+            skygge(ctx, cx, bund, b);
             ctx.save();
             ctx.fillStyle = "rgba(243, 239, 216, 0.32)";
             NK.rundtRekt(ctx, x0 + b * EDD.vx, y0 + h * EDD.vaeske, b * EDD.vb, h * (EDD.vbund - EDD.vaeske), b * EDD.vr);
@@ -637,12 +608,6 @@
             y += l.px * 1.15;
         });
         return { x: x0, y: y0, b: b, h: h };
-    };
-
-    /* Sproejteflasken med dysen i (x, y) og hoejden h */
-    T.sproejteflaske = function (ctx, x, y, h) {
-        var m = MAAL.sproejteflaske, k = h / m.h;
-        NK.Sprites.tegn(ctx, "sproejteflaske", x - m.dyse.x * k, y - m.dyse.y * k, m.b * k, h);
     };
 
     /* ----- Luppen -------------------------------------------------------------------- */

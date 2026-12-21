@@ -14,6 +14,16 @@ ammonium pKₛ 9,25 og tabellens pKₛ fra B6.2.
 ækvivalenspunktet giver syrens koncentration, halvækvivalenspunktet giver
 syrens pKₛ, og indikatorens omslag skal ligge i springet.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels valgte fotostilen som den foretrukne for alle animationer og bad om en runde i kemi B.
+Stativerne, buretten, klemmen, bægerglasset, magnetomrøreren, pH-meteret, elektroden og dråbeflasken med
+indikator er ægte fotos i `foto/`, lavet uden den gamle figur som forlæg, og bordet er laboratoriet fra
+`../faelles/fotorum.js`. Væsker, partikler, molekyler, tal og etiketternes tekst tegnes af koden. Opgaver og
+tekster er uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og
+værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_titsim.py`). Der er ingen
+selvtest til den; alle opgaver er set igennem på billeder uden fejl.
+
 ## Runde T30b (6. dec. 2026): pH = pKₛ i trin, mol eller mmol
 
 Niels om første udkast: "Jeg synes ikke pH=pKs selv skal komme op så

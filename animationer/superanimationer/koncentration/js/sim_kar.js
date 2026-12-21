@@ -27,7 +27,7 @@
         this.lup = { x: 660, y: 182, r: 136 };
         this.S = {
             krukke: { x: 42, y: BORD - 172, b: this.krukke.b, h: 170 },
-            tap: { x: this.g.x + 232 * this.g.k, y: this.g.y0 + 222 * this.g.k, b: 64 * this.g.k, h: 92 * this.g.k, side: "hoejre" },
+            tap: { x: this.g.x + 240 * this.g.k, y: this.g.y0 + 230 * this.g.k, b: 76 * this.g.k, h: 72 * this.g.k, side: "hoejre" },
             hane: { x: this.hane.x0 + 2, y: 6, b: this.hane.b - 6, h: ind.top - 14, side: "hoejre" }
         };
     }
@@ -232,13 +232,13 @@
         }
 
         if (this.fald) Tg.pulver(ctx, this.fald.x, this.fald.y, 24, 10, ST, 2);
-        if (this.spatel) Tg.spatel(ctx, this.spatel.x, this.spatel.y, 112, -0.05, ST, 1);
+        if (this.spatel) Tg.spatel(ctx, this.spatel.x, this.spatel.y, 136, -0.05, ST, 1);
 
         /* Luppen */
         if (this.V > 0) {
             H.kegle(ctx, (ind.x0 + ind.x1) / 2 + 30, ind.bund - 34, L.x, L.y, L.r);
             H.lup(ctx, L.x, L.y, L.r, this.ioner, farve, 21, this.arkSpm === "c" && !this.visC);
-            H.tekst(ctx, "Luppen viser altid lige meget væske", L.x, L.y + L.r + 24, 16, "#b9c2cd");
+            H.tekst(ctx, "Luppen viser altid lige meget væske", L.x, L.y + L.r + 37, 16, "#cfd7e0");
         }
         H.tekst(ctx, "Kobber(II)sulfat i vand", (ind.x0 + ind.x1) / 2, BORD + 22, 15, "#b9c2cd");
     };

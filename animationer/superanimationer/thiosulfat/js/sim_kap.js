@@ -19,9 +19,9 @@
         this.bordY = 0.01;          /* glassene ses oppefra: hele scenen er bordet */
         this.F = new NK.Kaploeb({
             glas: [{ x: 140, y: 268 }, { x: 410, y: 268 }, { x: 680, y: 268 }],
-            b: 190,
-            maale: { dx: 124, dy: 38, b: 34 },
-            ur: { x: 1020, y: 300, b: 112 }
+            b: 200,
+            maale: { dx: 134, dy: 44, b: 44 },
+            ur: { x: 1020, y: 308, b: 99 }
         });
         this.F.under = this.underGlas.bind(this);
         this.vis = {};

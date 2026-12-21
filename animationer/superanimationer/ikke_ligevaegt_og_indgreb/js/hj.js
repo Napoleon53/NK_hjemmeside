@@ -103,7 +103,7 @@
         O: ["#ff9a86", "#e5533d", "#a93226", "#7c2219"],
         C: ["#9aa3ae", "#4b5563", "#262d38", "#151a22"],
         S: ["#fff3a6", "#e8c62c", "#a98a10", "#7a630b"],
-        Hb: ["#b46a86", "#6e2346", "#3d1028", "#2a0a1b"],
+        Hb: ["#dc9dbb", "#8f3c66", "#5b2041", "#c98bab"],
         HbO2: ["#ff9a8c", "#d8343c", "#8e1622", "#5e0d16"]
     };
     H.KUGLE = KUGLE;
@@ -280,17 +280,18 @@
     /* Det trin, kortet staar ved (null i fri leg) */
     H.trin = function (sim) { return sim.motor && sim.motor.trin ? sim.motor.trin() : null; };
 
-    /* ----- ChatGPT-figurerne i bil/ (R27) ------------------------------------------------
-       Hentes alle med det samme; tegnefunktionerne tegner en enkel reserve,
-       indtil billedet er klar. Kilder: NK_Undervisning/animationsforslag/sb2.2-figurer. */
+    /* ----- Fotos i foto/ (19. dec. 2026, R27) ---------------------------------------------
+       Gaskammer, gasflaske, filter med hane, blodkar, lunger, muskel og bjerg er fotos uden de
+       gamle tegninger som forlaeg (NK_Undervisning/animationsforslag/loeft-19-dec, ret_indgreb_b.py).
+       Hentes alle med det samme; tegnefunktionerne tegner en enkel reserve, indtil fotoet er klar. */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b;
     };
     H.klar = function (im) { return !!im && im.complete && im.naturalWidth > 0; };
-    ["beholder", "gasflaske", "hane", "lunger", "muskel", "blodkar", "bjerg"].forEach(H.bil);
+    ["beholder", "beholder_lille", "gasflaske", "hane", "lunger", "muskel", "blodkar", "bjerg"].forEach(H.bil);
 
     /* Et billede i en kasse; hvis det ikke er hentet, tegnes reserve(ctx) */
     H.figur = function (ctx, navn, x, y, b, h, reserve, alfa) {
@@ -299,6 +300,20 @@
         if (alfa !== undefined) ctx.globalAlpha *= alfa;
         if (H.klar(im)) ctx.drawImage(im, x, y, b, h);
         else if (reserve) reserve(ctx, x, y, b, h);
+        ctx.restore();
+    };
+
+    H.skygge = function (ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); };
+    /* Et tyndt staalroer gennem punkterne */
+    H.roer = function (ctx, pk) {
+        ctx.save();
+        ctx.lineCap = "butt"; ctx.lineJoin = "round";
+        [["#59616b", 8, 0], ["#aab2bb", 5, -0.5], ["#f1f4f7", 1.5, -1.6]].forEach(function (l) {
+            ctx.strokeStyle = l[0]; ctx.lineWidth = l[1];
+            ctx.beginPath();
+            pk.forEach(function (p, i) { ctx[i ? "lineTo" : "moveTo"](p.x + l[2], p.y + l[2]); });
+            ctx.stroke();
+        });
         ctx.restore();
     };
 

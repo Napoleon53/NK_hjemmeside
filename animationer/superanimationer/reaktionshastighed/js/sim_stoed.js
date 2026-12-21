@@ -343,7 +343,7 @@
 
     /* ----- Steder ----------------------------------------------------------------------- */
     P.sted = function (id) {
-        if (id === "flaske") return { x: FLASKE.x - 36, y: FLASKE.y - 172, b: 72, h: 176, luft: 4, side: "hoejre" };
+        if (id === "flaske") return { x: FLASKE.x - H.FLASKE_B / 2 - 3, y: FLASKE.y - H.FLASKE_H - 4, b: H.FLASKE_B + 6, h: H.FLASKE_H + 8, luft: 4, side: "hoejre" };
         if (id === "klump") { var M = this.g[1].midt(); return { x: M.x - 90, y: M.y - 90, b: 180, h: 180, luft: 6, side: "venstre" }; }
         if (id === "glas0") return { x: GLAS[0].x, y: GLAS[0].y, b: GLAS[0].b, h: GLAS[0].h };
         if (id === "glas1") return { x: GLAS[1].x, y: GLAS[1].y, b: GLAS[1].b, h: GLAS[1].h };
@@ -377,10 +377,10 @@
         var flaskeVist = this.op !== "mg2" || this.knust || this.haeld;
         if (this.haeld) {
             var hd = this.haeld, u = hd.t, w = u < 0.3 ? NK.blod(u / 0.3) : (u > 0.75 ? 1 - NK.blod((u - 0.75) / 0.25) : 1);
-            var mi = hd.maal[hd.nr], til = mi === 0 ? { x: 470, v: -1.95 } : { x: 730, v: 1.95 };
-            x = NK.lerp(FLASKE.x, til.x, w); y = NK.lerp(FLASKE.y, 70, w); v = NK.lerp(0, til.v, w);
+            var mi = hd.maal[hd.nr], til = mi === 0 ? { x: 489, v: -1.95 } : { x: 711, v: 1.95 };
+            x = NK.lerp(FLASKE.x, til.x, w); y = NK.lerp(FLASKE.y, -36, w); v = NK.lerp(0, til.v, w);
             if (u > 0.32 && u < 0.72) {
-                var mx = x + 147 * Math.sin(v), my = y - 147 * Math.cos(v);
+                var mx = x + H.FLASKE_HALS * Math.sin(v), my = y - H.FLASKE_HALS * Math.cos(v);
                 ctx.save();
                 ctx.strokeStyle = this.op === "e2" ? "rgba(60, 120, 235, 0.8)" : "rgba(220, 240, 225, 0.75)";
                 ctx.lineWidth = 5;

@@ -45,7 +45,12 @@
     T.TILSTAND_FARVE = { fast: "#a9cdf0", delvist: "#e8c65a", flydende: "#f0a04b" };
 
     /* ----- Rummet og bordet (som sc4.1) ------------------------------------- */
+    /* Fotoet af koekkenet (faelles/fotorum.js); indtil det er hentet, den gamle vaeg og bordet */
+    var fotorum = false;
+    T.BAGKANT = 34;
     T.rum = function (ctx, W, H, gulvY) {
+        fotorum = !!(NK.Fotorum && NK.Fotorum.tegn(ctx, W, H, gulvY - 6, 1));
+        if (fotorum) return;
         var g = ctx.createLinearGradient(0, 0, 0, gulvY);
         g.addColorStop(0, "#262833");
         g.addColorStop(1, "#1b1d24");
@@ -60,6 +65,7 @@
     };
 
     T.bord = function (ctx, x0, x1, y, gulv) {
+        if (fotorum) return;
         var plade = 12;
         ctx.fillStyle = "#2a2e37";
         ctx.fillRect(x0, y + plade, x1 - x0, gulv - y - plade);
@@ -210,12 +216,33 @@
         };
     };
 
-    /* v: { fast: 0-100, farve, laag, vinkel, lys, harsk, tid, alfa, tom } */
+    /* Det hvide laag fra fotoet, farvet (én gang pr. farve) */
+    var laagLager = {};
+    function laaget(farve) {
+        var im = NK.Sprites.bil("smoerlaag");
+        if (!farve) return im;
+        if (laagLager[farve]) return laagLager[farve];
+        var c = document.createElement("canvas"), k = c.getContext("2d");
+        c.width = im.naturalWidth;
+        c.height = im.naturalHeight;
+        k.drawImage(im, 0, 0);
+        k.globalCompositeOperation = "multiply";
+        k.fillStyle = farve;
+        k.fillRect(0, 0, c.width, c.height);
+        k.globalCompositeOperation = "destination-in";
+        k.drawImage(im, 0, 0);
+        laagLager[farve] = c;
+        return c;
+    }
+
+    /* v: { fast: 0-100, farve, laag, vinkel, lys, harsk, tid, alfa, tom, loeftet } */
     T.glas = function (ctx, G, v) {
         var M = MAAL.glas, s = G.s;
         v = v || {};
+        var foto = NK.Sprites.bilKlar("smoerglas") && NK.Sprites.bilKlar("smoerlaag");
         ctx.save();
         if (v.alfa !== undefined) ctx.globalAlpha *= v.alfa;
+        if (foto && !v.loeftet && NK.Fotorum) NK.Fotorum.skygge(ctx, G.x, G.bund - 1, 50 * s);
         ctx.translate(G.x, G.bund);
         ctx.rotate(v.vinkel || 0);
         var ox = -M.b / 2 * s, oy = -M.bund * s;
@@ -273,10 +300,10 @@
                 ctx.beginPath();
                 ctx.moveTo(x0 - 2, y1 + 2);
                 ctx.lineTo(x0 - 2, topY + 2 * s);
-                var n = 6;
+                var n = 24;
                 for (var i = 0; i <= n; i++) {
                     var xx = x0 + (x1 - x0) * i / n;
-                    var yy = topY + Math.sin(i * 2.3 + 1) * 1.6 * s;
+                    var yy = topY + (Math.sin(i * 0.52 + 1) + 0.5 * Math.sin(i * 1.27)) * 1.1 * s;
                     ctx.lineTo(xx, yy);
                 }
                 ctx.lineTo(x1 + 2, y1 + 2);
@@ -303,10 +330,25 @@
                 }
             }
         }
+        if (foto && !v.tom) {
+            /* Rundt som en cylinder: moerkere mod siderne, lysest lidt til venstre */
+            var rg = ctx.createLinearGradient(x0, 0, x1, 0);
+            rg.addColorStop(0, "rgba(40, 22, 4, 0.5)");
+            rg.addColorStop(0.16, "rgba(40, 22, 4, 0.16)");
+            rg.addColorStop(0.36, "rgba(255, 255, 255, 0.12)");
+            rg.addColorStop(0.7, "rgba(40, 22, 4, 0.1)");
+            rg.addColorStop(1, "rgba(40, 22, 4, 0.52)");
+            ctx.fillStyle = rg;
+            ctx.fillRect(x0, fyldY - 2 * s, x1 - x0, y1 - fyldY + 4 * s);
+        }
         ctx.restore();
         /* Glasset og laaget ovenpaa */
-        NK.Sprites.tegn(ctx, "glas", ox, oy, M.b * s, M.h * s);
-        if (v.laag) {
+        if (foto) {
+            var fx0 = ox + 2.85 * s, fb = 54.3 * s, lh = 14 * s;
+            ctx.drawImage(NK.Sprites.bil("smoerglas"), fx0, oy + s, fb, 81 * s);
+            ctx.drawImage(laaget(v.laag), fx0, oy + s, fb, lh);
+        } else NK.Sprites.tegn(ctx, "glas", ox, oy, M.b * s, M.h * s);
+        if (v.laag && !foto) {
             ctx.fillStyle = rgba(v.laag, 0.62);
             NK.rundtRekt(ctx, ox + 4 * s, oy + M.laagTop * s, 52 * s, (M.laagBund - M.laagTop) * s, 3 * s);
             ctx.fill();
@@ -360,7 +402,8 @@
             s: s, x: x, top: bund - M.bund * s, b: M.b * s, h: M.h * s, bund: bund,
             rumV: x + M.rumV * s, rumH: x + M.rumH * s,
             fryserTop: bund - (M.bund - M.fryserTop) * s, fryserGulv: bund - (M.bund - M.fryserGulv) * s,
-            koeleTop: bund - (M.bund - M.koeleTop) * s, koeleGulv: bund - (M.bund - M.koeleGulv) * s
+            koeleTop: bund - (M.bund - M.koeleTop) * s, koeleGulv: bund - (M.bund - M.koeleGulv) * s,
+            baand: bund - (M.bund - M.baand) * s
         };
     };
 
@@ -378,13 +421,17 @@
     };
 
     T.vindue = function (ctx, V, tid) {
+        /* Dagslyset falder ind paa vaeggen omkring vinduet */
+        var mx = V.x + V.b / 2, my = V.top + V.h * 0.45, ud = V.h * 1.05;
+        var lg = ctx.createRadialGradient(mx, my, V.b * 0.35, mx, my, ud);
+        lg.addColorStop(0, "rgba(196, 214, 236, 0.34)");
+        lg.addColorStop(0.5, "rgba(196, 214, 236, 0.1)");
+        lg.addColorStop(1, "rgba(196, 214, 236, 0)");
+        ctx.fillStyle = lg;
+        ctx.fillRect(mx - ud, my - ud, 2 * ud, 2 * ud);
         NK.Sprites.tegn(ctx, "vindue", V.x, V.top, V.b, V.h);
-        /* Solen straaler en smule. I ChatGPT-vinduet sidder solen et andet sted */
+        /* Solen straaler en smule */
         var sol = V.sol;
-        if (NK.Sprites.bilKlar("vindue")) {
-            var BM = NK.Sprites.BILMAAL.vindue;
-            sol = { x: V.x + BM.solX * V.s, y: V.karmY - (MAAL.vindue.karmY - BM.solY) * V.s };
-        }
         var r = 46 * V.s * (1 + 0.06 * Math.sin(tid * 2));
         var g = ctx.createRadialGradient(sol.x, sol.y, r * 0.2, sol.x, sol.y, r * 1.5);
         g.addColorStop(0, "rgba(255, 244, 168, 0.45)");

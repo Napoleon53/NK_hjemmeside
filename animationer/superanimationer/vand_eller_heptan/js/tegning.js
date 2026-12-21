@@ -189,14 +189,15 @@
             if (stof.tilstand === "vaeske") {
                 var top = M.indBund - (M.indBund - M.indTop) * 0.55;
                 var t = stof.tint;
-                ctx.fillStyle = "rgba(" + t[0] + "," + t[1] + "," + t[2] + "," + Math.min(0.6, t[3] * 2.6) + ")";
-                NK.rundtRekt(ctx, M.indV, top, M.indH - M.indV, M.indBund - top, 7);
+                ctx.fillStyle = "rgba(" + t[0] + "," + t[1] + "," + t[2] + "," + t[3] + ")";
+                NK.rundtRekt(ctx, M.indV, top, M.indH - M.indV, M.indBund + 2 - top, 7);
                 ctx.fill();
-                ctx.strokeStyle = "rgba(55, 68, 82, 0.55)";
-                ctx.lineWidth = 1.4;
+                ctx.fillStyle = "rgba(220, 236, 250, 0.2)";
+                ctx.strokeStyle = "rgba(228, 240, 252, 0.6)";
+                ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.moveTo(M.indV, top);
-                ctx.lineTo(M.indH, top);
+                ctx.ellipse((M.indV + M.indH) / 2, top, (M.indH - M.indV) / 2 - 0.8, 2.6, 0, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.stroke();
             } else {
                 for (var i = 0; i < 46; i++) {
@@ -214,16 +215,15 @@
             ctx.restore();
         }
         NK.Sprites.tegn(ctx, "proeveglas", 0, 0, M.b, M.h);
-        /* ChatGPT-figuren har ingen etiket (i SVG'en er den en del af filen),
-           saa den tegnes her paa glasset */
-        if (NK.Sprites.bil("proeveglas")) {
-            NK.rundtRekt(ctx, M.etiketV, M.etiketTop, M.etiketH - M.etiketV, M.etiketBund - M.etiketTop, 2.5);
-            ctx.fillStyle = "#fbfbf7";
-            ctx.fill();
-            ctx.strokeStyle = "#8a8f96";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-        }
+        /* Etiketten er papir paa glasset og foelger dets runding */
+        var pg = ctx.createLinearGradient(M.etiketV, 0, M.etiketH, 0);
+        pg.addColorStop(0, "#cfccc4");
+        pg.addColorStop(0.22, "#f7f4ea");
+        pg.addColorStop(0.78, "#f7f4ea");
+        pg.addColorStop(1, "#c9c6be");
+        NK.rundtRekt(ctx, M.etiketV, M.etiketTop, M.etiketH - M.etiketV, M.etiketBund - M.etiketTop, 2);
+        ctx.fillStyle = pg;
+        ctx.fill();
         if (stof) {
             var bl = M.etiketH - M.etiketV - 6;
             ctx.scale(1 / k, 1 / k);

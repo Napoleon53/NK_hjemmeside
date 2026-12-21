@@ -4,8 +4,8 @@ Den første "superanimation": i modsætning til de øvrige animationer, som er �
 enkelt HTML-fil, ligger denne i sin egen mappe med adskilt CSS, JavaScript og
 sprites.
 
-Åbn **`index.html`**. Mappen er selvstændig — den henter kun filer inde fra sig
-selv, så den kan flyttes hvorhen som helst uden at der knækker noget.
+Åbn **`index.html`**. Mappen henter kun filer inde fra sig selv, bortset fra
+laboratoriet og termometeret på fane 4 (`../faelles/`).
 
 ## Hvad viser den
 
@@ -34,15 +34,16 @@ index.html          markup for alle fire faner + hjælpe-overlay
 css/stil.css        alt udseende. NB: decimaltal med PUNKTUM i CSS
 js/kerne.js         NK-navnerum, tid, dansk talformat, DPR-skarpt canvas,
                     målere, Y-mod-K-bjælken, ligevægtsmærkaten
-js/sprites.js       indlæser sprites/*.svg med <img> (ikke fetch — så det
+js/sprites.js       indlæser foto/*.webp med <img> (ikke fetch, så det
                     også virker over file://) og tegner dem drejet/skaleret
 js/graf.js          grafmotoren: flere serier, gruppeskift, auto-y-akse,
                     stiplet referencelinje
 js/sim_bro.js       fane 1     js/sim_natur.js   fane 2
 js/sim_marked.js    fane 3     js/sim_kemi.js    fane 4
 js/app.js           faneskift, tidsstyring, tastatur, tegneløkke
-sprites/*.svg       19 flade vektorfigurer — biler, huse, rensdyr, graner,
-                    mos, snefnug, grøntsager, kunde, bod, højbed, molekyler
+foto/*.webp         fotos (ChatGPT, 19. dec. 2026): luftfoto, broer, biler, vidde,
+                    rensdyr, lav, torv, bod, bede, kunder, varer, gasbeholder
+sprites/*.svg       de to molekyler
 _selvtest.html      udviklerværktøj, indgår ikke i animationen (se nedenfor)
 ```
 
@@ -52,9 +53,8 @@ ingenting.
 
 ## At rette i den
 
-**Sprites** kan skiftes ud ved bare at overskrive SVG-filen — samme filnavn,
-og resten passer sig selv. Figurerne tegnes centreret om et punkt og skaleres
-efter bredden, så billedforholdet er det eneste, der betyder noget.
+**Fotoene** står i listerne øverst i `js/sprites.js`. Nogle filer er ark med flere
+figurer (`ARK` og `UDSNIT`). Skiftes et foto ud, så skift også `UDGAVE`.
 
 **Modellernes konstanter** står øverst i hver `sim_*.js` med en kommentar om,
 hvad de gør. Vær opmærksom på et par ting:
@@ -77,3 +77,18 @@ den rigtige vej. Filen bruges ikke af animationen og kan slettes.
 I menuen fra 26. sept. 2026 som b2.0 (nr. 0, før Ligevægtsloven) i
 `animationer/kemi-b-filer/samling_b2.html` og i `FEEDBACK_EMNER` i
 `animationer/samling_alt_b.html` ("Dynamisk ligevægt").
+
+## Fotoudstyret (19. dec. 2026)
+
+Alle fire scener er fotos i stedet for flade tegninger. Modellerne, teksterne og panelet er uændrede.
+
+* **Broerne:** et luftfoto af et bælt med de to broer set lige ovenfra. Det, der står stille, tegnes én gang i to
+  lag (`faste()` i `js/sim_bro.js`) og kun igen, når vinduet ændrer størrelse. Bilerne kører under tårnenes
+  tværbjælker. De langsomme køretøjer er lastbiler. Uheldet lyser roligt op i stedet for at blinke.
+* **Rensdyrene:** to dyr går med to gangstillinger hver, et står, og et græsser. De nærmeste er størst og står forrest.
+* **Torvet:** seks kunder med to gangstillinger hver; varerne stikker op af kurven, når de har handlet. Hvert bed har
+  sin egen vare.
+* **Kemien:** en glascylinder med stempel i laboratoriet fra `../faelles/fotorum.js`. Stangen er lige lang hele tiden.
+
+Prompter, originaler og værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/lav_intro.py` og
+`ret_ligevaegt_intro.py`). Selvtesten rammer de samme ligevægte som før.

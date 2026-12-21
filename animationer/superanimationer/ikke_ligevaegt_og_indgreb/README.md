@@ -5,6 +5,16 @@ sig selv og fra `../faelles/` og virker også, når den åbnes direkte fra hardd
 menuen som nr. 2 i B2 Ligevægt (`b2.2`) og hører til afsnit B2.3 Ikke-ligevægt og indgreb i
 Kemibogen B.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels valgte fotostilen som den foretrukne for alle animationer og bad om en runde i kemi B.
+De to beholdere, gasflasken, hanen, lungerne, musklen, blodåren og bjerget er ægte fotos i `foto/`,
+lavet uden den gamle figur som forlæg, og bordet er laboratoriet fra `../faelles/fotorum.js`. Væsker,
+partikler, molekyler, tal og etiketternes tekst tegnes af koden. Opgaver og tekster er uændrede. Det, der står
+om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_indgreb_b.py`). Selvtesten: ALT OK (164
+påstande).
+
 ## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
 
 Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".

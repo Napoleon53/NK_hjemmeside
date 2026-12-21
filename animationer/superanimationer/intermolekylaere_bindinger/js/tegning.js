@@ -43,7 +43,11 @@
     T.LON_FARVE = "#5b6573";
 
     /* ----- Rummet og bordet (som sc4.1) --------------------------------------- */
+    /* Fotoet af laboratoriet (faelles/fotorum.js); indtil det er hentet, den gamle vaeg og bordet */
+    var FK = NK.Fotokammer, fotorum = false;
     T.rum = function (ctx, W, H, gulvY) {
+        fotorum = !!(NK.Fotorum && NK.Fotorum.tegn(ctx, W, H, gulvY - 4, NK.klamp(H / 640, 0.6, 1.3)));
+        if (fotorum) return;
         var g = ctx.createLinearGradient(0, 0, 0, gulvY);
         g.addColorStop(0, "#262833");
         g.addColorStop(1, "#1b1d24");
@@ -58,6 +62,7 @@
     };
 
     T.bord = function (ctx, x0, x1, y, gulv) {
+        if (fotorum) return;
         var plade = 10;
         ctx.fillStyle = "#2a2e37";
         ctx.fillRect(x0, y + plade, x1 - x0, gulv - y - plade);
@@ -154,13 +159,19 @@
     /* ----- Ballonen (som sc4.1) --------------------------------------------------
        fyld: 0 er tom, 1 er fuld ved 20 °C (varmere damp fylder mere). */
     T.ballonMaal = function (mx, my, s, fyld) {
-        var r = 28 * s * Math.cbrt(NK.klamp(fyld, 0, 1.6));
+        var r = FK.BALLON_R * s * Math.cbrt(NK.klamp(fyld, 0, 1.6));
         return { x: mx, y: my - 12 * s - r * 1.08, r: r };
     };
 
     T.ballon = function (ctx, mx, my, s, fyld, tid, farve) {
         farve = farve || "#e35d4f";
         ctx.save();
+        if (FK.klar("ballon") && FK.klar("ballon_glans") && FK.klar("slap")) {
+            var op = NK.klamp((fyld - 0.02) / 0.12, 0, 1), Bf = T.ballonMaal(mx, my, s, Math.max(fyld, 0.02));
+            FK.ballon(ctx, mx, my, s, Bf.r * (1 + Math.sin(tid * 1.4) * 0.008), op, farve);
+                        ctx.restore();
+            return;
+        }
         var hb = 24 * s;
         ctx.fillStyle = nuance(farve, -0.15);
         NK.rundtRekt(ctx, mx - hb, my - 4 * s, hb * 2, 9 * s, 3 * s);
@@ -252,12 +263,14 @@
     T.kammerBag = function (ctx, K, temp) {
         var r = K.rum, s = K.s;
         ctx.save();
+        var foto = FK.klar("kammer") && FK.klar("kammer_for");
+        if (foto) FK.kammerBag(ctx, K);
         var g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
         g.addColorStop(0, "#161920");
         g.addColorStop(1, "#1e222b");
         ctx.fillStyle = g;
-        NK.rundtRekt(ctx, r.x, r.y, r.b, r.h, 8 * s);
-        ctx.fill();
+        NK.rundtRekt(ctx, r.x, r.y, r.b, r.h, (foto ? 18 : 8) * s);
+        if (!foto) ctx.fill();
         ctx.clip();
         var kold = NK.klamp(-temp / 120, 0, 1);
         if (kold > 0) {
@@ -272,6 +285,7 @@
             ctx.fillStyle = gl;
             ctx.fillRect(r.x, r.y, r.b, r.h);
         }
+        if (foto) { ctx.restore(); return; }
         var yV = r.y + r.h - 12 * s;
         ctx.strokeStyle = varm > 0.05 ? "rgb(" + Math.round(90 + 165 * varm) + "," + Math.round(70 + 40 * varm) + ",50)" : "#3a3f4b";
         ctx.lineWidth = 2.2 * s;
@@ -287,7 +301,8 @@
     T.kammerFront = function (ctx, K, temp, v) {
         v = v || {};
         var s = K.s;
-        NK.Sprites.tegn(ctx, "kammer", K.x, K.y, K.b, K.h);
+        if (FK.klar("kammer") && FK.klar("kammer_for")) FK.kammerFor(ctx, K);
+        else NK.Sprites.tegn(ctx, "kammer", K.x, K.y, K.b, K.h);
         var rim = NK.klamp((-temp - 20) / 90, 0, 1);
         if (rim > 0) {
             var r = K.rum;
@@ -361,7 +376,11 @@
     T.termometer = function (ctx, TM, temp, v) {
         v = v || {};
         var s = TM.s, x = TM.x;
-        NK.Sprites.tegn(ctx, "termometer", TM.venstre, TM.top, TM.b, TM.h);
+        var fotoT = FK.klar("termometer");
+        if (fotoT) {
+            FK.termometer(ctx, TM);
+            FK.streger(ctx, TM, v.trin || 50, v.store || 100);
+        } else NK.Sprites.tegn(ctx, "termometer", TM.venstre, TM.top, TM.b, TM.h);
         var yT = TM.yFor(temp);
         ctx.save();
         var g = ctx.createLinearGradient(x - 2 * s, 0, x + 2 * s, 0);
@@ -380,12 +399,12 @@
             ctx.strokeStyle = stor ? "rgba(230, 240, 250, 0.85)" : "rgba(230, 240, 250, 0.45)";
             ctx.lineWidth = stor ? 1.4 : 1;
             ctx.beginPath();
-            ctx.moveTo(x + 7 * s, y);
-            ctx.lineTo(x + (stor ? 15 : 11) * s, y);
+            ctx.moveTo(x + (fotoT ? 10 : 7) * s, y);
+            ctx.lineTo(x + ((stor ? 15 : 11) + (fotoT ? 2 : 0)) * s, y);
             ctx.stroke();
             if (stor) {
                 ctx.fillStyle = "rgba(225, 232, 240, 0.9)";
-                ctx.fillText(D.grader(t, 0), x + 18 * s, y);
+                ctx.fillText(D.grader(t, 0), x + (fotoT ? 20 : 18) * s, y);
             }
         }
         if (v.stue) {
@@ -405,7 +424,7 @@
             ctx.lineWidth = 2;
             if (m.stiplet) ctx.setLineDash([3, 3]);
             ctx.beginPath();
-            ctx.moveTo(x - 7 * s, ym);
+            ctx.moveTo(x - (fotoT ? 10 : 7) * s, ym);
             ctx.lineTo(x - 17 * s, ym);
             ctx.stroke();
             ctx.setLineDash([]);
@@ -538,7 +557,19 @@
         if (v.valgt) T.deltaer(ctx, P.F, v.valgt, s, ox, oy);
         ctx.restore();
 
-        /* Rammen om glasset */
+        /* Rammen om glasset: staalringen, med en gul ring om, naar eleven skal se der */
+        if (FK.klar("lupring")) {
+            FK.lupring(ctx, ox, oy, L.r * 0.97);
+            if (v.gaet || v.lys) {
+                ctx.lineWidth = Math.max(3, L.r * 0.02);
+                ctx.strokeStyle = v.gaet ? "#f2c53d" : "rgba(242, 197, 61, " + (0.5 + 0.5 * v.lys) + ")";
+                ctx.beginPath();
+                ctx.arc(ox, oy, L.r * 1.049 + ctx.lineWidth / 2, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+            return;
+        }
         ctx.lineWidth = Math.max(6, L.r * 0.035);
         ctx.strokeStyle = v.gaet ? "#f2c53d" : (v.lys ? "rgba(242, 197, 61, " + (0.5 + 0.5 * v.lys) + ")" : "#607d8b");
         ctx.beginPath();

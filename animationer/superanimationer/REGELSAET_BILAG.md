@@ -50,6 +50,7 @@ Niels om listen over modstrid og forslagene: "Det er fint. Lav disse regelændri
 
 * **3. dec. 2026 om sb1.1 (første udkast):**
   * R27 (ny): "Det skal være en del af gennemgangen at du laver nye detaljerede chatgpt-figurer. (husk det) og gør det for denne".
+  * R27 (stilen, 19. dec. 2026): "jeg synes mange af tegningerne er meget svage moderationer", om fotoprøven "Ja wauvv!!!", og samme dag "Jeg er helt vild med den [...] jeg tænker lidt at nogle gennemgange med chatgpt har været alt for konservativ (og være varianter af den gamle stil).. kan du ikke skrive ind, at den nye tegnestil er den foretrukne?"
   * R7: "i trin 2.. skal man skrive at den ændrer sig med minusfortegn.. det er lidt tricky.. og ikke helt i tråd med hvordan vi plejer at bruge ordet ændrer. Måske skal du stille spørgsmålet lidt mindre tricky." Spørg om, hvor meget koncentrationen falder; arket viser selv Δ med minus.
   * R14: "Det andet minut er lidt stenet, at skulle gøre alt det samme igen."
   * R22: "I fane 2 er det dårlige farvevalg med blå på blå" (blå partikler på mørkeblå væske).
@@ -255,3 +256,11 @@ Efter den lette gennemgang af `kogepunkt`:
 > "Fint at du venter med at præsenere hylden.. men pludselig dukker de bare op samtidig med grafen.. hm det er bedre end ingenting, men der må gerne være lidt mere bygfiguren elementer.. så tingene ikke bare selv spawner."
 
 Roen står i R23 og tjeklisten. Dukker en del op, fordi opgaven er nået dertil (R13), bygger eleven den helst selv ind i figuren med et klik eller et svar, én del ad gangen, frem for at den kommer af sig selv.
+
+## 13. Færre minispørgsmål og gen 3-køen (19. dec. 2026)
+
+> "Jeg har ikke så meget tid lige de næste par dage, men jeg kunne godt tænke mig at vi automatiserer gennemgangen af animationer. Kan vi lave de kommende gen3-upgraderinger i en separatmappe, og så begynder vi at køre dem en ad gangen i en automatiseret process.. og så kan jeg senere i de kommende uger kigge dem igennem, og eventuelt justere og godkende, så de erstatter de nuværende gen 2."
+
+> "der er dog en tendens til at vi stiller lidt for mange stilladserende spørgsmål i nogle emner. Det er nemlig ikke en regel, at der skal være mange spørgsmål.. det skal flugte lidt med antallet af nye fagord.. fx i kvalitative figurer kan det være nødvendigt med en del introducerende spørgsmål, mens det i kvantatitve opgaver godt kan være lidt forstyrrende, hvis der foregår for meget oppe i kortet, når det måske bare skulle foregå på tavlen. Jeg efterlyser altså nok, at kortet noglegange til dels er en valgfri mode, mens men synligt kan vælge en lidt mere fri mode, hvor man ikke bliver bombarderet med små minispørgsmål (husk dette)."
+
+Han valgte bagefter: første opgave i trin og så frit, et byggeri ad gangen, når han selv trykker på en knap, ingen grænse for antallet af udkast, der venter, og fuld gen 3, hvor sjælen bliver. Reglerne står i R14, R33 og "Gen 3-køen".

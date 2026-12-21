@@ -5,6 +5,14 @@ filer inde fra sig selv og fra `../faelles/` og virker også, når den åbnes di
 harddisken. Den står i menuen som `c2.2` (`panel/menu.js`) og hører til afsnit 2.3
 Ionforbindelser i Kemibogen C.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. Saltglassene, spatlen, glasstaven, bægerglasset og bordet er fotos i `foto/`, lavet
+uden den gamle figur som forlæg, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, partikler,
+formler, tal og etiketternes tekst tegnes af koden. Opgaver, tekster og forløb er uændrede. Det, der
+står om `bil/` i de andre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/vaerktoej/` (`ret_saltbygger.py`). Selvtesten: ALT OK (151 påstande).
+
 ## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
 
 Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".

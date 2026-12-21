@@ -132,7 +132,7 @@
 
     /* ----- Steder og klik ------------------------------------------------------------------------ */
     P.sted = function (id) {
-        if (id === "kar") { var k = YK.kar(); k.luft = 6; k.side = "under"; return k; }
+        if (id === "kar") { var k = YK.kar(); k.luft = 6; k.side = "hoejre"; return k; }
         if (this.ark) {
             var e = this.ark.find(id);
             if (e) return this.motor.domSted(e);

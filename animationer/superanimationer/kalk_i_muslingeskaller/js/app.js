@@ -100,6 +100,7 @@
     function tastatur(e) {
         var sim = sims[aktivFane];
         if (e.key === "Escape") {
+            if (sim && sim.escape && !document.querySelector(".overlay.vis") && !NK.Rundvisning.aktiv()) sim.escape();
             lukAlle();
             if (NK.Rundvisning) NK.Rundvisning.luk();
             return;

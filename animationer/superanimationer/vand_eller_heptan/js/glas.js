@@ -17,7 +17,7 @@
    Resultatet (ét lag, to lag, oploest, oploeses ikke) er foerst klart,
    naar glasset er rystet og har staaet, til alt har lagt sig.
 
-   Koordinaterne i tegningen er reagensglas.svg's: indersiden er x 9-51,
+   Koordinaterne i tegningen er fotoets (sprites.js): indersiden er x 9-51,
    bunden y 351, og 1 mL er 20 enheder.
    ===================================================================== */
 (function () {
@@ -216,7 +216,8 @@
         var s = this.s(), c = s.farveI[this.opl];
         var styrke = this.blandbar() ? Math.min(0.85, 0.3 * (this.portioner - this.uopl) + 0.08 * Math.max(0, this.tilsaetT))
                                      : Math.min(0.16, 0.1 * this.rystTotal + 0.02 * this.portioner);
-        return [c[0], c[1], c[2], Math.max(tint[3], styrke)];
+        var andel = this.blandbar() ? Math.min(1, styrke * 3) : Math.min(0.5, styrke * 3);
+        return [NK.lerp(tint[0], c[0], andel), NK.lerp(tint[1], c[1], andel), NK.lerp(tint[2], c[2], andel), Math.max(tint[3], styrke)];
     };
 
     function blandFarve(a, b, t) {
@@ -248,16 +249,13 @@
         ctx.quadraticCurveTo(MIDT, y + bue, HOEJRE + 2, y - bue);
     }
 
-    function streg(ctx, y, bue, moerk) {
+    function streg(ctx, y, bue, styrke) {
         ctx.beginPath();
-        menisk(ctx, y, bue);
-        ctx.strokeStyle = "rgba(55, 68, 82, " + moerk + ")";
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-        ctx.beginPath();
-        menisk(ctx, y + 1.6, bue);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-        ctx.lineWidth = 1;
+        ctx.ellipse(MIDT, y, (HOEJRE - VENSTRE) / 2 - 1, bue, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(220, 236, 250, " + (0.3 * styrke) + ")";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(228, 240, 252, " + styrke + ")";
+        ctx.lineWidth = 1.5;
         ctx.stroke();
     }
 
@@ -311,7 +309,7 @@
                         if (x === VENSTRE) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                     }
                     ctx.strokeStyle = k % 2 ? "rgba(255, 255, 255, " + (0.5 * (1 - this.blandet)) + ")"
-                                            : "rgba(60, 75, 90, " + (0.28 * (1 - this.blandet)) + ")";
+                                            : "rgba(14, 24, 38, " + (0.4 * (1 - this.blandet)) + ")";
                     ctx.lineWidth = 1.1;
                     ctx.stroke();
                 }
@@ -319,8 +317,8 @@
         }
 
         /* Graensen mellem to lag */
-        if (lag.length === 2) streg(ctx, lag[0].til, 2.5, 0.6 * (1 - this.hvirvel * 0.8));
-        streg(ctx, top, 3, 0.55);
+        if (lag.length === 2) streg(ctx, lag[0].til, 4.2, 0.85 * (1 - this.hvirvel * 0.8));
+        streg(ctx, top, 4.2, 0.6);
 
         /* Emulsionen: maelket, med smaa draaber, der finder hjem til deres lag */
         if (s && s.tilstand === "vaeske" && !this.blandbar() && this.hvirvel > 0) {
@@ -366,9 +364,9 @@
         this.draaber.forEach(function (d) {
             ctx.beginPath();
             ctx.ellipse(MIDT, d.y, 2.2, 3, 0, 0, Math.PI * 2);
-            ctx.fillStyle = s ? rgba(s.tint, 2.2) : "rgba(200,220,240,0.5)";
+            ctx.fillStyle = s ? rgba(s.tint, 2) : "rgba(200,220,240,0.5)";
             ctx.fill();
-            ctx.strokeStyle = "rgba(60, 75, 90, 0.5)";
+            ctx.strokeStyle = "rgba(230, 240, 250, 0.5)";
             ctx.lineWidth = 0.8;
             ctx.stroke();
         });
@@ -384,7 +382,7 @@
         ctx.translate(x, y);
         ctx.rotate(v);
         ctx.fillStyle = farve;
-        ctx.strokeStyle = "rgba(70, 78, 88, 0.75)";
+        ctx.strokeStyle = farve === "#3b3046" ? "rgba(176, 164, 196, 0.8)" : "rgba(70, 78, 88, 0.75)";
         ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.rect(-r, -r * 0.8, r * 2, r * 1.6);

@@ -310,17 +310,21 @@
         ctx.restore();
     };
 
-    /* ----- ChatGPT-figurerne i bil/ (runde T24, 3. dec. 2026, R27) -----------------------
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026, R27) -----------------------------------------
+       Baegerglasset set skraat oppefra, maaleglasset, stopuret, termometeret, papiret og krydset er
+       fotos uden den gamle tegning som forlaeg (NK_Undervisning/animationsforslag/loeft-19-dec,
+       ret_thiosulfat.py). Bordet set oppefra er faelles/fotorum.js med data-rum="oppefra". */
+    /* -----------------------
        Hentes alle med det samme; tegnefunktionerne i forsoeg.js tegner en enkel figur,
        indtil billedet er klar. Prompter og originaler: NK_Undervisning/animationsforslag/sb1.4-figurer. */
     var BIL = {};
     H.bil = function (navn) {
         var b = BIL[navn];
-        if (!b) { b = BIL[navn] = new Image(); b.src = "bil/" + navn + ".webp"; }
+        if (!b) { b = BIL[navn] = new Image(); b.src = "foto/" + navn + ".webp?v=19dec"; }
         return b;
     };
     H.klar = function (im) { return !!im && im.complete && im.naturalWidth > 0; };
-    ["baegerglas_oppefra", "maaleglas", "stopur"].forEach(H.bil);
+    ["baegerglas_oppefra", "maaleglas", "stopur", "papir", "kryds", "termometer"].forEach(H.bil);
 
     /* Et kommatal med n decimaler: 0.0833 -> "0,083" */
     H.k = function (v, n) { return (v < 0 ? "−" : "") + Math.abs(v).toFixed(n === undefined ? 1 : n).replace(".", ","); };

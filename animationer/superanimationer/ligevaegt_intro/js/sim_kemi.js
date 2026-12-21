@@ -275,11 +275,12 @@
         ctx.clearRect(0, 0, b, h);
 
         /* --- baggrund ----------------------------------------------- */
-        var bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#23222c");
-        bg.addColorStop(1, "#16151c");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, b, h);
+        /* Plads til de to linjer under glasset, ogsaa i lave vinduer */
+        var bund = Math.min(h * 0.85, h - 113);
+        if (!(NK.Fotorum && NK.Fotorum.tegn(ctx, b, h, bund + 14, 1))) {
+            ctx.fillStyle = "#1c1c24";
+            ctx.fillRect(0, 0, b, h);
+        }
 
         /* --- beholder ----------------------------------------------- */
         var maksB = b * 0.60;
@@ -287,8 +288,13 @@
         var bx0 = b * 0.23;
         var bx1 = bx0 + boksB;
         var by0 = h * 0.15;
-        var by1 = by0 + h * 0.70;
+        var by1 = bund;
         var boksH = by1 - by0;
+        /* Fotoet af glascylinderen, 1200 x 712: det indre gaar fra 107 til 1146
+           og fra 35 til 678. Stemplet er 948 hoejt. */
+        var cyl = NK.Sprites.bil("cylinder"), stp = NK.Sprites.bil("stempel"), stg = NK.Sprites.bil("stang");
+        var cs = boksH / 643, stB = boksH * 0.085;
+        var inde1 = bx0 + maksB + stB + 4;
 
         var t = this.taeller();
         var c2 = t.n2 / (SKALA * this.volumen);
@@ -299,7 +305,12 @@
         var brunhed = 1 - Math.exp(-1.15 * c2 * vejlaengde);
 
         ctx.save();
-        NK.rundtRekt(ctx, bx0, by0, boksB, boksH, 12);
+        if (NK.Fotorum && cyl) {
+            NK.Fotorum.skygge(ctx, bx0 - 46 * cs, by1 + 24 * cs, 130 * cs);
+            NK.Fotorum.skygge(ctx, bx0 + maksB / 2, by1 + 24 * cs, maksB * 0.95);
+            NK.Fotorum.skygge(ctx, inde1 + 22 * cs, by1 + 20 * cs, 80 * cs);
+        }
+        NK.rundtRekt(ctx, bx0 - 2, by0, boksB + 2, boksH, 8);
         ctx.clip();
 
         /* Ren gas ses som en klar kolbe. Jo mere NO2, jo brunere - det
@@ -311,6 +322,16 @@
         ctx.fillRect(bx0, by0, boksB, boksH);
         ctx.fillStyle = "rgba(122, 52, 10, " + (brunhed * 0.95).toFixed(3) + ")";
         ctx.fillRect(bx0, by0, boksB, boksH);
+        /* Rund som en cylinder: moerkere foroven og forneden */
+        var rund = ctx.createLinearGradient(0, by0, 0, by1);
+        rund.addColorStop(0, "rgba(20, 26, 34, 0.62)");
+        rund.addColorStop(0.1, "rgba(20, 26, 34, 0.2)");
+        rund.addColorStop(0.3, "rgba(255, 255, 255, 0.1)");
+        rund.addColorStop(0.75, "rgba(20, 26, 34, 0.06)");
+        rund.addColorStop(0.92, "rgba(20, 26, 34, 0.26)");
+        rund.addColorStop(1, "rgba(20, 26, 34, 0.66)");
+        ctx.fillStyle = rund;
+        ctx.fillRect(bx0 - 2, by0, boksB + 2, boksH);
 
         /* Molekyler */
         for (i = 0; i < this.partikler.length; i++) {
@@ -338,68 +359,73 @@
         }
         ctx.restore();
 
-        /* Glasset */
-        ctx.save();
-        NK.rundtRekt(ctx, bx0, by0, boksB, boksH, 12);
-        ctx.strokeStyle = "rgba(220, 234, 245, 0.55)";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        var glans = ctx.createLinearGradient(bx0, 0, bx0 + boksB * 0.3, 0);
-        glans.addColorStop(0, "rgba(255, 255, 255, 0.16)");
-        glans.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = glans;
-        ctx.fill();
-        ctx.restore();
+        /* --- stemplet: stangen er lige lang hele tiden og gaar ud af billedet --- */
+        if (stp && stg) {
+            var sh = boksH * 0.075, sk = sh / stg.naturalHeight, sl = b * 0.41, knop = 210;
+            var sm = (by0 + by1) / 2;
+            ctx.drawImage(stg, 0, 0, 900, stg.naturalHeight, bx1 + stB - 2, sm - sh / 2, sl - knop * sk, sh);
+            ctx.drawImage(stg, stg.naturalWidth - knop, 0, knop, stg.naturalHeight, bx1 + stB - 2 + sl - knop * sk - 0.5, sm - sh / 2, knop * sk, sh);
+            ctx.drawImage(stp, bx1, by0 + 1, stB, boksH - 2);
+        } else {
+            ctx.fillStyle = "#7b8592";
+            ctx.fillRect(bx1, by0, stB, boksH);
+        }
 
-        /* --- stemplet ----------------------------------------------- */
-        ctx.fillStyle = "#7b8592";
-        NK.rundtRekt(ctx, bx1 - 2, by0 + 4, 16, boksH - 8, 4);
-        ctx.fill();
-        ctx.fillStyle = "#5d6773";
-        ctx.fillRect(bx1 + 14, (by0 + by1) / 2 - 6, Math.max(8, bx0 + maksB + 26 - bx1), 12);
-        ctx.fillStyle = "#8c96a3";
-        NK.rundtRekt(ctx, bx0 + maksB + 20, (by0 + by1) / 2 - 20, 14, 40, 5);
-        ctx.fill();
+        /* --- glasset ligger yderst: enderne i rigtigt maal, roeret strakt --- */
+        if (cyl) {
+            var gy = by0 - 35 * cs, gh = 712 * cs, v0 = bx0 - 107 * cs, v1 = v0 + 150 * cs, h1 = inde1 + 54 * cs, h0 = h1 - 90 * cs;
+            /* Samlingerne ligger paa hele skaermpunkter, saa de ikke ses */
+            var dpr = this.l._dpr || 1;
+            v1 = Math.round(v1 * dpr) / dpr;
+            h0 = Math.round(h0 * dpr) / dpr;
+            ctx.drawImage(cyl, 0, 0, 150, 712, v0, gy, v1 - v0, gh);
+            ctx.drawImage(cyl, 150, 0, 960, 712, v1, gy, h0 - v1, gh);
+            ctx.drawImage(cyl, 1110, 0, 90, 712, h0, gy, h1 - h0, gh);
+        } else {
+            ctx.strokeStyle = "rgba(220, 234, 245, 0.55)";
+            ctx.lineWidth = 3;
+            NK.rundtRekt(ctx, bx0, by0, maksB + stB, boksH, 8);
+            ctx.stroke();
+        }
 
-        NK.tekst(ctx, "V = " + NK.tal(this.volumen, 2) + " L", bx1 + 22, by0 + 18, {
-            farve: "#aeb7c2", font: "600 12px 'Segoe UI', sans-serif"
+        NK.tekst(ctx, "V = " + NK.tal(this.volumen, 2) + " L", Math.max(bx0 + 290, bx1 + stB / 2), by0 - 24, {
+            justering: "center", farve: "#e8edf2", font: "700 15px 'Segoe UI', sans-serif"
         });
 
         /* --- termometer --------------------------------------------- */
         this.tegnTermometer(ctx, b * 0.10, by0, by1);
 
         /* --- tekst -------------------------------------------------- */
-        NK.tekst(ctx, "N₂O₄(g)  ⇌  2 NO₂(g)", bx0, by0 - 16, {
+        NK.tekst(ctx, "N₂O₄(g)  ⇌  2 NO₂(g)", bx0, by0 - 24, {
             farve: "#e8edf2", font: "700 19px 'Segoe UI', sans-serif"
         });
-        NK.tekst(ctx, "farveløs", bx0 + 6, by0 - 34, {
+        NK.tekst(ctx, "farveløs", bx0 + 6, by0 - 46, {
             farve: "#8fb8e0", font: "600 11px 'Segoe UI', sans-serif"
         });
-        NK.tekst(ctx, "rødbrun", bx0 + 148, by0 - 34, {
+        NK.tekst(ctx, "rødbrun", bx0 + 148, by0 - 46, {
             farve: "#d98a4a", font: "600 11px 'Segoe UI', sans-serif"
         });
 
         NK.tekst(ctx,
             "Gassen bliver brunere, når [NO₂] stiger. Det følger af Lambert-Beers lov.",
-            bx0, by1 + 22, { farve: "#8d95a1", font: "12px 'Segoe UI', sans-serif" });
+            bx0, by1 + 34, { farve: "#d5dbe3", font: "13px 'Segoe UI', sans-serif" });
 
-        NK.tekst(ctx, NK.tal(t.n1) + " × N₂O₄", bx0, by1 + 42, {
+        NK.tekst(ctx, NK.tal(t.n1) + " × N₂O₄", bx0, by1 + 56, {
             farve: "#6fb2e6", font: "700 13px 'Segoe UI', sans-serif"
         });
-        NK.tekst(ctx, NK.tal(t.n2) + " × NO₂", bx0 + 110, by1 + 42, {
+        NK.tekst(ctx, NK.tal(t.n2) + " × NO₂", bx0 + 110, by1 + 56, {
             farve: "#e6a25e", font: "700 13px 'Segoe UI', sans-serif"
         });
 
         this.graf.tegn();
     };
 
+    /* Termometeret er det samme foto som i de andre animationer (36 x 480;
+       soejlen 16-20, skalaen 30-432 og kuglens midte 467) */
     NK.SimKemi.prototype.tegnTermometer = function (ctx, x, y0, y1) {
-        var bredde = 16;
-        var bulb = 15;
-        var toppen = y0 + 10;
-        var bunden = y1 - 26;
+        var foto = NK.Sprites.bil("termometer");
+        var top = y0 - 8, s = (y1 + 14 - top) / 480;
         var andel = NK.klamp((this.temperatur - 240) / 120, 0, 1);
-
         var kold = [74, 163, 224];
         var varm = [224, 84, 70];
         var farve = "rgb(" +
@@ -407,55 +433,62 @@
             Math.round(NK.lerp(kold[1], varm[1], andel)) + "," +
             Math.round(NK.lerp(kold[2], varm[2], andel)) + ")";
 
-        /* Vandbad bag termometeret */
+        /* Et svagt skaer bag termometeret: blaat, naar det er koldt, roedt, naar det er varmt */
         ctx.save();
-        ctx.globalAlpha = 0.16;
-        ctx.fillStyle = farve;
-        NK.rundtRekt(ctx, x - 30, toppen - 8, 60, bunden - toppen + 46, 12);
-        ctx.fill();
+        ctx.globalAlpha = 0.3 * Math.min(1, Math.abs(andel - 0.48) * 2.6);
+        var g = ctx.createRadialGradient(x, (y0 + y1) / 2, 10, x, (y0 + y1) / 2, (y1 - y0) * 0.5);
+        g.addColorStop(0, farve);
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.translate(x, 0);
+        ctx.scale(0.36, 1);
+        ctx.translate(-x, 0);
+        ctx.fillRect(x - y1, y0 - 40, 2 * y1, y1 - y0 + 80);
         ctx.restore();
 
-        /* Glasrør */
-        ctx.fillStyle = "#20232b";
-        NK.rundtRekt(ctx, x - bredde / 2, toppen, bredde, bunden - toppen, bredde / 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(220, 234, 245, 0.5)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y1 + 14, 44 * s);
+        if (foto) ctx.drawImage(foto, x - 23.5 * s, top - 3.2 * s, 46.7 * s, 486.4 * s);
+        else {
+            ctx.fillStyle = "#e8ecf0";
+            NK.rundtRekt(ctx, x - 10, top, 20, y1 + 14 - top, 10);
+            ctx.fill();
+        }
 
-        /* Væske - altid rod, som i et rigtigt sprittermometer. Det er
-           vandbadet bagved, der skifter fra blaat til rodt. */
-        var vaeskeTop = NK.lerp(bunden - 6, toppen + 6, andel);
-        ctx.fillStyle = "#d94a3d";
-        NK.rundtRekt(ctx, x - bredde / 2 + 4, vaeskeTop, bredde - 8, bunden - vaeskeTop, (bredde - 8) / 2);
-        ctx.fill();
+        /* Sprittet, stregerne og tallene */
+        function tilY(a) { return top + NK.lerp(432, 30, a) * s; }
+        var sg = ctx.createLinearGradient(x - 2.4 * s, 0, x + 2.4 * s, 0);
+        sg.addColorStop(0, "#a3170f");
+        sg.addColorStop(0.45, "#e8483a");
+        sg.addColorStop(1, "#8f120c");
+        ctx.fillStyle = sg;
+        ctx.fillRect(x - 2 * s, tilY(andel), 4 * s, top + 462 * s - tilY(andel));
+        var kg = ctx.createRadialGradient(x - 2 * s, top + 464 * s, 1, x, top + 467 * s, 8 * s);
+        kg.addColorStop(0, "#ff7a6a");
+        kg.addColorStop(0.5, "#d4281c");
+        kg.addColorStop(1, "#86100a");
+        ctx.fillStyle = kg;
         ctx.beginPath();
-        ctx.arc(x, bunden + bulb - 4, bulb, 0, Math.PI * 2);
+        ctx.arc(x, top + 467 * s, 7 * s, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(220, 234, 245, 0.5)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        /* Skala */
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
-        ctx.lineWidth = 1;
-        for (var i = 0; i <= 4; i++) {
-            var sy = NK.lerp(bunden - 6, toppen + 6, i / 4);
+        ctx.strokeStyle = "rgba(24, 28, 36, 0.9)";
+        for (var i = 0; i <= 12; i++) {
+            var sy = tilY(i / 12), stor = i % 3 === 0, sb = (stor ? 6 : 3.8) * s;
+            ctx.lineWidth = stor ? 1.5 : 1;
             ctx.beginPath();
-            ctx.moveTo(x + bredde / 2 + 2, sy);
-            ctx.lineTo(x + bredde / 2 + 8, sy);
+            ctx.moveTo(x - sb, sy); ctx.lineTo(x - 2.6 * s, sy);
+            ctx.moveTo(x + 2.6 * s, sy); ctx.lineTo(x + sb, sy);
             ctx.stroke();
-            NK.tekst(ctx, NK.tal(240 + i * 30) + " K", x + bredde / 2 + 11, sy + 3, {
-                farve: "#8d95a1", kant: false, font: "10px 'Segoe UI', sans-serif"
+            if (stor) NK.tekst(ctx, NK.tal(240 + i * 10) + " K", x - 22 * s, sy + 4, {
+                justering: "right", farve: "#dfe5ec", font: "600 12px 'Segoe UI', sans-serif"
             });
         }
 
-        NK.tekst(ctx, NK.tal(this.temperatur) + " K", x, toppen - 30, {
-            justering: "center", farve: "#eef2f6", font: "700 15px 'Segoe UI', sans-serif"
+        NK.tekst(ctx, NK.tal(this.temperatur) + " K", x, top - 30, {
+            justering: "center", farve: "#eef2f6", font: "700 17px 'Segoe UI', sans-serif"
         });
         var ord = this.temperatur < 283 ? "isbad" : (this.temperatur > 313 ? "varmt vandbad" : "stuetemperatur");
-        NK.tekst(ctx, ord, x, toppen - 14, {
-            justering: "center", farve: farve, font: "600 11px 'Segoe UI', sans-serif"
+        NK.tekst(ctx, ord, x, top - 12, {
+            justering: "center", farve: farve, font: "600 12px 'Segoe UI', sans-serif"
         });
     };
 }());

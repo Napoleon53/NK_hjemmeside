@@ -279,7 +279,7 @@
         var K = lay.kammer;
         lay.glas = K.glas();
         var aeB = Math.min(72 * NK.klamp(sk, 0.6, 1), K.x - x0 - 8);
-        lay.aeske = aeB >= 30 ? { x: K.x - 6 - aeB, y: lay.bordY - aeB * 0.55, b: aeB, h: aeB * 0.55 } : null;
+        lay.aeske = aeB >= 30 ? { x: K.x - 6 - aeB, y: lay.bordY - aeB * 0.403, b: aeB, h: aeB * 0.403 } : null;
         lay.kop = { x: x0 + 22, y: lay.bordY };
 
         /* Kurven paa papiret til hoejre, fra raekken og ned */

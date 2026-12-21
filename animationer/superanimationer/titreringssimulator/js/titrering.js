@@ -2,13 +2,13 @@
    titrering.js - det, de tre faner har til faelles (runde T30, 5. dec. 2026)
 
    * NK.Tit.Opstilling: den gamle simulators bord (js/bord.js) og apparat
-     (js/apparat.js med ChatGPT-figurerne fra 4. dec. 2026) tegnet i et
+     (js/apparat.js med fotoudstyret fra 19. dec. 2026) tegnet i et
      felt til venstre i scenen (1200 x 400). Kemien er js/kemi.js, som
      loeser ladningsbalancen, saa alle pH-vaerdier er regnet, ikke tegnet.
    * NK.Tit.Graf: titrerkurven paa lyst papir som bogens figur
      b6-titrerkurve (pH 0-14, tilsat volumen paa foersteaksen).
    * NK.Tit.lup: luppen med partiklerne som piller med formlen indeni (R22).
-   * NK.Tit.flaske: en draabeflaske med indikator (ChatGPT-figuren fra sb4.4).
+   * NK.Tit.flaske: en draabeflaske med indikator (foto).
    ===================================================================== */
 (function () {
     "use strict";
@@ -58,10 +58,10 @@
         for (var k in ekstra) if (Object.prototype.hasOwnProperty.call(ekstra, k)) o[k] = ekstra[k];
         return o;
     }
-    T.HANE = kasse(150, 405, 240, 460, { side: "venstre", luft: 4 });
-    T.PHMETER = kasse(345, 280, 508, 410, { side: "over", luft: 4 });
-    T.BAEGER = kasse(140, 470, 312, 612, { side: "under", luft: 4 });
-    T.LUPFRA = T.fraBord(300, 560);
+    T.HANE = kasse(144, 366, 222, 426, { side: "venstre", luft: 4 });
+    T.PHMETER = kasse(A.PHMETER.x0, A.PHMETER.y0, A.PHMETER.x1, A.PHMETER.y1, { side: "hoejre", luft: 4 });
+    T.BAEGER = kasse(156, 424, 296, 606, { side: "under", luft: 4 });
+    T.LUPFRA = T.fraBord(284, 560);
 
     T.Opstilling = function (ops, ind, navne) {
         this.bord = new NK.Bord();
@@ -103,8 +103,8 @@
         A.tegn(ctx, 520 * SK.s, 680 * SK.s, s);
         ctx.restore();
         /* Etiketterne paa buretten og baegerglasset med store sorte bogstaver (R21) */
-        var n = this.navne, b = T.fraBord(196, 150), g = T.fraBord(226, 500);
-        if (n.titrator) T.etiket(ctx, b.x + 4, b.y, n.titrator[0], n.titrator[1], "venstre");
+        var n = this.navne, b = T.fraBord(196, 192.5), g = T.fraBord(226, 456);
+        if (n.titrator) T.etiket(ctx, b.x + 4, b.y, n.titrator[0], n.titrator[1], "venstre", 33);
         if (n.proeve) T.etiket(ctx, g.x, g.y, n.proeve[0], n.proeve[1], "midt");
         if (opt.haneLys) {
             ctx.save();
@@ -117,17 +117,17 @@
     };
 
     /* En lille papiretiket med navn og koncentration */
-    T.etiket = function (ctx, x, y, navn, c, just) {
+    T.etiket = function (ctx, x, y, navn, c, just, hoej) {
         ctx.save();
         ctx.font = "700 15px Lexend, 'Segoe UI', sans-serif";
-        var b = Math.max(ctx.measureText(navn).width, 60) + 14, h = c ? 40 : 24;
+        var b = Math.max(ctx.measureText(navn).width, 60) + 14, h = hoej || (c ? 40 : 24);
         var x0 = just === "midt" ? x - b / 2 : x;
         ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(x0 + 2, y + 2, b, h);
         ctx.fillStyle = "#fbfaf5"; ctx.fillRect(x0, y, b, h);
         ctx.strokeStyle = "#a79e88"; ctx.lineWidth = 1; ctx.strokeRect(x0, y, b, h);
         ctx.fillStyle = "#14181f"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(navn, x0 + b / 2, y + 12);
-        if (c) { ctx.font = "600 13.5px Lexend, 'Segoe UI', sans-serif"; ctx.fillStyle = "#9a4f0c"; ctx.fillText(c, x0 + b / 2, y + 29); }
+        ctx.fillText(navn, x0 + b / 2, y + (hoej ? 10 : 12));
+        if (c) { ctx.font = "600 13.5px Lexend, 'Segoe UI', sans-serif"; ctx.fillStyle = "#9a4f0c"; ctx.fillText(c, x0 + b / 2, y + (hoej ? 24.5 : 29)); }
         ctx.restore();
     };
 
@@ -274,8 +274,8 @@
         BH: { fyld: "#f6c2bd", kant: "#b5463f", tekst: "#5e1612" },
         H3O: { fyld: "#f6c2bd", kant: "#b5463f", tekst: "#5e1612" }
     };
-    /* 10 pladser i 4 raekker (2, 3, 3, 2) */
-    var PLADS = [[-76, -18], [0, -18], [76, -18], [-76, 24], [0, 24], [76, 24], [-40, -60], [40, -60], [-40, 66], [40, 66]];
+    /* 10 pladser, to i hver raekke, saa ingen formel ligger oven i en anden eller rammer kanten */
+    var PLADS = [[-45, -33], [45, -33], [-45, 0], [45, 0], [-45, 33], [45, 33], [-45, -66], [45, -66], [-28, 66], [28, 66]];
     T.pille = function (ctx, x, y, slags, tekst) {
         var f = PARTIKEL[slags];
         ctx.save();
@@ -310,8 +310,8 @@
 
     /* ----- Draabeflasken med indikator ---------------------------------------------- */
     var FLASKE = new Image();
-    FLASKE.src = "bil/draabeflaske.webp";
-    T.FLASKE_B = 44; T.FLASKE_H = 145;
+    FLASKE.src = "foto/draabeflaske.webp?v=19dec";
+    T.FLASKE_B = 45; T.FLASKE_H = 187;
     T.flaske = function (ctx, x, bund, id, lys) {
         var b = T.FLASKE_B, h = T.FLASKE_H, y = bund - h, ind = T.IND[id];
         if (FLASKE.complete && FLASKE.naturalWidth > 0) ctx.drawImage(FLASKE, x - b / 2, y, b, h);
@@ -320,15 +320,13 @@
             ctx.fillStyle = "#eee"; ctx.fillRect(x - b * 0.1, y, b * 0.2, h * 0.3);
         }
         /* Etiketten med indikatorens farve i den basiske form */
-        var e0 = y + 0.56 * h, e1 = y + 0.86 * h;
+        var e0 = y + 0.672 * h, e1 = y + 0.918 * h;
         ctx.save();
-        ctx.fillStyle = "#fbfaf5";
-        ctx.fillRect(x - b / 2 + 5, e0, b - 10, e1 - e0);
         var f = Kemi.indikatorPaaHvid(ind, id === "pp" ? 9.6 : 3.0), f2 = Kemi.indikatorPaaHvid(ind, id === "pp" ? 7 : 11);
         ctx.fillStyle = "rgb(" + f.map(Math.round).join(",") + ")";
-        ctx.fillRect(x - b / 2 + 9, e0 + 6, (b - 18) / 2, e1 - e0 - 12);
+        ctx.fillRect(x - b / 2 + 7, e0 + 7, (b - 14) / 2, e1 - e0 - 14);
         ctx.fillStyle = "rgb(" + f2.map(Math.round).join(",") + ")";
-        ctx.fillRect(x, e0 + 6, (b - 18) / 2, e1 - e0 - 12);
+        ctx.fillRect(x, e0 + 7, (b - 14) / 2, e1 - e0 - 14);
         ctx.restore();
         if (lys) {
             ctx.save();

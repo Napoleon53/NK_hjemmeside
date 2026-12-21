@@ -655,7 +655,7 @@
         var L = this.L, ctx = L.ctx, lay = this.lay;
         if (!lay) return;
         var mig = this, o = this.opg;
-        Tg.rum(ctx, lay.W, lay.H, lay.bordY + 6);
+        Tg.rum(ctx, lay.W, lay.H, lay.bordY);
 
         /* Montren: grundstofferne i formlen lyser svagt */
         var markering = {};
@@ -676,8 +676,6 @@
 
         /* Tavlen med formlen og atomerne */
         this.tegnTavle(ctx);
-
-        Tg.bord(ctx, 0, lay.W, lay.bordY, lay.H + 10);
 
         /* Koppen */
         var kop = this.g.kaffekop;

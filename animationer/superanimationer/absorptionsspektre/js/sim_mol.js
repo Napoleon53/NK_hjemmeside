@@ -461,10 +461,12 @@
 
     P.tegnGlas = function (ctx) {
         var sc = this.sc, mo = this.mols[0];
-        if (sc.tomat) H.figur(ctx, "tomat", 852, 196, 96, 96 * H.MAAL.tomat.h / H.MAAL.tomat.b);
+        
         var navn = this.navn(), farve = this.glasSpm ? null : H.glasFarve(this.toppe()), G = this.glasSted();
+        H.hylde(ctx, G.cx - (sc.tomat ? 12 : 0), G.y + G.h - 2, sc.tomat ? 340 : 250);
+        if (sc.tomat) H.figur(ctx, "tomat", 838, G.y + G.h - 101, 102, 102 * H.MAAL.tomat.h / H.MAAL.tomat.b);
         H.glas(ctx, "baegerglas", G.cx, G.y, G.h, { farve: farve || "#9aa3ad", alfa: this.glasSpm ? 0.6 : (navn === "farveløs" ? 0.8 : 0.9), niveau: 0.62 });
-        var y = G.y + G.h + 18;
+        var y = G.y + G.h + 17;
         H.skilt(ctx, mo ? (mo.o.id === "polyen" ? "kæden" : mo.navn) : "", G.cx, y, 16);
         if (this.glasSpm) H.spm(ctx, G.cx, y + 30, 16, 56);
         else if (sc.glas !== "lycopen" || navn === "farveløs") H.skilt(ctx, navn === "farveløs" ? "farveløs" : "ser " + navn + " ud", G.cx, y + 30, 16, "god");

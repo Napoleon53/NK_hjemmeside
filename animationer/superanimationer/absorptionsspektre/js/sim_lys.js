@@ -25,10 +25,11 @@
     PRISME.h = PRISME.b * H.MAAL.prisme.h / H.MAAL.prisme.b;
     var STRIP = { x: 545, y: 296, b: 640 };
     var GLAS_X = 470;
-    var OEJE = { x: 680, y: 0, b: 116 };
+    var OEJE = { x: 654, y: 0, b: 176 };
     OEJE.h = OEJE.b * H.MAAL.oeje.h / H.MAAL.oeje.b;
     OEJE.y = Y0 - OEJE.h / 2;
-    var PUPIL = { x: OEJE.x + OEJE.b * 0.4, y: Y0 };
+    var PUPIL = { x: OEJE.x + OEJE.b * 0.5, y: Y0 };
+    var FREM = 640;            /* det lys, der slipper igennem, staar mellem glasset og oejet */
     var PAPIR = { x: 852, y: 8, b: 338, h: 384 };
     var CIRKEL = { cx: 1021, cy: 206, R: 104, r: 74 };
 
@@ -59,6 +60,7 @@
         this.lys = { a: 0, b: 0 };
         this.oejeBlink = 0;
         this.opst = nr === 0 ? "prisme" : "glas";
+        this.bordY = nr === 0 ? 215 : 310;         /* prismet og glasset staar paa bordet */
         this.stof = [null, STOF.saft, STOF.permanganat, STOF.kobbersulfat][nr] || STOF.saft;
         this.farveVist = nr === 1;                 /* saften er rød fra start; de andre er "?" */
         this.abs = null; this.frem = null; this.ser = null;     /* etiketterne: null, "?" eller teksten */
@@ -134,9 +136,9 @@
         if (id === "m650") return { x: this.strip.l2x(650) - 40, y: STRIP.y - 82, b: 80, h: 26 };
         if (id === "uv") return { x: STRIP.x, y: STRIP.y, b: 78, h: 34 };
         if (id === "abs") return { x: GLAS_X - 110, y: 52, b: 220, h: 26 };
-        if (id === "frem") return { x: 600 - 110, y: 262, b: 220, h: 26 };
+        if (id === "frem") return { x: FREM - 110, y: 265, b: 220, h: 26 };
         if (id === "modsat") { var p = H.cirkelPunkt(CIRKEL, this.stof.til, (CIRKEL.R + CIRKEL.r) / 2); return { x: p.x - 14, y: p.y - 14, b: 28, h: 28 }; }
-        if (id === "ser") return { x: PUPIL.x - 80, y: 130, b: 160, h: 26 };
+        if (id === "ser") return { x: PUPIL.x - 80, y: 119, b: 160, h: 26 };
         return null;
     };
     P.hvad = function (pt) {
@@ -155,14 +157,19 @@
         if (this.opst === "prisme") this.tegnPrisme(ctx); else this.tegnGlas(ctx, over);
         ctx.save();
         ctx.translate(0, this.dy());
+        /* Lygten er spaendt fast i et stativ */
+        H.stativ(ctx, LAMPE.x + 74, LAMPE.y - 34, this.bordY - 2 - this.dy(), 150);
         H.figur(ctx, "lommelygte", LAMPE.x, LAMPE.y, LAMPE.b, LAMPE.h, function (c, x, y, b, h) {
             c.fillStyle = "#2b2f36"; H.rundt(c, x, y + h * 0.2, b, h * 0.6, 8); c.fill();
         });
         if (this.lys.a > 0) {
             ctx.save();
-            ctx.globalAlpha = 0.5 * Math.min(1, this.lys.a * 3);
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath(); ctx.arc(LINSE, Y0, 9, 0, Math.PI * 2); ctx.fill();
+            /* Skaeret i linsen */
+            ctx.globalAlpha = Math.min(1, this.lys.a * 3);
+            var gl = ctx.createRadialGradient(LINSE + 2, Y0, 2, LINSE + 2, Y0, 40);
+            gl.addColorStop(0, "rgba(255, 255, 255, 0.95)"); gl.addColorStop(0.3, "rgba(255, 252, 238, 0.4)"); gl.addColorStop(1, "rgba(255, 250, 230, 0)");
+            ctx.fillStyle = gl;
+            ctx.beginPath(); ctx.arc(LINSE + 2, Y0, 40, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
         }
         ctx.restore();
@@ -189,6 +196,7 @@
                 H.straale(ctx, xu, ya + 6, xu + (x2 - xu) * s.lys.b, ya + 6 + (y2 - ya - 6) * s.lys.b, st.css, 1, 3.5);
             });
         }
+        if (NK.Fotorum) NK.Fotorum.skygge(ctx, PRISME.x + PRISME.b / 2, PRISME.y + PRISME.h, PRISME.b * 1.05);
         H.figur(ctx, "prisme", PRISME.x, PRISME.y, PRISME.b, PRISME.h, function (c, x, y, b, h) {
             c.strokeStyle = "rgba(210, 235, 235, 0.8)"; c.lineWidth = 3;
             c.beginPath(); c.moveTo(x + b / 2, y); c.lineTo(x + b, y + h); c.lineTo(x, y + h); c.closePath(); c.stroke();
@@ -253,10 +261,10 @@
             if (this.abs === "?") H.spm(ctx, GLAS_X, 65, 17, 60); else H.tekst(ctx, this.abs, GLAS_X, 65, 18, "#ffffff", "center", "700");
         }
         if (this.frem) {
-            H.tekst(ctx, "slipper igennem", 600, 302, 16, "#e9eef4", "center", "500");
-            if (this.frem === "?") H.spm(ctx, 600, 275, 17, 60); else H.tekst(ctx, this.frem, 600, 275, 18, "#ffffff", "center", "700");
+            H.tekst(ctx, "slipper igennem", FREM, 302, 16, "#e9eef4", "center", "500");
+            if (this.frem === "?") H.spm(ctx, FREM, 278, 17, 60); else H.tekst(ctx, this.frem, FREM, 278, 18, "#ffffff", "center", "700");
         }
-        if (this.ser) H.tekst(ctx, this.ser, PUPIL.x, 143, 18, "#7fe0a8", "center", "700");
+        if (this.ser) H.tekst(ctx, this.ser, PUPIL.x, 132, 18, "#7fe0a8", "center", "700");
         void over;
     };
 

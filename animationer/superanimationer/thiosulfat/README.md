@@ -39,6 +39,16 @@ tydeligt grov ("lave lidt mere disclaimer med at skrive ca."): svarene siger
 "ca.", modellen er igen Arrhenius (20,0, 10,2, 5,4 og 3,0 s), forudsigelsen ved
 50 °C er ca. 2,7 s, og eleven ser bagefter, at krydset var væk efter 3,0 s.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels valgte fotostilen som den foretrukne for alle animationer og bad om en runde i kemi B.
+Bægerglassene set oppefra, måleglassene, stopuret, termometrene, papiret, krydset og bordet er ægte fotos i
+`foto/`, lavet uden den gamle figur som forlæg, og bordet er laboratoriet fra `../faelles/fotorum.js`. Væsker,
+partikler, molekyler, tal og etiketternes tekst tegnes af koden. Opgaver og tekster er uændrede. Det, der står
+om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_thiosulfat.py`). Selvtesten: ALT OK (86
+påstande).
+
 ## Runde T28c (5. dec. 2026): slutfejring og Nulstil alt
 
 Brugeren 5. dec. 2026 om reglerne fra `sb5.1`: "ret gerne de andre allerede nu".

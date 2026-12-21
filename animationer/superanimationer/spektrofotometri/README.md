@@ -14,6 +14,19 @@ bogens afsnit og dets eksempler med E129 i sodavand. Fane 4 er temaet T8.4
 en standardkurve, og med standardkurvens ligning findes koncentrationen i en
 prøve ud fra prøvens absorbans.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels valgte fotostilen som den foretrukne for alle animationer og bad om en runde i kemi B.
+Spektrofotometeret, kuvetterne, kuvettestativet, dråbeflaskerne, sodavanden, flasken, fuldpipetten, målekolben
+og sprøjteflasken er ægte fotos i `foto/`, lavet uden den gamle figur som forlæg, og bordet er laboratoriet
+fra `../faelles/fotorum.js`. Væsker, partikler, molekyler, tal og etiketternes tekst tegnes af koden. Bordet
+er dybt (`sim.forkant`, nyt i `faelles/fotorum.js`): Apparatet og flaskerne står bagest og kuvettestativet
+forrest. Kuvetten sænkes ned i apparatets åbning, dråbeflasken vender sig på vejen hen over kuvetten, og
+pipetten går lodret ned gennem flaskens og kolbens hals. Bølgelængden står i displayet og bliver gul, når den
+skifter. Opgaver og tekster er uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke længere.
+Prompter, originaler og værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/`
+(`vaerktoej/ret_spektro.py`). Selvtesten: ALT OK (219 påstande).
+
 ## Runde T29b (5. dec. 2026, sent): fane 3 med flere hjælpespørgsmål
 
 Brugeren om første udkast: "ellers en god animation". Ønskerne:

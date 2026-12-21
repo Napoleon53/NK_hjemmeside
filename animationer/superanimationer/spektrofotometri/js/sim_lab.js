@@ -22,16 +22,17 @@
     var NK = window.NK, H = NK.Hj;
 
     var BORD = 392;
-    var INSTR = { x: 22, y: 30, b: 330 };
-    var KH = 96, KH_INDE = 58;               /* kuvettens hoejde i stativet og i spektrofotometeret */
-    var STATIV_H = 46;
+    var BAGEST = 190;                        /* spektrofotometeret og flaskerne staar bagest paa bordet, stativet forrest (BORD) */
+    var INSTR = { x: 14, b: 364 };
+    INSTR.y = BAGEST - INSTR.b * H.MAAL.spektro.h / H.MAAL.spektro.b;
+    var KH = 108, KH_INDE = 90;              /* kuvettens hoejde i stativet og i spektrofotometeret (laengere vaek) */
     var PAPIR = { x: 604, y: 8, b: 584, h: 384 };
 
     /* Bogens tal: STANDARDER i B5.3 (E129 ved 504 nm, regnearket y = 0,0260x + 0,012)
        og T_NITRIT_STANDARDER i T8.4 (nitrit ved 540 nm, A = 0,0500 µM⁻¹ · c) */
     var OPSAET = {
         raekke: {
-            lambda: 504, S: 78, x0: 24, stof: "E129",
+            lambda: 504, S: 78, x0: 10, stof: "E129",
             kuv: [
                 { id: "blind", plads: 0, navn: "Blindprøve", sub: "0 µM", A: 0, slags: "vand" },
                 { id: "s1", plads: 1, navn: "Standard 1", sub: "5,00 µM", c: 5.0, A: 0.143, slags: "e129" },
@@ -45,7 +46,7 @@
             linje: { a: 0.0260, b: 0.012, xslut: 28.5 }
         },
         nitrit: {
-            lambda: 540, S: 78, x0: 24, stof: "NO₂⁻",
+            lambda: 540, S: 78, x0: 10, stof: "NO₂⁻",
             kuv: [
                 { id: "blind", plads: 0, navn: "Blindprøve", sub: "0 µM", A: 0, slags: "reagens" },
                 { id: "n1", plads: 1, navn: "Standard 1", sub: "2,0 µM", c: 2.0, A: 0.098, slags: "nitrit" },
@@ -62,8 +63,8 @@
             linje: { a: 0.0500, b: 0, xslut: 17.5 }
         }
     };
-    var FLASKER = { sulf: { cx: 418, navn: "Sulfanilamid" }, kobl: { cx: 528, navn: "Koblingsreagens" } };
-    var FL_BUND = 140, FL_H = 108;
+    var FLASKER = { sulf: { cx: 438, navn: "Sulfanilamid" }, kobl: { cx: 548, navn: "Koblingsreagens" } };
+    var FL_BUND = BAGEST, FL_H = 122;
 
     function Sim(type) {
         this.type = type;
@@ -71,10 +72,11 @@
         this.K = {};
         var mig = this;
         this.op.kuv.forEach(function (k) { mig.K[k.id] = k; });
-        this.st = H.stativGeo(this.op.x0, BORD - STATIV_H, 7, this.op.S, STATIV_H);
+        this.st = H.stativGeo(this.op.x0, BORD, this.op.S);
         this.sg = H.spektroGeo(INSTR);
         this.koe = new H.Koe();
-        this.bordY = BORD;
+        this.bordY = BAGEST + 8;
+        this.forkant = BORD + 14;            /* bordet er dybt: der er to raekker paa det */
         this.t = 0;
         this.nulstil(0, null, { id: type === "raekke" ? "blind" : "farven" });
     }
@@ -182,7 +184,7 @@
 
     /* ----- Kuvetternes pladser -------------------------------------------------------- */
     P.kuvX = function (id) { return this.st.midt[this.K[id].plads]; };
-    P.kuvTop = function () { return BORD - STATIV_H * 0.18 - KH; };
+    P.kuvTop = function () { return this.st.klip + 9 - KH; };
     P.kuvFarve = function (id) {
         var k = this.K[id];
         if (k.slags === "vand") return H.vaeske("vand");
@@ -233,21 +235,21 @@
     P.koeMaal = function (id, v) {
         var s = this;
         var x0 = this.kuvX(id), t0 = this.kuvTop(), a = this.sg.aab, x1 = a.x + a.b / 2;
-        var tInde = a.y - KH_INDE * 0.32, tHoej = tInde - 14;
+        var tInde = a.y + a.h - KH_INDE * 0.38, tHoej = a.y + a.h - KH_INDE - 4;
         var f = { id: id, x: x0, top: t0, h: KH, inde: false };
         this.koe.paa(0.65 * v, function (u) {
             if (s.flyt !== f) { s.flyt = f; s.disp.A = null; }
             f.x = NK.lerp(x0, x1, u); f.top = NK.lerp(t0, tHoej, u) - Math.sin(u * Math.PI) * 16; f.h = NK.lerp(KH, KH_INDE, u);
         });
-        this.koe.paa(0.3 * v, function (u) { f.top = NK.lerp(tHoej, tInde, u); f.inde = u > 0.2; }, function () { s.disp.maaler = true; });
+        this.koe.paa(0.3 * v, function (u) { f.top = NK.lerp(tHoej, tInde, u); f.inde = true; }, function () { s.disp.maaler = true; });
         this.koe.paa(0.45 * v, null, function () {
             s.disp.maaler = false;
             s.disp.A = s.kuvA(id);
             if (id === "blind") s.nul = true;
         });
         this.koe.paa(0.55 * v, null);
-        this.koe.paa(0.3 * v, function (u) { f.top = NK.lerp(tInde, tHoej, u); f.inde = u < 0.8; });
-        this.koe.paa(0.6 * v, function (u) { f.x = NK.lerp(x1, x0, u); f.top = NK.lerp(tHoej, t0, u) - Math.sin(u * Math.PI) * 16; f.h = NK.lerp(KH_INDE, KH, u); },
+        this.koe.paa(0.3 * v, function (u) { f.top = NK.lerp(tInde, tHoej, u); f.inde = true; });
+        this.koe.paa(0.6 * v, function (u) { f.inde = false; f.x = NK.lerp(x1, x0, u); f.top = NK.lerp(tHoej, t0, u) - Math.sin(u * Math.PI) * 16; f.h = NK.lerp(KH_INDE, KH, u); },
             function () {
                 s.flyt = null;
                 if (id !== "groen") s.maalt[id] = true;
@@ -280,17 +282,19 @@
 
     /* ----- Reagenserne (fane 4) --------------------------------------------------------- */
     P.tilsaet = function (navn, id) {
-        var s = this, fl = FLASKER[navn], x1 = this.kuvX(id), y1 = this.kuvTop() - 18;
-        var f = this.flFlyt = { navn: navn, cx: fl.cx, bund: FL_BUND };
+        var s = this, fl = FLASKER[navn], x1 = this.kuvX(id), y1 = this.kuvTop() - 10;
+        /* Flasken vender sig paa vejen hen over kuvetten, saa spidsen peger ned i den */
+        var c0 = FL_BUND - FL_H / 2, c1 = y1 - FL_H / 2, vej = x1 < fl.cx ? -Math.PI : Math.PI;
+        var f = this.flFlyt = { navn: navn, cx: fl.cx, cy: c0, v: 0 };
         this.koe.tom();
-        this.koe.paa(0.7, function (u) { f.cx = NK.lerp(fl.cx, x1, u); f.bund = NK.lerp(FL_BUND, y1, u) - Math.sin(u * Math.PI) * 30; });
+        this.koe.paa(0.7, function (u) { f.cx = NK.lerp(fl.cx, x1, u); f.cy = NK.lerp(c0, c1, u) - Math.sin(u * Math.PI) * 34; f.v = vej * u; });
         this.koe.paa(0.45, function (u) { s.draabe = { x: x1, y: NK.lerp(y1 + 2, y1 + 40, u) }; }, function () { s.draabe = null; });
         this.koe.paa(0.25, null, function () {
             s.reag[id] = s.reag[id] || {};
             s.reag[id][navn] = true;
             s.maalt[id] = false;           /* den gamle absorbans gaelder ikke laengere */
         });
-        this.koe.paa(0.7, function (u) { f.cx = NK.lerp(x1, fl.cx, u); f.bund = NK.lerp(y1, FL_BUND, u) - Math.sin(u * Math.PI) * 30; }, function () { s.flFlyt = null; });
+        this.koe.paa(0.7, function (u) { f.cx = NK.lerp(x1, fl.cx, u); f.cy = NK.lerp(c1, c0, u) - Math.sin(u * Math.PI) * 34; f.v = vej * (1 - u); }, function () { s.flFlyt = null; });
         if (navn === "kobl") {
             this.koe.paa(1.8, function (u) { s.ur = u; s.farve[id] = u; }, function () { s.ur = null; s.farve[id] = 1; });
         }
@@ -325,7 +329,7 @@
     /* ----- Hvor tingene staar ------------------------------------------------------------- */
     P.kuvSted = function (id) {
         var x = this.kuvX(id), top = this.kuvTop(), b = this.op.S - 8;
-        return { x: x - b / 2, y: top - 66, b: b, h: BORD - (top - 66) - 2 };
+        return { x: x - b / 2, y: top - 50, b: b, h: BORD - (top - 50) - 2 };
     };
     P.sted = function (id) {
         if (this.K[id]) return this.kuvSted(id);
@@ -335,7 +339,7 @@
         }
         if (id === "sulf" || id === "kobl") {
             var fl = FLASKER[id], bb = FL_H * H.MAAL.draabeflaske.b / H.MAAL.draabeflaske.h;
-            return { x: fl.cx - 52, y: FL_BUND - FL_H - 4, b: 104, h: FL_H + 34, side: "over" };
+            return { x: fl.cx - 52, y: FL_BUND - FL_H - 26, b: 104, h: FL_H + 32, side: "under" };
         }
         if (id === "titel" && this.g && this.g.titel) return this.g.titel;
         if (id === "csoda" && this.g && this.g.cspm) return this.g.cspm;
@@ -395,41 +399,41 @@
 
     /* ----- Tegningen ---------------------------------------------------------------------- */
     P.tegn = function (ctx, tid, over) {
-        var s = this, st = this.st, kb = KH * H.MAAL.kuvette.b / H.MAAL.kuvette.h;
+        var s = this, st = this.st;
         if (this.ark) this.ark.saet(this.mode === "ark" ? this.arkHTML() : "");
-        /* Kuvetten inde i spektrofotometeret tegnes bag figuren */
-        var f = this.flyt;
-        if (f && f.inde) H.kuvette(ctx, f.x, f.top, f.h, { farve: this.kuvFarve(f.id), niveau: 0.78 });
+        /* Kuvetten i spektrofotometeret er skjult under aabningens forkant */
+        var f = this.flyt, ab = this.sg.aab;
         H.spektro(ctx, INSTR, { lambda: this.lambda, A: this.disp.A, maaler: this.disp.maaler, nul: this.nul, lambdaSkift: (this.lSkift || 0) > 0.05 });
-        if (f && !f.inde) H.kuvette(ctx, f.x, f.top, f.h, { farve: this.kuvFarve(f.id), niveau: 0.78 });
+        if (f && f.inde) H.kuvette(ctx, f.x, f.top, f.h, { farve: this.kuvFarve(f.id), niveau: 0.78 }, undefined, ab.y + ab.h * 0.93);
         /* Stativet med kuvetterne */
-        H.stativ(ctx, st, kb, false);
+        H.stativ(ctx, st);
         var top = this.kuvTop();
         this.op.kuv.forEach(function (k) {
             if (!s.vis[k.id]) return;
             var x = s.kuvX(k.id);
-            if (!f || f.id !== k.id) H.kuvette(ctx, x, top, KH, { farve: s.kuvFarve(k.id), niveau: 0.78 });
+            if (!f || f.id !== k.id) H.kuvette(ctx, x, top, KH, { farve: s.kuvFarve(k.id), niveau: 0.78 }, undefined, st.klip);
         });
-        H.stativ(ctx, st, kb, true);
         this.op.kuv.forEach(function (k) {
             if (!s.vis[k.id]) return;
-            var x = s.kuvX(k.id), ly = top - 46;
+            var x = s.kuvX(k.id), ly = top - 35;
             H.tekst(ctx, k.navn, x, ly, 12.5, "#e9eef4", "center", "600");
             var sub = k.sub;
             if (k.id === "soda" && s.cSoda) sub = "13,0 µM";
-            if (sub) H.tekst(ctx, sub, x, ly + 18, 12.5, "#b9c2cd", "center", "500");
-            if (s.maalt[k.id] && (!f || f.id !== k.id)) H.skilt(ctx, H.k(s.kuvA(k.id), k.A >= 1 ? 2 : 3), x, BORD - STATIV_H * 0.42, 12.5, "god");
-            if (over === k.id) H.over(ctx, x - s.op.S / 2 + 4, top - 66, s.op.S - 8, BORD - top + 64);
+            if (sub) H.tekst(ctx, sub, x, ly + 18, 12.5, "#dde4ec", "center", "500");
+            if (s.maalt[k.id] && (!f || f.id !== k.id)) H.skilt(ctx, H.k(s.kuvA(k.id), k.A >= 1 ? 2 : 3), x, BORD - 23, 12.5, "god");
+            if (over === k.id) H.over(ctx, x - s.op.S / 2 + 4, top - 50, s.op.S - 8, BORD - top + 48);
         });
         if (this.type === "raekke" && this.sodaFlaske) {
-            H.sodavand(ctx, 412, 192, 150, H.vaeske("e129", 0.5), "E129");
-            H.tekst(ctx, "Sodavanden", 412, 30, 13.5, "#e9eef4", "center", "600");
+            H.sodavand(ctx, 470, BAGEST, 160, H.vaeske("e129", 0.5), "E129");
+            H.tekst(ctx, "Sodavanden", 470, 15, 13.5, "#e9eef4", "center", "600");
         }
         if (this.flasker) this.tegnFlasker(ctx, over);
         if (this.ur !== null && this.ur !== undefined) {
             var x2 = this.kuvX(this.maalFor || "broend");
-            H.skilt(ctx, "efter " + Math.round(15 * this.ur) + " min", x2, top - 84, 14, null);
+            H.skilt(ctx, "efter " + Math.round(15 * this.ur) + " min", x2, BORD - 23, 13, null);
         }
+        /* Kuvetten paa vej mellem stativet og spektrofotometeret er forrest */
+        if (f && !f.inde) H.kuvette(ctx, f.x, f.top, f.h, { farve: this.kuvFarve(f.id), niveau: 0.78 });
         /* Til hoejre: standardkurven eller arket */
         if (this.mode === "graf") this.tegnGraf(ctx);
         else this.g = null;
@@ -441,15 +445,14 @@
             var fl = FLASKER[n], ff = s.flFlyt && s.flFlyt.navn === n ? s.flFlyt : null;
             if (ff) return;
             H.draabe(ctx, fl.cx, FL_BUND, FL_H, fl.navn, over === n);
-            H.tekst(ctx, fl.navn, fl.cx, FL_BUND + 16, 13, "#e9eef4", "center", "600");
+            H.tekst(ctx, fl.navn, fl.cx, FL_BUND - FL_H - 14, 13, "#e9eef4", "center", "600");
         });
         if (this.flFlyt) {
             var f = this.flFlyt;
-            /* Flasken vendt paa hovedet over kuvetten */
             ctx.save();
-            ctx.translate(f.cx, f.bund);
-            ctx.rotate(Math.PI);
-            H.draabe(ctx, 0, 0, FL_H * 0.8, "", false);
+            ctx.translate(f.cx, f.cy);
+            ctx.rotate(f.v);
+            H.draabe(ctx, 0, FL_H / 2, FL_H, "", false);
             ctx.restore();
         }
         if (this.draabe) {

@@ -42,7 +42,7 @@
         var GH = this.GH;
         this.lay = o.glas.map(function (g, i) {
             var cx = n === 1 ? 380 : (n === 2 ? [300, 840][i] : bredde * (i + 0.5) - 92);
-            return Tg.glas1Geo(cx - GH * 180 / 240 / 2, BORD, GH);
+            return Tg.glas1Geo(cx - GH * 180 / NK.Sprites.MAAL.glas1l.h / 2, BORD, GH);
         });
         this.glas = o.glas.map(function (g, i) {
             var r = { navn: g.navn, V: g.V, visV: g.V / 1000, n: g.n, etiket: !!g.etiket, vn: !!g.vn, lup: false, vc: false,

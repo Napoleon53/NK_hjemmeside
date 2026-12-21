@@ -1263,8 +1263,10 @@ html body.papirkort.papirkort .scenekort .sk-felt-in {
 }
 html body.papirkort.papirkort .scenekort .sk-felt-in::placeholder { color: #9a968c; font-weight: 400; }
 /* Eksponenten staar haevet over linjen som i 10⁻³ */
-html body.papirkort.papirkort .scenekort .sk-felt-in.eksp { width: 3.4em; padding: 3px 7px; font-size: 0.95rem; align-self: flex-start; margin-top: -4px; }
+html body.papirkort.papirkort .scenekort .sk-felt-in.eksp { width: 3.9em; padding: 3px 7px; font-size: 0.95rem; align-self: flex-start; margin-top: -4px; }
 html body.papirkort.papirkort .scenekort .sk-felt-in.lille { width: 3em; text-align: center; }
+/* Et tomt felt har samme gule kant som paa tavlen (Niels 19. dec. 2026) */
+html body.papirkort.papirkort .scenekort .sk-felt-in:placeholder-shown { border: 2px solid #e0a91c; background-color: #fffbea; box-shadow: 0 0 0 2px rgba(247, 201, 59, 0.28); }
 html body.papirkort.papirkort .scenekort .sk-felt-in:focus { outline: none; border-color: #2a76ac; box-shadow: 0 0 0 2px rgba(42, 118, 172, 0.2); }
 html body.papirkort.papirkort .scenekort .sk-felt.ryst .sk-felt-in { border-color: #c4493c; }
 html body.papirkort.papirkort .scenekort .sk-felt.ryst { animation: ryst 0.35s ease 1; }
@@ -1283,4 +1285,208 @@ html body.papirkort.papirkort .scenekort .sk-felt.ryst { animation: ryst 0.35s e
    bordet kan vaere over hinanden (siden ruller alligevel) */
 @media (max-width: 860px) {
     .scene { min-height: 600px; }
+}
+
+/* ---------------------------------------------------------------------
+   TAVLEN OG PH-SKALAEN (19. dec. 2026, js/tavle.js). Niels: regnevejen med
+   kasser var "meget indforstaaet", og han oenskede "en lidt mere spaendende
+   og flot opskrivning paa tavlen". Pladsen og skriftstoerrelsen saettes af
+   layout() i js/sim_regn.js; alt paa tavlen er i em. Stoerrelserne har samme
+   farve paa tavlen som deres raekke i skalaen. Decimaltal med PUNKTUM.
+   --------------------------------------------------------------------- */
+/* Kortet er saa bredt som tavlen, saa opgaven staar paa én linje */
+html body.papirkort.papirkort .scenekort.scenekort .sk-tekst { max-width: none; }
+
+canvas.over { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+
+.tavle {
+    position: absolute;
+    z-index: 3;
+    font-family: "Lexend", "Segoe UI", Tahoma, sans-serif;
+    font-size: 20px;
+    line-height: 1.3;
+    color: #f4f2ea;
+}
+.tavle .tv-flade {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.55em 0.9em 0.5em;
+    border: 13px solid #8a6338;
+    border-image: url("../bil/tavle.webp?v=19dec") 40 fill / 13px stretch;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: #5c7a6b transparent;
+}
+.tavle .tv-maal { visibility: hidden; pointer-events: none; overflow: hidden; }
+.tavle .tv-ind { flex: 1 0 auto; display: flex; flex-direction: column; }
+.tavle .tv-raekker { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: 0.3em; }
+
+.tv-opg { margin: 0 0 0.35em; padding-bottom: 0.45em; border-bottom: 1px solid rgba(244, 242, 234, 0.28); font-size: 1em; line-height: 1.4; }
+.tv-opg b { font-weight: 600; color: #ffffff; }
+.tv-opg .tv-spm { display: block; margin-top: 0.15em; font-size: 1.1em; line-height: 1.3; text-wrap: balance; }
+.tv-chip { margin-right: 0.35em; font-weight: 600; color: #f7dc86; }
+
+.tv-r { display: grid; grid-template-columns: 1.5em 8.8em minmax(0, 1fr); column-gap: 0.5em; align-items: center; min-height: 1.9em; }
+.tv-nr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75em;
+    height: 1.75em;
+    border: 1.5px solid rgba(244, 242, 234, 0.75);
+    border-radius: 50%;
+    font-size: 0.72em;
+    font-weight: 600;
+}
+.tv-nr:empty { visibility: hidden; }
+.tv-navn { font-size: 0.8em; line-height: 1.25; color: #dfe9df; }
+.tv-lign { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.36em; row-gap: 0.15em; min-width: 0; font-size: 1.12em; }
+.tv-led { display: inline-flex; align-items: baseline; column-gap: 0.36em; white-space: nowrap; }
+.tv-lig { color: #dfe9df; }
+.td { display: inline-flex; flex-direction: column; align-items: center; }
+.td-h { white-space: nowrap; }
+.td-n { margin-top: 0.1em; font-size: 0.6em; line-height: 1.2; color: #b9cdbf; white-space: nowrap; }
+.tv-r sup { font-size: 0.7em; line-height: 0; }
+.tv-led.svar .td-h { padding: 0 0.12em; border-bottom: 0.17em double #f4f2ea; font-weight: 600; }
+.tv-r.vist .tv-led.svar .td-h { color: #f7dc86; border-bottom-color: #f7dc86; }
+.tv-ok { color: #8fe3b1; font-weight: 700; }
+.st-h { font-weight: 600; color: #ffb5aa; }
+.st-oh { font-weight: 600; color: #a9d1ff; }
+.st-ph { font-weight: 600; color: #f7dc86; }
+.tv-hvad { display: inline-block; min-width: 1.25em; padding: 0 0.3em; border-radius: 0.3em; background-color: rgba(247, 220, 134, 0.2); color: #f7dc86; font-weight: 700; text-align: center; }
+.tv-ekstra { margin-left: 1.2em; font-size: 0.84em; color: #dfe9df; white-space: nowrap; }
+.tv-r.konklusion { padding-top: 0.4em; border-top: 1px dashed rgba(244, 242, 234, 0.4); }
+.tv-r.konklusion .tv-lign { display: block; font-size: 1em; font-weight: 500; }
+.tv-r.konklusion .tv-navn { font-size: 0.9em; font-weight: 600; color: #ffffff; }
+.tavle .brok { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.1em; font-size: 0.86em; line-height: 1.15; }
+.tavle .brok-t { padding: 0 0.2em 0.08em; border-bottom: 0.08em solid currentColor; }
+.tavle .brok-n { padding: 0.08em 0.2em 0; }
+
+/* Det nye bliver skrevet frem fra venstre mod hoejre, én del ad gangen */
+@keyframes tv-skriv { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -4% -10% 0); } }
+.tv-led.ny, .tv-r.ny .tv-lign { animation: tv-skriv 0.55s ease-out both; }
+.tv-r.ny .tv-lign { animation-delay: 0.9s; animation-duration: 0.9s; }
+
+/* Regn selv: felterne, beskeden og knapperne staar paa tavlen. Felterne er
+   tomme og hvide, saa de ikke ligner tekst paa tavlen (Niels 19. dec. 2026:
+   "ikke 100% klart hvor man forventer inputtet"), og ved det felt, der skal
+   skrives i nu, staar "Skriv svaret her" */
+.tv-felt { display: inline-flex; align-items: center; column-gap: 0.3em; }
+.tv-felt-in {
+    width: 5em;
+    padding: 0.14em 0.4em;
+    border: 2.5px solid #b9c4bb;
+    border-radius: 0.3em;
+    background-color: #fffdf5;
+    color: #14202a;
+    caret-color: #14202a;
+    font-family: inherit;
+    font-size: 1em;
+    font-weight: 600;
+    text-align: center;
+}
+.tv-felt-in.mant { width: 3.6em; }
+.tv-felt-in.eksp { width: 2.9em; margin-left: -0.15em; padding: 0.08em 0.3em; font-size: 0.8em; align-self: flex-start; transform: translateY(-0.45em); }
+.tv-r.her .tv-felt-in.tom { border-color: #f7c93b; box-shadow: 0 0 0 2px rgba(247, 201, 59, 0.35); }
+.tv-felt-in:focus { outline: none; border-color: #3d9ee0; box-shadow: 0 0 0 3px rgba(61, 158, 224, 0.5); }
+.tv-r.fejl .tv-felt-in { border-color: #e2604f; background-color: #ffe9e4; }
+.tv-her { position: relative; align-self: center; display: inline-flex; align-items: center; margin-left: 0.7em; font-size: 0.72em; line-height: 1.25; white-space: nowrap; visibility: hidden; pointer-events: none; }
+.tv-r.her .tv-her { visibility: visible; }
+.tv-her-boble { position: relative; padding: 0.2em 0.65em 0.24em; border-radius: 0.45em; background-color: #f7dc86; color: #2d2608; font-weight: 600; }
+.tv-her-boble::before { content: ""; position: absolute; left: -0.5em; top: 50%; margin-top: -0.45em; border: 0.45em solid transparent; border-left: 0; border-right: 0.55em solid #f7dc86; }
+.tv-her-fx { position: absolute; left: 0.65em; top: 100%; color: #dfe9df; }      /* uden for raekkens hoejde, saa navn og ligning staar lige */
+.tv-her.under { margin-left: 1.4em; }
+.tv-her.under .tv-her-fx { position: static; margin-left: 0.65em; }
+.tv-her.under .tv-her-boble::before { left: 1em; top: -0.5em; margin-top: 0; border: 0.45em solid transparent; border-top: 0; border-bottom: 0.55em solid #f7dc86; }
+.tv-bund { flex: none; display: flex; align-items: center; gap: 0.7em; margin-top: 0.4em; }
+.tv-bund:empty { display: none; }
+.tv-besked { flex: 1; min-width: 0; margin: 0; font-size: 0.82em; line-height: 1.4; color: #f4f2ea; }
+.tv-besked.skidt { color: #ffc2b8; }
+.tv-besked.gul, .tv-besked.svar { color: #f9e6a8; }
+.tv-besked.god { color: #b5efcb; }
+.tv-besked.note { color: #c9d8cd; }
+.tv-besked .b-maerke { font-weight: 700; }
+.tv-besked .b-maerke::after { content: ": "; }
+.tv-besked.skidt .b-maerke::after, .tv-besked.god .b-maerke::after { content: ". "; }
+.tv-rigtigt { margin-right: 0.3em; font-size: 1.5em; font-weight: 700; color: #8fe3b1; }
+.tv-besked.svar .tv-rigtigt { color: #f7dc86; }
+.tv-knapper { flex: none; display: flex; gap: 0.5em; margin-left: auto; }
+.tv-knap {
+    padding: 0.5em 1em;
+    border: 1.5px solid rgba(244, 242, 234, 0.55);
+    border-radius: 9px;
+    background-color: transparent;
+    color: #f4f2ea;
+    font-family: inherit;
+    font-size: 0.82em;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.tv-knap.hint { border-color: #e0b22e; }
+.tv-knap.hint:hover:not(:disabled), .tv-knap.hint.peg { background-color: rgba(224, 178, 46, 0.24); }
+.tv-knap.hint:disabled { opacity: 0.55; cursor: default; }
+.tv-knap.indsend.klar { border-color: #3d9ee0; background-color: #2a76ac; color: #ffffff; }
+.tv-knap.indsend.klar:hover { background-color: #3d8fca; }
+.tv-knap.indsend.ikke-klar { opacity: 0.6; }
+.tv-knap.videre { border-color: #3fae72; background-color: #2b7d51; color: #ffffff; }
+.tv-knap.videre:hover { background-color: #34945f; }
+
+/* Tre trin (en staerk base): navnet paa én linje, saa der er plads til stoerre skrift */
+.tavle.mange .tv-r { grid-template-columns: 1.5em 14em minmax(0, 1fr); min-height: 1.6em; }
+.tavle.mange .tv-navn { white-space: nowrap; }
+
+/* Smal skaerm: navnet staar over ligningen */
+.tavle.smal .tv-r { grid-template-columns: 1.6em minmax(0, 1fr); }
+.tavle.smal .tv-nr { grid-row: 1 / span 2; }
+.tavle.smal .tv-navn, .tavle.smal .tv-lign { grid-column: 2; }
+.tavle.smal .tv-felt-konc { margin-top: 0.55em; }      /* eksponentens felt gaar fri af navnet */
+.tavle.smal .tv-bund { flex-wrap: wrap; }
+.tavle.smal .tv-besked { flex: 1 1 100%; }
+.tavle.smal .tv-ekstra { margin-left: 0; }
+
+/* Bogens pH-skala (figuren i C 7.3) */
+.phskala { position: absolute; z-index: 3; font-family: "Lexend", "Segoe UI", Tahoma, sans-serif; font-size: 14px; color: #1b2230; }
+.ps-over, .ps-under { position: relative; height: 1.95em; }
+.ps-r { display: flex; height: 1.6em; line-height: 1.6em; }
+.ps-r.ph { height: 1.9em; line-height: 1.9em; }
+.ps-r b { flex: 0 0 6.6em; padding: 0 0.6em; background-color: #f4f2ea; font-weight: 600; white-space: nowrap; }
+.ps-r.ph b { border-radius: 0.4em 0 0 0; }
+.ps-r.h b, .ps-r.h .ps-felter { background-color: #fbe6e2; color: #8c241c; }
+.ps-r.oh b, .ps-r.oh .ps-felter { background-color: #e0ebfa; color: #24488f; }
+.ps-felter { flex: 1; display: flex; }
+.ps-felter span { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; }
+.ps-r.ph .ps-felter span { font-weight: 600; }
+.ps-r.h .ps-felter span, .ps-r.oh .ps-felter span { font-size: 0.92em; }
+.phskala:not(.med-oh) .ps-r.oh { display: none; }
+.ps-m { position: absolute; display: none; gap: 0.5em; white-space: nowrap; font-weight: 600; }
+.med-sted .ps-m { display: flex; }
+.ps-over .ps-m { bottom: 0.2em; }
+.ps-under .ps-m { top: 0.28em; }
+.ps-m.ph, .ps-m.konc span { padding: 0.1em 0.6em; border-radius: 0.4em; background-color: #fff3c9; color: #5a4510; }
+.ps-m.konc .h { background-color: #fbe6e2; color: #8c241c; }
+.ps-m.konc .oh { background-color: #e0ebfa; color: #24488f; }
+.ps-hvad { font-style: normal; }
+.ps-felter i { position: relative; z-index: 2; font-style: normal; }
+.ps-streg { position: absolute; z-index: 1; top: 1.75em; bottom: 1.67em; width: 4px; margin-left: -2px; border-radius: 2px; background-color: #ffd43b; box-shadow: 0 0 0 1.5px #1b2230; display: none; transition: left 0.5s ease; }
+.med-sted .ps-streg { display: block; }
+.phskala.smal .ps-r b { flex-basis: 5.6em; padding: 0 0.35em; font-size: 0.9em; }
+.phskala.smal .ps-r.h .ps-felter span:nth-child(even), .phskala.smal .ps-r.oh .ps-felter span:nth-child(even) { visibility: hidden; }
+
+/* Panelet: maaden at regne paa */
+.maader { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.maade { display: flex; flex-direction: column; gap: 3px; padding: 8px 11px 9px; border: 1.5px solid #4d4d5c; border-radius: 9px; background-color: var(--panel-2); color: var(--tekst); font-family: inherit; text-align: left; cursor: pointer; }
+.maade b { font-size: 0.98rem; }
+.maade span { font-size: 0.82rem; line-height: 1.35; color: #c8ced6; }
+.maade:hover { background-color: var(--panel-3); }
+.maade.til { border-color: var(--blaa); background-color: rgba(61, 158, 224, 0.2); }
+.opgavekort .raekker { margin: 0; gap: 4px; }
+.maple-til .opgavekort .raekker { margin-top: 8px; }
+.maple-til .opgavekort .raekker:empty { margin-top: 0; }
+.fane .panel > .opgavekort { min-height: 0; flex: 0 0 auto; }
+
+@media (max-width: 860px) {
+    .scene { min-height: 780px; }
 }

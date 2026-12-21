@@ -15,6 +15,17 @@ farvestoffer farvede?" og temaerne T7.1-T7.3.
 det hvide lys, og vi ser komplementærfarven; jo flere konjugerede
 dobbeltbindinger, jo længere bølgelængde absorberer stoffet.
 
+## Fotoudstyret (19. dec. 2026)
+
+Niels valgte fotostilen som den foretrukne for alle animationer og bad om en runde i kemi B.
+Lommelygten, prismet, glassene, øjet, tomaten, lampen, detektoren, kuvetten, stativet og hylden er ægte fotos
+i `foto/`, lavet uden den gamle figur som forlæg, og bordet er laboratoriet fra `../faelles/fotorum.js`.
+Væsker, partikler, molekyler, tal og etiketternes tekst tegnes af koden. Måleglasset og dråbeflasken, der lå i
+`bil/` uden at blive brugt, er ikke ført med over. Opgaver og tekster er uændrede. Det, der står om `bil/` i
+de ældre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_absorption.py`). Selvtesten: ALT OK (230
+påstande).
+
 ## Bestillingen (2. oktober 2026)
 
 Brugeren: "Kan du lave b.9.1 om til en superanimation? (bemærk at lambert

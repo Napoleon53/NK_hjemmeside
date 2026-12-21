@@ -22,31 +22,33 @@
     var NK = window.NK;
     var D = NK.Data;
 
-    /* Maal i sprites/baegerglas.svg (200 x 240): inderside x 21-179,
-       bund y 229, 100 mL ved y 108, 150 mL ved y 48. */
+    /* Glassets ramme (200 x 240): inderside x 21-179, bund y 229, 100 mL ved
+       y 108, 150 mL ved y 48. Fotoet (foto/baegerglas.webp, 19. dec. 2026, R27)
+       ligger i FOTO i samme enheder; dets fod staar i y FOD paa bordet. */
     var GLAS = { b: 200, h: 240, indV: 21, indH: 179, bund: 229, ml100: 108, ml150: 48 };
-    var billede = new Image(), billedeKlar = false;
-    billede.onload = function () { billedeKlar = true; };
-    billede.src = "sprites/baegerglas.svg";
-
-    /* Figurrunde 4. dec. 2026: glasset er en ChatGPT-tegning (bil/baegerglas.webp)
-       i samme ramme som SVG'en, med indersiden foldet ind praecis paa x 21-179 og
-       bund y 229 (se ~/NK_Undervisning/animationsforslag/baegerglas-figurer/).
-       Stregerne og tallene ligger i sprites/baegerglas_streger.svg og tegnes oven paa.
-       Indtil begge er hentet, tegnes SVG'en som foer. */
-    var glasBil = new Image(), glasStreger = new Image(), glasMangler = 2;
-    function glasHentet() { glasMangler -= 1; }
-    glasBil.onload = glasHentet;
-    glasStreger.onload = glasHentet;
-    glasBil.src = "bil/baegerglas.webp";
-    glasStreger.src = "sprites/baegerglas_streger.svg";
-    function tegnGlas(c, x, y, b, h) {
-        if (glasMangler === 0) {
-            c.drawImage(glasBil, x, y, b, h);
-            c.drawImage(glasStreger, x, y, b, h);
-        } else if (billedeKlar) {
-            c.drawImage(billede, x, y, b, h);
-        }
+    var FOTO = { x: -1.9, y: -7.9, b: 203.9, h: 261.2 }, FOD = 251;
+    var glasBil = new Image();
+    glasBil.src = "foto/baegerglas.webp?v=19dec";
+    /* spejl: tuden vender mod hoejre (glasset til venstre haelder mod midten) */
+    function tegnGlas(c, gl, spejl) {
+        if (!glasBil.complete || !glasBil.naturalWidth) return;
+        var s = gl.s;
+        c.save();
+        if (spejl) { c.translate(2 * gl.cx, 0); c.scale(-1, 1); }
+        c.drawImage(glasBil, gl.x + FOTO.x * s, gl.y + FOTO.y * s, FOTO.b * s, FOTO.h * s);
+        c.restore();
+        /* Stregerne og tallene, trykt paa glasset */
+        c.save();
+        c.lineCap = "round";
+        [[168, "50"], [108, "100"], [48, "150"]].forEach(function (m) {
+            c.strokeStyle = "rgba(238, 246, 252, 0.8)";
+            c.lineWidth = 1.5;
+            c.beginPath(); c.moveTo(gl.x + 24 * s, gl.y + m[0] * s); c.lineTo(gl.x + 41 * s, gl.y + m[0] * s); c.stroke();
+            NK.tekst(c, m[1] + (m[1] === "150" ? " mL" : ""), gl.x + 46 * s, gl.y + m[0] * s, {
+                font: "600 " + Math.max(10, 11 * s).toFixed(1) + "px 'Segoe UI', sans-serif", linje: "middle", farve: "rgba(238, 246, 252, 0.8)"
+            });
+        });
+        c.restore();
     }
 
     var FARVE = {
@@ -182,9 +184,9 @@
         var wM = Math.min(hMax / 1.2 * 0.82, W * 0.27, 260);
         var wA = Math.min(wM * 0.8, W * 0.25);
         /* Glassene staar midt i den plads, der er, med bue-pilene over. */
-        var bund = Math.min(H - lbl, (H + wM * 1.2 + top - lbl) / 2);
+        var bund = Math.min(H - lbl, (H + wM * 1.2 + top - lbl) / 2) + 4;   /* bordet */
         function glas(cx, w, ml) {
-            var s = w / GLAS.b, x = cx - w / 2, y = bund - w * 1.2;
+            var s = w / GLAS.b, x = cx - w / 2, y = bund - FOD * s;
             return {
                 x: x, y: y, w: w, h: w * 1.2, s: s, cx: cx,
                 vl: x + GLAS.indV * s, vh: x + GLAS.indH * s, vb: y + GLAS.bund * s,
@@ -197,6 +199,7 @@
             A: glas(W / 2 - afst, wA, GLAS.ml100),
             B: glas(W / 2 + afst, wA, GLAS.ml100),
             M: glas(W / 2, wM, GLAS.ml150),
+            bord: bund,
             rb: NK.klamp(wA * 0.07, 9, 19)
         };
         return this.geo;
@@ -414,7 +417,7 @@
         c.quadraticCurveTo(gl.vl, gl.vb, gl.vl, gl.vb - r);
         c.closePath();
         var vf = vaeskeFarve(this.ioner, navn);
-        c.fillStyle = "rgba(120, 175, 235, 0.13)";
+        c.fillStyle = "rgba(112, 174, 234, 0.3)";
         c.fill();
         if (vf) { c.fillStyle = rgba(vf.f, vf.a); c.fill(); }
 
@@ -427,11 +430,12 @@
                 if (u > 0.01) { c.fillStyle = rgba(b.farve, u); c.fill(); }
             });
         }
-        c.strokeStyle = "rgba(200, 230, 255, 0.35)";
-        c.lineWidth = 1.2;
         c.beginPath();
-        c.moveTo(gl.vl + 1, top);
-        c.lineTo(gl.vh - 1, top);
+        c.ellipse(gl.cx, top, (gl.vh - gl.vl) / 2 - 1, 5 * gl.s, 0, 0, Math.PI * 2);
+        c.fillStyle = "rgba(220, 236, 250, 0.18)";
+        c.fill();
+        c.strokeStyle = "rgba(228, 240, 252, 0.6)";
+        c.lineWidth = 1.3;
         c.stroke();
         c.restore();
     };
@@ -465,15 +469,17 @@
     NK.Baeger.prototype.tegn = function (L) {
         var c = L.ctx, W = L.b, H = L.h;
         L.ryd();
+        var g = this.geo || this.layout(W, H);
+        if (NK.Fotorum) NK.Fotorum.tegn(c, W, H, g.bord, 1);
         if (!this.o) return;
-        var g = this.geo || this.layout(W, H), rb = g.rb, self = this;
+        var rb = g.rb, self = this;
         var tb = this.tBland >= 0 ? this.t - this.tBland : -1;
 
         /* Buepile fra de smaa glas ned i blandingen. */
         if (this.fase === "hver") {
             c.save();
-            c.strokeStyle = "rgba(200, 206, 214, 0.4)";
-            c.fillStyle = "rgba(200, 206, 214, 0.4)";
+            c.strokeStyle = "rgba(214, 222, 232, 0.65)";
+            c.fillStyle = "rgba(214, 222, 232, 0.65)";
             c.lineWidth = 2;
             [[g.A, 1], [g.B, -1]].forEach(function (x) {
                 var fra = x[0], s = x[1];
@@ -496,8 +502,12 @@
 
         ["A", "B", "M"].forEach(function (navn) {
             var gl = g[navn];
-            if (navn === "M" && self.fase === "hver") c.globalAlpha = 0.45;
+            if (NK.Fotorum) NK.Fotorum.skygge(c, gl.cx, g.bord - 2, gl.w * 1.1);
+            if (navn === "M" && self.fase === "hver") c.globalAlpha = 0.6;
             self.tegnVaeske(c, gl, navn);
+
+            /* Glasset foer ionerne: genskinnet maa ikke ligge hen over formlerne. */
+            tegnGlas(c, gl, navn === "A");
 
             /* Bundfaldets farve bag ionerne. */
             if (navn === "M") {
@@ -530,7 +540,6 @@
                 }
             }
 
-            tegnGlas(c, gl.x, gl.y, gl.w, gl.h);
             c.globalAlpha = 1;
         });
 
@@ -571,9 +580,9 @@
         var fs = 13;
         [["A", this.o.A], ["B", this.o.B]].forEach(function (x) {
             var gl = g[x[0]];
-            var a = self.fase === "hver" ? 1 : NK.klamp(1 - tb / 1.2, 0.35, 1);
-            NK.tekst(c, x[1].navn, gl.cx, gl.vb + 22, {
-                font: "600 " + fs + "px 'Segoe UI', sans-serif", justering: "center", farve: "#c8ced6", alfa: a
+            var a = self.fase === "hver" ? 1 : NK.klamp(1 - tb / 1.2, 0.6, 1);
+            NK.tekst(c, x[1].navn, gl.cx, g.bord + 21, {
+                font: "600 " + fs + "px 'Segoe UI', sans-serif", justering: "center", farve: "#e6ebf2", alfa: a
             });
         });
         var mTekst = "";
@@ -582,7 +591,7 @@
             else if (!this.faeldSalte.length && tb > HAELD + 0.6) mTekst = "intet bundfald";
         }
         if (mTekst) {
-            NK.tekst(c, mTekst, g.M.cx, g.M.vb + 22, {
+            NK.tekst(c, mTekst, g.M.cx, g.bord + 22, {
                 font: "700 " + (fs + 1) + "px 'Segoe UI', sans-serif", justering: "center",
                 farve: this.bunker.length ? "#f2c53d" : "#9fa6af"
             });

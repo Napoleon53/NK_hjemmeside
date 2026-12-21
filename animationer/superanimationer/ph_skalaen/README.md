@@ -338,3 +338,13 @@ Niels: "pH skala er også god." Rettet efter hans punkter:
 * **Alle animationer på motoren:** Et klik på boblen "Klik" eller inden for den gule ramme tæller som et klik på tingen (`hvadHer` i `../faelles/opgavemotor.js`).
 
 Selvtest ALT OK (93), også for de ni andre animationer på motoren.
+
+## Fotoudstyret (19. dec. 2026)
+
+Niels om figurerne fra de foregående dage: "meget svage moderationer", og om fotoprøven: "Ja wauvv!!!".
+Tingene på bordet (citron, cola, kaffe, mælk, natron og afløbsrens), bægerglasset, pH-meteret og elektroden er
+fotos i `foto/`, og rummet er laboratoriet fra `../faelles/fotorum.js`. Væsker, tal, streger og etiketternes
+tekst tegnes af koden. Er et foto ikke hentet, tegnes de gamle SVG-figurer. Opgaver, tekster og forløb er
+uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og værktøj:
+`~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_ph.py`). Selvtesten: ALT OK (110
+påstande).

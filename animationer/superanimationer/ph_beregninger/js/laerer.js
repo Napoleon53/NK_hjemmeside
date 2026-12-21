@@ -15,7 +15,8 @@
    2026, R25):
      faerdig ros efter fem opgaver paa en fane (én gang pr. browser)
      aeg     lommeregneren gav 42 (én gang pr. besoeg)
-   Kaffen staar paa bordet og er det faelles paaskeaeg.
+   Han gaar foran tavlen og tegnes derfor paa sit eget laerred oeverst
+   (tegnOver i js/sim_regn.js, 19. dec. 2026).
 
    NB: K.paa laegger selv metoder som laererSig og laererKoer paa
    prototypen. Egne metoder hedder derfor noget andet (laererRos,

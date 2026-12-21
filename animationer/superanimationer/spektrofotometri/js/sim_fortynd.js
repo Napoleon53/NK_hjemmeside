@@ -18,13 +18,14 @@
 
     var BORD = 392;
     var FL = { cx: 92, h: 190 };                       /* flasken med stamopløsningen */
-    var PIP = { cx: 212, top: 46, h: 210 };            /* pipettens hvileplads */
+    var PIP = { cx: 238, top: 46, h: 210 };            /* pipettens hvileplads */
     var KO = { cx: 352 };                              /* maalekolben */
-    var SP = { x: 452, h: 150 };                       /* sproejteflasken */
+    var SP = { x: 440, h: 168 };                       /* sproejteflasken */
     var ARK = { x: 630, y: 8, b: 560 };
     var STAM = 100;                                    /* µM E129 */
     var A_PR_UM = 0.0260;                              /* farven foelger absorbansen ved 504 nm */
-    var ETIKET_SP = [0.41, 0.53, 0.91, 0.83];
+    var ETIKET_SP = [0.5386, 0.5296, 0.9554, 0.7914];
+    var NIV = 0.8;                                     /* saa hoejt staar stamopløsningen i flasken */
 
     function Sim() {
         this.bordY = BORD;
@@ -66,34 +67,41 @@
     P.opdater = function (dt) { this.t += dt; this.koe.opdater(dt); };
 
     /* ----- Geometrien --------------------------------------------------------------------- */
-    P.kolbeH = function () { return 180; };
+    P.kolbeH = function () { return 196; };
     P.kg = function () { return H.kolbeGeo(KO.cx, BORD, this.kolbeH()); };
-    P.pg = function () { return H.pipetteGeo(this.p.cx, this.p.top, PIP.h); };
+    P.pg = function () { return H.pipetteGeo(this.p.cx, this.p.top, PIP.h, NK.klamp(Math.sqrt(this.f.V1 / 11), 1.1, 1.5)); };
     P.spGeo = function () {
         var M = H.MAAL.sproejteflaske, b = SP.h * M.b / M.h;
         return { x: SP.x, y: BORD - SP.h, b: b, h: SP.h, tx: SP.x + M.spids[0] * b, ty: BORD - SP.h + M.spids[1] * SP.h };
     };
     P.flGeo = function () {
-        var M = H.MAAL.flaske, b = FL.h * M.b / M.h, y = BORD - FL.h;
+        var M = H.MAAL.flaske, b = FL.h * M.b / M.h, y = BORD - FL.h * M.fod;
         var yb = y + M.bund * FL.h, yt = y + M.top * FL.h;
-        return { x: FL.cx - b / 2, y: y, b: b, h: FL.h, yv: yb - (yb - yt) * 0.55 };
+        return { x: FL.cx - b / 2, y: y, b: b, h: FL.h, yv: yb - (yb - yt) * NIV };
     };
 
     /* ----- Pipetteringen og opfyldningen ---------------------------------------------------- */
     P.pipetter = function () {
         var s = this, p = this.p, f = this.f, fl = this.flGeo(), kg = this.kg();
         var M = H.MAAL.pipette, spids = M.spids * PIP.h;
-        var t1 = fl.yv + 26 - spids, t2 = kg.y + 6 - spids;
-        this.koe.paa(0.8, function (u) { p.cx = NK.lerp(PIP.cx, FL.cx, u); p.top = NK.lerp(PIP.top, t1, u) - Math.sin(u * Math.PI) * 30; });
+        var t1 = fl.yv + 34 - spids, t2 = kg.y + 20 - spids, fri = fl.y - 12 - spids;
+        /* Op, hen over og lodret ned, saa spidsen gaar gennem halsen */
+        function vej(x0, y0, x1, y1) {
+            var y = Math.min(y0, y1, fri), a = (y0 - y) / (y0 - y + y1 - y + 150), b = 1 - (y1 - y) / (y0 - y + y1 - y + 150);
+            return function (u) {
+                p.cx = NK.lerp(x0, x1, NK.klamp((u - a) / (b - a), 0, 1));
+                p.top = u < a ? NK.lerp(y0, y, u / a) : (u > b ? NK.lerp(y, y1, (u - b) / (1 - b)) : y);
+            };
+        }
+        this.koe.paa(1.0, vej(PIP.cx, PIP.top, FL.cx, t1));
         this.koe.paa(0.9, function (u) { p.v = f.V1 * u; });
-        this.koe.paa(0.9, function (u) { p.cx = NK.lerp(FL.cx, KO.cx, u); p.top = NK.lerp(t1, t2, u) - Math.sin(u * Math.PI) * 40; });
+        this.koe.paa(1.2, vej(FL.cx, t1, KO.cx, t2));
         this.koe.paa(1.0, function (u) { p.v = f.V1 * (1 - u); s.kV = s.kn = f.V1 * u; });
-        this.koe.paa(0.7, function (u) { p.cx = NK.lerp(KO.cx, PIP.cx, u); p.top = NK.lerp(t2, PIP.top, u) - Math.sin(u * Math.PI) * 20; },
-            function () { s.fase = 2; });
+        this.koe.paa(0.9, vej(KO.cx, t2, PIP.cx, PIP.top), function () { s.fase = 2; });
     };
     P.fyld = function () {
         var s = this, f = this.f, kg = this.kg(), g = this.spGeo(), sp = this.sp;
-        var dx = kg.cx + 4 - g.tx, dy = kg.y - 16 - g.ty;
+        var dx = kg.cx + 5 - g.tx, dy = kg.y - 12 - g.ty;
         this.koe.paa(0.8, function (u) { sp.dx = dx * u; sp.dy = dy * u - Math.sin(u * Math.PI) * 24; });
         this.koe.paa(1.7, function (u) { sp.straale = 1; s.kV = NK.lerp(f.V1, f.V2, u); }, function () { sp.straale = 0; });
         this.koe.paa(0.7, function (u) { sp.dx = dx * (1 - u); sp.dy = dy * (1 - u) - Math.sin(u * Math.PI) * 24; },
@@ -168,9 +176,14 @@
         var s = this, f = this.f;
         if (this.ark) this.ark.saet(this.arkHTML());
         var stamF = H.vaeske("e129", STAM * A_PR_UM);
+        /* Pipetten i sit stativ. Nede i flasken eller kolben er den bag glasset */
+        H.labstativ(ctx, 200, 60, BORD, 188, 290, 104, PIP.cx);
+        var bag = Math.abs(this.p.cx - FL.cx) < 1 || Math.abs(this.p.cx - KO.cx) < 1;
+        function pip() { H.pipette(ctx, s.pg(), s.p.v / f.V1, stamF, over === "pipette"); }
+        if (bag) pip();
         /* Flasken med stamopløsningen */
-        H.flaske(ctx, FL.cx, BORD, FL.h, stamF, ["E129", "100 µM"], 0.55, false);
-        H.tekst(ctx, "Stamopløsning", FL.cx, BORD - FL.h - 16, 14, "#e9eef4", "center", "600");
+        H.flaske(ctx, FL.cx, BORD, FL.h, stamF, ["E129", "100 µM"], NIV, false);
+        if (Math.abs(this.p.cx - FL.cx) > 30) H.tekst(ctx, "Stamopløsning", FL.cx, BORD - FL.h - 13, 14, "#e9eef4", "center", "600");
         /* Maalekolben */
         var kg = this.kg(), c = this.kV > 0.001 ? STAM * this.kn / this.kV : 0;
         H.kolbe(ctx, kg, this.kV / f.V2, H.vaeske("e129", c * A_PR_UM), "", over === "kolbe");
@@ -179,7 +192,7 @@
         H.tekst(ctx, mL(f.V2), kg.cx - 22, kg.y + 36, 13.5, "#b9c2cd", "right", "500");
         /* Sproejteflasken med vand */
         var g = this.spGeo(), sp = this.sp, sx = g.x + sp.dx, sy = BORD + sp.dy;
-        H.sproejte(ctx, sx, sy, g.h, over === "sproejte", 0);
+        H.sproejte(ctx, sx, sy, g.h, sp.dy ? "loeftet" : over === "sproejte", 0);
         var e = ETIKET_SP;
         H.tekst(ctx, "Vand", sx + g.b * (e[0] + e[2]) / 2, sy - g.h + g.h * (e[1] + e[3]) / 2, 15, "#1d2433", "center", "700");
         if (sp.straale) {
@@ -191,7 +204,7 @@
             ctx.restore();
         }
         /* Pipetten foran */
-        H.pipette(ctx, this.pg(), this.p.v, stamF, over === "pipette");
+        if (!bag) pip();
         if (!this.koe.gang() && this.p.cx === PIP.cx) H.tekst(ctx, "Pipette", PIP.cx, PIP.top - 14 > 8 ? PIP.top - 14 : 12, 14, "#e9eef4", "center", "600");
         void s;
     };

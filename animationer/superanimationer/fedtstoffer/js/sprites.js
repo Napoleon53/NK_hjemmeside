@@ -22,27 +22,24 @@
     var MAPPE = "sprites/";
 
     var MAAL = {
-        /* Koeleskabet med fryseren: de to rum og hylderne, glassene staar paa */
-        koeleskab: { b: 220, h: 520, rumV: 24, rumH: 196, fryserTop: 30, fryserGulv: 196,
-                     koeleTop: 226, koeleGulv: 402, bund: 516 },
+        /* Maalt i fotoene (19. dec. 2026). Koeleskabet med fryseren: de to rum
+           og de to flader, glassene staar paa (fryserens bund og glaspladen
+           over groentsagsskuffen) */
+        koeleskab: { b: 208, h: 520, rumV: 14, rumH: 194, fryserTop: 19, fryserGulv: 136,
+                     koeleTop: 163, koeleGulv: 399, baand: 151, bund: 520 },
         /* Vinduet: karmen og solen */
-        vindue: { b: 240, h: 340, karmV: 4, karmH: 236, karmY: 306, solX: 178, solY: 62 },
-        /* Glasset: det indre, laaget og etiketten */
-        glas: { b: 60, h: 84, indV: 8, indH: 52, indTop: 17, indBund: 79, indR: 8,
-                laagTop: 1, laagBund: 13, etiketTop: 44, etiketBund: 62, bund: 82 }
+        vindue: { b: 240, h: 373.5, karmV: 11, karmH: 229, karmY: 360, solX: 181.5, solY: 68 },
+        /* Glasset: det indre og laaget */
+        glas: { b: 60, h: 84, indV: 5.2, indH: 54.8, indTop: 18, indBund: 75.5, indR: 5,
+                laagTop: 1, laagBund: 15, bund: 82 }
     };
 
-    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) -----------------
-       Koeleskabet og vinduet er tegnet af ChatGPT og ligger som WebP i bil/.
-       De har samme forhold og samme rum som SVG'erne, saa de tegnes i samme
-       rektangel (MAAL gaelder stadig). SVG'erne bruges, indtil billederne er
-       hentet. Kun solen sidder et andet sted i billedet (BILMAAL). Prompter:
-       ~/NK_Undervisning/animationsforslag/diverse-figurer/. */
-    var BILMAAL = {
-        koeleskab: {},
-        /* Solen i billedet, i vinduets enheder (240 x 340) */
-        vindue: { solX: 169.5, solY: 66.3 }
-    };
+    /* ----- Fotoene i foto/ (19. dec. 2026) ------------------------------------------
+       Koeleskabet, vinduet, glasset og det hvide laag (farves i tegning.js).
+       SVG'erne bruges, indtil fotoene er hentet. Prompter, originaler og
+       vaerktoej (lav_ting.py, ret_fedt.py):
+       ~/NK_Undervisning/animationsforslag/loeft-19-dec/. */
+    var FOTO = ["koeleskab", "vindue", "smoerglas", "smoerlaag"];
     var BIL = {};
     function bilKlar(navn) {
         var im = BIL[navn];
@@ -69,17 +66,17 @@
     NK.Sprites = {
         FILER: FILER,
         MAAL: MAAL,
-        BILMAAL: BILMAAL,
         bilKlar: bilKlar,
+        bil: function (navn) { return BIL[navn]; },
 
         start: function () {
             for (var navn in FILER) {
                 if (Object.prototype.hasOwnProperty.call(FILER, navn) && !lager[navn]) indlaes(navn, FILER[navn]);
             }
-            Object.keys(BILMAAL).forEach(function (n) {
+            FOTO.forEach(function (n) {
                 if (BIL[n]) return;
                 BIL[n] = new Image();
-                BIL[n].src = "bil/" + n + ".webp";
+                BIL[n].src = "foto/" + n + ".webp?v=19dec";
             });
         },
 

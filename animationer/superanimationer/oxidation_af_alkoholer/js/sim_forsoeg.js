@@ -20,24 +20,28 @@
 
     var BORD = 372, TS = 1.25;                         /* glassene er 1,25 gange bil-glassets 60 x 200 */
     var RK = { x: 30, b: 525 };
-    RK.h = RK.b * 297 / 900;
+    RK.h = RK.b * 388 / 1180;
     RK.y = BORD - RK.h;
-    var SM = { huller: [0.1956, 0.5, 0.8033], hulBund: 0.1044, plBund: 0.2256 };
-    var HUL = SM.huller.map(function (f) { return RK.x + f * RK.b; });
-    var BUND_I = 192.78 * TS;                         /* glassets yderste bund under glassets top */
-    var Y_ST = RK.y + 0.835 * RK.h - BUND_I;          /* glassets y0 i stativet */
-    var BAD = { x: 692, b: 205 };
-    BAD.h = BAD.b * 710 / 560;
-    BAD.y = BORD - BAD.h;
-    var BAD_X = [744, 798, 852], Y_BAD = BAD.y + 0.94 * BAD.h - BUND_I, BAD_VAND = BAD.y + 0.30 * BAD.h;
-    var FL = { b: 56, h: 184, hjem: { x: 625, y: 188, rot: 0 } };
-    var PIP = { b: 22, h: 180, hjem: { x: 895, y: 364 } };
+    var HUL = [0.2, 0.5, 0.8].map(function (f) { return RK.x + f * RK.b; });
+    var BUND_I = 195.6 * TS;                         /* glassets yderste bund under glassets top */
+    var Y_ST = RK.y + 0.815 * RK.h - BUND_I;          /* glassets y0 i stativet */
+    /* Varmebadet staar paa en varmeplade */
+    var PLADE = { b: 232 };
+    PLADE.h = PLADE.b * 0.3443;
+    var BAD = { x: 692, b: 236 };
+    BAD.h = BAD.b * 690 / 640;
+    BAD.y = BORD - PLADE.h - BAD.h + 3;
+    PLADE.x = BAD.x + BAD.b * 0.5 - PLADE.b / 2;
+    var BAD_X = [752, 810, 868], Y_BAD = BAD.y + 0.925 * BAD.h - BUND_I, BAD_VAND = BAD.y + 0.22 * BAD.h;
+    var FL = { b: 48, h: 48 * 640 / 154, hjem: { x: 633, rot: 0 } };
+    FL.hjem.y = BORD - FL.h;
+    var PIP = { b: 16.5, h: 186, hjem: { x: 895, y: 364 } };
     var PAP = { x: 640, y: 290, b: 220, h: 74 }, SPOT = [685, 750, 815];
     var KORT_HJEM = [{ x: 1070, y: 150 }, { x: 1070, y: 192 }, { x: 1070, y: 234 }];
     var KORT_Y = Y_ST - 22;
     var ARK = { x: 345, y: 14, b: 843, h: 350 };
     var FARVE = { alk: "#d9e6ee", alkL: "#ffffff", lilla: "#6d2a8f", lillaL: "#b06ad6", brun: "#a8844f", brunL: "#d4b483" };
-    var TOP0 = 128, TOP1 = 108;                       /* vaeskens top i glassets enheder: alkohol, med permanganat */
+    var TOP0 = 143, TOP1 = 124;                       /* vaeskens top i glassets enheder: alkohol, med permanganat */
 
     var MAAL = document.createElement("canvas").getContext("2d");
     function bred(t, px, v) { MAAL.font = H.font(px, v || "600"); return MAAL.measureText(t).width; }
@@ -246,7 +250,7 @@
             var fb = Math.max(FL.b, bred("kaliumpermanganat", 14) + 14) + 10;
             return { x: FL.hjem.x - fb / 2, y: FL.hjem.y - 34, b: fb, h: FL.h + 36 };
         }
-        if (id === "bad") return { x: BAD.x - 4, y: BAD.y - 32, b: BAD.b + 8, h: BAD.h + 34 };   /* med skiltet "varmebad" */
+        if (id === "bad") return { x: BAD.x - 4, y: BAD.y - 32, b: BAD.b + 8, h: BORD - BAD.y + 34 };   /* med skiltet "varmebad" */
         if (id === "pipette") return { x: PIP.hjem.x - 16, y: PIP.hjem.y - PIP.h - 2, b: 32, h: PIP.h + 4, side: "over" };
         if (id === "papir") return { x: PAP.x, y: PAP.y, b: PAP.b, h: PAP.h };
         if (id === "stativ") return { x: RK.x, y: Y_ST, b: RK.b, h: BORD - Y_ST };
@@ -356,16 +360,12 @@
     P.tegn = function (ctx, tid, over) {
         var mig = this;
         /* Stativet og glassene i det */
-        H.figur(ctx, "stativ3", RK.x, RK.y, RK.b, RK.h, function (c, x, y, b, h) {
-            c.fillStyle = "#9a6a3a"; c.fillRect(x, y, b, h * 0.2); c.fillRect(x, y + h * 0.8, b, h * 0.2);
-        });
+        H.skygge(ctx, RK.x + RK.b / 2, BORD - 2, RK.b);
         this.glas.forEach(function (g, i) { if (g.sted === "stativ") mig.tegnGlas(ctx, g, i); });
-        /* Stativets forkant foran glassene */
-        var im = H.bil("stativ3");
-        if (H.klar(im)) {
-            var y0 = SM.hulBund, y1 = SM.plBund;
-            ctx.drawImage(im, 0, im.naturalHeight * y0, im.naturalWidth, im.naturalHeight * (y1 - y0), RK.x, RK.y + RK.h * y0, RK.b, RK.h * (y1 - y0));
-        }
+        /* Stativets braedder er foran glassene */
+        H.figur(ctx, "stativ", RK.x, RK.y, RK.b, RK.h, function (c, x, y, b, h) {
+            c.fillStyle = "#9a6a3a"; c.fillRect(x, y + h * 0.1, b, h * 0.15); c.fillRect(x, y + h * 0.77, b, h * 0.21);
+        });
 
         if (this.bad && !this.ark) this.tegnBad(ctx, over);
         if (!this.ark) {
@@ -400,11 +400,22 @@
 
     P.tegnBad = function (ctx, over) {
         var mig = this, lys = over === "bad";
+        H.skygge(ctx, PLADE.x + PLADE.b / 2, BORD - 2, PLADE.b * 0.95);
+        H.figur(ctx, "varmeplade", PLADE.x, BORD - PLADE.h, PLADE.b, PLADE.h, function (c, x, y, b, h) {
+            c.fillStyle = "#c9ced5"; c.fillRect(x + 8, y, b - 16, 8); c.fillStyle = "#39404a"; c.fillRect(x, y + 12, b, h - 12);
+        });
+        var vx = BAD.x + BAD.b * 0.122, vb = BAD.b * 0.756, vy = BAD.y + BAD.h * 0.925, ov = vb * 0.035;
         ctx.save();
-        ctx.fillStyle = "rgba(150, 200, 235, 0.30)";
-        ctx.fillRect(BAD.x + BAD.b * 0.1143, BAD_VAND, BAD.b * (0.9196 - 0.1143), BAD.y + BAD.h * 0.9648 - BAD_VAND);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-        ctx.fillRect(BAD.x + BAD.b * 0.1143, BAD_VAND, BAD.b * (0.9196 - 0.1143), 2);
+        ctx.fillStyle = "rgba(120, 178, 220, 0.30)";
+        ctx.beginPath();
+        ctx.moveTo(vx, BAD_VAND); ctx.lineTo(vx + vb, BAD_VAND); ctx.lineTo(vx + vb, vy);
+        ctx.ellipse(vx + vb / 2, vy, vb / 2, ov, 0, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(vx + vb / 2, BAD_VAND, vb / 2, ov * 0.8, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(205, 230, 248, 0.28)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)"; ctx.lineWidth = 1.2; ctx.stroke();
         ctx.restore();
         this.glas.forEach(function (g, i) { if (g.sted === "bad") mig.tegnGlas(ctx, g, i); });
         ctx.save();
@@ -418,6 +429,7 @@
 
     P.tegnFlaske = function (ctx, over) {
         var fl = this.fl, lys = over === "flaske";
+        if (fl.rot === 0) H.skygge(ctx, fl.x, BORD - 1, FL.b);
         ctx.save();
         ctx.translate(fl.x, fl.y);
         ctx.rotate(fl.rot);
@@ -426,8 +438,8 @@
             c.fillStyle = "#6b3a17"; c.fillRect(x, y + h * 0.3, b, h * 0.7); c.fillStyle = "#eee"; c.fillRect(x + b * 0.4, y, b * 0.2, h * 0.3);
         });
         ctx.shadowBlur = 0;
-        var e0 = 0.5596 * FL.h, e1 = 0.8558 * FL.h;
-        H.tekst(ctx, "KMnO₄", 0, (e0 + e1) / 2, 12, F.TEKST, "center", "700");
+        var e0 = 0.664 * FL.h, e1 = 0.923 * FL.h;
+        H.tekst(ctx, "KMnO₄", 0, (e0 + e1) / 2, 11.5, F.TEKST, "center", "700");
         ctx.restore();
         if (fl.rot === 0) H.skilt(ctx, "kaliumpermanganat", fl.x, fl.y - 18, 14);
     };

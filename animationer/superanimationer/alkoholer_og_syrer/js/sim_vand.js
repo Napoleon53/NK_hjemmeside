@@ -194,8 +194,8 @@
         return null;
     };
 
-    /* Pladsen under glasset, hvor "Ét lag" eller "To lag" kommer til at staa */
-    P.spmR = function () { return { x: GLAS.x + 12, y: GLAS.y + GLAS.h - 50, b: GLAS.b - 24, h: 32 }; };
+    /* Pladsen over glasset, hvor "Ét lag" eller "To lag" kommer til at staa */
+    P.spmR = function () { return { x: GLAS.x + 12, y: GLAS.y + 34, b: GLAS.b - 24, h: 32 }; };
 
     /* ----- Tegningen ------------------------------------------------------------------------ */
     P.tegn = function (ctx, tid, over) {

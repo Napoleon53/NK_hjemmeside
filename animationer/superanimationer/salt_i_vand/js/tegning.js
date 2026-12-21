@@ -209,14 +209,82 @@
         ctx.closePath();
     };
 
-    /* Varmepladen (sprites/varmeplade.svg). gloed 0-1 farver pladen roed;
-       roer taender den blaa lampe for omroereren.
+    /* Vandoverfladen som en flad ellipse hen over glasset */
+    T.overflade = function (ctx, x0, x1, y, ry) {
+        ctx.save();
+        ctx.fillStyle = "rgba(205, 230, 248, 0.2)";
+        ctx.strokeStyle = "rgba(215, 236, 255, 0.5)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse((x0 + x1) / 2, y, (x1 - x0) / 2 - 1.5, ry || 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    };
+
+    /* Stregerne og tallene paa baegerglasset. s er glassets skala */
+    T.streger = function (ctx, x, y, s) {
+        var M = NK.Sprites.MAAL.baegerglas, pr = (M.bund - M.ml100) / 100;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.textBaseline = "middle";
+        ctx.font = "600 " + (11 * s).toFixed(1) + "px 'Lexend', 'Segoe UI', sans-serif";
+        [25, 50, 75, 100, 125, 150].forEach(function (ml) {
+            var yy = y + (M.bund - ml * pr) * s, stor = ml % 50 === 0;
+            ctx.strokeStyle = "rgba(238, 246, 252, " + (stor ? 0.8 : 0.42) + ")";
+            ctx.lineWidth = (stor ? 1.6 : 1.1) * s;
+            ctx.beginPath();
+            ctx.moveTo(x + 27 * s, yy);
+            ctx.lineTo(x + (stor ? 43 : 35) * s, yy);
+            ctx.stroke();
+            if (!stor) return;
+            ctx.fillStyle = "rgba(238, 246, 252, 0.8)";
+            ctx.fillText(String(ml), x + 47 * s, yy + 0.5);
+            if (ml === 150) ctx.fillText("mL", x + 47 * s, yy - 14 * s);
+        });
+        ctx.restore();
+    };
+
+    T.skygge = function (ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); };
+
+    /* Etiketten paa en krukke: papir, formlen og krukkens runding. s = krukkens skala */
+    T.etiket = function (ctx, tekst, x, y, s) {
+        var e = NK.Sprites.MAAL.pulverglas.etiket, ex = x + e[0] * s, ey = y + e[1] * s, eb = e[2] * s, eh = e[3] * s, px = 25 * s;
+        ctx.save();
+        ctx.fillStyle = "#f7f4ea";
+        NK.rundtRekt(ctx, ex, ey, eb, eh, 2.5 * s);
+        ctx.fill();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        do {
+            ctx.font = "600 " + px.toFixed(1) + "px 'Lexend', 'Segoe UI', sans-serif";
+            if (ctx.measureText(tekst).width <= eb * 0.86) break;
+            px -= 0.5;
+        } while (px > 9);
+        ctx.fillStyle = "#1f2733";
+        ctx.fillText(tekst, ex + eb / 2, ey + eh / 2 + 1);
+        var g = ctx.createLinearGradient(ex, 0, ex + eb, 0);
+        g.addColorStop(0, "rgba(40, 46, 60, 0.42)");
+        g.addColorStop(0.1, "rgba(40, 46, 60, 0.08)");
+        g.addColorStop(0.3, "rgba(40, 46, 60, 0)");
+        g.addColorStop(0.72, "rgba(40, 46, 60, 0.03)");
+        g.addColorStop(0.9, "rgba(40, 46, 60, 0.14)");
+        g.addColorStop(1, "rgba(40, 46, 60, 0.46)");
+        ctx.fillStyle = g;
+        NK.rundtRekt(ctx, ex, ey, eb, eh, 2.5 * s);
+        ctx.fill();
+        ctx.restore();
+    };
+
+    /* Varmepladen (foto). gloed 0-1 farver pladen roed og taender den
+       roede prik i displayet; roer taender den blaa prik for omroereren.
        opt.varmeVinkel og opt.roerVinkel drejer knapperne (radianer fra
        lodret: -2,2 er slukket, 2,2 er helt skruet op). opt.hover er
        "varme" eller "roer", naar musen er over en knap. */
     T.varmeplade = function (ctx, x, y, b, gloed, roer, opt) {
         opt = opt || {};
         var S = NK.Sprites, MP = S.MAAL.varmeplade, s = b / MP.b;
+        T.skygge(ctx, x + b / 2, y + MP.h * s - 2, b * 0.95);
         S.tegn(ctx, "varmeplade", x, y, b);
         ctx.save();
         if (gloed > 0) {
@@ -250,22 +318,8 @@
                 ctx.arc(kn.x, kn.y, kn.r + 4, 0, Math.PI * 2);
                 ctx.stroke();
             }
-            var g2 = ctx.createRadialGradient(kn.x - kn.r * 0.3, kn.y - kn.r * 0.35, kn.r * 0.1, kn.x, kn.y, kn.r);
-            g2.addColorStop(0, "#e3e8ee");
-            g2.addColorStop(1, "#7d8794");
-            ctx.fillStyle = g2;
-            ctx.beginPath();
-            ctx.arc(kn.x, kn.y, kn.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#2a2f38";
-            ctx.lineWidth = Math.max(1, s);
-            ctx.stroke();
-            ctx.lineWidth = Math.max(1.5, 2.4 * s);
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(kn.x + Math.sin(v) * kn.r * 0.2, kn.y - Math.cos(v) * kn.r * 0.2);
-            ctx.lineTo(kn.x + Math.sin(v) * kn.r * 0.8, kn.y - Math.cos(v) * kn.r * 0.8);
-            ctx.stroke();
+            /* Selve knappen paa fotoet drejes: et rundt udsnit om knappens midte */
+            S.knap(ctx, kn, k[0], s, v);
         });
         ctx.restore();
     };
@@ -277,14 +331,23 @@
         return { x: x + k[0] * s, y: y + k[1] * s, r: MP.knapR * s };
     };
 
-    /* Termometeret (sprites/termometer.svg) med den roede soejle. */
+    /* Termometeret (foto) med den roede soejle og en streg for hver 10 °C. */
     T.termometer = function (ctx, x, y, b, temp) {
         var S = NK.Sprites, MT = S.MAAL.termometer;
         if (!S.tegn(ctx, "termometer", x, y, b)) return false;
-        var s = b / MT.b;
-        var yT = y + (MT.nul - (MT.nul - MT.hundrede) * NK.klamp(temp, 0, 100) / 100) * s;
+        var s = b / MT.b, pr = (MT.nul - MT.hundrede) / 100;
         ctx.save();
-        ctx.fillStyle = "#d9453a";
+        ctx.strokeStyle = "rgba(40, 46, 58, 0.75)";
+        for (var g = 0; g <= 100; g += 10) {
+            var yy = y + (MT.nul - pr * g) * s;
+            ctx.lineWidth = g % 50 === 0 ? 1.3 : 0.8;
+            ctx.beginPath();
+            ctx.moveTo(x + MT.stribeV * s, yy);
+            ctx.lineTo(x + (g % 50 === 0 ? MT.stribeH : MT.soejleV + 0.2) * s, yy);
+            ctx.stroke();
+        }
+        var yT = y + (MT.nul - pr * NK.klamp(temp, 0, 100)) * s;
+        ctx.fillStyle = "#c8281e";
         ctx.fillRect(x + MT.soejleV * s, yT, (MT.soejleH - MT.soejleV) * s, y + MT.soejleBund * s - yT);
         ctx.restore();
         return true;

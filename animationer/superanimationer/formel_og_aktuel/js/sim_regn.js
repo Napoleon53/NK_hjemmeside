@@ -210,7 +210,7 @@
 
     /* Opgave 4: saltet haeldes i kolben, og der fyldes op (filmen efter svaret) */
     P.heldIKolben = function () {
-        var mig = this, x0 = 330, y0 = BORD - 128, g = this.kg;
+        var mig = this, x0 = 330, y0 = BORD - 90, g = this.kg;
         this.koe.paa(1.0, function (u) { mig.flyv = { x: NK.lerp(x0, g.cx, u), y: NK.lerp(y0, g.hals.y - 6, u) - Math.sin(u * Math.PI) * 46 }; mig.bunke = 1 - u; }, function () { mig.vaegtM = 0; });
         this.koe.paa(0.6, function (u) { mig.flyv = { x: g.cx, y: NK.lerp(g.hals.y, g.bund - 8, u * u) }; }, function () { mig.flyv = null; mig.pulver = 1; });
         this.koe.paa(1.7, function (u) { mig.fyld = u; mig.pulver = Math.max(0, 1 - u * 2); }, function () { mig.pulver = 0; mig.oploest = 1; });

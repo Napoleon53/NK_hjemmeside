@@ -60,7 +60,7 @@
            kun 200 mL, er glassene paa 250 mL, saa væsken og ionerne er større. */
         var mk = f.V <= 200 ? 250 : 300;
         this.SK = o.vaegte ? 1 : (mk === 250 ? 1.08 : 0.92);
-        this.lay = o.vaegte ? [H.baegerGeo(40, 220, BORD, 300, 300, 1), H.baegerGeo(280, 460, BORD, 300, 300, 1), H.baegerGeo(554, 758, BORD, 318, mk, 1)] :
+        this.lay = o.vaegte ? [H.baegerGeo(40, 220, BORD, 300, 300, 1), H.baegerGeo(280, 460, BORD, 300, 300, 1), H.baegerGeo(534, 738, BORD, 318, mk, 1)] :
             [H.baegerGeo(70, 247, BORD, 318, mk, 1), H.baegerGeo(582, 759, BORD, 318, mk, -1), H.baegerGeo(326, 503, BORD, 318, mk, 1)];
         this.glas = [
             { navn: "A", V: o.vaegte ? t.mA : t.VA, st: A, c: t.cA },
@@ -197,6 +197,7 @@
         }, function () {
             gamle = t.ioner;
             gamle.forEach(function (q) { q.x0 = q.x; q.y0 = q.y; });
+            T0 = t.V;
             pl = mig.pladser(2, gamle.length + ioner.length, T0 + V0, 5);
         });
         this.koe.paa(0.5, function (u) { g.pose.vinkel = VINK * (1 - u); });
@@ -208,7 +209,7 @@
     };
     /* Opgave 4: et salt haeldes fra vaegten ned i vandet */
     P.drys = function (i) {
-        var mig = this, g = this.glas[i], t = this.glas[2], tg = this.lay[2], x0 = this.lay[i].cx, y0 = BORD - 122, st = g.st, gamle, nye, pl;
+        var mig = this, g = this.glas[i], t = this.glas[2], tg = this.lay[2], x0 = this.lay[i].cx, y0 = BORD - 88, st = g.st, gamle, nye, pl;
         if (g.V <= 0) return;
         this.koe.paa(0.9, function (u) {
             mig.fald = { x: NK.lerp(x0, tg.cx, u), y: NK.lerp(y0, tg.top - 20, u) - Math.sin(u * Math.PI) * 30, st: st };
@@ -283,8 +284,8 @@
     P.sted = function (id) {
         if (id.indexOf("glas") === 0) {
             var i = parseInt(id.slice(-1), 10), g = this.lay[i];
-            if (this.opg.vaegte && i < 2) return { x: g.cx - 108, y: BORD - 140, b: 216, h: 138, luft: 3 };
-            return { x: g.x0 - 12, y: g.top - 10, b: g.x1 - g.x0 + 24, h: BORD - g.top + 8, luft: 2, side: "over" };
+            if (this.opg.vaegte && i < 2) return { x: g.cx - 108, y: BORD - 108, b: 216, h: 106, luft: 3 };
+            return { x: g.x0 - 6, y: g.top - 14, b: g.x1 - g.x0 + 12, h: BORD - g.top + 12, luft: 2, side: "over" };
         }
         return this.motor.domSted(this.ark.find(id));
     };
@@ -335,7 +336,14 @@
         var mig = this;
         /* Krukkerne paa hylden over vaegtene */
         ctx.save();
-        ctx.fillStyle = "#4a4f5c";
+        var hy = ctx.createLinearGradient(0, 176, 0, 188);
+        hy.addColorStop(0, "#c3cad3");
+        hy.addColorStop(0.16, "#8b94a0");
+        hy.addColorStop(0.6, "#59616d");
+        hy.addColorStop(1, "#2f353e");
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.fillRect(18, 188, 454, 5);
+        ctx.fillStyle = hy;
         NK.Opgavemotor.rundt(ctx, 14, 176, 462, 12, 3);
         ctx.fill();
         ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
@@ -347,7 +355,7 @@
             if (over === "glas" + i && mig.motor.tillad("glas" + i)) {
                 ctx.save();
                 ctx.fillStyle = "rgba(242, 197, 61, 0.12)";
-                NK.Opgavemotor.rundt(ctx, x - 112, BORD - 142, 224, 142, 12);
+                NK.Opgavemotor.rundt(ctx, x - 112, BORD - 110, 224, 110, 12);
                 ctx.fill();
                 ctx.restore();
             }

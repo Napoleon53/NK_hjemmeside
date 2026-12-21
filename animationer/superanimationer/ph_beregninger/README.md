@@ -7,7 +7,9 @@ hvordan den har læst det tastede, og som kan vise det samme som Maple-kode.
 Kemichael (`../../v2/kemichael/kemichael.js`). Ingen `fetch` og ingen moduler,
 så den virker fra harddisken.
 
-Ny 25. sept. 2026. I menuen fra 26. sept. 2026.
+Ny 25. sept. 2026. I menuen fra 26. sept. 2026. **Ombygget 19. dec. 2026**
+(tavlen, pH-skalaen og Regn selv, se det sidste afsnit). Ældre afsnit her om
+regnevejen, etiketten og kortet Regnestykket er historik.
 
 ## Figurrunde 4. dec. 2026: ChatGPT-figurer (R27)
 
@@ -69,23 +71,19 @@ siger til, når tallet er rigtigt, og alle tekster siger næste skridt ligeud.
 
 | # | Fane | Hvad man gør | Pointe |
 |---|------|--------------|--------|
-| 1 | Find pH | etiketten giver [H₃O⁺], eleven regner pH, og pH-metret måler bagefter | pH = −log[H₃O⁺] |
-| 2 | Find koncentrationen | pH-metret har målt, eleven regner [H₃O⁺] og så [OH⁻] og skriver dem på etiketten | [H₃O⁺] = 10⁻ᵖᴴ, og K<sub>v</sub> giver [OH⁻] |
+| 1 | Find pH | opgaven giver [H₃O⁺], eleven regner pH, og pH-metret måler bagefter | pH = −log[H₃O⁺] |
+| 2 | Find koncentrationen | pH-metret har målt, eleven regner [H₃O⁺] og så [OH⁻] | [H₃O⁺] = 10⁻ᵖᴴ, og K<sub>v</sub> giver [OH⁻] |
 | 3 | Stærke syrer og baser | flasken siger fx 0,050 M HCl eller 0,015 M Ca(OH)₂, eleven regner trin for trin frem til pH, og pH-metret måler | en stærk syre giver [H₃O⁺] = c; en stærk base giver [OH⁻] = n · c |
 
-**Regnevejen** står øverst og vokser med opgaven. Fra start står kun det, man
-kender (fyldt ud), og det, man skal finde (gult ?), med en svag stiplet linje
-og et ? imellem. Pilen kommer først, når eleven har valgt den rigtige formel:
-den vokser frem med formlen på. Den næste station kommer, når opgaven når den
-(på fane 2 kommer [OH⁻] i trin 2; på fane 3 kommer [H₃O⁺] og pH, efterhånden
-som basen regnes igennem). Det regnede får et grønt flueben. Stationerne står
-fast: [OH⁻] til venstre, [H₃O⁺] i midten, pH til højre og c over dem på fane
-3. Et klik på en station eller pil forklarer den under scenen.
+**Tavlen** viser, hvordan opgaven skrives op, som i bogens eksempler (C 7.4):
+størrelsens fulde navn, formlen, tallet sat ind, svaret og konklusionen.
+Under den ligger **bogens pH-skala** med en gul streg ved opgavens væske.
+Til venstre står væsken eller flasken på bordet og **pH-metret** på en hylde;
+det måler til sidst på fane 1 og 3 og først på fane 2.
 
-**Kortet** (etiketten) hænger på glasset eller flasken. Det givne står på
-tryk, og elevens svar skrives med blå skrift, når de er rigtige (gul, hvis
-svaret blev vist). **pH-metret** måler til sidst på fane 1 og 3 og viser det
-samme tal som facit; på fane 2 måler det først.
+Der er to måder at regne på: **Trin for trin** (kortet, én bid ad gangen) og
+**Regn selv** (intet kort, felterne står på tavlen). Alt om dem står i det
+sidste afsnit.
 
 **Opgavekortet** deler hvert trin i små bider, én ad gangen:
 
@@ -163,9 +161,8 @@ sidste afsnit). Han kommer kun ind af sig selv to steder:
 
 * Efter fem opgaver, som eleven selv har regnet på en fane (én gang pr.
   browser), roser han tørt: "Du har selv regnet pH rigtigt i fem opgaver.
-  pH-metret er begyndt at kede sig." (fane 1), "Du har udfyldt fem etiketter
-  rigtigt. Så mange korrekte etiketter har kemikalielageret aldrig haft." (fane
-  2) og "Du har regnet pH for fem flasker uden at åbne en eneste. Sådan skal
+  pH-metret er begyndt at kede sig." (fane 1), "Du har selv regnet koncentrationerne i
+  fem væsker. Så mange korrekte tal har tavlen sjældent set." (fane 2) og "Du har regnet pH for fem flasker uden at åbne en eneste. Sådan skal
   stærke syrer og baser behandles." (fane 3).
 * **Påskeæg:** giver lommeregneren 42, siger han "Lommeregneren viser 42. Det er
   svaret på alt, men ikke på denne opgave." (én gang pr. besøg).
@@ -182,8 +179,7 @@ Genveje: <kbd>T</kbd> teori · <kbd>H</kbd> rundvisning · <kbd>M</kbd> Maple ·
 
 * **Lommeregneren** med linjen "læst som" og Maple-koden. Den gamle skrev kun
   et tip som tekst.
-* **Regnevejen**, der viser, at alle opgaver er den samme vej mellem de samme
-  størrelser, og hvor langt man er.
+* **Tavlen**, der viser, hvordan opgaven skrives op.
 * **pH-metret** måler og giver samme tal som elevens svar.
 * **Forklaringer på de typiske fejl** i stedet for "Forkert [OH⁻]".
 * **Hjælpen er én knap** i tre trin, og Vis tasterne viser, hvordan det tastes.
@@ -202,8 +198,9 @@ js/kemi.js          modellen: pH og koncentrationerne, trinene, tjekket og de ty
 js/data.js          stofferne, flaskerne, teksterne under scenen og replikkerne
 js/sprites.js       indlæser SVG-filerne; MAAL har koordinaterne i dem
 js/skort.js         papirkortet i scenen (samme fil i sc7.1, sc7.2 og sc7.3)
-js/tegning.js       rummet, regnevejen (stationer og pile), etiketten, stofferne, pH-metret, flasken
-js/sim_regn.js      de tre faner (én klasse, tre underklasser): opgaverne, scenen og opgavekortet
+js/tavle.js         tavlen med opskrivningen (NK.Tavle) og bogens pH-skala (NK.Phskala)
+js/tegning.js       rummet, stofferne, hylden, pH-metret, elektroden og flasken
+js/sim_regn.js      de tre faner (én klasse, tre underklasser): opgaverne, de to måder at regne på og scenen
 js/laerer.js        Kemichael på alle tre faner og påskeægget
 js/rundvisning.js   rundvisningen bag ? (koden er sc1.1's)
 js/app.js           faneskift, lommeregneren flyttes, teorien, tastaturet, tegneløkke
@@ -218,8 +215,8 @@ opgaver på hver fane står i `D.START_PH`, `D.START_KONC` og `D.START_STAERK`.
 **Trinene** bygges i `js/kemi.js` (`K.trinPhAfH`, `K.trinHAfPh`,
 `K.trinOhAfH`, `K.trinHAfOh`, `K.trinHAfSyre`, `K.trinNOh`, `K.trinOhAfBase`).
 Hvert trin har sit hint, sin pæne beregning, Maple-koden, tasterne og listen
-over typiske fejl (`fejl`: tal og besked). **Pilene** og deres formler står i
-`PILE` øverst i `js/sim_regn.js`. **Replikkerne** står i `D.ROS` og `D.AEG_42`.
+over typiske fejl (`fejl`: tal og besked) og det, tavlen skriver (`dele`).
+**Replikkerne** står i `D.ROS` og `D.AEG_42`.
 
 **`_selvtest.html`** åbner index.html i en iframe og tjekker tallene (pH, K<sub>v</sub>,
 to betydende cifre), at lommeregneren læser udtrykkene rigtigt (brøk uden
@@ -375,3 +372,76 @@ lav dem". Bygget i en rigtig kopi (ikke en genvej), selvtest ALT OK (189 påstan
   −log(0,0025) eller 10^(−4,30), stod oven i resultatet. Nu rykker resultatet
   ned på næste linje, og en brøks tæller og nævner knækker ikke midt i tallet
   (`.r-udtryk` i `css/stil.css`). Fejlen fandtes før, men sås først med 0,0025.
+
+## Ombygget 19. dec. 2026: tavlen, pH-skalaen og Regn selv
+
+Niels om fane 1: figuren er "meget indforstået og ikke særligt pædagogisk i
+forhold til hvilke størrelser man arbejder med især [H₃O⁺]". Han savnede "en
+mere fri mode, så alt ikke bliver låst op i kortet. Det kan man godt blive lidt
+træt af, når man bare skal regne" og spurgte, om man kan lave "en lidt mere
+spændende og flot opskrivning på tavlen, der viser hvordan opgaverne skal
+skrives op". Lommeregneren "elsker" han; den er uændret.
+
+* **Regnevejen, etiketten og kortet Regnestykket er væk.** I stedet:
+* **Tavlen** (`js/tavle.js`, billedet `bil/tavle.webp` fra ChatGPT som
+  `border-image`). Én linje pr. størrelse med nummer, fuldt navn
+  ("Koncentrationen af oxoniumioner") og beregningen i dele: formlen, tallet
+  sat ind, svaret med to streger under. Under delene står, hvad de er, når der
+  er højst to trin. Øverst det kendte (på fane 3 også reaktionsskemaet), nederst
+  konklusionen. Det nye skrives roligt frem. [H₃O⁺], [OH⁻] og pH har samme farve
+  på tavlen som deres række i skalaen. Skriften er den største, hvor hele den
+  færdige opskrivning kan være der (`passer`), så den ikke skifter undervejs.
+* **Bogens pH-skala** (figuren i C 7.3) under tavlen: pH, [H₃O⁺] / M og på fane
+  2 og for baser [OH⁻] / M. Stregen står, så snart en af størrelserne er kendt,
+  så eleven kan se, om svaret passer (bogens egen kontrol i 7.4).
+* **To måder at regne på** (REGELSAET R33), valgt på et kort i panelet. Uden et
+  valg er fanens første opgave i Trin for trin og resten i Regn selv (Niels:
+  "Første opgave i trin, så frit"); på fane 3 er de to første i trin, den første
+  syre og den første base, fordi de regnes på hver sin måde (`TRIN_FOERST`).
+  Vælger eleven selv, huskes valget på alle faner (`nk-sc7.3-maade`). Et skift
+  midt i en opgave beholder opgaven, det regnede og det skrevne. R33 vil have
+  kontakten på kortet; her står den i panelet, fordi kortet er væk i Regn selv.
+  * **Trin for trin**: papirkortet som før, og tavlen skrives,
+    efterhånden som eleven svarer. Linjerne kommer, når opgaven når dem; kun det,
+    der skal findes til sidst, står der fra start, uden nummer.
+  * **Regn selv**: intet kort. Opgaven, felterne, Giv hint og Indsend svar står
+    på tavlen. På fane 3 må eleven nøjes med pH; så skriver tavlen selv
+    mellemregningerne, uden ✓. Et forkert svar får samme forklaring som på kortet,
+    og mangler mellemregningerne, rådes der til at skrive dem. Hintene gælder den
+    første linje, der mangler: Giv hint, Vis formlen, Vis tasterne, Vis svaret.
+    Lommeregneren blander sig ikke. Ny opgave er klar med det samme.
+* **Fane 3 skriver 0,020 M** på tavlen og i felterne som bogen og flasken, ikke
+  2,0 · 10⁻² M (`enkelt` og `kommatal` i `js/kemi.js`).
+* **Væsken eller flasken** står i en smal spalte til venstre med pH-metret på en
+  hylde, så ledningen ikke går hen over scenen. Under 640 px scenebredde er
+  spalten væk.
+* Kemichael går foran tavlen og har derfor sit eget lærred (`p-over`).
+
+Ældre udgaver: i den første (`arkiv/c7.3_pH_beregninger_oldversion.html`) stod
+formel, opgave og felt fremme på én gang; Regn selv er den tanke igen, nu med
+tavlen, hint og forklaringer på fejl.
+
+Selvtest ALT OK (233 påstande, nye: tavlens dele er den samme beregning som
+facit, tavlen følger kortet, skalaen, Regn selv på alle tre faner, skift midt i
+en opgave, og at hele opskrivningen kan være på tavlen i fem størrelser).
+
+### Efter Niels' to ønsker samme dag
+
+Niels: "Det ser meget bedre ud. men 1) kan du ikke altid stille spørgsmål på en
+ny linje? især når der er plads. 2) Jeg synes ikke det er 100% klart hvor man
+forventer inputtet her."
+
+* **Spørgsmålet på sin egen linje** også på tavlen: opgaven har `foer` (det, den
+  giver) og `spm` (spørgsmålet), og spørgsmålet står stort og halvfedt.
+* **Felterne på tavlen er tomme og hvide** med mørk tekst. Eksemplet stod før inde
+  i feltet og lignede et tal, der allerede var skrevet. Nu står den gule boble
+  "Skriv svaret her" ved ét felt ad gangen med eksemplet under (`herHtml` i
+  `js/sim_regn.js`, `visHer` i `js/tavle.js`). Den går til næste linje, når
+  linjen er skrevet færdig. På fane 3 står den ved pH, fordi mellemregningerne er
+  frivillige, og ved den første linje efter et hint. Eksemplerne (`FX`) er tal,
+  ingen opgave har som svar.
+* Det tomme felt på kortet i Trin for trin har samme gule kant.
+
+Selvtest ALT OK (238 påstande).
+
+**Godkendt af Niels 19. dec. 2026.**

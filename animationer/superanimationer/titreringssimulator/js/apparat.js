@@ -1,10 +1,10 @@
 /* =====================================================================
    apparat.js - selve opstillingen, tegnet i canvas
 
-   Stativ, buret, baegerglas, magnetomroerer og pH-meter er ChatGPT-
-   billeder i bil/ (figurrunde 4. dec. 2026, se nedenfor); de tegnede
-   figurer her i koden er reserve, til billederne er hentet. Vaesken,
-   inddelingen, draaberne og elektroden tegnes altid her.
+   Stativer, buret, baegerglas, magnetomroerer, pH-meter og elektrode er
+   fotos i foto/ (19. dec. 2026, se nedenfor); de tegnede figurer her i
+   koden er reserve, til fotoene er hentet. Vaesken, inddelingen,
+   draaberne og tallene tegnes altid her.
 
    Alt tegnes i et fast "tegnebord" paa 520 x 680 enheder, som skaleres
    og centreres i det laerred, der nu er. Saa ser opstillingen ens ud i
@@ -29,41 +29,40 @@
     var B_HALV = 14;           /* halv udvendig bredde af roeret */
     var B_TOP = 84;            /* roerets top */
     var B_SKALA_TOP = 100;     /* 0 paa inddelingen */
-    var B_SKALA_BUND = 388;    /* kapaciteten paa inddelingen */
-    var B_KEGLE = 402;         /* her begynder keglen ned mod hanen */
-    var B_HANE = 420;          /* hanens overkant */
-    var B_SPIDS = 444;         /* spidsens overkant */
-    var B_DRYP = 478;          /* her slipper draaben */
+    var B_SKALA_BUND = 352;    /* kapaciteten paa inddelingen */
+    var B_KEGLE = 366;         /* her begynder keglen ned mod hanen */
+    var B_HANE = 384;          /* hanens overkant */
+    var B_SPIDS = 408;         /* spidsens overkant */
+    var B_DRYP = 442;          /* her slipper draaben */
 
     /* --- Baegerglasset ----------------------------------------------- */
-    var G_VENSTRE = 140;
-    var G_HOEJRE = 312;
-    var G_TOP = 470;
-    var G_BUND = 612;
+    var G_VENSTRE = 164;
+    var G_HOEJRE = 288;
+    var G_TOP = 434;
+    var G_BUND = 605;
     var G_VAEG = 5;
     var G_KAPACITET = 250;     /* mL ved kanten, hvis intet andet er sagt */
-    var G_INDRE_BUND = G_BUND - G_VAEG - 2;
-    var G_INDRE_TOP = G_TOP + 10;
+    var G_INDRE_BUND = 590;
+    var G_INDRE_TOP = G_TOP + 14;
 
     Apparat.dryphoejde = B_DRYP;
     Apparat.drypX = B_MIDT;
 
-    /* ----- ChatGPT-figurerne i bil/ (figurrunde 4. dec. 2026) ------------
-       Stativ, klemme, burette, hanens greb og magnetomroerer er sc6.3's
-       godkendte tegninger skaaret i dele; baegerglasset og pH-metret er nye.
-       Prompter og originaler: ~/NK_Undervisning/animationsforslag/titrering-figurer/.
-       Maalene nedenfor er i originalernes pixels. Vaesken, menisken,
-       inddelingen, tallene, draaberne, elektroden og skiltene tegnes stadig
-       her, og indtil billederne er hentet, tegnes den gamle figur.
+    /* ----- Fotoudstyret i foto/ (19. dec. 2026) -----------------------------
+       Det samme udstyr som i Titrering af eddike (titrering_eddike) og
+       pH-skalaen. Prompter, originaler og vaerktoej:
+       ~/NK_Undervisning/animationsforslag/loeft-19-dec/ (ret_titsim.py).
+       Maalene er i fotoenes pixels. Vaesken, menisken, inddelingen, tallene,
+       draaberne og skiltene tegnes her.
 
-       Buretten: F2 enheder pr. pixel, saa roerets ydre bredde (x 598-656) er
-       28 enheder som foer, og aksen x 627,5 er B_MIDT. Hanens midte (raekke
-       765) er B_HANE + 12, og spidsen (raekke 894) ender i B_DRYP. */
+       Buretten: FB enheder pr. pixel, saa roerets ydre bredde (x 484-541) er
+       28 enheder, og aksen x 512,3 er B_MIDT. Hanens midte (raekke 1331) er
+       HANE_M, og spidsen (raekke 1518) ender i B_DRYP. Roeret og spidsen er
+       strakt, kanten og hanen har deres naturlige form. */
     var BIL = {};
-    ["buret", "klemme", "stang_top", "stang", "fod", "greb_graa", "greb_groen",
-     "omroerer", "baeger", "phmeter"].forEach(function (n) {
+    ["buret", "klemme", "stang", "fod", "greb", "greb_lys", "omroerer", "baeger", "phmeter", "elektrode"].forEach(function (n) {
         var im = new Image();
-        im.src = "bil/" + n + ".webp";
+        im.src = "foto/" + n + ".webp?v=19dec";
         BIL[n] = im;
     });
     function bil() {
@@ -74,30 +73,32 @@
         return true;
     }
     Apparat.bilKlar = function () { return bil.apply(null, Object.keys(BIL)); };
+    function skygge(ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); }
 
-    var F2 = 28 / 58;
-    function bx2(X) { return B_MIDT + (X - 627.5) * F2; }
-    var HANE_M = B_HANE + 12;
-    var yA0 = B_TOP + (30 - 34) * F2, yA1 = B_TOP + (120 - 34) * F2;
-    var yC0 = HANE_M + (676 - 765) * F2, yC1 = HANE_M + (790 - 765) * F2;
-    var sD2 = (B_DRYP - yC1) / (894 - 790);
-    var SKIVER2 = [[30, 120, yA0, yA1], [120, 676, yA1, yC0], [676, 790, yC0, yC1], [790, 898, yC1, yC1 + 108 * sD2]];
-    var IND2 = [[bx2(609), B_TOP + 4], [bx2(647), B_TOP + 4], [bx2(647), yC0], [bx2(633), yC0 + 38 * F2], [bx2(633), yC1],
-                [bx2(628), yC1 + 98 * sD2], [bx2(626), yC1 + 98 * sD2], [bx2(622), yC1], [bx2(622), yC0 + 38 * F2], [bx2(609), yC0]];
-    /* Stangen er flyttet lidt til hoejre (x 62), saa klemmens skrue er inde paa tegnebordet */
-    var STANG_X = 62, KLEMME_Y = 203.5;
-    var KL2 = { y0: 300, h: 92, midt: 345, stang: 190.5, buret: 627, x0: 80, armV: 245, armH: 570, x1: 690 };
-    /* Omroereren: originalen x 224-1030, raekke 953-1224 i 0,65. Baegerglasset
-       staar paa pladen (raekke 967 = G_BUND), foedderne (1222) ender i 648.
-       Tre skiver x: lampen 224-560, midten 560-620 (strakt) og knappen 620-1030. */
-    var OMR2 = { x0: 224, y0: 953, s: 0.65, plade: 967, bund: 1222, v: 560, h: 620, x1: 1030, y1: 1224 };
-    /* Baegerglasset (baeger_mork2): billedet er originalen x 180-1258, raekke
-       165-872 i 0,45. Kroppen x 235-1236 er G_VENSTRE-G_HOEJRE, kanten (170)
-       G_TOP og den ydre bund (867) G_BUND. */
-    var BG = { x0: 180, y0: 165, b: 1078, h: 707, kv: 235, kh: 1236, top: 170, bund: 867 };
-    /* pH-metret: billedet er 1282 x 1014 (stikket foroven til raekke 55).
-       Huset er 158 enheder bredt; displayets kant er x 100-1180, y 183-570. */
-    var PH = { b: 1282, h: 1014, hus: 55, dx0: 100, dx1: 1180, dy0: 183, dy1: 570 };
+    var FB = 28 / 57, HANE_M = B_HANE + 12, BORD = 648;
+    function bx(X) { return B_MIDT + (X - 512.3) * FB; }
+    var IV = 491, IH = 534;                 /* roerets inderside */
+    var yA0 = B_TOP + (14 - 17) * FB, yA1 = B_TOP + (120 - 17) * FB;
+    var yC0 = HANE_M - (1331 - 1270) * FB, yC1 = HANE_M + (1370 - 1331) * FB;
+    var sD = (B_DRYP - yC1) / (1518 - 1370);
+    var SKIVER = [[14, 120, yA0, yA1], [120, 1270, yA1, yC0], [1270, 1370, yC0, yC1], [1370, 1522, yC1, yC1 + 152 * sD]];
+    var BUR_IND = [[bx(IV), B_TOP + 6], [bx(IH), B_TOP + 6], [bx(IH), yC0], [bx(524), yC0 + 26 * FB], [bx(524), yC1],
+                   [bx(517), yC1 + 144 * sD], [bx(507), yC1 + 144 * sD], [bx(500), yC1], [bx(500), yC0 + 26 * FB], [bx(IV), yC0]];
+    var GREB = { b: 64, h: 64 * 70 / 307 };
+    /* Klemmen (560 x 62): muffe og skrue om stangen (0-131, stangen i 94), armen
+       (146-314, strakt) og baandet foran buretten (350-560, midt i 480) */
+    var KL = { b: 560, h: 62, s: 0.36, sE: 0.22 };
+    /* To stativer: buretten til venstre, pH-metret og elektroden til hoejre */
+    var ST1 = { x: 62, top: 92, klemme: 142, f0: 16, f1: 142 };
+    var ST2 = { x: 428, top: 120, klemme: 408, f0: 372, f1: 486 };
+    /* Elektroden (68 x 737) haenger i klemmen med kuglen nede i vaesken */
+    var EL = { x: 264, top: 386, l: 198 };
+    /* pH-metret er spaendt paa det hoejre stativ. Displayet er maalt i fotoet som broekdele */
+    var PH = { x: 428, y: 92, h: 252, b: 252 * 256 / 560, dV: 0.169, dH: 0.828, dT: 0.167, dB: 0.515, stikY: 0.004 };
+    Apparat.PHMETER = { x0: PH.x - PH.b / 2, y0: PH.y, x1: PH.x + PH.b / 2, y1: PH.y + PH.h };
+    /* Baegerglasset (620 x 856): midten af glasset er 0,532 af bredden */
+    var BG = { b: 138, h: 138 * 856 / 620, midt: 0.532 };
+    var OMR = { b: 173, h: 173 * 170 / 669 };
 
     /* Vaeskeoverfladens hoejde for et rumfang i mL.
        Glasset skaleres efter forsoeget: et 20 mL proevemaal i et
@@ -153,17 +154,17 @@
     }
 
     function maerkat(ctx, tekst, x, y, farve, justering) {
-        ctx.font = "700 12px 'Segoe UI', sans-serif";
+        ctx.font = "700 18px Lexend, 'Segoe UI', sans-serif";
         var w = ctx.measureText(tekst).width + 16;
         var vx = justering === "hoejre" ? x - w : (justering === "midt" ? x - w / 2 : x);
-        NK.rundtRekt(ctx, vx, y - 10, w, 21, 5);
+        NK.rundtRekt(ctx, vx, y - 13, w, 26, 6);
         ctx.fillStyle = "rgba(16, 18, 24, 0.82)";
         ctx.fill();
         ctx.strokeStyle = farve;
         ctx.lineWidth = 1.2;
         ctx.stroke();
-        NK.tekst(ctx, tekst, vx + 8, y + 0.5, {
-            font: "700 12px 'Segoe UI', sans-serif",
+        NK.tekst(ctx, tekst, vx + 8, y + 1, {
+            font: "700 18px Lexend, 'Segoe UI', sans-serif",
             linje: "middle", farve: farve
         });
         return w;
@@ -175,6 +176,7 @@
     /* Baggrunden gaar langt ud til siderne, saa den ogsaa fylder laerredet,
        naar tegningen er lille (fane 4 tegner den under papirkortet). */
     function tegnBaggrund(ctx) {
+        if (NK.Fotorum && NK.Fotorum.klar()) return;     /* motoren har tegnet fotoet af laboratoriet */
         var g = ctx.createLinearGradient(0, 0, 0, HOEJDE);
         g.addColorStop(0, "#191a22");
         g.addColorStop(0.62, "#20222c");
@@ -393,7 +395,7 @@
     function baegerSti(ctx, indre) {
         var m = indre ? G_VAEG : 0;
         var x0 = G_VENSTRE + m, x1 = G_HOEJRE - m;
-        var y0 = G_TOP + (indre ? 8 : 0), y1 = G_BUND - m;
+        var y0 = G_TOP + (indre ? 8 : 0), y1 = indre ? G_INDRE_BUND + 2 : G_BUND;
         var r = 12;
         ctx.beginPath();
         ctx.moveTo(x0, y0);
@@ -426,8 +428,10 @@
         ctx.closePath();
         ctx.clip();
 
-        /* Hvid bund under farven, saa indikatorfarven staar rigtigt */
-        ctx.fillStyle = "rgba(236, 243, 248, 0.93)";
+        /* Farveloes vaeske er gennemsigtig. En indikator faar hvid bund under farven, saa den staar rigtigt */
+        ctx.fillStyle = "rgba(176, 208, 232, 0.3)";
+        ctx.fillRect(G_VENSTRE, overflade, G_HOEJRE - G_VENSTRE, G_BUND - overflade);
+        ctx.fillStyle = "rgba(236, 243, 248, " + (s.farve ? Math.min(0.85, s.farve[3] * 1.1) : 0).toFixed(3) + ")";
         ctx.fillRect(G_VENSTRE, overflade, G_HOEJRE - G_VENSTRE, G_BUND - overflade);
         if (s.farve) {
             ctx.fillStyle = NK.Kemi.rgba(s.farve, 0.92);
@@ -449,7 +453,7 @@
         /* Hvirvler fra magnetomroereren */
         ctx.save();
         ctx.globalAlpha = 0.16;
-        ctx.strokeStyle = "#2a3540";
+        ctx.strokeStyle = "#dfeaf3";
         ctx.lineWidth = 1.6;
         for (i = 0; i < 3; i++) {
             var rr = 18 + i * 15;
@@ -507,7 +511,7 @@
             var mL = i * streg;
             var y = Apparat.overflade(mL, kap);
             ctx.beginPath();
-            ctx.moveTo(G_VENSTRE + G_VAEG + 4, y);
+            ctx.moveTo(G_VENSTRE + G_VAEG + 2, y);
             ctx.lineTo(G_VENSTRE + G_VAEG + (i % 2 === 0 ? 26 : 16), y);
             ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
             ctx.lineWidth = 1.2;
@@ -544,7 +548,7 @@
             var mL = i * streg;
             var y = Apparat.overflade(mL, kap);
             ctx.beginPath();
-            ctx.moveTo(G_VENSTRE + G_VAEG + 4, y);
+            ctx.moveTo(G_VENSTRE + G_VAEG + 2, y);
             ctx.lineTo(G_VENSTRE + G_VAEG + (i % 2 === 0 ? 26 : 16), y);
             ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
             ctx.lineWidth = 1.2;
@@ -749,23 +753,28 @@
     }
 
     /* ================================================================
-       CHATGPT-FIGURERNE (figurrunde 4. dec. 2026)
+       FOTOUDSTYRET (19. dec. 2026)
        ================================================================ */
-    function tegnStativBil(ctx) {
-        var x = STANG_X, sb = 46 * F2, th = 80 * F2, fh = 36 * F2, fy = 624 - fh, fx0 = 18, fx1 = 142;
-        var top = 92;
-        ctx.drawImage(BIL.stang, x - 22.5 * F2, top + th - 1, sb, fy - top - th + 3);
-        ctx.drawImage(BIL.stang_top, x - 22.5 * F2, top, sb, th);
-        var fo = BIL.fod;
-        ctx.drawImage(fo, 0, 0, 30, 36, fx0, fy, 30 * F2, fh);
-        ctx.drawImage(fo, 30, 0, 50, 36, fx0 + 30 * F2 - 0.5, fy, fx1 - fx0 - 60 * F2 + 1, fh);
-        ctx.drawImage(fo, 80, 0, 30, 36, fx1 - 30 * F2, fy, 30 * F2, fh);
-        /* Klemmens muffe og arm (kaeberne tegnes foran buretten) */
-        var kl = BIL.klemme, K = KL2;
-        var ky = KLEMME_Y - (K.midt - K.y0) * F2, kh = K.h * F2;
-        var aV = x + (K.armV - K.stang) * F2, aH = B_MIDT + (K.armH - K.buret) * F2;
-        ctx.drawImage(kl, K.armV - K.x0, 0, K.armH - K.armV, K.h, aV - 0.5, ky, aH - aV + 1, kh);
-        ctx.drawImage(kl, 0, 0, K.armV - K.x0, K.h, x - (K.stang - K.x0) * F2, ky, (K.armV - K.x0) * F2, kh);
+    function stativ(ctx, S, retning, ks, maalX) {
+        var fb = S.f1 - S.f0, fh = fb * 32 / 424, kl = BIL.klemme, ky = S.klemme - KL.h / 2 * ks;
+        skygge(ctx, (S.f0 + S.f1) / 2, BORD, fb);
+        ctx.drawImage(BIL.stang, S.x - 6, S.top, 12, BORD - S.top - fh * 0.5);
+        ctx.drawImage(BIL.fod, S.f0, BORD - fh, fb, fh);
+        /* Muffen om stangen og armen hen mod buretten eller elektroden; baandet tegnes foran */
+        ctx.save();
+        ctx.translate(S.x, 0);
+        ctx.scale(retning, 1);
+        var aV = (131 - 94) * ks, aH = Math.abs(maalX - S.x) - (480 - 350) * ks;
+        ctx.drawImage(kl, 0, 0, 131, KL.h, -94 * ks, ky, 131 * ks, KL.h * ks);
+        ctx.drawImage(kl, 146, 0, 168, KL.h, aV - 0.5, ky, Math.max(1, aH - aV + 1), KL.h * ks);
+        ctx.restore();
+    }
+    function baand(ctx, x, y, retning, ks) {
+        ctx.save();
+        ctx.translate(x, 0);
+        ctx.scale(retning, 1);
+        ctx.drawImage(BIL.klemme, 350, 0, 210, KL.h, -130 * ks, y - KL.h / 2 * ks, 210 * ks, KL.h * ks);
+        ctx.restore();
     }
 
     function tegnBuretBil(ctx, s) {
@@ -777,130 +786,103 @@
         /* Vaesken bag glasset, klippet til indersiden */
         ctx.save();
         ctx.beginPath();
-        IND2.forEach(function (p, j) { if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+        BUR_IND.forEach(function (p, j) { if (j) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
         ctx.closePath();
         ctx.clip();
-        var v = ctx.createLinearGradient(bx2(609), 0, bx2(647), 0);
-        v.addColorStop(0, "rgba(150, 205, 240, 0.55)");
-        v.addColorStop(0.4, "rgba(205, 235, 250, 0.75)");
-        v.addColorStop(1, "rgba(120, 175, 215, 0.6)");
-        ctx.fillStyle = v;
+        ctx.fillStyle = "rgba(150, 196, 236, 0.62)";
         ctx.fillRect(B_MIDT - B_HALV, menisk, B_HALV * 2, B_DRYP - menisk + 2);
         ctx.restore();
 
         /* Glasset i fire skiver */
-        var b = BIL.buret;
-        SKIVER2.forEach(function (k) {
-            ctx.drawImage(b, 0, k[0] - 30, 129, k[1] - k[0], bx2(560), k[2], 129 * F2, k[3] - k[2] + 0.4);
+        SKIVER.forEach(function (k) {
+            ctx.drawImage(BIL.buret, 0, k[0] - 14, 144, k[1] - k[0], bx(440), k[2], 144 * FB, k[3] - k[2] + 0.5);
         });
 
         /* Menisk: en lille bue, som man aflaeser bunden af */
         ctx.beginPath();
-        ctx.moveTo(bx2(609), menisk - 4);
-        ctx.quadraticCurveTo(B_MIDT, menisk + 5, bx2(647), menisk - 4);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+        ctx.moveTo(bx(IV), menisk - 4);
+        ctx.quadraticCurveTo(B_MIDT, menisk + 4, bx(IH), menisk - 4);
+        ctx.strokeStyle = "rgba(235, 245, 252, 0.9)";
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
-        /* Inddeling som foer: 0 foroven, kapaciteten forneden */
+        /* Inddeling: 0 foroven, kapaciteten forneden */
         var t = buretTrin(kap);
         for (i = 0; i * t.minor <= kap + 1e-9; i++) {
             var mL = i * t.minor;
             var y = B_SKALA_TOP + (mL / kap) * (B_SKALA_BUND - B_SKALA_TOP);
             var lang = (mL % t.label === 0);
             ctx.beginPath();
-            ctx.moveTo(B_MIDT + B_HALV - (lang ? 11 : 6), y);
-            ctx.lineTo(B_MIDT + B_HALV - 1, y);
-            ctx.strokeStyle = lang ? "rgba(230, 242, 252, 0.85)" : "rgba(210, 230, 245, 0.5)";
-            ctx.lineWidth = lang ? 1.3 : 0.9;
+            ctx.moveTo(bx(IH) - (lang ? 11 : 6), y);
+            ctx.lineTo(bx(IH), y);
+            ctx.strokeStyle = lang ? "rgba(244, 249, 253, 0.9)" : "rgba(244, 249, 253, 0.6)";
+            ctx.lineWidth = lang ? 1.4 : 1;
             ctx.stroke();
             if (lang) {
-                NK.tekst(ctx, NK.tal(mL, 0), B_MIDT - B_HALV - 4, y, {
-                    font: "600 10px 'Segoe UI', sans-serif",
+                NK.tekst(ctx, NK.tal(mL, 0), B_MIDT - B_HALV - 5, y, {
+                    font: "600 12px Lexend, 'Segoe UI', sans-serif",
                     justering: "right", linje: "middle",
-                    farve: "rgba(215, 232, 245, 0.85)"
+                    farve: "rgba(232, 240, 247, 0.95)"
                 });
             }
         }
+        baand(ctx, B_MIDT, ST1.klemme, 1, KL.s);
 
-        /* Klemmens to gummikaeber foran roeret */
-        var K = KL2;
-        ctx.drawImage(BIL.klemme, K.armH - K.x0, 0, K.x1 - K.armH, K.h,
-            B_MIDT + (K.armH - K.buret) * F2, KLEMME_Y - (K.midt - K.y0) * F2, (K.x1 - K.armH) * F2, K.h * F2);
-
-        /* Grebet drejer, naar hanen er aaben (graat og lodret = lukket,
-           groent og vandret = aaben, som foer) */
+        /* Grebet: vandret er lukket, og langs roeret er aabent */
         ctx.save();
-        ctx.translate(bx2(698.5), HANE_M + 0.5 * F2);
-        ctx.rotate(s.aaben ? Math.PI / 2 : 0);
-        ctx.drawImage(s.aaben ? BIL.greb_groen : BIL.greb_graa, -13 * F2, -55.5 * F2, 26 * F2, 111 * F2);
+        ctx.translate(B_MIDT, HANE_M);
+        ctx.rotate(s.aaben ? -Math.PI / 2 : 0);
+        ctx.drawImage(s.aaben ? BIL.greb_lys : BIL.greb, -GREB.b / 2, -GREB.h / 2, GREB.b, GREB.h);
         ctx.restore();
 
-        /* Aflaesning ud for menisken */
-        ctx.save();
-        maerkat(ctx, NK.tal(s.V, 2) + " mL", B_MIDT + B_HALV + 10, menisk, "#f2c53d");
-        ctx.restore();
-
-        if (s.titratorNavn) {
-            maerkat(ctx, s.titratorNavn, B_MIDT, B_TOP - 30, "#7fc4f2", "midt");
-        }
+        if (s.titratorNavn) maerkat(ctx, s.titratorNavn, B_MIDT, B_TOP - 30, "#7fc4f2", "midt");
     }
 
     function tegnOmroererBil(ctx) {
-        var o = BIL.omroerer, O = OMR2, fo = (648 - G_BUND) / (O.bund - O.plade), k = O.s;
-        var y = G_BUND - (O.plade - O.y0) * fo, h = (O.y1 - O.y0) * fo;
-        var x0 = 118, x1 = 334, bv = (O.v - O.x0) * fo, bh = (O.x1 - O.h) * fo, sh = (O.y1 - O.y0) * k;
-        ctx.drawImage(o, (O.v - O.x0) * k, 0, (O.h - O.v) * k, sh, x0 + bv - 0.5, y, x1 - x0 - bv - bh + 1, h);
-        ctx.drawImage(o, 0, 0, (O.v - O.x0) * k, sh, x0, y, bv, h);
-        ctx.drawImage(o, (O.h - O.x0) * k, 0, (O.x1 - O.h) * k, sh, x1 - bh, y, bh, h);
-        NK.tekst(ctx, "MAGNETOMRØRER", 166, 634, {
-            font: "700 8px 'Segoe UI', sans-serif",
-            linje: "middle", farve: "rgba(30, 34, 44, 0.7)"
-        });
+        skygge(ctx, 226, BORD, OMR.b);
+        ctx.drawImage(BIL.omroerer, 226 - OMR.b / 2, BORD - OMR.h, OMR.b, OMR.h);
     }
 
     function tegnBaegerGlasBil(ctx, s) {
-        var sx = (G_HOEJRE - G_VENSTRE) / (BG.kh - BG.kv), sy = (G_BUND - G_TOP) / (BG.bund - BG.top);
-        ctx.drawImage(BIL.baeger, G_VENSTRE - (BG.kv - BG.x0) * sx, G_TOP - (BG.top - BG.y0) * sy, BG.b * sx, BG.h * sy);
+        ctx.drawImage(BIL.baeger, 226 - BG.midt * BG.b, G_BUND + 1 - BG.h, BG.b, BG.h);
         tegnBaegerStreger(ctx, s);
     }
 
-    /* Ledningen fra elektroden ind bag pH-metret */
-    function tegnLedningBil(ctx) {
-        ctx.beginPath();
-        ctx.moveTo(268, 428);
-        ctx.bezierCurveTo(300, 400, 330, 390, 372, 378);
-        ctx.strokeStyle = "#20242e";
-        ctx.lineWidth = 4.5;
+    /* Ledningen fra pH-metrets stik i en bue ned til elektrodens haette, og elektroden */
+    function tegnElektrodeBil(ctx) {
+        var sy = PH.y + PH.stikY * PH.h + 2;
+        ctx.save();
         ctx.lineCap = "round";
-        ctx.stroke();
-        ctx.strokeStyle = "#454b5c";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        [["#0c0d10", 5], ["#34383f", 1.6]].forEach(function (f) {
+            ctx.beginPath();
+            ctx.moveTo(PH.x, sy);
+            ctx.bezierCurveTo(PH.x, sy - 34, 350, sy - 30, 346, sy + 40);
+            ctx.bezierCurveTo(338, sy + 190, 352, EL.top - 60, 318, EL.top - 34);
+            ctx.bezierCurveTo(290, EL.top - 18, EL.x, EL.top - 44, EL.x, EL.top + 4);
+            ctx.strokeStyle = f[0];
+            ctx.lineWidth = f[1];
+            ctx.stroke();
+        });
+        ctx.restore();
+        var b = EL.l * 68 / 737;
+        ctx.drawImage(BIL.elektrode, EL.x - b / 2, EL.top, b, EL.l);
     }
 
     function tegnPHmeterBil(ctx, s) {
-        var x = 348, b = 158, k = b / PH.b, y = 286 - PH.hus * k;
-        ctx.drawImage(BIL.phmeter, x, y, b, PH.h * k);
-        var d0 = x + PH.dx0 * k, d1 = x + PH.dx1 * k, dy0 = y + PH.dy0 * k, dy1 = y + PH.dy1 * k;
+        var x = PH.x - PH.b / 2, d0 = x + PH.dV * PH.b, d1 = x + PH.dH * PH.b, dy0 = PH.y + PH.dT * PH.h, dy1 = PH.y + PH.dB * PH.h;
+        ctx.drawImage(BIL.phmeter, x, PH.y, PH.b, PH.h);
         var tekst = isFinite(s.pH) ? NK.tal(NK.klamp(s.pH, -1.99, 15.99), 2) : "--,--";
-        NK.tekst(ctx, tekst, d1 - 9, dy0 + 32, {
-            font: "700 30px 'Cascadia Mono', Consolas, monospace",
-            justering: "right", linje: "alphabetic",
-            farve: "#6ef2a8"
-        });
-        NK.tekst(ctx, "pH", d0 + 10, dy0 + 32, {
-            font: "700 15px 'Segoe UI', sans-serif",
-            farve: "rgba(110, 242, 168, 0.7)"
-        });
-        NK.tekst(ctx, "25,0 °C", d1 - 9, dy1 - 6, {
-            font: "600 9px 'Cascadia Mono', Consolas, monospace",
-            justering: "right", farve: "rgba(110, 242, 168, 0.55)"
-        });
-        NK.tekst(ctx, "pH-METER", x + b / 2, y + (PH.h - 60) * k, {
-            font: "700 9px 'Segoe UI', sans-serif",
-            justering: "center", linje: "middle", farve: "rgba(40, 44, 52, 0.55)"
-        });
+        NK.tekst(ctx, "pH", d0 + 7, dy0 + 17, { font: "700 15px Lexend, 'Segoe UI', sans-serif", linje: "middle", farve: "#26331f" });
+        ctx.save();
+        ctx.fillStyle = "#1a2417";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        var px = 34;
+        ctx.font = "700 " + px + "px Consolas, 'Courier New', monospace";
+        var b = ctx.measureText(tekst).width, plads = (d1 - d0) * 0.92;
+        if (b > plads) ctx.font = "700 " + (px * plads / b) + "px Consolas, 'Courier New', monospace";
+        ctx.fillText(tekst, (d0 + d1) / 2, dy0 + (dy1 - dy0) * 0.6);
+        ctx.restore();
     }
 
     /* ================================================================
@@ -916,16 +898,20 @@
 
         tegnBaggrund(ctx);
         if (Apparat.bilKlar()) {
-            /* ChatGPT-figurerne: elektroden staar i vaesken bag glasset */
-            tegnLedningBil(ctx);
-            tegnStativBil(ctx);
-            tegnPHmeterBil(ctx, s);
+            /* Fotoudstyret: elektroden staar i vaesken bag glasset */
+            stativ(ctx, ST1, 1, KL.s, B_MIDT);
+            stativ(ctx, ST2, -1, KL.sE, EL.x);
             tegnBuretBil(ctx, s);
-            tegnDraaber(ctx, s);
             tegnOmroererBil(ctx);
+            tegnDraaber(ctx, s);
             tegnBaegerVaeske(ctx, s);
-            tegnElektrode(ctx, s, true);
+            tegnElektrodeBil(ctx);
+            baand(ctx, EL.x, ST2.klemme, -1, KL.sE);
+            tegnPHmeterBil(ctx, s);
             tegnBaegerGlasBil(ctx, s);
+            /* Aflaesningen ud for menisken, oven paa ledningen */
+            maerkat(ctx, NK.tal(s.V, 2) + " mL", B_MIDT + B_HALV + 10,
+                B_SKALA_TOP + NK.klamp(s.V / (s.kapacitet || 50), 0, 1) * (B_SKALA_BUND - B_SKALA_TOP), "#f2c53d");
         } else {
             tegnStativ(ctx);
             tegnPHmeter(ctx, s);

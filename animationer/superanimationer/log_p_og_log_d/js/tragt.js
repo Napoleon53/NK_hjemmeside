@@ -1,10 +1,9 @@
 /* =====================================================================
    tragt.js - skilletragten og luppen (runde T31, 6. dec. 2026)
 
-   Skilletragten er ChatGPT-figurerne fra figurrunden 4. dec. 2026 (R27):
-   bil/skilletragt.webp, stativ_fod, stativ_stang, ringklemme og
-   baegerglas. Profilen og maalene er de gamle fra js/scene.js (maalt med
-   vaerktoej/skilletragt.py i NK_Undervisning/animationsforslag/sb8.4-figurer).
+   Skilletragten, ringklemmen, stativet og baegerglasset er fotos i foto/
+   (19. dec. 2026, R27; prompter og vaerktoej i NK_Undervisning/
+   animationsforslag/loeft-19-dec, ret_logp.py). Profilen r er maalt i fotoet.
    Octan-1-ol ligger gult oeverst og vandet blaat nederst, og de to lag har
    samme rumfang (bogens b8-fordeling-octanol og b8-opg-4-former).
 
@@ -22,15 +21,9 @@
 
     /* over: octanollagets overflade. Runde T31 sat op fra v = 96 til 80, saa der er plads
        til bogens ti kugler i octanollaget (b8-opg-4-former), naar kuglerne staar i glasset */
-    var TR = { midt: 100, over: 80, U0: -62, B: 262, H: 486 };
-    var BT = { akse: 0.2009, top: 0.1593, bund: 0.7641, dy: 0.005, hane: 0.8403, forhold: 0.4028,
-        r: [.0134, .0217, .039, .0462, .0569, .0672, .0803, .0907, .0997, .1072, .1155, .1228, .1286, .1348, .14, .1459, .1503, .1545, .1586, .1621,
-            .1655, .1679, .171, .1738, .1766, .1786, .1845, .1855, .1866, .1886, .1897, .1903, .1907, .191, .191, .1907, .1907, .19, .1893, .1883,
-            .1872, .1862, .1845, .1834, .1817, .1803, .1786, .1766, .1748, .1731, .171, .1693, .1672, .1652, .1634, .161, .1593, .1569, .1548, .1528,
-            .1507, .149, .1462, .1441, .1417, .14, .1372, .1355, .1331, .131, .129, .1269, .1245, .1221, .12, .1176, .1155, .1134, .1114, .1086,
-            .1066, .1041, .1017, .0993, .0969, .0948, .0928, .09, .0872, .0852, .0828, .0803, .0779, .0755, .0731, .0703, .0686, .0659, .0634, .061,
-            .059, .0562, .0541, .051, .0493, .0469, .0438, .0417, .039, .0369, .0341, .0317, .0297, .0272, .0245, .0217, .0193, .0172, .0148, .01,
-            .0076] };
+    var TR = { midt: 100, over: 77, U0: -62, B: 262, H: 486 };
+    var BT = { akse: 0.1947, top: 0.1665, bund: 0.7265, dy: 0.005, forhold: 0.3893,
+        r: [0.0774, 0.0828, 0.0933, 0.1023, 0.11, 0.1165, 0.1224, 0.1276, 0.1329, 0.1375, 0.1421, 0.1462, 0.1499, 0.1533, 0.1564, 0.1591, 0.1616, 0.1638, 0.1659, 0.1678, 0.1696, 0.1712, 0.1727, 0.1737, 0.1746, 0.1752, 0.1758, 0.1764, 0.1767, 0.1771, 0.1767, 0.1764, 0.1761, 0.1758, 0.1752, 0.1743, 0.1733, 0.1721, 0.1709, 0.1693, 0.1681, 0.1665, 0.165, 0.1632, 0.1613, 0.1594, 0.1576, 0.1554, 0.1533, 0.1511, 0.1492, 0.1474, 0.1452, 0.1431, 0.1406, 0.1384, 0.1363, 0.1344, 0.1323, 0.1301, 0.1279, 0.1258, 0.1236, 0.1211, 0.119, 0.1168, 0.1146, 0.1125, 0.1103, 0.1085, 0.1063, 0.1041, 0.102, 0.0998, 0.0976, 0.0952, 0.093, 0.0908, 0.089, 0.0868, 0.0847, 0.0825, 0.0803, 0.0782, 0.0757, 0.0735, 0.0711, 0.0689, 0.0667, 0.0646, 0.0624, 0.0603, 0.0584, 0.0562, 0.0538, 0.0513, 0.0491, 0.047, 0.0448, 0.0423, 0.0402, 0.0377, 0.0355, 0.0331, 0.0309, 0.0284, 0.0263, 0.0241, 0.0222, 0.0204, 0.0188, 0.0176, 0.0141] };
     var BT_V0 = 4, BT_H = 426;
     BT.u0 = TR.midt - BT.akse * BT_H;
     BT.b = BT.forhold * BT_H;
@@ -48,16 +41,19 @@
         for (v = Math.floor(TR.bund); v >= TR.top; v--) if (rum[v] >= halv) { TR.graense = v; break; }
     })();
     TT.TR = TR;
+    /* Navnene paa lagene staar paa den moerke baggrund */
+    TT.NAVN = { OCT: "#f5d77c", VAND: "#a9d4ff" };
 
     var OCT = [243, 226, 166], VAND = [207, 228, 245], BLAND = [226, 230, 205];
     function blandFarve(a, b, t) { return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]; }
     function rgb(c, a) { return "rgba(" + c[0] + ", " + c[1] + ", " + c[2] + ", " + (a === undefined ? 1 : a) + ")"; }
     TT.OCT = OCT; TT.VAND = VAND; TT.blandFarve = blandFarve; TT.rgb = rgb;
 
-    ["skilletragt", "stativ_fod", "stativ_stang", "ringklemme", "baegerglas"].forEach(H.bil);
+    ["skilletragt", "fod", "stang", "ringklemme", "baegerglas"].forEach(H.bil);
+    function skygge(ctx, x, y, b) { if (NK.Fotorum) NK.Fotorum.skygge(ctx, x, y, b); }
     function bil(navn) { var b = H.bil(navn); return H.klar(b) ? b : null; }
 
-    var KL = { muffeCx: 0.1083, armX0: 0.1786, armX1: 0.5655, ringX0: 0.5667, ringCy: 0.4269, traad: 0.1308, vR: 292, uStang: -24.5 };
+    var KL = { muffeCx: 0.152, armX0: 0.268, armX1: 0.6, ringX0: 0.606, ringCy: 0.455, traad: 0.13, vR: 256, uStang: -24.5 };
     function klemme(ctx, X, Y, s, del) {
         var im = bil("ringklemme");
         if (!im) return false;
@@ -77,7 +73,7 @@
         return true;
     }
     function stativ(ctx, X, Y, s) {
-        var fod = bil("stativ_fod"), stang = bil("stativ_stang");
+        var fod = bil("fod"), stang = bil("stang");
         if (!fod || !stang) {
             ctx.save();
             ctx.fillStyle = "#3b4048";
@@ -88,16 +84,16 @@
             ctx.restore();
             return;
         }
-        var sb = 11.5 * stang.naturalWidth / (stang.naturalWidth - 5);
-        ctx.drawImage(stang, X(KL.uStang - sb / 2), Y(14), sb * s, 454 * s);
-        ctx.drawImage(fod, X(-62), Y(464), 236 * s, 22 * s);
+        skygge(ctx, X(56), Y(485), 250 * s);
+        ctx.drawImage(stang, X(KL.uStang - 5.5), Y(14), 11 * s, 456 * s);
+        ctx.drawImage(fod, X(-56), Y(467.5), 240 * s, 18.1 * s);
     }
-    var BG = { b: 76, bund: 467 };
+    var BG = { b: 72, bund: 469, akse: 0.537 };
     function baegerglas(ctx, X, Y, s) {
         var im = bil("baegerglas");
         if (!im) return;
         var h = BG.b * im.naturalHeight / im.naturalWidth;
-        ctx.drawImage(im, X(TR.midt - BG.b / 2), Y(BG.bund - h), BG.b * s, h * s);
+        ctx.drawImage(im, X(TR.midt - BG.b * BG.akse), Y(BG.bund - h), BG.b * s, h * s);
     }
 
     /* Kassen: med stativ er tragten 262 x 486 enheder (stativets fod nederst), uden stativ
@@ -166,6 +162,7 @@
         ctx.save();
         indre();
         ctx.clip();
+        ctx.globalAlpha = 0.93;
         var cO = blandFarve(OCT, BLAND, m), cV = blandFarve(VAND, BLAND, m);
         var ryO = Math.max(1.5, Math.max(1, TR.r(TR.over) - VAEG) * s * PERSP);
         /* Vandet nederst */
@@ -215,13 +212,9 @@
         ctx.strokeStyle = "rgba(160, 130, 40, 0.45)";
         ellipse(TR.over);
         ctx.stroke();
-        /* Kuglerne direkte i glasset (fane 2, R22: glas, der sammenlignes) */
-        if (opt.kugler && m < 0.05) {
-            opt.kugler.forEach(function (q) { H.kugle(ctx, x(q.u), y(q.v), q.r * s, q.form, q.alfa); });
-        }
         ctx.restore();
 
-        /* Glasset: ChatGPT-tegningen oven paa lagene */
+        /* Glasset: fotoet oven paa lagene */
         var tragt = bil("skilletragt");
         if (tragt) ctx.drawImage(tragt, x(BT.u0), y(BT_V0), BT.b * s, BT_H * s);
         else {
@@ -231,6 +224,10 @@
             indre();
             ctx.stroke();
             ctx.restore();
+        }
+        /* Kuglerne direkte i glasset (fane 2, R22: glas, der sammenlignes), foran glassets genskin */
+        if (opt.kugler && m < 0.05) {
+            opt.kugler.forEach(function (q) { H.kugle(ctx, x(q.u), y(q.v), q.r * s, q.form, q.alfa); });
         }
         ctx.restore();
 
@@ -242,11 +239,11 @@
         /* Navnene paa lagene ved siden af glasset (bogens b8-opg-4-former) */
         if (opt.navne && m < 0.5) {
             var fs = NK.klamp(17 * s, 13, 17), a = 1 - m * 2, ux = TR.midt + TR.r(140) + 14;
-            H.tekst(ctx, "octan-1-ol", x(ux), y((TR.over + TR.graense) / 2), fs, H.FARVE.OCT, "left", "700", a);
-            H.tekst(ctx, "vand", x(ux - 10), y(TR.graense + 44), fs, H.FARVE.VAND, "left", "700", a);
+            H.tekst(ctx, "octan-1-ol", x(ux), y((TR.over + TR.graense) / 2), fs, TT.NAVN.OCT, "left", "700", a);
+            H.tekst(ctx, "vand", x(ux), y(TR.graense + 44), fs, TT.NAVN.VAND, "left", "700", a);
         }
         /* pH i vandet */
-        if (opt.ph && m < 0.5) H.skilt(ctx, opt.ph, x(TR.midt), y(TR.graense + 92), NK.klamp(14 * s, 12, 15), "moerk", 1 - m * 2);
+        if (opt.ph && m < 0.5) H.skilt(ctx, opt.ph, x(TR.midt), y(TR.graense + 58), NK.klamp(17 * s, 13, 16), "moerk", 1 - m * 2);
         /* Den lille cirkel ved graensen, som luppen forstoerrer */
         if (opt.lupPunkt && m < 0.3) {
             var p = TT.lupPunkt(k);
@@ -263,10 +260,10 @@
        enheder (k.s regnes om). Octanollaget fyldes jaevnt (bogens 3, 4, 3), vandlaget
        fra graensen og ned (bogens 4, 3, 2, 1). Giver null, hvis der ikke er plads. */
     TT.pladser = function (k, lag, n, r) {
-        var rr = r / k.s, d = 2 * rr + 3 / k.s, dv = d * 0.9, raekker = [], v;
+        var rr = r / k.s, d = 2 * rr + 1.6 / k.s, dv = d * 0.865, raekker = [], v;
         var v0 = lag === "o" ? TR.over : TR.graense, v1 = lag === "o" ? TR.graense : TR.bund - 4;
-        for (v = v0 + rr + 2 / k.s; v <= v1 - rr - 1 / k.s; v += dv) {
-            var halv = Math.min(TR.r(v - rr * 0.7), TR.r(v), TR.r(v + rr * 0.7)) - rr - 2 / k.s;
+        for (v = v0 + rr + 1 / k.s; v <= v1 - rr - 0.5 / k.s; v += dv) {
+            var halv = Math.min(TR.r(v - rr * 0.7), TR.r(v), TR.r(v + rr * 0.7)) - rr - 1 / k.s;
             if (halv >= 0) raekker.push({ v: v, kap: Math.floor(2 * halv / d) + 1, n: 0 });
         }
         var kap = raekker.reduce(function (a, q) { return a + q.kap; }, 0);
@@ -412,8 +409,8 @@
         ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
         ctx.shadowBlur = 14;
         ctx.shadowOffsetY = 5;
-        ctx.beginPath(); ctx.arc(cx, cy, R + 6, 0, Math.PI * 2);
-        ctx.fillStyle = "#3d4652";
+        ctx.beginPath(); ctx.arc(cx, cy, R + 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#c3ccd6";
         ctx.fill();
         ctx.restore();
 
@@ -460,12 +457,11 @@
         ctx.restore();
 
         ctx.save();
-        ctx.strokeStyle = "#3d4652";
+        var ring = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        ring.addColorStop(0, "#f4f8fb"); ring.addColorStop(0.45, "#b9c4cf"); ring.addColorStop(0.6, "#8e9aa7"); ring.addColorStop(1, "#dbe3ea");
+        ctx.strokeStyle = ring;
         ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(cx, cy, R + 1, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(cx, cy, R - 6, Math.PI * 1.08, Math.PI * 1.38); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, R + 1.5, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
 
         var fs = NK.klamp(R * 0.11, 14, 17);
@@ -474,16 +470,21 @@
         void mig;
     };
 
-    /* De stiplede linjer fra cirklen i tragten til luppen */
+    /* Keglen fra cirklen i tragten til luppen */
     TT.lupLinjer = function (ctx, p, lup) {
         ctx.save();
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = "rgba(200, 210, 222, 0.55)";
-        ctx.lineWidth = 1.4;
-        var a = Math.atan2(lup.cy - p.y, lup.cx - p.x), n = a + Math.PI / 2;
+        var a = Math.atan2(lup.cy - p.y, lup.cx - p.x), n = a + Math.PI / 2, c = Math.cos(n), q = Math.sin(n);
         ctx.beginPath();
-        ctx.moveTo(p.x + Math.cos(n) * p.r, p.y + Math.sin(n) * p.r); ctx.lineTo(lup.cx + Math.cos(n) * lup.R, lup.cy + Math.sin(n) * lup.R);
-        ctx.moveTo(p.x - Math.cos(n) * p.r, p.y - Math.sin(n) * p.r); ctx.lineTo(lup.cx - Math.cos(n) * lup.R, lup.cy - Math.sin(n) * lup.R);
+        ctx.moveTo(p.x + c * p.r, p.y + q * p.r); ctx.lineTo(lup.cx + c * lup.R, lup.cy + q * lup.R);
+        ctx.lineTo(lup.cx - c * lup.R, lup.cy - q * lup.R); ctx.lineTo(p.x - c * p.r, p.y - q * p.r);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(214, 228, 242, 0.13)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(214, 228, 242, 0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(p.x + c * p.r, p.y + q * p.r); ctx.lineTo(lup.cx + c * lup.R, lup.cy + q * lup.R);
+        ctx.moveTo(p.x - c * p.r, p.y - q * p.r); ctx.lineTo(lup.cx - c * lup.R, lup.cy - q * lup.R);
         ctx.stroke();
         ctx.restore();
     };

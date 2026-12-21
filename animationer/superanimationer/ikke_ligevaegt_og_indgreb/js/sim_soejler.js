@@ -42,6 +42,9 @@
     };
     function grund(id) { return id === "Hb" ? "Hb" : id.charAt(0); }
 
+    /* Maalt i fotoene: gasflaskens studs og etiket og roerets akse i filteret med hanen */
+    var GF = { ud: 0.12, hoejre: 0.86, ex: 0.5, ey: 0.403 }, GH = { akse: 0.217 };
+
     var A_TID = 0.45, B_TID = 0.55, C_TID = 0.5;     /* filmen: moedes, bytter, saetter sig */
     var IND_TID = 0.85, IND_PAUSE = 0.32;            /* et molekyle i indgrebet */
 
@@ -52,11 +55,11 @@
             formel: { CO: "CO", H2O: "H₂O", CO2: "CO₂", H2: "H₂" }, tilst: "(g)",
             x: { CO: 395, H2O: 530, CO2: 670, H2: 805 }, plus: [462, 737], pil: 600,
             pilSide: { CO: -1, H2O: -1, CO2: 1, H2: 1 }, retY: 50, retTekstY: 79,
-            kar: { navn: "beholder", x: 260, y: 32, b: 680, h: 360 },
+            kar: { navn: "beholder", x: 260, y: 4, b: 680, h: 391 },
             bund: 372, rh: 25, k: 1.2, maks: 9, midt: { x: 600, y: 250 }, ligY: 133, talY: 55, skemaY: 19,
             app: {
-                flaske: { x: 150, y: 132, b: 73, h: 260 },
-                hane: { x: 939, y: 146, b: 160, h: 60 }
+                flaske: { x: 158, y: 130, b: 62.6, h: 262 },
+                hane: { x: 932, y: 146, b: 200, h: 77.8 }
             }
         },
         blod: {
@@ -67,9 +70,9 @@
             kar: { navn: "blodkar", x: 250, y: 62, b: 700, h: 330 },
             bund: 330, rh: 21, k: 0.95, maks: 10, midt: { x: 682, y: 225 }, ligY: 138, talY: 92, skemaY: 22,
             app: {
-                lunger: { x: 18, y: 150, b: 215, h: 230 },
-                muskel: { x: 968, y: 168, b: 220, h: 216 },
-                bjerg: { x: 966, y: 226, b: 220, h: 162 }
+                lunger: { x: 16, y: 160, b: 216, h: 222.7 },
+                muskel: { x: 966, y: 162, b: 222, h: 222 },
+                bjerg: { x: 954, y: 262, b: 240, h: 128.5 }
             }
         }
     };
@@ -154,7 +157,7 @@
     /* ----- Geometrien ---------------------------------------------------------------------- */
     P.plads = function (s, i) { var C = this.C; return { x: C.x[s], y: C.bund - C.rh * (i + 0.5) }; };
     P.niveau = function (s, n) { return this.C.bund - this.C.rh * n; };
-    P.karKasse = function () { var k = this.C.kar; return { x: k.x + 16, y: k.y + (this.navn === "modvirk" ? 88 : 60), b: k.b - 32, h: k.h - (this.navn === "modvirk" ? 92 : 120) }; };
+    P.karKasse = function () { var k = this.C.kar; return { x: k.x + 16, y: k.y + (this.navn === "modvirk" ? 118 : 60), b: k.b - 32, h: k.h - (this.navn === "modvirk" ? 124 : 120) }; };
     P.appKasse = function (id) {
         var a = this.C.app[id];
         if (!a) return null;
@@ -164,13 +167,13 @@
     /* Vejen, et molekyle tager ind i eller ud af beholderen */
     P.ind = function () {
         var C = this.C;
-        if (this.navn === "modvirk") { var f = C.app.flaske; return [{ x: f.x + f.b, y: f.y + 0.1234 * f.h }, { x: C.kar.x + 26, y: f.y + 0.1234 * f.h }]; }
+        if (this.navn === "modvirk") { var f = C.app.flaske; return [{ x: f.x + GF.hoejre * f.b, y: f.y + GF.ud * f.h }, { x: C.kar.x + 26, y: f.y + GF.ud * f.h }]; }
         if (this.vis.bjerg) return [{ x: 1075, y: 320 }, { x: 1000, y: 250 }, { x: C.kar.x + C.kar.b - 24, y: 226 }];
         return [{ x: 130, y: 250 }, { x: 225, y: 228 }, { x: C.kar.x + 24, y: 226 }];
     };
     P.ud = function () {
         var C = this.C;
-        if (this.navn === "modvirk") { var h = C.app.hane; return [{ x: C.kar.x + C.kar.b - 24, y: h.y + 0.285 * h.h }, { x: h.x + h.b + 8, y: h.y + 0.285 * h.h }]; }
+        if (this.navn === "modvirk") { var h = C.app.hane; return [{ x: C.kar.x + C.kar.b - 24, y: h.y + GH.akse * h.h }, { x: h.x + h.b + 8, y: h.y + GH.akse * h.h }]; }
         return [{ x: C.kar.x + C.kar.b - 24, y: 226 }, { x: 1010, y: 240 }, { x: 1080, y: 285 }];
     };
 
@@ -408,6 +411,7 @@
 
     P.tegnKar = function (ctx, lys) {
         var k = this.C.kar;
+        H.skygge(ctx, k.x + k.b / 2, k.y + k.h - 3, k.b * 0.98);
         H.figur(ctx, k.navn, k.x, k.y, k.b, k.h, function (c, x, y, b, h) {
             c.save();
             c.strokeStyle = "rgba(200, 230, 225, 0.7)";
@@ -581,6 +585,7 @@
         ["lunger", "muskel", "bjerg"].forEach(function (id) {
             if (!v[id]) return;
             var a = C.app[id];
+            if (id === "lunger") H.skygge(ctx, a.x + a.b / 2, a.y + a.h - 2, a.b * 0.9);
             H.figur(ctx, id, a.x, a.y, a.b, a.h, function (c, x, y, b, h) {
                 c.save(); c.fillStyle = id === "lunger" ? "#e59a9a" : (id === "muskel" ? "#b8323a" : "#9aa1aa");
                 H.rundt(c, x + 10, y + 10, b - 20, h - 20, 30); c.fill(); c.restore();
@@ -592,36 +597,25 @@
     };
     P.tegnFlaske = function (ctx, lys) {
         var f = this.C.app.flaske, s = this.opg ? this.opg.ind.s : "CO";
-        var ud = { x: f.x + f.b - 2, y: f.y + 0.1234 * f.h }, ind = { x: this.C.kar.x + 22, y: ud.y };
-        /* Slangen fra flasken til beholderen */
-        ctx.save();
-        ctx.strokeStyle = "#5d6470";
-        ctx.lineWidth = 8;
-        ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(ud.x, ud.y); ctx.lineTo(ind.x, ind.y); ctx.stroke();
-        ctx.strokeStyle = "#8b929d";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(ud.x, ud.y - 1.5); ctx.lineTo(ind.x, ind.y - 1.5); ctx.stroke();
-        ctx.restore();
+        var ud = { x: f.x + GF.hoejre * f.b - 1, y: f.y + GF.ud * f.h }, ind = { x: this.C.kar.x + 26, y: ud.y };
+        /* Roeret fra flasken til beholderen */
+        H.skygge(ctx, f.x + f.b / 2, f.y + f.h - 1, f.b * 1.2);
+        H.roer(ctx, [ud, ind]);
         H.figur(ctx, "gasflaske", f.x, f.y, f.b, f.h, function (c, x, y, b, h) {
             c.save(); c.fillStyle = "#7c828c"; H.rundt(c, x, y + h * 0.12, b * 0.9, h * 0.88, 14); c.fill(); c.restore();
         });
         /* Formlen paa etiketten */
-        var cx = f.x + f.b * 0.458, cy = f.y + f.h * 0.436;
+        var cx = f.x + f.b * GF.ex, cy = f.y + f.h * GF.ey;
         H.tekst(ctx, this.C.formel[s], cx, cy, 24, "#111", "center", "700");
         void lys;
     };
     P.tegnHane = function (ctx, lys) {
-        var h = this.C.app.hane, y = h.y + 0.285 * h.h, x0 = this.C.kar.x + this.C.kar.b - 22;
-        ctx.save();
-        ctx.strokeStyle = "#5d6470";
-        ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(h.x + 6, y); ctx.stroke();
-        ctx.restore();
+        var h = this.C.app.hane, y = h.y + GH.akse * h.h, x0 = this.C.kar.x + this.C.kar.b - 22;
+        H.roer(ctx, [{ x: x0, y: y }, { x: h.x + 6, y: y }]);
         H.figur(ctx, "hane", h.x, h.y, h.b, h.h, function (c, x, yy, b, hh) {
             c.save(); c.fillStyle = "#8b929d"; H.rundt(c, x, yy + hh * 0.1, b, hh * 0.4, 6); c.fill(); c.restore();
         });
-        H.pille(ctx, "kun H₂ slipper ud", h.x + h.b / 2 + 8, h.y - 28, 14, "#2f3441", "#e9eef4", "#4a5060");
+        H.pille(ctx, "kun H₂ slipper ud", h.x + h.b / 2 + 8, h.y - 22, 14, "#2f3441", "#e9eef4", "#4a5060");
         void lys;
     };
 

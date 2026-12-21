@@ -693,6 +693,19 @@ superanimationer med Kemichael:
   enkelte svar, niveauer undervejs eller stribler, ikke kommentarer til
   forkerte svar og ikke besøg på tid. Kaffen og prik er elevens eget valg.
 
+### Fotos af rum og udstyr (19. dec. 2026)
+
+Niels valgte fotostilen ("Ja wauvv!!!"). Udstyret er fotos fra ChatGPT, lavet fra bunden og aldrig med den gamle
+tegning som forlæg, og koden retter sig efter fotoets mål. Glas fotograferes på ensfarvet baggrund og gøres
+gennemsigtigt, og væsker, tal og streger tegnes af koden. Opskriften, alle originalerne og et sæt færdigt udstyr
+(`kit/`) ligger i `~/NK_Undervisning/animationsforslag/loeft-19-dec/`.
+
+* `faelles/fotorum.js` er rummet bag bordet: laboratoriet, eller køkkenet med `data-rum="koekken"` på script-linjen.
+  Filen indlæses før motoren; så bruger `faelles/opgavemotor.js` den selv. Animationer uden motoren kalder
+  `NK.Fotorum.tegn(ctx, W, H, bordY)`. Skyggen under en ting er `NK.Fotorum.skygge(ctx, x, y, bredde)`.
+* `faelles/fotokammer.js` er varme- og kølekammeret med glas, balloner, termometer, vandbad, hylde og stativ
+  (`kogepunkt` og `intermolekylaere_bindinger`).
+
 ## Fælles opbygning
 
 * **Mappe:** en ny superanimation lægges her i `superanimationer/`. Stier ud af

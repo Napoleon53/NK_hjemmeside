@@ -17,7 +17,7 @@
 
     var NK = window.NK, D = NK.Data, H = NK.Hj, Tg = NK.Tegn;
     var BORD = 372, XA = 140, XG = 335, XB = 620, SX = 560;
-    var GH = 96;                         /* bægerglassets hoejde */
+    var GH = 104;                        /* bægerglassets hoejde */
 
     function SimFejl() {
         this.bordY = BORD;
@@ -255,7 +255,7 @@
         H.tekst(ctx, D.A.tekst, XA, BORD + 15, 15, "#dfe6ee", "center", "500");
         /* Kolbe B under buretten */
         this.kB.tegnBuret(ctx, { haneLys: over === "haneB", foer: 9.60 });
-        H.tekst(ctx, "A", XB - 18, this.bgB.y(9.60), 14, "#f5dd8a", "right", "600");
+        H.tekst(ctx, "A", XB - 27, this.bgB.y(9.60), 14, "#f5dd8a", "right", "600");
         this.skilt(ctx, XB + 42, 40);
         if (this.pyt > 0) this.tegnPyt(ctx, XB + 168, BORD, this.pyt);
         this.kB.tegn(ctx, tid, {});

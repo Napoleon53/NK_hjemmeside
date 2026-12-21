@@ -15,10 +15,14 @@
    forklaringen (D.FOERST).
 
    Kommer det hele i paa én gang, bruser det saa voldsomt, at det
-   sproejter, og vaegten falder mere, end CO₂ kan forklare. Luppen
-   kommer frem, naar det foerste pulver er i kolben: H₃O⁺ tager CO₃²⁻
-   fra kalken, der bliver til CO₂, og CO₂ stiger op og ud. Maalingerne
+   sproejter, og vaegten falder mere, end CO₂ kan forklare. Maalingerne
    gemmes og bruges paa fane 2.
+
+   Luppen kommer frem, naar det foerste pulver er i kolben, og viser
+   reaktionen langsomt ved kalkens overflade (mikro.js). Et klik paa den
+   goer den stor (this.naer): trin 1, trin 2 og hele reaktionen, hver med
+   sit reaktionsskema under luppen. Kortet har saa trinnets tekst og
+   knappen Næste trin, og tiden i kolben gaar naesten i staa imens.
    ===================================================================== */
 (function () {
     "use strict";
@@ -54,6 +58,12 @@
         this.el.aflaes = NK.el("forsoeg-aflaes");
         this.el.aflaes.addEventListener("click", function () { mig.aflaes(); });
         this.bindSkema();
+        this.el.luk = NK.el("forsoeg-luk");
+        this.el.luk.addEventListener("click", function () { mig.lukNaer(); });
+        NK.el("forsoeg-skridt").addEventListener("click", function (e) {
+            var k = e.target.closest ? e.target.closest("[data-trin]") : null;
+            if (k) mig.naerTrin(parseInt(k.getAttribute("data-trin"), 10));
+        });
         this.introNu = true;
         this.vaelg(this.status[0].loest && !this.status[1].loest ? 1 : 0, false);
     }
@@ -107,7 +117,8 @@
         this.proeve = m;
         this.baad = m;
         this.kolbe = new K.Kolbe();
-        this.lup = new Tg.Lup(5 + nr);
+        this.naer = null;        /* den store lup: { trin, t, u (0 lille, 1 stor), aaben } */
+        this.lupT = 0;
         this.bobler = new NK.Bobler(3 + nr);
         this.pust = new NK.Pust(4 + nr);
         this.draaber = new NK.Draaber(6 + nr);
@@ -135,6 +146,7 @@
 
     /* Start forfra: en ny kolbe med den samme proeve (gaettet bliver) */
     P.forfra = function () {
+        if (this.naerAaben()) { this.naerTrin(this.naer.trin); return; }
         var m = this.proeve;
         this.faerdig = false;
         this.nyMaaling(m);
@@ -155,6 +167,7 @@
     /* Kortets store tekst: gaettet, det naeste skridt eller den faerdige maaling */
     P.promptHTML = function () {
         var o = this.opg, f = this.fase();
+        if (this.naerAaben()) return '<p class="sk-tekst">' + this.papirTekst(NK.html(D.MIKRO[this.naer.trin - 1].tekst)) + "</p>";
         if (f === "valg") {
             return '<p class="gk-intro">' + NK.html(o.valg.intro) + '</p><p class="gk-tekst">' + NK.html(o.valg.spm) + "</p>";
         }
@@ -167,7 +180,15 @@
 
     /* De fire skridt oeverst paa kortet: klaret, nu og senere */
     P.visSkridt = function () {
-        var f = this.fase(), e = NK.el("forsoeg-skridt");
+        var f = this.fase(), e = NK.el("forsoeg-skridt"), n = this.naer;
+        if (this.naerAaben()) {
+            e.hidden = false;
+            NK.saetHTML("forsoeg-skridt", D.MIKRO.map(function (x, i) {
+                return '<li class="' + (i + 1 === n.trin ? "nu" : "") + '"><button type="button" data-trin="' + (i + 1) + '"><span class="ss-nr">' +
+                    (i + 1) + "</span>" + NK.html(x.t) + "</button></li>";
+            }).join(""));
+            return;
+        }
         var nu = D.SKRIDT.map(function (x) { return x.id; }).indexOf(f);
         e.hidden = f === "valg";
         NK.saetHTML("forsoeg-skridt", D.SKRIDT.map(function (x, i) {
@@ -194,6 +215,71 @@
             e.appendChild(b);
         });
     };
+
+    /* ----- Den store lup: reaktionen i trin -------------------------------------------- */
+    P.naerAaben = function () { return !!(this.naer && this.naer.aaben); };
+
+    /* Skiltet ved luppen, til den har vaeret aabnet: mens eleven alligevel venter */
+    P.lupSkilt = function (f) {
+        return this.lupFremme() && !this.lupSet && !this.spatel && (f === "vent" || (f === "haeld" && !this.roligt()));
+    };
+
+    P.aabnNaer = function () {
+        if (!this.lupFremme() || this.naerAaben()) return;
+        this.naer = { trin: 1, t: -0.8, u: this.naer ? this.naer.u : 0, aaben: true };
+        this.lupSet = true;
+        this.visKort();
+    };
+
+    P.lukNaer = function () {
+        if (!this.naerAaben()) return;
+        this.naer.aaben = false;
+        this.sidsteLinje = this.trinLinje();
+        this.visKort();
+    };
+
+    P.naerTrin = function (n) {
+        if (!this.naerAaben()) return;
+        this.naer.trin = NK.klamp(n, 1, 3);
+        this.naer.t = 0;
+        this.visKort();
+    };
+
+    /* Kortet, mens luppen er stor: trinnets navn, teksten og Næste trin */
+    var visKortFaelles = P.visKort;
+    P.visKort = function () {
+        visKortFaelles.call(this);
+        var aaben = this.naerAaben();
+        this.el.kort.classList.toggle("naer", aaben);
+        this.el.luk.hidden = !aaben || this.naer.trin === 3;
+        this.el.forfra.textContent = aaben ? "Se trinnet igen ↺" : "Start forfra ↺";
+        this.el.forfra.title = aaben ? "Trinnet en gang til (R)" : "En ny kolbe med syre og den samme prøve (R)";
+        if (aaben) {
+            NK.saetTekst("forsoeg-titel", "I luppen");
+            this.el.forfra.hidden = false;
+            this.el.kort.classList.remove("sejr", "svar");
+        }
+    };
+
+    var visKnapFaelles = P.visKnap;
+    P.visKnap = function () {
+        visKnapFaelles.call(this);
+        if (!this.naerAaben()) return;
+        this.el.knap.textContent = this.naer.trin === 3 ? "Tilbage til forsøget →" : "Næste trin →";
+        this.el.knap.className = "knap blaa banker";
+        this.el.knap.disabled = false;
+        this.el.knap.hidden = false;
+    };
+
+    var knapFaelles = P.knap;
+    P.knap = function () {
+        if (!this.naerAaben()) { knapFaelles.call(this); return; }
+        if (this.naer.trin === 3) this.lukNaer();
+        else this.naerTrin(this.naer.trin + 1);
+    };
+
+    P.enter = function () { if (this.faerdig || this.naerAaben()) this.knap(); };
+    P.escape = function () { this.lukNaer(); };
 
     P.vaelgSvar = function (j, maade) {
         if (this.valgt !== null) return;
@@ -233,7 +319,8 @@
         if (f === "faerdig" || f === "valg") return "";
         if (f === "haeld") {
             if (this.kolbe.ind === 0 && !this.iLuften()) return D.LINJE.haeld;
-            return this.roligt() ? D.LINJE.haeldMere : D.LINJE.haeldVent;
+            if (this.roligt()) return D.LINJE.haeldMere;
+            return this.lupFremme() && !this.lupSet ? D.LINJE.haeldLup : D.LINJE.haeldVent;
         }
         return D.LINJE[f];
     };
@@ -455,6 +542,7 @@
     P.hvad = function (pt) {
         var lay = this.lay;
         if (!lay || !pt) return null;
+        if (this.naerAaben()) return null;
         var b = lay.baad, g = lay.kolbe, z = lay.zoom;
         /* Et klik paa et skilt er et klik paa den ting, skiltet peger paa */
         var sk = this.skiltNu;
@@ -472,7 +560,7 @@
 
     P.overScene = function (pt) {
         this.over = this.hvad(pt);
-        return this.over && this.over !== "zoom" ? this.over : null;
+        return this.over;
     };
 
     /* Klik viser, klik goer: vaegten aflaeses med et klik, og pulveret
@@ -511,7 +599,7 @@
             this.kortBesked("Vægten under kolben blev sat til 0,00 g med kolben og saltsyren på. Den viser det, der er kommet i kolben, minus det, der er forsvundet.");
         }
         if (u === "kolbe") this.kortBesked("Kolben har 20 mL saltsyre. Vægten under den blev sat til 0,00 g med kolben og syren på.");
-        if (u === "zoom") this.kortBesked("Luppen viser bunden af kolben. H₃O⁺ fra syren overfører hydroner til carbonationerne i kalken, og carbonationerne bliver til CO₂ og vand.");
+        if (u === "zoom") this.aabnNaer();
         return false;
     };
 
@@ -546,14 +634,14 @@
         lay.top = this.kortZone() + 10;
         lay.bordY = Math.round(Hs - NK.klamp(Hs * 0.11, 52, 64));
         var fri = lay.bordY - lay.top;
-        var zr = Math.round(NK.klamp(Math.min(W * 0.13, (fri - 96) / 2), 44, 128));
+        var zr = Math.round(NK.klamp(Math.min(W * 0.14, (fri - 34) / 2.17), 44, 146));
         var hoejre = W - 2 * zr - 40;
         var vb2 = NK.klamp(hoejre * 0.4, 150, 250), vb1 = NK.klamp(vb2 * 0.86, 130, 220);
         var vh2 = Tg.vaegtHoejde(vb2), vh1 = Tg.vaegtHoejde(vb1);
         var M = NK.Sprites.MAAL.vaegt;
         var skaal2Y = lay.bordY - (M.bund - M.skaalY) * vb2 / M.b;
         var skaal1Y = lay.bordY - (M.bund - M.skaalY) * vb1 / M.b;
-        var kh = NK.klamp(Math.min(skaal2Y - lay.top - 6, vb2 * 1.2), 90, 290);
+        var kh = NK.klamp(Math.min(skaal2Y - lay.top - 6, vb2 * 1.16), 90, 300);
         var mb = NK.klamp(vb1 * 0.55, 60, 110);
         var gruppe = vb1 + 34 + vb2;
         var medPynt = hoejre - gruppe > mb + 40;
@@ -569,13 +657,27 @@
         lay.kolbe = Tg.kolbeGeo(lay.v2.x, skaal2Y + 3, kh);
         var bb = vb1 * M.skaalB / M.b * 0.78;
         lay.baad = { x: lay.v1.x, y: skaal1Y + 2, b: bb, top: skaal1Y - 20 };
-        var cy = NK.klamp(lay.kolbe.y0 + kh * 0.35, lay.top + zr + 30, Math.max(lay.top + zr + 30, lay.bordY - zr - 56));
+        var cy = NK.klamp(lay.kolbe.y0 + kh * 0.35, lay.top + zr + 30, Math.max(lay.top + zr + 30, lay.bordY - zr * 1.08));
         lay.zoom = { x: W - zr - NK.klamp(W * 0.03, 16, 40), y: cy, r: zr };
-        lay.lup = { x: lay.kolbe.cx + 18 * lay.kolbe.k, y: lay.kolbe.bund - 10 * lay.kolbe.k };
+        lay.lup = { x: lay.kolbe.cx + 16 * lay.kolbe.k, y: lay.kolbe.bund - 8 * lay.kolbe.k };
         this.lay = lay;
+        this.naerLayout();
         this.saetAnker("baad", lay.v1.x - vb1 / 2, skaal1Y - 40, vb1, lay.bordY - skaal1Y + 40);
         this.saetAnker("kolbe", lay.v2.x - vb2 / 2, lay.kolbe.y0 - 10, vb2, lay.bordY - lay.kolbe.y0 + 10);
         this.saetAnker("zoom", lay.zoom.x - zr, lay.zoom.y - zr - 30, 2 * zr, 2 * zr + 90);
+    };
+
+    /* Den store lup: kolben staar til venstre, luppen fylder resten under
+       kortet, og reaktionsskemaet staar paa et lyst ark under den */
+    P.naerLayout = function () {
+        var lay = this.lay, e = this.el.kort, W = lay.W, H = lay.H;
+        var top = this.naerAaben() ? e.offsetTop + e.offsetHeight + 8 : (lay.naer ? lay.naer.top : lay.top);
+        var sh = Math.round(NK.klamp(H * 0.125, 56, 92)), x0 = lay.v2.b + 34;
+        if (W - x0 < 300) x0 = 10;
+        var sb = Math.min(W - x0 - 14, 760), midt = x0 + (W - x0 - 14) / 2;
+        var r = Math.max(40, Math.min((H - sh - 18 - top) / 2, (W - x0 - 14) / 2) * 0.925);
+        lay.naer = { top: top, x: midt, y: top + (H - sh - 18 - top) / 2, r: r, dx: lay.v2.b / 2 + 14 - lay.v2.x,
+            skema: { x: midt - sb / 2, y: H - sh - 10, b: sb, h: sh } };
     };
 
     /* ----- Opdater ----------------------------------------------------------------------- */
@@ -583,9 +685,19 @@
         var lay = this.lay;
         if (!lay) return;
         var g = lay.kolbe, mig = this;
-        var tf = this.hurtig ? 15 : 1;
+        /* Luppen: filmen i den lille, trinnene i den store. Er den stor, gaar
+           tiden i kolben naesten i staa, og Vis svaret venter med at haelde */
+        var naer = this.naer;
+        this.lupT = this.lupFremme() ? (this.lupT + dt) % NK.Mikro.TID.film : 0;
+        if (naer) {
+            naer.u = NK.klamp(naer.u + (naer.aaben ? dt : -dt) / 0.7, 0, 1);
+            naer.t = Math.min(naer.t + dt, NK.Mikro.TID[naer.trin]);
+            if (!naer.aaben && naer.u === 0) this.naer = null;
+        }
+        var stor = this.naerAaben();
+        var tf = stor ? 0.05 : (this.hurtig ? 15 : 1);
         /* Vis svaret: en spatelfuld ad gangen */
-        if (this.autoHaeld) {
+        if (this.autoHaeld && !stor) {
             this.autoHaeld.t -= dt;
             if (this.autoHaeld.t <= 0 && !this.iLuften()) {
                 if (this.baad > 1e-6) { this.startFlyv(this.skefuld()); this.baad -= this.flyv[this.flyv.length - 1].m; }
@@ -621,7 +733,6 @@
         this.bobler.opdater(dt, this.kolbe.rate);
         this.pust.opdater(dt, this.kolbe.rate);
         this.draaber.opdater(dt, lay.bordY - g.mund.y);
-        this.lup.opdater(dt * (this.hurtig ? 3 : 1), this.kolbe.kalk, this.kolbe.hcl / this.kolbe.hcl0);
         this.skum = NK.mod(this.skum, NK.klamp((this.kolbe.rate - 0.03) / 0.08, 0, 1), 3, dt);
         if (this.vip) this.vip = Math.max(0, this.vip - dt * 1.5);
         /* Mens Vis svaret haelder eller skruer tiden op, kan knappen ikke bruges */
@@ -654,18 +765,23 @@
         if (!lay) return;
         var g = lay.kolbe, t = this.tid;
         var f = this.fase(), n = this.noteret;
+        /* u: 0 hele forsoeget, 1 den store lup med kolben til venstre */
+        var u = this.naer ? NK.blod(this.naer.u) : 0;
+        if (u > 0) this.naerLayout();
         this.L.ryd();
         Tg.rum(ctx, lay.W, lay.Hs, lay.bordY + 12);
         Tg.bord(ctx, 0, lay.W, lay.bordY, lay.Hs);
         var px = NK.klamp(lay.v1.b * 0.07, 13, 15);
         var y1 = lay.bordY + 20, y2 = y1 + px + 7;
 
+        ctx.save();
+        ctx.globalAlpha = 1 - u;
         /* Morteren og hjertemuslingen */
         if (lay.morterX) {
             var mo = Tg.morter(ctx, lay.morterX, lay.bordY, lay.morterB, this.over === "morter");
             lay.morter = mo;
-            var sb = lay.morterB * 0.55;
-            lay.musling = Tg.musling(ctx, lay.morterX + lay.morterB * 0.42, lay.bordY + 6, sb, this.over === "musling",
+            var sb = lay.morterB * 0.72;
+            lay.musling = Tg.musling(ctx, lay.morterX + lay.morterB * 0.4, lay.bordY + 16, sb, this.over === "musling",
                 Math.sin((this.vip || 0) * 12) * 0.12 * (this.vip || 0));
         } else { lay.morter = null; lay.musling = null; }
 
@@ -673,19 +789,23 @@
         var v1 = Tg.vaegt(ctx, lay.v1.x, lay.bordY, lay.v1.b, K.g2(this.baad) + " g", { lys: this.over === "vaegt1" ? 1 : 0 });
         var b = lay.baad;
         var bunke = Tg.bunke(ctx, b.x, b.y, b.b, Tg.PULVER, this.proeve > 0 ? this.baad / this.proeve : 0,
-            NK.klamp(b.b * 0.26, 10, 30), 2);
+            NK.klamp(b.b * 0.27, 10, 40), 2);
         b.top = Math.min(bunke.top, b.y - 14);
         if (this.over === "baad" && this.baad > 1e-6 && f === "haeld") Tg.skaer(ctx, b.x, b.y - 8, b.b * 0.6, 24);
         /* Spatlen hviler paa vejebaaden, naar den ikke er i brug */
         if (!this.spatel && !this.flyv.length && this.baad > 1e-6) {
-            Tg.spatel(ctx, b.x + b.b * 0.18, b.y - 12, NK.klamp(b.b * 0.95, 70, 150), -0.18, 0);
+            Tg.spatel(ctx, b.x + b.b * 0.16, b.y - b.b * 0.27, NK.klamp(b.b * 0.95, 70, 150), -0.3, 0);
         }
         Tg.etiket(ctx, "Vejebåden", lay.v1.x, y1, px);
         if (n.mf !== null) {
             Tg.etiket(ctx, "m(før) = " + K.g2(n.mf) + " g ✓", lay.v1.x, y2, px + (this.glimt && this.glimt.hvad === "f" ? 2 * this.glimt.t : 0), "#7ee0a8");
         }
 
+        ctx.restore();
+
         /* Vaegt 2 med kolben */
+        ctx.save();
+        ctx.translate(lay.naer.dx * u, 0);
         var v2 = Tg.vaegt(ctx, lay.v2.x, lay.bordY, lay.v2.b, K.g2(this.kolbe.visning()) + " g", { lys: this.over === "vaegt2" ? 1 : 0 });
         this.pust.tegn(ctx, g.mund.x, g.mund.y - 6, g.k);
         Tg.kolbe(ctx, g, { V: this.kolbe.syreV, kalk: this.kolbe.kalk, rest: this.kolbe.ind * (1 - D.SKAL.andel),
@@ -700,6 +820,8 @@
             Tg.etiket(ctx, stille ? "Vægten står stille" : "Vægten falder ↓", lay.v2.x, y2, px, stille ? "#7ee0a8" : "#f2b36b");
         }
 
+        ctx.restore();
+
         /* Pulveret i luften og spatlen */
         var sbr = NK.klamp(b.b * 0.95, 70, 150);
         this.fald.forEach(function (p) { Tg.pulver(ctx, p.x, p.y, 18 * g.k, 8 * g.k, Tg.PULVER, 2); });
@@ -712,25 +834,39 @@
 
         /* Luppen kommer frem, naar det foerste pulver er i kolben */
         if (this.lupFremme()) {
-            var z = lay.zoom;
-            Tg.lupLinje(ctx, lay.lup.x, lay.lup.y, z.x - z.r, z.y);
-            Tg.lup(ctx, this.lup, z.x, z.y, z.r, { titel: "Luppen: bunden af kolben", lys: this.over === "zoom" });
-            var lk = NK.klamp(g.k * 0.42, 0.22, 0.5);
-            NK.Sprites.tegn(ctx, "lup", lay.lup.x - 52 * lk, lay.lup.y - 52 * lk, 140 * lk, 140 * lk);
+            var z = lay.zoom, N = lay.naer, M = NK.Mikro;
+            var zx = NK.lerp(z.x, N.x, u), zy = NK.lerp(z.y, N.y, u), zr = NK.lerp(z.r, N.r, u);
+            Tg.lupKegle(ctx, lay.lup.x + N.dx * u, lay.lup.y, 11 * g.k, zx, zy, zr);
+            if (u > 0) Tg.lup(ctx, zx, zy, zr, this.naer.trin, Math.max(0, this.naer.t));
+            else {
+                Tg.lup(ctx, zx, zy, zr, this.kolbe.kalk > 0 ? "film" : "tomt", this.lupT,
+                    { titel: this.lupSkilt(f) ? "" : "Luppen: bunden af kolben", lys: this.over === "zoom" });
+            }
+            if (u > 0) {
+                ctx.save();
+                ctx.globalAlpha = u;
+                M.skema(ctx, N.skema.x, N.skema.y, N.skema.b, N.skema.h, this.naer.trin, Math.max(0, this.naer.t));
+                ctx.restore();
+            }
         }
 
         /* Det, der skal klikkes paa nu: en gul ring og et skilt med, hvad et
            klik goer. Skiltet kan selv klikkes (skiltNu, se hvad()). */
         this.skiltNu = null;
+        if (u > 0) return;
         if (f === "foer") {
             Tg.ring(ctx, v1.disp, t);
-            this.skiltNu = { hvad: "vaegt1", r: Tg.skilt(ctx, v1.disp.x + v1.disp.b / 2, v1.disp.y - 7, D.SKILT.foer, t, lay.W) };
+            this.skiltNu = { hvad: "vaegt1", r: Tg.skilt(ctx, v1.disp.x + v1.disp.b / 2, v1.disp.y + v1.disp.h + 5, D.SKILT.foer, t, lay.W, true) };
         } else if (f === "haeld" && !this.spatel) {
             if (this.kolbe.ind === 0 && !this.iLuften()) this.skiltNu = { hvad: "baad", r: Tg.skilt(ctx, b.x, b.top - 12, D.SKILT.haeld, t, lay.W) };
             else if (this.roligt()) this.skiltNu = { hvad: "baad", r: Tg.skilt(ctx, b.x, b.top - 12, D.SKILT.mere, t, lay.W) };
-        } else if (f === "efter") {
+        }
+        if (this.lupSkilt(f)) {
+            this.skiltNu = { hvad: "zoom", r: Tg.skilt(ctx, lay.zoom.x, lay.zoom.y - lay.zoom.r * 1.06, D.SKILT.lup, t, lay.W) };
+        }
+        if (f === "efter") {
             Tg.ring(ctx, v2.disp, t);
-            this.skiltNu = { hvad: "vaegt2", r: Tg.skilt(ctx, v2.disp.x + v2.disp.b / 2, v2.disp.y - 7, D.SKILT.efter, t, lay.W) };
+            this.skiltNu = { hvad: "vaegt2", r: Tg.skilt(ctx, v2.disp.x + v2.disp.b / 2, v2.disp.y + v2.disp.h + 5, D.SKILT.efter, t, lay.W, true) };
         }
     };
 

@@ -74,7 +74,7 @@
     P.vareH = function (navn) { return navn === "skaal" ? 92 : (navn === "pose" ? 190 : 200); };
     P.vareLinjer = function (o, t) {
         if (o.vare === "havvand") return ["Havvand"];
-        if (o.vare === "oeje") return ["Øjenskylle-", "vand"];
+        if (o.vare === "oeje") return ["Øjen-", "skylle-", "vand"];
         if (o.vare === "pose") return ["Salt pr. 100 g", NK.betydende(t.dekl, 2) + " g"];
         if (o.vare === "salt") return ["Saltvand", D.to(t.pct) + " % NaCl"];
         return [];
@@ -207,18 +207,18 @@
         Tg.stativ(ctx, CX - 152, 6, BORD, 58, CX);
         k.tegnBuret(ctx, { haneLys: over === "hane", foer: this.visFoer && t.start ? t.start : null });
         /* Skiltet ved buretten: stoffet og koncentrationen (til venstre, saa forbruget har plads til hoejre) */
-        this.papirSkilt(ctx, CX - 134, 138, ["AgNO₃", "0,0500 M"], ["#14181f", "#9a4f0c"]);
+        this.papirSkilt(ctx, CX - 146, 138, ["AgNO₃", "0,0500 M"], ["#14181f", "#9a4f0c"]);
         k.tegn(ctx, tid, {});
         /* Forbruget ved buretten */
         if (this.visFoer && t.start !== undefined) {
             H.skilt(ctx, D.to(t.start) + " mL", CX + 92, bg.y(t.start) + 6, "V", 16);
             H.tekst(ctx, "før", CX + 142, bg.y(t.start) + 6, 16, "#f5dd8a", "left", "600");
-            H.skilt(ctx, D.to(k.aflaes()) + " mL", CX + 92, bg.y(k.aflaes()), "V", 16);
-            H.tekst(ctx, "efter", CX + 142, bg.y(k.aflaes()), 16, "#dfe6ee", "left", "600");
+            if (k.aflaes() - t.start > 7) H.skilt(ctx, D.to(k.aflaes()) + " mL", CX + 92, bg.y(k.aflaes()), "V", 16);
+            if (k.aflaes() - t.start > 7) H.tekst(ctx, "efter", CX + 142, bg.y(k.aflaes()), 16, "#dfe6ee", "left", "600");
         } else if (k.omslag && !k.iGang() && (this.titreret || !o.bag)) {
             H.skilt(ctx, D.to(k.aflaes()) + " mL", CX + 94, bg.y(k.aflaes()), "V", 17);
         }
-        /* Proeven paa bordet (ChatGPT-tegning med navnet paa etiketten) og massen paa et skilt */
+        /* Proeven paa bordet (foto med navnet paa etiketten) og massen paa et skilt */
         var px = 74, ph = o.vare === "skaal" ? 72 : (o.vare === "pose" ? 150 : 158);
         Tg.vare(ctx, o.vare, px, BORD, ph, this.vareLinjer(o, t));
         H.skilt(ctx, D.to(t.m) + " g", px, BORD - ph - 22, "m", 17);

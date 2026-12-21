@@ -7,7 +7,7 @@
    2026): pH = −log₁₀[H₃O⁺], [H₃O⁺] = 10⁻ᵖᴴ M, [H₃O⁺] = c(HCl), og vands
    ionprodukt uden symbol, med tallet 1,0 · 10⁻¹⁴ M² over broekstregen.
    Et trin er én beregning fra én stoerrelse til den naeste paa
-   regnevejen: [H₃O⁺] -> pH, pH -> [H₃O⁺], [H₃O⁺] -> [OH⁻] osv. Trinet
+   vejen til svaret: [H₃O⁺] -> pH, pH -> [H₃O⁺], [H₃O⁺] -> [OH⁻] osv. Trinet
    ved selv sit facit, sin paene beregning, Maple-koden, tasterne paa
    lommeregneren og forklaringerne paa de typiske fejl.
 
@@ -171,16 +171,20 @@
          { slags, felt ("ph", "konc" eller "tal"), stoerrelse, spm, fra, til,
            facit, alternativ, facitTekst, beregning, maple, taster, fejl,
            formler, formelHint, tastTekst, tastHint, skrivTekst, skrivHint }
-       fra og til er stationerne paa regnevejen: c, oh, h, ph.
+       fra og til er stoerrelserne: c, oh, h og ph.
 
        Trinet deles i smaa bider, som eleven tager én ad gangen:
+       (dele: det, der skrives paa tavlen efter stoerrelsen, delt ved
+       lighedstegnene: [[html, navn], ...], fx formlen, tallet sat ind og
+       svaret. enkelt: svaret er et kommatal i ét felt, 0,020 M. rundHint: det,
+       tavlen siger, naar Vis tasterne har regnet i Regn selv.)
          formel  vaelg formlen blandt tre (de forkerte er de typiske fejl)
          tast    saet tallet ind, og tast det paa lommeregneren
          skriv   rund af, og skriv svaret
        Et trin uden formler springer den foerste bid over, og et trin uden
-       taster den anden. Formlerne skrives "10^{−pH}" (se tegning.js);
+       taster den anden. Formlerne skrives "10^{−pH}";
        K.formelHtml laver dem om til HTML. En formel med broek har sin HTML
-       i fh og sin korte form til pilen paa regnevejen i pil. */
+       i fh. */
 
     /* HTML til en formel paa kortet: fh, hvis formlen har en broek */
     K.fHtml = function (f) { return f.fh || K.formelHtml(f.f); };
@@ -208,6 +212,7 @@
             spm: "Find pH",
             facit: facit, facitTekst: K.phTekst(facit),
             beregning: "pH = −log₁₀[H₃O⁺] = −log₁₀(" + hT + ") = " + K.phTekst(facit),
+            dele: [["−log₁₀[H₃O⁺]", "formlen"], ["−log₁₀(" + hT + ")", "tallet sat ind"], [K.phTekst(facit), "svaret med to decimaler"]],
             maple: "-log10(" + (kommatal ? K.mapleTal(hT) : K.maplePotens(h)) + ")",
             taster: ["−", "log("].concat(kommatal ? K.tasterTekst(hT) : K.tasterPotens(h), [")"]),
             formler: [
@@ -220,6 +225,7 @@
             tastHint: "Sådan ser det ud med tallet sat ind: pH = −log₁₀(" + hT + "). Tasten log på lommeregneren er log₁₀. Husk minus foran log.",
             skrivTekst: "Rund af til to decimaler, og skriv pH i feltet.",
             skrivHint: RUND_PH,
+            rundHint: "Skriv pH med to decimaler.",
             fejl: function (svar) {
                 var k = (ekstra || []).concat([
                     [-facit, "Minusset foran log mangler. Tast − før log."],
@@ -250,6 +256,7 @@
             spm: "Find [H₃O⁺]",
             facit: facit, facitTekst: K.konc(facit),
             beregning: "[H₃O⁺] = " + K.tiI("−pH") + " M = " + K.tiI("−" + pT) + " M = " + K.konc(facit),
+            dele: [[K.tiI("−pH") + " M", "formlen"], [K.tiI("−" + pT) + " M", "pH sat ind"], [K.konc(facit), "svaret med to betydende cifre"]],
             maple: "10^(-" + K.mapleTal(pT) + ")",
             taster: ["10^(", "−"].concat(K.tasterTekst(pT), [")"]),
             formler: [
@@ -262,6 +269,7 @@
             tastHint: "Sådan ser det ud med tallet sat ind: [H₃O⁺] = " + K.tiI("−" + pT) + " M. Tast 10ˣ, så −" + pT + ", så ) og =.",
             skrivTekst: "Rund af til to betydende cifre, og skriv [H₃O⁺].",
             skrivHint: RUND_KONC,
+            rundHint: "Skriv svaret med to betydende cifre.",
             fejl: function (svar) {
                 var k = [
                     [Math.pow(10, ph), "Minusset mangler: " + K.tiI("−" + pT) + ", ikke " + K.tiI(pT) + "."],
@@ -283,12 +291,13 @@
     };
 
     /* Fra den ene ion til den anden over vands ionprodukt.
-       fra: "h" eller "oh", v: den kendte koncentration */
-    function trinKw(fra, v, ph) {
+       fra: "h" eller "oh", v: den kendte koncentration.
+       kommatal: v skrives som paa flasken (0,010 M) som i bogens eksempel */
+    function trinKw(fra, v, ph, kommatal) {
         var kendt = fra === "h" ? "[H₃O⁺]" : "[OH⁻]";
         var ukendt = fra === "h" ? "[OH⁻]" : "[H₃O⁺]";
         var p = K.mantisse(v);
-        var vT = K.potens(v);
+        var vT = kommatal ? K.decimal(v) : K.potens(v);
         var facit = K.KW / K.rund(v);
         var kw = "1,0 · 10⁻¹⁴ M²";
         return {
@@ -297,29 +306,31 @@
             spm: "Find " + ukendt,
             facit: facit, alternativ: K.KW / v, facitTekst: K.konc(facit),
             beregning: ukendt + " = " + K.broek(KW_TEKST + " M²", vT + " M") + " = " + K.konc(facit),
-            maple: "1.0*10^(-14)/(" + K.maplePotens(v) + ")",
-            taster: ["1", ",", "0", "·", "10^(", "−", "1", "4", ")", "/", "("].concat(K.tasterPotens(v), [")"]),
+            dele: [[K.broek(kw, kendt), "vands ionprodukt"], [K.broek(kw, vT + " M"), "tallet sat ind"], [K.konc(facit), "svaret med to betydende cifre"]],
+            maple: "1.0*10^(-14)/" + (kommatal ? K.mapleTal(vT) : "(" + K.maplePotens(v) + ")"),
+            taster: ["1", ",", "0", "·", "10^(", "−", "1", "4", ")", "/"].concat(kommatal ? K.tasterTekst(vT) : ["("].concat(K.tasterPotens(v), [")"])),
             formler: [
-                { f: ukendt + " = " + kw + " : " + kendt, fh: ukendt + " = " + K.broek(kw, kendt), rigtig: true,
-                  pil: "[H₃O⁺] · [OH⁻] = 1,0 · 10^{−14} M^{2}" },
+                { f: ukendt + " = " + kw + " : " + kendt, fh: ukendt + " = " + K.broek(kw, kendt), rigtig: true },
                 { f: ukendt + " = " + kw + " · " + kendt, forkl: "[H₃O⁺] · [OH⁻] = " + kw + ". Derfor skal du dividere, ikke gange." },
                 { f: ukendt + " = " + kendt + " : " + kw, fh: ukendt + " = " + K.broek(kendt, kw), forkl: "Brøken er vendt om. " + kw + " skal stå i tælleren." }
             ],
             formelHint: "Vands ionprodukt er [H₃O⁺] · [OH⁻] = " + kw + ". Divider begge sider med " + kendt + ".",
             tastTekst: "Regn " + ukendt + " ud på lommeregneren med " + kendt + " = " + vT + " M.",
-            tastHint: "Sådan tastes det: 1,0 · 10^(−14)/(" + vT + "). Uden parentesen om nævneren dividerer lommeregneren kun med " + p.m + ".",
+            tastHint: kommatal ? "Sådan tastes det: 1,0 · 10^(−14)/" + vT + ". Tast 10ˣ, så −14, så )." :
+                "Sådan tastes det: 1,0 · 10^(−14)/(" + vT + "). Uden parentesen om nævneren dividerer lommeregneren kun med " + p.m + ".",
             skrivTekst: "Rund af til to betydende cifre, og skriv " + ukendt + ".",
             skrivHint: RUND_KONC,
+            rundHint: "Skriv svaret med to betydende cifre.",
             fejl: function (svar) {
                 var k = [
                     [K.KW * v, "Du har ganget, men " + kw + " skal divideres med " + kendt + "."],
                     [v / K.KW, "Du har vendt brøken om. " + kw + " skal stå i tælleren."],
                     [v, "Det er " + kendt + ". Brug vands ionprodukt til at finde " + ukendt + "."],
-                    [K.KW / p.mTal * Math.pow(10, p.e),
-                        "Lommeregneren har kun delt med " + p.m + " og ganget med 10" + NK.haevet(p.e) + " bagefter. Sæt parentes om tallet under brøkstregen: " +
-                        KW_TEKST + "/(" + vT + ")."],
                     [1e14 / v, "Vands ionprodukt er " + kw + ". Minusset i eksponenten mangler."]
                 ];
+                if (!kommatal) k.push([K.KW / p.mTal * Math.pow(10, p.e),
+                    "Lommeregneren har kun delt med " + p.m + " og ganget med 10" + NK.haevet(p.e) + " bagefter. Sæt parentes om tallet under brøkstregen: " +
+                    KW_TEKST + "/(" + vT + ")."]);
                 var b = find(svar, k, true);
                 if (b) return b;
                 if (ph !== undefined) {
@@ -334,23 +345,20 @@
     }
 
     K.trinOhAfH = function (h, ph) { return trinKw("h", h, ph); };
-    K.trinHAfOh = function (oh) { return trinKw("oh", oh); };
+    K.trinHAfOh = function (oh, kommatal) { return trinKw("oh", oh, undefined, kommatal); };
 
-    /* Et eksempel paa at skrive et kommatal med tierpotens, som ikke er facit */
-    function kommaEksempel(c) {
-        var ex = Math.abs(c - 0.03) < 1e-12 ? 0.007 : 0.03;
-        return K.decimal(ex) + " = " + K.potens(ex);
-    }
-
-    /* En staerk syre: [H₃O⁺] = c.  s = { formel, navn, skema } */
+    /* En staerk syre: [H₃O⁺] = c.  s = { formel, navn, skema }.
+       Tallet skrives som paa flasken (0,020 M) som i bogens eksempel, saa
+       der er kun ét felt (enkelt) */
     K.trinHAfSyre = function (s, c) {
         var cT = K.decimal(c);
         return {
-            slags: "h_af_syre", felt: "konc", stoerrelse: "[H₃O⁺]", fra: "c", til: "h",
+            slags: "h_af_syre", felt: "konc", enkelt: true, stoerrelse: "[H₃O⁺]", fra: "c", til: "h",
             spm: "Find [H₃O⁺]",
             skema: s.skema,
-            facit: c, facitTekst: K.konc(c),
-            beregning: "[H₃O⁺] = c(" + s.formel + ") = " + cT + " M = " + K.konc(c),
+            facit: c, facitTekst: cT + " M",
+            beregning: "[H₃O⁺] = c(" + s.formel + ") = " + cT + " M",
+            dele: [["c(" + s.formel + ")", "syrens formelle koncentration"], [cT + " M", "svaret"]],
             maple: null,
             taster: null,
             formler: [
@@ -360,8 +368,8 @@
                   forkl: s.formel + " er en syre. Den giver H₃O⁺ direkte, så vands ionprodukt skal ikke bruges." }
             ],
             formelHint: "Hvert " + s.formel + "-molekyle giver én H₃O⁺ (se reaktionsskemaet).",
-            skrivTekst: "c(" + s.formel + ") = " + cT + " M. Skriv [H₃O⁺] som et tal gange en tierpotens.",
-            skrivHint: "Flyt kommaet, til der står ét ciffer foran det, og tæl, hvor mange pladser kommaet er flyttet. Fx er " + kommaEksempel(c) + ".",
+            skrivTekst: "Hvad er [H₃O⁺], når c(" + s.formel + ") = " + cT + " M?",
+            skrivHint: "Hvert " + s.formel + "-molekyle giver én H₃O⁺, så de to koncentrationer er lige store.",
             fejl: function (svar) {
                 var b = find(svar, [
                     [2 * c, "Hvert " + s.formel + "-molekyle giver én H₃O⁺, så [H₃O⁺] = c(" + s.formel + ")."],
@@ -370,7 +378,7 @@
                 if (b) return b;
                 b = find(svar, [[-log10(c), "Det er pH. Her skal du skrive koncentrationen.", "abs"]]);
                 if (b) return b;
-                if (potensFejl(svar, c)) return "Eksponenten i det lille felt er forkert. Tæl, hvor mange pladser kommaet flytter.";
+                if (potensFejl(svar, c)) return "Cifrene passer, men kommaet står forkert. På flasken står " + cT + " M.";
                 return null;
             }
         };
@@ -386,6 +394,7 @@
             skemaEfter: "OH⁻(aq)",
             facit: b.n, facitTekst: String(b.n),
             beregning: b.formel + "(s) → " + b.ion + "(aq) + " + (b.n > 1 ? b.n + " " : "") + "OH⁻(aq)",
+            dele: null,
             maple: null,
             taster: null,
             formler: null,
@@ -419,19 +428,22 @@
               forkl: b.formel + " er en base. Den giver OH⁻ direkte, så vands ionprodukt skal ikke bruges." }
         ];
         return {
-            slags: "oh_af_base", felt: "konc", stoerrelse: "[OH⁻]", fra: "c", til: "oh",
+            slags: "oh_af_base", felt: "konc", enkelt: true, stoerrelse: "[OH⁻]", fra: "c", til: "oh",
             spm: "Find [OH⁻]",
-            facit: facit, facitTekst: K.konc(facit),
-            beregning: "[OH⁻] = " + regn + " = " + tal + " = " + K.konc(facit),
+            facit: facit, facitTekst: K.decimal(facit) + " M",
+            beregning: "[OH⁻] = " + regn + " = " + tal,
+            dele: b.n > 1 ? [[regn, "formlen"], [b.n + " · " + cT + " M", "tallet sat ind"], [K.decimal(facit) + " M", "svaret"]] :
+                [[regn, "basens formelle koncentration"], [cT + " M", "svaret"]],
             maple: b.n > 1 ? b.n + "*" + K.mapleTal(cT) : null,
             taster: b.n > 1 ? [String(b.n), "·"].concat(K.tasterTekst(cT)) : null,
             formler: formler,
-            formelHint: "Du fandt lige, at én formelenhed " + b.formel + " giver " + (b.n > 1 ? b.n + " OH⁻" : "én OH⁻") + ". Hvad betyder det for, hvor mange OH⁻ der er?",
+            formelHint: "Én formelenhed " + b.formel + " giver " + (b.n > 1 ? b.n + " OH⁻" : "én OH⁻") + " (se reaktionsskemaet). Hvad betyder det for koncentrationen af OH⁻?",
             tastTekst: "Regn [OH⁻] ud på lommeregneren med " + cb + " = " + cT + " M.",
             tastHint: "Sådan ser det ud med tallet sat ind: [OH⁻] = " + b.n + " · " + cT + " M.",
-            skrivTekst: b.n > 1 ? "Skriv [OH⁻] som et tal gange en tierpotens." :
-                cb + " = " + cT + " M. Skriv [OH⁻] som et tal gange en tierpotens.",
-            skrivHint: "Flyt kommaet, til der står ét ciffer foran det, og tæl, hvor mange pladser kommaet er flyttet. Fx er " + kommaEksempel(facit) + ".",
+            skrivTekst: "Hvad er [OH⁻], når " + cb + " = " + cT + " M?",
+            rundHint: "Skriv svaret med to betydende cifre.",
+            skrivHint: b.n > 1 ? "Hver formelenhed " + b.formel + " giver " + b.n + " OH⁻. Gang koncentrationen med " + b.n + ", og behold to betydende cifre." :
+                "Hver formelenhed " + b.formel + " giver én OH⁻, så de to koncentrationer er lige store.",
             fejl: function (svar) {
                 var k = b.n > 1 ? [
                     [c, "Hver formelenhed " + b.formel + " giver " + b.n + " OH⁻. Gang med " + b.n + "."],
@@ -442,7 +454,7 @@
                 k.push([K.KW / facit, "Det er [H₃O⁺]. Find først [OH⁻] = " + regn + "."]);
                 var r = find(svar, k, true);
                 if (r) return r;
-                if (potensFejl(svar, facit)) return "Eksponenten i det lille felt er forkert. Tæl, hvor mange pladser kommaet flytter.";
+                if (potensFejl(svar, facit)) return "Cifrene passer, men kommaet står forkert. På flasken står " + cT + " M.";
                 return null;
             }
         };
