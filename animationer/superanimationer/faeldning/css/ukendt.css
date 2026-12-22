@@ -1,0 +1,165 @@
+/* Fanen Ukendt salt (22. dec. 2026). Farver og kort fra stil.css og papirkort.css */
+#fane-ukendt, #fane { display: none; }
+#fane-ukendt.aktiv, #fane.aktiv { display: grid; }
+
+/* ----- Svaerhedsgraden ----------------------------------------------------- */
+.uk-valg { display: flex; gap: 6px; margin: 10px 16px 0; flex: 0 0 auto; }
+.uk-valg button {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 16px 6px;
+    background: var(--panel); color: var(--tekst-svag); border: 1px solid #45454f; border-radius: 8px;
+    font-family: inherit; text-align: left; cursor: pointer; line-height: 1.2;
+}
+.uk-valg button b { font-size: 0.95rem; }
+.uk-valg button small { font-size: 0.75rem; color: var(--tekst-mat); }
+.uk-valg button:hover { background: var(--panel-3); color: var(--tekst); }
+.uk-valg button.aktiv { background: #f7f3e6; border-color: #f7f3e6; color: #1f2430; }
+.uk-valg button.aktiv small { color: #5b5f69; }
+.uk-valg button.ol:not(.aktiv) { border-color: #a98a2c; }
+.uk-valg .uk-nyt { margin-left: auto; justify-content: center; font-size: 0.86rem; font-weight: 600; }
+.uk-valg .uk-nyt[hidden] { display: none; }
+
+/* ----- Kortet ---------------------------------------------------------------- */
+#uk-kort { flex: 0 0 auto; }
+.uk-ind { font-weight: 400; }
+.uk-chips .sk-knap { min-width: 92px; }
+.uk-chips .sk-knap:disabled { cursor: default; opacity: 1; }
+.uk-chips .sk-knap.uk-streg { color: #8b8f98; text-decoration: line-through; text-decoration-thickness: 2px; background: #efece2; border-style: dashed; }
+.uk-chips .sk-knap.uk-alle { font-weight: 500; }
+/* Let: ionerne staar under formlen, saa de kan slaas op i tabellen */
+.uk-chips .sk-knap small { display: block; margin-top: 1px; font-size: 0.78rem; font-weight: 400; color: #555a65; }
+.uk-chips .sk-knap:disabled small { color: inherit; }
+#uk-kort { display: flex; flex-direction: column; box-sizing: border-box; }
+#uk-kort .sk-bund { margin-top: auto; }
+#uk-kort > :nth-last-child(2) { margin-bottom: 8px; }
+.uk-skjult { visibility: hidden; }
+.uk-blink { animation: uk-blink 0.7s ease-out; }
+@keyframes uk-blink { 0% { box-shadow: 0 0 0 0 rgba(242, 197, 61, 0.95); } 100% { box-shadow: 0 0 0 16px rgba(242, 197, 61, 0); } }
+.uk-feltraekke { margin: 8px 0 0; }
+.uk-felt {
+    width: 260px; padding: 8px 12px; font-family: inherit; font-size: 1.25rem; font-weight: 600; color: #1f2430;
+    background: #ffffff; border: 2px solid #b9b39c; border-radius: 8px;
+}
+.uk-felt::placeholder { font-size: 0.95rem; font-weight: 400; color: #767a83; }
+.uk-felt:focus { outline: none; border-color: #2a76ac; }
+.uk-regler { margin: 6px 0 0; font-size: 0.98rem; line-height: 1.45; color: #2b303b; }
+#uk-ur { font-variant-numeric: tabular-nums; font-size: 1.15em; }
+#uk-navn { width: 150px; padding: 5px 9px; font: inherit; border: 2px solid #b9b39c; border-radius: 7px; background: #fff; color: #1f2430; }
+
+.uk-olliste { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.uk-olsalt { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1.5px solid #cfc8b2; border-radius: 7px; background: #fff; color: #1f2430; font-size: 1.02rem; }
+.uk-olsalt b { font-weight: 600; }
+.uk-olsalt i { font-style: normal; font-size: 0.8rem; font-weight: 700; background: #2a76ac; color: #fff; border-radius: 9px; padding: 1px 7px; }
+.uk-olsalt.brugt { background: #eaf2f8; border-color: #9dbfd8; }
+
+/* ----- Bordet ------------------------------------------------------------------ */
+.uk-omraade { flex: 1 1 auto; min-height: 300px; position: relative; margin-top: 8px; overflow: hidden; }
+.uk-omraade > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#uk-lag { position: absolute; inset: 0; pointer-events: none; }
+.uk-svar {
+    position: absolute; transform: translateX(-50%); pointer-events: auto; padding: 5px 2px; min-height: 30px;
+    font-family: "Lexend", "Segoe UI", sans-serif; font-weight: 600; color: #1f2430; background: #ffffff; border: 2px solid #f2c53d; border-radius: 7px; cursor: pointer; white-space: nowrap;
+}
+.uk-svar.sat { border-color: #6ea6cd; background: #eaf2f8; }
+.uk-svar.slut { border-color: #3fae72; background: #e6f5ec; cursor: default; }
+.uk-svar:not(:disabled):hover { background: #fff6d6; }
+.uk-menu {
+    position: absolute; z-index: 5; width: 270px; padding: 8px; background: #fbf9f2; border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    font-family: "Lexend", "Segoe UI", sans-serif;
+}
+.uk-menu[hidden] { display: none; }
+.uk-menu p { margin: 0 4px 5px; font-weight: 600; font-size: 0.95rem; color: #1f2430; }
+.uk-menu button { display: flex; gap: 10px; align-items: baseline; width: 100%; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; font-family: inherit; font-size: 0.98rem; color: #1f2430; text-align: left; cursor: pointer; }
+.uk-menu button b { min-width: 86px; font-weight: 600; }
+.uk-menu button span { font-size: 0.82rem; color: #555a65; }
+.uk-menu button:hover { background: #ece6d2; }
+.uk-menu button.valgt { background: #d8e8f4; }
+.uk-menu button.brugt { opacity: 0.6; }
+
+/* ----- Panelet ------------------------------------------------------------------- */
+/* Kemi-OL har baade skemaet og faeldningstabellen i panelet: taettere raekker, ingen rullebjaelke */
+#fane-ukendt.ol .panel { gap: 8px; padding: 9px 12px; }
+#fane-ukendt.ol .kort { padding-top: 8px; padding-bottom: 8px; }
+#fane-ukendt.ol .kort > h2 { margin-bottom: 5px; }
+#fane-ukendt.ol .ftabel { font-size: 0.78rem; }
+#fane-ukendt.ol .ftabel th, #fane-ukendt.ol .ftabel td { padding-top: 1px; padding-bottom: 1px; }
+#fane-ukendt.ol .tabelinfo { margin-top: 5px; }
+#fane-ukendt.ol .tabelnoegle { margin-top: 3px; }
+/* Reaktionslisten faar hele panelet, naar loesningen vises */
+#fane-ukendt.ol-slut #uk-tabelkort { display: none; }
+.uk-liste, .uk-flammer, .uk-loesning ul { list-style: none; margin: 0; padding: 0; }
+.uk-liste li { display: flex; align-items: center; gap: 6px; padding: 3px 4px; font-size: 0.95rem; }
+.uk-liste li b { width: 88px; font-weight: 600; }
+.uk-liste li > span:nth-child(2) { flex: 1; color: var(--tekst-svag); }
+.uk-liste .ion { font-size: 0.86rem; padding: 1px 7px; min-width: 48px; justify-content: center; }
+.uk-liste li { cursor: pointer; border-radius: 5px; }
+.uk-liste li:hover { background: rgba(255, 255, 255, 0.07); }
+#uk-panel .taeller { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.uk-liste li.streg { opacity: 0.4; }
+.uk-liste li.streg b, .uk-liste li.streg > span:nth-child(2) { text-decoration: line-through; }
+.uk-flammer { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 7px 6px; font-size: 0.9rem; font-weight: 600; }
+.uk-flammer li { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.uk-flammer span { color: var(--tekst-svag); font-weight: 400; }
+#uk-panel i[class^="fl-"] { display: inline-block; width: 15px; height: 15px; border-radius: 50%; flex: none; }
+.fl-gul { background: #ffb21c; } .fl-violet { background: #b07ad6; } .fl-roed { background: #ff5a26; } .fl-groen { background: #b6e33c; } .fl-blaagroen { background: #19c48b; }
+
+.uk-saadan { margin: 0; padding-left: 20px; font-size: 0.95rem; line-height: 1.45; }
+.uk-saadan li { margin-bottom: 5px; }
+.uk-top > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.uk-top h3 { margin: 0 0 4px; font-size: 0.86rem; color: var(--tekst-svag); font-weight: 600; }
+.uk-top ol { margin: 0; padding-left: 20px; font-size: 0.9rem; }
+.uk-top li b { float: right; }
+
+.uk-saerlig { float: right; margin: -3px 0; padding: 4px 11px; font-family: inherit; font-size: 0.82rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gul); background: transparent; border: 1px solid #a98a2c; border-radius: 6px; cursor: pointer; }
+.uk-saerlig:hover { background: rgba(242, 197, 61, 0.14); }
+.uk-skema { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-size: 0.9rem; }
+.uk-skema th { height: 21px; font-weight: 700; color: var(--tekst); }
+.uk-skema th.hj { width: 54px; font-size: 0.75rem; color: var(--tekst-svag); }
+.uk-skema td { position: relative; height: 24px; text-align: center; background: #3a3a47; border-radius: 4px; color: var(--tekst-svag); cursor: default; }
+.uk-skema [data-celle] { cursor: pointer; }
+.uk-skema td.uk-tom { background: #2f2f3a; }
+.uk-skema td.uk-diag { background: transparent; color: #5d5d6b; }
+.uk-skema td.valgt { box-shadow: 0 0 0 2px var(--gul); }
+.uk-skema td i { display: inline-block; width: 15px; height: 15px; border-radius: 50%; vertical-align: -3px; margin: 0 1px; border: 1px solid rgba(0, 0, 0, 0.35); }
+.uk-skema td i.v { border-radius: 4px; }
+.uk-skema td em { font-style: normal; font-size: 0.75rem; font-weight: 700; }
+.uk-skema td b { display: inline-block; min-width: 24px; padding: 1px 4px; border-radius: 4px; color: #fff; text-shadow: 0 0 3px #000; }
+.uk-skema td sup { position: absolute; top: 0; right: 2px; font-size: 0.68rem; line-height: 1.1; color: var(--gul); font-weight: 700; }
+.uk-celletekst { margin: 5px 0 0; min-height: 3.9em; font-size: 0.86rem; line-height: 1.3; color: var(--tekst-svag); }
+.uk-celletekst b { color: var(--tekst); }
+.uk-loesning li { display: flex; gap: 8px; padding: 1px 6px; font-size: 0.84rem; line-height: 1.3; border-radius: 4px; }
+.uk-loesning li b { flex: 0 0 76px; color: var(--gul); }
+.uk-loesning li.valgt { background: rgba(242, 197, 61, 0.2); }
+.ol-slut .uk-celletekst { min-height: 2.6em; }
+
+.ftabel th.uk-klik { cursor: pointer; }
+.ftabel th.uk-klik:hover { background: rgba(255, 255, 255, 0.12); border-radius: 4px; }
+.ftabel th.uk-ud { opacity: 0.4; text-decoration: line-through; text-decoration-thickness: 2px; }
+.ftabel td.uk-ud { opacity: 0.18; }
+
+html body .overlay-boks.teori-ark.uk-arkboks { position: relative; max-width: 920px; padding: 14px 24px 16px; }
+html body .overlay-boks.teori-ark.uk-arkboks h2 { margin-bottom: 4px; }
+.uk-arkboks .knapper { position: absolute; top: 10px; right: 22px; margin: 0; }
+.uk-arkskema { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.25; color: #1f2430; }
+.uk-arkskema th, .uk-arkskema td { padding: 1.5px 10px; text-align: left; vertical-align: baseline; border-bottom: 1px solid #e4dfcf; }
+.uk-arkskema .hoved th { padding-top: 7px; font-weight: 600; font-size: 0.86rem; color: #1f5f93; border-bottom: 2px solid #b9cfe0; }
+.uk-arkskema th:first-child, .uk-arkskema td:first-child { width: 190px; white-space: nowrap; }
+.uk-arkskema td:first-child { font-weight: 600; }
+.uk-arkskema th:nth-child(2) { width: 270px; }
+.uk-arkskema td:last-child { white-space: nowrap; }
+.uk-arkflamme { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 10px; font-size: 0.9rem; color: #1f2430; }
+.uk-arkflamme b { font-weight: 600; color: #1f5f93; }
+.uk-arkflamme i { display: inline-block; width: 13px; height: 13px; margin-right: 6px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.35); vertical-align: -2px; }
+
+@media (max-width: 1280px) {
+    .faneknap .fn small { display: none; }
+    .faneknap { padding-top: 9px; padding-bottom: 9px; }
+}
+@media (max-width: 1180px) {
+    .top { gap: 10px; }
+    .faneknapper { gap: 4px; }
+    .top .faneknap { padding-left: 8px; padding-right: 8px; }
+    .top .faneknap .fn b { font-size: 0.86rem; }
+    .uk-valg button small { display: none; }
+    .uk-valg button { justify-content: center; }
+    .top .niveau-etiket { display: none; }
+}

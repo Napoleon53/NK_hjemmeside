@@ -10,6 +10,12 @@ Den afløser den gamle c2.4, som nu ligger i
 `sc2.4_faeldningsreaktioner` til 10. dec. 2026; den gamle adresse og koden `c2.4`
 sendes stadig videre (se "I menuen").
 
+## Bruges også af Forsøg: Fældning (22. dec. 2026)
+
+`../faeldning/` henter `js/kerne.js`, `data.js`, `formel.js`, `tabel.js`, `foto.js` og `css/stil.css` herfra. Kør begge
+selvtester, når en af dem rettes. Fanen Ukendt salt lå her nogle timer 22. dec. og bor nu i Forsøg: Fældning. Bundfaldet i
+bægerglassene er et foto, som koden farver (`js/foto.js`, `foto/bundfald_*.webp`).
+
 ## Fotoudstyret (19. dec. 2026)
 
 Niels bad om fotos i de otte animationer, hvor glasset stadig var tynde streger. De tre bægerglas og bordet er fotos i `foto/`. Glasset til venstre er spejlvendt, så begge tude vender ind mod det store glas. Ionerne tegnes foran glassets genskin, så formlerne kan læses, lavet

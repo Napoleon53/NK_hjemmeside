@@ -66,24 +66,6 @@ const SPIL = {
   'spil10-k7':   { navn: 'Kemihammeren C7 Syre-base (spil10)', maks: 300000, pointPrSekund: 1500 },
   'spil10-k8':   { navn: 'Kemihammeren C8 Redox (spil10)', maks: 300000, pointPrSekund: 1500 },
   'spil10-alle': { navn: 'Kemihammeren alle kapitler (spil10)', maks: 300000, pointPrSekund: 1500 },
-  /* Kemihammeren, fagordsudgaven: et helt kapitels fagord, én liste pr.
-     kapitel i C og B. Samme tal som rekordudgaven. */
-  'spil10-c1': { navn: 'Kemihammeren fagord C1 Atomer (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-c2': { navn: 'Kemihammeren fagord C2 Ionforbindelser (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-c3': { navn: 'Kemihammeren fagord C3 Molekyler (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-c4': { navn: 'Kemihammeren fagord C4 Organisk kemi C (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-c5': { navn: 'Kemihammeren fagord C5 Mængdeberegning (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-c6': { navn: 'Kemihammeren fagord C6 Koncentration (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-c7': { navn: 'Kemihammeren fagord C7 Syrer og baser (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-c8': { navn: 'Kemihammeren fagord C8 Redoxreaktioner (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-b1': { navn: 'Kemihammeren fagord B1 Reaktionshastighed (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-b2': { navn: 'Kemihammeren fagord B2 Kemisk ligevægt (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-b3': { navn: 'Kemihammeren fagord B3 Intermolekylære bindinger og isomeri (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-b4': { navn: 'Kemihammeren fagord B4 Funktionelle grupper (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-b5': { navn: 'Kemihammeren fagord B5 Spektroskopi (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-b6': { navn: 'Kemihammeren fagord B6 Syrer og baser (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-b7': { navn: 'Kemihammeren fagord B7 Fødevarer (spil10)', maks: 300000, pointPrSekund: 1500 },
-  'spil10-b8': { navn: 'Kemihammeren fagord B8 Medicin (spil10)', maks: 300000, pointPrSekund: 1500 },
   /* Highscore-fanerne i superanimationerne (faelles/highscore.js): ti
      runder, højst 100 point hver, niveau = antal rigtige. */
   'sc6.1': { navn: 'Ram koncentrationen (sc6.1)', maks: 1000, pointPrSekund: 150 },
@@ -92,7 +74,33 @@ const SPIL = {
   'sb4.4-typer': { navn: 'Sortér alkoholerne (sb4.4)', maks: 1000, pointPrSekund: 150 },
   'ioner': { navn: 'Ionernes navne (C2)', maks: 1000, pointPrSekund: 150 },
   'alkoholer_og_syrer': { navn: 'Alkoholer og syrer, navne (C4)', maks: 1000, pointPrSekund: 150 },
-  'vand_eller_heptan': { navn: 'Vand eller heptan (C3)', maks: 1000, pointPrSekund: 150 }
+  'vand_eller_heptan': { navn: 'Vand eller heptan (C3)', maks: 1000, pointPrSekund: 150 },
+  /* Kemi-OL, fanen Ukendt salt (22. dec. 2026): 1000 point fra start, minus
+     ét pr. sekund og 60 pr. forkert aflevering. niveau = 6 flasker. */
+  'faeldning-ol': { navn: 'Kemi-OL, ukendte salte (C2.4)', maks: 1000, pointPrSekund: 150 },
+  /* Generation 3 (22. dec. 2026): highscore-fanerne i udkastene i
+     NK_Undervisning/gen3. Listerne er tomme, til udkastet er godkendt. Samme
+     regler som ovenfor; titrering_eddike er én titrering på højst 1000 point. */
+  'afstemning': { navn: 'Afstemning, Find tallet (C1.4)', maks: 1000, pointPrSekund: 150 },
+  'atombygger': { navn: 'Atomets partikler (C1.2)', maks: 1000, pointPrSekund: 150 },
+  'betydende_cifre': { navn: 'Betydende cifre på tid (C5.1)', maks: 1000, pointPrSekund: 150 },
+  'dnph-og-tollens': { navn: 'DNPH og Tollens (B4.3)', maks: 1000, pointPrSekund: 150 },
+  'elektronprikformler': { navn: 'Elektronprikformler (C3.1)', maks: 1000, pointPrSekund: 150 },
+  'estersyntese-navne': { navn: 'Esternavne (B4.5)', maks: 1000, pointPrSekund: 150 },
+  'forbraending': { navn: 'Forbrændinger (C4.3)', maks: 1000, pointPrSekund: 150 },
+  'indgreb-i-ligevaegte': { navn: 'Indgreb i ligevægte (B2.4)', maks: 1000, pointPrSekund: 150 },
+  'oxidationstal': { navn: 'Oxidationstal (C8.3)', maks: 1000, pointPrSekund: 150 },
+  'ph_i_syrer_og_baser': { navn: 'pH i syrer og baser (B6.3)', maks: 1000, pointPrSekund: 150 },
+  'polaere_molekyler': { navn: 'Polære molekyler (C3.3)', maks: 1000, pointPrSekund: 150 },
+  'polysaccharider': { navn: 'Polysaccharider (B7.3)', maks: 1000, pointPrSekund: 150 },
+  'proteiner-niveauer': { navn: 'Proteiner, De fire niveauer (B7.7)', maks: 1000, pointPrSekund: 150 },
+  'redoxafstemning': { navn: 'Redoxafstemning, Stigning og fald (C8.4)', maks: 1000, pointPrSekund: 150 },
+  'rumfang_og_fortynding': { navn: 'Rumfang og fortynding (B2.4)', maks: 1000, pointPrSekund: 150 },
+  'rumlig_opbygning': { navn: 'Rumlig opbygning (C3.2)', maks: 1000, pointPrSekund: 150 },
+  'spaendingsraekken': { navn: 'Spændingsrækken (C8.2)', maks: 1000, pointPrSekund: 150 },
+  'stofmaengdeberegning': { navn: 'Stofmængdeberegning (C5.3)', maks: 1000, pointPrSekund: 150 },
+  'syrestyrke': { navn: 'Ks og pKs (B6.2)', maks: 1000, pointPrSekund: 150 },
+  'titrering_eddike': { navn: 'Titrering af eddike (C7.5)', maks: 1000, pointPrSekund: 150 }
 };
 
 const TIDSZONE = 'Europe/Copenhagen';

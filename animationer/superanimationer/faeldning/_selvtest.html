@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<title>Selvtest, Forsøg: Fældning</title>
+<style>
+    body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
+    pre { margin:0; line-height:1.45; white-space:pre-wrap; }
+    .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; }
+    iframe { position:fixed; right:0; bottom:0; width:1400px; height:860px; opacity:0.001; pointer-events:none; }
+</style>
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<pre id="ud">Kører …</pre>
+<iframe id="ramme" src="index.html"></iframe>
+<script>
+/* =====================================================================
+   Udviklervaerktoej. Indgaar ikke i animationen og kan slettes.
+
+   Aabner index.html i en iframe og kontrollerer det, man ikke kan se paa et
+   skaermbillede: kemien, draaberne, ionerne i luppen, papirkortets spoergsmaal
+   og hint, det frie forsøg, sproget, og fanen Ukendt salt spillet igennem.
+   Koeres gennem en lokal server (Chrome maa ikke kigge ind i en iframe paa file://).
+   ===================================================================== */
+var linjer = [];
+var fejl = 0;
+function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
+function paastand(navn, sand, note) {
+    if (sand) skriv("  ok    " + navn, "ok");
+    else { fejl++; skriv("  FEJL  " + navn + (note ? "   (" + note + ")" : ""), "fejl"); }
+}
+function overskrift(t) { skriv("\n" + t, "h"); }
+
+window.addEventListener("load", function () { setTimeout(koer, 1200); });
+
+function koer() {
+    var ramme = document.getElementById("ramme");
+    var d = ramme.contentDocument, w = ramme.contentWindow, NK = w.NK;
+    overskrift("1. Indlæsning");
+    paastand("NK findes", !!NK);
+    if (!NK) { vis(); return; }
+    /* Dråbeforsøget har sin egen kemi i navnerummet NKD */
+    var N = w.NKD, D = N.Data, DF = NK.DraabeFane, f = DF.forsoeg, O = DF.opgave, S = N.Scene, i, t, tekster = [d.getElementById("teori").textContent, d.getElementById("intro").textContent];
+    NK.visFane("draabe");
+    Array.prototype.forEach.call(d.querySelectorAll(".overlay.vis"), function (e) { e.classList.remove("vis"); });
+    paastand("de to faner har hver sin kemi", !!(D.FELTER && NK.Data.AN_ORDEN && D !== NK.Data));
+    paastand("alle fotos er hentet", S.FOTOS.every(NK.Foto.klar), S.FOTOS.filter(function (n) { return !NK.Foto.klar(n); }).join());
+    function adv(sek) { for (var k = 0; k < Math.round(sek * 60); k++) f.opdater(1 / 60); }
+    function dryp(nr, id) { f.tagFlaske(D.opl(id).nr); adv(0.3); var ok = f.drypI(nr); adv(1.2); return ok; }
+    function udfoer(nr) { var F = D.FELTER[nr]; dryp(nr, F.soejle); dryp(nr, F.raekke); f.saetTilbage(); adv(0.2); }
+    function kortT() { DF.vis(); var x = d.getElementById("df-kort").textContent; tekster.push(x); return x; }
+    function klik(sel) { DF.vis(); var e = d.querySelector("#df-kort " + sel); if (e) e.click(); return !!e; }
+    function send() { klik('[data-df="send"]'); }
+
+    overskrift("2. Kemien i dråbeforsøget");
+    paastand("flaskernes formler", D.OPLOESNINGER.map(function (o) { return o.formel; }).join(" ") === "AgNO₃ BaCl₂ CuSO₄ NaCl Na₂SO₄ Na₂CO₃ Na₃PO₄ Na₂S Fe(NO₃)₃");
+    paastand("ladningerne går op i alle opløsninger", D.OPLOESNINGER.every(function (o) { return o.p * D.IONER[o.kat].q + o.n * D.IONER[o.an].q === 0; }));
+    var fik = D.FELTER.map(function (F) { var b = D.forventet(F).bundfald; return b.map(function (x) { return D.bundfaldFormel(x.kat, x.an); }).join("+"); });
+    paastand("skemaet giver de rigtige bundfald", fik.join(",") === "AgCl,,,Ag₂SO₄,BaSO₄,,Ag₂CO₃,BaCO₃,CuCO₃,Ag₃PO₄,Ba₃(PO₄)₂,Cu₃(PO₄)₂", fik.join(","));
+    var uenig = [], TB = { S: 1 };
+    ["Ag", "Ba", "Cu", "Na"].forEach(function (k) { ["NO3", "Cl", "SO4", "CO3", "PO4"].forEach(function (a) { if (D.tungtoploeseligt(k, a) !== (NK.Data.opl(k, a) === "T")) uenig.push(k + "-" + a); }); });
+    paastand("dråbeforsøget og fældningstabellen er enige", !uenig.length, uenig.join());
+    paastand("reaktionsskemaet for Ba₃(PO₄)₂", D.reaktionsskema("Ba", "PO4") === "3 Ba²⁺(aq) + 2 PO₄³⁻(aq) → Ba₃(PO₄)₂(s)");
+    paastand("positive ioner er røde og negative blå", Object.keys(D.IONER).every(function (k) { var q = parseInt(D.IONER[k].farve.slice(1), 16), r = q >> 16, b = q & 255; return D.IONER[k].q > 0 ? r > b : b > r; }));
+
+    overskrift("3. Dråbeflasker, folie og papir");
+    f.nulstil(); DF.vis();
+    paastand("kortet beder om en flaske, og Klik peger på den første", /Klik på en dråbeflaske/.test(kortT()) && f.ringe && !f.brugt);
+    paastand("uden en flaske i hånden kan der ikke dryppes", f.drypI(0) === false);
+    dryp(0, "AgNO3");
+    paastand("én dråbe AgNO₃ i feltet AgNO₃ + NaCl", f.felter[0].draaber.AgNO3 === 1 && f.status(0) === "delvis" && f.feltTekst(0)[0] === "mangler NaCl");
+    kortT();
+    dryp(0, "NaCl");
+    paastand("NaCl ovenpå giver bundfald", f.status(0) === "bundfald");
+    adv(2.4); paastand("bundfaldet er fuldt synligt efter et par sekunder", f.makroGrad(0) === 1);
+    f.saetTilbage(); adv(1.5);
+    paastand("flasken kommer tilbage på sin plads", f.flasker.every(function (x) { return x.iStativ; }));
+    /* Ingen ventetid: klik saa hurtigt, eleven vil */
+    f.toerAlt(); adv(3); f.tagFlaske(0);
+    [0, 3, 6, 9].forEach(function (n) { f.drypI(n); });
+    adv(2.5);
+    paastand("fire hurtige klik giver fire dråber på under 2,5 sekunder", [0, 3, 6, 9].every(function (n) { return f.felter[n].draaber.AgNO3 === 1; }));
+    [1, 4, 7].forEach(function (n) { f.tagFlaske(1); f.drypI(n); });
+    f.tagFlaske(D.opl("NaCl").nr);
+    paastand("ny flaske: dråberne i kø lander med det samme", [1, 4, 7].every(function (n) { return f.felter[n].draaber.BaCl2 === 1; }) && f.haand === D.opl("NaCl").nr);
+    f.saetTilbage(); f.toerAlt(); adv(3);
+    udfoer(1); paastand("BaCl₂ + NaCl giver intet bundfald", f.status(1) === "intet" && f.feltTekst(1)[0] === "intet bundfald");
+    dryp(1, "Na3PO4"); f.saetTilbage(); f.vaelgFelt(1);
+    paastand("en forkert opløsning kan tørres af fra kortet", f.status(1) === "forurenet" && /Der er også Na₃PO₄ i feltet/.test(kortT()) && klik('[data-df="toer"]'));
+    adv(2); paastand("feltet er tørret af", f.status(1) === "tom");
+    for (i = 0; i < 4; i++) dryp(2, "CuSO4");
+    paastand("et felt kan rumme 4 dråber", f.felter[2].antal === 4);
+    dryp(2, "CuSO4");
+    paastand("den femte får feltet til at løbe over, og beskeden kan ses", f.overloeb === 1 && d.getElementById("df-besked").classList.contains("vis"));
+    f.saetTilbage(); adv(3);
+    paastand("papiret tørrer begge felter af", f.status(2) === "tom" && f.status(1) === "tom");
+    udfoer(0); f.toerAf(0);
+    var tegneFejl = null;
+    for (i = 0; i < 120 && !tegneFejl; i++) { f.opdater(1 / 60); try { f.tegn(); } catch (e) { tegneFejl = e.message; } }
+    paastand("tegningen går ikke i stå, mens et felt tørres af", tegneFejl === null && f.status(0) === "tom", tegneFejl);
+
+    overskrift("4. Luppen og ionerne");
+    f.toerAlt(); adv(3); [9, 10, 3, 7].forEach(udfoer);
+    f.vaelgFelt(0); paastand("et tomt felt kan ikke vælges", f.valgt === -1);
+    f.vaelgFelt(9); adv(0.1); t = f.mikro.optael();
+    paastand("AgNO₃ + Na₃PO₄: 6 Ag⁺, 6 NO₃⁻, 18 Na⁺ og 6 PO₄³⁻", t.Ag.fri + t.Ag.bundet === 6 && t.NO3.fri === 6 && t.Na.fri === 18 && t.PO4.fri + t.PO4.bundet === 6, JSON.stringify(t));
+    paastand("bundfaldet er 6 Ag⁺ og 2 PO₄³⁻", t.Ag.bundet === 6 && t.PO4.bundet === 2 && !t.Na.bundet && !t.NO3.bundet);
+    adv(9);
+    paastand("alle ioner i bundfaldet er på plads", f.mikro.ioner.every(function (x) { return !x.bundet || x.fremme; }));
+    paastand("alle ioner er inden for cirklen", f.mikro.ioner.every(function (x) { return Math.hypot(x.x - S.ZOOM.x, x.y - S.ZOOM.y) <= S.ZOOM.r; }));
+    var oev = Math.min.apply(null, f.mikro.ioner.filter(function (x) { return x.bundet; }).map(function (x) { return x.y; }));
+    paastand("de opløste ioner dækker ikke bundfaldet", f.mikro.ioner.every(function (x) { return x.bundet || x.y < oev + 8; }));
+    f.vaelgFelt(10); adv(0.1); t = f.mikro.optael();
+    paastand("BaCl₂ + Na₃PO₄: 6 Ba²⁺ og 4 PO₄³⁻ i bundfaldet, 12 Cl⁻ frie", t.Ba.bundet === 6 && t.PO4.bundet === 4 && t.Cl.fri === 12, JSON.stringify(t));
+
+    overskrift("5. Kortet: ionerne og formlen");
+    f.vaelgFelt(9);
+    paastand("kortet spørger om de to ioner med fire valg", /Hvilke to ioner danner bundfaldet/.test(kortT()) && d.querySelectorAll("#df-kort [data-ion]").length === 4);
+    send(); paastand("intet valgt tæller ikke som fejl", O.fejl === 0 && O.besked.kl === "hint"); kortT();
+    klik('[data-df="hint"]'); kortT();
+    klik('[data-ion="Na"]'); klik('[data-ion="PO4"]'); send();
+    paastand("Na⁺ og PO₄³⁻ er forkert, og forklaringen handler om Na⁺", O.fejl === 1 && /Na⁺/.test(O.besked.t) && !/Rigtigt/.test(kortT()));
+    klik('[data-ion="Ag"]'); send();
+    paastand("Ag⁺ og PO₄³⁻ er rigtigt, og kortet bliver stående", O.rigtigt && /Rigtigt/.test(kortT()) && O.trin === "ioner");
+    klik('[data-df="formel"]');
+    paastand("formlen har to tomme tal", /Hvad er formlen/.test(kortT()) && d.querySelectorAll("#df-kort .df-tal.tom").length === 2);
+    send(); paastand("tomme tal tæller ikke som fejl", O.fejl === 0);
+    klik('[data-df="hint"]'); kortT();
+    klik('[data-tal="iKat"]'); klik('[data-tal="iAn"]'); send(); kortT();
+    paastand("AgPO₄: ladningen bliver regnet ud", O.besked.t === "AgPO₄ har ladningen 1 · (+1) + 1 · (−3) = −2. Den skal være 0.", O.besked.t);
+    paastand("Vis svaret kommer først efter to fejl", !d.querySelector('#df-kort [data-df="svar"]'));
+    klik('[data-tal="iKat"]'); send(); paastand("Vis svaret er der nu", !!d.querySelector('#df-kort [data-df="svar"]'));
+    klik('[data-tal="iKat"]'); send();
+    paastand("Ag₃PO₄ er rigtigt, og hele skemaet vises", f.felter[9].loest && kortT().indexOf("3 Ag⁺(aq) + PO₄³⁻(aq) → Ag₃PO₄(s)") >= 0 && f.feltTekst(9)[0] === "✓ Ag₃PO₄(s)");
+    paastand("panelet tæller 1 af 9", d.getElementById("df-loest").textContent === "1 af 9");
+    klik('[data-df="naeste"]'); paastand("Næste bundfald vælger et uløst felt", f.valgt !== 9 && f.status(f.valgt) === "bundfald");
+    f.vaelgFelt(10); klik('[data-ion="Ba"]'); klik('[data-ion="PO4"]'); send(); klik('[data-df="formel"]');
+    klik('[data-tal="iAn"]'); klik('[data-tal="iAn"]');
+    paastand("formlen får parentes ved to PO₄³⁻", /\(PO₄\)/.test(d.querySelector(".df-formel").textContent));
+    f.vaelgFelt(7); klik('[data-ion="Ba"]'); klik('[data-ion="Cl"]'); send();
+    paastand("Cl⁻ i BaCl₂ + Na₂CO₃ peger på feltet BaCl₂ + NaCl", O.besked.t.indexOf("BaCl₂ + NaCl") >= 0, O.besked.t); kortT();
+    send(); klik('[data-df="svar"]');
+    paastand("et vist svar tæller ikke med og kan prøves igen", !f.felter[7].loest && !/Rigtigt/.test(kortT()) && klik('[data-df="igen"]') && O.trin === "ioner");
+
+    overskrift("6. Hele skemaet og det frie forsøg");
+    for (i = 0; i < 12; i++) if (f.status(i) === "tom") udfoer(i);
+    paastand("alle 12 felter fyldt giver to nye flasker", f.bonus && f.antalUdfoert() === 12); adv(2);
+    D.FELTER.forEach(function (F) {
+        var b = D.forventet(F).bundfald[0]; if (!b || f.felter[F.nr].loest) return;
+        var k = D.koefficienter(b.kat, b.an), q;
+        f.vaelgFelt(F.nr); klik('[data-ion="' + b.kat + '"]'); klik('[data-ion="' + b.an + '"]'); send(); klik('[data-df="formel"]');
+        for (q = 0; q < k.kat; q++) klik('[data-tal="iKat"]');
+        for (q = 0; q < k.an; q++) klik('[data-tal="iAn"]');
+        send(); kortT();
+    });
+    paastand("alle ni bundfald kan findes, og det fejres", O.antalLoest() === 9 && !!f.gnister);
+    klik('[data-df="laeg"]'); paastand("slutkortet fører til det frie forsøg", /Alle 9 bundfald er fundet/.test(kortT()) && klik('[data-df="frit"]') && f.side === "frit");
+    kortT(); dryp(6, "Na2S"); dryp(6, "FeNO33"); f.saetTilbage();
+    paastand("Fe(NO₃)₃ + Na₂S giver sort bundfald på hvidt papir", f.status(6) === "bundfald" && f.felter[6].analyse.bundfald[0].info.ord === "sort" && f.draabeData(6).hvid);
+    klik('[data-salt="Fe-Cl"]'); klik('[data-df="frit-send"]'); paastand("et forkert svar bliver ikke godkendt", !DF.frit.loest); kortT(); klik('[data-salt="Fe-Cl"]');
+    ["Fe-PO4", "Fe-S", "Ag-S", "Cu-S"].forEach(function (s) { klik('[data-salt="' + s + '"]'); }); klik('[data-df="frit-send"]');
+    paastand("FePO₄, Fe₂S₃, Ag₂S og CuS er de tungtopløselige", DF.frit.loest); kortT();
+    DF.skiftSide("skema");
+    var alt = tekster.join("\n");
+    paastand("ingen tankestreger", !/[—–]/.test(alt), (alt.match(/.{0,30}[—–].{0,30}/) || [""])[0]);
+    paastand("intet mangler i teksterne", !/undefined|NaN(?!O)|null|\[object/.test(alt), (alt.match(/.{0,30}(undefined|NaN(?!O)|null|\[object).{0,20}/) || [""])[0]);
+    paastand("ingen ladning skrevet som 1+", !/¹[⁺⁻]/.test(alt));
+
+    /* ================================================================
+       Fanen Ukendt salt (22. dec. 2026). Tiden spoles frem med F.billede,
+       saa der ikke ventes paa draaber og bundfald. Intet sendes paa nettet.
+       ================================================================ */
+    var F = NK.Formel;
+    overskrift("7. Ukendt salt: kemien");
+    NK.ingenNet = true;
+    var U = NK.Ukendt, UF = NK.UkendtFane, gemtUkendt = null;
+    try { gemtUkendt = w.localStorage.getItem("nk-faeldning-ukendt"); } catch (e) { /* ingen hukommelse */ }
+    function se(a, b, x) { var g = { a: U.salt(a), b: b ? U.salt(b) : null }; for (var n in x || {}) g[n] = x[n]; return U.ord(U.se(g)); }
+    [["AgNO₃ og NaCl", se("Ag-NO3", "Na-Cl"), "hvidt bundfald"],
+     ["AgNO₃ og NaOH (Ag₂O)", se("Ag-NO3", "Na-OH"), "brunt bundfald"],
+     ["Pb(NO₃)₂ og KI", se("Pb-NO3", "K-I"), "gult bundfald"],
+     ["Pb(NO₃)₂ og KI, varm", se("Pb-NO3", "K-I", { varm: true }), "intet bundfald"],
+     ["Pb(NO₃)₂ og KI, kølet af", se("Pb-NO3", "K-I", { kold: true }), "gyldne krystaller"],
+     ["AlCl₃ og NaOH", se("Al-Cl", "Na-OH"), "hvidt bundfald"],
+     ["Na₂CO₃ og HNO₃", se("Na-CO3", null, { syre: true }), "bobler"],
+     ["BaSO₄ i HNO₃", se("Ba-Cl", "Na-SO4", { syre: true }), "hvidt bundfald"],
+     ["NH₄Cl og NaOH", se("NH4-Cl", "Na-OH"), "lugt af ammoniak"],
+     ["CuSO₄ og NH₃", se("Cu-SO4", null, { nh3: true }), "dybblå væske"],
+     ["AgCl i NH₃", se("Ag-NO3", "Na-Cl", { nh3: true }), "intet bundfald"],
+     ["AgI i NH₃", se("Ag-NO3", "K-I", { nh3: true }), "gult bundfald"],
+     ["Cu(OH)₂ i vandbadet", se("Cu-SO4", "Na-OH", { varm: true }), "sort bundfald"],
+     ["NaCl og KNO₃", se("Na-Cl", "K-NO3"), "intet bundfald"]
+    ].forEach(function (x) { paastand(x[0] + " giver " + x[2], x[1] === x[2], "fik " + x[1]); });
+    fejlliste = [];
+    U.UKENDTE.forEach(function (x) { U.UKENDTE.forEach(function (y) {
+        if (x < y && U.kodeFor({ a: U.salt(x), b: U.salt(y) }) !== U.kodeFor({ a: U.salt(y), b: U.salt(x) })) fejlliste.push(x + y);
+    }); });
+    paastand("rækkefølgen af to flasker er ligegyldig", !fejlliste.length, fejlliste[0]);
+
+    overskrift("8. Ukendt salt: opgaverne");
+    ["let", "middel", "svaer"].forEach(function (n) {
+        var forsk = {}, daarlige = 0;
+        for (var i = 0; i < 60; i++) {
+            var o = U.lav(n, []), alle = o.reagenser.concat(o.flamme ? ["flamme"] : []);
+            forsk[o.x + "|" + o.liste.join() + "|" + o.reagenser.join()] = 1;
+            if (U.tilbage(o.liste, o.x, alle).length !== 1 || o.liste.indexOf(o.x) < 0 || U.mindst(o.liste, o.x, alle) < 2) daarlige++;
+        }
+        paastand(n + ": 60 opgaver kan alle løses entydigt og kræver mindst to forsøg (" + Object.keys(forsk).length + " forskellige)", !daarlige && Object.keys(forsk).length >= 20, daarlige + " dårlige");
+    });
+    var olForsk = {}, olDaarlig = [];
+    for (i = 0; i < 25; i++) {
+        o = U.lavOL();
+        olForsk[o.flasker.slice().sort().join()] = 1;
+        if (o.flasker.length !== 6 || o.liste.length !== 8 || o.hj.length !== 2 || o.flasker.some(function (k) { return o.liste.indexOf(k) < 0; })) olDaarlig.push("antal");
+        if (U.loesninger(o.flasker, o.liste, o.hj).length !== 1) olDaarlig.push("ikke entydig " + o.flasker);
+        if (U.loesninger(o.flasker, o.liste, o.hj, true).length < 4) olDaarlig.push("for let " + o.flasker);
+    }
+    paastand("Kemi-OL: 25 opgaver, " + Object.keys(olForsk).length + " forskellige, præcis én løsning, og tabellen alene er ikke nok", !olDaarlig.length && Object.keys(olForsk).length >= 10, olDaarlig[0]);
+
+    overskrift("9. Ukendt salt: fanen spilles igennem");
+    NK.visFane("ukendt");
+    paastand("Ukendt salt er åben, og Dråbeforsøg er lukket", UF.aktiv() && d.getElementById("fane-ukendt").classList.contains("aktiv") && !d.getElementById("fane").classList.contains("aktiv"));
+    paastand("fældningstabellen er i panelet", d.querySelectorAll("#uk-tabel .ftabel td").length > 80);
+    function frem() { for (var i = 0; i < 400; i++) { UF.billede(0.05); if (!UF.spil().bord.iGang()) break; } UF.billede(0.05); }
+    function kort() { return d.getElementById("uk-kort"); }
+    function tryk(sel) { var e = (typeof sel === "string") ? d.querySelector(sel) : sel; if (e) e.click(); return !!e; }
+    var ukTekst = [];
+    function husk() { ukTekst.push(kort().textContent, d.getElementById("uk-panel").textContent); }
+    /* Let */
+    UF.skift("let"); UF.handling("nyt"); husk();
+    var g = UF.spil(), foerLoest = UF.S.loest.let, runder = 0;
+    while (!g.gaet && runder++ < 6) {
+        var f = g.o.reagenser.filter(function (r) { return g.gjort.indexOf(r) < 0; })[0];
+        if (!f) break;
+        UF.forsoeg(f); frem(); husk();
+        var tilb = g.o.liste.filter(function (k) { return !g.streget[k]; }), ikke = tilb.filter(function (y) { return !U.passer(y, g.o.x, f); });
+        if (runder === 1) {
+            /* Foerst et forkert svar */
+            var fk = ikke.length ? "alle" : tilb[0];
+            tryk('#uk-kort [data-salt="' + fk + '"]'); UF.handling("send"); husk();
+            paastand("Let: et forkert svar bliver forklaret og streger intet ud", g.besked && g.besked.kl === "skidt" && !Object.keys(g.streget).length);
+        }
+        if (ikke.length) ikke.forEach(function (y) { tryk('#uk-kort [data-salt="' + y + '"]'); }); else tryk('#uk-kort [data-salt="alle"]');
+        UF.handling("send"); husk();
+    }
+    paastand("Let: når ét salt er tilbage, skal eleven selv vælge X", g.gaet && !g.faerdig && /Hvilket salt er der i flaske X/.test(kort().textContent) && !/Rigtigt/.test(kort().textContent));
+    UF.handling("send"); paastand("Let: intet valgt giver en venlig besked", !g.faerdig && g.besked.kl === "peger");
+    tryk('#uk-kort [data-salt="' + g.o.liste.filter(function (y) { return y !== g.o.x; })[0] + '"]'); UF.handling("send"); husk();
+    paastand("Let: et forkert X bliver forklaret", !g.faerdig && g.besked.kl === "skidt", g.besked && g.besked.t);
+    tryk('#uk-kort [data-salt="' + g.o.x + '"]'); UF.handling("send"); husk();
+    paastand("Let: flasken får sin formel og et lille fyrværkeri", g.bord.flasker[0].tekst === U.salt(g.o.x).formel && g.bord.flasker[0].hop !== undefined && (w.NK_ROLIG || g.bord.gnister.length > 0));
+    paastand("Let: listen står ikke i panelet", !d.querySelector("#uk-panel .uk-liste"));
+    paastand("Let: løst med " + g.gjort.length + " forsøg", g.faerdig && !g.vist && UF.S.loest.let === foerLoest + 1);
+    paastand("Let: Rigtigt og Nyt ukendt salt står på kortet", /Rigtigt/.test(kort().textContent) && !!kort().querySelector('.sk-videre[data-uk="nyt"]'));
+    /* Middel: et gaet uden forsoeg godkendes ikke */
+    UF.skift("middel"); UF.handling("nyt"); g = UF.spil(); husk();
+    paastand("Middel: saltene står på listen, og kortet har gætteknappen", d.querySelectorAll("#uk-panel [data-streg]").length === 6 && !kort().querySelector(".uk-chips:not(.uk-skjult)") && !!kort().querySelector('[data-uk="gaet"]'));
+    tryk('#uk-panel [data-streg="' + g.o.liste[0] + '"]'); paastand("Middel: et klik på listen streger ud", g.streget[g.o.liste[0]] === true && !!d.querySelector("#uk-panel li.streg"));
+    tryk('#uk-panel [data-streg="' + g.o.liste[0] + '"]'); paastand("Middel: et klik mere fortryder", !g.streget[g.o.liste[0]]);
+    var hoejFoer = kort().offsetHeight;
+    tryk('#uk-kort [data-uk="gaet"]');
+    paastand("Middel: kortet skifter ikke højde ved gætteknappen", Math.abs(kort().offsetHeight - hoejFoer) <= 1, hoejFoer + " / " + kort().offsetHeight);
+    tryk('#uk-kort [data-salt="' + g.o.x + '"]'); UF.handling("send"); husk();
+    paastand("Middel: det rigtige salt uden forsøg godkendes ikke", !g.faerdig && !!g.besked);
+    paastand("Middel: beskeden siger ikke, at svaret er rigtigt", !/rigtig/i.test(g.besked.t), g.besked.t);
+    paastand("Middel: alle fem flasker kan klikkes lige efter hinanden", g.o.reagenser.every(function (r) { return UF.forsoeg(r); })); frem();
+    paastand("Middel: et klik på en flaske går tilbage til forsøgene", !g.gaet && g.gjort.length === 5);
+    UF.handling("gaet"); tryk('#uk-kort [data-salt="' + g.o.x + '"]'); UF.handling("send"); husk();
+    paastand("Middel: løst, når forsøgene er lavet", g.faerdig && !g.vist);
+    /* Svaer: skriv formlen */
+    UF.skift("svaer"); UF.handling("nyt"); g = UF.spil(); husk();
+    function skrivFormel(t) { var e = d.getElementById("uk-felt"); e.value = t; e.dispatchEvent(new w.Event("input", { bubbles: true })); UF.handling("send"); husk(); }
+    skrivFormel(""); paastand("Svær: tomt felt giver en venlig besked", !g.faerdig && g.besked.kl === "peger");
+    skrivFormel("agcl"); paastand("Svær: AgCl afvises som tungtopløseligt", /tungtopløseligt/.test(g.besked.t), g.besked.t);
+    skrivFormel("Na2Cl"); paastand("Svær: Na₂Cl får en forklaring", g.besked.kl === "skidt" && g.besked.t.length > 20, g.besked.t);
+    skrivFormel("xyz"); paastand("Svær: volapyk får en forklaring", g.besked.kl === "skidt");
+    g.o.reagenser.forEach(function (r) { UF.forsoeg(r); frem(); });
+    UF.forsoeg("flamme"); frem(); husk();
+    skrivFormel(U.salt(g.o.x).ascii);
+    paastand("Svær: " + U.salt(g.o.x).formel + " godkendes, når den skrives", g.faerdig && !g.vist, g.besked && g.besked.t);
+    paastand("ingen af kortene tæller elevens forsøg op", !/Du brugte|med \d+ forsøg|færre/.test(ukTekst.join("\n")));
+    /* Hint til bunds paa alle tre */
+    ["let", "middel", "svaer"].forEach(function (n) {
+        UF.skift(n); UF.handling("nyt"); g = UF.spil(); var l0 = UF.S.loest[n];
+        for (var i = 0; i < 3; i++) { UF.handling("hint"); husk(); }
+        paastand(n + ": Vis svaret efter to hint tæller ikke som løst", g.faerdig && g.vist && UF.S.loest[n] === l0);
+    });
+    /* Alle saltene paa Svaer kan skrives */
+    fejlliste = U.svaerListe().filter(function (x) { var r = F.laes(F.formater(U.salt(x).ascii)); return r.krop !== U.salt(x).ascii || r.ladning !== null; });
+    paastand("Svær: alle " + U.svaerListe().length + " formler kan tastes", !fejlliste.length, fejlliste.join());
+
+    overskrift("10. Kemi-OL spilles igennem");
+    UF.skift("ol"); husk();
+    paastand("start: Spil på tid og Øv uden tid", !!kort().querySelector('[data-uk="tid"]') && !!kort().querySelector('[data-uk="oev"]'));
+    UF.handling("tid"); g = UF.spil(); husk();
+    paastand("på tid: uret kører, og der er intet hint", !!d.getElementById("uk-ur") && !kort().querySelector('[data-uk="hint"]') && !!kort().querySelector('[data-uk="giv-op"]'));
+    paastand("seks felter under flaskerne, og intet salt er afsløret", d.querySelectorAll(".uk-svar").length === 6 && Array.prototype.every.call(d.querySelectorAll(".uk-svar"), function (e) { return e.textContent === "?"; }));
+    UF.handling("aflever"); paastand("tomme felter kan ikke afleveres", g.fase === "spil" && g.besked.kl === "peger");
+    UF.olFlaske(0); frem(); UF.olFlaske(1); frem(); husk();
+    paastand("to blandede flasker står i skemaet", g.gjort.length === 1 && !!g.glas && g.glas.j === 1);
+    UF.olFlaske(0); frem(); husk();
+    paastand("den samme flaske igen giver et nyt glas, ikke mere i det gamle", g.gjort.length === 1 && g.glas.i === 0 && g.glas.j === undefined && d.querySelectorAll('.uk-skema [data-celle="0-1"] sup').length === 0);
+    g.o.hj.forEach(function (h) { UF.handling("toem"); UF.olFlaske(2); frem(); var ok = UF.olTing(h); for (var q = 0; q < 130; q++) UF.billede(0.05); frem(); husk(); paastand("hjælpemidlet " + U.HJAELP_NAVN[h] + " virker", ok); });
+    /* Hurtige klik: intet venter, og intet gaar tabt */
+    UF.handling("toem"); g.gjort = []; UF.olFlaske(0); UF.olFlaske(1); UF.olFlaske(2); UF.olFlaske(3); UF.olFlaske(4); UF.olFlaske(5); UF.olFlaske(4); UF.billede(0.02);
+    paastand("Kemi-OL: syv klik uden pause giver 1+2, 3+4, 5+6 og et nyt glas", g.gjort.length === 3, JSON.stringify(g.gjort)); frem();
+    paastand("Kemi-OL: det sidste klik kommer også med, og alle flasker er hjemme", g.gjort.length === 3 && !!g.glas && g.glas.i === 4 && g.glas.j === undefined && !g.bord.hjemad.length && !g.bord.haeld, JSON.stringify(g.gjort));
+    /* Ombyttede flasker foerst, saa det rigtige */
+    function saet(i, y) { UF.visMenu(i); tryk('#uk-menu [data-vaelg="' + y + '"]'); }
+    g.o.flasker.forEach(function (y, i) { saet(i, y); });
+    saet(0, g.o.flasker[1]); saet(1, g.o.flasker[0]);
+    UF.handling("aflever"); husk();
+    paastand("to ombyttede: 4 af 6 er rigtige, og det koster 60 point", g.fase === "spil" && /^4 af 6/.test(g.besked.t) && g.straf === 60, g.besked && g.besked.t);
+    g.start -= 100000;
+    saet(0, g.o.flasker[0]); saet(1, g.o.flasker[1]);
+    UF.handling("aflever"); frem(); husk();
+    paastand("løst på 100 sekunder med én forkert aflevering giver ca. 840 point (" + g.point + ")", g.fase === "slut" && g.point <= 840 && g.point >= 825);
+    paastand("rekorden er gemt", UF.S.rekord >= g.point);
+    var loesTekst = d.querySelector(".uk-loesning").textContent, udenPar = [];
+    g.o.flasker.forEach(function (a, i) { g.o.flasker.forEach(function (b, j) {
+        if (i < j && U.se({ a: U.salt(a), b: U.salt(b) }).skemaer.length && loesTekst.indexOf((i + 1) + "+" + (j + 1)) < 0) udenPar.push((i + 1) + " + " + (j + 1));
+    }); });
+    paastand("skemaet står stadig under løsningen, og et klik på et felt markerer reaktionen", d.querySelectorAll("#uk-panel .uk-skema tbody tr").length === 6 && (function () {
+        var par = /(\d)\+(\d)/.exec(loesTekst); tryk('.uk-skema [data-celle="' + (par[1] - 1) + "-" + (par[2] - 1) + '"]');
+        return !!d.querySelector(".uk-loesning li.valgt") && UF.spil().fase === "slut";
+    }()));
+    paastand("løsningen viser alle par, der reagerer", !udenPar.length && d.querySelectorAll(".uk-loesning li").length >= 2, udenPar.join());
+    UF.handling("oev"); g = UF.spil(); husk();
+    var hintnr = 0;
+    while (g.fase === "spil" && hintnr++ < 60 && g.svar.filter(Boolean).length < 6) {
+        UF.handling("hint"); husk();
+        var ht = g.besked.t, m2 = /Bland flaske (\d) og (\d)(?:, og (?:tilsæt (salpetersyre|ammoniakvand)|(sæt)))?/.exec(ht), m1 = /(pH-papiret|flammeprøven) på flaske (\d)/.exec(ht), m0 = /Kom flaske (\d) i et nyt glas, og tilsæt (salpetersyre|ammoniakvand)/.exec(ht);
+        UF.handling("toem");
+        if (m2) {
+            UF.olFlaske(m2[1] - 1); frem(); UF.olFlaske(m2[2] - 1); frem();
+            if (m2[3]) { UF.olTing(m2[3] === "salpetersyre" ? "syre" : "nh3"); frem(); }
+            if (m2[4]) { UF.olTing("varme"); frem(); UF.olTing("varme"); frem(); }
+        } else if (m1) { UF.olFlaske(m1[2] - 1); frem(); UF.olTing(m1[1] === "pH-papiret" ? "ph" : "flamme"); for (var q2 = 0; q2 < 130; q2++) UF.billede(0.05); frem(); }
+        else if (m0) { UF.olFlaske(m0[1] - 1); frem(); UF.olTing(m0[2] === "salpetersyre" ? "syre" : "nh3"); frem(); }
+    }
+    paastand("hintene fører hele vejen til seks salte (" + hintnr + " hint, " + g.gjort.length + " forsøg)", g.o.flasker.every(function (y, i) { return g.svar[i] === y; }), g.svar.join() + " / " + g.o.flasker.join() + " " + (g.besked ? g.besked.t : ""));
+    UF.handling("ark"); ukTekst.push(d.getElementById("uk-ark-ind").textContent);
+    var hjFoer = UF.spil().o.hj;
+    U.OL_PAR.forEach(function (p) {
+        UF.spil().o.hj = p; UF.handling("ark");
+        var ab = d.querySelector(".uk-arkboks"), at = ab.querySelector("table");
+        paastand("arket med " + p.join(" og ") + " kan ses uden rullebjælke", ab.scrollHeight <= ab.clientHeight + 1 && at.scrollWidth <= ab.clientWidth - 40 && !/undefined|NaN/.test(ab.textContent), ab.scrollHeight + " / " + ab.clientHeight + ", " + at.scrollWidth + " / " + ab.clientWidth);
+    });
+    UF.spil().o.hj = hjFoer;
+    paastand("arket Særlige reaktioner åbner", d.getElementById("uk-ark").classList.contains("vis"));
+    d.getElementById("uk-ark").classList.remove("vis");
+    UF.handling("tid"); UF.handling("giv-op"); husk();
+    paastand("Giv op viser løsningen og giver ingen point", UF.spil().fase === "slut" && UF.spil().opgivet && !UF.spil().point);
+    paastand("intet salt, ingen ion og intet tal mangler i teksterne", !/undefined|NaN(?!O)|null|\[object/.test(ukTekst.join("\n")), (ukTekst.join("\n").match(/.{0,30}(undefined|NaN(?!O)|null|\[object).{0,20}/) || [""])[0]);
+    paastand("ingen tankestreger på fanen", !/[—]| – /.test(ukTekst.join("\n")), (ukTekst.join("\n").match(/.{0,30}([—]| – ).{0,30}/) || [""])[0]);
+    var smaa = [];
+    Array.prototype.forEach.call(d.querySelectorAll("#fane-ukendt *"), function (e) {
+        if (!e.offsetWidth || !Array.prototype.some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })) return;
+        var fs = parseFloat(w.getComputedStyle(e).fontSize);
+        if (fs < 11.5 && e.tagName !== "SUP") smaa.push(e.tagName + "." + e.className + " " + fs);
+    });
+    paastand("ingen lille tekst på fanen", !smaa.length, smaa.slice(0, 3).join());
+    var pan = d.querySelector("#fane-ukendt .panel");
+    paastand("panelet kan ses uden rullebjælke", pan.scrollHeight <= pan.clientHeight + 1, pan.scrollHeight + " / " + pan.clientHeight);
+    try { if (gemtUkendt === null) w.localStorage.removeItem("nk-faeldning-ukendt"); else w.localStorage.setItem("nk-faeldning-ukendt", gemtUkendt); } catch (e) { /* ingen hukommelse */ }
+    /* Lille skaerm: ../faelles/skala.js skalerer hele siden (REGELSAET R3) */
+    NK.visFane("draabe");
+    ramme.style.width = "1229px"; ramme.style.height = "552px";
+    setTimeout(function () {
+        overskrift("11. Lille skærm 1229 x 552");
+        f = DF.forsoeg;
+        var z = w.NK_SKALA, hoejder = {};
+        paastand("siden er skaleret som én helhed (" + (z || 0).toFixed(3) + ")", z > 0.75 && z < 0.82);
+        paastand("den brede opstilling bruges", S.navn === "bred", S.navn);
+        [-1, 0, 1, 9].forEach(function (n) { f.vaelgFelt(n); DF.vis(); hoejder[Math.round(d.getElementById("df-kort").offsetHeight)] = 1; });
+        f.vaelgFelt(-1); DF.skiftSide("frit"); hoejder[Math.round(d.getElementById("df-kort").offsetHeight)] = 1; DF.skiftSide("skema");
+        paastand("kortet har samme højde i alle tilstande", Object.keys(hoejder).length === 1, Object.keys(hoejder).join());
+        var pan = d.querySelector("#fane .panel");
+        paastand("panelet kan ses uden rullebjælke", pan.scrollHeight <= pan.clientHeight + 1, pan.scrollHeight + " / " + pan.clientHeight);
+        vis();
+    }, 900);
+}
+
+function vis() {
+    skriv("\n" + (fejl === 0 ? "ALT OK" : fejl + " FEJL"), fejl === 0 ? "ok" : "fejl");
+    document.getElementById("ud").innerHTML = linjer.join("\n");
+}
+</script>
+</body>
+</html>

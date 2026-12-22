@@ -1,0 +1,40 @@
+/* Fanen Dråbeforsøg (22. dec. 2026). Farver, kort og knapper fra ../faeldningsreaktioner/css/stil.css */
+#fane { --panel-bredde: 384px; }
+#df-kort { flex: 0 0 auto; min-height: 172px; display: flex; flex-direction: column; box-sizing: border-box; }
+#df-kort .sk-bund { margin-top: auto; }
+#df-kort > :nth-last-child(2) { margin-bottom: 8px; }
+#df-kort .sk-spm { display: block; }
+.df-ioner .sk-knap { min-width: 96px; }
+.df-omraade { flex: 1 1 auto; min-height: 300px; position: relative; margin-top: 8px; overflow: hidden; }
+.df-omraade > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.df-besked {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%); padding: 8px 18px; border-radius: 9px; background: #fdf5dc; border: 2px solid #e0b22e;
+    color: #3d2f08; font-family: "Lexend", "Segoe UI", sans-serif; font-size: 1.02rem; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.df-besked.vis { opacity: 1; }
+
+.df-formel, .df-skema { margin: 6px 0 0; font-weight: 600; color: #1d2433; line-height: 1.2; }
+.df-formel { font-size: 1.75rem; display: flex; align-items: baseline; gap: 1px; }
+.df-skema { font-size: 1.55rem; }
+.df-tal {
+    width: 36px; height: 34px; margin: 0 4px 0 2px; position: relative; top: 7px; padding: 0; font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    color: #1d2433; background: #ffffff; border: 2px solid #2a76ac; border-radius: 7px;
+}
+.df-tal.tom { color: #6b5512; border-color: #e0b22e; background: #fdf5dc; }
+.df-tal:hover { background: #e7f1fa; }
+
+#df-lup { display: block; width: 100%; height: 330px; }
+.df-noegle { display: flex; justify-content: center; gap: 22px; margin: 8px 0 0; font-size: 0.92rem; color: var(--tekst-svag); }
+.df-noegle i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 4px; }
+.df-noegle i.kat { background: #ff8d7d; } .df-noegle i.an { background: #5fb0ee; }
+#df-lupkort .taeller { font-size: 0.95rem; letter-spacing: 0; color: var(--tekst); }
+.df-side { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.df-side[hidden] { display: none; }
+.df-side button { padding: 8px; font: inherit; font-weight: 600; cursor: pointer; color: var(--tekst-svag); background: var(--panel-2); border: 1px solid #4a4a58; border-radius: 7px; }
+.df-side button.aktiv { background: #f7f3e6; border-color: #f7f3e6; color: #1f2430; }
+.df-tal2 { margin: 0 0 10px; }
+.df-tal2 div { display: flex; justify-content: space-between; padding: 3px 0; font-size: 0.98rem; }
+.df-tal2 dt { color: var(--tekst-svag); } .df-tal2 dd { margin: 0; font-weight: 700; }
+.df-knapper { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.df-knapper .knap { justify-content: center; }
+#introknap[hidden] { display: none; }

@@ -429,6 +429,19 @@
                 var u = Math.max(Math.sin(Math.PI * NK.klamp(tt / (KLUMP + SYNK + 0.8), 0, 1)) * 0.3, b.loeft * 0.35);
                 if (u > 0.01) { c.fillStyle = rgba(b.farve, u); c.fill(); }
             });
+            /* Fotoet af bundfaldet (js/foto.js, 22. dec. 2026): skyen, mens det dannes,
+               og laget paa bunden, naar det er landet. Ionerne tegnes foran. */
+            c.save();
+            c.clip();
+            var bredde = gl.vh - gl.vl, antal = this.bunker.length;
+            this.bunker.forEach(function (b, i) {
+                var tt = self.t - b.start, x0 = gl.vl + bredde * i / antal;
+                var sky = Math.max(NK.blod(tt / 0.7) * (1 - NK.blod((tt - 1) / (SYNK + 1.6))), b.loeft * 0.7);
+                NK.Foto.uro(c, x0, top, bredde / antal, gl.vb - top, b.farve, sky * 0.85, self.t);
+                var lag = NK.blod((tt - KLUMP - 0.3) / (SYNK + 0.9)) * (1 - b.loeft * 0.5);
+                if (lag > 0.01) NK.Foto.lag(c, x0 + bredde / antal / 2, gl.vb + 1, bredde / antal + 2, Math.max(gl.hFuld * 0.2, b.hoejde * self.geo.rb * 1.16) * lag, b.farve);
+            });
+            c.restore();
         }
         c.beginPath();
         c.ellipse(gl.cx, top, (gl.vh - gl.vl) / 2 - 1, 5 * gl.s, 0, 0, Math.PI * 2);
@@ -515,7 +528,7 @@
                     b.ioner.forEach(function (p) {
                         var pp = punkt(gl, p.u, p.v), r = radius(p, rb);
                         var land = NK.klamp((gl.vb - pp.y) / (gl.hFuld * 0.5), 0, 1);
-                        c.fillStyle = rgba(b.farve, 0.5 * (1 - land));
+                        c.fillStyle = rgba(b.farve, (NK.Foto.klar("bundfald_lag") ? 0.18 : 0.5) * (1 - land));
                         c.beginPath();
                         c.arc(pp.x, pp.y, r * 1.35, 0, Math.PI * 2);
                         c.fill();

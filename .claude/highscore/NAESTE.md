@@ -17,12 +17,15 @@ vand_eller_heptan), i alt 49. `OPDATERING.html` er bygget med dem, og koden i de
 scriptet; stubtesten (falsk regneark) er ALT OK. Niels udrullede samme aften; alle 49 svarer med GET (de nye med tomme lister, de gamle med deres
 rekorder), og Vand eller heptan viser navnefeltet og top 10. Test aldrig med POST.
 
-## Bruges ikke længere
+## Udrullet (22. dec. 2026)
 
-11. dec. 2026: Kemihammerens fagordsudgave er taget ud, så de 16 lister `spil10-c1` til `-c8` og
-`spil10-b1` til `-b8` bruges ikke. De skader ikke og kan tages ud af `highscore.gs`, næste gang
-scriptet alligevel skal opdateres.
+Niels: "du må også gerne gøre klar til at opdate highscore scriptet". Skrevet ind i `highscore.gs`: `faeldning-ol` (Kemi-OL) og de 20 lister,
+som gen 3-udkastene bruger (navnene står i udkastenes egne filer), så han kun skal udrulle én gang. Kemihammerens 16 fagordslister
+`spil10-c1` til `-b8` er taget ud (ikke i brug siden 11. dec.); fanebladene i regnearket bliver. I alt 54 lister. `OPDATERING.html` er bygget
+og afprøvet med et falsk regneark. Niels udrullede samme aften; alle 54 svarer med GET, og de gamle resultater er bevaret. Første forsøg blev en ny implementering (ny adresse) og virkede derfor ikke: Den gamle, `AKfycbz7CVe8...`, skal opdateres med Ny version. Test aldrig med POST.
+
+Næste gang: Skriv linjerne i `highscore.gs`, og byg siden med `python3 byg_opdatering.py navn1 navn2 ...` (de nye lister får fed skrift).
 
 ## Venter
 
-(ingen)
+Intet. Nye gen 3-udkast med en highscore efter 22. dec. (fra `aminosyrer`) skal stå her.

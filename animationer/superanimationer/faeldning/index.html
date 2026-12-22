@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="faeldning"></script>
+<script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js" data-h="690"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forsøg: Fældning</title>
+<link rel="stylesheet" href="../faeldningsreaktioner/css/stil.css?v=22dece">
+<link rel="stylesheet" href="css/ukendt.css?v=22deck">
+<link rel="stylesheet" href="css/draabe.css?v=22deck">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="papirkort stort">
+
+<header class="top">
+    <h1>Forsøg: Fældning</h1>
+    <div class="niveauvalg">
+        <div class="faneknapper" role="tablist" aria-label="Faner">
+            <button class="faneknap aktiv" data-fane="draabe" role="tab" aria-selected="true"><span class="fn"><b>Dråbeforsøg</b><small>bland opløsningerne</small></span></button>
+            <button class="faneknap" data-fane="ukendt" role="tab" aria-selected="false"><span class="fn"><b>Ukendt salt</b><small>find det selv</small></span></button>
+        </div>
+    </div>
+    <button class="teoriknap" id="introknap" type="button">Om forsøget</button>
+    <button class="teoriknap" id="teoriknap" type="button">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+<!-- Fane 1: Dråbeforsøget, se js/draabe.js -->
+<section class="fane aktiv" id="fane" role="tabpanel" aria-label="Dråbeforsøg">
+    <div class="scene">
+        <div class="tekstboks scenekort" id="df-kort" aria-live="polite"></div>
+        <div class="df-omraade" id="df-omraade">
+            <canvas id="df-laerred" aria-label="Dråbeflasker, en folie med et skema og en lup"></canvas>
+            <div class="df-besked" id="df-besked" aria-live="polite"></div>
+        </div>
+    </div>
+    <aside class="panel">
+        <div class="kort" id="df-lupkort">
+            <h2>Luppen <span class="taeller" id="df-luptekst"></span></h2>
+            <canvas id="df-lup" aria-label="Ionerne i dråben"></canvas>
+            <p class="df-noegle"><span><i class="kat"></i> positiv ion</span><span><i class="an"></i> negativ ion</span></p>
+        </div>
+        <div class="kort" id="df-folie">
+            <h2>Folien</h2>
+            <div class="df-side" id="df-side" hidden>
+                <button type="button" id="df-side-skema" data-df="skema">Skemaet</button>
+                <button type="button" id="df-side-frit" data-df="frit" title="F">Frit forsøg</button>
+            </div>
+            <dl class="df-tal2">
+                <div><dt>Fyldte felter</dt><dd id="df-fyldt"></dd></div>
+                <div><dt>Fundne bundfald</dt><dd id="df-loest"></dd></div>
+            </dl>
+            <div class="df-knapper">
+                <button class="knap" id="df-toer" data-df="toer" type="button">Tør feltet af</button>
+                <button class="knap" id="df-toer-alt" type="button">Tør hele folien af</button>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<!-- Fane 2: Ukendt salt med fire svaerhedsgrader, se js/ukendt.js -->
+<section class="fane" id="fane-ukendt" role="tabpanel" aria-label="Ukendt salt">
+    <div class="scene">
+        <div class="uk-valg" id="uk-valg" role="tablist" aria-label="Sværhedsgrad"></div>
+        <div class="tekstboks scenekort" id="uk-kort" aria-live="polite"></div>
+        <div class="uk-omraade" id="uk-omraade">
+            <canvas id="uk-laerred" aria-label="Dråbeflasker, reagensglas og apparater"></canvas>
+            <div id="uk-lag"></div>
+            <div class="uk-menu" id="uk-menu" hidden></div>
+        </div>
+    </div>
+    <aside class="panel">
+        <div id="uk-panel"></div>
+        <div class="kort tabelkort" id="uk-tabelkort">
+            <h2>Fældningstabel</h2>
+            <div id="uk-tabel"><div id="tabel"></div><p class="tabelinfo" id="tabelinfo"></p></div>
+            <p class="tabelnoegle"><span><b>L</b> letopløseligt</span><span><b>T</b> tungtopløseligt</span><span><b>÷</b> findes ikke</span></p>
+        </div>
+    </aside>
+</section>
+</main>
+
+<!-- Om forsøget: aabner af sig selv den foerste gang -->
+<div class="overlay" id="intro">
+    <div class="overlay-boks teori-ark" role="dialog" aria-labelledby="intro-titel">
+        <h2 id="intro-titel">Dråbeforsøget</h2>
+        <p>Forsøget viser, hvilke saltopløsninger der danner et bundfald, når de blandes.</p>
+        <ol class="teori-trin">
+            <li>Dryp to opløsninger i hvert felt på folien.</li>
+            <li>Se på dråberne med luppen.</li>
+            <li>Find formlen for hvert bundfald.</li>
+        </ol>
+        <p>På fanen Ukendt salt skal du selv vælge de forsøg, der afslører saltet i flaske X.</p>
+        <div class="knapper" style="margin-top:18px;"><button class="knap blaa luk" id="intro-start" type="button" style="justify-content:center;">Start forsøget</button></div>
+    </div>
+</div>
+
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Fældning</h2>
+        <p>Når to saltopløsninger blandes, kan en positiv ion fra den ene og en negativ ion fra den anden danne et tungtopløseligt salt. Saltet falder ud som et bundfald.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Bly(II)nitrat og kaliumiodid</span>Pb²⁺(aq) + 2 I⁻(aq) → PbI₂(s)</div>
+        <p>De øvrige ioner er opløst både før og efter blandingen. De kaldes tilskuerioner og skrives ikke med i reaktionsskemaet.</p>
+        <p>Et salt er neutralt. Antallet af positive og negative ioner i formlen vælges, så ladningerne går op med de mindste hele tal.</p>
+        <p>Nitrater og alle salte med natrium, kalium og ammonium er letopløselige.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/2-4-faeldningsreaktioner.html" target="_blank" rel="noopener">2.4 Fældningsreaktioner</a></p>
+        <p class="genveje">Dråbeforsøg: <kbd>1</kbd> til <kbd>9</kbd> tag en flaske &nbsp;·&nbsp; piletaster og <kbd>Enter</kbd> dryp &nbsp;·&nbsp; <kbd>Delete</kbd> tør feltet af &nbsp;·&nbsp; <kbd>Esc</kbd> sæt flasken tilbage. Ukendt salt: <kbd>R</kbd> nyt salt &nbsp;·&nbsp; <kbd>Enter</kbd> indsend svar. <kbd>H</kbd> rundvisning.</p>
+        <div class="knapper" style="margin-top:18px;"><button class="knap blaa luk" id="teori-luk" type="button" style="justify-content:center;">Luk</button></div>
+    </div>
+</div>
+
+<!-- Kemi-OL: det, faeldningstabellen ikke viser (js/ukendt.js, arkHTML) -->
+<div class="overlay" id="uk-ark">
+    <div class="overlay-boks teori-ark uk-arkboks">
+        <h2>Særlige reaktioner</h2>
+        <div id="uk-ark-ind"></div>
+        <div class="knapper"><button class="knap blaa" id="uk-ark-luk" type="button" style="justify-content:center;">Luk</button></div>
+    </div>
+</div>
+
+<!-- Rundvisningen: spotlight paa ét element ad gangen - se js/rundvisning.js. -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<!-- De faelles filer med fældningstabellen ligger i ../faeldningsreaktioner -->
+<script src="../faeldningsreaktioner/js/kerne.js?v=fane10dec"></script>
+<script src="../faelles/fotorum.js?v=19dec" data-rum="oppefra"></script>
+<script>window.NK.FotorumOppefra = window.NK.Fotorum;</script>
+<script src="../faelles/fotorum.js?v=19dec"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="../faeldningsreaktioner/js/data.js?v=fane10dec"></script>
+<script src="../faeldningsreaktioner/js/foto.js?v=22dece"></script>
+<script src="../faeldningsreaktioner/js/formel.js?v=fane10dec"></script>
+<script src="../faeldningsreaktioner/js/tabel.js?v=fane10dec"></script>
+<script src="../faelles/highscore.js"></script>
+<script src="js/draabe_hjaelp.js?v=22deck"></script>
+<script src="js/draabe_data.js?v=22deck"></script>
+<script src="js/draabe_scene.js?v=22deck"></script>
+<script src="js/draabe_mikro.js?v=22deck"></script>
+<script src="js/draabe_forsoeg.js?v=22deck"></script>
+<script src="js/draabe_opgave.js?v=22deck"></script>
+<script src="js/draabe.js?v=22deck"></script>
+<script src="js/ukendt_kemi.js?v=22deck"></script>
+<script src="js/ukendt.js?v=22deck"></script>
+<script src="js/rundvisning.js?v=22deck"></script>
+<script src="js/app.js?v=22deck"></script>
+</body>
+</html>
