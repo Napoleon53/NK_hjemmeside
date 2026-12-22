@@ -45,7 +45,7 @@ være der, når den er valgt. Direkte adresser: `#ukendt-salt` og `#kemi-ol`.
 - **Kemi-OL:** Seks flasker, der kun kan blandes med hinanden, otte salte på listen (to er ikke i flaskerne) og to
   af fem hjælpemidler (salpetersyre, ammoniakvand, vandbad, pH-papir, flammeprøve). Et klik på en af de to
   flasker igen begynder på et nyt glas. "Spil på tid" (1000 point, minus 1 pr. sekund og 60 pr. forkert aflevering, mindst 50) eller
-  "Øv uden tid" (med hint). Hver opgave laves tilfældigt; en test gav 200 forskellige af 200.
+  "Øv uden tid" (med hint). "Giv op" er der i begge og skal holdes nede i 1 sekund (Niels 23. dec.; en knap til nye flasker undervejs er fravalgt). I menuen under en flaske kan eleven strege salte ud med ✕; er der højst to tilbage, står de i feltet med spørgsmålstegn. Spillet streger aldrig selv ud. Hver opgave laves tilfældigt; en test gav 200 forskellige af 200.
 
 **Et svar godkendes først, når elevens egne forsøg afgør det** (Let, Middel og Svær). Ellers siger kortet, hvilket
 andet salt der også passer. Kemi-OL har ikke den regel; dér koster et gæt point.
@@ -70,6 +70,11 @@ Ag₂SO₄ og CaSO₄ er på grænsen ved 0,1 M og afgør derfor aldrig noget (`
 i `U.maaVaere` holder blandinger ude, hvor virkeligheden er for uklar. I Kemi-OL skal fældningstabellen alene
 efterlade mindst fire løsninger, og højst én flaske må være farvet. Forenklinger:
 Fe²⁺ iltes ikke, og flammefarver fra natriumurenheder er udeladt.
+
+**To kategorier** (Niels 23. dec. 2026: "meget nemmere at få en god score med flammefarver"): Uden flammeprøve og Med
+flammeprøve vælges på startkortet, og hver har sin rekord og sin onlineliste (`KAT` i `ukendt.js`): `faeldning-ol-uden` og
+`faeldning-ol` (med; her ligger også resultaterne fra før delingen). Knappen Highscore i toplinjen er `../faelles/highscoreknap.js`
+og viser begge lister. `NK.aktivHighscore` fortæller den, hvornår den skal være fremme.
 
 **Onlinelisten** hedder `faeldning-ol` og vises først, når highscore-scriptet kender den (se
 `.claude/highscore/NAESTE.md`). Den er udrullet 22. dec. 2026. Uden net gemmes rekorden kun i browseren (`nk-faeldning-ukendt`).

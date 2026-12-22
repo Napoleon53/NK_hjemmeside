@@ -27,7 +27,13 @@
         { id: "ol", navn: "Kemi-OL", under: "6 flasker uden etiket" }
     ];
     /* Highscoren: 1000 point minus ét for hvert sekund, og 60 for en forkert aflevering */
-    var OL_POINT = 1000, OL_STRAF = 60, OL_MINDST = 50, LISTE = "faeldning-ol";
+    var OL_POINT = 1000, OL_STRAF = 60, OL_MINDST = 50;
+    /* To kategorier med hver sin liste (Niels 23. dec. 2026: "meget nemmere at få en god score med flammefarver").
+       Resultaterne fra foer delingen ligger i listen med flammeproeve. */
+    var KAT = {
+        uden: { navn: "Uden flammeprøve", liste: "faeldning-ol-uden" },
+        med: { navn: "Med flammeprøve", liste: "faeldning-ol" }
+    };
     var ADRESSE = "https://script.google.com/macros/s/AKfycbz7CVe8KVRM-EB3oaiRYC8ezwq3th65d-eJ4NHq_J5L3eyO1mN8mRi04AhjqnAkCAXr/exec";
     var GEM = "nk-faeldning-ukendt";
 
@@ -62,7 +68,7 @@
         this.W = W / this.k; this.H = H / this.k;
         this.bord = this.H - (HB - BORD);
     };
-    B.optaget = function () { return !!this.haeld || this.koe.length > 0 || (this.flamme && this.flamme.t < 1.6) || (this.papir && this.papir.t < 1.2) || false; };
+    B.optaget = function () { return !!this.haeld || this.koe.length > 0 || (this.flamme && this.flamme.t < 1.6) || (this.papir && this.papir.t < 0.4) || false; };
     /* fri: der kan klikkes, mens der haeldes (Middel, Svaer og Kemi-OL) */
     B.laast = function () { return !this.fri && this.optaget(); };
     /* Kemi-OL: et nyt klik venter ikke. Det, der er i gang, bliver faerdigt med det samme,
@@ -390,10 +396,11 @@
     if (!gemt || typeof gemt !== "object" || Array.isArray(gemt)) gemt = {};
     var S = {
         niveau: "let", loest: { "let": tal(gemt["let"]), middel: tal(gemt.middel), svaer: tal(gemt.svaer), ol: tal(gemt.ol) },
-        rekord: tal(gemt.rekord), rekordTid: tal(gemt.rekordTid), spil: {}, aktiv: false, laerred: null, liste: null
+        kat: null, rekord: { med: tal(gemt.rekord), uden: tal(gemt.rekordUden) }, rekordTid: { med: tal(gemt.rekordTid), uden: tal(gemt.rekordTidUden) },
+        spil: {}, aktiv: false, laerred: null, liste: {}
     };
     function gem() {
-        skriv({ "let": S.loest.let, middel: S.loest.middel, svaer: S.loest.svaer, ol: S.loest.ol, rekord: S.rekord, rekordTid: S.rekordTid });
+        skriv({ "let": S.loest.let, middel: S.loest.middel, svaer: S.loest.svaer, ol: S.loest.ol, rekord: S.rekord.med, rekordTid: S.rekordTid.med, rekordUden: S.rekord.uden, rekordTidUden: S.rekordTid.uden });
     }
     function G() { return S.spil[S.niveau]; }
 
@@ -632,8 +639,10 @@
     /* ----- Kemi-OL --------------------------------------------------------------- */
     /* fase: start, spil, slut. glas: { i, j, syre, nh3, varm, kold } med flaskernes numre */
     function nytOL(tid_) {
-        var g = { id: "ol", fase: tid_ === null ? "start" : "spil", paaTid: !!tid_, bord: new Bord(), gjort: [], svar: [], besked: null, straf: 0, hint: 0, start: Date.now(), brugt: 0, celle: null };
-        g.o = U.lavOL();
+        var g = { id: "ol", fase: tid_ === null ? "start" : "spil", paaTid: !!tid_, bord: new Bord(), gjort: [], svar: [], ude: {}, besked: null, straf: 0, hint: 0, start: Date.now(), brugt: 0, celle: null };
+        g.kat = S.kat;
+        var par = U.OL_PAR.filter(function (p) { return !g.kat || (p.indexOf("flamme") >= 0) === (g.kat === "med"); });
+        g.o = U.lavOL(NK.tilfaeldig(par));
         var b = g.bord, o = g.o;
         b.FH = 208;
         b.fri = true; b.fart = 1.7;
@@ -685,7 +694,7 @@
             if (g.fase === "spil") b.tekst(c, "Tomt glas", gl.x, y, 14, "#c8ced6", 600);
             return;
         }
-        if (b.papir && b.papir.t > 0.5) {
+        if (b.papir) {
             /* Papiret haenger i glassets munding */
             var ph = b.papir.ph, f = PHFARVE[ph], px = gl.x - 2, py = gl.y - 36;
             c.save();
@@ -693,9 +702,9 @@
             c.shadowColor = "rgba(0,0,0,0.5)"; c.shadowBlur = 5; c.shadowOffsetY = 2;
             c.fillStyle = "#ecd36a"; c.fillRect(0, 0, 17, 40);
             c.shadowColor = "transparent";
-            c.fillStyle = f; c.globalAlpha = NK.blod((b.papir.t - 0.5) / 0.6); c.fillRect(0, 26, 17, 46);
+            c.fillStyle = f; c.globalAlpha = NK.blod((b.papir.t - 0.05) / 0.25); c.fillRect(0, 26, 17, 46);
             c.restore();
-            if (b.papir.t > 1) b.tekst(c, "pH " + ph, gl.x + gl.b * 0.5 + 12, gl.y + 26, 17, "#f2f3f5", 700, "left");
+            if (b.papir.t > 0.3) b.tekst(c, "pH " + ph, gl.x + gl.b * 0.5 + 12, gl.y + 26, 17, "#f2f3f5", 700, "left");
         }
         b.tekst(c, glasNavn(x), gl.hjem, y, 15, "#f2c53d", 600);
         if (b.haeld || b.koe.length) return;
@@ -724,7 +733,7 @@
         var g = G(), b = g.bord, gl = b.glas[0], fl = b.flasker[i], x = g.glas;
         if (g.fase !== "spil") return false;
         b.skynd(); x = g.glas;
-        g.besked = null; g.menu = null;
+        g.besked = null; lukMenu();
         if (x && (x.syre || x.nh3 || x.varm || x.kold || b.papir || b.flamme || x.j !== undefined)) { toem(g); x = null; }
         if (x && x.j === undefined && x.i === i) { g.besked = { kl: "peger", t: "Glasset har allerede flaske " + (i + 1) + ". Klik på en anden flaske for at blande dem." }; visKort(); return false; }
         if (!x) {
@@ -744,7 +753,7 @@
         var g = G(), b = g.bord, gl = b.glas[0], x = g.glas;
         if (g.fase !== "spil") return false;
         b.skynd(); x = g.glas;
-        g.besked = null; g.menu = null;
+        g.besked = null; lukMenu();
         if (!x) { g.besked = { kl: "peger", t: "Glasset er tomt. Klik først på en af flaskerne." }; visKort(); return false; }
         if (id === "ph" || id === "flamme") {
             if (x.j !== undefined || x.syre || x.nh3) { g.besked = { kl: "peger", t: (id === "ph" ? "pH-papiret" : "Flammeprøven") + " bruges på én opløsning ad gangen. Tøm glasset, og klik på en flaske." }; visKort(); return false; }
@@ -772,7 +781,10 @@
     }
     function olTid(g) { return (g.fase === "spil" ? (Date.now() - g.start) / 1000 : g.brugt); }
     function olPoint(g) { return Math.max(OL_MINDST, OL_POINT - Math.floor(olTid(g)) - g.straf); }
+    /* Kategorien vaelges paa startkortet. Bordet skifter hjaelpemidler med det samme */
+    function olKat(kat) { S.kat = kat; S.spil.ol = nytOL(null); lukMenu(); visAlt(); }
     function olStart(paaTid) {
+        if (!S.kat) { G().besked = { kl: "peger", t: "Vælg først med eller uden flammeprøve." }; visKort(); return; }
         S.spil.ol = nytOL(paaTid);
         lukMenu();
         visAlt();
@@ -799,7 +811,7 @@
         g.point = opgivet || !g.paaTid ? 0 : olPoint(g);
         if (!opgivet) {
             S.loest.ol++;
-            if (g.paaTid && g.point > S.rekord) { S.rekord = g.point; S.rekordTid = Math.round(g.brugt); g.nyRekord = true; }
+            if (g.paaTid && g.point > S.rekord[g.kat]) { S.rekord[g.kat] = g.point; S.rekordTid[g.kat] = Math.round(g.brugt); g.nyRekord = true; }
             gem();
         }
         if (g.point > 0) sendPoint(g);
@@ -851,21 +863,24 @@
     function kan() { return !!window.fetch && !NK.ingenNet && !/[?&]ingenNet\b/.test(window.location.search); }
     function hentListe() {
         if (!kan()) return;
-        window.fetch(ADRESSE + "?spil=" + LISTE).then(function (r) { return r.json(); }).then(function (d) {
-            if (d && !d.fejl && d.alle) { S.liste = { uge: d.uge || [], alle: d.alle || [] }; if (S.aktiv && S.niveau === "ol" && G().fase !== "spil") visAlt(); }
-        }).catch(function () { /* ingen forbindelse */ });
+        Object.keys(KAT).forEach(function (kat) {
+            window.fetch(ADRESSE + "?spil=" + KAT[kat].liste).then(function (r) { return r.json(); }).then(function (d) {
+                if (d && !d.fejl && d.alle) { S.liste[kat] = { uge: d.uge || [], alle: d.alle || [] }; if (S.aktiv && S.niveau === "ol" && G().fase !== "spil" && !G().venterNavn) visAlt(); }
+            }).catch(function () { /* ingen forbindelse */ });
+        });
     }
-    function paaListen(p) {
-        return !!S.liste && p > 0 && [S.liste.uge, S.liste.alle].some(function (r) { return r.length < 10 || p > Math.min.apply(null, r.slice(0, 10).map(function (x) { return Number(x.point) || 0; })); });
+    function paaListen(kat, p) {
+        var l = S.liste[kat];
+        return !!l && p > 0 && [l.uge, l.alle].some(function (r) { return r.length < 10 || p > Math.min.apply(null, r.slice(0, 10).map(function (x) { return Number(x.point) || 0; })); });
     }
-    function sendPoint(g) { g.venterNavn = paaListen(g.point); }
+    function sendPoint(g) { g.venterNavn = paaListen(g.kat, g.point); }
     function sendNavn() {
         var g = G(), f = NK.el("uk-navn"), n = String(f ? f.value : "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 20);
         if (!g.venterNavn) return;
         g.venterNavn = false;
         if (NK.Highscore && NK.Highscore.navn) NK.Highscore.navn(n);
-        window.fetch(ADRESSE, { method: "POST", keepalive: true, body: JSON.stringify({ spil: LISTE, navn: n || "Anonym", point: g.point, niveau: 6, sekunder: Math.floor(g.brugt) }) })
-            .then(function (r) { return r.json(); }).then(function (d) { if (d && d.alle) { S.liste = { uge: d.uge || [], alle: d.alle }; } visAlt(); }).catch(function () { visAlt(); });
+        window.fetch(ADRESSE, { method: "POST", keepalive: true, body: JSON.stringify({ spil: KAT[g.kat].liste, navn: n || "Anonym", point: g.point, niveau: 6, sekunder: Math.floor(g.brugt) }) })
+            .then(function (r) { return r.json(); }).then(function (d) { if (d && d.alle) { S.liste[g.kat] = { uge: d.uge || [], alle: d.alle }; } visAlt(); }).catch(function () { visAlt(); });
         visAlt();
     }
 
@@ -923,21 +938,22 @@
         if (g.fase === "start") {
             return spm("Kemi-OL", "", "Hvilket salt er der i hver af de seks flasker?")
                 + '<p class="uk-regler">Flaskerne kan kun blandes med hinanden. Listen har otte salte, så to af dem er ikke i flaskerne. Fældningstabellen er ikke nok. Brug også de to hjælpemidler på bordet.</p>'
-                + bund({ kl: "peger", t: (S.rekord ? "Din rekord er " + S.rekord + " point på " + tid(S.rekordTid) + ". " : "") + "Du starter med " + OL_POINT + " point og mister ét for hvert sekund." }, k("Øv uden tid", "oev", "hjaelp") + k("Spil på tid", "tid", "indsend"));
+                + '<div class="sk-svar chips uk-chips uk-kat">' + ["uden", "med"].map(function (x) { return '<button type="button" class="sk-knap' + (S.kat === x ? " valgt" : "") + '" data-kat="' + x + '" aria-pressed="' + (S.kat === x) + '">' + KAT[x].navn + "</button>"; }).join("") + "</div>"
+                + bund(!S.kat ? g.besked || { kl: "peger", t: "Vælg med eller uden flammeprøve. De har hver sin highscore." } : { kl: "peger", t: (S.rekord[S.kat] ? "Din rekord er " + S.rekord[S.kat] + " point på " + tid(S.rekordTid[S.kat]) + ". " : "") + "Du starter med " + OL_POINT + " point og mister ét for hvert sekund." }, k("Øv uden tid", "oev", "hjaelp" + (S.kat ? "" : " ikke-klar")) + k("Spil på tid", "tid", "indsend" + (S.kat ? "" : " ikke-klar")));
         }
         var liste = '<div class="uk-olliste">' + g.o.liste.map(function (y) {
             var i = g.svar.indexOf(y);
             return '<span class="uk-olsalt' + (i >= 0 ? " brugt" : "") + '"><b>' + salt(y).formel + "</b>" + (i >= 0 ? "<i>" + (i + 1) + "</i>" : "") + "</span>";
         }).join("") + "</div>";
         if (g.fase === "slut") {
-            var h = spm("Kemi-OL", "", g.opgivet ? "Løsningen står under flaskerne" : "Alle seks flasker er rigtige") + liste;
+            var h = spm("Kemi-OL " + KAT[g.kat].navn.toLowerCase(), "", g.opgivet ? "Løsningen står under flaskerne" : "Alle seks flasker er rigtige") + liste;
             if (g.venterNavn) return h + '<div class="sk-bund bliv god"><p class="st-tekst"><span class="b-maerke">' + g.point + ' point</span> Du er på top 10. Navn til listen <input type="text" id="uk-navn" maxlength="20" placeholder="Anonym" value="' + NK.html(NK.Highscore && NK.Highscore.navn ? NK.Highscore.navn() : "") + '"></p><button type="button" class="sk-videre" data-uk="navn">Sæt mit navn på listen</button></div>';
-            var t = g.opgivet ? "Se på reaktionerne i panelet, før du prøver igen." : (g.paaTid ? '<span class="b-maerke">' + g.point + " point</span> på " + tid(g.brugt) + (g.nyRekord ? ". Ny rekord!" : ". Din rekord er " + S.rekord + " point.") : '<span class="b-maerke">Rigtigt</span> Du fandt alle seks salte.');
-            return h + '<div class="sk-bund bliv ' + (g.opgivet ? "svar" : "god") + '"><p class="st-tekst">' + t + "</p>" + k("Øv uden tid", "oev", "hjaelp") + '<button type="button" class="sk-videre" data-uk="tid">' + (g.paaTid ? "Prøv igen på tid" : "Spil på tid") + "</button></div>";
+            var t = g.opgivet ? "Se på reaktionerne i panelet, før du prøver igen." : (g.paaTid ? '<span class="b-maerke">' + g.point + " point</span> på " + tid(g.brugt) + (g.nyRekord ? ". Ny rekord!" : ". Din rekord er " + S.rekord[g.kat] + " point.") : '<span class="b-maerke">Rigtigt</span> Du fandt alle seks salte.');
+            return h + '<div class="sk-bund bliv ' + (g.opgivet ? "svar" : "god") + '"><p class="st-tekst">' + t + "</p>" + k("Skift kategori", "kat", "hjaelp") + k("Øv uden tid", "oev", "hjaelp") + '<button type="button" class="sk-videre" data-uk="tid">' + (g.paaTid ? "Prøv igen på tid" : "Spil på tid") + "</button></div>";
         }
         var klar = g.o.flasker.every(function (x, i) { return g.svar[i]; });
         return spm(g.paaTid ? '<span id="uk-ur">' + tid(olTid(g)) + "</span>" : "Uden tid", g.glas || g.gjort.length ? "" : "Klik på to flasker for at blande dem.", "Hvilket salt er der i hver af de seks flasker?") + liste
-            + bund(g.besked, (g.glas ? k("Tøm glasset", "toem", "hjaelp") : "") + (g.paaTid ? k("Giv op", "giv-op", "hjaelp") : k("Giv et hint", "hint", "hjaelp")) + k("Aflever", "aflever", "indsend" + (klar ? "" : " ikke-klar")));
+            + bund(g.besked, (g.glas ? k("Tøm glasset", "toem", "hjaelp") : "") + (g.paaTid ? "" : k("Giv et hint", "hint", "hjaelp")) + k("Giv op", "giv-op", "hjaelp") + k("Aflever", "aflever", "indsend" + (klar ? "" : " ikke-klar")));
     }
     function visKort() {
         if (!S.aktiv) return;
@@ -1015,7 +1031,7 @@
     function olPanel(g) {
         if (g.fase === "start") {
             return '<div class="kort"><h2>Sådan gør du</h2><ol class="uk-saadan"><li>Bland flaskerne to og to. Resultaterne bliver skrevet i et skema.</li><li>Brug de to hjælpemidler på bordet, når skemaet ikke er nok.</li><li>Giv hver flaske et salt, og tryk Aflever.</li></ol></div>'
-                + (S.liste ? '<div class="kort uk-top"><h2>Top 5</h2><div>' + top(S.liste.uge, "Denne uge") + top(S.liste.alle, "Alle tider") + "</div></div>" : "");
+                + (S.kat && S.liste[S.kat] ? '<div class="kort uk-top"><h2>Top 5 ' + KAT[S.kat].navn.toLowerCase() + "</h2><div>" + top(S.liste[S.kat].uge, "Denne uge") + top(S.liste[S.kat].alle, "Alle tider") + "</div></div>" : "");
         }
         var n = g.o.flasker.length, enk = g.o.hj.filter(function (h) { return h !== "varme"; }), h, i, j;
         h = "";
@@ -1061,33 +1077,53 @@
 
     /* ----- Felterne under flaskerne i Kemi-OL ------------------------------------- */
     function lukMenu() { var m = NK.el("uk-menu"); if (m) m.hidden = true; var g = S.spil.ol; if (g) g.menu = null; }
+    /* Elevens egen udstregning pr. flaske. Spillet streger aldrig selv noget ud */
+    function erUde(g, i, y) { return !!(g.ude[i] && g.ude[i][y]); }
+    function mulige(g, i) { return g.o.liste.filter(function (y) { return !erUde(g, i, y); }); }
+    function stregUd(y) {
+        var g = G(), i = g.menu;
+        if (i === null || i === undefined || g.fase !== "spil") return;
+        g.ude[i] = g.ude[i] || {};
+        g.ude[i][y] = !g.ude[i][y];
+        if (g.ude[i][y] && g.svar[i] === y) g.svar[i] = null;
+        g.besked = null;
+        visAlt();
+        g.menu = null; visMenu(i);
+    }
+    /* Er der hoejst to salte tilbage, staar de i feltet med spoergsmaalstegn, til eleven vaelger */
+    function feltHTML(g, i) {
+        var m = mulige(g, i);
+        if (g.svar[i]) return salt(g.svar[i]).formel;
+        return m.length && m.length < 3 ? m.map(function (y) { return "<span>" + salt(y).formel + "?</span>"; }).join("") : "?";
+    }
     function visFelter() {
         var lag = NK.el("uk-lag"), g = G();
         if (g.id !== "ol" || g.fase === "start") { lag.innerHTML = ""; lukMenu(); return; }
         lag.innerHTML = g.o.flasker.map(function (x, i) {
-            var v = g.svar[i];
-            return '<button type="button" class="uk-svar' + (v ? " sat" : "") + (g.fase === "slut" ? " slut" : "") + '" data-flaske="' + i + '"' + (g.fase === "slut" ? " disabled" : "") + ' aria-label="Salt i flaske ' + (i + 1) + '">' + (v ? salt(v).formel : "?") + "</button>";
+            var v = g.svar[i], ind = feltHTML(g, i);
+            return '<button type="button" class="uk-svar' + (v ? " sat" : (ind !== "?" ? " maaske" : "")) + (g.fase === "slut" ? " slut" : "") + '" data-flaske="' + i + '"' + (g.fase === "slut" ? " disabled" : "") + ' aria-label="Salt i flaske ' + (i + 1) + '">' + ind + "</button>";
         }).join("");
         placer();
     }
     function placer() {
         var g = G(), b = g.bord, l = NK.el("uk-lag").children;
         for (var i = 0; i < l.length; i++) {
-            var f = b.flasker[i];
+            var f = b.flasker[i], sp = l[i].children, lgd = 4;
+            (sp.length ? Array.prototype.slice.call(sp) : [l[i]]).forEach(function (e) { var t = e.textContent; lgd = Math.max(lgd, t.replace(/[₀-₉]/g, "").length + 0.6 * (t.match(/[₀-₉]/g) || []).length); });
             l[i].style.left = (f.x * b.k).toFixed(1) + "px";
             l[i].style.top = ((b.bord + 9) * b.k).toFixed(1) + "px";
             l[i].style.width = (70 * b.k).toFixed(1) + "px";
             /* En lang formel som Ca(NO₃)₂ faar mindre skrift, saa den kan vaere i feltet */
-            l[i].style.fontSize = Math.min(NK.klamp(15 * b.k, 12, 22), 70 * b.k / (0.72 * Math.max(4, l[i].textContent.replace(/[₀-₉]/g, "").length + 0.6 * (l[i].textContent.match(/[₀-₉]/g) || []).length))).toFixed(1) + "px";
+            l[i].style.fontSize = Math.min(NK.klamp(15 * b.k, 12, 22), 70 * b.k / (0.72 * lgd)).toFixed(1) + "px";
         }
     }
     function visMenu(i) {
         var g = G(), m = NK.el("uk-menu"), b = g.bord;
         if (g.menu === i) { lukMenu(); return; }
         g.menu = i;
-        m.innerHTML = "<p>Flaske " + (i + 1) + "</p>" + g.o.liste.map(function (y) {
-            var hvor = g.svar.indexOf(y);
-            return '<button type="button" data-vaelg="' + y + '" class="' + (g.svar[i] === y ? "valgt" : (hvor >= 0 ? "brugt" : "")) + '"><b>' + salt(y).formel + "</b><span>" + salt(y).navn + (hvor >= 0 && hvor !== i ? " (flaske " + (hvor + 1) + ")" : "") + "</span></button>";
+        m.innerHTML = "<p>Flaske " + (i + 1) + "<small>Vælg et salt, eller streg ud med ✕</small></p>" + g.o.liste.map(function (y) {
+            var hvor = g.svar.indexOf(y), ude = erUde(g, i, y);
+            return '<div class="uk-valgmulighed' + (ude ? " ude" : "") + '"><button type="button" data-vaelg="' + y + '" class="' + (g.svar[i] === y ? "valgt" : (hvor >= 0 ? "brugt" : "")) + '"><b>' + salt(y).formel + "</b><span>" + salt(y).navn + (hvor >= 0 && hvor !== i ? " (flaske\u00a0" + (hvor + 1) + ")" : "") + '</span></button><button type="button" class="uk-x" data-ude="' + y + '" aria-pressed="' + ude + '" title="' + (ude ? "Tag saltet med igen" : "Streg saltet ud") + '" aria-label="' + (ude ? "Tag " + salt(y).navn + " med igen" : "Streg " + salt(y).navn + " ud") + '">' + (ude ? "↶" : "✕") + "</button></div>";
         }).join("") + (g.svar[i] ? '<button type="button" data-vaelg="">Fjern saltet</button>' : "");
         m.hidden = false;
         var W = NK.el("uk-omraade").clientWidth;
@@ -1099,6 +1135,7 @@
         if (i === null || i === undefined) return;
         if (y) g.svar.forEach(function (v, j) { if (v === y) g.svar[j] = null; });
         g.svar[i] = y || null;
+        if (y && g.ude[i]) g.ude[i][y] = false;
         lukMenu();
         g.besked = null;
         visAlt();
@@ -1197,7 +1234,7 @@
         S.niveau = id;
         lukMenu();
         if (!S.spil[id]) S.spil[id] = nyt(id);
-        if (id === "ol" && !S.liste) hentListe();
+        if (id === "ol" && !(S.liste.med && S.liste.uden)) hentListe();
         visAlt();
         if (id === "svaer") fokus();
     }
@@ -1207,6 +1244,7 @@
         else if (h === "send") { if (S.niveau === "let") letSvar(); else if (S.niveau === "middel") gaetSvar(); else svaerSvar(); }
         else if (h === "tid") olStart(true);
         else if (h === "oev") olStart(false);
+        else if (h === "kat") olKat(null);
         else if (h === "aflever") olAflever();
         else if (h === "giv-op") olSlut(true);
         else if (h === "toem") { G().bord.skynd(); toem(G()); G().besked = null; visAlt(); }
@@ -1214,6 +1252,19 @@
         else if (h === "tilbage") { var gt = G(); gt.gaet = false; gt.valgt = {}; gt.fejl = null; gt.besked = null; visAlt(); }
         else if (h === "navn") sendNavn();
         else if (h === "ark") { NK.el("uk-ark-ind").innerHTML = arkHTML(G()); NK.el("uk-ark").classList.add("vis"); }
+    }
+    /* Giv op skal holdes nede i 1 sekund. Tiden taelles i billede(), saa det virker, selv om kortet tegnes om imens */
+    var HOLD = 1;
+    function givOp() { return document.querySelector('#uk-kort [data-uk="giv-op"]'); }
+    function holdVis() { var e = givOp(); if (e) e.style.setProperty("--hold", (S.hold ? Math.min(1, S.hold / HOLD) * 100 : 0).toFixed(1) + "%"); }
+    function holdStart() { if (G().fase === "spil" && !S.hold) { S.hold = 0.001; holdVis(); } }
+    function holdTip() { var g = G(); if (g.id !== "ol" || g.fase !== "spil") return; g.besked = { kl: "peger", t: "Hold Giv op nede i 1 sekund." }; visKort(); }
+    function holdSlip(tip) { if (!S.hold) return; S.hold = 0; holdVis(); if (tip) holdTip(); }
+    function holdTaeller(dt) {
+        if (!S.hold) return;
+        if (S.niveau !== "ol" || G().fase !== "spil") { S.hold = 0; return; }
+        S.hold += dt;
+        if (S.hold >= HOLD) { S.hold = 0; handling("giv-op"); } else holdVis();
     }
     function klikSted(f) {
         var g = G();
@@ -1237,9 +1288,15 @@
         kort.classList.remove("uk-blink"); void kort.offsetWidth; kort.classList.add("uk-blink");
     }
 
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () { 
+        if (!S.aktiv || S.niveau !== "ol") return null;
+        return { liste: "faeldning-ol-begge", navn: "Kemi-OL", nr: S.kat === "med" ? 1 : 0, valg: ["uden", "med"].map(function (x) { return { liste: KAT[x].liste, navn: KAT[x].navn, rekord: S.rekord[x] }; }) };
+    };
+
     NK.UkendtFane = {
         S: S, U: U, nyt: nyt, skift: skiftNiveau, handling: handling, forsoeg: forsoeg, olFlaske: olFlaske, olTing: olTing, vis: visAlt,
-        letSvar: letSvar, spil: G, saetSpil: function (g) { S.spil[g.id] = g; visAlt(); }, nytOL: nytOL, vaelg: vaelg, visMenu: visMenu,
+        letSvar: letSvar, spil: G, saetSpil: function (g) { S.spil[g.id] = g; visAlt(); }, nytOL: nytOL, vaelg: vaelg, visMenu: visMenu, stregUd: stregUd, olKat: olKat,
         aktiv: function () { return S.aktiv; },
         nyOpgave: function () { if (S.niveau !== "ol") handling("nyt"); },
         aabn: function () {
@@ -1251,7 +1308,7 @@
         },
         luk: function () {
             if (!S.aktiv) return;
-            S.aktiv = false;
+            S.aktiv = false; S.hold = 0;
             lukMenu();
             NK.el("fane-ukendt").classList.remove("aktiv");
             NK.el("fane").classList.add("aktiv");
@@ -1262,6 +1319,7 @@
             S.laerred.tilpas();
             b.opdater(dt);
             b.tegn(S.laerred);
+            holdTaeller(dt);
             if (g.id === "ol") {
                 placer();
                 var ur = NK.el("uk-ur");
@@ -1290,10 +1348,13 @@
             var b = e.target.closest ? e.target.closest("button, [data-celle], [data-streg], th.uk-klik") : null, g = G();
             if (!b) return;
             if (b.disabled) return;
-            if (b.hasAttribute("data-uk")) handling(b.getAttribute("data-uk"));
+            if (b.getAttribute("data-uk") === "giv-op") { if (!e.detail) holdTip(); }   /* selve klikket goer intet: se holdStart */
+            else if (b.hasAttribute("data-uk")) handling(b.getAttribute("data-uk"));
+            else if (b.hasAttribute("data-kat")) olKat(b.getAttribute("data-kat"));
             else if (b.hasAttribute("data-niv")) skiftNiveau(b.getAttribute("data-niv"));
             else if (b.hasAttribute("data-flaske")) visMenu(+b.getAttribute("data-flaske"));
             else if (b.hasAttribute("data-vaelg")) vaelg(b.getAttribute("data-vaelg"));
+            else if (b.hasAttribute("data-ude")) stregUd(b.getAttribute("data-ude"));
             else if (b.hasAttribute("data-streg")) { if (!g.faerdig) { var z = b.getAttribute("data-streg"); g.streget[z] = !g.streget[z]; visAlt(); } }
             else if (b.hasAttribute("data-celle")) { g.celle = b.getAttribute("data-celle").split("-").map(Number); visPanel(); }
             else if (b.classList.contains("uk-klik")) {
@@ -1307,6 +1368,15 @@
                 visKort(); visPanel();
             }
         });
+        function paaGivOp(e) { return !!(e.target.closest && e.target.closest('[data-uk="giv-op"]')); }
+        fane.addEventListener("pointerdown", function (e) { if (e.button === 0 && paaGivOp(e)) holdStart(); });
+        fane.addEventListener("pointerout", function (e) { if (paaGivOp(e) && !(e.relatedTarget && paaGivOp({ target: e.relatedTarget }))) holdSlip(false); });
+        fane.addEventListener("contextmenu", function (e) { if (paaGivOp(e)) e.preventDefault(); });
+        window.addEventListener("pointerup", function () { holdSlip(true); });
+        window.addEventListener("pointercancel", function () { holdSlip(false); });
+        window.addEventListener("blur", function () { holdSlip(false); });
+        fane.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && paaGivOp(e)) { e.preventDefault(); if (!e.repeat) holdStart(); } });
+        fane.addEventListener("keyup", function (e) { if ((e.key === "Enter" || e.key === " ") && paaGivOp(e)) { e.preventDefault(); holdSlip(true); var k_ = givOp(); if (k_) k_.focus(); } });
         fane.addEventListener("input", function (e) {
             if (e.target.id !== "uk-felt") return;
             var pos = e.target.selectionStart, ny = Fo.formater(e.target.value);

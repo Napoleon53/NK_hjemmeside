@@ -294,6 +294,23 @@ function koer() {
     overskrift("10. Kemi-OL spilles igennem");
     UF.skift("ol"); husk();
     paastand("start: Spil på tid og Øv uden tid", !!kort().querySelector('[data-uk="tid"]') && !!kort().querySelector('[data-uk="oev"]'));
+    UF.S.kat = null; UF.handling("kat");
+    UF.handling("tid"); paastand("ingen kategori er valgt fra start, og der skal vælges, før spillet begynder", UF.spil().fase === "start" && kort().querySelectorAll(".uk-kat .valgt").length === 0 && /Vælg først/.test(kort().textContent)); husk();
+    ["uden", "med"].forEach(function (x) {
+        tryk('#uk-kort [data-kat="' + x + '"]'); husk();
+        var forkerte = 0, slags = {};
+        for (var q0 = 0; q0 < 12; q0++) { UF.handling("oev"); var hj0 = UF.spil().o.hj; slags[hj0.join()] = 1; if ((hj0.indexOf("flamme") >= 0) !== (x === "med") || UF.spil().kat !== x) forkerte++; }
+        paastand("kategorien " + x + ": tolv opgaver har de rigtige hjælpemidler", !forkerte && Object.keys(slags).length > 1, Object.keys(slags).join(" / "));
+        UF.handling("kat");
+    });
+    var hs = NK.aktivHighscore();
+    paastand("knappen Highscore har begge lister", hs.valg.length === 2 && hs.valg[0].liste === "faeldning-ol-uden" && hs.valg[1].liste === "faeldning-ol");
+    NK.Highscoreknap.opdater(); var hsk = d.getElementById("highscoreknap");
+    paastand("knappen Highscore er fremme på Kemi-OL", !!hsk && !hsk.hidden);
+    UF.skift("let"); NK.Highscoreknap.opdater(); paastand("knappen Highscore er væk på Let", hsk.hidden); UF.skift("ol"); NK.Highscoreknap.opdater();
+    hsk.click(); paastand("arket åbner og kan skifte liste", NK.Highscoreknap.aaben() && d.querySelectorAll(".nk-hsvalg button").length === 2 && tryk('.nk-hsvalg [data-nr="1"]') && d.querySelector(".nk-hsvalg .valgt").textContent === "Med flammeprøve");
+    tryk(".nk-hsluk"); paastand("arket lukker igen", !NK.Highscoreknap.aaben() && d.querySelector(".nk-hsark").hidden);
+    tryk('#uk-kort [data-kat="uden"]'); var rekMed = UF.S.rekord.med;
     UF.handling("tid"); g = UF.spil(); husk();
     paastand("på tid: uret kører, og der er intet hint", !!d.getElementById("uk-ur") && !kort().querySelector('[data-uk="hint"]') && !!kort().querySelector('[data-uk="giv-op"]'));
     paastand("seks felter under flaskerne, og intet salt er afsløret", d.querySelectorAll(".uk-svar").length === 6 && Array.prototype.every.call(d.querySelectorAll(".uk-svar"), function (e) { return e.textContent === "?"; }));
@@ -317,7 +334,7 @@ function koer() {
     saet(0, g.o.flasker[0]); saet(1, g.o.flasker[1]);
     UF.handling("aflever"); frem(); husk();
     paastand("løst på 100 sekunder med én forkert aflevering giver ca. 840 point (" + g.point + ")", g.fase === "slut" && g.point <= 840 && g.point >= 825);
-    paastand("rekorden er gemt", UF.S.rekord >= g.point);
+    paastand("rekorden er gemt i den rigtige kategori", UF.S.rekord.uden >= g.point && UF.S.rekord.med === rekMed);
     var loesTekst = d.querySelector(".uk-loesning").textContent, udenPar = [];
     g.o.flasker.forEach(function (a, i) { g.o.flasker.forEach(function (b, j) {
         if (i < j && U.se({ a: U.salt(a), b: U.salt(b) }).skemaer.length && loesTekst.indexOf((i + 1) + "+" + (j + 1)) < 0) udenPar.push((i + 1) + " + " + (j + 1));
@@ -351,6 +368,38 @@ function koer() {
     UF.spil().o.hj = hjFoer;
     paastand("arket Særlige reaktioner åbner", d.getElementById("uk-ark").classList.contains("vis"));
     d.getElementById("uk-ark").classList.remove("vis");
+    UF.handling("oev"); g = UF.spil(); var olLoest = UF.S.loest.ol, nytK = d.querySelector('#uk-valg [data-uk="nyt"]');
+    paastand("uden tid: både hint og Giv op, og ingen knap til nye flasker", !!kort().querySelector('[data-uk="hint"]') && !!kort().querySelector('[data-uk="giv-op"]') && !nytK.offsetWidth);
+    /* Eleven streger ud under en flaske */
+    function felt(i) { return d.querySelectorAll(".uk-svar")[i]; }
+    UF.visMenu(2);
+    g.o.liste.slice(0, 5).forEach(function (y) { tryk('#uk-menu [data-ude="' + y + '"]'); });
+    paastand("tre salte tilbage: feltet viser stadig ?, og menuen er åben", felt(2).textContent === "?" && !d.getElementById("uk-menu").hidden && d.querySelectorAll("#uk-menu .ude").length === 5, felt(2).textContent);
+    tryk('#uk-menu [data-ude="' + g.o.liste[5] + '"]');
+    paastand("to tilbage: begge står i feltet med spørgsmålstegn, og intet er valgt", felt(2).children.length === 2 && felt(2).textContent === U.salt(g.o.liste[6]).formel + "?" + U.salt(g.o.liste[7]).formel + "?" && !g.svar[2], felt(2).textContent);
+    paastand("de andre flasker er uændrede", felt(1).textContent === "?" && felt(3).textContent === "?");
+    tryk('#uk-menu [data-ude="' + g.o.liste[5] + '"]');
+    paastand("en udstregning kan fortrydes", felt(2).textContent === "?");
+    tryk('#uk-menu [data-vaelg="' + g.o.liste[0] + '"]');
+    paastand("et udstreget salt kan stadig vælges", g.svar[2] === g.o.liste[0] && !g.ude[2][g.o.liste[0]] && felt(2).textContent === U.salt(g.o.liste[0]).formel);
+    UF.visMenu(2); tryk('#uk-menu [data-ude="' + g.o.liste[0] + '"]');
+    paastand("streges det valgte salt ud, er flasken uden svar igen", !g.svar[2]);
+    UF.olFlaske(0); frem();
+    paastand("menuen lukker, når der eksperimenteres", d.getElementById("uk-menu").hidden && g.menu === null);
+    /* Giv op holdes nede */
+    function peg(type, el) { el.dispatchEvent(new w.PointerEvent(type, { bubbles: true, button: 0 })); }
+    function go() { return d.querySelector('#uk-kort [data-uk="giv-op"]'); }
+    peg("pointerdown", go()); for (var q3 = 0; q3 < 10; q3++) UF.billede(0.05); peg("pointerup", go());
+    for (q3 = 0; q3 < 40; q3++) UF.billede(0.05);
+    paastand("et kort tryk på Giv op afslører intet, men forklarer, at den skal holdes nede", g.fase === "spil" && /1 sekund/.test(g.besked.t)); husk();
+    go().click(); paastand("et klik alene giver ikke op", g.fase === "spil");
+    peg("pointerdown", go()); peg("pointerout", go()); for (q3 = 0; q3 < 40; q3++) UF.billede(0.05);
+    paastand("glider fingeren væk fra knappen, tæller den ikke", g.fase === "spil");
+    peg("pointerdown", go()); for (q3 = 0; q3 < 10; q3++) UF.billede(0.05); UF.vis(); for (q3 = 0; q3 < 12; q3++) UF.billede(0.05); husk();
+    paastand("Giv op holdt i 1 sekund viser løsningen og tæller ikke som løst", g.fase === "slut" && g.opgivet && UF.S.loest.ol === olLoest);
+    UF.handling("tid"); g = UF.spil(); go().focus();
+    go().dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); for (q3 = 0; q3 < 22; q3++) UF.billede(0.05);
+    paastand("Giv op kan også holdes nede med Enter", g.fase === "slut" && g.opgivet);
     UF.handling("tid"); UF.handling("giv-op"); husk();
     paastand("Giv op viser løsningen og giver ingen point", UF.spil().fase === "slut" && UF.spil().opgivet && !UF.spil().point);
     paastand("intet salt, ingen ion og intet tal mangler i teksterne", !/undefined|NaN(?!O)|null|\[object/.test(ukTekst.join("\n")), (ukTekst.join("\n").match(/.{0,30}(undefined|NaN(?!O)|null|\[object).{0,20}/) || [""])[0]);

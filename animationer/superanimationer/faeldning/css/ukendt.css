@@ -45,6 +45,8 @@
 #uk-ur { font-variant-numeric: tabular-nums; font-size: 1.15em; }
 #uk-navn { width: 150px; padding: 5px 9px; font: inherit; border: 2px solid #b9b39c; border-radius: 7px; background: #fff; color: #1f2430; }
 
+.uk-kat { margin-top: 9px; }
+#uk-kort .uk-kat .sk-knap { font-size: 1.02rem; }
 .uk-olliste { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .uk-olsalt { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border: 1.5px solid #cfc8b2; border-radius: 7px; background: #fff; color: #1f2430; font-size: 1.02rem; }
 .uk-olsalt b { font-weight: 600; }
@@ -63,17 +65,26 @@
 .uk-svar.slut { border-color: #3fae72; background: #e6f5ec; cursor: default; }
 .uk-svar:not(:disabled):hover { background: #fff6d6; }
 .uk-menu {
-    position: absolute; z-index: 5; width: 270px; padding: 8px; background: #fbf9f2; border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    position: absolute; z-index: 5; width: 300px; padding: 8px; background: #fbf9f2; border-radius: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
     font-family: "Lexend", "Segoe UI", sans-serif;
 }
 .uk-menu[hidden] { display: none; }
 .uk-menu p { margin: 0 4px 5px; font-weight: 600; font-size: 0.95rem; color: #1f2430; }
+.uk-menu p small { display: block; margin-top: 1px; font-weight: 400; font-size: 0.8rem; color: #555a65; }
+.uk-valgmulighed { display: flex; align-items: stretch; gap: 2px; }
+.uk-valgmulighed.ude b, .uk-valgmulighed.ude span { text-decoration: line-through; opacity: 0.5; }
 .uk-menu button { display: flex; gap: 10px; align-items: baseline; width: 100%; padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; font-family: inherit; font-size: 0.98rem; color: #1f2430; text-align: left; cursor: pointer; }
 .uk-menu button b { min-width: 86px; font-weight: 600; }
 .uk-menu button span { font-size: 0.82rem; color: #555a65; }
 .uk-menu button:hover { background: #ece6d2; }
 .uk-menu button.valgt { background: #d8e8f4; }
 .uk-menu button.brugt { opacity: 0.6; }
+.uk-valgmulighed button[data-vaelg] { flex: 1 1 0; min-width: 0; }
+.uk-menu button.uk-x { flex: 0 0 36px; width: 36px; padding: 4px 0; justify-content: center; align-items: center; color: #6b5a1e; }
+.uk-svar.maaske { border-style: dashed; padding: 2px; line-height: 1.2; }
+.uk-svar.maaske span { display: block; }
+/* Giv op holdes nede: knappen fyldes fra venstre */
+#uk-kort .knap[data-uk="giv-op"] { background-image: linear-gradient(#f0c9a0, #f0c9a0) !important; background-repeat: no-repeat !important; background-size: var(--hold, 0%) 100% !important; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 
 /* ----- Panelet ------------------------------------------------------------------- */
 /* Kemi-OL har baade skemaet og faeldningstabellen i panelet: taettere raekker, ingen rullebjaelke */
@@ -162,4 +173,10 @@ html body .overlay-boks.teori-ark.uk-arkboks h2 { margin-bottom: 4px; }
     .uk-valg button small { display: none; }
     .uk-valg button { justify-content: center; }
     .top .niveau-etiket { display: none; }
+}
+
+/* Smalt vindue: kortets besked faar sin egen linje over knapperne (Kemi-OL har op til fire knapper) */
+@media (max-width: 1150px) {
+    #uk-kort .sk-bund { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+    html body.papirkort.papirkort .tekstboks.scenekort#uk-kort .sk-bund .st-tekst:not(:empty) { flex: 1 1 100%; }
 }
