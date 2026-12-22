@@ -21,6 +21,11 @@
     var FANER = ["traen", "vendespil", "parring"];
     var MODUL = { traen: "Traen", vendespil: "Vendespil", parring: "Parring" };
     var aktiv = "traen";
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () {
+        var l = aktiv === "parring" ? NK.Parring.listeId() : null;
+        return l ? { liste: l, navn: "Parring", tid: true } : null;
+    };
     var valgt = null;
 
     function modul(id) { return NK[MODUL[id]]; }

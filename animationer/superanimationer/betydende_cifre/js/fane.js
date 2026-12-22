@@ -73,6 +73,9 @@
     }
     NK.tidTekst = tidTekst;
 
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () { return NK.aktivFane && NK.aktivFane.paaTid ? { liste: "sc5.11", navn: "Blandet", tid: true, rekord: bedsteTid() } : null; };
+
     function bedsteTid() { return Number(NK.hent(D.UR.noegle, 0)) || 0; }
 
     function Fane(id) {

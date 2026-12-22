@@ -114,6 +114,8 @@
     }
 
     /* ----- Toplisten paa kortet ---------------------------------------- */
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () { return { liste: D.TOPLISTE.spil[lag], navn: D.LAG[lag].navn, rekord: T.personlig(lag).alle }; };
     function listeHTML(n) {
         var l = lister[n];
         if (!l || !T.harDelt(n)) return "";

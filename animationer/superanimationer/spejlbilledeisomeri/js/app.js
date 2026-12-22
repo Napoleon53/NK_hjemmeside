@@ -13,6 +13,11 @@
     var sims = {};
     var faner = ["fane-sb", "fane-fi", "fane-rs", "fane-sp"];
     var aktivFane = faner[0];
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () {
+        var s = sims["fane-sp"];
+        return aktivFane === "fane-sp" && s && s.e ? { liste: s.e.liste, navn: s.e.titel, rekord: s.paaTid ? s.rekord : 0 } : null;
+    };
     var sidsteTid = 0;
 
     /* ----- Faner ------------------------------------------------------ */

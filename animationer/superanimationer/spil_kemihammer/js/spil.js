@@ -92,6 +92,11 @@
         if (/^[1-8]$/.test(noegle)) return "spil10-k" + noegle;
         return null;
     }
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () {
+        var l = listeNavn(rekordNoegle());
+        return l ? { liste: l, navn: omfang === "alle" ? "Alle kapitler" : "Kapitel " + kap.nr, rekord: rekord() } : null;
+    };
     function hentListe() {
         var l = listeNavn(rekordNoegle());
         if (!l || spurgt[l]) return;

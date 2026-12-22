@@ -14,6 +14,11 @@
     /* Raekkefoelgen i toplinjen: E og Z er den sidste fane, fordi den er ekstra */
     var faner = ["fane-dr", "fane-sp", "fane-pr"];
     var aktivFane = faner[0];
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () {
+        var s = sims["fane-sp"];
+        return aktivFane === "fane-sp" && s && s.e ? { liste: s.e.liste, navn: s.e.titel, rekord: s.paaTid ? s.rekord : 0 } : null;
+    };
     var sidsteTid = 0;
 
     /* ----- Faner ------------------------------------------------------ */

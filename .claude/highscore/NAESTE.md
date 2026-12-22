@@ -28,4 +28,7 @@ Næste gang: Skriv linjerne i `highscore.gs`, og byg siden med `python3 byg_opda
 
 ## Venter
 
-Intet. Nye gen 3-udkast med en highscore efter 22. dec. (fra `aminosyrer`) skal stå her.
+`faeldning-ol-uden` (Kemi-OL uden flammeprøve, 23. dec. 2026) er skrevet ind i `highscore.gs`, og `OPDATERING.html` er bygget (55 lister).
+Udrullet af Niels 23. dec. 2026; alle 55 svarer med GET, og de gamle resultater er bevaret. Intet andet venter.
+
+Nye gen 3-udkast med en highscore efter 22. dec. (fra `aminosyrer`) skal stå her.

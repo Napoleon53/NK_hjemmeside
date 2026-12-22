@@ -58,6 +58,9 @@
     function samletTid() { return ur.tid + ur.straf; }
 
     /* 83,4 s -> "1:23" eller med tiendedele "1:23,4" (engelsk "1:23.4") */
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () { return { liste: "spil2", navn: sprog === "da" ? "De hurtigste" : "The fastest", tid: true, engelsk: sprog !== "da" }; };
+
     function tidTekst(s, tiendedele) {
         var t = tiendedele ? Math.round(s * 10) / 10 : Math.floor(s);
         var m = Math.floor(t / 60), sek = t - m * 60;

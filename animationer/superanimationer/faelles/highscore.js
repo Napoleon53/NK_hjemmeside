@@ -78,11 +78,27 @@
 
     function html(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
+    /* Knappen Highscore i toplinjen (highscoreknap.js) viser listen, naar spillets fane er aaben */
+    var sidste = null;
+    NK.aktivHighscore = function () {
+        var s = sidste;
+        if (!s || s.m.spil !== s || !s.m.iSpil() || !s.m.kort || !s.m.kort.offsetParent) return null;
+        return { liste: s.s.liste, navn: s.s.titel, rekord: s.rekord };
+    };
+    (function () {
+        var her = document.currentScript && document.currentScript.src;
+        if (NK.Highscoreknap || !her) return;
+        var e = document.createElement("script");
+        e.src = her.replace(/highscore\.js.*$/, "highscoreknap.js?v=23decd");
+        document.head.appendChild(e);
+    }());
+
     /* ----- Spillet --------------------------------------------------------------- */
     function Spil(motor, s) {
         sendVentende();
         this.m = motor;
         this.s = s;
+        sidste = this;
         this.fase = "start";
         this.runde = 0; this.score = 0; this.rigtige = 0;
         this.rekord = parseInt(laes("nk-rekord-" + s.liste) || "0", 10) || 0;

@@ -399,6 +399,11 @@
     /* ----- Top 10 på midterkortet ------------------------------------------------------------------
        B har altid listen. C får den, når det fælles script kender spillet
        (se js/topliste.js); indtil da er C uden liste og navnefelt. */
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () {
+        var u = udgave;
+        return { liste: "spil4" + u, navn: "Organiske grupper", rekord: NK.Topliste.personlig(u).alle, hent: function () { return NK.Topliste.hent(u); } };
+    };
     function hentTopliste() {
         if (!NK.Topliste.kanSpoerge(udgave)) return;
         topStatus = "Henter listen …";

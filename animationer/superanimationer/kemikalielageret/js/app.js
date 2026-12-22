@@ -13,6 +13,8 @@
     var sims = {};
     var faner = ["fane-lager", "fane-baand"];
     var aktivFane = faner[0];
+    /* Knappen Highscore i toplinjen (../faelles/highscoreknap.js) */
+    NK.aktivHighscore = function () { return aktivFane === "fane-baand" ? { liste: "sc2.3", navn: "Samlebåndet" } : null; };
     var sidsteTid = 0;
 
     /* ----- Faner ------------------------------------------------------ */

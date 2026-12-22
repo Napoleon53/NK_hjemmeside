@@ -77,6 +77,9 @@ const SPIL = {
   'vand_eller_heptan': { navn: 'Vand eller heptan (C3)', maks: 1000, pointPrSekund: 150 },
   /* Kemi-OL, fanen Ukendt salt (22. dec. 2026): 1000 point fra start, minus
      ét pr. sekund og 60 pr. forkert aflevering. niveau = 6 flasker. */
+  /* 23. dec. 2026: to kategorier. faeldning-ol er nu med flammeprøve
+     (navnet er fanebladets og må ikke ændres), den nye er uden. */
+  'faeldning-ol-uden': { navn: 'Kemi-OL uden flammeprøve (C2.4)', maks: 1000, pointPrSekund: 150 },
   'faeldning-ol': { navn: 'Kemi-OL, ukendte salte (C2.4)', maks: 1000, pointPrSekund: 150 },
   /* Generation 3 (22. dec. 2026): highscore-fanerne i udkastene i
      NK_Undervisning/gen3. Listerne er tomme, til udkastet er godkendt. Samme
