@@ -747,6 +747,22 @@
         visAlt();
         return true;
     }
+    /* Et klik i skemaet: blandingen staar i glasset med det samme, og bundfaldet falder. Med h bliver
+       hjaelpemidlet brugt paa flasken alene, saa proeven kun koster ét klik. */
+    function olVis(i, j, h) {
+        var g = G(), b = g.bord, gl = b.glas[0];
+        if (g.fase !== "spil") return false;
+        b.skynd(); toem(g); lukMenu();
+        g.besked = null;
+        g.glas = { i: i };
+        gl.vis = new NK.Glasindhold(); gl.vis.saet(glasSe(g), true);
+        gl.fyld = gl.fyldMaal = 0.34;
+        if (j !== undefined && j !== i) { g.glas.j = j; gl.vis.saet(glasSe(g)); gl.fyld = gl.fyldMaal = 0.56; }
+        g.celle = [i, j === undefined ? i : j];
+        if (h) return olTing(h);
+        visAlt();
+        return true;
+    }
     /* Skemaet og kortet opdateres, naar draaberne har ramt */
     function noterVis() { if (S.aktiv && S.niveau === "ol") visAlt(); }
     function olTing(id) {
@@ -785,7 +801,11 @@
     function olKat(kat) { S.kat = kat; S.spil.ol = nytOL(null); lukMenu(); visAlt(); }
     function olStart(paaTid) {
         if (!S.kat) { G().besked = { kl: "peger", t: "Vælg først med eller uden flammeprøve." }; visKort(); return; }
-        S.spil.ol = nytOL(paaTid);
+        var g = S.spil.ol = nytOL(paaTid), n = g.o.flasker.length;
+        /* Skemaet er udfyldt fra start (Niels 23. dec. 2026: "det er mere en grubler, end det handler om at være
+           hurtigt med kliks"). Kun de 15 blandinger: med flamme og pH paa forhaand ville de fleste opgaver vaere loest. */
+        for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) noter(g, { i: i, j: j });
+        g.celle = null;
         lukMenu();
         visAlt();
     }
@@ -937,9 +957,9 @@
     function olKort(g) {
         if (g.fase === "start") {
             return spm("Kemi-OL", "", "Hvilket salt er der i hver af de seks flasker?")
-                + '<p class="uk-regler">Flaskerne kan kun blandes med hinanden. Listen har otte salte, så to af dem er ikke i flaskerne. Fældningstabellen er ikke nok. Brug også de to hjælpemidler på bordet.</p>'
+                + '<p class="uk-regler">Flaskerne er blandet med hinanden to og to, og et skema viser, hvad der skete. Listen har otte salte, så to af dem er ikke i flaskerne. Skemaet er ikke nok til at finde alle seks, så du skal også bruge de to hjælpemidler på bordet.</p>'
                 + '<div class="sk-svar chips uk-chips uk-kat">' + ["uden", "med"].map(function (x) { return '<button type="button" class="sk-knap' + (S.kat === x ? " valgt" : "") + '" data-kat="' + x + '" aria-pressed="' + (S.kat === x) + '">' + KAT[x].navn + "</button>"; }).join("") + "</div>"
-                + bund(!S.kat ? g.besked || { kl: "peger", t: "Vælg med eller uden flammeprøve. De har hver sin highscore." } : { kl: "peger", t: (S.rekord[S.kat] ? "Din rekord er " + S.rekord[S.kat] + " point på " + tid(S.rekordTid[S.kat]) + ". " : "") + "Du starter med " + OL_POINT + " point og mister ét for hvert sekund." }, k("Øv uden tid", "oev", "hjaelp" + (S.kat ? "" : " ikke-klar")) + k("Spil på tid", "tid", "indsend" + (S.kat ? "" : " ikke-klar")));
+                + bund(!S.kat ? g.besked || { kl: "peger", t: "Vælg med eller uden flammeprøve. De har hver sin highscore." } : { kl: "peger", t: (S.rekord[S.kat] ? "Din rekord er " + S.rekord[S.kat] + " point på " + tid(S.rekordTid[S.kat]) + ". " : "") + "Uret går i gang, når du ser skemaet. Du har " + OL_POINT + " point og mister ét for hvert sekund." }, k("Øv uden tid", "oev", "hjaelp" + (S.kat ? "" : " ikke-klar")) + k("Start og se udfyldt skema", "tid", "indsend" + (S.kat ? "" : " ikke-klar")));
         }
         var liste = '<div class="uk-olliste">' + g.o.liste.map(function (y) {
             var i = g.svar.indexOf(y);
@@ -952,7 +972,7 @@
             return h + '<div class="sk-bund bliv ' + (g.opgivet ? "svar" : "god") + '"><p class="st-tekst">' + t + "</p>" + k("Skift kategori", "kat", "hjaelp") + k("Øv uden tid", "oev", "hjaelp") + '<button type="button" class="sk-videre" data-uk="tid">' + (g.paaTid ? "Prøv igen på tid" : "Spil på tid") + "</button></div>";
         }
         var klar = g.o.flasker.every(function (x, i) { return g.svar[i]; });
-        return spm(g.paaTid ? '<span id="uk-ur">' + tid(olTid(g)) + "</span>" : "Uden tid", g.glas || g.gjort.length ? "" : "Klik på to flasker for at blande dem.", "Hvilket salt er der i hver af de seks flasker?") + liste
+        return spm(g.paaTid ? '<span id="uk-ur">' + tid(olTid(g)) + "</span>" : "Uden tid", g.glas ? "" : "Klik på et felt i skemaet for at se blandingen i glasset.", "Hvilket salt er der i hver af de seks flasker?") + liste
             + bund(g.besked, (g.glas ? k("Tøm glasset", "toem", "hjaelp") : "") + (g.paaTid ? "" : k("Giv et hint", "hint", "hjaelp")) + k("Giv op", "giv-op", "hjaelp") + k("Aflever", "aflever", "indsend" + (klar ? "" : " ikke-klar")));
     }
     function visKort() {
@@ -988,34 +1008,33 @@
         }).join("") + "</ul></div>";
         return h;
     }
-    var TEGN = { syre: "S", nh3: "N", varm: "V" };
     function celleHTML(g, i, j) {
-        if (i === j) return '<td class="uk-diag">' + (i + 1) + "</td>";
+        if (i === j) return '<td class="uk-diag"></td>';
         var a = Math.min(i, j), b = Math.max(i, j), l = g.gjort.filter(function (x) { return x.i === a && x.j === b; }), m = g.celle && g.celle[0] === a && g.celle[1] === b;
         if (!l.length) return '<td data-celle="' + a + "-" + b + '" class="uk-tom' + (m ? " valgt" : "") + '"></td>';
         var o = glasSe(g, { i: a, j: b }), farve = o.bund.length ? o.bund.filter(function (x) { return x.ord === o.farveOrd; })[0].farve : null;
-        var ekstra = {};
-        l.forEach(function (x) { if (x.syre) ekstra.S = 1; if (x.nh3) ekstra.N = 1; if (x.varm || x.kold) ekstra.V = 1; });
+        var ekstra = l.some(function (x) { return x.syre || x.nh3 || x.varm || x.kold; });
         var ind = farve ? '<i style="background:rgb(' + farve.join(",") + ')"></i>' : "";
         if (o.iod) ind += '<i style="background:rgb(150,78,16)" class="v"></i>';
         if (o.gas) ind += '<em title="bobler">◦◦</em>';
         if (o.lugt) ind += '<em title="lugt af ammoniak">NH₃</em>';
-        return '<td data-celle="' + a + "-" + b + '" class="' + (m ? "valgt" : "") + '">' + (ind || "–") + (Object.keys(ekstra).length ? "<sup>" + Object.keys(ekstra).join("") + "</sup>" : "") + "</td>";
+        return '<td data-celle="' + a + "-" + b + '" class="' + (m ? "valgt" : "") + '" title="' + (a + 1) + " + " + (b + 1) + ": " + U.ord(o) + '">' + (ind || "–") + (ekstra ? "<sup>+</sup>" : "") + "</td>";
     }
     function enkeltHTML(g, i, h) {
         var x = g.gjort.filter(function (z) { return z.i === i && z.j === undefined && (h === "ph" ? z.ph : (h === "flamme" ? z.flamme : z[h])); })[0];
         if (h === "varme") return "";
-        if (!x) return "<td></td>";
+        var enk = ' data-enk="' + i + "-" + h + '"';
+        if (!x) return '<td class="uk-tom"' + enk + ' title="' + { ph: "Mål pH i flaske ", flamme: "Hold flaske ", syre: "Tilsæt salpetersyre til flaske ", nh3: "Tilsæt ammoniakvand til flaske " }[h] + (i + 1) + (h === "flamme" ? " ind i flammen" : "") + '">?</td>';
         var S_ = salt(g.o.flasker[i]);
-        if (h === "ph") return '<td><b style="background:' + PHFARVE[U.pH(S_)] + '">' + U.pH(S_) + "</b></td>";
-        if (h === "flamme") { var f = U.flamme(S_); return '<td title="' + f.ord + '">' + (f.fil ? '<i class="fl-' + f.fil + '"></i>' : "–") + "</td>"; }
+        if (h === "ph") return "<td" + enk + '><b style="background:' + PHFARVE[U.pH(S_)] + '">' + U.pH(S_) + "</b></td>";
+        if (h === "flamme") { var f = U.flamme(S_); return "<td" + enk + ' title="' + f.ord + '">' + (f.fil ? '<i class="fl-' + f.fil + '"></i>' : "–") + "</td>"; }
         var o = glasSe(g, x);
-        return "<td title=\"" + U.ord(o) + '">' + (o.dyb ? '<i style="background:rgb(28,44,190)" class="v"></i>' : (o.bund.length ? '<i style="background:rgb(' + o.bund[0].farve.join(",") + ')"></i>' : (o.gas ? "<em>◦◦</em>" : "–"))) + "</td>";
+        return "<td" + enk + " title=\"" + U.ord(o) + '">' + (o.dyb ? '<i style="background:rgb(28,44,190)" class="v dyb"></i>' : (o.bund.length ? '<i style="background:rgb(' + o.bund[0].farve.join(",") + ')"></i>' : (o.gas ? "<em title=\"bobler\">◦◦</em>" : "–"))) + "</td>";
     }
     function celleTekst(g) {
         var c = g.celle;
         if (!c && g.fase === "slut") return "Klik på et felt for at se reaktionen på listen.";
-        if (!c) return "Prikken viser bundfaldets farve. Klik på et felt for at læse, hvad du så.";
+        if (!c) return "Klik på et felt for at se blandingen i glasset." + (g.o.hj.some(function (h) { return h !== "varme"; }) ? " Klik på et spørgsmålstegn for at lave prøven." : "");
         var l = g.gjort.filter(function (x) { return c[0] === c[1] ? x.i === c[0] && x.j === undefined : x.i === c[0] && x.j === c[1]; });
         if (!l.length) return c[0] === c[1] ? "Flaske " + (c[0] + 1) + " er ikke undersøgt alene." : (c[0] + 1) + " og " + (c[1] + 1) + " er ikke blandet" + (g.fase === "slut" ? "." : " endnu.");
         return l.map(function (x) {
@@ -1030,7 +1049,7 @@
     }
     function olPanel(g) {
         if (g.fase === "start") {
-            return '<div class="kort"><h2>Sådan gør du</h2><ol class="uk-saadan"><li>Bland flaskerne to og to. Resultaterne bliver skrevet i et skema.</li><li>Brug de to hjælpemidler på bordet, når skemaet ikke er nok.</li><li>Giv hver flaske et salt, og tryk Aflever.</li></ol></div>'
+            return '<div class="kort"><h2>Sådan gør du</h2><ol class="uk-saadan"><li>Se i skemaet, hvad der skete, da flaskerne blev blandet to og to.</li><li>Brug fældningstabellen til at finde ud af, hvilke salte der passer.</li><li>Klik på et felt i skemaet for at se blandingen i glasset. Du kan også blande flaskerne selv.</li><li>Brug de to hjælpemidler, når skemaet ikke er nok.</li><li>Vælg et salt under hver flaske, og tryk Aflever.</li></ol></div>'
                 + (S.kat && S.liste[S.kat] ? '<div class="kort uk-top"><h2>Top 5 ' + KAT[S.kat].navn.toLowerCase() + "</h2><div>" + top(S.liste[S.kat].uge, "Denne uge") + top(S.liste[S.kat].alle, "Alle tider") + "</div></div>" : "");
         }
         var n = g.o.flasker.length, enk = g.o.hj.filter(function (h) { return h !== "varme"; }), h, i, j;
@@ -1039,7 +1058,7 @@
         if (g.fase === "slut") h = '<div class="kort uk-loesning"><h2>Reaktionerne i dine flasker</h2><ul>' + reaktioner(g).map(function (x) {
             var valgt = g.celle && g.celle[0] !== g.celle[1] && x.n.indexOf((g.celle[0] + 1) + " + " + (g.celle[1] + 1)) >= 0;
             return "<li" + (valgt ? ' class="valgt"' : "") + "><b>" + x.n.map(function (n) { return n.replace(/ /g, ""); }).join(", ") + "</b><span>" + x.t.replace(/(\d) (?=[A-Z])/g, "$1\u00a0") + "</span></li>"; }).join("") + "</ul></div>";
-        h += '<div class="kort uk-skemakort"><h2>' + (g.fase === "slut" ? "Dit skema" : "Skemaet") + ' <button type="button" class="uk-saerlig" data-uk="ark">Særlige reaktioner</button></h2><table class="uk-skema"><thead><tr><th></th>';
+        h += '<div class="kort uk-skemakort"><h2>' + (g.fase === "slut" ? "Dit skema" : "Skemaet") + ' <button type="button" class="uk-saerlig" data-uk="ark">Særlige reaktioner</button></h2><table class="uk-skema"><thead><tr class="uk-over"><th></th><th colspan="' + n + '">Flaske blandet med flaske</th>' + (enk.length ? '<th colspan="' + enk.length + '">Prøv selv</th>' : "") + "</tr><tr><th></th>";
         for (i = 0; i < n; i++) h += "<th>" + (i + 1) + "</th>";
         enk.forEach(function (x) { h += '<th class="hj">' + { ph: "pH", flamme: "Flamme", syre: "HNO₃", nh3: "NH₃" }[x] + "</th>"; });
         h += "</tr></thead><tbody>";
@@ -1049,7 +1068,7 @@
             enk.forEach(function (x) { h += enkeltHTML(g, i, x); });
             h += "</tr>";
         }
-        return h + '</tbody></table><p class="uk-celletekst">' + celleTekst(g) + "</p></div>";
+        return h + '</tbody></table><p class="uk-tegn"><span><i></i> bundfald</span><span><b>–</b> intet bundfald</span>' + (/title="bobler"/.test(h) ? "<span><b>◦◦</b> bobler</span>" : "") + (/title="lugt af/.test(h) ? "<span><b>NH₃</b> lugt af ammoniak</span>" : "") + (/class="v"/.test(h) ? '<span><i class="brun"></i> brun væske</span>' : "") + (/<sup>/.test(h) ? '<span><b class="gul">+</b> du har tilsat mere</span>' : "") + '</p><p class="uk-celletekst">' + celleTekst(g) + "</p></div>";
     }
     /* Alle reaktioner mellem flaskerne; dem, faeldningstabellen ikke viser, staar foerst */
     function reaktioner(g) {
@@ -1295,7 +1314,7 @@
     };
 
     NK.UkendtFane = {
-        S: S, U: U, nyt: nyt, skift: skiftNiveau, handling: handling, forsoeg: forsoeg, olFlaske: olFlaske, olTing: olTing, vis: visAlt,
+        S: S, U: U, nyt: nyt, skift: skiftNiveau, handling: handling, forsoeg: forsoeg, olFlaske: olFlaske, olVis: olVis, olTing: olTing, vis: visAlt,
         letSvar: letSvar, spil: G, saetSpil: function (g) { S.spil[g.id] = g; visAlt(); }, nytOL: nytOL, vaelg: vaelg, visMenu: visMenu, stregUd: stregUd, olKat: olKat,
         aktiv: function () { return S.aktiv; },
         nyOpgave: function () { if (S.niveau !== "ol") handling("nyt"); },
@@ -1345,7 +1364,7 @@
         });
         cv.addEventListener("pointerleave", function () { G().bord.over = null; });
         fane.addEventListener("click", function (e) {
-            var b = e.target.closest ? e.target.closest("button, [data-celle], [data-streg], th.uk-klik") : null, g = G();
+            var b = e.target.closest ? e.target.closest("button, [data-celle], [data-enk], [data-streg], th.uk-klik") : null, g = G();
             if (!b) return;
             if (b.disabled) return;
             if (b.getAttribute("data-uk") === "giv-op") { if (!e.detail) holdTip(); }   /* selve klikket goer intet: se holdStart */
@@ -1356,7 +1375,8 @@
             else if (b.hasAttribute("data-vaelg")) vaelg(b.getAttribute("data-vaelg"));
             else if (b.hasAttribute("data-ude")) stregUd(b.getAttribute("data-ude"));
             else if (b.hasAttribute("data-streg")) { if (!g.faerdig) { var z = b.getAttribute("data-streg"); g.streget[z] = !g.streget[z]; visAlt(); } }
-            else if (b.hasAttribute("data-celle")) { g.celle = b.getAttribute("data-celle").split("-").map(Number); visPanel(); }
+            else if (b.hasAttribute("data-celle")) { var c_ = b.getAttribute("data-celle").split("-").map(Number); if (!olVis(c_[0], c_[1])) { g.celle = c_; visPanel(); } }
+            else if (b.hasAttribute("data-enk")) { var e_ = b.getAttribute("data-enk").split("-"); if (!olVis(+e_[0], undefined, e_[1])) { g.celle = [+e_[0], +e_[0]]; visPanel(); } }
             else if (b.classList.contains("uk-klik")) {
                 var i = b.getAttribute("data-kat") || b.getAttribute("data-an");
                 g.ioner[i] = !g.ioner[i]; visTabel();

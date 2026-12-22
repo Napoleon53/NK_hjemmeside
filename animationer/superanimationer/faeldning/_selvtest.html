@@ -215,6 +215,8 @@ function koer() {
         olForsk[o.flasker.slice().sort().join()] = 1;
         if (o.flasker.length !== 6 || o.liste.length !== 8 || o.hj.length !== 2 || o.flasker.some(function (k) { return o.liste.indexOf(k) < 0; })) olDaarlig.push("antal");
         if (U.loesninger(o.flasker, o.liste, o.hj).length !== 1) olDaarlig.push("ikke entydig " + o.flasker);
+        var alle15 = []; for (var i1 = 0; i1 < 6; i1++) for (var i2 = i1 + 1; i2 < 6; i2++) alle15.push({ i: i1, j: i2 });
+        if (U.muligeNu(o.flasker, o.liste, alle15, 2).length < 2) olDaarlig.push("det udfyldte skema er nok alene " + o.flasker);
         if (U.loesninger(o.flasker, o.liste, o.hj, true).length < 4) olDaarlig.push("for let " + o.flasker);
     }
     paastand("Kemi-OL: 25 opgaver, " + Object.keys(olForsk).length + " forskellige, præcis én løsning, og tabellen alene er ikke nok", !olDaarlig.length && Object.keys(olForsk).length >= 10, olDaarlig[0]);
@@ -314,6 +316,17 @@ function koer() {
     UF.handling("tid"); g = UF.spil(); husk();
     paastand("på tid: uret kører, og der er intet hint", !!d.getElementById("uk-ur") && !kort().querySelector('[data-uk="hint"]') && !!kort().querySelector('[data-uk="giv-op"]'));
     paastand("seks felter under flaskerne, og intet salt er afsløret", d.querySelectorAll(".uk-svar").length === 6 && Array.prototype.every.call(d.querySelectorAll(".uk-svar"), function (e) { return e.textContent === "?"; }));
+    /* Skemaet er udfyldt fra start */
+    paastand("alle 15 blandinger står i skemaet fra start, og ingen hjælpemidler er brugt", g.gjort.length === 15 && g.gjort.every(function (x) { return x.j !== undefined && !x.syre && !x.nh3 && !x.varm; }) && !d.querySelector('#uk-panel td.uk-tom[data-celle]') && !d.querySelector('#uk-panel td.valgt'));
+    tryk('.uk-skema td[data-celle="1-4"]');
+    paastand("et klik i skemaet stiller blandingen i glasset uden at lave noget om", !!g.glas && g.glas.i === 1 && g.glas.j === 4 && g.gjort.length === 15 && /<b>2 \+ 5<\/b>/.test(d.querySelector(".uk-celletekst").innerHTML)); frem(); husk();
+    UF.olFlaske(0); frem(); UF.olFlaske(2); frem();
+    paastand("flaskerne kan stadig blandes i hånden", g.glas.i === 0 && g.glas.j === 2 && g.gjort.length === 15);
+    g.o.hj.filter(function (h) { return h !== "varme"; }).forEach(function (h) {
+        tryk('.uk-skema td[data-enk="3-' + h + '"]'); for (var q4 = 0; q4 < 130; q4++) UF.billede(0.05); frem(); husk();
+        paastand("ét klik i kolonnen " + h + " laver prøven med flaske 4", g.gjort.some(function (x) { return x.i === 3 && x.j === undefined && x[h]; }) && !d.querySelector('.uk-skema td.uk-tom[data-enk="3-' + h + '"]'));
+    });
+    UF.handling("toem"); g.gjort = []; g.celle = null; UF.vis();     /* resten af testen begynder med et tomt skema */
     UF.handling("aflever"); paastand("tomme felter kan ikke afleveres", g.fase === "spil" && g.besked.kl === "peger");
     UF.olFlaske(0); frem(); UF.olFlaske(1); frem(); husk();
     paastand("to blandede flasker står i skemaet", g.gjort.length === 1 && !!g.glas && g.glas.j === 1);

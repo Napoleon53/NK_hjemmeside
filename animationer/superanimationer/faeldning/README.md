@@ -44,7 +44,11 @@ være der, når den er valgt. Direkte adresser: `#ukendt-salt` og `#kemi-ol`.
 - **Svær:** Ingen liste. Seks reagenser og flammeprøven, eleven skriver formlen. Ioner i tabellens kant kan streges ud.
 - **Kemi-OL:** Seks flasker, der kun kan blandes med hinanden, otte salte på listen (to er ikke i flaskerne) og to
   af fem hjælpemidler (salpetersyre, ammoniakvand, vandbad, pH-papir, flammeprøve). Et klik på en af de to
-  flasker igen begynder på et nyt glas. "Spil på tid" (1000 point, minus 1 pr. sekund og 60 pr. forkert aflevering, mindst 50) eller
+  flasker igen begynder på et nyt glas. **Skemaet er udfyldt fra start** med de 15 blandinger (Niels 23. dec. 2026: "mere en grubler,
+  end det handler om at være hurtigt med kliks"). Et klik på et felt stiller blandingen i glasset, så bundfaldet falder igen
+  (genvej til den præcise observation), og et klik på et spørgsmålstegn i kolonnen Prøv selv laver prøven med hjælpemidlet. Alt kan
+  stadig gøres i hånden på bordet. Hjælpemidlernes resultater er med vilje ikke udfyldt: Blandingerne alene løste 0 af 240 opgaver,
+  men med pH og flamme på forhånd var de fleste løst fra start. "Spil på tid" (1000 point, minus 1 pr. sekund og 60 pr. forkert aflevering, mindst 50) eller
   "Øv uden tid" (med hint). "Giv op" er der i begge og skal holdes nede i 1 sekund (Niels 23. dec.; en knap til nye flasker undervejs er fravalgt). I menuen under en flaske kan eleven strege salte ud med ✕; er der højst to tilbage, står de i feltet med spørgsmålstegn. Spillet streger aldrig selv ud. Hver opgave laves tilfældigt; en test gav 200 forskellige af 200.
 
 **Et svar godkendes først, når elevens egne forsøg afgør det** (Let, Middel og Svær). Ellers siger kortet, hvilket
