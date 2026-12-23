@@ -206,12 +206,20 @@ function koer() {
             var o = U.lav(n, []), alle = o.reagenser.concat(o.flamme ? ["flamme"] : []);
             forsk[o.x + "|" + o.liste.join() + "|" + o.reagenser.join()] = 1;
             if (U.tilbage(o.liste, o.x, alle).length !== 1 || o.liste.indexOf(o.x) < 0 || U.mindst(o.liste, o.x, alle) < 2) daarlige++;
+            if (n !== "let" && o.reagenser.some(function (r) { return o.liste.every(function (y) { return U.svar(y, r) === U.svar(o.liste[0], r); }); })) daarlige++;
         }
         paastand(n + ": 60 opgaver kan alle løses entydigt og kræver mindst to forsøg (" + Object.keys(forsk).length + " forskellige)", !daarlige && Object.keys(forsk).length >= 20, daarlige + " dårlige");
     });
-    var olForsk = {}, olDaarlig = [];
-    for (i = 0; i < 25; i++) {
-        o = U.lavOL();
+    var olForsk = {}, olDaarlig = [], olTid = 0;
+    for (i = 0; i < 45; i++) {
+        var tFoer = performance.now();
+        o = U.lavOL(U.OL_PAR[i % 9]);
+        olTid = Math.max(olTid, performance.now() - tFoer);
+        /* Uden det ene hjælpemiddel er der altid mindst én flaske, man ikke kan afgøre */
+        o.hj.forEach(function (h) {
+            var u = U.loesninger(o.flasker, o.liste, o.hj.filter(function (y) { return y !== h; }));
+            if (!u.some(function (l) { return l.some(function (y, nr) { return y !== o.flasker[nr]; }); })) olDaarlig.push(h + " er ikke nødvendig " + o.flasker);
+        });
         olForsk[o.flasker.slice().sort().join()] = 1;
         if (o.flasker.length !== 6 || o.liste.length !== 8 || o.hj.length !== 2 || o.flasker.some(function (k) { return o.liste.indexOf(k) < 0; })) olDaarlig.push("antal");
         if (U.loesninger(o.flasker, o.liste, o.hj).length !== 1) olDaarlig.push("ikke entydig " + o.flasker);
@@ -219,7 +227,7 @@ function koer() {
         if (U.muligeNu(o.flasker, o.liste, alle15, 2).length < 2) olDaarlig.push("det udfyldte skema er nok alene " + o.flasker);
         if (U.loesninger(o.flasker, o.liste, o.hj, true).length < 4) olDaarlig.push("for let " + o.flasker);
     }
-    paastand("Kemi-OL: 25 opgaver, " + Object.keys(olForsk).length + " forskellige, præcis én løsning, og tabellen alene er ikke nok", !olDaarlig.length && Object.keys(olForsk).length >= 10, olDaarlig[0]);
+    paastand("Kemi-OL: 45 opgaver, alle ni par hjælpemidler, begge skal bruges, højst " + Math.round(olTid) + " ms, " + Object.keys(olForsk).length + " forskellige, præcis én løsning, og tabellen alene er ikke nok", !olDaarlig.length && Object.keys(olForsk).length >= 10, olDaarlig[0]);
 
     overskrift("9. Ukendt salt: fanen spilles igennem");
     NK.visFane("ukendt");
@@ -378,6 +386,18 @@ function koer() {
         var ab = d.querySelector(".uk-arkboks"), at = ab.querySelector("table");
         paastand("arket med " + p.join(" og ") + " kan ses uden rullebjælke", ab.scrollHeight <= ab.clientHeight + 1 && at.scrollWidth <= ab.clientWidth - 40 && !/undefined|NaN/.test(ab.textContent), ab.scrollHeight + " / " + ab.clientHeight + ", " + at.scrollWidth + " / " + ab.clientWidth);
     });
+    d.getElementById("uk-ark").classList.remove("vis"); d.getElementById("teori").classList.add("vis");
+    var tb = d.querySelector("#teori .overlay-boks");
+    paastand("teorien kan ses uden rullebjælke", tb.scrollHeight <= tb.clientHeight + 1 && tb.scrollWidth <= tb.clientWidth, tb.scrollHeight + " / " + tb.clientHeight);
+    d.getElementById("teori").classList.remove("vis");
+    UF.spil().o.hj = ["nh3", "varme"]; UF.handling("ark");
+    paastand("arket har farveprikker ud for farverne", d.querySelectorAll("#uk-ark-ind .uk-prik").length >= 14 && !/(bundfald|væske|krystaller|nåle)/.test(Array.prototype.map.call(d.querySelectorAll("#uk-ark-ind td:nth-child(2)"), function (e) { return e.querySelector(".uk-prik") ? "" : e.textContent.replace(/intet bundfald/, ""); }).join()), d.querySelectorAll("#uk-ark-ind .uk-prik").length);
+    var tf = d.getElementById("teori-farver"), tfOrd = {};
+    Array.prototype.forEach.call(tf.querySelectorAll("span"), function (e) { tfOrd[e.querySelector("b").textContent] = e.lastChild.textContent.trim(); });
+    paastand("teorien viser alle farvede bundfald med prik og ord", Object.keys(tfOrd).length === 16 && tfOrd["PbI₂"] === "gult" && tfOrd["Fe(OH)₃"] === "rødbrunt" && tfOrd["Ag₂O"] === "brunt" && tf.querySelectorAll("span .uk-prik").length === 16, JSON.stringify(tfOrd));
+    NK.Data.KAT_ORDEN.forEach(function (k) { NK.Data.AN_ORDEN.forEach(function (a) {
+        if (NK.Data.opl(k, a) === "T" && (NK.Data.bundfald(k, a).ord !== "hvidt") !== (NK.Data.salt(k, a).formel in tfOrd)) paastand("farven på " + k + "-" + a + " mangler i teorien", false);
+    }); });
     UF.spil().o.hj = hjFoer;
     paastand("arket Særlige reaktioner åbner", d.getElementById("uk-ark").classList.contains("vis"));
     d.getElementById("uk-ark").classList.remove("vis");

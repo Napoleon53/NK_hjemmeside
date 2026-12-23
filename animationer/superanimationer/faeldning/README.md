@@ -75,6 +75,13 @@ i `U.maaVaere` holder blandinger ude, hvor virkeligheden er for uklar. I Kemi-OL
 efterlade mindst fire løsninger, og højst én flaske må være farvet. Forenklinger:
 Fe²⁺ iltes ikke, og flammefarver fra natriumurenheder er udeladt.
 
+**Ingen hjælpemidler til pynt** (Niels 23. dec. 2026: "hvis der er et kemikalie, så er det mindst brugbart for 1 flaske"):
+I Kemi-OL er begge hjælpemidler nødvendige i hver opgave; uden det ene er der mindst én flaske, man ikke kan afgøre
+(`U.godOL`). På Middel skal hvert reagens skille mindst ét af de seks salte fra de andre.
+
+**Farvekoden** (Niels 23. dec.): Teorien viser alle bundfald, der ikke er hvide, med prik og farveord (`teoriFarver` i
+`ukendt.js`, farverne fra `D.bundfald`). Arket Særlige reaktioner har de samme prikker: rund er bundfald, firkantet er væske.
+
 **To kategorier** (Niels 23. dec. 2026: "meget nemmere at få en god score med flammefarver"): Uden flammeprøve og Med
 flammeprøve vælges på startkortet, og hver har sin rekord og sin onlineliste (`KAT` i `ukendt.js`): `faeldning-ol-uden` og
 `faeldning-ol` (med; her ligger også resultaterne fra før delingen). Knappen Highscore i toplinjen er `../faelles/highscoreknap.js`

@@ -154,15 +154,15 @@
 .ftabel th.uk-ud { opacity: 0.4; text-decoration: line-through; text-decoration-thickness: 2px; }
 .ftabel td.uk-ud { opacity: 0.18; }
 
-html body .overlay-boks.teori-ark.uk-arkboks { position: relative; max-width: 920px; padding: 14px 24px 16px; }
+html body .overlay-boks.teori-ark.uk-arkboks { position: relative; max-width: 960px; padding: 14px 24px 16px; }
 html body .overlay-boks.teori-ark.uk-arkboks h2 { margin-bottom: 4px; }
 .uk-arkboks .knapper { position: absolute; top: 10px; right: 22px; margin: 0; }
 .uk-arkskema { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.25; color: #1f2430; }
 .uk-arkskema th, .uk-arkskema td { padding: 1.5px 10px; text-align: left; vertical-align: baseline; border-bottom: 1px solid #e4dfcf; }
 .uk-arkskema .hoved th { padding-top: 7px; font-weight: 600; font-size: 0.86rem; color: #1f5f93; border-bottom: 2px solid #b9cfe0; }
-.uk-arkskema th:first-child, .uk-arkskema td:first-child { width: 190px; white-space: nowrap; }
+.uk-arkskema th:first-child, .uk-arkskema td:first-child { width: 170px; white-space: nowrap; }
 .uk-arkskema td:first-child { font-weight: 600; }
-.uk-arkskema th:nth-child(2) { width: 270px; }
+.uk-arkskema th:nth-child(2) { width: 312px; }
 .uk-arkskema td:last-child { white-space: nowrap; }
 .uk-arkflamme { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 10px; font-size: 0.9rem; color: #1f2430; }
 .uk-arkflamme b { font-weight: 600; color: #1f5f93; }
@@ -187,3 +187,17 @@ html body .overlay-boks.teori-ark.uk-arkboks h2 { margin-bottom: 4px; }
     #uk-kort .sk-bund { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
     html body.papirkort.papirkort .tekstboks.scenekort#uk-kort .sk-bund .st-tekst:not(:empty) { flex: 1 1 100%; }
 }
+
+/* Farvekoden i teorien og paa arket Saerlige reaktioner. Rund = bundfald, firkantet = vaeske */
+.uk-prik { display: inline-block; width: 13px; height: 13px; margin-right: 6px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.45); vertical-align: -2px; }
+.uk-prik.v { border-radius: 3px; }
+html body .overlay-boks.teori-ark.teori-bred { max-width: 940px; }
+.teori-spalter { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; }
+html body .overlay-boks.teori-ark .teori-spalter h3.teori-hoved { margin-top: 0; }
+.teori-farver { border-top: 1px solid #e4dfd2; color: #2d3443; font-size: 0.9rem; }
+.teori-farver div { display: grid; grid-template-columns: 50px 1fr 1fr; gap: 3px 10px; padding: 5px 0; border-bottom: 1px solid #ece8dd; }
+.teori-farver em { font-style: normal; font-weight: 500; color: #1d2433; }
+.teori-farver span { white-space: nowrap; }
+.teori-farver span:nth-of-type(2n+1) { grid-column: 2; }
+.teori-farve { display: block; }
+@media (max-width: 860px) { .teori-spalter { grid-template-columns: 1fr; } }

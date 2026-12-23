@@ -270,6 +270,8 @@
             var x = NK.tilfaeldig(kand);
             if (D.OPL_FARVE[s(x).kat.id]) continue;
             if (U.tilbage(kand, x, rea).length !== 1 || U.mindst(kand, x, rea) < 2) continue;
+            /* Hvert reagens skal kunne skille mindst ét af de seks salte fra de andre */
+            if (rea.some(function (r) { return kand.every(function (k) { return svar(k, r) === svar(kand[0], r); }); })) continue;
             /* Farven skal bruges mindst ét sted */
             var farver = rea.some(function (r) {
                 var o = {};
@@ -351,15 +353,20 @@
             return d.join("/");
         });
     };
+    /* Ét opslag pr. hjaelpemidler, saa der ikke bygges en lang noegle hver gang */
+    var paraLager = {};
+    function lager(hj, kunTabel) { var n = hj.join() + "|" + !!kunTabel; return paraLager[n] || (paraLager[n] = { en: {}, to: {} }); }
     /* Hvor mange maader kan saltene paa listen fordeles i flaskerne, saa alt passer? */
     U.loesninger = function (flasker, liste, hj, kunTabel, loft) {
-        var n = flasker.length, ud = [], brugt = {}, valgt = [];
+        var n = flasker.length, ud = [], brugt = {}, valgt = [], L = lager(hj, kunTabel);
+        function en(x) { var v = L.en[x]; return v === undefined ? (L.en[x] = U.enkelt(x, hj, kunTabel)) : v; }
+        function to(x, y) { var r = L.to[x] || (L.to[x] = {}), v = r[y]; return v === undefined ? (r[y] = U.dobbelt(x, y, hj, kunTabel)) : v; }
         (function gaa(i) {
             if (ud.length >= (loft || 1e9)) return;
             if (i === n) { ud.push(valgt.slice()); return; }
             liste.forEach(function (y) {
-                if (brugt[y] || U.enkelt(y, hj, kunTabel) !== U.enkelt(flasker[i], hj, kunTabel)) return;
-                for (var j = 0; j < i; j++) if (U.dobbelt(valgt[j], y, hj, kunTabel) !== U.dobbelt(flasker[j], flasker[i], hj, kunTabel)) return;
+                if (brugt[y] || en(y) !== en(flasker[i])) return;
+                for (var j = 0; j < i; j++) if (to(valgt[j], y) !== to(flasker[j], flasker[i])) return;
                 brugt[y] = true; valgt.push(y);
                 gaa(i + 1);
                 valgt.pop(); brugt[y] = false;
@@ -400,14 +407,17 @@
     /* To hjaelpemidler. Syre og ammoniakvand, vandbad, papir og flamme */
     U.OL_PAR = [["syre", "nh3"], ["syre", "varme"], ["syre", "flamme"], ["nh3", "varme"], ["nh3", "ph"], ["nh3", "flamme"], ["varme", "ph"], ["varme", "flamme"], ["syre", "ph"]];
     U.lavOL = function (hj) {
-        for (var f = 0; f < 60000; f++) {
-            var h = hj || NK.tilfaeldig(U.OL_PAR);
+        var h = hj || NK.tilfaeldig(U.OL_PAR);
+        for (var f = 0; f < 400000; f++) {
             var liste = udtag(U.UKENDTE, U.OL_LISTE);
             if (!U.maaVaere(liste, h)) continue;
-            var fl = liste.slice(0, U.OL_FLASKER);
-            if (!U.godOL(fl, liste, h)) continue;
-            var orden = liste.slice().sort(function (x, y) { return s(x).navn.localeCompare(s(y).navn, "da"); });
-            return { niveau: "ol", flasker: fl, liste: orden, hj: h.slice() };
+            /* Faa lister duer, saa alle 28 valg af de to salte, der ikke er i flaskerne, proeves */
+            for (var a = 0; a < liste.length; a++) for (var b = a + 1; b < liste.length; b++) {
+                var fl = liste.filter(function (k, i) { return i !== a && i !== b; });
+                if (!U.godOL(fl, liste, h)) continue;
+                var orden = liste.slice().sort(function (x, y) { return s(x).navn.localeCompare(s(y).navn, "da"); });
+                return { niveau: "ol", flasker: fl, liste: orden, hj: h.slice() };
+            }
         }
         return null;
     };
@@ -422,10 +432,12 @@
         if (sker < 6) return false;
         /* Faeldningstabellen alene efterlader mindst fire muligheder, og hjaelpemidlerne
            brugt paa flaskerne hver for sig kan heller ikke afgoere det */
-        if (U.loesninger(fl, liste, h, true, 4).length < 4) return false;
         var ens = {};
         liste.forEach(function (k) { var e = U.enkelt(k, h); ens[e] = (ens[e] || 0) + 1; });
         if (fl.filter(function (k) { return ens[U.enkelt(k, h)] > 1; }).length < 4) return false;
-        return U.loesninger(fl, liste, h, false, 2).length === 1;
+        if (U.loesninger(fl, liste, h, true, 4).length < 4) return false;
+        if (U.loesninger(fl, liste, h, false, 2).length !== 1) return false;
+        /* Intet hjaelpemiddel er til pynt: uden det er der mindst én flaske, man ikke kan afgoere */
+        return h.every(function (x) { return U.loesninger(fl, liste, h.filter(function (y) { return y !== x; }), false, 2).length > 1; });
     };
 }());

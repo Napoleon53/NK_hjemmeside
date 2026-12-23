@@ -957,7 +957,7 @@
     function olKort(g) {
         if (g.fase === "start") {
             return spm("Kemi-OL", "", "Hvilket salt er der i hver af de seks flasker?")
-                + '<p class="uk-regler">Flaskerne er blandet med hinanden to og to, og et skema viser, hvad der skete. Listen har otte salte, så to af dem er ikke i flaskerne. Skemaet er ikke nok til at finde alle seks, så du skal også bruge de to hjælpemidler på bordet.</p>'
+                + '<p class="uk-regler">Flaskerne er blandet med hinanden to og to, og et skema viser, hvad der skete. Listen har otte salte, så to af dem er ikke i flaskerne. Skemaet er ikke nok til at finde alle seks, så du får også brug for begge hjælpemidler på bordet.</p>'
                 + '<div class="sk-svar chips uk-chips uk-kat">' + ["uden", "med"].map(function (x) { return '<button type="button" class="sk-knap' + (S.kat === x ? " valgt" : "") + '" data-kat="' + x + '" aria-pressed="' + (S.kat === x) + '">' + KAT[x].navn + "</button>"; }).join("") + "</div>"
                 + bund(!S.kat ? g.besked || { kl: "peger", t: "Vælg med eller uden flammeprøve. De har hver sin highscore." } : { kl: "peger", t: (S.rekord[S.kat] ? "Din rekord er " + S.rekord[S.kat] + " point på " + tid(S.rekordTid[S.kat]) + ". " : "") + "Uret går i gang, når du ser skemaet. Du har " + OL_POINT + " point og mister ét for hvert sekund." }, k("Øv uden tid", "oev", "hjaelp" + (S.kat ? "" : " ikke-klar")) + k("Start og se udfyldt skema", "tid", "indsend" + (S.kat ? "" : " ikke-klar")));
         }
@@ -1163,9 +1163,39 @@
     /* ----- Arket med de saerlige reaktioner --------------------------------------- */
     /* Et skema med en raekke pr. reaktion (Niels 22. dec. 2026). Det, man ser, kommer fra U.se, saa arket
        og glasset altid siger det samme */
+    /* Farvekoden i teorien og paa arket: en prik i bundfaldets eller vaeskens farve foran ordene */
+    var VAESKE = { "dybblå væske": [28, 44, 190], "brun væske": [150, 78, 16], "gyldne krystaller": [226, 176, 40], "hvide nåle": [244, 244, 242] };
+    function prik(farve, slags) { return '<i class="uk-prik' + (slags ? " " + slags : "") + '" style="background:rgb(' + farve.join(",") + ')"></i>'; }
+    function farvet(tekst, o) {
+        if (o && o.bund.length) {
+            var b = o.bund.filter(function (x) { return x.ord === o.farveOrd; })[0];
+            tekst = tekst.replace(o.farveOrd + " bundfald", function (m) { return prik(b.farve) + m; });
+        }
+        for (var n in VAESKE) if (VAESKE.hasOwnProperty(n)) tekst = tekst.replace(n, function (m) { return prik(VAESKE[n], /væske/.test(n) ? "v" : "") + m; });
+        return tekst;
+    }
+    /* Alle bundfald, der ikke er hvide, hentet fra de samme data som glassene */
+    function teoriFarver() {
+        var ud = [];
+        ["Ag", "Pb", "Cu", "Fe2", "Fe3"].forEach(function (k) {
+            var r = [];
+            D.AN_ORDEN.forEach(function (a) {
+                var x = U.SAERLIG[k + "-" + a], b = null;
+                if (x && k === "Ag" && x.bund) b = x.bund;
+                else if (D.opl(k, a) === "T") { b = D.bundfald(k, a); b = { formel: D.salt(k, a).formel, farve: b.farve, ord: b.ord }; }
+                if (b && b.ord !== "hvidt") r.push("<span>" + prik(b.farve) + "<b>" + b.formel + "</b> " + b.ord + "</span>");
+            });
+            ud.push('<div><em>' + D.ionTekst(D.ion(k)) + "</em>" + r.join("") + "</div>");
+        });
+        /* Natriumsulfid er med i Dråbeforsøg */
+        ud.push("<div><em>S²⁻</em>" + ["Ag₂S", "CuS", "Fe₂S₃"].map(function (f) { return "<span>" + prik([30, 30, 32]) + "<b>" + f + "</b> sort</span>"; }).join("") + "</div>");
+        NK.el("teori-farver").innerHTML = ud.join("");
+        var pb = D.bundfald("Pb", "I");
+        NK.el("teori-farve-eks").innerHTML = prik(pb.farve) + pb.ord + " bundfald";
+    }
     function arkHTML(g) {
         var hj = g.o.hj, ud = "";
-        function ser(a, b, x) { var o = { a: salt(a), b: b ? salt(b) : null }; for (var n in x || {}) o[n] = x[n]; return U.ord(U.se(o)); }
+        function ser(a, b, x) { var o = { a: salt(a), b: b ? salt(b) : null }; for (var n in x || {}) o[n] = x[n]; o = U.se(o); return farvet(U.ord(o), o); }
         function del(navn, r) {
             ud += '<tbody><tr class="hoved"><th>' + navn + "</th><th>Det ser du</th><th>Reaktionsskema</th></tr>"
                 + r.map(function (x) { return "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + (x[2] || "ingen reaktion") + "</td></tr>"; }).join("") + "</tbody>";
@@ -1198,9 +1228,9 @@
             return [D.ionTekst(D.ion(k)) + (k === "Mg" ? " uden NH₄⁺" : ""), ser(a, null, { nh3: true }), nyt(a, null, { nh3: true })];
         })));
         if (hj.indexOf("varme") >= 0) del("Vandbad til", [
-            ["PbCl₂", "opløses, hvide nåle ved afkøling", nyt("Pb-NO3", "Na-Cl", { varm: true })],
-            ["PbBr₂", "opløses, hvide nåle ved afkøling", nyt("Pb-NO3", "K-Br", { varm: true })],
-            ["PbI₂", "opløses, gyldne krystaller ved afkøling", nyt("Pb-NO3", "K-I", { varm: true })],
+            ["PbCl₂", farvet("opløses, hvide nåle ved afkøling"), nyt("Pb-NO3", "Na-Cl", { varm: true })],
+            ["PbBr₂", farvet("opløses, hvide nåle ved afkøling"), nyt("Pb-NO3", "K-Br", { varm: true })],
+            ["PbI₂", farvet("opløses, gyldne krystaller ved afkøling"), nyt("Pb-NO3", "K-I", { varm: true })],
             ["Cu(OH)₂", ser("Cu-SO4", "Na-OH", { varm: true }), nyt("Cu-SO4", "Na-OH", { varm: true })]
         ]);
         if (hj.indexOf("ph") >= 0) del("pH-papir i", [
@@ -1350,6 +1380,7 @@
     };
 
     NK.UkendtFane.init = function () {
+        teoriFarver();
         S.laerred = new NK.Laerred(NK.el("uk-laerred"));
         var cv = NK.el("uk-laerred"), fane = NK.el("fane-ukendt");
         function punkt(e) { var r = cv.getBoundingClientRect(), z = window.NK_SKALA || 1; return [(e.clientX - r.left) / z, (e.clientY - r.top) / z]; }
