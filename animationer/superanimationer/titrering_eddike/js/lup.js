@@ -20,7 +20,8 @@
 
     var N = K.FIGURER;
     var FRI_MAKS = 6;            /* hoejst saa mange fri OH⁻ i luppen */
-    var RAND = 0.8;              /* figurerne holder sig inden for denne radius */
+    var RAND = 0.94;             /* hele figuren holder sig inden for denne radius */
+    var PX = 0.105;              /* skriftens stoerrelse i forhold til luppens radius */
 
     var FARVE = {
         syre: { bund: "#eef1f4", kant: "#8f99a4", tekst: "#1c1f26" },
@@ -48,6 +49,14 @@
                 vx: 0, vy: 0, fase: "fri", ph: NK.r(0, 6), alfa: 1, reserveret: false
             });
         }
+        /* Figurerne begynder spredt, saa alle formler kan laeses fra start */
+        for (i = 0; i < 200; i++) this.spred(1);
+    };
+
+    /* Er der noget i gang (en OH⁻ paa vej ind, et H⁺, der hopper)? */
+    P.travl = function () {
+        if (this.hop.length) return true;
+        return this.figurer.some(function (f) { return (f.fase === "ind" && f.slags === "oh") || f.fase === "soeg" || f.fase === "hop"; });
     };
 
     P.syreTilbage = function () {
@@ -70,9 +79,10 @@
         while (this.inde < k) {
             this.inde++;
             var x = NK.r(-0.25, 0.25);
-            this.figurer.push({ slags: "oh", x: x, y: -1.15, vx: 0, vy: 0.9, fase: "ind", ph: NK.r(0, 6), maal: null, t: 0, alfa: 1 });
-            this.figurer.push({ slags: "na", x: x + NK.r(0.15, 0.25) * (Math.random() < 0.5 ? -1 : 1), y: -1.25,
-                vx: 0, vy: 0.8, fase: "ind", ph: NK.r(0, 6), t: 0, alfa: 1 });
+            this.figurer.push({ slags: "oh", x: x, y: -1.15, vx: 0, vy: 1.8, fase: "ind", ph: NK.r(0, 6), maal: null, t: 0, alfa: 1 });
+            /* Na⁺ spredes ud i luppen, saa de ikke klumper sig sammen (gen 3) */
+            this.figurer.push({ slags: "na", x: NK.r(-0.55, 0.55), y: -1.25, stop: NK.r(-0.5, 0.55),
+                vx: 0, vy: 1.6, fase: "ind", ph: NK.r(0, 6), t: 0, alfa: 1 });
         }
     };
 
@@ -96,13 +106,13 @@
         var mig = this;
         var tid = (this.tid || 0) + dt;
         this.tid = tid;
-        var drej = 0.22;           /* omroererens langsomme hvirvel, rad/s */
+        var drej = 0.08;           /* omroererens langsomme hvirvel, rad/s (rolig, saa figurerne kan naa at vige) */
 
         this.figurer.forEach(function (f) {
             f.t = (f.t || 0) + dt;
             if (f.fase === "ind") {
                 f.y += f.vy * dt;
-                if (f.y > -0.55) {
+                if (f.y > (f.stop !== undefined ? f.stop : -0.55)) {
                     f.fase = f.slags === "oh" ? "soeg" : "fri";
                     f.vx = 0; f.vy = 0;
                 }
@@ -122,32 +132,25 @@
                     mig.hop.push({ fra: f.maal, til: f, t: 0 });
                     return;
                 }
-                var fart = 1.3;
+                var fart = 2.2;
                 f.x += dx / d * fart * dt;
                 f.y += dy / d * fart * dt;
                 return;
             }
             if (f.slags === "vand") {
-                f.alfa -= dt * 0.8;
+                f.alfa -= dt * 1.4;
                 f.y -= dt * 0.05;
                 return;
             }
             /* Resten driver rundt med hvirvlen og lidt tilfaeldig bevaegelse */
             if (f.fase === "hop") return;
-            var r = Math.sqrt(f.x * f.x + f.y * f.y);
-            var vx = -f.y * drej + Math.sin(tid * 0.9 + f.ph * 3.1) * 0.05;
-            var vy = f.x * drej + Math.cos(tid * 0.7 + f.ph * 2.3) * 0.05;
-            f.x += vx * dt;
-            f.y += vy * dt;
-            if (r > RAND) {
-                f.x *= RAND / r;
-                f.y *= RAND / r;
-            }
+            f.x += (-f.y * drej + Math.sin(tid * 0.9 + f.ph * 3.1) * 0.03) * dt;
+            f.y += (f.x * drej + Math.cos(tid * 0.7 + f.ph * 2.3) * 0.03) * dt;
         });
 
         /* H⁺ hopper fra syren over til OH⁻ */
         this.hop = this.hop.filter(function (h) {
-            h.t += dt / 0.45;
+            h.t += dt / 0.5;
             if (h.t >= 1) {
                 h.fra.slags = "acetat";
                 h.fra.reserveret = false;
@@ -159,35 +162,44 @@
             return true;
         });
 
-        /* Figurerne skubber let til hinanden, saa pillerne ikke daekker hinanden */
-        var fs = this.figurer;
-        for (var i = 0; i < fs.length; i++) {
-            var a = fs[i];
-            if (a.fase === "ind" || a.slags === "vand") continue;
-            for (var j = i + 1; j < fs.length; j++) {
-                var b = fs[j];
-                if (b.fase === "ind" || b.slags === "vand") continue;
-                if ((a.fase === "hop" || a.fase === "soeg") && (b === a.maal)) continue;
-                if ((b.fase === "hop" || b.fase === "soeg") && (a === b.maal)) continue;
-                var dx = b.x - a.x, dy = (b.y - a.y) * 1.8;
-                var minD = storrelse(a) + storrelse(b);
-                var d2 = dx * dx + dy * dy;
-                if (d2 < minD * minD && d2 > 1e-6) {
-                    var d = Math.sqrt(d2), skub = (minD - d) * 0.5 * Math.min(1, dt * 6);
-                    a.x -= dx / d * skub; a.y -= dy / d * skub / 1.8;
-                    b.x += dx / d * skub; b.y += dy / d * skub / 1.8;
-                }
-            }
-        }
+        this.spred(Math.min(1, dt * 5));
 
         this.figurer = this.figurer.filter(function (f) { return f.alfa > 0; });
     };
 
-    /* Figurens halve bredde i luppens enheder (til skubbet) */
-    function storrelse(f) {
-        if (f.slags === "syre" || f.slags === "acetat") return 0.2;
-        if (f.slags === "oh") return 0.09;
-        return 0.075;
+    /* Figurerne viger roligt for hinanden og for luppens kant, saa alle formler kan
+       laeses (19. dec. 2026). Hver figur er en kasse (pillerne er brede og lave), og to
+       kasser, der overlapper, skubbes fra hinanden ad den korteste vej. */
+    P.spred = function (del) {
+        var fs = this.figurer.filter(function (f) { return f.fase !== "ind" && f.slags !== "vand"; });
+        var i, j, a, b;
+        function reagerer(x, y) { return (x.fase === "hop" || x.fase === "soeg") && x.maal === y; }
+        for (i = 0; i < fs.length; i++) {
+            a = fs[i];
+            for (j = i + 1; j < fs.length; j++) {
+                b = fs[j];
+                if (reagerer(a, b) || reagerer(b, a)) continue;
+                var ma = maal(a), mb = maal(b), dx = b.x - a.x, dy = b.y - a.y;
+                var ox = ma.x + mb.x + 0.02 - Math.abs(dx), oy = ma.y + mb.y + 0.02 - Math.abs(dy);
+                if (ox <= 0 || oy <= 0) continue;
+                if (oy <= ox) { var sy = (dy < 0 ? -1 : 1) * oy * 0.5 * del; a.y -= sy; b.y += sy; }
+                else { var sx = (dx < 0 ? -1 : 1) * ox * 0.5 * del; a.x -= sx; b.x += sx; }
+            }
+        }
+        fs.forEach(function (f) {
+            if (f.fase === "soeg" || f.fase === "hop") return;
+            var m = maal(f), hx = Math.abs(f.x) + m.x, hy = Math.abs(f.y) + m.y, r = Math.sqrt(hx * hx + hy * hy);
+            if (r <= RAND) return;
+            f.x -= (f.x < 0 ? -1 : 1) * Math.min(Math.abs(f.x), (r - RAND) * hx / r);
+            f.y -= (f.y < 0 ? -1 : 1) * Math.min(Math.abs(f.y), (r - RAND) * hy / r);
+        });
+    };
+
+    /* Figurens halve bredde og hoejde i luppens enheder */
+    function maal(f) {
+        if (f.slags === "syre" || f.slags === "acetat") return { x: 2.85 * PX, y: 0.9 * PX };
+        if (f.slags === "oh") return { x: 1.35 * PX, y: 1.35 * PX };
+        return { x: 1.15 * PX, y: 1.15 * PX };
     }
 
     /* ----- Tegning ------------------------------------------------------------------ */
@@ -232,7 +244,8 @@
        farve bag figurerne, v.lys: den gule kant banker */
     P.tegn = function (ctx, cx, cy, R, opt) {
         opt = opt || {};
-        var px = NK.klamp(Math.round(R * 0.075), 12, 16);
+        var px = opt.px || Math.max(12, R * PX);
+        var rest = this.syreTilbage() === 1 && this.restAlfa !== undefined ? this.restAlfa : 1;
         ctx.save();
         /* Skygge og ramme */
         ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
@@ -261,7 +274,7 @@
         var liste = this.figurer.slice().sort(function (a, b) { return orden[a.slags] - orden[b.slags]; });
         liste.forEach(function (f) {
             var p = pos(f);
-            if (f.slags === "syre") pille(ctx, p.x, p.y, "CH₃COOH", px, FARVE.syre, f.alfa);
+            if (f.slags === "syre") pille(ctx, p.x, p.y, "CH₃COOH", px, FARVE.syre, f.alfa * rest);
             else if (f.slags === "acetat") pille(ctx, p.x, p.y, "CH₃COO⁻", px, FARVE.acetat, f.alfa);
             else if (f.slags === "oh") kugle(ctx, p.x, p.y, px * 1.35, "OH⁻", Math.max(12, px - 1), FARVE.oh, f.alfa);
             else if (f.slags === "na") kugle(ctx, p.x, p.y, px * 1.15, "Na⁺", Math.max(12, px - 2), FARVE.na, f.alfa * 0.9);

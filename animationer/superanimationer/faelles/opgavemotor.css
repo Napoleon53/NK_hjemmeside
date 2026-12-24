@@ -128,6 +128,8 @@ html body.papirkort.papirkort .om-kort .sk-luk:hover { background-color: rgba(19
 .om-spilfelt input { width: 11em; padding: 7px 10px; border: 1.5px solid #c9c3b3; border-radius: 8px; background-color: #ffffff; font: inherit; color: #1d2433; }
 .om-spilfelt .om-point { font-size: 1.25rem; font-weight: 600; color: #1a5a94; }
 .om-besked.bar { padding: 0; border: 0; background: none; }
+.om-spilfelt .om-ur { font-size: 1.25rem; color: #3a4150; }
+.om-spilfelt .om-ur b { display: inline-block; min-width: 2.6em; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #1d2433; }
 .om-bar { height: 14px; margin: 6px 0 2px; border-radius: 7px; background-color: #ece8de; overflow: hidden; }
 .om-bar > span { display: block; width: 100%; height: 100%; border-radius: 7px; background-color: #e0b22e; }
 .om-besked.peger.stor .om-rigtigt { color: #3a4150; font-size: 1.15rem; font-weight: 600; }
@@ -206,3 +208,49 @@ header.om-trang { gap: 10px; }
 .om-nulstillag .om-slutkort h2 { color: #1d2433; }
 .om-nulstillag .om-slut-knapper .om-slut-ja { background-color: #3a4150; }
 .om-nulstillag .om-slut-knapper .om-slut-ja:hover { background-color: #4d5566; }
+
+/* ----- Trin for trin eller Regn selv (R33, 19. dec. 2026, bygget til titrering_eddike) -----
+   Kontakten oeverst til hoejre paa kortet. Kun med opt.regnSelv i opgavemotor.js. */
+html body.papirkort.papirkort .om-kort .om-maade { position: absolute; z-index: 2; top: 8px; right: 12px; display: flex; gap: 2px; padding: 2px; border: 1.5px solid #d9d4c6; border-radius: 9px; background-color: #f1eee6; }
+html body.papirkort.papirkort .om-kort .om-maade[hidden] { display: none; }
+html body.papirkort.papirkort .om-kort .om-maade button { padding: 4px 11px; border: 0; border-radius: 7px; background: none; color: #5b6270; font-family: inherit; font-size: 0.86rem; font-weight: 500; line-height: 1.2; cursor: pointer; white-space: nowrap; }
+html body.papirkort.papirkort .om-kort .om-maade button:hover:not(.valgt) { color: #1d2433; background-color: rgba(255, 255, 255, 0.6); }
+html body.papirkort.papirkort .om-kort .om-maade button.valgt { background-color: #ffffff; color: #1d2433; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); cursor: default; }
+html body.papirkort.papirkort .om-kort.har-maade .sk-tekst { padding-right: 216px; }
+html body.papirkort.papirkort .om-kort.har-maade.handling .om-ind { padding-right: 380px; }
+html body.papirkort.papirkort .om-kort.har-maade.handling .sk-tekst { padding-right: 0; }
+html body.papirkort.papirkort .om-kort.har-maade.handling .om-raekke { right: 216px; }
+/* I Regn selv har kortet kun opgaven: hint og Indsend svar staar til hoejre under kontakten */
+html body.papirkort.papirkort .om-kort.regn .om-svarplads { display: none; }
+html body.papirkort.papirkort .om-kort.regn .om-ind { min-height: 78px; padding-right: 300px; }
+html body.papirkort.papirkort .om-kort.har-maade.regn .sk-tekst { padding-right: 0; }
+html body.papirkort.papirkort .om-kort.regn .om-raekke { position: absolute; top: 44px; right: 16px; margin: 0; }
+html body.papirkort.papirkort .om-kort.regn.loest .om-raekke { top: 44px; }
+/* Kontakten paa tavlen (regnSelv.paaTavlen, Niels 20. dec. 2026): scenens stilark giver pladsen.
+   Kortet har da formaalet som en rolig linje og knapperne til hoejre for opgaven */
+.om-lag .om-maade.paa-tavlen { position: absolute; z-index: 3; display: flex; gap: 2px; padding: 2px; border: 1.5px solid #d9d4c6; border-radius: 9px; background-color: #ece8dd; pointer-events: auto; }
+.om-lag .om-maade.paa-tavlen[hidden] { display: none; }
+.om-lag .om-maade.paa-tavlen button { padding: 2px 12px; border: 0; border-radius: 7px; background: none; color: #4b5260; font-family: inherit; font-size: 14.5px; font-weight: 500; line-height: 1.25; cursor: pointer; white-space: nowrap; }
+.om-lag .om-maade.paa-tavlen button:hover:not(.valgt) { color: #1d2433; background-color: rgba(255, 255, 255, 0.65); }
+.om-lag .om-maade.paa-tavlen button.valgt { background-color: #2a76ac; color: #ffffff; font-weight: 600; cursor: default; }
+html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest) .om-ind { padding-right: 0; }
+html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest) .om-indl { color: #4b5260; }
+html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest) .om-indl + .sk-spm { display: block; margin-top: 3px; padding-right: 300px; }
+html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest):not(:has(.om-indl)) .om-ind { min-height: 56px; padding-right: 300px; }
+html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest) .om-raekke { top: 40px; }
+html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest):not(:has(.om-indl)) .om-raekke { top: 15px; }
+html body.papirkort.papirkort .om-kort.fri-top.regn .knap.indsend { justify-content: center; text-align: center; }
+/* Felterne paa tavlen (input data-regn i laget). Laget tager ellers ikke imod musen. */
+.om-lag input[data-regn] { pointer-events: auto; box-sizing: border-box; width: 6.6em; padding: 2px 8px; border: 2px solid #e0a91a; border-radius: 7px; background-color: #fff8e1; font: inherit; font-weight: 600; color: #1d2433; text-align: right; }
+.om-lag input[data-regn]::placeholder { color: #a09a8a; font-weight: 400; text-align: left; }
+.om-lag input[data-regn]:focus { outline: none; border-color: #2a76ac; box-shadow: 0 0 0 1px #2a76ac; background-color: #ffffff; }
+.om-lag input[data-regn].forkert { border-color: #c4493c; background-color: #fdf0ee; }
+.om-lag input[data-regn]:disabled { opacity: 0.6; }
+/* Formel, mellemregning, facit (trinvis, 20. dec. 2026): hvide, tomme felter paa en tavle med
+   klassen om-trinvis, og et gult maerke efter linjen, til der er skrevet noget */
+.om-lag .om-trinvis input[data-regn] { width: 5em; padding: 1px 6px; background-color: #ffffff; font-weight: 500; text-align: center; }
+.om-lag .om-trinvis input[data-regn].forkert { background-color: #fdf0ee; }
+.om-lag .om-trinvis input[data-regn].om-symbol { width: 2.9em; }
+.om-lag .om-trinvis input[data-regn].om-stof { width: 7em; }
+.om-trinvis .om-her { display: inline-block; margin-left: 12px; padding: 2px 10px; border-radius: 7px; background-color: #f2c53d; color: #33290a; font-size: 14px; font-weight: 600; line-height: 1.4; vertical-align: middle; }
+.om-trinvis :has(> input[data-regn]:not(:placeholder-shown)) .om-her, .om-trinvis :has(input[data-regn]:not(:placeholder-shown)) > .om-her { display: none; }

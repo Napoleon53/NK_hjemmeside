@@ -108,9 +108,12 @@
        stoerre end i virkeligheden, fordi det er den, farven skal ses i. */
     var HOEJDE = 870;          /* hele opstillingen i burettens enheder */
 
-    T.opstilling = function (cx, bordY, topY, sMaks) {
-        var s = Math.min((bordY - topY) / HOEJDE, sMaks || 1.2);
-        var k = s * 1.15, ko = s;
+    /* kf (gen 3): kolben i forhold til buretten (1,15 som i gen 2). En stoerre kolbe
+       goer opstillingen hoejere, saa buretten bliver lidt mindre. */
+    T.opstilling = function (cx, bordY, topY, sMaks, kf) {
+        kf = kf || 1.15;
+        var s = Math.min((bordY - topY) / (654 + 179 * kf), sMaks || 1.2);
+        var k = s * kf, ko = s;
         var mb = MAAL.buret, mk = MAAL.kolbe, mo = MAAL.omroerer;
         var g = { cx: cx, s: s, k: k, ko: ko, bordY: bordY };
         g.omr = { x: cx - mo.b * ko / 2, y: bordY - mo.bund * ko, b: mo.b * ko, h: mo.h * ko };
@@ -435,6 +438,8 @@
             ctx.stroke();
         }
         ctx.restore();
+        /* Det, der staar i kolben (elektroden), tegnes mellem vaesken og glasset */
+        if (opt.mellem) opt.mellem(ov);
         if (opt.lys) {
             ctx.save();
             ctx.strokeStyle = "rgba(242, 197, 61, " + (0.45 + 0.5 * opt.lys) + ")";
@@ -580,7 +585,7 @@
             b = h * e.naturalWidth / e.naturalHeight;
             x0 = cx - b / 2;
             y0 = bund - h * 0.996;
-            skygge(ctx, cx, bund, b);
+            if (opt.skygge !== false) skygge(ctx, cx, bund, b);
             ctx.save();
             ctx.fillStyle = "rgba(243, 239, 216, 0.32)";
             NK.rundtRekt(ctx, x0 + b * EDD.vx, y0 + h * EDD.vaeske, b * EDD.vb, h * (EDD.vbund - EDD.vaeske), b * EDD.vr);
@@ -588,7 +593,15 @@
             ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
             ctx.fillRect(x0 + b * (EDD.vx + 0.02), y0 + h * EDD.vaeske, b * (EDD.vb - 0.04), Math.max(1, h * 0.006));
             ctx.restore();
-            ctx.drawImage(e, x0, y0, b, h);
+            /* opt.aaben: laaget er skruet af (fotoets øverste 9 %), naar der haeldes */
+            if (opt.aaben) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(x0 - 2, y0 + h * 0.092, b + 4, h);
+                ctx.clip();
+                ctx.drawImage(e, x0, y0, b, h);
+                ctx.restore();
+            } else ctx.drawImage(e, x0, y0, b, h);
             eb = b;
             /* Bogstaverne (ikke linjernes luft) midt paa det cremefarvede felt */
             y = y0 + (EDD.etTop + EDD.etBund) / 2 * h - ialt / 2 + (linjer.length ? linjer[0].px * 0.15 : 0);
@@ -665,6 +678,148 @@
         ctx.fillText(tekst, x, y + 0.5);
         ctx.restore();
         return { x: x - b / 2, y: y - h / 2, b: b, h: h };
+    };
+
+    /* ----- pH-metret og elektroden (gen 3, 19. dec. 2026) ------------------------------
+       Kittets fotos som i ph_skalaen: displayets vindue (venstre, hoejre, top, bund) og
+       stikket foroven er maalt i billedet som broekdele af bredden og hoejden. Metret
+       staar med bunden i (x, bund) og hoejden h. Giver, hvor ledningen gaar ud. */
+    var PHM = { dV: 0.169, dH: 0.828, dT: 0.167, dB: 0.515, stikX: 0.5, stikY: 0.004 };
+    T.phmeter = function (ctx, x, bund, h, tekst, opt) {
+        opt = opt || {};
+        var b = h * 256 / 560, x0 = x - b / 2, y0 = bund - h;
+        ctx.save();
+        if (bil("phmeter")) {
+            skygge(ctx, x, bund, b);
+            ctx.drawImage(im("phmeter"), x0, y0, b, h);
+        } else {
+            ctx.fillStyle = "#2a2d33";
+            NK.rundtRekt(ctx, x0, y0, b, h, b * 0.16);
+            ctx.fill();
+            ctx.fillStyle = "#a9b59a";
+            ctx.fillRect(x0 + PHM.dV * b, y0 + PHM.dT * h, (PHM.dH - PHM.dV) * b, (PHM.dB - PHM.dT) * h);
+        }
+        var dx0 = x0 + PHM.dV * b, dx1 = x0 + PHM.dH * b, dy0 = y0 + PHM.dT * h, dy1 = y0 + PHM.dB * h;
+        ctx.fillStyle = "#1f2a1c";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        var s = (dy1 - dy0) * 0.62;
+        ctx.font = "700 " + s + "px Consolas, 'Courier New', monospace";
+        var tb = ctx.measureText(tekst).width;
+        if (tb > (dx1 - dx0) * 0.88) { s = Math.max(8, s * (dx1 - dx0) * 0.88 / tb); ctx.font = "700 " + s + "px Consolas, 'Courier New', monospace"; }
+        ctx.fillText(tekst, (dx0 + dx1) / 2, (dy0 + dy1) / 2 + 1);
+        ctx.font = font("600", Math.max(9, h * 0.075));
+        ctx.fillText("pH", (dx0 + dx1) / 2, dy0 - h * 0.06);
+        if (opt.lys) {
+            ctx.strokeStyle = "rgba(242, 197, 61, " + (0.4 + 0.5 * opt.lys) + ")";
+            ctx.lineWidth = 3;
+            NK.rundtRekt(ctx, x0 - 3, y0 - 3, b + 6, h + 6, b * 0.16);
+            ctx.stroke();
+        }
+        ctx.restore();
+        return { x: x0 + PHM.stikX * b, y: y0 + PHM.stikY * h };
+    };
+
+    /* Stopuret (foto 19. dec. 2026, prompt i animationsforslag/titrering_eddike-figurer) med
+       LCD-cifre, tegnet af koden. tekst "0:23"; tom tekst er et slukket ur. b er bredden. */
+    var UR = { dV: 0.108, dH: 0.901, dT: 0.162, dB: 0.575, hb: 0.783 };
+    var SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
+    function ciffer(ctx, n, x, y, b, h, t) {
+        function vandret(yy) { ctx.beginPath(); ctx.moveTo(x + t * 0.6, yy); ctx.lineTo(x + t, yy - t / 2); ctx.lineTo(x + b - t, yy - t / 2); ctx.lineTo(x + b - t * 0.6, yy); ctx.lineTo(x + b - t, yy + t / 2); ctx.lineTo(x + t, yy + t / 2); ctx.fill(); }
+        function lodret(xx, y0, y1) { ctx.beginPath(); ctx.moveTo(xx, y0 + t * 0.1); ctx.lineTo(xx + t / 2, y0 + t * 0.6); ctx.lineTo(xx + t / 2, y1 - t * 0.6); ctx.lineTo(xx, y1 - t * 0.1); ctx.lineTo(xx - t / 2, y1 - t * 0.6); ctx.lineTo(xx - t / 2, y0 + t * 0.6); ctx.fill(); }
+        var v = x + t / 2, hoe = x + b - t / 2, o = y + t / 2, m = y + h / 2, n0 = y + h - t / 2;
+        "abcdefg".split("").forEach(function (s) {
+            ctx.globalAlpha = SEG[n].indexOf(s) >= 0 ? 0.92 : 0.05;
+            if (s === "a") vandret(o); else if (s === "g") vandret(m); else if (s === "d") vandret(n0);
+            else if (s === "b") lodret(hoe, o, m); else if (s === "c") lodret(hoe, m, n0);
+            else if (s === "f") lodret(v, o, m); else lodret(v, m, n0);
+        });
+    }
+    T.stopur = function (ctx, x, bund, b, tekst) {
+        var h = b * UR.hb, x0 = x - b / 2, y0 = bund - h;
+        ctx.save();
+        if (bil("stopur")) {
+            skygge(ctx, x, bund, b);
+            ctx.drawImage(im("stopur"), x0, y0, b, h);
+        } else {
+            ctx.fillStyle = "#2a2d33";
+            NK.rundtRekt(ctx, x0, y0, b, h, b * 0.1);
+            ctx.fill();
+            ctx.fillStyle = "#7f8b7c";
+            ctx.fillRect(x0 + UR.dV * b, y0 + UR.dT * h, (UR.dH - UR.dV) * b, (UR.dB - UR.dT) * h);
+        }
+        if (tekst) {
+            var dx = x0 + UR.dV * b, dy = y0 + UR.dT * h, db = (UR.dH - UR.dV) * b, dh = (UR.dB - UR.dT) * h;
+            var ch = dh * 0.72, cb = ch * 0.56, t = ch * 0.13, mel = cb * 0.28, kol = cb * 0.5;
+            var dele = tekst.split(""), br = -mel;
+            dele.forEach(function (c) { br += (c === ":" ? kol : cb) + mel; });
+            var cx = dx + (db - br) / 2, cy = dy + (dh - ch) / 2;
+            ctx.fillStyle = "#141b14";
+            dele.forEach(function (c) {
+                if (c === ":") {
+                    ctx.globalAlpha = 0.92;
+                    ctx.fillRect(cx + kol / 2 - t / 2, cy + ch * 0.28, t, t);
+                    ctx.fillRect(cx + kol / 2 - t / 2, cy + ch * 0.62, t, t);
+                    cx += kol + mel;
+                } else { ciffer(ctx, +c, cx, cy, cb, ch, t); cx += cb + mel; }
+            });
+        }
+        ctx.restore();
+    };
+
+    /* Elektroden: et glasroer med kuglen forneden i (x, y) og ledningen fra metret */
+    T.elektrode = function (ctx, fra, x, y, l) {
+        var top = y - l;
+        ctx.save();
+        ctx.strokeStyle = "#0d0e11";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(fra.x, fra.y);
+        ctx.bezierCurveTo(fra.x, fra.y - 60, x, top - 60, x, top);
+        ctx.stroke();
+        if (bil("elektrode")) {
+            var e = im("elektrode"), eb = l * e.naturalWidth / e.naturalHeight;
+            ctx.drawImage(e, x - eb / 2, top, eb, l);
+        } else {
+            ctx.fillStyle = "#2a2d33";
+            NK.rundtRekt(ctx, x - 4, top, 8, l * 0.28, 3);
+            ctx.fill();
+            ctx.fillStyle = "rgba(220, 236, 248, 0.35)";
+            ctx.strokeStyle = "rgba(220, 236, 248, 0.9)";
+            ctx.lineWidth = 1.3;
+            NK.rundtRekt(ctx, x - 3.5, top + l * 0.28, 7, l * 0.72, 3);
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.restore();
+    };
+
+    /* Sproejteflasken med demineraliseret vand (fane 3). Bunden i (cx, bund), hoejden h.
+       Tuden peger til venstre. v: vinkel (vippes, naar der haeldes). Giver tudens spids. */
+    T.sproejteflaske = function (ctx, cx, bund, h, v, opt) {
+        opt = opt || {};
+        var b = h * 404 / 520;
+        ctx.save();
+        if (!v) skygge(ctx, cx, bund, b * 0.6);
+        ctx.translate(cx, bund);
+        ctx.rotate(v || 0);
+        if (bil("sproejteflaske")) ctx.drawImage(im("sproejteflaske"), -b / 2, -h, b, h);
+        else {
+            ctx.fillStyle = "rgba(225, 232, 238, 0.85)";
+            NK.rundtRekt(ctx, -b * 0.25, -h * 0.75, b * 0.55, h * 0.75, 10);
+            ctx.fill();
+        }
+        if (opt.lys) {
+            ctx.strokeStyle = "rgba(242, 197, 61, 0.95)";
+            ctx.lineWidth = 3;
+            NK.rundtRekt(ctx, -b * 0.3, -h * 0.8, b * 0.62, h * 0.8, 10);
+            ctx.stroke();
+        }
+        var tud = { x: -b / 2 + b * 0.02, y: -h + h * 0.4 };
+        var c = Math.cos(v || 0), sn = Math.sin(v || 0);
+        ctx.restore();
+        return { x: cx + tud.x * c - tud.y * sn, y: bund + tud.x * sn + tud.y * c };
     };
 
     NK.Tegn = T;

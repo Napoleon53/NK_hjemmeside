@@ -23,7 +23,7 @@ gav brugeren lov til at omdøbe `superlab/sc6.8_substitution` og
 Mapperne bliver stående her, fordi de otte gamle laboratorieforsøg i
 `superlab/` og de superanimationer, der henter `../../v2/kemichael/kemichael.js`
 (bl.a. `salt_i_vand`, `saltbygger`, `kemikalielageret`, `blandbarhed`,
-`blandbarhed_inaktiv`, `molarmasse`, `stofmaengde`, `aekvivalente_maengder`, `lightergas`, `kogepunkt`, `fedtstoffer`, `syrebasereaktioner`, `ph_skalaen`, `ph_beregninger`, `titrering_eddike` og `spaendingsraekken`),
+`blandbarhed_inaktiv`, `molarmasse`, `stofmaengde`, `aekvivalente_maengder`, `lightergas`, `kogepunkt`, `fedtstoffer`, `syrebasereaktioner`, `ph_skalaen`, `ph_beregninger` og `spaendingsraekken`),
 indlæser filer fra `laboratoriet/` og `kemichael/`. Fjernes de, går
 animationerne i sort på kemiformler.dk.
 

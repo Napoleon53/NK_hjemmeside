@@ -51,7 +51,9 @@
        ~/NK_Undervisning/animationsforslag/loeft-19-dec/. Indtil et foto er
        hentet, tegner tegning.js den gamle SVG. */
     var BIL = {};
-    var BILLEDER = ["buret", "klemme", "stang", "fod", "greb", "greb_lys", "kolbe", "omroerer", "eddike"];
+    /* pH-metret, elektroden og sproejteflasken er kittets fotos fra samme dag
+       (loeft-19-dec/kit, ogsaa brugt i ph_skalaen), hentet hertil i gen 3 */
+    var BILLEDER = ["buret", "klemme", "stang", "fod", "greb", "greb_lys", "kolbe", "omroerer", "eddike", "phmeter", "elektrode", "sproejteflaske", "stopur"];
     NK.Bil = {
         NAVNE: BILLEDER,
         start: function () {

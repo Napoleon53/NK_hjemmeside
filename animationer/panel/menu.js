@@ -148,7 +148,7 @@ window.PANEL_MENU = {
       { nr: '7.4', emne: 'ph_beregninger', navn: 'pH-beregninger', sti: 'superanimationer/ph_beregninger/index.html',
         beskrivelse: 'Regn pH og koncentrationer trin for trin på lommeregneren, også for stærke syrer og baser.' },
       { nr: '7.5', emne: 'titrering_eddike', navn: 'Titrering af eddike', sti: 'superanimationer/titrering_eddike/index.html',
-        beskrivelse: 'Titrér eddike med NaOH, aflæs buretten, og regn masseprocenten af eddikesyre ud. Se også, hvad der ændrer resultatet.' },
+        beskrivelse: 'Titrer eddike med natriumhydroxid til omslaget. Beregn masseprocenten af eddikesyre i fire trin. Se også titrerkurven og de fejl, der ændrer resultatet.' },
     ] },
   { kode: 'C8', navn: 'Redox', side: 'kemi-c-filer/samling_c8.html',
     beskrivelse: 'Se oxidation og reduktion, afstem redoxreaktioner, undersøg oxidationstal, og se elektrokemien bag spændingsrækken og korrosion.',

@@ -13,6 +13,17 @@
        ny(sim, nr)    goer scenen klar til runde nr (0, 1, ...)
        spm(sim)       det, runden beder om (staar stort paa kortet)
        tillad         de ting i scenen, der maa klikkes
+       ur: true       et synligt ur paa kortet med spillets samlede tid, og tiden
+                      staar ved resultatet (Niels 19. dec. 2026: "i fane 4 savner
+                      jeg et synligt ur"). Alle nye highscores har det. Staar uret i
+                      selve scenen, saa skriv ur: "scene"; scenen faar teksten af
+                      motor.spil.urTekst(), og kortet har kun tiden ved resultatet.
+       runder: 1      ét forsoeg ad gangen: Resultatet staar paa kortet med det samme.
+                      Til lange runder (Niels 19. dec. 2026 om ti titreringer i traek:
+                      "det er for voldsomt.. Det skal vel bare være en ad gangen")
+       linje          en kort oplysning paa kortet, mens der spilles (kun med runder: 1)
+       point(sim, t)  egne point for et rigtigt svar efter t sekunder (hoejst 1000 i alt)
+       ros(sim)       ordet i stedet for ✓ Rigtigt efter ét forsoeg, fx Tæt på (runder: 1)
    } }
    Scenen kalder motor.spilSvar(rigtigt, forklaring), naar eleven har svaret.
 
@@ -133,15 +144,19 @@
         if (this.fase !== "spil") return;
         var p = 0;
         if (ok) {
-            p = this.uden ? 0 : 50 + Math.round(50 * Math.max(0, 1 - this.t / this.s.bonusTid));
+            p = this.uden ? 0 : this.s.point ? this.s.point(this.m.sim, this.t) : 50 + Math.round(50 * Math.max(0, 1 - this.t / this.s.bonusTid));
             this.score += p;
             this.rigtige++;
         }
         this.fase = "dom";
         this.dom = { ok: ok, p: p, tekst: tekst };
         this.vent = 0;
+        if (this.en()) { this.slut(); return; }
         this.m.vis();
     };
+
+    /* Ét forsoeg ad gangen (runder: 1) */
+    P.en = function () { return this.s.runder === 1; };
 
     P.slut = function () {
         this.fase = "slut";
@@ -175,6 +190,13 @@
     P.bar = function () {
         var e = this.m.eBesked.querySelector(".om-bar > span");
         if (e) e.style.width = Math.max(0, 100 * (1 - this.t / this.s.bonusTid)).toFixed(1) + "%";
+        var u = this.m.eSvar && this.m.eSvar.querySelector(".om-ur b");
+        if (u) u.textContent = this.urTekst();
+    };
+    /* Spillets samlede tid: 1:07 */
+    P.urTekst = function () {
+        var t = Math.floor(this.sekunder || 0), s = t % 60;
+        return Math.floor(t / 60) + ":" + (s < 10 ? "0" : "") + s;
     };
 
     /* Knapperne paa kortet: Spil på tid og Øv uden tid, Næste (efter en fejl, og efter
@@ -207,28 +229,37 @@
     P.chip = function () {
         if (this.fase === "start") return "Highscore";
         if (this.fase === "slut") return this.uden ? "Uden tid" : "Highscore";
+        if (this.en()) return this.uden ? "Uden tid" : "På tid";
         return (this.uden ? "Uden tid · " : "") + "Runde " + this.runde + " af " + this.s.runder;
     };
     P.spm = function () {
         if (this.fase === "start") return this.s.titel;
+        if (this.fase === "slut" && this.en() && this.uden) return this.s.titel;
         if (this.fase === "slut") return this.uden ? this.rigtige + " af " + this.s.runder + " rigtige" : this.score + " point";
         return this.s.spm(this.m.sim);
     };
     P.midt = function () {
         if (this.fase === "start") return this.rekord ? '<span class="om-spilfelt"><span>Din rekord er ' + this.rekord + " point</span></span>" : "";
+        if (this.en() && this.fase === "spil") return '<span class="om-spilfelt">' + (!this.uden && this.s.ur === true ? '<span class="om-ur">Tid <b>' + this.urTekst() + "</b></span>" : "") +
+            (this.s.linje ? "<span>" + NK.Opgavemotor.rig(this.s.linje) + "</span>" : "") + "</span>";
+        var res = this.en() ? "Tid " + this.urTekst() : this.rigtige + " af " + this.s.runder + " rigtige" + (this.s.ur ? " på " + this.urTekst() : "");
+        res += this.nyRekord ? ". <b>Ny rekord!</b>" : "";
         if (this.afventer()) {
-            return '<span class="om-spilfelt"><span>' + this.rigtige + " af " + this.s.runder + " rigtige" + (this.nyRekord ? ". <b>Ny rekord!</b>" : "") + "</span>" +
+            return '<span class="om-spilfelt"><span>' + res + "</span>" +
                 '<label class="om-paalisten">Du er på top 10. Navn til listen <input type="text" maxlength="20" class="om-navnefelt" placeholder="Anonym" value="' +
                 html(navn()).replace(/"/g, "&quot;") + '"></label></span>';
         }
         if (this.fase === "slut" && this.uden) return '<span class="om-spilfelt"><span>Uden tid kommer du ikke på listen.</span></span>';
-        if (this.fase === "slut") return '<span class="om-spilfelt"><span>' + this.rigtige + " af " + this.s.runder + " rigtige" + (this.nyRekord ? ". <b>Ny rekord!</b>" : ". Din rekord er " + this.rekord + " point") + "</span></span>";
+        if (this.fase === "slut") return '<span class="om-spilfelt"><span>' + res + (this.nyRekord || !this.rekord ? "" : ". Din rekord er " + this.rekord + " point") + "</span></span>";
         if (this.uden) return '<span class="om-spilfelt"><span class="om-point">' + this.rigtige + (this.rigtige === 1 ? " rigtigt svar" : " rigtige svar") + "</span></span>";
-        return '<span class="om-spilfelt"><span class="om-point">' + this.score + " point</span></span>";
+        return '<span class="om-spilfelt">' + (this.s.ur === true ? '<span class="om-ur">Tid <b>' + this.urTekst() + "</b></span>" : "") + '<span class="om-point">' + this.score + " point</span></span>";
     };
     P.besked = function () {
         if (this.fase === "start") return { kl: "peger", h: NK.Opgavemotor.rig(this.s.regel) };
         if (this.fase === "spil") return this.uden ? { kl: "", h: "" } : { kl: "bar", h: '<div class="om-bar"><span></span></div>' };
+        if (this.fase === "slut" && this.en() && this.dom) return this.dom.ok ?
+            { kl: "god stor", h: '<span class="om-rigtigt">' + (this.s.ros && this.s.ros(this.m.sim) || "✓ Rigtigt") + "</span>" + (this.dom.tekst ? '<span class="om-forkl">' + NK.Opgavemotor.rig(this.dom.tekst) + "</span>" : "") } :
+            { kl: "skidt", h: "<b>Ikke rigtigt.</b> " + NK.Opgavemotor.rig(this.dom.tekst || "") };
         if (this.fase === "dom" && this.dom.ok && this.uden) return { kl: "god stor", h: '<span class="om-rigtigt">✓ Rigtigt</span>' + (this.dom.tekst ? '<span class="om-forkl">' + NK.Opgavemotor.rig(this.dom.tekst) + "</span>" : "") };
         if (this.fase === "dom") return this.dom.ok ? { kl: "god stor", h: '<span class="om-rigtigt">✓ +' + this.dom.p + "</span>" } :
             { kl: "skidt", h: "<b>Ikke rigtigt.</b> " + NK.Opgavemotor.rig(this.dom.tekst || "") };

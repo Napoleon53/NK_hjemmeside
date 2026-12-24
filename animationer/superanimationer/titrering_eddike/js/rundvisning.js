@@ -3,43 +3,46 @@
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
    kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
-   som i sc1.1, sc1.2, sc5.4 og sc7.2; kun TURE er ny.
+   som i mohrtitrering (sc1.1's); kun TURE er ny (gen 3, 19. dec. 2026).
 
    Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
-   plads (saetAnker i sim_titrering.js, sim_beregning.js og sim_forbrug.js).
+   plads (saetAnker i fane.js og sim_*.js).
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
 
+    /* Siden kan vaere skaleret (../faelles/skala.js) */
+    function rekt(e) {
+        var r = e.getBoundingClientRect(), z = window.NK_SKALA || 1;
+        return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z };
+    }
+
     var TURE = {
-        "fane-titrering": [
-            { sel: "#tit-anker-kolbe", titel: "Kolben", tekst: "2,00 g eddike, 20 mL vand og phenolphthalein. Opløsningen i kolben er farveløs, så længe der er syre tilbage." },
-            { sel: "#tit-anker-buret", titel: "Buretten", tekst: "Natriumhydroxid, NaOH, 0,100 M. Skalaen på buretten tæller oppefra, så 0 står øverst." },
-            { sel: "#tit-anker-hane", titel: "Hanen", tekst: "Træk skyderen for at åbne hanen. Dryp til sidst, eller brug knappen til én dråbe." },
-            { sel: "#tit-anker-lup", titel: "Luppen", tekst: "Luppen viser eddikesyren i kolben som 8 figurer. Hver OH⁻ fra buretten tager en H⁺ fra en CH₃COOH." },
-            { sel: "#tit-skort", titel: "Kortet", tekst: "Opgaven til prøven. Giv hint giver et hint og derefter svaret. Indsend svar sender aflæsningen." },
-            { sel: "#tit-buretkort", titel: "Aflæsningen", tekst: "Buretten ved menisken. Aflæs bunden af menisken, og skriv forbruget i feltet nedenunder." },
-            { sel: "#tit-kurvekort", titel: "Kurven", tekst: "pH i kolben, mens der løber NaOH ned. Tabellen kan kopieres til Excel." },
-            { sel: "#teoriknap", titel: "Teori", tekst: "Reaktionen, omslaget og beregningen kort forklaret." },
-            { sel: ".faneknapper", titel: "De andre faner", tekst: "Beregningen: fra forbruget til masseprocenten. To kolber: hvad ændrer resultatet?" }
+        "fane-tit": [
+            { sel: "#tit-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#tit-laerred", titel: "Titreringen", tekst: "Det, du skal bruge nu, har en gul ramme. Luppen viser eddikesyren i kolben, og arket til højre samler det, du har fundet ud af." },
+            { sel: "#fane-tit .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#tit-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen. I Fri leg titrerer du selv en ny eddike med skyderen ved hanen." }
         ],
-        "fane-beregning": [
-            { sel: "#ber-data", titel: "Målingen", tekst: "Din aflæsning fra titreringen, eller en klassekammerats." },
-            { sel: "#ber-skort", titel: "Kortet", tekst: "Trinnet, du er ved. Giv hint giver et hint og derefter svaret. Indsend svar sender feltet." },
-            { sel: "#ber-trin", titel: "De fire trin", tekst: "Skriv først formlen og så tallet i feltet. Enter sender det også." },
-            { sel: "#ber-anker-tavle", titel: "Tavlen", tekst: "Formlen kommer på tavlen, når du har skrevet den, og tallene, når trinnet er løst." }
+        "fane-ber": [
+            { sel: "#ber-skort", titel: "Opgaven", tekst: "Kortet stiller opgaven. Kontakten øverst på tavlen skifter mellem Trin for trin og Regn selv." },
+            { sel: "#ber-laerred", titel: "Tavlen", tekst: "Beregningen skrives op i fire linjer som i Kemibogen. Skriv først formlen, så tallene og til sidst facit. Med Vis facit regner tavlen det ud." },
+            { sel: "#fane-ber .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#ber-raekke", titel: "Opgaverne", tekst: "Opgave 2 regner på din egen titrering fra fane 1. Nye tal giver nye tal, når en opgave er løst." }
         ],
-        "fane-forbrug": [
-            { sel: "#for-anker-a", titel: "Kolbe A", tekst: "Som på fane 1: 2,00 g eddike, 20 mL vand og 0,100 M NaOH." },
-            { sel: "#for-anker-b", titel: "Kolbe B", tekst: "Én ting er ændret i forhold til kolbe A. Skiltet på bordet viser ændringen." },
-            { sel: "#for-skort", titel: "Dit gæt", tekst: "Vælg dit gæt, og tryk på Indsend svar. Derefter titreres begge kolber til omslaget." },
-            { sel: "#for-tabelkort", titel: "Kolberne", tekst: "Hvor mange mL NaOH der gik til, og den masseprocent, man ville regne ud." }
+        "fane-kolber": [
+            { sel: "#kolber-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#kolber-laerred", titel: "Kolbe A og kolbe B", tekst: "Du titrerer kolbe A rigtigt. Så ændrer du én ting ved kolbe B og titrerer den. Tabellen til højre sammenligner de to forsøg." },
+            { sel: "#kolber-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Udfordringen til sidst er frivillig." }
+        ],
+        "fane-spil": [
+            { sel: "#spil-skort", titel: "Spillet", tekst: "Træk skyderen ved hanen, og dryp til sidst. Klik på kolben ved omslaget. Spil på tid giver point og en plads på listen. Øv uden tid har intet tidspres." },
+            { sel: "#spil-laerred", titel: "Buretten og kolben", tekst: "Hver eddike har sit eget forbrug. Omslaget er den første dråbe, der gør kolben lyserød." }
         ]
     };
-
     var trin = [];
     var trinNr = 0;
     var erAktiv = false;
@@ -58,10 +61,10 @@
     function samletRect(sel) {
         var liste = synligeElementer(sel);
         if (!liste.length) return null;
-        var r = liste[0].getBoundingClientRect();
+        var r = rekt(liste[0]);
         var top = r.top, left = r.left, right = r.right, bottom = r.bottom;
         for (var i = 1; i < liste.length; i++) {
-            var r2 = liste[i].getBoundingClientRect();
+            var r2 = rekt(liste[i]);
             top = Math.min(top, r2.top);
             left = Math.min(left, r2.left);
             right = Math.max(right, r2.right);
@@ -76,7 +79,7 @@
     function plasserBoks(rect) {
         var boks = NK.el("rv-boks");
         var margin = 16;
-        var vb = window.innerWidth, vh = window.innerHeight;
+        var z = window.NK_SKALA || 1, vb = window.innerWidth / z, vh = window.innerHeight / z;
         var bB = boks.offsetWidth, bH = boks.offsetHeight;
         var top, left;
 
@@ -157,7 +160,8 @@
     NK.Rundvisning = {
         start: start,
         luk: luk,
-        aktiv: function () { return erAktiv; }
+        aktiv: function () { return erAktiv; },
+        ture: TURE
     };
 
     function init() {

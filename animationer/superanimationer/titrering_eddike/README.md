@@ -1,309 +1,73 @@
-# sc7.4 Titrering af eddike
+# Titrering af eddike (7.5)
 
-Superanimation om titreringen af eddike: buretten tæller eddikesyren. Åbn
-`index.html`. Mappen henter kun filer inde fra sig selv, bortset fra Kemichael
-(`../../v2/kemichael/kemichael.js`). Ingen `fetch` og ingen moduler, så den
-virker fra harddisken.
+Superanimation til Kemibogen C 7.5 Syre/base-titrering: natriumhydroxid fra en burette titrerer eddiken, phenolphthalein viser omslaget, og forbruget giver masseprocenten af eddikesyre. Åbn `index.html`. Mappen henter kun filer inde fra sig selv og fra `../faelles/`. Ingen `fetch` og ingen moduler, så den virker fra harddisken.
 
-Det er en superanimation, ikke en superlab-animation. Opstillingen er en model,
-eleven betjener hanen på, og faner, opgaver og beregninger belyser den samme
-idé. Kolben står klar, der er ingen flasker at hælde fra, ingen uheld og
-oprydning og intet forløb trin for trin. Brugerens ønske (25. sept. 2026): 7.4
-skal stå skarpere, og formatet fra superlab-animationerne skal undgås, fordi det
-rigtige virtuelle laboratorium bygges for sig.
+## Gen 3 (19. dec. 2026): hele animationen på opgavemotoren
 
-## Bestillingen
+Bygget i gen 3-køen (`~/NK_Undervisning/gen3/`) efter `../REGELSAET.md` R1-R33. Gen 2 (paneler, Kemichaels præsentation, formler skrevet i felter) ligger i `~/NK_Undervisning_tungt/gen2-arkiv/`, når udkastet er godkendt. Fotoudstyret fra samme formiddag (`foto/`) er genbrugt; pH-metret, elektroden og sprøjteflasken er kittets fotos fra `loeft-19-dec/kit` (de samme som i `ph_skalaen`). Der er ingen nye ChatGPT-figurer, fordi animationen fik fotos samme dag (`LAERT.md`).
 
-1. **Pointen:** ved omslaget har buretten tilsat lige så mange mol NaOH, som der
-   var eddikesyre i prøven, så forbruget tæller syren, og masseprocenten følger
-   af n = c · V, 1 : 1, m = n · M og m% = m / m(prøve) · 100 %.
-2. **Afløser** `kemi-c-filer/c7.4_eksperiment_titrering_eddikesyre.html`. Med fra
-   den gamle: 2,00 g eddike, 0,100 M NaOH, M = 60,05 g/mol, en eddike med en
-   tilfældig masseprocent mellem 4,0 og 5,5 %, buretten med hane, luppen på
-   menisken (aflæs bunden), phenolphthaleins omslag, titreringskurven, der
-   tegnes undervejs, med datatabellen til Excel, beregningen i trin med hints og
-   teorien om vandet og indikatoren (nu bag knappen Teori). Ud: knapperne i fast
-   rækkefølge (afvej, vand, indikator, fyld buretten), beregningen i en pop-up
-   og genstart ved at genindlæse siden.
-3. **Naboerne:** `c7.1` ejer syre-base-reaktionerne, `c7.2` pH-skalaen, `c7.3`
-   pH-beregningerne med log, og `titreringssimulator` (B-niveau) ejer
-   titrerkurverne i dybden (halvtitrerpunkt, pKs, indikatorvalg). Her er kurven
-   et billede af springet ved omslaget og analyseres ikke. `c5.x` ejer
-   stofmængde og molarmasse; de bruges her uden at blive forklaret igen.
-4. **Loftet:** 3 faner. Fane 1: 1 burette, 1 kolbe, 1 lup med 8 figurer
-   (1 figur = 1/8 af syren), 1 kurve. Fane 2: 4 regnetrin og 1 tavle. Fane 3:
-   2 opstillinger (A og B) og 6 situationer.
-5. **Layoutet:** scene plus panel, som `sc7.2`. Opgaven står på papirkortet
-   øverst i scenen (se Papirkortet nedenfor), og panelet har målinger, felter
-   og tabeller.
+| # | Fane | Slags | Opgaver | Nye fagord | Spørgsmål |
+|---|------|-------|---------|------------|-----------|
+| 1 | Titreringen | forsøg og begreb | Reaktionen, Omslaget, Forbruget, Titrerkurven | reaktionen og hydronen, forholdet 1 : 1, omslaget, forbruget, ækvivalenspunktet, titrerkurven | 8 |
+| 2 | Beregningen | regning (R33) | Husholdningseddike, Din egen titrering, Æblecidereddike | ingen (stofmængde, molarmasse og masseprocent er fra C 5 og 6) | 2 små spørgsmål; resten skrives på tavlen |
+| 3 | Sammenligning af forsøg | forsøg og begreb | Mere vand, Halvt så meget eddike, Spildt eddike, Overtitrering, udfordringen Den forkerte flaske | overtitrering, fejlkilde | 8 (+2) |
+| 4 | Highscore | træning og spil | Titrer på tid | | |
 
-## Hvad den viser
+**Fane 1** er bogens figur med de tre kolber gjort levende: Et klik på hanen lader natriumhydroxid løbe til den næste CH₃COOH i luppen, og OH⁻ tager hydronen. Der kommer lyserøde skyer, der bliver længere tæt på omslaget. Efter seks klik er der én CH₃COOH tilbage, og knappen 1 dråbe giver omslaget: Den sidste CH₃COOH reagerer, der er én OH⁻ i overskud, og kolben bliver svagt lyserød. Arket til højre samler reaktionen, forholdet, omslaget, forbruget og ækvivalenspunktet, linje for linje. Luppen på menisken kommer, når der skal aflæses (bunden af menisken, 0,1 mL mellem stregerne). Opgave 4 sætter pH-metrets elektrode i kolben, tilsætter 25 mL og tegner bogens titrerkurve med båndet "her skifter phenolphthalein farve". Alle svar er valg mellem tre (R12).
 
-| # | Fane | Hvad man gør | Pointe |
-|---|------|--------------|--------|
-| 1 | Titreringen | åbner hanen, drypper til sidst, lukker ved omslaget og aflæser buretten | omslaget kommer, når den sidste eddikesyre har fået sin OH⁻ |
-| 2 | Beregningen | skriver formlen og regner tallet i fire trin fra forbruget til masseprocenten | n(NaOH) = n(CH₃COOH), og resten er regning |
-| 3 | To kolber | gætter, hvad der sker med antallet af mL NaOH eller masseprocenten, når én ting er ændret | kun stofmængden af syre og koncentrationen af NaOH ændrer forbruget |
+**Fri leg på fane 1** er gen 2's titrering: en ny eddike med "? %", skyderen ved hanen (lukket, dryp, løb), 1 dråbe, luppen, kurven og datatabellen til Excel. Lukker eleven hanen ved lyserød, kommer luppen på menisken, og målingen gemmes til fane 2. Går eleven for langt, siger kortet, at forbruget er for stort. Påskeægget fra gen 2 er med: "Du har tømt hele buretten ned i kolben. Eddikesyren var brugt op for længe siden."
 
-**Titreringen.** Kolben står klar på magnetomrøreren med 2,00 g eddike, 20 mL
-vand og phenolphthalein, og buretten er fyldt med 0,100 M NaOH til 0,00 mL.
-Eleven åbner hanen med skyderen ved siden af den (lukket, dryp, løb); et klik på
-hanen åbner og lukker, og knappen 1 dråbe giver én dråbe. NaOH løber i
-dråber på 0,05 mL. Hvor dråben rammer, kommer en lyserød sky, og tæt på omslaget
-bliver skyerne længere. Luppen viser syren som 8 figurer: hver gang 1/8 af
-ækvivalensrumfanget er løbet ned, kommer en OH⁻ og en Na⁺ ind, og OH⁻ tager en
-H⁺ fra en CH₃COOH. Når den sidste figur er brugt, bliver kolben lyserød. Så
-kommer feltet til aflæsningen, og eleven aflæser buretten i luppen i panelet
-(bunden af menisken, 0,1 mL mellem stregerne). Kurven over pH tegnes undervejs,
-og knappen Tabel viser målingerne hver 0,25, 0,5 eller 1 mL til Excel. Går
-eleven for langt, bliver kolben mørk lyserød, og beskeden siger, at forbruget er
-for stort; det er ikke en blokering, og resultatet på fane 2 viser følgen.
+**Fane 2** skriver tavlen op som bogens eksempel: kendte størrelser (uden farver, Niels 20. dec. 2026: "farvekodet informationer, som bare er forvirrende"), reaktionsskemaet, de fire linjer med navn og regnestykke og konklusionen. Kontakten **Trin for trin / Regn selv** (R33, den fælles motor) ligger øverst til højre på tavlen (`regnSelv.paaTavlen`, Niels 20. dec. 2026: på kortet stod den ikke "på en optimal måde"). Kortet viser formålet som en rolig linje, og sætningen under beder om det samme som det åbne felt på tavlen: formlen, tallene eller facit (`formaal` og `OPGAVE` i `js/data.js`, samme dag: "en mere naturlig tekst som binder det hele sammen"). Eleven skriver selv hver linje op i tre skridt, og kun det ene er åbent ad gangen: **formlen** med symboler (*c* · *V* eller *V* · *c*), **mellemregningen** med tal (volumenet skal regnes om til liter) og **facit** med knapperne Vis facit og Tjek facit (Niels 20. dec. 2026: "Det er netop mellemregningen der er svær at skrive op, så der skal eleven være mere på banen"). Ved masseprocenten (linje 4) står formlen færdig på tavlen som i bogen, og eleven sætter kun de to masser ind (Niels 21. dec. 2026: "Det er lidt en underlig formel at opskrive, fordi den findes i mange udgaver"). Molarmassen kommer først frem under Kendte størrelser, når *m* = *n* · *M* er skrevet. Opgave 1 (bogens 2,00 g, 0,100 M, 17,0 mL, 5,10 %) begynder i Trin for trin: titrer, find det kendte, linje 1, forholdet 1 : 1, linje 3 og linje 4. Opgave 2 regner på elevens egen måling fra fane 1 (ellers en klassekammerats) og sammenligner med eddikens rigtige masseprocent, også på hundrededelen som gen 2's påskeæg. Opgave 3 er bogens opgave 7.5.mad.1 (5,00 g æblecidereddike, 0,200 M, 20,8 mL, 5,00 %). Fra opgave 2 begynder de i Regn selv: Kortet viser kun opgaven, og linjerne kommer én ad gangen på tavlen. Gen 2's fejlbeskeder er med (mL i stedet for L, molarmassen for NaOH, brøkdelen uden 100 %, brøken vendt om). Nye tal giver nye målinger, når en opgave er løst.
 
-**Beregningen.** Tavlen viser data, reaktionen og de fire linjer. Eleven skriver
-selv formlen i hvert trin og derefter tallet: n(NaOH), n(CH₃COOH), m(CH₃COOH) og
-m% (brugerens ønske, 25. sept. 2026). Formlen kan skrives på mange måder
-(`c · V`, `n = c*V`, `n(NaOH) = c(NaOH) · V(NaOH)`, `m(syre)/m(prøve)*100`), og
-en omskrevet formel som `n = m / M` godkendes med den isolerede ved siden af.
-Hintet til formlen giver ikke formlen, men siger, hvad man kender. Tavlen viser
-først kun venstresiden, så formlen, når eleven har skrevet den, og til sidst den
-pæne beregning (fx `m(CH₃COOH) = n · M = 1,415 ·
-10⁻³ mol · 60,05 g/mol = 0,08497 g`), og til sidst viser en bjælke, hvor lidt af
-de 2,00 g der er eddikesyre. Er målingen elevens egen fra fane 1, sammenlignes
-resultatet med eddikens rigtige masseprocent, og en overtitrering forklares.
-Ny opgave giver en klassekammerats måling med en anden prøvemasse og en anden
-koncentration.
+**Fane 3** (Sammenligning af forsøg, Niels 19. dec. 2026) er gen 2's to kolber efter bogens tabel: Eleven titrerer selv kolbe A i den første opgave (17,00 mL, 5,10 %; Niels 19. dec. 2026: det var "lidt indforstået", at den var titreret fra start), og ændrer så kolbe B (hælder 40 mL vand i med sprøjteflasken, hælder 1,00 g eddike i, spilder lidt eddike på bordet eller titrerer 0,50 mL for langt, vist i en lup på burette B), titrerer B med ét klik og sammenligner. En stiplet linje på burette B viser, hvor A stoppede (R21). Tabellen har A og B ved siden af hinanden, og det ændrede er gult. Ved Halvt så meget eddike (`B.regning`) står formlen for masseprocenten og regnestykkerne for A og B under tabellen, når der spørges; B's resultat kommer efter svaret. Eddikeflasken hælder uden låg (`aaben` i `Tg.eddike`) fra højre side af kolbens hals, ikke hen over buretten. Udfordringen (R29): Buretten indeholdt 0,200 M, men der regnes med 0,100 M.
 
-**To kolber.** To opstillinger, A som på fane 1 og B med én ting ændret. Fem
-situationer: 60 mL vand (lige så mange mL NaOH), 1,00 g eddike (færre mL), og
-masseprocenten for den (den samme), 0,200 M NaOH (færre mL) og spildt eddike (for
-lav). En sjette situation med en burette, der var våd indvendig (masseprocenten for
-høj), er taget ud 7. nov. 2026, fordi Kemibogens afsnit 7.5 og slidesene ikke længere
-har vand i buretten (Niels om bogens tabel: "Det er fjollet"). Spørgsmålene
-spørger om mL NaOH, fordi det er det, buretten viser, og teksterne er skrevet
-konkret efter brugerens ønske om mindre indforstået sprog. Eleven gætter, og så
-titreres begge kolber til omslaget. Tabellen i panelet viser mL NaOH og
-masseprocent for A og B, og et forkert gæt får en forklaring, der passer til
-netop det svar. Til sidst står antallet af rigtige gæt i første forsøg.
+**Fane 4** er highscoren Titrer på tid (R26): én titrering ad gangen (`runder: 1`; Niels 19. dec. 2026: ti i træk er "for voldsomt"). 1,70-2,50 g husholdningseddike med ca. 5 % eddikesyre (4,60-5,20 %), så omslaget kommer mellem ca. 13 og 22 mL. Massen står under kolben, men forbruget står ikke på skærmen: Det må eleven selv regne ud (Niels 19. dec. 2026). Skyderen, 1 dråbe og et klik på kolben ved omslaget, som i fri leg. Point (Niels 24. dec. 2026): 590 på dråben, 100 mindre for hver dråbe for lidt eller for meget (over fem dråber giver 0), op til 400 for fart (10 pr. sekund i 40 s) og 4,375 pr. mL frem til omslaget. Det sidste er 105 % af det, én mL koster i tid med helt åben hane (2,4 mL/s), så en stor titrering er en anelse bedre end en lille. Stopuret på bordet er et foto (`foto/stopur.webp`, prompt i `~/NK_Undervisning/animationsforslag/titrering_eddike-figurer/`) med cifre fra koden (`Tg.stopur`); det er slukket i Øv uden tid. Listen `titrering_eddike` skal i `.claude/highscore/NAESTE.md`.
 
-**Kemichael** præsenterer hver fane, når eleven trykker Start præsentation.
-Præsentationen er den fælles (`../kemichael/praesentation.js`, brugerens regler
-4. nov. 2026): tre trin pr. fane med to til fire hele sætninger i Kemibogens sprog,
-en taleboble med Næste og Spring præsentationen over, og en gul ramme om det, han
-peger på (de usynlige `.anker` over lærredet, kortene i panelet og på fane 3
-kolberne med skiltene, `introFelt` i `js/laerer.js`). Han går
-aldrig videre af sig selv. Teksterne står i `D.INTRO_*` i `js/data.js`.
+**Slutfejringen** (R30) kommer, når fane 1-3 er klaret, med knappen Highscore →. **Nulstil alt** (R31) og **Rolig fart** (`../faelles/rolig.js`) er med, og siden skalerer med `../faelles/skala.js`.
 
-Ellers kommer han kun ind, når en fane er klaret første gang i browseren, og ved
-to påskeæg:
+### Opskrift, ikke dogme
 
-* Fane 1, første præcise titrering: "Kolben blev lyserød på den sidste dråbe.
-  Nogle elever bruger et helt år på at nå den præcision."
-* Fane 2, første færdige beregning: "Du har beregnet masseprocenten af
-  eddikesyre ud fra forbruget. Sådan kontrollerer et laboratorium tallet på
-  eddikens etiket."
-* Fane 3, efter den femte situation: "Du har gennemført alle fem opgaver med
-  de to kolber. Det blev til ti kolber, og opvasken tager jeg ikke."
-* Påskeæg, buretten løbet tom: "Du har tømt hele buretten ned i kolben.
-  Eddikesyren var brugt op for længe siden." (en tør bemærkning, ikke ros)
-* Påskeæg, elevens egen måling rammer eddikens masseprocent på hundrededelen:
-  "Dit resultat rammer eddikens masseprocent på hundrededelen. Det har jeg
-  aldrig selv gjort."
-
-Taget ud 4. nov. 2026: bemærkningen, når kolben er 1 mL forbi omslaget ("Det er
-ikke lyserødt længere. Det er pink."), og glimtet om hans første titrering
-(140 %), når resultatet er over 25 % for højt. Begge kommenterede en fejl, der er
-almindelig. Kaffekoppen er det fælles påskeæg.
-
-Direkte links: `index.html#beregning` og `index.html#kolber` (også `#forbrug`).
-
-Genveje: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> faner · <kbd>T</kbd> teori ·
-<kbd>H</kbd> rundvisning · <kbd>K</kbd> Kemichaels præsentation ·
-<kbd>R</kbd> ny prøve eller forfra · <kbd>Enter</kbd> videre ·
-<kbd>mellemrum</kbd> åbn og luk hanen · <kbd>D</kbd> én dråbe ·
-<kbd>←</kbd> <kbd>→</kbd> hanen mindre og mere åben · <kbd>Esc</kbd> luk eller
-spring præsentationen over · under præsentationen er <kbd>Enter</kbd> og
-<kbd>→</kbd> Næste.
-
-### Det nye i forhold til den gamle animation
-
-* **Kolben står klar.** Ingen knapper til afvejning, vand og indikator i fast
-  rækkefølge; buretten er fyldt.
-* **Luppen med figurerne** viser 1 : 1 på partikelniveau: den sidste CH₃COOH
-  forsvinder præcis, når kolben bliver lyserød.
-* **Dråber på 0,05 mL og lyserøde skyer**, der bliver længere tæt på omslaget,
-  så eleven kan mærke, hvornår der skal dryppes.
-* **Eleven aflæser selv**, og buretten tæller oppefra fra 0,00 mL (den gamle
-  hint om at trække fra 25,00 mL passede ikke med luppen).
-* **Beregningen er en fane**, hvor eleven selv skriver formlerne, med tavlen og pæne beregninger, og en ny opgave
-  har andre tal. Forkerte svar får en besked, der passer til fejlen (mL i
-  stedet for L, NaOH's molarmasse, brøken uden 100 % osv.).
-* **Fane 3 er ny:** hvad ændrer antallet af mL NaOH, og hvad giver et forkert resultat.
-* **Sproget:** NaOH hedder natriumhydroxid eller NaOH, aldrig natronlud.
-* **Hjælpen er én knap på kortet:** Giv hint, så Vis svaret.
+* **Ingen Kemichael.** Præsentationen er væk (R25), og han kommer heller ikke ved påskeæggene. De to påskeæg fra gen 2 står nu som tekst på kortet, fordi hans replikker var det, eleverne huskede.
+* **Fane 1 bruger hanens klik, ikke skyderen.** Skyderen kræver øvelse og hører til i fri leg og highscoren; i opgaverne er der ét skridt pr. klik (R5).
+* **Opgave 2 og 3 på fane 2 har tre trin i Trin for trin.** *n*(CH₃COOH) skrives af tavlen, når *n*(NaOH) er regnet, fordi forholdet 1 : 1 er vist i opgave 1. I Regn selv skriver eleven også forholdet.
+* **Formlen skrives af eleven** i to små felter med prikken og enhederne givet. Svaret på "Hvad er kendt?" skriver ikke noget på tavlen.
+* **Kolbens farve** skifter tydeligt ved omslaget (`K.kolbeFarve`), så det kan ses i den store figur og ikke kun i luppen.
+* **Spørgsmålene på fane 3 kommer efter forsøget (R15)**, ikke som et gæt før som i gen 2.
 
 ## Filer
 
 ```
-index.html          markup for de tre faner, teorien, datatabellen og rundvisningen
-css/stil.css        alt udseende (grundlaget er sc7.2's). NB: decimaltal med PUNKTUM i CSS
-sprites/            buretten, kolben, magnetomrøreren og eddikeflasken (egne tegninger)
-                    og sprøjteflasken (fra sc7.2)
-js/kerne.js         NK-navnerum, hævet og sænket skrift, hukommelse, lærred, tal (som sc7.2)
-js/kort.js          papirkortet øverst i scenen (kopi af sc5.4's fil)
-js/kemi.js          modellen: stofmængde, forbrug, pH af ladningsbalancen og phenolphthaleins farve
-js/data.js          grænserne, hintene, de fire regnetrin med formlerne, de fem situationer og replikkerne
-js/tjek.js          tjekket af aflæsningen, formlerne og de fire regnetrin med beskeder til de typiske fejl
-js/sprites.js       indlæser SVG-filerne; MAAL har koordinaterne i dem
-js/tegning.js       rummet, opstillingen (stativ, burette, hane, kolbe, omrører),
-                    dråberne, skyderen, eddikeflasken, keglen og skiltene
-js/lup.js           luppen med de 8 figurer (fane 1)
-js/graf.js          titreringskurven og luppen på menisken i panelet
-js/sim_titrering.js fane 1
-js/sim_beregning.js fane 2
-js/sim_forbrug.js   fane 3
-js/laerer.js        Kemichael på alle tre faner og påskeæggene
-js/rundvisning.js   rundvisningen bag ? (koden er sc1.1's)
-js/app.js           faneskift, teorien, genveje, tegneløkke
-_selvtest.html      udviklerværktøj, indgår ikke i animationen
-_sprites.html       udviklerværktøj: viser tegningerne alene
+index.html            rammen: fire tomme faner, teorien, datatabellen og rundvisningen
+css/stil.css          mohrtitreringens grundlag, gen 2's datatabel og nederst arket, tavlen og tabellen
+js/kerne.js           hjælpere, tal og lærred (som gen 2)
+js/kemi.js            modellen: stofmængde, forbrug, omslaget (K.omslag), pH af ladningsbalancen, phenolphthaleins farve
+js/data.js            alle opgaver, hint og fejlbeskeder (felterne er forklaret øverst i ../faelles/opgavemotor.js)
+js/sprites.js         fotoene i foto/ og de gamle SVG'er i sprites/ som reserve
+js/tegning.js         stativ, burette, kolbe, omrører, eddikeflaske, skyder, pH-meter, elektrode, sprøjteflaske
+js/lup.js             luppen med eddikesyren (8 CH₃COOH, OH⁻ tager hydronen)
+js/graf.js            titrerkurven og luppen på menisken, tegnet i scenen
+js/titrering.js       én burette over én kolbe: dråberne, skyerne, farven, kurven og luppen (alle fire faner)
+js/sim_tit.js, sim_ber.js, sim_kolber.js, sim_spil.js   de fire scener (fast mål 1200 x 400)
+js/rundvisning.js, app.js   rundvisningen bag ?, faneskift, tabellen, genveje, tegneløkke
+_selvtest.html        udviklerværktøj
+_sprites.html         udviklerværktøj: de gamle SVG-tegninger alene
 ```
 
-## At rette i den
+**Gemte fremskridt:** `nk-titrering-eddike-tit`, `-ber`, `-kolber`, `-spil` (motoren), `-maade` (Trin for trin eller Regn selv), `-proeve` (eddikens masseprocent på fane 1) og `-maaling` (elevens måling til fane 2). Gen 2's nøgler (`nk-sc7.4-intro-*`, `nk-sc7.4-ros-*`) bruges ikke mere. De gamle adresser `#beregning`, `#kolber` og `#forbrug` virker stadig.
 
-**Tallene** står øverst i `js/kemi.js` (molarmasse, pKs, koncentration, prøvens
-masse, vand, dråbestørrelse, antallet af figurer i luppen) og grænserne for en
-præcis titrering og aflæsningen øverst i `js/data.js`. **Situationerne på fane
-3** står i `D.SITUATIONER`: hvad der er ændret ved B (`m`, `vand`, `c`, `cTror`,
-`spild`), spørgsmålet, de tre svar, forklaringen til hvert forkert svar, hintet
-og forklaringen bagefter. **Regnetrinene** står i `D.TRIN` (formlen, hintet til formlen og hintet til
-tallet), og de godkendte formler og beskederne til de typiske fejl i `FORMLER`
-og resten af `js/tjek.js`.
-
-**`_selvtest.html`** åbner index.html i en iframe og tjekker pH ved start (2,96),
-i halvtitrerpunktet (pKs) og ved ækvivalenspunktet (8,5 til 8,9), at kolben er
-farveløs én dråbe før og lyserød én dråbe efter, at vandet ikke ændrer
-forbruget, at 13 skrivemåder af et tal og 32 skrivemåder og fejl i formlerne
-behandles rigtigt, at aflæsningen og de fire regnetrin giver den rigtige besked ved de typiske fejl, at sproget holder
-reglerne, at fane 1 kan gennemføres med musen (skyderen, hanen, én dråbe), at
-Vis svaret, overtitrering og en tom burette opfører sig rigtigt, at fane 2 og 3
-kan gennemføres, at Kemichaels præsentation viser trinnene ét ad gangen med
-Næste og Spring præsentationen over på alle faner (den fælles test), og at
-layoutet holder fra 520 × 380 til 1500 × 900. Den kræver en lokal server eller
-Chrome med `--allow-file-access-from-files`, og den lægger elevens valg tilbage
-bagefter. Den tjekker også papirkortet (se nedenfor). Sidst kørt 6. november 2026:
-ALT OK (152 påstande).
-
-## Papirkortet (6. nov. 2026)
-
-Alle tre faner har ét lyst papirkort øverst i midten af scenen (`js/kort.js`,
-kopi af sc5.4's, og `../faelles/papirkort.css/js`). Opgavekortene i panelet og
-statuslinjen nederst er fjernet; det, statuslinjen sagde, står nu i kortets
-linje, når der ikke står et hint eller en fejl. Kortet har etiketten ("Prøve 1",
-"Trin 2 af 4", "Opgave 3 af 6"), opgaven eller spørgsmålet, Giv hint (gul kant,
-derefter Vis svaret) og Indsend svar (grå, til der er noget at sende). Efter et
-rigtigt svar bliver kortet på spørgsmålet med forklaringen, og knappen videre
-står, hvor Indsend svar stod.
-
-- Titreringen: mens der titreres, er der kun Giv hint (skyderen og hanen er selve
-  forsøget, ikke et svar). Aflæsningen skrives i feltet under luppen på menisken
-  i panelet; Indsend svar eller Enter sender den. Til sidst står forbruget og
-  bemærkningen om omslaget på kortet med Til beregningen. Ny prøve står i
-  panelet. Når prøven er færdig, åbner hanen ikke, og kortets knap blinker.
-- Beregningen: felterne til de fire trin står i panelet (kortet De fire trin).
-  Kortet siger, hvilken formel eller hvilket tal der skal skrives; Indsend svar
-  eller Enter sender feltet. En rigtig formel eller et rigtigt tal giver ingen ros
-  under det næste spørgsmål (tavlen og feltet viser det). Til sidst står
-  resultatet på kortet med Ny opgave.
-- To kolber: de tre svar står på kortet og vælger kun. Indsend svar titrerer
-  begge kolber, og så bliver kortet på spørgsmålet: det rigtige svar grønt, et
-  forkert gæt rødt, forklaringen under svarene og Næste kolbe B. Gentager
-  forklaringen det, der er sagt om det forkerte svar, står kun selve svaret. Et
-  klik på en kolbe under gættet får kortet til at blinke.
-
-Opstillingen, luppen, tavlen og de to opstillinger begynder under kortets plads
-(`kortZone` og `ZONE` i hver `sim_*.js`); fane 3 har plads til den længste
-forklaring, så kolberne ikke flytter sig. Tilbuddet om præsentationen står
-nederst i scenen. På en smal skærm er scenen højere (82vh, mindst 640 px).
-Præsentationen og rundvisningen peger på kortet (`#tit-skort`, `#ber-skort`,
-`#for-skort`) og på `#ber-trin`. Selvtesten tjekker kortet i scenen, ingen
-statuslinje, Indsend svar grå og klar, at et valg ikke bedømmer, Enter i
-feltet, kortet på spørgsmålet med knappen videre, at kolberne ikke flytter sig,
-og kortZone ved 1400 × 860 og 1280 × 640. Animationen har ingen molekylnavne
-som dioxygen eller dihydrogen; der var intet at rette.
+**At rette i den:** tallene i `js/kemi.js` (molarmasse, pKs, dråbe), opgaverne i `js/data.js` (fane 3's ændringer i `B` på hver opgave), tavlens linjer i `P.linje` i `js/sim_ber.js`, felterne, hintene og fejlbeskederne til dem i `regnFelter` og `HINT` i `js/data.js`.
 
 ## Forenklinger
 
-* Alt er ved 25 °C uden aktivitetskoefficienter. pKs = 4,76 for eddikesyre og
-  M = 60,05 g/mol (Databogen).
-* Eddikens eget rumfang regnes som 1 mL pr. gram, og eddiken indeholder kun
-  eddikesyre og vand.
-* Phenolphthalein regnes som en indikator med pKs 9,4, så omslaget ligger mellem
-  8,2 og 10. Indikatorens egen syre er ikke med i regnestykket.
-* Natronluden løber i dråber på præcis 0,05 mL. Den lyserøde sky, hvor dråben
-  rammer, er et billede af, at pH lokalt er høj, indtil omrøreren har blandet.
-* Kolben er tegnet større i forhold til buretten end i virkeligheden, og
-  væskehøjden i den stiger med 1,4 enheder pr. mL, så den kan ses.
-* Luppens figurer er hver 1/8 af syren i kolben, ikke enkelte molekyler. Vandet
-  er ikke tegnet, og H₂O, der dannes, forsvinder i det.
-* Buretten fyldes altid til 0,00 mL, så forbruget er det tal, man aflæser.
-* På fane 3 er eddikens masseprocent 4,60 %, og Kemichael titrerer til den
-  første dråbe efter ækvivalenspunktet.
-
-## Tilbuddet om præsentationen
-
-Kemichael kommer ikke af sig selv. Første gang en fane åbnes, står der Start
-præsentation og Nej tak midt foroven i scenen. Start sender ham ind, Nej tak og
-Esc husker valget, og K viser præsentationen uden at spørge. Tilbuddet
-forsvinder også, når eleven har gjort noget på fanen. Koden er den fælles
-`../kemichael/praesentation.js`, koblet med `NK.Praesentation.kobl` i hver
-`sim_*.js` og `NK.Praesentation.trin` i `js/laerer.js`.
-
-## Opgavelisten (21. nov. 2026)
-
-Ingen opgaveliste: fane 1 og 2 har én måling ad gangen, og fane 3 viser situationerne én ad gangen på kortet.
-Reglen om låste opgavetitler (21. nov. 2026) har intet at låse; de fire regnetrin på fane 2 er trin i én opgave.
+* Alt ved 25 °C uden aktivitetskoefficienter. pKs = 4,76 og *M* = 60,05 g/mol.
+* Eddikens eget volumen regnes som 1 mL pr. gram, og eddiken indeholder kun eddikesyre og vand.
+* Phenolphthalein regnes som en indikator med pKs 9,4. Omslaget er den første hele dråbe, der gør kolben lyserød (17,00 mL for bogens eddike).
+* Luppen viser 8 CH₃COOH. Hanens klik på fane 1 lader natriumhydroxid løbe til den næste; det syvende klik løber til dråben før omslaget. Den sidste CH₃COOH reagerer med omslagets dråbe, og så er der én OH⁻ i overskud (som bogens figur). Vand, der dannes, forsvinder i vandet.
+* Kolben er tegnet større i forhold til buretten end i virkeligheden.
+* Masseprocenten for kolbe B på fane 3 er den, eleven ville regne (med 2,00 g og den koncentration, eleven tror, der er).
 
 ## I menuen
 
-Ja, fra 25. sept. 2026 (brugerens ønske): knappen med `data-emne="c7.4"` i
-`animationer/kemi-c-filer/samling_c7.html` peger på
-`../superanimationer/titrering_eddike/index.html` og hedder "Titrering af
-eddike". Den gamle ligger i
-`kemi-c-filer/arkiv/c7.4_eksperiment_titrering_eddikesyre_oldversion.html`. Navnet
-i `FEEDBACK_EMNER` i `animationer/samling_alt.html` er stadig "Eddikesyre-titrering".
+Ja (`emne: 'titrering_eddike'`, nr. 7.5 i `../../panel/menu.js`). Den gamle c7.4 ligger i `kemi-c-filer/arkiv/`.
 
-## Figurrunde 4. dec. 2026
-
-Stativ, klemme, burette, hanens greb, kolbe og magnetomrører er nu sc6.3's godkendte
-ChatGPT-tegninger (Mohr-titreringen), skåret i dele. Eddikeflasken er en ny ChatGPT-tegning
-med tom etiket (`bil/eddike2.webp`, en lav, bred 1 L-flaske fra kl. 12.50; den første, smalle
-flaske gjorde teksten for lille). Prompter, originaler og `vaerktoej/proces.py` (der laver alle WebP-filerne i
-`bil/`) ligger i `~/NK_Undervisning/animationsforslag/titrering-figurer/`, fælles for
-sc7.4, sb6.1, sb6.2 og sb6.5.
-
-- `js/sprites.js` henter billederne (`NK.Bil`). Indtil de er hentet, tegnes de gamle SVG'er
-  i `sprites/`, som stadig ligger der.
-- `js/tegning.js` har målene øverst (`BUR`, `SKIVER`, `BUR_IND`, `GREB`, `KL`, `KOL`, `hwS`,
-  `OMR`, `EDD`), i originalens pixel. Buretten tegnes i fire skiver, så røret kan strækkes til
-  den gamle højde (600 enheder, skala 16/58); væsken klippes til `BUR_IND`, og skalaen,
-  menisken, tallene og dråberne tegnes stadig af koden. Kolbens væske følger profilen `hwS`
-  (kopieret fra sc6.3), skala 192/890. Omrøreren strækkes kun i midten (x 560-620), så lampen
-  og knappen ikke bliver skæve.
-- Hanens greb står nu lodret, når hanen er lukket, og vandret, når den er helt åben (som i
-  sc6.3). Før var det omvendt. Skyderen og klikket på hanen virker som før.
-- Eddikeflaskens tekst skrives af koden midt på den tomme etiket (`EDD.etTop` 0,5285 til
-  `EDD.etBund` 0,7955 af højden), og eddiken bag plastikken går fra 0,34 til 0,95 af højden.
-  Plastikken inde i flasken er gjort mere gennemsigtig i `proces.py`, så eddiken kan ses.
-  Klikfeltet (bredde 70/150 af højden) passer til den nye flaske (0,44 af højden).
-- Sprøjteflasken er ikke skiftet.
-- `_selvtest.html` har fået én påstand mere: at billederne i `bil/` er indlæst (153 i alt).
-
-## Fotoudstyret (19. dec. 2026)
-
-Niels om figurerne fra de foregående dage: "meget svage moderationer", og om fotoprøven: "Ja wauvv!!!".
-Buretten med hane, kolben, omrøreren, stativet og eddikeflasken er fotos i `foto/`, og rummet er laboratoriet
-fra `../faelles/fotorum.js`. Hanens greb er sit eget foto, så det kan drejes. Væsker, tal, streger og
-etiketternes tekst tegnes af koden. Er et foto ikke hentet, tegnes de gamle SVG-figurer. Opgaver, tekster og
-forløb er uændrede. Det, der står om `bil/` i de ældre afsnit, gælder ikke længere. Prompter, originaler og
-værktøj: `~/NK_Undervisning/animationsforslag/loeft-19-dec/` (`vaerktoej/ret_titrering.py`). Selvtesten: ALT
-OK (153 påstande).
+Selvtest ALT OK (187 påstande), 20. dec. 2026, også i 1229 x 552, 1536 x 690 og 1920 x 1080 og med ødelagte og gemte fremskridt.

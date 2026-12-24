@@ -25,9 +25,17 @@ window.NK_T28 = function (W, o, paastand, overskrift) {
     function visSvaret(m, i) {
         m.aabn(i, true); m.opdater(0.05);
         var opg = m.opg[i];
+        /* Regn selv (R33, 19. dec. 2026): hint og Vis svaret felt for felt, til tavlen er fuld */
+        if (m.regnAktiv) {
+            for (var r = 0; r < 200 && m.tilstand === "trin"; r++) m.hjaelpKlik();
+            for (r = 0; r < 2000 && m.tilstand !== "bliv"; r++) m.opdater(0.05);
+            return;
+        }
         for (var j = 0; j < opg.trin.length; j++) {
             var t = opg.trin[j], w;
             for (var k = 0; k < 4; k++) m.hjaelpKlik();
+            /* En linje paa tavlen (trinvis, 20. dec. 2026) har flere skridt med hver sine hint */
+            for (k = 0; t.type === "tavle" && k < 200 && m.tilstand === "trin"; k++) { m.opdater(0.05); m.hjaelpKlik(); }
             if (t.type === "handling" && !t.erSvar) { for (w = 0; w < 2000 && m.trin() === t && m.nr === i; w++) m.opdater(0.05); continue; }
             for (w = 0; w < 2000 && m.tilstand !== "bliv"; w++) m.opdater(0.05);
             if (j < opg.trin.length - 1) m.videre();
@@ -52,6 +60,22 @@ window.NK_T28 = function (W, o, paastand, overskrift) {
         paastand("intet kan klikkes, før spillet er startet", !(sp.tillad || []).some(function (x) { return mt.tillad(x); }));
         mt.videre(); mt.opdater(0.05);
         paastand("Spil på tid: tidsbjælken kører, og scenen kan klikkes", mt.spil.fase === "spil" && !mt.spil.uden && !!mt.eBesked.querySelector(".om-bar") && (sp.tillad || []).some(function (x) { return mt.tillad(x); }));
+        if (sp.runder === 1) {
+            /* Ét forsøg ad gangen (runder: 1, 19. dec. 2026) */
+            frem(mt, 2); o.runde(mt, true); frem(mt, 0.2);
+            paastand("ét rigtigt forsøg på tid giver 300 til 1000 point, en rekord og en stjerne med det samme", mt.spil.fase === "slut" && mt.spil.score >= 300 && mt.spil.score <= 1000 && mt.spil.rekord >= mt.spil.score && mt.status[id] === "stjerne" && /✓ Rigtigt/.test(mt.eBesked.textContent), mt.spil.fase + " " + mt.spil.score);
+            paastand("resultatet har tiden, og knapperne er Prøv igen og Øv uden tid", /Tid 0:02/.test(mt.kort.textContent) && mt.kVidere.textContent === "Prøv igen" && mt.kAnden.textContent === "Øv uden tid", mt.kort.textContent);
+            var bedst = W.localStorage.getItem(rekKey);
+            mt.videre(); mt.opdater(0.05); o.runde(mt, false); frem(mt, 0.2);
+            paastand("et forkert forsøg giver 0 point, en forklaring og rører ikke rekorden", mt.spil.fase === "slut" && mt.spil.score === 0 && /Ikke rigtigt/.test(mt.eBesked.textContent) && mt.spil.dom.tekst.length > 15 && W.localStorage.getItem(rekKey) === bedst);
+            mt.status = {}; mt.aabn(0, true); mt.anden(); mt.opdater(0.05);
+            paastand("Øv uden tid: ingen tidsbjælke, og chippen siger Uden tid", mt.spil.uden && mt.spil.fase === "spil" && !mt.eBesked.querySelector(".om-bar") && /Uden tid/.test(mt.kort.textContent));
+            frem(mt, 30);
+            paastand("Øv uden tid: uret står stille", mt.spil.t === 0 && mt.spil.fase === "spil", mt.spil.t);
+            o.runde(mt, true); frem(mt, 0.2);
+            paastand("Øv uden tid giver ✓ Rigtigt uden point, rekord, liste og stjerne", mt.spil.fase === "slut" && mt.spil.dom.ok && mt.spil.score === 0 && W.localStorage.getItem(rekKey) === bedst && mt.status[id] !== "stjerne" && /ikke på listen/.test(mt.kort.textContent), mt.spil.fase + " " + mt.status[id]);
+            paastand("efter øvelsen: Øv igen og Spil på tid", mt.kVidere.textContent === "Øv igen" && mt.kAnden.textContent === "Spil på tid", mt.kVidere.textContent + " | " + mt.kAnden.textContent);
+        } else {
         for (n = 0; n < 10; n++) { o.runde(mt, true); for (w = 0; w < 80 && mt.spil.fase === "dom"; w++) mt.opdater(0.05); }
         paastand("ti rigtige på tid giver 500 til 1000 point og en rekord", mt.spil.fase === "slut" && mt.spil.rigtige === 10 && mt.spil.score >= 500 && mt.spil.score <= 1000 && mt.spil.rekord >= mt.spil.score, mt.spil.fase + " " + mt.spil.rigtige + " " + mt.spil.score);
         paastand("spillet på tid giver en stjerne", mt.status[id] === "stjerne", mt.status[id]);
@@ -72,6 +96,7 @@ window.NK_T28 = function (W, o, paastand, overskrift) {
         paastand("Øv uden tid: 9 af 10 rigtige uden point, rekord og liste", mt.spil.fase === "slut" && mt.spil.rigtige === 9 && mt.spil.score === 0 && W.localStorage.getItem(rekKey) === rekFoer && mt.spil.rekord === rekord && /ikke på listen/.test(mt.kort.textContent), mt.spil.fase + " " + mt.spil.rigtige + " " + mt.spil.score);
         paastand("Øv uden tid giver ingen stjerne", mt.status[id] !== "stjerne", mt.status[id]);
         paastand("efter øvelsen: Øv igen og Spil på tid", mt.kVidere.textContent === "Øv igen" && mt.kAnden.textContent === "Spil på tid", mt.kVidere.textContent + " | " + mt.kAnden.textContent);
+        }
         mt.status = {}; mt.aabn(0, true);
     }
 

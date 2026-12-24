@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="titrering_eddike"></script>
 <script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Titrering af eddike</title>
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/stil.css?v=g3h">
 <link rel="stylesheet" href="../faelles/papirkort.css">
-<link rel="stylesheet" href="../kemichael/praesentation.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=r33d">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -16,12 +17,13 @@
 <body class="papirkort">
 
 <header class="top">
-    <h1><span class="ikon">⚗</span> Titrering af eddike</h1>
+    <h1>Titrering af eddike</h1>
 
     <div class="faneknapper" role="tablist" aria-label="Vælg fane">
-        <button class="faneknap aktiv" data-fane="fane-titrering" role="tab" aria-selected="true"><span class="nr">1</span>Titreringen</button>
-        <button class="faneknap" data-fane="fane-beregning" role="tab" aria-selected="false"><span class="nr">2</span>Beregningen</button>
-        <button class="faneknap" data-fane="fane-forbrug" role="tab" aria-selected="false"><span class="nr">3</span>To kolber</button>
+        <button class="faneknap aktiv" data-fane="fane-tit" role="tab" aria-selected="true"><span class="nr">1</span>Titreringen</button>
+        <button class="faneknap" data-fane="fane-ber" role="tab" aria-selected="false"><span class="nr">2</span>Beregningen</button>
+        <button class="faneknap" data-fane="fane-kolber" role="tab" aria-selected="false"><span class="nr">3</span>Sammenligning af forsøg</button>
+        <button class="faneknap" data-fane="fane-spil" role="tab" aria-selected="false"><span class="nr">4</span>Highscore</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
@@ -30,123 +32,14 @@
 
 <main>
 
-<!-- ================================================================= -->
-<!-- FANE 1: TITRERINGEN                                                -->
-<!-- ================================================================= -->
-<section class="fane aktiv" id="fane-titrering" role="tabpanel" aria-label="Titreringen">
-    <div class="scene">
-        <canvas id="tit-laerred"></canvas>
-        <div class="anker" id="tit-anker-buret"></div>
-        <div class="anker" id="tit-anker-hane"></div>
-        <div class="anker" id="tit-anker-kolbe"></div>
-        <div class="anker" id="tit-anker-lup"></div>
-        <div class="tilbud" id="tit-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
-        <!-- Papirkortet oeverst i scenen (brugerens valg 4. nov. 2026): opgaven, linjen med naeste skridt, Giv hint og Indsend svar (aflaesningen skrives i feltet under luppen i panelet) -->
-        <div class="scenekort opgave" id="tit-skort">
-            <div id="tit-ind" aria-live="polite"></div>
-            <div class="sk-bund tom" id="tit-bund">
-                <p class="st-tekst" id="tit-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="tit-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="tit-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-            <div id="tit-bliv" hidden></div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="tit-buretkort">
-            <h2>Buretten ved menisken <span class="taeller">aflæs bunden</span></h2>
-            <canvas class="panel-laerred aflaes" id="tit-aflaes"></canvas>
-            <!-- Feltet til aflaesningen: Enter er det samme som Indsend svar paa kortet -->
-            <div class="opgave-felt" id="tit-felt"></div>
-        </div>
-
-        <div class="kort" id="tit-kurvekort">
-            <h2>Titreringskurven <button class="lilleknap" id="tit-tabelknap" type="button">Tabel</button></h2>
-            <canvas class="panel-laerred kurve" id="tit-kurve"></canvas>
-            <button class="knap nulstil" id="tit-nulstil" type="button"><span>Ny prøve</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 2: BEREGNINGEN                                                -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-beregning" role="tabpanel" aria-label="Beregningen">
-    <div class="scene">
-        <canvas id="ber-laerred"></canvas>
-        <div class="anker" id="ber-anker-tavle"></div>
-        <div class="tilbud" id="ber-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
-        <!-- Papirkortet oeverst i scenen (brugerens valg 4. nov. 2026): trinnet, linjen med fejl og hint, Giv hint og Indsend svar (felterne staar i panelet) -->
-        <div class="scenekort opgave" id="ber-skort">
-            <div id="ber-ind" aria-live="polite"></div>
-            <div class="sk-bund tom" id="ber-bund">
-                <p class="st-tekst" id="ber-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="ber-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="ber-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-            <div id="ber-bliv" hidden></div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="ber-data">
-            <h2><span id="ber-titel">Din måling</span></h2>
-            <div class="talraekke"><span>Eddike, m(prøve)</span><span class="tal" id="ber-m"></span></div>
-            <div class="talraekke"><span>Natriumhydroxid, c(NaOH)</span><span class="tal" id="ber-c"></span></div>
-            <div class="talraekke"><span>Forbrug, V(NaOH)</span><span class="tal gul" id="ber-v"></span></div>
-            <div class="talraekke"><span>M(CH₃COOH)</span><span class="tal">60,05 g/mol</span></div>
-            <p class="note" id="ber-note"></p>
-        </div>
-
-        <!-- Felterne til de fire trin. Opgaven, hintet og bedoemmelsen staar paa
-             kortet i scenen; Enter i feltet er det samme som Indsend svar. -->
-        <div class="kort" id="ber-trin">
-            <h2><span>De fire trin</span><span class="taeller">trin <b id="ber-nr">1</b>/4</span></h2>
-            <div class="raekker" id="ber-raekker"></div>
-        </div>
-    </aside>
-</section>
-
-<!-- ================================================================= -->
-<!-- FANE 3: TO KOLBER                                                  -->
-<!-- ================================================================= -->
-<section class="fane" id="fane-forbrug" role="tabpanel" aria-label="To kolber">
-    <div class="scene">
-        <canvas id="for-laerred"></canvas>
-        <div class="anker" id="for-anker-a"></div>
-        <div class="anker" id="for-anker-b"></div>
-        <div class="tilbud" id="for-tilbud" hidden>
-            <button class="tilbud-start" type="button">Start præsentation <span>▶</span></button>
-            <button class="tilbud-nej" type="button">Nej tak</button>
-        </div>
-        <!-- Papirkortet oeverst i scenen (brugerens valg 4. nov. 2026): spoergsmaalet, de tre svar, Giv hint og Indsend svar -->
-        <div class="scenekort opgave" id="for-skort">
-            <div id="for-ind" aria-live="polite"></div>
-            <div class="sk-bund tom" id="for-bund">
-                <p class="st-tekst" id="for-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="for-knap" type="button">Giv hint</button>
-                <button class="knap indsend ikke-klar" id="for-indsend" type="button" hidden>Indsend svar</button>
-            </div>
-            <div id="for-bliv" hidden></div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort maaling" id="for-tabelkort">
-            <h2>Kolberne</h2>
-            <div class="ab-tabel" id="for-tabel"></div>
-            <p class="note" id="for-note"></p>
-            <button class="knap nulstil" id="for-nulstil" type="button"><span>Start forfra</span><span class="tegn">↺</span></button>
-        </div>
-    </aside>
-</section>
+<!-- Gen 3 (19. dec. 2026): ingen paneler. Opgaveraekken, kortet, laerredet og
+     laget til arket og tavlen bygges af ../faelles/opgavemotor.js i hver .scene.
+     Scenerne staar i js/sim_tit.js, sim_ber.js, sim_kolber.js og sim_spil.js,
+     og opgaverne i js/data.js. -->
+<section class="fane uden-panel aktiv" id="fane-tit" role="tabpanel" aria-label="Titreringen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-ber" role="tabpanel" aria-label="Beregningen"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-kolber" role="tabpanel" aria-label="Sammenligning af forsøg"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-spil" role="tabpanel" aria-label="Highscore"><div class="scene"></div></section>
 
 </main>
 
@@ -155,20 +48,21 @@
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
-        <h2>Titrering af eddike</h2>
-        <p>Eddike er en opløsning af eddikesyre, CH₃COOH. Fra buretten dryppes natriumhydroxid i, og hver OH⁻ tager en hydron fra et eddikesyremolekyle.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Reaktionen</span>CH₃COOH(aq) + OH⁻(aq) → CH₃COO⁻(aq) + H₂O(l)<br>Antalsforholdet er 1 : 1</div>
-        <p>I ækvivalenspunktet er al syren brugt. Den næste dråbe giver overskud af OH⁻, og indikatoren phenolphthalein bliver lyserød. Vand i kolben ændrer ikke forbruget.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Masseprocenten i fire trin</span>1 &nbsp;<i>n</i>(NaOH) = <i>c</i> · <i>V</i><br>2 &nbsp;<i>n</i>(CH₃COOH) = <i>n</i>(NaOH)<br>3 &nbsp;<i>m</i>(CH₃COOH) = <i>n</i> · <i>M</i>, &nbsp;<i>M</i>(CH₃COOH) = 60,05 g/mol<br>4 &nbsp;<i>m</i>%(CH₃COOH) = <span class="vbroek"><span><i>m</i>(CH₃COOH)</span><span><i>m</i>(prøve)</span></span> · 100 %</div>
+        <h2>Syre/base-titrering</h2>
+        <p>Eddiken hældes i en kolbe, og buretten fyldes med natriumhydroxid med kendt koncentration. Hvert eddikesyremolekyle afgiver en hydron til en hydroxidion. Forholdet mellem eddikesyre og hydroxid er 1 : 1.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Reaktionen</span>CH₃COOH(aq) + OH⁻(aq) → CH₃COO⁻(aq) + H₂O(l)</div>
+        <p>Ækvivalenspunktet er nået, når stofmængden af tilsat hydroxid er den samme som stofmængden af eddikesyre. Phenolphthalein er farveløs i en sur opløsning og lyserød i en basisk. Én dråbe efter ækvivalenspunktet bliver kolben lyserød. En graf over pH som funktion af det tilsatte volumen hedder en titrerkurve, og ved ækvivalenspunktet springer pH flere enheder.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Eddikesyreindholdet i fire trin</span>1 &nbsp;<i>n</i>(NaOH) = <i>c</i> · <i>V</i><br>2 &nbsp;<i>n</i>(CH₃COOH) = <span class="vbroek"><span>1</span><span>1</span></span> · <i>n</i>(NaOH)<br>3 &nbsp;<i>m</i>(CH₃COOH) = <i>n</i> · <i>M</i>, &nbsp;<i>M</i>(CH₃COOH) = 60,05 g/mol<br>4 &nbsp;<i>m</i>%(CH₃COOH) = <span class="vbroek"><span><i>m</i>(CH₃COOH)</span><span><i>m</i>(eddike)</span></span> · 100 %</div>
         <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/c/kapitler/7-5-syre-base-titrering.html" target="_blank" rel="noopener">7.5 Syre/base-titrering</a></p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <p class="genveje"><kbd>1</kbd>-<kbd>4</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; i fri leg og highscoren: <kbd>mellemrum</kbd> hanen, <kbd>D</kbd> én dråbe &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
 
 <!-- ================================================================= -->
-<!-- DATATABELLEN TIL EXCEL (fane 1)                                    -->
+<!-- DATATABELLEN TIL EXCEL (fri leg paa fane 1, fra gen 2)             -->
 <!-- ================================================================= -->
 <div class="overlay" id="tabel">
     <div class="overlay-boks smal">
@@ -216,25 +110,23 @@
     </div>
 </div>
 
-<script src="js/kerne.js"></script>
+<script src="js/kerne.js?v=g3g"></script>
 <script src="../faelles/fotorum.js?v=19dec"></script>
+<script src="js/kemi.js?v=g3g"></script>
+<script src="js/data.js?v=g3j"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/kort.js"></script>
-<script src="js/kemi.js"></script>
-<script src="js/data.js"></script>
-<script src="js/tjek.js"></script>
-<script src="js/sprites.js?v=19dec"></script>
-<script src="../../v2/kemichael/kemichael.js"></script>
-<script src="../kemichael/superanimation.js"></script>
-<script src="js/tegning.js?v=19dec"></script>
-<script src="js/lup.js"></script>
-<script src="js/graf.js"></script>
-<script src="../kemichael/praesentation.js"></script>
-<script src="js/sim_titrering.js?v=19dec"></script>
-<script src="js/sim_beregning.js"></script>
-<script src="js/sim_forbrug.js"></script>
-<script src="js/laerer.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="../faelles/opgavemotor.js?v=r33d"></script>
+<script src="../faelles/highscore.js?v=en2"></script>
+<script src="js/sprites.js?v=g3g"></script>
+<script src="js/tegning.js?v=g3g"></script>
+<script src="js/lup.js?v=g3g"></script>
+<script src="js/graf.js?v=g3g"></script>
+<script src="js/titrering.js?v=g3g"></script>
+<script src="js/sim_tit.js?v=g3g"></script>
+<script src="js/sim_ber.js?v=g3h"></script>
+<script src="js/sim_kolber.js?v=g3g"></script>
+<script src="js/sim_spil.js?v=g3i"></script>
+<script src="js/rundvisning.js?v=g3g"></script>
+<script src="js/app.js?v=g3g"></script>
 </body>
 </html>

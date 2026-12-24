@@ -42,9 +42,17 @@
         return { m: K.PROEVE, p: p, vand: K.VAND, c: K.C_NAOH };
     };
 
-    /* Stofmaengden af eddikesyre i proeven, mol */
+    /* Stofmaengden af eddikesyre i kolben, mol. spild: den del af den afvejede
+       eddike, der aldrig kom i kolben (fane 3) */
     K.nSyre = function (pr) {
-        return pr.m * pr.p / 100 / K.M_SYRE;
+        return pr.m * (1 - (pr.spild || 0)) * pr.p / 100 / K.M_SYRE;
+    };
+
+    /* Omslaget: den foerste hele draabe, der goer kolben lyserød (mL) */
+    K.omslag = function (pr) {
+        var n = Math.max(0, Math.floor(K.vAek(pr) / K.DRAABE) - 3);
+        while (K.farveStyrke(K.ph(pr, n * K.DRAABE)) < 0.04 && n < 2000) n++;
+        return Math.round(n * K.DRAABE * 100) / 100;
     };
 
     /* Forbruget ved aekvivalenspunktet, mL */
@@ -63,7 +71,7 @@
     K.ph = function (pr, v) {
         var nA = K.nSyre(pr);
         var nB = pr.c * v / 1000;
-        var vTot = (pr.vand + pr.m + v) / 1000;
+        var vTot = (pr.vand + pr.m * (1 - (pr.spild || 0)) + v) / 1000;
         if (vTot <= 0) return 7;
         var cA = nA / vTot, cB = nB / vTot;
         var ks = K.KS, kw = K.KW;
@@ -91,11 +99,13 @@
 
     /* Vaeskens farve i kolben (css) ved en styrke 0-1 */
     K.kolbeFarve = function (styrke, alfa) {
-        var s = NK.klamp(styrke, 0, 1);
-        var r = Math.round(NK.lerp(214, 232, s));
-        var g = Math.round(NK.lerp(230, 58, s));
-        var b = Math.round(NK.lerp(242, 150, s));
-        var a = alfa === undefined ? NK.lerp(0.26, 0.78, s) : alfa;
+        /* Ved omslaget bliver kolben tydeligt lys lyserød, ogsaa mod det moerke rum (Niels
+           19. dec. 2026: "den er svær at se på makroniveauet"); overtitreret er den moerk */
+        var s = NK.klamp(styrke, 0, 1), u = s < 0.04 ? 0 : 1;      /* samme graense som Titrering.lyserod() */
+        var r = Math.round(NK.lerp(214, NK.lerp(255, 226, s), u));
+        var g = Math.round(NK.lerp(230, NK.lerp(158, 30, s), u));
+        var b = Math.round(NK.lerp(242, NK.lerp(206, 132, s), u));
+        var a = alfa === undefined ? NK.lerp(0.26, NK.lerp(0.66, 0.86, s), u) : alfa;
         return "rgba(" + r + ", " + g + ", " + b + ", " + a + ")";
     };
 
