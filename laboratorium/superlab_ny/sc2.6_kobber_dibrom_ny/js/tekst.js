@@ -126,6 +126,13 @@
                 hint: "Kobber(II)ioner og sølvioner må ikke i vasken. Træk hvert glas og kolben hen over dunken."
             }
         },
+        /* Det groenne flueben, og det Sikker vejledning siger (js/plan.js) */
+        rigtigt: { kobber: ["Kobberet er i kolben", "kolbe"], brom: ["Bromvandet er i kolben", "kolbe"], prop: ["Proppen sidder i", "kolbe"], reageret: ["Alt dibrom har reageret", "kolbe"],
+            fordelt: ["Begge glas er klar", "stativ"], nh3: ["Kobber(II)ionerne er påvist", "stativ"], agno3: ["Bromidionerne er påvist", "stativ"], affald: ["Alt er afleveret", "dunk"] },
+        vejled: {
+            kobber: "Kom kobberspåner heri", brom: "Hæld 20 mL bromvand heri", prop: "Sæt proppen i her", ryst: "Tag fat her, og ryst kolben", fordel: "Hæld 5 mL heri", nh3: "Dryp NH₃ heri", ag: "Dryp AgNO₃ heri",
+            led: { fordel: "Hæld 5 mL over i hvert reagensglas. Det ene glas skal bruges til at påvise kobber(II)ioner, det andet til bromidioner." }
+        },
         "forloeb-slut": "Alle trin er gjort. Kobberet og brommet blev til kobber(II)ioner og bromidioner — og begge slags er påvist.",
 
         /* ----- Kemichaels replikker i dette forsoeg (M18) ------------------

@@ -50,6 +50,8 @@
         return a;
     }
 
+    function vejledning(f) { return "https://kemibogen.dk/" + f.vejledning[1]; }
+
     /* ----- Oversigten --------------------------------------------------- */
     function tegn() {
         var rod = el("niveauer");
@@ -72,14 +74,20 @@
         });
     }
     function kort(f, n) {
-        var a = lav("div", "kort"), navn = lav("a", "kort-navn", f.navn), b = lav("img"), t = lav("span", "kort-tekst"), u = lav("span", "kort-bund"), st = status[f.emne] || {};
+        var a = lav("div", "kort"), navn = lav("a", "kort-navn", f.navn), b = lav("img"), t = lav("span", "kort-tekst"), u = lav("span", "kort-bund"), l = lav("span", "kort-links"), v, st = status[f.emne] || {};
         navn.href = "#" + f.emne;   /* linket daekker hele kortet (panel.css) */
         b.src = "panel/billeder/" + f.emne + ".webp"; b.alt = ""; b.width = 480; b.height = 320;
         a.appendChild(b);
         t.appendChild(navn);
         t.appendChild(lav("span", "kort-om", f.tekst));
         u.appendChild(lav("b", "", st.gjort ? "Gennemført" : st.nu ? "Fortsæt forsøget" : "Start forsøget"));
-        u.appendChild(boglink("teori", n, f.nr, "Teori: Afsnit " + f.nr));
+        l.appendChild(boglink("teori", n, f.nr, "Teori: Afsnit " + f.nr));
+        if (f.vejledning) {
+            v = lav("a", "teori", "Vejledning: " + f.vejledning[0]);
+            v.href = vejledning(f); v.target = "_blank"; v.rel = "noopener";
+            l.appendChild(v);
+        }
+        u.appendChild(l);
         t.appendChild(u);
         a.appendChild(t);
         return a;
@@ -87,9 +95,14 @@
 
     /* ----- Skuffen ------------------------------------------------------- */
     function tegnListe() {
-        var rod = el("skListe"), t = el("teoriKnap");
+        var rod = el("skListe"), t = el("teoriKnap"), v = el("vejledKnap");
         rod.textContent = "";
-        alle(function (f, k, n) { if (f === aktivt) { t.href = bogen(n, f.nr); t.textContent = "Læs teorien: Afsnit " + f.nr; } });
+        alle(function (f, k, n) {
+            if (f !== aktivt) return;
+            t.href = bogen(n, f.nr); t.textContent = "Læs teorien: Afsnit " + f.nr;
+            v.hidden = !f.vejledning;
+            if (f.vejledning) { v.href = vejledning(f); v.textContent = "Læs vejledningen: " + f.vejledning[0]; }
+        });
         D.forEach(function (n) {
             n.kapitler.forEach(function (k) {
                 var h = lav("h2");

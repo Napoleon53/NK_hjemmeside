@@ -67,10 +67,12 @@
         var b = bord.g.baeger, alt = fast(b);
         return B.volumen(b) > 5 && alt > 1 && uroert(b) < 0.05 * alt;
     } };
-    /* Inddampet: toer, og der ligger noget i skaalen */
+    /* Inddampet: toer, og der ligger noget i skaalen. Mens tragten drypper,
+       taeller det ikke: den foerste draabe er under 0,05 mL og har fedt i sig,
+       og saa var trinnet gjort, foer der var noget at inddampe (26. dec. 2026) */
     var INDDAMPET = { proev: function (bord) {
-        var s = bord.g.skaal;
-        return !!s && B.volumen(s) < 0.05 && B.toerstof(s) > B.TOER_MIN;
+        var s = bord.g.skaal, t = bord.g.tragt;
+        return !!s && !(t && t.drypper) && B.volumen(s) < 0.05 && B.toerstof(s) > B.TOER_MIN;
     } };
 
     /* ----- K9's tredje session: bemaerkningerne og paaskeaeggene ---------- */

@@ -39,6 +39,7 @@
         "glas-tom-start":
             "Klik på et glas for at se, hvad der er i det. Chipsene er et materiale og ses ikke i zoomboblen — " +
             "det, der trækkes ud af dem, gør.",
+        "tilskuere-tekst": "Vis tilskuerioner",
 
         /* ----- Teoriboksen ----------------------------------------------- */
         "teori-titel": "Fedt i chips",
@@ -120,6 +121,24 @@
                 tekst: "Klik på knappen Lav beregningen, og beregn fedtindholdet i procent.",
                 hint: "Knappen Lav beregningen står her i vejledningen og på kortet Beregning. De tre masser står i skemaet.",
                 sig: ["Fedtindholdet er beregnet."]
+            }
+        },
+        /* Det groenne flueben, og det Sikker vejledning siger (js/plan.js) */
+        rigtigt: { afvej: ["Chipsene er i morteren", "morter"], knus: ["Chipsene er knust", "morter"], overfoer: ["Chipsene er i bægerglasset", "baeger"], midl: ["Heptan er tilsat", "baeger"], roer: ["Fedtet er trukket ud", "baeger"],
+            vejTom: ["Den tomme petriskål er vejet", "vaegt"], filtrer: ["Blandingen er filtreret", "tragt"], inddamp: ["Al heptan er fordampet", "skaal"], vejRest: ["Petriskålen er vejet igen", "vaegt"], beregn: ["Fedtindholdet er rigtigt", ""] },
+        vejled: {
+            chips: "Kom chips heri", haeld: "Hæld chipsene heri", knus: "Knus chipsene her", over: "Hæld chipsene heri", heptan: "Hæld heptan heri", roer: "Rør rundt her", vaegt: "Stil petriskålen her",
+            under: "Stil petriskålen under tragten", filtrer: "Hæld blandingen heri", drypper: "Vent, til tragten er dryppet af", plade: "Stil petriskålen her", taend: "Klik her for at tænde", sluk: "Klik her for at slukke",
+            inddamp: "Vent, til al heptan er fordampet", koel: "Vent, til petriskålen er kølet af",
+            led: {
+                haeld: "Massen passer. Hæld chipsene over i morteren.",
+                heptan: "Hæld 20 mL heptan over chipsene. Heptan er upolært og opløser derfor fedtet.",
+                roer: "Rør rundt med glasstaven, til fedtet er trukket ud af chipsene. Træk den hen over bægerglasset flere gange, eller hold tasten R nede.",
+                under: "Stil petriskålen på foden af stativet, så den står under tragten.",
+                filtrer: "Hæld blandingen i tragten. Chipsene bliver i filteret, mens heptan med fedt løber ned i petriskålen.",
+                drypper: "Vent, til al heptan er løbet gennem filteret.",
+                sluk: "Al heptan er fordampet. Sluk varmepladen.",
+                koel: "Petriskålen er varm. Vent, til den er kølet af."
             }
         },
         "forloeb-slut": "Alle trin er gjort. Resultatet står i skemaet under Beregning.",

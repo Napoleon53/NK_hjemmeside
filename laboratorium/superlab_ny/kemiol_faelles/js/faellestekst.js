@@ -260,4 +260,17 @@
         return a;
     }
     NK.flet = function (ord, egne) { return oveni(kopi(FAELLES, ord), kopi(egne, ord)); };
+    /* De aeldre laboratorieoevelser (vejledning.js) har deres egne tekster og
+       laaner kun knapperne, pilene og Sikker vejledning herfra */
+    NK.vejledtekst = function () {
+        var T = NK.TEKST, F = NK.flet({}, {}), egne = kopi({ rigtigt: T.rigtigt || {}, vejled: T.vejled || {} }, {});
+        ["sikker", "pil", "knapper"].forEach(function (n) { T[n] = F[n]; });
+        T.rigtigt = egne.rigtigt;
+        T.vejled = oveni(kopi({ vej: {
+            skriv: "Skriv {skriv}, og tryk Fyld",
+            led: "Træk {flaske} til vejebåden. Skriv, hvor mange gram der skal afvejes, og tryk Fyld.",
+            forTung: "Vægten viser over {max} g. Tøm vejebåden i affaldsdunken, og afvej igen.",
+            fremmed: "Der er noget andet i vejebåden. Tøm den i affaldsdunken."
+        } }, {}), egne.vejled);
+    };
 }());

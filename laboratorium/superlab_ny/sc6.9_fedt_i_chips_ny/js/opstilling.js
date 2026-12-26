@@ -69,7 +69,7 @@
            Under zoomboblen (kassen slutter i 353): vaegten med vejebaaden,
            tareret fra start, som i sc8.6. To decimaler, som den gamle. */
         { navn: "vaegt", type: "vaegt", p: { x: 40, y: BORD - 62, v: 0 }, decimaler: 2, tareret: true },
-        { navn: "baad", type: "vejebaad", paa: "vaegt", x: 110 },
+        { navn: "baad", type: "vejebaad", paa: "vaegt", x: 110, fyldGram: { maks: 10 } },
         /* Posen med chips: en ren spatel tager én chip ad gangen, 0,34-0,66
            g (den gamles chipMin og chipMax), saa ca. 5 g er otte til tolv */
         { navn: "chips", type: "pose", x: 240, indhold: { V: 0, T: 20, umol: { "chips": 175000000 } },
@@ -155,7 +155,7 @@
         stinkskab: SKAB,
         plakat: { x: 308, y: 116 },
         bagBord: KEMICHAEL,
-        boble: BOBLE, bobleR: BOBLE_R, bobleIndhold: 0.9,
+        boble: BOBLE, bobleR: BOBLE_R, bobleViger: true, bobleIndhold: 0.9,
         partikelRefGram: 80000, bobleSolvent: { heptan: 2 }, bobleMolekyler: ["H2O"],
         tilskuere: { centrale: ["chips", "chipskrummer", "chipsrest", "chipsudvasket", "fedt", "fedt(s)", "Na+", "Cl-"] },
         /* K9's tredje session: petriskaalen kan ikke tages over 40 °C,

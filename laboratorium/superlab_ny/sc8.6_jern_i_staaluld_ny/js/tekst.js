@@ -42,6 +42,7 @@
         /* ----- Panelet --------------------------------------------------- */
         "glas-tom-start":
             "Klik på et glas for at se, hvad der er i det. Klik på buretten, så viser zoomboblen skalaen ved menisken.",
+        "tilskuere-tekst": "Vis tilskuerioner",
 
         /* ----- Teoriboksen ----------------------------------------------- */
         "teori-titel": "Jern i ståluld",
@@ -128,6 +129,20 @@
                 sig: ["Jernindholdet er beregnet."]
             }
         },
+        /* Det groenne flueben, og det Sikker vejledning siger (js/plan.js) */
+        rigtigt: { afvej: ["Stålulden er i kolben", "kolbe"], syre: ["Svovlsyren er i kolben", "kolbe"], oploes: ["Jernet er opløst", "kolbe"], fyld: ["Buretten er fyldt", "buret"], nul: ["Buretten er klar", "buret"],
+            start: ["V(start) er aflæst", "buret"], under: ["Kolben står rigtigt", "kolbe"], titrer: ["Titreringen er færdig", "kolbe"], slut: ["V(slut) er aflæst", "buret"], beregn: ["Jernindholdet er rigtigt", ""] },
+        vejled: {
+            staaluld: "Kom ståluld heri", haeld: "Hæld stålulden heri", syre: "Hæld svovlsyre heri", plade: "Stil kolben her", taend: "Klik her for at tænde", sluk: "Klik her for at slukke", oploes: "Vent, til stålulden er opløst",
+            fyld: "Fyld buretten her", hane: "Klik på hanen for at åbne den", nul: "Klik igen, når menisken står på 0", luk: "Klik her for at lukke hanen", under: "Stil kolben her",
+            titrer: "Klik på hanen for at titrere", titrerLuk: "Klik for at lukke, når farven bliver hængende",
+            led: {
+                haeld: "Massen passer. Hæld stålulden i kolben i stinkskabet.",
+                syre: "Hæld 50 mL svovlsyre i kolben. Syren omdanner jern til jern(II)ioner, som kan titreres.",
+                sluk: "Stålulden er opløst. Sluk varmepladen."
+            }
+        },
+        skala: { navne: ["Før", "Omslaget", "For langt"], nu: ["Titrér videre. Permanganationerne bliver stadig brugt op.", "Svagt lyserød. Luk hanen, og se, om farven bliver.", "Farven er for kraftig. Der er tilsat for meget KMnO₄."] },
         "forloeb-slut": "Alle trin er gjort. Resultatet står i skemaet under Beregning.",
 
         /* ----- Kemichaels replikker (udloeserne i js/forloeb.js) ---------- */

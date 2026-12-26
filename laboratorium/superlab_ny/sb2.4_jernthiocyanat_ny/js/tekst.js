@@ -147,6 +147,19 @@
                        hint: "Knappen Se ovenfra står her i panelet. Ovenfra er lysvejen væskens dybde — det er derfor, fortyndingen kan aflæses dér og ikke fra siden.",
                        sig: "Der har du det. To glas, to svar." }
         },
+        /* Det groenne flueben, og det Sikker vejledning siger (js/plan.js) */
+        "rigtigt": { fyld: ["Alle syv glas er fyldt", "stativ"], glas1: ["Glas 1 er blevet mørkere", "glas1"], glas2: ["Glas 2 er blevet lysere", "glas2"], glas3: ["Glas 3 er blevet mørkere", "glas3"], glas4: ["Glas 4 er blevet lysere", "glas4"],
+            varme: ["Glas 5 er blevet lysere", "vandbad"], kulde: ["Glas 6 er blevet mørkere", "isbad"], billede: ["Alle glas er noteret", "stativ"], ryd: ["Der er ryddet op", "dunk"],
+            farve: ["Par 1 er klar", "baeger1"], lv: ["Par 2 er klar", "baeger3"], vand: ["Et glas i hvert par er fortyndet", "baeger2"], sml: ["Begge par er noteret", "baeger3"] },
+        "vejled": {
+            fyld: "Hæld 4 mL heri", fe: "Kom Fe(NO₃)₃ heri", asc: "Kom C-vitamin heri", kscn: "Kom KSCN heri", ag: "Dryp AgNO₃ heri", vandbad: "Sæt glas 5 heri", taend: "Klik her for at tænde", varme: "Vent, til glas 5 er varmt",
+            isbad: "Sæt glas 6 heri", kulde: "Vent, til glas 6 er koldt", farve: "Hæld frugtfarve heri", vand40: "Fyld op med vand her", stam: "Hæld stamopløsning heri", fortynd: "Fortynd her",
+            led: {
+                farve: "Hæld én portion frugtfarve i hvert af de to glas i par 1.",
+                vand40: "Fyld begge glas i par 1 op til 40 mL med vand.",
+                fortynd: "Fyld {glas} op til det dobbelte volumen med vand. Det andet glas i parret er uændret."
+            }
+        },
         "forloeb-slut": "Alle tretten trin er gjort. Begge dele er i hus.",
 
         /* ----- Billedet ------------------------------------------------- */

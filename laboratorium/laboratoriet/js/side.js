@@ -1579,7 +1579,7 @@
         if (inp.dataset.noegle === noegle) return;
         inp.dataset.noegle = noegle;
         /* Massen skriver eleven altid selv */
-        if (fo.gram) { inp.value = ""; inp.placeholder = "0,000"; return; }
+        if (fo.gram) { inp.value = ""; inp.placeholder = "0,000".slice(0, 2 + (c.paa && c.paa.spec.decimaler || 3)); return; }
         var mL = this.fyldOpForslag(b, fo.kilde);
         inp.value = mL === null ? "" : String(mL);
         inp.placeholder = String(Math.round(B.volumen(c)));

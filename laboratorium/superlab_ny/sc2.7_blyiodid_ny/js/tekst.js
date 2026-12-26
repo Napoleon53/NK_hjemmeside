@@ -116,6 +116,26 @@
                 hint: "Resterne indeholder bly(II)ioner. Træk bægerglasset hen over dunken til tungmetalaffald. Er glasset over 50 °C, kan det ikke tages op: sluk for varmen, og lad det køle af."
             }
         },
+        /* Det groenne flueben, og det Sikker vejledning siger (js/plan.js) */
+        rigtigt: { vand: ["Vandet er i bægerglasset", "baeger"], pb: ["Pb(NO₃)₂ er i bægerglasset", "baeger"], ki: ["KI er i bægerglasset", "baeger"], klar: ["Bundfaldet er opløst", "baeger"],
+            maal1: ["Den første måling er noteret", "baeger"], maal3: ["Alle tre målinger er noteret", "baeger"], affald: ["Alt er afleveret", "dunk"] },
+        vejled: {
+            hane: "Stil måleglasset her", haeldVand: "Hæld vandet heri", pb: "Kom Pb(NO₃)₂ heri", ki: "Kom KI heri", haeld: "Hæld saltet heri", termometer: "Sæt termometeret heri",
+            varme: "Klik her for at tænde varmen", roer: "Klik her for at tænde omrøringen", varmeSluk: "Klik her for at slukke varmen", roerSluk: "Klik her for at slukke omrøringen",
+            oploes: "Vent, til bundfaldet er væk", krystaller: "Vent på de første gule krystaller", koel: "Vent, til glasset er under 50 °C",
+            led: {
+                hane: "Hent 100 mL vand. Træk måleglasset til hanen, skriv tallet i feltet, og tryk Fyld.",
+                haeldVand: "Hæld vandet fra måleglasset over i bægerglasset på varmepladen.",
+                haeld: "Massen passer. Hæld saltet fra vejebåden over i bægerglasset.",
+                termometer: "Sæt termometeret i bægerglasset, så temperaturen kan følges.",
+                varme: "Tænd for varmen og omrøringen. PbI₂ er mere opløseligt i varmt vand.",
+                oploes: "Vent, til det gule bundfald af PbI₂ er opløst.",
+                sluk: "Alt PbI₂ er opløst. Sluk for varmen og omrøringen, så vandet køler af.",
+                krystaller: "Hold øje med glasset. Ved den temperatur, hvor de første krystaller kommer, er opløsningen netop mættet.",
+                noter: "De første krystaller er kommet. Klik på knappen Notér temperatur.",
+                koel: "Bægerglasset er for varmt til at tage op. Vent, til det er kølet af."
+            }
+        },
         "forloeb-slut": "Alle trin er gjort. Målingerne står under Målinger.",
 
         /* ----- Målingerne og afvejningen (js/maaling.js) ----------------- */

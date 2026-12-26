@@ -51,8 +51,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .teori { position: relative; z-index: 1; margin: -5px -6px; padding: 5px 6px; color: var(--teal); text-underline-offset: 2px; white-space: nowrap; }
 .teori:hover { text-decoration-thickness: 2px; }
 .kort-om { font-size: .85rem; line-height: 1.45; color: var(--daempet); }
-.kort-bund { margin-top: auto; padding-top: 4px; display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--daempet); }
-.kort-bund b { font-weight: 600; color: var(--teal); }
+.kort-bund { margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .85rem; color: var(--daempet); }
+.kort-links { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; margin-left: auto; }
+.kort-bund b { white-space: nowrap; font-weight: 600; color: var(--teal); }
 .fod { margin-top: 26px; padding-top: 16px; padding-bottom: 28px; font-size: .8rem; color: var(--daempet); }
 .fod a { color: var(--teal); }
 

@@ -21,6 +21,14 @@
      tekst   staar i stedet for trinnets tekst, naar trinnet har flere led
      knap    en knap i panelet, der skal trykkes paa (teksten siger det)
      vent    { gg, tekst }  intet skal goeres; pilen siger, hvad der ventes paa
+     ryst    { gg, tekst }  glasset maa tages for at blive rystet
+     haneAaben  pilen ved hanen, mens den er aaben (haner, der aabnes og
+             lukkes med et klik)
+
+   Filen bruges baade af de fire titreringer (app.js) og af de aeldre
+   oevelser (vejledning.js). De sidste har ingen NK.MAALING med kolber, saa
+   byggestenene fra afvej til under er titreringernes, og de aeldres staar i
+   vejledning.js.
 
    Spaerringen ligger om bordets egne funktioner. Det, der allerede svaever,
    og koekkenrullen til en pyt kan altid bruges, og hanen kan altid lukkes.
@@ -155,13 +163,13 @@
     };
     function alle(p) { return p.par.concat(p.fri); }
     function maaTages(b, p, gg) {
-        return !!gg.svaev || (gg.kan.papir && b.pytter.length > 0) || alle(p).some(function (x) { return x.tag === gg; });
+        return !!gg.svaev || (!!p.ryst && p.ryst.gg === gg) || (gg.kan.papir && b.pytter.length > 0) || alle(p).some(function (x) { return x.tag === gg; });
     }
     function maaHen(p, gg, c) { return alle(p).some(function (x) { return x.tag === gg && x.maal === c; }); }
     function traek(x) { return udfyld(T.traek, { a: x.navn || (x.tag.kan.sproejter ? TP.vand : x.tag.titel), b: x.maal.kan.buret && x.peg ? T.under : x.maal.titel }); }
     /* Hvad eleven skal i stedet, i én saetning */
     function naeste(p) {
-        return p.par[0] ? traek(p.par[0]) + "." : p.klik[0] ? p.klik[0].tekst + "." : p.vent ? p.vent.tekst + "." : p.hanetekst ? p.hanetekst + "." : p.knap && p.tekst || T.vejledning;
+        return p.par[0] ? traek(p.par[0]) + "." : p.klik[0] ? p.klik[0].tekst + "." : p.vent || p.ryst ? (p.vent || p.ryst).tekst + "." : p.hanetekst ? p.hanetekst + "." : p.knap && p.tekst || T.vejledning;
     }
     function nej(b, gg, p) {
         b.besked(udfyld(T.ikkeNu, { glas: gg.titel }) + " " + naeste(p), "advarsel");
@@ -169,7 +177,7 @@
     }
 
     /* ----- Spaerringen --------------------------------------------------- */
-    function omkring(navn, fn) { P[navn] = fn(P[navn]); }
+    function omkring(navn, fn) { if (P[navn]) P[navn] = fn(P[navn]); }
     omkring("grebbar", function (foer) {
         return function (navn) {
             var p = S.plan(this), gg = this.g[navn];
@@ -221,7 +229,7 @@
             if (!gg || !this.synlig(gg) || this.baerer || this.koer.optaget()) return foer.call(this, navn, pt);
             kl = this.klar ? this.g[this.klar] : null;
             if (kl && kl !== gg) {
-                x = alle(p).filter(function (y) { return y.tag === kl; })[0];
+                x = alle(p).filter(function (y) { return y.tag === kl; })[0] || null;
                 if (x && x.maal !== gg && x.peg !== gg && !maaTages(this, p, gg)) {
                     this.besked(T.forkert + " " + traek(x) + ".", "advarsel");      /* kl er stadig klar */
                     return false;
@@ -268,7 +276,8 @@
     function bruges(b, p, gg) {
         if (gg === b.baerer || gg.svaev || gg.autoFor || b.koer.flytter(gg) || gg.kan.ting || gg.kan.lup) return true;
         if (gg.kan.papir && b.pytter.length > 0) return true;
-        if (/^(fyld|spids|start|titrer|slut)/.test(p.trin) && (gg === b.g.buret || gg === M.glas(b) || gg.kan.omroerer)) return true;
+        if (p.ryst && p.ryst.gg === gg) return true;
+        if (b.g.buret && M.glas && /^(fyld|spids|start|titrer|slut)/.test(p.trin) && (gg === b.g.buret || gg === M.glas(b) || gg.kan.omroerer)) return true;
         if (p.vent && p.vent.gg === gg) return true;
         if (alle(p).some(function (x) { return x.tag === gg || x.maal === gg || x.peg === gg || x.tag.paa === gg || x.maal.paa === gg; })) return true;
         if (p.klik.some(function (x) { return x.gg === gg || x.gg.i === gg; })) return true;
@@ -297,7 +306,7 @@
         if (!p) return null;
         if (b.baerer) return x && b.baerer === x.tag ? { til: [x.peg || x.maal, x.tekst, x.hvor, x.ned], maal: x.maal } : {};
         if (x) {
-            sv = x.tag.svaev && x.tag.svaev.maal === x.maal;
+            sv = (x.tag.svaev && x.tag.svaev.maal === x.maal) || (x.maal.kan.hane && x.tag.vedHane === x.maal);
             if (sv && b.fyldOpNu && b.fyldOpNu()) return { felt: x.skriv || (x.mL ? udfyld(T.skriv, { mL: String(x.mL) }) : T.skrivFrit) };
             if (b.klar === x.tag.navn) return { til: [x.peg || x.maal, x.tekst, x.hvor, x.ned] };
             /* Den haenger over maalet, og der skal mere i: ringen ved siden af giver det */
@@ -305,6 +314,8 @@
         }
         if ((y = p.klik[0])) return { til: [y.gg, y.tekst, y.hvor] };
         if (p.vent) return { til: [p.vent.gg, p.vent.tekst] };
+        if (p.ryst) return { til: [p.ryst.gg, p.ryst.tekst] };
+        if (p.haneAaben && b.g.buret.taendt) return { hane: p.haneAaben };
         if (p.hanetekst && !b.g.buret.taendt && !b.haneHoldt) return { hane: p.hanetekst };
         return {};
     };

@@ -158,6 +158,7 @@
         skaev: skaev,
         klar: klar,
         krystaller: krystaller,
+        signatur: signatur,
 
         nulstil: function () {
             M.klarFor = null;

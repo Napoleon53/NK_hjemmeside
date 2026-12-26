@@ -130,7 +130,7 @@
            dunken er 130 og vaegten 62. */
         { navn: "dunk", type: "affaldsdunk", x: 62, etiket: ["TUNGMETAL", "affald"], titel: "dunken til tungmetalaffald", overskrift: "dunk til tungmetalaffald" },
         { navn: "vaegt", type: "vaegt", p: { x: 130, y: BORD - 62, v: 0 }, decimaler: 3, tareret: true },
-        { navn: "baad", type: "vejebaad", paa: "vaegt", x: 200, spatelGram: SPATEL.af },
+        { navn: "baad", type: "vejebaad", paa: "vaegt", x: 200, spatelGram: SPATEL.af, fyldGram: true },
 
         /* M31: maaleglasset er 220 hoejt og naar op i 210 - hoejere end
            hylden (230) og ind i boblens kasse, hvis det staar til venstre.
@@ -258,7 +258,7 @@
            stadig af sig selv, over plakaten. */
         kaffe: { x: 700, y: HYLDE },
         bagBord: KEMICHAEL,
-        boble: BOBLE, bobleR: BOBLE_R, bobleIndhold: 0.9, partikler: 6, partikelRef: 1,
+        boble: BOBLE, bobleR: BOBLE_R, bobleViger: true, bobleIndhold: 0.9, partikler: 6, partikelRef: 1,
         /* Bægerglasset staar paa en varmeplade og ser ud praecis som et
            koldt, naar det er varmt. Over 50 °C rykker haanden, og der
            skvulper ud, som i den gamle sc2.7 (K3, bord.js forVarm). */

@@ -45,6 +45,7 @@
         /* ----- Panelet --------------------------------------------------- */
         "glas-tom-start":
             "Klik på måleglasset for at se, hvor meget gas der er i det. Gassen kommer fra trykflaskerne: klik på dem.",
+        "tilskuere-tekst": "Vis tilskuerioner",
 
         /* ----- Teoriboksen ----------------------------------------------- */
         "teori-titel": "Knaldgas",
@@ -99,6 +100,17 @@
                 tekst: "Sluk brænderen, når du er færdig.",
                 hint: "Klik på brænderen.",
                 sig: ["Brænderen er slukket. Sådan slutter man ved bordet."]
+            }
+        },
+        /* Det groenne flueben, og det Sikker vejledning siger (js/plan.js) */
+        rigtigt: { fyld: ["Glasset er fyldt med gas", "glas"], antaend: ["Den første blanding er målt", "glas"], alle: ["Alle syv blandinger er målt", "glas"], sluk: ["Brænderen er slukket", "braender"] },
+        vejled: {
+            h2: "Klik her for 10 mL H₂", o2: "Klik her for 10 mL O₂", bobler: "Gassen bobler op i glasset", flamme: "Hold glasset ind i flammen", straks: "Blandingen bliver antændt", kar: "Sæt glasset her", sluk: "Klik her for at slukke", nyt: "Vent på et nyt måleglas",
+            led: {
+                gas: "Fyld måleglasset med {h} mL H₂ og {o} mL O₂. Hvert klik på en trykflaske giver 10 mL gas.",
+                flamme: "Glasset er fyldt med gas. Træk det til brænderen, så blandingen bliver antændt.",
+                nyt: "Måleglasset knækkede ved knaldet. Målingen tæller stadig. Vent, til Kemichael har stillet et nyt i karret.",
+                kar: "Sæt glasset tilbage i karret. Det bliver fyldt med vand igen, så en ny blanding kan prøves."
             }
         },
         "forloeb-slut": "Alle trin er gjort. Lydstyrken for alle syv blandinger står under Lydstyrke.",

@@ -24,8 +24,9 @@
             sidst = trin.id + nr;
             el("farveskala-proever").innerHTML = S.proever.map(function (p, i) {
                 var f = NK.Stof.farve(NK.Stof.lav({ V: 50, T: 20, mM: p.mM }));
-                return '<li class="' + (i === nr ? "nu" : "") + (i === S.maal ? " maal" : "") + '"><span style="background-color:rgba(' +
-                    [f.r, f.g, f.b].map(Math.round).join(",") + "," + f.a.toFixed(2) + ')"></span>' + T.navne[i] + "</li>";
+                var c = "rgba(" + [f.r, f.g, f.b].map(Math.round).join(",") + "," + f.a.toFixed(2) + ")";
+                /* Farven ligger oven paa den graa bund, som glassets vaeske goer paa vaeggen */
+                return '<li class="' + (i === nr ? "nu" : "") + (i === S.maal ? " maal" : "") + '"><span style="background:linear-gradient(' + c + "," + c + '),#3b424d"></span>' + T.navne[i] + "</li>";
             }).join("");
             el("farveskala-nu").textContent = T.nu[nr];
         }

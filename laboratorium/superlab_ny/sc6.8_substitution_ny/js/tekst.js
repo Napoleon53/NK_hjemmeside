@@ -135,6 +135,18 @@
                       "Proppen og folien skal af først."
             }
         },
+        /* Det groenne flueben, og det Sikker vejledning siger (js/plan.js) */
+        rigtigt: { brom: ["Bromvandet er i begge glas", "stativ"], hexan: ["Der er to lag i begge glas", "stativ"], ryst: ["Dibrom er nu i hexanlaget", "stativ"], lys: ["Lampen er tændt", "lampe"],
+            moerke: ["Kontrolforsøget er pakket ind", "stativ"], reageret: ["Farven er væk", "lampe"], paavis: ["Begge glas er undersøgt", "stativ"], affald: ["Alt er afleveret", "dunk"] },
+        vejled: {
+            brom: "Hæld 5 mL bromvand heri", hexan: "Hæld 5 mL hexan heri", prop: "Sæt en prop i her", ryst: "Tag fat her, og ryst {glas}", lampe: "Stil glasset under lampen", taend: "Klik her for at tænde lampen",
+            sluk: "Klik her for at slukke lampen", folie: "Pak glasset ind her", vent: "Vent, til farven er væk", folieAf: "Pak glasset ud her", ph: "Mål pH her", ag: "Dryp AgNO₃ heri",
+            led: {
+                folieAf: "Tag alufolien af kontrolforsøget. Den samme rulle pakker glasset ud igen.",
+                ph: "Mål pH i vandfasen. En lav pH viser, at der er dannet syre.",
+                ag: "Dryp AgNO₃ i glasset. Er der bromidioner i vandfasen, dannes et bundfald af AgBr."
+            }
+        },
         "forloeb-slut": "Alle trin er gjort. Forskellen mellem de to glas er lyset — og kun lyset.",
 
         /* ----- Kemichaels replikker i dette forsoeg (M18) ------------------

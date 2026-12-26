@@ -1301,6 +1301,14 @@
         gg.vedHane = null;
         gg.iKumme = null;
     };
+    /* Kummen, glasset staar i lige nu - ogsaa naar det er kommet tilbage
+       til pladsen ved hanen efter en haeldning (saa er det ikke laengere
+       under hanen, men det staar stadig nede i kummen) */
+    P.kummeOm = function (gg) {
+        if (gg.vedHane && gg.iKumme) return gg.iKumme;
+        var kp = gg.kummePlads;
+        return kp && Math.abs(gg.p.x - kp.p.x) < 0.5 && Math.abs(gg.p.y - kp.p.y) < 0.5 ? kp.kumme : null;
+    };
 
     P.stopBaer = function (pt) {
         var gg = this.baerer;
@@ -2262,7 +2270,8 @@
         var S = NK.Scene;
         /* F99: et glas paa hanens plads staar i kummen og tegnes lige
            efter den, saa det, der er nede i kummen, kan skjules */
-        if (gg.vedHane && gg.iKumme) return this.dybdeAf(gg.iKumme) + 0.5;
+        var iKm = this.kummeOm(gg);
+        if (iKm) return this.dybdeAf(iKm) + 0.5;
         /* K7: et glas i karret tegnes lige FOER det, saa vandet i karret
            farver den del af glasset, der er under vand */
         if (gg.iKar) return this.dybdeAf(gg.iKar) - 0.5;
@@ -2572,7 +2581,8 @@
     };
 
     /* »Fyld op til [ ] g«: et pulverglas over en vejebaad paa en vaegt, naar
-       baadens post har fyldGram: true (26. dec. 2026). */
+       baadens post har fyldGram: true (26. dec. 2026). fyldGram: { maks: 10 }
+       flytter graensen for, hvad der kan skrives (5 g). */
     P.kanFyldeGram = function (gg, c) {
         return !!(gg && c && gg.kan.pulver && c.spec && c.spec.fyldGram && c.paa && c.paa.kan.vaegt && Stof.faste(gg.indhold).length);
     };
@@ -2583,9 +2593,10 @@
     P.fyldGram = function (jar, c, gram) {
         var mig = this, f = Stof.faste(jar.indhold)[0], sp = jar.svaev && jar.svaev.spatel, M = f && f.stof.M;
         if (!M) return 0;
-        if (gram > GRAM_MAKS) { this.besked("Skriv massen i gram, fx 0,750.", "advarsel"); return 0; }
+        var maks = c.spec.fyldGram.maks || GRAM_MAKS, dec = c.paa.spec.decimaler || 3;
+        if (gram > maks) { this.besked("Skriv massen i gram, fx " + (0.75 * maks / 5).toFixed(dec).replace(".", ",") + ".", "advarsel"); return 0; }
         var har = Stof.gram(c.indhold, f.navn), mangler = gram - har;
-        if (mangler < 0.002) { this.besked(stor(c.titel) + " har allerede " + har.toFixed(3).replace(".", ",") + " g."); return 0; }
+        if (mangler < 0.002) { this.besked(stor(c.titel) + " har allerede " + har.toFixed(dec).replace(".", ",") + " g."); return 0; }
         mangler = Math.min(mangler + r(-0.02, 0.02) * Math.min(mangler, 0.2), f.umol * M / 1e6);
         if (sp && (this.liste.indexOf(sp) < 0 || sp.last || this.baerer === sp)) sp = null;
         var ny = !sp;
@@ -3349,7 +3360,10 @@
             trin.push({ flyt: gg, til: pl.p, tid: 0.6, loeft: 30 });
             trin.push({ kald: function () {
                 /* Foerst nu staar det i kummen: under flugten tegnes det helt */
-                if (gg.vedHane === hane) gg.iKumme = pl.kumme;
+                if (gg.vedHane === hane) {
+                    gg.iKumme = pl.kumme;
+                    gg.kummePlads = pl.kumme ? { kumme: pl.kumme, p: kopi(pl.p) } : null;
+                }
                 mig.tilFront(gg);
                 mig.ordnDybde();
                 mig.haendelse("vedHane", gg);
@@ -5746,7 +5760,7 @@
         if (!this.valg.bobleViger || !this.boble || this.storBoble) return false;
         var mig = this, bo = this.boble, R = this.bobleR;
         return this.liste.some(function (gg) {
-            if (!mig.synlig(gg) || !(gg === mig.baerer || gg.svaev || gg.autoFor || mig.koer.flytter(gg))) return false;
+            if (!mig.synlig(gg) || !(gg === mig.baerer || gg.svaev || (gg.autoFor && gg.autoFor.svaev) || mig.koer.flytter(gg))) return false;
             var q = mig.rekt(gg, 0);
             return Math.hypot(NK.klamp(bo.x, q.x, q.x + q.b) - bo.x, NK.klamp(bo.y, q.y, q.y + q.h) - bo.y) < R + 6;
         });
@@ -6561,7 +6575,7 @@
            kummens midte og i dens aabning: forkanten og bordpladen skjuler
            det, der er nede i kummen - ogsaa et maaleglas, der er saenket
            ned, fordi det er for hoejt til hanen */
-        var km = gg.vedHane && gg.iKumme && this.baerer !== gg ? gg.iKumme : null;
+        var km = this.baerer !== gg ? this.kummeOm(gg) : null;
         if (km) {
             var kh = km.type.kumme, ks = km.skala || 1;
             ctx.save();

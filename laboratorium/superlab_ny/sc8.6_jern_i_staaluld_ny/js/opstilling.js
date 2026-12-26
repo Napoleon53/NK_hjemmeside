@@ -64,7 +64,7 @@
            Under zoomboblen (kassen slutter i 353): vaegten med vejebaaden,
            tareret fra start, og glasset med staaluld. */
         { navn: "vaegt", type: "vaegt", p: { x: 44, y: BORD - 62, v: 0 }, decimaler: 3, tareret: true },
-        { navn: "baad", type: "vejebaad", paa: "vaegt", x: 114, spatelGram: [0.004, 0.012] },
+        { navn: "baad", type: "vejebaad", paa: "vaegt", x: 114, spatelGram: [0.004, 0.012], fyldGram: true },
         { navn: "staaluld", type: "pulverglas", x: 246, skala: PULVER_SKALA, skalaFordi: PULVER_FORDI,
           etiket: "Fe", titel: "glasset med ståluld", overskrift: "glas med ståluld",
           indhold: { V: 0, T: 20, umol: { "staaluld": 30000000 } }, pulverMaks: 30000000, spatelGram: TOT },
@@ -154,7 +154,7 @@
         stinkskab: SKAB,
         plakat: { x: 880, y: 116 },
         bagBord: KEMICHAEL,
-        boble: BOBLE, bobleR: BOBLE_R, bobleIndhold: 0.9, partikler: 10, partikelRef: 20,
+        boble: BOBLE, bobleR: BOBLE_R, bobleViger: true, bobleIndhold: 0.9, partikler: 10, partikelRef: 20,
         bobleUdefra: ["MnO4-"], bobleIOverskud: ["H+", "Cl-"],
         farveK: { "Fe3+": 0.003 },
         tilskuere: { centrale: ["staaluld", "Fe2+", "Fe3+", "MnO4-", "Mn2+", "H2(g)", "Cl2(g)"], ogsaaFaa: true }
