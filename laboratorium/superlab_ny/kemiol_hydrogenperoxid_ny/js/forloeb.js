@@ -14,11 +14,23 @@
     function varm(c) { return FS.temp(c) >= 60 && FS.temp(c) <= 82; }
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. Et trin venter aldrig paa, at
+           et tal er skrevet ned: bordet husker massen og aflaesningerne. */
+        raekkefoelge: {
+            spids: ["fyld"], afvej1: [], portion1: [], skyl1: ["portion1"], skylv1: ["skyl1"], syre1: ["portion1"], varm1: ["syre1"],
+            klar1: ["skylv1", "varm1", "spids"], temp1: ["klar1"], start1: ["klar1"], foerste1: ["klar1"], titrer1: ["klar1"], slut1: ["titrer1"],
+            afvej2: ["slut1"], klar2: ["slut1"], start2: ["klar2"], titrer2: ["klar2"], slut2: ["titrer2"],
+            start3: ["klar3"], titrer3: ["klar3"], slut3: ["titrer3"],
+            klar4: ["slut3"], start4: ["klar4"], titrer4: ["klar4"], slut4: ["titrer4"], regne: ["forbrug3"]
+        },
         trin: [
-            trin(A, "fyld", null, function (b) { return M.over("b1") || V(b.g.buret) > b.g.buret.type.nominel - 0.5; }, "titrant"),
+            trin(A, "fyld", null, function (b) { return M.over("b1") || V(b.g.buret) > b.g.buret.type.nominel - 0.5 && M.titrant(b.g.buret) > 0.9 * V(b.g.buret); }, "titrant"),
             trin(A, "spids", null, function (b) { return M.over("b1") || H.buretKlar(b, 24); }, "buret"),
             post(A, "afvej1", "b1m", "oxalat"),
-            trin(A, "portion1", "b1", function (b) { return std(b); }, "baad"),
+            trin(A, "portion1", "b1", function (b) { return M.over("b1") || (M.harMasse("b1") && std(b)); }, "baad"),
             trin(A, "skyl1", "b1", function (b) { return std(b, function (c) { return V(b.g.baad) > 0.5 || V(c) > 1; }); }, "vand"),
             trin(A, "skylv1", "b1", function (b) { return std(b, function (c) { return H.baadTom(b) && V(c) > 1; }); }, "baad"),
             trin(A, "syre1", "b1", function (b) { return std(b, syre); }, "syre"),

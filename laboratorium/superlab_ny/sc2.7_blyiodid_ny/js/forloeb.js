@@ -53,11 +53,16 @@
     }
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. */
+        raekkefoelge: { pb: ["vand"], ki: ["vand"], klar: ["pb", "ki"] },
         trin: [
             trin("vand", { beholder: GLAS, V: { over: 95 } }, "maaleglas"),
             trin("pb", PB, "pb"),
             trin("ki", KI, "ki"),
-            trin("klar", { alle: [PB, KI, KLAR] }, "plade"),
+            trin("klar", { nogen: [{ alle: [PB, KI, KLAR] }, maalinger(1)] }, "plade"),
             trin("maal1", maalinger(1), "maaleknap"),
             trin("maal3", maalinger(3), "pb"),
 

@@ -42,13 +42,37 @@
        et tomt glas er "lysere" end alt andet. */
     var REFERENCE_FYLDT = { beholder: "glas7", V: { over: 2.5 } };
 
-    /* Et trin om et indgreb: glasset skal vaere synligt anderledes end
-       glas 7. `mindst` er forskellen i lysstyrke (0-1), som oejet skal
-       kunne se. */
-    function anderledes(glas, retning) {
+    /* Referencen har faaet et indgreb. Saa er den ingen reference mere, og
+       »moerkere end glas 7« siger ikke noget om det andet glas. */
+    var REFERENCE_ROERT = { nogen: [
+        { beholder: "glas7", stof: "AgSCN(s)", over: 0.0005 },
+        { beholder: "glas7", stof: "Fe2+", over: 0.3 },
+        { beholder: "glas7", stof: "Asc", over: 0.2 },
+        { beholder: "glas7", T: { over: 30 } },
+        { beholder: "glas7", T: { under: 12 } },
+        { beholder: "glas7", V: { over: 6 } }
+    ] };
+
+    /* Glasset har faaet mere af stoffet end referencen: summen af de
+       former, det findes i, pr. mL */
+    function mere(glas, former) {
+        function konc(gg) {
+            var o = NK.Beholder.samlet(gg);
+            return o.V > 0.5 ? former.reduce(function (s, x) { return s + (o.n[x] || 0); }, 0) / o.V : 0;
+        }
+        return { proev: function (bord) { return konc(bord.g[glas]) > 1.05 * konc(bord.g.glas7); } };
+    }
+
+    /* Et trin om et indgreb: glasset skal have stamoploesning i, det skal
+       have faaet det stof, trinnet handler om, og det skal vaere synligt
+       anderledes end glas 7. `mindst` er forskellen i lysstyrke (0-1), som
+       oejet skal kunne se. Foer blev kun lysstyrken proevet, og et TOMT
+       glas er lysere end glas 7: saa gav stamoploesning i glas 7 flueben
+       ved glas 2 og 4 (Niels 27/12). */
+    function anderledes(glas, retning, faaet) {
         var proev = { beholder: glas, mindst: 0.03 };
         proev[retning] = "glas7";
-        return { alle: [REFERENCE_FYLDT, proev] };
+        return { alle: [REFERENCE_FYLDT, { ikke: REFERENCE_ROERT }, { beholder: glas, V: { over: 2.5 } }, faaet, proev] };
     }
 
     /* del: hvilken af forsoegets to dele trinnet hoerer til. Panelet
@@ -61,26 +85,33 @@
     }
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. De seks indgreb kan laves i
+           vilkaarlig raekkefoelge, ogsaa ét glas ad gangen: hvert af dem
+           kraever selv stamoploesning i glasset og en uroert reference. */
+        raekkefoelge: { glas1: [], glas2: [], glas3: [], glas4: [], varme: [], kulde: [], lv: [] },
         trin: [
             trin("fyld", 1, { alleAf: STAM_GLAS, V: { over: 2.5 } }, "kolbe"),
 
-            trin("glas1", 1, anderledes("glas1", "moerkere"), "pulver_fe"),
-            trin("glas2", 1, anderledes("glas2", "lysere"), "pulver_asc"),
-            trin("glas3", 1, anderledes("glas3", "moerkere"), "pulver_kscn"),
-            trin("glas4", 1, anderledes("glas4", "lysere"), "ag"),
+            trin("glas1", 1, anderledes("glas1", "moerkere", mere("glas1", ["Fe3+", "FeSCN2+", "Fe2+"])), "pulver_fe"),
+            trin("glas2", 1, anderledes("glas2", "lysere", { beholder: "glas2", stof: "Fe2+", over: 0.3 }), "pulver_asc"),
+            trin("glas3", 1, anderledes("glas3", "moerkere", mere("glas3", ["SCN-", "FeSCN2+", "AgSCN(s)"])), "pulver_kscn"),
+            trin("glas4", 1, anderledes("glas4", "lysere", { beholder: "glas4", stof: "AgSCN(s)", over: 0.0005 }), "ag"),
 
             /* Badene: baade at glasset staar rigtigt, og at det naaede at
                blive varmt eller koldt. Temperaturen er det, der flytter
                ligevaegten, saa temperaturen er det, der proeves. */
             trin("varme", 1, { alle: [
-                REFERENCE_FYLDT,
+                REFERENCE_FYLDT, { ikke: REFERENCE_ROERT }, { beholder: "glas5", V: { over: 2.5 } },
                 { beholder: "glas5", staarI: "vandbad" },
                 { beholder: "glas5", T: { over: 50 } },
                 { beholder: "glas5", lysere: "glas7", mindst: 0.03 }
             ] }, "vandbad"),
 
             trin("kulde", 1, { alle: [
-                REFERENCE_FYLDT,
+                REFERENCE_FYLDT, { ikke: REFERENCE_ROERT }, { beholder: "glas6", V: { over: 2.5 } },
                 { beholder: "glas6", staarI: "isbad" },
                 { beholder: "glas6", T: { under: 10 } },
                 { beholder: "glas6", moerkere: "glas7", mindst: 0.02 }
@@ -135,14 +166,7 @@
                 id: "roert_reference",
                 naar: { alle: [
                     { beholder: "glas7", V: { over: 2.5 } },
-                    { nogen: [
-                        { beholder: "glas7", stof: "AgSCN(s)", over: 0.0005 },
-                        { beholder: "glas7", stof: "Fe2+", over: 0.3 },
-                        { beholder: "glas7", stof: "Asc", over: 0.2 },
-                        { beholder: "glas7", T: { over: 30 } },
-                        { beholder: "glas7", T: { under: 12 } },
-                        { beholder: "glas7", V: { over: 6 } }
-                    ] }
+                    REFERENCE_ROERT
                 ] },
                 saa: [{ sig: NK.TEKST["sig-reference"], peg: "glas7", glimt: "afslag", udtryk: "skeptisk", slags: "advarsel" }]
             },

@@ -63,10 +63,17 @@
     /* Endepunktet: svagt lyserødt i vandfasen, og hanen er lukket */
     var LYSEROED = { alle: [
         { beholder: "kolbe", stof: "MnO4-", fase: "vand", over: 0.008 },
+        { beholder: "kolbe", stof: "Fe3+" },
         { beholder: "buret", taendt: false }
     ] };
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. */
+        raekkefoelge: { syre: ["afvej"], oploes: ["syre"], fyld: [], nul: ["fyld"], start: ["fyld"],
+                        under: ["oploes"], titrer: ["under"], slut: ["titrer"], beregn: ["slut"] },
         trin: [
             trin("afvej", { journal: "jern", post: "mStaal" }, "staaluld"),
             trin("syre", { beholder: "kolbe", stof: "H+", over: 300 }, "svovlsyre"),
@@ -77,7 +84,7 @@
                 { beholder: "kolbe", stof: "Fe2+" },
                 { beholder: "kolbe", stof: "staaluld", under: 0.0005 }
             ] }, "plade"),
-            trin("fyld", { beholder: "buret", V: { over: 30 } }, "kmno4"),
+            trin("fyld", { beholder: "buret", V: { over: 30 }, stof: "MnO4-", over: 1 }, "kmno4"),
             /* Menisken paa eller lidt under nulstregen, og hanen lukket -
                efter at buretten er fyldt (flaget »fyldt«): ellers var trinnet
                gjort i det oejeblik, buretten blev fyldt, for rumfanget gaar

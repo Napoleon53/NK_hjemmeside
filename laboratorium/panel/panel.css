@@ -33,10 +33,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .kapitel { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--kant); }
 .kapitel h3 { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.35; }
 .kaplink { display: block; width: fit-content; color: inherit; text-decoration: none; border-radius: 9px; }
-.kapnavn, .laes { display: block; }
-.laes { margin-top: 4px; font-size: .8rem; font-weight: 400; color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.kapnavn { display: block; }
 .kaplink:hover .kode { background: #0b5a54; }
-.kaplink:hover .laes { text-decoration-thickness: 2px; }
+.kaplink:hover .kapnavn { text-decoration: underline; text-underline-offset: 2px; }
 .kode { display: block; width: fit-content; margin-bottom: 7px; padding: 4px 13px; border-radius: 9px; background: var(--teal); color: #fff; font-size: 1.35rem; font-weight: 600; }
 .gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 14px; }
 .kort { position: relative; display: grid; grid-template-columns: 168px minmax(0, 1fr); min-height: 128px; padding: 0; overflow: hidden; text-align: left; border: 1px solid var(--kant); border-radius: 12px;
@@ -90,7 +89,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
     .bredde { padding-left: 16px; padding-right: 16px; }
     .kapitel { grid-template-columns: 1fr; gap: 12px; }
     .kaplink { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-    .laes { margin: 0; }
     .kode { margin: 0; font-size: 1.1rem; white-space: nowrap; }
 }
 @media (max-width: 480px) { .kort { grid-template-columns: 112px minmax(0, 1fr); } }

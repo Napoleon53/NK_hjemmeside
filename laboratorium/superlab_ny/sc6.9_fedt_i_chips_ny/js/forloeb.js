@@ -43,6 +43,13 @@
     var T = NK.TEKST.trin;
     var B = NK.Beholder;
 
+    /* Filtratet staar i petriskaalen: vaeske, der har trukket noget ud af
+       chipsene. Rent heptan haeldt i skaalen er ikke et filtrat. */
+    var FILTRERET = { proev: function (bord) {
+        var s = bord.g.skaal;
+        return !!s && B.volumen(s) > 3 && B.toerstof(s) > 0.01;
+    } };
+
     function trin(id, naar, peg) {
         var t = T[id];
         return { id: id, kort: t.kort, tekst: t.tekst, hint: t.hint, sig: t.sig, peg: peg, naar: naar };
@@ -154,6 +161,12 @@
     var FILTRERER = { proev: function (bord) { var t = bord.g.tragt; return !!t && !!t.drypper && fast(t) > 1; } };
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. */
+        raekkefoelge: { overfoer: ["afvej"], midl: ["overfoer"], roer: ["midl"], vejTom: ["afvej"],
+                        filtrer: ["midl"], inddamp: ["filtrer"], vejRest: ["inddamp"], beregn: ["vejRest"] },
         trin: [
             trin("afvej", { journal: "fedt", post: "mChips" }, "chips"),
             trin("knus", KNUST, "pistil"),
@@ -161,7 +174,7 @@
             trin("midl", { beholder: "baeger", V: { over: 5 } }, "heptan"),
             trin("roer", ROERT, "glasstav"),
             trin("vejTom", { journal: "fedt", post: "mSkaal" }, "skaal"),
-            trin("filtrer", { beholder: "skaal", V: { over: 3 } }, "tragt"),
+            trin("filtrer", FILTRERET, "tragt"),
             trin("inddamp", INDDAMPET, "plade"),
             trin("vejRest", { journal: "fedt", post: "mRest" }, "vaegt"),
             trin("beregn", { journal: "fedt", post: "procent", rigtig: true }, "beregning-kort")

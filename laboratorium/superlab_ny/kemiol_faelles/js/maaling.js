@@ -32,9 +32,12 @@
     var NK = window.NK, B = NK.Beholder, FS = NK.FORSOEG;
     var T = NK.TEKST, TM = T.maaling;
 
+    /* Kolonnen, den afvejede portion hoerer til: standarden i Del 1 ("b"),
+       eller proeven i Del 2 (masse.del: "e", som chips i kemiol_mohr) */
+    var MD = FS.masse.del || "b";
     var KOLONNER = { b1: [], b2: [], e1: [], e2: [] }, TITR = ["b1", "b2", "e1", "e2"];
     TITR.forEach(function (k) {
-        if (k.charAt(0) === "b" && !FS.masse.stamme) KOLONNER[k].push(k + "m");
+        if (k.charAt(0) === MD && !FS.masse.stamme) KOLONNER[k].push(k + "m");
         ["s", "e", "v"].forEach(function (x) { KOLONNER[k].push(k + x); });
     });
     if (FS.masse.stamme) KOLONNER.s0 = ["s0m"];
@@ -103,7 +106,7 @@
     /* Posten til den masse, der skal afvejes nu */
     M.massePost = function () {
         if (FS.masse.stamme) return M.har("b1e") ? null : "s0m";
-        return !M.har("b1e") ? "b1m" : M.ekstra("b") && !M.har("b2e") ? "b2m" : null;
+        return !M.har(MD + "1e") ? MD + "1m" : M.ekstra(MD) && !M.har(MD + "2e") ? MD + "2m" : null;
     };
     /* Posten til den masse, kolonnen k bygger paa */
     M.masseTil = function (k) { return FS.masse.stamme ? "s0m" : k + "m"; };
@@ -170,7 +173,7 @@
             if (M.titrant(c) < 0.03 && !bord.g.buret.taendt && x && M.rund(Math.max(0, x.raa), 1) !== M.tal(id)) { delete POSTER[id]; delete auto[id]; }
             return;
         }
-        if (k.charAt(0) === "b" && !M.harMasse(k)) return;
+        if (k.charAt(0) === (FS.masse.stamme ? "b" : MD) && !M.harMasse(k)) return;
         /* Noget skal maales foerst (oevelse 3: temperaturen). Ellers sprang
            det trin over sig selv, saa snart kolben stod under buretten */
         if (FS.foerStart && FS.foerStart(bord, k)) return;
@@ -364,7 +367,7 @@
         if (!k) k = TITR.filter(function (x) {
             var s = x.charAt(0);
             return !M.har(x + "e") && M.vist(x + "e") === null && (M.over(x) || (KOLONNER[x].indexOf(x + "m") >= 0 && M.har(x + "m"))) &&
-                !M.kolber(bord).concat(M.andreGlas(bord)).some(function (c) { return FS.kolonneAf(c) === s; }) && !(s === "b" && !m.stamme && ibaad(bord));
+                !M.kolber(bord).concat(M.andreGlas(bord)).some(function (c) { return FS.kolonneAf(c) === s; }) && !(s === MD && !m.stamme && ibaad(bord));
         })[0];
         if (!k || bord.koer.igang() || bord.baerer) { tabtSiden = null; return null; }
         if (tabtSiden === null || bord.tid < tabtSiden) tabtSiden = bord.tid;
@@ -380,7 +383,7 @@
         if (k.charAt(0) === "e") delete POSTER.gen;
         if (forloeb) {
             NK.FORLOEB.trin.forEach(function (x) {
-                if (x.kol === k || x.id === "regne" || (k.charAt(0) === "e" && x.id === "gen") || (k.charAt(0) !== "e" && x.id === "regnc")) delete forloeb.gjort[x.id];
+                if (x.kol === k || (x.id === "regne" && (!FS.fast || k.charAt(0) === "e")) || (k.charAt(0) === "e" && x.id === "gen") || (k.charAt(0) !== "e" && x.id === "regnc")) delete forloeb.gjort[x.id];
             });
             forloeb.faerdig = false;
         }

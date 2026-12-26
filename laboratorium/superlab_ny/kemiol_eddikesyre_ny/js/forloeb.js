@@ -81,8 +81,22 @@
     }
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. Et trin venter aldrig paa, at
+           et tal er skrevet ned: bordet husker massen og aflaesningerne. */
+        raekkefoelge: {
+            spids: ["fyld"], afvej1: [], portion1: [], skyl1: ["portion1"], skylv1: ["skyl1"], ethanol1: ["portion1"],
+            oploes1: ["ethanol1"], indikator1: ["portion1"], start1: ["indikator1", "spids"], titrer1: ["indikator1"], slut1: ["titrer1"],
+            afvej2: ["slut1"], klar2: ["slut1"], start2: ["klar2"], titrer2: ["klar2"], slut2: ["titrer2"],
+            skyl7: ["slut1"], kal7: ["slut1"], skyl4: ["kal7"], kal4: ["slut1"], pip10: ["slut1"], maerke: ["pip10"],
+            vend: ["maerke"], fyldE: ["slut1"], pip2: ["slut1"], vand2: ["pip2"], klar3: ["fyldE"], skylK: ["klar3"],
+            elektrode: ["klar3"], titrer3: ["elektrode"], klar4: ["titrer3"], start4: ["klar4"], titrer4: ["klar4"],
+            slut4: ["titrer4"], regne: ["aflaes3"], regnp: ["aflaes3"]
+        },
         trin: [
-            trin(N, "fyld", function (b) { return M.over("b1") || V(b.g.buret) > b.g.buret.type.nominel - 0.5; }, "naoh"),
+            trin(N, "fyld", function (b) { return M.over("b1") || V(b.g.buret) > b.g.buret.type.nominel - 0.5 && M.titrant(b.g.buret) > 0.9 * V(b.g.buret); }, "naoh"),
             trin(N, "spids", function (b) { return M.over("b1") || buretKlar(b, 20); }, "buret"),
             post(N, "afvej1", "b1m", "benzoesyre"),
             trin(N, "portion1", function (b) { return M.over("b1") || (masse("b1") && portion(b, function () { return true; })); }, "kolbe1"),

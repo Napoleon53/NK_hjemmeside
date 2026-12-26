@@ -18,6 +18,20 @@
     function klar(b, k) { return M.over(k) || M.klar(b, k); }
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. Et trin venter aldrig paa, at
+           et tal er skrevet ned: bordet husker massen og aflaesningerne. */
+        raekkefoelge: {
+            portion1: [], vand1: ["portion1"], syre1: ["vand1"], oploes1: ["syre1"], over1: ["oploes1"], skyl1: ["over1"],
+            skylv1: ["skyl1"], maerke: ["skylv1"], vend: ["maerke"], fyld: [], spids: ["fyld"],
+            pip25: ["vend"], puffer1: ["pip25"], ebt1: ["puffer1"], klar1: ["ebt1", "spids"],
+            start1: ["klar1"], titrer1: ["klar1"], slut1: ["titrer1"],
+            klar2: ["slut1"], start2: ["klar2"], titrer2: ["klar2"], slut2: ["titrer2"],
+            start3: ["klar3"], titrer3: ["klar3"], slut3: ["titrer3"],
+            klar4: ["slut3"], start4: ["klar4"], titrer4: ["klar4"], slut4: ["titrer4"], regne: ["forbrug3"]
+        },
         trin: [
             post(A, "afvej1", "s0m", "caco3"),
             trin(A, "portion1", "s0", function (b) { return glas(b); }, "baad"),
@@ -29,7 +43,7 @@
             trin(A, "skylv1", "s0", function (b) { return kolbe(b, function () { return V(b.g.baeger) < 2 && FS.calcium(b.g.baeger) < 8; }); }, "baeger"),
             trin(A, "maerke", "s0", function (b) { return kolbe(b, function (c) { return Math.abs(V(c) - 250) < 1.2 || c.blandetV > 20; }); }, "vand"),
             trin(A, "vend", "s0", function (b) { return kolbe(b, function (c) { return c.blandetV > 20 && V(c) <= c.blandetV + 0.3; }); }, "prop"),
-            trin(A, "fyld", null, function (b) { return M.over("b1") || V(b.g.buret) > b.g.buret.type.nominel - 0.5; }, "titrant"),
+            trin(A, "fyld", null, function (b) { return M.over("b1") || V(b.g.buret) > b.g.buret.type.nominel - 0.5 && M.titrant(b.g.buret) > 0.9 * V(b.g.buret); }, "titrant"),
             trin(A, "spids", null, function (b) { return M.over("b1") || H.buretKlar(b, FS.kraever.b); }, "buret"),
             trin(A, "pip25", "b1", function (b) { return std(b); }, "pipette25"),
             trin(A, "puffer1", "b1", function (b) { return std(b, puffer); }, "puffer"),

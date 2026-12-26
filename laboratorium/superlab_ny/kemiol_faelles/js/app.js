@@ -123,7 +123,7 @@
     function kanTilvaelge(t) {
         if (!t || t.del !== "beregning") return null;
         var k = t.afsnit === "del1" ? "b" : t.afsnit === "del2" ? "e" : null;
-        return k && !M.ekstra(k) && M.har(k + "1e") ? k : null;
+        return k && !FS.udenEkstra && !M.ekstra(k) && M.har(k + "1e") ? k : null;
     }
     /* ----- Et trin er gjort rigtigt: et stort groent flueben dér, hvor det
        skete, med en linje om hvad. Trin, der var gjort, foer siden blev
@@ -320,7 +320,7 @@
         function v(id) { return M.POSTER[id] ? M.POSTER[id].tekst : ""; }
         function raekke(navn, x) {
             return "<tr><th>" + navn + "</th>" + K4.map(function (k) {
-                return x === "m" && k.charAt(0) === "e" ? '<td class="ikke"></td>' : '<td data-post="' + k + x + '">' + v(k + x) + "</td>";
+                return x === "m" && k.charAt(0) !== (FS.masse.del || "b") ? '<td class="ikke"></td>' : '<td data-post="' + k + x + '">' + v(k + x) + "</td>";
             }).join("") + "</tr>";
         }
         var h = "", stamme = FS.masse.stamme;
@@ -328,11 +328,11 @@
             (medKnapper && M.har("s0m") ? "<td>" + omknap("s0") + "</td>" : "") + "</tr></table>";
         h += '<table class="resultatskema"><tr><td></td>' + (UDEN ? "" : '<th colspan="' + (EB ? 2 : 1) + '">' + S.b + '</th>') + '<th colspan="' + (EE ? 2 : 1) + '">' + S.p + "</th></tr>" +
             (EB || EE ? "<tr><td></td>" + K4.map(function (k) { return "<th>" + (k.charAt(1) === "1" ? S.t1 : S.t2) + "</th>"; }).join("") + "</tr>" : "") +
-            (stamme || UDEN ? "" : raekke(S.m, "m")) + raekke(S.s, "s") + raekke(S.e, "e") + raekke(S.v, "v");
+            (stamme || (UDEN && FS.masse.del !== "e") ? "" : raekke(S.m, "m")) + raekke(S.s, "s") + raekke(S.e, "e") + raekke(S.v, "v");
         if (medKnapper) h += '<tr class="omraekke"><td></td>' + K4.map(function (k) { return "<td>" + (M.har(k + "s") || (!stamme && M.har(k + "m")) ? omknap(k) : "") + "</td>"; }).join("") + "</tr>";
         h += '</table><table class="resultatskema lille">' + (EE ? "<tr><th>" + S.gen + ' (mL)</th><td data-post="gen">' + v("gen") + "</td></tr>" : "") +
             (SP.er() ? "<tr><th>" + SP.formel() + '</th><td data-post="oplyst">' + SP.er().tekst + "</td></tr>" : "") +
-            FS.slut.map(function (x) {
+            FS.slut.filter(function (x) { return !(UDEN && x[2] === "b"); }).map(function (x) {
                 return "<tr><th>" + x[1] + '</th><td data-post="' + x[0] + '">' + (R.har(x[0]) ? R.SVAR[x[0]].tekst : "") + "</td></tr>";
             }).join("") + "</table>";
         return h;
@@ -420,7 +420,7 @@
     function maaltPaaForhaand(s) {
         var X = FS.maalt(), POST = M.POSTER;
         function p(id, x, d) { POST[id] = { tal: M.rund(x, d), tekst: M.komma(x, d) }; }
-        ["s0m", "b1m"].forEach(function (id) { if (X[id]) p(id, X[id], 3); });
+        ["s0m", "b1m", "e1m"].forEach(function (id) { if (X[id]) p(id, X[id], 3); });
         ["b1", "e1"].forEach(function (k) { p(k + "s", 0, 1); p(k + "e", X[k + "e"], 1); POST[k + "v"] = POST[k + "e"]; M.TILSTAND["omslag_" + k] = true; });
         ["del1", "del2"].forEach(function (d) { M.TILSTAND["formaal_" + d] = true; });
         s.forloeb.trin.forEach(function (x) { if (x.del !== "beregning") s.forloeb.gjort[x.id] = true; });

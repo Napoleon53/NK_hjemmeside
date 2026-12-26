@@ -739,7 +739,7 @@
     St.reaktion({ id: "krummer_udtraek", venstre: [[1, "chipskrummer"]], hoejre: [[0.34, "fedt"], [0.66, "chipsrest"]],
         slags: "fuld", fart: 0.027, fartRyst: 1.11, fase: "heptan" });
     St.reaktion({ id: "chips_salt", venstre: [[1, "chips"]], hoejre: [[SALT, "Na+"], [SALT, "Cl-"], [0.987, "chipsudvasket"]],
-        slags: "fuld", fart: 0.008, fartRyst: 0.333, fase: "vand" });
+        slags: "fuld", fart: 0.008, fartRyst: 0.333, fartRoer: 0.3, fase: "vand" });
     St.reaktion({ id: "krummer_salt", venstre: [[1, "chipskrummer"]], hoejre: [[SALT, "Na+"], [SALT, "Cl-"], [0.987, "chipsudvasket"]],
         slags: "fuld", fart: 0.027, fartRyst: 1.11, fase: "vand" });
 
@@ -876,6 +876,24 @@
         var L = St.REAKTIONER, i = L.map(function (x) { return x.id; }).indexOf(id);
         L.unshift(L.splice(i, 1)[0]);
     });
+
+    /* ----- Mohrtitrering (kemiol_mohr) --------------------------------------
+       2',7'-dichlorfluorescein er gulgroen i oploesning. Naar chloriden er
+       brugt op, saetter den sig sammen med soelvioner paa bundfaldet og
+       bliver lyseroed. Det er her en ligevaegt med to soelvioner: K er valgt,
+       saa skiftet kommer omkring 0,03 mM fri Ag+, altsaa lige over de
+       0,013 mM, der er i aekvivalenspunktet. Chlorid fortraenger den fra
+       bundfaldet (cl_dcf), saa de lyseroede skyer, hvor draaben lander,
+       forsvinder igen. Dextrinen holder kun bundfaldet
+       svaevende og reagerer ikke. */
+    St.def("DCF",      { M: 399.2, formel: "DCF", q: -2, navn: "dichlorfluorescein", atomer: { D: 1 }, kort: "DCF", former: ["DCF", "AgDCF"], farve: { r: 190, g: 222, b: 38 }, k: 62, sen: true });
+    St.def("AgDCF",    { M: 614.9, formel: "Ag-DCF", q: 0, navn: "dichlorfluorescein på sølvchlorid", atomer: { Ag: 2, D: 1 }, kort: "DCF", former: ["DCF", "AgDCF"], farve: { r: 236, g: 92, b: 140 }, k: 75, sen: true });
+    St.def("dextrin",  { M: 1000, formel: "dextrin", q: 0, navn: "dextrin", atomer: {} });
+    St.def("dextrin(s)", { gram: true, fase: "s", korn: true, navn: "dextrin", farve: { r: 244, g: 238, b: 222 }, atomer: {} });
+    St.reaktion({ id: "dextrin_s", venstre: [[1, "dextrin(s)"]], hoejre: [[0.001, "dextrin"]], slags: "fuld", fart: 0.8, fartRoer: 1 });
+    St.reaktion({ id: "ag_dcf", venstre: [[2, "Ag+"], [1, "DCF"]], hoejre: [[1, "AgDCF"]], slags: "ligevaegt", K: 1100, fart: 25,
+        betingelse: function (o) { return St.konc(o, "Cl-") < 0.1; } });
+    St.reaktion({ id: "cl_dcf", venstre: [[1, "AgDCF"], [2, "Cl-"]], hoejre: [[2, "AgCl(s)"], [1, "DCF"]], slags: "fuld", fart: 25, min: { "Cl-": 0.1 } });
 
     /* ----- Faremaerkning (GHS, nogenlunde) og Kemichaels advarsel -----------
        over: koncentrationen i mM, hvor trinnet gaelder (0 for faste stoffer).

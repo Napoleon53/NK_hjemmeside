@@ -44,6 +44,14 @@
      raekkefoelge eleven kom frem til det. Et trin, der bliver sandt, foer
      turen naaede dertil, er ogsaa gjort. Derfor er "det naeste trin" bare
      det foerste, der endnu ikke er gjort.
+   * Med raekkefoelge i forloebet (slaaet fra som standard) kraever et
+     trin ogsaa, at det kommer i en fornuftig raekkefoelge: alle trin foer
+     det i samme `del` og `afsnit` skal vaere gjort. raekkefoelge: true
+     goer det for alle trin. Bygger et trin paa mindre end det, staar det
+     i stedet i en tabel: raekkefoelge: { glas2: ["fyld"], fyld: [] },
+     hvor [] er et trin, der kan komme naar som helst. Et trin, hvis
+     vilkaar er sandt for tidligt, er ikke tabt; det bliver gjort, naar
+     turen kommer til det, hvis vilkaaret stadig er sandt.
    * Et trin, der én gang er gjort, bliver ved med at vaere gjort, ogsaa
      hvis eleven haelder glasset ud bagefter. Ellers ville forloebet
      springe tilbage, og det foeles som en fejl.
@@ -137,6 +145,22 @@
         return true;
     };
 
+    /* Er det trinnets tur? Kun et forloeb med raekkefoelge spoerger */
+    P.iTur = function (t) {
+        var R = this.valg.raekkefoelge, foer = R && R[t.id], i, x;
+        if (!R) return true;
+        if (foer) {
+            for (i = 0; i < foer.length; i++) if (!this.gjort[foer[i]]) return false;
+            return true;
+        }
+        for (i = 0; i < this.trin.length; i++) {
+            x = this.trin[i];
+            if (x === t) return true;
+            if (x.del === t.del && x.afsnit === t.afsnit && !this.gjort[x.id]) return false;
+        }
+        return true;
+    };
+
     /* Markerer et trin gjort uden at proeve vilkaaret (til selvtest og
        til et trin, en udloeser afgoer) */
     P.gjortNu = function (id) {
@@ -179,7 +203,7 @@
         /* Trin: alle, der ikke er gjort, proeves. Et trin laengere fremme,
            som allerede er opfyldt, taeller ogsaa. */
         this.trin.forEach(function (t) {
-            if (mig.gjort[t.id]) return;
+            if (mig.gjort[t.id] || !mig.iTur(t)) return;
             if (!V.opfyldt(t.naar, bord, mig)) return;
             mig.gjort[t.id] = true;
             if (t.saa) mig.udfoer(t.saa, t);

@@ -56,14 +56,17 @@
 
     /* Koncentrationen i buretten, der regnes videre med: gennemsnittet, naar
        der er to titreringer af standarden */
-    R.cT = function () { var s = SVAR[M.ekstra("b") ? "cgen" : "c1"]; return s ? s.tal : null; };
+    /* FS.fast: koncentrationen staar paa flasken (kemiol_mohr), og saa er de
+       to dele uafhaengige af hinanden */
+    var FS = NK.FORSOEG || {}, FAST = FS.fast || null, MD = FS.masse && FS.masse.del || "b";
+    R.cT = function () { if (FAST) return FAST.tal; var s = SVAR[M.ekstra("b") ? "cgen" : "c1"]; return s ? s.tal : null; };
     function med(o) { return (!o.ekstra || M.ekstra("b")); }
     R.har = function (id) { return !!SVAR[id]; };
     /* Kolonnen k er lavet om. s0 er den afvejede portion til maalekolben */
     R.sletFor = function (k) {
         var s = k.charAt(0);
         OPG.forEach(function (o) {
-            if (o.fast) return;
+            if (o.fast || (FAST && o.afsnit !== s)) return;
             if (o.afsnit === "b" && (s === "e" || (s === "b" && o.kol && o.kol !== k))) return;
             delete SVAR[o.id];
         });
@@ -74,8 +77,8 @@
     function opg(id) { return OPG.filter(function (o) { return o.id === id; })[0]; }
     function navn(id) { return T.navne[S[id].navn || id]; }
     R.aabent = function (afsnit) {
-        if (afsnit === "b") return M.har(M.masseTil("b1")) && M.har("b1v") && (!M.ekstra("b") || M.har("b2v"));
-        return R.cT() !== null && M.forbrug() !== null;
+        if (afsnit === "b") return (MD !== "b" || M.har(M.masseTil("b1"))) && M.har("b1v") && (!M.ekstra("b") || M.har("b2v"));
+        return R.cT() !== null && M.forbrug() !== null && (MD !== "e" || M.har("e1m"));
     };
     /* Den foerste opgave, der ikke er loest, i et afsnit, der er aabent */
     R.naeste = function () {

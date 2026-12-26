@@ -119,6 +119,12 @@
     }
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. */
+        raekkefoelge: { reageret: ["brom"], fordelt: ["reageret"], nh3: ["reageret"],
+                        agno3: ["reageret"], affald: ["nh3", "agno3"] },
         trin: [
             trin("kobber", KOBBER, "kobber"),
             trin("brom", BROM_I, "bromflaske"),

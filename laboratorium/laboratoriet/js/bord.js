@@ -4191,8 +4191,13 @@
     };
 
     P.nytRent = function (gg) {
-        var spec = gg.spec;
+        var spec = gg.spec, melding = this.vedAendring;
+        /* Glasset er vaek, til det nye staar der: bordet melder foerst
+           aendringen, naar det er helt igen. Ellers spurgte forsoegets
+           udloesere til et glas, der ikke fandtes (Niels 27/12). */
+        this.vedAendring = null;
         this.tagUd(gg);
+        this.vedAendring = melding;
         if (NK.Lyd && NK.Lyd.klik) NK.Lyd.klik();
         this.haendelse("kurv", gg);
         if (!spec || spec.ekstra) { this.aendret("kurv"); return null; }
@@ -4651,12 +4656,16 @@
                hjem (ned), som i den gamle sc2.5 */
             if (NK.Scene.PLAN === "ovenfra") mig.klar = gg.navn;
         }
-        if (gg.svaev && gg.svaev.maal === c && !this.koer.optaget()) { dryp(); return true; }
+        /* draaber: 4 paa flaskens post giver fire draaber for hvert klik, til
+           en vejledning, der skal bruge mange (kemiol_mohr). Ellers én */
+        var flere = [];
+        for (var i = 1; i < (gg.spec && gg.spec.draaber || 1); i++) flere.push({ tid: 0.16 }, { kald: dryp });
+        if (gg.svaev && gg.svaev.maal === c && !this.koer.optaget()) { dryp(); if (flere.length) this.koer.start(flere, "dryp"); return true; }
         this.koer.start([
             { flyt: gg, til: function () { return B.overAabning(gg, c, 0, -26, Math.PI); }, tid: 0.6, loeft: 30 },
             { tid: 0.15 },
             { kald: function () { dryp(); mig.besked(flereDraaber(gg)); } }
-        ], "dryp");
+        ].concat(flere), "dryp");
         return true;
     };
 

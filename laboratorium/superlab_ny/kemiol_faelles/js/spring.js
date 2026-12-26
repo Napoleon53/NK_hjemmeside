@@ -19,7 +19,7 @@
     SP.er = function () { return M.TILSTAND.sprunget || null; };
     /* Koncentrationen som eleven kender den: oplyst eller beregnet */
     SP.konc = function () { return SP.er() || R.SVAR.cgen || R.SVAR.c1 || null; };
-    SP.formel = function () { return R.OPG.filter(function (o) { return o.id === "c1"; })[0].ud; };
+    SP.formel = function () { return NK.FORSOEG && NK.FORSOEG.fast ? NK.FORSOEG.fast.ud : R.OPG.filter(function (o) { return o.id === "c1"; })[0].ud; };
     /* Hoerer trinnet til den del, der er sprunget over? */
     SP.skjult = function (x) { return !!SP.er() && x.afsnit === NK.FORMAAL.DELE[0]; };
     SP.kan = function (s) { var t = s.forloeb.nuTrin(); return !!t && t.afsnit === NK.FORMAAL.DELE[0]; };
@@ -45,8 +45,8 @@
             s.startForfra();
         }
         window.clearTimeout(sikker); sikker = null;
-        var o = R.OPG.filter(function (x) { return x.id === "c1"; })[0], c = M.rund(NK.FLASKER.c, o.dec);
-        M.TILSTAND.sprunget = { tal: c, tekst: M.komma(c, o.dec) + " " + o.enhed };
+        var o = R.OPG.filter(function (x) { return x.id === "c1"; })[0], f = NK.FORSOEG && NK.FORSOEG.fast, c = f ? f.tal : M.rund(NK.FLASKER.c, o.dec);
+        M.TILSTAND.sprunget = { tal: c, tekst: f ? f.tekst : M.komma(c, o.dec) + " " + o.enhed };
         M.TILSTAND["formaal_" + NK.FORMAAL.DELE[0]] = true;
         del1(s, function (x) { s.forloeb.gjort[x.id] = true; });
         s.forloeb.faerdig = false;

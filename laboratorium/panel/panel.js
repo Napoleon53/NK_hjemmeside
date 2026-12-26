@@ -50,7 +50,7 @@
         return a;
     }
 
-    function vejledning(f) { return "https://kemibogen.dk/" + f.vejledning[1]; }
+    function vejledning(v) { return "https://kemibogen.dk/" + v[1]; }
 
     /* ----- Oversigten --------------------------------------------------- */
     function tegn() {
@@ -63,7 +63,6 @@
                 var r = lav("section", "kapitel"), h = lav("h3"), g = lav("div", "gitter"), a = boglink("kaplink", n, k.kode);
                 a.appendChild(lav("span", "kode", k.kode));
                 a.appendChild(lav("span", "kapnavn", k.navn));
-                a.appendChild(lav("span", "laes", "Læs kapitlet i Kemibogen"));
                 h.appendChild(a);
                 r.appendChild(h);
                 k.forsoeg.forEach(function (f) { g.appendChild(kort(f, n)); });
@@ -82,11 +81,12 @@
         t.appendChild(lav("span", "kort-om", f.tekst));
         u.appendChild(lav("b", "", st.gjort ? "Gennemført" : st.nu ? "Fortsæt forsøget" : "Start forsøget"));
         l.appendChild(boglink("teori", n, f.nr, "Teori: Afsnit " + f.nr));
-        if (f.vejledning) {
-            v = lav("a", "teori", "Vejledning: " + f.vejledning[0]);
-            v.href = vejledning(f); v.target = "_blank"; v.rel = "noopener";
+        [f.vejledning, f.vejledning2].forEach(function (w) {
+            if (!w) return;
+            v = lav("a", "teori", "Vejledning: " + w[0]);
+            v.href = vejledning(w); v.target = "_blank"; v.rel = "noopener";
             l.appendChild(v);
-        }
+        });
         u.appendChild(l);
         t.appendChild(u);
         a.appendChild(t);
@@ -95,13 +95,16 @@
 
     /* ----- Skuffen ------------------------------------------------------- */
     function tegnListe() {
-        var rod = el("skListe"), t = el("teoriKnap"), v = el("vejledKnap");
+        var rod = el("skListe"), t = el("teoriKnap");
         rod.textContent = "";
         alle(function (f, k, n) {
             if (f !== aktivt) return;
             t.href = bogen(n, f.nr); t.textContent = "Læs teorien: Afsnit " + f.nr;
-            v.hidden = !f.vejledning;
-            if (f.vejledning) { v.href = vejledning(f); v.textContent = "Læs vejledningen: " + f.vejledning[0]; }
+            [["vejledKnap", f.vejledning], ["vejledKnap2", f.vejledning2]].forEach(function (p) {
+                var v = el(p[0]), w = p[1];
+                v.hidden = !w;
+                if (w) { v.href = vejledning(w); v.textContent = "Læs vejledningen: " + w[0]; }
+            });
         });
         D.forEach(function (n) {
             n.kapitler.forEach(function (k) {

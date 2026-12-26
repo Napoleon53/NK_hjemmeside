@@ -26,6 +26,25 @@
        giver 9,7 mM i hexanen ved ligevaegt, saa 4 mM er halvvejs. */
     var IHEXAN = { stof: "Br2", fase: "hexan", over: 4 };
 
+    /* Trin, der ikke maa kunne blive usande igen, mens eleven goer noget
+       andet foerst: Det taeller, at glasset HAR faaet brom - frit eller
+       bundet efter reaktionen - og at det er rystet, ogsaa naar brommet
+       siden er brugt i lyset. */
+    function bromI(gg) {
+        var n = gg && gg.indhold ? NK.Beholder.samlet(gg).n : {};
+        return (n["Br2"] || 0) + (n["C6H13Br"] || 0) + (n["C6H12Br2"] || 0);
+    }
+    var BROM_I_BEGGE = { proev: function (bord) {
+        return GLAS.every(function (n) { var gg = bord.g[n]; return !!gg.indhold && gg.indhold.V > 1 && bromI(gg) > 2 * gg.indhold.V; });
+    } };
+    var RYSTET = { alle: GLAS.map(function (n) {
+        return { nogen: [
+            { beholder: n, proppet: true, stof: IHEXAN.stof, fase: IHEXAN.fase, over: IHEXAN.over },
+            { beholder: n, stof: "C6H13Br", fase: "hexan", over: 5 }
+        ] };
+    }) };
+    var REAGERET = { nogenAf: GLAS, stof: "C6H13Br", fase: "hexan", over: 9 };
+
     /* Der er dryppet AgNO3 i: nitrationen bliver i vandfasen, og én
        draabe af 0,1 M i 5 mL vand er 1 mM. Graensen er 1,4, saa TO
        draaber raekker - hintet siger tre, og det skal ikke straffes, at
@@ -150,12 +169,18 @@
     }
 
     NK.FORLOEB = {
+        /* Hvad hvert trin bygger paa (motorens forloeb.js). Et flueben er et
+           svar paa, at eleven er kommet hertil - ikke paa, at noget paa
+           bordet tilfaeldigvis passer (Niels 27/12). Trin, der ikke staar
+           her, kraever alle trinnene foer dem. */
+        raekkefoelge: { lys: ["ryst"], moerke: ["ryst"], reageret: ["lys"], paavis: ["reageret"],
+                        affald: ["paavis"] },
         trin: [
-            trin("brom", { alleAf: GLAS, stof: "Br2", over: 2 }, "bromflaske"),
+            trin("brom", BROM_I_BEGGE, "bromflaske"),
             /* To vaeskelag i begge glas: hexanen ligger oven paa vandet */
             trin("hexan", { alleAf: GLAS, faser: 2 }, "hexanflaske"),
-            trin("ryst", { alleAf: GLAS, proppet: true, stof: IHEXAN.stof, fase: IHEXAN.fase, over: IHEXAN.over }, "prop1"),
-            trin("lys", { nogenAf: GLAS, lys: { over: 0.5 } }, "lampe"),
+            trin("ryst", RYSTET, "prop1"),
+            trin("lys", { nogen: [{ nogenAf: GLAS, lys: { over: 0.5 } }, REAGERET] }, "lampe"),
             trin("moerke", { nogenAf: GLAS, folie: true }, "folie"),
             /* Substitutionen er loebet: bromhexanen i hexanlaget. 5 mL
                hexan med 50 µmol brom er 10 mM, saa 9 er 90 % omsat, og
@@ -165,7 +190,7 @@
                staar stille, saa en elev, der ventede som bedt, sad fast
                uden at vide, at der skulle rystes (28. nov. 2026). Syren
                og bromidet i vandet er nu det, trin 7 opdager. */
-            trin("reageret", { nogenAf: GLAS, stof: "C6H13Br", fase: "hexan", over: 9 }, "lampe"),
+            trin("reageret", REAGERET, "lampe"),
             trin("paavis", AG_I_BEGGE, "ag"),
             /* Oprydningen taeller foerst, naar der ER paavist noget -
                ellers ville to tomme glas ved starten vaere »afleveret«.
