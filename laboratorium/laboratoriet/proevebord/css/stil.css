@@ -1,0 +1,14 @@
+/* =====================================================================
+   Proevebordet
+   Det, der er saerligt for denne side. Grundstilen ligger i
+   ../../css/grund.css og indlaeses foer denne fil.
+
+   M4: der er intet tilbage. Panelbredden er forsoegenes (--panel-bredde
+   i grund.css) - den var 10 % bredere her, og det kostede proevebordet og
+   proeverummet 43 px af laerredet og dermed zoom (F93) - og »Prøv fx«
+   (.ideer) staar i grund.css, saa proeverummet ikke laengere laaner denne
+   fil. Filen bliver staaende, saa en regel, der kun gaelder proevebordet,
+   har et sted at staa.
+   BEMAERK: decimaltal skrives med PUNKTUM i CSS (0.25rem), aldrig med
+   dansk komma.
+   ===================================================================== */

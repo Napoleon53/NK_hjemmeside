@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="704" viewBox="0 0 66 176">
+  <!-- Maalekolbe, 100 mL. Indholdet tegnes af animationen bag denne fil;
+       maerket paa halsen og rumfanget tegner tegning.js ud fra geometrien
+       (MAALEKOLBE_INDRE og streger i udstyr.js). -->
+  <defs>
+    <linearGradient id="glas" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d4ebfa" stop-opacity="0.36"/>
+      <stop offset="0.14" stop-color="#d4ebfa" stop-opacity="0.08"/>
+      <stop offset="0.78" stop-color="#d4ebfa" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#d4ebfa" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <path d="M25.5 4 L25.5 103 C12 109 2.5 122 2.5 139 C2.5 158 12 174 23 174 L43 174 C54 174 63.5 158 63.5 139 C63.5 122 54 109 40.5 103 L40.5 4 Z" fill="url(#glas)"/>
+  <path d="M25.5 4 L25.5 103 C12 109 2.5 122 2.5 139 C2.5 158 12 174 23 174 L43 174 C54 174 63.5 158 63.5 139 C63.5 122 54 109 40.5 103 L40.5 4" fill="none" stroke="#dcecf8" stroke-opacity="0.85" stroke-width="1.2" stroke-linejoin="round"/>
+  <rect x="23" y="0.7" width="20" height="4.6" rx="1.8" fill="#dcecf8" fill-opacity="0.28" stroke="#e6f2fb" stroke-opacity="0.9" stroke-width="0.9"/>
+  <rect x="28.5" y="9" width="2" height="88" rx="1" fill="#ffffff" fill-opacity="0.22"/>
+  <path d="M11 124 Q7 134 8.5 146" fill="none" stroke="#ffffff" stroke-opacity="0.26" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

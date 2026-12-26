@@ -1,0 +1,64 @@
+/* =====================================================================
+   panel/menu.js - indholdet af laboratoriepanelet (index.html)
+
+   Det eneste sted, hvor kapitler og forsoeg staar. Et nyt forsoeg er én
+   linje i det rigtige kapitel:
+
+     { nr: "B6.6", emne: "eddikesyre", navn: "Eddikesyre i eddike",
+       mappe: "kemiol_eddikesyre_ny", tekst: "Én linje om, hvad man skal finde ud af." }
+
+   nr:     afsnittet i Kemibogen, forsoeget hoerer til.
+   emne:   koden i linket (index.html#eddikesyre). Maa ikke aendres, naar
+           den foerst er i brug.
+   mappe:  forsoegets mappe i superlab_ny/.
+   Billedet hedder panel/billeder/<emne>.webp (480 x 320).
+
+   Et kapitel uden forsoeg skrives ikke ind. Kapitlerne staar i bogens
+   raekkefoelge, og forsoegene i afsnittenes.
+   ===================================================================== */
+window.LAB_MENU = [
+    { niveau: "Kemi C", kapitler: [
+        { kode: "C1", navn: "Atomer", forsoeg: [
+            { nr: "1.4", emne: "knaldgas", navn: "Knaldgas", mappe: "sc1.3_knaldgas_ny",
+              tekst: "Find den blanding af dihydrogen og dioxygen, der giver det højeste knald." }
+        ] },
+        { kode: "C2", navn: "Ionforbindelser", forsoeg: [
+            { nr: "2.4", emne: "kobber_dibrom", navn: "Kobber og dibrom", mappe: "sc2.6_kobber_dibrom_ny",
+              tekst: "Ryst kobber med bromvand, og påvis de ioner, der er dannet." }
+        ] },
+        { kode: "C4", navn: "Organisk kemi C", forsoeg: [
+            { nr: "4.3", emne: "substitution", navn: "Substitution i benzin", mappe: "sc6.8_substitution_ny",
+              tekst: "Undersøg, hvad lys betyder for reaktionen mellem hexan og dibrom." },
+            { nr: "4.6", emne: "fedt_i_chips", navn: "Fedt i chips", mappe: "sc6.9_fedt_i_chips_ny",
+              tekst: "Træk fedtet ud af chips med heptan, og beregn fedtindholdet." }
+        ] },
+        { kode: "C8", navn: "Redoxreaktioner", forsoeg: [
+            { nr: "8.4", emne: "jern_i_staaluld", navn: "Jern i ståluld", mappe: "sc8.6_jern_i_staaluld_ny",
+              tekst: "Titrér med kaliumpermanganat, og beregn, hvor meget jern der er i ståluld." }
+        ] }
+    ] },
+    { niveau: "Kemi B", kapitler: [
+        { kode: "B2", navn: "Kemisk ligevægt", forsoeg: [
+            { nr: "B2.4", emne: "jernthiocyanat", navn: "Indgreb i en kemisk ligevægt", mappe: "sb2.4_jernthiocyanat_ny",
+              tekst: "Forskyd en ligevægt med stoffer, varme, kulde og fortynding, og se det på farven." },
+            { nr: "B2.6", emne: "blyiodid", navn: "Opløselighed af bly(II)iodid", mappe: "sc2.7_blyiodid_ny",
+              tekst: "Mål, ved hvilken temperatur bly(II)iodid begynder at udfælde." }
+        ] },
+        { kode: "B6", navn: "Syrer og baser", forsoeg: [
+            { nr: "B6.6", emne: "eddikesyre", navn: "Eddikesyre i eddike", mappe: "kemiol_eddikesyre_ny",
+              tekst: "Bestem, hvor meget eddikesyre der er i eddike, og aflæs pKₛ på titrerkurven." }
+        ] },
+        { kode: "Tema 8", navn: "Vandforurening", forsoeg: [
+            { nr: "T8.7", emne: "haardhed", navn: "Vandets hårdhed", mappe: "kemiol_haardhed_ny",
+              tekst: "Bestem, hvor hårdt postevand er, ved at titrere med EDTA." }
+        ] }
+    ] },
+    { niveau: "Kemi A", kapitler: [
+        { kode: "A6", navn: "Enzymer og biokemi", forsoeg: [
+            { nr: "A6.4", emne: "klorin", navn: "Hypochlorit i klorin", mappe: "kemiol_klorin_ny",
+              tekst: "Bestem, hvor meget natriumhypochlorit der er i klorin." },
+            { nr: "A6.4", emne: "hydrogenperoxid", navn: "Hydrogenperoxid", mappe: "kemiol_hydrogenperoxid_ny",
+              tekst: "Bestem, hvor meget hydrogenperoxid der er i 3 % hydrogenperoxid fra apoteket." }
+        ] }
+    ] }
+];

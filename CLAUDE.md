@@ -5,6 +5,21 @@ Superanimationerne (interaktive canvas-simulationer med opgaver) ligger i
 `animationer/superanimationer/`, de gamle laboratorieforsøg og motoren bag
 dem i `animationer/v2/`, statiske sider i roden, downloads i `downloads/`.
 
+## Det virtuelle laboratorium: laboratorium/
+
+Siden 26. december 2026 er laboratorieøvelser og animationer adskilt (brugeren: "Fra nu af adskilles animationer og
+laboratoriearbejde"). Laboratoriet har sit eget panel på kemiformler.dk/laboratorium. Mappen `laboratorium/` er en **ren
+kopi**: Ret i `~/NK_Undervisning/virtuelt_laboratorium/`, og kør dér `python3 panel/laeg_paa_hjemmesiden.py`, når brugeren
+har godkendt. Programmet laver også forsøgenes korte adresser (`a/<emne>.html`).
+
+- Et laboratorieforsøg kommer aldrig i `animationer/panel/menu.js`. Forsøg: Fældning, Natron, Lightergas, Mohrtitrering og
+  Titrering af eddike er animationer, til brugeren vil have dem lavet om.
+- De syv gamle forsøg i `animationer/v2/superlab/` sender videre til de nye, fordi Kemibogen, slides og delte links peger
+  på dem. Gamle koder (`?emne=c2.7`) sendes videre af `LABORATORIET` i `panel/panel.js`.
+- Laboratoriet linker til kemibogen.dk (brugeren 26. dec. 2026). Der er ikke noget link til laboratoriet på
+  kemiformler.dk's egne sider endnu, kun i Kemibogens øvelsesoversigter ("i første omgang").
+- Elever kan have deres navn i adressen (`?navn=`). Derfor tæller GoatCounter kun, når adressen ikke har noget efter `?`.
+
 ## Frosset: animationer/v2/ bortset fra superanimation/
 
 Hele `animationer/v2/` er frosset 20. september 2026 og må ikke rettes her:

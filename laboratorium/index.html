@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Det virtuelle laboratorium</title>
+<!-- Laboratoriepanelet. Indholdet staar i panel/menu.js, koden i panel/panel.js. -->
+<meta name="description" content="Virtuelle laboratorieforsøg til kemi C, B og A, som du selv udfører fra start til slut.">
+<meta property="og:title" content="Det virtuelle laboratorium">
+<link rel="stylesheet" href="panel/panel.css">
+</head>
+<body>
+<div class="oversigt" id="oversigt">
+    <header class="top">
+        <div class="bredde">
+            <h1>Det virtuelle laboratorium</h1>
+            <p>Forsøg fra Kemibogen, som du selv udfører fra start til slut. Vælg et forsøg.</p>
+        </div>
+    </header>
+    <main class="bredde" id="niveauer"></main>
+    <footer class="bredde fod">&copy; Niels Kr&aelig;mmer &middot; <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.da">CC BY-NC 4.0</a></footer>
+</div>
+
+<div class="forsoeg" id="forsoeg" hidden></div>
+<button type="button" class="hjoerne" id="hjoerne" title="Skift forsøg, kopiér link eller vis på hele skærmen" aria-label="Åbn menuen" aria-controls="skuffe" aria-expanded="false" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+<div class="slor" id="slor"></div>
+<aside class="skuffe" id="skuffe" aria-label="Menu" inert>
+    <div class="sk-top">
+        <button type="button" class="sk-tilbage" id="tilbage">&lsaquo; Alle forsøg</button>
+        <button type="button" class="sk-luk" id="skLuk" aria-label="Luk menuen">&times;</button>
+    </div>
+    <nav class="sk-liste" id="skListe" aria-label="Forsøg"></nav>
+    <div class="sk-bund">
+        <a id="teoriKnap" target="_blank" rel="noopener"></a>
+        <button type="button" id="linkKnap">Kopiér link</button>
+        <button type="button" id="helKnap">Hele skærmen</button>
+    </div>
+</aside>
+<script src="panel/menu.js"></script>
+<script src="panel/panel.js"></script>
+</body>
+</html>

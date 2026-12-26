@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vandets h&aring;rdhed</title>
+<link rel="stylesheet" href="../../laboratoriet/css/grund.css">
+<link rel="stylesheet" href="../kemiol_faelles/css/stil.css">
+</head>
+<body>
+
+<header class="top med-ligning">
+    <button class="ikonknap" id="foldknap" type="button" title="Fold panelet v&aelig;k (P)" aria-label="Panelet til h&oslash;jre" aria-expanded="true" aria-controls="panel">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4.5" width="18" height="15" rx="2"/>
+            <path d="M15 4.5v15"/>
+            <rect class="ind" x="15" y="4.5" width="6" height="15" fill="currentColor" stroke="none"/>
+            <path class="ud" d="M19.2 9.5l-2.4 2.5 2.4 2.5"/>
+        </svg>
+    </button>
+    <h1><span id="titel">Vandets h&aring;rdhed</span></h1>
+    <p class="top-ligning" id="top-ligning" title="Titreringens reaktion. Teorien ligger under knappen Teori."></p>
+
+    <div class="top-hoejre">
+        <button class="knap topknap" id="forfraknap" type="button" title="Hold knappen nede i 1 sekund for at begynde forfra">Start forfra</button>
+        <button class="knap topknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+        <button class="knap topknap" id="noterknap" type="button" title="Skriv noter (N)" aria-expanded="false" aria-controls="noter">Noter</button>
+        <button class="knap topknap" id="journalknap" type="button" title="Journal (J)">Journal</button>
+        <button class="knap topknap" id="introknap" type="button" title="Om fors&oslash;get">Om fors&oslash;get</button>
+        <button class="ikonknap" id="tavsknap" type="button" title="F&aring; Kemichael til at tie (L)" aria-label="Kemichael taler" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5h16v10.5h-8.5l-5 3.5v-3.5H4z"/>
+                <path class="prikker" d="M8.5 10.3h.01M12 10.3h.01M15.5 10.3h.01" stroke-width="2.8"/>
+                <path class="kryds" d="M9.6 7.9l4.8 4.8M14.4 7.9l-4.8 4.8"/>
+            </svg>
+        </button>
+        <button class="ikonknap" id="lydknap" type="button" title="Lyd til og fra (M)" aria-label="Lyd til og fra" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+                <path class="boelger" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path class="kryds" d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+        <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning (H)" aria-label="Rundvisning">?</button>
+    </div>
+</header>
+
+<main class="forsoeg">
+    <div class="scene" id="scene">
+        <canvas id="scene-laerred" aria-label="Et laboratoriebord med en v&aelig;gt, en burette over en magnetomr&oslash;rer, to koniske kolber, en m&aring;lekolbe og et glas med postevand."></canvas>
+        <div class="scenebesked" id="scenebesked" aria-live="polite"></div>
+        <div class="maalet" id="maalet" hidden>
+            <div>
+                <p class="maalet-spm"><b id="maalet-spm"></b></p>
+                <p class="maalet-nu" id="maalet-nu"></p>
+            </div>
+            <button class="knap formaalknap" id="formaalknap" type="button" title="Form&aring;let med denne del" hidden></button>
+        </div>
+        <button class="husk" id="husk" type="button" hidden></button>
+        <div class="pegepil" id="pegepil" aria-hidden="true" hidden><span id="pegepil-tekst"></span><svg viewBox="0 0 24 26" width="26" height="28"><path d="M8 1h8v12h7L12 25 1 13h7z"/></svg></div>
+        <div class="pegepil tag" id="tagpil" aria-hidden="true" hidden><span id="tagpil-tekst"></span><svg viewBox="0 0 24 26" width="26" height="28"><path d="M8 1h8v12h7L12 25 1 13h7z"/></svg></div>
+        <div class="rigtigt" id="rigtigt" aria-live="polite"><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M14.5 27l8 8 15.5-17"/></svg><span id="rigtigt-tekst"></span></div>
+        <section class="formaal" id="formaal" hidden aria-live="polite" aria-labelledby="formaal-titel">
+            <div class="formaal-top">
+                <p class="formaal-del" id="formaal-del"></p>
+                <button class="knap formaal-spring" id="formaal-spring" type="button"></button>
+            </div>
+            <h3 id="formaal-titel"></h3>
+            <div class="formaal-tekst" id="formaal-tekst"></div>
+            <p class="formaal-del2" id="formaal-del2" hidden><span id="formaal-del2tekst"></span> <button class="tekstknap" id="formaal-del2knap" type="button"></button></p>
+            <div class="formaal-bund">
+                <button class="knap" id="formaal-teori" type="button">Hele teorien</button>
+                <span class="formaal-nr" id="formaal-nr"></span>
+                <button class="knap" id="formaal-forrige" type="button">Forrige</button>
+                <button class="knap blaa" id="formaal-naeste" type="button"></button>
+            </div>
+        </section>
+        <section class="noter" id="noter" hidden aria-label="Noter">
+            <div class="noter-top">
+                <div class="faner" id="noter-faner" role="tablist" aria-label="Noter">
+                    <button class="fane" id="fane-sket" type="button" role="tab" aria-selected="true" aria-controls="noter-sket">Uheld og replikker</button>
+                    <button class="fane" id="fane-egne" type="button" role="tab" aria-selected="false" aria-controls="noter-egne">Mine noter</button>
+                </div>
+                <span class="uheld-maerke" id="noter-uheld" title="Antal uheld">Uheld: 0</span>
+                <div class="noter-ikoner">
+                    <button class="ikonknap" id="logbog-ryd" type="button" title="Slet noterne" aria-label="Slet noterne" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                    <button class="ikonknap" id="noter-luk" type="button" title="Luk noterne (Esc)" aria-label="Luk noterne">&times;</button>
+                </div>
+            </div>
+            <div class="noter-fane" id="noter-sket" role="tabpanel" aria-labelledby="fane-sket">
+                <h3>Uheld</h3>
+                <ul class="uheld-liste" id="uheld-liste"></ul>
+                <p class="besked" id="uheld-ingen">Ingen uheld endnu.</p>
+                <h3>Sagt i laboratoriet</h3>
+                <ol class="replik-liste" id="replik-liste"></ol>
+                <p class="besked" id="replik-ingen">Der er ikke sagt noget endnu.</p>
+            </div>
+            <div class="noter-fane" id="noter-egne" role="tabpanel" aria-labelledby="fane-egne" hidden>
+                <textarea id="logbog-tekst" rows="5" placeholder="Dine egne noter. Knappen skriver det valgte glas' indhold."></textarea>
+            </div>
+            <div class="knaprad">
+                <button class="knap blaa" id="logbog-noter" type="button" title="Skriv det valgte glas' afl&aelig;sning i noterne">Not&eacute;r det valgte glas</button>
+                <button class="knap" id="noter-lukknap" type="button" title="Luk noterne (Esc)">Luk</button>
+            </div>
+        </section>
+    </div>
+
+    <aside class="panel" id="panel">
+        <div class="kort fremhaev" id="forloeb-kort">
+            <h2><span>Vejledning</span> <span class="taeller" id="forloeb-taeller"></span></h2>
+            <div class="springlinje"><button class="tekstknap" id="del2knap" type="button" hidden></button></div>
+            <ol class="delbar" id="delbar"></ol>
+            <p class="forloeb-afsnit" id="forloeb-afsnit"></p>
+            <p class="dele" id="forloeb-dele"><span id="del-udfoerelse"></span><span id="del-beregning"></span></p>
+            <p class="forloeb-nu" id="forloeb-tekst"></p>
+            <div class="farveskala" id="farveskala" hidden aria-live="polite"><ol id="farveskala-proever"></ol><p id="farveskala-nu"></p></div>
+            <p class="stopur" id="stopur" hidden aria-live="polite"></p>
+            <form class="svarform" id="svar" hidden>
+                <p class="skrivned" id="skrivned" hidden></p>
+                <p class="spm" id="svar-spm"></p>
+                <div class="svarraekke">
+                    <input type="text" id="svar-felt" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Skriv svaret her">
+                    <span class="enhed" id="svar-enhed"></span>
+                    <button class="knap blaa" type="submit">Indsend svar</button>
+                </div>
+                <p class="eksempel" id="svar-eks"></p>
+                <button class="knap" id="hentknap" type="button" hidden>Hent de glemte tal</button>
+                <p class="svar-hint" id="svar-hint" hidden aria-live="polite"></p>
+            </form>
+            <div class="knaprad" id="handlinger">
+                <button class="knap blaa" id="journalknap2" type="button" hidden>&Aring;bn journalen</button>
+                <button class="knap blaa" id="vendknap" type="button" hidden>Vend m&aring;lekolben 10 gange</button>
+                <button class="knap" id="ekstraknap" type="button" hidden></button>
+                <button class="knap" id="hintknap" type="button" title="Hint til dette trin (I)" aria-expanded="false" aria-controls="hintboks">Hint</button>
+            </div>
+            <div class="hintboks" id="hintboks" hidden aria-live="polite"><p id="hint-tekst"></p></div>
+        </div>
+
+        <details class="kort foldkort" id="glas-kort">
+            <summary><h2><span id="glas-titel">Det valgte glas</span> <span class="taeller" id="glas-volumen"></span></h2></summary>
+            <p class="besked" id="glas-tom"></p>
+            <p class="besked forurenet" id="glas-forurenet" hidden></p>
+            <div class="fare-raekke" id="glas-fare" hidden></div>
+            <label id="tilskuere-linje" hidden><input type="checkbox" id="tilskuere-vis"> <span id="tilskuere-tekst"></span> <span id="tilskuere-navne"></span></label>
+            <details class="fold" id="glas-indhold-fold" hidden>
+                <summary>Indhold</summary>
+                <table class="indhold" id="glas-indhold" hidden></table>
+            </details>
+        </details>
+
+        <details class="kort foldkort" id="skema-kort">
+            <summary><h2><span>Resultatskema</span></h2></summary>
+            <div id="skema"></div>
+        </details>
+
+        <details class="kort foldkort" id="trin-kort">
+            <summary><h2><span>Trin i vejledningen</span></h2></summary>
+            <ol class="forloeb-liste" id="forloeb-liste"></ol>
+        </details>
+    </aside>
+</main>
+
+<!-- ================================================================= -->
+<div class="overlay" id="intro">
+    <div class="overlay-boks intro-boks" role="dialog" aria-labelledby="intro-titel">
+        <h2 id="intro-titel"></h2>
+        <p class="intro-formaal" id="intro-formaal"></p>
+
+        <h3>Fors&oslash;gets gang</h3>
+        <ol class="intro-trin" id="intro-trin"></ol>
+
+        <h3>Sikkerhed</h3>
+        <p id="intro-uheld"></p>
+
+        <div class="knapper">
+            <button class="knap" id="intro-rundvisning" type="button">Rundvisning</button>
+            <button class="knap blaa" id="intro-start" type="button">Til bordet</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-boks" role="dialog" aria-labelledby="teori-titel">
+        <h2 id="teori-titel">Teori</h2>
+        <div class="tekstblokke" id="teori-indhold"></div>
+        <div class="knapper">
+            <button class="knap blaa" id="teori-luk" type="button">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<div class="overlay" id="journal">
+    <div class="overlay-boks journal-boks" role="dialog" aria-labelledby="journal-titel">
+        <button class="ikonknap journal-kryds" id="journal-luk" type="button" title="Luk journalen" aria-label="Luk journalen">&times;</button>
+        <h2 id="journal-titel">Journal</h2>
+        <p class="journal-emne">EDTA-titrering: Vandets h&aring;rdhed</p>
+        <p class="journal-navn" id="journal-navn" hidden></p>
+        <h3>Resultatskema</h3>
+        <div id="journal-skema"></div>
+        <div class="regnestykker" id="regnestykker"></div>
+        <div class="knapper">
+            <button class="knap blaa" id="journal-luk2" type="button">Luk journalen</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/6</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">&#10005;</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">&larr; Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">N&aelig;ste &rarr;</button>
+        </div>
+    </div>
+</div>
+
+<script src="../../laboratoriet/js/kerne.js"></script>
+<script src="../../laboratoriet/js/taleboble.js"></script>
+<script src="../../laboratoriet/js/farvemodel.js"></script>
+<script src="../../laboratoriet/js/lyd.js"></script>
+<script src="../../laboratoriet/js/sprites.js"></script>
+<script src="../../laboratoriet/js/stof.js"></script>
+<script src="../../laboratoriet/js/formel.js"></script>
+<script src="../../laboratoriet/js/stoftabel.js"></script>
+<script src="../../laboratoriet/js/udstyr.js"></script>
+<script src="../../kemichael/kemichael.js"></script>
+<script src="../../laboratoriet/js/koer.js"></script>
+<script src="../../laboratoriet/js/beholder.js"></script>
+<script src="../../laboratoriet/js/tegning.js"></script>
+<script src="../../laboratoriet/js/mikro.js"></script>
+<script src="../../laboratoriet/js/bord.js"></script>
+<script src="../../laboratoriet/js/titrerudstyr.js"></script>
+<script src="../../laboratoriet/js/fotoudstyr.js"></script>
+<script src="../../laboratoriet/js/vilkaar.js"></script>
+<script src="../../laboratoriet/js/journal.js"></script>
+<script src="../../laboratoriet/js/regning.js"></script>
+<script src="../../laboratoriet/js/graf.js"></script>
+<script src="../../laboratoriet/js/forloeb.js"></script>
+<script src="../kemiol_faelles/js/faellestekst.js"></script>
+<script src="js/tekst.js"></script>
+<script src="js/opstilling.js"></script>
+<script src="js/forsoeg.js"></script>
+<script src="../kemiol_faelles/js/maaling.js"></script>
+<script src="../kemiol_faelles/js/regnestykke.js"></script>
+<script src="js/beregning.js"></script>
+<script src="../kemiol_faelles/js/trin.js"></script>
+<script src="../kemiol_faelles/js/sikker.js"></script>
+<script src="js/forloeb.js"></script>
+<script src="../../laboratoriet/proevebord/js/laerer.js"></script>
+<script src="../kemiol_faelles/js/spring.js"></script>
+<script src="../kemiol_faelles/js/hint.js"></script>
+<script src="../kemiol_faelles/js/farveskala.js"></script>
+<script src="../kemiol_faelles/js/tusch.js"></script>
+<script src="../kemiol_faelles/js/forstaa.js"></script>
+<script src="../kemiol_faelles/js/kemichael_formelt.js"></script>
+<script src="../../laboratoriet/js/rundvisning.js"></script>
+<script src="../../laboratoriet/js/side.js"></script>
+<script src="../kemiol_faelles/js/tur.js"></script>
+<script src="../kemiol_faelles/js/formaal.js"></script>
+<script src="../kemiol_faelles/js/app.js"></script>
+</body>
+</html>

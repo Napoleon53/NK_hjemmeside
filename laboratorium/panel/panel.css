@@ -1,0 +1,95 @@
+/* =====================================================================
+   panel/panel.css - laboratoriepanelet (index.html)
+
+   To dele: oversigten (lys som Kemibogen og animationspanelet) og skuffen
+   over forsoeget (moerk som forsoegets egen toplinje). Hvert kapitel er én
+   raekke med koden til venstre, saa det kan ses, hvor et forsoeg hoerer til,
+   ogsaa naar der kommer mange flere.
+   ===================================================================== */
+@font-face { font-family: "Lexend"; font-weight: 300 700; font-display: swap; src: url("skrifter/lexend-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Lexend"; font-weight: 300 700; font-display: swap; src: url("skrifter/lexend-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root {
+    --bund: #f4f8f7; --kort: #ffffff; --kant: #dfe9e8; --tekst: #14201f; --daempet: #4d5f5e; --teal: #0f766e; --teal-lys: #e3f2f0;
+    --m-flade: #1c2026; --m-hover: #2b323a; --m-kant: #2f363f; --m-tekst: #e9edf1; --m-daempet: #a5b0bb; --gul: #f1c40f;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { font-family: "Lexend", "Segoe UI", system-ui, sans-serif; background: var(--bund); color: var(--tekst); -webkit-font-smoothing: antialiased; }
+body.i-forsoeg { overflow: hidden; background: #15151b; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gul); outline-offset: 2px; }
+.bredde { max-width: 1240px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+/* ---------------- Oversigten ---------------- */
+.i-forsoeg .oversigt { display: none; }
+.top { background: var(--kort); border-bottom: 1px solid var(--kant); padding: 26px 0 22px; }
+.top h1 { margin: 0; font-size: 1.8rem; font-weight: 600; letter-spacing: -.01em; }
+.top p { margin: 4px 0 0; color: var(--daempet); }
+.niveau { padding-top: 30px; }
+.niveau > h2 { margin: 0 0 4px; font-size: 1.3rem; font-weight: 600; }
+.kapitel { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--kant); }
+.kapitel h3 { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.35; }
+.kaplink { display: block; width: fit-content; color: inherit; text-decoration: none; border-radius: 9px; }
+.kapnavn, .laes { display: block; }
+.laes { margin-top: 4px; font-size: .8rem; font-weight: 400; color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.kaplink:hover .kode { background: #0b5a54; }
+.kaplink:hover .laes { text-decoration-thickness: 2px; }
+.kode { display: block; width: fit-content; margin-bottom: 7px; padding: 4px 13px; border-radius: 9px; background: var(--teal); color: #fff; font-size: 1.35rem; font-weight: 600; }
+.gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 14px; }
+.kort { position: relative; display: grid; grid-template-columns: 168px minmax(0, 1fr); min-height: 128px; padding: 0; overflow: hidden; text-align: left; border: 1px solid var(--kant); border-radius: 12px;
+        background: var(--kort); color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba(20, 32, 31, .05); transition: border-color .15s, box-shadow .15s; }
+.kort:hover { border-color: var(--teal); box-shadow: 0 8px 22px rgba(20, 32, 31, .12); }
+.kort img { width: 100%; height: 100%; object-fit: cover; display: block; background: #3b4148; }
+.kort-tekst { padding: 12px 15px 12px; display: flex; flex-direction: column; gap: 5px; }
+.kort-navn { font-size: 1rem; font-weight: 600; line-height: 1.3; color: inherit; text-decoration: none; }
+.kort-navn::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.kort-navn:focus-visible { outline: none; }
+.kort-navn:focus-visible::after { outline: 3px solid var(--gul); outline-offset: -1px; }
+.teori { position: relative; z-index: 1; margin: -5px -6px; padding: 5px 6px; color: var(--teal); text-underline-offset: 2px; white-space: nowrap; }
+.teori:hover { text-decoration-thickness: 2px; }
+.kort-om { font-size: .85rem; line-height: 1.45; color: var(--daempet); }
+.kort-bund { margin-top: auto; padding-top: 4px; display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--daempet); }
+.kort-bund b { font-weight: 600; color: var(--teal); }
+.fod { margin-top: 26px; padding-top: 16px; padding-bottom: 28px; font-size: .8rem; color: var(--daempet); }
+.fod a { color: var(--teal); }
+
+/* ---------------- Forsoeget og hjoerneknappen ---------------- */
+.forsoeg { position: fixed; inset: 0; }
+.forsoeg iframe { width: 100%; height: 100%; border: 0; display: block; }
+.hjoerne { position: fixed; top: 9px; left: 8px; z-index: 50; width: 40px; height: 34px; display: grid; place-items: center; padding: 0;
+           border-radius: 8px; border: 1px solid #4a4a58; background: var(--m-flade); color: var(--m-tekst); }
+.hjoerne svg { width: 18px; height: 18px; }
+.hjoerne:hover { border-color: var(--gul); color: var(--gul); }
+.slor { position: fixed; inset: 0; z-index: 60; background: rgba(5, 8, 12, .5); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.skuffe { position: fixed; top: 0; bottom: 0; left: 0; z-index: 70; width: 340px; max-width: 92vw; display: flex; flex-direction: column; visibility: hidden;
+          background: var(--m-flade); color: var(--m-tekst); border-right: 1px solid var(--m-kant); transform: translateX(-105%); transition: transform .22s ease, visibility 0s .22s; }
+.aaben .slor { opacity: 1; pointer-events: auto; }
+.aaben .skuffe { transform: none; visibility: visible; transition: transform .22s ease; box-shadow: 20px 0 50px rgba(0, 0, 0, .45); }
+.sk-top { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--m-kant); }
+.sk-top button { border: 0; background: none; border-radius: 8px; }
+.sk-top button:hover, .sk-liste button:hover { background: var(--m-hover); }
+.sk-tilbage { padding: 8px 10px; font-size: .95rem; font-weight: 500; }
+.sk-luk { width: 34px; height: 34px; font-size: 22px; line-height: 1; color: var(--m-daempet); }
+.sk-liste { flex: 1; overflow-y: auto; padding: 6px 10px 14px; scrollbar-width: thin; scrollbar-color: var(--m-kant) transparent; }
+.sk-liste h2 { margin: 14px 8px 4px; display: flex; gap: 8px; align-items: center; font-size: .82rem; font-weight: 500; color: var(--m-daempet); }
+.sk-liste h2 a { text-decoration: none; padding: 2px 8px; border-radius: 6px; background: #0f766e; color: #fff; font-weight: 600; white-space: nowrap; }
+.sk-liste button { width: 100%; display: block; padding: 8px 10px; text-align: left; border: 0; border-radius: 8px; background: none; font-size: .92rem; }
+.sk-liste button[aria-current] { background: rgba(241, 196, 15, .14); box-shadow: inset 3px 0 0 var(--gul); color: var(--gul); font-weight: 500; }
+.sk-bund { padding: 12px 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid var(--m-kant); }
+.sk-bund button { padding: 9px 8px; border: 0; border-radius: 8px; background: #242a31; font-size: .85rem; }
+.sk-bund a { grid-column: 1 / -1; padding: 10px 8px; border-radius: 8px; background: #0f766e; color: #fff; font-size: .9rem; font-weight: 500; text-align: center; text-decoration: none; }
+.sk-bund a:hover { background: #12897f; }
+.sk-liste h2 a:hover { background: #12897f; }
+.sk-bund button:hover { background: var(--m-hover); }
+
+@media (max-width: 820px) {
+    .bredde { padding-left: 16px; padding-right: 16px; }
+    .kapitel { grid-template-columns: 1fr; gap: 12px; }
+    .kaplink { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    .laes { margin: 0; }
+    .kode { margin: 0; font-size: 1.1rem; white-space: nowrap; }
+}
+@media (max-width: 480px) { .kort { grid-template-columns: 112px minmax(0, 1fr); } }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="312" viewBox="0 0 58 78">
+  <!-- Lille baegerglas med etiket til en pufferopløsning. Indholdet
+       tegnes af animationen bag filen, teksten af T.tegnEtiket. -->
+  <path d="M3 3 L3 70 Q3 76 9 76 L49 76 Q55 76 55 70 L55 3" fill="#d4ebfa" fill-opacity="0.1" stroke="#dcecf8" stroke-opacity="0.85" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M1 3 L57 3" stroke="#e6f2fb" stroke-opacity="0.9" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="8" y="8" width="2.4" height="26" rx="1.2" fill="#ffffff" fill-opacity="0.25"/>
+  <rect x="8" y="40" width="42" height="27" rx="1.5" fill="#fbfbf7" stroke="#b9bec4" stroke-width="0.6"/>
+</svg>

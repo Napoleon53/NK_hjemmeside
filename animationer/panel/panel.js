@@ -37,6 +37,7 @@
     var NIVEAUMAERKE = K.niveaumaerke || { C: '', B: '(beta)' };
     var SIDE = K.side || 'samling_alt.html';
     function overskrift(n) { return K.titel || 'Animationer til kemi ' + n; }
+    var LABORATORIET = ['knaldgas', 'kobber_dibrom', 'substitution', 'fedt_i_chips', 'jern_i_staaluld', 'jernthiocyanat', 'blyiodid'];
     var TITEL = document.title;
     var $ = function (id) { return document.getElementById(id); };
 
@@ -205,6 +206,8 @@
             'c6.addition': 'addition_og_plastik'
         };
         if (emne && GAMMEL[emne.toLowerCase()]) emne = GAMMEL[emne.toLowerCase()];
+        // Laboratorieøvelserne har deres eget panel (Niels 26. dec. 2026): gamle links føres derhen
+        if (KEMI && emne && LABORATORIET.indexOf(emne.toLowerCase()) >= 0) location.replace('../laboratorium/#' + emne.toLowerCase());
         var kap = p.get('kapitel');
         var fund = emne ? find(emne)
             : p.get('side') ? kapitelFraSide(p.get('side'))
