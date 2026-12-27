@@ -13,6 +13,9 @@
                        der skal hen under buretten
      nyeFlasker(b, liste)  nye flasker efter Start forfra
      vedHaendelse(type, data, b)  valgfri
+     skjult(x, b)      valgfri: trinnet x skal ikke laves med det, der er valgt
+     trintekst(id, b)  valgfri: en anden tekst til trinnet end den faste
+   Har oevelsen en bonusopgave, staar den i NK.BONUS (forsoegets js/bonus.js).
      slut              [[opgave, tekst]] nederst i resultatskemaet
      maalt()           { s0m, b1m, b1e, e1e } til ?klar i linket
    ===================================================================== */
@@ -35,10 +38,11 @@
     }
 
     /* ----- Kortet Vejledning ------------------------------------------------ */
-    function skjult(x) { return SP.skjult(x) || (!!x.ekstra && !M.ekstra(x.ekstra)) || (/^[be][12]v$/.test(x.felt || "") && M.fraNul(x.felt.slice(0, 2))); }
+    function skjult(x) { return SP.skjult(x) || (!!FS.skjult && !!side && FS.skjult(x, side.bord())) || (!!x.ekstra && !M.ekstra(x.ekstra)) || (/^[be][12]v$/.test(x.felt || "") && M.fraNul(x.felt.slice(0, 2))); }
     /* Del 1 og Del 2: den aktuelle er fremhaevet, og de faerdige
        har flueben */
     function visDelbar(s, af) {
+        skjul("delbar", NK.FORMAAL.DELE.length < 2);
         var h = NK.FORMAAL.DELE.map(function (d) {
             var gjort = d !== af && s.forloeb.trin.every(function (x) { return x.afsnit !== d || skjult(x) || s.forloeb.erGjort(x.id); });
             if (SP.er() && d === NK.FORMAAL.DELE[0]) return '<li class="sprunget" title="' + T.delbar[d] + " er " + T.spring.del + '">' + T.delbar[d] + '<span class="skjult-tekst"> ' + T.spring.del + "</span></li>";
@@ -93,6 +97,8 @@
         /* Sikker vejledning: et trin med flere led siger ét ad gangen */
         var led = t && SI.findes ? SI.tekst(s.bord()) : null;
         if (t && SI.findes) skriv("forloeb-tekst", led || t.tekst);
+        var egen = t && !led && FS.trintekst ? FS.trintekst(t.id, s.bord()) : null;
+        if (egen) skriv("forloeb-tekst", egen);
         if (id0 === "fyldE" && SP.er() && !led) skriv("forloeb-tekst", T.spring.fyldE);
         if (hjaelp && !(t && t.kol && t.kol !== "s0")) hjaelp = null;
         var forkert = t && t.kol === "s0" ? M.forkertGlas(s.bord()) : null;
@@ -316,7 +322,7 @@
     /* ----- Resultatskemaet: som paa papiret ---------------------------------- */
     function skema(medKnapper) {
         var S = T.skema, EB = M.ekstra("b"), EE = M.ekstra("e"),
-            UDEN = !!SP.er() && !M.har("b1e"), K4 = (UDEN ? [] : ["b1"]).concat(EB ? ["b2"] : [], ["e1"], EE ? ["e2"] : []);
+            UDEN = !!SP.er() && !M.har("b1e"), EN = NK.FORMAAL.DELE.length < 2, K4 = (UDEN ? [] : ["b1"]).concat(EB ? ["b2"] : [], EN ? [] : ["e1"], EE ? ["e2"] : []);
         function v(id) { return M.POSTER[id] ? M.POSTER[id].tekst : ""; }
         function raekke(navn, x) {
             return "<tr><th>" + navn + "</th>" + K4.map(function (k) {
@@ -326,13 +332,13 @@
         var h = "", stamme = FS.masse.stamme;
         if (stamme && !UDEN) h += '<table class="resultatskema stamme"><tr><th>' + S.m + '</th><td data-post="s0m">' + v("s0m") + "</td>" +
             (medKnapper && M.har("s0m") ? "<td>" + omknap("s0") + "</td>" : "") + "</tr></table>";
-        h += '<table class="resultatskema"><tr><td></td>' + (UDEN ? "" : '<th colspan="' + (EB ? 2 : 1) + '">' + S.b + '</th>') + '<th colspan="' + (EE ? 2 : 1) + '">' + S.p + "</th></tr>" +
+        h += '<table class="resultatskema">' + (EN ? "" : '<tr><td></td>' + (UDEN ? "" : '<th colspan="' + (EB ? 2 : 1) + '">' + S.b + '</th>') + '<th colspan="' + (EE ? 2 : 1) + '">' + S.p + "</th></tr>") +
             (EB || EE ? "<tr><td></td>" + K4.map(function (k) { return "<th>" + (k.charAt(1) === "1" ? S.t1 : S.t2) + "</th>"; }).join("") + "</tr>" : "") +
             (stamme || (UDEN && FS.masse.del !== "e") ? "" : raekke(S.m, "m")) + raekke(S.s, "s") + raekke(S.e, "e") + raekke(S.v, "v");
         if (medKnapper) h += '<tr class="omraekke"><td></td>' + K4.map(function (k) { return "<td>" + (M.har(k + "s") || (!stamme && M.har(k + "m")) ? omknap(k) : "") + "</td>"; }).join("") + "</tr>";
         h += '</table><table class="resultatskema lille">' + (EE ? "<tr><th>" + S.gen + ' (mL)</th><td data-post="gen">' + v("gen") + "</td></tr>" : "") +
             (SP.er() ? "<tr><th>" + SP.formel() + '</th><td data-post="oplyst">' + SP.er().tekst + "</td></tr>" : "") +
-            FS.slut.filter(function (x) { return !(UDEN && x[2] === "b"); }).map(function (x) {
+            FS.slut.filter(function (x) { return !(UDEN && x[2] === "b") && !(x[2] === "bonus" && !R.har(x[0])); }).map(function (x) {
                 return "<tr><th>" + x[1] + '</th><td data-post="' + x[0] + '">' + (R.har(x[0]) ? R.SVAR[x[0]].tekst : "") + "</td></tr>";
             }).join("") + "</table>";
         return h;
@@ -396,7 +402,7 @@
        intet trin, hvor baaden skylles (oevelse 4 skyller baegerglasset). */
     var STOF = FS.masse.stof;
     function restIBaad(bord, til) {
-        var o = B.samlet(til), har = o.n[STOF] || 0, baad = bord.g.baad;
+        var o = B.samlet(til), har = o.n[STOF] || 0, baad = M.baad(bord);
         if (FS.masse.ingenRest || !baad.indhold || har < 300) return;
         var rest = Math.min(har * 0.05, 35 + Math.random() * 45);
         til.indhold.n[STOF] -= rest;
@@ -451,7 +457,7 @@
 
         vedHaendelse: function (type, data) {
             var b = this.bord();
-            if (type === "fast" && data && data.fra === b.g.baad && data.til && data.til.kan.holder) restIBaad(b, data.til);
+            if (type === "fast" && data && data.fra && data.fra === M.baad(b) && data.til && data.til.kan.holder) restIBaad(b, data.til);
             if (FS.vedHaendelse) FS.vedHaendelse(type, data, b);
             /* Sproejteflasken loeber ikke tør, heller ikke naar maalekolben fyldes flere gange */
             if (type === "haeldt" && data.fra && data.fra.kan.sproejter && B.volumen(data.fra) < 260) data.fra.indhold = NK.Stof.lav({ V: 500, T: 20 });
@@ -515,7 +521,8 @@
             });
             /* Skyllevaesken vejer med */
             s.bord().regel = function (gg, c) {
-                return c === this.g.baad && B.volumen(c) > 0.05 && (gg.kan.pulver || (gg.kan.spatel && gg.last)) ? T.vaadBaad : null;
+                if (FS.vejeglas && !(gg.kan.pulver && NK.Stof.gram(gg.indhold, FS.masse.stof) > 0)) return null;
+                return c === M.baad(this) && B.volumen(c) > 0.05 && (gg.kan.pulver || (gg.kan.spatel && gg.last)) ? T.vaadBaad : null;
             };
             klik("journalknap", aabnJournal); klik("journalknap2", aabnJournal);
             klik("journal-luk", lukJournal); klik("journal-luk2", lukJournal);
@@ -545,6 +552,7 @@
             if (/[?&]klar\b/.test(window.location.search)) maaltPaaForhaand(s);
             NK.FORMAAL.lav(s);
             NK.TUSCH.start(s); NK.FORSTAA.start(s);
+            if (NK.BONUS) NK.BONUS.start(s);
             if (SI.findes) SI.start(s, function () { sikkerSidst = null; opdaterAlt(s); });
             window.setInterval(function () {
                 var b = s.bord(), foer = M.ur.siden, skift = M.puls(b), k = M.aktiv();
@@ -560,6 +568,7 @@
                     M.nyAuto = null;
                 }
                 visHusk(s);
+                if (NK.BONUS) NK.BONUS.puls(b, s.forloeb.nuTrin());
                 NK.FARVESKALA.opdater(b, s.forloeb.nuTrin());
                 /* Er journalen eller teorien lige lukket, kan kortet komme nu */
                 var t = s.forloeb.nuTrin();

@@ -15,6 +15,8 @@
                    ellers én til hver titrering (b1m og b2m).
                    i er de glas, det afvejede kan vaere haeldt i, og gram er
                    massen af det i glasset
+     vejeglas      navnet paa det, der vejes af i. Uden: vejebaaden (baad).
+                   Mohrtitreringen vejer af direkte i kolben
      kolonneAf(c)  "b" (standarden), "e" (proeven) eller null
      mangler(c,s)  noeglen til teksten om det, portionen mangler, foer der
                    titreres (tekst.js, maaling), ellers null
@@ -75,7 +77,9 @@
     };
     M.titrant = function (gg) { return gg && gg.indhold ? FS.titrant(gg) : 0; };
     M.glas = function (bord) { return bord.underBuret(bord.g.buret); };
-    M.kolber = function (bord) { return [bord.g.kolbe1, bord.g.kolbe2]; };
+    M.kolber = function (bord) { return [bord.g.kolbe1, bord.g.kolbe2].filter(Boolean); };
+    /* Det, der vejes af i: vejebaaden, eller kolben selv (FS.vejeglas) */
+    M.baad = function (bord) { return bord.g[FS.vejeglas || "baad"]; };
     /* Farven ved omslaget: titreringen er i gang, og draaben er roert ud */
     M.omslag = function (gg) {
         return !!gg && !!gg.indhold && !(gg.lag && gg.lag.V > 0.001) && M.titrant(gg) > 1 && FS.omslag(gg);
@@ -270,8 +274,10 @@
 
     /* Det, vaegten viser, naar vejebaaden med stoffet staar paa den */
     M.masseNu = function (bord) {
-        var g = bord.g;
-        if (g.baad.paa !== g.vaegt || bord.baerer === g.baad || NK.Stof.gram(g.baad.indhold, FS.masse.stof) < 0.02) return null;
+        var g = bord.g, baad = M.baad(bord);
+        if (baad.paa !== g.vaegt || bord.baerer === baad || NK.Stof.gram(baad.indhold, FS.masse.stof) < 0.02) return null;
+        /* Er der kommet vand i kolben, viser vaegten ikke laengere massen af stoffet */
+        if (FS.vejeglas && B.volumen(baad) > 0.05) return null;
         return parseFloat(bord.vaegtTekst(g.vaegt).replace("−", "-").replace(",", "."));
     };
 
@@ -333,7 +339,7 @@
         var g = bord.g, i = FS.masse.i(bord);
         return bord.liste.filter(function (c) {
             return c.kan.holder && !c.kan.flaske && !c.kan.pulver && !c.kan.sproejter && !c.kan.affald && !c.kan.vask && !c.kan.buret &&
-                c !== g.affald && c !== g.baad && c !== g.postevand && i.indexOf(c) < 0;
+                c !== g.affald && c !== M.baad(bord) && c !== g.postevand && i.indexOf(c) < 0;
         });
     };
     /* Mangler titreringen sin portion, og staar der noget i en kolbe, som ikke
@@ -359,7 +365,7 @@
         if (!m.stamme || M.over("b1") || !M.harMasse("b1")) return null;
         return M.andreGlas(bord).filter(function (c) { return M.titrant(c) < 0.03 && B.volumen(c) > 1 && M.n(c, m.stof) < 8 && m.gram(c) > 0.3 * m.min; })[0] || null;
     };
-    function ibaad(bord) { return NK.Stof.gram(bord.g.baad.indhold, FS.masse.stof) > 0.5 * FS.masse.min; }
+    function ibaad(bord) { return NK.Stof.gram(M.baad(bord).indhold, FS.masse.stof) > 0.5 * FS.masse.min; }
     M.tabt = function (bord) {
         var k = null, m = FS.masse;
         if (m.stamme && !M.har("b1e") && M.vist("b1e") === null && M.har("s0m") && !M.over("b1") && !!M.forkertGlas(bord) === ibaad(bord) &&

@@ -27,6 +27,7 @@
 .tekstknap:hover { color: #ffffff; }
 .tekstknap:focus-visible { outline: 2px solid var(--gul); outline-offset: 2px; }
 .delbar { display: flex; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; }
+.delbar[hidden] { display: none; }
 .delbar li { flex: 1 1 auto; padding: 5px 8px; text-align: center; white-space: nowrap; font-size: 0.86rem; font-weight: 700; color: var(--tekst-svag); background-color: rgba(0, 0, 0, 0.22); border: 1px solid #4a4a58; border-radius: var(--radius-lil); transition: background-color 0.4s ease, color 0.4s ease; }
 .delbar li.nu { background-color: var(--gul); border-color: var(--gul); color: #1b1b21; }
 .delbar li.gjort { border-color: var(--groen); color: #7ee0a8; }
@@ -119,6 +120,8 @@
 #skema .resultatskema:not(.lille) th, #skema .resultatskema:not(.lille) td { padding: 4px 2px; min-width: 0; }
 #skema .resultatskema:not(.lille) tr:first-child td:first-child { width: 33%; }
 #skema .omraekke .lilleknap { width: 100%; padding: 4px 1px; font-size: 0.7rem; }
+/* Kun én kolonne (Mohrtitreringen) */
+#skema .omraekke td:nth-child(2):last-child .lilleknap { justify-content: center; text-align: center; }
 #skema .knaprad { margin-top: 8px; }
 
 /* ----- Titrerkurven ---------------------------------------------------- */
@@ -271,3 +274,8 @@ body.panel-smal #ekstraknap, body.panel-smal #udgaveknap, body.panel-smal #del2k
 .panel.forstaar #forstaa-kort { order: -1; }
 @media (max-width: 600px) { .forstaa-valg.kolber { gap: 6px; } .forstaa-valg.kolber .forstaa-svar { padding: 8px 4px; font-size: 0.94rem; } }
 #forstaa-om { margin-bottom: 10px; }
+
+/* ----- Bonusopgaven (forsoegets js/bonus.js) ------------------------------ */
+.bonus-spm { margin: 0 0 8px; font-size: 1.02rem; font-weight: 700; line-height: 1.35; }
+#bonus-kort .svarform { margin-top: 12px; }
+#bonus-kort .forstaa-rigtigt p { margin: 4px 0 0; line-height: 1.45; }

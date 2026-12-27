@@ -10,7 +10,8 @@
 (function () {
     "use strict";
     var NK = window.NK, M = NK.MAALING, R = NK.REGN, T = NK.TEKST.formaal, TS = NK.TEKST.spring, SP = NK.SPRING;
-    var DELE = ["del1", "del2"];
+    /* En oevelse uden dele har kun del1 i tekst.js (Mohrtitreringen) */
+    var DELE = ["del1", "del2"].filter(function (d) { return !!T.dele[d]; });
     var nu = null;          /* { del, i, igen }, naar kortet er fremme */
     var del = DELE[0];      /* den del, knappen Formaal aabner */
     var set = {};           /* et kort kommer kun af sig selv én gang, ogsaa efter Start forfra */
@@ -49,7 +50,7 @@
         el("formaal-spring").textContent = T.luk;
         el("formaal-spring").hidden = sidst;
         el("formaal-forrige").hidden = !nu.i;
-        el("formaal-del2").hidden = nu.del !== DELE[0] || del !== DELE[0];
+        el("formaal-del2").hidden = DELE.length < 2 || nu.del !== DELE[0] || del !== DELE[0];
         el("formaal-del2knap").textContent = SP.knaptekst();
         el("formaal-del2tekst").textContent = TS.forklar;
         el("formaal-naeste").textContent = !sidst ? T.naeste : nu.igen ? T.luk : D.begynd;

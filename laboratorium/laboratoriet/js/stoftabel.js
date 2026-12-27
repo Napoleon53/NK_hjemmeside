@@ -894,6 +894,15 @@
     St.reaktion({ id: "ag_dcf", venstre: [[2, "Ag+"], [1, "DCF"]], hoejre: [[1, "AgDCF"]], slags: "ligevaegt", K: 1100, fart: 25,
         betingelse: function (o) { return St.konc(o, "Cl-") < 0.1; } });
     St.reaktion({ id: "cl_dcf", venstre: [[1, "AgDCF"], [2, "Cl-"]], hoejre: [[2, "AgCl(s)"], [1, "DCF"]], slags: "fuld", fart: 25, min: { "Cl-": 0.1 } });
+    /* Kaliumchromat er Mohrs egen indikator. Den er gul i oploesning, og naar
+       chloriden er brugt op, faelder den foerste soelv(I) i overskud som
+       roedbrunt soelvchromat. K er litteraturens 1,1·10⁻¹² M³ i mM³. Med 3 mM
+       chromat begynder det ved 0,019 mM fri Ag+, lige over aekvivalenspunktet.
+       daekke: lidt soelvchromat farver alt det hvide bundfald */
+    St.def("CrO42-",   { M: 115.99, formel: "CrO₄", q: -2, navn: "chromationer", atomer: { Cr: 1, O: 4 }, farve: { r: 246, g: 206, b: 24 }, k: 0.22, sen: true });
+    St.def("Ag2CrO4(s)", { M: 331.7, formel: "Ag₂CrO₄", fase: "s", farve: { r: 158, g: 62, b: 34 }, daekke: 1500, navn: "sølvchromat", atomer: { Ag: 2, Cr: 1, O: 4 } });
+    St.reaktion({ id: "ag2cro4", venstre: [[2, "Ag+"], [1, "CrO42-"]], hoejre: [[1, "Ag2CrO4(s)"]], slags: "faeld", K: 1.1e-3, fart: 4 });
+    St.reaktion({ id: "cl_ag2cro4", venstre: [[1, "Ag2CrO4(s)"], [2, "Cl-"]], hoejre: [[2, "AgCl(s)"], [1, "CrO42-"]], slags: "fuld", fart: 25, min: { "Cl-": 0.1 } });
 
     /* ----- Faremaerkning (GHS, nogenlunde) og Kemichaels advarsel -----------
        over: koncentrationen i mM, hvor trinnet gaelder (0 for faste stoffer).
@@ -929,6 +938,7 @@
     fare("Pb2+",  [{ over: 1, maerker: ["kronisk", "miljoe"], sig: ["Bly(II)ioner. De hober sig op i kroppen.", "Vask hænder bagefter, og intet i afløbet."] }]);
     fare("Pb(NO3)2(s)", [{ over: 0, maerker: ["oxiderende", "kronisk", "miljoe"], sig: ["Bly(II)nitrat. Det hober sig op i kroppen.", "Intet i afløbet."] }]);
     fare("Ag+",   [{ over: 20, maerker: ["aetsende", "miljoe"], sig: ["Sølvioner giver sorte pletter på huden.", "De går væk. Om en uge."] }]);
+    fare("CrO42-", [{ over: 5, maerker: ["kronisk", "sundhedsfare", "miljoe"], sig: ["Kaliumchromat er kræftfremkaldende.", "Handsker på, og intet i vasken."] }]);
     fare("Ba2+",  [{ over: 20, maerker: ["sundhedsfare"], sig: ["Bariumsalte er giftige at indtage.", "Ikke at man skulle drikke noget herinde."] }]);
     fare("Cu2+",  [{ over: 20, maerker: ["sundhedsfare", "miljoe"], sig: ["Kobber(II)ioner skal ikke i afløbet.", "Dunken til uorganisk affald."] }]);
     fare("CuSO4(s)", [{ over: 0, maerker: ["sundhedsfare", "miljoe"], sig: ["Kobbersulfat. Ikke i afløbet, og ikke i munden."] }]);

@@ -75,11 +75,11 @@
         /* Afvejningen i vejebaaden: { min, max } og et forslag (skriv) i
            FS.masse. flaske er glasset med det faste stof */
         afvej: function (b, flaske) {
-            var g = b.g, m = FS.masse, x = NK.Stof.gram(g.baad.indhold, m.stof), o = { min: M.komma(m.min, 3), max: M.komma(m.max, 3), skriv: M.komma(m.skriv, 3) };
-            if (B.volumen(g.baad) > 0.05 || x > m.max + 0.0004) return H.toem(b, g.baad, udfyld(B.volumen(g.baad) > 0.05 ? T.led.vaad : T.led.forTung, o));
-            if (g.baad.paa !== g.vaegt && !g.baad.svaev) return H.par(g.baad, g.vaegt, { tekst: T.paaVaegt, led: T.led.paaVaegt });
-            if (x >= m.min - 0.0004) return { fri: [{ tag: flaske, maal: g.baad }], tekst: x > 0 ? udfyld(T.led.skrivMasse, o) : null };
-            return H.par(flaske, g.baad, { tekst: T.pulver, skriv: udfyld(T.skrivMasse, o) });
+            var g = b.g, ba = M.baad(b), m = FS.masse, x = NK.Stof.gram(ba.indhold, m.stof), o = { min: M.komma(m.min, 3), max: M.komma(m.max, 3), skriv: M.komma(m.skriv, 3) };
+            if (B.volumen(ba) > 0.05 || x > m.max + 0.0004) return H.toem(b, ba, udfyld(B.volumen(ba) > 0.05 ? T.led.vaad : T.led.forTung, o));
+            if (ba.paa !== g.vaegt && !ba.svaev) return H.par(ba, g.vaegt, { tekst: T.paaVaegt, led: T.led.paaVaegt });
+            if (x >= m.min - 0.0004) return { fri: [{ tag: flaske, maal: ba }], tekst: x > 0 ? udfyld(T.led.skrivMasse, o) : null };
+            return H.par(flaske, ba, { tekst: T.pulver, skriv: udfyld(T.skrivMasse, o) });
         },
         /* Det, der sidder tilbage i vejebaaden, skylles ned i c. null: baaden er ren */
         skylBaad: function (b, c) {

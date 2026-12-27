@@ -22,7 +22,7 @@
     SP.formel = function () { return NK.FORSOEG && NK.FORSOEG.fast ? NK.FORSOEG.fast.ud : R.OPG.filter(function (o) { return o.id === "c1"; })[0].ud; };
     /* Hoerer trinnet til den del, der er sprunget over? */
     SP.skjult = function (x) { return !!SP.er() && x.afsnit === NK.FORMAAL.DELE[0]; };
-    SP.kan = function (s) { var t = s.forloeb.nuTrin(); return !!t && t.afsnit === NK.FORMAAL.DELE[0]; };
+    SP.kan = function (s) { var t = s.forloeb.nuTrin(); return !!t && NK.FORMAAL.DELE.length > 1 && t.afsnit === NK.FORMAAL.DELE[0]; };
     SP.knaptekst = function () { return sikker ? T.sikker : T.knap; };
 
     function del1(s, fn) { s.forloeb.trin.forEach(function (x) { if (x.afsnit === NK.FORMAAL.DELE[0]) fn(x); }); }

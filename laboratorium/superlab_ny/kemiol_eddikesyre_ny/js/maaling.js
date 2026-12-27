@@ -286,6 +286,9 @@
         return aflaesFejl(bord, tal);
     };
 
+    /* Det glas, der vejes af i (kemiol_faelles/js/maaling.js har den samme) */
+    M.baad = function (bord) { return bord.g.baad; };
+
     /* Det, vaegten viser, naar vejebaaden med benzoesyre staar paa den */
     M.masseNu = function (bord) {
         var g = bord.g;

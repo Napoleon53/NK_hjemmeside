@@ -523,7 +523,8 @@
         return function (navn, pt) {
             var v = this.g[navn];
             if (v && v.spec && v.spec.nulstillerSelv && !this.klar && !this.liste.some(function (x) { return x.paa === v; })) {
-                this.besked("Vægten nulstilles med vejebåden på.", "advarsel");
+                var egen = this.liste.filter(function (x) { return x.spec && x.spec.paa === v.navn; })[0];
+                this.besked("Vægten nulstilles med " + (egen ? egen.titel : "vejebåden") + " på.", "advarsel");
                 return false;
             }
             return foer.call(this, navn, pt);

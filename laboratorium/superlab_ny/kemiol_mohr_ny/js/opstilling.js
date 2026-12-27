@@ -1,15 +1,16 @@
 /* =====================================================================
-   opstilling.js - bordet og flaskerne i "Mohrtitrering" (B: Kemi C 6.3)
+   opstilling.js - bordet og flaskerne i "Mohrtitrering" (Kemi C 6.3)
 
-   To dele, som bogens to vejledninger:
-     Del 1 (6.3a)  5,00 mL oejenskyllevand titreres med soelv(I)nitrat
-     Del 2 (6.3b)  saltet i omkring 2 g chips oploeses i vand og titreres
-   Soelv(I)nitraten er 0,0500 M, og tallet staar paa flasken. Kun indholdet
-   af natriumchlorid i oejenskyllevandet traekkes ved Start forfra.
+   Bogens Øvelse 6.3b: saltet i omkring 2 g chips oploeses i vand og titreres
+   med 0,0500 M soelv(I)nitrat. Der er én kolbe, og chipsene smuldres direkte
+   ned i den paa vaegten, som paa papiret.
 
-   Chipsene er chips i stoftabel.js: 1,3 % natriumchlorid. Vejledningen paa
-   papir smuldrer dem direkte i kolben paa vaegten; her afvejes de i
-   vejebaaden, som i de andre oevelser.
+   Flasken med oejenskyllevand og fuldpipetten staar altid fremme til
+   bonusopgaven (bonus.js). Indholdet af natriumchlorid i oejenskyllevandet
+   traekkes ved Start forfra. Chipsene er chips i stoftabel.js: 1,3 %.
+
+   Der er to indikatorer paa hylden: dichlorfluorescein, som vejledningen
+   bruger, og kaliumchromat, som Mohr brugte (kun paa skaermen).
    ===================================================================== */
 (function () {
     "use strict";
@@ -50,8 +51,8 @@
         titel: "pipetten på 5 mL", overskrift: "fuldpipette, 5 mL"
     });
     NK.Sprites.tilfoej("foto_pipette5", { fil: "foto/pipette10.webp", b: 20, h: 190 });
-    /* Posen er et foto som resten; fotolab.js skal ikke med for dens skyld */
-    NK.Sprites.tilfoej("foto_pose", { fil: "foto/pose.webp", b: 100, h: 140 });
+    /* Posen er et foto som resten. Paa denne staar der saltindholdet og ikke fedtindholdet */
+    NK.Sprites.tilfoej("foto_pose", { fil: "foto/pose_salt.webp", b: 100, h: 140 });
     var pose = NK.Udstyr.TYPER.pose;
     pose.sprite = "foto_pose"; pose.fil = null; pose.omrids = null; pose.foto = true;
 
@@ -60,18 +61,16 @@
 
     NK.OPSTILLING = [
         /* ----- Bageste raekke ------------------------------------------- */
-        { navn: "vaegt", type: "vaegt", p: { x: 44, y: BORD - 62, v: 0 }, decimaler: 3, tareret: true, nulstillerSelv: true },
-        { navn: "baad", type: "vejebaad", sigterBredt: true, paa: "vaegt", x: 114, modtager: 3, bliverPaa: true, flaskeHjem: true, fyldGram: { maks: 10 } },
+        { navn: "vaegt", type: "vaegt", p: { x: 610, y: BORD - 62, v: 0 }, decimaler: 3, tareret: true, nulstillerSelv: true },
+        { navn: "kolbe1", type: "kolbe", paa: "vaegt", x: 680, modtager: 60, titel: "kolben", overskrift: "konisk kolbe", fyldGram: { maks: 10 } },
         /* Hoejst 0,38 g ad gangen, saa 1,8-2,2 g altid kan rammes */
-        { navn: "chips", type: "pose", x: 240, indhold: { V: 0, T: 20, umol: { "chips": 175000000 } }, pulverMaks: 175000000, spatelGram: [0.2, 0.38] },
+        { navn: "chips", type: "pose", x: 832, indhold: { V: 0, T: 20, umol: { "chips": 175000000 } }, pulverMaks: 175000000, spatelGram: [0.2, 0.38] },
 
         { navn: "roerer", type: "magnetroerer", x: 395, y: BORD + 6 },
         { navn: "buret", type: "buret", x: 380, roerer: "roerer", tragtSelv: true, holdHane: true, aflaesBund: true, luft: 0.3, overskrift: "burette" },
         { navn: "affald", type: "baegerLille", underBuret: "buret", x: 395, magnet: false, maerkat: { tekst: "affald", x: 21, y: 56, b: 31, str: 9 },
           titel: "affaldsbægeret", overskrift: "affaldsbæger" },
 
-        { navn: "kolbe1", type: "kolbe", x: 640, modtager: 60, titel: "kolbe 1", overskrift: "konisk kolbe 1", maerkat: { tekst: "1", x: 48, y: 47, b: 17 } },
-        { navn: "kolbe2", type: "kolbe", x: 770, modtager: 60, titel: "kolbe 2", overskrift: "konisk kolbe 2", maerkat: { tekst: "2", x: 48, y: 47, b: 17 } },
         { navn: "vand", type: "sproejteflaske", sigterBredt: true, x: 1088, y: 330, titel: "sprøjteflasken med demineraliseret vand",
           overskrift: "sprøjteflaske med demineraliseret vand", etiket: ["H₂O", "vand"], indhold: opl(500, {}) },
 
@@ -81,9 +80,11 @@
         { navn: "oeje", type: "flaske", sigterBredt: true, x: 582, y: HYLDE, etiket: ["øjenskyl", "NaCl 0,9 %"],
           titel: "flasken med øjenskyllevand", overskrift: "flaske med øjenskyllevand", indhold: F.indhold.oeje() },
         /* Fire draaber for hvert klik: vejledningen bruger 10 til 15 */
-        { navn: "indikator", type: "draabeflaske", sigterBredt: true, x: 664, y: HYLDE, draaber: 4, etiket: ["indikator"],
+        { navn: "indikator", type: "draabeflaske", sigterBredt: true, x: 664, y: HYLDE, draaber: 4, etiket: ["dichlor-", "fluorescein"],
           titel: "dråbeflasken med dichlorfluorescein", overskrift: "dråbeflaske med dichlorfluorescein", indhold: opl(60, { "DCF": 0.6, "Na+": 1.2 }) },
-        { navn: "dextrin", type: "pulverglas", x: 742, y: HYLDE, skala: PULVER_SKALA, skalaFordi: PULVER_FORDI,
+        { navn: "chromat", type: "draabeflaske", sigterBredt: true, x: 728, y: HYLDE, draaber: 4, etiket: ["K₂CrO₄"],
+          titel: "dråbeflasken med kaliumchromat", overskrift: "dråbeflaske med kaliumchromat", indhold: opl(60, { "CrO42-": 257, "K+": 514 }) },
+        { navn: "dextrin", type: "pulverglas", x: 800, y: HYLDE, skala: PULVER_SKALA, skalaFordi: PULVER_FORDI,
           etiket: "dextrin", titel: "glasset med dextrin", overskrift: "glas med dextrin",
           indhold: { V: 0, T: 20, umol: { "dextrin(s)": 20000000 } }, pulverMaks: 20000000, spatelGram: [0.08, 0.12] },
 
@@ -102,10 +103,10 @@
     /* ----- Bord og zoom --------------------------------------------------- */
     NK.BORD_VALG = {
         bredde: BREDDE, hoejde: HOEJDE, bord: BORD, bordDybde: DYBDE, lodret: "bund",
-        hylder: [{ x0: 460, x1: 792, y: HYLDE }, { x0: 1036, x1: 1144, y: 330 }],
+        hylder: [{ x0: 460, x1: 850, y: HYLDE }, { x0: 1036, x1: 1144, y: 330 }],
         bagBord: { y: 358, skala: NK.PLAN.bagBord },
         roligHaand: 1.7,
         boble: { x: 172, y: 232 }, bobleR: 135, bobleViger: true, bobleIndhold: 0.9, partikler: 10, partikelRef: 20,
-        tilskuere: { centrale: ["Ag+", "Cl-", "AgCl(s)", "DCF", "AgDCF", "chips"], ogsaaFaa: true, med: ["dextrin", "dextrin(s)"] }
+        tilskuere: { centrale: ["Ag+", "Cl-", "AgCl(s)", "DCF", "AgDCF", "CrO42-", "Ag2CrO4(s)", "chips"], ogsaaFaa: true, med: ["dextrin", "dextrin(s)"] }
     };
 }());
