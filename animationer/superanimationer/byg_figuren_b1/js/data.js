@@ -29,7 +29,7 @@ window.NK = NK;
         "gennemsnitlig reaktionshastighed": "Ændringen i koncentrationen i et tidsrum divideret med den tid, der er gået. På grafen er det hældningen af linjen mellem to punkter på kurven, regnet uden fortegn.",
         "starthastighed": "Ændringen i koncentration pr. sekund ved tiden 0, lige når reaktionen begynder. Den skrives v₀.",
         /* B1.2 Koncentration */
-        "hastighedsudtryk": "Formel, der angiver v som funktion af koncentrationerne. Eksponenterne i formlen kan kun findes ved forsøg.",
+        "hastighedsudtryk": "Formel, der viser, hvordan v afhænger af koncentrationen. Den kan kun findes ved forsøg.",
         "hastighedskonstant": "Tallet k i formlen for v. Det er fast for den enkelte reaktion ved en bestemt temperatur.",
         /* B1.3 Aktiveringsenergi */
         "energiprofil": "Graf over stoffernes energi som funktion af, hvor langt reaktionen er nået. Vejen fra reaktanter til produkter går over en bakke.",

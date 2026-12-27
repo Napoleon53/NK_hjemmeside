@@ -417,7 +417,7 @@ NK.FAGORD = {
      ["starthastighed", "Ændringen i koncentration pr. sekund ved tiden 0, lige når reaktionen begynder.", "Ændringen i koncentration pr. sekund ved tiden 0, lige når reaktionen begynder. Den skrives v₀."]
     ]},
     {"titel": "B1.2 Koncentration og sammenstød", "ord": [
-     ["hastighedsudtryk", "Formel, der angiver v som funktion af koncentrationerne.", "Formel, der angiver v som funktion af koncentrationerne. Eksponenterne i formlen kan kun findes ved forsøg."],
+     ["hastighedsudtryk", "Formel, der viser, hvordan v afhænger af koncentrationen. Den kan kun findes ved forsøg."],
      ["hastighedskonstant", "Tallet k i formlen for v. Det er fast for den enkelte reaktion ved en bestemt temperatur."]
     ]},
     {"titel": "B1.3 Aktiveringsenergi og temperatur", "ord": [

@@ -39,6 +39,13 @@ tydeligt grov ("lave lidt mere disclaimer med at skrive ca."): svarene siger
 "ca.", modellen er igen Arrhenius (20,0, 10,2, 5,4 og 3,0 s), forudsigelsen ved
 50 °C er ca. 2,7 s, og eleven ser bagefter, at krydset var væk efter 3,0 s.
 
+## Næsten lineært (27. dec. 2026)
+
+Niels: "Vi kan eventulet godt tilpasse forsøget, så det ikke præcis bliver linearitet, men at det i teksten nævnes
+som noget nær linearitet." Reaktionsordenen hører fra nu af kun til A-bogen. Glassene på fane 1 giver 20,0, 10,5 og
+5,5 s og 0,10, 0,19 og 0,36 mM/s som bogens B1.2, og det sidste spørgsmål har svaret "Den bliver næsten fordoblet".
+Fane 2 er uændret. Teori-arket sagde stadig 1500 µM og siger nu 2,0 mM som resten. Selvtesten: ALT OK (86 påstande).
+
 ## Fotoudstyret (19. dec. 2026)
 
 Niels valgte fotostilen som den foretrukne for alle animationer og bad om en runde i kemi B.
@@ -82,19 +89,19 @@ tiden måler reaktionshastigheden, *v* = 2,0 mM / Δ*t*, og forsøget ved
 forskellige temperaturer.
 
 **Bogen:** B1.2 sagde 1,5 mM og 75, 150 og 300 µM/s. Bogen, kompendiet og slides
-er rettet til animationens 2,0 mM og 0,10, 0,20 og 0,40 mM/s (Niels 5. dec. 2026).
+er rettet til animationens 2,0 mM (Niels 5. dec. 2026); hastighederne er 0,10, 0,19 og 0,36 mM/s fra 27. dec. 2026.
 
 ### Fane 1: Koncentration (fuldt stilladseret, kun valg)
 
-[S₂O₃²⁻] = 0,10, 0,20 og 0,40 M ved 20 °C: 20, 10 og 5 s og 0,10, 0,20 og 0,40 mM/s.
+[S₂O₃²⁻] = 0,10, 0,20 og 0,40 M ved 20 °C: 20,0, 10,5 og 5,5 s og 0,10, 0,19 og 0,36 mM/s.
 
 1. **Kapløbet** (6 trin): forsøget præsenteres med "Hvad er forskelligt i de tre
    glas?" (koncentrationen af thiosulfat), før syren hældes i; hæld, se, hvad der gør væsken uklar
    (fast svovl, med "?" i reaktionsskemaet på arket), hvorfor glas 3 vandt (partiklerne
    støder oftest sammen), og at [S₂O₃²⁻] er faldet lige meget i alle tre glas, når
    krydset er væk (linjen "Krydset er væk, når [S₂O₃²⁻] er faldet med 2,0 mM" kommer på arket).
-2. **Reaktionshastigheden:** *v* i glas 1 (2,0 mM / 20,0 s) og glas 3 (2,0 mM / 5,0 s),
-   begge med "?" på arket, og dobbelt så stor koncentration giver dobbelt så stor *v*.
+2. **Reaktionshastigheden:** *v* i glas 1 (2,0 mM / 20,0 s) og glas 3 (2,0 mM / 5,5 s),
+   begge med "?" på arket, og dobbelt så stor koncentration giver næsten dobbelt så stor *v*.
 
 Fri leg bagefter: kapløbet kan køres igen.
 
@@ -127,14 +134,14 @@ hentet, tegnes en enkel figur.
 Reaktionen som i bogen: S₂O₃²⁻(aq) + 2 H⁺(aq) → S(s) + SO₂(aq) + H₂O(l). Tallene
 står i `js/kemi.js`.
 
-* **Hastigheden:** *v* = *k* · [S₂O₃²⁻] · [H⁺] / ([H⁺] + 0,02 M). Første orden i
-  thiosulfat og kun en lille afhængighed af syren, når der er syre nok, som
+* **Hastigheden:** *v* = *k* · 0,10 M · ([S₂O₃²⁻] / 0,10 M)^0,93 · [H⁺] / ([H⁺] + 0,02 M). Næsten
+  første orden i thiosulfat (en fordobling giver 1,9 gange så stor hastighed) og kun en lille afhængighed af syren, når der er syre nok, som
   skoleforsøg viser. Den rigtige mekanisme er mere indviklet.
 * ***k* ved 20 °C** er 1,2 · 10⁻³ s⁻¹, valgt så 0,10 M og 0,10 M tager 20 s.
 * **Temperaturen:** Arrhenius med Eₐ = 50 kJ/mol, så 20, 30, 40 og 50 °C giver
   20,0, 10,2, 5,4 og 3,0 s: ca. en fordobling pr. 10 °C, men ikke præcis, så
   tommelfingerreglen ses som grov (T24g; i T24e var fordoblingen præcis).
-* **Krydset** er væk, når [S₂O₃²⁻] er faldet med 2,0 mM (bogen: 1,5 mM). Det er
+* **Krydset** er væk, når [S₂O₃²⁻] er faldet med 2,0 mM (som i bogen). Det er
   ca. 2 % af thiosulfatet i glas 1, så hastigheden regnes konstant og svovlet som
   *v* · *t*. Krydsets synlighed er (1 − *f*)^0,7, hvor *f* er faldet i forhold til 2,0 mM.
 * Alle glas har 50 mL og 5 mL af den samme 1,0 M saltsyre ([H⁺] = 0,10 M).
@@ -159,8 +166,8 @@ Gemte fremskridt: `nk-sb1.4-konc4` og `nk-sb1.4-temp4` (T24e, opgaverne er nye).
 
 ## Selvtesten
 
-`_selvtest.html` (70 påstande, alle grønne 5. dec. 2026): tallene (0,10, 0,20 og
-0,40 mM/s; 20,0, 10,2, 5,4 og 3,0 s), fordobling pr. 10 °C, kapløbet (rækkefølgen,
+`_selvtest.html` (86 påstande, alle grønne 27. dec. 2026): tallene (0,10, 0,19 og
+0,36 mM/s; 20,0, 10,2, 5,4 og 3,0 s), fordobling pr. 10 °C, kapløbet (rækkefølgen,
 tiderne, almindelig tid, og ved 50 °C hældes der kun i det fjerde glas), præsentationen før syren (R12 kræver kun en handling først på de
 andre faner), loftet og
 sproget, alle opgaver løst rigtigt, med fejl og med Vis svaret, R13, gemte

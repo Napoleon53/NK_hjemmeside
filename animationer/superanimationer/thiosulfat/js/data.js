@@ -55,7 +55,8 @@
 
        5. dec. 2026 (Niels): Svaret flyver kun ned, hvor det udfylder et "?"
        (skemaet og arket), ikke til et tilfældigt glas. Krydset er væk, når
-       [S₂O₃²⁻] er faldet med 2,0 mM, så tallene er nemme: 0,10, 0,20 og 0,40 mM/s
+       [S₂O₃²⁻] er faldet med 2,0 mM: 0,10, 0,19 og 0,36 mM/s, næsten en fordobling hver
+       gang (fra 27. dec. 2026, før 0,10, 0,20 og 0,40 mM/s)
        (først 2000 µM; samme aften mM, "nu hvor vi faktisk har så store tal").
        Blandingen med koncentrationsberegninger er taget ud ("ikke centrale her").
        ===================================================================== */
@@ -116,11 +117,11 @@
                    efter: function (s) { s.vis.v = [1, 1, 1]; s.saetLinjer(["fald", "v0", "v2"]); },
                    slut: function (s) { return "Reaktionshastigheden i glas 3 er " + s.v(2) + " mM/s. Glas 2 i midten har " + s.v(1) + " mM/s."; } },
                  { type: "valg", spm: "Hvad gør dobbelt så stor koncentration ved reaktionshastigheden?", fastOrden: true,
-                   svar: [{ t: "Den fordobles", ok: true },
-                          { t: "Den halveres", forkl: "Det er tiden, der halveres. Kortere tid betyder større reaktionshastighed." },
-                          { t: "Den bliver 4 gange så stor", forkl: "Det sker fra glas 1 til glas 3, hvor koncentrationen bliver 4 gange så stor." }],
+                   svar: [{ t: "Den bliver næsten fordoblet", ok: true },
+                          { t: "Den bliver næsten halveret", forkl: "Det er tiden, der næsten bliver halveret. Kortere tid betyder større reaktionshastighed." },
+                          { t: "Den bliver 4 gange så stor", forkl: "Fra glas 1 til glas 2 stiger reaktionshastigheden kun fra 0,10 til 0,19 mM/s." }],
                    hint: ["Glas 2 har dobbelt så stor koncentration som glas 1.", "Sammenlign reaktionshastighederne under glas 1 og glas 2.", function (s) { return s.v(0) + " mM/s og " + s.v(1) + " mM/s."; }],
-                   slut: "Reaktionshastigheden stiger i samme forhold som koncentrationen af thiosulfat." }],
+                   slut: "Reaktionshastigheden stiger næsten i samme forhold som koncentrationen af thiosulfat." }],
           faerdig: function (s) { s.helt(); s.vis = { v: [1, 1, 1] }; s.saetLinjer(["fald", "v0", "v2"]); } }
     ];
     D.KONC_FRI = { pause: "Klik på måleglassene for at køre kapløbet igen.",
