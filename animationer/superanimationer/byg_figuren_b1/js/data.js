@@ -17,20 +17,19 @@ window.NK = NK;
     "use strict";
 
     /* Kapitlet og antallet af fagord i bogens liste (selvtesten tjekker det).
-       Afsnittene hedder B1.1 til B1.5. */
+       Afsnittene hedder B1.1 til B1.4. */
     NK.KAPITEL = "B1";
-    /* Fanernes afsnit: B1.3 har to faner (aktiveringsenergi og temperatur), 24. nov. 2026 */
-    NK.AFSNIT = ["B1.1", "B1.2", "B1.3", "B1.3", "B1.4"];
-    NK.ANTAL_FAGORD = 16;
+    /* Fanernes afsnit: B1.3 har to faner (aktiveringsenergi og temperatur), 24. nov. 2026.
+       B1.2 har ingen fane fra 27. dec. 2026: bogens afsnit har ingen fagord i listen
+       (hastighedsudtryk og hastighedskonstant hoerer nu til A5.1). */
+    NK.AFSNIT = ["B1.1", "B1.3", "B1.3", "B1.4"];
+    NK.ANTAL_FAGORD = 14;
 
     NK.FORKLARING = {
         /* B1.1 Reaktionshastighed */
         "reaktionshastighed": "Ændringen i et stofs koncentration pr. sekund. Symbolet er v, og enheden er M/s.",
         "gennemsnitlig reaktionshastighed": "Ændringen i koncentrationen i et tidsrum divideret med den tid, der er gået. På grafen er det hældningen af linjen mellem to punkter på kurven, regnet uden fortegn.",
         "starthastighed": "Ændringen i koncentration pr. sekund ved tiden 0, lige når reaktionen begynder. Den skrives v₀.",
-        /* B1.2 Koncentration */
-        "hastighedsudtryk": "Formel, der viser, hvordan v afhænger af koncentrationen. Den kan kun findes ved forsøg.",
-        "hastighedskonstant": "Tallet k i formlen for v. Det er fast for den enkelte reaktion ved en bestemt temperatur.",
         /* B1.3 Aktiveringsenergi */
         "energiprofil": "Graf over stoffernes energi som funktion af, hvor langt reaktionen er nået. Vejen fra reaktanter til produkter går over en bakke.",
         "det aktiverede kompleks": "Tilstanden på toppen af bakken i en energiprofil. De gamle bindinger er ved at blive brudt, og de nye er ved at blive dannet.",
@@ -67,11 +66,10 @@ window.NK = NK;
        aktiveringsenergi i B1.3 og ved energifordelingen i B1.4. */
     NK.GENTAGET = ["reaktionshastighed", "aktiveringsenergi"];
 
-    /* De fem faner i samme raekkefoelge som afsnittene. hash er de
+    /* De fire faner i samme raekkefoelge som afsnittene. hash er de
        adresser, der aabner fanen direkte: index.html#b1.3 */
     NK.FANER = [
         { id: "hastighed",   nr: "B1.1", titel: "Reaktionshastighed", hash: ["hastighed", "reaktionshastighed", "b1.1"] },
-        { id: "sammenstoed", nr: "B1.2", titel: "Koncentration",      hash: ["sammenstoed", "koncentration", "hastighedsudtryk", "b1.2"] },
         { id: "aktivering",  nr: "B1.3", titel: "Aktiveringsenergi",  hash: ["aktivering", "aktiveringsenergi", "energiprofil", "b1.3"] },
         { id: "temperatur",  nr: "B1.3", titel: "Temperatur",         hash: ["temperatur"] },
         { id: "katalyse",    nr: "B1.4", titel: "Enzymer",            hash: ["katalyse", "katalysatorer", "enzymer", "b1.4"] }

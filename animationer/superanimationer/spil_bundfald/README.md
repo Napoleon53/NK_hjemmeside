@@ -41,7 +41,7 @@ tilgivende over for stavning, bøjninger og andre ord for det samme.
   til Kort og godt virker også her, når mappenavnet byttes. Står alle fagordene
   i spillets lister, bliver adressen straks kort (se Korte links).
 - **Vælg selv:** `js/fagord.js` er bogens fagordslister for C (kapitel 1 til 8
-  og temaerne) og B (B1 til B8), 532 fagord. Eleven vælger kapitler, og under
+  og temaerne) og B (B1 til B8), 481 fagord. Eleven vælger kapitler, og under
   "Vælg afsnit og enkelte fagord" afsnit og enkelte ord. A-bogen er ikke med.
   `#b` åbner Kemi B, `#c4` og `#b4` vælger et kapitel, `#tema-klima` et tema,
   `#tempo=hurtigt` tempoet.
@@ -124,8 +124,8 @@ megalink" (5.000-7.000 tegn). Nu er linket kort:
    `NK.Ord.synonymer` i `js/ord.js`). Hjælpebogstaverne, ordbanken og afskriften
    bruger hovedordet. (Kemihammeren havde en kopi af `js/fagord.js` til sin
    fagordsudgave, som er taget ud 11. dec. 2026; den skal ikke kopieres mere.)
-2. Et andet ord for det samme (`js/synonymer.js`, 975 ord til 382 fagord,
-   gennemgået 30. nov. 2026): E og trans for trans-form, kovalent binding for
+2. Et andet ord for det samme (`js/synonymer.js`, 903 ord til 357 fagord,
+   gennemgået 30. nov. 2026, tilpasset 27. dec. 2026): E og trans for trans-form, kovalent binding for
    elektronparbinding, kulilte for carbonmonoxid. Spillet svarer "Bogens ord er
    ...". Et ord, der kan læses i forklaringen, er ikke med.
 3. En anden stavemåde, der lyder ens (klorid, etanol, fenolftalein, koeficient).
@@ -172,3 +172,9 @@ gerne vil øve, 4. okt. 2026).
   (det næste ledige; 10 er Kemihammeren), linjen til `til_panelet.js` og en `data-emne`, og
   adressen `BUNDFALD` i bogens `stil/fagord.html` skal rettes med.
 - Ingen Kemichael, ingen rundvisning, ingen musik.
+
+27. dec. 2026 (Niels: "opdater alle fagordene i Bundfaldsspillet"): `_lav_fagord.py` er kørt, så listen følger bogens
+(C 251 og B 230 fagord). Nye i B: kædeisomeri, mild oxidation, kraftig oxidation og faktisk udbytte. Ude: hastighedsudtryk,
+hastighedskonstant, forskudt mod højre og venstre, tungtopløselig, bundfald, fældningsreaktion, kædeisomerer, reduktion,
+pufferområde, reducerende sukker, forsæbningstal, destillation og destillat. `js/synonymer.js` er rettet med, og gamle links
+beholder deres numre. Selvtest: ALT OK (103).

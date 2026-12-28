@@ -44,7 +44,6 @@ Brugeren har ikke set figurerne endnu.
 | Fane | Figur | Pladser |
 |:--|:--|:--|
 | B1.1 | to grafer over [BrO₃⁻] (fra 18. dec. 2026 [E133], se nederst) med bogens kurve (k = 0,0116 s⁻¹): til venstre tangenten i t = 0 s med "v₀ = 1,2 · 10⁻⁵ M/s" og i lag 2 tangenten i t = 120 s med "v = 2,9 · 10⁻⁶ M/s"; til højre linjen gennem punkterne ved 0 s og 60 s med hældningstrekanten | tangent (linjen i t = 0 s, gult felt langs linjen), starthastighed (tallet v₀), reaktionshastighed (tallet ved 120 s), gennemsnitshastighed (linjen og trekanten) |
-| B1.2 | et kort med v = k · [S₂O₃²⁻] (fanen hedder Koncentration; til 27. dec. 2026 den generelle formel med eksponenterne x og y, som nu kun hører til A-bogen) | hastighedsudtryk (titel på kortet), hastighedskonstant (k) |
 | B1.3 | energiprofilen med A₂ og B₂, det aktiverede kompleks i et glimt og to AB, dobbeltpilen Eₐ og den røde pil for energien, der afgives; to små profiler med termometer | energiprofil (titel), det aktiverede kompleks (molekylerne på toppen), aktiveringsenergi (dobbeltpilen), exoterm og endoterm (titler på de små kort) |
 | B1.4 | energifordelingen ved 20 °C og 30 °C med Eₐ og de farvede haler; søjlerne 1, 2, 4 og 8 gange ved 20, 30, 40 og 50 °C | temperatur (20 °C og 30 °C ved kurverne), aktiveringsenergi (stregen ved Eₐ), reaktionshastighed (titel over søjlerne) |
 | B1.5 | et enzym med substratet på vej ned i lommen og et enzym, hvor en inhibitor sidder i lommen; enzymets aktivitet med optimum og et lille enzym, der foldes ud (fanen hedder Enzymer) | enzym, substrat, aktivt center, inhibitor, optimum (toppen), denaturere (enzymet, der foldes ud) |
@@ -68,7 +67,6 @@ Brugeren har ikke set figurerne endnu.
 - Det lille enzym, der foldes ud (B1.5), og enzymet med inhibitoren er Claudes
   tilføjelser; bogen har dem ikke. Inhibitoren er et gråt molekyle med samme form som
   substratet og en knop, så den passer i lommen.
-- k, x og y står lysegrå i formlen, til deres pladser er løst.
 - Lagenes rækkefølge og figurernes indhold er Claudes valg.
 
 ## Filerne
@@ -79,7 +77,7 @@ Kapitlets egne filer er `js/data.js` (forklaringerne fra
 `Kemibogen/b/fagord/kapitel-b1.qmd`, lavet med et lille script, kursiv taget af),
 `js/kurver.js` (tegnehjælpen: grafer, energiprofiler, partiklerne A og B, kuglemodeller,
 termometer, enzym, substrat og inhibitor i bogens stil fra `vaerktoej/lav_figurer.py`) og
-`js/fig_hastighed.js`, `fig_sammenstoed.js`, `fig_aktivering.js`, `fig_temperatur.js` og
+`js/fig_hastighed.js`, `fig_aktivering.js`, `fig_temperatur.js` og
 `fig_katalyse.js`.
 
 **Gule felter langs en linje.** Motoren kender kun cirkler og rektangler som gule
@@ -134,3 +132,9 @@ Brugeren: "gå videre og lave alle de resterende Byg-figuren-elementer".
 ## 18. dec. 2026, anden runde
 
 Lagene i B1.1 (hastighed) og B1.4 (katalyse) er samlet til ét lag, fordi andet lag kun havde ét fagord (Niels: "Et lag skal mindst bestå af 2-3 fagord"). Termometrene i B1.3 (aktivering) er ChatGPT-tegninger (b1-term-varm, b1-term-kold fra vaerktoej/fotos/bf18).
+
+## B1.2 uden fane (27. dec. 2026)
+
+Hastighedsudtryk og hastighedskonstant er flyttet til A5.1, så bogens afsnit B1.2 har ingen fagord i listen. Niels sagde ja
+til at fjerne fanen Koncentration (`fig_sammenstoed.js`, som ligger i git). Der er nu fire faner og 14 fagord
+(`NK.ANTAL_FAGORD`), og B1.2 springes over. `_selvtest.html`: ALT OK (471).

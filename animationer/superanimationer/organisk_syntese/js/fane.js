@@ -11,7 +11,7 @@
      * kortet: ordren og naeste skridt, og i nederste raekke fejl, hint
        og ros med farve efter hvad der skete, og et ryst ved en fejl.
        Efter en levering bliver kortet paa den leverede ordre med
-       forklaringen og knappen Naeste ordre (blivPaa, naesteOrdre), og
+       forklaringen og en knap videre (blivPaa, naesteOrdre), og
        reaktoren er laast, til eleven trykker videre (spaer).
      * den stille hintknap: Giv et hint > Naeste hint > Vis svaret.
        Den lyser stille op, naar eleven lige har lavet noget forkert.
@@ -19,7 +19,8 @@
        vej, NK.Kemi.rute finder (syre og alkohol, og om syren skal laves
        ved oxidation)
 
-   Spillet selv har: maalNu(), ordreHTML(), trinLinje() og visSvar().
+   Spillet selv har: maalNu() (null, naar ingen ordre er valgt), chip(),
+   ordreHTML(), trinLinje(), naesteOrdre() og visSvar().
    ===================================================================== */
 (function () {
     "use strict";
@@ -128,6 +129,8 @@
 
         P.visKnap = function () {
             var h = this.hintNu(), tekst, klasse = "knap hjaelp";
+            /* Uden en valgt ordre er der intet at give et hint til */
+            this.el.knap.hidden = !h.trin.length;
             if (this.svarVist) tekst = "Svaret er vist";
             else if (this.hjaelp === 0) tekst = "Giv et hint";
             else if (this.hjaelp < h.trin.length) tekst = "Næste hint (" + (this.hjaelp + 1) + " af " + h.trin.length + ")";
@@ -143,6 +146,7 @@
             if (this.bliv) { this.naesteOrdre(); return; }
             var h = this.hintNu();
             this.pegKnap = false;
+            if (!h.trin.length) return;
             if (this.hjaelp < h.trin.length) {
                 this.hjaelp++;
                 this.besked('<span class="b-maerke">Hint ' + this.hjaelp + " af " + h.trin.length + "</span> " +
@@ -167,41 +171,33 @@
            ros og svaret paa et klik) staar i kortets nederste raekke ved
            hintknappen. Efter en levering bliver kortet paa den leverede ordre
            (papirkortet, brugerens valg 3. nov. 2026): forklaringen staar i en
-           groen boks, og knappen Naeste ordre staar, hvor hintknappen stod. Saa
+           groen boks, og knappen videre staar, hvor hintknappen stod. Saa
            staar rosen aldrig under den naeste ordre. */
         P.visOpgave = function () {
-            var html;
-            if (this.bliv) html = '<span class="sk-chip">Ordre</span>' + this.bliv.ordre;
+            var html, chip = '<span class="sk-chip">' + NK.html(this.chip()) + "</span>";
+            if (this.bliv) html = chip + this.bliv.ordre;
             else {
                 var o = this.ordreHTML ? this.ordreHTML() : "";
-                html = '<span class="sk-chip">Ordre</span>' + o + (this.trinLinje ? ' <span class="sk-trin">' + NK.html(this.trinLinje()) + "</span>" : "");
+                html = chip + o + (this.trinLinje ? ' <span class="sk-trin">' + NK.html(this.trinLinje()) + "</span>" : "");
             }
             this.el.opgave.innerHTML = html;
             this.el.status.hidden = !!this.bliv;
             this.el.bliv.hidden = !this.bliv;
-            this.el.bliv.innerHTML = this.bliv ? NK.Papir.bliv(this.bliv.tekst, "Leveret", "Næste ordre →", false) : "";
+            this.el.bliv.innerHTML = this.bliv ? NK.Papir.bliv(this.bliv.tekst, "Leveret", this.bliv.knap, false) : "";
             this.el.skort.classList.toggle("loest", !!this.bliv);
         };
 
         /* Kortet bliver paa ordren, eleven lige har leveret */
-        P.blivPaa = function (ordreHtml, tekstHtml) {
-            this.bliv = { ordre: ordreHtml, tekst: tekstHtml };
+        P.blivPaa = function (ordreHtml, tekstHtml, knap) {
+            this.bliv = { ordre: ordreHtml, tekst: tekstHtml, knap: knap };
             this.kortT = 0;
             this.fast = { html: "", klasse: "" };
             this.visBesked(this.fast);
             this.visOpgave();
         };
 
-        /* Naeste ordre: kortet viser den ordre, der nu er valgt */
-        P.naesteOrdre = function () {
-            if (!this.bliv) return;
-            this.bliv = null;
-            this.naesteLinje();
-            this.visKnap();
-        };
-
         /* Kortet blinker: eleven greb ud efter reaktoren, men skal foerst
-           trykke Naeste ordre (saa blinker den groenne knap) */
+           trykke videre (saa blinker den groenne knap) */
         P.kortBlink = function () {
             var e = this.el.skort;
             e.classList.remove("blink");

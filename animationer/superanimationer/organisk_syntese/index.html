@@ -3,10 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <script src="../../til_panelet.js" data-panel="samling_alt.html" data-emne="organisk_syntese"></script>
+<script src="../faelles/rolig.js"></script>
+<script src="../faelles/skala.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Organisk syntese</title>
-<link rel="stylesheet" href="css/stil.css?v=fig4dec">
+<link rel="stylesheet" href="css/stil3.css?v=g3d">
 <link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/opgavemotor.css?v=t28d">
 <link rel="stylesheet" href="../faelles/teori.css">
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -14,172 +17,54 @@
 <body class="papirkort">
 
 <header class="top">
-    <h1><span class="ikon">⚗</span> Organisk syntese</h1>
+    <h1>Organisk syntese</h1>
 
-    <!-- Kassen, titlen og serien: altid synlige -->
-    <div class="hud">
-        <div class="hud-felt kasse" id="fb-kasse" title="Kassen">
-            <span class="moent" aria-hidden="true"></span>
-            <b class="kasse-penge" id="fb-penge">300</b><span class="kasse-kr">kr</span>
-        </div>
-        <div class="hud-felt titel" id="fb-titelfelt">
-            <span class="titel-navn" id="fb-titel">Lærling</span>
-            <div class="bar"><i id="fb-bar"></i></div>
-            <span class="titel-maal" id="fb-maal"></span>
-        </div>
-        <div class="hud-felt serie" id="fb-seriefelt" title="Leveringer i træk uden en blanding, der må hældes ud">
-            <span class="serie-flamme" aria-hidden="true">🔥</span>
-            <span class="serie-tekst">Serie <b id="fb-serie">0</b></span>
-            <span class="serie-bonus" id="fb-seriebonus"></span>
-        </div>
-        <div class="hud-felt udstyr" id="fb-udstyr" title="Udstyr fra butikken"></div>
+    <div class="faneknapper" role="tablist" aria-label="Vælg fane">
+        <button class="faneknap aktiv" data-fane="fane-ordre" role="tab" aria-selected="true"><span class="nr">1</span>Ordren</button>
+        <button class="faneknap" data-fane="fane-kort" role="tab" aria-selected="false"><span class="nr">2</span>Syntesekortet</button>
+        <button class="faneknap" data-fane="fane-fabrik" role="tab" aria-selected="false"><span class="nr">3</span>Fabrikken</button>
     </div>
 
     <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
-    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning (H)" aria-label="Rundvisning">?</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning på denne fane (H)" aria-label="Rundvisning">?</button>
 </header>
 
 <main>
 
-<section class="fane aktiv" id="fane-fb" aria-label="Fabrikken">
-    <div class="scene">
-        <!-- Papirkortet oeverst i midten: ordren, naeste skridt, beskeden og
-             hintknappen. Efter en levering bliver kortet paa den leverede
-             ordre med forklaringen og knappen Naeste ordre (js/fane.js) -->
-        <div class="scenekort" id="fb-skort">
-            <p class="sk-tekst" id="fb-opgave"></p>
-            <div class="sk-bund" id="fb-status">
-                <p class="st-tekst" id="fb-besked" aria-live="polite"></p>
-                <button class="knap hjaelp" id="fb-knap" type="button">Giv et hint</button>
-            </div>
-            <div class="sk-blivramme" id="fb-bliv" hidden></div>
-        </div>
-
-        <!-- Lageret: det, eleven har koebt eller lavet. Butikken er doeren til hoejre -->
-        <div class="lager">
-            <div class="lager-reol">
-                <span class="reol-navn">Lageret</span>
-                <div class="hylde" id="fb-hylde"></div>
-            </div>
-            <button class="butikknap" id="fb-butikknap" type="button" title="Åbn butikken (B)">
-                <span class="markise" aria-hidden="true"></span>
-                <span class="bk-ikon" aria-hidden="true">🛒</span>
-                <span class="bk-navn">Butikken</span>
-                <span class="bk-tilbud" id="fb-tilbudmaerke"></span>
-            </button>
-        </div>
-
-        <div class="arbejde">
-            <div class="reaktor" id="fb-reaktor">
-                <div class="kolbeboks"><canvas class="kolbe" id="fb-kolbe"></canvas></div>
-                <div class="betjening">
-                    <div class="pladser">
-                        <button class="plads" id="fb-plads0" type="button"></button>
-                        <button class="plads" id="fb-plads1" type="button"></button>
-                    </div>
-                    <div class="betingelser">
-                        <button class="kontakt" id="fb-hplus" type="button" aria-pressed="false" title="Svovlsyre som katalysator (H⁺)"><i></i>Svovlsyre</button>
-                        <button class="kontakt varme" id="fb-varme" type="button" aria-pressed="false" title="Varmepladen under vandbadet"><i></i>Varme</button>
-                    </div>
-                    <div class="startrad">
-                        <button class="startknap" id="fb-start" type="button" title="Start (Enter)">Start ▶</button>
-                        <button class="toemknap" id="fb-toem" type="button" hidden>Tøm kolben</button>
-                    </div>
-                </div>
-            </div>
-            <div class="tavleboks" id="fb-tavleboks"><canvas id="fb-tavle"></canvas></div>
-        </div>
-    </div>
-
-    <aside class="panel">
-        <div class="kort kunder" id="fb-kunder">
-            <h2><span>Kunderne</span><span class="taeller">leveret <b id="fb-leveret">0</b></span></h2>
-            <div class="ordreliste" id="fb-ordrer"></div>
-        </div>
-
-        <div class="kort boers" id="fb-boerskort">
-            <h2><span>Børsen</span></h2>
-            <p class="boers-tekst" id="fb-boers"></p>
-            <div class="bar tynd"><i id="fb-boersbar"></i></div>
-        </div>
-
-        <button class="kort esterkort" id="fb-kortknap" type="button" title="Åbn esterkortet (E)">
-            <span class="ek-hoved"><span>Esterkortet</span><span class="taeller"><b id="fb-korttal">0</b>/52</span></span>
-            <span class="ek-mini" id="fb-kortmini"></span>
-        </button>
-
-        <!-- Forfra ligger i panelet, aldrig paa kortet (brugeren 3. nov. 2026) -->
-        <button class="forfraknap panel-forfra" id="fb-forfra" type="button" title="Start fabrikken forfra">Forfra ↺</button>
-    </aside>
+<!-- Gen 3 (19. dec. 2026): ingen paneler og ingen Kemichael paa fane 1 og 2. Opgaveraekken,
+     kortet, laerredet og laget bygges af ../faelles/opgavemotor.js i hver .scene. Scenerne
+     staar i js/sim_*.js og opgaverne i js/data_*.js. Fane 3 er gen 2's spil (fabrik.html). -->
+<section class="fane uden-panel aktiv" id="fane-ordre" role="tabpanel" aria-label="Ordren"><div class="scene"></div></section>
+<section class="fane uden-panel" id="fane-kort" role="tabpanel" aria-label="Syntesekortet"><div class="scene"></div></section>
+<section class="fane fabrik-fane" id="fane-fabrik" role="tabpanel" aria-label="Fabrikken">
+    <iframe id="fabrik-ramme" title="Fabrikken"></iframe>
 </section>
 
 </main>
-
-<!-- ================================================================= -->
-<!-- BUTIKKEN                                                           -->
-<!-- ================================================================= -->
-<div class="overlay" id="butik">
-    <div class="butik" role="dialog" aria-label="Butikken">
-        <div class="markise stor" aria-hidden="true"></div>
-        <div class="butik-hoved">
-            <h2>Kemikaliegrossisten</h2>
-            <div class="ekspedient">
-                <span class="eks-fig" aria-hidden="true">🧑‍🔬</span>
-                <p class="eks-boble" id="bu-boble" aria-live="polite"></p>
-            </div>
-            <button class="butik-luk" type="button" data-luk aria-label="Luk butikken">✕</button>
-        </div>
-        <div class="butik-krop">
-            <div class="reoler" id="bu-reoler"></div>
-            <aside class="kurv" id="bu-kurv">
-                <h3>Kurven</h3>
-                <div class="kurv-linjer" id="bu-linjer"></div>
-                <div class="kurv-sum">
-                    <span>I alt</span><b id="bu-ialt">0 kr</b>
-                </div>
-                <div class="kurv-kasse">I kassen: <b id="bu-kasse">300 kr</b></div>
-                <button class="betalknap" id="bu-betal" type="button">Betal</button>
-                <button class="kurv-toem" id="bu-toem" type="button">Tøm kurven</button>
-            </aside>
-        </div>
-    </div>
-</div>
-
-<!-- ================================================================= -->
-<!-- ESTERKORTET                                                        -->
-<!-- ================================================================= -->
-<div class="overlay" id="esterkort">
-    <div class="overlay-boks bred ek-boks">
-        <h2>Esterkortet <span class="ek-tal" id="ek-tal"></span></h2>
-        <p class="ek-intro">Hver syre og hver alkohol giver sin egen ester. Første gang du laver et nyt stof, får du 50 kr.</p>
-        <div class="ek-ramme"><table class="ek-gitter" id="ek-gitter"></table></div>
-        <div class="ek-saerlige" id="ek-saerlige"></div>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
-        </div>
-    </div>
-</div>
 
 <!-- ================================================================= -->
 <!-- TEORIEN (aabnes kun med knappen eller T)                           -->
 <!-- ================================================================= -->
 <div class="overlay" id="teori">
     <div class="overlay-boks teori-ark">
-        <h2>Esterdannelse og oxidation</h2>
-        <p>En carboxylsyre og en alkohol bliver til en ester og vand. I navnet står alkoholdelen først med -yl og syredelen bagefter i parentes med -oat.</p>
-        <div class="eksempel"><span class="eksempel-hoved">Ethyl(ethanoat)</span>ethansyre + ethanol ⇌ ethyl(ethanoat) + vand</div>
-        <p>En primær alkohol oxideres til et aldehyd og videre til en carboxylsyre med samme antal carbonatomer. En sekundær alkohol bliver til en keton, og en tertiær alkohol oxideres ikke.</p>
-        <p>Salicylsyre har både en COOH-gruppe og en OH-gruppe. Med methanol reagerer COOH-gruppen, og der dannes methyl(salicylat). Med ethansyreanhydrid reagerer OH-gruppen, og der dannes acetylsalicylsyre.</p>
-        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b4-5-estere.html" target="_blank" rel="noopener">B4.5 Estere</a></p>
-        <p class="genveje"><kbd>Enter</kbd> Start &nbsp;·&nbsp; <kbd>B</kbd> butik &nbsp;·&nbsp; <kbd>E</kbd> esterkort &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
-        <div class="knapper" style="margin-top:14px;">
-            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        <h2>Organisk syntese</h2>
+        <p>En ester dannes ved en kondensation af en carboxylsyre og en alkohol. Blandingen opvarmes, og der tilsættes koncentreret svovlsyre som katalysator. Navnet er alkoholdelen med endelsen -yl og syredelen i en parentes med endelsen -oat, så navnet viser, hvilke stoffer esteren laves af.</p>
+        <p>En ester har én polær gruppe, estergruppen. Resten af molekylet er upolært, så kun de mindste estere er nævneværdigt opløselige i vand.</p>
+        <p>En syntese er fremstillingen af et stof ud fra andre stoffer, og den kræver ofte flere trin. En primær alkohol oxideres over et aldehyd til en carboxylsyre, og en sekundær alkohol oxideres til en keton. Efter oxidationen er der meget vand i kolben, og vand forskyder esterdannelsens ligevægt mod udgangsstofferne. Carboxylsyren renses derfor, før esteren laves i et nyt forsøg. En syntese planlægges lettest baglæns: Begynd med produktet, og følg pilene på syntesekortet tilbage til udgangsstoffet.</p>
+        <div class="eksempel">
+            <span class="eksempel-hoved">Fra ethen til ethyl(ethanoat)</span>
+            Trin 1: Addition af vand til ethen giver ethanol. Trin 2: En del af ethanolen oxideres med KMnO₄ til ethansyre. Trin 3: Ethansyren renses og kondenserer med resten af ethanolen til ethyl(ethanoat) og vand.
+        </div>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b4-5-estere.html" target="_blank" rel="noopener">B4.5 Estere</a> og <a href="https://kemibogen.dk/b/kapitler/b4-7-overblik.html" target="_blank" rel="noopener">B4.7 Overblik</a></p>
+        <p class="genveje"><kbd>1</kbd>-<kbd>3</kbd> fane &nbsp;·&nbsp; <kbd>Enter</kbd> Indsend svar &nbsp;·&nbsp; <kbd>R</kbd> forfra &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper">
+            <button class="knap blaa" type="button" data-luk>Luk</button>
         </div>
     </div>
 </div>
 
 <!-- ================================================================= -->
-<!-- Rundvisningen: ét element ad gangen                                -->
+<!-- Rundvisningen: ét element ad gangen paa den aktive fane            -->
 <!-- ================================================================= -->
 <div class="rundvisning" id="rundvisning" hidden>
     <div class="rundvisning-baggrund" id="rv-baggrund"></div>
@@ -198,32 +83,29 @@
     </div>
 </div>
 
-<!-- Forfremmelsen: vises et par sekunder, naar eleven faar en ny titel -->
-<div class="forfremmelse" id="forfremmelse" hidden>
-    <p class="ff-lille">Forfremmet</p>
-    <p class="ff-titel" id="ff-titel"></p>
-    <p class="ff-note" id="ff-note"></p>
-</div>
-<canvas id="fx" aria-hidden="true"></canvas>
-
 <script src="js/kerne.js"></script>
-<script src="../../molekylemotor/js/molekyle.js"></script>
-<script src="../../molekylemotor/js/navngivning.js"></script>
-<script src="../../molekylemotor/js/smiles.js"></script>
-<script src="../../molekylemotor/js/trivialnavne.js"></script>
-<script src="../../molekylemotor/js/layout.js"></script>
-<script src="../../molekylemotor/js/struktur.js"></script>
-<script src="js/data.js"></script>
-<script src="js/kemi.js"></script>
-<script src="js/morf.js"></script>
-<script src="js/reaktor.js?v=fig4dec2"></script>
+<script src="../faelles/fotorum.js?v=19dec"></script>
+<script src="../../molekylemotor/js/molekyle.js?v=t50"></script>
+<script src="../../molekylemotor/js/navngivning.js?v=t50"></script>
+<script src="../../molekylemotor/js/smiles.js?v=t50"></script>
+<script src="../../molekylemotor/js/trivialnavne.js?v=t50"></script>
+<script src="../../molekylemotor/js/layout.js?v=t50"></script>
+<script src="../../molekylemotor/js/struktur.js?v=t50"></script>
+<script src="../../molekylemotor/js/navnlaeser.js?v=t50"></script>
 <script src="../faelles/papirkort.js"></script>
-<script src="js/fane.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/esterkort.js"></script>
-<script src="js/butik.js?v=fig4dec"></script>
-<script src="js/fabrik.js"></script>
-<script src="js/rundvisning.js"></script>
-<script src="js/app.js"></script>
+<script src="../faelles/opgavemotor.js?v=t28d"></script>
+<script src="js/data.js?v=g3d"></script>
+<script src="js/kemi.js?v=g3d"></script>
+<script src="js/morf.js?v=g3d"></script>
+<script src="js/tavle_lys.js?v=g3d"></script>
+<script src="js/hj.js?v=g3d"></script>
+<script src="js/lab.js?v=g3d"></script>
+<script src="js/vand.js?v=g3d"></script>
+<script src="js/data_ordre.js?v=g3d"></script>
+<script src="js/data_kort.js?v=g3d"></script>
+<script src="js/sim_ordre.js?v=g3d"></script>
+<script src="js/sim_kort.js?v=g3d"></script>
+<script src="js/rundvisning3.js?v=g3d"></script>
+<script src="js/app3.js?v=g3d"></script>
 </body>
 </html>

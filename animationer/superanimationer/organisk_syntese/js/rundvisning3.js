@@ -1,0 +1,167 @@
+/* =====================================================================
+   rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
+
+   Viser rundt paa den fane, man staar paa: ét element ad gangen med en
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny (sb4.4 T27, 5. dec. 2026).
+
+   Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
+   laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
+   plads. I sb2.2 (T26) peger rundvisningen kun paa kortet, laerredet og hintet.
+   ===================================================================== */
+(function () {
+    "use strict";
+
+    var NK = window.NK;
+
+    var TURE = {
+        "fane-ordre": [
+            { sel: "#ordre-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#ordre-laerred", titel: "Ordren og tavlen", tekst: "Arket til højre har kundens ordre. Under navnet kommer de stoffer, esteren laves af. Tavlen viser reaktionen: syren er grøn, og alkoholen er orange. Det, du skal klikke på, har en gul ramme." },
+            { sel: "#fane-ordre .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#ordre-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
+        ],
+        "fane-kort": [
+            { sel: "#kort-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
+            { sel: "#kort-laerred", titel: "Syntesekortet", tekst: "Målet står øverst på kortet til højre. Hver kasse er en stofklasse, og hver pil er en reaktion. Kortet vokser, når du finder de stoffer, der skal bruges." },
+            { sel: "#fane-kort .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." }
+        ],
+        "fane-fabrik": [
+            { sel: "#fabrik-ramme", titel: "Fabrikken", tekst: "Her planlægger du selv fabrikkens uge. Vælg de ordrer, der giver det største overskud, før kolben har kørt det antal gange, den kan nå. Der er ingen tid at holde øje med. Spørgsmålstegnet i fabrikkens toplinje viser rundt." }
+        ]
+    };
+
+    var trin = [];
+    var trinNr = 0;
+    var erAktiv = false;
+
+    function synligeElementer(sel) {
+        var liste = document.querySelectorAll(sel);
+        var ud = [];
+        for (var i = 0; i < liste.length; i++) {
+            if (liste[i].offsetWidth || liste[i].offsetHeight) ud.push(liste[i]);
+        }
+        return ud;
+    }
+
+    /* Den samlede begraensningskasse for alle elementer, en selector
+       matcher - saa ét trin kan fremhaeve flere ting paa én gang. */
+    function samletRect(sel) {
+        var liste = synligeElementer(sel);
+        if (!liste.length) return null;
+        var r = liste[0].getBoundingClientRect();
+        var top = r.top, left = r.left, right = r.right, bottom = r.bottom;
+        for (var i = 1; i < liste.length; i++) {
+            var r2 = liste[i].getBoundingClientRect();
+            top = Math.min(top, r2.top);
+            left = Math.min(left, r2.left);
+            right = Math.max(right, r2.right);
+            bottom = Math.max(bottom, r2.bottom);
+        }
+        return { top: top, left: left, right: right, bottom: bottom, width: right - left, height: bottom - top };
+    }
+
+    /* Boksen laegges der, hvor der er plads: foerst under maalet, saa
+       over det, saa til hoejre, saa til venstre, og til sidst midt paa
+       skaermen, hvis intet af det passer. */
+    function plasserBoks(rect) {
+        var boks = NK.el("rv-boks");
+        var margin = 16;
+        var vb = window.innerWidth, vh = window.innerHeight;
+        var bB = boks.offsetWidth, bH = boks.offsetHeight;
+        var top, left;
+
+        if (rect.bottom + margin + bH <= vh) {
+            top = rect.bottom + margin;
+            left = rect.left + rect.width / 2 - bB / 2;
+        } else if (rect.top - margin - bH >= 0) {
+            top = rect.top - margin - bH;
+            left = rect.left + rect.width / 2 - bB / 2;
+        } else if (rect.right + margin + bB <= vb) {
+            top = rect.top + rect.height / 2 - bH / 2;
+            left = rect.right + margin;
+        } else if (rect.left - margin - bB >= 0) {
+            top = rect.top + rect.height / 2 - bH / 2;
+            left = rect.left - margin - bB;
+        } else {
+            top = (vh - bH) / 2;
+            left = (vb - bB) / 2;
+        }
+
+        boks.style.left = NK.klamp(left, 10, vb - bB - 10) + "px";
+        boks.style.top = NK.klamp(top, 10, vh - bH - 10) + "px";
+    }
+
+    function visTrin() {
+        var t = trin[trinNr];
+        if (!t) { luk(); return; }
+
+        var maal = synligeElementer(t.sel)[0];
+        if (maal) maal.scrollIntoView({ behavior: "auto", block: "nearest", inline: "nearest" });
+
+        var rect = samletRect(t.sel);
+        if (!rect) { naeste(); return; }
+
+        var pad = 6;
+        var spot = NK.el("rv-spot");
+        spot.style.top = (rect.top - pad) + "px";
+        spot.style.left = (rect.left - pad) + "px";
+        spot.style.width = (rect.width + pad * 2) + "px";
+        spot.style.height = (rect.height + pad * 2) + "px";
+
+        NK.saetTekst("rv-titel", t.titel);
+        NK.saetTekst("rv-tekst", t.tekst);
+        NK.saetTekst("rv-tal", (trinNr + 1) + "/" + trin.length);
+        NK.el("rv-forrige").style.display = trinNr === 0 ? "none" : "";
+        NK.saetTekst("rv-naeste", trinNr === trin.length - 1 ? "Afslut" : "Næste →");
+
+        plasserBoks(rect);
+    }
+
+    function start(faneId) {
+        var liste = TURE[faneId];
+        if (!liste || !liste.length) return;
+        trin = liste;
+        trinNr = 0;
+        erAktiv = true;
+        NK.el("rundvisning").hidden = false;
+        visTrin();
+    }
+
+    function luk() {
+        erAktiv = false;
+        NK.el("rundvisning").hidden = true;
+    }
+
+    function naeste() {
+        if (trinNr >= trin.length - 1) { luk(); return; }
+        trinNr++;
+        visTrin();
+    }
+
+    function forrige() {
+        if (trinNr <= 0) return;
+        trinNr--;
+        visTrin();
+    }
+
+    NK.Rundvisning = {
+        start: start,
+        luk: luk,
+        aktiv: function () { return erAktiv; }
+    };
+
+    function init() {
+        NK.el("rv-naeste").addEventListener("click", naeste);
+        NK.el("rv-forrige").addEventListener("click", forrige);
+        NK.el("rv-luk").addEventListener("click", luk);
+        NK.el("rv-baggrund").addEventListener("click", luk);
+        window.addEventListener("resize", function () { if (erAktiv) visTrin(); });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
+}());

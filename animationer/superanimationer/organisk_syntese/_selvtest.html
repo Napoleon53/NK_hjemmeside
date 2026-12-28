@@ -2,45 +2,40 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<title>Selvtest: sb4.5 Organisk syntese</title>
+<title>Selvtest: Organisk syntese (gen 3)</title>
 <style>
     body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
     pre { margin:0; line-height:1.4; white-space:pre-wrap; }
     .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; } .note { color:#9fb3c8; }
-    iframe { position:fixed; right:0; bottom:0; width:1300px; height:820px; opacity:0.001; pointer-events:none; border:0; }
+    iframe { position:fixed; right:0; bottom:0; width:1536px; height:690px; opacity:0.001; pointer-events:none; border:0; }
 </style>
+<script src="../faelles/_selvtest_t28.js"></script>
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <pre id="ud">Kører …</pre>
-<iframe id="ramme" src="index.html"></iframe>
+<iframe id="ramme"></iframe>
+<iframe id="ramme2"></iframe>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
 
-   Siden åbner index.html i en iframe og kontrollerer det, man ikke kan
-   se på et skærmbillede: at molekylemotoren giver stofferne deres navne,
-   at reglerne giver den rigtige ester, syre eller keton for alle par (og
-   at esteren er syre + alkohol − vand, atom for atom), at der skal
-   svovlsyre og varme til, at de forkerte par ikke reagerer, at første
-   ordre kan købes, laves og leveres med klik, at pengene, serien,
-   titlerne, tilbuddet og udstyret passer gennem de ti første ordrer, at
-   esterkortet kun viser det, eleven har lavet, at tavlen, layoutet og
-   butikken kan være der i fire skærmstørrelser, at en flaske kan trækkes
-   hen på kolben, at sproget holder reglerne, og at skriften ikke er for
-   lille, og at ChatGPT-figurerne i bil/ er hentet og passer.
-
-   iframen skal åbnes gennem en lokal server (rod: animationer/, fordi
-   molekylemotoren ligger i ../../molekylemotor/). Testen gemmer elevens
-   fremskridt og fabrikken og lægger dem tilbage bagefter.
+   Gen 3 (19. dec. 2026): Siden åbner index.html i en iframe, først med
+   ødelagte fremskridt og gen 2's gemte fabrik, så med gemte fremskridt, og
+   tjekker reglerne for esterne og oxidationen (bogens navne med parentes),
+   fane 1 Ordren (flaskerne kommer frem, når de bruges, hældningen, tavlen,
+   stemplet og kassen), fane 2 Syntesekortet (udsolgt butansyre, den violette
+   permanganat, pilene og udfordringen), fane 3 Fabrikken (iframen og
+   fabrikkens egen selvtest i _selvtest_fabrik.html), sproget, titlerne (R32), layoutet
+   i 1229 x 552, 1536 x 690 og 1920 x 1080 og de fælles regler fra
+   ../faelles/_selvtest_t28.js. Elevens fremskridt lægges tilbage bagefter.
    ===================================================================== */
-var linjer = [];
-var fejl = 0, antal = 0;
+var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
 function paastand(navn, sand, note) {
     antal++;
-    if (sand) { skriv("  ok    " + navn, "ok"); }
+    if (sand) skriv("  ok    " + navn, "ok");
     else { fejl++; skriv("  FEJL  " + navn + (note !== undefined ? "   (" + note + ")" : ""), "fejl"); }
 }
 function overskrift(t) { skriv("\n" + t, "h"); }
@@ -50,524 +45,302 @@ function vis() {
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
 
-window.addEventListener("load", function () { setTimeout(koer, 1500); });
-
-var NOEGLER = ["nk-sb4.5-fabrik2"];
-var ASCII_ORD = /\b(foer|faerdig|naeste|Naeste|gaa|staa|paa|foerst|hoejre|laerer\w*|traek\w*|aendr\w*|toem\w*|koeb\w*|soelv|loes\w*|aabn\w*|haeld\w*|kroner)\b/;
-
-function koer() {
-    var W = document.getElementById("ramme").contentWindow;
-    var gemt = {};
-    try { NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); W.localStorage.removeItem(n); }); } catch (e) { /* ingen hukommelse */ }
-    try { koerTest(W); }
-    catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
-    try {
-        NOEGLER.forEach(function (n) {
-            if (gemt[n] === null || gemt[n] === undefined) W.localStorage.removeItem(n); else W.localStorage.setItem(n, gemt[n]);
-        });
-    } catch (e) { /* ingen hukommelse */ }
-    vis();
+var NOEGLER = ["nk-orgsyn3-ordre", "nk-orgsyn3-kort", "nk-orgsyn3-fabrik", "nk-sb4.5-fabrik2"];
+var gemt = {};
+NOEGLER.forEach(function (n) { gemt[n] = localStorage.getItem(n); });
+function laegTilbage() { NOEGLER.forEach(function (n) { if (gemt[n] === null) localStorage.removeItem(n); else localStorage.setItem(n, gemt[n]); }); }
+var ramme = document.getElementById("ramme");
+function aabn(efter, hash) {
+    ramme.onload = function () { setTimeout(function () { try { efter(ramme.contentWindow); } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); laegTilbage(); vis(); } }, 1600); };
+    ramme.src = "index.html?ingenNet&t=" + Date.now() + (hash || "");
 }
+var FANER = ["ordre", "kort"];
 
-/* Antal atomer af hvert slags, ogsaa de H, der ikke er tegnet */
-function atomer(mol) {
-    var t = {};
-    mol.atomer.forEach(function (a) {
-        t[a.el] = (t[a.el] || 0) + 1;
-        var h = mol.implicitH(a.id);
-        if (h) t.H = (t.H || 0) + h;
-    });
-    return t;
+/* 1. Ødelagte fremskridt og gen 2's fabrik */
+NOEGLER.forEach(function (n) { localStorage.removeItem(n); });
+localStorage.setItem("nk-orgsyn3-ordre", "{ødelagt");
+localStorage.setItem("nk-orgsyn3-kort", "[1,2");
+localStorage.setItem("nk-sb4.5-fabrik2", JSON.stringify({ penge: 777 }));
+aabn(del1);
+
+function del1(W) {
+    var NK = W.NK, d = W.document;
+    overskrift("1. Start med ødelagte fremskridt og gen 2's gemte fabrik");
+    paastand("siden er indlæst, og der er en motor på fane 1 og 2", !!NK && !!NK.sims && FANER.every(function (f) { return !!NK.sims["fane-" + f]; }));
+    var m1 = NK.sims["fane-ordre"];
+    paastand("fane 1 står på opgave 1, trin 1", m1.nr === 0 && m1.trinNr === 0 && m1.tilstand === "trin", m1.nr + "/" + m1.trinNr);
+    paastand("ingen opgave er markeret som løst", FANER.every(function (f) { return Object.keys(NK.sims["fane-" + f].status).length === 0; }));
+    paastand("ingen præsentation og ingen Kemichael", !/Start præsentation|Kemichael/.test(d.body.textContent) && !d.querySelector(".tilbud"));
+    paastand("Fabrikken er ikke hentet, før fanen vises", !d.getElementById("fabrik-ramme").getAttribute("src"));
+    paastand("gen 2's gemte fabrik er urørt", /777/.test(localStorage.getItem("nk-sb4.5-fabrik2") || ""));
+    /* 2. Gemte fremskridt */
+    NOEGLER.forEach(function (n) { localStorage.removeItem(n); });
+    localStorage.setItem("nk-orgsyn3-ordre", JSON.stringify({ neglelak: "stjerne" }));
+    localStorage.setItem("nk-orgsyn3-kort", JSON.stringify({ ananas: "loest", acetone: "loest" }));
+    aabn(del2);
 }
-
-function koerTest(W) {
-    var d = W.document;
-    var NK = W.NK, D = NK.Data, K = NK.Kemi;
-    var BET = { hplus: true, varme: true };
-    var tekster = [];
-
-    /* ------------------------------------------------------------------ */
-    overskrift("1. Stofferne");
-    var navnFejl = [], klasseFejl = [];
-    D.STOFFER.forEach(function (x) {
-        var s = K.stof(x.id);
-        if (x.smiles && s.res.navn !== (x.motornavn || x.navn)) navnFejl.push(x.id + " → " + s.res.navn);
-        var vent = x.ox ? "ox" : (/syre$/.test(x.navn) ? "syre" : (/ol$/.test(x.navn) ? "alkohol" : null));
-        if (vent && s.klasse !== vent) klasseFejl.push(x.id + " " + s.klasse);
-    });
-    paastand("motoren giver alle " + D.STOFFER.length + " stoffer deres navn", navnFejl.length === 0, navnFejl.join(", "));
-    paastand("alkoholer, syrer og oxidationsmiddel har den rigtige klasse", klasseFejl.length === 0, klasseFejl.join(", "));
-    var hylde = D.STOFFER.filter(function (x) { return x.hylde; });
-    paastand("butikken fører 7 alkoholer, 3 syrer og kaliumpermanganat", hylde.length === 11 &&
-        hylde.filter(function (x) { return /ol$/.test(x.navn); }).length === 7, hylde.length);
-    paastand("alle varer i butikken har en pris", hylde.every(function (x) { return x.pris > 0; }));
-
-    /* ------------------------------------------------------------------ */
-    overskrift("2. Esterne");
-    var syrer = D.STOFFER.filter(function (x) { return x.smiles && /syre$/.test(x.navn); }).map(function (x) { return K.stof(x.id); });
-    var alks = D.STOFFER.filter(function (x) { return /ol$/.test(x.navn); }).map(function (x) { return K.stof(x.id); });
-    var eFejl = [], vandFejl = [], navnE = [], antalE = 0;
-    syrer.forEach(function (s) {
-        alks.forEach(function (a) {
-            var u = K.reaktion(s.id, a.id, BET), v = K.reaktion(a.id, s.id, BET);
-            antalE++;
-            if (u.slags !== "ester" || !u.produkt || !u.mulig || u.mangler.length) { eFejl.push(s.id + "+" + a.id + " " + u.slags); return; }
-            if (v.produkt !== u.produkt) eFejl.push(a.id + "+" + s.id + " rækkefølgen");
-            tekster.push(u.tekst);
-            if (!/ester/.test(u.produkt.res.stofklasse)) eFejl.push(u.produkt.navn + " er " + u.produkt.res.stofklasse);
-            /* esteren = syre + alkohol − H₂O */
-            var ts = atomer(s.mol), ta = atomer(a.mol), te = atomer(u.produkt.mol);
-            ["C", "H", "O"].forEach(function (el) {
-                var vent = (ts[el] || 0) + (ta[el] || 0) - (el === "H" ? 2 : (el === "O" ? 1 : 0));
-                if ((te[el] || 0) !== vent) vandFejl.push(u.produkt.navn + " " + el);
-            });
-            navnE.push(u.produkt.navn);
-        });
-    });
-    paastand("alle " + antalE + " par af syre og alkohol giver en ester", eFejl.length === 0, eFejl.slice(0, 4).join(", "));
-    paastand("hver ester er syre + alkohol minus ét H₂O, atom for atom", vandFejl.length === 0, vandFejl.slice(0, 4).join(", "));
-    var ekst = function (a, b) { var u = K.reaktion(a, b, BET); return u.produkt ? u.produkt.navn : u.slags; };
-    paastand("ethansyre + ethanol giver ethyl(ethanoat)", ekst("ethansyre", "ethanol") === "ethyl(ethanoat)");
-    paastand("ethansyre + pentan-1-ol giver pentyl(ethanoat)", ekst("pentan1ol", "ethansyre") === "pentyl(ethanoat)");
-    paastand("butansyre + ethanol giver ethyl(butanoat)", ekst("butansyre", "ethanol") === "ethyl(butanoat)");
-    paastand("methansyre + ethanol giver ethyl(methanoat)", ekst("methansyre", "ethanol") === "ethyl(methanoat)");
-    paastand("salicylsyre + methanol giver methyl(2-hydroxybenzoat) (COOH reagerer)", ekst("salicylsyre", "methanol") === "methyl(2-hydroxybenzoat)");
-    paastand("ethansyre + salicylsyre giver acetylsalicylsyre (ringens OH reagerer)", ekst("salicylsyre", "ethansyre") === "2-(acetyloxy)benzoesyre");
-    paastand("salicylsyre reagerer ikke med sig selv", K.reaktion("salicylsyre", "salicylsyre", BET).slags === "ingen");
-    var u0 = K.reaktion("ethansyre", "ethanol", {}), uh = K.reaktion("ethansyre", "ethanol", { varme: true }), uv = K.reaktion("ethansyre", "ethanol", { hplus: true });
-    paastand("uden svovlsyre og varme sker der intet (blandingen bliver)", u0.mulig && u0.mangler.join() === "hplus,varme");
-    paastand("uden svovlsyre mangler H⁺, uden varme mangler varme", uh.mangler.join() === "hplus" && uv.mangler.join() === "varme");
-    tekster.push(u0.tekst, uh.tekst, uv.tekst);
-    var dele = K.navneDele(K.stofEfterNavn("pentyl(ethanoat)"), K.stof("ethansyre"));
-    paastand("navnet deles i alkoholens og syrens del: pentyl | (ethanoat)", dele[0].t === "pentyl" && dele[1].t === "(ethanoat)");
-    var dele2 = K.navneDele(K.stofEfterNavn("methyl(2-hydroxybenzoat)"), K.stof("salicylsyre"));
-    paastand("og methyl | (2-hydroxybenzoat) (benzoesyre bliver benzoat)", dele2.length === 2 && dele2[1].t === "(2-hydroxybenzoat)");
-
-    /* ------------------------------------------------------------------ */
-    overskrift("3. Oxidationen og de forkerte par");
-    var oFejl = [];
-    alks.forEach(function (a) {
-        var u = K.reaktion(a.id, "permanganat", { varme: true });
-        tekster.push(u.tekst);
-        if (u.slags !== "oxidation" || !u.produkt) { oFejl.push(a.id + " " + u.slags); return; }
-        var c1 = atomer(a.mol).C, c2 = atomer(u.produkt.mol).C;
-        if (c1 !== c2) oFejl.push(a.id + " antal C");
-        if (a.id === "propan2ol") { if (u.produkt.navn !== "propanon" || !u.keton) oFejl.push("propan-2-ol → " + u.produkt.navn); }
-        else {
-            if (u.produkt.klasse !== "syre") oFejl.push(a.id + " → " + u.produkt.navn);
-            if (!/al$/.test(u.mellem)) oFejl.push(a.id + " mellem " + u.mellem);
-        }
-    });
-    paastand("primære alkoholer bliver til en syre med lige så mange C via aldehydet", oFejl.length === 0, oFejl.join(", "));
-    paastand("butan-1-ol bliver til butanal og butansyre", K.reaktion("butan1ol", "permanganat", { varme: true }).mellem === "butanal" &&
-        K.reaktion("butan1ol", "permanganat", { varme: true }).produkt.id === "butansyre");
-    paastand("propan-2-ol bliver til propanon og ikke til en syre", K.reaktion("permanganat", "propan2ol", { varme: true }).produkt.id === "propanon");
-    paastand("oxidationen skal have varme, men ikke svovlsyre", K.reaktion("ethanol", "permanganat", {}).mangler.join() === "varme" &&
-        K.reaktion("ethanol", "permanganat", { varme: true }).mangler.length === 0);
-    var forkert = [["ethansyre", "permanganat"], ["propanon", "permanganat"], ["permanganat", "permanganat"],
-        ["ethansyre", "methansyre"], ["methanol", "propan1ol"], ["ethanol", "ethanol", {}], ["propanon", "ethanol"]];
-    var fF = [];
-    forkert.forEach(function (p) {
-        var u = K.reaktion(p[0], p[1], p[2] || BET);
-        tekster.push(u.tekst);
-        if (u.slags !== "ingen" || u.mulig) fF.push(p.join("+") + " " + u.slags);
-    });
-    paastand("syre + permanganat, keton + permanganat, to syrer og to alkoholer giver ingen reaktion", fF.length === 0, fF.join(", "));
-    paastand("påskeæg: ethanol + ethanol med H⁺ og varme giver diethylether", K.reaktion("ethanol", "ethanol", BET).slags === "ether");
-    paastand("påskeæg: methansyre + permanganat bliver til CO₂ og vand", K.reaktion("methansyre", "permanganat", { varme: true }).slags === "co2");
-    tekster.push(K.reaktion("ethanol", "ethanol", BET).tekst, K.reaktion("methansyre", "permanganat", { varme: true }).tekst);
-
-    /* ------------------------------------------------------------------ */
-    overskrift("4. Duftene og ordrerne");
-    var F = D.FABRIK;
-    var rFejl = [];
-    Object.keys(D.DUFTE).forEach(function (n) { if (!K.rute(n) && ["methansyre", "ethansyre", "diethylether"].indexOf(n) < 0) rFejl.push(n); });
-    paastand("alle stoffer med duft kan laves", rFejl.length === 0, rFejl.join(", "));
-    var fK = [];
-    F.faste.concat(F.tilfaeldige).forEach(function (o) {
-        var s = K.stofEfterNavn(o.maal);
-        if (!K.rute(o.maal)) fK.push(o.maal + " rute");
-        if (!s || !s.vaerdi) fK.push(o.maal + " pris");
-        if (!D.KUNDER[o.kunde]) fK.push(o.kunde);
-        if (!D.BRUG[o.maal]) fK.push(o.maal + " brug");
-    });
-    paastand("alle ordrer kan laves og har kunde, pris og brug", fK.length === 0, fK.slice(0, 4).join(", "));
-    var letF = F.faste.slice(0, 4).filter(function (o) { var r = K.rute(o.maal); return r.type !== "ester" || !r.syre.hylde; });
-    paastand("de fire første ordrer kan laves af det, butikken fører", F.faste.length === 10 && letF.length === 0, letF.map(function (o) { return o.maal; }).join());
-
-    /* ------------------------------------------------------------------ */
-    overskrift("5. Første ordre som en elev");
-    var S = NK.sim, R = S.R, B = S.butik;
-    function forfra() {
-        S.bekraeft = 1; S.nulstil();
-        S.boers = { maal: "intet", pct: 0, t: 0 };
-        S.tilbud = { id: "", t: 0 };
-        S.visAlt();
-    }
-    function koeb(id) { var pris = S.stofPris(id), k = {}; k[id] = 1; S.koeb(k, pris); return pris; }
-    function tekst(id) { return d.getElementById(id).textContent; }
-    forfra();
-    paastand("fabrikken starter med 300 kr., tre ordrer og et tomt lager", S.penge === 300 && S.ordrer.length === 3 && !!d.querySelector("#fb-hylde .hylde-tom"));
-    paastand("de tre første ordrer er ethyl(ethanoat), propyl(ethanoat) og pentyl(ethanoat)",
-        S.ordrer.map(function (o) { return o.maal; }).join() === "ethyl(ethanoat),propyl(ethanoat),pentyl(ethanoat)");
-    var linje0 = S.beskedTekst();
-    S.opdater(0.016);
-    paastand("med tomt lager peger linjen og døren på butikken", /butikken/.test(linje0) && d.getElementById("fb-butikknap").classList.contains("peg"), linje0);
-    d.getElementById("fb-butikknap").click();
-    paastand("butikken åbner med 11 varer, én udsolgt og 3 slags udstyr", d.getElementById("butik").classList.contains("vis") &&
-        d.querySelectorAll("#bu-reoler .vare:not(.udsolgt):not(.udstyrsvare)").length === 11 &&
-        d.querySelectorAll("#bu-reoler .vare.udsolgt").length === 1 && d.querySelectorAll("#bu-reoler .udstyrsvare").length === 3);
-    d.querySelector("#bu-reoler .vare.udsolgt").click();
-    paastand("butansyre er udsolgt, og ekspedienten siger hvorfor", /Butansyre fører jeg ikke/.test(tekst("bu-boble")) && !B.kurv.butansyre);
-    tekster.push(tekst("bu-boble"));
-    d.querySelector("#bu-reoler .vare[data-id=ethanol]").click();
-    d.querySelector("#bu-reoler .vare[data-id=ethansyre]").click();
-    paastand("to klik lægger ethanol og ethansyre i kurven: 55 kr.", B.ialt() === 55 && tekst("bu-ialt") === "55 kr" && d.querySelectorAll("#bu-linjer .kurv-linje").length === 2);
-    B.laeg("salicylsyre"); B.laeg("salicylsyre");
-    d.getElementById("bu-betal").click();
-    paastand("en kurv, der koster mere end kassen, kan ikke betales", S.penge === 300 && d.getElementById("butik").classList.contains("vis") && /Tag noget ud/.test(tekst("bu-boble")), tekst("bu-boble"));
-    tekster.push(tekst("bu-boble"));
-    d.querySelector("#bu-linjer .kurv-linje:last-child .kl-minus").click();
-    d.querySelector("#bu-linjer .kurv-linje:last-child .kl-minus").click();
-    paastand("minus i kurven tager varen ud igen", !B.kurv.salicylsyre && B.ialt() === 55);
-    d.getElementById("bu-betal").click();
-    paastand("Betal trækker 55 kr., stiller flaskerne på lageret og lukker butikken", S.penge === 245 && S.antal("ethanol") === 1 && S.antal("ethansyre") === 1 &&
-        !d.getElementById("butik").classList.contains("vis") && d.querySelectorAll("#fb-hylde .flaske").length === 2);
-    d.querySelector("#fb-hylde .flaske[data-id=ethanol]").click();
-    var linje1 = S.beskedTekst();
-    d.querySelector("#fb-hylde .flaske[data-id=ethansyre]").click();
-    var linje2 = S.beskedTekst();
-    paastand("linjen siger næste skridt efter hvert klik", /et stof mere/.test(linje1) && /svovlsyre og varme/.test(linje2), linje1 + " | " + linje2);
-    d.getElementById("fb-start").click(); R.spring();
-    paastand("Start uden svovlsyre og varme: Ikke endnu, og blandingen bliver i kolben", /Ikke endnu/.test(S.beskedTekst()) && R.iKolben && S.leveret === 0);
-    paastand("hintknappen lyser stille efter fejlen", d.getElementById("fb-knap").classList.contains("peg"));
-    d.getElementById("fb-hplus").click(); d.getElementById("fb-varme").click();
-    d.getElementById("fb-start").click(); R.spring();
-    paastand("med svovlsyre og varme bliver ordren leveret: 180 kr. og 50 kr. for et nyt stof", S.leveret === 1 && S.penge === 245 + 180 + 50 &&
-        S.tjent === 230 && /Leveret/.test(S.beskedTekst()) && /esterkortet/.test(S.beskedTekst()), S.penge + " " + S.beskedTekst());
-    tekster.push(S.beskedTekst());
-    /* Papirkortet bliver paa den leverede ordre, til eleven trykker Naeste ordre */
-    var skort = d.getElementById("fb-skort");
-    var bliv = skort.querySelector(".sk-bund.bliv.god");
-    paastand("kortet bliver på den leverede ordre med en grøn forklaring og Næste ordre, dér hvor hintknappen stod",
-        /ethyl\(ethanoat\) til neglelakfjerner/.test(tekst("fb-opgave")) && !!bliv && /Leveret/.test(bliv.textContent) &&
-        !!bliv.querySelector(".sk-videre") && /Næste ordre/.test(bliv.querySelector(".sk-videre").textContent) &&
-        d.getElementById("fb-status").hidden && S.ordrer[0].maal === "ethyl(methanoat)" && !/ethyl\(methanoat\)/.test(skort.textContent), skort.textContent);
-    var pladsFoer = JSON.stringify(R.plads), betFoer = JSON.stringify(R.bet);
-    skort.classList.remove("blink");
-    d.getElementById("fb-start").click();
-    var blinkStart = skort.classList.contains("blink");
-    skort.classList.remove("blink");
-    d.getElementById("fb-varme").click();
-    var blinkVarme = skort.classList.contains("blink");
-    S.lager.ethanol = 1; R.bygHylde();
-    d.querySelector("#fb-hylde .flaske[data-id=ethanol]").click();
-    paastand("reaktoren er låst, mens kortet venter på Næste ordre: Start, Varme og lageret får kortet til at blinke",
-        blinkStart && blinkVarme && skort.classList.contains("blink") && JSON.stringify(R.plads) === pladsFoer && JSON.stringify(R.bet) === betFoer && !R.auto,
-        blinkStart + " " + blinkVarme + " " + JSON.stringify(R.plads));
-    S.lager.ethanol = 0; R.bygHylde();
-    bliv.querySelector(".sk-videre").click();
-    paastand("Næste ordre viser den nye ordre, og rosen står ikke under den", /ethyl\(methanoat\)/.test(tekst("fb-opgave")) && !/Leveret/.test(skort.textContent) &&
-        !d.getElementById("fb-status").hidden && d.getElementById("fb-bliv").hidden && !!skort.querySelector("#fb-knap") && !S.bliv, skort.textContent);
-    paastand("serien står på 1, og esteren er på esterkortet", S.serie === 1 && S.kendt["ethyl(ethanoat)"] === 1 && tekst("fb-korttal") === "1" && tekst("fb-seriebonus") === "+10 %");
-    S.lager.butansyre = 1; R.bygHylde();
-    paastand("det, eleven selv har lavet, står forrest på lageret", d.querySelector("#fb-hylde .flaske").getAttribute("data-id") === "butansyre");
-    S.lager.butansyre = 0; R.bygHylde();
-    paastand("den leverede ester står ikke på lageret, og en ny kunde er kommet", !d.querySelector("#fb-hylde [data-id='p:ethyl(ethanoat)']") &&
-        S.ordrer.length === 3 && S.ordrer[0].maal === "ethyl(methanoat)");
-    /* Et forkert par haeldes ud og bryder serien */
-    koeb("ethansyre"); koeb("methansyre");
-    R.laeg("ethansyre", 0); R.laeg("methansyre", 1); R.start(); R.spring();
-    paastand("to syrer bliver hældt ud, og serien er brudt", !R.iKolben && R.plads[0] === null && /To syrer/.test(S.beskedTekst()) && /Serien er brudt/.test(S.beskedTekst()) && S.serie === 0);
-    tekster.push(S.beskedTekst());
-
-    /* Traek en flaske hen paa en plads med musen (PointerEvents) */
-    koeb("butan1ol");
-    var kort = d.querySelector("#fb-hylde .flaske[data-id=butan1ol]"), pl = d.getElementById("fb-plads1");
-    var a = kort.getBoundingClientRect(), b = pl.getBoundingClientRect();
-    function pe(type, el, x, y) { el.dispatchEvent(new W.PointerEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0, pointerId: 1 })); }
-    pe("pointerdown", kort, a.left + 10, a.top + 10);
-    pe("pointermove", d, a.left + 40, a.top + 40);
-    pe("pointermove", d, b.left + 20, b.top + 20);
-    pe("pointerup", d, b.left + 20, b.top + 20);
-    paastand("en flaske kan trækkes hen på plads 2", R.plads[1] === "butan1ol" && R.plads[0] === null, JSON.stringify(R.plads));
-
-    /* ------------------------------------------------------------------ */
-    overskrift("6. Pengene: de ti første ordrer");
-    forfra();
-    var brugt = 0, lev = 0, ventet = 0, serie = 0, mindst = 300, trinF = [];
-    F.faste.forEach(function (f) {
-        var maal = f.maal;
-        var i = S.ordrer.map(function (o) { return o.maal; }).indexOf(maal);
-        if (i < 0) return;
-        S.vaelgOrdre(i);
-        var h0 = S.hintNu();
-        if (h0.trin.length !== 3) trinF.push(maal);
-        for (var n = 0; n < 3; n++) {
-            var h = S.hintNu();
-            if (!h.svar) break;
-            h.trin.forEach(function (t) { tekster.push(t); });
-            h.svar.forEach(function (id) {
-                if (S.antal(id) - R.reserveret(id) > 0) return;
-                if (K.stof(id).hylde) brugt += koeb(id);
-            });
-            mindst = Math.min(mindst, S.penge);
-            R.laeg(h.svar[0], 0); R.laeg(h.svar[1], 1); R.saetBet(h.hplus, h.varme);
-            var l0 = S.leveret;
-            R.start(); R.spring();
-            tekster.push(S.beskedTekst());
-            if (S.leveret > l0) {
-                var v = K.stofEfterNavn(maal).vaerdi;
-                ventet += v + Math.round(v * Math.min(serie, F.serieMax) * F.seriePct / 100) + F.nyBonus;
-                serie++; lev++;
-                break;
+function del2(W) {
+    var NK = W.NK;
+    overskrift("2. Start med gemte fremskridt");
+    var m1 = NK.sims["fane-ordre"], m2 = NK.sims["fane-kort"];
+    paastand("fane 1 fortsætter ved Romkugler", m1.nr === 1 && m1.trinNr === 0, m1.nr);
+    paastand("opgave 1 har en stjerne", /★/.test(m1.knapper[0].textContent));
+    NK.visFane("fane-kort");
+    paastand("fane 2 fortsætter ved Fra ethen", m2.nr === 2 && m2.trinNr === 0, m2.nr);
+    m1.aabn(0);
+    paastand("en løst ordre står færdig med tavlen, stemplet og kassen", m1.tilstand === "bliv" && m1.sim.leveret && m1.sim.tavle === "udfald" && m1.sim.kasse === 180, m1.sim.kasse);
+    m2.aabn(0);
+    paastand("en løst opgave på fane 2 står færdig med ruten på kortet", m2.tilstand === "bliv" && m2.sim.lys.prim && m2.sim.lys.kond && m2.sim.stof.aldehyd === "butanal" && m2.sim.leveret && !m2.sim.fremme.alken);
+    NOEGLER.forEach(function (n) { localStorage.removeItem(n); });
+    aabn(del3);
+}
+function del3(W) {
+    try { hovedtest(W); }
+    catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); laegTilbage(); vis(); return; }
+    fabrikTest(W);
+}
+function hovedtest(W) {
+    var NK = W.NK, d = W.document, K = NK.Kemi, D = NK.Data, OM = NK.Opgavemotor;
+    var M = {}, lister = { ordre: D.ORDRE_OPG, kort: D.KORT_OPG };
+    FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; });
+    function af(v, s) { return typeof v === "function" ? v(s) : v; }
+    function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
+    function vent(m) { for (var i = 0; i < 1200 && (m.tilstand === "film" || m.sim.iGang() || m.flyver); i++) m.opdater(0.05); }
+    function vaelgRigtig(m) { var t = m.trin(); m.valgt = t.svar.map(function (s) { return !!s.ok; }).indexOf(true); m.indsend(); vent(m); }
+    function vaelgForkert(m) { var t = m.trin(); m.valgt = t.svar.map(function (s) { return !s.ok; }).indexOf(true); m.indsend(); }
+    function spilOpg(m, i) {
+        var galt = [];
+        m.aabn(i, true); m.opdater(0.05);
+        var o = m.opg[i];
+        for (var j = 0; j < o.trin.length; j++) {
+            var t = m.trin(), w;
+            if (!t) { galt.push(j + ": intet trin"); break; }
+            if (t.type === "handling") {
+                t.goer(m.sim);
+                for (w = 0; w < 2000 && m.trin() === t && m.tilstand === "trin"; w++) m.opdater(0.05);
+                vent(m);
+                if (t.erSvar) { if (m.tilstand !== "bliv") galt.push(j + ": " + t.spm); else if (j < o.trin.length - 1) m.videre(); }
+                else if (m.trin() === t && j < o.trin.length - 1) galt.push(j + ": handlingen gik ikke videre: " + t.spm);
+            } else if (t.type === "valg") {
+                vaelgRigtig(m);
+                if (m.tilstand !== "bliv") galt.push(j + ": " + t.spm);
+                else if (j < o.trin.length - 1) m.videre();
             }
         }
+        return galt;
+    }
+    /* Klik paa det, der har gul ramme, til handlingen er gjort (som en elev) */
+    function klikHandling(m) {
+        var t = m.trin(), n = 0;
+        while (m.trin() === t && m.tilstand === "trin" && n++ < 12) {
+            var o = m.opfordring();
+            if (!o) { frem(m, 0.5); continue; }
+            var st = m.sim.sted(o.id);
+            var pt = { x: st.x + st.b / 2, y: st.y + st.h / 2 };
+            if (m.hvadHer(pt) !== o.id) return "klikket ramte ikke " + o.id;
+            m.sim.klik(o.id, pt);
+            frem(m, 0.2); vent(m); frem(m, 1);
+        }
+        return m.trin() === t ? "handlingen blev ikke færdig" : "";
+    }
+
+    overskrift("3. Reglerne: esterne og oxidationen med bogens navne (R28)");
+    D.ORDRE.forEach(function (o) {
+        var u = K.reaktion(o.syre, o.alk, { hplus: true, varme: true });
+        paastand(o.syre + " og " + K.stof(o.alk).navn + " giver " + o.maal, u.slags === "ester" && u.produkt && u.produkt.navn === o.maal, u.produkt && u.produkt.navn);
     });
-    paastand("hvert hint er en trappe på tre trin", trinF.length === 0, trinF.join(", "));
-    paastand("de ti første ordrer kan leveres med hintenes opskrift", lev === 10, lev);
-    paastand("kassen går aldrig i minus undervejs", mindst >= 0, mindst);
-    paastand("det tjente er priserne, seriens 10 % pr. levering (højst 50 %) og 50 kr. pr. nyt stof", S.tjent === ventet && S.serie === 10, S.tjent + " ≠ " + ventet);
-    paastand("pengene passer: start − køb + tjent", S.penge === 300 - brugt + S.tjent, S.penge + " ≠ " + (300 - brugt + S.tjent));
-    var titelVentet = 0;
-    F.titler.forEach(function (t, i) { if (S.tjent >= t.fra) titelVentet = i; });
-    paastand("titlen følger det tjente", S.titelNr === titelVentet && S.titelNr >= 2 && tekst("fb-titel") === F.titler[titelVentet].titel, S.titelNr + " " + S.tjent);
-    paastand("efter de ti faste ordrer kommer der tilfældige, og ingen er ens", S.fasteNr === 10 && S.ordrer.length === 3 &&
-        S.ordrer.map(function (o) { return o.maal; }).filter(function (m, i, l) { return l.indexOf(m) === i; }).length === 3);
-
-    /* Forfremmelsen */
-    forfra();
-    S.tjent = 990;
-    var op = S.tjen(20);
-    paastand("ved 1000 kr. tjent bliver eleven laborant", op === true && S.titelNr === 1);
-    S.fejrTitel();
-    paastand("skiltet viser titlen og det udstyr, den giver adgang til", !d.getElementById("forfremmelse").hidden && tekst("ff-titel") === "Laborant" && /Reklameskilt/.test(tekst("ff-note")));
-    tekster.push(tekst("ff-note"));
-    d.getElementById("forfremmelse").click();
-
-    /* Boersen, tilbud og udstyr */
-    forfra();
-    var o0 = S.ordrer[0];
-    S.boers = { maal: o0.maal, pct: 50, t: 0 };
-    paastand("børsen giver 50 % mere på sin duft", S.pris(o0) === 270, S.pris(o0));
-    S.boers = { maal: "intet", pct: 0, t: 0 };
-    S.udstyr.vandudskiller = 1;
-    paastand("vandudskilleren giver 25 % mere for estere, men ikke for propanon", S.pris({ maal: "ethyl(ethanoat)" }) === 230 && S.pris({ maal: "propanon" }) === 90,
-        S.pris({ maal: "ethyl(ethanoat)" }));
-    S.udstyr = {};
-    S.tilbud = { id: "ethanol", t: 0 };
-    var pTilbud = S.stofPris("ethanol");
-    S.udstyr.kundekort = 1;
-    paastand("dagens tilbud sætter ethanol ned til 18 kr., og kundekortet giver 20 % oveni", pTilbud === 18 && S.stofPris("ethanol") === 14 && S.stofPris("methanol") === 12,
-        pTilbud + " " + S.stofPris("ethanol"));
-    S.udstyr = {}; S.tilbud = { id: "", t: 0 };
-    S.aabnButik();
-    B.laeg("skilt");
-    paastand("reklameskiltet kan ikke købes som lærling", !B.kurv.skilt && /laborant/.test(tekst("bu-boble")), tekst("bu-boble"));
-    tekster.push(tekst("bu-boble"));
-    S.titelNr = 1; S.penge = 500; B.vis();
-    d.querySelector("#bu-reoler .udstyrsvare[data-id=skilt]").click();
-    d.getElementById("bu-betal").click();
-    paastand("som laborant køber eleven skiltet for 400 kr. og får en fjerde kunde", S.udstyr.skilt === 1 && S.penge === 100 && S.ordrer.length === 4 &&
-        d.querySelectorAll("#fb-ordrer .ordrekort").length === 4 && d.querySelectorAll("#fb-udstyr .ud-plads.ejet").length === 1);
-    tekster.push(S.beskedTekst());
-
-    /* Lever fra lageret */
-    var o1 = S.ordrer[1], s1 = K.stofEfterNavn(o1.maal);
-    S.lager[s1.id] = 1; S.visOrdrer();
-    var lk = d.querySelector("#fb-ordrer .ordrekort:nth-child(2) .ok-lever");
-    var p1 = S.penge;
-    if (lk) lk.click();
-    paastand("et stof, der står på lageret, kan leveres med knappen på ordren", !!lk && S.penge === p1 + s1.vaerdi && !S.lager[s1.id] && S.leveret === 1, S.penge - p1);
-    tekster.push(S.beskedTekst());
-
-    paastand("en levering fra lageret bliver også på ordren, og Enter går til næste ordre", !!S.bliv && (S.enter(), !S.bliv));
-    /* Vis svaret bryder serien */
-    S.serie = 3; S.visSerie();
-    S.knap(); S.knap(); S.knap(); S.knap();
-    paastand("Vis svaret bryder serien", S.serie === 0 && /Svaret/.test(S.beskedTekst()));
-    tekster.push(S.beskedTekst());
-
-    /* Tom kasse: banken laaner */
-    S.penge = 5; S.lager = {}; S.tjekLaan();
-    paastand("med tom kasse og tomt lager låner banken 200 kr.", S.penge === 205);
-    tekster.push(S.beskedTekst());
-
-    /* Fabrikken huskes */
-    S.gem();
-    var gemtNu = JSON.parse(W.localStorage.getItem("nk-sb4.5-fabrik2") || "{}");
-    paastand("fabrikken gemmes i browseren med penge, udstyr og esterkort", gemtNu.penge === 205 && gemtNu.udstyr && gemtNu.udstyr.skilt === 1 && !!gemtNu.kendt);
-
-    /* Forfra kraever to tryk */
-    S.bekraeft = 0; S.penge = 999;
-    S.nulstil();
-    var efterEt = S.penge;
-    S.nulstil();
-    paastand("Forfra kræver to tryk og rydder udstyr, serie og esterkort", efterEt === 999 && S.penge === 300 && !S.udstyr.skilt && S.ordrer.length === 3 && Object.keys(S.kendt).length === 0);
-    S.bekraeft = 0;
-    d.getElementById("fb-forfra").textContent = "Forfra ↺";
-
-    /* Esterkortet */
-    forfra();
-    var EK = S.kortet;
-    paastand("esterkortet har 49 estere og 3 særlige stoffer", EK.ialt === 52 && d.querySelectorAll("#fb-kortmini > i").length === 49 &&
-        d.querySelectorAll("#fb-kortmini .ek-mini-saer i").length === 3, EK.ialt);
-    var pe1 = K.reaktion("ethansyre", "pentan1ol", BET).produkt;
-    var foerste = EK.opdag(pe1), anden = EK.opdag(pe1);
-    paastand("et stof er kun nyt første gang", foerste === true && anden === false && EK.antal() === 1);
-    paastand("syrer og aldehyder er ikke på kortet", EK.opdag(K.stof("butansyre")) === false);
-    d.getElementById("fb-kortknap").click();
-    var celler = d.querySelectorAll("#ek-gitter td");
-    var kendte = d.querySelectorAll("#ek-gitter td.kendt");
-    paastand("det store kort viser kun det, eleven har lavet: 1 navn og 48 spørgsmålstegn", d.getElementById("esterkort").classList.contains("vis") &&
-        celler.length === 49 && kendte.length === 1 && /pentyl\(ethanoat\)/.test(kendte[0].textContent) && d.querySelectorAll("#ek-gitter td.ukendt").length === 48);
-    paastand("navnet står i alkoholens og syrens farve", !!kendte[0].querySelector(".t-alk") && kendte[0].querySelector(".t-syre").textContent === "(ethanoat)");
-
-    /* ------------------------------------------------------------------ */
-    overskrift("7. Tavlen og layoutet");
-    var ramme = document.getElementById("ramme");
-    var maal = [[1100, 650], [1300, 820], [1500, 900], [1600, 950]];
-    var par = [["ethansyre", "ethanol", BET], ["pentansyre", "pentan1ol", BET], ["salicylsyre", "methanol", BET], ["ethansyre", "salicylsyre", BET],
-        ["octan1ol", "permanganat", { varme: true }], ["propan2ol", "permanganat", { varme: true }], ["methanol", "permanganat", { varme: true }],
-        ["ethansyre", "ethanol", {}], ["ethanol", "ethanol", BET], ["methansyre", "permanganat", { varme: true }], ["methansyre", "ethansyre", BET]];
-    var tF = [], skalaMin = {}, lF = [], tavleMaal = {};
-    var kortH = {}, langHint = "";
-    F.faste.concat(F.tilfaeldige).forEach(function (o) {
-        var h = NK.Fane.hintTekster(o.maal, function () { return false; });
-        h.trin.forEach(function (t) { if (t.length > langHint.length) langHint = t; });
+    var ox = [["butan1ol", "butansyre", "butanal"], ["propan1ol", "propansyre", "propanal"], ["propan2ol", "propanon", null], ["ethanol", "ethansyre", "ethanal"]];
+    ox.forEach(function (x) {
+        var u = K.reaktion(x[0], "permanganat", { varme: true });
+        paastand(K.stof(x[0]).navn + " oxideres til " + x[1] + (x[2] ? " over " + x[2] : " (en keton)"), u.produkt && u.produkt.navn === x[1] && (x[2] ? u.mellem === x[2] : u.keton), (u.produkt && u.produkt.navn) + " " + u.mellem);
     });
-    maal.forEach(function (m) { kortH[m[1]] = 0; });
-    S.naesteLinje();
-    /* Lageret fyldt, saa flaskerne staar i to raekker */
-    D.STOFFER.forEach(function (x) { if (x.hylde) S.lager[x.id] = 1; });
-    S.lager.butansyre = 1;
-    R.bygHylde();
-    maal.forEach(function (m) {
-        ramme.style.width = m[0] + "px";
-        ramme.style.height = m[1] + "px";
-        R.tilpas();
-        var T = R.tavle;
-        par.forEach(function (p) {
-            var u = K.reaktion(p[0], p[1], p[2]);
-            T.vis({ type: "udfald", udfald: u });
-            T.tilpas();
-            T.spring();
-            if (!T.plan) { tF.push(m.join("×") + " " + p.join("+") + " ingen plan"); return; }
-            T.tegn();
-            var last = T.plan.billeder[T.plan.billeder.length - 1].pos;
-            Object.keys(last).forEach(function (k) {
-                var q = last[k];
-                if (q.a > 0.05 && (q.x < 4 || q.x > T.L.b - 4 || q.y < 4 || q.y > T.L.h - 4)) tF.push(m.join("×") + " " + p.join("+") + " uden for");
+    var u2 = K.reaktion("propanon", "permanganat", { varme: true });
+    paastand("propanon oxideres ikke videre (som på kortet)", !u2.produkt, u2.slags);
+    paastand("butansyre fører butikken ikke (gen 2's udsolgt)", D.FABRIK.udsolgt.some(function (x) { return x.id === "butansyre"; }));
+    var navne = [];
+    D.KORT.forEach(function (o) { navne.push(o.maal); });
+    ["butansyre", "butan-1-ol", "butanal", "propan-2-ol", "ethen", "ethanol", "ethansyre", "ethanal", "propan-1-ol", "propansyre", "propanal", "ethyl(butanoat)", "propyl(propanoat)"].forEach(function (n) { navne.push(n); });
+    var ulaeste = navne.filter(function (n) { try { return !NK.NavnLaeser.laes(n).mol; } catch (e) { return true; } });
+    paastand("alle stoffer på syntesekortet kan tegnes som zigzagformel", !ulaeste.length, ulaeste.join(", "));
+
+    overskrift("4. Fane 1 Ordren");
+    var m = M.ordre, s = m.sim;
+    NK.visFane("fane-ordre");
+    m.aabn(0, true); m.opdater(0.05);
+    paastand("fra start er der ingen flasker på bordet (R13)", ["alk", "syre", "svovl"].every(function (x) { return !s.lab.fl[x].vis; }));
+    paastand("alkoholen under navnet står som ? med gul ramme", s.spm === "alk" && !s.svar.alk);
+    vaelgForkert(m);
+    paastand("et forkert svar giver forklaringen og ingen stjerne", m.tilstand === "trin" && m.fejlet && /Ikke rigtigt/.test(m.eBesked.textContent));
+    vaelgRigtig(m);
+    paastand("ethanol flyver ned under ethyl, og ethanolflasken kommer frem", s.svar.alk && s.lab.fl.alk.vis && !s.lab.fl.syre.vis && m.tilstand === "bliv");
+    m.videre(); vaelgRigtig(m); m.videre(); frem(m, 1);
+    paastand("trin 3 er en handling med alle tre flasker, og ethanolflasken har gul ramme", m.trinNr === 2 && m.trin().type === "handling" &&
+        ["alk", "syre", "svovl"].every(function (x) { return s.lab.fl[x].vis; }) && m.opfordring() && m.opfordring().id === "fl:alk");
+    paastand("varmekappen kan ikke klikkes, før de tre stoffer er i kolben", !m.tillad("kappe"));
+    paastand("tavlen er tom, før stofferne er i kolben", s.tavle === "tom");
+    var g = klikHandling(m);
+    paastand("eleven klikker på flaskerne én ad gangen og tænder for varmekappen", !g && ["alk", "syre", "svovl"].every(function (x) { return s.lab.fl[x].brugt; }) && s.lab.niv > 0.3, g);
+    paastand("tavlen viser esterdannelsen, og kortet spørger om svovlsyrens rolle", s.tavle === "udfald" && s.udfald.produkt.navn === "ethyl(ethanoat)" && m.trinNr === 3 && m.tilstand === "trin");
+    paastand("intet stempel, før der er svaret", !s.leveret);
+    vaelgRigtig(m);
+    frem(m, 1);
+    paastand("efter svaret er ordren leveret, og kassen har fået 180 kr.", s.leveret && s.kasse === 180 && m.tilstand === "bliv" && !!m.status.neglelak);
+    [1, 2].forEach(function (i) {
+        var gg = spilOpg(m, i);
+        paastand("opgave " + (i + 1) + " (" + m.opg[i].navn + ") kan gennemføres", !gg.length && !!m.status[m.opg[i].id], gg.join("; "));
+    });
+    paastand("efter tre ordrer er kassen 650 kr.", s.kasse === 650, s.kasse);
+    var medSvovl = D.ORDRE_OPG.filter(function (o) { return o.trin.some(function (t) { return t.type === "handling" && /svovlsyre/.test(t.spm); }); });
+    paastand("esteren laves kun i kolben én gang på fanen (Niels 27. dec.)", medSvovl.length === 1 && medSvovl[0].id === "neglelak");
+    paastand("Romkugler er ét spørgsmål, og fanen har syv spørgsmål og to handlinger", D.ORDRE_OPG[1].trin.length === 1 &&
+        D.ORDRE_OPG.reduce(function (n, o) { return n + o.trin.length; }, 0) === 9 && D.ORDRE_OPG.reduce(function (n, o) { return n + o.trin.filter(function (t) { return t.type === "valg"; }).length; }, 0) === 7);
+    m.aabn(2, true); m.opdater(0.05);
+    var paere = NK.Kemi.stofEfterNavn("propyl(ethanoat)").mol.atomer.filter(function (a) { return a.el === "C"; }).length;
+    paastand("Pærebolsjer: esteren har 5 carbonatomer, og svaret er 5", paere === 5 && m.trin().svar.filter(function (x) { return x.ok; })[0].t === "5", paere);
+    paastand("Pærebolsjer: arket viser esteren, og flaskerne venter", s.ark === "ester" && !s.lab.fl.alkohol.vis && !s.lab.fl.ester.vis);
+    vaelgRigtig(m); m.videre(); frem(m, 1);
+    g = klikHandling(m);
+    paastand("propan-1-ol og esteren hældes i hver sit glas vand", !g && s.haeldt(["alkohol", "ester"]) && /dårligere i vand/.test(af(m.trin().spm, s)), g);
+    vaelgRigtig(m); m.videre(); vaelgRigtig(m);
+    paastand("til sidst sammenlignes tre estere, og ordren er leveret", s.ark === "tal" && s.leveret && m.tilstand === "bliv");
+
+    overskrift("5. Fane 2 Syntesekortet");
+    m = M.kort; s = m.sim;
+    NK.visFane("fane-kort");
+    m.aabn(0, true); m.opdater(0.05);
+    function fremme() { return Object.keys(s.fremme).sort().join(); }
+    paastand("fra start står kun esteren på kortet (Niels 27. dec.: kun de nødvendige kort)", Object.keys(NK.SimKort.PILE).length === 5 && s.stof.ester === "ethyl(butanoat)" &&
+        !s.fremme.alken && !s.fremme.keton && !s.fremme.alkohol, fremme());
+    paastand("carboxylsyren står som ?", s.spm === "syre" && !s.stof.syre);
+    paastand("der står ingen seddel over kolben, før et forsøg er i gang", !s.forsoeg);
+    vaelgRigtig(m);
+    paastand("butansyre kommer frem som udsolgt", s.lab.fl.butansyre.vis && s.lab.fl.butansyre.udsolgt && s.stof.syre === "butansyre");
+    m.videre(); vaelgForkert(m);
+    paastand("et forkert svar om alkoholen bliver forklaret", /keton/.test(m.eBesked.textContent) || /Ethanol/.test(m.eBesked.textContent));
+    vaelgRigtig(m); m.videre(); frem(m, 1);
+    paastand("pilene fra alkohol over aldehyd til carboxylsyre lyser", s.lys.prim && s.lys.ox2 && !s.lys.sek && s.stof.aldehyd === "butanal");
+    paastand("butansyren er væk, og butan-1-ol og kaliumpermanganat står frem", !s.lab.fl.butansyre.vis && s.lab.fl.alk.vis && s.lab.fl.ox.vis && !s.lab.fl.svovl.vis);
+    paastand("sedlen over kolben siger, at forsøg 1 laver butansyre", s.forsoeg && /Forsøg 1/.test(s.forsoeg.nr) && /Butansyre/.test(s.forsoeg.t) && !/ethyl/.test(s.forsoeg.t));
+    s.klik("fl:alk"); frem(m, 4);
+    s.klik("fl:ox"); frem(m, 1.5);
+    paastand("væsken i kolben er violet, når permanganaten er hældt i", /120, 28, 150/.test(s.lab.vfarve));
+    vent(m); frem(m, 1);
+    paastand("efter oxidationen er væsken næsten farveløs, og butansyren skal renses", /238, 214, 224/.test(s.lab.vfarve) && s.lavet.syre && !s.lavet.ren && m.trinNr === 3 && /renset/.test(af(m.trin().spm, s)), s.lab.vfarve);
+    paastand("svovlsyren er ikke fremme, før butansyren er renset", !s.lab.fl.svovl.vis);
+    g = klikHandling(m);
+    paastand("rensningen tømmer kolben og giver en flaske med ren butansyre", !g && s.lavet.ren && s.lab.niv === 0 && s.lab.fl.ren.vis, g);
+    paastand("esteren laves i et nyt forsøg i en ren kolbe", /Forsøg 2/.test(s.forsoeg.nr) && !s.lab.fl.alk.vis && !s.lab.fl.ox.vis && s.lab.fl.svovl.vis);
+    g = klikHandling(m);
+    paastand("esteren er lavet, og kortet spørger, hvorfor vandet skulle væk", !g && s.lavet.ester && /vandet væk/.test(af(m.trin().spm, s)) && !s.leveret, g);
+    vaelgRigtig(m);
+    paastand("ordren er leveret efter det sidste svar", s.leveret && !!m.status.ananas);
+    [0, 1, 2, 3].forEach(function (i) {
+        var gg = spilOpg(m, i);
+        paastand("opgave " + (i + 1) + " (" + m.opg[i].navn + ") kan gennemføres", !gg.length && !!m.status[m.opg[i].id], gg.join("; "));
+        paastand("alkenen er kun på kortet i Fra ethen, og ketonen kun i Acetone (" + m.opg[i].navn + ")", !!s.fremme.alken === (i === 2) && !!s.fremme.keton === (i === 1), fremme());
+    });
+    paastand("ingen opgave spørger, hvor mange trin syntesen har", !/hvor mange trin/i.test(JSON.stringify(D.KORT_OPG)));
+    spilOpg(m, 1);
+    paastand("Acetone: pilen mod keton lyser, og propanon står i kassen", s.lys.sek && s.stof.keton === "propanon" && !s.lys.prim);
+    spilOpg(m, 2);
+    paastand("Fra ethen: additionen og ruten til esteren lyser", s.lys.add && s.lys.prim && s.lys.ox2 && s.lys.kond && s.stof.aldehyd === "ethanal");
+
+    overskrift("6. Sproget og titlerne (R7, R28, R32)");
+    var tekster = [];
+    FANER.forEach(function (fn) {
+        var mm = M[fn];
+        lister[fn].forEach(function (o, i) {
+            mm.aabn(i, true);
+            o.trin.forEach(function (t) {
+                [t.spm, t.slut, t.svarTekst].forEach(function (x) { if (x) tekster.push(af(x, mm.sim)); });
+                (af(t.hint, mm.sim) || []).forEach(function (h) { tekster.push(af(h, mm.sim)); });
+                (t.svar || []).forEach(function (x) { tekster.push(af(x.t, mm.sim)); if (x.forkl) tekster.push(af(x.forkl, mm.sim)); });
             });
-            if (T.plan.s) skalaMin[m[0]] = Math.min(skalaMin[m[0]] || 99, T.plan.s);
         });
-        tavleMaal[m[0]] = T.L.b + "×" + T.L.h;
-        var sc = d.querySelector(".scene"), p = d.querySelector(".panel"), top = d.querySelector(".top");
-        if (p.scrollWidth > p.clientWidth + 1) lF.push(m.join("×") + " panelet er for bredt");
-        if (top.scrollWidth > top.clientWidth + 1) lF.push(m.join("×") + " toplinjen er for bred");
-        /* Papirkortet med det laengste hint: oeverst i scenen, over lageret, og kolben er stadig stor nok */
-        S.besked('<span class="b-maerke">Hint 3 af 3</span> ' + NK.html(langHint), "hint");
-        S.tilpas();
-        var kt = d.getElementById("fb-skort").getBoundingClientRect(), r = sc.getBoundingClientRect();
-        var lg = d.querySelector(".lager").getBoundingClientRect();
-        if (kt.top < r.top || kt.bottom > lg.top + 1) lF.push(m.join("×") + " kortet daekker lageret");
-        if (Math.abs((kt.left + kt.right) / 2 - (r.left + r.right) / 2) > 2) lF.push(m.join("×") + " kortet står ikke i midten");
-        var arb = d.querySelector(".arbejde").getBoundingClientRect();
-        if (arb.bottom > r.bottom + 1) lF.push(m.join("×") + " arbejdsfladen er skåret af");
-        if (kt.height > kortH[m[1]] + 0.5) kortH[m[1]] = kt.height;
-        S.naesteLinje();
-        S.tilpas();
-        var kb = d.querySelector(".kolbe").getBoundingClientRect();
-        if (kb.height < 200) lF.push(m.join("×") + " kolben er " + Math.round(kb.height) + " px");
-        var tv = d.getElementById("fb-tavleboks").getBoundingClientRect();
-        if (tv.width < 320 || tv.height < 200) lF.push(m.join("×") + " tavlen er " + Math.round(tv.width) + "×" + Math.round(tv.height));
-        if (tv.width > 600 || tv.height > 390) lF.push(m.join("×") + " tavlen er for stor");
-        var bt = d.querySelector(".betjening").getBoundingClientRect(), rk = d.getElementById("fb-reaktor").getBoundingClientRect();
-        if (bt.top < rk.top - 1 || bt.bottom > rk.bottom + 1) lF.push(m.join("×") + " knapperne ved kolben er skåret af");
     });
-    paastand("tavlen kan bygges for alle slags reaktioner fra 1100 × 650 til 1600 × 950", tF.length === 0, tF.slice(0, 3).join(", "));
-    paastand("bindingerne er mindst 15 px lange ved 1100 × 650 og 21 px fra 1300 × 820", skalaMin[1100] >= 15 &&
-        skalaMin[1300] >= 21 && skalaMin[1500] >= 21 && skalaMin[1600] >= 21, JSON.stringify(skalaMin).replace(/(\.\d)\d+/g, "$1") + " " + JSON.stringify(tavleMaal));
-    paastand("toplinje, panel, papirkort, lager, kolbe og tavle kan være der i alle fire størrelser med to rækker flasker og det længste hint", lF.length === 0, lF.slice(0, 4).join(", ") + " " + JSON.stringify(kortH).replace(/(\.\d)\d+/g, "$1"));
-    S.naesteLinje();
-    /* Butikken kan vaere paa skaermen */
-    var bF = [];
-    S.aabnButik(); B.laeg("ethanol"); B.laeg("ethansyre"); B.laeg("permanganat"); B.laeg("pentan1ol");
-    maal.forEach(function (m) {
-        ramme.style.width = m[0] + "px";
-        ramme.style.height = m[1] + "px";
-        var bu = d.querySelector(".butik").getBoundingClientRect();
-        if (bu.left < 0 || bu.top < 0 || bu.right > m[0] || bu.bottom > m[1]) bF.push(m.join("×") + " butikken stikker ud");
-        var be = d.getElementById("bu-betal").getBoundingClientRect();
-        if (be.bottom > bu.bottom || be.height < 20) bF.push(m.join("×") + " Betal kan ikke ses");
-        var re = d.getElementById("bu-reoler");
-        if (m[1] >= 820 && re.scrollHeight > re.clientHeight + 1) bF.push(m.join("×") + " reolerne skal rulles");
+    var alt = tekster.join("\n") + "\n" + d.getElementById("teori").textContent;
+    paastand("ingen tankestreger", !/[–—]/.test(alt));
+    paastand("intet talesprog (altså, Husk)", !/\baltså\b|\bHusk\b/.test(alt));
+    var udenParentes = alt.match(/\b(methyl|ethyl|propyl|butyl|pentyl)(methanoat|ethanoat|propanoat|butanoat)\b/g);
+    paastand("esternavnene har parentes som i bogen", !udenParentes, (udenParentes || []).slice(0, 3).join(", "));
+    paastand("ingen trivialnavne som acetat og intet \"afgivne elektroner\"", !/acetat|afgivne elektroner/i.test(alt));
+    paastand("ingen ikoner i teksterne", !/[\u{1F300}-\u{1FAFF}]/u.test(alt));
+    var titelfejl = [];
+    FANER.forEach(function (fn) { lister[fn].forEach(function (o) { o.trin.forEach(function (t) { (t.svar || []).forEach(function (x) { if (x.ok && String(af(x.t, M[fn].sim)).toLowerCase() === o.navn.toLowerCase()) titelfejl.push(o.navn); }); }); }); });
+    paastand("intet rigtigt svar står alene i opgavens titel (R32)", !titelfejl.length, titelfejl.join(", "));
+    paastand("teorien linker til B4.5 og B4.7", /b4-5-estere/.test(d.getElementById("teori").innerHTML) && /b4-7-overblik/.test(d.getElementById("teori").innerHTML));
+    paastand("tavlen på arket er lyst papir uden trivialnavne", NK.Tavlen.FARVE.braet === "#fbfaf6" && NK.Tavlen.udenTrivialnavne);
+
+    overskrift("7. Layoutet i 1229 x 552, 1536 x 690 og 1920 x 1080 (R3, R6)");
+    [[1229, 552], [1536, 690], [1920, 1080]].forEach(function (gg) {
+        ramme.style.width = gg[0] + "px"; ramme.style.height = gg[1] + "px";
+        void ramme.offsetHeight;
+        W.dispatchEvent(new W.Event("resize"));
+        var hoejst = 0, hvor = "", linjerMaks = 0, hvor2 = "";
+        FANER.forEach(function (fn) {
+            NK.visFane("fane-" + fn);
+            var m2 = M[fn];
+            m2.tilpas(); m2.layout();
+            function maal(navn) {
+                var h = m2.kort.offsetHeight, sp = m2.kort.querySelector(".sk-spm");
+                if (h > hoejst) { hoejst = h; hvor = fn + "/" + navn; }
+                if (sp) { var lin = Math.round(sp.offsetHeight / 26); if (lin > linjerMaks) { linjerMaks = lin; hvor2 = fn + "/" + navn; } }
+            }
+            lister[fn].forEach(function (o, i) {
+                m2.aabn(i, true);
+                o.trin.forEach(function (t, j) {
+                    var navn = o.id + "-" + (j + 1), sm = m2.sim;
+                    m2.trinNr = j; m2.nytTrin(); m2.opdater(0.05); maal(navn);
+                    (af(t.hint, sm) || []).forEach(function (h, q) { m2.hjaelp = q + 1; m2.sig("<b>Hint 3 af 3.</b> " + OM.rig(af(h, sm)), "hint"); maal(navn + " hint"); });
+                    (t.svar || []).forEach(function (x) { if (!x.ok && x.forkl) { m2.fejl(af(x.forkl, sm)); maal(navn + " fejl"); } });
+                    if (t.type === "valg") m2.valgt = t.svar.map(function (x) { return !!x.ok; }).indexOf(true);
+                    m2.besked = { h: "", kl: "" };
+                    m2.tilstand = "bliv"; m2.vis(); maal(navn + " rigtigt");
+                });
+                if (o.faerdig) { m2.aabn(i, true); o.faerdig(m2.sim); maal(o.id + " færdig"); }
+            });
+        });
+        paastand(gg.join(" x ") + ": kortet er højst 168 px (" + hoejst + " ved " + hvor + ")", hoejst <= 168 || gg[0] < 1100, hoejst);
+        paastand(gg.join(" x ") + ": spørgsmålet fylder højst to linjer (" + linjerMaks + " ved " + hvor2 + ")", linjerMaks <= 2, linjerMaks);
+        paastand(gg.join(" x ") + ": siden kan ikke scrolles", d.documentElement.scrollHeight <= d.documentElement.clientHeight + 1 && d.documentElement.scrollWidth <= d.documentElement.clientWidth + 1);
     });
-    paastand("butikken og Betal kan være på skærmen i alle fire størrelser", bF.length === 0, bF.slice(0, 3).join(", "));
-    ramme.style.width = "1300px";
-    ramme.style.height = "820px";
+    ramme.style.width = "1536px"; ramme.style.height = "690px";
+    W.dispatchEvent(new W.Event("resize"));
+    FANER.forEach(function (fn) { M[fn].status = {}; M[fn].variant = {}; });
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER }, paastand, overskrift);
+}
 
-    /* ------------------------------------------------------------------ */
-    overskrift("8. Sproget og skriften");
-    (function saml(x) {
-        if (typeof x === "string") tekster.push(x);
-        else if (Array.isArray(x)) x.forEach(saml);
-        else if (x && typeof x === "object") Object.keys(x).forEach(function (k) { saml(x[k]); });
-    }({ DUFTE: D.DUFTE, BRUG: D.BRUG, KUNDER: D.KUNDER, U: F.udsolgt, T: F.titler, UD: F.udstyr }));
-    S.kortet.aabn();
-    tekster.push(d.body.textContent);
-    var tanke = tekster.filter(function (t) { return /[–—]/.test(t); });
-    paastand("ingen tankestreger", tanke.length === 0, tanke.slice(0, 2).join(" | "));
-    var en = tekster.filter(function (t) { return /[A-Za-z)]¹[⁺⁻]|[A-Za-z)]1[+−](?![\d ])/.test(t); });
-    paastand("ingen 1+ eller 1− som ladning", en.length === 0, en.slice(0, 2).join(" | "));
-    var ascii = tekster.filter(function (t) { return ASCII_ORD.test(t); });
-    paastand("ingen ord uden æ, ø og å", ascii.length === 0, ascii.slice(0, 2).map(function (t) { return t.match(ASCII_ORD)[0]; }).join(" | "));
-    var smaa = [];
-    d.querySelectorAll(".top *, .panel *, .lager *, .scenekort *, .reaktor *, .butik *, .ek-boks *").forEach(function (e) {
-        if (!e.childNodes.length || !e.textContent.trim() || !e.getClientRects().length) return;
-        var egen = Array.prototype.some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
-        if (!egen) return;
-        var px = parseFloat(W.getComputedStyle(e).fontSize);
-        if (px < 11.5) smaa.push(e.className + " " + px);
-    });
-    paastand("ingen tekst under 11,5 px i toplinjen, lageret, kolben, panelet, butikken og esterkortet", smaa.length === 0, smaa.slice(0, 4).join(", "));
-
-    /* ------------------------------------------------------------------ */
-    overskrift("9. Papirkortet");
-    forfra();
-    var kortEl = d.getElementById("fb-skort");
-    paastand("papirkortet er slået til (body.papirkort og faelles/papirkort.css)", d.body.classList.contains("papirkort") &&
-        !!d.querySelector('link[href="../faelles/papirkort.css"]') && !!(W.NK.Papir && W.NK.Papir.bliv));
-    paastand("kortet står i scenen og ikke i panelet", !!kortEl.closest(".scene") && !kortEl.closest(".panel") && kortEl.parentNode.firstElementChild === kortEl);
-    paastand("der er ingen statuslinje og ingen ordrelinje", !d.querySelector(".statuslinje") && !d.getElementById("fb-ordrelinje"));
-    paastand("Forfra står i panelet og ikke på kortet", !!d.getElementById("fb-forfra").closest(".panel") && !kortEl.querySelector("#fb-forfra"));
-    paastand("hintknappen er en stille knap på kortet", !!kortEl.querySelector("#fb-knap.knap.hjaelp") && /Giv et hint/.test(tekst("fb-knap")));
-    var sidst = d.querySelector(".scene").lastElementChild;
-    paastand("arbejdsfladen er det nederste i scenen", sidst.classList.contains("arbejde"), sidst.className);
-    paastand("kortet viser ordren med etiketten Ordre og næste skridt", kortEl.querySelector(".sk-chip").textContent === "Ordre" &&
-        /Neglesalonen vil have ethyl\(ethanoat\)/.test(tekst("fb-opgave")) && /butikken/.test(tekst("fb-opgave")), tekst("fb-opgave"));
-
-    /* ------------------------------------------------------------------ */
-    overskrift("10. ChatGPT-figurerne (figurrunden 4. dec. 2026)");
-    var G = NK.Reaktor.geo(), kb = G.kolbe, bd = G.bad;
-    paastand("apparatet, flaskerne og butikkens facade er hentet fra bil/ og bruges", G !== NK.Reaktor.GEO && G.b > 200 &&
-        d.body.classList.contains("bil-flasker") && d.body.classList.contains("bil-butik"), d.body.className + " " + G.b);
-    paastand("kolben ligger inde i billedet, og vandet står i skålen under kanten og over bunden",
-        kb.x - kb.r > 0 && kb.x + kb.r < G.b && kb.y - kb.r > G.hals.y0 && G.hals.y1 <= kb.y - kb.r + 2 &&
-        bd.x0 < kb.x - kb.r && bd.x1 > kb.x + kb.r && bd.y0 > bd.kant && bd.y0 < bd.bund && kb.y + kb.r < bd.bund &&
-        G.koeler.y0 < G.koeler.y1 && G.koeler.y1 < G.hals.y0 && G.plade.y0 > bd.bund && G.lampe.y > G.plade.y1 && G.lampe.y < G.h, JSON.stringify(G));
-    S.lager.ethanol = 1; R.bygHylde();
-    var fl = d.querySelector("#fb-hylde .flaske[data-id=ethanol]");
-    var flBil = fl && fl.querySelector(".fl-bil"), flNavn = fl && fl.querySelector(".sk-navn");
-    var flBg = flBil ? W.getComputedStyle(flBil).backgroundImage : "";
-    paastand("flasken på lageret er ChatGPT-flasken med blåt låg, og navnet står under den (R21)", !!flBil && /flaske_blaa\.webp/.test(flBg) &&
-        flBil.getBoundingClientRect().height >= 30 && flNavn.getBoundingClientRect().top >= flBil.getBoundingClientRect().bottom - 1, flBg);
-    S.lager.ethanol = 0; R.bygHylde();
-
-    /* Ryd op */
-    d.getElementById("butik").classList.remove("vis");
-    d.getElementById("esterkort").classList.remove("vis");
-    forfra();
+/* 8. Fabrikken: fane 3 henter ugespillet, og dets egen selvtest koerer paa det */
+function fabrikTest(W) {
+    var NK = W.NK, d = W.document;
+    overskrift("8. Fane 3 Fabrikken (ugespillet uden tidspres)");
+    NK.visFane("fane-fabrik");
+    var r = d.getElementById("fabrik-ramme");
+    paastand("fanen henter fabrik.html i en iframe", /fabrik\.html\?indlejret/.test(r.getAttribute("src") || ""));
+    var t0 = Date.now();
+    (function vent1() {
+        var FW = r.contentWindow, fd = FW && FW.document;
+        if (!fd || !fd.body || !FW.NK || !fd.getElementById("fb-penge")) { if (Date.now() - t0 < 15000) { setTimeout(vent1, 300); return; } }
+        paastand("Fabrikken er indlæst med overskuddet, kørslerne og reaktoren", !!fd && !!fd.getElementById("fb-penge") && !!fd.getElementById("fb-koersler") && !!fd.getElementById("fb-kolbe"));
+        paastand("indlejret har Fabrikken ingen titel og ingen Teori (dem har toplinjen)", fd.body.classList.contains("indlejret") && FW.getComputedStyle(fd.querySelector(".top h1")).display === "none" && FW.getComputedStyle(fd.getElementById("teoriknap")).display === "none");
+        paastand("Fabrikken fylder hele fanen", Math.abs(r.getBoundingClientRect().width - d.getElementById("fane-fabrik").getBoundingClientRect().width) < 2);
+        paastand("Fabrikken bruger bogens farver: alkoholen orange og syren grøn", FW.NK.Tavlen.FARVE.alk === "#f7b267" && FW.NK.Tavlen.FARVE.syre === "#6fd6bd");
+        paastand("Fabrikkens apparat er fotoapparatet uden vandbad", FW.NK.Reaktor.geo().bad === null);
+        NK.visFane("fane-ordre");
+        var r2 = document.getElementById("ramme2"), t1 = Date.now();
+        r2.src = "_selvtest_fabrik.html?t=" + Date.now();
+        (function vent2() {
+            var tx = "";
+            try { tx = r2.contentDocument.getElementById("ud").textContent; } catch (e) { tx = ""; }
+            var faerdig = /ALT OK\s*$|\d+ FEJL\s*$/.test(tx.trim());
+            if (!faerdig && Date.now() - t1 < 120000) { setTimeout(vent2, 500); return; }
+            var m = /(\d+) påstande/.exec(tx);
+            paastand("Fabrikkens egen selvtest er grøn (" + (m ? m[1] : "?") + " påstande)", /ALT OK\s*$/.test(tx.trim()),
+                tx.split("\n").filter(function (l) { return /FEJL|UNDTAGELSE/.test(l); }).slice(0, 4).join(" | ") || tx.slice(-200));
+            laegTilbage();
+            vis();
+        }());
+    }());
 }
 </script>
 </body>

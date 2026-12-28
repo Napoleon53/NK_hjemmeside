@@ -531,15 +531,15 @@ kbd {
 .forfraknap.advar { color: #ffd7d2; border-color: var(--roed); background-color: rgba(224, 84, 70, 0.25); }
 
 /* Navnets to dele i tavlens farver (teorien og esterkortet) */
-.t-alk { color: #8fd0ff; }
-.t-syre { color: #f7b267; }
+.t-alk { color: #f7b267; }
+.t-syre { color: #6fd6bd; }
 .teori-trin li b { color: var(--tekst); }
 
 /* =====================================================================
    SB4.5: FABRIKKEN
-   Toplinjen har kassen, titlen, serien og udstyret. Scenen er en
+   Toplinjen har overskuddet, koerslerne, udstyret og titlen. Scenen er en
    kolonne: papirkortet med ordren, lageret med butikkens doer og
-   arbejdsfladen (kolben og tavlen). Panelet har kunderne, boersen og
+   arbejdsfladen (kolben og tavlen). Panelet har ugen med ordrerne og
    esterkortet.
    ===================================================================== */
 .scene {
@@ -549,7 +549,7 @@ kbd {
 }
 
 
-/* ----- Toplinjen: kassen, titlen, serien og udstyret ----------------------- */
+/* ----- Toplinjen: overskuddet, koerslerne, udstyret og titlen --------------- */
 .hud { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 
 .hud-felt {
@@ -586,15 +586,6 @@ kbd {
 .bar.tynd { height: 5px; margin: 6px 0 0; }
 .bar.tynd i { background-color: #5fcf92; transition: none; }
 
-.serie-flamme { font-size: 1.05rem; filter: grayscale(1); opacity: 0.45; transition: filter 0.3s ease, opacity 0.3s ease; }
-.serie-tekst { font-size: 0.9rem; font-weight: 600; color: var(--tekst-svag); }
-.serie-tekst b { color: var(--tekst); font-variant-numeric: tabular-nums; }
-.serie-bonus { font-size: 0.86rem; font-weight: 800; color: #8ff0b4; }
-.serie-bonus:empty { display: none; }
-.hud-felt.serie.varm { border-color: rgba(255, 122, 69, 0.6); background-color: rgba(255, 122, 69, 0.1); }
-.hud-felt.serie.varm .serie-flamme { filter: none; opacity: 1; }
-.hud-felt.serie.varm .serie-tekst { color: var(--tekst); }
-
 @keyframes ryst {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-6px); }
@@ -603,11 +594,16 @@ kbd {
     80% { transform: translateX(4px); }
 }
 
-.hud-felt.serie.brudt { animation: ryst 0.4s ease 1; }
-
-.hud-felt.udstyr { gap: 4px; padding: 0 8px; cursor: pointer; }
-.ud-plads { font-size: 1.05rem; filter: grayscale(1); opacity: 0.3; }
-.ud-plads.ejet { filter: none; opacity: 1; }
+.kasse-navn { font-size: 0.86rem; font-weight: 600; color: #f7e4ab; }
+.hud-felt.koersler { font-size: 0.9rem; font-weight: 600; color: var(--tekst-svag); }
+.hud-felt.koersler > b { font-size: 1.1rem; color: var(--tekst); font-variant-numeric: tabular-nums; }
+.koerselprikker { display: flex; gap: 4px; }
+.koerselprikker i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #6b7480; }
+.koerselprikker i.fri { border-color: var(--blaa); background-color: var(--blaa); }
+.hud-felt.udstyr { gap: 6px; color: var(--tekst-svag); font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.hud-felt.udstyr:hover { background-color: var(--panel-3); }
+.hud-felt.udstyr b { color: var(--tekst); }
+.hud-felt[hidden] { display: none; }
 
 /* ----- Lageret og butikkens doer --------------------------------------------- */
 .lager {
@@ -672,10 +668,10 @@ kbd {
     transition: transform 0.12s ease, opacity 0.15s ease;
 }
 
-.flaske.k-alkohol, .vare-flaske.k-alkohol { --kl: #4f9fd6; }
-.flaske.k-syre, .vare-flaske.k-syre       { --kl: #e08f3a; }
+.flaske.k-alkohol, .vare-flaske.k-alkohol { --kl: #e08f3a; }
+.flaske.k-syre, .vare-flaske.k-syre       { --kl: #2fae8f; }
 .flaske.k-ox, .vare-flaske.k-ox           { --kl: #9b5fc8; }
-.flaske.k-ester                           { --kl: #3fae72; }
+.flaske.k-ester                           { --kl: #4f9fd6; }
 
 .fl-prop { width: 24px; height: 9px; border-radius: 3px 3px 0 0; background-color: var(--kl); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); }
 
@@ -796,10 +792,7 @@ kbd {
 }
 
 .butikknap:hover { background: linear-gradient(#4d3a2a, #352a21); transform: translateY(-2px); }
-.bk-ikon { font-size: 1.35rem; line-height: 1.1; }
 .bk-navn { font-size: 0.98rem; font-weight: 800; letter-spacing: 0.02em; }
-.bk-tilbud { font-size: 0.74rem; font-weight: 600; line-height: 1.25; color: #f7e4ab; text-align: center; }
-.bk-tilbud b { display: block; font-weight: 700; white-space: nowrap; }
 
 @keyframes peg-butik {
     0%, 100% { box-shadow: 0 0 0 0 rgba(242, 197, 61, 0.7); }
@@ -860,8 +853,8 @@ kbd {
 
 .plads:hover, .plads.over { border-color: var(--gul); background-color: rgba(242, 197, 61, 0.1); }
 .plads.fyldt { border-style: solid; color: var(--tekst); background-color: var(--panel-2); }
-.plads.fyldt.k-alkohol { border-color: #4f9fd6; }
-.plads.fyldt.k-syre { border-color: #e08f3a; }
+.plads.fyldt.k-alkohol { border-color: #e08f3a; }
+.plads.fyldt.k-syre { border-color: #2fae8f; }
 .plads.fyldt.k-ox { border-color: #9b5fc8; }
 .plads.ikolben { background-color: rgba(61, 158, 224, 0.12); }
 .pl-tom { font-size: 1.2rem; line-height: 1; color: #777788; }
@@ -869,6 +862,13 @@ kbd {
 .pl-formel { font-size: 0.78rem; color: var(--tekst-svag); }
 .pl-note { font-size: 0.76rem; color: var(--tekst-mat); }
 .plads.ikolben .pl-note { color: #9fd0f5; font-weight: 700; }
+
+/* Portionerne: to knapper i ét felt */
+.portioner { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #4a4a58; border-radius: var(--radius-lil); overflow: hidden; }
+.portioner[hidden] { display: none; }
+.portioner button { padding: 6px 2px; border: none; background-color: var(--panel-2); color: var(--tekst-svag); font-family: inherit; font-size: 0.78rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.portioner button:hover { background-color: var(--panel-3); color: var(--tekst); }
+.portioner button.til { background-color: var(--blaa-mork); color: #ffffff; }
 
 .betingelser { display: grid; grid-template-columns: 1fr; gap: 6px; }
 
@@ -973,19 +973,16 @@ kbd {
 
 .ordrekort:hover { background-color: var(--panel-3); }
 .ordrekort.valgt { border-color: var(--blaa); border-left-color: var(--blaa); background-color: rgba(61, 158, 224, 0.13); }
-.ordrekort.boers { border-left-color: #5fcf92; }
-
-@keyframes kunde-ind {
-    0% { opacity: 0; transform: translateX(26px); }
-    100% { opacity: 1; transform: translateX(0); }
-}
-
-.ordrekort.ny { animation: kunde-ind 0.45s ease-out 1; }
+.ordrekort.leveret { border-color: #2f4a3b; border-left-color: #5fcf92; background-color: rgba(95, 207, 146, 0.07); }
+.ordrekort.leveret .ok-navn, .ordrekort.leveret .ok-pris, .ordrekort.leveret .ok-kunde { opacity: 0.55; }
+.ordrekort.leveret .ok-regne { color: #8ff0b4; font-weight: 700; }
+.ordrekort.leveret .ok-vaelg { cursor: default; }
 
 .ok-vaelg {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    grid-template-areas: "fig kunde pris" "fig navn navn" "fig brug brug";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "navn navn pris" "kunde regne regne";
+    align-items: baseline;
     gap: 0 10px;
     padding: 7px 10px;
     border: none;
@@ -996,24 +993,10 @@ kbd {
     cursor: pointer;
 }
 
-.ok-fig {
-    grid-area: fig;
-    align-self: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.08);
-    font-size: 1.45rem;
-}
-
 .ok-kunde { grid-area: kunde; font-size: 0.82rem; color: var(--tekst-svag); }
 .ok-pris { grid-area: pris; font-size: 0.95rem; font-weight: 800; color: var(--gul); text-align: right; white-space: nowrap; }
-.ok-pris i { font-style: normal; font-size: 0.78rem; color: #8ff0b4; }
-.ok-navn { grid-area: navn; font-size: 1.05rem; font-weight: 700; word-break: break-word; line-height: 1.25; }
-.ok-brug { grid-area: brug; font-size: 0.82rem; color: var(--tekst-svag); }
+.ok-navn { grid-area: navn; font-size: 1rem; font-weight: 700; word-break: break-word; line-height: 1.25; }
+.ok-regne { grid-area: regne; font-size: 0.8rem; color: #cfd6de; text-align: right; white-space: nowrap; }
 
 @keyframes lever-puls {
     0%, 100% { box-shadow: 0 0 0 0 rgba(95, 207, 146, 0.6); }
@@ -1021,7 +1004,7 @@ kbd {
 }
 
 .ok-lever {
-    margin: 0 10px 8px 60px;
+    margin: 0 10px 7px;
     padding: 5px 8px;
     border: 1px solid #5fcf92;
     border-radius: var(--radius-lil);
@@ -1036,9 +1019,68 @@ kbd {
 
 .ok-lever:hover { background-color: var(--groen); }
 
-.kort.boers { border-left: 3px solid #5fcf92; }
-.boers-tekst { margin: 0; font-size: 0.9rem; line-height: 1.45; color: #dde3ea; }
-.boers-tekst .plus { color: #8ff0b4; }
+/* Ugen: pilene til de uger, eleven er naaet til, og ugens bedste stjerner */
+.ugerad { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kort > .ugerad .ugenavn { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.05rem; color: var(--tekst); }
+.ugestjerner { color: var(--gul); font-size: 1rem; letter-spacing: 0.08em; }
+.leverettal { margin: 2px 0 6px; font-size: 0.82rem; text-align: center; color: var(--tekst-svag); }
+.leverettal b { color: var(--tekst); }
+
+.ugepil {
+    width: 30px;
+    height: 28px;
+    border: 1px solid #4a4a58;
+    border-radius: var(--radius-lil);
+    background-color: var(--panel-2);
+    color: var(--tekst);
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.ugepil:hover:not(:disabled) { background-color: var(--panel-3); border-color: var(--blaa); }
+.ugepil:disabled { opacity: 0.3; cursor: default; }
+.ugepil.advar { color: #ffd7d2; border-color: var(--roed); background-color: rgba(224, 84, 70, 0.25); }
+
+.afslutknap {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid #4a4a58;
+    border-radius: var(--radius-lil);
+    background-color: var(--panel-2);
+    color: var(--tekst);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.afslutknap:hover { background-color: var(--panel-3); border-color: var(--blaa); }
+.afslutknap.peg { border-color: #5fcf92; background-color: var(--groen-mork); color: #ffffff; }
+
+/* ----- Resultatet ------------------------------------------------------------------ */
+.overlay-boks.resultat { max-width: 640px; }
+.overlay-boks.resultat h2 { margin-bottom: 4px; font-size: 1.3rem; text-align: center; color: var(--tekst); }
+.re-stjerner { display: flex; justify-content: center; gap: 10px; font-size: 2.6rem; line-height: 1.1; }
+.re-stjerner i { font-style: normal; color: #4a4a58; }
+.re-stjerner i.fyldt { color: var(--gul); }
+.re-tal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.re-boks { display: flex; flex-direction: column; align-items: center; padding: 8px 10px; border-radius: var(--radius-lil); background-color: rgba(255, 255, 255, 0.05); }
+.re-boks span { font-size: 0.86rem; color: var(--tekst-svag); }
+.re-boks b { font-size: 1.6rem; color: var(--gul); font-variant-numeric: tabular-nums; }
+.re-boks + .re-boks b { color: var(--tekst); }
+.re-bar { margin: 10px 0 12px; }
+.overlay-boks p.re-raad, .re-plan { margin: 0 0 10px; padding: 10px 14px; border-left: 3px solid var(--blaa); border-radius: 0 6px 6px 0; background-color: rgba(61, 158, 224, 0.12); }
+.re-plan { border-left-color: #5fcf92; background-color: rgba(95, 207, 146, 0.1); }
+.re-plan p { margin: 0; }
+.re-plan ol { margin: 6px 0; padding-left: 24px; font-size: 0.95rem; line-height: 1.55; color: #dde3ea; }
+.re-raad[hidden], .re-plan[hidden] { display: none; }
+.re-knapper { display: flex; flex-flow: row wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.re-knapper .knap { width: auto; justify-content: center; }
+.re-luft { flex: 1; }
 
 /* ----- Panelet: det lille esterkort ---------------------------------------------- */
 .kort.esterkort {
@@ -1106,7 +1148,6 @@ kbd {
 .ek-gitter td.ukendt { font-size: 1.1rem; font-weight: 700; color: #565666; }
 .ek-gitter td.kendt { border-color: rgba(63, 174, 114, 0.55); background-color: rgba(63, 174, 114, 0.14); }
 .ek-gitter td.ny { border-color: var(--gul); }
-.ek-ikon { display: block; font-size: 1.05rem; line-height: 1.15; }
 .ek-navn { display: block; font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
 .ek-duft { display: block; font-size: 0.74rem; color: var(--tekst-svag); }
 
@@ -1151,7 +1192,6 @@ kbd {
 }
 
 .ekspedient { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
-.eks-fig { font-size: 2rem; line-height: 1; }
 
 .eks-boble {
     position: relative;
@@ -1228,8 +1268,8 @@ kbd {
     color: var(--tekst-mat);
 }
 
-.g-alk .reol-skilt    { color: #8fd0ff; }
-.g-syre .reol-skilt   { color: #f7b267; }
+.g-alk .reol-skilt    { color: #f7b267; }
+.g-syre .reol-skilt   { color: #6fd6bd; }
 .g-ox .reol-skilt     { color: #d9a8ff; }
 .g-udstyr .reol-skilt { color: #f7e4ab; }
 
@@ -1303,21 +1343,6 @@ kbd {
 
 .prisskilt s { font-weight: 600; opacity: 0.6; }
 .prisskilt.koebt { background-color: #5fcf92; }
-.prisskilt.laas { background-color: #8d8778; }
-
-.vare-tilbud {
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background-color: #d8473a;
-    color: #ffffff;
-    font-size: 0.73rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    transform: rotate(-9deg);
-}
 
 .vare-antal {
     position: absolute;
@@ -1352,8 +1377,7 @@ kbd {
 
 .g-ox .vare { width: 152px; }
 .vare.udstyrsvare { width: 186px; padding: 6px 8px 4px; }
-.udstyr-ikon { font-size: 1.7rem; line-height: 1.2; }
-.vare.laast .udstyr-ikon, .vare.laast .vare-navn, .vare.laast .vare-tekst { opacity: 0.5; }
+.vare.laast .vare-navn, .vare.laast .vare-tekst { opacity: 0.5; }
 .vare.ejet { cursor: default; }
 .vare.ejet:hover { transform: none; background: none; border-color: transparent; }
 
@@ -1407,7 +1431,6 @@ kbd {
     font-weight: 800;
 }
 
-.kurv-sum b.fordyrt { color: #c0392b; }
 .kurv-kasse { font-size: 0.84rem; color: #4d473c; }
 
 .betalknap {
@@ -1500,6 +1523,8 @@ kbd {
     .reaktor { grid-template-columns: 150px 152px; gap: 8px; }
     .arbejde { gap: 12px; }
     .butikknap { flex-basis: 118px; }
+    .plads { min-width: 0; }
+    .pl-navn { font-size: 0.8rem; }
     .flaske { min-width: 70px; }
     .fl-krop { padding: 0 6px; }
     .flaske .sk-navn { font-size: 0.76rem; }
@@ -1525,7 +1550,6 @@ kbd {
     .vare-har { min-height: 0; }
     .vf-krop { height: 30px; padding-top: 7px; }
     .vf-etiket { height: 14px; }
-    .udstyr-ikon { font-size: 1.3rem; }
 }
 
 @media (max-width: 860px) {
@@ -1534,6 +1558,41 @@ kbd {
     .tavleboks { flex: none; width: 100%; height: 320px; }
     .scene { height: auto; min-height: 0; }
     .butik-krop { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+}
+
+/* En lav skaerm: betjeningen, ugens ordrer og knapperne kan ses paa én gang */
+@media (max-height: 640px) {
+    .top { padding-top: 5px; padding-bottom: 5px; }
+    .hud-felt { height: 30px; }
+    .lager { padding-top: 5px; }
+    .betjening { justify-content: flex-start; gap: 5px; }
+    .pladser, .betingelser, .startrad { gap: 4px; }
+    .plads { min-height: 40px; padding: 2px 4px; }
+    .plads.fyldt { flex-flow: row wrap; align-content: center; gap: 0 6px; }
+    .plads.fyldt .pl-navn { flex: 0 0 100%; }
+    .portioner button { padding: 4px 2px; }
+    .kontakt { padding: 4px 10px; }
+    .startknap { padding: 6px 10px; }
+    .toemknap { padding: 3px 10px; }
+    .startrad .toemknap[hidden] { display: none !important; }
+    .panel { gap: 6px; padding: 8px 10px; }
+    .leverettal { margin: 0 0 4px; }
+    .ordreliste { gap: 4px; }
+    .ok-vaelg { padding: 3px 9px; }
+    .ok-navn { font-size: 0.94rem; line-height: 1.2; }
+    .afslutknap { margin-top: 6px; padding: 6px 10px; }
+    .ek-mini { display: none; }
+    .ek-hoved { margin-bottom: 0; }
+    .re-stjerner { font-size: 2rem; }
+    .overlay-boks.resultat { max-width: 820px; padding: 14px 22px; }
+    .re-tal { margin-top: 4px; }
+    .re-boks { flex-direction: row; justify-content: center; gap: 12px; padding: 4px 10px; }
+    .re-boks b { font-size: 1.3rem; }
+    .re-bar { margin: 8px 0; }
+    .overlay-boks.resultat p { margin-bottom: 6px; line-height: 1.4; }
+    .overlay-boks p.re-raad, .re-plan { margin-bottom: 6px; padding: 6px 12px; }
+    .re-plan ol { margin: 2px 0; line-height: 1.4; }
+    .re-knapper { margin-top: 8px; }
 }
 
 /* =====================================================================
@@ -1587,6 +1646,10 @@ html body.papirkort.papirkort .scenekort .sk-trin { color: var(--pk-tekst-svag);
     .scene > .scenekort { margin-top: 7px; min-height: 0; }
 }
 
+@media (max-height: 640px) {
+    .scene > .scenekort { margin-top: 5px; }
+}
+
 /* =====================================================================
    FIGURRUNDE 4. DEC. 2026: CHATGPT-FLASKERNE OG BUTIKKENS FACADE
    Billederne ligger i bil/. js/reaktor.js saetter klassen bil-flasker
@@ -1595,10 +1658,11 @@ html body.papirkort.papirkort .scenekort .sk-trin { color: var(--pk-tekst-svag);
    formlen staar under flasken (regel R21: smaa glas paa en hylde har
    navnet under sig). Laagets farve viser stofklassen som foer.
    ===================================================================== */
-.k-alkohol { --fl-bil: url("../bil/flaske_blaa.webp"); }
-.k-syre    { --fl-bil: url("../bil/flaske_orange.webp"); }
-.k-ox      { --fl-bil: url("../bil/flaske_lilla.webp"); }
-.k-ester   { --fl-bil: url("../bil/flaske_groen.webp"); }
+/* Gen 3: laagets farve foelger bogens farver (alkohol orange, syre groen) */
+.k-alkohol { --fl-bil: url("../foto/flaske_orange.webp"); }
+.k-syre    { --fl-bil: url("../foto/flaske_groen.webp"); }
+.k-ox      { --fl-bil: url("../foto/flaske_lilla.webp"); }
+.k-ester   { --fl-bil: url("../foto/flaske_blaa.webp"); }
 
 .fl-bil, .vf-bil { display: none; }
 
@@ -1610,7 +1674,7 @@ html body.papirkort.papirkort .scenekort .sk-trin { color: var(--pk-tekst-svag);
     width: 20px;
     height: 34px;
     margin-bottom: 1px;
-    background: var(--fl-bil, url("../bil/flaske_graa.webp")) center bottom / contain no-repeat;
+    background: var(--fl-bil, url("../foto/flaske_graa.webp")) center bottom / contain no-repeat;
 }
 .bil-flasker .flaske .fl-krop { height: auto; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; }
 .bil-flasker .flaske .sk-navn { line-height: 1.15; }
@@ -1629,11 +1693,11 @@ html body.papirkort.papirkort .scenekort .sk-trin { color: var(--pk-tekst-svag);
     display: block;
     width: 29px;
     height: 48px;
-    background: var(--fl-bil, url("../bil/flaske_graa.webp")) center bottom / contain no-repeat;
+    background: var(--fl-bil, url("../foto/flaske_graa.webp")) center bottom / contain no-repeat;
 }
 
-/* Butikkens doer: facaden med markisen og vinduet; navnet og dagens
-   tilbud staar paa det tomme braet forneden */
+/* Butikkens doer: facaden med markisen og vinduet; navnet
+   staar paa det tomme braet forneden */
 .bil-butik .butikknap,
 .bil-butik .butikknap:hover {
     justify-content: flex-end;
@@ -1641,8 +1705,8 @@ html body.papirkort.papirkort .scenekort .sk-trin { color: var(--pk-tekst-svag);
     background: #4a2f1f url("../bil/butik.webp") center bottom / cover no-repeat;
 }
 .bil-butik .butikknap:hover { filter: brightness(1.1); }
-.bil-butik .butikknap .markise, .bil-butik .butikknap .bk-ikon { display: none; }
-.bil-butik .bk-navn, .bil-butik .bk-tilbud { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.bil-butik .butikknap .markise { display: none; }
+.bil-butik .bk-navn { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
 
 @media (max-height: 760px) {
     .bil-flasker .vare-flaske > i.vf-bil { width: 25px; height: 42px; }
@@ -1651,4 +1715,10 @@ html body.papirkort.papirkort .scenekort .sk-trin { color: var(--pk-tekst-svag);
 /* Paa en stor skaerm er der plads til et stoerre apparat ved siden af tavlen */
 @media (min-width: 1500px) and (min-height: 900px) {
     .reaktor { grid-template-columns: 290px 164px; max-height: 580px; }
+    .tavleboks { max-width: 760px; max-height: 490px; }
 }
+
+/* ===== Gen 3 (19. dec. 2026): Fabrikken som fane 3 i index.html =====
+   Indlejret staar titlen og Teori i index.html's toplinje, saa de skjules her. */
+body.indlejret .top h1,
+body.indlejret #teoriknap { display: none; }

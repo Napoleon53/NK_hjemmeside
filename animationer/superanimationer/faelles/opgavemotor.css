@@ -233,6 +233,15 @@ html body.papirkort.papirkort .om-kort.regn.loest .om-raekke { top: 44px; }
 .om-lag .om-maade.paa-tavlen button { padding: 2px 12px; border: 0; border-radius: 7px; background: none; color: #4b5260; font-family: inherit; font-size: 14.5px; font-weight: 500; line-height: 1.25; cursor: pointer; white-space: nowrap; }
 .om-lag .om-maade.paa-tavlen button:hover:not(.valgt) { color: #1d2433; background-color: rgba(255, 255, 255, 0.65); }
 .om-lag .om-maade.paa-tavlen button.valgt { background-color: #2a76ac; color: #ffffff; font-weight: 600; cursor: default; }
+/* Skyderen Hjælpetrin (regnSelv.hjaelpetrin, 27. dec. 2026): én knap med en skyder i stedet for de to */
+.om-lag .om-maade.hjaelpetrin.paa-tavlen, html body.papirkort.papirkort .om-kort .om-maade.hjaelpetrin { padding: 0; }
+.om-lag .om-maade.hjaelpetrin button, html body.papirkort.papirkort .om-kort .om-maade.hjaelpetrin button { display: inline-flex; align-items: center; gap: 9px; padding: 4px 9px 4px 12px; color: #1d2433; font-size: 15px; font-weight: 600; }
+.om-lag .om-maade.hjaelpetrin button:hover { background-color: rgba(255, 255, 255, 0.65); }
+.om-maade.hjaelpetrin button:focus-visible { outline: 3px solid #3d9ee0; outline-offset: 1px; }
+.om-skyder { position: relative; flex: none; width: 38px; height: 21px; border-radius: 11px; background-color: #8b919c; transition: background-color 0.18s; }
+.om-skyder::after { content: ""; position: absolute; left: 3px; top: 3px; width: 15px; height: 15px; border-radius: 50%; background-color: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); transition: transform 0.18s; }
+[aria-checked="true"] > .om-skyder { background-color: #2a76ac; }
+[aria-checked="true"] > .om-skyder::after { transform: translateX(17px); }
 html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest) .om-ind { padding-right: 0; }
 html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest) .om-indl { color: #4b5260; }
 html body.papirkort.papirkort .om-kort.fri-top.regn:not(.loest) .om-indl + .sk-spm { display: block; margin-top: 3px; padding-right: 300px; }

@@ -159,7 +159,6 @@
         s.klasse = klasseAf(s.mol, s.res, s);
         var d = D.DUFTE[s.motornavn] || {};
         s.duft = d.duft || "";
-        s.ikon = d.ikon || "";
         s.vaerdi = d.vaerdi || 0;
         s.medicin = !!d.medicin;
         s.trivial = s.trivial || trivial(s.motornavn, s.res);

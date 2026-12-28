@@ -15,19 +15,20 @@
 
     var TURE = {
         "fane-fb": [
-            { sel: "#fb-skort", titel: "Kortet", tekst: "Kortet øverst viser den ordre, du arbejder på, og hvad du skal gøre nu. Her står også, hvad der gik galt. Knappen Giv et hint giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#fb-kunder", titel: "Kunderne", tekst: "Hver kunde vil have ét bestemt stof. Navnet siger, hvad det skal laves af. Klik på en ordre for at vise den på kortet." },
-            { sel: "#fb-butikknap", titel: "Butikken", tekst: "Her køber du alkoholer, syrer og kaliumpermanganat. Læg varerne i kurven, og betal. Butikken fører ikke butansyre." },
-            { sel: ".lager-reol", titel: "Lageret", tekst: "Det, du har købt eller lavet. Klik på en flaske, eller træk den over i kolben. Tallet er, hvor mange portioner du har." },
+            { sel: "#fb-kunder", titel: "Ugens ordrer", tekst: "Alle ugens ordrer er her fra start. Navnet siger, hvad stoffet skal laves af, og prisen er det, kunden betaler. Klik på en ordre for at vise den på kortet. Du behøver ikke at tage dem alle." },
+            { sel: "#fb-kasse", titel: "Overskuddet", tekst: "Det, kunderne har betalt, minus det, du har brugt i butikken. Hver uge begynder på 0 kr., og det gælder om at slutte så højt som muligt. Der er ingen tid at skynde sig efter." },
+            { sel: "#fb-koerselsfelt", titel: "Kørslerne", tekst: "Kolben kan kun køre et vist antal gange om ugen. En kørsel er brugt, når en reaktion går i gang." },
+            { sel: "#fb-skort", titel: "Kortet", tekst: "Kortet øverst viser ugens opgave eller den ordre, du har valgt. Når en ordre er valgt, giver knappen Giv et hint ét hint ad gangen og til sidst svaret." },
+            { sel: "#fb-butikknap", titel: "Butikken", tekst: "Her køber du alkoholer, syrer og kaliumpermanganat. Butikken har ikke alle syrer, og dem må du selv lave. I nogle uger kan du også leje udstyr." },
+            { sel: ".lager-reol", titel: "Lageret", tekst: "Det, du har købt eller lavet. Klik på en flaske, eller træk den over i kolben. Tallet er, hvor mange portioner du har. Lageret bliver tømt, når ugen er slut." },
             { sel: "#fb-reaktor .pladser", titel: "Kolben", tekst: "Der er plads til to stoffer. Et klik på en plads tager stoffet af igen." },
-            { sel: "#fb-reaktor .betingelser", titel: "Svovlsyre og varme", tekst: "Svovlsyre er katalysator. Varmepladen koger blandingen, og tilbagesvaleren over kolben holder dampen inde." },
+            { sel: "#fb-portioner", titel: "Portioner", tekst: "Med to portioner bruger du dobbelt så meget af begge stoffer og får dobbelt så meget ud af den samme kørsel." },
+            { sel: "#fb-reaktor .betingelser", titel: "Svovlsyre og varme", tekst: "Svovlsyre er katalysator. Varmekappen koger blandingen, og svaleren over kolben holder dampen inde." },
             { sel: "#fb-start", titel: "Start", tekst: "Stofferne hældes i, og du ser, hvad der sker. Det, kunderne har bestilt, bliver leveret af sig selv. En blanding, der ikke kan reagere, bliver hældt ud." },
-            { sel: "#fb-tavleboks", titel: "Tavlen", tekst: "Molekylerne med strukturformler. Orange atomer kommer fra syren, blå fra alkoholen og lilla fra permanganatet. Et klik på tavlen springer animationen over." },
-            { sel: "#fb-kasse, #fb-titelfelt", titel: "Kassen og titlen", tekst: "Du starter med 300 kr. som lærling. Titlen følger det, fabrikken har tjent i alt, og giver adgang til udstyr i butikken." },
-            { sel: "#fb-seriefelt", titel: "Serien", tekst: "Hver levering i træk giver 10 % oveni, højst 50 %. En blanding, der må hældes ud, bryder serien. Det gør Vis svaret også." },
-            { sel: "#fb-boerskort", titel: "Børsen", tekst: "Hvert halve minut er der høj efterspørgsel på en ny duft. En ordre på den duft giver en højere pris." },
-            { sel: "#fb-kortknap", titel: "Esterkortet", tekst: "Alle de estere, du har lavet. Første gang du laver et nyt stof, får du 50 kr. Klik for at se kortet." },
-            { sel: "#fb-forfra", titel: "Forfra", tekst: "Starter fabrikken forfra med 300 kr. Tryk to gange." }
+            { sel: "#fb-tavleboks", titel: "Tavlen", tekst: "Molekylerne med strukturformler. Grønne atomer kommer fra syren, orange fra alkoholen og lilla fra permanganatet. Et klik på tavlen springer animationen over." },
+            { sel: "#fb-afslut", titel: "Afslut ugen", tekst: "Resultatet viser dit overskud ved siden af det bedst mulige og giver op til tre stjerner. Du kan få et råd og prøve ugen igen." },
+            { sel: "#fb-titelfelt", titel: "Titlen", tekst: "Titlen følger antallet af stjerner i alle ugerne." },
+            { sel: "#fb-kortknap", titel: "Esterkortet", tekst: "Alle de estere, du har lavet. Når du har lavet et stof, viser ordren fremover, hvad råvarerne koster, og hvor mange kørsler det kræver." }
         ]
     };
     var trin = [];

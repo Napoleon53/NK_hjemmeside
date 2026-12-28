@@ -14,13 +14,15 @@
    Ejeren (js/fabrik.js) har lageret og faar besked om udfaldet:
 
      ejer.antal(id)            hvor mange portioner der er
-     ejer.brug(id)             et stof haeldes i kolben
-     ejer.nyt(stof)            et produkt kommer paa lageret
+     ejer.brug(id)             et stof haeldes i kolben (portion gange)
+     ejer.nyt(stof)            et produkt kommer paa lageret (portion gange)
+     ejer.maaTo()              true, naar der kan koeres med to portioner
+     ejer.maaStarte()          false, naar ugens koersler er brugt
      ejer.udfald(u, fase)      fase "start" og "slut"
      ejer.lagerIds()           de stoffer, der skal staa en flaske af
      ejer.mangler(id)          eleven klikker paa et stof, der er sluppet op
      ejer.aendret()            pladserne eller kontakterne er aendret
-     ejer.spaer()              true, naar kortet venter paa Naeste ordre:
+     ejer.spaer()              true, naar kortet venter paa et tryk videre:
                                saa saetter et klik intet i gang (kortet blinker)
    ===================================================================== */
 (function () {
@@ -58,15 +60,18 @@
         if (!b) {
             b = BIL[navn] = new Image();
             if (klasse) b.onload = function () { if (document.body) document.body.classList.add(klasse); };
-            b.src = "bil/" + navn + ".webp";
+            b.src = (/\//.test(navn) ? navn : "bil/" + navn) + ".webp?v=g3a";
         }
         return b;
     }
     function klar(im) { return !!im && im.complete && im.naturalWidth > 0; }
-    var apparat = bil("apparat_e");   /* reaktor_e: stor kolbe, kort koeler */
-    /* Klassen kommer, naar den foerste flaske (alkoholernes) er hentet */
-    bil("flaske_blaa", "bil-flasker");
-    ["flaske_orange", "flaske_lilla", "flaske_groen", "flaske_graa"].forEach(function (n) { bil(n); });
+    /* Gen 3 (19. dec. 2026): apparatet og flaskerne er i fotostil (R27), sat sammen af
+       estersyntese's og kittets fotos (foto/, lav_fabrik.py i animationsforslag/
+       organisk_syntese-figurer). Gen 2's apparat_e og flaskerne i bil/ bruges ikke mere */
+    var apparat = bil("foto/apparat_foto");
+    /* Klassen kommer, naar den foerste flaske er hentet */
+    bil("foto/flaske_orange", "bil-flasker");
+    ["foto/flaske_groen", "foto/flaske_lilla", "foto/flaske_blaa", "foto/flaske_graa"].forEach(function (n) { bil(n); });
     bil("butik", "bil-butik");
 
     /* Apparatets maal, maalt i billedet af vaerktoej/proces.py (maal.json i
@@ -82,14 +87,17 @@
                  kolbens glas, som vandet holder sig fra
          plade   den keramiske plade, der gloeder
          lampe   den slukkede lampe paa fronten */
+    /* Gen 3: fotoapparatet (rundkolbe i varmekappe, intet vandbad). Maalene er skrevet
+       af lav_fabrik.py; tud er svalerens slangestudse */
     var GEO_BIL = {
         b: 222.6, h: 440,
-        kolbe: { x: 117.5, y: 283.0, r: 69.5 },
-        hals: { x0: 113.0, x1: 126.3, y0: 197.5, y1: 214.5 },
-        koeler: { x: 119.7, y0: 7.3, y1: 144.7 },
-        bad: { x0: 28.0, x1: 209.8, kant: 294.8, bund: 379.1, e: 6.3, vaeg: 3.2, y0: 315.9 },
-        plade: { x0: 19.5, x1: 217.7, y0: 386.0, y1: 394.2 },
-        lampe: { x: 36.1, y: 415.0, r: 4.5 }
+        kolbe: { x: 120.0, y: 303.9, r: 69.0 },
+        hals: { x0: 112.0, x1: 128.0, y0: 165.6, y1: 195.6 },
+        koeler: { x: 120.0, y0: 61.7, y1: 133.7 },
+        bad: null,
+        plade: { x0: 37.7, x1: 202.3, y0: 354.9, y1: 361.9 },
+        lampe: { x: 161.2, y: 400.1, r: 4.5 },
+        tud: { x: 153.8, nedre: 124.1, oevre: 52.1 }
     };
 
     /* De maal, der gaelder lige nu: billedets, naar det er hentet */
@@ -101,6 +109,7 @@
         this.plads = [null, null];
         this.iKolben = false;        /* blandingen er haeldt i og venter */
         this.bet = { hplus: false, varme: false };
+        this.portion = 1;            /* portioner af hvert stof i kolben: 1 eller 2 */
         this.auto = false;           /* en reaktion koerer */
         this.niveau = 0;             /* vaeskens hoejde (0-1), blidt */
         this.niveauMaal = 0;
@@ -109,12 +118,11 @@
         this.dele = [];              /* partikler */
         this.draaber = [];
         this.koger = 0;
-        this.duft = null;
         this.tid = 0;
         this.el = {
             hylde: this.$("hylde"), p0: this.$("plads0"), p1: this.$("plads1"),
             hplus: this.$("hplus"), varme: this.$("varme"), start: this.$("start"), toem: this.$("toem"),
-            kolbe: this.$("kolbe"), tavle: this.$("tavle"), reaktor: this.$("reaktor")
+            portioner: this.$("portioner"), kolbe: this.$("kolbe"), tavle: this.$("tavle"), reaktor: this.$("reaktor")
         };
         this.L = new NK.Laerred(this.el.kolbe);
         this.tavle = new NK.Tavlen(this.el.tavle);
@@ -135,6 +143,9 @@
         });
         this.el.hplus.addEventListener("click", function () { mig.skift("hplus"); });
         this.el.varme.addEventListener("click", function () { mig.skift("varme"); });
+        [].forEach.call(this.el.portioner.querySelectorAll("button"), function (b) {
+            b.addEventListener("click", function () { mig.vaelgPortion(+b.getAttribute("data-n")); });
+        });
         this.el.start.addEventListener("click", function () { mig.start(); });
         this.el.toem.addEventListener("click", function () { mig.toem(true); });
         /* Et klik paa tavlen under en reaktion springer animationen over */
@@ -159,6 +170,43 @@
         this.bet.hplus = !!hplus;
         this.bet.varme = !!varme;
         this.visKontakter();
+    };
+
+    /* ----- Portionerne: et eller to af hvert stof i samme koersel --------------- */
+    P.vaelgPortion = function (n) {
+        if (this.auto || n === this.portion) return;
+        if (this.ejer.spaer && this.ejer.spaer()) return;
+        if (this.iKolben) {
+            this.ejer.besked("Stofferne er hældt i kolben. Tryk Start, eller tøm kolben.", "kort");
+            return;
+        }
+        var foer = this.portion, mig = this;
+        this.portion = n;
+        var mangler = this.plads.filter(function (id) { return id && mig.ejer.antal(id) < mig.reserveret(id); })[0];
+        if (mangler) {
+            this.ejer.mangler(mangler);
+            this.portion = foer;
+            return;
+        }
+        this.saetPortion(n);
+        this.ejer.aendret();
+    };
+
+    P.saetPortion = function (n) {
+        this.portion = n;
+        this.visPortion();
+        this.visPladser();
+        this.visAntal();
+    };
+
+    P.visPortion = function () {
+        var mig = this;
+        this.el.portioner.hidden = !this.ejer.maaTo();
+        [].forEach.call(this.el.portioner.querySelectorAll("button"), function (b) {
+            var til = +b.getAttribute("data-n") === mig.portion;
+            b.classList.toggle("til", til);
+            b.setAttribute("aria-pressed", til ? "true" : "false");
+        });
     };
 
     P.visKontakter = function () {
@@ -189,7 +237,7 @@
             /* fl-bil er ChatGPT-flasken (css/stil.css, klassen bil-flasker) */
             f.innerHTML = '<span class="fl-prop"></span><span class="fl-bil" aria-hidden="true"></span><span class="fl-krop">' +
                 '<span class="sk-navn">' + NK.html(s.navn) + "</span>" +
-                '<span class="sk-formel">' + (s.ikon && !s.hylde ? s.ikon + " " : "") + NK.html(s.formel || "") + "</span></span>" +
+                '<span class="sk-formel">' + NK.html(s.formel || "") + "</span></span>" +
                 '<span class="sk-antal" hidden></span>';
             h.appendChild(f);
             mig.koblKort(f, id);
@@ -214,7 +262,7 @@
 
     P.reserveret = function (id) {
         if (this.iKolben) return 0;
-        return (this.plads[0] === id ? 1 : 0) + (this.plads[1] === id ? 1 : 0);
+        return ((this.plads[0] === id ? 1 : 0) + (this.plads[1] === id ? 1 : 0)) * this.portion;
     };
 
     P.blink = function (id) {
@@ -235,7 +283,7 @@
             return false;
         }
         var n = this.ejer.antal(id);
-        if (n !== Infinity && n - this.reserveret(id) <= 0) {
+        if (n !== Infinity && n - this.reserveret(id) < this.portion) {
             this.ejer.mangler(id);
             return false;
         }
@@ -285,7 +333,8 @@
             e.className = e.className.replace(/\bk-\S+/g, "").trim() + (s ? " k-" + s.klasse : "");
             if (s) {
                 e.innerHTML = '<span class="pl-navn">' + NK.html(s.navn) + '</span><span class="pl-formel">' +
-                    NK.html(s.formel || "") + "</span>" + (mig.iKolben ? '<span class="pl-note">i kolben</span>' : "");
+                    NK.html(s.formel || "") + "</span>" + (mig.iKolben || mig.portion > 1 ? '<span class="pl-note">' + (mig.portion > 1 ? mig.portion + " portioner" : "") +
+                        (mig.iKolben ? (mig.portion > 1 ? " " : "") + "i kolben" : "") + "</span>" : "");
             } else {
                 e.innerHTML = '<span class="pl-tom">+</span><span class="pl-note">Stof ' + (i + 1) + "</span>";
             }
@@ -316,7 +365,6 @@
         this.farve = this.farveMaal = D.FARVER.klar;
         this.dele = [];
         this.draaber = [];
-        this.duft = null;
         this.koger = 0;
         this.visPladser();
         this.visAntal();
@@ -336,6 +384,7 @@
             this.ejer.udfald(u, "start");
             return;
         }
+        if (this.ejer.maaStarte && !this.ejer.maaStarte()) return;
         var mig = this;
         this.auto = true;
         this.el.start.disabled = true;
@@ -408,13 +457,14 @@
         this.plads = [null, null];
         if (u.produkt) {
             this.ejer.nyt(u.produkt);
-            if (u.produkt.ikon || u.produkt.duft) this.duft = { t: 0, ikon: u.produkt.ikon || "", tekst: u.produkt.duft || "" };
         }
         this.niveauMaal = 0;
         this.visPladser();
         this.visAntal();
         if (u.produkt) this.blink(u.produkt.id);
         this.ejer.udfald(u, "slut");
+        /* To portioner er et nyt valg i hver koersel */
+        this.saetPortion(1);
     };
 
     /* Spring en igangvaerende reaktion til slutningen (selvtesten) */
@@ -563,10 +613,6 @@
             this.svaler = (this.svaler || 0) + dt * 3;
             while (this.svaler >= 1) { this.svaler -= 1; this.draabe("rgba(200,230,250,0.9)"); }
         }
-        if (this.duft) {
-            this.duft.t += dt;
-            if (this.duft.t > 3.5) this.duft = null;
-        }
     };
 
     P.tegn = function () {
@@ -583,7 +629,9 @@
         var bad = GEO.bad, kb = GEO.kolbe;
         ctx.fillStyle = this.bet.varme ? "rgba(140, 190, 230, 0.26)" : "rgba(120, 180, 230, 0.18)";
         ctx.beginPath();
-        if (med) {
+        if (!bad) {
+            /* Fotoapparatet har intet vandbad: kolben staar i varmekappen */
+        } else if (med) {
             /* Skaalen er set lidt oppefra: vandets overflade og skaalens bund
                er ellipser. Vandet fylder bag overfladen, ned ad vaeggen og langs
                bundens forkant, men ikke inde i kolben (klippet vaek) */
@@ -664,6 +712,7 @@
 
         if (med) {
             ctx.drawImage(apparat, 0, 0, GEO.b, GEO.h);
+            if (GEO.tud) this.tegnSlanger(ctx, GEO);
             if (this.bet.varme) this.tegnVarme(ctx, GEO);
         } else if (spriteKlar) ctx.drawImage(sprite, 0, 0, GEO.b, GEO.h);
         else {
@@ -676,7 +725,13 @@
 
         /* Lampen paa pladen (i ChatGPT-apparatet tegnes den kun, naar den lyser) */
         var la = GEO.lampe;
-        if (!med || this.bet.varme) {
+        if (med && GEO.tud) {
+            /* Varmekappens lampe er taendt paa fotoet: slukket daempes den */
+            ctx.beginPath();
+            ctx.arc(la.x, la.y, la.r + 0.6, 0, Math.PI * 2);
+            ctx.fillStyle = this.bet.varme ? "rgba(255, 150, 40, 0.55)" : "rgba(38, 40, 46, 0.82)";
+            ctx.fill();
+        } else if (!med || this.bet.varme) {
             ctx.beginPath();
             ctx.arc(la.x, la.y, la.r, 0, Math.PI * 2);
             ctx.fillStyle = this.bet.varme ? "#ff5a3c" : "#3a3f4a";
@@ -691,16 +746,6 @@
 
         /* Draaberne */
         if (!med) this.tegnDraaber(ctx, GEO);
-
-        /* Duften stiger op af koeleren */
-        if (this.duft) {
-            var u = this.duft.t / 3.5;
-            ctx.globalAlpha = NK.klamp(Math.min(u * 5, (1 - u) * 2.5), 0, 1);
-            ctx.textAlign = "center";
-            ctx.font = "30px 'Segoe UI Emoji', 'Segoe UI', sans-serif";
-            if (this.duft.ikon) ctx.fillText(this.duft.ikon, GEO.koeler.x, GEO.koeler.y0 + 30 - u * 30);
-            ctx.globalAlpha = 1;
-        }
         ctx.restore();
 
         this.tavle.tegn();
@@ -723,6 +768,25 @@
         g.addColorStop(1, "rgba(255, 90, 30, 0.12)");
         ctx.fillStyle = g;
         ctx.fillRect(pl.x0, pl.y0, pl.x1 - pl.x0, h);
+    };
+
+    /* Koelevandet: ind forneden og ud foroven (to roelige slanger) */
+    P.tegnSlanger = function (ctx, GEO) {
+        var t = GEO.tud;
+        ctx.save();
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(90, 150, 214, 0.95)";
+        ctx.beginPath();
+        ctx.moveTo(t.x, t.nedre);
+        ctx.bezierCurveTo(t.x + 34, t.nedre, t.x + 40, GEO.h - 80, t.x + 52, GEO.h - 4);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(214, 120, 90, 0.9)";
+        ctx.beginPath();
+        ctx.moveTo(t.x, t.oevre);
+        ctx.bezierCurveTo(t.x + 46, t.oevre, t.x + 58, GEO.h - 120, t.x + 64, GEO.h - 4);
+        ctx.stroke();
+        ctx.restore();
     };
 
     P.tegnDraaber = function (ctx, GEO) {

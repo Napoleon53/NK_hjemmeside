@@ -1,7 +1,7 @@
 /* =====================================================================
    fagord.js - Kemibogens fagordslister (C og B) til Bundfald
 
-   Lavet af _lav_fagord.py 2026-12-02 ud fra fagord/*.qmd og
+   Lavet af _lav_fagord.py 2026-12-27 ud fra fagord/*.qmd og
    b/fagord/*.qmd i NK_Undervisning/Kemibogen. Ret ikke i haanden: ret i
    bogens fagordsliste, og koer scriptet igen.
 
@@ -12,7 +12,7 @@
    ===================================================================== */
 window.NK = window.NK || {};
 NK.FAGORD = {
- "dato": "2026-12-02",
+ "dato": "2026-12-27",
  "boeger": [
   {"id": "c", "navn": "Kemi C", "kapitler": [
    {"id": "c-kapitel-1", "nr": "1", "navn": "Atomer", "afsnit": [
@@ -201,10 +201,10 @@ NK.FAGORD = {
     ]},
     {"titel": "5.2 Molarmasse", "ord": [
      ["formelmasse", "Massen af én formelenhed, målt i enheden u.", "Massen af én formelenhed, målt i enheden u. For et stof af molekyler er det massen af ét molekyle, og for et salt som NaCl er det massen af én natriumion og én chloridion."],
+     ["mol", "Enhed for et bestemt antal, ligesom et par og et dusin.", "Enhed for et bestemt antal, ligesom et par og et dusin. Her er antallet 6,02 · 10²³ stykker."],
      ["molarmasse", "Massen pr. mol formelenheder af et stof. Symbolet er M, og enheden er g/mol."]
     ]},
     {"titel": "5.3 Stofmængde", "ord": [
-     ["mol", "Enhed for et bestemt antal, ligesom et par og et dusin.", "Enhed for et bestemt antal, ligesom et par og et dusin. Her er antallet 6,02 · 10²³ stykker."],
      ["stofmængde", "Antallet af mol. Symbolet er n, og den findes ved at dividere massen med molarmassen."]
     ]},
     {"titel": "5.4 Ækvivalente mængder", "ord": [
@@ -412,13 +412,9 @@ NK.FAGORD = {
   {"id": "b", "navn": "Kemi B", "kapitler": [
    {"id": "b-kapitel-b1", "nr": "B1", "navn": "Reaktionshastighed", "afsnit": [
     {"titel": "B1.1 Reaktionshastighed", "ord": [
-     ["reaktionshastighed", "Angiver, hvor meget koncentrationen af et stof ændrer sig pr. sekund.", "Angiver, hvor meget koncentrationen af et stof ændrer sig pr. sekund. Symbolet er v, og enheden er M/s."],
+     ["reaktionshastighed", "Ændringen i et stofs koncentration pr. sekund. Symbolet er v, og enheden er M/s."],
      ["gennemsnitlig reaktionshastighed", "Ændringen i koncentrationen i et tidsrum divideret med den tid, der er gået.", "Ændringen i koncentrationen i et tidsrum divideret med den tid, der er gået. På grafen er det hældningen af linjen mellem to punkter på kurven, regnet uden fortegn."],
      ["starthastighed", "Ændringen i koncentration pr. sekund ved tiden 0, lige når reaktionen begynder.", "Ændringen i koncentration pr. sekund ved tiden 0, lige når reaktionen begynder. Den skrives v₀."]
-    ]},
-    {"titel": "B1.2 Koncentration og sammenstød", "ord": [
-     ["hastighedsudtryk", "Formel, der viser, hvordan v afhænger af koncentrationen. Den kan kun findes ved forsøg."],
-     ["hastighedskonstant", "Tallet k i formlen for v. Det er fast for den enkelte reaktion ved en bestemt temperatur."]
     ]},
     {"titel": "B1.3 Aktiveringsenergi og temperatur", "ord": [
      ["energiprofil", "Graf over stoffernes energi som funktion af, hvor langt reaktionen er nået.", "Graf over stoffernes energi som funktion af, hvor langt reaktionen er nået. Vejen fra reaktanter til produkter går over en bakke."],
@@ -437,26 +433,21 @@ NK.FAGORD = {
     ]}
    ]},
    {"id": "b-kapitel-b2", "nr": "B2", "navn": "Kemisk ligevægt", "afsnit": [
-    {"titel": "B2.1 Kemisk ligevægt og ligevægtsloven", "ord": [
+    {"titel": "B2.1 Kemisk ligevægt", "ord": [
      ["reversibel", "Siges om en reaktion, der kan forløbe i begge retninger. Den skrives med en dobbeltpil."],
      ["ligevægt (dynamisk ligevægt)", "Tilstand, hvor reaktionerne mod højre og mod venstre forløber med samme hastighed.", "Tilstand, hvor reaktionerne mod højre og mod venstre forløber med samme hastighed. Derfor er koncentrationerne af alle stoffer konstante, og kurverne over dem er vandrette."],
      ["reaktionsbrøk", "Produkternes koncentrationer ganget sammen og divideret med reaktanternes.", "Produkternes koncentrationer ganget sammen og divideret med reaktanternes. Hver koncentration er opløftet i en potens lig med stoffets koefficient, og symbolet er Y."],
      ["ligevægtskonstant", "Værdien af reaktionsbrøken, når koncentrationerne ikke længere ændrer sig.", "Værdien af reaktionsbrøken, når koncentrationerne ikke længere ændrer sig. For en given reaktion afhænger den kun af temperaturen. Symbolet er K."],
-     ["ligevægtsloven", "Siger, at reaktionsbrøken er lig med K, når koncentrationerne ikke længere ændrer sig.", "Siger, at reaktionsbrøken er lig med K, når koncentrationerne ikke længere ændrer sig. Kort skrives den Y = K."],
-     ["forskudt mod højre", "Siges om en ligevægt med høje koncentrationer af produkter og lave af reaktanter.", "Siges om en ligevægt med høje koncentrationer af produkter og lave af reaktanter. Konstanten K er meget stor, og reaktionen forløber næsten fuldstændig."],
-     ["forskudt mod venstre", "Siges om en ligevægt med høje koncentrationer af reaktanter og lave af produkter.", "Siges om en ligevægt med høje koncentrationer af reaktanter og lave af produkter. Konstanten K er meget lille, og reaktionen forløber kun i meget ringe grad."]
+     ["ligevægtsloven", "Siger, at reaktionsbrøken er lig med K, når koncentrationerne ikke længere ændrer sig.", "Siger, at reaktionsbrøken er lig med K, når koncentrationerne ikke længere ændrer sig. Kort skrives den Y = K."]
     ]},
     {"titel": "B2.3 Ikke-ligevægt og indgreb", "ord": [
      ["indgreb", "Ændring udefra, som bringer en blanding ud af ligevægt.", "Ændring udefra, som bringer en blanding ud af ligevægt. Et stof kan for eksempel blive tilsat eller fjernet."],
      ["Le Chateliers princip", "Huskeregel om, at en ligevægt forskydes i den retning, der modvirker et indgreb.", "Huskeregel om, at en ligevægt forskydes i den retning, der modvirker et indgreb. Tilsættes et stof, forbruges noget af det."]
     ]},
     {"titel": "B2.6 Opløselighedsprodukt", "ord": [
-     ["tungtopløselig", "Siges om et salt, der danner bundfald, fordi vand kun kan rumme meget lidt af det.", "Siges om et salt, der danner bundfald, fordi vand kun kan rumme meget lidt af det. Et eksempel er bly(II)iodid."],
-     ["bundfald", "Fast stof, der dannes i en væske, når ioner reagerer og danner et tungtopløseligt salt.", "Fast stof, der dannes i en væske, når ioner reagerer og danner et tungtopløseligt salt. Et eksempel er gult bly(II)iodid."],
-     ["fældningsreaktion", "Dannelse af et bundfald, når ioner fra to opløsninger danner et tungtopløseligt salt."],
      ["opløselighedsligevægt", "Balance mellem et fast salt og saltets ioner i den omgivende væske.", "Balance mellem et fast salt og saltets ioner i den omgivende væske. Ioner forlader iongitteret lige så hurtigt, som andre ioner bindes til det."],
      ["mættet opløsning", "Vand med så meget opløst salt, som det kan rumme ved den temperatur.", "Vand med så meget opløst salt, som det kan rumme ved den temperatur. Det er i ligevægt med det faste salt."],
-     ["opløselighed", "Den mængde af et salt, som vandet højst kan rumme ved en bestemt temperatur.", "Den mængde af et salt, som vandet højst kan rumme ved en bestemt temperatur. Den angives i mol pr. liter eller i gram pr. 100 mL."],
+     ["opløselighed", "Den mængde salt, som et bestemt volumen vand højst kan rumme ved en bestemt temperatur.", "Den mængde salt, som et bestemt volumen vand højst kan rumme ved en bestemt temperatur. Den angives typisk i gram pr. 100 mL."],
      ["opløselighedsprodukt", "Ligevægtskonstanten for ligevægten mellem et fast salt og saltets ioner i vand.", "Ligevægtskonstanten for ligevægten mellem et fast salt og saltets ioner i vand. Symbolet er Kₒ."],
      ["umættet opløsning", "Vand med opløst salt, som kan rumme mere af saltet.", "Vand med opløst salt, som kan rumme mere af saltet. Reaktionsbrøken er mindre end Kₒ, og der dannes ikke bundfald."],
      ["overmættet opløsning", "Vand med mere opløst salt, end det kan rumme.", "Vand med mere opløst salt, end det kan rumme. Reaktionsbrøken er større end Kₒ, og der dannes bundfald."]
@@ -484,18 +475,18 @@ NK.FAGORD = {
     {"titel": "B3.3 Strukturisomeri", "ord": [
      ["isomerer", "Forskellige stoffer med samme molekylformel.", "Forskellige stoffer med samme molekylformel. Butan og 2-methylpropan har for eksempel begge molekylformlen C₄H₁₀."],
      ["strukturisomerer", "Stoffer med samme molekylformel, hvor atomerne er bundet sammen i forskellig rækkefølge.", "Stoffer med samme molekylformel, hvor atomerne er bundet sammen i forskellig rækkefølge. Der er tre slags."],
-     ["kædeisomerer", "Stoffer med samme molekylformel, hvis carbonkæder har forskellig forgrening.", "Stoffer med samme molekylformel, hvis carbonkæder har forskellig forgrening. Butan er uforgrenet, og 2-methylpropan er forgrenet."],
+     ["kædeisomeri", "Stoffer med samme molekylformel har carbonkæder med forskellig forgrening.", "Stoffer med samme molekylformel har carbonkæder med forskellig forgrening. Butan er uforgrenet, og 2-methylpropan er forgrenet."],
      ["stillingsisomerer", "Stoffer med samme carbonkæde, hvor den funktionelle gruppe har forskellig placering.", "Stoffer med samme carbonkæde, hvor den funktionelle gruppe har forskellig placering. Et eksempel er propan-1-ol og propan-2-ol."],
      ["funktionsisomerer", "Stoffer med samme molekylformel, som hører til hver sin stofklasse.", "Stoffer med samme molekylformel, som hører til hver sin stofklasse. Ethanol er en alkohol, og dimethylether er en ether."],
-     ["ether", "Stof med et oxygenatom bundet mellem to carbonatomer, R−O−R′.", "Stof med et oxygenatom bundet mellem to carbonatomer, R−O−R′. Stoffet har samme molekylformel som en alkohol, men intet hydrogenatom på oxygen."]
+     ["ether", "Stof med et oxygenatom bundet mellem to carbonatomer, C−O−C.", "Stof med et oxygenatom bundet mellem to carbonatomer, C−O−C. Stoffet har samme molekylformel som en alkohol, men intet hydrogenatom på oxygen."]
     ]},
     {"titel": "B3.4 Stereoisomeri", "ord": [
      ["stereoisomerer", "Stoffer med atomerne bundet i samme rækkefølge, men med forskellig placering i rummet.", "Stoffer med atomerne bundet i samme rækkefølge, men med forskellig placering i rummet. De har samme molekylformel."],
      ["cis-trans-isomeri", "Kan forekomme ved en dobbeltbinding, fordi molekylet ikke kan drejes om den.", "Kan forekomme ved en dobbeltbinding, fordi molekylet ikke kan drejes om den. To grupper kan sidde på samme side af dobbeltbindingen eller på hver sin side."],
      ["cis-form", "Udgave af en alken, hvor de to grupper sidder på samme side af dobbeltbindingen.", "Udgave af en alken, hvor de to grupper sidder på samme side af dobbeltbindingen. De fleste naturlige umættede fedtsyrer har denne form."],
      ["trans-form", "Udgave af en alken, hvor de to grupper sidder på hver sin side af dobbeltbindingen.", "Udgave af en alken, hvor de to grupper sidder på hver sin side af dobbeltbindingen. En fedtsyre med denne form har en næsten lige kæde, som kan pakkes tæt."],
-     ["Z", "Bogstav for den udgave, hvor de to vigtigste grupper sidder på samme side af C=C.", "Bogstav for den udgave, hvor de to vigtigste grupper sidder på samme side af C=C. Kommer af det tyske ord zusammen."],
-     ["E", "Bogstav for den udgave, hvor de to vigtigste grupper sidder på hver sin side af C=C.", "Bogstav for den udgave, hvor de to vigtigste grupper sidder på hver sin side af C=C. Kommer af det tyske ord entgegen."],
+     ["Z", "Bogstav for formen, hvor grupperne med højest prioritet sidder på samme side af C=C.", "Bogstav for formen, hvor grupperne med højest prioritet sidder på samme side af C=C. Kommer af det tyske ord zusammen."],
+     ["E", "Bogstav for formen, hvor grupperne med højest prioritet sidder på hver sin side af C=C.", "Bogstav for formen, hvor grupperne med højest prioritet sidder på hver sin side af C=C. Kommer af det tyske ord entgegen."],
      ["spejlbilledisomerer (spejlbilledformer)", "To stoffer, der forholder sig til hinanden som en højre og en venstre hånd.", "To stoffer, der forholder sig til hinanden som en højre og en venstre hånd. Molekylerne kan ikke bringes til at dække hinanden."],
      ["asymmetrisk carbonatom", "C-atom bundet til fire forskellige grupper.", "C-atom bundet til fire forskellige grupper. Det mærkes med en stjerne, og molekylet findes i to former, der er hinandens spejlbilleder."],
      ["R-form", "Den spejlbilledform, hvor grupperne 1, 2 og 3 følger hinanden med uret.", "Den spejlbilledform, hvor grupperne 1, 2 og 3 følger hinanden med uret. Gruppe 4 skal pege væk fra dig."],
@@ -507,11 +498,11 @@ NK.FAGORD = {
      ["substitution", "Reaktion, hvor et atom erstattes af et andet atom.", "Reaktion, hvor et atom erstattes af et andet atom. Alkaner reagerer sådan med dichlor og dibrom, når blandingen belyses."],
      ["halogenalkan", "Stof, hvor hydrogenatomer i en carbonkæde er erstattet af chlor-, brom- eller iodatomer.", "Stof, hvor hydrogenatomer i en carbonkæde er erstattet af chlor-, brom- eller iodatomer. Chlormethan og 2-brompropan er eksempler."],
      ["umættet", "Siges om et carbonhydrid med dobbelt- eller tripelbindinger mellem carbonatomer.", "Siges om et carbonhydrid med dobbelt- eller tripelbindinger mellem carbonatomer. Det gælder alkener og alkyner."],
-     ["addition", "Reaktion, hvor en dobbeltbinding åbner sig, og der bindes et atom til hvert carbonatom.", "Reaktion, hvor en dobbeltbinding åbner sig, og der bindes et atom til hvert carbonatom. To stoffer bliver til ét."],
+     ["addition", "Reaktion, hvor to atomer eller atomgrupper bindes til en dobbelt- eller tripelbinding.", "Reaktion, hvor to atomer eller atomgrupper bindes til en dobbelt- eller tripelbinding. To stoffer bliver til ét."],
      ["polyaddition", "Reaktion, hvor tusindvis af alkenmolekyler bindes sammen til ét kædeformet molekyle.", "Reaktion, hvor tusindvis af alkenmolekyler bindes sammen til ét kædeformet molekyle. Dobbeltbindingerne åbner sig, og mange slags plast fremstilles sådan."],
      ["monomer", "Lille molekyle, som i tusindvis bindes sammen til et kædeformet molekyle.", "Lille molekyle, som i tusindvis bindes sammen til et kædeformet molekyle. Et eksempel er ethen."],
-     ["polymer (makromolekyle)", "Kædeformet molekyle, der dannes, når tusindvis af små molekyler bindes sammen.", "Kædeformet molekyle, der dannes, når tusindvis af små molekyler bindes sammen. Et eksempel er plasten i poser og flasker."],
-     ["aromatisk", "Siges om et stof med en benzenring.", "Siges om et stof med en benzenring. Ringen er særlig stabil og reagerer ved substitution, ikke ved addition."],
+     ["polymer", "Kædeformet molekyle, der dannes, når tusindvis af små molekyler bindes sammen.", "Kædeformet molekyle, der dannes, når tusindvis af små molekyler bindes sammen. Et eksempel er plasten i poser og flasker."],
+     ["aromatisk", "Siges om et stof med en benzenring.", "Siges om et stof med en benzenring. Ringen er særlig stabil, adderer ikke dibrom og regnes ikke som en funktionel gruppe."],
      ["elimination", "Reaktion, hvor to atomer eller grupper på nabocarbonatomer fraspaltes, så der dannes C=C.", "Reaktion, hvor to atomer eller grupper på nabocarbonatomer fraspaltes, så der dannes C=C. Ét stof bliver til to."]
     ]},
     {"titel": "B4.2 Alkoholer", "ord": [
@@ -521,18 +512,20 @@ NK.FAGORD = {
      ["primær alkohol", "OH-gruppen sidder på et carbonatom, der er bundet til ét andet carbonatom.", "OH-gruppen sidder på et carbonatom, der er bundet til ét andet carbonatom. Et eksempel er ethanol."],
      ["sekundær alkohol", "OH-gruppen sidder på et carbonatom, der er bundet til to andre carbonatomer.", "OH-gruppen sidder på et carbonatom, der er bundet til to andre carbonatomer. Et eksempel er propan-2-ol."],
      ["tertiær alkohol", "OH-gruppen sidder på et carbonatom, der er bundet til tre andre carbonatomer.", "OH-gruppen sidder på et carbonatom, der er bundet til tre andre carbonatomer. Carbonatomet sidder derfor ved en forgrening."],
-     ["gæring", "Proces, hvor levende celler omdanner glucose til ethanol og carbondioxid.", "Proces, hvor levende celler omdanner glucose til ethanol og carbondioxid. Ethanolen i øl og vin dannes på den måde."]
+     ["gæring", "Proces, hvor levende celler omdanner glucose til ethanol og carbondioxid.", "Proces, hvor levende celler omdanner glucose til ethanol og carbondioxid. Ethanolen i øl og vin dannes på den måde."],
+     ["mild oxidation", "Omdannelse af en primær alkohol til et aldehyd, men ikke videre til en carboxylsyre."],
+     ["kraftig oxidation", "Omdannelse af en primær alkohol helt til carboxylsyren."]
     ]},
     {"titel": "B4.3 Aldehyder og ketoner", "ord": [
      ["aldehyd", "Stof, hvor carbonatomet i C=O er bundet til mindst ét hydrogenatom. Navnet ender på -al."],
      ["keton", "Stof, hvor C=O sidder inde i kæden, så carbonatomet er bundet til to andre carbonatomer.", "Stof, hvor C=O sidder inde i kæden, så carbonatomet er bundet til to andre carbonatomer. Navnet ender på -on."],
      ["DNPH", "Stof, der giver gult eller orange bundfald med både aldehyder og ketoner.", "Stof, der giver gult eller orange bundfald med både aldehyder og ketoner. Et bundfald viser, at stoffet er et aldehyd eller en keton."],
-     ["Tollens' test", "Påvisning af aldehyder med sølv(I)ioner i basisk opløsning.", "Påvisning af aldehyder med sølv(I)ioner i basisk opløsning. Et aldehyd giver et sølvspejl, mens en keton intet sølvspejl giver."]
+     ["Tollens' test", "Påvisning af aldehyder med sølv(I)ioner i basisk opløsning.", "Påvisning af aldehyder med sølv(I)ioner i basisk opløsning. Et aldehyd giver et sølvspejl, mens en keton intet sølvspejl giver."],
+     ["kompleks", "Stof eller ion, hvor en metalion har bundet andre ioner eller molekyler til sig.", "Stof eller ion, hvor en metalion har bundet andre ioner eller molekyler til sig. Et eksempel er [Ag(NH₃)₂]⁺ i Tollens' test."]
     ]},
     {"titel": "B4.4 Carboxylsyrer", "ord": [
      ["carboxylsyre", "Organisk stof med en COOH-gruppe, som kan afgive en hydron.", "Organisk stof med en COOH-gruppe, som kan afgive en hydron. Findes i eddike, citroner og yoghurt."],
-     ["carboxylgruppe", "Atomerne COOH.", "Atomerne COOH. C=O og OH sidder på det samme C-atom, og hydrogenatomet kan afgives som en hydron."],
-     ["sæbe", "Natriumsalte af fedtsyrer.", "Natriumsalte af fedtsyrer. Fedtsyrens baseform har en ladet, hydrofil ende og en lang, hydrofob hale, så fedt kan fordeles som små dråber i vand."]
+     ["carboxylgruppe", "Atomerne COOH.", "Atomerne COOH. C=O og OH sidder på det samme C-atom, og hydrogenatomet kan afgives som en hydron."]
     ]},
     {"titel": "B4.5 Estere", "ord": [
      ["ester", "Stof, der dannes af en carboxylsyre og en alkohol, mens der fraspaltes vand.", "Stof, der dannes af en carboxylsyre og en alkohol, mens der fraspaltes vand. Mange dufter af frugt."],
@@ -542,6 +535,7 @@ NK.FAGORD = {
      ["sur hydrolyse", "Spaltning af en ester med vand, hvor en syre er katalysator. Reaktionen er en ligevægt."],
      ["forsæbning", "Spaltning af en ester i stærkt basisk miljø.", "Spaltning af en ester i stærkt basisk miljø. Syren bliver straks til sin baseform, så reaktionen forløber fuldstændig."],
      ["teoretisk udbytte", "Den masse af produkt, der kan dannes, hvis hele den begrænsende faktor bliver omdannet."],
+     ["faktisk udbytte", "Massen af det rensede produkt, der bliver vejet efter forsøget."],
      ["udbytteprocent", "Forholdet mellem den fremstillede og den størst mulige masse af produkt, gange 100 %.", "Forholdet mellem den fremstillede og den størst mulige masse af produkt, gange 100 %. Et eksempel er 60 %."]
     ]},
     {"titel": "B4.6 Aminer", "ord": [
@@ -552,13 +546,10 @@ NK.FAGORD = {
      ["tertiær amin", "Nitrogenatomet er bundet til tre carbonkæder og har intet hydrogenatom.", "Nitrogenatomet er bundet til tre carbonkæder og har intet hydrogenatom. Molekylerne kan derfor ikke danne hydrogenbindinger med hinanden."],
      ["svag base", "Stof, hvor kun en lille del af molekylerne har optaget en hydron i vand.", "Stof, hvor kun en lille del af molekylerne har optaget en hydron i vand. Et eksempel er ammoniak."],
      ["amidgruppe", "Atomerne −CO−NH−, som opstår, når en carboxylsyre og en amin kondenserer.", "Atomerne −CO−NH−, som opstår, når en carboxylsyre og en amin kondenserer. De binder aminosyrerne sammen i et protein."],
-     ["aminosyre", "Molekyle med både NH₂ og COOH. Et protein består af hundredvis af dem bundet sammen."],
-     ["protein", "Makromolekyle af typisk hundredvis af aminosyrer. Det dannes ved polykondensation."],
      ["polykondensation", "Reaktion, hvor molekyler med en reaktiv gruppe i hver ende danner en lang kæde.", "Reaktion, hvor molekyler med en reaktiv gruppe i hver ende danner en lang kæde. Der fraspaltes vand, og sådan dannes både proteiner og nylon."]
     ]},
     {"titel": "B4.7 Overblik: Reaktionstyper og test", "ord": [
      ["oxidation", "Reaktion, hvor et carbonatom får flere bindinger til oxygen eller færre til hydrogen.", "Reaktion, hvor et carbonatom får flere bindinger til oxygen eller færre til hydrogen. En primær alkohol omdannes sådan til et aldehyd."],
-     ["reduktion", "Det omvendte af en oxidation.", "Det omvendte af en oxidation. C=O i propanon bliver for eksempel omdannet til OH i propan-2-ol."],
      ["syntese", "Fremstilling af et stof ud fra andre stoffer, ofte i flere trin.", "Fremstilling af et stof ud fra andre stoffer, ofte i flere trin. Den planlægges baglæns fra produktet."]
     ]}
    ]},
@@ -587,7 +578,7 @@ NK.FAGORD = {
      ["stamopløsning", "Væske med en høj, præcist kendt koncentration af stoffet.", "Væske med en høj, præcist kendt koncentration af stoffet. Rækken af standarder fremstilles ved at fortynde den med vand."],
      ["standardkurve", "Graf over absorbansen af en række kendte opløsninger som funktion af koncentrationen.", "Graf over absorbansen af en række kendte opløsninger som funktion af koncentrationen. I det lineære område ligger punkterne på en ret linje."],
      ["massekoncentration", "Antal gram af et opløst stof pr. liter opløsning.", "Antal gram af et opløst stof pr. liter opløsning. Symbolet er γ, og enheden er g/L eller mg/L."],
-     ["lineært område", "Koncentrationsinterval, hvor absorbansen er proportional med koncentrationen.", "Koncentrationsinterval, hvor absorbansen er proportional med koncentrationen. Kun her kan en standardkurve bruges til at bestemme en koncentration."]
+     ["lineært område", "Koncentrationsinterval, hvor absorbansen stiger i samme forhold som koncentrationen.", "Koncentrationsinterval, hvor absorbansen stiger i samme forhold som koncentrationen. Kun her kan en standardkurve bruges til at bestemme en koncentration."]
     ]}
    ]},
    {"id": "b-kapitel-b6", "nr": "B6", "navn": "Syrer og baser", "afsnit": [
@@ -605,31 +596,32 @@ NK.FAGORD = {
      ["pH", "Minus logaritmen til koncentrationen af oxoniumioner.", "Minus logaritmen til koncentrationen af oxoniumioner. Rent vand har værdien 7,00 ved 25 °C."],
      ["pOH", "Minus logaritmen til koncentrationen af hydroxidioner.", "Minus logaritmen til koncentrationen af hydroxidioner. Summen af den og pH er 14,00 ved 25 °C."]
     ]},
-    {"titel": "B6.2 Syre- og basestyrke", "ord": [
+    {"titel": "B6.2 Syrestyrke", "ord": [
      ["syrestyrkekonstant", "Størrelsen Kₛ fra ligevægtsloven for et stof, der afgiver en hydron til vand.", "Størrelsen Kₛ fra ligevægtsloven for et stof, der afgiver en hydron til vand. Jo større Kₛ er, jo længere ligger ligevægten mod højre."],
      ["syrestyrkeeksponent", "Tallet pKₛ, som er minus logaritmen til Kₛ.", "Tallet pKₛ, som er minus logaritmen til Kₛ. Jo lavere det er, jo lettere afgiver stoffet sin hydron."],
-     ["stærk syre", "Har pKₛ under 0 og reagerer fuldstændigt med vand, så alle molekyler afgiver en hydron.", "Har pKₛ under 0 og reagerer fuldstændigt med vand, så alle molekyler afgiver en hydron. Et eksempel er HCl."],
-     ["svag syre", "Har pKₛ mellem 4 og 10.", "Har pKₛ mellem 4 og 10. Typisk har kun en lille del af molekylerne afgivet deres hydron, og reaktionen med vand er en ligevægt."],
+     ["stærk syre", "Stof, der afgiver sin hydron fuldstændigt til vand.", "Stof, der afgiver sin hydron fuldstændigt til vand. På B-niveau er pKₛ under 0. Et eksempel er HCl."],
      ["middelstærk syre", "Har pKₛ mellem 0 og 4. Et eksempel er hydrogenfluorid, HF."],
+     ["svag syre", "Stof, der kun delvist afgiver sin hydron til vand, så reaktionen er en ligevægt.", "Stof, der kun delvist afgiver sin hydron til vand, så reaktionen er en ligevægt. På B-niveau er pKₛ mellem 4 og 10."],
      ["formel koncentration", "Stofmængden pr. liter af en syre, hvis ingen molekyler havde reageret.", "Stofmængden pr. liter af en syre, hvis ingen molekyler havde reageret. Det er tallet på flasken, og symbolet er cₛ."],
      ["aktuel koncentration", "Stofmængden pr. liter af de syremolekyler, der faktisk er i opløsningen ved ligevægt.", "Stofmængden pr. liter af de syremolekyler, der faktisk er i opløsningen ved ligevægt. Skrives [S]."],
-     ["omdannelsesgrad", "Den brøkdel af en syre, der har afgivet sin hydron.", "Den brøkdel af en syre, der har afgivet sin hydron. Symbolet er α, og brøkdelen stiger, når opløsningen fortyndes."],
+     ["omdannelsesgrad", "Den brøkdel af en syre, der har afgivet sin hydron.", "Den brøkdel af en syre, der har afgivet sin hydron. Symbolet er α, og brøkdelen stiger, når opløsningen fortyndes."]
+    ]},
+    {"titel": "B6.4 Beregninger med baser", "ord": [
      ["basestyrkekonstant", "Størrelsen Kb fra ligevægtsloven for et stof, der optager en hydron fra vand.", "Størrelsen Kb fra ligevægtsloven for et stof, der optager en hydron fra vand. Jo større Kb er, jo flere hydroxidioner dannes der."],
      ["basestyrkeeksponent", "Tallet pKb, som er minus logaritmen til Kb.", "Tallet pKb, som er minus logaritmen til Kb. Summen af pKb og pKₛ for den korresponderende syre er 14,00."],
-     ["stærk base", "Har pKb under 0.", "Har pKb under 0. Den vigtigste er hydroxidionen, OH⁻, som findes i natriumhydroxid og kaliumhydroxid."]
+     ["stærk base", "Den vigtigste er hydroxidionen, OH⁻, som findes i natriumhydroxid og kaliumhydroxid.", "Den vigtigste er hydroxidionen, OH⁻, som findes i natriumhydroxid og kaliumhydroxid. Når stofferne opløses i vand, frigøres alle hydroxidionerne straks."]
     ]},
     {"titel": "B6.5 Puffersystemer", "ord": [
      ["puffersystem", "Opløsning med en svag syre og dens korresponderende base i sammenlignelige stofmængder.", "Opløsning med en svag syre og dens korresponderende base i sammenlignelige stofmængder. pH ændrer sig næsten ikke, når der tilsættes lidt syre eller base."],
      ["pufferligningen", "Formel til at beregne pH, når der både er en svag syre og dens korresponderende base.", "Formel til at beregne pH, når der både er en svag syre og dens korresponderende base. pH er pKₛ plus logaritmen til forholdet mellem stofmængderne af base og syre."],
-     ["fordelingsdiagram", "Graf, der viser andelen på syreform og på baseform som funktion af pH.", "Graf, der viser andelen på syreform og på baseform som funktion af pH. Kurverne skærer hinanden, hvor pH er lig med pKₛ."],
-     ["pufferområde", "Intervallet fra én pH-enhed under til én pH-enhed over syrens pKₛ.", "Intervallet fra én pH-enhed under til én pH-enhed over syrens pKₛ. Her er både syren og basen til stede i betydelige mængder."]
+     ["fordelingsdiagram", "Graf, der viser andelen på syreform og på baseform som funktion af pH.", "Graf, der viser andelen på syreform og på baseform som funktion af pH. Kurverne skærer hinanden, hvor pH er lig med pKₛ."]
     ]},
     {"titel": "B6.6 Titrering af en svag syre", "ord": [
      ["titrering", "Metode, hvor en opløsning med kendt koncentration tilsættes fra en burette.", "Metode, hvor en opløsning med kendt koncentration tilsættes fra en burette. Tilsætningen stoppes, når stoffet i kolben netop har reageret fuldstændigt."],
      ["ækvivalenspunkt", "Stedet, hvor stofmængden af tilsat base er lig med stofmængden af syre ved start.", "Stedet, hvor stofmængden af tilsat base er lig med stofmængden af syre ved start. Det ligger midt på det lodrette spring."],
      ["titrerkurve", "Graf over pH som funktion af volumenet af tilsat base eller syre.", "Graf over pH som funktion af volumenet af tilsat base eller syre. For en svag syre har den fire områder og et lodret spring."],
      ["halvækvivalenspunkt", "Her er der tilsat halvdelen af den stofmængde base, der kræves for at omdanne al syren.", "Her er der tilsat halvdelen af den stofmængde base, der kræves for at omdanne al syren. pH er lig med syrens pKₛ."],
-     ["indikator", "Svag syre, hvor syreformen og baseformen har hver sin farve.", "Svag syre, hvor syreformen og baseformen har hver sin farve. Phenolphthalein og methylrødt er eksempler."],
+     ["indikator", "Svag eller middelstærk syre, hvor syreformen og baseformen har hver sin farve.", "Svag eller middelstærk syre, hvor syreformen og baseformen har hver sin farve. Phenolphthalein og methylrødt er eksempler."],
      ["omslagsområde", "Det pH-interval, hvor en indikator skifter farve.", "Det pH-interval, hvor en indikator skifter farve. Ved en titrering skal det ligge inden for titrerkurvens lodrette spring."]
     ]}
    ]},
@@ -664,33 +656,28 @@ NK.FAGORD = {
      ["hydrolyse", "Reaktion, hvor vand spalter en binding, for eksempel i et disaccharid.", "Reaktion, hvor vand spalter en binding, for eksempel i et disaccharid. Det modsatte af en kondensation."]
     ]},
     {"titel": "B7.4 Fehlings test", "ord": [
-     ["Fehlings væske", "Dybblå, basisk blanding med kobber(II)ioner, som tartrat holder opløst.", "Dybblå, basisk blanding med kobber(II)ioner, som tartrat holder opløst. Giver rødt bundfald med stoffer, der har en aldehydgruppe."],
-     ["reducerende sukker", "Kulhydrat, der omdanner kobber(II)ioner til rødt kobber(I)oxid.", "Kulhydrat, der omdanner kobber(II)ioner til rødt kobber(I)oxid. Mindst én ring kan åbne sig, som i glucose og maltose."]
+     ["Fehlings væske", "Dybblå, basisk blanding med kobber(II)ioner, som tartrat holder opløst.", "Dybblå, basisk blanding med kobber(II)ioner, som tartrat holder opløst. Giver rødt bundfald med stoffer, der har en aldehydgruppe."]
     ]},
     {"titel": "B7.5 Fedtstoffer", "ord": [
      ["glycerol", "Alkohol med tre OH-grupper, propan-1,2,3-triol.", "Alkohol med tre OH-grupper, propan-1,2,3-triol. I et fedtstof er den bundet til tre fedtsyrer."],
      ["fedtsyre", "Carboxylsyre med en lang carbonkæde uden forgreninger.", "Carboxylsyre med en lang carbonkæde uden forgreninger. De fleste har 16 eller 18 carbonatomer."],
      ["triglycerid", "Ester med tre estergrupper, dannet af en alkohol med tre OH-grupper og tre fedtsyrer.", "Ester med tre estergrupper, dannet af en alkohol med tre OH-grupper og tre fedtsyrer. Fedtstoffer består af disse molekyler."],
      ["mættet fedtsyre", "Carboxylsyre med en lang carbonkæde uden dobbeltbindinger mellem carbonatomer.", "Carboxylsyre med en lang carbonkæde uden dobbeltbindinger mellem carbonatomer. Kæden er lige, så molekylerne kan pakkes tæt, og smeltepunktet bliver højt."],
-     ["umættet fedtsyre", "Carboxylsyre med en lang carbonkæde og én eller flere C=C-dobbeltbindinger.", "Carboxylsyre med en lang carbonkæde og én eller flere C=C-dobbeltbindinger. Cis-dobbeltbindinger giver et knæk i kæden og et lavt smeltepunkt."],
+     ["umættet fedtsyre", "Carboxylsyre, hvis lange carbonkæde har én eller flere dobbeltbindinger.", "Carboxylsyre, hvis lange carbonkæde har én eller flere dobbeltbindinger. Cis-dobbeltbindinger giver et knæk i kæden og et lavt smeltepunkt."],
      ["hærdning", "Addition af dihydrogen til dobbeltbindingerne i en olie, så den bliver et fast fedtstof.", "Addition af dihydrogen til dobbeltbindingerne i en olie, så den bliver et fast fedtstof. Sådan kan margarine fremstilles af planteolie."],
-     ["transfedtsyre", "Lang carboxylsyre med en dobbeltbinding, der ikke er cis, så kæden er næsten lige.", "Lang carboxylsyre med en dobbeltbinding, der ikke er cis, så kæden er næsten lige. Kan dannes, når kun en del af dobbeltbindingerne i en olie adderer dihydrogen."]
-    ]},
-    {"titel": "B7.6 Iodtal og forsæbning", "ord": [
-     ["iodtal", "Massen af I₂ i gram, som 100 g fedtstof kan addere.", "Massen af I₂ i gram, som 100 g fedtstof kan addere. Jo højere værdien er, jo flere C=C-dobbeltbindinger har fedtstoffet."],
+     ["transfedtsyre", "Lang carboxylsyre med en dobbeltbinding, der ikke er cis, så kæden er næsten lige.", "Lang carboxylsyre med en dobbeltbinding, der ikke er cis, så kæden er næsten lige. Kan dannes, når kun en del af dobbeltbindingerne i en olie adderer dihydrogen."],
+     ["iodtal", "Massen af I₂ i gram, som 100 g fedtstof kan addere.", "Massen af I₂ i gram, som 100 g fedtstof kan addere. Jo højere værdien er, jo flere dobbeltbindinger har fedtstoffet."],
      ["tilbagetitrering", "Metode, hvor der tilsættes et kendt overskud, og resten bagefter måles og trækkes fra.", "Metode, hvor der tilsættes et kendt overskud, og resten bagefter måles og trækkes fra. Den bruges til langsomme reaktioner."],
-     ["forsæbning", "Spaltning af en ester med en stærk base.", "Spaltning af en ester med en stærk base. Koges et fedtstof med kaliumhydroxid, dannes glycerol og saltene af de tre fedtsyrer."],
-     ["sæbe", "Saltene af fedtsyrer.", "Saltene af fedtsyrer. Ionen har en upolær hale og et ladet hoved og kan derfor fordele fedt som små dråber i vand."],
-     ["forsæbningstal", "Milligram kaliumhydroxid, der forbruges ved spaltning af estergrupperne i 1 g fedtstof.", "Milligram kaliumhydroxid, der forbruges ved spaltning af estergrupperne i 1 g fedtstof. Tallet er højt, når fedtsyrekæderne er korte."]
+     ["sæbe", "Natrium- eller kaliumsalte af fedtsyrer.", "Natrium- eller kaliumsalte af fedtsyrer. Ionen har en upolær hale og et ladet hoved og kan derfor fordele fedt som små dråber i vand."]
     ]},
-    {"titel": "B7.7 Aminosyrer", "ord": [
+    {"titel": "B7.6 Aminosyrer", "ord": [
      ["aminosyre", "Proteinernes byggesten.", "Proteinernes byggesten. Molekyle med en NH₂-gruppe og en carboxylgruppe på det samme carbonatom."],
      ["sidekæde", "Den fjerde gruppe på det midterste carbonatom i en aminosyre.", "Den fjerde gruppe på det midterste carbonatom i en aminosyre. Den skrives R og gør de 20 aminosyrer forskellige."],
      ["essentiel aminosyre", "Byggesten til proteiner, som kroppen ikke selv kan danne, men skal tilføres med maden.", "Byggesten til proteiner, som kroppen ikke selv kan danne, men skal tilføres med maden. Et voksent menneske skal have ni forskellige."],
      ["amfoion", "Partikel med en positiv ladning i den ene ende og en negativ i den anden.", "Partikel med en positiv ladning i den ene ende og en negativ i den anden. Den samlede ladning er 0, og sådan findes en aminosyre i neutral opløsning."],
      ["isoelektrisk punkt", "Den pH, hvor næsten alle molekyler af en aminosyre er amfoioner med samlet ladning 0.", "Den pH, hvor næsten alle molekyler af en aminosyre er amfoioner med samlet ladning 0. Ligger midt mellem de to pKₛ-værdier."]
     ]},
-    {"titel": "B7.8 Proteiner", "ord": [
+    {"titel": "B7.7 Proteiner", "ord": [
      ["peptidbinding", "Forbinder to aminosyrer i en kæde.", "Forbinder to aminosyrer i en kæde. Carbon fra den enes carboxylgruppe er bundet til nitrogen fra den andens aminogruppe."],
      ["dipeptid", "To aminosyrer, der er bundet sammen, for eksempel Ala-Gly."],
      ["protein", "Én eller flere lange kæder af typisk 100 til 1000 aminosyrer, foldet til en bestemt form."],
@@ -699,7 +686,7 @@ NK.FAGORD = {
      ["α-helix", "Mønster, hvor proteinkæden snor sig som en spiral.", "Mønster, hvor proteinkæden snor sig som en spiral. Hydrogenbindingerne går mellem vindingerne."],
      ["β-foldeblad", "Mønster, hvor flere stykker af proteinkæden ligger side om side.", "Mønster, hvor flere stykker af proteinkæden ligger side om side. De holdes sammen af hydrogenbindinger."],
      ["tertiær struktur", "Den måde, hele kæden til sidst er foldet på, enten kugleformet eller som en fiber.", "Den måde, hele kæden til sidst er foldet på, enten kugleformet eller som en fiber. Holdes sammen af bindinger mellem sidekæderne."],
-     ["disulfidbro", "Elektronparbinding mellem to svovlatomer, −S−S−, fra to sidekæder af cystein.", "Elektronparbinding mellem to svovlatomer, −S−S−, fra to sidekæder af cystein. Den stærkeste af bindingerne mellem sidekæder."],
+     ["disulfidbro", "Elektronparbinding mellem to svovlatomer, −S−S−, fra to sidekæder af cystein.", "Elektronparbinding mellem to svovlatomer, −S−S−, fra to sidekæder af cystein. Den stærkeste af bindingerne mellem sidekæder. Kaldes også svovlbro."],
      ["kvaternær struktur", "Måden, flere peptidkæder er samlet på i ét protein. Hæmoglobin består af fire kæder."],
      ["denaturering (denaturere)", "Proteinet folder sig ud og mister sin form, fordi de svage bindinger brydes.", "Proteinet folder sig ud og mister sin form, fordi de svage bindinger brydes. Peptidbindingerne brydes ikke. Et eksempel er et kogt æg."]
     ]}
@@ -710,38 +697,36 @@ NK.FAGORD = {
      ["acetylsalicylsyre", "Det smertestillende stof i Aspirin og Magnyl.", "Det smertestillende stof i Aspirin og Magnyl. Molekylet har en benzenring med en carboxylgruppe og en estergruppe."],
      ["paracetamol", "Det smertestillende stof i Panodil og Pinex.", "Det smertestillende stof i Panodil og Pinex. Molekylet har en hydroxygruppe på benzenringen og en amidgruppe."],
      ["ibuprofen", "Det smertestillende stof i Ipren. Molekylet har en carboxylgruppe og en lang, upolær del."],
-     ["signalstof", "Lille molekyle, som en celle udskiller, og en anden celle opfanger.", "Lille molekyle, som en celle udskiller, og en anden celle opfanger. Adrenalin og dopamin er eksempler."],
+     ["signalstof", "Lille molekyle, som en celle udskiller, og en anden celle opfanger.", "Lille molekyle, som en celle udskiller, og en anden celle opfanger. Adrenalin og noradrenalin er eksempler."],
      ["receptor", "Protein, oftest i cellens membran, med en lomme, hvor signalstoffet passer ind."],
      ["bindingslomme", "Det sted i en receptor, hvor signalstoffet eller lægemidlet bindes.", "Det sted i en receptor, hvor signalstoffet eller lægemidlet bindes. Proteinet er foldet, så signalstoffet passer ind."],
-     ["agonist", "Stof, der ligner signalstoffet så meget, at det tænder receptoren og giver samme virkning.", "Stof, der ligner signalstoffet så meget, at det tænder receptoren og giver samme virkning. Et eksempel er morfin."],
+     ["agonist", "Stof, der ligner signalstoffet så meget, at det tænder receptoren og giver samme virkning.", "Stof, der ligner signalstoffet så meget, at det tænder receptoren og giver samme virkning. Et eksempel er salbutamol."],
      ["antagonist", "Stof, der passer i receptorens lomme uden at tænde den.", "Stof, der passer i receptorens lomme uden at tænde den. Det optager pladsen, så signalstoffet ikke kan bindes, og virkningen dæmpes."],
-     ["kiral", "Siges om et molekyle, der ikke kan bringes til at dække sit eget spejlbillede.", "Siges om et molekyle, der ikke kan bringes til at dække sit eget spejlbillede. To hænder er på samme måde spejlbilleder uden at være ens."],
+     ["kiral", "Siges om et molekyle med ét carbonatom, der er bundet til fire forskellige grupper.", "Siges om et molekyle med ét carbonatom, der er bundet til fire forskellige grupper. Molekylet findes i to former, der er hinandens spejlbilleder, ligesom en højre og en venstre hånd."],
      ["kiralt center", "Carbonatom bundet til fire forskellige grupper. Det samme som et asymmetrisk carbonatom."],
      ["racemisk blanding", "Lige meget af de to spejlbilledformer af et stof.", "Lige meget af de to spejlbilledformer af et stof. Det dannes normalt, når stoffet fremstilles i laboratoriet."]
     ]},
-    {"titel": "B8.2 Lægemidler som syrer og baser", "ord": [
-     ["hydrochlorid", "Salt, der dannes, når en amin reagerer med saltsyre.", "Salt, der dannes, når en amin reagerer med saltsyre. Saltet opløses let i vand, og derfor sælges mange lægemidler sådan."]
-    ]},
-    {"titel": "B8.3 Log P og log D", "ord": [
+    {"titel": "B8.2 Log P og log D", "ord": [
      ["fordelingskonstant", "Koncentrationen af et stof i octan-1-ol divideret med koncentrationen i vand.", "Koncentrationen af et stof i octan-1-ol divideret med koncentrationen i vand. Stoffet er rystet med de to væsker, og symbolet er KF."]
     ]},
-    {"titel": "B8.3 Log P og log D", "ord": [
+    {"titel": "B8.2 Log P og log D", "ord": [
      ["log P", "Mål for, hvor hydrofob den uladede form af et stof er.", "Mål for, hvor hydrofob den uladede form af et stof er. Ved værdien 2 er koncentrationen 100 gange så stor i octanol som i vand."]
     ]},
-    {"titel": "B8.3 Log P og log D", "ord": [
+    {"titel": "B8.2 Log P og log D", "ord": [
      ["fordelingsforhold", "Koncentrationen af uladet form i octanol divideret med den samlede koncentration i vand.", "Koncentrationen af uladet form i octanol divideret med den samlede koncentration i vand. Begge former medregnes i vandlaget, og symbolet er D."]
     ]},
-    {"titel": "B8.3 Log P og log D", "ord": [
+    {"titel": "B8.2 Log P og log D", "ord": [
      ["log D", "Viser, hvordan en syre eller base fordeler sig mellem octanol og vand ved en bestemt pH.", "Viser, hvordan en syre eller base fordeler sig mellem octanol og vand ved en bestemt pH. Den ladede form medregnes."]
     ]},
-    {"titel": "B8.4 Fremstilling af acetylsalicylsyre", "ord": [
+    {"titel": "B8.2 Log P og log D", "ord": [
+     ["hydrochlorid", "Salt, der dannes, når en amin reagerer med saltsyre.", "Salt, der dannes, når en amin reagerer med saltsyre. Saltet opløses let i vand, og derfor sælges mange lægemidler sådan."]
+    ]},
+    {"titel": "B8.3 Fremstilling af acetylsalicylsyre", "ord": [
      ["ethansyreanhydrid", "Stoffet, der reagerer med salicylsyre og danner acetylsalicylsyre.", "Stoffet, der reagerer med salicylsyre og danner acetylsalicylsyre. To molekyler af syren i eddike, bundet sammen under fraspaltning af vand."],
      ["filtrering", "Metode, der skiller et fast stof fra en væske.", "Metode, der skiller et fast stof fra en væske. Krystallerne suges fri for væske på en tragt."],
-     ["omkrystallisering", "Rensning af et fast stof, der opløses varmt og udfældes igen ved afkøling.", "Rensning af et fast stof, der opløses varmt og udfældes igen ved afkøling. Urenhederne bliver i opløsningen."],
-     ["destillation", "Metode, der skiller væsker ad efter kogepunkt.", "Metode, der skiller væsker ad efter kogepunkt. Blandingen koges, og dampen køles til væske igen i en svaler."],
-     ["destillat", "Væsken, der drypper ud af svaleren.", "Væsken, der drypper ud af svaleren. Den har en større andel af stoffet med det laveste kogepunkt end blandingen i kolben."]
+     ["omkrystallisering", "Rensning af et fast stof, der opløses varmt og udfældes igen ved afkøling.", "Rensning af et fast stof, der opløses varmt og udfældes igen ved afkøling. Urenhederne bliver i opløsningen."]
     ]},
-    {"titel": "B8.5 TLC", "ord": [
+    {"titel": "B8.4 TLC", "ord": [
      ["chromatografi", "Fælles navn for metoder, der skiller en blanding ad med en mobil og en stationær fase.", "Fælles navn for metoder, der skiller en blanding ad med en mobil og en stationær fase. Stofferne vandrer med den mobile fase forbi den stationære fase med forskellig hastighed."],
      ["tyndtlagschromatografi (TLC)", "Metode, hvor en væske suges op gennem kiselgel på en plade og skiller stofferne ad.", "Metode, hvor en væske suges op gennem kiselgel på en plade og skiller stofferne ad. Pletter af prøverne sættes på pladen, og væsken fører dem med op."],
      ["stationær fase", "Laget på pladen, som stofferne bindes til. For det meste kiselgel, som er polær."],
@@ -749,9 +734,8 @@ NK.FAGORD = {
      ["væskefront", "Den øverste kant af den mobile fase på pladen.", "Den øverste kant af den mobile fase på pladen. Her tegnes en streg, straks pladen tages op af karret."],
      ["Rf-værdi", "Plettens afstand fra startlinjen divideret med væskefrontens afstand fra startlinjen.", "Plettens afstand fra startlinjen divideret med væskefrontens afstand fra startlinjen. Et tal mellem 0 og 1 uden enhed."]
     ]},
-    {"titel": "B8.6 Hvor meget virksomt stof?", "ord": [
-     ["salicylat", "Ion med en fri OH-gruppe på benzenringen.", "Ion med en fri OH-gruppe på benzenringen. Den dannes, når det virksomme stof i Aspirin forsæbes, og giver et lilla kompleks med jern(III)ioner."],
-     ["kompleks", "Stof, hvor en metalion har bundet andre ioner eller molekyler til sig.", "Stof, hvor en metalion har bundet andre ioner eller molekyler til sig. Et eksempel er det lilla stof af jern(III) og salicylat."]
+    {"titel": "B8.5 Spektrofotometri af lægemidler", "ord": [
+     ["salicylat", "Ion med en fri OH-gruppe på benzenringen.", "Ion med en fri OH-gruppe på benzenringen. Den dannes, når det virksomme stof i Aspirin forsæbes, og giver et lilla kompleks med jern(III)ioner."]
     ]}
    ]}
   ]}

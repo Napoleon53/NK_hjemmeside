@@ -51,38 +51,38 @@
        Noeglen er motorens navn. vaerdi er den pris, en kunde betaler (de gamle tal, hvor de fandtes). Duftene er de kendte fra
        lærebøgerne; en ester uden duft her "dufter af frugt". */
     var DUFTE = {
-        "methyl(ethanoat)":          { duft: "lim", ikon: "🧴", vaerdi: 120 },
-        "ethyl(ethanoat)":           { duft: "neglelakfjerner", ikon: "💅", vaerdi: 180 },
-        "propyl(ethanoat)":          { duft: "pære", ikon: "🍐", vaerdi: 250 },
-        "pentyl(ethanoat)":          { duft: "banan", ikon: "🍌", vaerdi: 400 },
-        "octyl(ethanoat)":           { duft: "appelsin", ikon: "🍊", vaerdi: 420 },
-        "ethyl(methanoat)":          { duft: "rom", ikon: "🥃", vaerdi: 220 },
-        "methyl(butanoat)":          { duft: "æble", ikon: "🍎", vaerdi: 380 },
-        "ethyl(butanoat)":           { duft: "ananas", ikon: "🍍", vaerdi: 450 },
-        "pentyl(butanoat)":          { duft: "abrikos", ikon: "🍑", vaerdi: 500 },
-        "pentyl(pentanoat)":         { duft: "grønt æble", ikon: "🍏", vaerdi: 520 },
-        "methyl(2-hydroxybenzoat)": { duft: "vintergrøn", ikon: "🌿", vaerdi: 650, trivial: "methyl(salicylat)" },
-        "2-(acetyloxy)benzoesyre": { duft: "svagt af eddike", ikon: "💊", vaerdi: 800, trivial: "acetylsalicylsyre", medicin: true },
-        "propanon":                { duft: "neglelakfjerner", ikon: "💅", vaerdi: 90, trivial: "acetone" },
-        "methansyre":              { duft: "myrer", ikon: "🐜" },
+        "methyl(ethanoat)":          { duft: "lim", vaerdi: 120 },
+        "ethyl(ethanoat)":           { duft: "neglelakfjerner", vaerdi: 180 },
+        "propyl(ethanoat)":          { duft: "pære", vaerdi: 250 },
+        "pentyl(ethanoat)":          { duft: "banan", vaerdi: 400 },
+        "octyl(ethanoat)":           { duft: "appelsin", vaerdi: 420 },
+        "ethyl(methanoat)":          { duft: "rom", vaerdi: 220 },
+        "methyl(butanoat)":          { duft: "æble", vaerdi: 380 },
+        "ethyl(butanoat)":           { duft: "ananas", vaerdi: 450 },
+        "pentyl(butanoat)":          { duft: "abrikos", vaerdi: 500 },
+        "pentyl(pentanoat)":         { duft: "grønt æble", vaerdi: 520 },
+        "methyl(2-hydroxybenzoat)": { duft: "vintergrøn", vaerdi: 650, trivial: "methyl(salicylat)" },
+        "2-(acetyloxy)benzoesyre": { duft: "svagt af eddike", vaerdi: 800, trivial: "acetylsalicylsyre", medicin: true },
+        "propanon":                { duft: "neglelakfjerner", vaerdi: 90, trivial: "acetone" },
+        "methansyre":              { duft: "myrer" },
         "ethansyre":               { duft: "eddike" },
         "propansyre":              { duft: "sved" },
-        "butansyre":               { duft: "opkast", ikon: "🤢" },
-        "pentansyre":              { duft: "sure sokker", ikon: "🧦" },
-        "octansyre":               { duft: "ged", ikon: "🐐" },
-        "diethylether":            { duft: "sødt og bedøvende", ikon: "💤" }
+        "butansyre":               { duft: "opkast" },
+        "pentansyre":              { duft: "sure sokker" },
+        "octansyre":               { duft: "ged" },
+        "diethylether":            { duft: "sødt og bedøvende" }
     };
 
     /* ----- Kunderne ------------------------------------------------------------ */
     var KUNDER = {
-        neglesalon: { navn: "Neglesalonen", ikon: "💅" },
-        slik:       { navn: "Slikfabrikken", ikon: "🍬" },
-        bager:      { navn: "Bageriet", ikon: "🧁" },
-        juice:      { navn: "Juicebaren", ikon: "🥤" },
-        parfume:    { navn: "Parfumeriet", ikon: "🌸" },
-        fysio:      { navn: "Fysioterapeuten", ikon: "💆" },
-        apotek:     { navn: "Apoteket", ikon: "💊" },
-        lim:        { navn: "Limfabrikken", ikon: "🧴" }
+        neglesalon: { navn: "Neglesalonen" },
+        slik:       { navn: "Slikfabrikken" },
+        bager:      { navn: "Bageriet" },
+        juice:      { navn: "Juicebaren" },
+        parfume:    { navn: "Parfumeriet" },
+        fysio:      { navn: "Fysioterapeuten" },
+        apotek:     { navn: "Apoteket" },
+        lim:        { navn: "Limfabrikken" }
     };
 
     /* Hvad kunden skal bruge stoffet til: én kort saetning i ordren */
@@ -99,43 +99,86 @@
         "2-(acetyloxy)benzoesyre": "til hovedpinepiller",
         "octyl(ethanoat)": "til appelsinkage",
         "methyl(butanoat)": "til æblemost",
-        "methyl(ethanoat)": "til hurtigtørrende lim"
+        "methyl(ethanoat)": "til hurtigtørrende lim",
+        /* En kunde, der bruger stoffet til noget andet */
+        "lim ethyl(ethanoat)": "til lim til modelfly",
+        "bager pentyl(ethanoat)": "til banankage"
     };
 
     /* ----- Fabrikken ------------------------------------------------------------
-       De ti foerste ordrer kommer i fast raekkefoelge fra let til svaer
-       (de tre foerste kan laves af det, butikken foerer; fra den femte skal
-       syren eller ketonen laves ved oxidation). Derefter kommer der
-       tilfaeldige ordrer fra listen.
+       Et taktisk spil uden ure (Niels 27. dec. 2026): hver uge er sin egen
+       opgave, og det gaelder om at vaelge de ordrer og det udstyr, der
+       giver det stoerste overskud. js/plan.js regner det bedst mulige ud.
 
-       titler      efter hvor meget fabrikken har tjent i alt (ikke kassen,
-                   saa udstyr kan koebes uden at miste titlen)
-       udstyr      koebes i butikken; titel er den titel, der skal til
-       serie       leveringer i traek uden en blanding, der maa haeldes ud:
-                   seriePct procent oveni pr. levering, hoejst serieMax trin
-       nyBonus     foerste gang et stof paa esterkortet bliver lavet */
+       uger        de seks foerste uger fra let til svaer: ordrerne med
+                   priser, hvor mange gange kolben kan koere, det udstyr,
+                   der kan lejes, og det nye, kortet forklarer. raad vises,
+                   naar eleven beder om det i resultatet. Derefter laver
+                   plan.js uger ud fra listen tilfaeldige.
+       udstyr      lejes for én uge; hver uge har sin egen leje, og der er
+                   plads til ét stykke
+       titler      efter antal stjerner i alt (hoejst tre pr. uge) */
     var FABRIK = {
-        start: 300,
-        laan: 200,
-        boersSek: 30,
-        tilbudSek: 60,
-        tilbudPct: 30,
         rabatPct: 20,
         esterPct: 25,
-        seriePct: 10,
-        serieMax: 5,
-        nyBonus: 50,
-        faste: [
-            { kunde: "neglesalon", maal: "ethyl(ethanoat)" },
-            { kunde: "slik", maal: "propyl(ethanoat)" },
-            { kunde: "slik", maal: "pentyl(ethanoat)" },
-            { kunde: "bager", maal: "ethyl(methanoat)" },
-            { kunde: "juice", maal: "ethyl(butanoat)" },
-            { kunde: "neglesalon", maal: "propanon" },
-            { kunde: "slik", maal: "pentyl(butanoat)" },
-            { kunde: "parfume", maal: "pentyl(pentanoat)" },
-            { kunde: "fysio", maal: "methyl(2-hydroxybenzoat)" },
-            { kunde: "apotek", maal: "2-(acetyloxy)benzoesyre" }
+        enStjerne: 0.6,
+        toStjerner: 0.9,
+        uger: [
+            { koersler: 3, udstyr: {}, nyt: "",
+              ordrer: [
+                { kunde: "lim", maal: "methyl(ethanoat)", pris: 120 },
+                { kunde: "neglesalon", maal: "ethyl(ethanoat)", pris: 180 },
+                { kunde: "bager", maal: "ethyl(methanoat)", pris: 220 },
+                { kunde: "slik", maal: "propyl(ethanoat)", pris: 250 }
+              ],
+              raad: "Der er fire ordrer og tre kørsler. Træk prisen på råvarerne fra det, kunden betaler, og drop den ordre, der giver mindst." },
+            { koersler: 3, udstyr: {}, nyt: "Kolben har plads til to portioner i samme kørsel.",
+              ordrer: [
+                { kunde: "neglesalon", maal: "ethyl(ethanoat)", pris: 180 },
+                { kunde: "bager", maal: "ethyl(methanoat)", pris: 220 },
+                { kunde: "slik", maal: "propyl(ethanoat)", pris: 250 },
+                { kunde: "lim", maal: "ethyl(ethanoat)", pris: 170 },
+                { kunde: "slik", maal: "pentyl(ethanoat)", pris: 400 }
+              ],
+              raad: "To kunder vil have den samme ester. Den kan laves til dem begge i én kørsel med to portioner." },
+            { koersler: 4, udstyr: {}, nyt: "Butikken har ikke butansyre og pentansyre, så de skal laves i en ekstra kørsel.",
+              ordrer: [
+                { kunde: "parfume", maal: "pentyl(pentanoat)", pris: 520 },
+                { kunde: "juice", maal: "ethyl(butanoat)", pris: 450 },
+                { kunde: "slik", maal: "pentyl(ethanoat)", pris: 400 },
+                { kunde: "juice", maal: "methyl(butanoat)", pris: 380 },
+                { kunde: "slik", maal: "propyl(ethanoat)", pris: 250 }
+              ],
+              raad: "To af esterne laves af butansyre. To portioner butansyre kan laves i én kørsel og bruges til dem begge." },
+            { koersler: 3, udstyr: { kundekort: 50, ekstra: 120 }, nyt: "Nu kan du leje udstyr i butikken. Der er kun plads til ét stykke.",
+              ordrer: [
+                { kunde: "fysio", maal: "methyl(2-hydroxybenzoat)", pris: 560 },
+                { kunde: "juice", maal: "ethyl(butanoat)", pris: 450 },
+                { kunde: "bager", maal: "octyl(ethanoat)", pris: 420 },
+                { kunde: "slik", maal: "pentyl(ethanoat)", pris: 400 },
+                { kunde: "slik", maal: "propyl(ethanoat)", pris: 280 }
+              ],
+              raad: "Udstyret skal tjene mere, end det koster i leje. Regn ud, hvad hvert stykke udstyr giver." },
+            { koersler: 4, udstyr: { kundekort: 50, ekstra: 160, vandudskiller: 300 }, nyt: "Vandudskilleren er ny i butikken.",
+              ordrer: [
+                { kunde: "parfume", maal: "pentyl(pentanoat)", pris: 520 },
+                { kunde: "slik", maal: "pentyl(butanoat)", pris: 500 },
+                { kunde: "juice", maal: "ethyl(butanoat)", pris: 450 },
+                { kunde: "slik", maal: "pentyl(ethanoat)", pris: 400 },
+                { kunde: "bager", maal: "pentyl(ethanoat)", pris: 380 },
+                { kunde: "neglesalon", maal: "propanon", pris: 140 }
+              ],
+              raad: "Vandudskilleren er mest værd, når du leverer mange dyre estere." },
+            { koersler: 5, udstyr: { kundekort: 40, ekstra: 260, vandudskiller: 460 }, nyt: "Lejen af udstyr er steget.",
+              ordrer: [
+                { kunde: "apotek", maal: "2-(acetyloxy)benzoesyre", pris: 600 },
+                { kunde: "parfume", maal: "pentyl(pentanoat)", pris: 560 },
+                { kunde: "fysio", maal: "methyl(2-hydroxybenzoat)", pris: 460 },
+                { kunde: "slik", maal: "pentyl(butanoat)", pris: 430 },
+                { kunde: "juice", maal: "methyl(butanoat)", pris: 380 },
+                { kunde: "neglesalon", maal: "propanon", pris: 150 }
+              ],
+              raad: "Læg råvarer og leje sammen, før du køber noget, og se efter ordrer, der kan dele en kørsel." }
         ],
         tilfaeldige: [
             { kunde: "neglesalon", maal: "ethyl(ethanoat)" },
@@ -152,21 +195,19 @@
             { kunde: "apotek", maal: "2-(acetyloxy)benzoesyre" },
             { kunde: "lim", maal: "methyl(ethanoat)" }
         ],
-        /* Butikken foerer ikke butansyre (brugt i to af ordrerne) */
+        /* Butikken foerer ikke butansyre */
         udsolgt: [{ id: "butansyre", grund: "Butansyre fører jeg ikke. Den lugter af opkast. Lav den selv." }],
         titler: [
             { fra: 0, titel: "Lærling" },
-            { fra: 1000, titel: "Laborant" },
-            { fra: 2500, titel: "Kemiker" },
-            { fra: 5000, titel: "Fabrikschef" }
+            { fra: 4, titel: "Laborant" },
+            { fra: 9, titel: "Kemiker" },
+            { fra: 15, titel: "Fabrikschef" }
         ],
         udstyr: [
-            { id: "kundekort", navn: "Kundekort", ikon: "💳", pris: 250, titel: 0,
-              tekst: "20 % rabat på alle kemikalier." },
-            { id: "skilt", navn: "Reklameskilt", ikon: "📣", pris: 400, titel: 1,
-              tekst: "Fire kunder ad gangen i stedet for tre." },
-            { id: "vandudskiller", navn: "Vandudskiller", ikon: "💧", pris: 600, titel: 2,
-              tekst: "Fjerner vandet, så ligevægten forskydes mod esteren. Estere giver 25 % mere." }
+            { id: "kundekort", navn: "Kundekort", tekst: "20 % rabat på alle kemikalier i denne uge." },
+            { id: "ekstra", navn: "Ekstra kørsel", tekst: "Kolben kan køre én gang mere i denne uge." },
+            { id: "vandudskiller", navn: "Vandudskiller",
+              tekst: "Fjerner vandet, så ligevægten forskydes mod esteren. Kunderne betaler 25 % mere for estere." }
         ]
     };
 

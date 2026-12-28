@@ -2,12 +2,12 @@
    rundvisning.js - spotlight-rundvisning paa hjaelpeknappen
 
    Viser rundt paa den fane, man staar paa: ét element ad gangen med en
-   kort tekst. Samme kode som i sb7.2 (og sb4.11, sb4.3, sc1.4, sc8.6, sc7.5,
-   sc4.4 og sb4.8); kun TURE er ny.
+   kort tekst. Fane 1 slutter med at pege paa de andre faner. Samme kode
+   som i sc1.1, sc1.2, sc5.1, sc5.2 og sc5.4; kun TURE er ny (sb4.4 T27, 5. dec. 2026; polysaccharider gen 3, 19. dec. 2026).
 
    Hvert trin er en CSS-selector plus en titel og en kort tekst. Dele af
    laerredet har et usynligt felt oven paa sig, som fanen selv flytter paa
-   plads (saetAnker i fane.js og sim_*.js).
+   plads. I sb2.2 (T26) peger rundvisningen kun paa kortet, laerredet og hintet.
    ===================================================================== */
 (function () {
     "use strict";
@@ -15,25 +15,22 @@
     var NK = window.NK;
 
     var TURE = {
-        "fane-k": [
-            { sel: "#k-skort", titel: "Kortet øverst", tekst: "Al tekst står her. Klik på tavlen eller vælg et svar, og tryk Indsend svar. Den gule knap giver ét hint ad gangen og til sidst svaret." },
-            { sel: "#k-anker-kaede", titel: "Kæden", tekst: "Et stykke af kæden tegnet som haworthformler. Du sætter selv den næste glucose på kæden og ser bagefter kæden på afstand." },
-            { sel: "#k-anker-glucose", titel: "Glucosen", tekst: "Vælg α-glucose eller β-glucose. Den valgte glucose flyver op ved siden af kæden." },
-            { sel: "#k-opgaver", titel: "Opgaverne", tekst: "Amylose og cellulose. En løst opgave får et flueben og en stjerne, hvis den blev løst uden fejl." }
+        "fane-kaede": [
+            { sel: "#kaede-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål. Vælg et svar, og tryk på Indsend svar." },
+            { sel: "#kaede-laerred", titel: "Arket", tekst: "Klik på OH-grupperne og glucosen på arket, og træk i den nye ring, når kortet beder om det. Svarene flyver ned på de gule pladser med ?." },
+            { sel: "#fane-kaede .om-knapper", titel: "Hint", tekst: "Sidder du fast, så tryk på Giv et hint. Efter tre hint kan du se svaret." },
+            { sel: "#kaede-raekke", titel: "Opgaverne", tekst: "Opgaverne låses op én ad gangen. Start forfra begynder opgaven igen." }
         ],
-        "fane-g": [
-            { sel: "#g-skort", titel: "Kortet øverst", tekst: "Kortet stiller spørgsmålene. Gæt først, når kortet beder om det. Et gæt er gratis." },
-            { sel: "#g-anker-mol", titel: "Molekylerne", tekst: "Amylose, amylopectin og glykogen med lige mange glucoseenheder. Enzymerne spalter én glucoseenhed af ad gangen fra enderne." },
-            { sel: "#g-anker-tal", titel: "Tællerne", tekst: "Tællerne viser, hvor meget glucose hvert molekyle har frigivet, og hvilket molekyle der blev færdigt først." },
-            { sel: "#g-trinkort", titel: "Trinnene", tekst: "Forløbet har fire trin. Begynd forfra nederst i panelet." }
+        "fane-gren": [
+            { sel: "#gren-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
+            { sel: "#gren-laerred", titel: "Molekylerne", tekst: "Hver sekskant er en glucoseenhed. Enzymerne spalter én enhed af ad gangen fra kædernes ender, og bjælkerne til højre tæller glucosen." }
         ],
-        "fane-i": [
-            { sel: "#i-skort", titel: "Kortet øverst", tekst: "Gæt først. Bagefter kører forsøget, og kortet stiller spørgsmål til det, du ser." },
-            { sel: "#i-anker-proever", titel: "Prøverne", tekst: "Det, du ser i laboratoriet: kartoflen og vattet, senere kogt stivelse og vat med spyt. Farven står under prøven." },
-            { sel: "#i-anker-lupper", titel: "Lupperne", tekst: "Molekylerne i prøverne. I stivelse snor amylose sig som en spiral, og cellulose består af lige kæder side om side." },
-            { sel: "#i-trinkort", titel: "Trinnene", tekst: "Forløbet har seks trin. Begynd forfra nederst i panelet." }
+        "fane-iod": [
+            { sel: "#iod-skort", titel: "Opgaven", tekst: "Kortet siger, hvad du skal gøre, eller stiller et spørgsmål." },
+            { sel: "#iod-laerred", titel: "Forsøget", tekst: "Klik på dråbeflasken, pipetten og vandbadet, når kortet beder om det. Lupperne viser molekylerne i prøverne." }
         ]
     };
+
     var trin = [];
     var trinNr = 0;
     var erAktiv = false;

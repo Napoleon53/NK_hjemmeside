@@ -4,7 +4,8 @@
    Tavlen viser det, der er i kolben, og det, der sker, naar man trykker
    Start. Molekylerne tegnes af molekylemotoren (NK.Layout og
    NK.Struktur) i zigzag som i bogen. Atomerne har farve efter, hvor de
-   kommer fra: syren er orange, alkoholen blaa og ilten fra
+   kommer fra: syren er groen, alkoholen orange (bogens farver fra gen 3,
+   19. dec. 2026; foer var syren orange og alkoholen blaa) og ilten fra
    permanganaten lilla. Saa kan man se, hvilke atomer der bliver til
    vand, og hvilke dele af esterens navn der kommer fra hvad.
 
@@ -25,14 +26,15 @@
     var FONT = "'Segoe UI', Tahoma, sans-serif";
 
     var FARVE = {
-        syre: "#f7b267",
-        alk: "#8fd0ff",
+        syre: "#6fd6bd",
+        alk: "#f7b267",
         ox: "#d9a8ff",
         hvid: "#e9eee9",
         svag: "#9fb1a9",
         roed: "#ff8a7d",
         gul: "#f5dd8a",
-        groen: "#8ff0b4"
+        groen: "#8ff0b4",
+        braet: "#1f2b27"
     };
 
     /* ----- Molekyler med koordinater ----------------------------------------- */
@@ -205,7 +207,7 @@
     function etiket(ctx, t, x, y, farve, str) {
         ctx.font = "700 " + (str || 15) + "px " + FONT;
         var b = ctx.measureText(t).width + 10, h = (str || 15) + 8;
-        ctx.fillStyle = "#1f2b27";
+        ctx.fillStyle = FARVE.braet;
         NK.rundtRekt(ctx, x - b / 2, y - h / 2, b, h, 5);
         ctx.fill();
         tekst(ctx, t, x, y, farve, str);
@@ -439,7 +441,8 @@
         eEst.dele = dele;
 
         var T = { lys0: 0.5, lys1: 2.0, k1a: 2.0, k1b: 3.0, k2a: 3.2, k2b: 4.6 };
-        var duft = m.produkt.duft && !m.produkt.medicin ? (m.produkt.ikon ? m.produkt.ikon + " " : "") + "dufter af " + m.produkt.duft : "";
+        var duft = m.produkt.duft && !m.produkt.medicin ? "dufter af " + m.produkt.duft : "";
+        var triv = Tavlen.udenTrivialnavne ? "" : m.produkt.trivial;
         return {
             s: s, atomer: atomer,
             billeder: [{ pos: p0, bd: b0 }, { pos: p1, bd: b1 }, { pos: p2, bd: b2 }],
@@ -460,8 +463,8 @@
                     etiket(ctx, "H⁺", 40, (y1 + y2) / 2 - 22, rgba(FARVE.gul, a2), 15);
                     etiket(ctx, "varme", 40, (y1 + y2) / 2 + 10, rgba(FARVE.gul, a2), 14);
                     var yN = y2 + eEst.bx.h * s / 2 + 14;
-                    if (m.produkt.trivial) tekst(ctx, "(" + m.produkt.trivial + ")", eEst.cx, yN + 21, rgba(FARVE.svag, a2), 15, "600");
-                    if (duft) tekst(ctx, duft, eEst.cx, yN + (m.produkt.trivial ? 44 : 26), rgba(FARVE.groen, a2), 15, "600");
+                    if (triv) tekst(ctx, "(" + triv + ")", eEst.cx, yN + 21, rgba(FARVE.svag, a2), 15, "600");
+                    if (duft) tekst(ctx, duft, eEst.cx, yN + (triv ? 44 : 26), rgba(FARVE.groen, a2), 15, "600");
                 }
                 /* Mens H'erne lyser: hvad der sker */
                 if (t > T.lys0 && t < T.k2a) {
@@ -831,7 +834,7 @@
         /* De atomer, der skal flytte sig, lyser */
         (plan.lys || []).forEach(function (l) {
             if (t < l.t0 || t > l.t1) return;
-            var puls = 0.55 + 0.45 * Math.sin((t - l.t0) * 6);
+            var puls = Tavlen.udenPuls ? 0.85 : 0.55 + 0.45 * Math.sin((t - l.t0) * 6);
             var al = NK.klamp((t - l.t0) / 0.3, 0, 1) * NK.klamp((l.t1 - t) / 0.3, 0, 1);
             l.noegler.forEach(function (k) {
                 var p = b.pos[k];

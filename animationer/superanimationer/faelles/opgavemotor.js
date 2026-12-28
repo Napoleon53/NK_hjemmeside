@@ -135,8 +135,33 @@
        hint     er gruppens; det foerste felts hint bruges, og Vis svaret udfylder gruppen
    Trin for trin bruger de samme felter med et trin af typen "tavle":
      { type: "tavle", linje: "nb", regnFelt: [linjens felter], spm, slut }
+   Et tilvalg (24. dec. 2026, syrestyrke; Niels: mellemregningen er det vigtigste, og "facit
+   kan eventuelt beregnes i animationen"): regn: { beregn: true } giver knappen navnet Beregn
+   i stedet for Vis facit. Den skriver facit, naar mellemregningen er rigtig, og koster ikke stjernen.
+   Med beregn begynder en fejltekst paa "Tallet er rigtigt" med Næsten i stedet for Ikke rigtigt.
    Scenen faar aabne: [id, ...] med i st (regnTavle) og tegner kun dem som <input>.
    Uden trinvis er alt som foer.
+
+   Skyderen Hjælpetrin (27. dec. 2026, maengdeberegning; Niels: "Nogle gange er det måske rart
+   at man ikke bliver overstilladseret og så kan man vælge hvad man synes", "blot så man ikke
+   bliver snydt"). Et tilvalg oven paa trinvis:
+     opt.regnSelv = { gem: "...", paaTavlen: true, hjaelpetrin: true }
+   Kontakten er da én skyder i stedet for Trin for trin / Regn selv. Den gemte vaerdi "trin"
+   betyder til og "regn" fra, saa elevens valg foelger med.
+     til   ét lille skridt ad gangen (opgavens trin) som i Trin for trin
+     fra   én linje ad gangen uden de skridt, der kun er hjælp (felter med kunHjaelp: true, fx
+           brikkerne til formlen). De udfyldes af sig selv, naar resten af linjen er rigtig, saa
+           formlen staar i den faerdige linje. Linjens andre felter undtagen facit er aabne samtidig,
+           og naar de er rigtige, aabner facit. Felterne bedoemmes gruppe for gruppe i den raekkefoelge, de
+           staar i felter, saa en besked om tallene ikke roeber formlen. Giv et hint og Vis svaret
+           gaelder den foerste gruppe, der mangler
+     regn: { samlet: true }   til afstemninger: med hjælpetrin fra staar hele skemaet aabent
+   Kortet forklarer lige saa tydeligt i begge stillinger, hvad der skal findes, og hvad der skal
+   skrives (Niels 27. dec. 2026: "det skal stadig være nemt at forstå.. man skal bare ikke helt få
+   ligesåmeget hjælp"). Hjælpetrin tager arbejde vaek, aldrig forklaringen. Felternes navne maa ikke
+   roebe raekkefoelgen i formlen. Selvtesten i _selvtest_t28.js taeller skridtene i begge stillinger og fejler, hvis der
+   ikke er faerre med hjælpetrin fra. Moenster: maengdeberegning (spmHel i js/data_regn.js og
+   regnLinje i js/tavle.js). Uden hjaelpetrin er alt som foer.
    ===================================================================== */
 (function () {
     "use strict";
@@ -510,11 +535,17 @@
             this.eMaade.setAttribute("role", "group");
             this.eMaade.setAttribute("aria-label", "Måden at regne på");
             this.eMaade.innerHTML = '<button type="button" data-maade="trin">Trin for trin</button><button type="button" data-maade="regn">Regn selv</button>';
+            if (this.opt.regnSelv.hjaelpetrin) {
+                this.eMaade.classList.add("hjaelpetrin");
+                this.eMaade.removeAttribute("role");
+                this.eMaade.removeAttribute("aria-label");
+                this.eMaade.innerHTML = '<button type="button" role="switch" aria-checked="true" title="Hjælpetrin deler opgaven op i små skridt">Hjælpetrin<span class="om-skyder" aria-hidden="true"></span></button>';
+            }
             this.eMaade.hidden = true;
             (this.opt.regnSelv.paaTavlen ? this.lag : k).appendChild(this.eMaade);
             this.eMaade.addEventListener("click", function (e) {
-                var b = e.target.closest ? e.target.closest("[data-maade]") : null;
-                if (b) { b.blur(); mig.skiftMaade(b.getAttribute("data-maade")); }
+                var b = e.target.closest ? e.target.closest("[data-maade], [role=switch]") : null;
+                if (b) { b.blur(); mig.skiftMaade(b.getAttribute("data-maade") || (b.getAttribute("aria-checked") === "true" ? "regn" : "trin")); }
             });
             /* Felterne paa tavlen ligger i laget, som scenen tegner */
             this.lag.addEventListener("input", function (e) {
@@ -667,18 +698,29 @@
         this.regnTrin = null;
         this.regnSt = { ok: {}, fejl: {}, vist: {}, udkast: {}, byt: {} };
         this.regnHint = null;
+        this.maadeVent = null;
     };
+    /* Skyderen Hjælpetrin er slaaet fra: en hel linje (eller hele skemaet) er aaben */
+    P.udenTrin = function () { return !!this.opt.regnSelv.hjaelpetrin && this.regnAktiv && this.trinvis(); };
     P.regnFelter = function () {
         var o = this.opgave(), f = o && o.regn ? o.regn.felter : [], t = o && !this.regnAktiv ? o.trin[this.trinNr] : null;
+        if (this.udenTrin()) return f.filter(function (x) { return !x.kunHjaelp; });
         return t && t.type === "tavle" ? f.filter(function (x) { return x.linje === t.linje; }) : f;
     };
     P.trinvis = function () { var o = this.opgave(); return !!(o && o.regn && o.regn.trinvis); };
+    P.beregner = function () { return this.trinvis() && !!this.opgave().regn.beregn; };
     /* Eleven skriver paa tavlen: Regn selv eller et trin af typen "tavle" */
     P.paaTavlen = function () { var t = this.trin(); return !!t && (t.type === "regn" || t.type === "tavle"); };
     /* De felter, der staar aabne samtidig: alle, eller den foerste gruppe, der mangler (trinvis) */
     P.regnGruppe = function () {
         var n = this.regnNaeste();
         if (!n) return [];
+        if (this.udenTrin()) {
+            if (this.opgave().regn.samlet) return this.regnFelter();
+            var st = this.regnSt, linje = this.regnFelter().filter(function (f) { return f.linje === n.linje; });
+            var foer = linje.filter(function (f) { return f.slags !== "facit"; });
+            return foer.some(function (f) { return !(f.id in st.ok); }) ? foer : linje;
+        }
         return this.trinvis() ? this.regnFelter().filter(function (f) { return f.gruppe === n.gruppe; }) : this.regnFelter();
     };
     /* Feltets indhold: det andet felts, naar eleven har byttet om paa de to (V · c) */
@@ -739,7 +781,14 @@
         if (m !== "trin" && m !== "regn") return;
         try { window.localStorage.setItem(this.opt.regnSelv.gem, m); } catch (e) { /* privat vindue */ }
         var o = this.opgave();
-        if (!this.kanRegne() || this.tilstand === "film" || this.sim.iGang()) { this.vis(); return; }
+        if (!this.kanRegne() || this.tilstand === "film" || this.sim.iGang()) {
+            /* Skyderen virker, saa snart filmen er slut (opdater) */
+            if (this.opt.regnSelv.hjaelpetrin) this.maadeVent = m;
+            this.vis();
+            return;
+        }
+        /* En loest opgave bliver staaende. Valget gaelder den naeste */
+        if (m === "trin" && this.regnAktiv && this.trinvis() && this.tilstand === "bliv") { this.vis(); return; }
         if ((m === "regn") === !!this.regnAktiv) { this.vis(); return; }
         var st = this.regnSt, i, t;
         if (m === "regn") {
@@ -953,8 +1002,14 @@
     /* Trinvis: kun den aabne gruppe bedoemmes, og naar den er rigtig, aabner den naeste */
     P.regnTrinvis = function () {
         var mig = this, st = this.regnSt, gruppe = this.regnGruppe(), fejl = "", nOk = 0;
+        var hel = this.udenTrin(), foer = this.regnNaeste(), samlet = hel && this.opgave().regn.samlet, stop = null;
         this.regnByt(gruppe);
         gruppe.forEach(function (f) {
+            /* En hel linje: tallene bedoemmes foerst, naar formlen er rigtig. Det skrevne bliver staaende */
+            if (hel && !samlet) {
+                if (stop && f.gruppe !== stop.gruppe) return;
+                if (!(f.id in st.ok) && (!String(st.udkast[f.id] || "").trim() || mig.regnTjek(mig.regnDef(f), String(st.udkast[f.id]).trim()) !== true)) stop = f;
+            }
             var raa = String(st.udkast[f.id] || "").trim();
             delete st.fejl[f.id];
             if (f.id in st.ok || !raa) return;
@@ -964,23 +1019,35 @@
             fejl = fejl || svar;
         });
         if (!gruppe.every(function (f) { return f.id in st.ok; })) {
+            /* Mangler en ny gruppe nu, begynder dens hint forfra */
+            if (hel && this.regnNaeste().gruppe !== foer.gruppe) this.hjaelp = 0;
             this.regnVis();
             if (fejl) this.fejl(fejl);
-            else this.sig(rig("Udfyld også det andet felt."), "peger");
+            else this.sig(rig(samlet ? "Udfyld også resten af skemaet." : hel ? "Udfyld også resten af linjen på tavlen." : "Udfyld også det andet felt."), "peger");
             this.fokus();
             return;
         }
         this.regnVidere(false);
     };
+    /* Hjælpetrin slaaet fra: er resten af linjen rigtig, staar det, der kun var hjælp (formlen), der ogsaa */
+    P.hjaelpUdfyldt = function () {
+        if (!this.udenTrin()) return;
+        var st = this.regnSt, alle = this.opgave().regn.felter;
+        alle.forEach(function (f) {
+            if (!f.kunHjaelp || f.id in st.ok) return;
+            if (alle.every(function (g) { return g.linje !== f.linje || g.kunHjaelp || g.slags === "facit" || g.id in st.ok; })) st.ok[f.id] = this.regnFacit(f);
+        }, this);
+    };
     /* Gruppen er udfyldt: den naeste aabner, eller opgaven (linjen) er loest */
-    P.regnVidere = function (vist) {
+    P.regnVidere = function (vist, beregnet) {
+        this.hjaelpUdfyldt();
         this.regnHint = null;
         this.hjaelp = 0;
         this.peger = false;
         if (!this.regnNaeste()) { this.besked = { h: "", kl: "" }; this.regnVis(); this.loest(vist ? "svar" : "ok"); return; }
         this.regnVis();
         var n = this.regnNaeste(), tekst = this.regnAktiv && n.opgave ? rig(af(n.opgave, this.sim)) : "";
-        this.sig((vist ? "<b>Svaret</b> står nu på tavlen. " : "<b>✓ Rigtigt.</b> ") + tekst, vist ? "gul" : "god");
+        this.sig((vist ? "<b>Svaret</b> står nu på tavlen. " : beregnet ? "<b>Facit er beregnet.</b> " : "<b>✓ Rigtigt.</b> ") + tekst, vist ? "gul" : "god");
         this.fokus();
     };
 
@@ -990,7 +1057,7 @@
         if (!this.klar()) {
             this.blink();
             if (t.type === "felt") { this.sig(rig("Skriv tallet i feltet først."), "peger"); this.fokus(); }
-            if (this.trinvis() && this.paaTavlen()) { this.sig(rig(this.erFacit() ? "Skriv tallet i feltet først, eller tryk på Vis facit." : "Udfyld felterne på tavlen først."), "peger"); this.fokus(); }
+            if (this.trinvis() && this.paaTavlen()) { this.sig(rig(this.erFacit() ? "Skriv tallet i feltet først, eller tryk på " + (this.beregner() ? "Beregn." : "Vis facit.") : "Udfyld felterne på tavlen først."), "peger"); this.fokus(); }
             else if (t.type === "regn") { this.sig(rig("Skriv et tal i et af felterne på tavlen først."), "peger"); this.fokus(); }
             return;
         }
@@ -1033,7 +1100,7 @@
     P.fejl = function (tekst) {
         this.fejlet = true;
         this.peger = true;
-        this.sig('<b>Ikke rigtigt.</b> ' + rig(tekst), "skidt");
+        this.sig((this.beregner() && /^Tallet er rigtigt/.test(tekst) ? "<b>Næsten.</b> " : "<b>Ikke rigtigt.</b> ") + rig(tekst), "skidt");
         this.eBesked.classList.remove("ryst");
         void this.eBesked.offsetWidth;
         this.eBesked.classList.add("ryst");
@@ -1200,7 +1267,9 @@
         if (this.tilstand !== "trin" || !t || t.type === "spil") return;
         if (this.trinvis() && this.paaTavlen()) {
             /* Hintene gaelder den aabne gruppe. Vis facit giver svaret med det samme og koster ikke stjernen */
-            var gr = this.regnGruppe(), hg = this.hintListe(t);
+            var gr = this.regnGruppe(), hg = this.hintListe(t), nu = this.regnNaeste();
+            /* Er en hel linje aaben, viser ét tryk kun den foerste gruppe, der mangler */
+            if (this.udenTrin()) gr = gr.filter(function (f) { return nu.gruppe ? f.gruppe === nu.gruppe : f === nu; });
             this.peger = false;
             if (!gr.length) return;
             if (this.hjaelp < hg.length) {
@@ -1216,7 +1285,7 @@
                 delete this.regnSt.fejl[f.id];
             }, this);
             if (!facit) this.vist = true;
-            this.regnVidere(!facit);
+            this.regnVidere(!facit, facit && this.beregner());
             return;
         }
         if (t.type === "regn") {
@@ -1319,6 +1388,13 @@
         this.eMaade.hidden = !vis;
         this.kort.classList.toggle("har-maade", vis && !this.opt.regnSelv.paaTavlen);
         this.kort.classList.toggle("fri-top", !!this.opt.regnSelv.paaTavlen);
+        if (this.opt.regnSelv.hjaelpetrin) {
+            /* Elevens valg vises med det samme, ogsaa mens en film koerer, og naar opgaven er loest */
+            var valg = this.maadeVent || this.maadeValg();
+            if (!valg) valg = vis && this.tilstand === "bliv" && this.trinNr >= this.opgave().trin.length - 1 ? this.maadeFor(this.nr) : (regn ? "regn" : "trin");
+            this.eMaade.firstChild.setAttribute("aria-checked", valg === "trin" ? "true" : "false");
+            return;
+        }
         var k = this.eMaade.querySelectorAll("[data-maade]");
         for (var i = 0; i < k.length; i++) {
             var valgt = (k[i].getAttribute("data-maade") === "regn") === regn;
@@ -1489,7 +1565,7 @@
         if (trin) {
             var n = this.hintListe(t).length, facit = this.erFacit(), it = facit ? "Tjek facit" : "Indsend svar";
             if (this.kIndsend.textContent !== it) this.kIndsend.textContent = it;
-            var kt = facit ? "Vis facit" : this.hjaelp === 0 ? "Giv et hint" : (this.hjaelp < n ? "Næste hint (" + (this.hjaelp + 1) + " af " + n + ")" : "Vis svaret");
+            var kt = facit ? (this.beregner() ? "Beregn" : "Vis facit") : this.hjaelp === 0 ? "Giv et hint" : (this.hjaelp < n ? "Næste hint (" + (this.hjaelp + 1) + " af " + n + ")" : "Vis svaret");
             if (this.kHjaelp.textContent !== kt) this.kHjaelp.textContent = kt;
             this.kHjaelp.className = "knap hjaelp" + (this.hjaelp >= n && !facit ? " svar" : "") + (this.peger ? " peg" : "");
             this.kHjaelp.disabled = this.vistTrin;
@@ -1676,6 +1752,11 @@
     P.opdater = function (dt) {
         this.tid += dt;
         this.sim.opdater(dt);
+        if (this.maadeVent && !this.flyver && this.tilstand !== "film" && !this.sim.iGang()) {
+            var ny = this.maadeVent;
+            this.maadeVent = null;
+            this.skiftMaade(ny);
+        }
         if (this.flyver) {
             this.flyver.t += dt;
             this.placerFlyver();

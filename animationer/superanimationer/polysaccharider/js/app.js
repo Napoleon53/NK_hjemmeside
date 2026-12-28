@@ -1,22 +1,17 @@
 /* =====================================================================
-   app.js - de tre faner, teorien, tastaturgenveje og tegneloekken
+   app.js - binder de tre faner sammen (gen 3 af polysaccharider, 19. dec. 2026;
+   moensteret er dnph_og_tollens)
 
-   Kun den aktive fane opdateres og tegnes. Der er ingen laerer: hjaelpen
-   er den gule knap paa kortet.
-
-   Man kan linke direkte til en fane:
-     index.html#kaede         fane 1 Byg kæden
-     index.html#forgreninger  fane 2 Forgreninger
-     index.html#iod           fane 3 Spyt og iod
+   Faneskift, teorien, tastaturgenveje og tegneloekken. Kun den aktive fane opdateres og tegnes. Hver fane er en
+   Opgavemotor med sin egen scene.
    ===================================================================== */
 (function () {
     "use strict";
 
     var NK = window.NK;
-    var E = NK.Enhed;
 
     var sims = {};
-    var faner = ["fane-k", "fane-g", "fane-i"];
+    var faner = ["fane-kaede", "fane-gren", "fane-iod"];
     var aktivFane = faner[0];
     var sidsteTid = 0;
 
@@ -36,14 +31,18 @@
         if (sims[id]) {
             sims[id].tilpas();
             sims[id].layout();
+            sims[id].fokus();
         }
     }
+    /* Fanerne kan selv gaa videre til den naeste (knappen efter sidste opgave) */
     NK.visFane = visFane;
 
     /* ----- Overlays ---------------------------------------------------- */
     function lukAlle() {
         var aabne = document.querySelectorAll(".overlay.vis");
         for (var i = 0; i < aabne.length; i++) aabne[i].classList.remove("vis");
+        var sim = sims[aktivFane];
+        if (sim && sim.fokus) sim.fokus();
     }
 
     function aabnTeori() {
@@ -52,9 +51,9 @@
         tegnTeori();
     }
 
-    /* Et stykke amylose og et stykke cellulose, tegnet af samme model som fane 1 */
+    /* Et stykke amylose og et stykke cellulose, tegnet af samme model som fane 1 (gen 2) */
     function tegnTeori() {
-        var c = NK.el("teori-kaeder");
+        var c = NK.el("teori-kaeder"), E = NK.Enhed;
         if (!c) return;
         var dpr = window.devicePixelRatio || 1, W = 660, H = 210;
         c.width = W * dpr; c.height = H * dpr;
@@ -64,15 +63,13 @@
         ctx.fillRect(0, 0, W, H);
         var s = 25, AF = NK.Data.AFSTAND;
         [["alfa", 168, "Amylose: α-1,4-glykosidbindinger"], ["beta", 498, "Cellulose: β-1,4-glykosidbindinger"]].forEach(function (k) {
-            var form = k[0], x0 = k[1] - AF * s, y = 86, V = [];
-            for (var i = 0; i < 3; i++) {
+            var form = k[0], x0 = k[1] - AF * s, y = 86, V = [], i;
+            for (i = 0; i < 3; i++) {
                 var vend = form === "beta" && i === 1 ? 1 : 0;
-                var r = E.enhed(ctx, { X: x0 + i * AF * s, Y: y, s: s, vend: vend, form: form, sub: { 1: null, 4: null }, tekst: 1 });
-                V.push({ v: r.v, vend: vend });
+                V.push({ v: E.enhed(ctx, { X: x0 + i * AF * s, Y: y, s: s, vend: vend, form: form, sub: { 1: null, 4: null }, tekst: 1 }).v, vend: vend });
             }
             for (i = 1; i < 3; i++) {
-                var a = V[i - 1].v[1], b = V[i].v[4];
-                var dir = E.retning1(form) * (V[i - 1].vend ? -1 : 1);
+                var a = V[i - 1].v[1], b = V[i].v[4], dir = E.retning1(form) * (V[i - 1].vend ? -1 : 1);
                 E.bro(ctx, a, b, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + dir * 0.42 * s }, s, { gloed: true });
             }
             E.stump(ctx, V[0].v[4], -1, 1, s);
@@ -80,21 +77,22 @@
             NK.tekst(ctx, k[2], k[1], 188, { font: "700 13px " + E.FONT, farve: "#1d2433", justering: "center", linje: "middle" });
         });
     }
-    NK.tegnTeori = tegnTeori;
 
     /* ----- Tegneloekken ------------------------------------------------- */
     function loekke(tidsstempel) {
+        /* Naeste billede bestilles foerst, saa en fejl i én fane ikke stopper tegningen paa alle (3. dec. 2026) */
+        window.requestAnimationFrame(loekke);
         var dt = (tidsstempel - sidsteTid) / 1000;
         sidsteTid = tidsstempel;
         if (!isFinite(dt) || dt < 0) dt = 0;
         if (dt > 0.1) dt = 0.1;                    /* undgaa spring efter faneskift */
+
         var sim = sims[aktivFane];
         if (sim) {
             sim.tilpas();
             sim.opdater(dt * NK.tid.skala);
             sim.tegn();
         }
-        window.requestAnimationFrame(loekke);
     }
 
     /* ----- Tastatur ------------------------------------------------------ */
@@ -107,32 +105,43 @@
         }
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        var aaben = NK.Rundvisning.aktiv() || document.querySelector(".overlay.vis");
-        if (aaben) {
+        if (NK.Rundvisning.aktiv() || document.querySelector(".overlay.vis")) {
             if (e.key === "?" || e.key === "h" || e.key === "H") NK.Rundvisning.luk();
             return;
         }
-        if (e.key === "1" || e.key === "2" || e.key === "3") { visFane(faner[parseInt(e.key, 10) - 1]); return; }
+        if (/^[1-3]$/.test(e.key)) { visFane(faner[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "?" || e.key === "h" || e.key === "H") { lukAlle(); NK.Rundvisning.start(aktivFane); return; }
         if (e.key === "t" || e.key === "T") { aabnTeori(); return; }
         if (e.key === "r" || e.key === "R") { if (sim) sim.nulstil(); return; }
-        /* Enter: Indsend svar (eller kortets groenne knap), men ikke paa andre knapper */
-        if (e.key === "Enter" && sim) {
-            var paaKnap = e.target && e.target.closest && e.target.closest("button, a");
-            if (paaKnap && !paaKnap.closest(".scenekort")) return;
+        if ((e.key === "Enter" || e.key === " ") && sim && sim.enter) {
+            if (e.target && e.target.tagName === "BUTTON") return;
             e.preventDefault();
-            if (sim.groen) sim.videreKlik();
-            else if (sim.fase === "forsoeg" && sim.udfoer) sim.udfoer();
-            else sim.indsendKlik();
+            sim.enter();
+            return;
         }
+        /* Et tal uden for feltet: skriv i feltet i stedet */
+        if (e.key.length === 1 && sim) sim.fokus();
     }
 
     /* ----- Opstart --------------------------------------------------------- */
     function start() {
-        sims["fane-k"] = new NK.SimKaede();
-        sims["fane-g"] = new NK.SimGren();
-        sims["fane-i"] = new NK.SimIod();
-        NK.sims = sims;              /* saa fanerne kan pilles ved fra konsollen og selvtesten */
+
+
+        var M = NK.Opgavemotor, D = NK.Data;
+        sims["fane-kaede"] = new M({ fane: "kaede", sim: new NK.SimKaede(), opgaver: D.KAEDE_OPG, gem: "nk-poly3-kaede", fri: null, fejr: true,
+            naeste: { id: "fane-gren", navn: "fane 2" }, beskriv: "Et ark med glucoseenheder som haworthformler, der bindes sammen til maltose, amylose og cellulose" });
+        sims["fane-gren"] = new M({ fane: "gren", sim: new NK.SimGren(), opgaver: D.GREN_OPG, gem: "nk-poly3-gren", fri: null, fejr: true,
+            naeste: { id: "fane-iod", navn: "fane 3" }, beskriv: "Et stykke amylopectin med en forgrening og et kapløb, hvor enzymer spalter glucose af amylose, amylopectin og glykogen" });
+        sims["fane-iod"] = new M({ fane: "iod", sim: new NK.SimIod(), opgaver: D.IOD_OPG, gem: "nk-poly3-iod", fri: null, fejr: true,
+            beskriv: "Kartoffel og vat i petriskåle med iodopløsning, reagensglas med spyt i et vandbad og lupper med molekylerne" });
+        /* Slutfejringen, naar fane 1-3 er klaret (R30) */
+        M.slut({ navn: "Polysaccharider",
+            punkter: ["Forklare, hvordan to glucose bindes sammen ved en kondensation",
+                      "Aflæse en glykosidbinding som α-1,4, α-1,6 eller β-1,4",
+                      "Forklare forskellen på stivelse, glykogen og cellulose",
+                      "Påvise stivelse med en iodopløsning"],
+            tekst: "Bonusopgaven på fane 3 samler det hele." });
+        NK.sims = sims;              /* saa modellerne kan pilles ved fra konsollen og selvtesten */
 
         var knapper = document.querySelectorAll(".faneknap");
         function bindFane(knap) {
@@ -152,23 +161,15 @@
         NK.el("teoriknap").addEventListener("click", aabnTeori);
 
         document.addEventListener("keydown", tastatur);
-        window.addEventListener("resize", function () { var s = sims[aktivFane]; if (s) { s.tilpas(); s.layout(); } });
 
-        /* Fane 1 begynder ved det foerste, der ikke er klaret; fane 2 og 3 forfra */
-        faner.forEach(function (id) {
-            var s = sims[id];
-            s.tilpas();
-            s.nr = -1;
-            var n = s.naesteUloeste();
-            s.vaelg(n >= 0 ? n : 0);
-        });
-
+        /* Man kan linke direkte til en fane med  index.html#blod  (de gamle adresser virker stadig) */
         var oenske = "";
         try { oenske = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).toLowerCase(); } catch (x) { oenske = ""; }
-        var HASH = { kaede: "fane-k", "kæde": "fane-k", byg: "fane-k", "1": "fane-k",
-                     forgreninger: "fane-g", glykogen: "fane-g", "2": "fane-g",
-                     iod: "fane-i", spyt: "fane-i", "3": "fane-i" };
-        visFane(HASH[oenske] || faner[0]);
+        var HASH = { kaede: "fane-kaede", k: "fane-kaede", "1": "fane-kaede",
+                     gren: "fane-gren", g: "fane-gren", forgreninger: "fane-gren", "2": "fane-gren",
+                     iod: "fane-iod", i: "fane-iod", spyt: "fane-iod", "3": "fane-iod",
+                     bonus: "fane-iod", spil: "fane-iod", highscore: "fane-iod", "4": "fane-iod" };   /* fane 4 var highscoren indtil 27. dec. 2026 */
+        visFane(HASH[oenske] && sims[HASH[oenske]] ? HASH[oenske] : faner[0]);
 
         window.requestAnimationFrame(function (ts) {
             sidsteTid = ts;

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<title>Selvtest: Fabrikken i Organisk syntese (gen 3)</title>
+<style>
+    body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
+    pre { margin:0; line-height:1.4; white-space:pre-wrap; }
+    .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; } .note { color:#9fb3c8; }
+    iframe { position:fixed; right:0; bottom:0; width:1300px; height:820px; opacity:0.001; pointer-events:none; border:0; }
+</style>
+<script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
+<script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<pre id="ud">Kører …</pre>
+<iframe id="ramme" src="fabrik.html"></iframe>
+<script>
+/* =====================================================================
+   Udviklerværktøj. Indgår ikke i animationen og kan slettes.
+
+   Siden åbner fabrik.html i en iframe og kontrollerer det, man ikke kan
+   se på et skærmbillede: at molekylemotoren giver stofferne deres navne,
+   at reglerne giver den rigtige ester, syre eller keton for alle par (og
+   at esteren er syre + alkohol − vand, atom for atom), at der skal
+   svovlsyre og varme til, at de forkerte par ikke reagerer, at første
+   ordre kan købes, laves og leveres med klik, at den bedste plan i hver
+   uge kan spilles og giver præcis det bedst mulige overskud og tre
+   stjerner, at det ikke er nok at tage de dyreste ordrer først, at ingen
+   priser eller ordrer følger et ur, at to portioner, lejet udstyr og det
+   gemte passer, at esterkortet kun viser det, eleven har lavet, at
+   tavlen, layoutet, butikken og resultatet kan være der i fire
+   skærmstørrelser, at en flaske kan trækkes hen på kolben, at sproget
+   holder reglerne, at skriften ikke er for lille, og at figurerne i
+   fotostil (foto/) er hentet og passer.
+
+   iframen skal åbnes gennem en lokal server (rod: animationer/, fordi
+   molekylemotoren ligger i ../../molekylemotor/). Testen gemmer elevens
+   fremskridt og fabrikken og lægger dem tilbage bagefter.
+   ===================================================================== */
+var linjer = [];
+var fejl = 0, antal = 0;
+function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
+function paastand(navn, sand, note) {
+    antal++;
+    if (sand) { skriv("  ok    " + navn, "ok"); }
+    else { fejl++; skriv("  FEJL  " + navn + (note !== undefined ? "   (" + note + ")" : ""), "fejl"); }
+}
+function overskrift(t) { skriv("\n" + t, "h"); }
+function vis() {
+    skriv("\n" + antal + " påstande");
+    skriv(fejl ? fejl + " FEJL" : "ALT OK", fejl ? "fejl" : "ok");
+    document.getElementById("ud").innerHTML = linjer.join("\n");
+}
+
+window.addEventListener("load", function () { setTimeout(koer, 1500); });
+
+var NOEGLER = ["nk-orgsyn3-fabrik", "nk-sb4.5-fabrik2"];
+var ASCII_ORD = /\b(foer|faerdig|naeste|Naeste|gaa|staa|paa|foerst|hoejre|laerer\w*|traek\w*|aendr\w*|toem\w*|koeb\w*|soelv|loes\w*|aabn\w*|haeld\w*|kroner)\b/;
+
+function koer() {
+    var W = document.getElementById("ramme").contentWindow;
+    var gemt = {};
+    try { NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); W.localStorage.removeItem(n); }); } catch (e) { /* ingen hukommelse */ }
+    try { koerTest(W); }
+    catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
+    try {
+        NOEGLER.forEach(function (n) {
+            if (gemt[n] === null || gemt[n] === undefined) W.localStorage.removeItem(n); else W.localStorage.setItem(n, gemt[n]);
+        });
+    } catch (e) { /* ingen hukommelse */ }
+    vis();
+}
+
+/* Antal atomer af hvert slags, ogsaa de H, der ikke er tegnet */
+function atomer(mol) {
+    var t = {};
+    mol.atomer.forEach(function (a) {
+        t[a.el] = (t[a.el] || 0) + 1;
+        var h = mol.implicitH(a.id);
+        if (h) t.H = (t.H || 0) + h;
+    });
+    return t;
+}
+
+function koerTest(W) {
+    var d = W.document;
+    var NK = W.NK, D = NK.Data, K = NK.Kemi;
+    var BET = { hplus: true, varme: true };
+    var tekster = [];
+
+    /* ------------------------------------------------------------------ */
+    overskrift("1. Stofferne");
+    var navnFejl = [], klasseFejl = [];
+    D.STOFFER.forEach(function (x) {
+        var s = K.stof(x.id);
+        if (x.smiles && s.res.navn !== (x.motornavn || x.navn)) navnFejl.push(x.id + " → " + s.res.navn);
+        var vent = x.ox ? "ox" : (/syre$/.test(x.navn) ? "syre" : (/ol$/.test(x.navn) ? "alkohol" : null));
+        if (vent && s.klasse !== vent) klasseFejl.push(x.id + " " + s.klasse);
+    });
+    paastand("motoren giver alle " + D.STOFFER.length + " stoffer deres navn", navnFejl.length === 0, navnFejl.join(", "));
+    paastand("alkoholer, syrer og oxidationsmiddel har den rigtige klasse", klasseFejl.length === 0, klasseFejl.join(", "));
+    var hylde = D.STOFFER.filter(function (x) { return x.hylde; });
+    paastand("butikken fører 7 alkoholer, 3 syrer og kaliumpermanganat", hylde.length === 11 &&
+        hylde.filter(function (x) { return /ol$/.test(x.navn); }).length === 7, hylde.length);
+    paastand("alle varer i butikken har en pris", hylde.every(function (x) { return x.pris > 0; }));
+
+    /* ------------------------------------------------------------------ */
+    overskrift("2. Esterne");
+    var syrer = D.STOFFER.filter(function (x) { return x.smiles && /syre$/.test(x.navn); }).map(function (x) { return K.stof(x.id); });
+    var alks = D.STOFFER.filter(function (x) { return /ol$/.test(x.navn); }).map(function (x) { return K.stof(x.id); });
+    var eFejl = [], vandFejl = [], navnE = [], antalE = 0;
+    syrer.forEach(function (s) {
+        alks.forEach(function (a) {
+            var u = K.reaktion(s.id, a.id, BET), v = K.reaktion(a.id, s.id, BET);
+            antalE++;
+            if (u.slags !== "ester" || !u.produkt || !u.mulig || u.mangler.length) { eFejl.push(s.id + "+" + a.id + " " + u.slags); return; }
+            if (v.produkt !== u.produkt) eFejl.push(a.id + "+" + s.id + " rækkefølgen");
+            tekster.push(u.tekst);
+            if (!/ester/.test(u.produkt.res.stofklasse)) eFejl.push(u.produkt.navn + " er " + u.produkt.res.stofklasse);
+            /* esteren = syre + alkohol − H₂O */
+            var ts = atomer(s.mol), ta = atomer(a.mol), te = atomer(u.produkt.mol);
+            ["C", "H", "O"].forEach(function (el) {
+                var vent = (ts[el] || 0) + (ta[el] || 0) - (el === "H" ? 2 : (el === "O" ? 1 : 0));
+                if ((te[el] || 0) !== vent) vandFejl.push(u.produkt.navn + " " + el);
+            });
+            navnE.push(u.produkt.navn);
+        });
+    });
+    paastand("alle " + antalE + " par af syre og alkohol giver en ester", eFejl.length === 0, eFejl.slice(0, 4).join(", "));
+    paastand("hver ester er syre + alkohol minus ét H₂O, atom for atom", vandFejl.length === 0, vandFejl.slice(0, 4).join(", "));
+    var ekst = function (a, b) { var u = K.reaktion(a, b, BET); return u.produkt ? u.produkt.navn : u.slags; };
+    paastand("ethansyre + ethanol giver ethyl(ethanoat)", ekst("ethansyre", "ethanol") === "ethyl(ethanoat)");
+    paastand("ethansyre + pentan-1-ol giver pentyl(ethanoat)", ekst("pentan1ol", "ethansyre") === "pentyl(ethanoat)");
+    paastand("butansyre + ethanol giver ethyl(butanoat)", ekst("butansyre", "ethanol") === "ethyl(butanoat)");
+    paastand("methansyre + ethanol giver ethyl(methanoat)", ekst("methansyre", "ethanol") === "ethyl(methanoat)");
+    paastand("salicylsyre + methanol giver methyl(2-hydroxybenzoat) (COOH reagerer)", ekst("salicylsyre", "methanol") === "methyl(2-hydroxybenzoat)");
+    paastand("ethansyre + salicylsyre giver acetylsalicylsyre (ringens OH reagerer)", ekst("salicylsyre", "ethansyre") === "2-(acetyloxy)benzoesyre");
+    paastand("salicylsyre reagerer ikke med sig selv", K.reaktion("salicylsyre", "salicylsyre", BET).slags === "ingen");
+    var u0 = K.reaktion("ethansyre", "ethanol", {}), uh = K.reaktion("ethansyre", "ethanol", { varme: true }), uv = K.reaktion("ethansyre", "ethanol", { hplus: true });
+    paastand("uden svovlsyre og varme sker der intet (blandingen bliver)", u0.mulig && u0.mangler.join() === "hplus,varme");
+    paastand("uden svovlsyre mangler H⁺, uden varme mangler varme", uh.mangler.join() === "hplus" && uv.mangler.join() === "varme");
+    tekster.push(u0.tekst, uh.tekst, uv.tekst);
+    var dele = K.navneDele(K.stofEfterNavn("pentyl(ethanoat)"), K.stof("ethansyre"));
+    paastand("navnet deles i alkoholens og syrens del: pentyl | (ethanoat)", dele[0].t === "pentyl" && dele[1].t === "(ethanoat)");
+    var dele2 = K.navneDele(K.stofEfterNavn("methyl(2-hydroxybenzoat)"), K.stof("salicylsyre"));
+    paastand("og methyl | (2-hydroxybenzoat) (benzoesyre bliver benzoat)", dele2.length === 2 && dele2[1].t === "(2-hydroxybenzoat)");
+
+    /* ------------------------------------------------------------------ */
+    overskrift("3. Oxidationen og de forkerte par");
+    var oFejl = [];
+    alks.forEach(function (a) {
+        var u = K.reaktion(a.id, "permanganat", { varme: true });
+        tekster.push(u.tekst);
+        if (u.slags !== "oxidation" || !u.produkt) { oFejl.push(a.id + " " + u.slags); return; }
+        var c1 = atomer(a.mol).C, c2 = atomer(u.produkt.mol).C;
+        if (c1 !== c2) oFejl.push(a.id + " antal C");
+        if (a.id === "propan2ol") { if (u.produkt.navn !== "propanon" || !u.keton) oFejl.push("propan-2-ol → " + u.produkt.navn); }
+        else {
+            if (u.produkt.klasse !== "syre") oFejl.push(a.id + " → " + u.produkt.navn);
+            if (!/al$/.test(u.mellem)) oFejl.push(a.id + " mellem " + u.mellem);
+        }
+    });
+    paastand("primære alkoholer bliver til en syre med lige så mange C via aldehydet", oFejl.length === 0, oFejl.join(", "));
+    paastand("butan-1-ol bliver til butanal og butansyre", K.reaktion("butan1ol", "permanganat", { varme: true }).mellem === "butanal" &&
+        K.reaktion("butan1ol", "permanganat", { varme: true }).produkt.id === "butansyre");
+    paastand("propan-2-ol bliver til propanon og ikke til en syre", K.reaktion("permanganat", "propan2ol", { varme: true }).produkt.id === "propanon");
+    paastand("oxidationen skal have varme, men ikke svovlsyre", K.reaktion("ethanol", "permanganat", {}).mangler.join() === "varme" &&
+        K.reaktion("ethanol", "permanganat", { varme: true }).mangler.length === 0);
+    var forkert = [["ethansyre", "permanganat"], ["propanon", "permanganat"], ["permanganat", "permanganat"],
+        ["ethansyre", "methansyre"], ["methanol", "propan1ol"], ["ethanol", "ethanol", {}], ["propanon", "ethanol"]];
+    var fF = [];
+    forkert.forEach(function (p) {
+        var u = K.reaktion(p[0], p[1], p[2] || BET);
+        tekster.push(u.tekst);
+        if (u.slags !== "ingen" || u.mulig) fF.push(p.join("+") + " " + u.slags);
+    });
+    paastand("syre + permanganat, keton + permanganat, to syrer og to alkoholer giver ingen reaktion", fF.length === 0, fF.join(", "));
+    paastand("påskeæg: ethanol + ethanol med H⁺ og varme giver diethylether", K.reaktion("ethanol", "ethanol", BET).slags === "ether");
+    paastand("påskeæg: methansyre + permanganat bliver til CO₂ og vand", K.reaktion("methansyre", "permanganat", { varme: true }).slags === "co2");
+    tekster.push(K.reaktion("ethanol", "ethanol", BET).tekst, K.reaktion("methansyre", "permanganat", { varme: true }).tekst);
+
+    /* ------------------------------------------------------------------ */
+    overskrift("4. Duftene og ordrerne");
+    var F = D.FABRIK;
+    var rFejl = [];
+    Object.keys(D.DUFTE).forEach(function (n) { if (!K.rute(n) && ["methansyre", "ethansyre", "diethylether"].indexOf(n) < 0) rFejl.push(n); });
+    paastand("alle stoffer med duft kan laves", rFejl.length === 0, rFejl.join(", "));
+    var fK = [], alleOrdrer = F.tilfaeldige.slice();
+    F.uger.forEach(function (u) { alleOrdrer = alleOrdrer.concat(u.ordrer); });
+    alleOrdrer.forEach(function (o) {
+        var s = K.stofEfterNavn(o.maal);
+        if (!K.rute(o.maal)) fK.push(o.maal + " rute");
+        if (!s || !s.vaerdi) fK.push(o.maal + " pris");
+        if (!D.KUNDER[o.kunde]) fK.push(o.kunde);
+        if (!D.BRUG[o.maal]) fK.push(o.maal + " brug");
+    });
+    paastand("alle ordrer kan laves og har kunde, pris og brug", fK.length === 0, fK.slice(0, 4).join(", "));
+    var letF = F.uger[0].ordrer.concat(F.uger[1].ordrer).filter(function (o) { var r = K.rute(o.maal); return r.type !== "ester" || !r.syre.hylde; });
+    paastand("ordrerne i uge 1 og 2 kan laves af det, butikken fører", letF.length === 0, letF.map(function (o) { return o.maal; }).join());
+
+    /* ------------------------------------------------------------------ */
+    overskrift("5. Første ordre som en elev");
+    var S = NK.sim, R = S.R, B = S.butik, Plan = NK.Plan;
+    function forfra() { S.forfra(); }
+    function koeb(id, n) { var k = {}, pris = S.stofPris(id) * (n || 1); k[id] = n || 1; S.koeb(k, pris); return pris; }
+    function tekst(id) { return d.getElementById(id).textContent; }
+    function lav(a, b, n, hplus) { R.laeg(a, 0); R.laeg(b, 1); if (n === 2) R.vaelgPortion(2); R.saetBet(hplus, true); R.start(); R.spring(); }
+    forfra();
+    paastand("uge 1 begynder med 0 kr., fire ordrer, tre kørsler og et tomt lager", S.uge.nr === 1 && S.overskud() === 0 && S.ordrer.length === 4 && S.koersler === 3 &&
+        !!d.querySelector("#fb-hylde .hylde-tom") && tekst("fb-koersler") === "3");
+    paastand("kortet siger ugens opgave, og der er ingen hintknap uden en valgt ordre", /størst/.test(tekst("fb-opgave")) && /3 gange/.test(tekst("fb-opgave")) && d.getElementById("fb-knap").hidden, tekst("fb-opgave"));
+    paastand("portionsvælgeren og udstyret er ikke fremme i uge 1", d.getElementById("fb-portioner").hidden && d.getElementById("fb-udstyr").hidden);
+    tekster.push(tekst("fb-opgave"));
+    d.querySelector("#fb-ordrer .ordrekort:nth-child(2) .ok-vaelg").click();
+    S.opdater(0.016);
+    paastand("et klik på en ordre viser den på kortet, og døren til butikken lyser", S.aktiv === 1 && /Neglesalonen vil have ethyl\(ethanoat\) til neglelakfjerner/.test(tekst("fb-opgave")) &&
+        !d.getElementById("fb-knap").hidden && d.getElementById("fb-butikknap").classList.contains("peg"), tekst("fb-opgave"));
+    d.getElementById("fb-butikknap").click();
+    paastand("butikken åbner med 11 varer, én udsolgt og intet udstyr i uge 1", d.getElementById("butik").classList.contains("vis") &&
+        d.querySelectorAll("#bu-reoler .vare:not(.udsolgt):not(.udstyrsvare)").length === 11 &&
+        d.querySelectorAll("#bu-reoler .vare.udsolgt").length === 1 && d.querySelectorAll("#bu-reoler .udstyrsvare").length === 0);
+    d.querySelector("#bu-reoler .vare.udsolgt").click();
+    paastand("butansyre er udsolgt, og ekspedienten siger hvorfor", /Butansyre fører jeg ikke/.test(tekst("bu-boble")) && !B.kurv.butansyre);
+    tekster.push(tekst("bu-boble"));
+    d.querySelector("#bu-reoler .vare[data-id=ethanol]").click();
+    d.querySelector("#bu-reoler .vare[data-id=ethansyre]").click();
+    var raa = Plan.raavarer("ethyl(ethanoat)");
+    paastand("to klik lægger ethanol og ethansyre i kurven: " + raa + " kr.", B.ialt() === raa && tekst("bu-ialt") === raa + " kr" && d.querySelectorAll("#bu-linjer .kurv-linje").length === 2, B.ialt());
+    B.laeg("salicylsyre");
+    d.querySelector("#bu-linjer .kurv-linje:last-child .kl-minus").click();
+    paastand("minus i kurven tager varen ud igen", !B.kurv.salicylsyre && B.ialt() === raa);
+    d.getElementById("bu-betal").click();
+    paastand("Køb trækker beløbet fra overskuddet, stiller flaskerne på lageret og lukker butikken", S.overskud() === -raa && S.antal("ethanol") === 1 && S.antal("ethansyre") === 1 &&
+        !d.getElementById("butik").classList.contains("vis") && d.querySelectorAll("#fb-hylde .flaske").length === 2);
+    d.querySelector("#fb-hylde .flaske[data-id=ethanol]").click();
+    var linje1 = S.beskedTekst();
+    d.querySelector("#fb-hylde .flaske[data-id=ethansyre]").click();
+    var linje2 = S.beskedTekst();
+    paastand("kortet siger næste skridt efter hvert klik", /et stof mere/.test(linje1) && /svovlsyre og varme/.test(linje2), linje1 + " | " + linje2);
+    d.getElementById("fb-start").click(); R.spring();
+    paastand("Start uden svovlsyre og varme: Blandingen bliver i kolben, og det koster ingen kørsel", /Ikke endnu/.test(S.beskedTekst()) && R.iKolben && S.antalLeveret() === 0 && S.koersler === 3, S.beskedTekst());
+    paastand("hintknappen lyser stille efter fejlen", d.getElementById("fb-knap").classList.contains("peg"));
+    d.getElementById("fb-hplus").click(); d.getElementById("fb-varme").click();
+    d.getElementById("fb-start").click(); R.spring();
+    paastand("med svovlsyre og varme bliver ordren leveret for 180 kr. og én kørsel", S.antalLeveret() === 1 && S.overskud() === 180 - raa && S.koersler === 2, S.overskud() + " " + S.koersler);
+    var skort = d.getElementById("fb-skort");
+    var bliv = skort.querySelector(".sk-bund.bliv.god");
+    paastand("kortet bliver på den leverede ordre med en grøn forklaring og Videre",
+        /ethyl\(ethanoat\) til neglelakfjerner/.test(tekst("fb-opgave")) && !!bliv && /har betalt 180 kr/.test(bliv.textContent) &&
+        !!bliv.querySelector(".sk-videre") && /Videre/.test(bliv.querySelector(".sk-videre").textContent) && d.getElementById("fb-status").hidden, skort.textContent);
+    tekster.push(bliv ? bliv.textContent : "");
+    var pladsFoer = JSON.stringify(R.plads), betFoer = JSON.stringify(R.bet);
+    skort.classList.remove("blink");
+    d.getElementById("fb-start").click();
+    var blinkStart = skort.classList.contains("blink");
+    skort.classList.remove("blink");
+    d.getElementById("fb-varme").click();
+    var blinkVarme = skort.classList.contains("blink");
+    paastand("reaktoren er låst, mens kortet venter på Videre: Start og Varme får kortet til at blinke",
+        blinkStart && blinkVarme && JSON.stringify(R.plads) === pladsFoer && JSON.stringify(R.bet) === betFoer && !R.auto, blinkStart + " " + blinkVarme);
+    bliv.querySelector(".sk-videre").click();
+    paastand("Videre viser ugens opgave igen, og rosen er væk", S.aktiv === -1 && !/har betalt/.test(skort.textContent) &&
+        !d.getElementById("fb-status").hidden && d.getElementById("fb-bliv").hidden && !S.bliv, skort.textContent);
+    paastand("den leverede ordre er lukket, esteren er på esterkortet, og prisen på råvarerne kan ses", d.querySelector("#fb-ordrer .ordrekort:nth-child(2)").classList.contains("leveret") &&
+        S.kendt["ethyl(ethanoat)"] === 1 && tekst("fb-korttal") === "1" && !d.querySelector("#fb-hylde [data-id='p:ethyl(ethanoat)']"));
+    var foerK = S.koersler;
+    koeb("ethansyre"); koeb("methansyre");
+    lav("ethansyre", "methansyre", 1, true);
+    paastand("to syrer bliver hældt ud, men det koster ingen kørsel", !R.iKolben && R.plads[0] === null && /To syrer/.test(S.beskedTekst()) && S.koersler === foerK, S.beskedTekst());
+    tekster.push(S.beskedTekst());
+
+    /* Traek en flaske hen paa en plads med musen (PointerEvents) */
+    koeb("butan1ol");
+    var kort = d.querySelector("#fb-hylde .flaske[data-id=butan1ol]"), pl = d.getElementById("fb-plads1");
+    var a = kort.getBoundingClientRect(), b = pl.getBoundingClientRect();
+    function pe(type, el, x, y) { el.dispatchEvent(new W.PointerEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0, pointerId: 1 })); }
+    pe("pointerdown", kort, a.left + 10, a.top + 10);
+    pe("pointermove", d, a.left + 40, a.top + 40);
+    pe("pointermove", d, b.left + 20, b.top + 20);
+    pe("pointerup", d, b.left + 20, b.top + 20);
+    paastand("en flaske kan trækkes hen på plads 2", R.plads[1] === "butan1ol" && R.plads[0] === null, JSON.stringify(R.plads));
+
+    /* ------------------------------------------------------------------ */
+    overskrift("6. Ugerne: det gælder om at optimere");
+    forfra();
+    /* Spil den bedste plan i ugen, som en elev kunne: lej udstyret, koeb
+       raavarerne, koer kolben, og lever */
+    function spilPlan(nr) {
+        S.startUge(nr);
+        var t = S.uge.top, i;
+        if (t.udstyr) { var k = {}; k[t.udstyr] = 1; S.koeb(k, Plan.udstyrPris(S.uge, t.udstyr)); }
+        t.koersler.forEach(function (x) {
+            [x.a, x.b].forEach(function (s) { if (s.hylde) koeb(s.id, x.antal); });
+            lav(x.a.id, x.b.id, x.antal, x.b.id !== "permanganat");
+            tekster.push(tekst("fb-skort"));
+            if (S.bliv) S.naesteOrdre(true);
+        });
+        return S.overskud();
+    }
+    var ventetTop = [465, 710, 870, 1075, 1328, 1310], uF = [], dF = [], kF = [];
+    for (var nr = 1; nr <= 12; nr++) {
+        var u = Plan.uge(nr), kr = spilPlan(nr);
+        if (kr !== u.top.kr) uF.push("uge " + nr + ": " + kr + " ≠ " + u.top.kr);
+        if (nr <= 6 && u.top.kr !== ventetTop[nr - 1]) uF.push("uge " + nr + " har " + u.top.kr);
+        if (S.koersler < 0) kF.push("uge " + nr + ": " + S.koersler);
+        S.afslut();
+        if (S.stjerner[nr] !== 3) uF.push("uge " + nr + " gav " + S.stjerner[nr] + " stjerner");
+        tekster.push(tekst("resultat"));
+        S.lukResultat();
+        if (nr > 1 && Plan.dyresteFoerst(u) >= u.top.kr) dF.push("uge " + nr);
+    }
+    paastand("den bedste plan i uge 1 til 12 kan spilles og giver præcis det bedst mulige og 3 stjerner", uF.length === 0, uF.join(", "));
+    paastand("planen bruger aldrig flere kørsler, end der er", kF.length === 0, kF.join(", "));
+    paastand("fra uge 2 er det ikke nok at tage de dyreste ordrer først", dF.length === 0, dF.join(", "));
+    var bedsteUdstyr = [4, 5, 6].map(function (n) { return Plan.uge(n).top.udstyr; });
+    paastand("det bedste udstyr skifter fra uge til uge", bedsteUdstyr.join() === "ekstra,vandudskiller,kundekort", bedsteUdstyr.join());
+    paastand("36 stjerner gør eleven til fabrikschef", S.stjernerIalt() === 36 && tekst("fb-titel") === "Fabrikschef", S.stjernerIalt() + " " + tekst("fb-titel"));
+    paastand("stjernerne: 90 % af det bedste giver to, 60 % giver én", Plan.stjerner(1000, 1000) === 3 && Plan.stjerner(900, 1000) === 2 && Plan.stjerner(600, 1000) === 1 && Plan.stjerner(599, 1000) === 0);
+
+    /* Intet ur: priser, ordrer og koersler staar stille, uanset hvor laenge eleven taenker */
+    S.startUge(5);
+    function billede() { return JSON.stringify([S.ordrer.map(function (o) { return S.pris(o); }), hylde.map(function (x) { return S.stofPris(x.id); }), S.koersler, S.overskud()]); }
+    var foerUr = billede();
+    for (var sek = 0; sek < 600; sek++) S.opdater(1);
+    paastand("ti minutters betænkningstid ændrer ingen priser, ordrer eller kørsler", billede() === foerUr);
+    paastand("intet på siden nævner tilbud, sekunder, serie eller børs", !/\btilbud|sekund(er)?(?![a-zæøå])|udløber|\bserie|\bbørs/i.test(d.body.textContent));
+
+    /* To portioner */
+    S.startUge(2);
+    paastand("to portioner er fremme fra uge 2", !d.getElementById("fb-portioner").hidden);
+    koeb("ethanol", 2); koeb("ethansyre", 2);
+    var k2 = S.koersler;
+    lav("ethanol", "ethansyre", 2, true);
+    paastand("to portioner i én kørsel leverer til begge kunder, der venter på esteren", S.antalLeveret() === 2 && S.koersler === k2 - 1 && S.ind === 350 && R.portion === 1, S.antalLeveret() + " " + S.ind);
+    tekster.push(tekst("fb-skort"));
+    S.naesteOrdre(true);
+    /* En ekstra portion kan leveres fra lageret */
+    S.startUge(2);
+    var s1 = K.stofEfterNavn(S.ordrer[2].maal);
+    S.lager[s1.id] = 1; S.visOrdrer();
+    var lk = d.querySelector("#fb-ordrer .ordrekort:nth-child(3) .ok-lever");
+    if (lk) lk.click();
+    paastand("et stof, der står på lageret, kan leveres med knappen på ordren uden en kørsel", !!lk && S.ind === S.ordrer[2].pris && !S.lager[s1.id] && S.koersler === 3);
+    paastand("en levering fra lageret bliver også på ordren, og Enter går videre", !!S.bliv && (S.enter(), !S.bliv));
+
+    /* Kolben kan ikke koere mere */
+    S.koersler = 0; S.visAlt();
+    koeb("ethanol"); koeb("ethansyre");
+    lav("ethanol", "ethansyre", 1, true);
+    paastand("uden flere kørsler starter kolben ikke", !R.auto && S.antal("ethanol") === 1 && /ikke køre flere gange/.test(S.beskedTekst()), S.beskedTekst());
+
+    /* Udstyret */
+    S.startUge(5);
+    paastand("i uge 5 kan tre slags udstyr lejes", (S.aabnButik(), d.querySelectorAll("#bu-reoler .udstyrsvare").length === 3));
+    var pe5 = Plan.stofPris("ethanol");
+    B.laeg("ethanol"); B.laeg("vandudskiller"); B.laeg("kundekort");
+    paastand("der er kun plads til ét stykke udstyr i kurven, og kundekortet gælder også resten af kurven", !B.kurv.vandudskiller && !!B.kurv.kundekort &&
+        B.linjePris("ethanol") === Math.round(pe5 * 0.8), B.linjePris("ethanol"));
+    B.laeg("vandudskiller");
+    B.betal();
+    paastand("vandudskilleren giver 25 % mere for estere, men ikke for propanon", S.lejet() === "vandudskiller" && S.pris(S.ordrer[0]) === 650 &&
+        S.pris(S.ordrer.filter(function (o) { return o.maal === "propanon"; })[0]) === 140, S.pris(S.ordrer[0]));
+    S.aabnButik(); B.laeg("kundekort");
+    paastand("er der lejet udstyr, kan der ikke lejes mere i samme uge", !B.kurv.kundekort && /kun plads til ét/.test(tekst("bu-boble")), tekst("bu-boble"));
+    tekster.push(tekst("bu-boble")); B.luk();
+    S.startUge(5);
+    paastand("udstyret gælder kun én uge", !S.lejet());
+    S.koeb({ ekstra: 1 }, 160);
+    paastand("ekstra kørsel giver én kørsel mere", S.koersler === S.uge.koersler + 1);
+
+    /* Resultatet: raadet foer planen */
+    S.startUge(1);
+    S.afslut();
+    paastand("en tom uge giver 0 stjerner, og resultatet viser det bedst mulige", d.getElementById("resultat").classList.contains("vis") && d.querySelectorAll("#re-stjerner .fyldt").length === 0 && /465/.test(tekst("re-tal")));
+    paastand("før gemte stjerner bliver ikke taget igen", S.stjerner[1] === 3);
+    paastand("planen kan først ses efter rådet", !d.getElementById("re-raadknap").hidden && d.getElementById("re-planknap").hidden);
+    d.getElementById("re-raadknap").click();
+    tekster.push(tekst("re-raad"));
+    paastand("rådet siger ikke, hvilken ordre der skal droppes", !/methyl\(ethanoat\)/.test(tekst("re-raad")) && !d.getElementById("re-planknap").hidden);
+    d.getElementById("re-planknap").click();
+    paastand("den bedste plan viser kørslerne og regnestykket", d.querySelectorAll("#re-plan li").length === 3 && /Overskuddet er 465 kr/.test(tekst("re-plan")), tekst("re-plan"));
+    tekster.push(tekst("re-plan"));
+    d.getElementById("re-igen").click();
+    paastand("Prøv igen begynder den samme uge forfra", S.uge.nr === 1 && S.overskud() === 0 && !d.getElementById("resultat").classList.contains("vis"));
+
+    /* Hint og svar */
+    S.startUge(3);
+    var iB = S.ordrer.map(function (o) { return o.maal; }).indexOf("ethyl(butanoat)");
+    S.vaelgOrdre(iB);
+    var h0 = S.hintNu();
+    h0.trin.forEach(function (t) { tekster.push(t); });
+    S.knap(); S.knap(); S.knap(); S.knap();
+    paastand("hintet er en trappe på tre trin og så svaret", h0.trin.length === 3 && /Svaret/.test(S.beskedTekst()), S.beskedTekst());
+    tekster.push(S.beskedTekst());
+
+    /* Forfra kraever to tryk, naar ugen er i gang */
+    koeb("ethanol");
+    var foerTryk = S.overskud();
+    d.getElementById("fb-igen").click();
+    var efterEt = S.overskud();
+    d.getElementById("fb-igen").click();
+    paastand("Prøv ugen igen kræver to tryk, når ugen er i gang", foerTryk < 0 && efterEt === foerTryk && S.overskud() === 0 && S.uge.nr === 3);
+
+    /* Fabrikken huskes, og et oedelagt gem goer ingen skade */
+    koeb("ethanol"); koeb("permanganat");
+    var krFoer = S.overskud();
+    S.gem(); S.hentGemt();
+    paastand("ugen, lageret, stjernerne og overskuddet huskes i browseren", S.uge.nr === 3 && S.overskud() === krFoer && S.antal("ethanol") === 1 && S.stjernerIalt() === 36);
+    var gF = [];
+    ["{ødelagt", "[1,2", "null", '"tekst"', '{"uge":-3}', '{"uge":"x","stjerner":{"1":9},"kendt":5}', '{"uge":2,"nu":{"leveret":[true],"ind":"mange"}}',
+     '{"uge":2,"naaet":2,"stjerner":{"1":2},"nu":{"leveret":[0,0,0,0,0],"ind":0,"ud":0,"koersler":99,"lager":{"findesikke":3}}}'].forEach(function (g) {
+        W.localStorage.setItem("nk-orgsyn3-fabrik", g);
+        try { S.hentGemt(); S.visAlt(); } catch (e) { gF.push(g + " " + e.message); return; }
+        if (S.overskud() !== 0 || S.koersler !== S.uge.koersler || Object.keys(S.lager).length || S.stjernerIalt() > 2) gF.push(g);
+    });
+    paastand("et ødelagt gem starter en ny uge uden fejl", gF.length === 0, gF.join(" | "));
+    W.localStorage.removeItem("nk-orgsyn3-fabrik");
+    var gammelt = '{"penge":205,"kendt":{"ethylethanoat":1}}';
+    W.localStorage.setItem("nk-sb4.5-fabrik2", gammelt);
+    S.hentGemt(); S.gem();
+    paastand("esterkortet fra den gamle fabrik følger med, og det gamle gem er urørt", S.kendt["ethyl(ethanoat)"] === 1 && W.localStorage.getItem("nk-sb4.5-fabrik2") === gammelt);
+    W.localStorage.removeItem("nk-sb4.5-fabrik2");
+
+    /* Esterkortet */
+    forfra();
+    var EK = S.kortet;
+    paastand("esterkortet har 49 estere og 3 særlige stoffer", EK.ialt === 52 && d.querySelectorAll("#fb-kortmini > i").length === 49 &&
+        d.querySelectorAll("#fb-kortmini .ek-mini-saer i").length === 3, EK.ialt);
+    var pe1 = K.reaktion("ethansyre", "pentan1ol", BET).produkt;
+    var foerste = EK.opdag(pe1), anden = EK.opdag(pe1);
+    paastand("et stof er kun nyt første gang", foerste === true && anden === false && EK.antal() === 1);
+    paastand("syrer og aldehyder er ikke på kortet", EK.opdag(K.stof("butansyre")) === false);
+    d.getElementById("fb-kortknap").click();
+    var celler = d.querySelectorAll("#ek-gitter td");
+    var kendte = d.querySelectorAll("#ek-gitter td.kendt");
+    paastand("det store kort viser kun det, eleven har lavet: 1 navn og 48 spørgsmålstegn", d.getElementById("esterkort").classList.contains("vis") &&
+        celler.length === 49 && kendte.length === 1 && /pentyl\(ethanoat\)/.test(kendte[0].textContent) && d.querySelectorAll("#ek-gitter td.ukendt").length === 48);
+    paastand("navnet står i alkoholens og syrens farve", !!kendte[0].querySelector(".t-alk") && kendte[0].querySelector(".t-syre").textContent === "(ethanoat)");
+
+    /* ------------------------------------------------------------------ */
+    overskrift("7. Tavlen og layoutet");
+    var ramme = document.getElementById("ramme");
+    var maal = [[1100, 650], [1300, 820], [1500, 900], [1600, 950]];
+    var par = [["ethansyre", "ethanol", BET], ["pentansyre", "pentan1ol", BET], ["salicylsyre", "methanol", BET], ["ethansyre", "salicylsyre", BET],
+        ["octan1ol", "permanganat", { varme: true }], ["propan2ol", "permanganat", { varme: true }], ["methanol", "permanganat", { varme: true }],
+        ["ethansyre", "ethanol", {}], ["ethanol", "ethanol", BET], ["methansyre", "permanganat", { varme: true }], ["methansyre", "ethansyre", BET]];
+    var tF = [], skalaMin = {}, lF = [], tavleMaal = {};
+    var kortH = {}, langHint = "";
+    alleOrdrer.forEach(function (o) {
+        var h = NK.Fane.hintTekster(o.maal, function () { return false; });
+        h.trin.forEach(function (t) { if (t.length > langHint.length) langHint = t; });
+    });
+    maal.forEach(function (m) { kortH[m[1]] = 0; });
+    /* Uge 5: seks ordrer, udstyr og portionsvælger, altsaa det hele paa én gang */
+    S.startUge(5); S.vaelgOrdre(0);
+    S.naesteLinje();
+    /* Lageret fyldt, saa flaskerne staar i to raekker */
+    D.STOFFER.forEach(function (x) { if (x.hylde) S.lager[x.id] = 1; });
+    S.lager.butansyre = 1;
+    R.bygHylde();
+    maal.forEach(function (m) {
+        ramme.style.width = m[0] + "px";
+        ramme.style.height = m[1] + "px";
+        R.tilpas();
+        var T = R.tavle;
+        par.forEach(function (p) {
+            var u = K.reaktion(p[0], p[1], p[2]);
+            T.vis({ type: "udfald", udfald: u });
+            T.tilpas();
+            T.spring();
+            if (!T.plan) { tF.push(m.join("×") + " " + p.join("+") + " ingen plan"); return; }
+            T.tegn();
+            var last = T.plan.billeder[T.plan.billeder.length - 1].pos;
+            Object.keys(last).forEach(function (k) {
+                var q = last[k];
+                if (q.a > 0.05 && (q.x < 4 || q.x > T.L.b - 4 || q.y < 4 || q.y > T.L.h - 4)) tF.push(m.join("×") + " " + p.join("+") + " uden for");
+            });
+            if (T.plan.s) skalaMin[m[0]] = Math.min(skalaMin[m[0]] || 99, T.plan.s);
+        });
+        tavleMaal[m[0]] = T.L.b + "×" + T.L.h;
+        var sc = d.querySelector(".scene"), p = d.querySelector(".panel"), top = d.querySelector(".top");
+        if (p.scrollWidth > p.clientWidth + 1) lF.push(m.join("×") + " panelet er for bredt");
+        if (top.scrollWidth > top.clientWidth + 1) lF.push(m.join("×") + " toplinjen er for bred");
+        /* Papirkortet med det laengste hint: oeverst i scenen, over lageret, og kolben er stadig stor nok */
+        S.besked('<span class="b-maerke">Hint 3 af 3</span> ' + NK.html(langHint), "hint");
+        S.tilpas();
+        var kt = d.getElementById("fb-skort").getBoundingClientRect(), r = sc.getBoundingClientRect();
+        var lg = d.querySelector(".lager").getBoundingClientRect();
+        if (kt.top < r.top || kt.bottom > lg.top + 1) lF.push(m.join("×") + " kortet daekker lageret");
+        if (Math.abs((kt.left + kt.right) / 2 - (r.left + r.right) / 2) > 2) lF.push(m.join("×") + " kortet står ikke i midten");
+        var arb = d.querySelector(".arbejde").getBoundingClientRect();
+        if (arb.bottom > r.bottom + 1) lF.push(m.join("×") + " arbejdsfladen er skåret af");
+        if (kt.height > kortH[m[1]] + 0.5) kortH[m[1]] = kt.height;
+        S.naesteLinje();
+        S.tilpas();
+        var kb = d.querySelector(".kolbe").getBoundingClientRect();
+        if (kb.height < 200) lF.push(m.join("×") + " kolben er " + Math.round(kb.height) + " px");
+        var tv = d.getElementById("fb-tavleboks").getBoundingClientRect();
+        if (tv.width < 320 || tv.height < 200) lF.push(m.join("×") + " tavlen er " + Math.round(tv.width) + "×" + Math.round(tv.height));
+        if (tv.width > 760 || tv.height > 490) lF.push(m.join("×") + " tavlen er for stor");
+        var bt = d.querySelector(".betjening").getBoundingClientRect(), rk = d.getElementById("fb-reaktor").getBoundingClientRect();
+        if (bt.top < rk.top - 1 || bt.bottom > rk.bottom + 1) lF.push(m.join("×") + " knapperne ved kolben er skåret af");
+    });
+    paastand("tavlen kan bygges for alle slags reaktioner fra 1100 × 650 til 1600 × 950", tF.length === 0, tF.slice(0, 3).join(", "));
+    paastand("bindingerne er mindst 15 px lange ved 1100 × 650 og 21 px fra 1300 × 820", skalaMin[1100] >= 15 &&
+        skalaMin[1300] >= 21 && skalaMin[1500] >= 21 && skalaMin[1600] >= 21, JSON.stringify(skalaMin).replace(/(\.\d)\d+/g, "$1") + " " + JSON.stringify(tavleMaal));
+    paastand("toplinje, panel, papirkort, lager, kolbe og tavle kan være der i alle fire størrelser med to rækker flasker og det længste hint", lF.length === 0, lF.slice(0, 4).join(", ") + " " + JSON.stringify(kortH).replace(/(\.\d)\d+/g, "$1"));
+    S.naesteLinje();
+    /* Butikken kan vaere paa skaermen */
+    var bF = [];
+    S.aabnButik(); B.laeg("ethanol"); B.laeg("ethansyre"); B.laeg("permanganat"); B.laeg("pentan1ol");
+    maal.forEach(function (m) {
+        ramme.style.width = m[0] + "px";
+        ramme.style.height = m[1] + "px";
+        var bu = d.querySelector(".butik").getBoundingClientRect();
+        if (bu.left < 0 || bu.top < 0 || bu.right > m[0] || bu.bottom > m[1]) bF.push(m.join("×") + " butikken stikker ud");
+        var be = d.getElementById("bu-betal").getBoundingClientRect();
+        if (be.bottom > bu.bottom || be.height < 20) bF.push(m.join("×") + " Køb kan ikke ses");
+        var re = d.getElementById("bu-reoler");
+        if (m[1] >= 820 && re.scrollHeight > re.clientHeight + 1) bF.push(m.join("×") + " reolerne skal rulles");
+    });
+    paastand("butikken og Køb kan være på skærmen i alle fire størrelser", bF.length === 0, bF.slice(0, 3).join(", "));
+    B.kurv = {}; B.luk();
+    var reF = [];
+    maal.concat([[1229, 502]]).forEach(function (m) {
+        ramme.style.width = m[0] + "px";
+        ramme.style.height = m[1] + "px";
+        S.startUge(5); S.afslut(); S.visRaad(); S.visPlan();
+        ["re-igen", "re-naeste"].forEach(function (id) {
+            var q = d.getElementById(id).getBoundingClientRect();
+            if (q.top < 0 || q.bottom > m[1] || q.height < 20) reF.push(m.join("×") + " " + id);
+        });
+        S.lukResultat();
+    });
+    paastand("resultatet med den bedste plan og knapperne kan være på skærmen, også indlejret i 1229 × 502", reF.length === 0, reF.join(", "));
+    ramme.style.width = "1300px";
+    ramme.style.height = "820px";
+
+    /* ------------------------------------------------------------------ */
+    overskrift("8. Sproget og skriften");
+    (function saml(x) {
+        if (typeof x === "string") tekster.push(x);
+        else if (Array.isArray(x)) x.forEach(saml);
+        else if (x && typeof x === "object") Object.keys(x).forEach(function (k) { saml(x[k]); });
+    }({ DUFTE: D.DUFTE, BRUG: D.BRUG, KUNDER: D.KUNDER, U: F.udsolgt, T: F.titler, UD: F.udstyr }));
+    S.kortet.aabn();
+    tekster.push(d.body.textContent);
+    var tanke = tekster.filter(function (t) { return /[–—]/.test(t); });
+    paastand("ingen tankestreger", tanke.length === 0, tanke.slice(0, 2).join(" | "));
+    var en = tekster.filter(function (t) { return /[A-Za-z)]¹[⁺⁻]|[A-Za-z)]1[+−](?![\d ])/.test(t); });
+    paastand("ingen 1+ eller 1− som ladning", en.length === 0, en.slice(0, 2).join(" | "));
+    var ascii = tekster.filter(function (t) { return ASCII_ORD.test(t); });
+    paastand("ingen ord uden æ, ø og å", ascii.length === 0, ascii.slice(0, 2).map(function (t) { return t.match(ASCII_ORD)[0]; }).join(" | "));
+    var smaa = [];
+    d.querySelectorAll(".top *, .panel *, .lager *, .scenekort *, .reaktor *, .butik *, .ek-boks *").forEach(function (e) {
+        if (!e.childNodes.length || !e.textContent.trim() || !e.getClientRects().length) return;
+        var egen = Array.prototype.some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+        if (!egen) return;
+        var px = parseFloat(W.getComputedStyle(e).fontSize);
+        if (px < 11.5) smaa.push(e.className + " " + px);
+    });
+    paastand("ingen tekst under 11,5 px i toplinjen, lageret, kolben, panelet, butikken og esterkortet", smaa.length === 0, smaa.slice(0, 4).join(", "));
+
+    /* ------------------------------------------------------------------ */
+    overskrift("9. Papirkortet");
+    forfra();
+    var kortEl = d.getElementById("fb-skort");
+    paastand("papirkortet er slået til (body.papirkort og faelles/papirkort.css)", d.body.classList.contains("papirkort") &&
+        !!d.querySelector('link[href="../faelles/papirkort.css"]') && !!(W.NK.Papir && W.NK.Papir.bliv));
+    paastand("kortet står i scenen og ikke i panelet", !!kortEl.closest(".scene") && !kortEl.closest(".panel") && kortEl.parentNode.firstElementChild === kortEl);
+    paastand("der er ingen statuslinje og ingen ordrelinje", !d.querySelector(".statuslinje") && !d.getElementById("fb-ordrelinje"));
+    paastand("Prøv ugen igen står i panelet og ikke på kortet", !!d.getElementById("fb-igen").closest(".panel") && !kortEl.querySelector("#fb-igen"));
+    S.vaelgOrdre(1);
+    paastand("hintknappen er en stille knap på kortet", !!kortEl.querySelector("#fb-knap.knap.hjaelp") && /Giv et hint/.test(tekst("fb-knap")));
+    var sidst = d.querySelector(".scene").lastElementChild;
+    paastand("arbejdsfladen er det nederste i scenen", sidst.classList.contains("arbejde"), sidst.className);
+    paastand("kortet viser den valgte ordre med etiketten Ordre og næste skridt", kortEl.querySelector(".sk-chip").textContent === "Ordre" &&
+        /Neglesalonen vil have ethyl\(ethanoat\)/.test(tekst("fb-opgave")) && /butikken/.test(kortEl.textContent), tekst("fb-opgave"));
+
+    /* ------------------------------------------------------------------ */
+    overskrift("10. Figurerne i fotostil (gen 3, 19. dec. 2026; før ChatGPT-figurerne fra 4. dec.)");
+    var G = NK.Reaktor.geo(), kb = G.kolbe;
+    paastand("fotoapparatet, flaskerne og butikkens facade er hentet og bruges", G !== NK.Reaktor.GEO && G.b > 200 && !G.bad &&
+        d.body.classList.contains("bil-flasker") && d.body.classList.contains("bil-butik"), d.body.className + " " + G.b);
+    paastand("kolben ligger inde i billedet under halsen og svaleren, og varmekappen og lampen er under kolbens midte",
+        kb.x - kb.r > 0 && kb.x + kb.r < G.b && kb.y - kb.r > G.hals.y0 && G.hals.y1 <= kb.y - kb.r + 2 &&
+        G.koeler.y0 < G.koeler.y1 && G.koeler.y1 < G.hals.y0 && G.plade.y0 > kb.y && G.lampe.y > G.plade.y1 && G.lampe.y < G.h, JSON.stringify(G));
+    S.lager.ethanol = 1; R.bygHylde();
+    var fl = d.querySelector("#fb-hylde .flaske[data-id=ethanol]");
+    var flBil = fl && fl.querySelector(".fl-bil"), flNavn = fl && fl.querySelector(".sk-navn");
+    var flBg = flBil ? W.getComputedStyle(flBil).backgroundImage : "";
+    paastand("flasken på lageret er fotoflasken med orange etiket som alkoholerne, og navnet står under den (R21)", !!flBil && /foto\/flaske_orange\.webp/.test(flBg) &&
+        flBil.getBoundingClientRect().height >= 30 && flNavn.getBoundingClientRect().top >= flBil.getBoundingClientRect().bottom - 1, flBg);
+    S.lager.ethanol = 0; R.bygHylde();
+
+    /* Ryd op */
+    d.getElementById("butik").classList.remove("vis");
+    d.getElementById("esterkort").classList.remove("vis");
+    forfra();
+}
+</script>
+</body>
+</html>

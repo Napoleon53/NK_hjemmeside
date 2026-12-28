@@ -102,6 +102,8 @@ En skyder eller knap må aldrig løse en opgave, eleven kan ramme ved at trække
 
 **Regn selv er at skrive op, ikke at taste facit ind.** Kun ét skridt er fremme ad gangen. Eleven skriver selv formlen eller trækker den sammen af brikker, når den er svær at skrive, og vælger aldrig mellem færdige formler. Eleven sætter selv tal og enheder ind, og knappen Beregn kan regne facit ud, når mellemregningen er rigtig. Kortet siger med en hel sætning, hvad der skal gøres nu. (Niels 24. dec. 2026 om `syrestyrke`: "det vigtigste i "regn selv" er at man selv opskriver mellemregninger og enheder", "Regn selv betyder ikke at det skal være indforstået og at man skal gætte sig frem til betydningen")
 
+**Kontakten er der kun, når den gør en forskel** (Niels 27. dec. 2026: "andre gange kommer der bare det samme", "blot så man ikke bliver snydt"). Prøven: Hvad slipper eleven for, når hjælpen slås fra? Er svaret "ikke noget", eller er opgaverne korte, er der ingen kontakt. Ellers hedder den **Hjælpetrin** (til eller fra) i stedet for Trin for trin / Regn selv: Fra betyder, at de ekstra skridt er væk (brikkerne til formlen, de små spørgsmål), så eleven skriver tallene med enhed direkte, og i en afstemning, at hele skemaet er åbent. Forklaringen på kortet er der i begge stillinger: hvad der skal findes, og hvad der skal skrives (Niels: "Det skal stadig være nemt at forstå.. man skal bare ikke helt få ligesåmeget hjælp"). Hele reglen står i `~/NK_Undervisning/gen3/OPGAVE.md` under "Hjælpetrin-runden" og går forud for resten af R33 om kontakten.
+
 Fanens første opgave begynder i Trin for trin og viser metoden. Fra anden opgave begynder de i Regn selv. Har eleven selv valgt en af dem, huskes valget. Et skift midt i en opgave bevarer det, eleven har skrevet, og stjerner og gennemførelse er ens. Felterne på tavlen er ikke i strid med R1, for tavlen er en del af scenen. Den friere mode hedder ikke Fri leg, som er at lege i scenen (R18). Kvalitative faner har ikke kontakten; dér styres mængden af R14. Den ligger som et tilvalg i `faelles/opgavemotor.js`, bygget første gang til `titrering_eddike`. (Niels 19. dec. 2026, "husk dette"; "Første opgave i trin, så frit" er hans valg)
 
 **R17. Hjælp og lås.** Hvert trin har tre hint og så Vis svaret. Scenen er låst, mens kortet spørger. Et klik på scenen får kortet til at blinke. (15)
@@ -213,7 +215,7 @@ Hver fane:
 - [ ] Følger metoden, ordene og eksemplerne bogens afsnit, og er hver afvigelse nævnt for Niels? (R28)
 - [ ] Intet panel, højst 5 opgaver, 6 trin og ca. 12 spørgsmål; resten er ekstraopgaver (R1, R2, R14)
 - [ ] Passer antallet af spørgsmål til antallet af nye fagord? (R14)
-- [ ] Regnefane: kontakten Trin for trin / Regn selv, første opgave i trin og resten frit, og hele fanen kan gennemføres i Regn selv (R33)
+- [ ] Regnefane: skyderen Hjælpetrin kun, hvor den giver færre skridt; kortene uden hjælpetrin kan forstås alene; første opgave med hjælpetrin og resten uden, og hele fanen kan gennemføres uden (R33)
 - [ ] Ingen fejl i 1229 x 552, 1536 x 690 og 1920 x 1080 (R3)
 - [ ] Fane 1: hver opgave i små trin, kun valg, også den sidste (R12)
 - [ ] Er stilladset mindre end på fanen før? (R12)
@@ -255,6 +257,8 @@ Status 5. dec. 2026. De fleste animationer er stadig anden generation. Listen re
 | `salt_i_vand` (før `sc2.1_salt_i_vand`; T6, T32) | godkendt 8. dec. 2026 efter runde T32-T32c ("Denne animation er godkendt og færdig nu"); ny mappe og plads efter Kemikalielageret samme dag. Tre faner efter C 2.3 og 2.4 (Opløsningen, Let og tungt, Varmt og koldt), grænsen 2 g som i bogen, omrøring knuser ikke længere krystallen (morteren gør), udfordringen "Hvor varmt?" på fane 3, ingen highscore, ingen Kemichael. Opløselighedskurven står ikke i C-bogen |
 | `alkoholer_og_syrer` (T11, T33) | **godkendt 18. dec. 2026** (Niels: "Den er godkendt og færdig nu"). Bygget 8. dec. som runde T33 og samme aften rettet efter Niels' feedback (T33b: én ethan på fane 1, OH-gruppen flyttes på molekylet, syreopgaverne begynder med ethansyre, polær kan slippes på OH-gruppen, to ekstra svære highscorerunder); kogepunktsfanen bliver (Niels 8. dec.); T33c: butansyre og methansyre er ét trin med + og −; T33d: titlerne er de oprindelige, og spørgsmålene om navnene er rettet efter R32 (eth- i ethanol, tallet 1 i propan-1-ol, enden i propan-2-ol; ethansyres navn kommer frem af sig selv). T33e: nyt ChatGPT-glas med prop på fane 3 (det gamle blev ikke tegnet, fordi kaldet, der henter figurerne, faldt ud i T33). Fem faner efter C 4.5 (Grupperne, Navnene, I vand, Kogepunktet, Highscore): fane 1 fuldt stilladseret (ethan, ethanol og ethansyre, zigzagformlen), navnene med tal (propan-1-ol og propan-2-ol, butansyre, methansyre), T11's lup og tommelfingerregel på fane 3, bogens kogepunkttabel med termometre og lup på fane 4. Udfordringerne Pentan-3-ol (fane 2) og Pentan og butan-1-ol (fane 4), highscoren Navne på tid (liste `alkoholer_og_syrer` venter i .claude/highscore/NAESTE.md). Figurerne fra 4. dec. er genbrugt |
 | `titrering_eddike` | **godkendt 23. dec. 2026**. Den første fra gen 3-køen, bygget 19. dec. og rettet efter Niels' feedback 19.-21. dec. Fire faner efter C 7.5 (Titreringen, Beregningen, Sammenligning af forsøg, Highscore), ingen Kemichael. Fane 2 har Trin for trin og Regn selv (R33), og eleven skriver selv formel, mellemregning og facit. Udfordringen Den forkerte flaske på fane 3, highscoren Titrer på tid (liste `titrering_eddike`, udrullet 22. dec.) |
+| `organisk_syntese` (T41) | **godkendt 27. dec. 2026**. Fra gen 3-køen, bygget 19. dec. og rettet efter Niels' feedback 27. dec. Tre faner efter B4.5 og B4.7 (Ordren, Syntesekortet, Fabrikken), ingen Kemichael og ingen highscore. Fabrikken er et taktisk spil uden ur, hvor eleven planlægger en uge ad gangen og sammenligner sit overskud med det bedst mulige. I menuen under 4.7 |
+| `polysaccharider` | **godkendt 27. dec. 2026**. Fra gen 3-køen, bygget 19. dec. og rettet efter Niels' feedback 27. dec. Tre faner efter B7.3 (Byg kæden, Forgreninger, Spyt og iod), ingen Kemichael og ingen highscore. Fane 1 begynder med maltose, kapløbet på fane 2 begynder med et gæt, og på fane 3 er Tre hvide stoffer en udfordring og Det hele samlet en bonusopgave med seks spørgsmål fra alle tre faner |
 
 Ingen af de første ti har en udfordring endnu (R29). Den lægges ind, næste gang animationen er på bordet.
 
@@ -284,7 +288,6 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 | 19 | `spaendingsraekken` (T38) | 2 | let |
 | 20 | `lightergas` (T34) | 2 | |
 | 21 | `navngivning` (T40) | 2 | |
-| 22 | `organisk_syntese` (T41) | 2 | |
 | 23 | `aminosyrer` (T42) | 2 | |
 | 24 | `idealgasligningen` (T1) | 2, én fane løftet | |
 | 25 | `ligevaegtsberegninger` (T3) | 2, fane 1 løftet | |
@@ -323,7 +326,6 @@ Reglerne fra 5. dec. (R14's spørgsmålsloft, R26's egen fane, R30 og R31) kom e
 | 58 | `syrestyrke` | 2 | |
 | 59 | `ph_i_syrer_og_baser` | 2 | |
 | 60 | `ringslutning` | 2 | |
-| 61 | `polysaccharider` | 2 | |
 | 62 | `proteiner` | 2 | |
 | 63 | `tlc` | 2 | |
 | særlig | `blandbarhed` | 2 | **i fryseren fra 10. dec. 2026** (ude af menuen, mappen urørt; Niels: "Måske kan vi lige tage den ud indtil videre.. kan man putte den i en fryser?"). **Særlig animation, kræver et større stykke arbejde** (Niels 10. dec. 2026, se "En legeanimation" under "Den lette gennemgang"). Den lette gennemgang 10. dec. 2026 gav kun de små rettelser: præsentationen ud (Kemichael kun ved påskeægget), spørgsmålet stort på egen linje, ✓ Rigtigt, bogens ord (tommelfingerreglen, ingen hydrogenbinding eller emulsion) og skala.js. Starten er fri leg som før med Start opgave 1. Det store arbejde: opgaverne skal være ting, eleven bygger og prøver i bassinet, ikke en quiz, og de skal være lette at fravælge (Niels: "Jeg synes stadig at quizzen er lidt invasive.. jeg ville måske gerne have at det var en, som man nemmere kunne fravælge") |

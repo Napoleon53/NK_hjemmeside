@@ -14,6 +14,10 @@
      o.faner  fanernes navne i rækkefølge (highscorefanen hedder "spil")
      o.runde  function (m, ok): én runde i spillet, rigtigt eller forkert
      o.loft   evt. { fane: tal } for faner, der må have flere spørgsmål
+
+   Skyderen Hjælpetrin (27. dec. 2026): har en fane regnSelv.hjaelpetrin, spilles hver af
+   dens opgaver igennem i begge stillinger med rigtige svar. Der skal være færre skridt med
+   hjælpetrin fra, så eleven ikke bliver snydt. Der er intet at sætte op i animationen.
    ===================================================================== */
 window.NK_T28 = function (W, o, paastand, overskrift) {
     var NK = W.NK, d = W.document, OM = NK.Opgavemotor, M = o.M, lister = o.lister;
@@ -43,6 +47,81 @@ window.NK_T28 = function (W, o, paastand, overskrift) {
     }
     var rekKey = null;
 
+    /* ----- Skyderen Hjælpetrin (27. dec. 2026) ------------------------------------------- */
+    /* Ligger svaret paa en brik (formelbrikker.js), er det brikkens navn og ikke facitteksten, der skal i feltet */
+    function rigtigtSvar(m, f) {
+        var facit = m.regnFacit(f);
+        if (f.slags !== "formel" || typeof f.tjek !== "function" || f.tjek(facit, m.sim) === true) return facit;
+        var valg = [];
+        Array.prototype.forEach.call(m.lag.querySelectorAll("[data-svarfelt], [data-brik]"), function (e) {
+            if (e.hasAttribute("data-brik")) valg.push(e.getAttribute("data-brik"));
+            else if (e.getAttribute("data-svarfelt") === f.id) valg.push(e.getAttribute("data-v"));
+        });
+        valg = valg.filter(function (v) { return f.tjek(v, m.sim) === true; });
+        return valg.length ? valg[0] : facit;
+    }
+    /* Et skridt er ét tryk på Indsend svar eller Beregn. Handlinger i scenen tælles ikke med */
+    function taelSkridt(m, i, maade) {
+        W.localStorage.setItem(m.opt.regnSelv.gem, maade);
+        m.status = {}; m.aabn(i, true); m.opdater(0.05);
+        var opg = m.opg[i], n = 0, fejl = "", w, k;
+        for (var r = 0; r < 400 && !fejl; r++) {
+            for (w = 0; w < 4000 && (m.tilstand === "film" || m.sim.iGang()); w++) m.opdater(0.05);
+            if (m.tilstand === "bliv") {
+                if (m.regnAktiv || m.trinNr >= opg.trin.length - 1) break;
+                m.videre(); m.opdater(0.05);
+                continue;
+            }
+            var t = m.trin(), foer = Object.keys(m.regnSt.ok).length;
+            if (t.type === "handling" && !t.erSvar) {
+                for (k = 0; k < 4 && m.trin() === t; k++) m.hjaelpKlik();
+                for (w = 0; w < 4000 && m.tilstand === "trin" && m.trin() === t; w++) m.opdater(0.05);
+                continue;
+            }
+            n++;
+            if (t.type === "regn" || t.type === "tavle") {
+                m.regnGruppe().forEach(function (f) { if (!(f.id in m.regnSt.ok)) m.regnSt.udkast[f.id] = rigtigtSvar(m, f); });
+                m.regnVis();
+                m.indsend();
+                if (Object.keys(m.regnSt.ok).length <= foer) fejl = "de rigtige svar godtages ikke: " + m.eBesked.textContent;
+            } else {
+                for (k = 0; k < 5 && m.tilstand === "trin" && m.trin() === t; k++) m.hjaelpKlik();
+                if (m.tilstand === "trin" && m.trin() === t) fejl = "trinet kan ikke løses";
+            }
+        }
+        if (m.tilstand !== "bliv" && !fejl) fejl = "opgaven bliver ikke løst";
+        return { n: n, fejl: fejl };
+    }
+    var medSkyder = faglige.filter(function (f) { return M[f].opt.regnSelv && M[f].opt.regnSelv.hjaelpetrin; });
+    if (medSkyder.length) overskrift("Skyderen Hjælpetrin: færre skridt, når den er slået fra");
+    medSkyder.forEach(function (f) {
+        var m = M[f], gem = m.opt.regnSelv.gem, regn = lister[f].filter(function (x) { return x.regn; });
+        NK.visFane("fane-" + f);
+        lister[f].forEach(function (x, i) {
+            if (!x.regn) return;
+            var til = taelSkridt(m, i, "trin"), fra = taelSkridt(m, i, "regn");
+            paastand(f + ", " + x.navn + ": " + til.n + " skridt med hjælpetrin og " + fra.n + " uden", !til.fejl && !fra.fejl && fra.n < til.n, til.fejl || fra.fejl || fra.n + " mod " + til.n);
+        });
+        W.localStorage.removeItem(gem);
+        m.status = {};
+        paastand(f + ": den første opgave begynder med hjælpetrin og de næste uden", regn.every(function (x, q) { return x.maade || m.maadeFor(lister[f].indexOf(x)) === (q ? "regn" : "trin"); }));
+        var i0 = lister[f].indexOf(regn[0]), knap;
+        m.aabn(i0, true); m.opdater(0.05);
+        knap = m.eMaade.querySelector("[role=switch]");
+        paastand(f + ": skyderen er synlig, hedder Hjælpetrin og er slået til", !m.eMaade.hidden && !!knap && knap.textContent === "Hjælpetrin" && knap.getAttribute("aria-checked") === "true", m.eMaade.textContent);
+        knap.click(); m.opdater(0.05);
+        paastand(f + ": et klik slår hjælpetrin fra, og valget huskes", m.regnAktiv && knap.getAttribute("aria-checked") === "false" && W.localStorage.getItem(gem) === "regn", W.localStorage.getItem(gem));
+        /* Et skift midt i en opgave bevarer det, eleven har skrevet: et svar i den første gruppe og et halvt i den næste */
+        var g = m.regnGruppe(), f0 = g[0], f1 = g[g.length - 1];
+        m.regnSt.udkast[f0.id] = m.regnFacit(f0); m.regnSt.udkast[f1.id] = "12"; m.regnVis();
+        knap.click(); frem(m, 0.1);
+        var mid = m.regnSt.udkast[f0.id] && m.regnSt.udkast[f1.id] === "12" && !m.regnAktiv;
+        knap.click(); frem(m, 0.1);
+        paastand(f + ": et skift midt i en opgave bevarer det, eleven har skrevet", !!mid && m.regnAktiv && !!m.regnSt.udkast[f0.id] && m.regnSt.udkast[f1.id] === "12");
+        W.localStorage.removeItem(gem);
+        m.status = {}; m.aabn(0, true);
+    });
+
     /* ----- Highscoren på sin egen fane (R26) ----------------------------------------- */
     if (spil) {
         overskrift("T28c. Highscoren på sin egen fane med Spil på tid og Øv uden tid (R26)");
@@ -50,9 +129,11 @@ window.NK_T28 = function (W, o, paastand, overskrift) {
         rekKey = "nk-rekord-" + sp.liste;
         NK.visFane("fane-spil");
         mt.status = {}; mt.aabn(0, true); mt.opdater(0.05);
-        var kn = d.querySelectorAll(".faneknap"), sidstK = kn[kn.length - 1];
+        /* o.friFane: animationen har Fri leg som sin egen fane efter Highscore (R18) */
+        var kn = d.querySelectorAll(".faneknap"), sidstK = kn[kn.length - (o.friFane ? 2 : 1)];
+        if (o.friFane) paastand("Fri leg er den sidste fane", kn[kn.length - 1].getAttribute("data-fane") === "fane-fri" && /Fri leg/.test(kn[kn.length - 1].textContent));
         paastand("highscoren har sin egen fane uden opgaverække", lister.spil.length === 1 && !!mt.opt.spilfane && mt.liste.hidden && mt.trin().type === "spil");
-        paastand("fanen hedder Highscore og er den sidste", sidstK.getAttribute("data-fane") === "fane-spil" && /Highscore/.test(sidstK.textContent), sidstK.textContent);
+        paastand(o.friFane ? "fanen hedder Highscore og står lige før Fri leg" : "fanen hedder Highscore og er den sidste", sidstK.getAttribute("data-fane") === "fane-spil" && /Highscore/.test(sidstK.textContent), sidstK.textContent);
         paastand("ingen faglig fane har et spil", faglige.every(function (f) { return lister[f].every(function (x) { return x.trin.every(function (t) { return t.type !== "spil"; }); }); }));
         var ms = M[faglige[faglige.length - 1]];
         paastand("den sidste faglige fane peger videre til Highscore", !!ms.opt.naeste && ms.opt.naeste.id === "fane-spil" && ms.opt.naeste.navn === "Highscore");

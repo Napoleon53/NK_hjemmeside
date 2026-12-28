@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fabrikken</title>
+<link rel="stylesheet" href="css/stil.css?v=g3d">
+<link rel="stylesheet" href="../faelles/papirkort.css">
+<link rel="stylesheet" href="../faelles/teori.css">
+</head>
+<body class="papirkort">
+<!-- Gen 3 (19. dec. 2026): Fabrikken ligger som fane 3 i index.html
+     (en iframe). Indlejret skjules titlen og Teori, som index.html selv har. -->
+<script>if (window.top !== window.self || /indlejret/.test(location.search)) document.body.classList.add("indlejret");</script>
+
+<header class="top">
+    <h1>Fabrikken</h1>
+
+    <!-- Ugens overskud, titlen, koerslerne og udstyret: altid synlige -->
+    <div class="hud">
+        <div class="hud-felt kasse" id="fb-kasse" title="Det, kunderne har betalt, minus det, du har brugt i butikken">
+            <span class="kasse-navn">Overskud</span>
+            <b class="kasse-penge" id="fb-penge">0</b><span class="kasse-kr">kr</span>
+        </div>
+        <div class="hud-felt koersler" id="fb-koerselsfelt" title="Så mange gange kan kolben køre i denne uge">
+            Kørsler <b id="fb-koersler">3</b><span class="koerselprikker" id="fb-koerselprikker" aria-hidden="true"></span>
+        </div>
+        <button class="hud-felt udstyr" id="fb-udstyr" type="button" hidden></button>
+        <div class="hud-felt titel" id="fb-titelfelt">
+            <span class="titel-navn" id="fb-titel">Lærling</span>
+            <div class="bar"><i id="fb-bar"></i></div>
+            <span class="titel-maal" id="fb-maal"></span>
+        </div>
+    </div>
+
+    <button class="ikonknap tekstknap" id="teoriknap" type="button" title="Teori (T)">Teori</button>
+    <button class="ikonknap" id="hjaelpknap" type="button" title="Rundvisning (H)" aria-label="Rundvisning">?</button>
+</header>
+
+<main>
+
+<section class="fane aktiv" id="fane-fb" aria-label="Fabrikken">
+    <div class="scene">
+        <!-- Papirkortet oeverst i midten: ordren, naeste skridt, beskeden og
+             hintknappen. Efter en levering bliver kortet paa den leverede
+             ordre med forklaringen og knappen Videre (js/fane.js) -->
+        <div class="scenekort" id="fb-skort">
+            <p class="sk-tekst" id="fb-opgave"></p>
+            <div class="sk-bund" id="fb-status">
+                <p class="st-tekst" id="fb-besked" aria-live="polite"></p>
+                <button class="knap hjaelp" id="fb-knap" type="button">Giv et hint</button>
+            </div>
+            <div class="sk-blivramme" id="fb-bliv" hidden></div>
+        </div>
+
+        <!-- Lageret: det, eleven har koebt eller lavet. Butikken er doeren til hoejre -->
+        <div class="lager">
+            <div class="lager-reol">
+                <span class="reol-navn">Lageret</span>
+                <div class="hylde" id="fb-hylde"></div>
+            </div>
+            <button class="butikknap" id="fb-butikknap" type="button" title="Åbn butikken (B)">
+                <span class="markise" aria-hidden="true"></span>
+                <span class="bk-navn">Butikken</span>
+            </button>
+        </div>
+
+        <div class="arbejde">
+            <div class="reaktor" id="fb-reaktor">
+                <div class="kolbeboks"><canvas class="kolbe" id="fb-kolbe"></canvas></div>
+                <div class="betjening">
+                    <div class="pladser">
+                        <button class="plads" id="fb-plads0" type="button"></button>
+                        <button class="plads" id="fb-plads1" type="button"></button>
+                    </div>
+                    <!-- To portioner i samme koersel: fra uge 2 -->
+                    <div class="portioner" id="fb-portioner" role="group" aria-label="Portioner i kolben" hidden>
+                        <button type="button" data-n="1" aria-pressed="true">1 portion</button>
+                        <button type="button" data-n="2" aria-pressed="false">2 portioner</button>
+                    </div>
+                    <div class="betingelser">
+                        <button class="kontakt" id="fb-hplus" type="button" aria-pressed="false" title="Svovlsyre som katalysator (H⁺)"><i></i>Svovlsyre</button>
+                        <button class="kontakt varme" id="fb-varme" type="button" aria-pressed="false" title="Varmekappen under kolben"><i></i>Varme</button>
+                    </div>
+                    <div class="startrad">
+                        <button class="startknap" id="fb-start" type="button" title="Start (Enter)">Start ▶</button>
+                        <button class="toemknap" id="fb-toem" type="button" hidden>Tøm kolben</button>
+                    </div>
+                </div>
+            </div>
+            <div class="tavleboks" id="fb-tavleboks"><canvas id="fb-tavle"></canvas></div>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="kort kunder" id="fb-kunder">
+            <div class="ugerad">
+                <button class="ugepil" id="fb-forrige" type="button" aria-label="Ugen før">‹</button>
+                <h2 class="ugenavn"><b id="fb-uge">Uge 1</b><span class="ugestjerner" id="fb-ugestjerner"></span></h2>
+                <button class="ugepil" id="fb-naesteuge" type="button" aria-label="Ugen efter">›</button>
+            </div>
+            <p class="leverettal">Leveret <b id="fb-leveret"></b></p>
+            <div class="ordreliste" id="fb-ordrer"></div>
+            <button class="afslutknap" id="fb-afslut" type="button">Afslut ugen</button>
+        </div>
+
+        <button class="kort esterkort" id="fb-kortknap" type="button" title="Åbn esterkortet (E)">
+            <span class="ek-hoved"><span>Esterkortet</span><span class="taeller"><b id="fb-korttal">0</b>/52</span></span>
+            <span class="ek-mini" id="fb-kortmini"></span>
+        </button>
+
+        <!-- At begynde forfra ligger i panelet, aldrig paa kortet (brugeren 3. nov. 2026) -->
+        <button class="forfraknap panel-forfra" id="fb-igen" type="button">Prøv ugen igen ↺</button>
+    </aside>
+</section>
+
+</main>
+
+<!-- ================================================================= -->
+<!-- BUTIKKEN                                                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="butik">
+    <div class="butik" role="dialog" aria-label="Butikken">
+        <div class="markise stor" aria-hidden="true"></div>
+        <div class="butik-hoved">
+            <h2>Kemikaliegrossisten</h2>
+            <div class="ekspedient">
+                <p class="eks-boble" id="bu-boble" aria-live="polite"></p>
+            </div>
+            <button class="butik-luk" type="button" data-luk aria-label="Luk butikken">✕</button>
+        </div>
+        <div class="butik-krop">
+            <div class="reoler" id="bu-reoler"></div>
+            <aside class="kurv" id="bu-kurv">
+                <h3>Kurven</h3>
+                <div class="kurv-linjer" id="bu-linjer"></div>
+                <div class="kurv-sum">
+                    <span>I alt</span><b id="bu-ialt">0 kr</b>
+                </div>
+                <div class="kurv-kasse">Overskud nu: <b id="bu-kasse">0 kr</b></div>
+                <button class="betalknap" id="bu-betal" type="button">Køb</button>
+                <button class="kurv-toem" id="bu-toem" type="button">Tøm kurven</button>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- RESULTATET: naar ugen er afsluttet                                 -->
+<!-- ================================================================= -->
+<div class="overlay" id="resultat">
+    <div class="overlay-boks resultat" role="dialog" aria-labelledby="re-titel">
+        <h2 id="re-titel"></h2>
+        <div class="re-stjerner" id="re-stjerner" role="img"></div>
+        <div class="re-tal" id="re-tal"></div>
+        <div class="bar re-bar" aria-hidden="true"><i id="re-soejle"></i></div>
+        <p id="re-tekst"></p>
+        <p class="re-raad" id="re-raad" hidden></p>
+        <div class="re-plan" id="re-plan" hidden></div>
+        <div class="knapper re-knapper">
+            <button class="knap" id="re-raadknap" type="button">Giv et råd</button>
+            <button class="knap" id="re-planknap" type="button" hidden>Vis den bedste plan</button>
+            <span class="re-luft"></span>
+            <button class="knap" id="re-igen" type="button">Prøv ugen igen</button>
+            <button class="knap" id="re-naeste" type="button">Næste uge →</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- ESTERKORTET                                                        -->
+<!-- ================================================================= -->
+<div class="overlay" id="esterkort">
+    <div class="overlay-boks bred ek-boks">
+        <h2>Esterkortet <span class="ek-tal" id="ek-tal"></span></h2>
+        <p class="ek-intro">Hver syre og hver alkohol giver sin egen ester. Når du har lavet et stof, står råvarerne og kørslerne på ordren, næste gang en kunde vil have det.</p>
+        <div class="ek-ramme"><table class="ek-gitter" id="ek-gitter"></table></div>
+        <div class="ek-saerlige" id="ek-saerlige"></div>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- TEORIEN (aabnes kun med knappen eller T)                           -->
+<!-- ================================================================= -->
+<div class="overlay" id="teori">
+    <div class="overlay-boks teori-ark">
+        <h2>Esterdannelse og oxidation</h2>
+        <p>En carboxylsyre og en alkohol bliver til en ester og vand. I navnet står alkoholdelen først med -yl og syredelen bagefter i parentes med -oat.</p>
+        <div class="eksempel"><span class="eksempel-hoved">Ethyl(ethanoat)</span>ethansyre + ethanol ⇌ ethyl(ethanoat) + vand</div>
+        <p>Reaktionen går begge veje. Fjernes vandet undervejs, forskydes ligevægten mod esteren.</p>
+        <p>En primær alkohol oxideres til et aldehyd og videre til en carboxylsyre med samme antal carbonatomer. En sekundær alkohol bliver til en keton, og en tertiær alkohol oxideres ikke. Carboxylsyren renses, før den bruges til en ester.</p>
+        <p>Salicylsyre har både en COOH-gruppe og en OH-gruppe. Med methanol reagerer COOH-gruppen, og der dannes methyl(salicylat). Med ethansyreanhydrid reagerer OH-gruppen, og der dannes acetylsalicylsyre.</p>
+        <p class="teori-bog">Læs mere i Kemibogen: <a href="https://kemibogen.dk/b/kapitler/b4-5-estere.html" target="_blank" rel="noopener">B4.5 Estere</a></p>
+        <p class="genveje"><kbd>Enter</kbd> Start &nbsp;·&nbsp; <kbd>B</kbd> butik &nbsp;·&nbsp; <kbd>E</kbd> esterkort &nbsp;·&nbsp; <kbd>H</kbd> rundvisning &nbsp;·&nbsp; <kbd>T</kbd> teori &nbsp;·&nbsp; <kbd>Esc</kbd> luk</p>
+        <div class="knapper" style="margin-top:14px;">
+            <button class="knap blaa" type="button" data-luk style="justify-content:center;">Luk</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- Rundvisningen: ét element ad gangen                                -->
+<!-- ================================================================= -->
+<div class="rundvisning" id="rundvisning" hidden>
+    <div class="rundvisning-baggrund" id="rv-baggrund"></div>
+    <div class="rundvisning-spot" id="rv-spot"></div>
+    <div class="rundvisning-boks" id="rv-boks">
+        <div class="rundvisning-hoved">
+            <span class="rundvisning-tal" id="rv-tal">1/5</span>
+            <button class="rundvisning-luk" id="rv-luk" type="button" aria-label="Afslut rundvisning">✕</button>
+        </div>
+        <h3 id="rv-titel"></h3>
+        <p id="rv-tekst"></p>
+        <div class="rundvisning-knapper">
+            <button class="knap" id="rv-forrige" type="button">← Forrige</button>
+            <button class="knap blaa" id="rv-naeste" type="button">Næste →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Forfremmelsen: vises et par sekunder, naar eleven faar en ny titel -->
+<div class="forfremmelse" id="forfremmelse" hidden>
+    <p class="ff-lille">Forfremmet</p>
+    <p class="ff-titel" id="ff-titel"></p>
+    <p class="ff-note" id="ff-note"></p>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="js/kerne.js"></script>
+<script src="../../molekylemotor/js/molekyle.js"></script>
+<script src="../../molekylemotor/js/navngivning.js"></script>
+<script src="../../molekylemotor/js/smiles.js"></script>
+<script src="../../molekylemotor/js/trivialnavne.js"></script>
+<script src="../../molekylemotor/js/layout.js"></script>
+<script src="../../molekylemotor/js/struktur.js"></script>
+<script src="js/data.js?v=g3d"></script>
+<script src="js/kemi.js?v=g3d"></script>
+<script src="js/plan.js?v=g3d"></script>
+<script src="js/morf.js?v=g3d"></script>
+<script src="js/reaktor.js?v=g3d"></script>
+<script src="../faelles/papirkort.js"></script>
+<script src="js/fane.js?v=g3d"></script>
+<script src="js/fx.js"></script>
+<script src="js/esterkort.js?v=g3d"></script>
+<script src="js/butik.js?v=g3d"></script>
+<script src="js/fabrik.js?v=g3d"></script>
+<script src="js/rundvisning.js?v=g3d"></script>
+<script src="js/app.js?v=g3d"></script>
+</body>
+</html>

@@ -93,7 +93,6 @@
                 var p = mig.celle[i][j];
                 if (mig.kender(p)) {
                     h += '<td class="kendt' + (p.motornavn === mig.ny ? " ny" : "") + '">' +
-                        (p.ikon ? '<span class="ek-ikon">' + p.ikon + "</span>" : "") +
                         '<span class="ek-navn">' + navnHTML(p, s) + "</span>" +
                         (p.duft ? '<span class="ek-duft">' + NK.html(p.duft) + "</span>" : "") + "</td>";
                 } else {
@@ -106,7 +105,7 @@
         var sh = "";
         this.saerlige.forEach(function (p) {
             if (mig.kender(p)) {
-                sh += '<span class="ek-saer kendt">' + (p.ikon ? p.ikon + " " : "") + "<b>" + NK.html(p.trivial || p.navn) + "</b>" +
+                sh += '<span class="ek-saer kendt">' + "<b>" + NK.html(p.trivial || p.navn) + "</b>" +
                     (p.trivial ? " (" + NK.html(p.navn) + ")" : "") + "</span>";
             } else {
                 sh += '<span class="ek-saer">? Et særligt stof</span>';

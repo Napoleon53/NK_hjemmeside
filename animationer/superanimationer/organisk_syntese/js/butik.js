@@ -4,14 +4,17 @@
    Butikken aabner oven paa laboratoriet. Varerne staar paa reoler efter
    slags: alkoholer, syrer, oxidationsmiddel og udstyr. Et klik paa en
    vare laegger én portion i kurven; kurven til hoejre viser linjerne og
-   summen, og Betal traekker pengene og stiller varerne paa lageret.
+   summen, og Køb stiller varerne paa lageret. Beloebet traekkes fra
+   ugens overskud, og der er ingen kasse, der kan loebe toer.
 
-     * Dagens tilbud: én vare er sat ned og skifter hvert minut.
      * Butansyre er udsolgt (data.js); ekspedienten siger hvorfor.
-     * Udstyret koebes én gang. Noget af det kraever en titel.
+     * Udstyret vises kun i de uger, hvor det kan lejes. Der er plads til
+       ét stykke, og det gaelder resten af ugen.
+     * Ligger kundekortet i kurven, gaelder rabatten ogsaa resten af den.
 
-   Priserne og pengene ligger hos ejeren (fabrik.js):
-     ejer.stofPris(id), ejer.udstyrPris(u), ejer.koeb(kurv), ejer.penge
+   Priserne ligger hos ejeren (fabrik.js):
+     ejer.stofPris(id, medKort), ejer.udstyrPris(u), ejer.lejet(),
+     ejer.overskud(), ejer.koeb(kurv, sum)
    ===================================================================== */
 (function () {
     "use strict";
@@ -50,7 +53,7 @@
     /* ----- Kurven ---------------------------------------------------------------- */
     P.linjePris = function (id) {
         var u = udstyr(id);
-        return u ? this.ejer.udstyrPris(u) : this.ejer.stofPris(id) * this.kurv[id];
+        return u ? this.ejer.udstyrPris(u) : this.ejer.stofPris(id, this.kurv.kundekort) * this.kurv[id];
     };
 
     P.ialt = function () {
@@ -61,11 +64,12 @@
     P.laeg = function (id) {
         var u = udstyr(id);
         if (u) {
-            if (this.ejer.udstyr[id]) return;
-            if (this.ejer.titelNr < u.titel) {
-                this.sig("Det sælger jeg kun til en " + F.titler[u.titel].titel.toLowerCase() + ". Kom igen, når du har titlen.");
+            if (this.ejer.lejet()) {
+                this.sig(this.ejer.lejet() === id ? "Det har du allerede lejet." : "Du har allerede lejet udstyr. Der er kun plads til ét stykke om ugen.");
                 return;
             }
+            var mig = this;
+            F.udstyr.forEach(function (x) { delete mig.kurv[x.id]; });
             this.kurv[id] = 1;
         } else {
             this.kurv[id] = Math.min(9, (this.kurv[id] || 0) + 1);
@@ -85,33 +89,20 @@
     P.betal = function () {
         var sum = this.ialt();
         if (!sum) { this.sig("Kurven er tom. Klik på en vare for at lægge den i kurven."); return; }
-        if (sum > this.ejer.penge) {
-            this.sig("Det bliver " + sum + " kr., og du har " + this.ejer.penge + " kr. Tag noget ud af kurven.");
-            var e = NK.el("bu-kurv");
-            e.classList.remove("ryster");
-            void e.offsetWidth;
-            e.classList.add("ryster");
-            return;
-        }
         var kurv = this.kurv;
         this.kurv = {};
         this.luk();
         this.ejer.koeb(kurv, sum);
     };
 
-    /* Ekspedientens taleboble: tom tekst giver dagens tilbud */
+    /* Ekspedientens taleboble */
     P.sig = function (tekst) {
         this.boble = tekst;
         this.visBoble();
     };
 
     P.visBoble = function () {
-        var t = this.boble;
-        if (!t) {
-            var s = this.ejer.tilbud ? K.stof(this.ejer.tilbud.id) : null;
-            t = s ? "Dagens tilbud: " + s.navn + " er sat " + F.tilbudPct + " % ned." : "Hvad skal det være?";
-        }
-        NK.saetTekst("bu-boble", t);
+        NK.saetTekst("bu-boble", this.boble || "Hvad skal det være?");
     };
 
     /* ----- Reolerne ---------------------------------------------------------------- */
@@ -142,21 +133,19 @@
             var raekke = document.createElement("div");
             raekke.className = "reol-varer";
             r.varer.forEach(function (s) {
-                var pris = ejer.stofPris(s.id);
+                var pris = ejer.stofPris(s.id, mig.kurv.kundekort);
                 var nedsat = pris < s.pris;
-                var tilbud = ejer.tilbud && ejer.tilbud.id === s.id;
                 var iKurv = mig.kurv[s.id] || 0;
                 var har = ejer.antal(s.id);
                 var v = document.createElement("button");
                 v.type = "button";
-                v.className = "vare" + (iKurv ? " ikurv" : "") + (tilbud ? " tilbud" : "");
+                v.className = "vare" + (iKurv ? " ikurv" : "");
                 v.setAttribute("data-id", s.id);
                 v.title = "Læg 1 portion " + s.navn + " i kurven";
                 v.innerHTML = flaske(s.klasse) +
                     '<span class="vare-navn">' + NK.html(s.navn) + "</span>" +
                     '<span class="vare-formel">' + NK.html(s.formel || "") + "</span>" +
                     '<span class="prisskilt">' + (nedsat ? "<s>" + s.pris + "</s> " : "") + pris + " kr</span>" +
-                    (tilbud ? '<span class="vare-tilbud">Tilbud</span>' : "") +
                     (iKurv ? '<span class="vare-antal">' + iKurv + "</span>" : "") +
                     '<span class="vare-har">' + (har ? "på lager: " + har : "") + "</span>";
                 v.addEventListener("click", function () { mig.laeg(s.id); });
@@ -177,31 +166,31 @@
             boks.appendChild(reol);
         });
 
-        /* Udstyret */
-        var reol = document.createElement("div");
-        reol.className = "reol g-udstyr";
-        reol.innerHTML = '<div class="reol-skilt">Udstyr</div>';
-        var raekke = document.createElement("div");
-        raekke.className = "reol-varer";
-        F.udstyr.forEach(function (u) {
-            var ejet = !!ejer.udstyr[u.id];
-            var laast = !ejet && ejer.titelNr < u.titel;
-            var v = document.createElement("button");
-            v.type = "button";
-            v.className = "vare udstyrsvare" + (ejet ? " ejet" : "") + (laast ? " laast" : "") + (mig.kurv[u.id] ? " ikurv" : "");
-            v.setAttribute("data-id", u.id);
-            v.innerHTML = '<span class="udstyr-ikon" aria-hidden="true">' + u.ikon + "</span>" +
-                '<span class="vare-navn">' + NK.html(u.navn) + "</span>" +
-                '<span class="vare-tekst">' + NK.html(u.tekst) + "</span>" +
-                (ejet ? '<span class="prisskilt koebt">Købt ✓</span>' :
-                    laast ? '<span class="prisskilt laas">Kræver ' + NK.html(F.titler[u.titel].titel.toLowerCase()) + "</span>" :
-                        '<span class="prisskilt">' + ejer.udstyrPris(u) + " kr</span>") +
-                (mig.kurv[u.id] ? '<span class="vare-antal">1</span>' : "");
-            v.addEventListener("click", function () { mig.laeg(u.id); });
-            raekke.appendChild(v);
-        });
-        reol.appendChild(raekke);
-        boks.appendChild(reol);
+        /* Udstyret, naar det kan lejes i denne uge */
+        var ugens = F.udstyr.filter(function (u) { return ejer.udstyrPris(u) !== undefined; });
+        if (ugens.length) {
+            var reol = document.createElement("div");
+            reol.className = "reol g-udstyr";
+            reol.innerHTML = '<div class="reol-skilt">Udstyr til leje i denne uge</div>';
+            var raekke = document.createElement("div");
+            raekke.className = "reol-varer";
+            ugens.forEach(function (u) {
+                var ejet = !!ejer.udstyr[u.id];
+                var laast = !ejet && !!ejer.lejet();
+                var v = document.createElement("button");
+                v.type = "button";
+                v.className = "vare udstyrsvare" + (ejet ? " ejet" : "") + (laast ? " laast" : "") + (mig.kurv[u.id] ? " ikurv" : "");
+                v.setAttribute("data-id", u.id);
+                v.innerHTML = '<span class="vare-navn">' + NK.html(u.navn) + "</span>" +
+                    '<span class="vare-tekst">' + NK.html(u.tekst) + "</span>" +
+                    (ejet ? '<span class="prisskilt koebt">Lejet ✓</span>' : '<span class="prisskilt">' + ejer.udstyrPris(u) + " kr</span>") +
+                    (mig.kurv[u.id] ? '<span class="vare-antal">1</span>' : "");
+                v.addEventListener("click", function () { mig.laeg(u.id); });
+                raekke.appendChild(v);
+            });
+            reol.appendChild(raekke);
+            boks.appendChild(reol);
+        }
 
         this.visKurv();
         this.visBoble();
@@ -228,9 +217,8 @@
         });
         var sum = this.ialt();
         NK.saetTekst("bu-ialt", sum + " kr");
-        NK.saetTekst("bu-kasse", this.ejer.penge + " kr");
-        NK.el("bu-ialt").classList.toggle("fordyrt", sum > this.ejer.penge);
-        NK.el("bu-betal").classList.toggle("klar", sum > 0 && sum <= this.ejer.penge);
+        NK.saetTekst("bu-kasse", String(this.ejer.overskud()).replace("-", "−") + " kr");
+        NK.el("bu-betal").classList.toggle("klar", sum > 0);
     };
 
     NK.Butik = Butik;

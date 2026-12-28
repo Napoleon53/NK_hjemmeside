@@ -1,4 +1,131 @@
-# sb4.5 Organisk syntese
+# Organisk syntese (gen 3)
+
+En superanimation i sin egen mappe. Åbn **`index.html`**. Bygget som gen 3-udkast 19. dec. 2026 i
+`~/NK_Undervisning/gen3/` (køen, nr. 22) efter `../REGELSAET.md`. Fane 1 og 2 kører på den fælles opgavemotor
+`../faelles/opgavemotor.js` med fotorummet `../faelles/fotorum.js` og henter molekylemotoren fra
+`../../molekylemotor/`. Fane 3 Fabrikken er et planlægningsspil i uger (`fabrik.html`) i en iframe. Der er ingen Kemichael.
+Rettet 27. dec. 2026 efter Niels' første gennemsyn, se afsnittet nedenfor.
+
+Afsnittene i Kemibogen B er **B4.5 Estere** (esterens navn, svovlsyre og varme) og **B4.7 Overblik** ("En syntese
+kræver ofte flere trin", syntesekortet og eksemplet fra ethen til ethyl(ethanoat)). Naboen `estersyntese` ejer
+kondensationen trin for trin, tegningen af esteren, laboratoriet og udbyttet; her bruges navnet baglæns.
+
+**Pointen i én sætning:** En ester laves af den carboxylsyre og den alkohol, navnet siger, med svovlsyre og varme,
+og mangler syren, laves den ved at oxidere en primær alkohol, så syntesen planlægges baglæns på syntesekortet.
+
+## Niels' rettelser 27. dec. 2026
+
+- **Færre tvungne trin på fane 1.** "Det er måske lidt meget at man laver samme animation 3 gange med svovlsyre og
+  det hele. Så hellere dvæl ved at den sidste har 5 C-atomer.. og spørg i stedet ind til opløseligheden." Esteren laves
+  kun i kolben i den første ordre. Romkugler er ét spørgsmål, og Pærebolsjer handler om de fem carbonatomer og vand.
+- **Syntesekortet viser kun det nødvendige.** Esteren står alene fra start med mærket "mål", og resten kommer frem i
+  sit trin. Alken er kun med i Fra ethen. "Ordre fra juicebaren" over kolben er væk; skiltet dér siger, hvilket forsøg
+  eleven er i gang med.
+- **Butansyren renses.** Oxidationen er forsøg 1, derefter skilles butansyren fra vandet, og esteren laves som forsøg 2
+  i en ren kolbe. Et spørgsmål handler om, hvorfor vandet skulle væk.
+- **Antallet af trin** bliver der ikke spurgt om mere: "det kommer an på hvad man tæller med".
+- **Fabrikken** er et taktisk spil uden ur: "lad det være et taktisk spil, hvor det ikke handler om at være hurtig, men
+  om at optimere". Serie, børs, tilbud, lån og kassen, der voksede, er væk.
+
+## Sjælen fra gen 2, som er flyttet med
+
+- Kunderne, der kun siger navnet ("Neglesalonen vil have ethyl(ethanoat) til neglelakfjerner"), prisen og stemplet
+  Leveret.
+- Reaktoren med svaler, svovlsyre og varme, og tavlen (`js/morf.js`), hvor syrens OH og alkoholens H flytter sig og
+  bliver til vand. På fane 1 står tavlen på lyst papir i bogens farver (`js/tavle_lys.js`).
+- Butansyre er udsolgt ("den lugter af opkast"), så den laves ved oxidation af butan-1-ol. Permanganaten er violet og
+  bliver næsten farveløs. Propan-2-ol giver propanon (acetone).
+- Fabrikken med butikken, esterkortet, udstyret, titlerne og påskeæggene (diethylether og "en dyr måde at lave
+  sodavand på") er fane 3 og kan spilles frit.
+
+## Fanerne
+
+| Fane | Slags | Nye fagord | Opgaver |
+|:--|:--|:--|:--|
+| 1 Ordren | Forsøg og begreb | udgangsstof, katalysator | Neglelakfjerner (ethyl(ethanoat): alkoholen, syren, lav esteren i kolben, svovlsyrens rolle), Romkugler (ethyl(methanoat), ét spørgsmål), Pærebolsjer (propyl(ethanoat): antallet af carbonatomer, esteren i vand, den upolære del, den mest opløselige ester) |
+| 2 Syntesekortet | Forsøg og begreb | syntese i flere trin, oxidation, primær og sekundær alkohol, aldehyd, keton, addition | Ananasjuice (ethyl(butanoat): syren, alkoholen, forsøg 1 oxidation, rensning, forsøg 2 kondensation, hvorfor vandet skulle væk), Acetone (propanon af propan-2-ol, ingen reaktion videre), Fra ethen (bogens eksempel). Udfordring: propyl(propanoat) af propan-1-ol alene |
+| 3 Fabrikken | Træning og spil (legeanimation) | | planlæg en uge ad gangen med størst muligt overskud; tæller ikke med i slutfejringen |
+
+Fane 1 har 9 trin, heraf 7 spørgsmål. Fane 2 har 13 obligatoriske trin og 5 i udfordringen. Begge er fuldt stilladseret
+med valg mellem tre og handlinger.
+
+**Ingen highscore (R26):** Fabrikken er spillet, hvor færdigheden (fra navn til udgangsstoffer og ruten) øves frit.
+En highscore på tid ville være det modsatte af det, Niels bad om.
+
+**Bogen:** Fane 1 er B4.5, og syntesekortet er B4.7. B4.6 er Aminer. Forslag: flyt animationen til B4.7 i menuen.
+
+## Filerne
+
+```
+index.html          gen 3: toplinjen, fane 1 og 2 på motoren, fane 3 (iframe), teorien og rundvisningen
+fabrik.html         ugespillet. Indlejret skjules titlen og Teori (body.indlejret)
+css/stil3.css       gen 3 (kopieret fra estersyntese)       css/stil.css   gen 2 og Fabrikken
+js/kerne.js         fælles hjælpere (begge sider)
+js/data.js, kemi.js stofferne, reglerne og ruterne fra gen 2 (begge sider)
+js/morf.js          tavlen fra gen 2. Farverne følger bogen (syre grøn, alkohol orange); flagene udenIkoner,
+                    udenTrivialnavne og udenPuls sættes af js/tavle_lys.js
+js/tavle_lys.js     tavlen på lyst papir på fane 1 (kun index.html)
+js/hj.js            skrift, papir, skilte, fotoene og esteren i bogens farver (fra estersyntese)
+js/lab.js           laboratoriebordet: flaskerne, rundkolben, varmekappen og svaleren
+js/sim_ordre.js     fane 1             js/data_ordre.js    opgaverne på fane 1
+js/vand.js          esteren i vand på fane 1 (Pærebolsjer)
+js/sim_kort.js      fane 2             js/data_kort.js     opgaverne på fane 2
+js/app3.js, js/rundvisning3.js    gen 3 (app.js og rundvisning.js er Fabrikkens)
+js/plan.js          Fabrikkens uger og det bedst mulige overskud (prøver alle valg af ordrer og udstyr)
+js/reaktor.js, fabrik.js, butik.js, esterkort.js, fane.js, fx.js    Fabrikken
+foto/               fotoene (R27)       bil/, sprites/   gen 2's figurer (kun butikkens facade bruges stadig)
+_selvtest.html      selvtesten (kører også _selvtest_fabrik.html, selvtesten af Fabrikken)
+```
+
+## Fotoene (R27)
+
+Rundkolben, svaleren og varmekappen er `estersyntese`'s fotos, og flasken, stativet og klemmen er fra kittet
+(`loeft-19-dec/kit/`); rummet er laboratoriet fra `../faelles/fotorum.js`. Ingen nye ChatGPT-billeder: det, der
+skulle bruges, fandtes. Fabrikkens apparat (`foto/apparat_foto.webp`, nu uden vandbad) og flaskerne med etiket i
+stofklassens farve (`foto/flaske_*.webp`) er sat sammen af de samme fotos med
+`~/NK_Undervisning/animationsforslag/organisk_syntese-figurer/lav_fabrik.py`, som også skriver målene til
+`GEO_BIL` i `js/reaktor.js`. Gen 2's tegning er ikke brugt som forlæg. Væsker, damp, bobler, slanger, etiketter,
+molekyler og tal tegnes af koden. Butikkens facade (`bil/butik.webp`) er stadig fra 4. dec.
+
+## Forenklinger
+
+- Reaktionerne løber helt til produktet (som i gen 2). Ligevægten står i `estersyntese` og B2.
+- Syntesekortet har kun de seks stofklasser, Fabrikken bruger. Alkan, halogenalkan og polymer fra bogens kort er
+  ikke med.
+- Rensningen af butansyren er ét klik. Hvordan den foregår (fx destillation), er ikke med.
+
+## Selvtesten
+
+`node ~/NK_Undervisning/gen3/vaerktoej/selvtest.mjs organisk_syntese`. Sidst kørt 27. dec. 2026: ALT OK (113
+påstande), heraf Fabrikkens 100 påstande som én.
+
+---
+
+# Fabrikken
+
+## Spillet (nyt 27. dec. 2026)
+
+En uge er en opgave: Fire til seks ordrer med faste priser er synlige fra start, kolben kan køre tre til fem gange, og
+eleven skal vælge de ordrer, der giver det største overskud. Intet følger et ur.
+
+- **Overskuddet** er det, kunderne betaler, minus råvarer og leje. Man må gerne være i minus undervejs, så ingen går i stå.
+- **Kolben** kan køre et bestemt antal gange. Fra uge 2 er der plads til to portioner i samme kørsel. En forkert blanding
+  koster råvarerne, men ingen kørsel.
+- **Udstyret** lejes for en uge, højst ét stykke: kundekort (20 % rabat), ekstra kørsel og vandudskiller (25 % mere for estere).
+- **Stjernerne:** det bedst mulige overskud giver tre, 90 % giver to og 60 % giver én. Titlerne følger stjernerne
+  (0, 4, 9, 15). Et resultat bliver aldrig dårligere af at prøve igen.
+- **Resultatet** viser elevens overskud og det bedst mulige. Først kan eleven få et råd, derefter se den bedste plan.
+- **Uge 1 til 6** er lagt fast i `FABRIK.uger` i `js/data.js`, og hver uge har én ny idé. Fra uge 7 laves ugen ud fra sit
+  nummer, så den er ens hver gang, og så det aldrig er nok at tage de dyreste ordrer først. `js/plan.js` regner det bedste ud.
+- **Ordrekortet** viser prisen på råvarerne og antallet af kørsler for de stoffer, eleven har lavet før.
+- **Esterkortet** er som før, men giver ingen penge.
+
+Fabrikken huskes i browseren (`nk-orgsyn3-fabrik`). Esterkortet fra den gamle nøgle `nk-sb4.5-fabrik2` følger med.
+
+# Historik: gen 2's README (sb4.5, oktober til december 2026)
+
+Gen 3 har ændret farverne til bogens (syre grøn, alkohol orange), apparatet og flaskerne til fotostil, og fra 27. dec.
+er spillet det ovenfor. Omtale af serie, børs, tilbud, lån og kasse nedenfor er historie.
 
 Superanimation til Organisk B (`kemi-b-filer/samling_b4,5,6.html`, knap 5). Den afløser
 `kemi-b-filer/Eb5_breakingbad.html` ("Sælg kemikalier", Syntese-Tycoon 2.1), som nu ligger
@@ -36,42 +163,6 @@ esterkortet, udstyret, dagens tilbud og titlerne efter det tjente).
    tavlen (højst 600 × 390), statuslinjen nederst. Panelet: kunderne, børsen og det lille
    esterkort.
 
-## Spillet
-
-Eleven starter med 300 kr. som lærling. En kunde vil have ét stof og siger kun navnet,
-hvad det skal bruges til, og prisen. Eleven køber de to stoffer i butikken, lægger dem i
-kolben (klik eller træk), tænder for svovlsyre og varme og trykker Start. Tavlen viser
-reaktionen med strukturformler: syrens atomer er orange, alkoholens blå og ilten fra
-permanganaten lilla. Det, en kunde har bestilt, bliver leveret af sig selv; andet står på
-lageret og kan leveres senere med knappen på ordren.
-
-- **Kunderne.** De ti første ordrer kommer i fast rækkefølge: ethylethanoat
-  (neglelakfjerner), propylethanoat (pære), pentylethanoat (banan), ethylmethanoat (rom),
-  ethylbutanoat (ananas), propanon (acetone), pentylbutanoat (abrikos), pentylpentanoat
-  (grønt æble), methyl-2-hydroxybenzoat (vintergrøn) og acetylsalicylsyre (aspirin). De
-  fire første kan laves af det, butikken fører. Fra den femte skal syren eller ketonen
-  laves ved oxidation. Derefter kommer der tilfældige ordrer.
-- **Butikken** (`js/butik.js`, tasten B). Reoler med alkoholer, syrer, oxidationsmiddel og
-  udstyr. Et klik lægger en portion i kurven, og Betal stiller varerne på lageret. Én
-  vare er på tilbud (30 % ned, skifter hvert minut). Butansyre er udsolgt ("den lugter af
-  opkast"), så ananas og abrikos kræver oxidation.
-- **Serien.** Hver levering i træk giver 10 % oveni, højst 50 %. En blanding, der må
-  hældes ud, bryder serien, og det gør Vis svaret også. Hint bryder den ikke.
-- **Børsen.** Hvert 30. sekund er der høj efterspørgsel på én duft (+20 til +120 %).
-- **Esterkortet** (`js/esterkort.js`, tasten E). 7 alkoholer gange 7 syrer og de tre
-  særlige (acetylsalicylsyre, propanon, diethylether). Første gang et stof laves, giver
-  det 50 kr. Kortet viser kun det, eleven har lavet; resten er spørgsmålstegn, så kortet
-  ikke røber en ordre. Navnene står i alkoholens og syrens farve.
-- **Titlerne** følger det, fabrikken har tjent i alt: lærling, laborant (1000 kr.),
-  kemiker (2500 kr.) og fabrikschef (5000 kr.). En ny titel fejres med et skilt.
-- **Udstyret.** Kundekort (250 kr., 20 % rabat på kemikalier), reklameskilt (400 kr.,
-  kræver laborant, fire kunder ad gangen) og vandudskiller (600 kr., kræver kemiker,
-  estere giver 25 % mere, fordi ligevægten forskydes, når vandet fjernes).
-- **Banken.** Er kassen og lageret tomme, låner banken 200 kr.
-
-Fabrikken huskes i browseren (`nk-sb4.5-fabrik2`). Forfra kræver to tryk. Alle tal står i
-`FABRIK` i `js/data.js`.
-
 ## Reglerne (`js/kemi.js`)
 
 Kemien er regler, ikke en opskriftsliste. Molekylerne kommer fra molekylemotoren
@@ -94,7 +185,7 @@ Ingen Kemichael (som `afstemning` og `spil_kemikort`). Papirkortet øverst i sce
 siger ordren, næste skridt og hvad der gik galt, og har hintknappen: tre hint og så svaret. Hintene
 bygges af den vej, reglerne finder (`NK.Kemi.rute`): navnets to dele, hvilke stoffer de
 kommer fra, og om syren skal laves først. Hintene gælder den ordre, eleven har valgt i
-panelet. Vis svaret skriver opskriften på kortet og bryder serien. Et klik på tavlen
+panelet. Vis svaret skriver opskriften på kortet. Et klik på tavlen
 springer animationen over.
 
 ## Filerne
@@ -113,7 +204,7 @@ js/fane.js          statuslinjen og hinttrappen
 js/fx.js            mønter, konfetti, tal, der stiger op, og skiltet ved en ny titel
 js/esterkort.js     esterkortet, lille og stort
 js/butik.js         butikken med reoler, kurv og ekspedient
-js/fabrik.js        spillet: penge, ordrer, serie, børs, tilbud, udstyr og lån
+js/fabrik.js        spillet: ugen, ordrerne, udstyret og resultatet
 js/rundvisning.js   rundvisningen på ? (som sc1.4)
 js/app.js           overlays, taster og tegneløkken
 _selvtest.html      udviklerværktøj

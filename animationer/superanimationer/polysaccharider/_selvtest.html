@@ -2,45 +2,42 @@
 <html lang="da">
 <head>
 <meta charset="UTF-8">
-<title>Selvtest: sb7.3 Polysaccharider</title>
+<title>Selvtest: Polysaccharider (gen 3)</title>
 <style>
     body { background:#14141a; color:#e9eef4; font-family:Consolas,monospace; font-size:13px; margin:0; padding:14px; }
     pre { margin:0; line-height:1.4; white-space:pre-wrap; }
     .ok { color:#7ee0a8; } .fejl { color:#f0918a; } .h { color:#f2c53d; font-weight:700; } .note { color:#9fb3c8; }
-    iframe { position:fixed; right:0; bottom:0; width:1300px; height:800px; opacity:0.001; pointer-events:none; border:0; }
+    iframe { position:fixed; right:0; bottom:0; width:1536px; height:690px; opacity:0.001; pointer-events:none; border:0; }
 </style>
+<script src="../faelles/_selvtest_t28.js"></script>
 <script>window.goatcounter = {path: function (p) { return location.host + p; }};</script>
 <script data-goatcounter="https://napoleon53.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <pre id="ud">Kører …</pre>
-<iframe id="ramme" src="index.html"></iframe>
+<iframe id="ramme"></iframe>
 <script>
 /* =====================================================================
    Udviklerværktøj. Indgår ikke i animationen og kan slettes.
 
-   Siden åbner index.html i en iframe og kontrollerer det, man ikke kan
-   se på et skærmbillede: at kæderne følger bogen (afsnit B7.3), at der
-   fraspaltes ét vandmolekyle pr. binding, at spiralen har seks enheder
-   pr. omgang, at de tre molekyler i kapløbet har lige mange enheder og
-   1, 3 og 9 ender og bliver færdige i rækkefølgen glykogen, amylopectin,
-   amylose, at triiodidionerne kun lægger sig i spiralen, at amylase kun
-   klipper stivelse, at alle tre faner kan gennemføres, at forkerte svar
-   får den rigtige forklaring og koster stjernen, at intet løses uden
-   Indsend svar, at teksterne er korte og uden tankestreger og
-   ASCII-dansk, og at kortet aldrig dækker tavlen fra 1100 × 620 til
-   1600 × 950. Kræver en lokal server med mappen animationer/ som rod.
-   Testen gemmer elevens fremskridt og lægger det tilbage bagefter.
+   Gen 3 (19. dec. 2026, rettet 27. dec. efter Niels' gennemsyn): Siden åbner index.html i en iframe, først med
+   ødelagte fremskridt og gen 2's gamle nøgler, så med gemte fremskridt, og
+   tjekker modellen mod bogen (formlerne, bindingerne over og under ringene,
+   spiralen, enderne i kapløbet), fane 1 (klik på OH-grupperne, vandets
+   plads, glucosen, vendingen og Byg videre), fane 2 (forgreningen, enzymerne,
+   gættet og kapløbet i halv fart), fane 3 (iodprøven, spyttet, udfordringen
+   og bonusopgaven), sproget, titlerne
+   (R32), layoutet i 1229 x 552, 1536 x 690 og 1920 x 1080 og de fælles
+   regler fra ../faelles/_selvtest_t28.js. Elevens fremskridt lægges
+   tilbage bagefter.
    ===================================================================== */
-var linjer = [];
-var fejl = 0, antal = 0;
+var linjer = [], fejl = 0, antal = 0;
 function skriv(t, k) { linjer.push(k ? '<span class="' + k + '">' + t + "</span>" : t); }
 function paastand(navn, sand, note) {
     antal++;
-    if (sand) { skriv("  ok    " + navn, "ok"); }
-    else { fejl++; skriv("  FEJL  " + navn + (note !== undefined ? "   (" + String(note).replace(/</g, "&lt;") + ")" : ""), "fejl"); }
+    if (sand) skriv("  ok    " + navn, "ok");
+    else { fejl++; skriv("  FEJL  " + navn + (note !== undefined ? "   (" + note + ")" : ""), "fejl"); }
 }
-function samlet(navn, liste) { paastand(navn, liste.length === 0, liste.slice(0, 4).join(" | ")); }
 function overskrift(t) { skriv("\n" + t, "h"); }
 function vis() {
     skriv("\n" + antal + " påstande");
@@ -48,319 +45,291 @@ function vis() {
     document.getElementById("ud").innerHTML = linjer.join("\n");
 }
 
-var NOEGLER = ["nk-sb7.3-kaede", "nk-sb7.3-gren", "nk-sb7.3-iod"];
-var ASCII_ORD = /\b(foer|faerdig|naeste|gaa|gaar|staa|staar|paa|foerst|hoejre|oeverst|loest|proev\w*|spoerg\w*|faa|saa|naar|vaelg\w*|groen\w*|roed\w*|blaa|blaasort|traek\w*|kaede\w*|baade|laengere|oejeblik|vaeske|loekke\w*|proeve\w*|maengde)\b/i;
+var NOEGLER = ["nk-poly3-kaede", "nk-poly3-gren", "nk-poly3-iod", "nk-poly3-spil",
+    "nk-sb7.3-kaede", "nk-sb7.3-gren", "nk-sb7.3-iod"];
 var gemt = {};
+NOEGLER.forEach(function (n) { gemt[n] = localStorage.getItem(n); });
+function laegTilbage() { NOEGLER.forEach(function (n) { if (gemt[n] === null) localStorage.removeItem(n); else localStorage.setItem(n, gemt[n]); }); }
 var ramme = document.getElementById("ramme");
-var trin = 0;
+function aabn(efter) {
+    ramme.onload = function () { setTimeout(function () { try { efter(ramme.contentWindow); } catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); laegTilbage(); vis(); } }, 1600); };
+    ramme.src = "index.html?ingenNet&t=" + Date.now();
+}
+var FANER = ["kaede", "gren", "iod"];
 
-ramme.addEventListener("load", function () {
-    var W = ramme.contentWindow;
-    if (trin === 0) {
-        trin = 1;
-        try { NOEGLER.forEach(function (n) { gemt[n] = W.localStorage.getItem(n); W.localStorage.removeItem(n); }); } catch (e) { /* ingen hukommelse */ }
-        W.location.reload();
-        return;
-    }
-    if (trin === 1) { trin = 2; setTimeout(koer, 900); }
-});
+/* 1. Ødelagte fremskridt og gen 2's nøgler */
+NOEGLER.forEach(function (n) { localStorage.removeItem(n); });
+localStorage.setItem("nk-poly3-kaede", "{ødelagt");
+localStorage.setItem("nk-poly3-gren", "[1,2");
+localStorage.setItem("nk-poly3-iod", "null");
+localStorage.setItem("nk-sb7.3-kaede", JSON.stringify({ amylose: { l: 1, s: 1 }, cellulose: { l: 1, s: 0 } }));
+localStorage.setItem("nk-sb7.3-gren", JSON.stringify({ l: 1, s: 1 }));
+localStorage.setItem("nk-sb7.3-iod", "{\"l\":1}");
+aabn(del1);
 
-function koer() {
-    var W = ramme.contentWindow;
-    try { koerTest(W); }
-    catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
-    try {
-        NOEGLER.forEach(function (n) {
-            if (gemt[n] === null || gemt[n] === undefined) W.localStorage.removeItem(n); else W.localStorage.setItem(n, gemt[n]);
-        });
-    } catch (e) { /* ingen hukommelse */ }
-    vis();
-    window.faerdig = true;
+function del1(W) {
+    var NK = W.NK, d = W.document;
+    overskrift("1. Start med ødelagte fremskridt og gen 2's gamle nøgler");
+    paastand("siden er indlæst, og der er en motor på hver af de tre faner og ingen highscore", !d.getElementById("fane-spil") && d.querySelectorAll(".fane").length === 3 && !!NK && !!NK.sims && FANER.every(function (f) { return !!NK.sims["fane-" + f]; }));
+    var m1 = NK.sims["fane-kaede"];
+    paastand("fane 1 står på opgave 1, trin 1", m1.nr === 0 && m1.trinNr === 0 && m1.tilstand === "trin", m1.nr + "/" + m1.trinNr);
+    paastand("ingen opgave er markeret som løst (gen 2's nøgler bruges ikke)", FANER.every(function (f) { return Object.keys(NK.sims["fane-" + f].status).length === 0; }));
+    paastand("ingen præsentation, ingen Kemichael og intet panel", !/Start præsentation|Kemichael/.test(d.body.textContent) && !d.querySelector(".panel"));
+
+    /* 2. Gemte fremskridt */
+    NOEGLER.forEach(function (n) { localStorage.removeItem(n); });
+    localStorage.setItem("nk-poly3-kaede", JSON.stringify({ maltose: "stjerne", amylose: "loest" }));
+    localStorage.setItem("nk-poly3-iod", JSON.stringify({ iod: "loest" }));
+    localStorage.setItem("nk-poly3-spil", JSON.stringify({ binding: "loest" }));     /* fra udkastet med en highscore */
+    aabn(del2);
 }
 
-function koerTest(W) {
-    var d = W.document;
-    var NK = W.NK, D = NK.Data, E = NK.Enhed;
-    var k1 = NK.sims["fane-k"], g2 = NK.sims["fane-g"], i3 = NK.sims["fane-i"];
+function del2(W) {
+    var NK = W.NK;
+    overskrift("2. Start med gemte fremskridt");
+    var m1 = NK.sims["fane-kaede"], m3 = NK.sims["fane-iod"];
+    paastand("fane 1 fortsætter ved den første opgave, der ikke er løst (Cellulose)", m1.nr === 2 && m1.trinNr === 0, m1.nr);
+    paastand("opgave 1 har en stjerne", /★/.test(m1.knapper[0].textContent));
+    paastand("fane 3 fortsætter ved Spyt", m3.nr === 1, m3.nr);
+    m1.aabn(1);
+    paastand("en løst opgave står færdig: amylose som spiral med formlen", m1.tilstand === "bliv" && m1.sim.formU === 1 && m1.sim.enh.length === 18 && m1.sim.plads.formel === "ok");
+    m1.aabn(0);
+    paastand("maltose står færdig med vandet og bindingens navn", m1.sim.enh.length === 2 && m1.sim.plads.vand === "ok" && m1.sim.plads.binding === "ok");
+    NOEGLER.forEach(function (n) { localStorage.removeItem(n); });
+    aabn(del3);
+}
+
+function del3(W) {
+    try { hovedtest(W); }
+    catch (e) { fejl++; skriv("\nUNDTAGELSE: " + e.message + "\n" + (e.stack || ""), "fejl"); }
+    laegTilbage();
+    vis();
+}
+
+function hovedtest(W) {
+    var NK = W.NK, d = W.document, D = NK.Data, E = NK.Enhed, OM = NK.Opgavemotor;
+    var M = {}, lister = { kaede: D.KAEDE_OPG, gren: D.GREN_OPG, iod: D.IOD_OPG };
+    FANER.forEach(function (f) { M[f] = NK.sims["fane-" + f]; });
+    function af(v, s) { return typeof v === "function" ? v(s) : v; }
+    function frem(m, sek) { for (var t = 0; t < sek; t += 0.05) m.opdater(0.05); }
+    function vent(m) { for (var i = 0; i < 1200 && (m.tilstand === "film" || m.sim.iGang() || m.flyver); i++) m.opdater(0.05); }
+    function vaelgRigtig(m) { var t = m.trin(); m.valgt = t.svar.map(function (s) { return !!s.ok; }).indexOf(true); m.indsend(); vent(m); }
+    function vaelgForkert(m) { var t = m.trin(); m.valgt = t.svar.map(function (s) { return !s.ok; }).indexOf(true); m.indsend(); }
+    function rigtigtSvar(t) { return t.svar.map(function (s) { return !!s.ok; }).indexOf(true); }
+    function spilOpg(m, i) {
+        var galt = [];
+        m.aabn(i, true); m.opdater(0.05);
+        var o = m.opg[i];
+        for (var j = 0; j < o.trin.length; j++) {
+            var t = m.trin(), w;
+            if (!t) { galt.push(j + ": intet trin"); break; }
+            if (t.type === "handling") {
+                t.goer(m.sim);
+                for (w = 0; w < 3000 && m.trin() === t && m.tilstand === "trin"; w++) m.opdater(0.05);
+                vent(m);
+                if (t.erSvar) { if (m.tilstand !== "bliv") galt.push(j + ": " + t.spm); else if (j < o.trin.length - 1) m.videre(); }
+                else if (m.trin() === t && m.tilstand === "trin") galt.push(j + ": " + t.spm + " (blev ikke gjort)");
+            } else if (t.type === "valg") {
+                if (t.gaet) { m.vaelg(rigtigtSvar(t)); vent(m); } else vaelgRigtig(m);
+                if (m.tilstand !== "bliv") galt.push(j + ": " + t.spm);
+                else if (j < o.trin.length - 1) m.videre();
+            }
+            for (w = 0; w < 400 && m.tilstand === "film"; w++) m.opdater(0.05);
+        }
+        return galt;
+    }
+
+    overskrift("3. Modellen og bogen (R28)");
+    function formel(c, h, o) { return "C" + c + "H" + h + "O" + o; }
+    function sub(t) { return t.replace(/[₀-₉]/g, function (x) { return "₀₁₂₃₄₅₆₇₈₉".indexOf(x); }).replace(/[()ₙ]/g, ""); }
+    function rigtig(liste, id, nr) { var t = liste.filter(function (o) { return o.id === id; })[0].trin[nr]; return sub(t.svar.filter(function (s) { return s.ok; })[0].t); }
+    paastand("maltose: 2 C₆H₁₂O₆ minus H₂O er C₁₂H₂₂O₁₁", rigtig(D.KAEDE_OPG, "maltose", 4) === formel(12, 22, 11), rigtig(D.KAEDE_OPG, "maltose", 4));
+    paastand("amylose: en enhed er C₆H₁₂O₆ minus H₂O, (C₆H₁₀O₅)ₙ", rigtig(D.KAEDE_OPG, "amylose", 3) === formel(6, 10, 5));
+    paastand("tre enheder: 3 C₆H₁₂O₆ minus 2 H₂O er C₁₈H₃₂O₁₆", rigtig(D.KAEDE_OPG, "tre", 1) === formel(18, 32, 16));
+    paastand("seks glucoseenheder pr. omgang i spiralen", D.PR_OMGANG === 6 && Math.abs(D.spiralPunkt(6, 1).y - D.spiralPunkt(0, 1).y) < 1e-9);
+    var sk = M.kaede.sim;
+    function retninger(nr) {
+        sk.faerdig(nr); sk.skema = 0; sk.formU = 0; sk.cam = null; sk.cam = sk.kameraMaal(); sk.rowY = sk.cam.y;
+        var pl = sk.pladser(), V = pl.map(function (p, i) { return E.hjoerner({ X: p.X, Y: p.Y, s: p.s, vend: sk.enh[i].vend, skema: 0, h: p.h }); });
+        var ud = [];
+        for (var i = 1; i < sk.enh.length; i++) ud.push(sk.broO(i, pl, V).dir);
+        return ud;
+    }
+    var ra = retninger(1), rc = retninger(2);
+    paastand("amylose: alle bindinger sidder under ringene", ra.every(function (x) { return x === 1; }), ra.join());
+    paastand("cellulose: bindingerne sidder skiftevis over og under", rc.every(function (x, i) { return x === (i % 2 ? 1 : -1); }) && rc.length >= 10, rc.join());
+    var mg = M.gren.sim;
+    mg.nulstil(1); mg.spalt();
+    paastand("kapløbet: 30 enheder i hvert molekyle", mg.mol.every(function (x) { return x.enh.length === 30; }));
+    paastand("kapløbet: amylose har 1 ende, amylopectin 3 og glykogen 9", mg.mol.map(function (x) { return x.antalEnder; }).join() === "1,3,9", mg.mol.map(function (x) { return x.antalEnder; }).join());
+    for (var q = 0; q < 1000 && mg.iGang(); q++) mg.opdater(0.05);
+    paastand("kapløbet: glykogen bliver færdigt først og amylose sidst", mg.mol[2].nr === 1 && mg.mol[1].nr === 2 && mg.mol[0].nr === 3);
+
+    overskrift("4. Fane 1 Byg kæden");
+    var m = M.kaede, s = m.sim;
+    NK.visFane("fane-kaede");
+    m.aabn(0, true); m.opdater(0.05);
+    s.tegn(m.ctx, 0, null);
+    paastand("opgave 1 begynder med to α-glucose og ingen gul ramme, der røber svaret", s.enh.length === 1 && !!s.ny && !m.opfordring());
+    paastand("OH-grupperne kan klikkes, og vandet og navnene er skjult (R13)", m.tillad("e1") && m.tillad("n4") && !s.vandHold && !s.plads.binding);
+    m.trin().klik(s, "e3");
+    paastand("et klik på den forkerte OH-gruppe giver en forklaring med carbonatomets nummer", m.fejlet && /carbonatom 3/.test(m.eBesked.textContent), m.eBesked.textContent);
+    var g = spilOpg(m, 0);
+    paastand("opgave 1 (Maltose) kan gennemføres: to enheder, vand og α-1,4", !g.length && s.enh.length === 2 && s.plads.vand === "ok" && s.plads.binding === "ok" && s.plads.formel === "ok", g.join("; "));
+    /* Niels 27. dec.: vandet maa ikke lande ved navnet maltose */
+    m.aabn(0, true); m.opdater(0.05); m.trin().goer(s);
+    for (var w = 0; w < 400 && m.tilstand !== "bliv"; w++) m.opdater(0.05);
+    m.videre(); m.opdater(0.05); m.trin().goer(s);
+    var navneTegnet = [], fillText = m.ctx.fillText;
+    m.ctx.fillText = function (t) { navneTegnet.push(String(t)); return fillText.apply(m.ctx, arguments); };
+    for (w = 0; w < 400 && !(s.vandHold && s.vandHold.t > 0.6); w++) m.opdater(0.05);
+    navneTegnet = []; s.tegn(m.ctx, 0, null);
+    paastand("maltose: navnet står ikke på arket, mens vandet er på vej", !!s.vandHold && s.vandHold.t < 1.5 && navneTegnet.indexOf("maltose") < 0, navneTegnet.join("|"));
+    vent(m); frem(m, 2); navneTegnet = []; s.tegn(m.ctx, 0, null);
+    delete m.ctx.fillText;
+    var vk = s.pladsKasse.vand, pr = s.pladser()[1];
+    paastand("maltose: vandet lander til højre for ringene og over navnet", navneTegnet.indexOf("maltose") >= 0 && !!vk && vk.x > pr.X + 1.5 * s.cam.s && vk.y + vk.h < s.rowY + s.cam.s, JSON.stringify(vk) + " " + navneTegnet.join("|"));
+    m.aabn(1, true); m.opdater(0.05);
+    s.klik("beta");
+    paastand("amylose: β-glucose giver gen 2's forklaring og bliver stående", m.fejlet && /peger OH-gruppen på carbonatom 1 op/.test(m.eBesked.textContent) && !s.binValg);
+    g = spilOpg(m, 1);
+    paastand("opgave 2 (Amylose) kan gennemføres: 18 enheder som spiral", !g.length && s.enh.length === 18 && s.formU === 1 && s.form === "alfa", g.join("; "));
+    m.aabn(2, true); m.opdater(0.05);
+    s.klik("beta"); frem(m, 2); vent(m); m.videre(); m.opdater(0.05);
+    paastand("cellulose: den nye ring kan trækkes", m.trin().el === "ny" && s.traekkes("ny") && !!s.ny);
+    s.tegn(m.ctx, 0, null);
+    var p = s.nyPlads;
+    s.grib("ny", { x: p.X, y: p.Y }); s.flyt("ny", { x: p.X, y: p.Y + 20 }); s.slip("ny", {}); frem(m, 2);
+    paastand("et kort træk drejer ringen tilbage", s.ny && s.ny.vend === 0 && s.enh.length === 3, s.ny && s.ny.vend);
+    g = spilOpg(m, 2);
+    paastand("opgave 3 (Cellulose) kan gennemføres: lige kæder med hver anden enhed vendt", !g.length && s.enh.length === 12 && s.enh[1].vend === 1 && s.enh[2].vend === 0 && s.formU === 1, g.join("; "));
+    var hb = D.KAEDE_OPG[2].trin[4];
+    paastand("cellulose: spørgsmålet peger på de røde prikker, og kun hydrogenbinding er rigtigt", /røde prikker/.test(hb.spm) && /OH-grupper/.test(hb.spm) && hb.svar.filter(function (x) { return x.ok; }).map(function (x) { return x.t; }).join() === "Hydrogenbinding");
+    g = spilOpg(m, 3);
+    paastand("ekstraopgaven Tre glucoseenheder kan gennemføres", !g.length && s.plads.antal === "ok", g.join("; "));
+
+    overskrift("5. Fane 2 Forgreninger");
+    m = M.gren; s = m.sim;
+    NK.visFane("fane-gren");
+    g = spilOpg(m, 0);
+    paastand("opgave 1 (Amylopectin) kan gennemføres, og α-1,6 står ved forgreningen", !g.length && s.plads.gren === "ok", g.join("; "));
+    m.aabn(1, true); m.opdater(0.05); vaelgRigtig(m); m.videre(); m.opdater(0.05);
+    paastand("kapløbet: eleven sætter først enzymerne på enderne", m.trin().type === "handling" && m.opfordring() && m.opfordring().id === "mol");
+    s.klik("mol"); frem(m, 3); vent(m);
+    paastand("enzymerne sidder på enderne, og så kommer gættet", s.paaPlads && !!m.trin().gaet && s.mol.map(function (x) { return x.enzymer.length; }).join() === "1,3,9");
+    frem(m, 6);
+    paastand("intet bliver spaltet, og ingen placering vises, før eleven har gættet (R13)", !s.koer && !s.visNr && s.mol.every(function (x) { return x.frigivet === 0; }));
+    m.vaelg(m.trin().svar.map(function (x) { return !x.ok; }).indexOf(true));
+    frem(m, 1);
+    paastand("efter gættet er der ro i et sekund, før spaltningen begynder", m.tilstand === "film" && s.mol.every(function (x) { return x.frigivet === 0 && x.enh.every(function (u) { return !u.klippet; }); }));
+    var tid = 1, foerst = 0;
+    for (w = 0; w < 2000 && s.koer; w++) { m.opdater(0.05); tid += 0.05; if (!foerst && s.mol[2].nr === 1) foerst = tid; }
+    vent(m);
+    paastand("spaltningen går i halv fart: amylosens 30 enheder tager mindst 13 sekunder (" + tid.toFixed(1) + " s)", tid > 13 && tid < 20, tid);
+    paastand("et forkert gæt bliver besvaret med svaret og ikke med en fejl", m.tilstand === "bliv" && m.gaetForkert() && !m.fejlet && s.visNr && s.slut);
+    m.visIgen(); m.opdater(0.05);
+    paastand("Se igen begynder spaltningen forfra", s.iGang() && s.mol.every(function (x) { return x.frigivet === 0; }));
+    vent(m);
+    paastand("bagefter er glykogen igen først", s.slut && s.mol[2].nr === 1 && m.tilstand === "bliv");
+    g = spilOpg(m, 1);
+    paastand("opgave 2 (Kapløbet) kan gennemføres", !g.length && s.visNr && s.slut, g.join("; "));
+
+    overskrift("6. Fane 3 Spyt og iod");
+    m = M.iod; s = m.sim;
+    NK.visFane("fane-iod");
+    m.aabn(0, true); m.opdater(0.05);
+    paastand("opgave 1 begynder med dråbeflasken, og lupperne er skjult (R13)", m.opfordring() && m.opfordring().id === "flaske" && s.tA === null);
+    s.klik("flaske"); frem(m, 10); vent(m);
+    paastand("iodopløsning: kartoflen bliver blåsort, og lupperne kommer frem", s.blaa > 0.99 && s.plet[0] > 0.99 && s.plet[1] > 0.99 && s.tA !== null && m.trinNr === 1, s.blaa + " " + m.trinNr);
+    vaelgForkert(m);
+    paastand("et forkert svar giver forklaringen og ingen stjerne", m.tilstand === "trin" && m.fejlet);
+    g = spilOpg(m, 0);
+    paastand("opgave 1 (Iodprøven) kan gennemføres", !g.length && !!m.status.iod, g.join("; "));
+    g = spilOpg(m, 1);
+    var fs = s.glasFarve(s.glas[0]), fv = s.glasFarve(s.glas[1]);
+    paastand("opgave 2 (Spyt) kan gennemføres: spyttet, vandbadet og iodopløsningen", !g.length && s.spyttet && s.badet && s.iodet && !!m.status.spyt, g.join("; "));
+    paastand("med spyt bliver den kogte stivelse gulbrun og ikke blåsort", fs.farve.toLowerCase() === "#d6a04a", fs.farve);
+    g = spilOpg(m, 2);
+    paastand("udfordringen Tre hvide stoffer kan gennemføres: kun glas B blev blåsort", !g.length && s.glasFarve(s.glas[1]).farve.toLowerCase() === D.BLAASORT.toLowerCase() && s.glasFarve(s.glas[0]).farve.toLowerCase() !== D.BLAASORT.toLowerCase() && s.navne[2] === "cellulose", g.join("; "));
+
+    var bo = D.IOD_OPG[3];
+    paastand("bonusopgaven ligger sidst, er frivillig og har stof fra alle tre faner", bo.id === "samlet" && bo.frivillig && D.IOD_OPG.length === 4 && bo.trin.length === 6);
+    paastand("bonusopgaven: ringen sidder om β-1,4, α-1,4 og α-1,6", bo.trin.slice(0, 3).map(function (t) { return t.svar[rigtigtSvar(t)].t; }).join() === "β-1,4,α-1,4,α-1,6");
+    m.aabn(3, true); m.opdater(0.05);
+    var figurer = [], roebet = false;
+    for (var j = 0; j < bo.trin.length; j++) {
+        figurer.push(s.bonus.fig);
+        if (s.bonus.svar) roebet = true;
+        s.tegn(m.ctx, 0, null);
+        vaelgRigtig(m);
+        if (j < bo.trin.length - 1) { m.videre(); m.opdater(0.05); }
+    }
+    paastand("bonusopgaven kan gennemføres, og hvert spørgsmål har sin figur", figurer.join() === "beta,alfa,gren,tre,tre,fem" && !!m.status.samlet, figurer.join());
+    paastand("bonusopgaven: svaret står ikke på arket før tid (R13)", !roebet);
+
+    overskrift("7. Sproget og titlerne (R7, R28, R32)");
     var tekster = [];
-
-    function el(id) { return d.getElementById(id); }
-    function besked(sim) { var b = el(sim.navn + "-besked"); return b.hidden ? "" : b.textContent; }
-    function bliv(sim) { var b = el(sim.navn + "-ind").querySelector(".sk-bund.bliv .st-tekst"); return b ? b.textContent : ""; }
-    function husk(hvad, t) { if (t) tekster.push({ hvad: hvad, t: t }); }
-    function tid(sim, sek) { for (var t = 0; t < sek; t += 1 / 60) sim.opdater(1 / 60); }
-    function tegn(sim) { sim.tilpas(); sim.tegn(); }
-
-    /* ================================================================= */
-    overskrift("1. Modellen: kæderne er bogens (afsnit B7.3)");
-    paastand("amylose er bygget af α-glucose og cellulose af β-glucose", D.KAEDE[0].form === "alfa" && D.KAEDE[1].form === "beta");
-    paastand("OH-gruppen på carbonatom 1 peger ned i α-glucose og op i β-glucose", E.retning1("alfa") === 1 && E.retning1("beta") === -1);
-    NK.visFane("fane-k");
-    k1.vaelg(0);
-    var dirA = [1, 2].map(function (i) { return E.retning1(k1.form) * (k1.enh[i - 1].vend ? -1 : 1); });
-    paastand("amylose: alle oxygenatomerne i glykosidbindingerne sidder under ringene, og ingen ring er vendt",
-        dirA.every(function (x) { return x === 1; }) && k1.enh.every(function (u) { return u.vend === 0; }));
-    k1.vaelg(1);
-    var dirC = [1, 2].map(function (i) { return E.retning1(k1.form) * (k1.enh[i - 1].vend ? -1 : 1); });
-    paastand("cellulose: hver anden ring er vendt om, og oxygenatomerne sidder skiftevis over og under ringene",
-        k1.enh.map(function (u) { return u.vend; }).join() === "0,1,0" && dirC.join() === "-1,1");
-    var ringA = E.hjoerner({ X: 0, Y: 0, s: 10, vend: 0 }), ringV = E.hjoerner({ X: 0, Y: 0, s: 10, vend: 1 });
-    paastand("haworthformlen: ringens O bagest til højre og carbonatom 1 yderst til højre; vendt om er O forrest",
-        ringA.O.x > 0 && ringA.O.y < 0 && ringA[1].x === Math.max(ringA[1].x, ringA[2].x, ringA[3].x, ringA[4].x, ringA[5].x) && ringV.O.y > 0 && ringV[1].x === ringA[1].x);
-    var glucose = { C: 6, H: 12, O: 6 }, enhed = { C: 6, H: 10, O: 5 };
-    paastand("en enhed i kæden er glucose minus vand: C₆H₁₀O₅ (det rigtige svar på formlen)",
-        glucose.H - 2 === enhed.H && glucose.O - 1 === enhed.O && D.KAEDE[0].trin[2].svar[D.KAEDE[0].trin[2].rigtig] === "(C₆H₁₀O₅)ₙ");
-    var p0 = D.spiralPunkt(0, 1), p6 = D.spiralPunkt(D.PR_OMGANG, 1), p3 = D.spiralPunkt(3, 1);
-    paastand("spiralen har seks glucoseenheder pr. omgang", D.PR_OMGANG === 6 && Math.abs(p6.y - p0.y) < 1e-9 && Math.abs(p6.x - p0.x - 6 * D.SPIRAL.dx) < 1e-9 && p3.y > p0.y);
-
-    var antalE = [], ender = [], overlap = [], boern = [];
-    var mols = D.MOLEKYLER.map(function (m) { return g2.bygMolekyle(m); });
-    mols.forEach(function (mol) {
-        antalE.push(mol.enh.length);
-        ender.push(g2.ender(mol).length);
-        mol.enh.forEach(function (u, i) {
-            if (u.boern.length > 2) boern.push(mol.def.id + " " + i);
-            if (mol.def.spiral) return;
-            mol.enh.forEach(function (v, j) {
-                if (j <= i) return;
-                var dd = Math.sqrt((u.x - v.x) * (u.x - v.x) + (u.y - v.y) * (u.y - v.y));
-                if (dd < 0.99) overlap.push(mol.def.id + " " + i + "/" + j);
-                if (v.p === i && Math.abs(dd - 1) > 0.01) overlap.push(mol.def.id + " binding " + i + "-" + j);
+    FANER.forEach(function (fn) {
+        var mm = M[fn];
+        lister[fn].forEach(function (o, i) {
+            mm.aabn(i, true);
+            o.trin.forEach(function (t) {
+                [t.spm, t.slut, t.svarTekst].forEach(function (x) { if (x) tekster.push(af(x, mm.sim)); });
+                (af(t.hint, mm.sim) || []).forEach(function (h) { tekster.push(af(h, mm.sim)); });
+                (t.svar || []).forEach(function (x) { tekster.push(af(x.t, mm.sim)); if (x.forkl) tekster.push(af(x.forkl, mm.sim)); });
+                if (t.type !== "spil") paastand(fn + "/" + o.id + ": tre hint", (af(t.hint, mm.sim) || []).length === 3, t.spm);
             });
         });
     });
-    paastand("de tre molekyler i kapløbet har lige mange glucoseenheder (" + D.ANTAL_GREN + ")", antalE.every(function (n) { return n === D.ANTAL_GREN; }), antalE.join());
-    paastand("amylose har 1 ende, amylopectin 3 og glykogen 9 (glykogen har flest forgreninger)", ender.join() === "1,3,9", ender.join());
-    samlet("ingen enheder ligger oven i hinanden, og alle bindinger er lige lange", overlap);
-    samlet("en enhed har højst to ting bundet på sig (carbonatom 4 og carbonatom 6)", boern);
+    var alt = tekster.join("\n") + "\n" + d.getElementById("teori").textContent;
+    paastand("ingen tankestreger", !/[–—]/.test(alt));
+    paastand("intet talesprog (altså, Husk)", !/\baltså\b|\bHusk\b/.test(alt));
+    paastand("intet \"afgivne elektroner\"", !/afgivne elektroner/i.test(alt));
+    paastand("ASCII-dansk forekommer ikke i elevens tekster", !/\b(aendring|loesning|oploest|blaasort|kaede)\b/.test(alt));
+    paastand("bogens ord: glykosidbinding, kondensation, hydrolyse, triiodidion og kostfibre", ["glykosidbinding", "kondensation", "hydrolyse", "triiodidion", "kostfibre", "polysaccharid"].every(function (o) { return alt.toLowerCase().indexOf(o) >= 0; }));
+    var titelfejl = [];
+    FANER.forEach(function (fn) { lister[fn].forEach(function (o) { o.trin.forEach(function (t) { (t.svar || []).forEach(function (x) { if (x.ok && String(af(x.t, M[fn].sim)).toLowerCase() === o.navn.toLowerCase()) titelfejl.push(o.navn); }); }); }); });
+    paastand("intet rigtigt svar står alene i opgavens titel (R32)", !titelfejl.length, titelfejl.join(", "));
+    paastand("teorien linker til B7.3", /b7-3-disaccharider-og-polysaccharider/.test(d.getElementById("teori").innerHTML));
 
-    /* ================================================================= */
-    overskrift("2. Fane 1: Byg kæden");
-    k1.forfra();
-    tegn(k1);
-    paastand("fane 1 begynder med amylose: tre α-glucose i kæden og trin 1 er at vælge glucosen",
-        k1.opg.id === "amylose" && k1.enh.length === 3 && k1.fase === "vaelg" && !k1.ny);
-    k1.indsendKlik();
-    paastand("Indsend svar uden valg giver en besked og bedømmer intet", /Klik på α-glucose/.test(besked(k1)) && !k1.groen, besked(k1));
-    var b = k1.bins.beta;
-    k1.klikScene({ x: b.x + b.b / 2, y: b.y + b.h / 2 });
-    paastand("et klik på β-glucose vælger den, men bedømmer intet", k1.binValg === "beta" && !k1.groen);
-    k1.indsendKlik();
-    paastand("β-glucose til amylose: forklaringen siger, at OH-gruppen peger op", /carbonatom 1 op/.test(besked(k1)) && k1.forkert.beta && !k1.groen, besked(k1));
-    var konf0 = d.querySelectorAll(".konfetti").length;
-    k1.binValg = "alfa"; k1.indsendKlik();
-    paastand("α-glucose er rigtigt, og glucosen flyver op ved siden af kæden", !!k1.groen && k1.ny && k1.ny.form === "alfa" && k1.ny.fly);
-    paastand("et rigtigt svar midt i en opgave giver ingen konfetti", d.querySelectorAll(".konfetti").length === konf0);
-    tid(k1, 1); k1.videreKlik(); tid(k1, 0.5); tegn(k1);
-    paastand("trin 2: OH-grupperne kan klikkes på begge ringe", k1.fase === "oh" && ["e1", "e6", "n4", "n6"].every(function (id) { return !!k1.kasser[id]; }));
-    var kn = k1.kasser.n4;
-    k1.klikScene({ x: kn.x + kn.w / 2, y: kn.y + kn.h / 2 });
-    paastand("et klik på OH-gruppen på carbonatom 4 i den nye ring vælger den", k1.valg.join() === "n4" && !k1.groen);
-    function ohProev(valg, maal) {
-        k1.valg = valg.slice(); k1.indsendKlik();
-        var b2 = besked(k1);
-        return { ok: b2.indexOf(maal) >= 0 && !k1.groen, b: b2 };
-    }
-    var t2 = D.KAEDE[0].trin[1], r;
-    r = ohProev(["e1", "n6"], t2.fejl6); paastand("carbonatom 6: forgrening, amylose har ingen", r.ok, r.b);
-    r = ohProev(["e2", "n4"], t2.fejl23); paastand("carbonatom 2: navnet 1,4 fortæller, hvilke carbonatomer", r.ok, r.b);
-    r = ohProev(["e1", "e2"], t2.fejlSamme); paastand("to OH-grupper på samme ring: hver sin glucose", r.ok, r.b);
-    r = ohProev(["n1", "e1"], t2.fejlVej); paastand("carbonatom 1 og carbonatom 1: kæden vokser fra 1 til 4", r.ok, r.b);
-    k1.valg = ["n4", "e1"]; k1.indsendKlik();
-    paastand("carbonatom 1 i kæden og carbonatom 4 i den nye ring er rigtigt, og kondensationen begynder", !!k1.groen && !!k1.kond);
-    tid(k1, 2);
-    paastand("efter kondensationen er der fire enheder i kæden, og der er fraspaltet et vandmolekyle mere", k1.enh.length === 4 && !k1.kond && !k1.ny);
-    k1.videreKlik();
-    paastand("trin 3 begynder med knappen Byg videre: Indsend svar og hint er skjult", k1.fase === "forsoeg" && el("k-indsend").hidden && el("k-knap").hidden);
-    k1.svarValg(1);
-    paastand("svarene kan ikke vælges, før kæden er vokset", k1.valgt === null);
-    k1.udfoer();
-    tid(k1, 12); tegn(k1);
-    paastand("kæden vokser til " + D.KAEDE[0].voks + " enheder, bliver til sekskanter og en spiral, og så kommer spørgsmålet",
-        k1.enh.length === D.KAEDE[0].voks && k1.skema === 1 && k1.formU === 1 && k1.fase === "spm");
-    k1.svarValg(0);
-    paastand("et svar på kortet vælger kun", k1.valgt === 0 && !k1.groen);
-    k1.indsendKlik();
-    paastand("(C₆H₁₂O₆)ₙ: glucose, hver enhed har afgivet vand", /afgivet et vandmolekyle/.test(besked(k1)), besked(k1));
-    k1.valgt = 1; k1.indsendKlik();
-    paastand("(C₆H₁₀O₅)ₙ er rigtigt; opgaven er løst uden stjerne, og knappen fører til cellulose",
-        k1.status[0].loest && !k1.status[0].stjerne && k1.groen.knap === "Næste opgave →" && /spiral/.test(bliv(k1)));
-    k1.videreKlik();
-    paastand("opgave 2 er cellulose med tre β-glucose", k1.opg.id === "cellulose" && k1.enh.length === 3 && k1.fase === "vaelg");
-    k1.binValg = "beta"; k1.indsendKlik(); tid(k1, 1); k1.videreKlik(); tid(k1, 0.6); tegn(k1);
-    paastand("trin 2 i cellulose: den nye ring skal vendes, og Indsend svar er skjult", k1.fase === "traek" && el("k-indsend").hidden && k1.ny && k1.ny.vend === 0);
-    var c = k1.nyPlads;
-    k1.nedScene({ x: c.X, y: c.Y }); k1.flytScene({ x: c.X, y: c.Y + c.s * 0.4 }); k1.opScene({ x: c.X, y: c.Y + c.s * 0.4 });
-    tid(k1, 1);
-    paastand("slippes ringen før halvvejen, drejer den tilbage, og kortet beder om at trække længere", k1.ny && k1.ny.vend < 0.02 && !k1.kond && /længere/.test(besked(k1) + k1.el.besked.textContent));
-    k1.nedScene({ x: c.X, y: c.Y }); k1.flytScene({ x: c.X, y: c.Y + c.s * 1.6 });
-    paastand("trækkes ringen helt om, reagerer OH-grupperne", !!k1.kond && k1.ny.vend === 1);
-    tid(k1, 2.2);
-    paastand("bagefter er den nye ring vendt om i kæden, og spørgsmålet kommer", k1.fase === "spm" && k1.enh.length === 4 && k1.enh[3].vend === 1);
-    k1.valgt = 2; k1.indsendKlik();
-    paastand("'så kæden kan sno sig': cellulosekæden snor sig ikke", /snor sig ikke/.test(besked(k1)), besked(k1));
-    k1.valgt = 0; k1.indsendKlik(); k1.videreKlik();
-    k1.udfoer(); tid(k1, 10); tegn(k1);
-    paastand("cellulose vokser til " + D.KAEDE[1].voks + " enheder, og hydrogenbindingerne mellem kæderne ses", k1.enh.length === D.KAEDE[1].voks && k1.fase === "spm" && !!k1.hbFelt);
-    var konf1 = d.querySelectorAll(".konfetti").length;
-    k1.valgt = 0; k1.indsendKlik();
-    paastand("begge opgaver er løst, og knappen fører videre til Forgreninger", k1.antalLoest() === 2 && k1.groen.knap === "Videre til Forgreninger →");
-    paastand("konfetti, når en hel opgave er løst", d.querySelectorAll(".konfetti").length > konf1);
-
-    /* ================================================================= */
-    overskrift("3. Fane 2: Forgreninger");
-    NK.visFane("fane-g");
-    g2.forfra(); tegn(g2);
-    paastand("trin 1 viser et stykke amylopectin og spørger om bindingen i forgreningen", g2.trinNr === 0 && g2.fase === "spm" && !!g2.grenKasse);
-    g2.valgt = 0; g2.indsendKlik();
-    paastand("α-1,4: bindingerne i kæderne", /inde i kæderne/.test(besked(g2)), besked(g2));
-    g2.valgt = 1; g2.indsendKlik();
-    paastand("α-1,6 er rigtigt", !!g2.groen && /carbonatom 6/.test(bliv(g2)));
-    g2.videreKlik();
-    paastand("trin 2 er et gæt uden hint", g2.fase === "gaet" && el("g-knap").hidden);
-    g2.valgt = 0; g2.indsendKlik();
-    paastand("et gæt er gratis: forsøget kommer uden fejl", g2.fase === "forsoeg" && g2.gaet.gaet === 0 && !g2.groen);
-    g2.klikScene({ x: 1, y: 1 });
-    g2.udfoer();
-    paastand("et enzym på hver ende: 1, 3 og 9", g2.mol.map(function (m) { return m.enzymer.length; }).join() === "1,3,9");
-    var faerdigTid = {}, tt = 0;
-    for (tt = 0; tt < 12 && g2.trinNr === 2; tt += 1 / 60) {
-        g2.opdater(1 / 60);
-        g2.mol.forEach(function (m) { if (m.nr && faerdigTid[m.def.id] === undefined) faerdigTid[m.def.id] = tt; });
-    }
-    paastand("alle tre molekyler frigiver alle " + D.ANTAL_GREN + " enheder", g2.mol.every(function (m) { return m.frigivet === D.ANTAL_GREN; }));
-    paastand("glykogen bliver færdig først, så amylopectin og til sidst amylose", g2.mol[2].nr === 1 && g2.mol[1].nr === 2 && g2.mol[0].nr === 3,
-        JSON.stringify(faerdigTid));
-    paastand("amylose tager under 8 sekunder", faerdigTid.amylose < 8, faerdigTid.amylose);
-    paastand("efter kapløbet kommer spørgsmålet, og gættet får ✗ (amylose)", g2.trinNr === 3 && g2.fase === "spm");
-    g2.valgt = 1; g2.indsendKlik();
-    paastand("'bygget af β-glucose': de tre er bygget af α-glucose", /bygget af α-glucose/.test(besked(g2)), besked(g2));
-    g2.valgt = 0; g2.indsendKlik();
-    paastand("forløbet er gennemført uden stjerne, og knappen fører til Spyt og iod", g2.status.loest && !g2.status.stjerne && g2.groen.knap === "Videre til Spyt og iod →");
-
-    /* ================================================================= */
-    overskrift("4. Fane 3: Spyt og iod");
-    NK.visFane("fane-i");
-    i3.forfra(); tegn(i3);
-    paastand("trin 1 er et gæt med kartoffel og vat", i3.fase === "gaet" && !i3.saetB());
-    i3.valgt = 0; i3.indsendKlik();
-    paastand("trin 2 venter på knappen Tilsæt iodopløsning", i3.fase === "forsoeg" && i3.tA === null);
-    i3.udfoer(); tid(i3, 2);
-    var pk = i3.plet("A", true), pv = i3.plet("A", false);
-    paastand("kartoflen bliver blåsort, og vattet bliver gulbrunt", pk.navn === "blåsort" && pv.navn === "gulbrun");
-    var ioner = i3.ionerStivelse(i3.r[0], "A");
-    paastand("tre triiodidioner ligger inde i spiralen af amylose", ioner.filter(function (x) { return x.inde; }).length === 3);
-    tid(i3, 2);
-    paastand("efter iodprøven kommer spørgsmålet", i3.trinNr === 2 && i3.fase === "spm");
-    i3.valgt = 1; i3.indsendKlik();
-    paastand("'kun stivelse er bygget af glucose': cellulose er også glucose", /også bygget af glucose/.test(besked(i3)), besked(i3));
-    i3.valgt = 0; i3.indsendKlik(); i3.videreKlik();
-    paastand("trin 4 er et gæt med kogt stivelse og vat i skåle", i3.fase === "gaet" && i3.saetB());
-    i3.valgt = 2; i3.indsendKlik();
-    i3.udfoer(); tid(i3, 3.2);
-    paastand("amylase har klippet spiralen fire steder til fem stykker maltose", [1, 3, 5, 7].every(function (n) { return i3.klippet(n, "B"); }) && ![0, 2, 4, 6, 8].some(function (n) { return i3.klippet(n, "B"); }));
-    tid(i3, 4);
-    paastand("efter spyttet er begge prøver gulbrune med iodopløsning, og spørgsmålet kommer",
-        i3.plet("B", true).navn === "gulbrun" && i3.plet("B", false).navn === "gulbrun" && i3.trinNr === 5 && i3.fase === "spm");
-    paastand("ingen triiodidioner ligger inde i noget efter spyttet", i3.ionerStivelse(i3.r[0], "B").every(function (x) { return !x.inde; }));
-    i3.valgt = 2; i3.indsendKlik();
-    paastand("'cellulose er ikke bygget af glucose': forskellen er bindingerne", /bindingerne/.test(besked(i3)), besked(i3));
-    i3.knap(); i3.knap(); i3.knap();
-    paastand("hintknappen giver to hint og til sidst svaret, som koster stjernen", !!i3.groen && i3.groen.maade === "svar" && i3.status.loest && !i3.status.stjerne);
-
-    /* ================================================================= */
-    overskrift("5. Teksterne");
-    D.KAEDE.forEach(function (o) {
-        o.trin.forEach(function (t) {
-            husk("tekst", t.tekst); husk("forkl", t.forkl);
-            (t.hint || []).forEach(function (x) { husk("hint", x); });
-            if (t.forsoeg) husk("forsøg", t.forsoeg.tekst);
-            if (t.traek) husk("forsøg", t.traek.tekst);
-            (t.svar || []).forEach(function (x) { husk("svar", x); });
-            Object.keys(t.fejl || {}).forEach(function (k) { husk("fejl", t.fejl[k]); });
-            ["fejlSamme", "fejl6", "fejl23", "fejlVej"].forEach(function (k) { husk("fejl", t[k]); });
+    overskrift("8. Layoutet i 1229 x 552, 1536 x 690 og 1920 x 1080 (R3, R6)");
+    [[1229, 552], [1536, 690], [1920, 1080]].forEach(function (gg) {
+        ramme.style.width = gg[0] + "px"; ramme.style.height = gg[1] + "px";
+        void ramme.offsetHeight;
+        W.dispatchEvent(new W.Event("resize"));
+        var hoejst = 0, hvor = "", linjerMaks = 0, hvor2 = "";
+        FANER.forEach(function (fn) {
+            NK.visFane("fane-" + fn);
+            var m2 = M[fn];
+            m2.tilpas(); m2.layout();
+            function maal(navn) {
+                var h = m2.kort.offsetHeight, sp = m2.kort.querySelector(".sk-spm");
+                if (h > hoejst) { hoejst = h; hvor = fn + "/" + navn; }
+                if (sp) { var lin = Math.round(sp.offsetHeight / 26); if (lin > linjerMaks) { linjerMaks = lin; hvor2 = fn + "/" + navn; } }
+            }
+            lister[fn].forEach(function (o, i) {
+                m2.aabn(i, true);
+                o.trin.forEach(function (t, j) {
+                    var navn = o.id + "-" + (j + 1), sm = m2.sim;
+                    m2.trinNr = j; m2.nytTrin(); m2.opdater(0.05); maal(navn);
+                    (af(t.hint, sm) || []).forEach(function (h, q) { m2.hjaelp = q + 1; m2.sig("<b>Hint 3 af 3.</b> " + OM.rig(af(h, sm)), "hint"); maal(navn + " hint"); });
+                    (t.svar || []).forEach(function (x) { if (!x.ok && x.forkl) { m2.fejl(af(x.forkl, sm)); maal(navn + " fejl"); } });
+                    if (t.type === "valg") m2.valgt = t.svar.map(function (x) { return !!x.ok; }).indexOf(true);
+                    m2.besked = { h: "", kl: "" };
+                    m2.tilstand = "bliv"; m2.vis(); maal(navn + " rigtigt");
+                });
+                if (o.faerdig) { m2.aabn(i, true); o.faerdig(m2.sim); maal(o.id + " færdig"); }
+            });
         });
+        paastand(gg.join(" x ") + ": kortet er højst 168 px (" + hoejst + " ved " + hvor + ")", hoejst <= 168 || gg[0] < 1100, hoejst);
+        paastand(gg.join(" x ") + ": spørgsmålet fylder højst to linjer (" + linjerMaks + " ved " + hvor2 + ")", linjerMaks <= 2, linjerMaks);
+        paastand(gg.join(" x ") + ": siden kan ikke scrolles", d.documentElement.scrollHeight <= d.documentElement.clientHeight + 1 && d.documentElement.scrollWidth <= d.documentElement.clientWidth + 1);
     });
-    D.GREN.concat(D.IOD).forEach(function (t) {
-        husk("tekst", t.tekst); husk("forkl", t.forkl); husk("forsøg", t.koerer);
-        (t.hint || []).forEach(function (x) { husk("hint", x); });
-        (t.svar || []).forEach(function (x) { husk("svar", x); });
-        Object.keys(t.fejl || {}).forEach(function (k) { husk("fejl", t.fejl[k]); });
-    });
-    var GR = { tekst: 165, forkl: 185, hint: 125, "forsøg": 150, svar: 55, fejl: 125 };
-    var lange = [], streger = [], ascii = [];
-    tekster.forEach(function (x) {
-        var g = GR[x.hvad] || 220;
-        if (x.t.length > g) lange.push(x.hvad + " " + x.t.length + ": " + x.t.slice(0, 40));
-        if (/[–—]|\s-\s/.test(x.t)) streger.push(x.t.slice(0, 50));
-        if (ASCII_ORD.test(x.t)) ascii.push(x.t.slice(0, 50));
-    });
-    samlet("teksterne er korte (spørgsmål 165, svar 55, hint 125 tegn)", lange);
-    samlet("ingen tankestreger", streger);
-    samlet("ingen ASCII-dansk (ae, oe, aa)", ascii);
-    var hele = d.body.innerText;
-    paastand("ingen 1+ eller 1− på siden", !/1[+−]/.test(hele));
-    var alt = d.body.textContent;
-    paastand("siden skriver triiodidion og I₃⁻ som bogen", /triiodidion/.test(alt) && /I₃⁻/.test(alt));
+    ramme.style.width = "1536px"; ramme.style.height = "690px";
+    W.dispatchEvent(new W.Event("resize"));
+    FANER.forEach(function (fn) { M[fn].status = {}; M[fn].variant = {}; });
 
-    /* ================================================================= */
-    overskrift("6. Kortet dækker aldrig tavlen");
-    var stoer = [[1100, 620], [1280, 720], [1400, 860], [1600, 950]], daek = [];
-    /* Kortene med mest tekst: forklaringen efter det sidste svar */
-    var tilstande = {
-        "fane-k": function () { k1.vaelg(0); k1.binValg = "alfa"; k1.indsendKlik(); },
-        "fane-g": function () { g2.vaelg(0); g2.valgt = 1; g2.indsendKlik(); },
-        "fane-i": function () { i3.vaelg(0); i3.startTrin(5); i3.valgt = 0; i3.indsendKlik(); }
-    };
-    stoer.forEach(function (bh) {
-        ramme.style.width = bh[0] + "px"; ramme.style.height = bh[1] + "px";
-        ["fane-k", "fane-g", "fane-i"].forEach(function (id) {
-            NK.visFane(id);
-            var s = NK.sims[id];
-            tilstande[id]();
-            s.tilpas(); s.layout();
-            var k = el(s.navn + "-skort").getBoundingClientRect(), c = s.L.canvas.getBoundingClientRect();
-            if (k.bottom - c.top > s.lay.tavle.y + 2) daek.push(bh.join("x") + " " + id + ": kort " + Math.round(k.bottom - c.top) + " > tavle " + Math.round(s.lay.tavle.y));
-            try { s.tegn(); } catch (e) { daek.push(bh.join("x") + " " + id + " tegn: " + e.message); }
-        });
-    });
-    samlet("kortet slutter over tavlen på alle tre faner i fire størrelser, og alt kan tegnes", daek);
-    ramme.style.width = ""; ramme.style.height = "";
-
-    /* ================================================================= */
-    overskrift("7. Opgavelisten låser titlerne op i takt (21. nov. 2026)");
-    function chips(id) { return [].slice.call(el(id).querySelectorAll(".opg-chip")); }
-    function laastChip(b) { return b.disabled && b.classList.contains("laast") && !!b.querySelector(".oc-streg") && /^\d+$/.test(b.textContent.trim()); }
-    function trinLi(id) { return [].slice.call(el(id).querySelectorAll("li")); }
-    function laastLi(li) { return li.classList.contains("laast") && !!li.querySelector(".tr-streg") && /^\d+$/.test(li.textContent.trim()); }
-    function tekstAf(l) { return l.map(function (x) { return x.textContent.trim(); }).join(" | "); }
-    NK.visFane("fane-k"); k1.tilpas();
-    k1.naaet = {}; k1.trinMaks = {}; k1.forfra();
-    var kc = chips("k-liste"), kt = trinLi("k-trin");
-    paastand("fane 1: ved start har kun Amylose og trin 1 en titel; Cellulose og trin 2 og 3 er et nummer med en grå streg og kan ikke klikkes",
-        kc.length === 2 && /Amylose/.test(kc[0].textContent) && !kc[0].disabled && laastChip(kc[1]) &&
-        kt.length === 3 && /Vælg glucosen/.test(kt[0].textContent) && kt.slice(1).every(laastLi), tekstAf(kc) + " / " + tekstAf(kt));
-    kc[1].click();
-    paastand("fane 1: et klik på en låst opgave gør intet", k1.nr === 0);
-    k1.visSvar(); tid(k1, 2); k1.videreKlik(); tid(k1, 2);
-    kt = trinLi("k-trin");
-    paastand("fane 1: titlen på trin 2 kommer frem, når trin 1 er løst", k1.trinNr === 1 && !laastLi(kt[1]) && laastLi(kt[2]), tekstAf(kt));
-    k1.visSvar(); tid(k1, 2); k1.videreKlik(); k1.udfoer(); tid(k1, 12);
-    k1.visSvar(); tid(k1, 2);
-    kc = chips("k-liste");
-    paastand("fane 1: Vis svaret tæller som løst: når opgave 1 er løst, kommer titlen på opgave 2 frem", k1.status[0].loest && /Cellulose/.test(kc[1].textContent) && !kc[1].disabled, tekstAf(kc));
-    k1.forfra();
-    [["fane-g", g2, "g-trin"], ["fane-i", i3, "i-trin"]].forEach(function (x) {
-        NK.visFane(x[0]); x[1].tilpas();
-        x[1].trinMaks = {}; x[1].forfra();
-        var lt = trinLi(x[2]), navn1 = x[1].trinListe[1].navn;
-        paastand(x[0] + ": ved start har kun trin 1 sin titel; de andre er et nummer med en grå streg",
-            lt.length === x[1].trinListe.length && lt[0].textContent.indexOf(x[1].trinListe[0].navn) >= 0 && lt.slice(1).every(laastLi), tekstAf(lt));
-        x[1].visSvar(); x[1].videreKlik();
-        lt = trinLi(x[2]);
-        paastand(x[0] + ": titlen på trin 2 kommer frem, når trin 1 er løst", lt[1].textContent.indexOf(navn1) >= 0 && !laastLi(lt[1]) && lt.slice(2).every(laastLi), tekstAf(lt));
-        x[1].forfra();
-    });
+    window.NK_T28(W, { M: M, lister: lister, faner: FANER }, paastand, overskrift);
 }
 </script>
 </body>
