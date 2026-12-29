@@ -49,7 +49,7 @@
         vb: [1000, 660],
         lag: [
             { navn: "Syrer i vand", pladser: ["stærk syre", "svag syre"],
-              ros: "HCl afgiver alle sine hydroner i vand og er en stærk syre. CH₃COOH afgiver kun få og er en svag syre." },
+              ros: "HCl er en stærk syre, for alle molekylerne afgiver en hydron i vand. CH₃COOH er en svag syre, for kun få af molekylerne gør det." },
             { navn: "Baser bruger syren op", pladser: ["neutralisation", "stærk base", "svag base"],
               ros: "I en neutralisation reagerer en base med syren, så blandingen bliver mindre sur. OH⁻ er en stærk base, og NH₃ er en svag base." }
         ],
@@ -59,7 +59,7 @@
                 "stærk base": "<b>stærk base</b> optager en hydron. HCl afgiver hydroner og er en syre.",
                 neutralisation: "<b>neutralisation</b> er en reaktion mellem en syre og en base. Kortet viser kun HCl i vand." }),
             skilt("svag syre", K[1], ["k2"], {
-                "stærk syre": "<b>stærk syre</b> afgiver alle sine hydroner. Her har kun ét af de ti CH₃COOH-molekyler afgivet sin hydron, og pilen er en dobbeltpil.",
+                "stærk syre": "I en <b>stærk syre</b> afgiver alle molekylerne en hydron. Her har kun ét af de ti CH₃COOH-molekyler afgivet sin hydron, og pilen er en dobbeltpil.",
                 "svag base": "<b>svag base</b> optager en hydron. CH₃COOH afgiver hydroner og er en syre." }),
 
             { id: "neutralisation", ord: ["neutralisation"], x: midt(NR), y: NR.y, maal: [midt(NR), NR.y], titel: true, dele: ["nramme"],

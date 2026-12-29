@@ -85,7 +85,7 @@ window.NK = NK;
        de staar som tekst og ikke som pladser. */
     NK.TIDLIGERE = {
         "carbonylgruppe": "Et C-atom og et O-atom bundet med en dobbeltbinding, C=O. Findes blandt andet i aldehyder og ketoner.",
-        "svag syre": "Stof, der kun afgiver få af sine hydroner i vand, for eksempel CH₃COOH. Reaktionen skrives med en dobbeltpil."
+        "svag syre": "Stof, hvor kun få af molekylerne afgiver en hydron i vand, for eksempel CH₃COOH. Reaktionen skrives med en dobbeltpil."
     };
     Object.keys(NK.TIDLIGERE).forEach(function (o) { NK.FORKLARING[o] = NK.TIDLIGERE[o]; });
 

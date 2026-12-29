@@ -30,8 +30,8 @@ window.NK = NK;
         "korresponderende syre/base-par": "To stoffer, hvis formler er ens bortset fra én hydron, for eksempel NH₄⁺ og NH₃. Det ene bliver til det andet ved at afgive hydronen.",
         "amfolyt": "Stof, der både kan afgive og optage en hydron. Et eksempel er vand.",
         /* 7.2 Stærke og svage syrer */
-        "stærk syre": "Stof, der afgiver alle sine hydroner i vand, for eksempel HCl. Reaktionen skrives med en enkelt pil.",
-        "svag syre": "Stof, der kun afgiver få af sine hydroner i vand, for eksempel CH₃COOH. Reaktionen skrives med en dobbeltpil.",
+        "stærk syre": "Stof, hvor alle molekylerne afgiver en hydron i vand, for eksempel HCl. Reaktionen skrives med en enkelt pil.",
+        "svag syre": "Stof, hvor kun få af molekylerne afgiver en hydron i vand, for eksempel CH₃COOH. Reaktionen skrives med en dobbeltpil.",
         "stærk base": "Stof, der straks optager en hydron fra en syre. Et eksempel er hydroxidionen.",
         "svag base": "Stof, hvor kun få af molekylerne har optaget en hydron i vand. Et eksempel er ammoniak.",
         "neutralisation": "Reaktion mellem en syre og en base, der gør blandingen mindre sur eller mindre basisk. Hældes ammoniakvand i saltsyre, dannes ammoniumioner, som kun er en svag syre.",

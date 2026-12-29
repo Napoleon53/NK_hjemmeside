@@ -329,11 +329,11 @@
                 hint: ["Se på pH fra start.", "Se på pH i ækvivalenspunktet.", "En stærk syre har lav pH fra start og pH 7 i ækvivalenspunktet."],
                 slut: "Syre X begynder ved pH 1,00, kurven er flad og lav, og pH er 7 i ækvivalenspunktet. Syre X er en stærk syre." },
               { type: "valg", spm: "Hvorfor kan pKₛ for syre X ikke aflæses på kurven?",
-                svar: [{ t: "Syren har afgivet alle hydroner", ok: true },
+                svar: [{ t: "Alle molekylerne har afgivet en hydron", ok: true },
                        { t: "Kurven har intet spring", forkl: "Kurven har et stort spring ved 25,0 mL." },
                        { t: "Der er tilsat for lidt base", forkl: "Der er tilsat 40 mL natriumhydroxid, mere end nok til ækvivalenspunktet." }],
                 hint: ["pKₛ aflæses i halvækvivalenspunktet, hvor der er et puffersystem.", "Et puffersystem kræver syremolekyler, der ikke har afgivet hydronen.", "En stærk syre reagerer fuldstændigt med vand."],
-                slut: "En stærk syre har afgivet alle hydroner til vand. Der er intet puffersystem, så pH i halvækvivalenspunktet er ikke pKₛ." }
+                slut: "I en stærk syre har alle molekylerne afgivet en hydron til vand. Der er intet puffersystem, så pH i halvækvivalenspunktet er ikke pKₛ." }
           ],
           faerdig: function (s) { s.saetOp(3); } }
     ];

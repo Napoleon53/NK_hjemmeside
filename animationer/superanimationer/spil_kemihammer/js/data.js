@@ -527,7 +527,7 @@
             a: { pulje: "sb", tekst: "stoffer, der kan afgive en hydron", hvem: "syrer og amfolytter", hvorfor: "Syrer og amfolytter kan afgive en hydron, H⁺." },
             b: { pulje: "sb", tekst: "stoffer, der kan optage en hydron", hvem: "baser og amfolytter", hvorfor: "Baser og amfolytter kan optage en hydron, H⁺." },
             amf: { pulje: "sb", tekst: "amfolytter", hvem: "kan både afgive og optage en hydron", hvorfor: "En amfolyt kan både afgive og optage en hydron." },
-            staerk: { pulje: "styrke", tekst: "stærke syrer", hvem: "saltsyre, salpetersyre og svovlsyre", hvorfor: "En stærk syre afgiver alle sine hydroner i vand: saltsyre, salpetersyre og svovlsyre." },
+            staerk: { pulje: "styrke", tekst: "stærke syrer", hvem: "saltsyre, salpetersyre og svovlsyre", hvorfor: "I en stærk syre afgiver alle molekylerne en hydron i vand: saltsyre, salpetersyre og svovlsyre." },
             svag: { pulje: "styrke", tekst: "svage syrer", hvem: "carboxylsyrer, kulsyre og ammonium", hvorfor: "En svag syre afgiver kun få af sine hydroner i vand: carboxylsyrer, kulsyre og ammonium." },
             kp: { pulje: "par", tekst: "korresponderende syre/base-par", hvem: "formler, der er ens bortset fra én hydron", hvorfor: "De to formler skal være ens bortset fra én hydron." },
             sbr: { pulje: "reak", tekst: "syre/base-reaktioner", hvem: "en hydron flytter fra ét stof til et andet", hvorfor: "I en syre/base-reaktion overføres en hydron fra ét stof til et andet." },
