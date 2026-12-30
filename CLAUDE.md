@@ -347,6 +347,9 @@ kemibogen.dk, derfor står domænet foran siden. Ingen cookies, så intet cookie
   til bogen fra resten af sitet, før brugeren beder om det.
 - `sig-ikke-det-samme/` er familieudgaven af legen (brugeren 21. dec. 2026: så den kan deles). Ret ikke i mappen:
   den skrives over fra `NK_Undervisning/Selskabsleg/kilde` med `python3 byg.py`. Der er ingen links til den fra resten af sitet.
+- `noegleskoven/` er et regnespil for børn (brugeren 30. dec. 2026: en skjult side, der kan deles med en ven). Ret ikke i mappen:
+  den skrives over fra `NK_Undervisning/Noegleskoven/kilde` med `python3 byg.py`. Der er ingen links til den fra resten af sitet,
+  og siden beder søgemaskinerne om at springe den over (noindex). Lav ingen links til den, før brugeren beder om det.
 - `kompendier/` er en kopi af siden, hvor en lærer sætter sit eget kompendium
   til Kemibogen sammen og får en PDF til print (kemiformler.dk/kompendier). Ret
   ikke i mappen: den skrives over fra `NK_Undervisning/Kemibogen` med
